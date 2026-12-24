@@ -159,7 +159,7 @@ void Item::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "text_changes_container.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -183,7 +183,7 @@ snakehead::Int Item::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "text_changes_container.py", 42};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -193,7 +193,7 @@ bool Item::eq_(Item* other)
     static constexpr snakehead::Function fn_{"__eq__", "text_changes_container.py", 45};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n == other->n;
 }
 

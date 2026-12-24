@@ -22,7 +22,7 @@ SNK_SMALL void Gives::init_(snakehead::fn<void()> f)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_given_with_as.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->f, snakehead::stored<snakehead::fn<void()>>(this, f));
 }
 
@@ -31,7 +31,7 @@ SNK_SMALL snakehead::fn<void()> Gives::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "threads_given_with_as.py", 23};
     SNK_FRAME(snakehead::fn<void()>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::load(f);
 }
 
@@ -40,7 +40,7 @@ SNK_SMALL bool Gives::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "threads_given_with_as.py", 26};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -61,7 +61,7 @@ SNK_SMALL void touch()
 {
     static constexpr snakehead::Function fn_{"touch", "threads_given_with_as.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_with_as::SEEN).append("touched");
 }
 
@@ -70,7 +70,7 @@ SNK_SMALL void other()
 {
     static constexpr snakehead::Function fn_{"other", "threads_given_with_as.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_with_as::SEEN).append("other");
 }
 

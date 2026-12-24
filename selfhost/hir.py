@@ -262,6 +262,7 @@ class Enum:
     properties: list[str] = field(default_factory=list)
     own_str: "Func | None" = None
     own_repr: "Func | None" = None
+    loc: tuple[int, int] = (0, 0)
 
 
 @dataclass(frozen=True)
@@ -384,6 +385,7 @@ class Func:
     captures: list[Var] = field(default_factory=list)
     captures_self: Cls | None = None
     instances: list["tuple[list[Ty], Func]"] = field(default_factory=list)
+    cpp_name: str | None = None  # its C++ name, if not its name's
 
 
 @dataclass(eq=False)
@@ -442,6 +444,8 @@ class Module:
     method_closures: list[Func]
     method_closure_classes: list[Cls]  # the class whose method each is in
     items: list["Func | Cls | Const"]  # the module's definitions in their order, without its Enums
+    enums: list[Enum]
+    private_names: list[str]  # the definitions its C++ module does not export
 
 
 @dataclass(eq=False)

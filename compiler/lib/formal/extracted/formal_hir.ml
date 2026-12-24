@@ -2938,8 +2938,8 @@ type store =
 
 (** val sget : store -> int -> value option **)
 
-let sget st x =
-  Trie.find (key x) st
+let sget st0 x =
+  Trie.find (key x) st0
 
 (** val empty_store : store **)
 
@@ -2948,8 +2948,8 @@ let empty_store =
 
 (** val update : store -> int -> value -> store **)
 
-let update st x v =
-  Trie.add (key x) v st
+let update st0 x v =
+  Trie.add (key x) v st0
 
 type dmeta = { dents : bool list; dsize : int; dcsize : int; dodd : bool;
                dver : int }
@@ -3046,21 +3046,21 @@ type result =
 (** val res_state : result -> store * heap **)
 
 let res_state = function
-| RNormal (st, h) -> (st, h)
-| RBreak (st, h) -> (st, h)
-| RContinue (st, h) -> (st, h)
-| RReturn (_, st, h) -> (st, h)
-| RRaise (_, st, h) -> (st, h)
+| RNormal (st0, h) -> (st0, h)
+| RBreak (st0, h) -> (st0, h)
+| RContinue (st0, h) -> (st0, h)
+| RReturn (_, st0, h) -> (st0, h)
+| RRaise (_, st0, h) -> (st0, h)
 
 (** val with_state : result -> store -> heap -> result **)
 
-let with_state r st h =
+let with_state r st0 h =
   match r with
-  | RNormal (_, _) -> RNormal (st, h)
-  | RBreak (_, _) -> RBreak (st, h)
-  | RContinue (_, _) -> RContinue (st, h)
-  | RReturn (v, _, _) -> RReturn (v, st, h)
-  | RRaise (x, _, _) -> RRaise (x, st, h)
+  | RNormal (_, _) -> RNormal (st0, h)
+  | RBreak (_, _) -> RBreak (st0, h)
+  | RContinue (_, _) -> RContinue (st0, h)
+  | RReturn (v, _, _) -> RReturn (v, st0, h)
+  | RRaise (x, _, _) -> RRaise (x, st0, h)
 
 (** val handles : exc list -> exc -> bool **)
 
@@ -3088,10 +3088,10 @@ let bind o k =
 (** val bind_s :
     store -> 'a1 outcome -> ('a1 -> result outcome) -> result outcome **)
 
-let bind_s st o k =
+let bind_s st0 o k =
   match o with
   | Ok a -> k a
-  | Exn (x, h) -> Ok (RRaise (x, st, h))
+  | Exn (x, h) -> Ok (RRaise (x, st0, h))
   | Halt (m, h) -> Halt (m, h)
   | Timeout -> Timeout
   | Stuck -> Stuck
@@ -3663,10 +3663,10 @@ let eval_str_compare op0 a b =
 
 (** val bind_args : int -> value list -> store -> store **)
 
-let rec bind_args i vs st =
+let rec bind_args i vs st0 =
   match vs with
-  | [] -> st
-  | v :: vs' -> bind_args (Stdlib.Int.succ i) vs' (update st i v)
+  | [] -> st0
+  | v :: vs' -> bind_args (Stdlib.Int.succ i) vs' (update st0 i v)
 
 (** val read_field : heap -> value -> int -> value outcome **)
 
@@ -7015,12 +7015,12 @@ let index_in =
 
 let slice_positions len a b c =
   let n0 = Z.of_nat len in
-  let step1 =
+  let step2 =
     match c with
     | VNone -> Some Big_int_Z.unit_big_int
     | _ -> as_int c
   in
-  (match step1 with
+  (match step2 with
    | Some s ->
      if Z.eqb s Big_int_Z.zero_big_int
      then None
@@ -7398,9 +7398,9 @@ let rec live_positions bs pos live0 =
 (** val near_live :
     bool list -> Big_int_Z.big_int -> bool -> (int * int) option **)
 
-let near_live bs i back0 =
+let near_live bs i back1 =
   let lp = live_positions bs 0 0 in
-  if back0
+  if back1
   then if Z.ltb i Big_int_Z.zero_big_int
        then None
        else find (fun pl -> (<=) (fst pl) (Z.to_nat i)) (rev lp)
@@ -9058,10 +9058,10 @@ let sort_vals p h key0 rev_ xs =
 (** val z_range :
     Big_int_Z.big_int -> Big_int_Z.big_int -> int -> value list **)
 
-let rec z_range lo0 step1 k =
+let rec z_range lo0 step2 k =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> [])
-    (fun k' -> (VInt lo0) :: (z_range (Z.add lo0 step1) step1 k'))
+    (fun k' -> (VInt lo0) :: (z_range (Z.add lo0 step2) step2 k'))
     k
 
 (** val range_vals :
@@ -9292,24 +9292,24 @@ let rec split_on fuel sep s maxs =
 (** val replace_all :
     int -> int list -> int list -> int list -> Big_int_Z.big_int -> int list **)
 
-let rec replace_all fuel old new0 s cnt =
+let rec replace_all fuel old0 new0 s cnt =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
     (fun _ -> s)
     (fun f ->
     if Z.eqb cnt Big_int_Z.zero_big_int
     then s
-    else (match old with
+    else (match old0 with
           | [] ->
             app new0
               (match s with
                | [] -> []
-               | c :: r -> c :: (replace_all f old new0 r (Z.pred cnt)))
+               | c :: r -> c :: (replace_all f old0 new0 r (Z.pred cnt)))
           | _ :: _ ->
-            (match find_from old s 0 with
+            (match find_from old0 s 0 with
              | Some i ->
                app (firstn i s)
                  (app new0
-                   (replace_all f old new0 (skipn (add i (length old)) s)
+                   (replace_all f old0 new0 (skipn (add i (length old0)) s)
                      (Z.pred cnt)))
              | None -> s)))
     fuel
@@ -33481,13 +33481,13 @@ let eval_prim_raw p op0 vs h =
               | [] -> Stuck
               | v0 :: l1 ->
                 (match v0 with
-                 | VBool back0 ->
+                 | VBool back1 ->
                    (match l1 with
                     | [] ->
                       (match dict_obj h d with
                        | Some p0 ->
                          let (_, kvs) = p0 in
-                         (match near_live (dict_meta h d).dents i back0 with
+                         (match near_live (dict_meta h d).dents i back1 with
                           | Some p1 ->
                             let (pos, j) = p1 in
                             (match nth_error kvs
@@ -33919,7 +33919,7 @@ let eval_prim_raw p op0 vs h =
            | [] -> Stuck
            | v0 :: l0 ->
              (match v0 with
-              | VStr old ->
+              | VStr old0 ->
                 (match l0 with
                  | [] -> Stuck
                  | v1 :: l1 ->
@@ -33932,7 +33932,7 @@ let eval_prim_raw p op0 vs h =
                           | [] ->
                             Ok ((VStr
                               (replace_all (Stdlib.Int.succ (Stdlib.Int.succ
-                                (length s))) old new0 s
+                                (length s))) old0 new0 s
                                 (opt_int c (Big_int_Z.minus_big_int
                                   Big_int_Z.unit_big_int)))),
                               h)
@@ -35329,7 +35329,7 @@ let vkind = function
     (value * heap) outcome **)
 
 let call p opq =
-  let rec eval_expr fuel st h e =
+  let rec eval_expr fuel st0 h e =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
       (fun _ -> Timeout)
       (fun fuel' ->
@@ -35338,7 +35338,7 @@ let call p opq =
       | Bool b -> Ok ((VBool b), h)
       | None_ -> Ok (VNone, h)
       | Local x ->
-        (match sget st x with
+        (match sget st0 x with
          | Some v -> Ok (v, h)
          | None ->
            Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -35350,9 +35350,9 @@ let call p opq =
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              0)))))))))))))))))))))), h))
       | Arith (op0, a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             (match va with
              | VInt na ->
@@ -35362,21 +35362,21 @@ let call p opq =
                 | _ -> Stuck)
              | _ -> Stuck)))
       | Neg a ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           (match va with
            | VInt n0 -> Ok ((VInt (Z.opp n0)), h1)
            | _ -> Stuck))
       | Not a ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           (match va with
            | VBool b -> Ok ((VBool (negb b)), h1)
            | _ -> Stuck))
       | Compare (op0, a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             (match va with
              | VInt na ->
@@ -35385,33 +35385,33 @@ let call p opq =
                 | _ -> Stuck)
              | _ -> Stuck)))
       | And (a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           (match va with
            | VBool b0 ->
-             if b0 then eval_expr fuel' st h1 b else Ok ((VBool false), h1)
+             if b0 then eval_expr fuel' st0 h1 b else Ok ((VBool false), h1)
            | _ -> Stuck))
       | Or (a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           (match va with
            | VBool b0 ->
-             if b0 then Ok ((VBool true), h1) else eval_expr fuel' st h1 b
+             if b0 then Ok ((VBool true), h1) else eval_expr fuel' st0 h1 b
            | _ -> Stuck))
       | IfExp (c, a, b) ->
-        bind (eval_expr fuel' st h c) (fun pat ->
+        bind (eval_expr fuel' st0 h c) (fun pat ->
           let (vc, h1) = pat in
           (match vc with
            | VBool b0 ->
-             if b0 then eval_expr fuel' st h1 a else eval_expr fuel' st h1 b
+             if b0 then eval_expr fuel' st0 h1 a else eval_expr fuel' st0 h1 b
            | _ -> Stuck))
       | Call (f0, args) ->
         (match f0 with
          | Func f ->
-           bind (eval_args fuel' st h args) (fun pat ->
+           bind (eval_args fuel' st0 h args) (fun pat ->
              let (vs, h1) = pat in call0 fuel' f vs h1)
          | Ctor (c, s) ->
-           bind (eval_args fuel' st h args) (fun pat ->
+           bind (eval_args fuel' st0 h args) (fun pat ->
              let (vs, h1) = pat in
              (match nth_error p.classes c with
               | Some k ->
@@ -35421,7 +35421,7 @@ let call p opq =
                 else Stuck
               | None -> Stuck))
          | Virt (tbl, _) ->
-           bind (eval_args fuel' st h args) (fun pat ->
+           bind (eval_args fuel' st0 h args) (fun pat ->
              let (vs, h1) = pat in
              (match vs with
               | [] -> Stuck
@@ -35440,17 +35440,17 @@ let call p opq =
                     | None -> Stuck)
                  | _ -> Stuck))))
       | Field (o, _, i) ->
-        bind (eval_expr fuel' st h o) (fun pat ->
+        bind (eval_expr fuel' st0 h o) (fun pat ->
           let (vo, h1) = pat in
           bind (read_field h1 vo i) (fun v -> Ok (v, h1)))
       | IsNone (a, is_) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           (match va with
            | VNone -> Ok ((VBool is_), h1)
            | _ -> Ok ((VBool (negb is_)), h1)))
       | NotNone a ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           (match va with
            | VNone ->
@@ -35475,9 +35475,9 @@ let call p opq =
            | _ -> Stuck))
       | Str s -> Ok ((VStr s), h)
       | Concat (a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             (match va with
              | VStr x ->
@@ -35486,9 +35486,9 @@ let call p opq =
                 | _ -> Stuck)
              | _ -> Stuck)))
       | StrCompare (op0, a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             (match va with
              | VStr x ->
@@ -35497,31 +35497,31 @@ let call p opq =
                 | _ -> Stuck)
              | _ -> Stuck)))
       | Len a ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           bind (len_of h1 va) (fun n0 -> Ok ((VInt n0), h1)))
       | Format parts ->
-        bind (eval_args fuel' st h parts) (fun pat ->
+        bind (eval_args fuel' st0 h parts) (fun pat ->
           let (vs, h1) = pat in
           (match texts vs with
            | Some ss -> Ok ((VStr (concat ss)), h1)
            | None -> Stuck))
       | ListLit (t0, es) ->
-        bind (eval_args fuel' st h es) (fun pat ->
+        bind (eval_args fuel' st0 h es) (fun pat ->
           let (vs, h1) = pat in
           Ok ((VRef (olen h1)), (alloc h1 ((OList t0), vs) None)))
       | Index (a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             (match vb with
              | VInt n0 -> bind (list_get h2 va n0) (fun v -> Ok (v, h2))
              | _ -> Stuck)))
       | Append (a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             bind (list_append h2 va vb) (fun h3 -> Ok (VNone, h3))))
       | Global g ->
@@ -35536,7 +35536,7 @@ let call p opq =
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ 0))))))))))))))))))))), h))
       | X (op0, args) ->
-        bind (eval_args fuel' st h args) (fun pat ->
+        bind (eval_args fuel' st0 h args) (fun pat ->
           let (vs, h1) = pat in
           (match op0 with
            | XFloat f -> Ok ((VFloat f), h1)
@@ -35953,51 +35953,51 @@ let call p opq =
              Ok (new_obj h1 ((OExc b), ((VTuple vs) :: (VNone :: []))))
            | XOpaque (t0, _, rs0, bs) -> opq t0 rs0 bs vs h1)))
       fuel
-  and eval_args fuel st h es =
+  and eval_args fuel st0 h es =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
       (fun _ -> Timeout)
       (fun fuel' ->
       match es with
       | [] -> Ok ([], h)
       | e :: es' ->
-        bind (eval_expr fuel' st h e) (fun pat ->
+        bind (eval_expr fuel' st0 h e) (fun pat ->
           let (v, h1) = pat in
-          bind (eval_args fuel' st h1 es') (fun pat0 ->
+          bind (eval_args fuel' st0 h1 es') (fun pat0 ->
             let (vs, h2) = pat0 in Ok ((v :: vs), h2))))
       fuel
-  and exec_stmt fuel st h s =
+  and exec_stmt fuel st0 h s =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
       (fun _ -> Timeout)
       (fun fuel' ->
       match s with
       | Assign (x, e) ->
-        bind_s st (eval_expr fuel' st h e) (fun pat ->
-          let (v, h1) = pat in Ok (RNormal ((update st x v), h1)))
+        bind_s st0 (eval_expr fuel' st0 h e) (fun pat ->
+          let (v, h1) = pat in Ok (RNormal ((update st0 x v), h1)))
       | SetField (o, _, i, e) ->
-        bind_s st (eval_expr fuel' st h o) (fun pat ->
+        bind_s st0 (eval_expr fuel' st0 h o) (fun pat ->
           let (vo, h1) = pat in
-          bind_s st (eval_expr fuel' st h1 e) (fun pat0 ->
+          bind_s st0 (eval_expr fuel' st0 h1 e) (fun pat0 ->
             let (v, h2) = pat0 in
-            bind (write_field h2 vo i v) (fun h3 -> Ok (RNormal (st, h3)))))
+            bind (write_field h2 vo i v) (fun h3 -> Ok (RNormal (st0, h3)))))
       | ExprStmt e ->
-        bind_s st (eval_expr fuel' st h e) (fun pat ->
-          let (_, h1) = pat in Ok (RNormal (st, h1)))
+        bind_s st0 (eval_expr fuel' st0 h e) (fun pat ->
+          let (_, h1) = pat in Ok (RNormal (st0, h1)))
       | If (c, s1, s2) ->
-        bind_s st (eval_expr fuel' st h c) (fun pat ->
+        bind_s st0 (eval_expr fuel' st0 h c) (fun pat ->
           let (vc, h1) = pat in
           (match vc with
            | VBool b ->
              if b
-             then exec_stmts fuel' st h1 s1
-             else exec_stmts fuel' st h1 s2
+             then exec_stmts fuel' st0 h1 s1
+             else exec_stmts fuel' st0 h1 s2
            | _ -> Stuck))
       | While (c, body) ->
-        bind_s st (eval_expr fuel' st h c) (fun pat ->
+        bind_s st0 (eval_expr fuel' st0 h c) (fun pat ->
           let (vc, h1) = pat in
           (match vc with
            | VBool b ->
              if b
-             then bind (exec_stmts fuel' st h1 body) (fun r ->
+             then bind (exec_stmts fuel' st0 h1 body) (fun r ->
                     match r with
                     | RNormal (st', h') ->
                       exec_stmt fuel' st' h' (While (c, body))
@@ -36005,18 +36005,18 @@ let call p opq =
                     | RContinue (st', h') ->
                       exec_stmt fuel' st' h' (While (c, body))
                     | x -> Ok x)
-             else Ok (RNormal (st, h1))
+             else Ok (RNormal (st0, h1))
            | _ -> Stuck))
-      | ForRange (x, a, b, step1, body) ->
-        bind_s st (eval_expr fuel' st h a) (fun pat ->
+      | ForRange (x, a, b, step2, body) ->
+        bind_s st0 (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind_s st (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind_s st0 (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             (match va with
              | VInt i ->
                (match vb with
                 | VInt j ->
-                  if Z.eqb step1 Big_int_Z.zero_big_int
+                  if Z.eqb step2 Big_int_Z.zero_big_int
                   then Ok (RRaise ((XB (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -36035,42 +36035,42 @@ let call p opq =
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ
                          0)))))))))))))))))))))))))))))))))))))))))))))))))),
-                         st, h2))
-                  else if if Z.ltb Big_int_Z.zero_big_int step1
+                         st0, h2))
+                  else if if Z.ltb Big_int_Z.zero_big_int step2
                           then Z.ltb i j
                           else Z.ltb j i
                        then bind
-                              (exec_stmts fuel' (update st x (VInt i)) h2
+                              (exec_stmts fuel' (update st0 x (VInt i)) h2
                                 body)
                               (fun r ->
                               match r with
                               | RNormal (st', h') ->
                                 exec_stmt fuel' st' h' (ForRange (x, (Int
-                                  (Z.add i step1)), (Int j), step1, body))
+                                  (Z.add i step2)), (Int j), step2, body))
                               | RBreak (st', h') -> Ok (RNormal (st', h'))
                               | RContinue (st', h') ->
                                 exec_stmt fuel' st' h' (ForRange (x, (Int
-                                  (Z.add i step1)), (Int j), step1, body))
+                                  (Z.add i step2)), (Int j), step2, body))
                               | x0 -> Ok x0)
-                       else Ok (RNormal (st, h2))
+                       else Ok (RNormal (st0, h2))
                 | _ -> Stuck)
              | _ -> Stuck)))
       | SetIndex (a, b, e) ->
-        bind_s st (eval_expr fuel' st h e) (fun pat ->
+        bind_s st0 (eval_expr fuel' st0 h e) (fun pat ->
           let (v, h1) = pat in
-          bind_s st (eval_expr fuel' st h1 a) (fun pat0 ->
+          bind_s st0 (eval_expr fuel' st0 h1 a) (fun pat0 ->
             let (va, h2) = pat0 in
-            bind_s st (eval_expr fuel' st h2 b) (fun pat1 ->
+            bind_s st0 (eval_expr fuel' st0 h2 b) (fun pat1 ->
               let (vb, h3) = pat1 in
               (match vb with
                | VInt n0 ->
-                 bind_s st (list_set h3 va n0 v) (fun h4 -> Ok (RNormal (st,
-                   h4)))
+                 bind_s st0 (list_set h3 va n0 v) (fun h4 -> Ok (RNormal
+                   (st0, h4)))
                | _ -> Stuck))))
       | ListLoop (x, tmp, k, body) ->
-        (match sget st tmp with
+        (match sget st0 tmp with
          | Some vl ->
-           (match sget st k with
+           (match sget st0 k with
             | Some v ->
               (match v with
                | VInt n0 ->
@@ -36079,7 +36079,7 @@ let call p opq =
                     bind
                       (exec_stmts fuel'
                         (update
-                          (update st k (VInt
+                          (update st0 k (VInt
                             (Z.add n0 Big_int_Z.unit_big_int)))
                           x v0)
                         h body)
@@ -36091,7 +36091,7 @@ let call p opq =
                       | RContinue (st', h') ->
                         exec_stmt fuel' st' h' (ListLoop (x, tmp, k, body))
                       | x0 -> Ok x0)
-                  | None -> Ok (RNormal (st, h)))
+                  | None -> Ok (RNormal (st0, h)))
                | _ -> Stuck)
             | None ->
               Ok (RRaise ((XB (Stdlib.Int.succ (Stdlib.Int.succ
@@ -36101,7 +36101,7 @@ let call p opq =
                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                (Stdlib.Int.succ 0)))))))))))))))))))))), st, h)))
+                (Stdlib.Int.succ 0)))))))))))))))))))))), st0, h)))
          | None ->
            Ok (RRaise ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -36110,23 +36110,23 @@ let call p opq =
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-             0)))))))))))))))))))))), st, h)))
+             0)))))))))))))))))))))), st0, h)))
       | SetGlobal (g, e) ->
-        bind_s st (eval_expr fuel' st h e) (fun pat ->
-          let (v, h1) = pat in Ok (RNormal (st, (set_global h1 g v))))
+        bind_s st0 (eval_expr fuel' st0 h e) (fun pat ->
+          let (v, h1) = pat in Ok (RNormal (st0, (set_global h1 g v))))
       | Print args ->
-        bind_s st (eval_args fuel' st h args) (fun pat ->
-          let (vs, h1) = pat in Ok (RNormal (st, (emit h1 vs))))
+        bind_s st0 (eval_args fuel' st0 h args) (fun pat ->
+          let (vs, h1) = pat in Ok (RNormal (st0, (emit h1 vs))))
       | Return e0 ->
         (match e0 with
          | Some e ->
-           bind_s st (eval_expr fuel' st h e) (fun pat ->
-             let (v, h1) = pat in Ok (RReturn (v, st, h1)))
-         | None -> Ok (RReturn (VNone, st, h)))
-      | Raise x -> Ok (RRaise (x, st, h))
+           bind_s st0 (eval_expr fuel' st0 h e) (fun pat ->
+             let (v, h1) = pat in Ok (RReturn (v, st0, h1)))
+         | None -> Ok (RReturn (VNone, st0, h)))
+      | Raise x -> Ok (RRaise (x, st0, h))
       | Try (body, hs, orelse, fin) ->
         bind
-          (bind (exec_stmts fuel' st h body) (fun r0 ->
+          (bind (exec_stmts fuel' st0 h body) (fun r0 ->
             match r0 with
             | RNormal (st1, h1) -> exec_stmts fuel' st1 h1 orelse
             | RRaise (x, st1, h1) ->
@@ -36140,18 +36140,18 @@ let call p opq =
             match rf with
             | RNormal (st2, h2) -> Ok (with_state r st2 h2)
             | _ -> Ok rf))
-      | Break -> Ok (RBreak (st, h))
-      | Continue -> Ok (RContinue (st, h))
-      | Pass -> Ok (RNormal (st, h)))
+      | Break -> Ok (RBreak (st0, h))
+      | Continue -> Ok (RContinue (st0, h))
+      | Pass -> Ok (RNormal (st0, h)))
       fuel
-  and exec_stmts fuel st h ss =
+  and exec_stmts fuel st0 h ss =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
       (fun _ -> Timeout)
       (fun fuel' ->
       match ss with
-      | [] -> Ok (RNormal (st, h))
+      | [] -> Ok (RNormal (st0, h))
       | s :: ss' ->
-        bind (exec_stmt fuel' st h s) (fun r ->
+        bind (exec_stmt fuel' st0 h s) (fun r ->
           match r with
           | RNormal (st', h') -> exec_stmts fuel' st' h' ss'
           | _ -> Ok r))
@@ -36562,7 +36562,7 @@ let call p opq =
     list * heap) outcome **)
 
 let show p opq =
-  let rec eval_expr fuel st h e =
+  let rec eval_expr fuel st0 h e =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
       (fun _ -> Timeout)
       (fun fuel' ->
@@ -36571,7 +36571,7 @@ let show p opq =
       | Bool b -> Ok ((VBool b), h)
       | None_ -> Ok (VNone, h)
       | Local x ->
-        (match sget st x with
+        (match sget st0 x with
          | Some v -> Ok (v, h)
          | None ->
            Exn ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -36583,9 +36583,9 @@ let show p opq =
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              0)))))))))))))))))))))), h))
       | Arith (op0, a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             (match va with
              | VInt na ->
@@ -36595,21 +36595,21 @@ let show p opq =
                 | _ -> Stuck)
              | _ -> Stuck)))
       | Neg a ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           (match va with
            | VInt n0 -> Ok ((VInt (Z.opp n0)), h1)
            | _ -> Stuck))
       | Not a ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           (match va with
            | VBool b -> Ok ((VBool (negb b)), h1)
            | _ -> Stuck))
       | Compare (op0, a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             (match va with
              | VInt na ->
@@ -36618,33 +36618,33 @@ let show p opq =
                 | _ -> Stuck)
              | _ -> Stuck)))
       | And (a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           (match va with
            | VBool b0 ->
-             if b0 then eval_expr fuel' st h1 b else Ok ((VBool false), h1)
+             if b0 then eval_expr fuel' st0 h1 b else Ok ((VBool false), h1)
            | _ -> Stuck))
       | Or (a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           (match va with
            | VBool b0 ->
-             if b0 then Ok ((VBool true), h1) else eval_expr fuel' st h1 b
+             if b0 then Ok ((VBool true), h1) else eval_expr fuel' st0 h1 b
            | _ -> Stuck))
       | IfExp (c, a, b) ->
-        bind (eval_expr fuel' st h c) (fun pat ->
+        bind (eval_expr fuel' st0 h c) (fun pat ->
           let (vc, h1) = pat in
           (match vc with
            | VBool b0 ->
-             if b0 then eval_expr fuel' st h1 a else eval_expr fuel' st h1 b
+             if b0 then eval_expr fuel' st0 h1 a else eval_expr fuel' st0 h1 b
            | _ -> Stuck))
       | Call (f0, args) ->
         (match f0 with
          | Func f ->
-           bind (eval_args fuel' st h args) (fun pat ->
+           bind (eval_args fuel' st0 h args) (fun pat ->
              let (vs, h1) = pat in call0 fuel' f vs h1)
          | Ctor (c, s) ->
-           bind (eval_args fuel' st h args) (fun pat ->
+           bind (eval_args fuel' st0 h args) (fun pat ->
              let (vs, h1) = pat in
              (match nth_error p.classes c with
               | Some k ->
@@ -36654,7 +36654,7 @@ let show p opq =
                 else Stuck
               | None -> Stuck))
          | Virt (tbl, _) ->
-           bind (eval_args fuel' st h args) (fun pat ->
+           bind (eval_args fuel' st0 h args) (fun pat ->
              let (vs, h1) = pat in
              (match vs with
               | [] -> Stuck
@@ -36673,17 +36673,17 @@ let show p opq =
                     | None -> Stuck)
                  | _ -> Stuck))))
       | Field (o, _, i) ->
-        bind (eval_expr fuel' st h o) (fun pat ->
+        bind (eval_expr fuel' st0 h o) (fun pat ->
           let (vo, h1) = pat in
           bind (read_field h1 vo i) (fun v -> Ok (v, h1)))
       | IsNone (a, is_) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           (match va with
            | VNone -> Ok ((VBool is_), h1)
            | _ -> Ok ((VBool (negb is_)), h1)))
       | NotNone a ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           (match va with
            | VNone ->
@@ -36708,9 +36708,9 @@ let show p opq =
            | _ -> Stuck))
       | Str s -> Ok ((VStr s), h)
       | Concat (a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             (match va with
              | VStr x ->
@@ -36719,9 +36719,9 @@ let show p opq =
                 | _ -> Stuck)
              | _ -> Stuck)))
       | StrCompare (op0, a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             (match va with
              | VStr x ->
@@ -36730,31 +36730,31 @@ let show p opq =
                 | _ -> Stuck)
              | _ -> Stuck)))
       | Len a ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
           bind (len_of h1 va) (fun n0 -> Ok ((VInt n0), h1)))
       | Format parts ->
-        bind (eval_args fuel' st h parts) (fun pat ->
+        bind (eval_args fuel' st0 h parts) (fun pat ->
           let (vs, h1) = pat in
           (match texts vs with
            | Some ss -> Ok ((VStr (concat ss)), h1)
            | None -> Stuck))
       | ListLit (t0, es) ->
-        bind (eval_args fuel' st h es) (fun pat ->
+        bind (eval_args fuel' st0 h es) (fun pat ->
           let (vs, h1) = pat in
           Ok ((VRef (olen h1)), (alloc h1 ((OList t0), vs) None)))
       | Index (a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             (match vb with
              | VInt n0 -> bind (list_get h2 va n0) (fun v -> Ok (v, h2))
              | _ -> Stuck)))
       | Append (a, b) ->
-        bind (eval_expr fuel' st h a) (fun pat ->
+        bind (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             bind (list_append h2 va vb) (fun h3 -> Ok (VNone, h3))))
       | Global g ->
@@ -36769,7 +36769,7 @@ let show p opq =
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ 0))))))))))))))))))))), h))
       | X (op0, args) ->
-        bind (eval_args fuel' st h args) (fun pat ->
+        bind (eval_args fuel' st0 h args) (fun pat ->
           let (vs, h1) = pat in
           (match op0 with
            | XFloat f -> Ok ((VFloat f), h1)
@@ -37186,51 +37186,51 @@ let show p opq =
              Ok (new_obj h1 ((OExc b), ((VTuple vs) :: (VNone :: []))))
            | XOpaque (t0, _, rs0, bs) -> opq t0 rs0 bs vs h1)))
       fuel
-  and eval_args fuel st h es =
+  and eval_args fuel st0 h es =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
       (fun _ -> Timeout)
       (fun fuel' ->
       match es with
       | [] -> Ok ([], h)
       | e :: es' ->
-        bind (eval_expr fuel' st h e) (fun pat ->
+        bind (eval_expr fuel' st0 h e) (fun pat ->
           let (v, h1) = pat in
-          bind (eval_args fuel' st h1 es') (fun pat0 ->
+          bind (eval_args fuel' st0 h1 es') (fun pat0 ->
             let (vs, h2) = pat0 in Ok ((v :: vs), h2))))
       fuel
-  and exec_stmt fuel st h s =
+  and exec_stmt fuel st0 h s =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
       (fun _ -> Timeout)
       (fun fuel' ->
       match s with
       | Assign (x, e) ->
-        bind_s st (eval_expr fuel' st h e) (fun pat ->
-          let (v, h1) = pat in Ok (RNormal ((update st x v), h1)))
+        bind_s st0 (eval_expr fuel' st0 h e) (fun pat ->
+          let (v, h1) = pat in Ok (RNormal ((update st0 x v), h1)))
       | SetField (o, _, i, e) ->
-        bind_s st (eval_expr fuel' st h o) (fun pat ->
+        bind_s st0 (eval_expr fuel' st0 h o) (fun pat ->
           let (vo, h1) = pat in
-          bind_s st (eval_expr fuel' st h1 e) (fun pat0 ->
+          bind_s st0 (eval_expr fuel' st0 h1 e) (fun pat0 ->
             let (v, h2) = pat0 in
-            bind (write_field h2 vo i v) (fun h3 -> Ok (RNormal (st, h3)))))
+            bind (write_field h2 vo i v) (fun h3 -> Ok (RNormal (st0, h3)))))
       | ExprStmt e ->
-        bind_s st (eval_expr fuel' st h e) (fun pat ->
-          let (_, h1) = pat in Ok (RNormal (st, h1)))
+        bind_s st0 (eval_expr fuel' st0 h e) (fun pat ->
+          let (_, h1) = pat in Ok (RNormal (st0, h1)))
       | If (c, s1, s2) ->
-        bind_s st (eval_expr fuel' st h c) (fun pat ->
+        bind_s st0 (eval_expr fuel' st0 h c) (fun pat ->
           let (vc, h1) = pat in
           (match vc with
            | VBool b ->
              if b
-             then exec_stmts fuel' st h1 s1
-             else exec_stmts fuel' st h1 s2
+             then exec_stmts fuel' st0 h1 s1
+             else exec_stmts fuel' st0 h1 s2
            | _ -> Stuck))
       | While (c, body) ->
-        bind_s st (eval_expr fuel' st h c) (fun pat ->
+        bind_s st0 (eval_expr fuel' st0 h c) (fun pat ->
           let (vc, h1) = pat in
           (match vc with
            | VBool b ->
              if b
-             then bind (exec_stmts fuel' st h1 body) (fun r ->
+             then bind (exec_stmts fuel' st0 h1 body) (fun r ->
                     match r with
                     | RNormal (st', h') ->
                       exec_stmt fuel' st' h' (While (c, body))
@@ -37238,18 +37238,18 @@ let show p opq =
                     | RContinue (st', h') ->
                       exec_stmt fuel' st' h' (While (c, body))
                     | x -> Ok x)
-             else Ok (RNormal (st, h1))
+             else Ok (RNormal (st0, h1))
            | _ -> Stuck))
-      | ForRange (x, a, b, step1, body) ->
-        bind_s st (eval_expr fuel' st h a) (fun pat ->
+      | ForRange (x, a, b, step2, body) ->
+        bind_s st0 (eval_expr fuel' st0 h a) (fun pat ->
           let (va, h1) = pat in
-          bind_s st (eval_expr fuel' st h1 b) (fun pat0 ->
+          bind_s st0 (eval_expr fuel' st0 h1 b) (fun pat0 ->
             let (vb, h2) = pat0 in
             (match va with
              | VInt i ->
                (match vb with
                 | VInt j ->
-                  if Z.eqb step1 Big_int_Z.zero_big_int
+                  if Z.eqb step2 Big_int_Z.zero_big_int
                   then Ok (RRaise ((XB (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -37268,42 +37268,42 @@ let show p opq =
                          (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                          (Stdlib.Int.succ (Stdlib.Int.succ
                          0)))))))))))))))))))))))))))))))))))))))))))))))))),
-                         st, h2))
-                  else if if Z.ltb Big_int_Z.zero_big_int step1
+                         st0, h2))
+                  else if if Z.ltb Big_int_Z.zero_big_int step2
                           then Z.ltb i j
                           else Z.ltb j i
                        then bind
-                              (exec_stmts fuel' (update st x (VInt i)) h2
+                              (exec_stmts fuel' (update st0 x (VInt i)) h2
                                 body)
                               (fun r ->
                               match r with
                               | RNormal (st', h') ->
                                 exec_stmt fuel' st' h' (ForRange (x, (Int
-                                  (Z.add i step1)), (Int j), step1, body))
+                                  (Z.add i step2)), (Int j), step2, body))
                               | RBreak (st', h') -> Ok (RNormal (st', h'))
                               | RContinue (st', h') ->
                                 exec_stmt fuel' st' h' (ForRange (x, (Int
-                                  (Z.add i step1)), (Int j), step1, body))
+                                  (Z.add i step2)), (Int j), step2, body))
                               | x0 -> Ok x0)
-                       else Ok (RNormal (st, h2))
+                       else Ok (RNormal (st0, h2))
                 | _ -> Stuck)
              | _ -> Stuck)))
       | SetIndex (a, b, e) ->
-        bind_s st (eval_expr fuel' st h e) (fun pat ->
+        bind_s st0 (eval_expr fuel' st0 h e) (fun pat ->
           let (v, h1) = pat in
-          bind_s st (eval_expr fuel' st h1 a) (fun pat0 ->
+          bind_s st0 (eval_expr fuel' st0 h1 a) (fun pat0 ->
             let (va, h2) = pat0 in
-            bind_s st (eval_expr fuel' st h2 b) (fun pat1 ->
+            bind_s st0 (eval_expr fuel' st0 h2 b) (fun pat1 ->
               let (vb, h3) = pat1 in
               (match vb with
                | VInt n0 ->
-                 bind_s st (list_set h3 va n0 v) (fun h4 -> Ok (RNormal (st,
-                   h4)))
+                 bind_s st0 (list_set h3 va n0 v) (fun h4 -> Ok (RNormal
+                   (st0, h4)))
                | _ -> Stuck))))
       | ListLoop (x, tmp, k, body) ->
-        (match sget st tmp with
+        (match sget st0 tmp with
          | Some vl ->
-           (match sget st k with
+           (match sget st0 k with
             | Some v ->
               (match v with
                | VInt n0 ->
@@ -37312,7 +37312,7 @@ let show p opq =
                     bind
                       (exec_stmts fuel'
                         (update
-                          (update st k (VInt
+                          (update st0 k (VInt
                             (Z.add n0 Big_int_Z.unit_big_int)))
                           x v0)
                         h body)
@@ -37324,7 +37324,7 @@ let show p opq =
                       | RContinue (st', h') ->
                         exec_stmt fuel' st' h' (ListLoop (x, tmp, k, body))
                       | x0 -> Ok x0)
-                  | None -> Ok (RNormal (st, h)))
+                  | None -> Ok (RNormal (st0, h)))
                | _ -> Stuck)
             | None ->
               Ok (RRaise ((XB (Stdlib.Int.succ (Stdlib.Int.succ
@@ -37334,7 +37334,7 @@ let show p opq =
                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-                (Stdlib.Int.succ 0)))))))))))))))))))))), st, h)))
+                (Stdlib.Int.succ 0)))))))))))))))))))))), st0, h)))
          | None ->
            Ok (RRaise ((XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -37343,23 +37343,23 @@ let show p opq =
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
              (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
-             0)))))))))))))))))))))), st, h)))
+             0)))))))))))))))))))))), st0, h)))
       | SetGlobal (g, e) ->
-        bind_s st (eval_expr fuel' st h e) (fun pat ->
-          let (v, h1) = pat in Ok (RNormal (st, (set_global h1 g v))))
+        bind_s st0 (eval_expr fuel' st0 h e) (fun pat ->
+          let (v, h1) = pat in Ok (RNormal (st0, (set_global h1 g v))))
       | Print args ->
-        bind_s st (eval_args fuel' st h args) (fun pat ->
-          let (vs, h1) = pat in Ok (RNormal (st, (emit h1 vs))))
+        bind_s st0 (eval_args fuel' st0 h args) (fun pat ->
+          let (vs, h1) = pat in Ok (RNormal (st0, (emit h1 vs))))
       | Return e0 ->
         (match e0 with
          | Some e ->
-           bind_s st (eval_expr fuel' st h e) (fun pat ->
-             let (v, h1) = pat in Ok (RReturn (v, st, h1)))
-         | None -> Ok (RReturn (VNone, st, h)))
-      | Raise x -> Ok (RRaise (x, st, h))
+           bind_s st0 (eval_expr fuel' st0 h e) (fun pat ->
+             let (v, h1) = pat in Ok (RReturn (v, st0, h1)))
+         | None -> Ok (RReturn (VNone, st0, h)))
+      | Raise x -> Ok (RRaise (x, st0, h))
       | Try (body, hs, orelse, fin) ->
         bind
-          (bind (exec_stmts fuel' st h body) (fun r0 ->
+          (bind (exec_stmts fuel' st0 h body) (fun r0 ->
             match r0 with
             | RNormal (st1, h1) -> exec_stmts fuel' st1 h1 orelse
             | RRaise (x, st1, h1) ->
@@ -37373,18 +37373,18 @@ let show p opq =
             match rf with
             | RNormal (st2, h2) -> Ok (with_state r st2 h2)
             | _ -> Ok rf))
-      | Break -> Ok (RBreak (st, h))
-      | Continue -> Ok (RContinue (st, h))
-      | Pass -> Ok (RNormal (st, h)))
+      | Break -> Ok (RBreak (st0, h))
+      | Continue -> Ok (RContinue (st0, h))
+      | Pass -> Ok (RNormal (st0, h)))
       fuel
-  and exec_stmts fuel st h ss =
+  and exec_stmts fuel st0 h ss =
     (fun fO fS n -> if n=0 then fO () else fS (n-1))
       (fun _ -> Timeout)
       (fun fuel' ->
       match ss with
-      | [] -> Ok (RNormal (st, h))
+      | [] -> Ok (RNormal (st0, h))
       | s :: ss' ->
-        bind (exec_stmt fuel' st h s) (fun r ->
+        bind (exec_stmt fuel' st0 h s) (fun r ->
           match r with
           | RNormal (st', h') -> exec_stmts fuel' st' h' ss'
           | _ -> Ok r))
@@ -38728,12 +38728,12 @@ let join_narrow n1 a1 n2 a2 =
        then n1
        else let d1 = dead n1 in
             let d2 = dead n2 in
-            let both = fun f ->
+            let both0 = fun f ->
               (&&) ((||) (holds n1 f) d1) ((||) (holds n2 f) d2)
             in
-            app (filter both n1)
-              (app (filter (fun f -> (&&) (both f) (negb (fmem f n1))) n2)
-                (filter both
+            app (filter both0 n1)
+              (app (filter (fun f -> (&&) (both0 f) (negb (fmem f n1))) n2)
+                (filter both0
                   (flat_map (fun f ->
                     match f with
                     | FIs (x, _) ->
@@ -38958,9 +38958,9 @@ let rec check_stmt cl sg locals0 ret lp n0 s =
          | Some rs0 ->
            (match go lp nb orelse with
             | Some p0 ->
-              let (no, ao) = p0 in
-              let nj = join_all ((no, ao) :: rs0) in
-              if (&&) ((||) ao (incl_b nj no)) (handlers_ok nj rs0)
+              let (no0, ao) = p0 in
+              let nj = join_all ((no0, ao) :: rs0) in
+              if (&&) ((||) ao (incl_b nj no0)) (handlers_ok nj rs0)
               then (match go lp nj fin with
                     | Some p1 ->
                       let (nf, af) = p1 in
@@ -39317,12 +39317,12 @@ let rs t0 =
      | While (c, body) ->
        ((if is_true c then bk a body else Some a),
          (app (er t0 a c) (snd (go a body))))
-     | ForRange (x, a0, b, step1, body) ->
+     | ForRange (x, a0, b, step2, body) ->
        ((Some a),
          (app (er t0 a a0)
            (app (er t0 a b)
              (app
-               (if Z.eqb step1 Big_int_Z.zero_big_int
+               (if Z.eqb step2 Big_int_Z.zero_big_int
                 then (XB (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                        (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
@@ -39747,59 +39747,59 @@ type op =
 
 (** val claimed : int list option list -> int -> bool **)
 
-let claimed claim f =
-  match nth f claim None with
+let claimed claim0 f =
+  match nth f claim0 None with
   | Some _ -> true
   | None -> false
 
 (** val eff_e : (op -> bool) -> int list option list -> expr -> bool **)
 
-let rec eff_e allow claim = function
-| Arith (_, a, b) -> (&&) (eff_e allow claim a) (eff_e allow claim b)
-| Neg a -> eff_e allow claim a
-| Not a -> eff_e allow claim a
-| Compare (_, a, b) -> (&&) (eff_e allow claim a) (eff_e allow claim b)
-| And (a, b) -> (&&) (eff_e allow claim a) (eff_e allow claim b)
-| Or (a, b) -> (&&) (eff_e allow claim a) (eff_e allow claim b)
+let rec eff_e allow claim0 = function
+| Arith (_, a, b) -> (&&) (eff_e allow claim0 a) (eff_e allow claim0 b)
+| Neg a -> eff_e allow claim0 a
+| Not a -> eff_e allow claim0 a
+| Compare (_, a, b) -> (&&) (eff_e allow claim0 a) (eff_e allow claim0 b)
+| And (a, b) -> (&&) (eff_e allow claim0 a) (eff_e allow claim0 b)
+| Or (a, b) -> (&&) (eff_e allow claim0 a) (eff_e allow claim0 b)
 | IfExp (c, a, b) ->
-  (&&) ((&&) (eff_e allow claim c) (eff_e allow claim a))
-    (eff_e allow claim b)
+  (&&) ((&&) (eff_e allow claim0 c) (eff_e allow claim0 a))
+    (eff_e allow claim0 b)
 | Call (f0, args) ->
   (match f0 with
-   | Func f -> (&&) (forallb (eff_e allow claim) args) (claimed claim f)
-   | Ctor (_, s) -> (&&) (forallb (eff_e allow claim) args) (allow (OMake s))
+   | Func f -> (&&) (forallb (eff_e allow claim0) args) (claimed claim0 f)
+   | Ctor (_, s) -> (&&) (forallb (eff_e allow claim0) args) (allow (OMake s))
    | Virt (tbl, _) ->
-     (&&) (forallb (eff_e allow claim) args)
-       (forallb (fun pr -> claimed claim (snd pr)) tbl))
-| Field (a, _, _) -> eff_e allow claim a
-| IsNone (a, _) -> eff_e allow claim a
-| NotNone a -> eff_e allow claim a
+     (&&) (forallb (eff_e allow claim0) args)
+       (forallb (fun pr -> claimed claim0 (snd pr)) tbl))
+| Field (a, _, _) -> eff_e allow claim0 a
+| IsNone (a, _) -> eff_e allow claim0 a
+| NotNone a -> eff_e allow claim0 a
 | Concat (a, b) ->
-  (&&) ((&&) (eff_e allow claim a) (eff_e allow claim b)) (allow OText)
-| StrCompare (_, a, b) -> (&&) (eff_e allow claim a) (eff_e allow claim b)
-| Len a -> eff_e allow claim a
-| Format args -> (&&) (forallb (eff_e allow claim) args) (allow OText)
+  (&&) ((&&) (eff_e allow claim0 a) (eff_e allow claim0 b)) (allow OText)
+| StrCompare (_, a, b) -> (&&) (eff_e allow claim0 a) (eff_e allow claim0 b)
+| Len a -> eff_e allow claim0 a
+| Format args -> (&&) (forallb (eff_e allow claim0) args) (allow OText)
 | ListLit (_, args) ->
-  (&&) (forallb (eff_e allow claim) args) (allow OCollection)
-| Index (a, b) -> (&&) (eff_e allow claim a) (eff_e allow claim b)
+  (&&) (forallb (eff_e allow claim0) args) (allow OCollection)
+| Index (a, b) -> (&&) (eff_e allow claim0 a) (eff_e allow claim0 b)
 | Append (a, b) ->
-  (&&) ((&&) (eff_e allow claim a) (eff_e allow claim b)) (allow OWrite)
+  (&&) ((&&) (eff_e allow claim0 a) (eff_e allow claim0 b)) (allow OWrite)
 | X (op0, args) ->
   (match op0 with
-   | XFloat _ -> forallb (eff_e allow claim) args
-   | XTuple -> forallb (eff_e allow claim) args
-   | XTupleGet _ -> forallb (eff_e allow claim) args
-   | XIsKind _ -> forallb (eff_e allow claim) args
-   | XAnyGet _ -> forallb (eff_e allow claim) args
+   | XFloat _ -> forallb (eff_e allow claim0) args
+   | XTuple -> forallb (eff_e allow claim0) args
+   | XTupleGet _ -> forallb (eff_e allow claim0) args
+   | XIsKind _ -> forallb (eff_e allow claim0) args
+   | XAnyGet _ -> forallb (eff_e allow claim0) args
    | XDictNew (_, _) ->
-     (&&) (forallb (eff_e allow claim) args) (allow OCollection)
-   | XDictGet -> forallb (eff_e allow claim) args
-   | XDictSet -> (&&) (forallb (eff_e allow claim) args) (allow OWrite)
-   | XDictHas -> forallb (eff_e allow claim) args
-   | XDictLen -> forallb (eff_e allow claim) args
-   | XDictKeys -> (&&) (forallb (eff_e allow claim) args) (allow OCollection)
+     (&&) (forallb (eff_e allow claim0) args) (allow OCollection)
+   | XDictGet -> forallb (eff_e allow claim0) args
+   | XDictSet -> (&&) (forallb (eff_e allow claim0) args) (allow OWrite)
+   | XDictHas -> forallb (eff_e allow claim0) args
+   | XDictLen -> forallb (eff_e allow claim0) args
+   | XDictKeys -> (&&) (forallb (eff_e allow claim0) args) (allow OCollection)
    | XOpaque (_, _, rs0, bs) ->
-     (&&) (forallb (eff_e allow claim) args) (allow (OOther (rs0, bs)))
+     (&&) (forallb (eff_e allow claim0) args) (allow (OOther (rs0, bs)))
    | _ -> false)
 | _ -> true
 
@@ -39814,48 +39814,48 @@ let makes_new = function
 (** val eff_s :
     (op -> bool) -> int list option list -> int list -> stmt -> bool **)
 
-let rec eff_s allow claim fr0 = function
+let rec eff_s allow claim0 fr0 = function
 | Assign (x, e) ->
-  (&&) (eff_e allow claim e)
+  (&&) (eff_e allow claim0 e)
     ((||) (negb (mem x fr0)) ((&&) (makes_new e) (allow OFresh)))
 | SetField (o, _, _, e) ->
-  (&&) ((&&) (eff_e allow claim o) (eff_e allow claim e))
+  (&&) ((&&) (eff_e allow claim0 o) (eff_e allow claim0 e))
     ((||) (allow OWrite)
       (match o with
        | Local x -> (&&) (mem x fr0) (allow OFresh)
        | _ -> false))
-| ExprStmt e -> eff_e allow claim e
+| ExprStmt e -> eff_e allow claim0 e
 | If (c, s1, s2) ->
-  (&&) ((&&) (eff_e allow claim c) (forallb (eff_s allow claim fr0) s1))
-    (forallb (eff_s allow claim fr0) s2)
+  (&&) ((&&) (eff_e allow claim0 c) (forallb (eff_s allow claim0 fr0) s1))
+    (forallb (eff_s allow claim0 fr0) s2)
 | While (c, body) ->
-  (&&) (eff_e allow claim c) (forallb (eff_s allow claim fr0) body)
+  (&&) (eff_e allow claim0 c) (forallb (eff_s allow claim0 fr0) body)
 | ForRange (x, a, b, _, body) ->
   (&&)
-    ((&&) ((&&) (eff_e allow claim a) (eff_e allow claim b))
-      (forallb (eff_s allow claim fr0) body))
+    ((&&) ((&&) (eff_e allow claim0 a) (eff_e allow claim0 b))
+      (forallb (eff_s allow claim0 fr0) body))
     (negb (mem x fr0))
 | SetIndex (a, b, e) ->
   (&&)
-    ((&&) ((&&) (eff_e allow claim a) (eff_e allow claim b))
-      (eff_e allow claim e))
+    ((&&) ((&&) (eff_e allow claim0 a) (eff_e allow claim0 b))
+      (eff_e allow claim0 e))
     (allow OWrite)
 | ListLoop (x, _, k, body) ->
-  (&&) ((&&) (forallb (eff_s allow claim fr0) body) (negb (mem x fr0)))
+  (&&) ((&&) (forallb (eff_s allow claim0 fr0) body) (negb (mem x fr0)))
     (negb (mem k fr0))
 | SetGlobal (_, _) -> false
-| Print args -> (&&) (forallb (eff_e allow claim) args) (allow OPrint)
+| Print args -> (&&) (forallb (eff_e allow claim0) args) (allow OPrint)
 | Return e0 -> (match e0 with
-                | Some e -> eff_e allow claim e
+                | Some e -> eff_e allow claim0 e
                 | None -> true)
 | Try (body, hs, orelse, fin) ->
   (&&)
     ((&&)
       ((&&)
-        ((&&) (forallb (eff_s allow claim fr0) body)
-          (forallb (fun hd0 -> forallb (eff_s allow claim fr0) (snd hd0)) hs))
-        (forallb (eff_s allow claim fr0) orelse))
-      (forallb (eff_s allow claim fr0) fin))
+        ((&&) (forallb (eff_s allow claim0 fr0) body)
+          (forallb (fun hd0 -> forallb (eff_s allow claim0 fr0) (snd hd0)) hs))
+        (forallb (eff_s allow claim0 fr0) orelse))
+      (forallb (eff_s allow claim0 fr0) fin))
     (match hs with
      | [] -> true
      | _ :: _ -> allow OCatch)
@@ -39865,7 +39865,7 @@ let rec eff_s allow claim fr0 = function
     (op -> bool) -> int list option list -> int list option list -> func list
     -> bool **)
 
-let rec effs_ok allow claim cs fs =
+let rec effs_ok allow claim0 cs fs =
   match cs with
   | [] -> true
   | c :: cs' ->
@@ -39876,15 +39876,15 @@ let rec effs_ok allow claim cs fs =
          (match c with
           | Some fr0 ->
             (&&) (forallb (fun x -> (<=) (length fn.fparams) x) fr0)
-              (forallb (eff_s allow claim fr0) fn.fbody)
+              (forallb (eff_s allow claim0 fr0) fn.fbody)
           | None -> true)
-         (effs_ok allow claim cs' fs'))
+         (effs_ok allow claim0 cs' fs'))
 
 (** val effects_ok :
     program -> (op -> bool) -> int list option list -> bool **)
 
-let effects_ok p allow claim =
-  effs_ok allow claim claim p.funcs
+let effects_ok p allow claim0 =
+  effs_ok allow claim0 claim0 p.funcs
 
 (** val allow_pure : bool -> op -> bool **)
 
@@ -39897,8 +39897,8 @@ let allow_pure calm = function
 
 (** val pure_ok : program -> bool -> int list option list -> bool **)
 
-let pure_ok p calm claim =
-  effects_ok p (allow_pure calm) claim
+let pure_ok p calm claim0 =
+  effects_ok p (allow_pure calm) claim0
 
 (** val allow_ordered : bool -> op -> bool **)
 
@@ -39908,8 +39908,8 @@ let allow_ordered calm o = match o with
 
 (** val ordered_ok : program -> bool -> int list option list -> bool **)
 
-let ordered_ok p calm claim =
-  effects_ok p (allow_ordered calm) claim
+let ordered_ok p calm claim0 =
+  effects_ok p (allow_ordered calm) claim0
 
 (** val allow_noalloc : bool -> int list -> op -> bool **)
 
@@ -39924,8 +39924,8 @@ let allow_noalloc calm fS = function
 (** val noalloc_ok :
     program -> bool -> int list -> int list option list -> bool **)
 
-let noalloc_ok p calm fS claim =
-  effects_ok p (allow_noalloc calm fS) claim
+let noalloc_ok p calm fS claim0 =
+  effects_ok p (allow_noalloc calm fS) claim0
 
 type cmd =
 | Skip
@@ -40019,10 +40019,10 @@ let rec ana named all c s =
                     | Some s1 -> ana named all o s1
                     | None -> Some (None, None) with
               | Some p2 ->
-                let (no, ro) = p2 in
+                let (no0, ro) = p2 in
                 (match nf with
                  | Some sf ->
-                   Some ((add1 (meet0 no nh) sf),
+                   Some ((add1 (meet0 no0 nh) sf),
                      (meet0 (add1 (meet0 rb (meet0 rh ro)) sf) rf))
                  | None -> Some (None, rf))
               | None -> None)
@@ -41229,8 +41229,8 @@ let rec istmt cl rets0 parts free grows hier ret g0 n0 s =
      let (nb, ab) = p in
      let (g2, rs0) = goh g1 (loop_inv n0 body) hs in
      let (g3, p0) = go g2 nb orelse in
-     let (no, ao) = p0 in
-     let nj = join_all ((no, ao) :: rs0) in
+     let (no0, ao) = p0 in
+     let nj = join_all ((no0, ao) :: rs0) in
      let (g4, p1) = go g3 nj fin in
      let (nf, af) = p1 in
      (g4, (nf, ((||) af ((&&) ((||) ab ao) (forallb snd rs0)))))
@@ -41491,9 +41491,9 @@ let rec elab_stmt cl hier sg locals0 ret = function
 | While (c, body) ->
   While ((elab cl hier sg locals0 None c),
     (map (elab_stmt cl hier sg locals0 ret) body))
-| ForRange (x, a, b, step1, body) ->
+| ForRange (x, a, b, step2, body) ->
   ForRange (x, (elab cl hier sg locals0 None a),
-    (elab cl hier sg locals0 None b), step1,
+    (elab cl hier sg locals0 None b), step2,
     (map (elab_stmt cl hier sg locals0 ret) body))
 | SetIndex (l, i, e) ->
   let l' = elab cl hier sg locals0 None l in
@@ -41760,8 +41760,8 @@ let rec cstmt cl rets0 hier g n0 s =
      let (nb, ab) = p in
      let (e2, rs0) = goh (loop_inv n0 body) hs in
      let (e3, p0) = go nb orelse in
-     let (no, ao) = p0 in
-     let nj = join_all ((no, ao) :: rs0) in
+     let (no0, ao) = p0 in
+     let nj = join_all ((no0, ao) :: rs0) in
      let (e4, p1) = go nj fin in
      let (nf, af) = p1 in
      ((app e1 (app e2 (app e3 e4))), (nf,
@@ -41849,12 +41849,12 @@ type sig_state = (pty list * pty) list
     hierarchy -> cls list -> sig_state -> pfunc -> pty list -> pty -> event
     list * pty list **)
 
-let fn_events hier cl st pf ps r =
-  let rets0 = map snd st in
+let fn_events hier cl st0 pf ps r =
+  let rets0 = map snd st0 in
   let free = app (map (fun _ -> false) pf.pparams) (map is_hole pf.pextra) in
   let grows = app (map is_hole pf.pparams) (map is_hole pf.pextra) in
   let g0 = app ps (map opt_pty pf.pextra) in
-  (match iterate cl rets0 (map fst st) free grows hier r
+  (match iterate cl rets0 (map fst st0) free grows hier r
            (add
              (mul (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
                (Stdlib.Int.succ 0))))
@@ -41895,8 +41895,9 @@ let rec index_from i = function
     hierarchy -> cls list -> event list -> pfunc list -> sig_state ->
     sig_state **)
 
-let round hier cl given pfs st =
-  let evss = map2 (fun pf s -> fn_events hier cl st pf (fst s) (snd s)) pfs st
+let round hier cl given pfs st0 =
+  let evss =
+    map2 (fun pf s -> fn_events hier cl st0 pf (fst s) (snd s)) pfs st0
   in
   let calls = app given (concat (map fst evss)) in
   map2 (fun ipf es ->
@@ -41905,7 +41906,7 @@ let round hier cl given pfs st =
     let (evs, ps) = y in
     ((fold_calls hier i pf.pparams ps calls),
     (fold_rets hier (is_hole pf.pret) (snd s) evs))) (index_from 0 pfs)
-    (combine st evss)
+    (combine st0 evss)
 
 (** val state_eqb : sig_state -> sig_state -> bool **)
 
@@ -41920,12 +41921,12 @@ let state_eqb a b =
     hierarchy -> cls list -> event list -> pfunc list -> int -> sig_state ->
     sig_state **)
 
-let rec sig_iterate hier cl given pfs fuel st =
+let rec sig_iterate hier cl given pfs fuel st0 =
   (fun fO fS n -> if n=0 then fO () else fS (n-1))
-    (fun _ -> st)
+    (fun _ -> st0)
     (fun k ->
-    let st' = round hier cl given pfs st in
-    if state_eqb st st' then st else sig_iterate hier cl given pfs k st')
+    let st' = round hier cl given pfs st0 in
+    if state_eqb st0 st' then st0 else sig_iterate hier cl given pfs k st')
     fuel
 
 (** val fill_params : int -> ty option list -> pty list -> ty list **)
@@ -41966,7 +41967,7 @@ let holes_count pfs =
 let call_sigs hier cl given pfs =
   let st0 = map (fun pf -> ((map opt_pty pf.pparams), (opt_pty pf.pret))) pfs
   in
-  let st =
+  let st1 =
     sig_iterate hier cl given pfs
       (add
         (mul (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ 0)))
@@ -41975,7 +41976,7 @@ let call_sigs hier cl given pfs =
       st0
   in
   map2 (fun pf s -> ((fill_params 0 pf.pparams (fst s)),
-    (fill_ret pf.pret (snd s)))) pfs st
+    (fill_ret pf.pret (snd s)))) pfs st1
 
 (** val ef_of : pfunc -> sig0 -> efunc **)
 
@@ -42050,9 +42051,10 @@ let cl_known decl pcl fs =
     list -> (sig_state * fields_state) -> sig_state * fields_state **)
 
 let round_cl hier decl pcl given pfs = function
-| (st, fs) ->
+| (st0, fs) ->
   let cl = cl_known decl pcl fs in
-  let evss = map2 (fun pf s -> fn_events hier cl st pf (fst s) (snd s)) pfs st
+  let evss =
+    map2 (fun pf s -> fn_events hier cl st0 pf (fst s) (snd s)) pfs st0
   in
   let calls = app given (concat (map fst evss)) in
   ((map2 (fun ipf es ->
@@ -42061,7 +42063,7 @@ let round_cl hier decl pcl given pfs = function
      let (evs, ps) = y in
      ((fold_calls hier i pf.pparams ps calls),
      (fold_rets hier (is_hole pf.pret) (snd s) evs))) (index_from 0 pfs)
-     (combine st evss)),
+     (combine st0 evss)),
   (map2 (fun ic ps ->
     let (c, os) = ic in fold_fields hier decl c os ps calls)
     (index_from 0 pcl) fs))
@@ -43220,8 +43222,8 @@ let rec breaks = function
 
 (** val range_var : range -> range -> Big_int_Z.big_int -> range **)
 
-let range_var ra rb step1 =
-  if Z.ltb Big_int_Z.zero_big_int step1
+let range_var ra rb step2 =
+  if Z.ltb Big_int_Z.zero_big_int step2
   then make ra.lo
          (badd rb.hi (Fin0 (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)))
   else make (badd rb.lo (Fin0 Big_int_Z.unit_big_int)) ra.hi
@@ -43229,8 +43231,8 @@ let range_var ra rb step1 =
 (** val range_steps :
     range -> range -> Big_int_Z.big_int -> Big_int_Z.big_int option **)
 
-let range_steps ra rb step1 =
-  if Z.ltb Big_int_Z.zero_big_int step1
+let range_steps ra rb step2 =
+  if Z.ltb Big_int_Z.zero_big_int step2
   then let b = rb.hi in
        let b0 = ra.lo in
        (match b with
@@ -43239,7 +43241,7 @@ let range_steps ra rb step1 =
            | Fin0 l ->
              Some
                (Z.max Big_int_Z.zero_big_int
-                 (Z.opp (Z.div (Z.opp (Z.sub h l)) (Z.abs step1))))
+                 (Z.opp (Z.div (Z.opp (Z.sub h l)) (Z.abs step2))))
            | _ -> None)
         | _ -> None)
   else let b = ra.hi in
@@ -43250,7 +43252,7 @@ let range_steps ra rb step1 =
            | Fin0 l ->
              Some
                (Z.max Big_int_Z.zero_big_int
-                 (Z.opp (Z.div (Z.opp (Z.sub h l)) (Z.abs step1))))
+                 (Z.opp (Z.div (Z.opp (Z.sub h l)) (Z.abs step2))))
            | _ -> None)
         | _ -> None)
 
@@ -43318,7 +43320,7 @@ let rec walk big r f = function
         Some ((if breaks a then f0 else app f1 f0), (KLoop (None, k)))
       | None -> None)
    | None -> None)
-| SFor (v, a, b, step1, body) ->
+| SFor (v, a, b, step2, body) ->
   (match rng big r f a with
    | Some ra ->
      (match rng big r f b with
@@ -43327,8 +43329,8 @@ let rec walk big r f = function
         (match walk big r f0 body with
          | Some p ->
            let (_, k) = p in
-           Some (f0, (KLoop ((range_steps ra rb step1), (KSeq ((KDef (v,
-           (range_var ra rb step1))), k)))))
+           Some (f0, (KLoop ((range_steps ra rb step2), (KSeq ((KDef (v,
+           (range_var ra rb step2))), k)))))
          | None -> None)
       | None -> None)
    | None -> None)
@@ -43427,8 +43429,8 @@ let range_of rs0 v =
 
 (** val ranges_ok : bool -> range list -> stm -> bool **)
 
-let ranges_ok big rs0 st =
-  match walk big (range_of rs0) [] st with
+let ranges_ok big rs0 st0 =
+  match walk big (range_of rs0) [] st0 with
   | Some p ->
     let (_, k) = p in
     forallb (fun v ->
@@ -43818,3 +43820,1112 @@ let expanded cl mono gens insts =
 let closed_ok base1 cl mono =
   (&&) (forallb (fun k -> forallb (closed_in base1 none0 (length cl)) k) cl)
     (forallb (fun f -> sig_closed base1 none0 (length cl) (fsig f)) mono)
+
+type lterm = { lconst : Big_int_Z.big_int;
+               lparts : (int * Big_int_Z.big_int) list }
+
+(** val cons_part :
+    int -> Big_int_Z.big_int -> (int * Big_int_Z.big_int) list ->
+    (int * Big_int_Z.big_int) list **)
+
+let cons_part a c r =
+  if Z.eqb c Big_int_Z.zero_big_int then r else (a, c) :: r
+
+(** val add_parts :
+    (int * Big_int_Z.big_int) list -> (int * Big_int_Z.big_int) list ->
+    (int * Big_int_Z.big_int) list **)
+
+let rec add_parts = function
+| [] -> (fun ys -> ys)
+| p :: xs' ->
+  let (a, c) = p in
+  let rec go ys = match ys with
+  | [] -> (a, c) :: xs'
+  | p0 :: ys' ->
+    let (b, d) = p0 in
+    if (=) a b
+    then cons_part a (Z.add c d) (add_parts xs' ys')
+    else if (<) a b then (a, c) :: (add_parts xs' ys) else (b, d) :: (go ys')
+  in go
+
+(** val lnum : Big_int_Z.big_int -> lterm **)
+
+let lnum z0 =
+  { lconst = z0; lparts = [] }
+
+(** val ladd : lterm -> lterm -> lterm **)
+
+let ladd x y =
+  { lconst = (Z.add x.lconst y.lconst); lparts =
+    (add_parts x.lparts y.lparts) }
+
+(** val lscale : Big_int_Z.big_int -> lterm -> lterm **)
+
+let lscale m x =
+  if Z.eqb m Big_int_Z.zero_big_int
+  then lnum Big_int_Z.zero_big_int
+  else { lconst = (Z.mul m x.lconst); lparts =
+         (map (fun p -> ((fst p), (Z.mul m (snd p)))) x.lparts) }
+
+(** val latom : int -> lterm **)
+
+let latom a =
+  { lconst = Big_int_Z.zero_big_int; lparts = ((a,
+    Big_int_Z.unit_big_int) :: []) }
+
+(** val lneg : lterm -> lterm **)
+
+let lneg x =
+  ladd (lnum (Big_int_Z.minus_big_int Big_int_Z.unit_big_int))
+    (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) x)
+
+(** val parts_eqb :
+    (int * Big_int_Z.big_int) list -> (int * Big_int_Z.big_int) list -> bool **)
+
+let rec parts_eqb x y =
+  match x with
+  | [] -> (match y with
+           | [] -> true
+           | _ :: _ -> false)
+  | p :: x' ->
+    let (a, c) = p in
+    (match y with
+     | [] -> false
+     | p0 :: y' ->
+       let (b, d) = p0 in (&&) ((&&) ((=) a b) (Z.eqb c d)) (parts_eqb x' y'))
+
+(** val lterm_eqb : lterm -> lterm -> bool **)
+
+let lterm_eqb x y =
+  (&&) (Z.eqb x.lconst y.lconst) (parts_eqb x.lparts y.lparts)
+
+(** val lsubst : (int -> lterm option) -> lterm -> lterm **)
+
+let lsubst sub2 t0 =
+  fold_right (fun p acc ->
+    ladd
+      (match sub2 (fst p) with
+       | Some u -> lscale (snd p) u
+       | None -> { lconst = Big_int_Z.zero_big_int; lparts = (p :: []) })
+      acc)
+    (lnum t0.lconst) t0.lparts
+
+type step1 = { from : (int * Big_int_Z.big_int) list; by_ : Big_int_Z.big_int }
+
+(** val sum_lines :
+    lterm list -> (int * Big_int_Z.big_int) list -> lterm option **)
+
+let rec sum_lines lines0 = function
+| [] -> Some (lnum Big_int_Z.zero_big_int)
+| p :: r ->
+  let (i, m) = p in
+  (match nth_error lines0 i with
+   | Some l ->
+     (match sum_lines lines0 r with
+      | Some t0 ->
+        if Z.ltb Big_int_Z.zero_big_int m
+        then Some (ladd (lscale m l) t0)
+        else None
+      | None -> None)
+   | None -> None)
+
+(** val divided : Big_int_Z.big_int -> lterm -> lterm option **)
+
+let divided d t0 =
+  if Z.eqb d Big_int_Z.unit_big_int
+  then Some t0
+  else if (&&) (Z.ltb Big_int_Z.zero_big_int d)
+            (forallb (fun p ->
+              Z.eqb (Z.modulo (snd p) d) Big_int_Z.zero_big_int) t0.lparts)
+       then Some { lconst = (Z.div t0.lconst d); lparts =
+              (map (fun p -> ((fst p), (Z.div (snd p) d))) t0.lparts) }
+       else None
+
+(** val derive : lterm list -> step1 list -> lterm option **)
+
+let rec derive lines0 = function
+| [] -> None
+| s :: r ->
+  (match sum_lines lines0 s.from with
+   | Some t0 ->
+     (match divided s.by_ t0 with
+      | Some l ->
+        (match r with
+         | [] -> Some l
+         | _ :: _ -> derive (app lines0 (l :: [])) r)
+      | None -> None)
+   | None -> None)
+
+(** val refute : lterm list -> step1 list -> bool **)
+
+let refute hyps ss =
+  match derive hyps ss with
+  | Some t0 ->
+    (match t0.lparts with
+     | [] -> Z.ltb t0.lconst Big_int_Z.zero_big_int
+     | _ :: _ -> false)
+  | None -> false
+
+type why =
+| WFact of int
+| WLow of int
+| WHigh of int
+| WDef of int * int
+| WGoal
+
+type proof = { goal : lterm option; starts : why list; steps : step1 list }
+
+type known = { fact1 : (int -> lterm option);
+               low : (int -> Big_int_Z.big_int option);
+               high : (int -> Big_int_Z.big_int option);
+               def : (int -> lterm list) }
+
+(** val start_line : known -> lterm option -> why -> lterm option **)
+
+let start_line kn g = function
+| WFact n0 -> kn.fact1 n0
+| WLow a -> option_map (fun l -> ladd (lnum (Z.opp l)) (latom a)) (kn.low a)
+| WHigh a ->
+  option_map (fun h ->
+    ladd (lnum h)
+      (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) (latom a)))
+    (kn.high a)
+| WDef (a, i) -> nth_error (kn.def a) i
+| WGoal -> option_map lneg g
+
+(** val start_lines :
+    known -> lterm option -> why list -> lterm list option **)
+
+let rec start_lines kn g = function
+| [] -> Some []
+| w :: r ->
+  (match start_line kn g w with
+   | Some l ->
+     (match start_lines kn g r with
+      | Some ls -> Some (l :: ls)
+      | None -> None)
+   | None -> None)
+
+(** val proof_ok : known -> proof -> bool **)
+
+let proof_ok kn p =
+  match start_lines kn p.goal p.starts with
+  | Some ls -> refute ls p.steps
+  | None -> false
+
+(** val edge_ok : known -> (int -> lterm option) -> lterm -> proof -> bool **)
+
+let edge_ok kn sub2 t0 p =
+  (&&) (proof_ok kn p)
+    (match p.goal with
+     | Some g -> lterm_eqb g (lsubst sub2 t0)
+     | None -> true)
+
+(** val bits_goals : int -> lterm -> lterm -> lterm list **)
+
+let bits_goals n0 a b =
+  let top1 =
+    lnum
+      (Z.sub
+        (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          Big_int_Z.unit_big_int) (Z.of_nat n0))
+        Big_int_Z.unit_big_int)
+  in
+  a :: ((ladd top1
+          (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) a)) :: (b :: (
+  (ladd top1 (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) b)) :: [])))
+
+(** val bits_fact : int -> lterm -> lterm **)
+
+let bits_fact n0 r =
+  ladd
+    (lnum
+      (Z.sub
+        (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+          Big_int_Z.unit_big_int) (Z.of_nat n0))
+        Big_int_Z.unit_big_int))
+    (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) r)
+
+(** val proofs_ok : known -> lterm list -> proof list -> bool **)
+
+let rec proofs_ok kn ts ps =
+  match ts with
+  | [] -> (match ps with
+           | [] -> true
+           | _ :: _ -> false)
+  | t0 :: ts' ->
+    (match ps with
+     | [] -> false
+     | p :: ps' ->
+       (&&)
+         ((&&) (proof_ok kn p)
+           (match p.goal with
+            | Some g -> lterm_eqb g t0
+            | None -> true))
+         (proofs_ok kn ts' ps'))
+
+type rexp =
+| XConst of Big_int_Z.big_int
+| XVar of int
+| XLen of int
+| XAny of Big_int_Z.big_int option * Big_int_Z.big_int option
+| XOp of iop * rexp * rexp
+| XUn of uop * rexp
+| XFit of Big_int_Z.big_int * Big_int_Z.big_int * rexp
+
+type source =
+| FromLocal of int
+| FromNew of rexp
+| FromAny
+
+type claim =
+| ClLe of rexp * rexp
+| ClNonzero of rexp
+
+type rstm =
+| TSkip
+| TInt0 of int * rexp
+| TRef of int * source
+| TLen of int * rexp * rexp
+| THavoc
+| TClaim of int * claim
+| TSeq of rstm * rstm
+| TIf of rcnd * rstm * rstm
+| TLoop of rcnd * rstm
+| TTry of rstm * rstm * rstm * rstm
+| TExit of exit
+and rcnd =
+| DCmp of cmp * rexp * rexp
+| DAny
+| DNot of rcnd
+| DAnd of rcnd * rcnd
+| DOr of rcnd * rcnd
+| DDo of rstm * rcnd
+
+(** val maxlen : Big_int_Z.big_int **)
+
+let maxlen =
+  Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1) Big_int_Z.unit_big_int)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.shift_left_big_int p 1)
+    ((fun p -> Big_int_Z.succ_big_int (Big_int_Z.shift_left_big_int p 1))
+    Big_int_Z.unit_big_int)))))
+
+type st = { sints : lterm option list; slens : lterm option list;
+            apart0 : (int * int) list; facts : lterm list; next : int }
+
+(** val got : lterm option list -> int -> lterm option **)
+
+let got l i =
+  nth i l None
+
+(** val put1 :
+    lterm option list -> int -> lterm option -> lterm option list **)
+
+let rec put1 l i x =
+  (fun fO fS n -> if n=0 then fO () else fS (n-1))
+    (fun _ -> match l with
+              | [] -> x :: []
+              | _ :: r -> x :: r)
+    (fun j ->
+    match l with
+    | [] -> None :: (put1 [] j x)
+    | y :: r -> y :: (put1 r j x))
+    i
+
+(** val old : int -> lterm -> bool **)
+
+let old n0 t0 =
+  forallb (fun p -> (<) (fst p) n0) t0.lparts
+
+(** val old_opt : int -> lterm option -> bool **)
+
+let old_opt n0 = function
+| Some t1 -> old n0 t1
+| None -> true
+
+(** val wf : st -> bool **)
+
+let wf a =
+  (&&)
+    ((&&) (forallb (old_opt a.next) a.sints)
+      (forallb (old_opt a.next) a.slens))
+    (forallb (old a.next) a.facts)
+
+(** val are_apart : (int * int) list -> int -> int -> bool **)
+
+let are_apart l r q =
+  existsb (fun p ->
+    (||) ((&&) ((=) (fst p) r) ((=) (snd p) q))
+      ((&&) ((=) (fst p) q) ((=) (snd p) r)))
+    l
+
+(** val top0 : st **)
+
+let top0 =
+  { sints = []; slens = []; apart0 = []; facts = []; next = 0 }
+
+(** val with_ints : st -> lterm option list -> st **)
+
+let with_ints a l =
+  { sints = l; slens = a.slens; apart0 = a.apart0; facts = a.facts; next =
+    a.next }
+
+(** val with_lens : st -> lterm option list -> st **)
+
+let with_lens a l =
+  { sints = a.sints; slens = l; apart0 = a.apart0; facts = a.facts; next =
+    a.next }
+
+(** val learn : st -> lterm list -> st **)
+
+let learn a ts =
+  { sints = a.sints; slens = a.slens; apart0 = a.apart0; facts =
+    (app (filter (old a.next) ts) a.facts); next = a.next }
+
+(** val fresh : st -> (lterm -> lterm list) -> st * lterm **)
+
+let fresh a f =
+  let p = latom a.next in
+  ((learn { sints = a.sints; slens = a.slens; apart0 = a.apart0; facts =
+     a.facts; next = (Stdlib.Int.succ a.next) } (f p)),
+  p)
+
+(** val lsub : lterm -> lterm -> lterm **)
+
+let lsub x y =
+  ladd x (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) y)
+
+(** val lplus : lterm -> Big_int_Z.big_int -> lterm **)
+
+let lplus x z0 =
+  ladd x (lnum z0)
+
+type oracle = { ask : (lterm list -> lterm option -> proof option);
+                bits_of : (lterm list -> lterm -> lterm -> int);
+                meet1 : (st -> st -> st * ((int * lterm) list * (int * lterm)
+                        list));
+                guess : (st -> rcnd -> rstm -> st * (int * lterm) list);
+                back0 : (st -> st -> (int * lterm) list);
+                weaken : (int -> st -> st -> st list -> st * (int * lterm)
+                         list) }
+
+(** val from_facts : lterm list -> known **)
+
+let from_facts fs =
+  { fact1 = (nth_error fs); low = (fun _ -> None); high = (fun _ -> None);
+    def = (fun _ -> []) }
+
+(** val proves : oracle -> st -> lterm -> bool **)
+
+let proves or0 a t0 =
+  match or0.ask a.facts (Some t0) with
+  | Some p ->
+    (&&) (proof_ok (from_facts a.facts) p)
+      (match p.goal with
+       | Some g -> lterm_eqb g t0
+       | None -> true)
+  | None -> false
+
+(** val refuted : oracle -> st -> bool **)
+
+let refuted or0 a =
+  match or0.ask a.facts None with
+  | Some p ->
+    (&&) (proof_ok (from_facts a.facts) p)
+      (match p.goal with
+       | Some _ -> false
+       | None -> true)
+  | None -> false
+
+(** val nonneg1 : oracle -> st -> lterm -> bool **)
+
+let nonneg1 =
+  proves
+
+(** val quotient_facts : lterm -> Big_int_Z.big_int -> lterm -> lterm list **)
+
+let quotient_facts x k q =
+  (lsub x (lscale k q)) :: ((lsub
+                              (lplus (lscale k q)
+                                (Z.sub k Big_int_Z.unit_big_int))
+                              x) :: [])
+
+(** val const_of : lterm -> Big_int_Z.big_int option **)
+
+let const_of t0 =
+  match t0.lparts with
+  | [] -> Some t0.lconst
+  | _ :: _ -> None
+
+type plan =
+| PTerm of lterm
+| PDiv of Big_int_Z.big_int
+| PMod of Big_int_Z.big_int
+| PNew of (lterm -> lterm list)
+
+(** val mask_bits : Big_int_Z.big_int -> Big_int_Z.big_int option **)
+
+let mask_bits k =
+  let n0 = Z.log2 (Z.add k Big_int_Z.unit_big_int) in
+  if (&&) (Z.ltb Big_int_Z.zero_big_int k)
+       (Z.eqb k
+         (Z.sub
+           (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+             Big_int_Z.unit_big_int) n0)
+           Big_int_Z.unit_big_int))
+  then Some n0
+  else None
+
+(** val small_count : Big_int_Z.big_int -> bool **)
+
+let small_count k =
+  (&&) (Z.leb Big_int_Z.zero_big_int k)
+    (Z.leb k ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      ((fun p -> Big_int_Z.shift_left_big_int p 1)
+      Big_int_Z.unit_big_int)))))))
+
+(** val bits_facts : oracle -> st -> lterm -> lterm -> lterm -> lterm list **)
+
+let bits_facts or0 a x y p =
+  let n0 = or0.bits_of a.facts x y in
+  if (&&)
+       ((<=) n0 (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ (Stdlib.Int.succ
+         (Stdlib.Int.succ
+         0)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+       (forallb (proves or0 a) (bits_goals n0 x y))
+  then (bits_fact n0 p) :: []
+  else []
+
+(** val plan_new : oracle -> st -> iop -> lterm -> lterm -> plan **)
+
+let plan_new or0 a o x y =
+  PNew (fun p ->
+    match o with
+    | OMul ->
+      if (||) (lterm_eqb x y) ((&&) (nonneg1 or0 a x) (nonneg1 or0 a y))
+      then p :: []
+      else []
+    | ODiv ->
+      if (&&)
+           (proves or0 a
+             (lplus y (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)))
+           (nonneg1 or0 a x)
+      then p :: ((lsub x p) :: [])
+      else []
+    | OMod ->
+      if proves or0 a
+           (lplus y (Big_int_Z.minus_big_int Big_int_Z.unit_big_int))
+      then app
+             (p :: ((lsub
+                      (lplus y (Big_int_Z.minus_big_int
+                        Big_int_Z.unit_big_int))
+                      p) :: []))
+             (if nonneg1 or0 a x then (lsub x p) :: [] else [])
+      else []
+    | OAnd ->
+      app (if nonneg1 or0 a x then p :: ((lsub x p) :: []) else [])
+        (if nonneg1 or0 a y then p :: ((lsub y p) :: []) else [])
+    | OOr ->
+      if (&&) (nonneg1 or0 a x) (nonneg1 or0 a y)
+      then app
+             (p :: ((lsub (ladd x y) p) :: ((lsub p x) :: ((lsub p y) :: []))))
+             (bits_facts or0 a x y p)
+      else []
+    | OXor ->
+      if (&&) (nonneg1 or0 a x) (nonneg1 or0 a y)
+      then app (p :: ((lsub (ladd x y) p) :: [])) (bits_facts or0 a x y p)
+      else []
+    | OShl -> if nonneg1 or0 a x then (lsub p x) :: [] else []
+    | OShr -> if nonneg1 or0 a x then p :: ((lsub x p) :: []) else []
+    | OMin ->
+      app ((lsub x p) :: ((lsub y p) :: []))
+        (if (&&) (nonneg1 or0 a x) (nonneg1 or0 a y) then p :: [] else [])
+    | OMax -> (lsub p x) :: ((lsub p y) :: [])
+    | _ -> [])
+
+(** val plan_of : oracle -> st -> iop -> lterm -> lterm -> plan **)
+
+let plan_of or0 a o x y =
+  match o with
+  | OAdd -> PTerm (ladd x y)
+  | OSub -> PTerm (lsub x y)
+  | OMul ->
+    (match const_of x with
+     | Some k -> PTerm (lscale k y)
+     | None ->
+       (match const_of y with
+        | Some k -> PTerm (lscale k x)
+        | None -> plan_new or0 a o x y))
+  | ODiv ->
+    (match const_of y with
+     | Some k ->
+       if Z.ltb Big_int_Z.zero_big_int k then PDiv k else plan_new or0 a o x y
+     | None -> plan_new or0 a o x y)
+  | OMod ->
+    (match const_of y with
+     | Some k ->
+       if Z.ltb Big_int_Z.zero_big_int k then PMod k else plan_new or0 a o x y
+     | None -> plan_new or0 a o x y)
+  | OAnd ->
+    (match const_of y with
+     | Some k ->
+       (match mask_bits k with
+        | Some n0 ->
+          PMod
+            (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+              Big_int_Z.unit_big_int) n0)
+        | None -> plan_new or0 a o x y)
+     | None -> plan_new or0 a o x y)
+  | OShl ->
+    (match const_of y with
+     | Some k ->
+       if small_count k
+       then PTerm
+              (lscale
+                (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                  Big_int_Z.unit_big_int) k)
+                x)
+       else plan_new or0 a o x y
+     | None -> plan_new or0 a o x y)
+  | OShr ->
+    (match const_of y with
+     | Some k ->
+       if small_count k
+       then PDiv
+              (Z.pow ((fun p -> Big_int_Z.shift_left_big_int p 1)
+                Big_int_Z.unit_big_int) k)
+       else plan_new or0 a o x y
+     | None -> plan_new or0 a o x y)
+  | OMin ->
+    if proves or0 a (lsub y x)
+    then PTerm x
+    else if proves or0 a (lsub x y) then PTerm y else plan_new or0 a o x y
+  | OMax ->
+    if proves or0 a (lsub y x)
+    then PTerm y
+    else if proves or0 a (lsub x y) then PTerm x else plan_new or0 a o x y
+  | _ -> plan_new or0 a o x y
+
+(** val carry_out : st -> lterm -> plan -> st * lterm **)
+
+let carry_out a x = function
+| PTerm t0 -> (a, t0)
+| PDiv k -> fresh a (quotient_facts x k)
+| PMod k ->
+  let (a1, q) = fresh a (quotient_facts x k) in (a1, (lsub x (lscale k q)))
+| PNew f -> fresh a f
+
+(** val un_of : oracle -> st -> uop -> lterm -> st * lterm **)
+
+let un_of or0 a u x =
+  match u with
+  | UNeg -> (a, (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) x))
+  | UAbs ->
+    if nonneg1 or0 a x
+    then (a, x)
+    else fresh a (fun p -> p :: ((lsub p x) :: ((ladd p x) :: [])))
+  | UPow _ -> fresh a (fun p -> if nonneg1 or0 a x then p :: [] else [])
+
+(** val bounded :
+    Big_int_Z.big_int option -> Big_int_Z.big_int option -> lterm -> lterm
+    list **)
+
+let bounded lo0 hi0 p =
+  app (match lo0 with
+       | Some l -> (lplus p (Z.opp l)) :: []
+       | None -> [])
+    (match hi0 with
+     | Some h -> (lsub (lnum h) p) :: []
+     | None -> [])
+
+(** val a_length : lterm -> lterm list **)
+
+let a_length p =
+  bounded (Some Big_int_Z.zero_big_int) (Some maxlen) p
+
+(** val term_of : oracle -> st -> rexp -> st * lterm **)
+
+let rec term_of or0 a = function
+| XConst z0 -> (a, (lnum z0))
+| XVar i ->
+  (match got a.sints i with
+   | Some t0 -> (a, t0)
+   | None ->
+     let (a1, p) = fresh a (fun _ -> []) in
+     ((with_ints a1 (put1 a1.sints i (Some p))), p))
+| XLen r ->
+  (match got a.slens r with
+   | Some t0 -> (a, t0)
+   | None ->
+     let (a1, p) = fresh a a_length in
+     ((with_lens a1 (put1 a1.slens r (Some p))), p))
+| XAny (lo0, hi0) -> fresh a (bounded lo0 hi0)
+| XOp (o, x, y) ->
+  let (a1, tx) = term_of or0 a x in
+  let (a2, ty0) = term_of or0 a1 y in
+  carry_out a2 tx (plan_of or0 a2 o tx ty0)
+| XUn (u, x) -> let (a1, tx) = term_of or0 a x in un_of or0 a1 u tx
+| XFit (lo0, hi0, x) ->
+  let (a1, tx) = term_of or0 a x in
+  if (&&) (proves or0 a1 (lplus tx (Z.opp lo0)))
+       (proves or0 a1 (lsub (lnum hi0) tx))
+  then (a1, tx)
+  else fresh a1 (bounded (Some lo0) (Some hi0))
+
+(** val sure : oracle -> st -> claim -> st * bool **)
+
+let sure or0 a = function
+| ClLe (x, y) ->
+  let (a1, tx) = term_of or0 a x in
+  let (a2, ty0) = term_of or0 a1 y in (a2, (proves or0 a2 (lsub ty0 tx)))
+| ClNonzero x ->
+  let (a1, tx) = term_of or0 a x in
+  (a1,
+  ((||)
+    (proves or0 a1
+      (lplus tx (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)))
+    (proves or0 a1
+      (lplus (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int) tx)
+        (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)))))
+
+(** val assume : st -> lterm -> st option **)
+
+let assume a t0 =
+  match const_of t0 with
+  | Some k -> if Z.ltb k Big_int_Z.zero_big_int then None else Some a
+  | None -> Some (learn a (t0 :: []))
+
+(** val both : st option -> lterm -> st option **)
+
+let both a t0 =
+  match a with
+  | Some a0 -> assume a0 t0
+  | None -> None
+
+(** val when0 : oracle -> st -> cmp -> lterm -> lterm -> st option **)
+
+let when0 or0 a o x y =
+  let le = fun x0 y0 -> lsub y0 x0 in
+  let lt = fun x0 y0 ->
+    lplus (lsub y0 x0) (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)
+  in
+  (match o with
+   | CLt -> assume a (lt x y)
+   | CLe -> assume a (le x y)
+   | CGt -> assume a (lt y x)
+   | CGe -> assume a (le y x)
+   | CEq -> both (assume a (le x y)) (le y x)
+   | CNe ->
+     if proves or0 a (le x y)
+     then assume a (lt x y)
+     else if proves or0 a (le y x) then assume a (lt y x) else Some a)
+
+(** val sub_of : (int * lterm) list -> int -> lterm option **)
+
+let sub_of l a =
+  option_map snd (find (fun p -> (=) (fst p) a) l)
+
+(** val same_terms :
+    (int -> lterm option) -> lterm option list -> lterm option list -> bool **)
+
+let same_terms sub2 la lh =
+  forallb (fun i ->
+    match got lh i with
+    | Some t0 ->
+      (match got la i with
+       | Some u -> lterm_eqb (lsubst sub2 t0) u
+       | None -> false)
+    | None -> true) (seq 0 (length lh))
+
+(** val enter : oracle -> st -> st -> (int * lterm) list -> bool **)
+
+let enter or0 a h l =
+  let sub2 = sub_of l in
+  (&&) (wf h)
+    ((||) (refuted or0 a)
+      ((&&)
+        ((&&)
+          ((&&) (same_terms sub2 a.sints h.sints)
+            (same_terms sub2 a.slens h.slens))
+          (forallb (fun p -> are_apart a.apart0 (fst p) (snd p)) h.apart0))
+        (forallb (fun t0 -> proves or0 a (lsubst sub2 t0)) h.facts)))
+
+(** val join1 : oracle -> st -> st -> st **)
+
+let join1 or0 a b =
+  let (j, p) = or0.meet1 a b in
+  let (sa, sb) = p in
+  if (&&) (enter or0 a j sa) (enter or0 b j sb) then j else top0
+
+(** val joins : oracle -> st list -> st option **)
+
+let rec joins or0 = function
+| [] -> None
+| a :: r ->
+  (match joins or0 r with
+   | Some b -> Some (join1 or0 a b)
+   | None -> Some a)
+
+(** val unnamed : int -> (int * int) list -> (int * int) list **)
+
+let unnamed r l =
+  filter (fun p -> negb ((||) ((=) (fst p) r) ((=) (snd p) r))) l
+
+(** val ref_to : oracle -> st -> int -> source -> st **)
+
+let ref_to or0 a r = function
+| FromLocal q ->
+  let (a1, t0) = term_of or0 a (XLen q) in
+  if (=) r q
+  then a1
+  else { sints = a1.sints; slens = (put1 a1.slens r (Some t0)); apart0 =
+         (app
+           (map (fun w -> (r, w))
+             (filter (fun w ->
+               (&&) (negb ((=) w r)) (are_apart a1.apart0 q w))
+               (seq 0 (length a1.slens))))
+           (unnamed r a1.apart0));
+         facts = a1.facts; next = a1.next }
+| FromNew n0 ->
+  let (a1, t0) = term_of or0 a n0 in
+  let a2 = learn a1 (a_length t0) in
+  { sints = a2.sints; slens = (put1 a2.slens r (Some t0)); apart0 =
+  (app
+    (map (fun w -> (r, w))
+      (filter (fun w -> negb ((=) w r)) (seq 0 (length a2.slens))))
+    (unnamed r a2.apart0));
+  facts = a2.facts; next = a2.next }
+| FromAny ->
+  let (a1, p) = fresh a a_length in
+  { sints = a1.sints; slens = (put1 a1.slens r (Some p)); apart0 =
+  (unnamed r a1.apart0); facts = a1.facts; next = a1.next }
+
+(** val others :
+    oracle -> st -> int -> lterm -> lterm -> int -> lterm option list ->
+    st * lterm option list **)
+
+let rec others or0 a r x y w = function
+| [] -> (a, [])
+| o :: l ->
+  (match o with
+   | Some t0 ->
+     if are_apart a.apart0 r w
+     then let (a1, l1) = others or0 a r x y (Stdlib.Int.succ w) l in
+          (a1, ((Some t0) :: l1))
+     else if proves or0 a x
+          then let (a1, p) =
+                 fresh a (fun p ->
+                   (lsub p t0) :: ((lsub (ladd t0 y) p) :: []))
+               in
+               let (a2, l2) = others or0 a1 r x y (Stdlib.Int.succ w) l in
+               (a2, ((Some p) :: l2))
+          else if proves or0 a
+                    (lscale (Big_int_Z.minus_big_int Big_int_Z.unit_big_int)
+                      y)
+               then let (a1, p) =
+                      fresh a (fun p ->
+                        (lsub t0 p) :: ((lsub p (ladd t0 x)) :: []))
+                    in
+                    let (a2, l2) = others or0 a1 r x y (Stdlib.Int.succ w) l
+                    in
+                    (a2, ((Some p) :: l2))
+               else let (a1, l1) = others or0 a r x y (Stdlib.Int.succ w) l in
+                    (a1, (None :: l1))
+   | None ->
+     let (a1, l1) = others or0 a r x y (Stdlib.Int.succ w) l in
+     (a1, (None :: l1)))
+
+(** val resized : oracle -> st -> int -> rexp -> rexp -> st **)
+
+let resized or0 a r x y =
+  let (a1, tl0) = term_of or0 a (XLen r) in
+  let (a2, tx) = term_of or0 a1 x in
+  let (a3, ty0) = term_of or0 a2 y in
+  let (a4, n0) =
+    if lterm_eqb tx ty0
+    then (a3, (ladd tl0 tx))
+    else fresh a3 (fun p ->
+           (lsub p (ladd tl0 tx)) :: ((lsub (ladd tl0 ty0) p) :: []))
+  in
+  let (a5, ls) = others or0 (learn a4 (a_length n0)) r tx ty0 0 a4.slens in
+  with_lens a5 (put1 ls r (Some n0))
+
+type changes = { cints : int list; crefs : int list; clens : bool }
+
+(** val none_ : changes **)
+
+let none_ =
+  { cints = []; crefs = []; clens = false }
+
+(** val and_ : changes -> changes -> changes **)
+
+let and_ a b =
+  { cints = (app a.cints b.cints); crefs = (app a.crefs b.crefs); clens =
+    ((||) a.clens b.clens) }
+
+(** val changed : rstm -> changes **)
+
+let rec changed = function
+| TInt0 (i, _) -> { cints = (i :: []); crefs = []; clens = false }
+| TRef (r, _) -> { cints = []; crefs = (r :: []); clens = false }
+| TLen (_, _, _) -> { cints = []; crefs = []; clens = true }
+| THavoc -> { cints = []; crefs = []; clens = true }
+| TSeq (a, b) -> and_ (changed a) (changed b)
+| TIf (c, a, b) -> and_ (cchanged c) (and_ (changed a) (changed b))
+| TLoop (c, a) -> and_ (cchanged c) (changed a)
+| TTry (b, h, o, f) ->
+  and_ (changed b) (and_ (and_ (changed h) (changed o)) (changed f))
+| _ -> none_
+
+(** val cchanged : rcnd -> changes **)
+
+and cchanged = function
+| DNot c0 -> cchanged c0
+| DAnd (c0, d) -> and_ (cchanged c0) (cchanged d)
+| DOr (c0, d) -> and_ (cchanged c0) (cchanged d)
+| DDo (s, c0) -> and_ (changed s) (cchanged c0)
+| _ -> none_
+
+(** val mem0 : int -> int list -> bool **)
+
+let mem0 i l =
+  existsb ((=) i) l
+
+(** val without0 :
+    int list -> int -> lterm option list -> lterm option list **)
+
+let rec without0 l i = function
+| [] -> []
+| t0 :: r ->
+  (if mem0 i l then None else t0) :: (without0 l (Stdlib.Int.succ i) r)
+
+(** val forget0 : st -> changes -> st **)
+
+let forget0 a c =
+  { sints = (without0 c.cints 0 a.sints); slens =
+    (if c.clens then [] else without0 c.crefs 0 a.slens); apart0 =
+    (filter (fun p ->
+      negb ((||) (mem0 (fst p) c.crefs) (mem0 (snd p) c.crefs))) a.apart0);
+    facts = a.facts; next = a.next }
+
+type after_ = { normal : st option; breaks0 : st list; conts : st list;
+                failed : int list }
+
+type tested = { yes : st option; no : st option; cfailed : int list }
+
+(** val nowhere : after_ **)
+
+let nowhere =
+  { normal = None; breaks0 = []; conts = []; failed = [] }
+
+(** val listed : st option -> st list **)
+
+let listed = function
+| Some a0 -> a0 :: []
+| None -> []
+
+(** val is_skip0 : rstm -> bool **)
+
+let is_skip0 = function
+| TSkip -> true
+| _ -> false
+
+(** val from0 : st option -> (st -> after_ option) -> after_ option **)
+
+let from0 a w =
+  match a with
+  | Some a0 -> w a0
+  | None -> Some nowhere
+
+(** val cfrom : st option -> (st -> tested option) -> tested option **)
+
+let cfrom a w =
+  match a with
+  | Some a0 -> w a0
+  | None -> Some { yes = None; no = None; cfailed = [] }
+
+(** val through : after_ -> after_ -> after_ **)
+
+let through m f =
+  let on = fun l -> match l with
+                    | [] -> []
+                    | _ :: _ -> listed f.normal in
+  { normal = (match m.normal with
+              | Some _ -> f.normal
+              | None -> None);
+  breaks0 = (app (on m.breaks0) f.breaks0); conts =
+  (app (on m.conts) f.conts); failed = (app m.failed f.failed) }
+
+(** val walk0 : oracle -> int -> st -> rstm -> after_ option **)
+
+let walk0 or0 rounds =
+  let rec walk1 a = function
+  | TSkip -> Some { normal = (Some a); breaks0 = []; conts = []; failed = [] }
+  | TInt0 (i, e) ->
+    let (a1, t0) = term_of or0 a e in
+    Some { normal = (Some (with_ints a1 (put1 a1.sints i (Some t0))));
+    breaks0 = []; conts = []; failed = [] }
+  | TRef (r, e) ->
+    Some { normal = (Some (ref_to or0 a r e)); breaks0 = []; conts = [];
+      failed = [] }
+  | TLen (r, x, y) ->
+    Some { normal = (Some (resized or0 a r x y)); breaks0 = []; conts = [];
+      failed = [] }
+  | THavoc ->
+    Some { normal = (Some (with_lens a [])); breaks0 = []; conts = [];
+      failed = [] }
+  | TClaim (n0, c) ->
+    let (a1, b) = sure or0 a c in
+    Some { normal = (Some a1); breaks0 = []; conts = []; failed =
+    (if b then [] else n0 :: []) }
+  | TSeq (s1, s2) ->
+    (match walk1 a s1 with
+     | Some r1 ->
+       (match from0 r1.normal (fun a1 -> walk1 a1 s2) with
+        | Some r2 ->
+          Some { normal = r2.normal; breaks0 = (app r1.breaks0 r2.breaks0);
+            conts = (app r1.conts r2.conts); failed =
+            (app r1.failed r2.failed) }
+        | None -> None)
+     | None -> None)
+  | TIf (c, s1, s2) ->
+    (match cwalk a c with
+     | Some t0 ->
+       (match from0 t0.yes (fun a1 -> walk1 a1 s1) with
+        | Some r1 ->
+          (match from0 t0.no (fun a2 -> walk1 a2 s2) with
+           | Some r2 ->
+             Some { normal =
+               (joins or0 (app (listed r1.normal) (listed r2.normal)));
+               breaks0 = (app r1.breaks0 r2.breaks0); conts =
+               (app r1.conts r2.conts); failed =
+               (app t0.cfailed (app r1.failed r2.failed)) }
+           | None -> None)
+        | None -> None)
+     | None -> None)
+  | TLoop (c, b) ->
+    let rec tries n0 g =
+      let h = fst g in
+      let again = fun ends ->
+        (fun fO fS n -> if n=0 then fO () else fS (n-1))
+          (fun _ -> None)
+          (fun m -> tries m (or0.weaken m a h ends))
+          n0
+      in
+      if enter or0 a h (snd g)
+      then (match cwalk h c with
+            | Some t0 ->
+              (match from0 t0.yes (fun a1 -> walk1 a1 b) with
+               | Some r ->
+                 let ends = app (listed r.normal) r.conts in
+                 if forallb (fun e -> enter or0 e h (or0.back0 h e)) ends
+                 then Some { normal =
+                        (joins or0 (app (listed t0.no) r.breaks0)); breaks0 =
+                        []; conts = []; failed = (app t0.cfailed r.failed) }
+                 else again ends
+               | None -> None)
+            | None -> None)
+      else again []
+    in tries rounds (or0.guess a c b)
+  | TTry (b, h, o, f) ->
+    (match walk1 a b with
+     | Some rb ->
+       (match walk1 (forget0 a (changed b)) h with
+        | Some rh ->
+          (match from0 rb.normal (fun a1 -> walk1 a1 o) with
+           | Some ro ->
+             let m = { normal =
+               (joins or0 (app (listed ro.normal) (listed rh.normal)));
+               breaks0 = (app rb.breaks0 (app ro.breaks0 rh.breaks0));
+               conts = (app rb.conts (app ro.conts rh.conts)); failed =
+               (app rb.failed (app ro.failed rh.failed)) }
+             in
+             if is_skip0 f
+             then Some m
+             else (match walk1
+                           (forget0 a
+                             (and_ (changed b) (and_ (changed h) (changed o))))
+                           f with
+                   | Some rf -> Some (through m rf)
+                   | None -> None)
+           | None -> None)
+        | None -> None)
+     | None -> None)
+  | TExit x ->
+    Some
+      (match x with
+       | XBreak ->
+         { normal = None; breaks0 = (a :: []); conts = []; failed = [] }
+       | XContinue ->
+         { normal = None; breaks0 = []; conts = (a :: []); failed = [] }
+       | _ -> nowhere)
+  and cwalk a = function
+  | DCmp (o, x, y) ->
+    let (a1, tx) = term_of or0 a x in
+    let (a2, ty0) = term_of or0 a1 y in
+    Some { yes = (when0 or0 a2 o tx ty0); no =
+    (when0 or0 a2 (opposite o) tx ty0); cfailed = [] }
+  | DAny -> Some { yes = (Some a); no = (Some a); cfailed = [] }
+  | DNot c0 ->
+    (match cwalk a c0 with
+     | Some t0 -> Some { yes = t0.no; no = t0.yes; cfailed = t0.cfailed }
+     | None -> None)
+  | DAnd (c0, d) ->
+    (match cwalk a c0 with
+     | Some t0 ->
+       (match cfrom t0.yes (fun a1 -> cwalk a1 d) with
+        | Some u ->
+          Some { yes = u.yes; no =
+            (joins or0 (app (listed t0.no) (listed u.no))); cfailed =
+            (app t0.cfailed u.cfailed) }
+        | None -> None)
+     | None -> None)
+  | DOr (c0, d) ->
+    (match cwalk a c0 with
+     | Some t0 ->
+       (match cfrom t0.no (fun a1 -> cwalk a1 d) with
+        | Some u ->
+          Some { yes = (joins or0 (app (listed t0.yes) (listed u.yes))); no =
+            u.no; cfailed = (app t0.cfailed u.cfailed) }
+        | None -> None)
+     | None -> None)
+  | DDo (s, c0) ->
+    (match walk1 a s with
+     | Some r ->
+       (match cfrom r.normal (fun a1 -> cwalk a1 c0) with
+        | Some u ->
+          Some { yes = u.yes; no = u.no; cfailed = (app r.failed u.cfailed) }
+        | None -> None)
+     | None -> None)
+  in walk1
+
+(** val unproven : oracle -> int -> rstm -> int list option **)
+
+let unproven or0 rounds s =
+  option_map (fun a -> a.failed) (walk0 or0 rounds top0 s)
+
+(* kept : logical inductive *)
+(* with constructors : mkkept *)
+

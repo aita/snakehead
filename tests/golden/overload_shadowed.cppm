@@ -29,7 +29,7 @@ template <class T> bool told_closure_0<T>::operator()(std::variant<snakehead::In
 {
     static constexpr snakehead::Function fn_{"told", "overload_shadowed.py", 17};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return y.index() == 1;
 }
 
@@ -149,7 +149,7 @@ template <class T> bool told_closure_1<T>::operator()(std::variant<snakehead::In
 {
     static constexpr snakehead::Function fn_{"told", "overload_shadowed.py", 17};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return y.index() == 1;
 }
 

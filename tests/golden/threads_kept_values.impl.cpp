@@ -25,7 +25,7 @@ SNK_SMALL void Node::init_(snakehead::Int n, double x)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_kept_values.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
     snakehead::store(this->x, x);
     snakehead::store(this, next, nullptr);
@@ -94,7 +94,7 @@ SNK_SMALL snakehead::Int two_names(Node* a, Node* b)
 {
     static constexpr snakehead::Function fn_{"two_names", "threads_kept_values.py", 33};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(a, a->n, 1);
     snakehead::store(b, b->n, 2);
     snakehead::kept_t<decltype(a->n)> snk_kept_1 = snakehead::load(a->n);
@@ -116,7 +116,7 @@ SNK_SMALL snakehead::Int set_n(Node* a, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"set_n", "threads_kept_values.py", 45};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(a, a->n, snakehead::stored<snakehead::Int>(a, n));
     return n;
 }
@@ -147,7 +147,7 @@ SNK_SMALL bool big(Node* a)
 {
     static constexpr snakehead::Function fn_{"big", "threads_kept_values.py", 60};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::kept_t<decltype(a->n)> snk_kept_1 = snakehead::load_own_global(::snk::threads_kept_values::BIG) - 1;
     snakehead::store(a, a->n, snakehead::stored<snakehead::Int>(a, snk_kept_1));
     snakehead::store(a->x, 2.0);
@@ -449,7 +449,7 @@ SNK_SMALL void finish(Shared* s)
 {
     static constexpr snakehead::Function fn_{"finish", "threads_kept_values.py", 151};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(s->done, true);
 }
 

@@ -27,7 +27,7 @@ SNK_SMALL void Shape::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "rtti.py", 12};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -36,7 +36,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "rtti.py", 15};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -68,7 +68,7 @@ SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "rtti.py", 24};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3.0 * r * r;
 }
 
@@ -102,7 +102,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "rtti.py", 33};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -150,7 +150,7 @@ SNK_SMALL void Holder::init_(Shape* item)
 {
     static constexpr snakehead::Function fn_{"__init__", "rtti.py", 44};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->item = item;
 }
 

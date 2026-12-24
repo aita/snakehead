@@ -27,7 +27,7 @@ SNK_SMALL void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_roots.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->v, snakehead::stored<snakehead::Int>(this, v));
 }
 
@@ -73,7 +73,7 @@ void Base::wait()
 {
     static constexpr snakehead::Function fn_{"wait", "threads_roots.py", 39};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 void Base::trace_fields(snakehead::Tracer&) const {}
@@ -154,7 +154,7 @@ void Spins::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_roots.py", 50};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(sum, 0.0);
 }
 

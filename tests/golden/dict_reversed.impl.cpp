@@ -23,7 +23,7 @@ snakehead::Int lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dict_reversed.py", 23};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 

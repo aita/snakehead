@@ -28,7 +28,7 @@ SNK_SMALL void Scope::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_dropped.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 

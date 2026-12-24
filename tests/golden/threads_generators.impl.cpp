@@ -25,7 +25,7 @@ SNK_SMALL void Holder::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_generators.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, held,
                      snakehead::stored<snakehead::Iterator<snakehead::Int>*>(this, nullptr));
 }

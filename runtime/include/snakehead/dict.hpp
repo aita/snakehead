@@ -3333,93 +3333,104 @@ SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>
 }
 
 // A u64 where a container of ints compares it (`m in xs`, d[m], d.get(m, v), xs.count(m),
-// s.discard(m)): one that fits is looked up as an int; one above 2**63 - 1 equals no int of
-// today's 64-bit int, so the result is that of a missing key or element, as CPython gives.
+// s.discard(m)): one that an int holds is looked up as an int; another equals no int, so the result is
+// that of a missing key or element, as CPython gives. With an int of 32 bits an i64 and a u32 too.
 namespace detail {
-inline constexpr std::uint64_t int_max_u64 = 0x7fffffffffffffffULL;
-[[noreturn]] SNAKEHEAD_INLINE void fault_key_u64(std::uint64_t m)
+template <class M>
+SNAKEHEAD_INLINE constexpr bool int_holds(M m)
 {
-    if (m <= int_max_u64)
+    if constexpr (std::is_unsigned_v<M>)
+        return m <= static_cast<std::uint64_t>(word_max);
+    else
+        return word_holds(static_cast<std::int64_t>(m));
+}
+template <class M>
+[[noreturn]] SNAKEHEAD_INLINE void fault_key_u64(M m)
+{
+    if (int_holds(m))
         fault_key(Int(static_cast<std::int64_t>(m)));
     fault_built(FaultKind::KeyError, [&] { return std::to_string(m); });
 }
 }  // namespace detail
 
-template <class C>
-SNAKEHEAD_INLINE bool contains_u64(const C& c, std::uint64_t m)
+template <class C, class M>
+SNAKEHEAD_INLINE bool contains_u64(const C& c, M m)
 {
-    return m <= detail::int_max_u64 && c.contains(static_cast<std::int64_t>(m));
+    if constexpr (requires { c.contains(Int(0)); })
+        return detail::int_holds(m) && c.contains(Int(static_cast<std::int64_t>(m)));
+    else   // (a tuple)
+        return detail::int_holds(m) && py_contains(c, Int(static_cast<std::int64_t>(m)));
 }
-template <class T>
-SNAKEHEAD_INLINE Int count_u64(const list<T>& xs, std::uint64_t m)
+template <class T, class M>
+SNAKEHEAD_INLINE Int count_u64(const list<T>& xs, M m)
 {
-    return m <= detail::int_max_u64 ? xs.count(static_cast<std::int64_t>(m)) : Int(0);
+    return detail::int_holds(m) ? xs.count(Int(static_cast<std::int64_t>(m))) : Int(0);
 }
-template <class T>
-SNAKEHEAD_INLINE Int index_u64(const list<T>& xs, std::uint64_t m)
+template <class T, class M>
+SNAKEHEAD_INLINE Int index_u64(const list<T>& xs, M m)
 {
-    if (m > detail::int_max_u64) [[unlikely]]
+    if (!detail::int_holds(m)) [[unlikely]]
         fault(FaultKind::ValueError, "list.index(x): x not in list");
-    return xs.index(static_cast<std::int64_t>(m));
+    return xs.index(Int(static_cast<std::int64_t>(m)));
 }
-template <class T>
-SNAKEHEAD_INLINE void remove_u64(const list<T>& xs, std::uint64_t m)
+template <class T, class M>
+SNAKEHEAD_INLINE void remove_u64(const list<T>& xs, M m)
 {
-    if (m > detail::int_max_u64) [[unlikely]]
+    if (!detail::int_holds(m)) [[unlikely]]
         fault(FaultKind::ValueError, "list.remove(x): x not in list");
-    xs.remove(static_cast<std::int64_t>(m));
+    xs.remove(Int(static_cast<std::int64_t>(m)));
 }
-template <class T>
-SNAKEHEAD_INLINE void remove_u64(const set<T>& s, std::uint64_t m)
+template <class T, class M>
+SNAKEHEAD_INLINE void remove_u64(const set<T>& s, M m)
 {
-    if (m > detail::int_max_u64) [[unlikely]]
+    if (!detail::int_holds(m)) [[unlikely]]
         detail::fault_key_u64(m);
-    s.remove(static_cast<std::int64_t>(m));
+    s.remove(Int(static_cast<std::int64_t>(m)));
 }
-template <class T>
-SNAKEHEAD_INLINE void discard_u64(const set<T>& s, std::uint64_t m)
+template <class T, class M>
+SNAKEHEAD_INLINE void discard_u64(const set<T>& s, M m)
 {
-    if (m <= detail::int_max_u64)
-        s.discard(static_cast<std::int64_t>(m));
+    if (detail::int_holds(m))
+        s.discard(Int(static_cast<std::int64_t>(m)));
 }
-template <class K, class V>
-SNAKEHEAD_INLINE V getitem_u64(const dict<K, V>& d, std::uint64_t m)
+template <class K, class V, class M>
+SNAKEHEAD_INLINE V getitem_u64(const dict<K, V>& d, M m)
 {
-    if (m > detail::int_max_u64) [[unlikely]]
+    if (!detail::int_holds(m)) [[unlikely]]
         detail::fault_key_u64(m);
-    return d[static_cast<std::int64_t>(m)];
+    return d[Int(static_cast<std::int64_t>(m))];
 }
 // d[m] = v of a key read as a u64 that d[m] found (an augmented assignment's store)
-template <class K, class V>
-SNAKEHEAD_INLINE void setitem_u64(const dict<K, V>& d, std::uint64_t m, std::type_identity_t<V> value)
+template <class K, class V, class M>
+SNAKEHEAD_INLINE void setitem_u64(const dict<K, V>& d, M m, std::type_identity_t<V> value)
 {
-    if (m > detail::int_max_u64) [[unlikely]]
+    if (!detail::int_holds(m)) [[unlikely]]
         detail::fault_key_u64(m);
-    d.set(static_cast<std::int64_t>(m), std::move(value));
+    d.set(Int(static_cast<std::int64_t>(m)), std::move(value));
 }
-template <class K, class V>
-SNAKEHEAD_INLINE void delitem_u64(const dict<K, V>& d, std::uint64_t m)
+template <class K, class V, class M>
+SNAKEHEAD_INLINE void delitem_u64(const dict<K, V>& d, M m)
 {
-    if (m > detail::int_max_u64) [[unlikely]]
+    if (!detail::int_holds(m)) [[unlikely]]
         detail::fault_key_u64(m);
-    d.erase(static_cast<std::int64_t>(m));
+    d.erase(Int(static_cast<std::int64_t>(m)));
 }
-template <class K, class V>
-SNAKEHEAD_INLINE V get_u64(const dict<K, V>& d, std::uint64_t m, std::type_identity_t<V> otherwise)
+template <class K, class V, class M>
+SNAKEHEAD_INLINE V get_u64(const dict<K, V>& d, M m, std::type_identity_t<V> otherwise)
 {
-    return m <= detail::int_max_u64 ? d.get(static_cast<std::int64_t>(m), std::move(otherwise)) : otherwise;
+    return detail::int_holds(m) ? d.get(Int(static_cast<std::int64_t>(m)), std::move(otherwise)) : otherwise;
 }
-template <class K, class V>
-SNAKEHEAD_INLINE V pop_u64(const dict<K, V>& d, std::uint64_t m)
+template <class K, class V, class M>
+SNAKEHEAD_INLINE V pop_u64(const dict<K, V>& d, M m)
 {
-    if (m > detail::int_max_u64) [[unlikely]]
+    if (!detail::int_holds(m)) [[unlikely]]
         detail::fault_key_u64(m);
-    return d.pop(static_cast<std::int64_t>(m));
+    return d.pop(Int(static_cast<std::int64_t>(m)));
 }
-template <class K, class V>
-SNAKEHEAD_INLINE V pop_u64(const dict<K, V>& d, std::uint64_t m, std::type_identity_t<V> otherwise)
+template <class K, class V, class M>
+SNAKEHEAD_INLINE V pop_u64(const dict<K, V>& d, M m, std::type_identity_t<V> otherwise)
 {
-    return m <= detail::int_max_u64 ? d.pop(static_cast<std::int64_t>(m), std::move(otherwise)) : otherwise;
+    return detail::int_holds(m) ? d.pop(Int(static_cast<std::int64_t>(m)), std::move(otherwise)) : otherwise;
 }
 
 }  // namespace snakehead

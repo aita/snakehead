@@ -23,7 +23,7 @@ SNK_SMALL void Resource_::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_protocol_bound.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     closed = false;
 }
@@ -33,7 +33,7 @@ SNK_SMALL void Resource_::close()
 {
     static constexpr snakehead::Function fn_{"close", "generic_protocol_bound.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     closed = true;
 }
 

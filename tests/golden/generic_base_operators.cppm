@@ -78,7 +78,7 @@ template <class T> void Bag<T>::init_(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_base_operators.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<T>>(this, xs);
     ::snk::generic_base_operators::snk_h_class_Bag_made += 1;
     ::snk::generic_base_operators::snk_h_class_Bag_made = snakehead::stored_global<snakehead::Int>(::snk::generic_base_operators::snk_h_class_Bag_made);
@@ -89,7 +89,7 @@ template <class T> snakehead::Int Bag<T>::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "generic_base_operators.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(xs);
 }
 
@@ -107,7 +107,7 @@ template <class T> T Bag<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"__getitem__", "generic_base_operators.py", 21};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs[i];
 }
 
@@ -116,7 +116,7 @@ template <class T> bool Bag<T>::snk_u_ZuZucontains_Zu(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"__contains__", "generic_base_operators.py", 24};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(xs) > 2;
 }
 

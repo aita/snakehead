@@ -26,7 +26,7 @@ SNK_SMALL void Node::init_(snakehead::Int n, Node* other)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_long_list.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
     snakehead::store(this, this->other, other);
 }

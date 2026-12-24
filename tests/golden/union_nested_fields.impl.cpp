@@ -114,7 +114,7 @@ SNK_SMALL void Half::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "union_nested_fields.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -123,7 +123,7 @@ SNK_SMALL snakehead::Int Half::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "union_nested_fields.py", 37};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * 2;
 }
 

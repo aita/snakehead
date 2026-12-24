@@ -24,7 +24,7 @@ SNK_SMALL snakehead::Int add(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"add", "threads_given_iterator.py", 14};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + snakehead::len(snakehead::load_global(::snk::threads_given_iterator::ADD));
 }
 
@@ -33,7 +33,7 @@ SNK_SMALL bool keep(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"keep", "threads_given_iterator.py", 18};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x < snakehead::len(snakehead::load_global(::snk::threads_given_iterator::KEEP));
 }
 
@@ -42,7 +42,7 @@ SNK_SMALL snakehead::Int scale(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"scale", "threads_given_iterator.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * snakehead::len(snakehead::load_global(::snk::threads_given_iterator::SCALE));
 }
 

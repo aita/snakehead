@@ -68,7 +68,7 @@ SNK_SMALL void A::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "names_hidden_by_members.py", 26};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     LIMIT = 7;
     NAME = snakehead::stored<snakehead::str>(this, "field");
     RATE = 2.5;
@@ -137,7 +137,7 @@ SNK_SMALL snakehead::Int A::total()
 {
     static constexpr snakehead::Function fn_{"total", "names_hidden_by_members.py", 46};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(repr_text_ + to_text_, snk_u_enum_name_), snk_u_enum_value_), str_text),
                                                                                                                                                      free),
             snakehead::line_arg(format)), py_eq), fmod), floor), move);
@@ -199,7 +199,7 @@ SNK_SMALL snakehead::Int free(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"free", "names_hidden_by_members.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n + 1;
 }
 

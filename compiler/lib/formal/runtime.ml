@@ -110,8 +110,12 @@ let rec g_text ?hi (f : float) (p : int) ~(alt : bool) =
 let shortest (f : float) =
   let rec go p =
     let d, e = sci_digits f (p - 1) in
-    let text = String.sub d 0 1 ^ "." ^ String.sub d 1 (p - 1) ^ "e" ^ string_of_int e in
-    if p >= 17 || float_of_string text = f then (d, e) else go (p + 1) in
+    let back d e = float_of_string (String.sub d 0 1 ^ "." ^ String.sub d 1 (p - 1) ^ "e" ^ string_of_int e) = f in
+    if p >= 17 || back d e then (d, e)
+    else
+      (* below a power of two the floats are nearer: the digits next above may read back where the nearest do not *)
+      let up = Z.to_string (Z.succ (Z.of_string d)) in
+      if String.length up = p && back up e then (up, e) else go (p + 1) in
   let digits, exp = go 1 in
   let n = ref (String.length digits) in
   while !n > 1 && digits.[!n - 1] = '0' do decr n done;
@@ -353,11 +357,10 @@ let float_op (n : int) (xs : float list) : float option =
     let nd = int_of_float nd in
     if not (Float.is_finite x) then Some x
     else if nd >= 0 then
-      if nd > 320 then Some x else Some (Float.copy_sign (float_of_string (fixed_digits x nd)) x)
+      if nd > 323 then Some x else Some (Float.copy_sign (float_of_string (fixed_digits x nd)) x)
     else
-      let p = Float.pow 10.0 (float_of_int (-nd)) in
-      let y = round_even (x /. p) *. p in
-      Some (if y = 0.0 then Float.copy_sign 0.0 x else y)
+      let y = if nd < -308 then 0.0 else float_of_string (Z.to_string (round_half_even (scale (to_q (Float.abs x)) nd)) ^ "e" ^ string_of_int (-nd)) in
+      Some (Float.copy_sign y x)
   | 5, [ x ] -> if x < 0.0 then None else Some (Float.sqrt x)
   | 6, [ x ] -> finite_or_none [ x ] (Float.exp x)
   | 7, [ x ] -> if x <= 0.0 then None else Some (Float.log x)
@@ -894,7 +897,8 @@ let zero_grouped sp every (sign : string) (text : string) =
 let sign_text sp neg = if neg then "-" else match sp.sign with '+' -> "+" | ' ' -> " " | _ -> ""
 
 let float_body sp typ (x : float) =
-  let ax = Float.abs x in
+  (* (a percentage is of the float a hundred times it, as CPython has it) *)
+  let ax = if typ = '%' then Float.abs x *. 100.0 else Float.abs x in
   if Float.is_nan x then (match typ with 'E' | 'F' | 'G' -> "NAN" | '%' -> "nan%" | _ -> "nan")
   else if not (Float.is_finite ax) then (match typ with 'E' | 'F' | 'G' -> "INF" | '%' -> "inf%" | _ -> "inf")
   else
@@ -904,12 +908,7 @@ let float_body sp typ (x : float) =
       let s = sci_text ax p ~alt:sp.alt in
       if typ = 'E' then String.uppercase_ascii s else s
     | 'f' | 'F' | '%' ->
-      let s = if typ = '%' then (let q = Q.mul (to_q ax) (Q.of_int 100) in
-                                 let n = round_half_even (scale q p) in
-                                 let t = Z.to_string n in
-                                 let t = if String.length t <= p then String.make (p + 1 - String.length t) '0' ^ t else t in
-                                 if p = 0 then t else String.sub t 0 (String.length t - p) ^ "." ^ String.sub t (String.length t - p) p)
-        else fixed_digits ax p in
+      let s = fixed_digits ax p in
       let s = if sp.alt && p = 0 then s ^ "." else s in
       if typ = '%' then s ^ "%" else s
     | 'g' | 'G' | 'n' ->

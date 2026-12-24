@@ -22,7 +22,7 @@ SNK_SMALL void Temperature::init_(double degrees, snakehead::str label)
 {
     static constexpr snakehead::Function fn_{"__init__", "class_level_methods.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->degrees = degrees;
     this->label = snakehead::stored<snakehead::str>(this, label);
 }
@@ -32,7 +32,7 @@ SNK_SMALL double Temperature::to_celsius(double f)
 {
     static constexpr snakehead::Function fn_{"to_celsius", "class_level_methods.py", 13};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return (f - 32.0) * 5.0 / 9.0;
 }
 
@@ -443,7 +443,7 @@ snakehead::str Shape::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "class_level_methods.py", 67};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "shape";
 }
 
@@ -504,7 +504,7 @@ SNK_SMALL snakehead::str Shape::about()
 Shape* Shape::snk_h_new_0_Shape_0()
 {
     SNK_LIB_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::make<Shape>();
 }
 
@@ -536,7 +536,7 @@ SNK_SMALL snakehead::str Square::kind()
 Shape* Square::snk_h_new_0_Shape_0()
 {
     SNK_LIB_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::make<Square>();
 }
 
@@ -557,7 +557,7 @@ const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Sq
 SNK_SMALL Shape* Unit::snk_h_new_0_Shape_0()
 {
     SNK_LIB_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::make<Unit>();
 }
 
@@ -740,7 +740,7 @@ SNK_SMALL Vec Vec::unit() const
 {
     static constexpr snakehead::Function fn_{"unit", "class_level_methods.py", 124};
     SNK_FRAME(Vec);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {1.0, 0.0};
 }
 
@@ -749,7 +749,7 @@ SNK_SMALL double Vec::dot(const Vec& a, const Vec& b)
 {
     static constexpr snakehead::Function fn_{"dot", "class_level_methods.py", 128};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a.x * b.x + a.y * b.y;
 }
 
@@ -841,7 +841,7 @@ SNK_SMALL snakehead::Int ParseError::code()
 {
     static constexpr snakehead::Function fn_{"code", "class_level_methods.py", 170};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 65;
 }
 
@@ -849,7 +849,7 @@ SNK_SMALL snakehead::Int ParseError::code()
 ParseError* ParseError::snk_h_new_2_ParseError_1(snakehead::Any snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(ParseError*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::exception_with<ParseError>(snk_h_maker_arg0);
 }
 
@@ -870,7 +870,7 @@ const snakehead::Descriptor ParseError::descriptor{"ParseError", &snakehead::Exc
 SNK_SMALL ParseError* EmptyInput::snk_h_new_2_ParseError_1(snakehead::Any snk_h_maker_arg0)
 {
     SNK_LIB_FRAME(ParseError*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::exception_with<EmptyInput>(snk_h_maker_arg0);
 }
 
@@ -1110,7 +1110,7 @@ snakehead::Int Counter::clamp(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"clamp", "class_level_methods.py", 141};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n > 0 ? n : snakehead::Int(0);
 }
 

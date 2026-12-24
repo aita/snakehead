@@ -20,7 +20,7 @@ SNK_SMALL snakehead::str note(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"note", "int_text_order.py", 4};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::int_text_order::log.append(s);
     return s;
 }

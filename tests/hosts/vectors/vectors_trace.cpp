@@ -6,6 +6,7 @@
 void vectors::Body::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->at_);
+    snakehead::trace(t, this->goal_);
 }
 
 void vectors::Track::trace_fields(snakehead::Tracer& t) const

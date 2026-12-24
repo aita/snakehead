@@ -593,7 +593,7 @@ let to_string ?(beside : w -> (string * json) list = fun _ -> []) ~source ({ nam
   key false "version" (int Format.version);
   key false "name" (str pname);
   key false "source" (str source);
-  key false "int" (string (if !Syntax.Int_mode.bigint then "big" else "wrap64"));
+  key false "int" (string (if !Syntax.Int_mode.bigint then "big" else if Syntax.Int_mode.narrow () then "wrap32" else "wrap64"));
   key false "root" (int (index_of (( == ) root) 0 modules));
   key false "modules" (rows (module_ w) modules);
   (* the facts on the whole program the checker keeps beside the HIR *)

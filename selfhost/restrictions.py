@@ -1,15 +1,13 @@
 # SPDX-License-Identifier: MIT
 """What the subset does not support yet, decided on the checked HIR so that the lowering never has to reject a program the
 checker accepted (compiler/lib/semantic/restrictions.ml), and a call that returns None used as a value (none_values in
-passes.ml). `shape` has the analyses' answers.
-
-Not ported: what compares C++ names (private_names, two definitions of one C++ name), which comes with names.ml."""
+passes.ml). `shape` has the analyses' answers."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from cpp_place import ClassOrder, collect_vars, direct_gen, exit_takes_anys, gen_closes, has_yield
+from cpp_place import ClassOrder, collect_vars, direct_gen, exit_takes_anys, gen_closes, has_yield, member_clash, name_clash
 from cpp_shape import Shape
 from hir import (
     Assign,
@@ -18,14 +16,18 @@ from hir import (
     AugLocal,
     Await,
     BaseInit,
+    BoundMethod,
     Builtin,
     Call,
     CallValue,
     CBuiltin,
+    CCtor,
     CFunc,
+    CGeneric,
     Cls,
     Comp,
     Const,
+    ConstRef,
     CSuper,
     Expr,
     ExprStmt,
@@ -34,12 +36,16 @@ from hir import (
     ForList,
     ForRange,
     Func,
+    FuncRef,
+    GenericRef,
     If,
     Leaf,
     Local,
     Meth,
     Module,
+    NarrowedAs,
     Param,
+    Program,
     Raise,
     Return,
     SetField,
@@ -51,11 +57,17 @@ from hir import (
     TClass,
     TCoro,
     TDict,
+    TDictView,
     TEnum,
+    Test,
     TFixed,
     TFloat,
+    TFrozenSet,
     TFunc,
+    TGen,
     TInt,
+    TIter,
+    TJob,
     TList,
     TLiteral,
     TNone,
@@ -64,7 +76,10 @@ from hir import (
     Try,
     TSet,
     TStr,
+    TTuple,
+    TTupleOf,
     TType,
+    TUnion,
     Ty,
     Unpack,
     Var,
@@ -84,7 +99,6 @@ from pyast import Loc, SourceError
 from type_names import ty_name
 from type_ops import Types
 
-GENERATOR_MEMBERS = ("next", "state", "sent", "returned", "type")
 RAISES_NOTHING_BACK = "a call that can raise and returns nothing must be a statement"
 
 
@@ -464,7 +478,16 @@ class Restrictions:
 
     # -- the program --
 
+    def names(self, m: Module) -> None:
+        """Two definitions of one C++ name."""
+        order = ClassOrder(m.classes, self.p.classes)
+        found = name_clash(m, order.order) if order.cycle is None else None
+        if found is not None:
+            raise SourceError(found[1], f"two definitions have the C++ name {found[0]}: rename one")
+
     def module(self, m: Module) -> None:
+        self.names(m)
+        PrivateNames(self.p, m).check()
         for item in m.items:
             match item:
                 case Const():
@@ -498,14 +521,161 @@ def returns_none(x: Expr) -> bool:
     return x.ty == TNone() and isinstance(x.e, (Call, CallValue, Comp))
 
 
-def member_clash(f: Func) -> Var | None:
-    """The first local of a generator with the C++ name of a member of its struct, or of the struct: by their ids, then the
-    parameters. (Names.cpp gives two names one C++ name nowhere, so a local has the generator's where it has its name.)"""
-    params = [q.var for q in f.params]
-    given = {v.id: True for v in params}
-    found = [v for v in collect_vars(f.body) if v.id not in given]
-    own = "" if f.name in ("sent", "returned", "close_dropped") else f.name
-    for v in sorted(found, key=lambda v: v.id) + params:
-        if v.cpp_name in GENERATOR_MEMBERS or (v.name == own and not v.cpp_name.startswith("snk_h_")):
-            return v
-    return None
+class PrivateNames:
+    """Another module's private definition (_x, or one not in __all__) is not exported from its C++ module, so the C++ of
+    the module `m` cannot name it."""
+
+    def __init__(self, p: Program, m: Module) -> None:
+        self.p = p
+        self.m = m
+        self.private = {(k.name, n): True for k in p.modules for n in k.private_names}
+        self.python_names = {k.name: k.python_name for k in p.modules if k.python_name != ""}
+        # the statement or the definition looked at
+        self.line = 0
+        self.col = 0
+
+    def at(self, line: int, col: int) -> None:
+        self.line = line
+        self.col = col
+
+    def shown(self, module: str) -> str:
+        known = self.python_names.get(module)
+        if known is not None:
+            return known
+        if module != self.m.name:
+            return module
+        stem, dot, _ = self.m.file.split("/")[-1].rpartition(".")
+        return stem if dot != "" else self.m.file.split("/")[-1]
+
+    def name(self, module: str, n: str) -> None:
+        if module != "" and module != self.m.name and (module, n) in self.private:
+            why = "which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
+            text = f"module {self.shown(self.m.name)} uses {n} of module {self.shown(module)}, {why}"
+            raise SourceError(Loc(self.line, self.col, self.line, self.col), text)
+
+    def cls(self, c: Cls) -> None:
+        g = generic_of(c)
+        self.name(g.module, g.name)
+
+    def enum(self, i: int) -> None:
+        self.name(self.p.enums[i].module, self.p.enums[i].name)
+
+    def func(self, f: Func) -> None:
+        if not f.host:
+            self.name(f.module, f.name)
+
+    def ty(self, t: Ty) -> None:
+        match t:
+            case TClass(i):
+                self.cls(self.p.classes[i])
+                for u in self.p.classes[i].targs:
+                    self.ty(u)
+            case TEnum(i):
+                self.enum(i)
+            case TList(u) | TTupleOf(u) | TOptional(u) | TIter(u) | TSet(u) | TFrozenSet(u) | TCoro(u) | TJob(u):
+                self.ty(u)
+            case TType(u) | TLiteral(u):
+                self.ty(u)
+            case TGen(a, b, r):
+                self.ty(a)
+                self.ty(b)
+                self.ty(r)
+            case TDict(a, b) | TDictView(_, a, b):
+                self.ty(a)
+                self.ty(b)
+            case TTuple(ts) | TUnion(ts):
+                for u in ts:
+                    self.ty(u)
+            case TFunc(ps, r):
+                for u in ps:
+                    self.ty(u)
+                self.ty(r)
+            case _:
+                pass
+
+    def constant(self, k: Const) -> None:
+        # (one that is private there, which its module's own code may put into this one's, is written as its value)
+        by_value = k.cls is None and isinstance(k.ty, (TInt, TFloat, TBool, TStr))
+        if k.runtime == "" and not by_value:
+            self.name(k.module, k.name)
+
+    def expr(self, x: Expr) -> None:
+        self.ty(x.ty)
+        match x.e:
+            case Call(CFunc(f) | CGeneric(f), _) | FuncRef(f) | GenericRef(f):
+                self.func(f)
+            case Call(CCtor(c), _) | NarrowedAs(_, c):
+                self.cls(c)
+            case Test("instance_of", _, _, tested) if tested is not None:
+                self.cls(tested)
+            case BoundMethod(_, m):
+                self.cls(m.cls)
+            case ConstRef(k):
+                self.constant(k)
+            case Leaf("enum_member", i):
+                self.enum(i)
+            case Local(v) if v.is_global:
+                self.name(v.module, v.name)
+            case _:
+                pass
+        for y in children(x):
+            self.expr(y)
+
+    def stmt(self, s: Stmt) -> None:
+        self.at(s.line, s.col)
+        match s.s:
+            case Try(_, handlers):
+                for h in handlers:
+                    for c in h.classes:
+                        self.cls(c)
+            case With(_, _, enter):
+                self.ty(enter.result)
+            case BaseInit(m):
+                self.cls(m.cls)
+            case _:
+                pass
+        for x in stmt_exprs(s):
+            self.expr(x)
+        for b in sub_blocks(s):
+            for t in b:
+                self.stmt(t)
+
+    def body(self, line: int, col: int, params: list[Param], result: Ty, body: list[Stmt]) -> None:
+        self.at(line, col)
+        for q in params:
+            self.ty(q.ty)
+            if q.default is not None:
+                self.expr(q.default)
+        self.ty(result)
+        for s in body:
+            self.stmt(s)
+        for v in collect_vars(body):
+            self.ty(v.ty)
+
+    def function(self, f: Func) -> None:
+        self.body(f.line, f.col, f.params, f.result, f.body)
+        for v in f.captures:
+            self.ty(v.ty)
+
+    def class_(self, c: Cls) -> None:
+        self.at(c.loc[0], c.loc[1])
+        if c.base is not None:
+            self.cls(c.base)
+        for f in c.fields:
+            self.ty(f.ty)
+            if f.default is not None:
+                self.expr(f.default)
+        for m in c.methods:
+            self.body(m.loc[0], m.loc[1], m.params, m.result, m.body)
+
+    def check(self) -> None:
+        for item in self.m.items:
+            match item:
+                case Func():
+                    self.function(item)
+                case Cls():
+                    self.class_(item)
+                case Const():
+                    self.expr(item.value)
+        for f in self.m.closures + self.m.method_closures:
+            self.function(f)

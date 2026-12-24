@@ -24,7 +24,7 @@ SNK_SMALL void Note::init_(snakehead::str text)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_vars.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->text, snakehead::stored<snakehead::str>(this, text));
 }
 
@@ -45,7 +45,7 @@ snakehead::str Base::act()
 {
     static constexpr snakehead::Function fn_{"act", "threads_vars.py", 50};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -100,7 +100,7 @@ SNK_SMALL void Holder::init_(snakehead::fn<snakehead::str()> act)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_vars.py", 87};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->act,
                      snakehead::stored<snakehead::fn<snakehead::str()>>(this, act));
 }
@@ -171,7 +171,7 @@ void Key::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_vars.py", 61};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
@@ -181,7 +181,7 @@ snakehead::Int Key::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "threads_vars.py", 64};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -206,7 +206,7 @@ snakehead::str Key::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "threads_vars.py", 71};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_REPR)[0]->text);
 }
 
@@ -215,7 +215,7 @@ snakehead::str Key::shown()
 {
     static constexpr snakehead::Function fn_{"shown", "threads_vars.py", 75};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_PROPERTY)[0]->text);
 }
 
@@ -250,7 +250,7 @@ snakehead::str Dog::speak()
 {
     static constexpr snakehead::Function fn_{"speak", "threads_vars.py", 96};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_PROTOCOL)[0]->text);
 }
 
@@ -259,7 +259,7 @@ void Worker::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_vars.py", 101};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, n, 0);
 }
 
@@ -333,7 +333,7 @@ SNK_SMALL snakehead::str by_field()
 {
     static constexpr snakehead::Function fn_{"by_field", "threads_vars.py", 117};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_FIELD)[0]->text);
 }
 
@@ -342,7 +342,7 @@ SNK_SMALL snakehead::str by_argument()
 {
     static constexpr snakehead::Function fn_{"by_argument", "threads_vars.py", 121};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_ARGUMENT)[0]->text);
 }
 
@@ -351,7 +351,7 @@ SNK_SMALL snakehead::str by_list()
 {
     static constexpr snakehead::Function fn_{"by_list", "threads_vars.py", 125};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_LIST)[0]->text);
 }
 
@@ -360,7 +360,7 @@ SNK_SMALL snakehead::str by_held()
 {
     static constexpr snakehead::Function fn_{"by_held", "threads_vars.py", 129};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_HELD)[0]->text);
 }
 
@@ -524,7 +524,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "threads_vars.py", 172};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * snakehead::len(snakehead::load_global(::snk::threads_vars::BY_KEY));
 }
 
@@ -598,7 +598,7 @@ SNK_SMALL snakehead::str last()
 {
     static constexpr snakehead::Function fn_{"last", "threads_vars.py", 184};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     Note* note = snakehead::load_own_global(::snk::threads_vars::LAST);
     return note != nullptr ? snakehead::load(note->text) : "";
 }

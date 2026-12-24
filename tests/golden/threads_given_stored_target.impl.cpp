@@ -53,7 +53,7 @@ SNK_SMALL void touch()
 {
     static constexpr snakehead::Function fn_{"touch", "threads_given_stored_target.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_stored_target::SEEN).append("touched");
 }
 
@@ -62,7 +62,7 @@ SNK_SMALL void other()
 {
     static constexpr snakehead::Function fn_{"other", "threads_given_stored_target.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_stored_target::SEEN).append("other");
 }
 

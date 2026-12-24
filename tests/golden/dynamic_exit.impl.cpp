@@ -47,7 +47,7 @@ SNK_SMALL void W::init_(snakehead::Any r)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_exit.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->r = snakehead::stored<snakehead::Any>(this, r);
 }
 

@@ -22,7 +22,7 @@ SNK_SMALL void Later::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_effects.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 2;
 }
 

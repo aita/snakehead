@@ -47,7 +47,7 @@ SNK_SMALL snakehead::Int Mid::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "class_level_final.py", 38};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2;
 }
 
@@ -202,7 +202,7 @@ SNK_SMALL snakehead::Int Square::sides()
 {
     static constexpr snakehead::Function fn_{"sides", "class_level_final.py", 66};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 4;
 }
 
@@ -210,7 +210,7 @@ SNK_SMALL snakehead::Int Square::sides()
 SNK_SMALL Shape* Square::snk_h_new_1_Shape_0()
 {
     SNK_LIB_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::make<Square>();
 }
 
@@ -232,7 +232,7 @@ void A::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "class_level_final.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -310,7 +310,7 @@ snakehead::list<snakehead::str> A::snk_h_get0_names()
 {
     static constexpr snakehead::Function fn_{"$get0_names", "class_level_final.py", 7};
     SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_level_final::snk_h_class_A_names;
 }
 
@@ -331,7 +331,7 @@ snakehead::list<snakehead::str> Last::snk_h_get0_names()
 {
     static constexpr snakehead::Function fn_{"$get0_names", "class_level_final.py", 33};
     SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_level_final::snk_h_class_Last_names;
 }
 

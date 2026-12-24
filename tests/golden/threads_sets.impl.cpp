@@ -55,7 +55,7 @@ SNK_SMALL snakehead::Int Key::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "threads_sets.py", 18};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::load(n) % 7;
 }
 

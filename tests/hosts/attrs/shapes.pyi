@@ -55,6 +55,27 @@ class Point:
     def title(self, value: str) -> None: ...
 
     @property
+    def limit(self) -> float | None: ...
+
+    @limit.setter
+    @cpp("shapes::Point::set_limit")
+    def limit(self, value: float | None) -> None: ...
+
+    @property
+    def rank(self) -> int | None: ...
+
+    @rank.setter
+    @cpp("shapes::Point::set_rank")
+    def rank(self, value: int | None) -> None: ...
+
+    @property
+    def note(self) -> str | None: ...
+
+    @note.setter
+    @cpp("shapes::Point::set_note")
+    def note(self, value: str | None) -> None: ...
+
+    @property
     def sets(self) -> int: ...
 
 
@@ -66,6 +87,10 @@ class Labeled(Point):
 
     @property
     def label(self) -> Tag | None: ...
+
+    @label.setter
+    @cpp("shapes::Labeled::set_label")
+    def label(self, value: Tag | None) -> None: ...
 
     def tag_id(self) -> int: ...
 

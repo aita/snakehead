@@ -52,7 +52,7 @@ SNK_SMALL snakehead::Int set_n(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"set_n", "taken_source_first.py", 8};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::taken_source_first::N = snakehead::stored_global<snakehead::Int>(v);
     return 0;
 }
@@ -61,7 +61,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "taken_source_first.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + 1;
 }
 
@@ -71,7 +71,7 @@ snakehead::Int lambda_closure_1::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "taken_source_first.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + 1;
 }
 

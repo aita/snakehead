@@ -20,7 +20,7 @@ SNK_SMALL snakehead::Int IntBox::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "generic_base_match.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2;
 }
 
@@ -83,7 +83,7 @@ SNK_SMALL snakehead::Int g(IntBox* i)
 {
     static constexpr snakehead::Function fn_{"g", "generic_base_match.py", 33};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int v = i->x;
     return v;
 }

@@ -189,7 +189,7 @@ snakehead::Int add_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"add", "threads_first_start.py", 28};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     seen.set(0, seen[0] + n);
     snakehead::store(start, start->n,
                      snakehead::stored<snakehead::Int>(start, snakehead::load(start->n) + 1));

@@ -22,7 +22,7 @@ SNK_SMALL void Holds::init_(snakehead::fn<void()> f)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_given_captured.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->f, snakehead::stored<snakehead::fn<void()>>(this, f));
 }
 
@@ -43,7 +43,7 @@ SNK_SMALL void touch()
 {
     static constexpr snakehead::Function fn_{"touch", "threads_given_captured.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_captured::SEEN).append("touched");
 }
 
@@ -52,7 +52,7 @@ SNK_SMALL void other()
 {
     static constexpr snakehead::Function fn_{"other", "threads_given_captured.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_captured::SEEN).append("other");
 }
 

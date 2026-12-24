@@ -21,7 +21,7 @@ SNK_SMALL void Box::init_(double x)
 {
     static constexpr snakehead::Function fn_{"__init__", "float_nan_branches.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = x;
 }
 
@@ -42,7 +42,7 @@ SNK_SMALL snakehead::str kind(double x)
 {
     static constexpr snakehead::Function fn_{"kind", "float_nan_branches.py", 12};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (x != x) {
         return "nan";
     }
@@ -195,7 +195,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "float_nan_branches.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::float_nan_branches::BIG = 9223372036.0;
 }
 

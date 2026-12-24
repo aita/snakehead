@@ -180,7 +180,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let target = C.Id (var_id v) in
     let pre, old = if aug_reorder (mk (Local v) v.vty s.sloc) x then begin
         let o = fresh fx "old" in
-        ((C.s (C.Decl ((need "cstdint"; "std::int64_t"), o, C.Eq target))) :: pre, C.Id o)
+        ((C.s (C.Decl (raw_int (), o, C.Eq target))) :: pre, C.Id o)
       end else (pre, target) in
     let tested = Semantic.Effects.arith_raises op v.vty (Some x) <> [] in
     let name = match op with FloorDiv -> "floordiv" | Mod -> "mod" | LShift -> "lshift" | Pow -> "pow" | _ -> "rshift" in
@@ -189,7 +189,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | _ -> None in
     let machine = range = None && machine64 fx.place x in
     let f, args, ty =
-      if machine then ("snakehead::" ^ name ^ "64", [ old; to64 c k ], (need "cstdint"; "std::int64_t"))
+      if machine then ("snakehead::" ^ name ^ "64", [ old; to64 c k ], raw_int ())
       else ("snakehead::" ^ (if op = Pow then "ipow" else name), [ C.Call (C.Id "snakehead::Int", [ old ]); as_int_k c k ], "snakehead::Int") in
     let result r = match range with
       | Some rg -> proven ~line:s.sloc.line rg target r
@@ -211,7 +211,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let reorder = aug_reorder (mk (Local v) v.vty s.sloc) x in
     let pre, old = if reorder then begin
         let o = fresh fx "old" in
-        ((C.s (C.Decl ((need "cstdint"; "std::int64_t"), o, C.Eq target))) :: pre, C.Id o)
+        ((C.s (C.Decl (raw_int (), o, C.Eq target))) :: pre, C.Id o)
       end else (pre, target) in
     let value =
       if (not reorder) && (k <> KInt || machine64 fx.place x) then None
@@ -875,8 +875,8 @@ and lfor_range fx sx (s : stmt) v start stop step b =
                          C.Eq (C.Call (C.Id (Printf.sprintf "snakehead::RangeLoop<%b>" (Int64.compare step 0L > 0)),
                                        [ C.Id from; C.Id upto; C.Id (int_literal step) ])))) ]
         | None ->
-          [ C.s (C.Decl ((need "cstdint"; "std::int64_t"), lo, C.Eq (C.Id "0")));
-            C.s (C.Decl ((need "cstdint"; "std::int64_t"), hi, C.Eq (C.Id "0"))) ] @ base_decl
+          [ C.s (C.Decl (raw_int (), lo, C.Eq (C.Id "0")));
+            C.s (C.Decl (raw_int (), hi, C.Eq (C.Id "0"))) ] @ base_decl
           @ [ C.s (C.ExprS (C.Call (C.Id "snakehead::range_bounds", [ C.Id from; C.Id upto; C.Id (int_literal step); C.Id lo; C.Id hi ] @ base_args))) ] in
       (pre_a @ [ C.s (C.Decl ("snakehead::Int", from, C.Eq (as_int ca ka))) ] @ pre_b
        @ [ C.s (C.Decl ("snakehead::Int", upto, C.Eq (as_int cb kb))) ] @ bounds_decls,
@@ -893,7 +893,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
         if An.stable start then ([], ca)
         else begin
           let t = fresh fx (v.cname_ ^ "_start") in
-          ([ C.s (C.Decl ((need "cstdint"; "std::int64_t"), t, C.Eq ca)) ], C.Id t)
+          ([ C.s (C.Decl (raw_int (), t, C.Eq ca)) ], C.Id t)
         end
       in
       let t = fresh fx (v.cname_ ^ "_stop") in
@@ -909,10 +909,10 @@ and lfor_range fx sx (s : stmt) v start stop step b =
      pass it (CPython's range ends there) *)
   let far =
     match (stop.e, Semantic.Check.const_value stop) with
-    | _, Some v -> if step > 0L then Int64.compare v (Int64.sub Int64.max_int step) <= 0 else Int64.compare v (Int64.sub Int64.min_int step) >= 0
+    | _, Some v -> if step > 0L then Int64.compare v (Int64.sub (Syntax.Int_mode.max_value ()) step) <= 0 else Int64.compare v (Int64.sub (Syntax.Int_mode.min_value ()) step) >= 0
     (* a length is in [0, 2**62): a counter below it plus a step below 2**62 fits, and a counter
        above it (> 0) plus a negative step fits too *)
-    | Call (Builtin { bk = Len; _ }, _, _), _ -> Int64.compare step 0L < 0 || Int64.compare step (Int64.shift_left 1L 62) < 0
+    | Call (Builtin { bk = Len; _ }, _, _), _ -> Int64.compare step 0L < 0 || (Int64.compare step (Int64.shift_left 1L 62) < 0 && not (Syntax.Int_mode.narrow ()))
     | _ -> false
   in
   let incr ?(stop = cb) n =
@@ -957,14 +957,14 @@ and lfor_range fx sx (s : stmt) v start stop step b =
         let stop64 = if kb = KInt then C.Call (C.Dot (cb, "value"), []) else cb in
         C.s (C.For ({ C.ftype = ty; fvar = n; fstart = ca; fcond = cond n; fstep = none },
                     [ sp;
-                      C.s (C.Decl ((need "cstdint"; "const std::int64_t"), e,
+                      C.s (C.Decl ("const " ^ raw_int (), e,
                                    C.Eq (C.Call (C.Id "snakehead::range_block_end", [ C.Id n; stop64; C.Id (int_literal step) ]))));
                       C.s (C.For ({ C.ftype = None; fvar = ""; fstart = none; fcond = C.Bin (cmp, C.Id n, C.Id e); fstep = incr ~stop:(C.Id e) n },
                                   inner)) ]))
     end in
   need "cstdint";
   if raw then begin
-    let ty = if fx.gen <> None then None else Some (need "cstdint"; "std::int64_t") in   (* a generator's counter is a field *)
+    let ty = if fx.gen <> None then None else Some (raw_int ()) in   (* a generator's counter is a field *)
     let fast () =
       let out = stop_pre @ [ loop ~ty v.cname_ (Lazy.force body) ] in
       match left with
@@ -1035,7 +1035,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     in
     (* a generator's counter is a field (declared here, hoisted) *)
     let counter_decl, ty =
-      if fx.gen <> None then ([ C.s (C.Decl ((need "cstdint"; "std::int64_t"), counter, C.NoInit)) ], None) else ([], Some (need "cstdint"; "std::int64_t")) in
+      if fx.gen <> None then ([ C.s (C.Decl (raw_int (), counter, C.NoInit)) ], None) else ([], Some (raw_int ())) in
     with_src s.id
       (pre_a @ pre_b @ stop_pre @ counter_decl @ [ loop ~ty counter (set :: Lazy.force body) ])
   end

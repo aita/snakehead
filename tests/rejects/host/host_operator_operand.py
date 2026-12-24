@@ -1,4 +1,4 @@
-# error: 6:9: expected float, got Vec
+# error: 6:9: unsupported operand types Vec and Vec for *: Vec.__mul__ takes float
 from vectors import Vec
 
 
