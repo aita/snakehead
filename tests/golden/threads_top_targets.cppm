@@ -18,7 +18,7 @@ import snakehead;
 
 export namespace snk::threads_top_targets {
 
-// L10: class Node:
+// L9: class Node:
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -26,13 +26,13 @@ struct Node : snakehead::Object {
     snakehead::str text{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L13: def __init__(self, n: int) -> None:
+    // L12: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(snakehead::Int n);
 
-    // L16: def __enter__(self) -> "Node":
+    // L15: def __enter__(self) -> "Node":
     SNK_SMALL Node* enter_();
 
-    // L19: def __exit__(self, a: object, b: object, c: object) -> None:
+    // L18: def __exit__(self, a: object, b: object, c: object) -> None:
     SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -44,10 +44,10 @@ inline snakehead::Int number{};
 inline snakehead::str word{};
 inline Node* node{};
 
-// L23: def churn(n: int) -> int:
+// L22: def churn(n: int) -> int:
 snakehead::Int churn(snakehead::Int n);
 
-// L31: def seen() -> str:
+// L30: def seen() -> str:
 SNK_SMALL snakehead::str seen();
 
 // The module variables that hold references: roots of the collector.

@@ -211,6 +211,7 @@ dyntyped
 dyntyped_refusals
 entry
 enum_features
+enumerate_big_start
 enumerate_zip
 enums
 eq_any_dunder
@@ -625,6 +626,7 @@ special_methods
 special_methods_aug
 special_methods_generic
 special_methods_truth
+star_args_derived
 star_args_order
 star_targets
 star_targets_module

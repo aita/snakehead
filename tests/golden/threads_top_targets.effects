@@ -14,10 +14,10 @@ Lock.__enter__: noraise; noalloc
 Lock.__exit__: may raise RuntimeError; noalloc
 $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
 [threads_top_targets.py]
-Node.__init__: noraise; may allocate: line 14 allocates a str
-Node.__enter__: noraise; may allocate: line 17 allocates a Node object (it escapes: returned at line 17)
+Node.__init__: noraise; may allocate: line 13 allocates a str
+Node.__enter__: noraise; may allocate: line 16 allocates a Node object (it escapes: returned at line 16)
 Node.__exit__: noraise; noalloc
-churn: may raise IndexError; may allocate: line 26 allocates a str
-seen: noraise; may allocate: line 32 allocates a str
+churn: may raise IndexError; may allocate: line 25 allocates a str
+seen: noraise; may allocate: line 31 allocates a str
 $init: may raise IndexError, AttributeError; may allocate: line 4 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 $start: may raise IndexError, AttributeError; may allocate: line 4 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

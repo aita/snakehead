@@ -3,7 +3,6 @@ not set) is every thread's: it outlives the collections of the thread that bound
 
 import threading
 
-
 KINDS: tuple[str, ...] = ("a", "b" * 3)
 
 
