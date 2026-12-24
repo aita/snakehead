@@ -2,7 +2,7 @@
 
 State: sections 1 to 3 are built, for every kind of name, and section 8 (the operations on values of no
 known type, on the C++ path). Of section 4, the copies are gone (a list that would be copied makes its name an
-`Any`); a written `list[int]` is still copied. Sections 5 and 6 are not built. Section 9 has the measurements.
+`Any`); a written `list[int]` is still copied. Section 5 is not built, and of section 6 the slowest operations are. Section 9 has the measurements.
 
 `# snakehead: dynamic` made every name without a hint an `Any`
 ([microcontroller.md](microcontroller.md), 9.8). That was slow, and it was also wrong: the marker
@@ -164,8 +164,8 @@ function is under a size limit, since code size is itself a cost here.
 ## 6. The VM
 
 It compiles the same HIR, so inferred types give typed opcodes without a change to it. What is left dynamic uses its caches and quickening.
-From section 9: class attributes (1,874 instructions), `min` (1,418), a list display (830), dict access (626) and unpacking (448) go through
-name lookups or allocate, and come first. No change of the image or of the HIR's JSON is needed for sections 2 to 4.
+A place that reads a class attribute keeps where it is, and `min`, `max` and unpacking have short paths. A list display (944
+instructions), dict access (626) and writing an attribute (254) are the slowest left. No change of the image or of the HIR's JSON is needed for sections 2 to 4.
 
 ## 7. Order of work, tests, and what is to be decided
 
@@ -195,7 +195,8 @@ Open: whether ordinary modules without hints should also stop widening ints (out
 What stays an `Any` runs these. Each common operation is a function of its own (`snakehead/dynamic.hpp`, "the operations as compiled code calls
 them"), its operands and result in registers:
 
-- ints of the small range are added, subtracted and compared inline; floats and mixed numbers first thing in the call;
+- ints of the small range are added, subtracted and compared inline, and floats; the bit operations and mixed numbers first thing in the call;
+- an item of a list by an int in its range is read and written at the place; `[a, b] * n` and `list(xs)` copy blocks;
 - a place that names an attribute (`Site`) keeps how the class it saw last answers: a field's offset, a method, a class attribute. The answers are
   made once for a class and a name, never changed, and read without a lock;
 - a method or a function value called by position with every argument given gets them as they are, with nothing bound or copied;
@@ -210,49 +211,42 @@ its 178 MB). The frame's slots are now bases of its own, each named by its numbe
 ## 9. Measurements
 
 `python bench/dynamic/measure.py`: five programs without hints, each on every engine, the fastest of the runs; instructions by
-valgrind, for one step of the loop. A shared machine with 4 processors, clang 18, CPython 3.14.6, Cython 3.3.0.
+valgrind, for one step of the loop. A shared machine with 4 processors, clang 18, CPython 3.14.6, Cython 3.3.0. "Before" is every
+name an `Any` and each operation a call of `eval()`; "all `Any`" the same names with section 8.
 
 | seconds | fib | loop | lists | floats | attrs |
 |---|---:|---:|---:|---:|---:|
-| CPython | 0.0130 | 0.0615 | 0.0171 | 0.0707 | 0.0515 |
-| Cython | 0.0087 | 0.0802 | 0.0136 | 0.0984 | 0.0876 |
-| VM | 0.0161 | 0.0437 | 0.0198 | 0.0598 | 0.0457 |
-| C++ before section 8 | 0.0177 | 0.0742 | 0.0334 | 0.1021 | 0.1007 |
-| C++ | 0.0031 | 0.0087 | 0.0085 | 0.0100 | 0.0186 |
-| VM, with hints | 0.0098 | 0.0195 | 0.0074 | 0.0295 | 0.0227 |
-| C++, with hints | 0.0020 | 0.0096 | 0.0011 | 0.0033 | 0.0014 |
+| CPython | 0.0132 | 0.0618 | 0.0173 | 0.0710 | 0.0526 |
+| Cython | 0.0087 | 0.0813 | 0.0140 | 0.0990 | 0.0892 |
+| VM, before | 0.0161 | 0.0437 | 0.0198 | 0.0598 | 0.0457 |
+| VM | 0.0099 | 0.0193 | 0.0075 | 0.0298 | 0.0228 |
+| C++, before | 0.0177 | 0.0742 | 0.0334 | 0.1021 | 0.1007 |
+| C++, all `Any` | 0.0031 | 0.0087 | 0.0085 | 0.0100 | 0.0186 |
+| C++ | 0.0020 | 0.0095 | 0.0011 | 0.0033 | 0.0014 |
 
-| instructions a step | fib | loop | lists | floats | attrs |
+No name of the five is an `Any`: their code is that of their twins with hints (`typed/`), and so are their times.
+
+One operation on values of no known type, an empty loop's instructions taken off (`measure.py --ops`):
+
+| | CPython | VM, before | VM | C++, before | C++ |
 |---|---:|---:|---:|---:|---:|
-| CPython | 453 | 688 | 377 | 746 | 1059 |
-| VM | 417 | 451 | 433 | 600 | 1006 |
-| C++ before section 8 | 481 | 529 | 533 | 645 | 1497 |
-| C++ | 96 | 64 | 126 | 118 | 197 |
-| C++, with hints | 55 | 46 | 27 | 28 | 38 |
+| int + 1 | 72 | 92 | 92 | 167 | 12 |
+| int < 3 | 75 | 97 | 97 | 163 | 11 |
+| float * 1.5 | 116 | 111 | 111 | 150 | 14 |
+| read an attribute | 37 | 307 | 189 | 369 | 16 |
+| write an attribute | 14 | 193 | 254 | 332 | 76 |
+| read a class attribute | 33 | 1874 | 171 | 600 | 88 |
+| call a method | 259 | 224 | 224 | 952 | 94 |
+| call a function value | 221 | 306 | 306 | 423 | 95 |
+| `a[1]` of a list | 57 | 105 | 105 | 261 | 17 |
+| `d["b"]` | 120 | 626 | 626 | 802 | 390 |
+| `d["b"] = i` | 158 | 504 | 561 | 804 | 490 |
+| `x, y = t` | 82 | 448 | 278 | 323 | 29 |
+| `min(a, i)` | 394 | 1418 | 260 | 780 | 26 |
 
-One operation, an empty loop's instructions taken off (`measure.py --ops`):
-
-| | CPython | VM | C++ before | C++ |
-|---|---:|---:|---:|---:|
-| int + 1 | 72 | 92 | 167 | 6 |
-| int < 3 | 75 | 97 | 163 | 5 |
-| float * 1.5 | 116 | 111 | 150 | 8 |
-| read an attribute | 37 | 307 | 369 | 10 |
-| write an attribute | 14 | 193 | 332 | 63 |
-| read a class attribute | 33 | 1874 | 600 | 79 |
-| call a method | 259 | 224 | 952 | 90 |
-| call a function value | 221 | 306 | 423 | 93 |
-| `a[1]` of a list | 57 | 105 | 261 | 47 |
-| `d["b"]` | 120 | 626 | 802 | 387 |
-| `d["b"] = i` | 158 | 504 | 804 | 479 |
-| `x, y = t` | 82 | 448 | 323 | 25 |
-| `min(a, i)` | 394 | 1418 | 780 | 14 |
-
-What is left between the last two C++ rows of the first table, up to 13 times (`attrs`), is what knowing the types is worth.
 A str's hash is computed at each lookup (CPython keeps it in the object), which is most of a dict access here.
 
-**How many names are `Any`** (`snakehead check --show-inferred` prints it). The five programs above: none, and their code is
-that of their twins with hints. A game engine of 3,400 lines without hints, which draws walls and floors into a list of ints:
+**How many names are `Any`** (`snakehead check --show-inferred` prints it). A game engine of 3,400 lines without hints, which draws walls and floors into a list of ints:
 
 | | names | `Any` |
 |---|---:|---:|
@@ -262,8 +256,8 @@ that of their twins with hints. A game engine of 3,400 lines without hints, whic
 | fields | 47 | 29 |
 | module variables | 57 | 13 |
 
-Three quarters are `Any`, and it runs no faster than with every name one: 1,200 frames in about 26 s both
-ways (CPython runs the original of it at 30 frames/s, 40 s). The reasons are not errors of the inference:
+Three quarters are `Any`, and the types of the rest made it no faster. What did is section 8: 70 to 79 frames/s, where
+it ran at 40 to 45 before the last parts of it (`--release --no-debug`; CPython runs the original of it at 30). The reasons for the `Any`s are not errors of the inference:
 
 - its numbers are read from a file: `unpack()` gives ints or strs, as a format says that is only known when it runs, and what is
   computed from an `Any` is one;
@@ -272,4 +266,4 @@ ways (CPython runs the original of it at 30 frames/s, 40 s). The reasons are not
 
 Both are what section 5 is for: at the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats, every time.
 
-Checking it takes 17 s, 38 runs of the checker, which is too long: runs that find one error each are the cost.
+Checking it takes 19 s, 38 runs of the checker, which is too long: runs that find one error each are the cost.
