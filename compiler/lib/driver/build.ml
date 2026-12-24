@@ -701,9 +701,12 @@ let file_digest f =
   match Hashtbl.find_opt file_digest_cache f with
   | Some d -> d
   | None ->
-    let d = if Sys.file_exists f && not (Sys.is_directory f) then Digest.to_hex (Digest.file f) else "-" in
-    Hashtbl.replace file_digest_cache f d;
-    d
+    if Sys.file_exists f && not (Sys.is_directory f) then begin
+      let d = Digest.to_hex (Digest.file f) in
+      Hashtbl.replace file_digest_cache f d;
+      d
+    end
+    else "-"   (* (not kept: the build writes the precompiled header's source again where the shared cache is gone) *)
 
 (* A directory's entries, and the contents of the C++ files in it that a source may include. *)
 let dir_digest d =
@@ -767,8 +770,8 @@ let deps_current obj = Sys.file_exists (deps_file obj) && List.for_all (fun (f, 
 
 (* What a build of the program read: its modules' files, the project's files and the
    listings of the directories modules are found in (a new file there may shadow one), with
-   the build's options. A build whose inputs are all as the last one recorded them skips the
-   front end too. *)
+   the build's options (each on a line). A build whose inputs are all as the last one recorded
+   them skips the front end too. *)
 let inputs_text ~files ~dirs ~opts =
   String.concat "\n"
     (List.map (fun o -> "opt " ^ o) opts
@@ -894,9 +897,18 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
              [ "libraries " ^ String.concat " " project.libraries;
                "link " ^ Toolchain.link_flags_key t ~libraries:project.libraries ~undefined:[];
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
+               "assert_ranges " ^ string_of_bool !Syntax.Int_mode.assert_ranges;
+               "eager_free " ^ string_of_bool !Syntax.Int_mode.eager_free;
+               "warnings " ^ String.concat " " (List.map (fun tag -> match Syntax.Diag.mode_of tag with Warn -> "warn" | Off -> "off" | As_error -> "error")
+                                                  Syntax.Diag.[ Diff; May_diff; Raises ]);
+               "record " ^ Option.value !Semantic.Infer.record_file ~default:"";
+               "stdlib " ^ String.concat " " (Semantic.Stdmods.search_dirs ());
+               "shadow_stack " ^ Option.value (Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK") ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
-               "runtime " ^ Printf.sprintf "%.0f" runtime_time;
+               (* which runtime, not its newest file alone: another checkout's may be as new to the second *)
+               Printf.sprintf "runtime %s newest %.6f" (norm_path runtime) runtime_time;
                "source " ^ file ] in
+  let opts = List.map (fun o -> String.concat "\\n" (String.split_on_char '\n' o)) opts in   (* (link_flags_key's has several) *)
   let unchanged = Syntax.Timing.phase "inputs" (fun () ->
       match previous_inputs inputs_file with
       | Some (files, dirs, old_opts, text) -> old_opts = opts && Sys.file_exists exe && inputs_text ~files ~dirs ~opts = text
@@ -1136,7 +1148,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
          @ List.concat_map (fun o -> List.map fst (dep_files o)) !all_objs
          @ Option.to_list !Semantic.Infer.record_used) in
     let dirs = List.sort_uniq compare (Semantic.Front.search_dirs ~project file @ List.map Filename.dirname module_files) in
-    Toolchain.write_file inputs_file (inputs_text ~files ~dirs ~opts);
+    if not !Syntax.Diag.warned then Toolchain.write_file inputs_file (inputs_text ~files ~dirs ~opts);
     Syntax.Timing.since "record" record_start;
     functions := g.functions;
     facts := g.facts;
