@@ -279,7 +279,7 @@ the compiler found.
 | not yet | of `effects.ml`, the rule on objects whose text the runtime makes for a union, which reads what the checker noted, the report of `--effects`, and what the lowering alone asks; `cdata_views.ml`; of `passes.ml`, what generic code does with the classes it is given (`check_type_args`), which reads what the checker noted, and the order of the passes; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document; the relations between values (`relations.ml`, [relations.md](relations.md)) |
 
 Without the relations a port cannot know that an index is inside or a divisor is not 0, so the tests make the documents, and ask the
-compiler, with nothing proven (`--no-relations`).
+compiler, with nothing proven (`--no-relations`). Porting `relations.ml`, with `linear.ml` and `touches.ml`, is on 0.4's list (SPEC.md).
 
 **The same result.** `tests/analyses_test.py` compares 505,456 lines of 982 programs, under CPython and compiled: each class's fields; each
 function's level, size, escaping parameters and locals; where each of 10,146 objects lives and why; and eight answers about every expression. No program that compiles

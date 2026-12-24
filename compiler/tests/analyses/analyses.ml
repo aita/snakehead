@@ -244,12 +244,15 @@ let names (ns : string list) =
   let module N = Semantic.Names in
   Hashtbl.reset N.hidden_types;
   List.iteri (fun i n -> if i mod 3 = 0 then Hashtbl.replace N.hidden_types (N.cpp n) ()) ns;
+  let out = Buffer.create 4096 in
   let rec go = function
     | a :: (b :: _ as rest) ->
-      Printf.sprintf "%s %s %s %s %s %s%s%s%s\n" (N.cpp a) (N.type_cpp a) (N.escape a) (N.hidden a) (N.join a b)
-        (flag (N.is_hidden a)) (flag (N.is_made a)) (flag (N.holds_operand a)) (flag (N.reserved a)) :: go rest
-    | _ -> [] in
-  String.concat "" (go ns)
+      Printf.bprintf out "%s %s %s %s %s %s%s%s%s\n" (N.cpp a) (N.type_cpp a) (N.escape a) (N.hidden a) (N.join a b)
+        (flag (N.is_hidden a)) (flag (N.is_made a)) (flag (N.holds_operand a)) (flag (N.reserved a));
+      go rest
+    | _ -> () in
+  go ns;
+  Buffer.contents out
 
 let () =
   Semantic.Relations.off := true;   (* the ports have no prover *)
