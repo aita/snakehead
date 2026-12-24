@@ -779,6 +779,8 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
        if reaches bc then error loc "%s cannot derive from itself" cls.cname;
        if bc.tparams <> [] then
          error loc "the generic class %s needs its type arguments here: %s[%s]" b b (String.concat ", " (List.map (fun (p : A.type_param) -> p.tname) bc.tparams));
+       if Hashtbl.mem Types.dynamic_mods cls.cmod && Dynamic.is_enum_base bc && not (Hashtbl.mem Dynamic.own_enums (!Syntax.Diag.file, cls.cname)) then
+         error loc "an Enum derived from another module's (%s) is not supported in dynamic code yet: derive it from Enum" b;
        cls.base <- Some bc
      | _ -> error loc "unknown base class %s" b)
    | [ ({ desc = A.Subscript _; loc } as b) ] -> generic_base menv cls loc b
@@ -1482,6 +1484,27 @@ let check_bases classes =
         error cls.cloc "deriving from the frozen dataclass %s is not supported yet (a frozen dataclass is a C++ value struct)" b.cname
       | _ -> ()) classes
 
+(* Dynamic code's method calls by name. A subclass's method may take other parameters than the one it
+   overrides (one more with a default, *args): no virtual function serves both, so such a method is
+   not linked to the other, and a call of it on an object of the base looks the name up as it runs, as
+   a call on an Any does. At the REPL's prompt every method call is one, a later chunk's class may
+   override any. Not a special method, whose calls the operators make, but __call__; and in a program
+   only within a module: another's calls of the base's method are compiled already. *)
+let loose_methods : meth list ref = ref []
+
+let named_call (m : meth) =
+  Hashtbl.mem Types.dynamic_mods m.mcls.cmod && not (is_class_level m) && not (is_property m) && m.mast.type_params = [] && m.mhost = None
+  && (m.mname = "__call__" || not (String.starts_with ~prefix:"__" m.mname)) && not (Names.is_hidden m.mname)
+
+let by_name (m : meth) = named_call m && (!Class_consts.open_ended || List.memq m !loose_methods)
+
+let loosely (bm : meth) (m : meth) = named_call bm && named_call m && (!Class_consts.open_ended || bm.mcls.cmod = m.mcls.cmod)
+
+(* [bm] and those it overrides itself: each may be the one a call finds *)
+let rec note_loose (bm : meth) =
+  loose_methods := bm :: !loose_methods;
+  match Option.bind bm.mcls.base (fun b -> find_method b bm.mname) with Some up -> note_loose up | None -> ()
+
 (* A method a subclass overrides is virtual: same signature (the "may raise" part is checked
    with the effects). *)
 let overrides classes =
@@ -1542,7 +1565,10 @@ let overrides classes =
                 let implicit (s : signature) = List.exists (fun p -> Implicit.is_placeholder p.pty) s.params || Implicit.is_placeholder s.ret in
                 let seen = { params = List.map (fun p -> { p with pty = member_ty b p.pty }) bm.msig.params; ret = member_ty b bm.msig.ret } in
                 let seen = if signature_names_self bm.msig then bm.msig else seen in
-                if not (overrides_signature seen m.msig) && not (implicit bm.msig || implicit m.msig) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
+                let fits = overrides_signature seen m.msig || implicit bm.msig || implicit m.msig in
+                if not fits && not (loosely bm m) then error m.mloc "%s overrides %s.%s with a different signature" m.mname bm.mcls.cname m.mname;
+                if not fits then note_loose bm
+                else begin
                 (* Self in an override: C++ takes another class's pointer as a result only *)
                 if List.exists (fun p -> mentions_self p.pty) (bm.msig.params @ m.msig.params) then
                   error m.mloc "%s overrides %s.%s, one of whose parameters is a Self: not supported yet" m.mname bm.mcls.cname m.mname;
@@ -1552,6 +1578,7 @@ let overrides classes =
                   error m.mloc "a generic method cannot be overridden yet (a C++ member template cannot be virtual)";
                 bm.mvirtual <- true;
                 bm.moverrides <- bm.moverrides @ [ m ]
+                end
               | None when m.mname = "__ne__" -> (
                 (* the default __ne__ of the topmost class above (Hir.ne_defaults), which a !=
                    through that class or one below it calls, virtual *)
@@ -1629,6 +1656,7 @@ let default_exprs (f : A.funcdef) =
   List.mapi (fun i _ -> if i >= npos - nd then Some (List.nth a.defaults (i - (npos - nd))) else None) positional
   @ (match a.vararg with Some _ -> [ None ] | None -> [])
   @ a.kw_defaults
+  @ (match a.kwarg with Some _ -> [ None ] | None -> [])
 
 (* CPython's TypeError for arguments missing from a call of [qual] (Python/ceval.c
    missing_arguments): "C.f() missing 2 required positional arguments: 'a' and 'b'". *)
@@ -1658,7 +1686,7 @@ let make_trampoline (m : meth) =
   (* the parameters this class has defaults for, filled where the mask names them *)
   let fills = List.concat (List.mapi (fun i ((p : param), d) ->
       match d with
-      | Some (d : A.expr) when p.pkind <> VarArgs -> [ st (A.If (masked i, [ st (A.Assign ([ name p.pname ], d)) ], [])) ]
+      | Some (d : A.expr) when p.pkind <> VarArgs && p.pkind <> KwArgs -> [ st (A.If (masked i, [ st (A.Assign ([ name p.pname ], d)) ], [])) ]
       | _ -> []) (List.combine params defaults)) in
   (* those it has none for: CPython's TypeError, positional ones reported first *)
   let lacking = List.filter_map (fun (i, ((p : param), d)) -> if d = None && p.pkind <> VarArgs && p.pkind <> KwArgs then Some (i, p) else None)
@@ -1693,7 +1721,7 @@ let make_trampoline (m : meth) =
                 vararg = List.find_map (fun (p : param) -> if p.pkind = VarArgs then Some (arg p.pname) else None) params;
                 kwonlyargs = List.filter_map (fun (p : param) -> if p.pkind = KwOnly then Some (arg p.pname) else None) params;
                 kw_defaults = List.filter_map (fun (p : param) -> if p.pkind = KwOnly then Some None else None) params;
-                kwarg = None; defaults = [] } in
+                kwarg = List.find_map (fun (p : param) -> if p.pkind = KwArgs then Some (arg p.pname) else None) params; defaults = [] } in
   let fast = { A.fname = tname; fargs; body = raises @ fills @ last; decorators = []; returns = None; type_params = []; is_async = false } in
   let fresh (p : param) = { p with pdefault = None; pvar = new_var p.pname p.pty } in
   let msig = { params = { pname = mask; pty = TInt; pdefault = None; pvar = new_var mask TInt; pkind = PosOnly } :: List.map fresh params;
@@ -1723,6 +1751,7 @@ let add_default_trampolines classes =
               if r.mcls.cmod <> cls.cmod && not (same_defaults bm m) then
                 error m.mloc "%s overrides %s.%s with different default argument values, %s being defined in another module: not supported by Snakehead yet (CPython uses the override's default; define the override in %s's module, or give it the same defaults)"
                   m.mname bm.mcls.cname m.mname r.mcls.cname r.mcls.cname
+            | None when by_name m -> ()   (* (its calls take the default of the method they find) *)
             | None ->
               let members = family_members m in
               if m.moverrides <> [] && trampoline_of m = None && List.exists (fun o -> not (same_defaults m o)) members then begin
@@ -1937,6 +1966,10 @@ let add_makers menv classes =
                   (Option.value (Hashtbl.find_opt class_method_calls (meth_key m)) ~default:[])) cls.methods
       end) classes
 
+(* Dynamic code's frozen dataclass is an object like any other's: an untyped name holds it, with its
+   type and identity *)
+let may_be_value (cls : cls) = cls.frozen && cls.base = None && not (cls.ckind = CKPlain && Hashtbl.mem Types.dynamic_mods cls.cmod)
+
 (* Value structs, decided first from the field annotations alone, before class_members types
    the fields and methods: `T | None` of a value struct is a union (std::variant), of a heap
    class an optional pointer (Types.union_ty), so the classes' annotations need to know which
@@ -1957,7 +1990,7 @@ let early_value_structs menv classes =
                Some (try ann_ty menv ann with Syntax.Diag.Error _ -> TAny)   (* class_members reports it *)
              | _ -> None) c.cbody)
       end) classes in
-  List.iter (fun (cls, _) -> cls.value <- cls.frozen && cls.base = None) fields;
+  List.iter (fun (cls, _) -> cls.value <- may_be_value cls) fields;
   let changed = ref true in
   while !changed do
     changed := false;
@@ -1969,7 +2002,7 @@ let early_value_structs menv classes =
    class is a value only while that class stays one). *)
 let value_structs classes =
   let changed = ref true in
-  List.iter (fun (cls, _, _) -> cls.value <- cls.frozen && cls.base = None) classes;
+  List.iter (fun (cls, _, _) -> cls.value <- may_be_value cls) classes;
   while !changed do
     changed := false;
     List.iter (fun (cls, _, _) ->

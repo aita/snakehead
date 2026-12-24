@@ -578,7 +578,7 @@ struct Func {
     struct Param {
         std::string_view name;
         std::uint8_t kind = 0;   // 0 by position or keyword, 1 by position only, 2 by keyword only, 3 *args
-        std::uint8_t dflt = 0;   // its default: 0 none, 1 None, 2 False, 3 True, 4 int, 5 float, 6 str, 7 not kept
+        std::uint8_t dflt = 0;   // its default: 0 none, 1 None, 2 False, 3 True, 4 int, 5 float, 6 str, 7 not kept, 8 NotImplemented
         const unsigned char* value = nullptr;   // an int's or a float's 8 bytes, a str's length and bytes
         std::int64_t i() const
         {
@@ -1545,6 +1545,24 @@ void partition_native(Word* a, Word* r, bool from_right)
     *r = wp(t);
 }
 
+// time.sleep(secs): Ctrl-C ends it, as CPython's (a compiled program takes it at the next safe point)
+void sleep_float(double seconds)
+{
+#if !defined(SNAKEHEAD_MCU)
+    constexpr double step = 0.02;
+    if (seconds > step && seconds < 1e9) {
+        const double end = snakehead::time::perf_counter() + seconds;
+        for (double left = seconds; left > 0; left = end - snakehead::time::perf_counter()) {
+            if (snakehead::interrupt_pending() && !snakehead::detail::safepoint_slow())
+                raise_onward();
+            snakehead::time::sleep_seconds(std::min(left, step));
+        }
+        return;
+    }
+#endif
+    snakehead::time::sleep_float(seconds);
+}
+
 struct NativeEntry {
     const char* name;
     Native fn;
@@ -1992,14 +2010,15 @@ const NativeEntry native_table[] = {
     {"time.time_ns", NV(x) *r = wI(snakehead::time::time_ns()); NE},
     {"time.local_offset", NV(x) *r = wI(snakehead::time::local_offset(iv(a[0]))); NE},
     {"time.local_name", NV(x) *r = of_str(snakehead::time::local_name_of(iv(a[0]))); NE},
-    {"time.sleep", NV(x) snakehead::time::sleep_float(a[0].f); *r = wp(nullptr); NE},
+    {"time.sleep", NV(x) sleep_float(a[0].f); *r = wp(nullptr); NE},
     // time.sleep(secs) of an int | float (an Any word)
     {"time.sleep_any", NV(x)
         const snakehead::Any v = to_any(a[0]);
         if (v.kind() == Kind::Int)
-            snakehead::time::sleep_int(v.int_value());
+            v.int_value().is_small() && v.int_value().value() < 1000000000 ? sleep_float(static_cast<double>(v.int_value().value()))
+                                                                          : snakehead::time::sleep_int(v.int_value());
         else
-            snakehead::time::sleep_float(v.float_value());
+            sleep_float(v.float_value());
         *r = wp(nullptr); NE},
     {"math.hypot2", NV(x) *r = wf(snakehead::math::hypot2(a[0].f, a[1].f)); NE},
     {"math.hypot3", NV(x) *r = wf(snakehead::math::hypot3(a[0].f, a[1].f, a[2].f)); NE},
@@ -4259,6 +4278,8 @@ std::string fn_text(Object* o)
     auto* f = static_cast<FnObj*>(o);
     if (f->self_ != nullptr)   // as CPython shows it: the object's repr
         return "<bound method " + std::string(f->fn->qualname) + " of " + any_text(wp(f->self_), false) + ">";
+    if (f->fn->name.starts_with("_dyn_builtins."))   // (stdlib/_dyn_builtins.py)
+        return "<built-in function " + std::string(f->fn->qualname) + ">";
     return "<function " + std::string(f->fn->qualname) + " at " + addr + ">";
 }
 
@@ -4616,7 +4637,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 24)
+    if (r.u16() != 27)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -5071,6 +5092,26 @@ inline std::uint32_t opBx(std::uint32_t i) { return i >> 16; }
 inline std::int32_t opsBx(std::uint32_t i) { return static_cast<std::int32_t>(i >> 16) - 32768; }
 
 #include "dynamic.inc"
+
+// The last value the prompt showed, in the variable the host reads as `_` ("repl.$last")
+void keep_shown(Word v, const Image* im, std::uint32_t t)
+{
+    static Word* slot = nullptr;
+    if (slot == nullptr) {
+        // (the chunk's function is "module.$chunkN")
+        const std::string name = std::string(im->entry->name.substr(0, im->entry->name.rfind('.'))) + ".$last";
+        slot = find_named(linker.globals, name);
+        if (slot == nullptr) {
+            slot = new Word;
+            slot->u = 0;
+            linker.globals.emplace_back(name, slot);
+        }
+    }
+    // (a typed dict of plain words is no Any: `_` is not bound then, rather than an earlier value)
+    slot->u = UNBOUND;
+    if (typed_dict_in(im, t) < 0)
+        *slot = box_dynamic(v, im, t);
+}
 
 // CALLM's method: o's class's method named `name` (found once per instruction and class)
 #if SNAKEHEAD_VM_CACHES
@@ -6781,6 +6822,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 break;
             const std::string text = text_of(R[a], im, t, false);
             write_line(stdout, text);
+            keep_shown(R[a], im, t);
             break;
         }
         case CHECK: L_CHECK:
@@ -7103,10 +7145,15 @@ void close_suspended_at_end()
     }
     snakehead::detail::finalizing_globals = false;
 }
+
+// whether the image run last ended by an uncaught SystemExit, and its status
+bool exit_asked = false;
+int exit_code = 0;
 }  // namespace
 
 int run(Image* image, bool program)
 {
+    exit_asked = false;
     if (image->entry == nullptr)
         return 0;
     own_register_file();
@@ -7135,9 +7182,11 @@ int run(Image* image, bool program)
         // an uncaught SystemExit (sys.exit()): its status, with no report, as CPython ends
         if (is_instance(e, &SystemExit::descriptor)) {
             // a program's status is the code's, as CPython's; a REPL chunk's only says whether
-            // it ended well (its 2 and 3 mean stopped and refused)
+            // it ended well (its 2 and 3 mean stopped and refused; repl() tells the host the code)
             const int code = system_exit_status(e);
             status = program ? code : code == 0 ? 0 : 1;
+            exit_asked = true;
+            exit_code = code;
         } else {
             const std::string text = format_exception(e).text();
             std::fwrite(text.data(), 1, text.size(), stderr);   // (a message may hold a NUL)
@@ -7549,7 +7598,7 @@ std::uint64_t make_object(const char* link)
     return wp(new_object(c)).u;
 }
 
-void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data)
+void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data, const char* features)
 {
     std::vector<std::uint32_t> keep;   // (a chunk's code stays: its functions live on)
     for (;;) {
@@ -7563,6 +7612,14 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
         }
         std::uint32_t n;
         std::memcpy(&n, head + 4, 4);
+        if (n == 0) {
+            // no image: the host asks what this device does beside running images (docs/design/repl.md,
+            // 2); one from before the question answers that this is no image
+            std::printf("features: exit shown escaped%s\n\x1e" "0\n", features);
+            snakehead::escape_marks(true);   // (a host that asks reads what a program writes so)
+            std::fflush(stdout);
+            continue;
+        }
         auto* buf = new std::uint32_t[(n + 3) / 4];   // kept: the image's code is used in place
         if (!read(data, reinterpret_cast<std::uint8_t*>(buf), n))
             return;
@@ -7576,7 +7633,10 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
             status = run(im, false);
         }
         std::fflush(stderr);
-        std::printf("\x1e%d\n", status);
+        if (err == nullptr && exit_asked)
+            std::printf("\x1e" "4 %d\n", exit_code);
+        else
+            std::printf("\x1e%d\n", status);
         std::fflush(stdout);
     }
 }

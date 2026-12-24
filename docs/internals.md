@@ -49,6 +49,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point |
 | `compiler/lib/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form) |
 | `compiler/lib/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build, running a wasm build |
+| `compiler/bin/repl.ml`, `compiler/lib/term/` | the REPL's host side ([design/repl.md](design/repl.md)): what was typed as cells, compiled again when a name in them is bound anew; the line editor, its keys, its history file, the columns of characters (`width_data.ml`, written by `tools/unicode_tables.py`) |
 | `compiler/lib/fmt/` | `snakehead fmt`: the layout IR and printer (`doc.ml`), what the formatter reads of the source besides the tree (`src.ml`), literals (`strings.ml`), the AST printer (`pyfmt.ml`), `--diff` (`udiff.ml`) |
 | `bin/` | the `snakehead` command |
 | `selfhost/` | `compiler/lib/cpp` ported to Snakehead, a pilot no part of the compiler uses (docs/design/self-hosting.md); its input is what `snakehead cpp --dump-cpp-tree FILE` writes (`compiler/lib/driver/tree_dump.ml`) |
@@ -56,7 +57,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
 | `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
 | `cpython-compat/snakehead/` | the support package user code and stubs import: `cpp`, `reenters`, `virtual`, `noalloc`, `noraise`, the fixed-width types, `wrap_*`, `Ordered` |
-| `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules) |
+| `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules); `_dyn_NAME.py`: NAME's generic functions and classes as dynamic code gets them (`compiler/lib/syntax/twins.ml`), `_enum.py` its Enum, `_dyn_builtins.py` the built-in functions as values |
 | `tests/` | the HIR walkers' unit test (`tests/hir`), parser differential test, corpus and feature cases (`tests/cases`) against CPython, rejects, golden C++ of the cases, host API tests, mypy, the support package |
 
 ## Restrictions
@@ -210,6 +211,8 @@ python tests/lexer_test.py [--compiled] [--stdlib]  # selfhost/lexer.py: its tok
 python tests/syntax_passes_test.py [--compiled]     # selfhost/: the passes over the syntax tree right after the parse, against the OCaml ones
 python tests/selfhost_test.py [--compiled]          # selfhost/: the ports (the C++ printer, the effects pass, a part of the VM's
                                                     # generator) give what the OCaml ones give, byte for byte
+python tests/vm_test.py [--corpus] [--repl]         # the register VM against CPython; the REPL's sessions (--repl: those alone)
+python tests/repl_tty_test.py [NAME ...] [--show]   # the REPL in a pseudo-terminal: keys typed, the screen compared (not on Windows)
 python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]
                                                     # random well-typed programs (tests/fuzz/gen.py) on CPython and on each target: a
                                                     # program that behaves otherwise is written to DIR; tests/fuzz/reduce.py makes it small,

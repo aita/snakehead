@@ -44,7 +44,7 @@ let not_yet what =
 
 let immutable = Semantic.Types.immutable
 
-let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string) =
+let field_entry ?has ?written ~cn ~(self_of : string) (name : string) (t : ty) (read : string) =
   let get = match box_text ~field:true t read with
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
     | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in
@@ -54,14 +54,18 @@ let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string)
       let x = if is_member_field t || not (holds_references t) then x
         else if self_of = "" then Printf.sprintf "snakehead::stored_global<%s>(%s)" (cty t) x
         else Printf.sprintf "snakehead::stored<%s>(%s, %s)" (cty t) self_of x in
-      Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s = %s; }" self_of read x
+      Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s = %s; }" self_of (Option.value written ~default:read) x
     | None -> "nullptr" in
   (* a typed list, which two fields may hold: copy.deepcopy *)
   let typed_list = match t with TList e -> self_of <> "" && e <> TAny && box_text ~field:true t read <> None | _ -> false in
-  Printf.sprintf "    {%s, %s, %s%s}," (c_string name) get set
+  let filled = typed_list || (self_of <> "" && immutable t) in
+  Printf.sprintf "    {%s, %s, %s%s%s}," (c_string name) get set
     (if typed_list then
        Printf.sprintf ", false, [](snakehead::Object* %s, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(%s, %s, set, fill); }" self_of self_of read
      else if self_of <> "" && immutable t then ", true" else "")
+    (match has with
+     | None -> ""
+     | Some test -> Printf.sprintf "%s, [](snakehead::Object* %s) -> bool { return %s; }" (if typed_list then "" else if filled then ", nullptr" else ", false, nullptr") self_of test)
 
 (* Whether a method is called on the object with its arguments (a @staticmethod or @classmethod
    too, whose class is the object's; not a @property): the
@@ -79,7 +83,17 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
     let pre = (if String.starts_with ~prefix:"_" id then "snk_dynp" else "snk_dyn_") ^ id ^ (if String.ends_with ~suffix:"_" id then "p" else "") in
     let cast = Printf.sprintf "static_cast<%s*>(o)" cn in
     let fields = List.map (fun (f : field) ->
-        field_entry ~cn:c.cname ~self_of:"o" f.fname f.fty (cast ^ "->" ^ Semantic.Names.cpp f.fname)) c.fields in
+        let n = Semantic.Names.cpp f.fname in
+        (* one that may not be set yet has a bit, read before it and set with it (Lexpr.field_cpp) *)
+        let has, written = match bit_field c f.fname with
+          | Some (g, bit) when not (is_defaultable g f.fname) ->
+            let order = match Semantic.Unset.order_index g f.fname with
+              | Some i -> Printf.sprintf ", &%s::fields_order_, %d" cn i
+              | None -> "" in
+            (Some (Printf.sprintf "snakehead::field_is_set(%s, &%s::fields_set_, %d)" cast cn bit),
+             Some (Printf.sprintf "snakehead::set_field(%s, &%s::%s, &%s::fields_set_, %d%s)" cast cn n cn bit order))
+          | _ -> (None, None) in
+        field_entry ?has ?written ~cn:c.cname ~self_of:"o" f.fname f.fty (cast ^ "->" ^ n)) c.fields in
     let prefix = "_dyncls_" ^ c.cname ^ "__" in
     let attrs = List.filter_map (fun (v : var) ->
         if String.starts_with ~prefix v.vname && String.length v.vname > String.length prefix then
@@ -183,7 +197,7 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
       then Printf.sprintf "&snakehead::dyn::clone_object<%s>" cn else "nullptr" in
     let data = if c.dataclass then dc_fields c else [] in
     let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in
-    let generated = if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder) ] in
+    let generated = if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder); (16, c.frozen) ] in
     let data_decl, data_ref = array "data" "DataField" (List.map (fun (f : field) ->
         Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f) ])) data) in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in

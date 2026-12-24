@@ -716,7 +716,7 @@ let box_value (x : expr) ((c : C.expr), k) =
       | Local v when Hashtbl.mem def_closures v.vid -> { x with e = Closure (Hashtbl.find def_closures v.vid) }
       | _ -> x in
     let name, params = match x.e with
-      | FuncRef f -> (f.name, Some f.fsig.params)
+      | FuncRef f -> ((if f.fmod = built_ins_module then "<built-in>" else "") ^ func_shown f, Some f.fsig.params)
       | Closure f ->
         let own = if f.name = "lambda" then "<lambda>" else f.name in
         ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)

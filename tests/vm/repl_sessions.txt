@@ -448,6 +448,186 @@ for i in range(3): print(i, end=" ")
 
 print()
 5
+=== the last value shown
+5
+_
+_ + 1
+None
+_
+_ = "mine"
+7
+_
+=== the last value shown, not an int
+"a"
+_ * 2
+_
+[1, 2]
+_[0]
+_
+=== a function typed before the one it calls
+def g(): return f(1)
+
+g()
+def f(n): return n * 2
+
+g()
+=== a lambda typed before the function it calls
+h = lambda n: f(n) + 1
+def f(n): return n
+
+h(3)
+=== names nothing binds
+zz
+x = zz
+x
+def f():
+    print("first")
+    return zz
+
+f()
+zz.a
+zz(1)
+zz[0]
+=== a name a branch may not bind
+if False: y = 1
+
+y
+if True: y = 1
+
+y
+=== a loop's variable
+for i in range(3): pass
+
+i
+=== del
+del_me = 5
+del del_me
+del_me
+del nothing
+def f(): return 1
+
+g = f
+def h(): return f()
+
+del f
+g()
+h()
+f()
+a, b = 1, 2
+del a, b
+a
+b
+d = {"a": 1}
+del d["a"]
+d
+xs = [1, 2, 3]
+del xs[0]
+xs
+=== a global a function makes
+def f():
+    global c
+    c = 5
+
+c
+f()
+c
+=== a function that reads a variable bound later and deleted
+def f():
+    return c
+
+f()
+c = 3
+f()
+del c
+f()
+=== what a statement that failed bound
+try:
+    v = 1 // 0
+except ZeroDivisionError:
+    pass
+
+v
+=== exit alone and exit()
+exit
+quit
+exit()
+5
+=== sys.exit()
+import sys
+sys.exit(3)
+5
+=== SystemExit
+raise SystemExit("bye")
+5
+=== SystemExit from a function
+def f():
+    raise SystemExit
+
+f()
+5
+=== a function made in a block
+if True:
+    def q(n):
+        return 1 if n == 0 else q(n - 1)
+
+q(3)
+for i in range(2):
+    def q(): return i
+
+q()
+=== dir()
+dir(5)
+dir("a") == dir(str)
+dir([])
+class P:
+    k = 1
+    def __init__(self): self.x = 1
+    def m(self): pass
+    @property
+    def pr(self): return 1
+
+p = P()
+p.z = 5
+dir(p)
+dir(P)
+def f(): yield
+
+dir(f)
+dir(f())
+class E(ValueError): pass
+
+dir(E())
+dir(KeyError("a"))
+def dir(x): return 1
+
+dir(5)
+=== help() of the session's functions
+def f(a, b: int, /, c=2, *rest, d: int = 3, **more) -> int:
+    """What f does.
+
+    More of it,
+      indented.
+    """
+    return a
+
+help(f)
+class P:
+    """A P."""
+    def m(self, a): return a
+
+help(P.m)
+g = f
+help(g)
+help(q1w2)
+=== vars() of an object
+class P:
+    def __init__(self): self.x, self.y = 1, "a"
+
+p = P()
+p.z = [1]
+vars(p)
+vars(p)["x"]
+vars(5)
 === typed: a function typed again with another result, a variable made by the first
 def g(n: int) -> int:
     return n
@@ -518,6 +698,815 @@ class P:
 P(1) == P(1)
 len({P(1), P(1)})
 
+=== an Enum's member in a variable
+from enum import Enum
+class C(Enum):
+    RED = 1
+    BLUE = 2
+
+C.RED
+c = C.RED
+c
+c == C.RED
+c is C.RED
+c is C.BLUE
+c != C.BLUE
+c.name
+c.value
+print(c, repr(c), f"{c}")
+
+=== an Enum's class as a value
+from enum import Enum
+class C(Enum):
+    RED = 1
+    BLUE = 2
+
+list(C)
+[x.name for x in C]
+for x in C: print(x)
+
+len(C)
+C["RED"]
+C(2)
+C(7)
+C["X"]
+c = C(1)
+{c: 1}
+{C.RED, C.BLUE} == {C.BLUE, C.RED}
+d = {C.RED: "r"}
+d[C.RED]
+c in d
+c in C
+C.RED in [C.BLUE]
+isinstance(c, C)
+type(c)
+type(c) is C
+C
+
+=== an Enum's methods, its members compared and matched
+from enum import Enum
+class C(Enum):
+    RED = 1
+    BLUE = 2
+    def shout(self): return self.name + "!"
+    @property
+    def low(self): return self.name.lower()
+
+C.RED.shout()
+c = C.BLUE
+c.shout()
+c.low
+def f(x):
+    if x == C.RED: return "r"
+    if x is C.BLUE: return "b"
+    return "?"
+
+f(c), f(C.RED), f(1)
+def g(x):
+    match x:
+        case C.RED: return "r"
+        case C.BLUE: return "b"
+        case _: return "?"
+
+g(c), g(C.RED), g(3)
+c < C.RED
+c.foo
+c.name = 3
+
+=== import enum, values of other types
+import enum
+class C(enum.Enum):
+    A = "a"
+    B = (1, 2)
+    D = 1.5
+
+C.A.value
+c = C.B
+c.value
+C.D
+x = [C.A, C.B]
+x
+x[0].name
+x.index(C.B)
+{"k": C.A}
+str(c)
+hash(c) == hash(C.B)
+max(C, key=lambda m: m.name)
+
+=== an Enum's members in fields, the Enum typed again
+from enum import Enum
+class C(Enum):
+    RED = 1
+    BLUE = 2
+
+class T:
+    def __init__(self, c): self.c = c
+    def go(self): return self.c is C.RED
+
+t = T(C.RED)
+t.c
+t.go()
+t.c = C.BLUE
+t.go()
+from dataclasses import dataclass
+@dataclass
+class U:
+    c: C
+    n: int = 0
+
+U(C.RED)
+u = U(C.RED, 2)
+u.c
+u.c.value
+u == U(C.RED, 2)
+class C(Enum):
+    RED = 5
+
+C.RED
+t.go()
+c = C.RED
+c.value
+
+=== an Enum's aliases, auto() and __init__
+from enum import Enum, auto
+class A(Enum):
+    X = auto()
+    Y = auto()
+    Z = 2
+
+A.Z, list(A), A.__members__["Z"] is A.Y
+class P(Enum):
+    ONE = (1, 2)
+    TWO = (3, 4)
+    def __init__(self, a, b):
+        self.a = a
+        self.b = b
+    def total(self): return self.a + self.b
+
+P.TWO.total(), P((1, 2)), P.ONE.a
+[p.total() for p in P]
+x, y = P
+y
+A = 5
+A
+P.ONE
+
+=== a field that a base class sets too
+class A:
+    def __init__(self): self.x = 1
+
+class B(A):
+    def __init__(self, y): self.x = 2; self.y = y
+
+B(3).x
+class C(A):
+    def __init__(self, y):
+        super().__init__()
+        self.x = y
+
+C(5).x
+
+=== a function in a field
+class K:
+    def __init__(self, key): self.key = key
+    def go(self, v): return v if self.key is None else self.key(v)
+
+K(len).go("abc")
+K(None).go("abc")
+
+=== objects and functions called where they are made
+class G:
+    def __init__(self, i): self.i = i
+    def __call__(self, o): return o[self.i]
+
+G(1)([1, 2])
+def mk(): return G(0)
+
+mk()([7])
+(lambda a: a + 1)(2)
+[len, max][0]("ab")
+{"f": len}["f"]("abc")
+
+=== built-in functions as values
+f = pow
+f(2, 3)
+g = max
+g(1, 2)
+list(map(str, [1, 2]))
+list(map(abs, [-1]))
+h = print
+h("x")
+sorted
+list(map(int, ["1"]))
+fs = [min, max, sum, len, sorted, abs, round, repr, str, int, float, bool, list, tuple, set, dict, any, all, hash, ord, chr, divmod, isinstance, hex]
+len(fs)
+fs[2]([1, 2])
+fs[0](3, 1)
+
+=== defaults made when the def runs
+S = object()
+def f(x=S): return x is S
+
+f(), f(1)
+L = [1]
+def g(x=L): x.append(2); return x
+
+g(), g()
+n = 3
+def h(x=n * 2, *, k=n): return x, k
+
+n = 10
+h()
+class T:
+    d = 4
+    def m(self, x=n): return x
+
+T().m()
+
+=== **kwargs, and an override with other defaults
+def f(**kw): return kw
+
+f(a=1)
+class Q:
+    def __init__(self, it=None, /, **kw): self.kw = kw; self.it = it
+
+Q(a=1).kw
+Q(None, a=1).kw
+Q([1]).it
+def g(a, /, b=2, *c, d=4, **e): return a, b, c, d, e
+
+g(1)
+g(1, 2, 3, d=5, z=6)
+Q(**{"z": 1}).kw
+class R:
+    def __init__(self, it=None, /, **kw):
+        self.d = {}
+        self.up(it, **kw)
+    def up(self, it=None, /, **kw):
+        for k in kw: self.d[k] = kw[k]
+
+R(q=1).d
+class RR(R):
+    def up(self, it=None, /, **kw): super().up(it, **kw)
+
+RR(q=1).d
+
+=== super() with *args and **kwargs, overrides with other parameters
+class A:
+    def __init__(self, x, y=2): self.x = x; self.y = y
+    def m(self, a, b=1): return a + b + self.x
+
+class B(A):
+    def __init__(self, *args, **kw):
+        super().__init__(*args, **kw)
+        self.z = 1
+    def m(self, *a, **k): return super().m(*a, **k) * 2
+
+b = B(1)
+b.x, b.y, b.z
+B(1, y=5).y
+b.m(1), b.m(1, b=2)
+class C(A):
+    def __init__(self, extra, *args):
+        self.extra = extra
+        super().__init__(*args)
+
+C(9, 1, 3).y
+class D(B):
+    def __init__(self, **kw): super().__init__(**kw)
+
+D(x=4).x
+D(q=4)
+class E:
+    def __init__(self, **kw): super().__init__()
+
+E(a=1) is None
+
+=== a comprehension's list changed later
+r = [(i, i) for i in range(2)]
+r[0] = 5
+r.append("x")
+r
+def f():
+    q = [(i, i) for i in range(2)]
+    q[0] = (3, 4)
+    q[1] = 7
+    q.sort(key=str)
+    return q
+
+f()
+a = [[i] for i in range(2)]
+a[0] = 1
+a
+b = [str(i) for i in range(2)]
+b[0] = 1
+b
+c = [i for i in range(2)]
+c[0] = "s"
+c
+d = {i: (i, i) for i in range(2)}
+d[0] = 1
+d
+e = "a b".split()
+e[0] = 3
+e
+g = sorted([(2, 1), (1, 1)])
+g[0] = 1
+g
+h = list(zip([1], [2]))
+h[0] = None
+h
+
+=== defaultdict
+from collections import defaultdict
+d = defaultdict(int)
+d["a"] += 1
+d
+d["b"]
+d["a"], len(d), "a" in d, "z" in d
+for k in d: print(k, d[k])
+
+sorted(d.items())
+d == {"a": 1, "b": 0}
+dict(d)
+
+=== defaultdict: factories
+from collections import defaultdict
+g = defaultdict(list)
+for w in ["apple", "bob", "avocado"]: g[w[0]].append(w)
+
+g
+g["a"]
+g.get("q")
+list(g.values())
+def f(x): x["n"].append(1); return x
+
+f(g)
+s = defaultdict(set)
+s["x"].add(1)
+s
+n = defaultdict(lambda: defaultdict(int))
+n["a"]["b"] += 1
+n["a"]["b"]
+defaultdict(dict)
+defaultdict(str)["q"]
+defaultdict(float)["q"]
+e = defaultdict(int, {"a": 1})
+e["a"] += 1
+e
+defaultdict()
+k = defaultdict(int, a=1)
+k
+
+=== collections.defaultdict
+import collections
+d = collections.defaultdict(list)
+d[1].append(2)
+d[(1, 2)].append(3)
+d
+d.keys()
+d.default_factory
+del d[1]
+d.pop((1, 2))
+d
+
+=== Counter
+from collections import Counter
+c = Counter("abracadabra")
+c
+c.most_common(2)
+c["a"], c["z"]
+c.update("aaa")
+c["a"]
+c + Counter(a=1)
+Counter([1, 1, 2])
+Counter({"a": 2})
+Counter()
+c = Counter()
+c["x"] += 1
+c
+c.total()
+c.subtract("x")
+c
+sum(c.values())
+sorted(c.elements())
+words = ["a", "b", "a"]
+Counter(words).most_common()
+c.items()
+
+=== ChainMap
+from collections import ChainMap
+m = ChainMap({"a": 1}, {"b": 2})
+m["b"]
+
+=== heapq
+import heapq
+h = [3, 1, 2]
+heapq.heapify(h)
+h
+heapq.heappush(h, 0)
+heapq.heappop(h)
+heapq.nsmallest(2, h)
+heapq.nlargest(1, [1, 5, 2])
+list(heapq.merge([1, 3], [2]))
+
+=== bisect
+import bisect
+a = [1, 3, 5]
+bisect.bisect(a, 3)
+bisect.bisect_left(a, 3)
+bisect.insort(a, 4)
+a
+
+=== itertools
+import itertools
+list(itertools.chain([1], [2, 3]))
+list(itertools.product([1, 2], repeat=2))
+list(itertools.combinations([1, 2, 3], 2))
+list(itertools.permutations([1, 2, 3], 2))
+list(itertools.islice(itertools.count(5), 3))
+[(k, list(g)) for k, g in itertools.groupby("aabbc")]
+list(itertools.accumulate([1, 2, 3]))
+list(itertools.zip_longest([1, 2], [3]))
+list(itertools.chain.from_iterable([[1], [2]]))
+list(itertools.repeat(1, 3))
+list(itertools.takewhile(lambda x: x < 3, [1, 2, 3, 1]))
+list(itertools.dropwhile(lambda x: x < 3, [1, 2, 3, 1]))
+list(itertools.pairwise([1, 2, 3]))
+list(itertools.batched([1, 2, 3], 2))
+list(itertools.starmap(pow, [(2, 3)]))
+c = itertools.cycle([1, 2])
+next(c), next(c), next(c)
+
+=== operator
+import operator
+operator.add(1, 2)
+operator.itemgetter(1)([1, 2])
+sorted([(1, "b"), (2, "a")], key=operator.itemgetter(1))
+operator.attrgetter("real")(5)
+
+=== namedtuple
+from collections import namedtuple
+P = namedtuple("P", ["x", "y"])
+p = P(1, y=2)
+p
+p.x, p[1], p[-1], p[0:1], len(p)
+a, b = p
+a + b
+p == (1, 2), (1, 2) == p, p == P(1, 2), p != (1, 3), p < (1, 3), P(0, 1) < p
+isinstance(p, tuple), isinstance(p, P), type(p)
+p._replace(x=5), p._asdict(), p._fields, P._fields
+P._make([7, 8])
+p.x = 3
+{p: 1}[(1, 2)]
+{(1, 2): 1}[p]
+p + (3,), (0,) + p, p * 2
+1 in p, p.index(2), p.count(1)
+[v for v in p], tuple(p), list(p), sorted([P(2, 1), P(1, 1)]), max(p)
+Q = namedtuple("Q", "a b c", defaults=[3])
+Q(1, 2)
+import json
+json.dumps(p)
+def f(x, y): return x * 10 + y
+
+f(*p), f(**p._asdict())
+for x, y in [p, P(3, 4)]: print(x, y)
+
+p._replace(q=1)
+hash(p) == hash((1, 2))
+print("%s-%s" % (p.x, p.y), p)
+
+=== NamedTuple
+from typing import NamedTuple
+class P(NamedTuple):
+    """Doc"""
+    x: int
+    y: int = 3
+    def total(self): return self.x + self.y
+    @property
+    def neg(self): return P(-self.x, -self.y)
+
+p = P(1)
+p, p.total(), p.neg
+p == (1, 3)
+P(2)._replace(y=0)
+class S(P):
+    def name(self): return "s"
+
+S(4).total(), S(4).name(), S(4)
+ps = [P(3), P(1)]
+sorted(ps)
+min(ps, key=lambda q: q.x)
+match p:
+    case P(x=1): print("one")
+
+match p:
+    case (a, b): print(a, b)
+
+import collections
+R = collections.namedtuple("R", "u, v")
+R(1, 2)
+
+=== match on untyped values
+p = (1, 2)
+match p:
+    case (a, b): print(a, b)
+
+match [1, 2, 3]:
+    case [x, *rest]: print(x, rest)
+
+def f(v):
+    match v:
+        case []: return "empty"
+        case [1, _]: return "one, any"
+        case (a, b): return ("pair", a, b)
+        case [a, *_]: return ("many", a)
+        case {"k": k}: return ("k", k)
+        case {}: return "dict"
+        case str(s): return ("str", s)
+        case int() | float(): return "num"
+        case None: return "none"
+        case _: return "?"
+
+f([]), f([1, 2]), f((3, 4)), f([1, 2, 3]), f({"k": 5}), f({}), f("ab"), f(1), f(2.5), f(None), f(f)
+
+=== a generic class
+class Box[T]:
+    def __init__(self, v: T): self.v = v
+    def get(self) -> T: return self.v
+    def __repr__(self): return f"Box({self.v!r})"
+
+b = Box(1)
+b
+b.get()
+b.v = "s"
+b.v
+Box[int](3)
+[Box(1), Box("a")]
+def f(x): return x.get()
+
+f(Box(2.5))
+isinstance(b, Box)
+class IntBox(Box[int]):
+    def twice(self): return self.v * 2
+
+IntBox(4).twice()
+class Stack[T]:
+    def __init__(self) -> None:
+        self.items: list[T] = []
+    def push(self, x: T) -> None: self.items.append(x)
+    def pop(self) -> T: return self.items.pop()
+    def __len__(self) -> int: return len(self.items)
+
+s = Stack[int]()
+s.push(1)
+s.push("mixed")
+s.pop(), len(s)
+t = Stack()
+t.push(2)
+len(t)
+
+=== TypeVar and Generic
+from typing import Generic, TypeVar
+T = TypeVar("T")
+class Box(Generic[T]):
+    def __init__(self, v: T): self.v = v
+    def get(self) -> T: return self.v
+
+b = Box(1)
+b.get()
+
+=== a frozen dataclass
+from dataclasses import dataclass
+@dataclass(frozen=True)
+class P:
+    x: int
+    y: int = 0
+
+p = P(1)
+p
+p.x
+{p: 1}[P(1)]
+p == P(1, 0)
+p.x = 3
+[p, P(2)]
+def f(q): return q.x + q.y
+
+f(p)
+@dataclass
+class N:
+    v: int
+    kids: list = None
+
+n = N(1)
+n.kids = [N(2)]
+n
+@dataclass(order=True)
+class O:
+    a: int
+    b: str = "x"
+
+sorted([O(2), O(1)])
+max(O(1), O(3))
+from dataclasses import field
+@dataclass
+class L:
+    xs: list = field(default_factory=list)
+    d: dict = field(default_factory=dict)
+
+l = L()
+l.xs.append(1)
+l.d["a"] = 1
+l
+L()
+
+=== hints of containers
+x = [1]
+def add(xs: list[int]) -> None: xs.append(2)
+
+add(x)
+x
+def add2(xs: list[int]) -> list[int]:
+    xs.append(3)
+    return xs
+
+y = add2(x)
+y is x, x
+d = {"a": 1}
+def put(d: dict[str, int]) -> None: d["b"] = 2
+
+put(d)
+d
+def ks(d: dict[int, str]) -> list[int]: return list(d)
+
+ks({1: "a"})
+from typing import Optional, Union, List, Dict
+def g(a: Optional[int] = None, b: Union[int, str] = 1) -> str: return f"{a}{b}"
+
+g(), g(1, "x")
+def h(a: List[int], b: Dict[str, int]) -> int: return len(a) + len(b)
+
+h([1], {})
+def s(a: set[int], b: tuple[int, ...], c: "int" = 3): return len(a) + len(b) + c
+
+s({1}, (1, 2))
+from typing import Callable, Iterable, Any
+def ap(f: Callable[[int], int], xs: Iterable[int]) -> list[int]: return [f(x) for x in xs]
+
+ap(lambda v: v + 1, [1, 2])
+z: list[int] = []
+z.append(1)
+z.append("a")
+z
+w: dict[str, list[int]] = {}
+w.setdefault("a", []).append(1)
+w
+class A:
+    items: list[int]
+    def __init__(self, items: list[int]) -> None:
+        self.items = items
+
+a = A(x)
+a.items is x
+a.items.append(9)
+x
+def m(xs: list[list[int]]) -> int: return len(xs[0])
+
+m([[1, 2]])
+def n(x: object) -> str: return str(x)
+
+n(3)
+def o(x: int | None) -> int: return x or 0
+
+o(None), o(3)
+v: int = 5
+v = "now a str"
+v
+
+=== generic functions
+def first[T](xs: list[T]) -> T: return xs[0]
+
+first([1, 2]), first(["a"])
+x = [3, 4]
+first(x)
+def swap[A, B](p: tuple[A, B]) -> tuple[B, A]: return (p[1], p[0])
+
+swap((1, "a"))
+
+=== what a match binds, afterwards
+v = [1, "a"]
+match v:
+    case [int(n), str(s)]: pass
+
+n, s
+match 5:
+    case n if n > 3: print("big")
+
+n
+def f(v):
+    match v:
+        case int() as x: pass
+        case str() as x: x = x + "!"
+        case _: return None
+    return x
+
+f(1), f("a"), f(None)
+
+=== a definition that raises leaves the earlier one
+class P:
+    v = 1
+
+P.v
+class P:
+    v = 2
+    w = 1 / 0
+
+P.v, P().v
+def f(x=1): return x
+
+def g(): return f()
+
+def f(x=1/0): return x + 1
+
+f(), g()
+def f(x=2): return x + 10
+
+f(), g()
+class P: v = 5
+
+P.v
+class Q: q = 1/0
+
+Q
+def bad(a): raise ValueError("no")
+
+@bad
+def h(): return 1
+
+h
+@bad
+def f(): return 3
+
+f(), g()
+
+=== a call that returns nothing, as a value
+def p(): print(1)
+
+x = p()
+x
+print(p())
+[p() for _ in range(2)]
+def q(a): raise ValueError(a)
+
+y = q(1)
+z = [q(2)]
+def r(): return p()
+
+r()
+p() is None
+(p(), 1)
+class A:
+    def m(self): self.n = 1
+
+A().m() is None
+v = A().m()
+v
+w = [].append(1)
+w
+print([3].sort())
+f = lambda: p()
+f()
+p() or 5
+def bad(a): raise ValueError("no")
+
+@bad
+def h(): return 1
+
+=== methods of a display
+[3, 1].sort()
+print([3].sort())
+[3, 1].sort(reverse=True)
+[3, 1].sort(key=str)
+[3, 1].index(1)
+[3, 1].pop()
+[3, 1].copy()
+[1, "a"].count("a")
+{1: 2}.pop(1)
+{1: 2}.update({3: 4})
+{1, 2}.union({3})
+[3, "a"].sort()
+
+=== _ after a del
+1
+_ = 3
+2
+_
+del _
+_
+4
+_
+print("a\x1eb\x1e0")
+
 === a class or a def that raises leaves the earlier one
 class P:
     v = 1
@@ -560,3 +1549,10 @@ g(), h()
 def g(): return 7
 
 g(), h()
+
+=== next as a value
+f = next
+it = iter([1])
+f(it), f(it, 5)
+f(it)
+f(it, 1, 2)

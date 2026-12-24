@@ -6,7 +6,8 @@ the runtime, the mini collector and runtime/vm, with clang++.
         [--host-glue GLUE.cpp [--host-source SRC]... [--include DIR]... [--define D]... [--modules]]
 
 prints the executable's path. Objects are kept in DIR/obj and rebuilt when their
-source is newer (or a header is: any header change rebuilds everything).
+source is newer (or a header is: any header change rebuilds everything). DIR/shvm.made has the
+options it was built with.
 
 With --host-glue, shvm is built with a program's host glue (`snakehead vm` writes it,
 vm_host.hpp) and its hosts' sources; --modules builds the runtime as the C++ module
@@ -174,6 +175,9 @@ def main() -> int:
     r = subprocess.run([a.cxx, *flags, "-o", str(exe), *[str(o) for o, _ in results], "-lpthread", "-lm"])
     if r.returncode != 0:
         return 1
+    # what it was built with: the compiler's driver runs this script only where that is something else,
+    # or a source is newer (compiler/bin/vm_cmd.ml, built)
+    (out / "shvm.made").write_text("\n".join([*sys.argv[1:], os.environ.get("CXX", ""), os.environ.get("SNAKEHEAD_SHVM_JIT", "")]) + "\n", newline="\n")
     print(exe)
     return 0
 

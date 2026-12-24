@@ -98,8 +98,8 @@ let const_index k =
 
 (* -- names ----------------------------------------------------------------------------- *)
 
-let func_link (f : func) = f.fmod ^ "." ^ device_name f.fmod f.name
-let meth_link (m : meth) = m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ m.mname
+let func_link (f : func) = device_module f.fmod ^ "." ^ device_name f.fmod f.name
+let meth_link (m : meth) = device_module m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ m.mname
 (* a class's; a generic class's instance (Box[int]) is a class of its own, its name with its type
    arguments *)
 (* a host's exception class (its stub's): made and known by the glue's table *)
@@ -111,10 +111,10 @@ let class_link (c : cls) =
   if c.cbuiltin then c.cname
   else if c.chost <> None && not (Semantic.Reflect_types.is_runtime_class c) then "host:" ^ Option.get c.chost
   else match c.origin with
-    | Some g when c.targs = [] -> g.cmod ^ "." ^ device_name g.cmod g.cname   (* a class's Self *)
-    | Some g -> g.cmod ^ "." ^ device_name g.cmod g.cname ^ "[" ^ String.concat ", " (List.map link_ty c.targs) ^ "]"
-    | None -> c.cmod ^ "." ^ device_name c.cmod c.cname
-let global_link (v : var) = match v.vglobal with Some m -> m ^ "." ^ device_name m v.vname | None -> "." ^ v.vname
+    | Some g when c.targs = [] -> device_module g.cmod ^ "." ^ device_name g.cmod g.cname   (* a class's Self *)
+    | Some g -> device_module g.cmod ^ "." ^ device_name g.cmod g.cname ^ "[" ^ String.concat ", " (List.map link_ty c.targs) ^ "]"
+    | None -> device_module c.cmod ^ "." ^ device_name c.cmod c.cname
+let global_link (v : var) = match v.vglobal with Some m -> device_module m ^ "." ^ device_name m v.vname | None -> "." ^ v.vname
 let dc_init_link (c : cls) = class_link c ^ ".__init__"
 
 (* Closures may share a name (two functions may each have a helper): theirs has their place. *)
@@ -988,8 +988,14 @@ let cmp_suffix (o : A.cmpop) = match o with
 (* A read of a local of dynamic code that may come before its first assignment (Defassign): the
    value checked, UnboundLocalError where it is still "unbound". The read inside is placed on
    line -1, a place no read is recorded at. *)
+(* the REPL's variables that may not be bound where the chunk's code reads them *)
+let maybe_undefined : (string -> loc -> bool) ref = ref (fun _ _ -> false)
+
 let unbound_check (x : expr) (v : var) =
   match x.e with
+  | Local { vglobal = Some md; _ } when x.loc.line >= 0 && md = !chunk_mod && !maybe_undefined v.vname x.loc ->
+    Some (Semantic.Builtin_facts.call (Dyn "builtin:defined") TAny x.loc
+            [ { x with loc = { x.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = x.loc } ])
   (* a module variable the top may leave unassigned (Hir.var.vmaybe), read outside the top: its flag
      tested, CPython's NameError, or another module's AttributeError *)
   (* (the REPL's module's were set by the chunks before this one) *)
@@ -3669,6 +3675,7 @@ let rec default_word b (d : expr option) =
   | Some { e = Float (f, _); _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float f)
   | Some { e = Neg { e = Float (f, _); _ }; _ } -> Buffer.add_uint8 b 5; Buffer.add_int64_le b (Int64.bits_of_float (-.f))
   | Some { e = Str x; _ } -> Buffer.add_uint8 b 6; u32 b (String.length x); Buffer.add_string b x
+  | Some { e = Call (Builtin { bk = Dyn "builtin:notimplemented"; _ }, [], _); _ } -> Buffer.add_uint8 b 8
   | Some _ -> Buffer.add_uint8 b 7
 
 (* The source lines a traceback shows (the traceback module's line, an uncaught exception's
@@ -3688,6 +3695,7 @@ let source_line file line =
   if line >= 1 && line <= Array.length lines then String.trim lines.(line - 1) else ""
 
 let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(params = []) ?ret fc =
+  let file = if file = "" then file else image_file !here_mod file defloc.line in
   let b = Buffer.create 256 in
   (* (each with a NUL after it, not counted: the loader reads them where the image is, as C
      strings; image version 20) *)
@@ -3812,7 +3820,7 @@ let meth_file (m : meth) file = if Semantic.Decl.trampoline_of_name m.mname then
 
 let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>"
-  else Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files f.fmod) f.name f.floc_.line) ~default:(written_name f.name)
+  else Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files f.fmod) f.name f.floc_.line) ~default:(written_name (func_shown f))
 
 (* a decorated method and its wrapper go by their own names, as functions do (Syntax.Decorate) *)
 let shown_meth (m : meth) =
@@ -4403,7 +4411,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 24;
+  u16 b 27;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);

@@ -1030,6 +1030,9 @@ void write_line(std::FILE* stream, const std::string& line);
 // write to the stream is made under the lock.
 using LineSink = void (*)(std::FILE* stream, const std::string& line, void* data);
 void set_line_sink(LineSink sink, void* data);
+// Whether each "\x1e" a program writes to stdout goes out twice: the REPL's device marks the end of a
+// chunk with one, which the host tells from a program's own so (docs/design/repl.md, 2).
+void escape_marks(bool on) noexcept;
 
 // One write of print() (an argument, a separator, the end) added to [text], as CPython's stream
 // encodes each: a lone surrogate on stdout raises UnicodeEncodeError (strict) after writing

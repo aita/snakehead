@@ -110,20 +110,6 @@ SNK_SMALL snakehead::bytes make(snakehead::Int k);
 // L97: def parts() -> list[bytes]:
 SNK_SMALL snakehead::list<snakehead::bytes> parts();
 
-// L156: len
-struct lambda_closure_0 {
-    snakehead::Any operator()(snakehead::Any _value);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
-// L156: max
-struct lambda_closure_1 {
-    snakehead::Any operator()(snakehead::Any _value);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
 // L101: def run(b):
 void run(snakehead::Any b);
 

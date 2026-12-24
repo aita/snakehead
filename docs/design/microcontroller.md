@@ -1118,8 +1118,11 @@ a typed module instead). Other modules keep today's checks.
   keys are not ints, bools or strs; a `for` over them, and `in`, use the dict itself.
 - `*args` and `**kwargs` parameters, `f(*xs, **kw)` and displays with `*` and `**` work as in
   CPython, but for a call of `super().m(...)`, of a built-in exception class, of an overloaded or
-  generic function with spread arguments of unknown length, which is a compile-time error. A call of a function value that leaves out a parameter whose default is
-  not a constant (`def f(x=[])`) is a `TypeError`: the image keeps constant defaults only.
+  generic function with spread arguments of unknown length, which is a compile-time error. A default that is
+  not a constant (`def f(x=[])`) is a module variable set where the `def` runs (`Dynamic.defaults`); the
+  image says NotImplemented for it (default kind 8; image version 27), for which the function reads the
+  variable. Where there is no such variable (a `def` in a loop, a lambda), a call of a function
+  value that leaves the parameter out is a `TypeError`.
 - A set of strs iterates in the order CPython gives it under `PYTHONHASHSEED=0` (its str hashes
   are random per run otherwise, so its order is not fixed either). Sets of None, bools, ints,
   floats and tuples iterate, print and `pop()` in CPython's order: the VM keeps CPython's table (`Objects/setobject.c`'s probing,
@@ -1197,7 +1200,8 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   A typed list in a field reads as a copy (`snakehead::FieldList`, the VM's `FieldListW`) with the
   list it is of, by which `is` and `id()` compare and a change is refused; two more built-ins keep
   two fields that hold one list so: `__alias__(y, f, z, g)` gives y's field f the list of z's g,
-  and `__fill__(y, f, items)` appends to the list y's f holds (made first: its items may refer to it).
+  and `__fill__(y, f, items)` appends to the list y's f holds (made first: its items may refer to it);
+  `__store__(y, f, v)` is setattr() of a frozen object too, as CPython's copy fills its `__dict__`.
   A view that shares the field's list instead is a proposal. Reading through one is close: the VM's
   operations already read lists of every storage. Writing needs the type of the element, which a
   list of references does not carry (a `list[str]` and a `list[Node]` are stored alike), so the view
@@ -1590,6 +1594,23 @@ by position (a change of its size the RuntimeError). Where a function takes an i
 (sorted(), zip(), list(), ...) the compiler gives it the view's elements as a list; == of a
 keys or items view and the set operators compare and combine it as a set, a values view
 equal only to itself.
+
+An `Enum` that dynamic code defines is an ordinary class (`Dynamic.enums`, `stdlib/_enum.py`): its
+members are objects held as class attributes, and its `__members__`, a dict of them by name, is what
+both runtimes read where the class itself is iterated, indexed, called, asked for its length or tested
+with `in` (`enum_members`). What follows is about typed code's Enums, values of the compiler's own.
+
+How the two kinds meet. Typed code that imports an Enum of a dynamic module has the class itself, and its
+members are the same objects. The other way round there are two representations, a position in typed
+code and an object in dynamic code, and one member has to be one object there (`is`, a dict's key,
+`match` on `E.X`). A box made at each crossing is not that, nor is it the same type in two images of a
+REPL's session. The way chosen: a typed module's Enum that dynamic code uses gets a class of the
+dynamic kind beside it, made by the compiler with its members in order, their values and its name and
+module. In dynamic code the Enum's name is that class; a value that crosses is converted by its position,
+to the member object and back. isinstance, iteration, `E(value)`, `E["NAME"]`, aliases and auto() are then
+those of dynamic code's Enums, and neither the image nor the HIR changes. Not built: dynamic code uses
+such an Enum where it is written (`Color.RED is c` of a hinted `c`), and holding its member in an unhinted
+name is refused with an error. Pickling is left out.
 
 An enum's member held as an Any (a set of members, a union with an enum, a dict of dynamic
 code's values) is an object of its type and position, made where it is boxed: equal to a

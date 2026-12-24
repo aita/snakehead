@@ -157,16 +157,22 @@ let const_fctx () =
     need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None;
     self_via = None; frames = Hashtbl.create 1; asked = Hashtbl.create 1; frame_decls = ref []; framed = false; entries = false }
 
+(* A default as C++ of no statements: dynamic code's NotImplemented, which stands for one its def
+   computed (Dynamic.defaults), is written out *)
+let rec default_cpp (d : expr) =
+  match d.e with
+  | Call (Builtin { bk = AnyBox; _ }, [ ({ ty = TAny; _ } as x) ], _) -> default_cpp x
+  | Call (Builtin { bk = Dyn "builtin:notimplemented"; _ }, [], _) -> "snakehead::Any::of_type(&snakehead::dyn::not_implemented)"
+  | _ -> let _, e = lexpr (const_fctx ()) top_sx d in Cppgen.Emit.expr e
+
 (* a function value's defaults, boxed into dynamic code (Lexpr.box_value) *)
-let () = Lexpr.lower_default := (fun d -> let _, e = lexpr (const_fctx ()) top_sx d in Some (Cppgen.Emit.expr e))
+let () = Lexpr.lower_default := (fun d -> Some (default_cpp d))
 
 let default_text (p : param) =
   match p.pdefault with
   | None -> ""
   | Some { e = Local _; _ } -> ""   (* a nested function's, computed when its def ran: each call passes it *)
-  | Some d ->
-    let _, e = lexpr (const_fctx ()) top_sx d in
-    " = " ^ Cppgen.Emit.expr e
+  | Some d -> " = " ^ default_cpp d
 
 (* A parameter; [by_value]: one the body assigns (a value struct is then copied, not const&);
    [defaults]: false on a prototype, whose definition has them. *)
@@ -1853,6 +1859,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let pieces =
     let default_of = function
       | None | Some { e = Local _; _ } -> None
+      | Some { e = Call (Builtin { bk = Dyn "builtin:notimplemented"; _ }, _, _); _ } as d -> Option.map default_cpp d
       | Some d -> (match lexpr (const_fctx ()) top_sx d with
           | [], e -> Some (Cppgen.Emit.expr e)
           | _ -> None) in   (* (statements before it) *)

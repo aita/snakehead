@@ -194,7 +194,17 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   default. `--device CMD` names another: any command that speaks the protocol on its stdin and
   stdout, such as a board's serial line. A name typed again (`def f` a second time) means the new
   definition in the functions typed before too, as in CPython; what differs from CPython's prompt is
-  in [differences.md](differences.md), "The REPL".
+  in [differences.md](differences.md), "The REPL". `_` is the last value shown; Ctrl-C stops what
+  runs; `exit()`, `quit()` and Ctrl-D leave, `sys.exit(n)` with the status n. An `import` finds the
+  modules of the current directory; `%reload mod` loads one again after its file changed.
+- `snakehead repl FILE ARGS` runs the program and then prompts, with its names, as `python -i` does.
+- In a terminal the REPL's prompt is an editor with the keys of CPython's (Emacs's): a block is edited
+  as a whole, Up and Down go through its lines and then through the history, Ctrl-R searches it, a
+  pasted block stays as it is, empty lines too, and shows its last statement's value. Tab completes
+  names, a value's attributes, modules after `import`; a second Tab lists the choices. The history is
+  in `$XDG_STATE_HOME/snakehead/repl_history` (`~/.local/state/...` without it, `%LOCALAPPDATA%` on
+  Windows); `SNAKEHEAD_HISTORY` names another file, or none when it is empty. `TERM=dumb` turns the
+  editor off.
 - `shvm` is found through `SNAKEHEAD_SHVM`; otherwise `runtime/vm/build.py` builds it into
   `build/vm/shvm`. The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and

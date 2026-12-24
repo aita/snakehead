@@ -144,6 +144,9 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
 // whether CPython's type of a (a built-in one) has the attribute: hasattr()'s answer, which
 // attribute_error tells from an attribute that is not built here yet
 bool builtin_attribute(const Any& a, std::string_view name);
+// and all of them, for dir(): CPython's of the built-in type named (each between blanks), after what
+// every object has; what every object has alone for a type that is none of those
+std::string builtin_names(std::string_view type);
 
 // a slice's (or find()'s) start or stop: None, or an int, one of any size at the end it is past
 Bound bound_of(const Any& a);
@@ -493,6 +496,8 @@ struct Field {
     // of a typed list: the list it holds, after making it `set` (not null, of its type) or, with
     // `fill`, appending set's items to it
     Object* (*list_held)(Object* self, Object* set, bool fill) = nullptr;
+    // whether an object has it, of a field that may not be set yet; null: each has
+    bool (*has)(Object* self) = nullptr;
 };
 template <class T>
 Object* field_list(Object* self, snakehead::list<T>& f, Object* set, bool fill)
@@ -532,7 +537,7 @@ struct DataField {
     const char* name;
     std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash
 };
-enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8 };   // (order: over the fields of eq)
+enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8, data_frozen = 16 };   // (order: over the fields of eq)
 
 struct ClassTable {
     const Descriptor* type;
@@ -742,6 +747,7 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out);
 bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
+bool collections_class(const Any& v, std::string_view base);
 // object(): an object of its own, which a module compares with `is`
 struct PlainObject final : Object {
     static const GcType gc_type;

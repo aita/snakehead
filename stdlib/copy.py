@@ -203,13 +203,13 @@ def _deepcopy_object(x, memo):
                 key = ("field", id(held))
                 first = memo.get(key)
                 if first is None:
-                    setattr(y, name, [])
+                    __store__(y, name, [])
                     memo[key] = (y, name)
                     __fill__(y, name, [_deepcopy(value, memo) for value in held])
                 else:
                     __alias__(y, name, first[0], first[1])
             else:
-                setattr(y, name, _deepcopy(held, memo))
+                __store__(y, name, _deepcopy(held, memo))
     return y
 
 
@@ -251,10 +251,10 @@ def _reconstruct(x, memo, func, args,
                 slotstate = None
             if state is not None:
                 for key, value in state.items():
-                    setattr(y, key, value)
+                    __store__(y, key, value)
             if slotstate is not None:
                 for key, value in slotstate.items():
-                    setattr(y, key, value)
+                    __store__(y, key, value)
 
     if listiter is not None:
         if deep:
