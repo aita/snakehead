@@ -43,6 +43,8 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/shlex.py: Lib/shlex.py. Changes: dynamic code with typeshed's types on the public signatures; lists instead of deques; no standard input and no files.
 - snakehead/stdlib/html/__init__.py: Lib/html/__init__.py. Changes: type annotations; unescape() by hand, with no regular expression.
 - snakehead/stdlib/html/entities.py: Lib/html/entities.py. Changes: type annotations; the reverse tables as comprehensions.
+- snakehead/stdlib/html/parser.py: Lib/html/parser.py, Lib/_markupbase.py. Changes: type annotations; getpos and updatepos of _markupbase.ParserBase are part of the class.
+- snakehead/stdlib/configparser.py: Lib/configparser.py. Changes: written with types; no MutableMapping base; lookups through the dicts in turn.
 - snakehead/stdlib/copy.py: Lib/copy.py. Changes: dynamic code; objects copied by the runtime, field by field; no pickle protocol and no weak references.
 - snakehead/stdlib/datetime.py: Lib/_pydatetime.py, with the errors and messages of Modules/_datetimemodule.c (its isoformat parser, timedelta's rounding) where the two differ. Changes: typed, without __new__, pickling and __slots__; datetime not derived from date; the operators take one type each; strftime() written here after the C library's; local time from two functions of the runtime.
 - snakehead/stdlib/random.py: Lib/random.py, with getrandbits() and the Mersenne Twister's seeding and step of Modules/_randommodule.c. Changes: typed; the module's functions call a hidden generator object; a generator of one's own keeps its state in a list; choice(), sample() and choices() of a list (sample() of any iterable); no getstate() or SystemRandom.
@@ -80,10 +82,10 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/math.py: Modules/mathmodule.c (math_fsum, after Shewchuk and Raymond Hettinger's msum recipe; math_isqrt, Mark Dickinson's algorithm; math_isclose_impl; math_degrees_impl and math_radians_impl; the int functions' argument checks; the functions' docstrings). Changes: written in the Snakehead subset; fsum's partials in a list; isqrt over 64-bit ints, its last test without squaring; the int functions on 64-bit ints.
 - snakehead/stdlib/abc.py: Lib/abc.py (the docstrings of ABC and abstractmethod; Copyright 2007 Google, Inc. All Rights Reserved. Licensed to PSF under a Contributor Agreement). Changes: a Snakehead note where the module is narrower.
 - snakehead/stdlib/operator.py: Modules/_operator.c (the functions' docstrings). Changes: none.
-- snakehead/stdlib/statistics.py: Lib/statistics.py. Changes: written for floats, the exact sums with ints; NormalDist typed, without reflected operators; a Snakehead note where the module is narrower.
-- snakehead/stdlib/time.py: Modules/timemodule.c (the functions' docstrings). Changes: none.
 )notice",
-R"notice(- snakehead/stdlib/io.py: Lib/_pyio.py and Modules/_io/ (fileio.c, bufferedio.c, bytesio.c, textio.c, stringio.c, iobase.c, _iomodule.c: the behaviour, the messages and the public docstrings). Changes: written in the Snakehead subset, with type annotations; the buffers; the system's calls through snakehead.ffi.
+R"notice(- snakehead/stdlib/statistics.py: Lib/statistics.py. Changes: written for floats, the exact sums with ints; NormalDist typed, without reflected operators; a Snakehead note where the module is narrower.
+- snakehead/stdlib/time.py: Modules/timemodule.c (the functions' docstrings). Changes: none.
+- snakehead/stdlib/io.py: Lib/_pyio.py and Modules/_io/ (fileio.c, bufferedio.c, bytesio.c, textio.c, stringio.c, iobase.c, _iomodule.c: the behaviour, the messages and the public docstrings). Changes: written in the Snakehead subset, with type annotations; the buffers; the system's calls through snakehead.ffi.
 - snakehead/stdlib/errno.py: Modules/errnomodule.c (the docstring). Changes: the numbers read through snakehead.ffi; those that Linux, macOS and Windows all have.
 - snakehead/stdlib/ntpath.py: Lib/ntpath.py and Lib/genericpath.py. Changes: type annotations; strs alone; expandvars() by hand; realpath() asks the system for the final path; no isdevdrive.
 - snakehead/stdlib/os/__init__.py: Lib/os.py and Modules/posixmodule.c (the behaviour and the docstrings). Changes: type annotations; str paths alone; walk() by a list of what is left; scandir() reads the directory whole; no processes, users or dir_fd.
@@ -146,12 +148,12 @@ National Research Initiatives (CNRI, see https://www.cnri.reston.va.us)
 in Reston, Virginia where he released several versions of the
 software.
 
-In May 2000, Guido and the Python core development team moved to
+)notice",
+R"notice(In May 2000, Guido and the Python core development team moved to
 BeOpen.com to form the BeOpen PythonLabs team.  In October of the same
 year, the PythonLabs team moved to Digital Creations, which became
 Zope Corporation.  In 2001, the Python Software Foundation (PSF, see
-)notice",
-R"notice(https://www.python.org/psf/) was formed, a non-profit organization
+https://www.python.org/psf/) was formed, a non-profit organization
 created specifically to own Python-related Intellectual Property.
 Zope Corporation was a sponsoring member of the PSF.
 
@@ -387,14 +389,14 @@ provided that the above copyright notice appear in all copies and that
 both that copyright notice and this permission notice appear in
 supporting documentation, and that the name of Stichting Mathematisch
 Centrum or CWI not be used in advertising or publicity pertaining to
-distribution of the software without specific, written prior
+)notice",
+R"notice(distribution of the software without specific, written prior
 permission.
 
 STICHTING MATHEMATISCH CENTRUM DISCLAIMS ALL WARRANTIES WITH REGARD TO
 THIS SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
 FITNESS, IN NO EVENT SHALL STICHTING MATHEMATISCH CENTRUM BE LIABLE
-)notice",
-R"notice(FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+FOR ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
 WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
@@ -628,7 +630,8 @@ The str methods' tables (case mappings and character properties, Unicode 16.0.0)
 from the Unicode Character Database, through CPython's str methods.
 
 What is used, from where, and what was changed:
-- snakehead/runtime/src/core_unicode.cpp: the Unicode Character Database 16.0.0, as CPython 3.14's str methods give it. Changes: tables generated by snakehead/tools/unicode_tables.py.
+)notice",
+R"notice(- snakehead/runtime/src/core_unicode.cpp: the Unicode Character Database 16.0.0, as CPython 3.14's str methods give it. Changes: tables generated by snakehead/tools/unicode_tables.py.
 
 UNICODE LICENSE V3
 
@@ -638,8 +641,7 @@ Copyright © 1991-2026 Unicode, Inc.
 
 NOTICE TO USER: Carefully read the following legal agreement. BY
 DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
-)notice",
-R"notice(SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
 TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
 DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
 

@@ -337,9 +337,27 @@ SUITES: dict[str, Suite] = {
     }),
     "html": Suite(["test_html.py"]),
     "colorsys": Suite(["test_colorsys.py"]),
+    # a dynamic class that overrides a typed class's method takes its signature
+    "htmlparser": Suite(["test_htmlparser.py"], not_run={
+        **{f"HTMLParserTestCase.test_{t}": "a test decorator of CPython's test support" for t in (
+            "script_content style_content rcdata_content rawtext_content script_closing_tag closing_tag invalid_closing_tag "
+            "invalid_nonascii_closing_tag eof_in_script eof_in_title eof_in_cdata cdata_section_content").split()},
+        "HTMLParserTestCase.test_convert_charrefs": "str.join of a list of Any in dynamic code",
+        "TestInheritance.test_base_class_methods_called": "unittest.mock",
+    }, changes=[
+        (r"html\.parser\.HTMLParser\.__init__\(self, ", "super().__init__("),
+        (r"self\.fail\('This should never be called with convert_charrefs=True'\)", "raise AssertionError()"),
+        (r"def (handle_starttag|handle_startendtag)\(self, tag, attrs\):",
+         r"def \1(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:"),
+        (r"def (handle_endtag|handle_comment|handle_charref|handle_data|handle_decl|handle_entityref|handle_pi|unknown_decl)"
+         r"\(self, (\w+)\):", r"def \1(self, \2: str) -> None:")]),
     "decimal": Suite(["test_decimal.py"], rewrite=of_decimal, not_run={
+        "ExplicitConstructionTest.test_explicit_from_tuples": "dynamic code's tuple is not taken for a union of tuple types",
+        "FormatTest.test_decimal_from_float_argument_type": "from_float() of a subclass gives a Decimal",
+        "UsabilityTest.test_as_integer_ratio": "a method of a class as a value",
+        "PythonAPItests.test_create_decimal_from_float": "dynamic code cannot pass a signal class to a typed parameter",
+        "Coverage.test_radix": "dynamic code's == of a Decimal and another type",
         "ExplicitConstructionTest.test_explicit_from_string": "the str of a test",
-        "ExplicitConstructionTest.test_explicit_from_tuples": "Decimal() of a tuple",
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_list", "Coverage.test_create_decimal"], "Decimal() of a list"),
         "ExplicitConstructionTest.test_explicit_from_bool": "Decimal(True) in dynamic code",
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_float", "FormatTest.test_wide_char_separator_decimal_point", "PythonAPItests.test_small_ints", "ContextFlags.test_float_operation"], "a test decorator of CPython's test support"),
@@ -352,8 +370,7 @@ SUITES: dict[str, Suite] = {
         "FormatTest.test_negative_zero_format_directed_rounding": "__format__",
         "FormatTest.test_n_format": "an import inside a with",
         **dict.fromkeys(["FormatTest.test_deprecated_N_format", "UsabilityTest.test_decimal_fraction_comparison", "PythonAPItests.test_pickle", "ContextFlags.test_flags_irrelevant", "Coverage.test_context_repr", "Coverage.test_implicit_context"], "the module as a value"),
-        **dict.fromkeys(["FormatTest.test_decimal_from_float_argument_type", "UsabilityTest.test_as_tuple", "UsabilityTest.test_as_integer_ratio", "UsabilityTest.test_implicit_context", "UsabilityTest.test_conversions_from_int", "PythonAPItests.test_create_decimal_from_float", "Coverage.test_radix"], "a method that is not there yet"),
-        "ArithmeticOperatorsTest.test_powering": "** is not there yet",
+        
         "ArithmeticOperatorsTest.test_nan_comparisons": "a generic function of operator as a value",
         **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize", "Coverage.test_round", "Coverage.test_int"], "dynamic code cannot pass a signal class to a typed parameter"),
         **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
