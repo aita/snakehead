@@ -6,7 +6,8 @@ class Quiet: heap
   def __exit__(kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool: may raise RecursionError; noalloc
 def largest[T](xs: list[T]) -> T: may raise IndexError, KeyboardInterrupt, RecursionError; noalloc
 def same(x: i32) -> i32: may raise RecursionError; noalloc; escapes x
-def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, KeyError; may allocate
-def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, KeyError; may allocate
-def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, KeyError; may allocate
-cpp-interface fe68cebcc7089abcf29745ba6fb351e3
+def pick(n: int) -> int | str: may raise RecursionError; noalloc
+def main() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError, KeyError; may allocate
+def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError, KeyError; may allocate
+def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, OverflowError, ValueError, TypeError, KeyError; may allocate
+cpp-interface e736b4401bc8d78729a24a382c8e9548

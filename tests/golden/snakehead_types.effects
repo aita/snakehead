@@ -8,6 +8,7 @@ Quiet.__enter__: noraise; noalloc
 Quiet.__exit__: noraise; noalloc
 largest: may raise IndexError; noalloc
 same: noraise; noalloc
-main: may raise IndexError, OverflowError, ValueError, KeyError; may allocate: line 32 allocates a list
-$init: may raise IndexError, OverflowError, ValueError, KeyError; may allocate: line 42 calls main, which allocates a list (line 32)
-$start: may raise IndexError, OverflowError, ValueError, KeyError; may allocate: line 4 calls $init, which calls main, which allocates a list (line 32)
+pick: noraise; noalloc
+main: may raise IndexError, OverflowError, ValueError, TypeError, KeyError; may allocate: line 37 allocates a list
+$init: may raise IndexError, OverflowError, ValueError, TypeError, KeyError; may allocate: line 48 calls main, which allocates a list (line 37)
+$start: may raise IndexError, OverflowError, ValueError, TypeError, KeyError; may allocate: line 4 calls $init, which calls main, which allocates a list (line 37)

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""snakehead.types: the names of Snakehead's own that stand in annotations. `from snakehead import i32,
-Ordered` gives the same objects (kept from before this module).
+"""snakehead.types: the types of Snakehead's own, and `narrow`, which makes a value one of a type.
+`from snakehead import i32, Ordered` gives the same objects (kept from before this module).
 
 - Fixed-width types (specification 3.3): `i8` ... `u64`, `f32`, `f64`.
   The integer types wrap modulo their width, as C's unsigned arithmetic does, and never
@@ -12,15 +12,21 @@ Ordered` gives the same objects (kept from before this module).
   arithmetic on it gives a plain `float`, so storing one is explicit, `f32(a + b)`.
 - `Ordered`: the bound of a type parameter whose values are compared (`def f[T: Ordered]`),
   as the standard modules heapq and bisect take them. Snakehead admits the types `sorted()` orders:
-  int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool.
+  int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool; and classes with the
+  four order methods, `@dataclass(order=True)` and NamedTuples.
+- `narrow(T, x)` (specification 3.4): `x` as a `T`, or `TypeError("expected T, got U")` where
+  it is not one (`isinstance`), the same compiled. The checked form of `typing.cast`, which
+  Snakehead accepts only where the value is a `T` already.
 """
 from __future__ import annotations
 
 import os
 import struct
-from typing import Protocol, Self, SupportsFloat, SupportsIndex
+from typing import Protocol, Self, SupportsFloat, SupportsIndex, TypeVar
 
-__all__ = ["i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64", "Ordered"]
+__all__ = ["i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64", "Ordered", "narrow"]
+
+T = TypeVar("T")
 
 
 # -- type parameters ----------------------------------------------------------------------
@@ -227,3 +233,11 @@ class f32(float):
 
 class f64(float):
     """A float stored in 64 bits: Python's float."""
+
+
+def narrow(cls: type[T], value: object) -> T:
+    """`value` as a `cls`, or TypeError("expected cls, got type(value)") with the classes' names.
+    `cls` is one class `isinstance` takes (specification 3.4)."""
+    if isinstance(value, cls):
+        return value
+    raise TypeError(f"expected {cls.__name__}, got {type(value).__name__}")

@@ -6,6 +6,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module snakehead_types;
@@ -14,30 +15,30 @@ import snakehead;
 
 export namespace snk::snakehead_types {
 
-// L11: class Quiet:
+// L12: class Quiet:
 struct Quiet : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L12: def __enter__(self) -> i32:
+    // L13: def __enter__(self) -> i32:
     SNK_SMALL std::int32_t enter_();
 
-    // L15: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
+    // L16: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
     SNK_SMALL bool exit_(const snakehead::Descriptor*, snakehead::BaseException* value,
                          snakehead::Traceback* tb);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L19: def largest[T: Ordered](xs: list[T]) -> T:
+// L20: def largest[T: Ordered](xs: list[T]) -> T:
 template <class T> T largest(snakehead::list<T> xs)
 {
-    static constexpr snakehead::Function fn_{"largest", "snakehead_types.py", 19};
+    static constexpr snakehead::Function fn_{"largest", "snakehead_types.py", 20};
     SNK_FRAME(T);
     SNK_ENTER();
     T best = xs[0];
     for (T x : xs) {
-        SNK_SAFEPOINT(21);
+        SNK_SAFEPOINT(22);
         if (best < x) {
             best = x;
         }
@@ -45,10 +46,13 @@ template <class T> T largest(snakehead::list<T> xs)
     return best;
 }
 
-// L27: def same(x: i32) -> i32:
+// L28: def same(x: i32) -> i32:
 SNK_SMALL std::int32_t same(std::int32_t x);
 
-// L31: def main() -> None:
+// L32: def pick(n: int) -> int | str:
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> pick(snakehead::Int n);
+
+// L36: def main() -> None:
 void main();
 
 // snakehead_types.py's top, which the initialisation runs.

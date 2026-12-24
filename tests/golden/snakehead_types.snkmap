@@ -41,37 +41,41 @@ file heapq.cppm ../../stdlib/heapq.py
 138 315 _siftdown(heap, startpos, pos)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file snakehead_types.cppm snakehead_types.py
-18 11 class Quiet:
-33 19 def largest[T: Ordered](xs: list[T]) -> T:
-38 20 best = xs[0]
-39 21 for x in xs:
-41 22 if best < x:
-42 23 best = x
-45 24 return best
-f 34 46 19 largest
+19 12 class Quiet:
+34 20 def largest[T: Ordered](xs: list[T]) -> T:
+39 21 best = xs[0]
+40 22 for x in xs:
+42 23 if best < x:
+43 24 best = x
+46 25 return best
+f 35 47 20 largest
 file snakehead_types.impl.cpp snakehead_types.py
-19 12 def __enter__(self) -> i32:
-24 13 return i32(7)
-f 20 25 12 __enter__
-28 15 def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
-34 16 return value is not None and tb is not None
-f 30 35 15 __exit__
-47 27 def same(x: i32) -> i32:
-52 28 return x
-f 48 53 27 same
-56 31 def main() -> None:
-66 32 print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
-81 33 print(same(wrap_i32(2**31)), i32(5) + 1, u8(255) + 1)
-87 34 with Quiet() as n:
-93 35 print(n)
-96 36 raise ValueError("kept")
-l 91 98
-100 34 with Quiet() as n:
-101 37 heap = [i32(3), i32(1)]
-103 38 heapq.heapify(heap)
-106 39 print(heapq.heappop(heap))
-f 57 111 31 main
-114 4 import heapq
-119 42 main()
-f 115 122 1 <module>
-125 4 import heapq
+20 13 def __enter__(self) -> i32:
+25 14 return i32(7)
+f 21 26 13 __enter__
+29 16 def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
+35 17 return value is not None and tb is not None
+f 31 36 16 __exit__
+48 28 def same(x: i32) -> i32:
+53 29 return x
+f 49 54 28 same
+57 32 def pick(n: int) -> int | str:
+62 33 return "text" if n else 4
+f 58 64 32 pick
+67 36 def main() -> None:
+78 37 print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
+93 38 print(same(wrap_i32(2**31)), i32(5) + 1, u8(255) + 1)
+99 39 with Quiet() as n:
+105 40 print(n)
+108 41 raise ValueError("kept")
+l 103 110
+112 39 with Quiet() as n:
+114 42 print(len(third_party_notices()) > 0, narrow(str, pick(1)), narrow(int, pick(0)))
+133 43 heap = [i32(3), i32(1)]
+135 44 heapq.heapify(heap)
+138 45 print(heapq.heappop(heap))
+f 68 143 36 main
+146 4 import heapq
+151 48 main()
+f 147 154 1 <module>
+157 4 import heapq

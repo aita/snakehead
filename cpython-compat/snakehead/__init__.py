@@ -9,18 +9,12 @@ Under CPython these are ordinary Python; Snakehead gives them their compiled mea
   every path that does not raise, the function allocates nothing on the script heap (and
   calls no host function that can re-enter script code). `@noraise`: no exception leaves
   the function (`RecursionError` aside). No-ops here.
-- `snakehead.types`: the fixed-width types `i8` ... `u64`, `f32`, `f64` and `Ordered`, the bound of a type
-  parameter whose values are compared. This package gives the same names too.
+- `snakehead.types`: the fixed-width types `i8` ... `u64`, `f32`, `f64`; `Ordered`, the bound of a type parameter
+  whose values are compared; `narrow(T, x)`.
+- `snakehead.runtime`: what a running program asks of the runtime: `third_party_notices()`.
+  This package gives the names of both too, the same objects, as programs written before them import them.
 - `wrap_i32(x)`, `wrap_u8(x)` ...: the same as `i32(x)`, `u8(x)` (kept from before the
   integer types wrapped).
-- `third_party_notices()`: the third-party notices a program carries, for a credits screen.
-  Compiled, the text of the THIRD-PARTY-NOTICES.txt that snakehead build writes beside the
-  program (the runtime's and the standard modules' notices, then what the program's hosts
-  added); here, under CPython, the Snakehead part alone (the copy
-  beside this file).
-- `narrow(T, x)` (specification 3.4): `x` as a `T`, or `TypeError("expected T, got U")` where
-  it is not one (`isinstance`), the same compiled. The checked form of `typing.cast`, which
-  Snakehead accepts only where the value is a `T` already.
 - Reflection (specification 3.6): the submodule `snakehead.reflect` (`from snakehead import
   reflect`), fields by name, typed.
 - C functions of a library ("snakehead.ffi"): a static subset of cffi's API mode; under
@@ -31,10 +25,10 @@ import Name`), not from this package.
 """
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Callable, TypeVar
 
-from snakehead.types import Ordered, _wrap, f32, f64, i8, i16, i32, i64, u8, u16, u32, u64
+from snakehead.runtime import third_party_notices
+from snakehead.types import Ordered, _wrap, f32, f64, i8, i16, i32, i64, narrow, u8, u16, u32, u64
 
 __all__ = [
     "allocates", "cpp", "not_overridable", "reenters", "virtual", "noalloc", "noraise",
@@ -96,23 +90,6 @@ def noraise(f: T) -> T:
     """The function claims that no exception leaves it (RecursionError aside): snakehead build
     fails when one may (specification 4.5)."""
     return f
-
-
-def third_party_notices() -> str:
-    """The third-party notices of Snakehead's runtime and standard modules (licenses/notices.toml).
-
-    A compiled program returns its whole THIRD-PARTY-NOTICES.txt, with what its hosts added."""
-    return (Path(__file__).with_name("THIRD-PARTY-NOTICES.txt")).read_text(encoding="utf-8")
-
-
-# -- narrowing ----------------------------------------------------------------------------
-
-def narrow(cls: type[T], value: object) -> T:
-    """`value` as a `cls`, or TypeError("expected cls, got type(value)") with the classes' names.
-    `cls` is one class `isinstance` takes (specification 3.4)."""
-    if isinstance(value, cls):
-        return value
-    raise TypeError(f"expected {cls.__name__}, got {type(value).__name__}")
 
 
 # -- wrap-around ----------------------------------------------------------------------------
