@@ -223,10 +223,12 @@ snakehead::Int picks(snakehead::list<Item*> items)
             snakehead::shadow::root<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(61);
+            snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_1 = items.unchecked_asked(items_own_1,
+                                                                                                                                            i_big_1.value());
             snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
-                             items.unchecked_asked(items_own_1, i_big_1.value()));
+                             snk_kept_1);
             snakehead::shadow::root<1>(snk_roots_,
-                                       t = snakehead::own::add<1>(t, snakehead::load(snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)->n)));
+                                       t = snakehead::own::add<1>(t, snakehead::load(snk_kept_1->n)));
         }
         snakehead::shadow::safe_point();
     } else {
@@ -236,10 +238,12 @@ snakehead::Int picks(snakehead::list<Item*> items)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
+                snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_2 = items.unchecked_asked(items_own_1,
+                                                                                                                                                i);
                 snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
-                                 items.unchecked_asked(items_own_1, i));
+                                 snk_kept_2);
                 snakehead::shadow::root<1>(snk_roots_,
-                                           t = snakehead::own::add<1>(t, snakehead::load(snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)->n)));
+                                           t = snakehead::own::add<1>(t, snakehead::load(snk_kept_2->n)));
             }
         }
     }
@@ -663,10 +667,12 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                     snakehead::shadow::root<9>(snk_roots_, x_range_2);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(127);
+                    snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_1 = row.unchecked_asked(row_own_2,
+                                                                                                                                                  x_big_2.value());
                     snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
-                                     row.unchecked_asked(row_own_2, x_big_2.value()));
+                                     snk_kept_1);
                     snakehead::shadow::root<1>(snk_roots_,
-                                               t = snakehead::own::add<3>(t, snakehead::load(snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)->n) * y_big_1));
+                                               t = snakehead::own::add<3>(t, snakehead::load(snk_kept_1->n) * y_big_1));
                 }
             }
             snakehead::shadow::unroot<6>(snk_roots_);
@@ -708,10 +714,12 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                         snakehead::shadow::root<13>(snk_roots_, x_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(127);
+                        snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_2 = row.unchecked_asked(row_own_1,
+                                                                                                                                                      x_big_1.value());
                         snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
-                                         row.unchecked_asked(row_own_1, x_big_1.value()));
+                                         snk_kept_2);
                         snakehead::shadow::root<1>(snk_roots_,
-                                                   t = snakehead::own::add<3>(t, snakehead::load(snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)->n) * snakehead::small(y)));
+                                                   t = snakehead::own::add<3>(t, snakehead::load(snk_kept_2->n) * snakehead::small(y)));
                     }
                 } else {
                     for (std::int64_t x = x_a_1; x < x_b_1; ) {
@@ -720,10 +728,12 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                         const std::int64_t x_end_1 = snakehead::range_block_end(x, x_b_1, 1);
                         for (; x < x_end_1; x++) {
                             snakehead::shadow::safe_point();
+                            snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_3 = row.unchecked_asked(row_own_1,
+                                                                                                                                                          x);
                             snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
-                                             row.unchecked_asked(row_own_1, x));
+                                             snk_kept_3);
                             snakehead::shadow::root<1>(snk_roots_,
-                                                       t = snakehead::own::add<3>(t, snakehead::load(snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)->n) * snakehead::small(y)));
+                                                       t = snakehead::own::add<3>(t, snakehead::load(snk_kept_3->n) * snakehead::small(y)));
                         }
                     }
                 }

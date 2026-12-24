@@ -305,7 +305,8 @@ let shadow_frame ?(this = false) ~recursive ~allocates ~enter (params : param li
     let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
-    Fuse.statements (Shadow.frame ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body)
+    let body = Shadow.frame ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body in
+    Fuse.statements (if Syntax.Threads.atomic_fields () then Keep.statements body else body)
 
 (* SNK_SMALL before a function the C++ compiler is told to inline (Small) *)
 let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SMALL ")

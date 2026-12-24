@@ -1410,6 +1410,15 @@ public:
         write_item(data_ + size_, copy);
         write_size(size_ + 1);
     }
+    // (of a container that no other thread reaches: nothing to publish, and nobody else reads)
+    void push_back_unshared(const T& v)
+    {
+        const T copy = v;
+        if (size_ == capacity_)
+            grow(size_ + 1);
+        ::new (static_cast<void*>(data_ + size_)) T(copy);
+        ++size_;
+    }
     void pop_back() { write_size(size_ - 1); }
     void clear() { write_size(0); }
     T* insert(T* pos, const T& v)

@@ -696,6 +696,7 @@ ALL_THREADS_NOT_RUN = {
 NO_BIGINT_NOT_RUN = {
     "threads_faults": "its errors are those of an index past 64 bits",
     "threads_first_start": "one of its module variables is an int past 64 bits",
+    "threads_kept_values": "one of its fields holds ints past 64 bits",
     "threads_top_targets": "one of its module variables is an int past 64 bits",
 }
 # The programs whose output is that of the runtime's debug checks: a release build of them is asked to

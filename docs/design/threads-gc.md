@@ -455,7 +455,8 @@ its element at an index and its iterator's step read in place: the word, the blo
 element, the word again. Only a read that meets a change goes to the function apart.
 
 Instructions a frame of `bench/host_frames`, one thread at work after another was started and has ended, the World in a
-module variable, against the same load without threads:
+module variable that is shared (as if the started thread's code named it: the compiler leaves it to the main thread
+otherwise), against the same load without threads:
 
 | | lcg | entities | tiles | churn | pool |
 |---|---|---|---|---|---|
@@ -481,6 +482,29 @@ loads with nothing shared, before the first `start()` and after it.
 - *The room.* 8 bytes with the alignment, in a program with threads alone. A list and a bytearray have 48 bytes for 40, in the
   same cell of 48. A dict and a set have 104 for 96, a cell of 112 for 96. A small list made, stored and dropped takes 486
   instructions (498 before), a dict of one entry 750 (742). The word of the cell in the page's table is there still, unused.
+
+**What an object costs that no other thread reaches. Built.** With all of the above the loads with nothing shared still took 1.18 to
+1.57 times the instructions. Little of it was atomic accesses as such; most was work around them:
+
+- *A change of a list or a bytearray* (`xs[i] = v`, `append`, `pop`, `b[i] = v`) tested at each call for the lock's two ends and for a
+  mark under way, shared or not. Unshared it is now the plain change, in place, after one test, and the shared one is a function apart.
+- *A field read again* right after it was read or stored is not read: the compiler keeps the value (`lower/keep.ml`; the rule
+  is SPEC.md 5.3 T7's), up to a safe point, a call, the read of a reference, or a store into that field of any object. The
+  C++ compiler does so with plain fields and may not with atomic ones.
+- *`b.life -= 1`, then `if b.life <= 0`* is one operation, as in a program without threads (`shadow::update_test_at`).
+- *`len(xs)`* had lost that its answer is a small int, where the shared read's path met the other.
+
+Against the same load without threads, clang 18, `--release --no-debug`, nothing shared; time is the median of four rounds in turn:
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| instructions, before | 1.45 | 1.43 | 1.23 | 1.18 | 1.57 |
+| instructions | 1.31 | 1.33 | 1.12 | 1.01 | 1.28 |
+| time | 1.18 | 1.14 | 1.11 | 1.0 | 1.19 |
+
+What is left: the test itself, two or three instructions a list or an object stored into; and two fields that the C++ compiler
+handles in one vector operation when they are plain (`x` and `y` in `entities` and `pool`). A loop with a second version of its
+body, of plain accesses, would take both away; it was not built, for the code it adds.
 
 ## 10. Reads without the lock
 

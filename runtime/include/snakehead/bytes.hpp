@@ -482,17 +482,35 @@ public:
         return *this;
     }
 
-    inline Int size() const
+    // (len(), b[i] and b[i] = v of one that no other thread reaches in place, of another apart: list::set_element)
+    SNAKEHEAD_INLINE Int size() const
     {
-        const Locked hold(o_);
+        if constexpr (atomic_operations)
+            if (detail::shared_now(o_)) [[unlikely]]
+                return Int::of_size(bytearray(*this).size_shared());
         return Int::of_size(o_->items.size());
+    }
+    SNAKEHEAD_NOINLINE inline std::size_t size_shared() const
+    {
+        const LockedRead hold(o_);
+        return o_->items.size();
     }
 
     SNAKEHEAD_INLINE Int operator[](Int index) const
     {
         const std::int64_t given = index.index();   // (before the lock: a fault past 64 bits)
+        if constexpr (atomic_operations)
+            if (detail::shared_now(o_)) [[unlikely]]
+                return static_cast<std::int64_t>(bytearray(*this).at_shared(given));
+        const std::int64_t i = position(given);
+        if (i >= 0) [[likely]]
+            return o_->items[static_cast<std::size_t>(i)];
+        fault(FaultKind::IndexError, "bytearray index out of range");
+    }
+    SNAKEHEAD_NOINLINE inline std::uint8_t at_shared(std::int64_t given) const
+    {
         {
-            const Locked hold(o_);
+            const LockedRead hold(o_);
             const std::int64_t i = position(given);
             if (i >= 0) [[likely]]
                 return o_->items[static_cast<std::size_t>(i)];
@@ -504,6 +522,18 @@ public:
     SNAKEHEAD_INLINE void set(Int index, Int value) const
     {
         const std::int64_t given = index.index();
+        if constexpr (atomic_operations)
+            if (detail::shared_now(o_)) [[unlikely]] {
+                bytearray(*this).set_shared(given, value);
+                return;
+            }
+        const std::int64_t i = position(given);
+        if (i < 0) [[unlikely]]
+            fault(FaultKind::IndexError, "bytearray index out of range");
+        o_->items[static_cast<std::size_t>(i)] = detail::byte_of(value);
+    }
+    SNAKEHEAD_NOINLINE inline void set_shared(std::int64_t given, Int value) const
+    {
         bool in_range = false;
         {
             const Locked hold(o_);

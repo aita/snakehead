@@ -1,0 +1,36 @@
+snakehead-interface 1
+module threads_kept_values (threads_kept_values.py)
+imports threading
+class Node: heap
+  field n: int
+  field x: float
+  field next: Node | None
+  field on: bool
+  def __init__(n: int, x: float) -> None: may raise RecursionError; noalloc; escapes n, x
+class Shared: heap
+  field done: bool
+  field ready: bool
+  field count: int
+  field total: float
+  field last: Node
+  field box: Node | None
+  field lock: Lock
+  field seen: Event
+  def __init__() -> None: may raise RecursionError; may allocate
+def two_names(a: Node, b: Node) -> int: may raise RecursionError; may allocate
+def set_n(a: Node, n: int) -> int: may raise RecursionError; noalloc; escapes n
+def through_calls(a: Node) -> int: may raise RecursionError; may allocate
+def big(a: Node) -> bool: may raise RecursionError; may allocate
+def chain(a: Node) -> int: may raise AttributeError, AssertionError, RecursionError; may allocate; escapes a
+def branches(a: Node, k: int) -> int: may raise RecursionError; may allocate; escapes k
+def poll(s: Shared) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def poll_counted(s: Shared) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate
+def published(s: Shared) -> bool: may raise KeyboardInterrupt, RecursionError; noalloc
+def answer(s: Shared) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError; may allocate
+def publish(s: Shared) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def add(s: Shared, n: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, AssertionError; may allocate
+def finish(s: Shared) -> None: may raise RecursionError; noalloc
+def main() -> None: may raise RecursionError, AttributeError, AssertionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, TypeError, KeyError, IndexError; may allocate
+def $init() -> None: may raise RecursionError, AttributeError, AssertionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, TypeError, KeyError, IndexError; may allocate
+def $start() -> None: may raise RecursionError, AttributeError, AssertionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, TypeError, KeyError, IndexError; may allocate
+cpp-interface dae7d0f760e5c9b11a7c765c4c6d41f1

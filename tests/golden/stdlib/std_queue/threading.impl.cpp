@@ -197,12 +197,13 @@ SNK_SMALL void RLock::_acquire_restore(snakehead::Int count, snakehead::Int owne
 snakehead::Int RLock::_release_save()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    if (snakehead::load(_count) == 0) {
+    snakehead::kept_t<decltype(_count)> snk_kept_1 = snakehead::load(_count);
+    if (snk_kept_1 == 0) {
         // L181: raise RuntimeError("cannot release un-acquired lock")
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot release un-acquired lock"))),
                   181);
     }
-    snakehead::Int count = snakehead::load(_count);
+    snakehead::Int count = snk_kept_1;
     snakehead::store(this, _count, 0);
     snakehead::store(this, _owner, 0);
     snakehead::threading::lock_release(snakehead::load(_block));

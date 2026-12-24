@@ -94,9 +94,15 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
       else C.Call (C.Id "snakehead::get_field_d", [ obj; member; bits; bit; words; attr ])
     else C.Call (C.Id "snakehead::get_field", [ obj; member; bits; bit; attr ])
   | None ->
-    match objh.e with
-    | Self -> self_member fx n
-    | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n))
+    let place = match objh.e with
+      | Self -> self_member fx n
+      | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n)) in
+    Keep.note place (match f.fty, objh.ty with
+        | _, TClass c when c.value -> Keep.Other
+        | (TInt | TFloat | TBool | TFixed _), _ -> Keep.Number
+        | (TClass { value = false; chost = None; _ } | TList _ | TDict _ | TStr), _ -> Keep.Reference
+        | _ -> Keep.Other);
+    place
 
 (* In a program with threads (T7, SPEC.md 5.3) each read of a field, a module variable or a cell a
    closure shares is one atomic read (snakehead::load), and each store one atomic store

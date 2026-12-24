@@ -217,18 +217,18 @@ public:
         if (read_once<false>(o_->lock_word, 0, n, nullptr) == Read::found) [[likely]]
             return Int::of_size(static_cast<std::size_t>(n));
 #endif
-        return itself().size_shared();
+        return Int::of_size(itself().size_shared());   // (a small int on every way here)
     }
-    SNAKEHEAD_NOINLINE Int size_shared() const
+    SNAKEHEAD_NOINLINE std::size_t size_shared() const
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         // (one word, but a change may write it twice: an assignment empties the list first)
         std::int64_t n;
         if (read_unlocked<false>(0, n, nullptr) != Read::not_now)
-            return Int(n);
+            return static_cast<std::size_t>(n);
 #endif
         const LockedRead hold(o_);
-        return Int::of_size(o_->items.size());
+        return o_->items.size();
     }
 
     // This list, or, when another thread may change it, a copy as it is now: for an operation that
@@ -330,12 +330,29 @@ public:
     {
         set_element(static_cast<std::int64_t>(index), std::move(value));
     }
-    SNAKEHEAD_INLINE void set_element(std::int64_t at, T value, Asked asked = {}) const
+    // (A change of one element, here and in append() and pop(): of a list that no other thread reaches it is the plain
+    // one, in place, and of another apart, under the lock. In one, the lock's two ends and what a mark
+    // under way asks for were tested at each store.)
+    SNAKEHEAD_INLINE void set_element(std::int64_t at, T value, [[maybe_unused]] Asked asked = {}) const
+    {
+        if constexpr (atomic_operations)
+            if (!asked.unshared && detail::shared_now(o_)) [[unlikely]] {
+                itself().set_shared(at, std::move(value));
+                return;
+            }
+        (void)in_place(value);
+        const auto n = static_cast<std::int64_t>(o_->items.size());
+        const std::int64_t i = at < 0 ? at + n : at;
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            fault_store_index(at, n);
+        o_->items.in_place(static_cast<std::size_t>(i)) = typename Slot::type(std::move(value));
+    }
+    SNAKEHEAD_NOINLINE void set_shared(std::int64_t at, T value) const
     {
         std::int64_t n;
         {
-            (void)stored(o_, value);   // (published before the lock is taken, and also when asked says that none is needed)
-            const Locked hold(o_, asked);
+            (void)stored(o_, value);   // (published before the lock is taken)
+            const Locked hold(o_);
             n = static_cast<std::int64_t>(o_->items.size());
             const std::int64_t i = at < 0 ? at + n : at;
             if (static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n)) [[likely]] {
@@ -345,6 +362,17 @@ public:
             }
         }
         fault_store_index(at, n);
+    }
+
+    // What a change in place stores: past the barrier; and under racy, where the list may be shared as well,
+    // published.
+    SNAKEHEAD_INLINE const T& in_place(const T& value) const
+    {
+#if defined(SNAKEHEAD_THREADS_RACY)
+        return stored(o_, value);
+#else
+        return detail::only_shaded(value);
+#endif
     }
 
     // Whether no other thread reaches it. A loop that shares nothing asks once, before it, and gives the
@@ -400,9 +428,18 @@ public:
     T unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
     // xs[i] = v for an index proven in range
     void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items.in_place(static_cast<std::size_t>(i))) = stored(o_, std::move(value)); }
-    void append(T value, Asked asked = {}) const
+    void append(T value, [[maybe_unused]] Asked asked = {}) const
     {
-        const Locked hold(o_, asked);
+        if constexpr (atomic_operations)
+            if (!asked.unshared && detail::shared_now(o_)) [[unlikely]] {
+                itself().append_shared(std::move(value));
+                return;
+            }
+        o_->items.push_back_unshared(in_place(value));
+    }
+    SNAKEHEAD_NOINLINE void append_shared(T value) const
+    {
+        const Locked hold(o_);
         o_->items.push_back(detail::only_shaded(value));   // (published by the HeapVec)
     }
 
@@ -410,10 +447,21 @@ public:
     bool contains(const T& value) const { return find(value) >= 0; }
 
     // xs.pop() and xs.pop(i): IndexError on an empty list or an index past either end
-    SNAKEHEAD_INLINE T pop(Asked asked = {}) const
+    SNAKEHEAD_INLINE T pop([[maybe_unused]] Asked asked = {}) const
+    {
+        if constexpr (atomic_operations)
+            if (!asked.unshared && detail::shared_now(o_)) [[unlikely]]
+                return itself().pop_shared();
+        if (o_->items.empty()) [[unlikely]]
+            fault(FaultKind::IndexError, "pop from empty list");
+        T v = Slot::get(o_->items.back());
+        o_->items.pop_back();
+        return v;
+    }
+    SNAKEHEAD_NOINLINE T pop_shared() const
     {
         {
-            const Locked hold(o_, asked);
+            const Locked hold(o_);
             if (!o_->items.empty()) [[likely]] {
                 T v = Slot::get(o_->items.back());
                 detail::dropping(v);

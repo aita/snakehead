@@ -38,7 +38,8 @@ SNK_SMALL snakehead::Int Shape::_cached_threads_cache_5_Shape_area(snakehead::In
     static constexpr snakehead::Function fn_{"area", "threads_cache.py", 22};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return snakehead::own::mul<1>(snakehead::load(side) * snakehead::load(side), times);
+    snakehead::kept_t<decltype(side)> snk_kept_1 = snakehead::load(side);
+    return snakehead::own::mul<1>(snk_kept_1 * snk_kept_1, times);
 }
 
 // L22: cache def area(self, times: int) -> int:
@@ -415,7 +416,8 @@ void work(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                                                                                                                        s,
                                                                                                                        snakehead::small(n));
             SNK_CHECK(38);
-            if (snk_h_cached_method_5_Shape_area_1 != snakehead::own::mul<1>(snakehead::load(s->side) * snakehead::load(s->side),
+            snakehead::kept_t<decltype(s->side)> snk_kept_1 = snakehead::load(s->side);
+            if (snk_h_cached_method_5_Shape_area_1 != snakehead::own::mul<1>(snk_kept_1 * snk_kept_1,
                                                                              snakehead::small(n))) {
                 bad.append("area");
             }
