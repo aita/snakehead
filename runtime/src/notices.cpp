@@ -34,7 +34,8 @@ used under the PSF License Agreement, with the rest of CPython's LICENSE, which 
 
 What is used, from where, and what was changed:
 - snakehead/stdlib/graphlib.py: Lib/graphlib.py. Changes: dynamic code with typeshed's types on the public signatures; no __class_getitem__ and no __slots__.
-- snakehead/stdlib/gzip.py: Lib/gzip.py (compress(), decompress() and the header's reader). Changes: type annotations; the functions of files left out; the header read from the bytes by position; integer arithmetic for struct's functions.
+- snakehead/stdlib/_gzip.py: Lib/gzip.py (compress(), decompress() and the header's reader). Changes: type annotations; the files in gzip.py; the header read from the bytes by position; integer arithmetic for struct's functions.
+- snakehead/stdlib/gzip.py: Lib/gzip.py (GzipFile, open() and the reader). Changes: type annotations; what the file classes share in compression/_streams.py; what is written waits in a list; integer arithmetic for struct's functions.
 - snakehead/stdlib/hashlib.py: Lib/hashlib.py, Modules/blake2module.c and Modules/_hashopenssl.c (the interface, the messages and docstrings). Changes: one class for all hashes, in Python over functions of the runtime's.
 - snakehead/stdlib/hmac.py: Lib/hmac.py. Changes: type annotations; its own Python version alone, without OpenSSL's and HACL*'s HMAC; the key's pads by the runtime.
 - snakehead/stdlib/json/__init__.py: Lib/json/__init__.py. Changes: dynamic code with typeshed's types on the public signatures; no bytes, so no detect_encoding().
@@ -68,9 +69,13 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/decimal.py: Lib/_pydecimal.py. Changes: written with types; no regular expressions; the conditions of an operation raised when it is done, as libmpdec does.
 - snakehead/stdlib/difflib.py: Lib/difflib.py. Changes: dynamic code with typeshed's types on the public signatures; Match as a class; no regular expressions; _mdiff's inner functions at the module's top; no color; diff_bytes() reads latin-1.
 - snakehead/stdlib/fractions.py: Lib/fractions.py. Changes: dynamic code with typeshed's types on the public signatures; strings and format specifications read by hand, with no regular expressions; the operators written out; no complex numbers and no pickling.
-- snakehead/stdlib/bz2.py: Lib/bz2.py (compress() and decompress()) and Modules/_bz2module.c (the classes, their messages and docstrings). Changes: type annotations; the functions of files left out; the classes in Python, over functions of the runtime's.
-- snakehead/stdlib/lzma.py: Lib/lzma.py (compress() and decompress()) and Modules/_lzmamodule.c (the classes, the filters' options, the messages and docstrings). Changes: type annotations; the functions of files left out; the classes in Python, over functions of the runtime's.
-- snakehead/stdlib/compression/zstd.py: Lib/compression/zstd/__init__.py and Modules/_zstd (the classes, the messages and docstrings). Changes: type annotations; the functions of files left out; the classes in Python, over functions of the runtime's.
+- snakehead/stdlib/_bz2.py: Lib/bz2.py (compress() and decompress()) and Modules/_bz2module.c (the classes, their messages and docstrings). Changes: type annotations; the files in bz2.py; the classes in Python, over functions of the runtime's.
+- snakehead/stdlib/bz2.py: Lib/bz2.py (BZ2File and open()). Changes: type annotations; what the file classes share in compression/_streams.py.
+- snakehead/stdlib/_lzma.py: Lib/lzma.py (compress() and decompress()) and Modules/_lzmamodule.c (the classes, the filters' options, the messages and docstrings). Changes: type annotations; the files in lzma.py; the classes in Python, over functions of the runtime's.
+- snakehead/stdlib/lzma.py: Lib/lzma.py (LZMAFile and open()). Changes: type annotations; what the file classes share in compression/_streams.py.
+- snakehead/stdlib/_zstd.py: Lib/compression/zstd/__init__.py and Modules/_zstd (the classes, the messages and docstrings). Changes: type annotations; the files in compression/zstd.py; the classes in Python, over functions of the runtime's.
+- snakehead/stdlib/compression/zstd.py: Lib/compression/zstd/_zstdfile.py (ZstdFile and open()). Changes: type annotations; what the file classes share in compression/_streams.py.
+- snakehead/stdlib/compression/_streams.py: Lib/compression/_common/_streams.py (DecompressReader), and what the file classes of Lib/gzip.py, Lib/bz2.py, Lib/lzma.py and Lib/compression/zstd/_zstdfile.py have in common. Changes: type annotations; the reader has the buffer of an io.BufferedReader; a decompressor is a Decoder.
 - snakehead/stdlib/calendar.py: Lib/calendar.py. Changes: dynamic code with typeshed's types on the public signatures; weekdays computed without datetime; no locales and no command line.
 - snakehead/stdlib/pprint.py: Lib/pprint.py. Changes: dynamic code with typeshed's types on the public signatures; what is laid out told by the type; dataclasses and the types of collections not laid out; no regular expressions.
 - snakehead/stdlib/heapq.py: Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim Peters and Raymond Hettinger) and Modules/_heapqmodule.c (the docstrings of the functions CPython writes in C). Changes: type annotations; merge() adapted, its heap entries indices into three lists; nsmallest() and nlargest(): min() or max() for n == 1, sorted() for n at least the length, else the heap of (element, order) entries as indices on merge()'s sifts, sorted at the end through float ranks (a nan keyed by a nan); no key=.
@@ -78,12 +83,12 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/textwrap.py: Lib/textwrap.py (Copyright (C) 1999-2001 Gregory P. Ward. Copyright (C) 2002 Python Software Foundation. Written by Greg Ward). Changes: type annotations; the splitting into words written out for CPython's regular expressions; a while loop for dedent's margin; one loop in indent.
 - snakehead/stdlib/string.py: Lib/string/__init__.py (Template, its default pattern and messages; the public docstrings). Changes: type annotations; a hand-written scanner over the default pattern instead of the compiled regular expression; the mapping is a positional dict[str, str]; subclass recompilation left out.
 - snakehead/stdlib/contextlib.py: Lib/contextlib.py (_GeneratorContextManager, closing, nullcontext, suppress; the public docstrings). Changes: type annotations; the generator made by the decorated function's caller, so no _recreate_cm; __exit__ always given the exception object; exc.with_traceback(tb) for exc.__traceback__ = tb; suppress's classes tested one by one; no ExceptionGroup.
-- snakehead/stdlib/collections.py: Lib/collections/__init__.py (OrderedDict's linked list, ChainMap and Counter; the public docstrings), Modules/_collectionsmodule.c and Objects/odictobject.c (the docstrings of deque, defaultdict and OrderedDict, which CPython writes in C). Changes: type annotations; classes that hold a dict instead of deriving from one; an iterable and a mapping as two parameters; links with None at the ends; most_common(n) by a sort; Counter's __eq__ and orders as loops; deque written anew as two lists.
+)notice",
+R"notice(- snakehead/stdlib/collections.py: Lib/collections/__init__.py (OrderedDict's linked list, ChainMap and Counter; the public docstrings), Modules/_collectionsmodule.c and Objects/odictobject.c (the docstrings of deque, defaultdict and OrderedDict, which CPython writes in C). Changes: type annotations; classes that hold a dict instead of deriving from one; an iterable and a mapping as two parameters; links with None at the ends; most_common(n) by a sort; Counter's __eq__ and orders as loops; deque written anew as two lists.
 - snakehead/stdlib/traceback.py: Lib/traceback.py (StackSummary.format, TracebackException's chain and format_exception_only; the public docstrings). Changes: type annotations; the frames read from the traceback's entries through the runtime instead of from frame objects; the chain walked directly instead of through TracebackException objects; no colours, exception groups or SyntaxError details.
 - snakehead/stdlib/bisect.py: Lib/bisect.py and Modules/_bisectmodule.c (converted to C by Dmitry Vasiliev; the functions' docstrings). Changes: type annotations; lists only; no key=; hi of None or -1.
 - snakehead/stdlib/functools.py: Lib/functools.py (reduce; Copyright (C) 2006 Python Software Foundation) and Modules/_functoolsmodule.c (reduce's docstring). Changes: type annotations; the first element taken with a helper; None for no initial value.
-)notice",
-R"notice(- snakehead/stdlib/threading.py: Lib/threading.py (Thread's checks and messages, RLock, Condition and Event, with their docstrings) and Modules/_threadmodule.c (Lock's messages). Changes: type annotations; the target's arguments bound when the Thread is made; a Lock's state a field the runtime waits on; the condition's waiters a list; no weak references, daemons, hooks or names of the native thread.
+- snakehead/stdlib/threading.py: Lib/threading.py (Thread's checks and messages, RLock, Condition and Event, with their docstrings) and Modules/_threadmodule.c (Lock's messages). Changes: type annotations; the target's arguments bound when the Thread is made; a Lock's state a field the runtime waits on; the condition's waiters a list; no weak references, daemons, hooks or names of the native thread.
 - snakehead/stdlib/math.py: Modules/mathmodule.c (math_fsum, after Shewchuk and Raymond Hettinger's msum recipe; math_isqrt, Mark Dickinson's algorithm; math_isclose_impl; math_degrees_impl and math_radians_impl; the int functions' argument checks; the functions' docstrings). Changes: written in the Snakehead subset; fsum's partials in a list; isqrt over 64-bit ints, its last test without squaring; the int functions on 64-bit ints.
 - snakehead/stdlib/abc.py: Lib/abc.py (the docstrings of ABC and abstractmethod; Copyright 2007 Google, Inc. All Rights Reserved. Licensed to PSF under a Contributor Agreement). Changes: a Snakehead note where the module is narrower.
 - snakehead/stdlib/operator.py: Modules/_operator.c (the functions' docstrings). Changes: none.
@@ -129,15 +134,15 @@ R"notice(- snakehead/stdlib/threading.py: Lib/threading.py (Thread's checks and 
 - snakehead/runtime/include/snakehead/core/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: declarations of plain functions over the tagged word.
 - snakehead/runtime/src/core_bigint.cpp: Objects/longobject.c (x_add, x_sub, x_mul, k_mul, k_lopsided_mul, v_iadd, v_isub, v_lshift, v_rshift, inplace_divrem1, x_divrem, long_hash, long_true_divide, PyLong_FromDouble, long_to_decimal_string_internal, long_format_binary, long_from_binary_base, long_from_non_binary_base, long_invmod, long_pow, long_rshift1, long_bitwise, _PyLong_GCD); Lib/_pylong.py (_divmod_pos, _div2n1n, _div3n2n). Changes: free functions over spans of 30-bit digits, scratch digits on the stack or in one block, the result a tagged word or a cell of the collector's heap; the recursive division over whole digits, in place; errors returned as a status; no interrupt checks; the power by plain squaring; the decimal conversion always quadratic.
 - snakehead/runtime/src/core.cpp: Objects/sliceobject.c (PySlice_Unpack, PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase) and Python/bltinmodule.c (cs_to_double). Changes: C++ over 64-bit ints, one function for a slice's first position, step and count; the compensated sum as one loop.
-- snakehead/runtime/src/core_number.cpp: Objects/unicodeobject.c (_PyUnicode_InsertThousandsGrouping), Python/pystrtod.c (the 'g' exponent rule); Copyright (c) Corporation for National Research Initiatives. Changes: one group size and separator; our own digits.
+)notice",
+R"notice(- snakehead/runtime/src/core_number.cpp: Objects/unicodeobject.c (_PyUnicode_InsertThousandsGrouping), Python/pystrtod.c (the 'g' exponent rule); Copyright (c) Corporation for National Research Initiatives. Changes: one group size and separator; our own digits.
 - snakehead/runtime/include/snakehead/core/text.hpp: Objects/unicodeobject.c (ADJUST_INDICES); Copyright (c) Corporation for National Research Initiatives. Changes: a function over 64-bit positions, each given or not.
 - snakehead/runtime/src/core_text.cpp: Objects/unicodeobject.c (handle_capital_sigma, lower_ucs4), Objects/unicodectype.c (the extended case packing); Copyright (c) Corporation for National Research Initiatives. Changes: over UTF-8 with our own tables.
 - snakehead/runtime/include/snakehead/array.hpp: Modules/arraymodule.c (the typecodes' widths and the messages). Changes: C++ over a byte vector; no 'u' and 'w'.
 - snakehead/runtime/src/array.cpp: Modules/arraymodule.c (the typecodes' ranges and the messages). Changes: the checks as one function.
 - snakehead/runtime/src/modules.cpp: Modules/_randommodule.c (random_seed). Changes: seed() of a 64-bit int only.
 - snakehead/runtime/native/bz2.cpp: Modules/_bz2module.c (the loops over BZ2_bzCompress() and BZ2_bzDecompress(), the messages). Changes: C++; an error is a reply that the Python module raises.
-)notice",
-R"notice(- snakehead/runtime/native/lzma.cpp: Modules/_lzmamodule.c (the loops over lzma_code(), which function makes each stream, the messages). Changes: C++; an error is a reply that the Python module raises; filters come as numbers.
+- snakehead/runtime/native/lzma.cpp: Modules/_lzmamodule.c (the loops over lzma_code(), which function makes each stream, the messages). Changes: C++; an error is a reply that the Python module raises; filters come as numbers.
 - snakehead/runtime/native/zstd.cpp: Modules/_zstd (the loops over ZSTD_compressStream2() and ZSTD_decompressStream(), how a dictionary is given to a stream, the messages). Changes: C++; an error is a reply that the Python module raises.
 - snakehead/runtime/native/output.hpp: Include/internal/pycore_blocks_output_buffer.h (the blocks' sizes). Changes: C++; one block of C's heap that grows.
 - snakehead/runtime/native/sqlite3.cpp: Modules/_sqlite (which SQLite call each step makes, the test for a second statement, the types a parameter may have, the messages). Changes: C++; one SQLite call a function, with errors as replies that the Python module raises.
@@ -327,7 +332,8 @@ Reston, VA 20191 ("CNRI"), and the Individual or Organization
 source or binary form and its associated documentation.
 
 2. Subject to the terms and conditions of this License Agreement, CNRI
-hereby grants Licensee a nonexclusive, royalty-free, world-wide
+)notice",
+R"notice(hereby grants Licensee a nonexclusive, royalty-free, world-wide
 license to reproduce, analyze, test, perform and/or display publicly,
 prepare derivative works, distribute, and otherwise use Python 1.6.1
 alone or in any derivative version, provided, however, that CNRI's
@@ -350,8 +356,7 @@ Licensee hereby agrees to include in any such work a brief summary of
 the changes made to Python 1.6.1.
 
 4. CNRI is making Python 1.6.1 available to Licensee on an "AS IS"
-)notice",
-R"notice(basis.  CNRI MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
+basis.  CNRI MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
 IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, CNRI MAKES NO AND
 DISCLAIMS ANY REPRESENTATION OR WARRANTY OF MERCHANTABILITY OR FITNESS
 FOR ANY PARTICULAR PURPOSE OR THAT THE USE OF PYTHON 1.6.1 WILL NOT
@@ -564,7 +569,8 @@ float() of a text rounds as fast_float's compute_float does, after Daniel Lemire
 a gigabyte per second". fast_float is used under its MIT License:
 
 What is used, from where, and what was changed:
-- snakehead/runtime/src/core_number.cpp: compute_float (nearest_bits). Changes: written anew in mini-C++ for double alone; the power of ten rebuilt from a smaller table.
+)notice",
+R"notice(- snakehead/runtime/src/core_number.cpp: compute_float (nearest_bits). Changes: written anew in mini-C++ for double alone; the power of ten rebuilt from a smaller table.
 
 Copyright (c) 2021 The fast_float authors
 
@@ -594,8 +600,7 @@ DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
 The original string type (Secret Labs AB, Fredrik Lundh)
-)notice",
-R"notice(https://github.com/python/cpython/blob/v3.14.0/Objects/unicodeobject.c
+https://github.com/python/cpython/blob/v3.14.0/Objects/unicodeobject.c
 ==============================================================================
 
 CPython's Objects/unicodeobject.c carries this notice for the original string type; the str

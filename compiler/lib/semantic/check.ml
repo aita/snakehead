@@ -7422,6 +7422,13 @@ and overload_by_kind fs loc (fn : func) (args : A.expr list) kws =
     Hashtbl.replace fs.vars r.vname r;
     Some (mk (Comp ([ set; mk_stmt (Assign (r, e)) loc ], r)) e.ty loc)
 
+(* gzip.open() and its kin: a standard open() that takes a file too, whose implementation takes any mode *)
+and opens_file (fn : func) =
+  fn.name = "open" && Stdmods.is_std_module fn.fmod
+  && (match fn.fsig.params with
+      | { pty = TUnion ts; _ } :: _ -> List.exists (function TClass c -> not (is_protocol c) | _ -> false) ts
+      | _ -> false)
+
 (* A call of an overloaded function: its arguments checked once, then matched against its
    overloads in order, as mypy does; the first that takes them is the call's, which gives its
    result type. The call is the implementation's, each argument converted to its parameter and
@@ -7430,9 +7437,11 @@ and overload_call ?self ?name fs loc (fn : func) (args : A.expr list) kws =
   let std = Stdmods.is_std_module fn.fmod in
   let pos, named = overload_args fs args kws in
   let pos = Option.to_list self @ pos in
-  (* dynamic code's open(p): the path, an Any, is a str, so that a literal mode chooses the class *)
+  (* dynamic code's open(p): the path, an Any, is a str, so that a literal mode chooses the class;
+     one that also takes a file (gzip.open()) tells them apart itself *)
+  let takes_file = opens_file fn in
   let pos = match pos with
-    | x :: rest when x.ty = TAny && dynamic_now () && fn.name = "open" && std ->
+    | x :: rest when x.ty = TAny && dynamic_now () && fn.name = "open" && std && not takes_file ->
       expect_ty x.loc ~target:TStr x :: rest
     | _ -> pos in
   let picked () =
@@ -7442,7 +7451,9 @@ and overload_call ?self ?name fs loc (fn : func) (args : A.expr list) kws =
      an Any *)
   let dynamic = if self = None && dynamic_now () && fn.name = "open" && std
                    && (match Syntax.Diag.quietly picked with _ -> false | exception Syntax.Diag.Error _ -> true)
-    then Option.bind (Hashtbl.find_opt pctx.module_globals fn.fmod) (fun g -> Hashtbl.find_opt g "open_dynamic") else None in
+    then (match Option.bind (Hashtbl.find_opt pctx.module_globals fn.fmod) (fun g -> Hashtbl.find_opt g "open_dynamic") with
+        | None when takes_file -> Some (GFunc fn)   (* (its implementation takes any mode) *)
+        | found -> found) else None in
   match dynamic with
   | Some (GFunc any) ->
     let params = any.fsig.params in
@@ -12038,7 +12049,7 @@ and called_as_value fs loc n (f : func) =
     let hidden = Hidden.part "value" loc in
     (try
        (* (an overload is chosen by the arguments given: a default is not one of them) *)
-       let by_count = Hashtbl.mem overloads (func_key f) in
+       let by_count = Hashtbl.mem overloads (func_key f) && not (opens_file f) in
        let default d = to_any loc (if by_count then mk (Str Hidden.not_given) TStr loc else d) in
        let params = List.map (fun p -> { p with pty = TAny; pvar = new_var p.pname TAny; pdefault = Option.map default p.pdefault }) params in
        let inner = make_scope ~function_scope:true fs.menv ~self_cls:None ~ret:TAny ~in_init:false ~gen_elt:None params [] in

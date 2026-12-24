@@ -2025,30 +2025,30 @@ l 1168 1186
 1314 19 from io import open as fdopen
 file io_dynamic.cppm io_dynamic.py
 file io_dynamic.impl.cpp io_dynamic.py
-25 7 def write(p, text):
-35 8 return open(p, "w").write(text)
-f 26 72 7 write
-75 11 def read(p):
-83 12 return open(p).read()
-f 76 112 11 read
-115 15 def attempt(p, mode):
-128 16 try:
-132 17 open(p, mode)
-l 129 159
-161 19 return str(e)
-l 160 165
-166 16 try:
-170 20 return "opened"
-f 116 171 15 attempt
-174 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
-184 4 import os
-187 0 
-189 23 os.makedirs("build", exist_ok=True)
-192 24 place = "build/io_dynamic.tmp"
-195 25 print(write(place, "one\ntwo\n"), read(place), os.path.getsize(place), os.path.basename(place))
-223 26 print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
-250 27 print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
+26 7 def write(p, text):
+36 8 return open(p, "w").write(text)
+f 27 73 7 write
+76 11 def read(p):
+84 12 return open(p).read()
+f 77 113 11 read
+116 15 def attempt(p, mode):
+129 16 try:
+133 17 open(p, mode)
+l 130 160
+162 19 return str(e)
+l 161 166
+167 16 try:
+171 20 return "opened"
+f 117 172 15 attempt
+175 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
+186 4 import os
+189 0 
+191 23 os.makedirs("build", exist_ok=True)
+194 24 place = "build/io_dynamic.tmp"
+197 25 print(write(place, "one\ntwo\n"), read(place), os.path.getsize(place), os.path.basename(place))
+233 26 print([attempt(place, m) for m in ["", "rw", "rr", "tb", "rbt", "b", "+"]])
+260 27 print(attempt(os.devnull, "r" + "b"), attempt(place, "q"), attempt(place, "x"), attempt(place + ".none", "r"))
 292 28 os.remove(place)
-301 29 print(os.path.exists(place))
-f 175 312 1 <module>
-315 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""
+300 29 print(os.path.exists(place))
+f 176 332 1 <module>
+335 2 """open() and os in dynamic code: a path that is an Any, and a mode known when the program runs."""

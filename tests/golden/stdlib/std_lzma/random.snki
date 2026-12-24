@@ -30,10 +30,10 @@ class Random: heap
   def $own_6_choice_Random(seq: list[Any]) -> Any: may raise IndexError, OverflowError, ValueError; may allocate
   def shuffle(x: list[T]) -> None: may raise OverflowError, ValueError, IndexError; may allocate
   def $own_7_shuffle_Random(x: list[Any]) -> None: may raise OverflowError, ValueError, IndexError; may allocate
-  def sample(population: Iterator[T], k: int) -> list[T]: may raise ValueError, ZeroDivisionError, OverflowError, IndexError; may allocate
-  def $own_6_sample_Random(population: Any, k: int) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError; may allocate; escapes population
-  def choices(population: list[T], weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[T]: may raise ValueError, OverflowError, IndexError, TypeError; may allocate
-  def $own_7_choices_Random(population: list[Any], weights: Any, cum_weights: Any, k: int) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, lzma.LZMAError; may allocate; escapes weights, cum_weights
+  def sample(population: Iterator[T], k: int) -> list[T]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, EOFError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, _lzma.LZMAError, BaseException, UnicodeEncodeError; may allocate
+  def $own_6_sample_Random(population: Any, k: int) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _lzma.LZMAError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, BaseException, UnicodeEncodeError; may allocate; escapes population
+  def choices(population: list[T], weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[T]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, EOFError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, _lzma.LZMAError, BaseException, UnicodeEncodeError; may allocate
+  def $own_7_choices_Random(population: list[Any], weights: Any, cum_weights: Any, k: int) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, _lzma.LZMAError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, BaseException, UnicodeEncodeError; may allocate; escapes weights, cum_weights
   def uniform(a: float, b: float) -> float: may raise IndexError; may allocate
   def triangular(low: float, high: float, mode: float | None) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate; escapes low, high
   def normalvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
@@ -52,4 +52,4 @@ class _Shared(Random): heap
   def _next() -> u32: may allocate
   def random() -> float: noalloc
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface c0879f60c0278878ed04f7206c5a6e13
+cpp-interface ac782a6f2bc15ca6f10dc1f79e2b00d5
