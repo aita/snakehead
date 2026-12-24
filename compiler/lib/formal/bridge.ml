@@ -3234,7 +3234,10 @@ module Eager = Lowering.Eager
    the parallel assignments; the locals with a room, the reads that leave it and the statements
    that set it to 0. What the statements do is read from the HIR here: a read lends the object
    where it is an operand of an int operation or of a str's + or *, a comparison, a truth test, an
-   index, a slice, or an argument of a built-in of plain values, and keeps it anywhere else. *)
+   index, a slice, or an argument of a built-in of plain values, and keeps it anywhere else.
+   A known limit (formal/README.md): each operand's loan ends here once the operand is evaluated, not
+   where the operation reads them all. What a later operand does to an earlier one's object (only a `:=`
+   can, `f"{s}{(s := s + t)}"`) is not checked: the compiler lets no such str grow. *)
 let ownership (params : param list) (body : stmt list) : F.ocmd * int list * int list * int list =
   let ids = Hashtbl.create 16 and count = ref 0 in
   let hidden () = incr count; !count - 1 in

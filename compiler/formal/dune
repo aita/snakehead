@@ -6,4 +6,5 @@
  (public_name snakehead-formal)
  (package snakehead-formal)
  (optional)
- (libraries syntax hir semantic lowering driver formal unix))
+ (libraries syntax hir semantic lowering driver formal unix
+  (select rewrites.ml from (opt -> rewrites.opt.ml) (-> rewrites.none.ml))))
