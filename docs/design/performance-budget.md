@@ -142,7 +142,7 @@ a part of it. "Semantics" is what of CPython's behaviour or of the safety it tou
 | 4 | **Only functions on a cycle of calls count the depth** | entities 14%, tiles 8% | small to middle: the graph of calls, a reserve of stack for the longest chain that does not count | the depth at which RecursionError comes |
 | 5 | **Objects made while a mark is under way are marked at once**, instead of logged and traced | not measured: a part of the log's 9% and the marking's 22% of bintrees (the stores' share of the barrier is 14%) | middle: the collector and its model | none; memory freed one collection later |
 | 6 | **What the compiler knows of memory told to clang**: a list's length and storage held in locals over a loop that cannot change them, a field over one that writes it alone, alias scopes for the rest | the last 7 of lcg's 46 instructions, much of what is left in tiles and spectral (an estimate) | middle to large | none with one thread; a shared object's fields must still be read |
-| 7 | **One flag for the interrupt and the collector's step**, tested once a round, and in counted loops once in some rounds | nbody 5%, fannkuch 5%, entities 4%; loops clang can then vectorise | small, then middle | Ctrl-C comes up to that many rounds later |
+| 7 | **One flag for the interrupt and the collector's step**, tested once a round, and in counted loops once in some rounds | one flag: entities 3.6% and at most 1 to 2% elsewhere (below); once in some rounds: nbody 5%, and loops clang can then vectorise | middle: a signal or another thread must raise the program's flag, and none may be lost as it is lowered; then middle | Ctrl-C comes up to that many rounds later |
 | 8 | **A small int's store into a slot left out**: slots written only where the value is big | fannkuch 5% | small, and less after 1 and 2 | none |
 | 9 | **The pending exception in a register** instead of memory | entities 10% | large: every call's convention | none |
 
@@ -159,7 +159,13 @@ costs no instruction: the longest chain of functions that do not count, times th
 have, is known when the program is built, and a chain past a set length counts at one function on
 it. aobench would need clang told to inline the two functions it then leaves out.
 
-**Recommended order**: 2 and 7's first half, as they are small and touch nothing; 4, if the owner
+One flag (7's first half) saves a test only in a loop that has both. After 2 was built the loops were
+counted: nbody's and the inner loops of fannkuch test the interrupt alone (5% and 8% of their
+instructions), lcg's, spectral's and tiles' inner loops the step alone (3 to 4%), as a counted loop
+asks for an interrupt once a block already. Both are in the loop over a list of entities, and in
+outer loops. So it is not worth a flag that signals, other threads and the collector write.
+
+**Recommended order**: 2 (built), as it is small and touches nothing; 4, if the owner
 accepts another depth for RecursionError; then 1 with 3 on top of it, the largest gain and the only
 way to C++'s speed for programs that count; 6 after them, since it needs the same facts. 5 is on its
 own and can be done at any time.
