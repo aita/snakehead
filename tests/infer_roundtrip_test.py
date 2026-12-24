@@ -389,6 +389,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_copy.py::Node.__init__": PARTIAL_TYPES,
     "tests/cases/std_copy.py::Counted.__deepcopy__": "called by copy.deepcopy() alone, by name from dynamic code: no call of it types it",
     "tests/cases/std_graphlib.py::order": INTO_DYNAMIC,
+    "tests/cases/std_csv.py::Out.write": PROTOCOL_CONFORMANCE,
     "tests/cases/std_json.py::total": BY_DESIGN_ANY,
     "tests/cases/std_json.py::main:loop": INTO_DYNAMIC,
     "tests/cases/generator_generic.py::each": LINKED_POSITIONS,
