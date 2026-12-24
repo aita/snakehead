@@ -832,8 +832,6 @@ class Reader:
         doc = self.doc
         if doc.text("format") != "snakehead-hir" or doc.integer("version") != 13:
             raise ValueError("not a version 13 snakehead-hir document")
-        if doc.text("int") != "big":
-            raise ValueError("a program whose int has a fixed size: this port folds ints of any size only")
         for c, o in zip(self.classes, doc.items("classes")):
             self.fill_class(c, as_obj(o))
         for v, o in zip(self.variables, doc.items("variables")):
@@ -898,5 +896,8 @@ def found(rows: list[Json]) -> list[Found]:
     return [Found(ints(as_obj(o), "raises"), as_obj(o).flag("fails")) for o in rows]
 
 
-def read_document(doc: JObj) -> Document:
+def read_document(doc: JObj, any_int: bool = False) -> Document:
+    """The program; `any_int`: also one whose int has a fixed size, which the passes do not know."""
+    if not any_int and doc.text("int") != "big":
+        raise ValueError("a program whose int has a fixed size: this port folds ints of any size only")
     return Document(Reader(doc).program(), found(doc.items("functions")), found(doc.items("methods")))
