@@ -2287,34 +2287,52 @@ snakehead::str join(snakehead::Any split_command)
     SNK_LIB_FRAME(snakehead::str);
     // L355: return ' '.join(quote(arg) for arg in split_command)
     snakehead::list<snakehead::str> snk_h_comp_355_19;
-    snakehead::Any snk_h_v_arg_355_19;
-    // L355: (quote(arg) for arg in split_command)
+    bool snk_h_part_running_355_19 = false;
     SNK_ROOTS(snakehead::ctx(), decltype(split_command), snakehead::list<snakehead::str>,
               snakehead::Any, snakehead::Iterator<snakehead::Any>*);
     snakehead::shadow::root<0>(snk_roots_, split_command);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_355_19);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_arg_355_19);
-    snakehead::Iterator<snakehead::Any>* tmp_1 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
-                                                                                              "",
-                                                                                              {split_command}));
+    snakehead::try_(
+        [&] {
+            SNK_LIB_FRAME(void);
+            snakehead::Any snk_h_v_arg_355_19;
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_arg_355_19);
+            // L355: (quote(arg) for arg in split_command)
+            snakehead::Iterator<snakehead::Any>* tmp_1 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                                      "",
+                                                                                                      {split_command}));
+            SNK_CHECK(355);
+            snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;
+            snakehead::shadow::root<3>(snk_roots_, generator_1);
+            while (generator_1->next(snk_h_v_arg_355_19)) {
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_arg_355_19);
+                snk_h_part_running_355_19 = true;
+                // L355: (quote(arg) for arg in split_command)
+                snakehead::str tmp_2 = snakehead::dyn::to_str(snk_h_v_arg_355_19);
+                snakehead::shadow::root<2>(snk_roots_, snk_h_v_arg_355_19);
+                SNK_CHECK(355);
+                snakehead::str quote_1 = ::snk::shlex::quote(tmp_2);
+                SNK_CHECK(355);
+                snk_h_comp_355_19.append(quote_1);
+            }
+            snakehead::shadow::root<2>(snk_roots_, snk_h_v_arg_355_19);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(355);
+        },
+        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_355_19) {
+            SNK_LIB_FRAME(void);
+            if (!snk_h_part_running_355_19) {
+                // L355: (quote(arg) for arg in split_command)
+                snakehead::raise(snk_h_part_stop_355_19);
+                SNK_PASS
+            }
+            // L355: (quote(arg) for arg in split_command)
+            SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))), snk_h_part_stop_355_19),
+                      355);
+        }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(355);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;
-    snakehead::shadow::root<3>(snk_roots_, generator_1);
-    while (generator_1->next(snk_h_v_arg_355_19)) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_arg_355_19);
-        // L355: (quote(arg) for arg in split_command)
-        snakehead::str tmp_2 = snakehead::dyn::to_str(snk_h_v_arg_355_19);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_arg_355_19);
-        SNK_CHECK(355);
-        snakehead::str quote_1 = ::snk::shlex::quote(tmp_2);
-        SNK_CHECK(355);
-        snk_h_comp_355_19.append(quote_1);
-    }
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_arg_355_19);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(355);
+    SNK_PASS
     return snakehead::str(" ").join(snk_h_comp_355_19);
 }
 

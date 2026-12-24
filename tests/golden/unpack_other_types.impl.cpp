@@ -121,7 +121,7 @@ void h(std::variant<snakehead::Int, snakehead::str> s, double x,
     snakehead::print(x > 1, n);
     auto [snk_h_unpacked43_4_0, t] = xs[0];
     s = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, snk_h_unpacked43_4_0};
-    snakehead::print(::snk::unpack_other_types::union_text_(s), t);
+    snakehead::print(*std::get_if<0>(&s), t);
     auto [snk_h_unpacked45_4_0, snk_h_unpacked45_7_1] = std::pair<snakehead::str, std::pair<snakehead::Int, snakehead::Int>>{"k",
                                                                                                                              std::pair<snakehead::Int,
                                                                                                                              snakehead::Int>{n + 1, 2}};
@@ -131,7 +131,7 @@ void h(std::variant<snakehead::Int, snakehead::str> s, double x,
     n = values_3.first;
     snakehead::Int snk_h_unpacked45_11_1 = values_3.second;
     x = snakehead::to_float(snk_h_unpacked45_11_1);
-    snakehead::print(::snk::unpack_other_types::union_text_(s), n, x == 2.0);
+    snakehead::print(*std::get_if<1>(&s), n, x == 2.0);
     if (s.index() == 1) {
         // L48: s, n = len(s), n
         std::pair<snakehead::Int, snakehead::Int> values_4 = std::pair<snakehead::Int, snakehead::Int>{snakehead::len(*std::get_if<1>(&s)),
@@ -140,7 +140,7 @@ void h(std::variant<snakehead::Int, snakehead::str> s, double x,
         n = values_4.second;
         s = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                                                          snk_h_unpacked48_8_0};
-        snakehead::print(::snk::unpack_other_types::union_text_(s), n);
+        snakehead::print(*std::get_if<0>(&s), n);
     }
 }
 

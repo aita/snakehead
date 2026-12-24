@@ -664,7 +664,8 @@ let fill_method r (m : meth) o =
   get o "host" (fun j -> ignore (opt (fun j -> obj j (fun o ->
       let h = extern o in
       made_from o [ "property" ];
-      Option.iter (Hashtbl.replace host_setters h.cpp) (get o "setter" (opt (meth r))))) j));
+      Option.iter (Hashtbl.replace host_setters h.cpp) (get o "setter" (opt (meth r)));
+      Option.iter (Hashtbl.replace host_unchecked h.cpp) (get o "unchecked" (opt (meth r))))) j));
   m.mvirtual <- get o "virtual" bool;
   m.moverrides <- get o "overridden_by" (list (meth r));
   m.mmono <- get o "instances" (list (fun j -> obj j (fun o -> (get o "type_args" (list (ty r)), get o "method" (meth r)))));
@@ -719,7 +720,7 @@ let module_ r j : module_ =
 (* The tables of one program (as Front.load_program resets them) *)
 let reset () =
   Hashtbl.reset mod_files; Hashtbl.reset mod_private; Hashtbl.reset mod_pynames; Hashtbl.reset rebound_vars; Hashtbl.reset instance_attributes;
-  Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset nt_order_used;
+  Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset host_unchecked; Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;
   Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;
   Semantic.Ffi.reset ();
@@ -764,6 +765,7 @@ let of_string s : string * program =
       get o "protocol_params" (fun j -> ignore (list (fun j -> obj j (fun o ->
           Hashtbl.replace protocol_tvars (get o "name" str) (get o "class" cls))) j));
       Semantic.Ffi.read_called_by_c := Option.map (List.map (fun (f : Hir.func) -> (f.fmod, f.name))) (get o "called_by_c" (opt (list (func r))));
+      Semantic.Ffi.read_in_use := get o "ffi" bool;
       ne_defaults := get o "default_ne" (list (fun j -> obj j (fun o -> (get o "class" cls, get o "method" (meth r)))));
       get o "tuple_orders" (fun j -> ignore (list (fun j -> obj j (fun o ->
           Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())) j));

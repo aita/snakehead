@@ -240,6 +240,8 @@ void result_overflow()
 
 const GcType CMemory::gc_type = heap_type<CMemory, &CMemory::finalize>();
 const Descriptor CMemory::descriptor = snakehead::detail::runtime_descriptor<CMemory>("_cffi_backend.CMemory");
+const GcType Lent::gc_type = heap_type<Lent, &Lent::finalize>();
+const Descriptor Lent::descriptor = snakehead::detail::runtime_descriptor<Lent>("_cffi_backend.Lent");
 const GcType CData::gc_type = heap_type<CData>();
 const Descriptor CData::descriptor = snakehead::detail::runtime_descriptor<CData>("_cffi_backend._CDataBase");
 const GcType Buffer::gc_type = heap_type<Buffer>();
@@ -286,6 +288,13 @@ void CMemory::finalize(Object* o) noexcept
     CMemory* m = static_cast<CMemory*>(o);
     std::free(m->block);
     outside.live -= static_cast<std::int64_t>(m->bytes);
+}
+
+void Lent::finalize(Object* o) noexcept
+{
+    Lent* l = static_cast<Lent*>(o);
+    if (l->array != nullptr)
+        snakehead::detail::lend(l->array, -1);
 }
 
 CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* owner)
@@ -392,8 +401,60 @@ CData* new_cdata(const CType& type, Int length)
     return c;
 }
 
+namespace {
+// what ffi.from_buffer() itself gave: not a pointer made from it
+bool is_lent(const CData* c)
+{
+    return c->owner != nullptr && c->owner->type == &Lent::gc_type && c->buffer;
+}
+}  // namespace
+
+CData* lend_bytes(const CType& type, const bytearray& b)
+{
+    const std::size_t size = static_cast<std::size_t>(b.size().value());
+    std::int64_t length = -1;
+    if (type.kind == CKind::array) {
+        const std::size_t each = type.item->size();
+        length = type.length >= 0 ? type.length : each == 0 ? 0 : static_cast<std::int64_t>(size / each);
+        if (type.length >= 0 && type.size() > size) {
+            const std::string text = "buffer is too small (" + std::to_string(size) + " bytes) for '" + type.name + "' (" + std::to_string(type.size()) + " bytes)";
+            return raise_kind(FaultKind::ValueError, text.data(), text.size()), nullptr;
+        }
+    }
+    static unsigned char none[8];   // an empty bytearray's: no byte to point to
+    Lent* l = make<Lent>();
+    l->array = snakehead::shaded(b.object());
+    snakehead::detail::lend(b.object(), 1);
+    unsigned char* data = size == 0 ? none : b.object()->items.begin();
+    l->data = data;
+    CData* c = make_cdata(type, data, length, l);
+    c->buffer = true;
+    return c;
+}
+
+void release(CData* c)
+{
+    if (is_lent(c)) {
+        Lent* l = static_cast<Lent*>(c->owner);
+        if (l->array != nullptr) {
+            snakehead::detail::lend(l->array, -1);
+            l->array = nullptr;
+        }
+        c->data = nullptr;
+        if (c->length > 0)
+            c->length = 0;
+    }
+    else if (!c->owns && !(c->type->kind == CKind::array && c->owner != nullptr))   // (ffi.new's memory: freed with the last cdata that uses it)
+        raise_kind(FaultKind::ValueError, "only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release()");
+}
+
 str CData::repr_() const
 {
+    if (is_lent(this)) {
+        const auto* l = static_cast<const Lent*>(owner);
+        return str(std::string("<cdata '") + type->name + "' buffer "
+                   + (l->array == nullptr ? "RELEASED>" : (type->kind == CKind::array ? "len " + std::to_string(length) + " " : std::string()) + "from 'bytearray' object>"));
+    }
     std::string out = std::string("<cdata '") + type->name + (type->kind == CKind::record && !owns ? " &' " : "' ");
     char text[64];
     if (type->kind == CKind::number) {

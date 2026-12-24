@@ -1,0 +1,3 @@
+(rocq.theory
+ (name Snakehead.Formal)
+ (theories Stdlib))

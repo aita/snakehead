@@ -541,6 +541,7 @@ int value_equal(Word a, Word b)
 
 bool hash_of(Word w, std::int64_t* out, const char** bad)
 {
+    nested_check();
     switch (any_kind(w)) {
     case A_NONE: *out = 0xFCA86420; return true;
     case A_BOOL: *out = w.u == anyw::true_ ? 1 : 0; return true;
@@ -1496,6 +1497,7 @@ std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args,
         case 4: out[i] = box_int(p->i()); break;
         case 5: out[i] = box_float(p->f()); break;
         case 6: out[i] = of_str(str(p->s())); break;
+        case 9: out[i] = box_dynamic(*f->image->globals[p->u(0)], f->image, p->u(1)); break;
         default:
             throw_text<TypeError>(shown + "(): the default of '" + std::string(p->name)
                                   + "' is not a constant, which Snakehead passes in a direct call only");
@@ -1728,6 +1730,7 @@ bool item_equal(Word a, Word b) { return (any_kind(a) == A_OBJ && a.u == b.u) ||
 // < <= > >= of two lists or two tuples: by their first unequal elements, else their lengths
 bool seq_compare(DOp op, Object* a, Object* b)
 {
+    nested_check();
     auto size = [](Object* o) { return is_tuple_object(o) ? tuple_size(o) : list_size(o); };
     auto at = [](Object* o, std::int64_t i) { return is_tuple_object(o) ? fields_of(o)[i] : any_of_element(o, i); };
     const std::int64_t n = size(a), m = size(b);
@@ -2004,6 +2007,15 @@ bool dyn_compare(DOp op, Word a, Word b)
         case DOp::Lt: return set_used(a.p) < set_used(b.p) && set_issubset(a.p, b);
         default: return set_used(a.p) > set_used(b.p) && set_issuperset(a.p, b);
         }
+    }
+    if (ca != nullptr && ca == cb && ca->dataclass_order) {   // (@dataclass(order=True): as tuples of its fields)
+        for (const std::uint32_t f : ca->eq_fields) {
+            const Word p = box_as(field_value(a.p, f), ca->image, ca->field_types[f]);
+            const Word q = box_as(field_value(b.p, f), ca->image, ca->field_types[f]);
+            if (!any_equal(p, q))
+                return dyn_compare(op, p, q);
+        }
+        return op == DOp::Le || op == DOp::Ge;
     }
     snakehead::dyn::compare_error(op, x, y);
 }
@@ -2683,7 +2695,7 @@ std::uint8_t direct_flags(const Func* f, std::uint32_t n, std::uint32_t skip)
         const Func::Param* p = i < f->params.size() ? &f->params[i] : nullptr;
         if (f->ptypes[i] == 0)
             return 0;
-        if (i < n ? p != nullptr && p->kind > 1 : p == nullptr || p->kind > 2 || p->dflt == 0 || p->dflt > 6)
+        if (i < n ? p != nullptr && p->kind > 1 : p == nullptr || p->kind > 2 || p->dflt == 0 || p->dflt == 7)
             return 0;
         if (f->image->types[f->ptypes[i] - 1].tag != T_ANY)
             flags |= D_CONVERT;
@@ -2696,7 +2708,7 @@ std::uint8_t direct_flags(const Func* f, std::uint32_t n, std::uint32_t skip)
 }
 
 // A parameter's constant default as an Any (bind_args's)
-Word default_word(const Func::Param& p)
+Word default_word(const Func::Param& p, const Image* im)
 {
     switch (p.dflt) {
     case 2: return box_bool(false);
@@ -2704,6 +2716,7 @@ Word default_word(const Func::Param& p)
     case 4: return box_int(p.i());
     case 5: return box_float(p.f());
     case 6: return of_str(str(p.s()));
+    case 9: return box_dynamic(*im->globals[p.u(0)], im, p.u(1));
     default: return wp(nullptr);
     }
 }

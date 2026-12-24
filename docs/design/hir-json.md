@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 8**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 12**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -57,6 +57,7 @@ Whoever changes the format raises `Format.version` and describes the new version
   `final_names`, `object_values`; the built-in `class_object`.
 - Version 7: the parameter kind `var_keywords` (`**kwargs`, of dynamic code).
 - Version 8: `arith` and `to_float` have `overflows`.
+- Version 12: `ffi`.
 
 ## The document
 
@@ -66,7 +67,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `8` |
+| `version` | `12` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
@@ -76,6 +77,7 @@ line; that layout is no part of the format.
 | `declared_classes` | every class the program's modules and host stubs declare, in order (closed world) |
 | `protocol_params` | `{name, class}`: a type parameter the compiler made for a parameter of a Protocol type, and the Protocol |
 | `called_by_c` | [function]?: the functions C calls (`@ffi.def_extern()` of `snakehead.ffi`), or `null` where no module the program imports declares any (`extern "Python"`): then no call of C runs the program's code |
+| `ffi` | whether the project has modules of `snakehead.ffi`: `ffi.from_buffer` may lend a bytearray, whose resizing raises BufferError meanwhile |
 | `default_ne` | `{class, method}`: a class with object's `__ne__` that a `__ne__` below it overrides, and the first such method |
 | `tuple_orders` | `{module, class, method}`: the order methods (`"lt_"`...) of NamedTuples that are used |
 | `type_arguments` | the classes the program gives as type arguments, the last met first: what a value of a type parameter may be, whose `__eq__` and `__repr__` generic code may run |
@@ -246,8 +248,10 @@ into the program (`reenters`), and whether it `allocates` on the program's heap;
 `captures_self`: class?, the class whose `self` it reads.
 
 A method also has `traceback_name`, as a function; `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
-`host`: as a function's with `property`: bool (read as an attribute) and `setter`: method?, called when
-the attribute is stored.
+`host`: as a function's with `property`: bool (read as an attribute), `setter`: method?, called when
+the attribute is stored, and `unchecked`: method?, of a host container's `__getitem__`: the C++ method itself,
+which a loop calls with an index it knows to be in range (`__getitem__` tests the index first). A host class's
+special method (`__len__`) has the name of its C++ method in `cpp`.
 
 ### `variables`
 

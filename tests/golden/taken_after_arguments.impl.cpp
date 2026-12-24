@@ -904,6 +904,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_53_54;
     snakehead::shadow::root<87>(snk_roots_, snk_h_comp_53_54);
+    bool snk_h_part_running_53_54 = false;
     snakehead::Int snk_h_v_x_53_54;
     snakehead::shadow::root<88>(snk_roots_, snk_h_v_x_53_54);
     // L53: (x * y for x in bags(1) for y in bags(5)), sum((x * y for x in bags(1) for y in bags(5)), tr(23, 1)))
@@ -915,6 +916,7 @@ void main()
         snakehead::shadow::root<88>(snk_roots_, snk_h_v_x_53_54);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(53);
+        snk_h_part_running_53_54 = true;
         snakehead::Int snk_h_v_y_53_54;
         snakehead::shadow::root<90>(snk_roots_, snk_h_v_y_53_54);
         // L53: (x * y for x in bags(1) for y in bags(5)), sum((x * y for x in bags(1) for y in bags(5)), tr(23, 1)))

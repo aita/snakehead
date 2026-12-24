@@ -2,7 +2,7 @@
 (* The Snakehead command: check, cpp, hir, build, run, symbolize (specification 7.6). *)
 
 (* The release this source is or leads to (docs/releases.md): "0.2.1-dev" between 0.2.0 and 0.2.1 *)
-let version = "0.2.1"
+let version = "0.3.0-dev"
 
 let usage =
   {|usage: snakehead COMMAND FILE [options]
@@ -140,6 +140,11 @@ let jobs_count n =
   match int_of_string_opt n with
   | Some k when k > 0 -> k
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
+
+(* An image does not say which int it was made for, and the VM's is Python's: it would give another
+   result where 64 bits wrap. *)
+let vm_without_bigint =
+  "the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) is of programs compiled to C++"
 
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
@@ -331,6 +336,7 @@ let () =
     let o = parse_opts rest in
     try
       let project = Semantic.Project.load ?project:o.project (Filename.concat (Sys.getcwd ()) "repl.py") in
+      if not (Option.value o.bigint ~default:project.bigint) then failwith vm_without_bigint;
       Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ()
     with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
@@ -423,6 +429,7 @@ let () =
            go (List.combine files dumps));
       print_endline (file ^ ": ok")
     | "vm" ->
+      if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
       Vm_cmd.vm ?program ~project ?runtime:o.runtime ~out:o.out ~run:o.vm_run ~args:o.args file
     | "hir" ->
       let p = match program with

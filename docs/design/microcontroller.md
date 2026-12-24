@@ -1119,7 +1119,8 @@ a typed module instead). Other modules keep today's checks.
 - `*args` and `**kwargs` parameters, `f(*xs, **kw)` and displays with `*` and `**` work as in
   CPython, but for a call of `super().m(...)`, of a built-in exception class, of an overloaded or
   generic function with spread arguments of unknown length, which is a compile-time error. A call of a function value that leaves out a parameter whose default is
-  not a constant (`def f(x=[])`) is a `TypeError`: the image keeps constant defaults only.
+  not a constant (`def f(x=[])`) is a `TypeError`: the image keeps constant defaults only,
+  and, of a parameter with a hint, the module variable that holds one computed where the `def` ran (image version 25).
 - A set of strs iterates in the order CPython gives it under `PYTHONHASHSEED=0` (its str hashes
   are random per run otherwise, so its order is not fixed either). Sets of None, bools, ints,
   floats and tuples iterate, print and `pop()` in CPython's order: the VM keeps CPython's table (`Objects/setobject.c`'s probing,
@@ -1682,7 +1683,7 @@ types are `runtime/vm/vm_host.hpp`'s: `int` (with the C++ path's range check: Ov
 
 Host classes go through the glue as well: a constructor (`host:new:<class>`, `snakehead::make`
 with the constructor's parameters as the C++ path passes them), a method (`host:m:<method>`, the
-receiver first; a property's getter and setter are methods, the setter's fault raised as the
+receiver first; a container's `o[i]`, which tests the index before it calls `at`, is `host:i:<method>`; a property's getter and setter are methods, the setter's fault raised as the
 host reported it, a virtual method called through `host_method_virtual`) and a field of a value
 type (`host:get:` and `host:set:<class>.<field>`; `o.f op= v` reads, computes and writes, the
 object evaluated once). A host's object is a register of `Any` words: the pointer itself, traced

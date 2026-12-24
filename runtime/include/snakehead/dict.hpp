@@ -87,6 +87,7 @@ struct Table {
     HeapVec<Entry> entries;
     HeapVec<std::int64_t> index;   // -1 empty, else a position in entries
     std::int64_t used = 0;             // live entries
+    std::int64_t size = 0;             // the slots CPython's index has now: when the entries move depends on them
     std::int64_t filled = 0;           // positions placed in the index: entries, and those pop_last dropped
     std::size_t front = 0;             // every entry before it is dead: where a walk starts (a queue's or a cache's dict)
 
@@ -126,8 +127,8 @@ struct Table {
     {
         (void)stored(this, key);
         (void)stored(this, value);
-        if (static_cast<std::size_t>(filled + 1) * 3 > index.size() * 2)
-            rebuild(used + 1);
+        if (filled >= usable(size))
+            resize(used * 3);
         entries.push_back(Entry{key, std::move(value), true});
         const auto position = static_cast<std::int64_t>(entries.size() - 1);
         place(position, hash);
@@ -168,11 +169,68 @@ struct Table {
         entries.clear();
         index.clear();
         used = 0;
+        size = 0;
         filled = 0;
         front = 0;
     }
 
+    // dict_new_presized: the index of an empty dict that is about to take n entries
+    void presize(std::int64_t n)
+    {
+        if (n > 5)
+            resize(std::min((n * 3 + 1) / 2, std::int64_t{1} << 17));
+    }
+
+    // d.copy() into this table, empty: other's entry for entry, unless many are dead
+    void copy(const Table& other)
+    {
+        if (other.used == 0)
+            return;
+        if (other.used >= static_cast<std::int64_t>(other.entries.size()) * 2 / 3)
+            clone(other);
+        else
+            merge(other);
+    }
+
+    // dict_dict_merge: other's entries inserted
+    void merge(const Table& other)
+    {
+        if (&other == this || other.used == 0)
+            return;
+        if (used == 0 && other.used == static_cast<std::int64_t>(other.entries.size())
+            && (other.size == 8 || usable(other.size / 2) < other.used))
+            return clone(other);
+        if (usable(size) < other.used)
+            resize(((used + other.used) * 3 + 1) / 2);
+        for (std::size_t i = 0; i < other.entries.size(); ++i)
+            if (other.entries[i].live) {
+                const K key = other.entries[i].key;   // (held: an insertion may collect)
+                insert(key, other.entries[i].value);
+            }
+    }
+
 private:
+    static std::int64_t usable(std::int64_t slots) { return slots * 2 / 3; }
+
+    void clone(const Table& other)
+    {
+        entries.clear();
+        for (const Entry& e : other.entries) {
+            if (e.live) {
+                (void)stored(this, e.key);
+                (void)stored(this, e.value);
+            }
+            entries.push_back(e);
+        }
+        index.assign(other.index.size(), -1);
+        for (std::size_t i = 0; i < other.index.size(); ++i)
+            index[i] = other.index[i];
+        used = other.used;
+        size = other.size;
+        filled = other.filled;
+        front = other.front;
+    }
+
     void place(std::int64_t position, std::uint64_t hash)
     {
         const std::size_t mask = index.size() - 1;
@@ -183,16 +241,21 @@ private:
         filled += 1;
     }
 
-    // Drop the dead entries and size the index for `need` keys at most a third full.
-    void rebuild(std::int64_t need)
+    // CPython's dictresize: the smallest size of at least `need` slots, without the dead entries.
+    // The index itself has twice the slots from the first growth on, so that it is made anew at
+    // every other one: a dict only added to needs no more of it.
+    void resize(std::int64_t need)
     {
+        const bool first = size == 0;
+        size = 8;
+        while (size < need)
+            size *= 2;
+        if (filled == static_cast<std::int64_t>(entries.size()) && used == filled && index.size() >= static_cast<std::size_t>(size))
+            return;   // (nothing dead: no entry moves)
         snakehead::gc::before_move_inside(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         front = 0;
-        std::size_t size = 8;
-        while (size < static_cast<std::size_t>(need) * 3)
-            size *= 2;
-        index.assign(size, -1);
+        index.assign(static_cast<std::size_t>(first || size == 8 ? size : size * 2), -1);
         filled = 0;
         for (std::size_t i = 0; i < entries.size(); ++i)
             place(static_cast<std::int64_t>(i), hash_key(entries[i].key));
@@ -945,9 +1008,8 @@ public:
     void display(std::int64_t n, const Key& key, const Value& value) const
     {
         const auto fill = [&](const dict& d, std::int64_t from, std::int64_t to) {
-            if constexpr (!detail::plain_key<K>)
-                if (to - from <= 15)
-                    d.o_->table.presize(to - from);
+            if (to - from <= 15)
+                d.o_->table.presize(to - from);
             for (std::int64_t i = from; i < to; ++i) {
                 d.set(key(i), value(i));
                 if constexpr (!detail::plain_key<K>)
@@ -955,13 +1017,11 @@ public:
                         return;
             }
         };
-        if constexpr (detail::plain_key<K>)
-            return fill(*this, 0, n);
         fill(*this, 0, std::min<std::int64_t>(n, 17));
-        for (std::int64_t i = 17; i < n && !raised(); i += 17) {
+        for (std::int64_t i = 17; i < n && !failed(); i += 17) {
             const dict part;
             fill(part, i, std::min(n, i + 17));
-            if (!raised())
+            if (!failed())
                 update(part);
         }
     }
@@ -1051,11 +1111,7 @@ public:
     SNAKEHEAD_INLINE dict copy() const
     {
         dict out;
-        if constexpr (detail::plain_key<K>)
-            for (auto [key, value] : items())
-                out.set(key, value);
-        else
-            out.o_->table.copy(o_->table);
+        out.o_->table.copy(o_->table);
         return out;
     }
 
@@ -1063,11 +1119,7 @@ public:
     // position and takes other's value
     SNAKEHEAD_INLINE void update(const dict& other) const
     {
-        if constexpr (detail::plain_key<K>)
-            for (auto [key, value] : other.items())
-                set(key, std::move(value));
-        else
-            o_->table.merge(other.o_->table);
+        o_->table.merge(other.o_->table);
     }
 
     // a | b: a copy of a with b's entries updated in; a |= b: a itself updated (an alias sees it)
@@ -1833,6 +1885,53 @@ bool py_eq(const set<T>& a, const set<T>& b);
 template <class... Ts>
 bool py_eq(const std::variant<Ts...>& a, const std::variant<Ts...>& b);
 
+namespace detail {
+// A host class that declares snakehead_operators (docs/hosts.md): its eq() is its __eq__ and its
+// hash() its __hash__. Both run inside a list's or a dict's search, where nothing tests for an
+// exception: one that raises, or allocates, is the fatal error of a host that broke its contract.
+//
+// A script class deriving from one names it (snk_host_): the methods asked are that class's own, not
+// one of the script's that happens to be called eq or hash.
+template <class T>
+struct host_of {
+    using type = T;
+};
+template <class T>
+    requires requires { typename T::snk_host_; }
+struct host_of<T> {
+    using type = typename T::snk_host_;
+};
+template <class T>
+using host_of_t = typename host_of<T>::type;
+template <class T>
+concept host_operators = requires { requires host_of_t<T>::snakehead_operators; };
+template <class T>
+concept host_has_eq = host_operators<T> && requires(host_of_t<T>* o) { o->eq(o); };
+template <class T>
+concept host_has_hash = host_operators<T> && requires(host_of_t<T>* o) { o->hash(); };
+template <class T>
+SNAKEHEAD_INLINE bool host_eq(T* a, T* b)
+{
+    using H = host_of_t<T>;
+    return host_call(host_noraise([](H* x, H* y) { return x->eq(y); }), a, b);
+}
+}  // namespace detail
+
+template <class T>
+    requires detail::host_has_hash<T>
+std::uint64_t hash_key(T* o)
+{
+    if (o == nullptr)
+        return hash_key(std::monostate{});
+    return hash_key(Int(host_call(host_noraise([](detail::host_of_t<T>* x) { return x->hash(); }), o)));
+}
+template <class T>
+    requires detail::host_has_hash<T>
+bool key_equal(T* a, T* b)
+{
+    return py_eq(a, b);
+}
+
 template <class T>
 bool py_eq(T* a, T* b)
 {
@@ -1852,6 +1951,8 @@ bool py_eq(T* a, T* b)
     const auto eq = [](T* x, T* y) {
         if constexpr (requires { x->eq_(y); })
             return x->eq_(y);
+        else if constexpr (detail::host_has_eq<T>)
+            return detail::host_eq(x, y);
         else if constexpr (requires { x->eq_(box(y)); })
             return x->eq_(box(y));   // __eq__(self, other: Any): y boxed (any.hpp's box, found by ADL)
         else

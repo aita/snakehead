@@ -1,0 +1,143 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Material
+{
+    float4 albedo_metallic;
+    float4 emissive_roughness;
+    float4 pattern;
+};
+
+struct Material_1
+{
+    float4 albedo_metallic;
+    float4 emissive_roughness;
+    float4 pattern;
+};
+
+struct Materials
+{
+    Material_1 materials[1];
+};
+
+struct Frame
+{
+    float4x4 view_proj;
+    float4x4 view;
+    float4x4 inverse_view;
+    float4x4 steady_view_proj;
+    float4x4 last_view_proj;
+    float4x4 cascades[4];
+    float4 cascade_ends;
+    float4 cascade_texels;
+    float4 eye;
+    float4 sun;
+    float4 sun_color;
+    float4 screen;
+    float4 lens;
+    float4 counts;
+    float4 switches;
+};
+
+struct main0_out
+{
+    float4 out_albedo [[color(0)]];
+    float4 out_normal [[color(1)]];
+    float4 out_emissive [[color(2)]];
+    float2 out_motion [[color(3)]];
+};
+
+struct main0_in
+{
+    float3 in_normal [[user(locn0)]];
+    float3 in_position [[user(locn1)]];
+    float4 in_clip [[user(locn2)]];
+    float4 in_last_clip [[user(locn3)]];
+    uint in_object [[user(locn4)]];
+};
+
+static inline __attribute__((always_inline))
+float hash(thread const float2& p)
+{
+    return fract(sin(dot(p, float2(127.09999847412109375, 311.70001220703125))) * 43758.546875);
+}
+
+static inline __attribute__((always_inline))
+float grid(thread const float2& p, thread const float& width)
+{
+    float2 pixel = fwidth(p);
+    float2 drawn = fast::max(float2(width), pixel);
+    float2 d = abs(fract(p - float2(0.5)) - float2(0.5));
+    float2 line = ((float2(1.0) - smoothstep(drawn - (pixel * 0.5), drawn + pixel, d)) * width) / drawn;
+    return fast::max(line.x, line.y);
+}
+
+static inline __attribute__((always_inline))
+float2 clip_to_uv(thread const float2& clip)
+{
+    return float2((clip.x * 0.5) + 0.5, 0.5 - (clip.y * 0.5));
+}
+
+static inline __attribute__((always_inline))
+float2 pack_normal(thread float3& n)
+{
+    n /= float3((abs(n.x) + abs(n.y)) + abs(n.z));
+    float2 side = float2((n.x >= 0.0) ? 1.0 : (-1.0), (n.y >= 0.0) ? 1.0 : (-1.0));
+    float2 _76;
+    if (n.z >= 0.0)
+    {
+        _76 = n.xy;
+    }
+    else
+    {
+        _76 = (float2(1.0) - abs(n.yx)) * side;
+    }
+    return _76;
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], const device Materials& _150 [[buffer(0)]])
+{
+    main0_out out = {};
+    Material m;
+    m.albedo_metallic = _150.materials[in.in_object].albedo_metallic;
+    m.emissive_roughness = _150.materials[in.in_object].emissive_roughness;
+    m.pattern = _150.materials[in.in_object].pattern;
+    float3 albedo = m.albedo_metallic.xyz;
+    float3 emissive = m.emissive_roughness.xyz;
+    float roughness = m.emissive_roughness.w;
+    if (m.pattern.x == 1.0)
+    {
+        float2 tile = in.in_position.xz / float2(4.0);
+        float2 param = floor(tile);
+        float random = hash(param);
+        float2 param_1 = tile;
+        float param_2 = 0.008000000379979610443115234375;
+        float seam = grid(param_1, param_2);
+        albedo *= mix(0.75 + (0.5 * random), 0.25, seam);
+        float2 param_3 = floor(tile) + float2(7.0);
+        roughness = mix(roughness + (0.2199999988079071044921875 * hash(param_3)), 0.89999997615814208984375, seam);
+    }
+    else
+    {
+        if (m.pattern.x == 2.0)
+        {
+            emissive *= smoothstep(m.pattern.y, m.pattern.y + 1.0, in.in_position.y);
+        }
+    }
+    float2 param_4 = in.in_clip.xy / float2(in.in_clip.w);
+    float2 uv = clip_to_uv(param_4);
+    float2 param_5 = in.in_last_clip.xy / float2(in.in_last_clip.w);
+    float2 last_uv = clip_to_uv(param_5);
+    out.out_albedo = float4(albedo, m.albedo_metallic.w);
+    float3 param_6 = fast::normalize(in.in_normal);
+    float2 _280 = pack_normal(param_6);
+    out.out_normal = float4(_280, roughness, 0.0);
+    out.out_emissive = float4(emissive, 1.0);
+    out.out_motion = last_uv - uv;
+    return out;
+}
+

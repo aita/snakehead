@@ -57,7 +57,9 @@ def last_line(text: str) -> str:
 # Programs of corpus_test the VM runs differently, for a reason the design note gives (none now).
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
-CORPUS_KNOWN: set[str] = set()
+CORPUS_KNOWN: set[str] = {
+    "recursion_limit_deep",   # sys.setrecursionlimit() past 1000: the VM has 1001 frames (SPEC.md 8.1 item 3)
+}
 
 
 # (programs whose hosts the VM can call: free functions, host classes of a header and of a module,
@@ -68,6 +70,8 @@ CORPUS_KNOWN: set[str] = set()
 # stack conservatively, so that pointer keeps the object and there is no freed cell to see.)
 HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/meter.py",) * 2,
                  ("tests/vm/hosts/gauge/values.py",) * 2,
+                 ("tests/hosts/pads/players.py",) * 2, ("tests/hosts/vectors/motion.py",) * 2,
+                 ("tests/hosts/controls/presses.py",) * 2,
                  ("tests/hosts/attrs/points.py",) * 2, ("tests/hosts/attrs/optionals.py",) * 2,
                  ("tests/hosts/attrs/attrs.py",) * 2,
                  ("tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py"),
@@ -82,6 +86,7 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/tree/run.py", "tests/hosts/tree/forest.py"),
                  ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
+HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares")]
 
 
 # Programs whose uncaught exception's traceback is compared too: a decorated function's frames, and
@@ -319,6 +324,14 @@ def main() -> int:
             print(vm.stderr[-2000:])
         else:
             print(f"ok   {case.name} ({image.stat().st_size} bytes of image)")
+
+    # a host program the VM refuses, with why
+    for prog, why in HOST_REFUSED:
+        src = ROOT / prog
+        vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(out / "refused.shbc")], capture_output=True, text=True, cwd=src.parent)
+        ok = vm.returncode != 0 and why in vm.stderr
+        failures += not ok
+        print(f"ok   refused {prog}" if ok else f"FAIL refused {prog}: exit status {vm.returncode}, {vm.stderr!r}")
 
     # host programs: the VM calls their C++ through the glue `snakehead vm` generates and builds
     # into a shvm of their own; CPython runs them with the host's Python twin beside them

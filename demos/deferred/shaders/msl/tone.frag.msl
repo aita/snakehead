@@ -1,0 +1,88 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+// Implementation of the GLSL mod() function, which is slightly different than Metal fmod()
+template<typename Tx, typename Ty>
+inline Tx mod(Tx x, Ty y)
+{
+    return x - y * floor(x / y);
+}
+
+struct Frame
+{
+    float4x4 view_proj;
+    float4x4 view;
+    float4x4 inverse_view;
+    float4x4 steady_view_proj;
+    float4x4 last_view_proj;
+    float4x4 cascades[4];
+    float4 cascade_ends;
+    float4 cascade_texels;
+    float4 eye;
+    float4 sun;
+    float4 sun_color;
+    float4 screen;
+    float4 lens;
+    float4 counts;
+    float4 switches;
+};
+
+struct main0_out
+{
+    float4 out_color [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 uv [[user(locn0)]];
+};
+
+static inline __attribute__((always_inline))
+float luminance(thread const float3& c)
+{
+    return dot(c, float3(0.2125999927520751953125, 0.715200006961822509765625, 0.072200000286102294921875));
+}
+
+static inline __attribute__((always_inline))
+float3 film(thread float3& x)
+{
+    x = float3x3(float3(0.87999999523162841796875, 0.0599999986588954925537109375, 0.0599999986588954925537109375), float3(0.07999999821186065673828125, 0.86000001430511474609375, 0.100000001490116119384765625), float3(0.039999999105930328369140625, 0.07999999821186065673828125, 0.839999973773956298828125)) * x;
+    float3 y = fast::clamp((x * ((x * 2.5099999904632568359375) + float3(0.02999999932944774627685546875))) / ((x * ((x * 2.4300000667572021484375) + float3(0.589999973773956298828125))) + float3(0.14000000059604644775390625)), float3(0.0), float3(1.0));
+    float3 param = y;
+    return fast::clamp(mix(float3(luminance(param)), y, float3(1.12000000476837158203125)), float3(0.0), float3(1.0));
+}
+
+static inline __attribute__((always_inline))
+float3 to_srgb(thread const float3& c)
+{
+    return mix(c * 12.9200000762939453125, (powr(fast::max(c, float3(9.9999999747524270787835121154785e-07)), float3(0.4166666567325592041015625)) * 1.05499994754791259765625) - float3(0.054999999701976776123046875), step(float3(0.003130800090730190277099609375), c));
+}
+
+static inline __attribute__((always_inline))
+float dither(thread float2& pixel, constant Frame& _42)
+{
+    pixel += float2(5.588237762451171875 * mod(_42.counts.y, 64.0));
+    return fract(52.98291778564453125 * fract(dot(pixel, float2(0.067110560834407806396484375, 0.005837149918079376220703125))));
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant Frame& _42 [[buffer(0)]], texture2d<float> light_map [[texture(0)]], texture2d<float> bloom_map [[texture(1)]], sampler light_mapSmplr [[sampler(0)]], sampler bloom_mapSmplr [[sampler(1)]], float4 gl_FragCoord [[position]])
+{
+    main0_out out = {};
+    float3 light = light_map.sample(light_mapSmplr, in.uv).xyz;
+    light = mix(light, bloom_map.sample(bloom_mapSmplr, in.uv).xyz / float3(6.0), float3(0.100000001490116119384765625 * _42.switches.w)) * _42.counts.z;
+    float2 off = in.uv - float2(0.5);
+    light *= (1.0 - (0.550000011920928955078125 * dot(off, off)));
+    float3 param = light;
+    float3 _188 = film(param);
+    float3 param_1 = _188;
+    float3 color = to_srgb(param_1);
+    float2 param_2 = gl_FragCoord.xy;
+    float _199 = dither(param_2, _42);
+    out.out_color = float4(color + float3((_199 - 0.5) / 255.0), 1.0);
+    return out;
+}
+

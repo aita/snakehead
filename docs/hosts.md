@@ -114,6 +114,101 @@ implemented and tested.
   reporting one, a script override of it called through the host type, str both ways, and a
   method changing a script dict in place; `tests/expect/allocating_method` a method that
   allocates without `@allocates`.
+- **Several values: `*args`, one or a list, keyword-only parameters** (SPEC.md 5.2 B22; `tests/hosts/controls`).
+  A parameter `std::span<const T>` takes several values. T is `std::string_view`, `std::int64_t`, `double`, `bool`, a
+  fixed-width number, or `T* const` of a class of the API; its default `{}` is `[]` in the stub, and no list is made.
+
+  ```cpp
+  Button* button(std::span<const std::string_view> keys, std::span<const std::string_view> pad = {}) noexcept;
+  ```
+  ```python
+  functions={"ns::Controls::button": function(args="keys", allocates=True)}      # the .snkstub
+  def button(self, *keys: str, pad: str | list[str] = []) -> Button: ...         # the stub
+  controls.button("space", "w", pad="a")        controls.button(*names, pad=["b", "r2"])
+  ```
+
+  - `args="keys"` makes the parameter `*keys`, and every one after it keyword-only, as Python's grammar has it.
+    `keyword_only="pad"` makes `pad` and those after it keyword-only in a function without `args`. What is said of a
+    class's `init` holds for its constructor. A span that is no `*args` is `T | list[T]`: one value is a span of
+    one, and a str is one value, never its characters.
+  - The values a call writes out are an array in the caller's frame, in the order they are written: neither a tuple
+    nor a list is made, and the call may stand in `@noalloc` code. A list of floats, fixed-width numbers or objects is seen
+    in place, unless it is spread before an argument that may change it (`f(*xs, g(xs))`), where its items are taken
+    first; one of strs, ints or bools is converted into a buffer (16 in the frame, more by `malloc`) that is
+    freed after the call (`snakehead::host_items`). An int past 64 bits is an `OverflowError`, and the function is not
+    entered. The span is valid for the call only, as a string's view is.
+  - Not supported, with an error or a line in the stub's closing comment: a fixed-width `T | list[T]` (a union takes none
+    yet; `*args` does), a span the host writes, of a fixed extent, or returned, one of a `@reenters` function (script code
+    could change the list it sees), a tuple for a `T | list[T]`, and a function with `*args` or keyword-only parameters
+    taken as a value (one with `T | list[T]` parameters may be).
+    `tests/rejects/host/host_args_*.py`, `tests/stubgen_test.py`.
+- **Host classes with operators** (SPEC.md 5.2 B21; `tests/hosts/vectors`). In a class with the marker of
+  the next item:
+
+  | C++ | the stub | what a script writes |
+  |---|---|---|
+  | `R add(T other) noexcept`, `sub`, `mul` | `__add__`, `__sub__`, `__mul__` | `a + b`, `a - b`, `a * b`, `a += b` |
+  | `R radd(T other) noexcept`, `rsub`, `rmul` | `__radd__`, `__rsub__`, `__rmul__` | `b + a` where b's class does not take a |
+  | `R neg() noexcept` | `__neg__` | `-a` |
+  | `bool eq(C* other) noexcept`, C the class | `__eq__` | `a == b`, `a != b`, `a in xs`, `xs == ys` |
+  | `std::int64_t hash() noexcept` (with `eq`) | `__hash__` | `d[a]`, `{a}`, `hash(a)` |
+
+  - An operator is a call of the method (`host_call`), so it costs, raises and is rooted as one. What gives an object
+    is written `@allocates` without being asked.
+  - `a + b` is the left operand's method where it takes b's type, otherwise the right one's reflected method with a
+    still evaluated first, otherwise an error: as mypy chooses.
+  - `a += b` is `a = a + b`, on a name, a field, an item and a property with a setter (the getter, then b, then the
+    setter, whose C++ field has the write barrier). An `iadd` in the class stops stubgen: `a += b` does not change
+    an object other names hold.
+  - `==` calls `eq` (`__eq__(self, other: object)` in the stub, as mypy asks); lists, tuples, dicts and sets find the
+    same object first and then ask it, as CPython's do (`snakehead::py_eq`, `hash_key`). `eq` and `hash` may neither raise nor
+    allocate: they are `@noraise`, and one that does is the fatal error "a host broke its contract".
+    A class's own eq() is found by its static type, so a class of the API with `eq` or `hash` whose base in the API
+    has none stops stubgen (a list of the base would compare by identity). Declare both virtual in the base, in a class
+    with the marker, and override them: `virtual bool eq(Shape* o) const noexcept`, `bool eq(Shape* o) const noexcept
+    override`. The left operand's eq() is asked, so they should answer alike from both sides. A script class
+    overrides neither.
+    `==` of a `T | None` is an error, as for a class of the program's with an `__eq__`: test it for None first.
+  - With `eq` and no `hash` the class is unhashable, as in CPython: a key or an element of it is an error.
+  - `x, y = a` of a class with `len` and `at` reads the length (CPython's `ValueError` for another), then the items,
+    then assigns.
+  - A script class deriving from the host's may have methods and fields of the C++ names (`eq`, `at`): they are its
+    own, and the operations go on asking the host's. Two overloads of one operator, and in such a script class an
+    operator the host's has, or its reflected or in-place form, are errors (`tests/rejects/host/host_operator_*.py`).
+  - The VM calls the operators and `==` as methods; a host's `eq` inside its own lists, dicts and sets is refused with a
+    message (`tests/hosts/vectors/cells.py`).
+- **Host classes as containers** (SPEC.md 5.2 B20; docs/design/host-api.md; `tests/hosts/pads`). A class that
+  declares `static constexpr bool snakehead_operators = true;` (or derives from one that does; `= false` is
+  refused) has special
+  methods by the names of its C++ methods, and those methods are nothing else: the stub has no `len`
+  beside `__len__`.
+
+  | C++ | the stub | what a script writes |
+  |---|---|---|
+  | `std::int64_t len() noexcept` | `__len__` | `len(o)`, `if o:` |
+  | `T at(std::int64_t i) noexcept` (with `len`) | `__getitem__`, `__iter__` | `o[i]`, `for x in o`, `x in o` |
+
+  Without the marker they are methods as any others, so a header keeps its meaning. A method of a marked class
+  with one of these names and another shape (another type, virtual, static, not `noexcept`, overloaded, one a
+  marked base has already) stops stubgen with an error that names it. The stub gives each its C++ name,
+  `@cpp("ns::Pads::len")`; a hand-written stub's special method without `@cpp` is called by no operation, as before.
+  `at` returns anything a method may (`optional=True` and `allocates=True` as for a method).
+  - `o[i]` is one host call: `len()`, the index put in range (a negative one from the end), then `at(i)` with
+    0 <= i < len(). Out of range is a list's `IndexError`, raised in the caller; `at` is not called. (With
+    `at` claimed `noraise=True` too: the claim is of `at` alone.)
+  - `at(i)` serves every i with 0 <= i < `len()`. An error from it, an `IndexError` too, is an error, which a loop and `in`
+    let out; CPython ends a loop at an `IndexError` of `__getitem__`, so a twin's must not raise one there.
+  - `for x in o` reads `len()` again and calls `at(k)` at each step, as CPython walks a class by its `__getitem__`:
+    a container that shrinks ends the loop, one that grows goes on. No iterator is made, and a loop whose body and
+    `at` allocate nothing is allowed in `@noalloc` code and has no shadow stack frame. The loop holds the container
+    and its item in roots of its own where the body may collect. Comprehensions, `enumerate(o)` in a loop, `list`,
+    `tuple`, `sorted`, `sum`, `min`, `max`, `any` and `all` go by the same loop.
+  - `x in o` compares the items in turn: by `==`, objects of a class without an `__eq__` by identity.
+  - `__iter__` is written because mypy iterates a class by nothing else; it has no `@cpp`, and one that has is
+    rejected.
+  - Not supported, with an error: `iter(o)`, `zip`, `map`, `filter` (give them `list(o)`), a slice, `o[i] = v`,
+    `del o[i]`, and in a script class deriving from the container a `__len__`, `__getitem__`, `__iter__` or
+    `__contains__` of its own (the C++ is not virtual). `tests/rejects/host/host_container_*.py`.
 - **Host classes' fields, constructors and variables** (G2, for a host API whose names
   are the Python package's; tested by `tests/hosts/attrs` against its CPython twin, with its
   stub checked by `stubgen --check`, by `tests/rejects/host/host_field_reference.py`, and in a
@@ -295,7 +390,7 @@ implemented and tested.
   ```
 
   `function(...)` takes `reenters`, `allocates`, `name` (the Python name of a function),
-  `property`, `setter`, `optional` and `no_override` (above).
+  `property`, `setter`, `optional`, `no_override`, `args` and `keyword_only` (above).
 
   `reenters`, `allocates` and `noraise` can be said in the C++ instead:
   `[[clang::annotate("snakehead::allocates")]]` before the declaration, or a macro for it. Clang's JSON
@@ -421,7 +516,12 @@ print(lib.tiny_add(1, 2))
   not read). Anything else is a compile error. `include_dirs` are read against the build
   file's directory; under CPython cffi reads them against the directory it is run from, so a
   build file is run from its own directory (`python tiny_build.py`, as cffi's documentation
-  does). `library_dirs` are CPython's linker's; the compiler finds a library by its key. A
+  does). `library_dirs` are CPython's linker's; the compiler finds a library by its key. For
+  a shared library outside the system's folders CPython also needs to be told where it is when
+  the program runs (else `LD_LIBRARY_PATH`): `runtime_library_dirs=["/opt/tiny/lib"]`, or
+  `extra_link_args=["-Wl,-rpath,/opt/tiny/lib"]` (`$ORIGIN` for the extension's own folder).
+  Both are accepted and not read here, where `ffi_library` says where the library is; any
+  other `extra_link_args` is an error. A
   `cdef(open(...).read())` file, `sources=`, `define_macros=` and the other options of
   `set_source` are errors that say they come later.
 - **The cdef** (`compiler/lib/semantic/cdef.ml`): cffi's grammar without a C compiler or a
@@ -555,9 +655,13 @@ print(lib.tiny_add(1, 2))
     `ffi.new("T[n]", init)`, `ffi.new("T[]", n or init)` (an initializer is a value, a list or a
     tuple, a `bytes` for the char types), `ffi.NULL`, `ffi.string(p[, maxlen])`,
     `ffi.cast("T", x)`, `ffi.addressof(x, "member", i...)`, `ffi.offsetof("T", "member")`,
+    `ffi.from_buffer("T[]", b)` of a bytearray (its own bytes, not copied) and `ffi.release(p)`,
     `ffi.memmove(to, from, n)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
     `[a:b]` (both also assigned), `len()` and `bytes()`; `p[i]`, `p[i] = v` and `p[i] op= v`;
     `p.name` of a struct or a pointer to one, read and written the same way;
+    `p[i].name` of an array of structs reads and writes the member in place, with no cdata made
+    for `p[i]` (`o = p[i]` makes one), so a loop of `out[i].x = v` fills a C buffer as fast as
+    one over a `float *`;
     `p + n`, `p - n`, `p - q`; `==`, `!=` and the order comparisons, of the addresses; a pointer
     as a condition (not null); `len(a)`, `for x in a` and `list(a)` of an array; `int()` and
     `float()` of a cast number.
@@ -607,10 +711,16 @@ print(lib.tiny_add(1, 2))
     liveness says (`Shadow.frame`). C's memory does not count in the collector's pace, so
     `ffi.new` asks for a mark (`snakehead::gc::request_mark`) once as much was made since the last
     collection as was live after it (4 MiB at least).
+  - *A lent bytearray*. While a cdata of `ffi.from_buffer(..., b)` (or one made from it) lives, what
+    would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
+    Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards
+    calls `ffi.release(p)`. A released cdata's items raise IndexError (cffi reads the memory still).
+    A list of a fixed width (`list[u32]`) initializes an array of that C type in one copy.
   - *A `bytes` argument* passes the address of the bytes object's own bytes (a literal's, of a
     constant of the program, which a pointer C gives back may point into for good, as under
     CPython). The collector does
-    not move objects, so nothing else is needed. **A moving collector** would need: the bytes
+    not move objects, so nothing else is needed; the mini collector, which does, pins what a cdata
+    with an owner points into. **Another moving collector** would need: the bytes
     pinned (or copied outside the heap) while the call runs, and for as long as a cdata made from
     it lives (`ffi.string(lib.f(b"..."))` reads through a pointer C derived from it, as long as
     the caller's bytes live); CData, CMemory and Buffer themselves may move, since `data` points
@@ -618,7 +728,7 @@ print(lib.tiny_add(1, 2))
     only its fields.
   - *Differences from CPython*: a list is not taken where a pointer argument is (cffi makes a
     temporary array: write `ffi.new("int[]", xs)`); slices of a cdata, `ffi.typeof`, `ffi.gc`,
-    `ffi.from_buffer`, `ffi.new_handle` and a function pointer called from Python are errors that
+    `ffi.from_buffer` of anything but a bytearray, `ffi.new_handle` and a function pointer called from Python are errors that
     say so.
     C that writes through a literal's `char *` changes what the program passes for that literal
     from then on, as under CPython, but not the literal elsewhere (`print(b"hello")`).
@@ -652,11 +762,22 @@ print(lib.tiny_add(1, 2))
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
 - **Planned** (order): global variables,
-  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, `ffi.from_buffer`, slices of a cdata, calls of a
+  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, slices of a cdata, calls of a
   function pointer; how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs
   (step 4); the sandboxed VM rejecting `snakehead.ffi` (open point 4).
+- **Later: `o = p[i]` without a cdata made.** `p[i].name` makes none; `o = p[i]` makes one an item
+  (about 5 ns a float of four, against 1 in place). It could live in the function's frame, as an object
+  that does not escape does (`Semantic.Escape`), given: an id on the call that makes a cdata, in the
+  HIR and its JSON, as a constructor's; an escape site for it; the runtime's functions that only read
+  their cdata marked as borrowing it (an argument of a built-in escapes now); its storage and shadow
+  slot in the lowering (`snakehead::stack`); the same in the proofs' check.
+- **PyPy**: the tests' programs were run once with PyPy 7.3.15 (Python 3.9) and its cffi: the build
+  files, the values and the order of evaluation agree. Several errors have other words there
+  (`does not fit 'int8_t'` for `'8-bit int'`), and PyPy lets a bytearray that `ffi.from_buffer` lends
+  be resized, where CPython and Snakehead raise BufferError: a program that must run there too
+  does not rely on the error. CPython is the reference.
 - **Tests**: `tests/ffi_test.py` builds `tests/ffi/tiny.c` as a shared library (and, for
   `--cc wasm`, a static one), builds CPython's modules with the real cffi when it is installed
   (otherwise it compares with `tests/ffi/expected.json`, which `--update-expected` writes from

@@ -22,7 +22,7 @@ SequenceMatcher.ratio: may raise TypeError, AttributeError, ValueError, IndexErr
 SequenceMatcher.quick_ratio: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 665 runs a dynamic operation, which may do anything
 SequenceMatcher.real_quick_ratio: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 694 runs a dynamic operation, which may do anything
 get_close_matches: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 707 runs a dynamic operation, which may do anything
-_keep_original_ws: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 757 allocates a list
+_keep_original_ws: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate: line 757 allocates a list
 Differ.__init__: noraise; noalloc
 Differ.compare: noraise; may allocate: line 873 creates a generator, which allocates its frame
 Differ._dump: noraise; may allocate: line 914 creates a generator, which allocates its frame
@@ -63,9 +63,9 @@ Differ__fancy_replace: may raise TypeError, AttributeError, ValueError, IndexErr
 Differ__fancy_helper: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 1025 is a generator, whose call allocates its frame
 Differ__qformat: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 1037 is a generator, whose call allocates its frame
 HtmlDiff__line_wrapper: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 1845 is a generator, whose call allocates its frame
-$init: noraise; noalloc
+$init: noraise; may allocate: line 1320 makes a function value, which allocates
 expand_tabs (line 1777): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 1779 runs a dynamic operation, which may do anything
 [std_difflib.py]
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, LookupError; may allocate: line 8 allocates a SequenceMatcher object (its __init__ keeps self)
-$init: noraise; noalloc
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, LookupError; may allocate: line 30 calls main, which allocates a SequenceMatcher object (its __init__ keeps self) (line 8)
+$init: noraise; may allocate: line 4 calls $init, which makes a function value, which allocates (line 1320)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, LookupError; may allocate: line 7 calls $init, which calls $init, which makes a function value, which allocates (line 1320)

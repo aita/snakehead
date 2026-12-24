@@ -265,7 +265,14 @@ let value_raises (t : ty) =
    CPython's do (C1 part 2). Int arithmetic raises none: it wraps (SPEC.md 3.3).
    What runs the program's code (a key function, __eq__) raises what that code does
    (runtime_calls_raises). *)
-let runtime_raises (call : bcpp) =
+let rec runtime_raises (call : bcpp) =
+  match call with
+  | CMethod ("append" | "extend" | "insert" | "pop" | "remove" | "clear" | "erase" | "erase_slice" | "set_slice" as n) when Ffi.in_use () ->
+    (* (a bytearray's while ffi.from_buffer lends it) *)
+    Exceptions.find "BufferError" :: runtime_raises (CFunc n)
+  | _ -> runtime_raises_ call
+
+and runtime_raises_ (call : bcpp) =
   let open Exceptions in
   let name = match call with CFunc n -> n | CMethod n -> n | CForm -> "" in
   let prefix p = String.length name >= String.length p && String.sub name 0 (String.length p) = p in
@@ -277,6 +284,8 @@ let runtime_raises (call : bcpp) =
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
+  | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
+  | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
   | "snakehead::time::sleep" -> [ value_error; overflow ]   (* a negative time; one past the clock's range *)
   | "ljust" | "rjust" | "center" -> [ type_error ]
   | "find" | "count" -> [ value_error; type_error ]
@@ -297,6 +306,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
   | "pop" | "pop_or_none" | "erase" -> [ index_error; key_error; value_error ]   (* a nan key *)
   | "remove" -> [ value_error; key_error ]
+  | "clear" -> []
   | "popitem" -> [ key_error ]
   | "contains" | "extend" -> [ value_error; type_error ]
   | "snakehead::list_fsum" -> []
@@ -541,6 +551,8 @@ let arith_raises ?a (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   (* a repetition, by SPEC.md 4.3's memory rule: CPython's size check (an OverflowError for str
      and bytes past 2**63 - 1, a MemoryError for the others), a MemoryError above 2**60 bytes *)
   | Syntax.Ast.Mult, (TStr | TBytes) -> [ find "MemoryError"; overflow ]
+  | Syntax.Ast.Mult, TByteArray when Ffi.in_use () -> [ find "MemoryError"; find "BufferError" ]
+  | Syntax.Ast.Add, TByteArray when Ffi.in_use () -> [ find "BufferError" ]   (* (+= while ffi.from_buffer lends it) *)
   | Syntax.Ast.Mult, (TByteArray | TList _) -> [ find "MemoryError" ]
   | (Syntax.Ast.Add | Sub | Mult), (TInt | TVar _) -> []
   | (Syntax.Ast.LShift | RShift), TInt -> count
@@ -797,6 +809,13 @@ let rec expr_raises (e : expr) =
   | Comp (b, _) -> block_raises b
   | _ -> sub (children e)
 
+(* Whether a handler never runs: the compiler's own around a generator expression (Check.genexp_body),
+   over a body raising ([raised]) no StopIteration. Not a program's own `except StopIteration`: what a
+   yield in its body may raise (throw(), a with around a @contextmanager) is in no such set. *)
+and idle_handler raised (h : handler) =
+  (match h.hvar with Some v -> Context.Hidden.is_genexp_stop v.vname | None -> false)
+  && not (List.exists (fun c -> subclass c Exceptions.stop_iteration || subclass Exceptions.stop_iteration c) raised)
+
 (* a with's __exit__, and the truth of what it returned *)
 and exit_raises (exit_ : meth) =
   union (callee_raises (Method exit_)) (Option.fold ~none:[] ~some:expr_raises (exit_truth exit_))
@@ -823,8 +842,9 @@ and stmt_raises_ (s : stmt) =
        exception class of the host's own (host_exceptions), such as a scheduler's cancellation *)
     | _ -> union own (union !any_generator_raises (host_exceptions ())))
   | Try (b, hs, o, f) ->
-    let escaping = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) (block_raises b) in
-    List.fold_left union escaping (List.map (fun h -> block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
+    let raised = block_raises b in
+    let escaping = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) raised in
+    List.fold_left union escaping (List.map (fun h -> if idle_handler raised h then [] else block_raises h.hbody) hs @ [ block_raises o; block_raises f ])
   | With (_, _, enter, exit, body) ->
     union own (union (callee_raises (Method enter)) (union (exit_raises exit) (block_raises body)))
   | BaseInit (m, _, _) -> union own (match base_init_runs m with Some r -> r.mraises | None -> [])
@@ -1089,7 +1109,7 @@ and expr_unsafe_ (e : expr) : unsafe option =
   | Call ((Builtin { bk = JobSubmit; _ } as c), ex :: { e = FuncRef _; _ } :: xs, order) ->
     expr_unsafe_ { e with e = Call (c, ex :: xs, order) }
   | Call (c, xs, _) ->
-    first (subs xs) (lazy (
+    first (subs (Host_spans.evaluated c xs)) (lazy (
       match c with
       | Builtin { info = { bcall = CFunc ("snakehead::exception_report_str" | "snakehead::exception_type_name" | "snakehead::traceback_name"
                                          | "snakehead::traceback_filename" | "snakehead::traceback_source"); _ }; _ } -> here (Some "allocates a str")
@@ -1233,7 +1253,7 @@ and stmt_raise_site want (s : stmt) =
   match s.s with
   | Try (b, hs, o, f) ->
     let uncaught = List.filter (fun c -> not (List.exists (fun h -> handles h c) hs)) want in
-    first (block_raise_site uncaught b) (lazy (first_of (block_raise_site want) (List.map (fun h -> h.hbody) hs @ [ o; f ])))
+    first (block_raise_site uncaught b) (lazy (first_of (block_raise_site want) (List.filter_map (fun h -> if idle_handler (block_raises b) h then None else Some h.hbody) hs @ [ o; f ])))
   | _ ->
     first (first_of (expr_raise_site want) (stmt_exprs s)) (lazy (
         match List.filter (fun c -> List.memq c want) (stmt_own_raises s) with

@@ -1,0 +1,75 @@
+functions accepted: 8856
+of them with opaque parts: 4978
+outside the slice: 793
+of them rejected for what the checker cannot see: 40
+raise sets verified: 2942
+raise sets given the compiler's: 5914
+raise sets not verified: 0
+frame placements verified: 8023
+frame placements given the compiler's: 833
+frame placements not verified: 0
+reuses in a loop verified: 26
+reuses in a loop not verified: 0
+side-effect levels verified: 1831
+side-effect levels given the compiler's: 1466
+side-effect levels not verified: 0
+allocating nothing verified: 993
+allocating nothing given the compiler's: 1053
+allocating nothing not verified: 0
+classes whose fields are set before they are read: 1239
+functions giving integers back early: 303
+generic functions checked once: 1056
+generic functions checked per instance: 33
+functions with their int ranges verified: 5109
+functions with an assignment expression, their int ranges not checked: 94
+int expressions with a range: 49105
+functions with their int ranges verified, --no-bigint: 5070
+programs run by the interpreter: 737
+of them held to their expect line: 31
+functions inferred the same: 9512
+of them with something to infer: 3089
+definitions left to the compiler's inference: 1
+programs of tests/cases: 592
+of them with every function in the slice and every claim verified: 309
+of these with none given the compiler's word: 17
+of these with no opaque part: 15
+tests/cases/assignment_expr_reread.py: g: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/features_exceptions_generators.py: counter: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/features_match_aliases.py: shape: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/generator_values.py: main: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/cases/match_classes.py: pair_text: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_classes.py: area: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_classes.py: describe: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_flow.py: nested: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_or_nested.py: ints: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_or_nested.py: inner: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_or_nested.py: two: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_or_nested.py: both: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_or_nested.py: params: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_or_tested.py: last: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_or_tested.py: first: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_or_tested.py: three: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_statements.py: http: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_statements.py: where: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_statements.py: shape: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_statements.py: value: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_statements.py: command: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_statements.py: pair: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_statements.py: nested: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_statements.py: grid: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/match_subclass_patterns.py: m4: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/std_json.py: Scanner.string: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/std_json.py: Scanner.array: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/std_json.py: Scanner.object: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/stop_iteration_value.py: main: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/cases/super_init_skipped_class_default_mro.py: y_of[B]: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/cases/super_init_skipped_pattern.py: of_any: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/super_init_skipped_protocol.py: show[Lazy]: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/cases/super_init_skipped_protocol.py: show[Later]: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/cases/super_init_skipped_wide.py: f100_of[Lazy]: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/cases/typing_self.py: Vec.__add__: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/cases/typing_self.py: Vec.times: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/cases/typing_self.py: Tree.copy: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/cases/typing_self_more.py: main: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/cases/typing_self_more.py: P.swap: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/expect/init/protocol_unset_param.py: show[Lazy]: outside the slice (rejected by the verified checker: a type outside the slice passes for another)

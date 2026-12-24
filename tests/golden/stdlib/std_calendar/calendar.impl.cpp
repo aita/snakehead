@@ -2049,8 +2049,7 @@ snakehead::str TextCalendar::formatweek(snakehead::Any theweek, snakehead::Int w
     SNK_LIB_FRAME(snakehead::str);
     // L337: return ' '.join(self.formatday(d, wd, width) for (d, wd) in theweek)
     snakehead::list<snakehead::str> snk_h_comp_337_23;
-    snakehead::Any snk_h_item337_57_337_23;
-    // L337: (self.formatday(d, wd, width) for (d, wd) in theweek)
+    bool snk_h_part_running_337_23 = false;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(theweek), decltype(width),
               snakehead::list<snakehead::str>, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*, snakehead::shadow::ErasedWide, snakehead::Int);
@@ -2058,38 +2057,58 @@ snakehead::str TextCalendar::formatweek(snakehead::Any theweek, snakehead::Int w
     snakehead::shadow::root<1>(snk_roots_, theweek);
     snakehead::shadow::root<2>(snk_roots_, width);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_337_23);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_item337_57_337_23);
-    snakehead::Iterator<snakehead::Any>* tmp_1 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
-                                                                                              "",
-                                                                                              {theweek}));
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
-    SNK_CHECK(337);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;
-    snakehead::shadow::root<6>(snk_roots_, generator_1);
-    while (generator_1->next(snk_h_item337_57_337_23)) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_item337_57_337_23);
-        auto snk_held_3 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48), "2",
-                                                                       {snk_h_item337_57_337_23}));
-        snakehead::shadow::root<7>(snk_roots_, snk_held_3);
-        auto& [snk_h_v_d_337_23, snk_h_v_wd_337_23] = snk_held_3;
-        SNK_CHECK(337);
-        // L337: (self.formatday(d, wd, width) for (d, wd) in theweek)
-        snakehead::Int tmp_2 = snakehead::dyn::to_int(snk_h_v_d_337_23);
-        snakehead::shadow::root<8>(snk_roots_, tmp_2);
-        SNK_CHECK(337);
-        snakehead::Int tmp_3 = snakehead::dyn::to_int(snk_h_v_wd_337_23);
-        SNK_CHECK(337);
-        snakehead::str formatday_1 = formatday(tmp_2, tmp_3, width);
-        SNK_CHECK(337);
-        snk_h_comp_337_23.append(formatday_1);
-    }
-    snakehead::shadow::root<4>(snk_roots_, snk_h_item337_57_337_23);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::try_(
+        [&] {
+            SNK_LIB_FRAME(void);
+            snakehead::Any snk_h_item337_57_337_23;
+            snakehead::shadow::root<4>(snk_roots_, snk_h_item337_57_337_23);
+            // L337: (self.formatday(d, wd, width) for (d, wd) in theweek)
+            snakehead::Iterator<snakehead::Any>* tmp_1 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                                      "",
+                                                                                                      {theweek}));
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            SNK_CHECK(337);
+            snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;
+            snakehead::shadow::root<6>(snk_roots_, generator_1);
+            while (generator_1->next(snk_h_item337_57_337_23)) {
+                snakehead::shadow::root<4>(snk_roots_, snk_h_item337_57_337_23);
+                snk_h_part_running_337_23 = true;
+                auto snk_held_3 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                                                                               "2",
+                                                                               {snk_h_item337_57_337_23}));
+                snakehead::shadow::root<7>(snk_roots_, snk_held_3);
+                auto& [snk_h_v_d_337_23, snk_h_v_wd_337_23] = snk_held_3;
+                SNK_CHECK(337);
+                // L337: (self.formatday(d, wd, width) for (d, wd) in theweek)
+                snakehead::Int tmp_2 = snakehead::dyn::to_int(snk_h_v_d_337_23);
+                snakehead::shadow::root<8>(snk_roots_, tmp_2);
+                SNK_CHECK(337);
+                snakehead::Int tmp_3 = snakehead::dyn::to_int(snk_h_v_wd_337_23);
+                SNK_CHECK(337);
+                snakehead::str formatday_1 = formatday(tmp_2, tmp_3, width);
+                SNK_CHECK(337);
+                snk_h_comp_337_23.append(formatday_1);
+            }
+            snakehead::shadow::root<4>(snk_roots_, snk_h_item337_57_337_23);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(337);
+        },
+        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_337_23) {
+            SNK_LIB_FRAME(void);
+            if (!snk_h_part_running_337_23) {
+                // L337: (self.formatday(d, wd, width) for (d, wd) in theweek)
+                snakehead::raise(snk_h_part_stop_337_23);
+                SNK_PASS
+            }
+            // L337: (self.formatday(d, wd, width) for (d, wd) in theweek)
+            SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))), snk_h_part_stop_337_23),
+                      337);
+        }));
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(337);
+    SNK_PASS
     return snakehead::str(" ").join(snk_h_comp_337_23);
 }
 
@@ -2142,33 +2161,45 @@ snakehead::str TextCalendar::formatweekheader(snakehead::Int width)
     SNK_LIB_FRAME(snakehead::str);
     // L353: return ' '.join(self.formatweekday(i, width) for i in self.iterweekdays())
     snakehead::list<snakehead::str> snk_h_comp_353_23;
-    snakehead::Int snk_h_v_i_353_23;
-    ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 = snakehead::make<::snk::calendar::Calendar_iterweekdays>(this);
-    SNK_ROOTS(snakehead::ctx(), decltype(width), snakehead::list<snakehead::str>, snakehead::Int,
-              ::snk::calendar::Calendar_iterweekdays*);
-    snakehead::shadow::root<0>(snk_roots_, width);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_353_23);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_353_23);
-    snakehead::shadow::root<3>(snk_roots_, Calendar_iterweekdays_1);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(width), snakehead::list<snakehead::str>,
+              snakehead::Int, ::snk::calendar::Calendar_iterweekdays*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, width);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_353_23);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            while (Calendar_iterweekdays_1->snk_h_next(snk_h_v_i_353_23)) {
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_353_23);
-                // L353: (self.formatweekday(i, width) for i in self.iterweekdays())
-                snakehead::str formatweekday_1 = formatweekday(snk_h_v_i_353_23, width);
-                SNK_CHECK(353);
-                snk_h_comp_353_23.append(formatweekday_1);
-            }
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_353_23);
-            SNK_CHECK(353);
+            snakehead::Int snk_h_v_i_353_23;
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_353_23);
+            ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 = snakehead::make<::snk::calendar::Calendar_iterweekdays>(this);
+            snakehead::shadow::root<4>(snk_roots_, Calendar_iterweekdays_1);
+            snakehead::try_(
+                [&] {
+                    SNK_LIB_FRAME(void);
+                    while (Calendar_iterweekdays_1->snk_h_next(snk_h_v_i_353_23)) {
+                        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_353_23);
+                        // L353: (self.formatweekday(i, width) for i in self.iterweekdays())
+                        snakehead::str formatweekday_1 = formatweekday(snk_h_v_i_353_23, width);
+                        SNK_CHECK(353);
+                        snk_h_comp_353_23.append(formatweekday_1);
+                    }
+                    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_353_23);
+                    SNK_CHECK(353);
+                },
+                snakehead::finally([&] {
+                    snakehead::close_generator(Calendar_iterweekdays_1);
+                    snakehead::shadow::root<4>(snk_roots_, Calendar_iterweekdays_1);
+                }));
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_PASS
         },
-        snakehead::finally([&] {
-            snakehead::close_generator(Calendar_iterweekdays_1);
-            snakehead::shadow::root<3>(snk_roots_, Calendar_iterweekdays_1);
+        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_353_23) {
+            SNK_LIB_FRAME(void);
+            // L353: (self.formatweekday(i, width) for i in self.iterweekdays())
+            SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))), snk_h_part_stop_353_23),
+                      353);
         }));
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     return snakehead::str(" ").join(snk_h_comp_353_23);
 }
@@ -2610,29 +2641,50 @@ snakehead::str TextCalendar::formatyear(snakehead::Int theyear, snakehead::Int w
         // L414: height = max(len(cal) for cal in row)
         snakehead::list<snakehead::Any> snk_h_comp_414_24;
         snakehead::shadow::root<51>(snk_roots_, snk_h_comp_414_24);
-        snakehead::Any snk_h_v_cal_414_24;
-        snakehead::shadow::root<52>(snk_roots_, snk_h_v_cal_414_24);
-        // L414: (len(cal) for cal in row)
-        snakehead::Iterator<snakehead::Any>* tmp_21 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
-                                                                                                   "",
-                                                                                                   {row}));
-        snakehead::shadow::root<53>(snk_roots_, tmp_21);
-        SNK_CHECK(414);
-        snakehead::Iterator<snakehead::Any>* generator_1 = tmp_21;
-        snakehead::shadow::root<54>(snk_roots_, generator_1);
-        while (generator_1->next(snk_h_v_cal_414_24)) {
-            snakehead::shadow::root<52>(snk_roots_, snk_h_v_cal_414_24);
-            // L414: (len(cal) for cal in row)
-            snakehead::Int tmp_22 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28),
-                                                                                "",
-                                                                                {snk_h_v_cal_414_24}));
-            snakehead::shadow::root<55>(snk_roots_, tmp_22);
-            SNK_CHECK(414);
-            snk_h_comp_414_24.append(snakehead::box(tmp_22));
-            snakehead::shadow::root<55>(snk_roots_, tmp_22);
-        }
-        snakehead::shadow::root<52>(snk_roots_, snk_h_v_cal_414_24);
-        SNK_CHECK(414);
+        bool snk_h_part_running_414_24 = false;
+        snakehead::try_(
+            [&] {
+                SNK_LIB_FRAME(void);
+                snakehead::Any snk_h_v_cal_414_24;
+                snakehead::shadow::root<52>(snk_roots_, snk_h_v_cal_414_24);
+                // L414: (len(cal) for cal in row)
+                snakehead::Iterator<snakehead::Any>* tmp_21 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                                           "",
+                                                                                                           {row}));
+                snakehead::shadow::root<53>(snk_roots_, tmp_21);
+                SNK_CHECK(414);
+                snakehead::Iterator<snakehead::Any>* generator_1 = tmp_21;
+                snakehead::shadow::root<54>(snk_roots_, generator_1);
+                while (generator_1->next(snk_h_v_cal_414_24)) {
+                    snakehead::shadow::root<52>(snk_roots_, snk_h_v_cal_414_24);
+                    snk_h_part_running_414_24 = true;
+                    // L414: (len(cal) for cal in row)
+                    snakehead::Int tmp_22 = snakehead::dyn::as_int(snakehead::dyn::eval(snakehead::dyn::Op(28),
+                                                                                        "",
+                                                                                        {snk_h_v_cal_414_24}));
+                    snakehead::shadow::root<55>(snk_roots_, tmp_22);
+                    SNK_CHECK(414);
+                    snk_h_comp_414_24.append(snakehead::box(tmp_22));
+                    snakehead::shadow::root<55>(snk_roots_, tmp_22);
+                }
+                snakehead::shadow::root<52>(snk_roots_, snk_h_v_cal_414_24);
+                snakehead::shadow::unroot<54>(snk_roots_);
+                snakehead::shadow::unroot<52>(snk_roots_);
+                snakehead::shadow::unroot<53>(snk_roots_);
+                SNK_CHECK(414);
+            },
+            snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_414_24) {
+                SNK_LIB_FRAME(void);
+                if (!snk_h_part_running_414_24) {
+                    // L414: (len(cal) for cal in row)
+                    snakehead::raise(snk_h_part_stop_414_24);
+                    SNK_PASS
+                }
+                // L414: (len(cal) for cal in row)
+                SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))), snk_h_part_stop_414_24),
+                          414);
+            }));
+        SNK_PASS
         snakehead::shadow::root<17>(snk_roots_,
                                     height = snakehead::dyn::eval(snakehead::dyn::Op(49), "max", {snakehead::box(snk_h_comp_414_24)}));
         snakehead::shadow::root<51>(snk_roots_, snk_h_comp_414_24);
@@ -2833,11 +2885,9 @@ snakehead::str TextCalendar::formatyear(snakehead::Int theyear, snakehead::Int w
         snakehead::shadow::unroot<46>(snk_roots_);
         snakehead::shadow::unroot<45>(snk_roots_);
         snakehead::shadow::unroot<50>(snk_roots_);
-        snakehead::shadow::unroot<54>(snk_roots_);
         snakehead::shadow::unroot<43>(snk_roots_);
         snakehead::shadow::unroot<48>(snk_roots_);
         snakehead::shadow::unroot<51>(snk_roots_);
-        snakehead::shadow::unroot<52>(snk_roots_);
         snakehead::shadow::unroot<35>(snk_roots_);
         snakehead::shadow::unroot<33>(snk_roots_);
         snakehead::shadow::unroot<34>(snk_roots_);
@@ -2848,7 +2898,6 @@ snakehead::str TextCalendar::formatyear(snakehead::Int theyear, snakehead::Int w
         snakehead::shadow::unroot<41>(snk_roots_);
         snakehead::shadow::unroot<42>(snk_roots_);
         snakehead::shadow::unroot<47>(snk_roots_);
-        snakehead::shadow::unroot<53>(snk_roots_);
         snakehead::shadow::unroot<57>(snk_roots_);
     }
     // L424: return ''.join(v)
@@ -2969,47 +3018,66 @@ snakehead::str HTMLCalendar::formatweek(snakehead::Any theweek)
     // L471: s = ''.join(self.formatday(d, wd) for (d, wd) in theweek)
     snakehead::list<snakehead::str> snk_h_comp_471_19;
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_471_19);
-    snakehead::Any snk_h_item471_46_471_19;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_item471_46_471_19);
-    // L471: (self.formatday(d, wd) for (d, wd) in theweek)
-    snakehead::Iterator<snakehead::Any>* tmp_1 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
-                                                                                              "",
-                                                                                              {theweek}));
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
-    SNK_CHECK(471);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;
-    snakehead::shadow::root<6>(snk_roots_, generator_1);
-    while (generator_1->next(snk_h_item471_46_471_19)) {
-        snakehead::shadow::root<4>(snk_roots_, snk_h_item471_46_471_19);
-        auto snk_held_6 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48), "2",
-                                                                       {snk_h_item471_46_471_19}));
-        snakehead::shadow::root<7>(snk_roots_, snk_held_6);
-        auto& [snk_h_v_d_471_19, snk_h_v_wd_471_19] = snk_held_6;
-        SNK_CHECK(471);
-        // L471: (self.formatday(d, wd) for (d, wd) in theweek)
-        snakehead::Int tmp_2 = snakehead::dyn::to_int(snk_h_v_d_471_19);
-        snakehead::shadow::root<8>(snk_roots_, tmp_2);
-        SNK_CHECK(471);
-        snakehead::Int tmp_3 = snakehead::dyn::to_int(snk_h_v_wd_471_19);
-        SNK_CHECK(471);
-        snakehead::str formatday_1 = formatday(tmp_2, tmp_3);
-        SNK_CHECK(471);
-        snk_h_comp_471_19.append(formatday_1);
-    }
-    snakehead::shadow::root<4>(snk_roots_, snk_h_item471_46_471_19);
-    SNK_CHECK(471);
+    bool snk_h_part_running_471_19 = false;
+    snakehead::try_(
+        [&] {
+            SNK_LIB_FRAME(void);
+            snakehead::Any snk_h_item471_46_471_19;
+            snakehead::shadow::root<4>(snk_roots_, snk_h_item471_46_471_19);
+            // L471: (self.formatday(d, wd) for (d, wd) in theweek)
+            snakehead::Iterator<snakehead::Any>* tmp_1 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                                      "",
+                                                                                                      {theweek}));
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            SNK_CHECK(471);
+            snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;
+            snakehead::shadow::root<6>(snk_roots_, generator_1);
+            while (generator_1->next(snk_h_item471_46_471_19)) {
+                snakehead::shadow::root<4>(snk_roots_, snk_h_item471_46_471_19);
+                snk_h_part_running_471_19 = true;
+                auto snk_held_6 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                                                                               "2",
+                                                                               {snk_h_item471_46_471_19}));
+                snakehead::shadow::root<7>(snk_roots_, snk_held_6);
+                auto& [snk_h_v_d_471_19, snk_h_v_wd_471_19] = snk_held_6;
+                SNK_CHECK(471);
+                // L471: (self.formatday(d, wd) for (d, wd) in theweek)
+                snakehead::Int tmp_2 = snakehead::dyn::to_int(snk_h_v_d_471_19);
+                snakehead::shadow::root<8>(snk_roots_, tmp_2);
+                SNK_CHECK(471);
+                snakehead::Int tmp_3 = snakehead::dyn::to_int(snk_h_v_wd_471_19);
+                SNK_CHECK(471);
+                snakehead::str formatday_1 = formatday(tmp_2, tmp_3);
+                SNK_CHECK(471);
+                snk_h_comp_471_19.append(formatday_1);
+            }
+            snakehead::shadow::root<4>(snk_roots_, snk_h_item471_46_471_19);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(471);
+        },
+        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_471_19) {
+            SNK_LIB_FRAME(void);
+            if (!snk_h_part_running_471_19) {
+                // L471: (self.formatday(d, wd) for (d, wd) in theweek)
+                snakehead::raise(snk_h_part_stop_471_19);
+                SNK_PASS
+            }
+            // L471: (self.formatday(d, wd) for (d, wd) in theweek)
+            SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))), snk_h_part_stop_471_19),
+                      471);
+        }));
+    SNK_PASS
     snakehead::shadow::root<2>(snk_roots_,
                                s = snakehead::box(snakehead::str("").join(snk_h_comp_471_19)));
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_471_19);
     // L472: return '<tr>%s</tr>' % s
     snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
                                                 {snakehead::box(snakehead::str("<tr>%s</tr>")), s});
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(472);
     snakehead::str tmp_5 = snakehead::dyn::to_str(tmp_4);
     SNK_CHECK(472);
@@ -3072,26 +3140,38 @@ snakehead::str HTMLCalendar::formatweekheader()
     // L485: s = ''.join(self.formatweekday(i) for i in self.iterweekdays())
     snakehead::list<snakehead::str> snk_h_comp_485_19;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_485_19);
-    snakehead::Int snk_h_v_i_485_19;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_485_19);
-    ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 = snakehead::make<::snk::calendar::Calendar_iterweekdays>(this);
-    snakehead::shadow::root<4>(snk_roots_, Calendar_iterweekdays_1);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            while (Calendar_iterweekdays_1->snk_h_next(snk_h_v_i_485_19)) {
-                snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_485_19);
-                // L485: (self.formatweekday(i) for i in self.iterweekdays())
-                snakehead::str formatweekday_1 = formatweekday(snk_h_v_i_485_19);
-                SNK_CHECK(485);
-                snk_h_comp_485_19.append(formatweekday_1);
-            }
+            snakehead::Int snk_h_v_i_485_19;
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_485_19);
-            SNK_CHECK(485);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(Calendar_iterweekdays_1);
+            ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 = snakehead::make<::snk::calendar::Calendar_iterweekdays>(this);
             snakehead::shadow::root<4>(snk_roots_, Calendar_iterweekdays_1);
+            snakehead::try_(
+                [&] {
+                    SNK_LIB_FRAME(void);
+                    while (Calendar_iterweekdays_1->snk_h_next(snk_h_v_i_485_19)) {
+                        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_485_19);
+                        // L485: (self.formatweekday(i) for i in self.iterweekdays())
+                        snakehead::str formatweekday_1 = formatweekday(snk_h_v_i_485_19);
+                        SNK_CHECK(485);
+                        snk_h_comp_485_19.append(formatweekday_1);
+                    }
+                    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_485_19);
+                    SNK_CHECK(485);
+                },
+                snakehead::finally([&] {
+                    snakehead::close_generator(Calendar_iterweekdays_1);
+                    snakehead::shadow::root<4>(snk_roots_, Calendar_iterweekdays_1);
+                }));
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_PASS
+        },
+        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_485_19) {
+            SNK_LIB_FRAME(void);
+            // L485: (self.formatweekday(i) for i in self.iterweekdays())
+            SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))), snk_h_part_stop_485_19),
+                      485);
         }));
     SNK_PASS
     snakehead::shadow::root<1>(snk_roots_,
@@ -3100,7 +3180,6 @@ snakehead::str HTMLCalendar::formatweekheader()
     // L486: return '<tr>%s</tr>' % s
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(6), "",
                                                 {snakehead::box(snakehead::str("<tr>%s</tr>")), s});
-    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(486);
@@ -4188,35 +4267,53 @@ snakehead::str formatstring(snakehead::Any cols, snakehead::Int colwidth, snakeh
     snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::list<snakehead::str> snk_h_comp_630_31;
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_630_31);
-    snakehead::Any snk_h_v_c_630_31;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_v_c_630_31);
-    // L630: (c.center(colwidth) for c in cols)
-    snakehead::Iterator<snakehead::Any>* tmp_1 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
-                                                                                              "",
-                                                                                              {cols}));
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
-    SNK_CHECK(630);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;
-    snakehead::shadow::root<7>(snk_roots_, generator_1);
-    while (generator_1->next(snk_h_v_c_630_31)) {
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_c_630_31);
-        // L630: (c.center(colwidth) for c in cols)
-        snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "center",
-                                                    {snk_h_v_c_630_31, snakehead::box(colwidth)});
-        snakehead::shadow::root<1>(snk_roots_, colwidth);
-        SNK_CHECK(630);
-        snakehead::str tmp_3 = snakehead::dyn::to_str(tmp_2);
-        SNK_CHECK(630);
-        snk_h_comp_630_31.append(tmp_3);
-    }
-    snakehead::shadow::root<5>(snk_roots_, snk_h_v_c_630_31);
+    bool snk_h_part_running_630_31 = false;
+    snakehead::try_(
+        [&] {
+            SNK_LIB_FRAME(void);
+            snakehead::Any snk_h_v_c_630_31;
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_c_630_31);
+            // L630: (c.center(colwidth) for c in cols)
+            snakehead::Iterator<snakehead::Any>* tmp_1 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                                      "",
+                                                                                                      {cols}));
+            snakehead::shadow::root<6>(snk_roots_, tmp_1);
+            SNK_CHECK(630);
+            snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;
+            snakehead::shadow::root<7>(snk_roots_, generator_1);
+            while (generator_1->next(snk_h_v_c_630_31)) {
+                snakehead::shadow::root<5>(snk_roots_, snk_h_v_c_630_31);
+                snk_h_part_running_630_31 = true;
+                // L630: (c.center(colwidth) for c in cols)
+                snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(36), "center",
+                                                            {snk_h_v_c_630_31, snakehead::box(colwidth)});
+                snakehead::shadow::root<1>(snk_roots_, colwidth);
+                SNK_CHECK(630);
+                snakehead::str tmp_3 = snakehead::dyn::to_str(tmp_2);
+                SNK_CHECK(630);
+                snk_h_comp_630_31.append(tmp_3);
+            }
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_c_630_31);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(630);
+        },
+        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration* snk_h_part_stop_630_31) {
+            SNK_LIB_FRAME(void);
+            if (!snk_h_part_running_630_31) {
+                // L630: (c.center(colwidth) for c in cols)
+                snakehead::raise(snk_h_part_stop_630_31);
+                SNK_PASS
+            }
+            // L630: (c.center(colwidth) for c in cols)
+            SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("generator raised StopIteration"))), snk_h_part_stop_630_31),
+                      630);
+        }));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(630);
+    SNK_PASS
     return snk_u.join(snk_h_comp_630_31);
 }
 
@@ -4425,6 +4522,10 @@ void snk_h_top()
     ::snk::calendar::snk_u_Zudyncls_HTMLCalendar_Zucssclass_year = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("year")));
     ::snk::calendar::c = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::init(snakehead::make<TextCalendar>(),
                                                                                                  0)));
+    ::snk::calendar::snk_h_default_format_colwidth = snakehead::stored_global<snakehead::Int>(_colwidth);
+    ::snk::calendar::snk_h_default_format_spacing = snakehead::stored_global<snakehead::Int>(_spacing);
+    ::snk::calendar::snk_h_default_formatstring_colwidth = snakehead::stored_global<snakehead::Int>(_colwidth);
+    ::snk::calendar::snk_h_default_formatstring_spacing = snakehead::stored_global<snakehead::Int>(_spacing);
     ::snk::calendar::EPOCH = 1970;
     ::snk::calendar::EPOCH_ORD_ = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(719163)));
 }

@@ -27,6 +27,7 @@ import subprocess
 import sys
 import unicodedata
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -46,6 +47,8 @@ class Suite:
     # tests/cpython_lib put beside the programs, for what a test package shares
     changes: list[tuple[str, str]] = field(default_factory=list)
     beside: list[str] = field(default_factory=list)
+    # a change the patterns cannot say, made after them
+    rewrite: Callable[[str], str] | None = None
 
 
 # reasons several tests share
@@ -59,6 +62,55 @@ OPERATORS = "class _Operators:\n    pass\n\n\noperator = _Operators()\n" + "".jo
     f"operator.{name} = lambda a, b: a {op} b\n" for name, op in (
         ("add", "+"), ("sub", "-"), ("mul", "*"), ("truediv", "/"), ("floordiv", "//"), ("mod", "%"), ("pow", "**"),
         ("eq", "=="), ("ne", "!="), ("lt", "<"), ("le", "<="), ("gt", ">"), ("ge", ">="))) + "\n\n"
+
+def flattened(text: str) -> str:
+    """test/datetimetester.py's TestCase classes, each with the methods it inherits written into it
+    and `self.theclass` written out as the class it names: a dynamic class holds no class as a
+    value yet, and a test method inherited runs with the subclass's theclass."""
+    tree = ast.parse(text)
+    lines = text.splitlines()
+    classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
+
+    def chain(c: ast.ClassDef) -> list[ast.ClassDef]:
+        out = [c]
+        for b in c.bases:
+            if isinstance(b, ast.Name) and b.id in classes:
+                out += chain(classes[b.id])
+        return out
+
+    def theclass(c: ast.ClassDef) -> str | None:
+        for k in chain(c):
+            for f in k.body:
+                if isinstance(f, ast.Assign) and ast.unparse(f.targets[0]) == "theclass":
+                    return ast.unparse(f.value)
+        return None
+
+    def segment(n: ast.stmt) -> list[str]:
+        first = min([n.lineno, *(d.lineno for d in getattr(n, "decorator_list", []))])
+        return lines[first - 1:n.end_lineno]
+
+    new: dict[str, list[str]] = {}
+    for c in classes.values():
+        named = theclass(c)
+        if named is None:
+            continue
+        body: list[str] = []
+        have: set[str] = set()
+        for k in chain(c):
+            for f in k.body:
+                key = f.name if isinstance(f, (ast.FunctionDef, ast.ClassDef)) else ast.unparse(f)
+                if key in have or (isinstance(f, ast.Assign) and ast.unparse(f.targets[0]) == "theclass"):
+                    continue
+                have.add(key)
+                body += [*segment(f), ""]
+        text_of = "\n".join(body)
+        text_of = re.sub(r"\bself\.theclass\b", named, text_of)
+        new[c.name] = [f"class {c.name}(unittest.TestCase):", *text_of.splitlines()]
+    for c in sorted((c for c in classes.values() if c.name in new), key=lambda c: -c.lineno):
+        first = min([c.lineno, *(d.lineno for d in c.decorator_list)])
+        lines[first - 1:c.end_lineno] = new[c.name]
+    return "\n".join(lines) + "\n"
+
 
 SUITES: dict[str, Suite] = {
     "graphlib": Suite(["test_graphlib.py"], {
@@ -109,7 +161,7 @@ SUITES: dict[str, Suite] = {
         "TestWithAscii.test_opcode_caching": "get_opcodes() gives typed values, a copy each time",
         **{f"{t}": "a private function of the module" for t in (
             "TestSFbugs.test_mdiff_catch_stop_iteration", "TestOutputFormat.test_range_format_unified", "TestOutputFormat.test_range_format_context")},
-        "TestSFpatches.test_html_diff": "reads a file", "TestSFpatches.test_recursion_limit": "reads sys.getrecursionlimit()",
+        "TestSFpatches.test_html_diff": "reads a file",
         "TestBytes.*": BYTES, "TestInputTypes.test_mixed_types_content": BYTES, "TestInputTypes.test_mixed_types_filenames": BYTES,
         "TestInputTypes.test_mixed_types_dates": BYTES,
     }),
@@ -136,6 +188,121 @@ SUITES: dict[str, Suite] = {
         "FractionTest.test_limit_int": "sets sys.set_int_max_str_digits()",
     }),
     "html": Suite(["test_html.py"]),
+    "datetime": Suite(["datetimetester.py"], changes=[
+        (r"(?m)^(import (contextlib|copy|decimal|io|os|pickle|random|re|struct|textwrap|warnings|datetime as datetime_module|time as _time)"
+         r"|import _strptime|from array .*|from operator .*|from test\.support.*|from test import support)$", ""),
+        (r"(?ms)^try:\n    import _\w+\n.*?(?=^[^ \ne])", ""),
+        (r"(?ms)^pickle_loads = .*?(?=^EPOCH_NAIVE)", ""),
+        # (an f-string's literal NUL is lost on the C++ path: the same str written as a sum)
+        (r"f'\\0\{s1\}\\0\{s2\}'", r"'\\0' + s1 + '\\0' + s2"),
+        (r"f'\{s1\}\\0\{s2\}\\0'", r"s1 + '\\0' + s2 + '\\0'"),
+        # (the tests of zone files, of the C API and of the extension module)
+        (r"(?ms)^def pairs\(iterable\):.*?(?=^def load_tests)", ""),
+        (r"(?ms)^def load_tests.*?(?=^if __name__)", ""),
+        # (the US and European zones written as tzinfo subclasses, made at the module's top: a
+        # program with one does not compile, datetime's __eq__ calling its utcoffset())
+        (r"(?ms)^def first_sunday_on_or_after\(dt\):.*?(?=^class Oddballs)", ""),
+        (r"(?ms)^class tzinfo2\(tzinfo\):.*?(?=^class TestLocalTimeDisambiguation)", ""),
+        # (one base a class: the mixins' tests of TZInfoBase are not run)
+        (r"(?m)^class HarmlessMixedComparison:$", "class HarmlessMixedComparison(unittest.TestCase):"),
+        (r"\(HarmlessMixedComparison, unittest\.TestCase\)", "(HarmlessMixedComparison)"),
+        (r"\((TestTime|TestDateTime), TZInfoBase, unittest\.TestCase\)", r"(\1)"),
+        (r"(?m)^@unittest\.skipIf\(\n?(.*\n)??.*\)\n", ""),
+        # (a tzinfo's methods as the typed base declares them: an override keeps its signature)
+        (r"def (utcoffset|dst)\(self, (\w+)\):", r"def \1(self, \2: datetime | None, /) -> timedelta | None:"),
+        (r"def tzname\(self, (\w+)\):", r"def tzname(self, \1: datetime | None, /) -> str | None:"),
+        (r"def fromutc\(self, (\w+)\):", r"def fromutc(self, \1: datetime, /) -> datetime:"),
+    ], rewrite=flattened, not_run={
+        **dict.fromkeys((
+            "TestModule.test_constants", "TestModule.test_all", "TestModule.test_name_cleanup", "TestModule.test_divide_and_round",
+            "TestTZInfo.test_refcnt_crash_bug_22044", "TestTimeZone.test_repr", "TestTimeDelta.test_roundtrip", "TestTimeDelta.test_division",
+            "TestTimeDelta.test_remainder", "TestTimeDelta.test_divmod", "TestTimeDelta.test_issue31752", "TestDate.test_roundtrip",
+            "TestDate.test_fromtimestamp", "*.test_strftime_trailing_percent", "TestDateTime.test_roundtrip", "*.test_more_ctime",
+            "TestDateTime.test_fromtimestamp", "*.test_utcfromtimestamp", "TestSubclassDateTime.test_fromtimestamp", "TestTime.test_roundtrip",
+            "TestTimeTZ.test_roundtrip", "TestDateTimeTZ.test_tz_aware_arithmetic", "TestDateTimeTZ.test_roundtrip",
+            "TestDateTimeTZ.test_fromtimestamp", "Oddballs.test_check_arg_types", "TestLocalTimeDisambiguation.test_fromtimestamp_lord_howe",
+            "TestLocalTimeDisambiguation.test_timestamp_lord_howe",
+        ), "needs a module, a built-in or a base class Snakehead does not have"),
+        **dict.fromkeys((
+            "TestTZInfo.test_subclass_must_override", "TestTimeDelta.test_harmless_mixed_comparison", "TestDate.test_harmless_mixed_comparison",
+            "TestDateTime.test_microsecond_rounding", "*.test_utcfromtimestamp_limits", "*.test_insane_utcfromtimestamp",
+            "*.test_negative_float_utcfromtimestamp", "*.test_utcnow", "TestDateTime.test_harmless_mixed_comparison",
+            "TestSubclassDateTime.test_microsecond_rounding", "TestSubclassDateTime.test_harmless_mixed_comparison",
+            "TestTime.test_harmless_mixed_comparison", "TestTimeTZ.test_harmless_mixed_comparison", "TestDateTimeTZ.test_tzinfo_now",
+            "TestDateTimeTZ.test_tzinfo_fromtimestamp", "TestDateTimeTZ.test_tzinfo_utcnow", "TestDateTimeTZ.test_tzinfo_utcfromtimestamp",
+            "TestDateTimeTZ.test_microsecond_rounding", "TestDateTimeTZ.test_harmless_mixed_comparison", "Oddballs.test_extra_attributes",
+        ), "needs a part of unittest or test.support the tests' own does not have"),
+        **dict.fromkeys((
+            "TestTZInfo.test_normal", "*.test_isoformat", "*.test_mixed_compare", "*.test_extract", "*.test_combine",
+            "TestTimeTZ.test_hash_edge_cases", "TestTimeTZ.test_more_bool", "TestDateTimeTZ.test_even_more_compare",
+            "TestDateTimeTZ.test_extreme_hashes", "TestDateTimeTZ.test_zones", "TestDateTimeTZ.test_tzinfo_isoformat",
+            "TestDateTimeTZ.test_more_astimezone",
+        ), "a tzinfo subclass of dynamic code: datetime's __eq__ and __repr__ call it, which may raise"),
+        **dict.fromkeys((
+            "TestTZInfo.test_pickling_base", "TestTZInfo.test_pickling_subclass", "TestTimeZone.test_pickle", "*.test_pickling",
+            "*.test_isocalendar_pickling", "*.test_compat_unpickle", "*.test_pickling_subclass_date", "*.test_more_pickling",
+            "*.test_pickling_subclass_datetime", "*.test_pickling_subclass_time", "TestLocalTimeDisambiguation.test_pickle_fold",
+        ), "uses the pickle protocol"),
+        **dict.fromkeys((
+            "TestTZInfo.test_issue23600", "TestTimeZone.test_cannot_subclass", "TestTimeDelta.test_issue31293", "TestDate.test_subclass_date",
+            "*.test_subclass_alternate_constructors", "*.test_strftime_with_bad_tzname_replace", "TestDateTime.test_subclass_datetime",
+            "*.test_subclass_alternate_constructors_datetime", "*.test_subclass_now", "TestDateTime.test_subclass_date",
+            "TestSubclassDateTime.test_subclass_datetime", "TestSubclassDateTime.test_subclass_date", "*.test_subclass_time", "TestTimeTZ.test_zones",
+            "TestTimeTZ.test_subclass_timetz", "TestDateTimeTZ.test_subclass_datetimetz", "TestDateTimeTZ.test_subclass_datetime",
+            "TestDateTimeTZ.test_subclass_date",
+        ), "defines a class in the method that reads its locals"),
+        **dict.fromkeys((
+            "TestTimeZone.test_class_members", "*.test_utcoffset", "TestTimeZone.test_tzname", "TestTimeZone.test_comparison",
+            "HarmlessMixedComparison.test_harmless_mixed_comparison", "HarmlessMixedComparison.test_harmful_mixed_comparison", "*.test_format",
+            "*.test_subclass_replace", "*.test_fromisoformat_subclass", "TestDateTime.test_fromisoformat_timezone",
+            "TestSubclassDateTime.test_fromisoformat_timezone", "TestDateTimeTZ.test_fromisoformat_timezone",
+            "TestLocalTimeDisambiguation.test_vilnius_1941_fromutc", "TestLocalTimeDisambiguation.test_vilnius_1941_toutc",
+            "TestLocalTimeDisambiguation.test_replace", "TestLocalTimeDisambiguation.test_dst", "TestLocalTimeDisambiguation.test_fromutc",
+            "TestLocalTimeDisambiguation.test_mixed_compare_regular", "TestLocalTimeDisambiguation.test_mixed_compare_fold",
+            "TestLocalTimeDisambiguation.test_mixed_compare_gap", "TestLocalTimeDisambiguation.test_hash_aware",
+        ), "a form of the test's own code Snakehead does not take"),
+        **dict.fromkeys((
+            "TestTimeZone.test_constructor", "TestTimeZone.test_fromutc", "*.test_fromtimestamp_with_none_arg", "*.test_today", "*.test_astimezone",
+            "TestDateTimeTZ.test_aware_subtract", "TestLocalTimeDisambiguation.test_constructors",
+        ), "a call that is an error when compiling (a wrong type on purpose, or an argument left out here)"),
+        **dict.fromkeys((
+            "TestTimeZone.test_copy", "TestTimeZone.test_deepcopy", "TestDate.test_replace", "TestDateTime.test_replace",
+            "*.test_subclass_replace_fold", "TestSubclassDateTime.test_replace", "TestTime.test_replace", "TestTimeTZ.test_replace",
+            "TestDateTimeTZ.test_replace",
+        ), "needs copy of an object"),
+        **dict.fromkeys((
+            "*.test_computations", "TestDateOnly.test_delta_non_days_ignored", "*.test_extreme_ordinals", "TestDate.test_overflow",
+            "TestDate.test_extreme_timedelta", "*.test_fromtimestamp_limits", "TestDateTime.test_overflow", "TestSubclassDateTime.test_overflow",
+            "TestDateTimeTZ.test_overflow", "Oddballs.test_date_datetime_comparison",
+        ), "d - delta, or a date and a datetime mixed: methods cannot be overloaded yet, and datetime is no date"),
+        **dict.fromkeys((
+            "TestTimeDelta.test_disallowed_computations", "TestTimeDelta.test_disallowed_special", "TestTimeDelta.test_overflow",
+            "TestTimeDelta.test_microsecond_rounding", "*.test_isoformat_timezone", "TestTimeTZ.test_fromisoformat_timezone",
+        ), "an operator of one type only, and no reflected operators"),
+        **dict.fromkeys((
+            "TestTimeDelta.test_subclass_date", "TestTimeDelta.test_subclass_datetime",
+        ), "a date and a timedelta give a date, not the subclass"),
+        **dict.fromkeys((
+            "*.test_strptime", "*.test_strptime_single_digit", "*.test_strptime_leap_year", "*.test_valuerror_messages",
+            "*.test_fromisoformat_fails_datetime_valueerror", "*.test_fromisoformat_fails_surrogate", "*.test_strptime_tz", "*.test_strptime_errors",
+        ), "needs strptime() or re"),
+        **dict.fromkeys((
+            "*.test_isocalendar", "*.test_iso_long_years", "*.test_fromisocalendar",
+        ), "IsoCalendarDate is a NamedTuple, which dynamic code does not read as a tuple"),
+        **dict.fromkeys((
+            "*.test_timetuple", "*.test_more_timetuple", "TestDateTimeTZ.test_tzinfo_timetuple", "TestDateTimeTZ.test_utctimetuple",
+        ), "needs timetuple() (there is no struct_time)"),
+        **dict.fromkeys((
+            "*.test_backdoor_resistance", "*.test_fromisoformat_fails_typeerror",
+        ), "a bytes cannot be an Any yet"),
+        **dict.fromkeys((
+            "*.test_timestamp_naive", "TestDateTimeTZ.test_astimezone_default_eastern", "TestLocalTimeDisambiguation.test_fromtimestamp",
+            "TestLocalTimeDisambiguation.test_timestamp",
+        ), "fails under CPython too: the cut takes out what it needs (run_with_tz, an import)"),
+        **dict.fromkeys((
+            "TestDateTime.test_extreme_timedelta", "TestSubclassDateTime.test_extreme_timedelta", "TestDateTimeTZ.test_extreme_timedelta",
+        ), "dynamic code gives an int | float parameter a float: an int past 2**53 is rounded"),
+    }),
     "pprint": Suite(["test_pprint.py"], changes=[
         (r"\bio\.StringIO\b", "unittest.StringIO"), (r"(?m)^ +self.*\beval\(.*$", ""), (r"(?m)^    @cpython_only$", ""),
         (r" 2j, | -6\.-6\.j,|b\"def\",|bytearray\(b\"ghi\"\), | \.\.\.,", " "), (r"int, pprint, pprint\.isrecursive", "int, pprint.isrecursive"),
@@ -210,6 +377,8 @@ def test_source(lib: Path | None, suite: Suite, name: str) -> str:
     text = re.sub(r"\\N\{([A-Z0-9 -]+)\}", lambda m: f"\\U{ord(unicodedata.lookup(m[1])):08x}", text)
     for pattern, new in suite.changes:
         text = re.sub(pattern, new, text)
+    if suite.rewrite is not None:
+        text = suite.rewrite(text)
     return hoisted(text)
 
 
@@ -250,10 +419,11 @@ def hoisted(text: str) -> str:
 
 
 def kept_import(node: ast.stmt, module: str) -> bool:
+    dropped = DROPPED - {module}   # (the module under test stays, though others' tests drop it)
     if isinstance(node, ast.Import):
-        return all(a.name.split(".")[0] not in DROPPED for a in node.names)
+        return all(a.name.split(".")[0] not in dropped for a in node.names)
     if isinstance(node, ast.ImportFrom):
-        return (node.module or "").split(".")[0] not in DROPPED
+        return (node.module or "").split(".")[0] not in dropped
     return True
 
 

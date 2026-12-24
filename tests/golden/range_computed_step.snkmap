@@ -1,0 +1,81 @@
+snakehead-sourcemap 1
+file range_computed_step.cppm range_computed_step.py
+38 25 def gen(n: int, k: int) -> Iterator[int]:
+77 33 def say(n: int) -> int:
+file range_computed_step.impl.cpp range_computed_step.py
+36 26 for i in range(0, n, k):
+79 27 yield i
+88 28 k = 100
+89 29 n = 0
+c 25 95 25 gen
+145 10 def up(a: int, b: int, k: int) -> list[int]:
+150 11 out: list[int] = []
+151 12 for i in range(a, b, k):
+222 13 if i == 6:
+223 14 continue
+225 15 out.append(i)
+226 16 if len(out) > 5:
+227 17 break
+234 12 for i in range(a, b, k):
+237 13 if i == 6:
+238 14 continue
+240 15 out.append(i)
+241 16 if len(out) > 5:
+242 17 break
+246 18 return out
+f 146 247 10 up
+250 21 def down(a: int, b: int, k: int) -> list[int]:
+255 22 return [i for i in reversed(range(a, b, k))]
+f 251 335 21 down
+337 33 def say(n: int) -> int:
+342 34 print("say", n)
+343 35 return n
+f 338 344 33 say
+349 32 def order() -> None:
+354 33 def say(n: int) -> int:
+361 37 for i in range(say(0), say(9), say(4)):
+427 38 print(i)
+433 37 for i in range(say(0), say(9), say(4)):
+441 38 print(i)
+f 350 445 32 order
+448 6 SIZE = 4
+454 7 size = 3
+455 41 for i in range(0, 20, SIZE * 2):
+526 42 print(i)
+532 41 for i in range(0, 20, SIZE * 2):
+541 42 print(i)
+545 43 for a, b, k in [
+594 54 up(a, b, k),
+599 55 down(a, b, k),
+604 56 [i * i for i in range(a, b, k)],
+673 57 sum(i for i in range(a, b, k)),
+741 53 print(
+742 54 up(a, b, k),
+743 55 down(a, b, k),
+753 59 print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
+959 60 order()
+961 61 big = 2**70
+966 62 for i in range(big, big * 3, big):
+1019 63 print(i)
+1025 62 for i in range(big, big * 3, big):
+1034 63 print(i)
+1038 64 for x in range(0, 100, big):
+1092 65 x += 1
+1094 66 print(x)
+1100 64 for x in range(0, 100, big):
+1109 65 x += 1
+1111 66 print(x)
+1115 67 try:
+1118 68 up(1, 2, 0)
+l 1116 1120
+1122 70 print(e)
+l 1121 1124
+1125 67 try:
+1126 71 print("a", 1, flush=True)
+1130 72 print("b", end="", flush=False)
+1132 73 print("c", sep="-", flush=None is None)
+1139 74 verbose = SIZE > 3
+1140 75 print("d", file=sys.stderr, flush=verbose)
+1147 76 print("e", flush=len([1]) == 1)
+f 449 1154 1 <module>
+1157 6 SIZE = 4

@@ -20,8 +20,12 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
+#include "snakehead/trace.hpp"
+#endif
 #include "snakehead/bigint.hpp"
 #endif
+#include "float_text.hpp"
 
 namespace snakehead {
 
@@ -66,8 +70,7 @@ std::string to_text(double v)
         return std::signbit(v) ? "-0.0" : "0.0";
 
     char buf[64];
-    auto r = std::to_chars(buf, buf + sizeof buf, v, std::chars_format::scientific);
-    std::string s(buf, r.ptr);   // "-d.ddde+XX"
+    std::string s(buf, detail::shortest_scientific(buf, buf + sizeof buf, v));   // "-d.ddde+XX"
     std::string sign;
     if (s[0] == '-') {
         sign = "-";
@@ -104,9 +107,12 @@ std::string fixed(double v, int digits)
 {
     if (std::isnan(v))   // CPython never writes a sign for a nan, whatever its sign bit
         return "nan";
-    char buf[512];
-    auto r = std::to_chars(buf, buf + sizeof buf, v, std::chars_format::fixed, digits);
-    return std::string(buf, r.ptr);
+    if (std::isinf(v))
+        return v < 0 ? "-inf" : "inf";
+    std::string buf(static_cast<std::size_t>(digits < 0 ? 6 : digits) + 400, '\0');
+    buf.resize(static_cast<std::size_t>(
+        detail::float_chars(buf.data(), buf.data() + buf.size(), v, std::chars_format::fixed, digits < 0 ? 6 : digits) - buf.data()));
+    return buf;
 }
 
 #if defined(__EMSCRIPTEN__)
@@ -227,6 +233,9 @@ void print_piece(std::FILE* stream, std::string& text, const std::string& piece)
 
 void write_line(std::FILE* stream, const std::string& line)
 {
+#if defined(SNAKEHEAD_HOST_TRACE)
+    host_trace::host_line(stream, line);
+#endif
     LineSink sink = nullptr;
     void* data = nullptr;
     {
@@ -252,6 +261,15 @@ void write_line(std::FILE* stream, const std::string& line)
     const std::string whole = pending + line;
     pending.clear();
     sink(stream, whole, data);
+}
+
+void flush_output(bool err)
+{
+#if !defined(__EMSCRIPTEN__)
+    std::fflush(err ? stderr : stdout);
+#else
+    (void)err;   // (written as it is printed)
+#endif
 }
 
 void write_text(std::FILE* stream, const std::string& text)

@@ -2,11 +2,14 @@
 // Snakehead runtime, bytes and bytearray: construction, the methods' work over the bytes,
 // the codecs (UTF-8, ASCII, Latin-1) with CPython's errors, repr() and hash().
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <mutex>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 #endif
 
@@ -23,6 +26,34 @@ const Descriptor BytesObject::descriptor{"bytes", nullptr, &BytesObject::gc_type
 const GcType ByteArrayObject::gc_type = heap_type<ByteArrayObject>();
 const Descriptor ByteArrayObject::descriptor{"bytearray", nullptr, &ByteArrayObject::gc_type, "builtins",
                                              type_id("builtins", "bytearray"), Kind::Class, 0, object_offset_of<ByteArrayObject>};
+
+namespace detail {
+namespace {
+// How often each lent bytearray is lent, by its address: a cdata that ends does not read the
+// bytearray, which the same collection may free. An object in it stays where it is (ffi.hpp, Lent).
+std::mutex lent_lock;
+std::unordered_map<const void*, int> lent_count;
+}  // namespace
+
+void lend(ByteArrayObject* b, int change)
+{
+    std::lock_guard<std::mutex> hold(lent_lock);
+    if ((lent_count[b] += change) <= 0)
+        lent_count.erase(b);
+    if (change > 0)
+        b->lent = true;
+}
+
+void check_lent(ByteArrayObject* b)
+{
+    {
+        std::lock_guard<std::mutex> hold(lent_lock);
+        b->lent = lent_count.count(b) != 0;
+    }
+    if (b->lent)
+        fault(FaultKind::BufferError, "Existing exports of data: object cannot be re-sized");
+}
+}  // namespace detail
 
 namespace {
 
@@ -1031,5 +1062,37 @@ std::int64_t detail::hash_binary(const bytes& b)
 Int hash_bytes(const bytes& b) { return detail::hash_binary(b); }
 
 std::uint64_t hash_key(const bytes& b) { return static_cast<std::uint64_t>(detail::hash_binary(b)); }
+
+bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
+{
+    if (length > Int(INT64_MAX) || length < Int(INT64_MIN))
+        return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C ssize_t"), bytes();
+    const bool little = byteorder == "little";
+    if (!little && byteorder != "big")
+        return raise_kind(FaultKind::ValueError, "byteorder must be either 'little' or 'big'"), bytes();
+    if (length < Int(0))
+        return raise_kind(FaultKind::ValueError, "length argument must be non-negative"), bytes();
+    const bool negative = n < Int(0);
+    if (negative && !is_signed)
+        return raise_kind(FaultKind::OverflowError, "can't convert negative int to unsigned"), bytes();
+    // the bits of the value itself, and a signed one's sign (0 and b'' go together)
+    const std::int64_t bits = int_bit_length(negative ? n + Int(1) : n).value();
+    const std::int64_t needed = bits + (is_signed && n != Int(0) ? 1 : 0);
+    if (length < Int((needed + 7) / 8))
+        return raise_kind(FaultKind::OverflowError, "int too big to convert"), bytes();
+    if (request_bytes(1, static_cast<std::uint64_t>(length.value())) > detail::max_own_bytes)
+        return raise_kind(FaultKind::MemoryError, ""), bytes();
+    // little-endian, 7 bytes at a time (a part fits 64 bits), then the sign's
+    std::string out(static_cast<std::size_t>(length.value()), negative ? '\xff' : '\0');
+    const auto size = static_cast<std::int64_t>(out.size());
+    for (std::int64_t at = 0; at * 8 < needed; at += 7) {
+        std::int64_t part = (rshift(n, Int(at * 8)) & Int((std::int64_t{1} << 56) - 1)).value();
+        for (std::int64_t k = at; k < size && k < at + 7; ++k, part >>= 8)
+            out[static_cast<std::size_t>(k)] = static_cast<char>(part & 0xff);
+    }
+    if (!little)
+        std::reverse(out.begin(), out.end());
+    return bytes(std::string_view(out));
+}
 
 }  // namespace snakehead

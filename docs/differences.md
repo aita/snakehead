@@ -41,6 +41,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
+- `next(... for k in d, default)` where evaluating the default changes the size of `d`: the loop begins
+  after the default, so it walks the changed dict, where CPython raises RuntimeError ("dictionary
+  changed size during iteration").
+- `any()` and `all()` of a generator expression whose element is an `and`, an `or` or a comparison: they call the
+  `__bool__` of the element's value outside the generator, and a StopIteration from that call goes on
+  as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
 - `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits) prints nothing; CPython
   has written `a ` by then.
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
@@ -81,6 +87,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   a subclass's `__init__` has another type for is a TypeError before the object is made, and the
   result of a base's `-> Self` method that is no object of the receiver's class is one at the call.
   CPython goes on in both, and fails where the value is used, if it does.
+- An assignment does not narrow a variable that functions share (a module variable that one rebinds
+  with `global`, a local that one assigns with `nonlocal`): after `cur = Node(1)` of a `cur: Node | None`,
+  mypy takes `cur` as a Node and Snakehead still as the optional
+  (`tests/rejects/narrowed_by_assignment_shared.py`). Test it (`if cur is not None:`) or use a local.
+  A local that no function shares is narrowed as in mypy (SPEC.md 4.3).
 - A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
@@ -126,6 +137,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   nan inside a tuple argument is the `ValueError` it is as any dict's key; an argument's own
   `__hash__` may run twice for one call. Its calls are checked against the function's parameters,
   which mypy does not do.
+
+- **`print()` takes the text of every argument before it writes any**; CPython writes each one before
+  it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints, or
+  raises: then the arguments before it are not written.
 
 ### The REPL
 
@@ -262,19 +277,23 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   keys.
 - str: `str.format()` and `%` of a template that is not a literal.
 - Generator expressions other than as the one argument of `sum`, `min`, `max`, `any`, `all`,
-  `sorted`, `list`, `set` or `str.join` (for example `for x in (... for ...)` or one assigned to a
+  `sorted`, `list`, `set` or `str.join`, or as the first one of `next` (for example `for x in (... for ...)` or one assigned to a
   variable), and `min`/`max` of a generator expression with `key=`: these are nested generators
   (with "generators nested in functions" under Generators).
 - Modules beyond the supported part:
   - Waiting on later steps:
     - `from m import *` of a cycle's member while it is still initialising: rejected when compiling (`Build.check_cycle_reads`); other reads of a partly initialised module are checked at run time (PR 4c), cycles compile as one C++ unit (4b), and `snakehead check` accepts them (4a);
     - assigning or deleting another module's name (`m.X = v`, `m.X += 1`, `del m.X`): rejected when compiling, the error naming the form (`Front.no_module_store`); a store into what it holds (`m.X.f = v`, `m.X[i] = v`) is supported;
-    - a module variable read where a `def` or `class` statement runs (a parameter's default, a field's default): rejected when compiling (CPython reads it when the statement runs); a `Final` constant works;
+    - a module variable read in a field's default, where the `class` statement runs: rejected when compiling (CPython reads it then); a `Final` constant works;
     - `from m import x` inside a function, of a variable a function of `m` rebinds: it reads `m`'s variable, not a copy taken at the import;
   - Rejected:
     - a module as a value (only `m.name`);
     - another module's private names;
-    - an import inside a compound statement or a class body;
+    - an import inside a compound statement or a class body, but `try: import m` with an
+      `except ImportError` at a module's top: whether m is there is decided when compiling
+      (`Front.decided_imports`), and m's own ImportError while it runs is not caught. One
+      that is not there takes the except clause, with a warning (CPython may have it installed);
+      a module CPython has and Snakehead does not is an error there too, not a missing one;
     - `from m import *` inside a function (Python rejects it too).
   - Checking only the modules an edit
   concerns: the C++ build is incremental, but the front end checks the whole program on any

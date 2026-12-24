@@ -213,6 +213,8 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   ```
 
 - On a Raspberry Pi Pico: [runtime/mcu/boards/pico/README.md](../runtime/mcu/boards/pico/README.md).
+- On a Game Boy Advance or a PlayStation, in an emulator (an experiment):
+  [design/consoles.md](design/consoles.md).
 - `python tests/vm_test.py` compares the VM with CPython (tests/vm/cases), replays a REPL
   transcript, and types sessions at the REPL and at CPython's prompt (tests/vm/repl_sessions.txt).
   `--device CMD` runs the transcript and the sessions against another device.

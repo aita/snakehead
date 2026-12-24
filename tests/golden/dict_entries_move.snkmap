@@ -1,0 +1,58 @@
+snakehead-sourcemap 1
+file dict_entries_move.cppm dict_entries_move.py
+file dict_entries_move.impl.cpp dict_entries_move.py
+22 5 def churn(d: dict[int, int], n: int) -> None:
+27 6 seen: list[int] = []
+33 7 try:
+36 8 for k in d:
+40 9 seen.append(k)
+41 10 if len(seen) > 40:
+42 11 break
+44 12 del d[k]
+47 13 d[k + n] = k
+l 34 49
+51 15 print(e)
+l 50 53
+55 7 try:
+56 16 print(seen, d)
+f 23 62 5 churn
+65 19 def again(d: dict[str, int], times: int) -> None:
+70 20 n = 0
+76 21 try:
+79 22 for k, v in d.items():
+88 23 n += 1
+89 24 print(n, k, v)
+90 25 if n > 12:
+91 26 break
+95 27 for _ in range(times):
+119 28 d[k] = d.pop(k) + 1
+126 27 for _ in range(times):
+131 28 d[k] = d.pop(k) + 1
+l 77 139
+141 30 print(n, e)
+l 140 143
+145 21 try:
+146 31 print(d)
+f 66 149 19 again
+152 34 for size in [1, 2, 4, 5, 6, 10, 11]:
+172 35 churn({i: i for i in range(size)}, 100)
+221 36 churn({1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 1: 6}, 10)
+226 37 churn({1: 1, 2: 2, 3: 3, 4: 4, 5: 5}, 10)
+229 38 for times in range(1, 7):
+237 39 again({"a": 1, "b": 2}, times)
+241 40 again({"a": 1, "b": 2, "c": 3, "a": 4, "b": 5, "d": 6}, times)
+247 41 base = {i: i for i in range(7)}
+255 42 churn(base.copy(), 50)
+258 43 churn(base | {3: 1, 9: 2}, 50)
+263 44 churn({**base, 8: 1}, 50)
+274 45 for i in range(3):
+278 46 del base[i]
+281 47 churn(base.copy(), 50)
+284 48 one = {1: 1}
+286 49 for _ in range(9):
+294 50 for k in one:
+304 51 a, b = one.popitem()
+310 52 one[a] = b
+316 53 print(one)
+f 153 318 1 <module>
+321 34 for size in [1, 2, 4, 5, 6, 10, 11]:

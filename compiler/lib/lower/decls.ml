@@ -160,7 +160,7 @@ let () = Lexpr.lower_default := (fun d -> let _, e = lexpr (const_fctx ()) top_s
 let default_text (p : param) =
   match p.pdefault with
   | None -> ""
-  | Some { e = Local _; _ } -> ""   (* a nested function's, computed when its def ran: each call passes it *)
+  | Some { e = Local _; _ } -> ""   (* computed when its def ran (Def_defaults, or a nested function's): each call passes it *)
   | Some d ->
     let _, e = lexpr (const_fctx ()) top_sx d in
     " = " ^ Cppgen.Emit.expr e
@@ -175,8 +175,17 @@ let param_decl ?(q = "") ?(by_value = []) ?(defaults = true) (p : param) =
    too (a keyword-only one with a default may follow *args, which has none). *)
 let param_decls ?(q = "") ?(by_value = []) ?(defaults = true) (ps : param list) =
   let arr = Array.of_list ps in
-  let trailing i = let r = ref true in Array.iteri (fun j (p : param) -> if j >= i && p.pdefault = None then r := false) arr; !r in
+  let trailing i = let r = ref true in Array.iteri (fun j (p : param) -> if j >= i && (match p.pdefault with None | Some { e = Local _; _ } -> true | _ -> false) then r := false) arr; !r in
   List.mapi (fun i p -> param_decl ~q ~by_value ~defaults:(defaults && trailing i) p) ps
+
+(* snakehead-formal build: a function's or method's entry noting a call from host code (runtime trace.hpp),
+   its name as `snakehead-formal interp` finds it (module:function, module:Class.method) *)
+let trace_entry name (self : string option) (ps : param list) =
+  if not !Lctx.host_trace then []
+  else
+    let args = (match self with Some s -> [ C.Id s ] | None -> [])
+               @ List.map (fun (p : param) -> C.Id (if p.pvar.boxed then "nullptr" else p.pvar.cname_)) ps in
+    [ C.s (C.Decl ("snakehead::host_trace::Entry", "snk_trace_", C.Brace (C.Id (c_string name) :: args))) ]
 
 (* -- frames (COMPILER.md "Exceptions", question 7) ------------------------------------- *)
 
@@ -307,6 +316,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_hidden f.name in
   let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
+  let body = trace_entry (m.mod_name ^ ":" ^ f.name) None f.fsig.params @ body in
   C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
             name = func_decl_cpp f; params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params;
             qual = ""; inits = [];
@@ -746,6 +756,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     if Shadow.enabled () && Semantic.Effects.meth_steps me && (runtime_called me || is_exit || me.mname = "__enter__")
     then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
   let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
+  let body = trace_entry (m.mod_name ^ ":" ^ c.cname ^ "." ^ me.mname) (Some (if c.value then "nullptr" else "this")) (if is_exit then [] else me.msig.params) @ body in
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = method_qual c me; inits = []; body;
              fsrc = Some (def_id m me.mloc);
@@ -1283,6 +1294,11 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
           let last = match String.rindex_opt q ':' with Some k -> String.sub q (k + 1) (String.length q - k - 1) | None -> q in
           [ C.MText (Printf.sprintf "using %s::%s;   // the host class's constructors (its __init__)" q last) ]
         | _ -> [])
+    (* the host class it derives from: the runtime asks that one, by its own names, for eq() and
+       hash() (snakehead::detail::host_of), not a method of the script's that has such a name *)
+    @ (match c.base with
+        | Some { chost = Some q; cbuiltin = false; _ } -> [ C.MText (Printf.sprintf "using snk_host_ = %s;" q) ]
+        | _ -> [])
     @ (match ctor with Some k -> [ C.MBlank; C.MFunc k ] | None -> [])
     @ reflects_marker c
     @ List.map generated_method
@@ -1798,7 +1814,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   (* the names of a dynamic module's classes (Dyn_tables), after everything they reach *)
   let pieces =
     let default_of = function
-      | None | Some { e = Local _; _ } -> None
+      | None | Some { e = Local { vglobal = None; _ }; _ } -> None
       | Some d -> (match lexpr (const_fctx ()) top_sx d with
           | [], e -> Some (Cppgen.Emit.expr e)
           | _ -> None) in   (* (statements before it) *)

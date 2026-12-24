@@ -83,6 +83,7 @@ enum class FaultKind : std::uint8_t {
     UnicodeDecodeError,  // bytes.decode() of bytes the codec rejects
     UnicodeEncodeError,  // str.encode() of a character the codec cannot take
     LookupError,    // a codec named when the program runs that is unknown, or an unknown error handler
+    BufferError,    // a bytearray resized while ffi.from_buffer() lends its bytes
     Uncaught,       // a user exception that reached a host entry (fault_name: its type)
 };
 
@@ -237,7 +238,9 @@ struct Context {
     BaseException* fault_object;
     FaultInfo fault;       // the fault being unwound
     std::uint32_t depth;   // activations under way (enter(), recursion_guard)
-    std::uint32_t depth_limit;   // default_depth_limit
+    // The lowest address the native stack may reach at a counted activation (stack_short()), set
+    // at each host entry (detail::enter_stack()); 0: not known, only the depth is tested.
+    std::uintptr_t stack_low;
     Fatal stopped;         // a fatal error stopped script code (until restart())
     std::uint64_t allocations;   // objects allocated so far (host_call compares it)
     // Host functions under way, called from script code (host_call): a fault must not unwind
@@ -292,6 +295,33 @@ inline constexpr std::uint32_t default_depth_limit = 200;
 #else
 inline constexpr std::uint32_t default_depth_limit = 1000;
 #endif
+// The limit under way, the process's as CPython's is: every thread's depth is compared with this
+// one value (sys::setrecursionlimit(), which on WebAssembly never raises it past the default).
+// Each thread counts its own depth.
+inline constinit std::atomic<std::uint32_t> depth_limit{default_depth_limit};
+
+// The limit bounds the depth, and the native stack may hold less (SPEC.md 4.3): beside the depth,
+// each place that counts it compares the stack pointer with Context::stack_low, and the runtime's
+// own recursions over nested values test it alone. The frame's address, not a local's, which
+// AddressSanitizer may keep in a stack of its own.
+SNAKEHEAD_INLINE std::uintptr_t stack_address()
+{
+#if defined(_MSC_VER) && !defined(__clang__)
+    return reinterpret_cast<std::uintptr_t>(_AddressOfReturnAddress());
+#elif defined(SNAKEHEAD_MCU) && (defined(__arm__) || defined(__mips__))
+    // The stack pointer itself: __builtin_frame_address makes the function keep a frame pointer,
+    // and Thumb-1 code reaches a local far from it by several additions each time.
+    std::uintptr_t sp;
+#if defined(__arm__)
+    __asm__ volatile("mov %0, sp" : "=r"(sp));
+#else
+    __asm__ volatile("move %0, $sp" : "=r"(sp));
+#endif
+    return sp;
+#else
+    return reinterpret_cast<std::uintptr_t>(__builtin_frame_address(0));
+#endif
+}
 
 // The runtime context of the calling thread, reached without a call: the allocator's fast path
 // and the recursion guard read it inline. One per thread (S1): script code runs on a
@@ -307,7 +337,7 @@ inline constinit thread_local Context context = {
     .fault_object = nullptr,
     .fault = {FaultKind::IndexError, nullptr, 0, nullptr, false, false, FaultKind::IndexError, nullptr},
     .depth = 0,
-    .depth_limit = default_depth_limit,
+    .stack_low = 0,
     .stopped = Fatal::none,
     .allocations = 0,
     .host_calls = 0,
@@ -324,6 +354,36 @@ inline constinit thread_local Context context = {
     .rooted_depth = ~std::uint32_t{0},
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
+
+// Whether the native stack is nearly used up. On WebAssembly the stack that runs out is the
+// JavaScript engine's, which cannot be read: the depth is the guard there.
+SNAKEHEAD_INLINE bool stack_short(const Context& c)
+{
+#if defined(__EMSCRIPTEN__)
+    (void)c;
+    return false;
+#else
+    return stack_address() < c.stack_low;
+#endif
+}
+// Whether the activation just counted is one too many: past the limit, or past the stack.
+SNAKEHEAD_INLINE bool too_deep(const Context& c)
+{
+    return (c.depth > depth_limit.load(std::memory_order_relaxed)) | stack_short(c);
+}
+
+namespace detail {
+// At a host entry: stack_low from the bounds of the stack the thread runs on, found once for
+// each thread; 0 where they are not known, or are not of the stack in use (a host's own, of a
+// coroutine: set_stack()). Returns what it was, for the entry's end.
+std::uintptr_t enter_stack();
+}  // namespace detail
+
+// For a host that runs script code on a stack it made (a fiber's): the calling thread's stack is
+// now the `size` bytes from `low` up. Called after each switch, before script code runs on the
+// new stack; low null: the thread's own again. Without it such a stack is guarded by the depth
+// alone. (C: snakehead_set_stack.)
+void set_stack(void* low, std::size_t size);
 
 inline void push_recovery(Recovery* r)
 {
@@ -523,14 +583,16 @@ struct HolderFrame {
 #endif
 
 // The compiler declares one at the entry of each function on a recursive cycle
-// (`snakehead::recursion_guard depth;`): past ctx().depth_limit nested calls it
+// (`snakehead::recursion_guard depth;`): past depth_limit nested calls, or
+// where the native stack is nearly used up, it
 // faults with RecursionError. A fault does not run the destructor; the recovery
 // point it lands on puts the depth back instead.
 class recursion_guard {
 public:
     SNAKEHEAD_INLINE recursion_guard() : c_(ctx())
     {
-        if (++c_.depth > c_.depth_limit) [[unlikely]]
+        ++c_.depth;
+        if (too_deep(c_)) [[unlikely]]
             fault_recursion();
     }
     SNAKEHEAD_INLINE ~recursion_guard() { --c_.depth; }
@@ -574,7 +636,7 @@ private:
 // in the same counter as recursion_guard (which the compiler still writes on call-graph cycles
 // until C1 writes these instead):
 //
-//     if (!snakehead::enter()) [[unlikely]]   // ++depth > depth_limit: depth is put back and
+//     if (!snakehead::enter()) [[unlikely]]   // ++depth, too_deep(): depth is put back and
 //         return {};                         // RecursionError is pending; the caller's test adds
 //     snakehead::activation depth_;          // its line. The destructor is --depth.
 //
@@ -603,7 +665,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_recursion();   // (exceptions.hpp)
 {
     Context& c = ctx();
     expect_clear("at a function's entry");
-    if (++c.depth > c.depth_limit) [[unlikely]] {
+    ++c.depth;
+    if (too_deep(c)) [[unlikely]] {
         --c.depth;
         raise_recursion();
         return false;
@@ -672,7 +735,8 @@ SNAKEHEAD_INLINE void onward_unless_closing()
 [[nodiscard]] SNAKEHEAD_INLINE bool resume()
 {
     Context& c = ctx();
-    if (++c.depth > c.depth_limit) [[unlikely]] {
+    ++c.depth;
+    if (too_deep(c)) [[unlikely]] {
         --c.depth;
         raise_recursion();
         return false;
@@ -1371,6 +1435,7 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
     const std::uint32_t outer = ctx().fault.pending ? save_outer(false) : 0;
     const std::uint32_t host = save_host();
     const std::uint32_t rooted = ctx().rooted_depth;   // (as outer and host)
+    const std::uintptr_t stack = enter_stack();
     ctx().fault_object = nullptr;
     Outcome out;
     switch (setjmp(r.jump)) {
@@ -1396,6 +1461,7 @@ SNAKEHEAD_NOINLINE Outcome enter_as(RecoveryRole role, F& f)
     }
     restore_host(host);
     ctx().rooted_depth = rooted;
+    ctx().stack_low = stack;
     if (outer != 0) [[unlikely]]
         restore_outer(outer);
     return out;
@@ -1428,12 +1494,14 @@ SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
         return ctx().stopped;
     const std::uint32_t outer = ctx().fault.pending ? detail::save_outer(false) : 0;   // (as enter_as)
     const std::uint32_t host = detail::save_host();
+    const std::uintptr_t stack = detail::enter_stack();
     ctx().fault_object = nullptr;
     switch (setjmp(r.jump)) {
     case 0:
         break;
     case 2: {
         const Fatal kind = ctx().stopped;
+        ctx().stack_low = stack;
         detail::restore_host(host);
         if (outer != 0) [[unlikely]]
             detail::restore_outer(outer);
@@ -1455,6 +1523,7 @@ SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
     }
     snakehead::gc::set_unrooted_frames(r.script_depth);
     pop_recovery(&r);
+    ctx().stack_low = stack;
     detail::restore_host(host);
     if (outer != 0) [[unlikely]]
         detail::restore_outer(outer);

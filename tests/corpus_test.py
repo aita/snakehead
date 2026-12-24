@@ -135,6 +135,13 @@ PROGRAMS = [
     ("points", "tests/hosts/attrs/points.py", "tests/hosts/attrs/points.py", []),
     ("optionals", "tests/hosts/attrs/optionals.py", "tests/hosts/attrs/optionals.py", []),
     ("meter", "tests/vm/hosts/gauge/meter.py", "tests/vm/hosts/gauge/meter.py", []),
+    # host classes as containers: len(), indexes, loops, `in` (tests/hosts/pads)
+    ("players", "tests/hosts/pads/players.py", "tests/hosts/pads/players.py", []),
+    # host classes with operators: + - * -v, ==, keys, unpacking (tests/hosts/vectors)
+    ("motion", "tests/hosts/vectors/motion.py", "tests/hosts/vectors/motion.py", []),
+    ("cells", "tests/hosts/vectors/cells.py", "tests/hosts/vectors/cells.py", []),
+    # host functions with *args, keyword-only and `T | list[T]` parameters (tests/hosts/controls)
+    ("presses", "tests/hosts/controls/presses.py", "tests/hosts/controls/presses.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
     ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
@@ -172,6 +179,7 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 # package (python -m arcade), and two modules against a host API (snakehead.build)
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
+    ("genexpat", "tests/modules/genexpat/genexpat.py", "tests/modules/genexpat/genexpat.py", []),
     ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
     # classes below another module's generic one, keyed by a third module's classes
@@ -254,6 +262,8 @@ PROGRAMS += [
     # `global` in functions, methods, a generator and a nested function; `from m import x` of a
     # variable m rebinds copies it at import time
     ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
+    ("tryimport", "tests/modules/tryimport/tryimport.py", "tests/modules/tryimport/tryimport.py", []),
+    ("defaults", "tests/modules/defaults/defaults.py", "tests/modules/defaults/defaults.py", []),
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
@@ -307,7 +317,7 @@ MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 # the programs against a host header that includes the runtime's C++ headers (its classes derive
 # snakehead::Object): the module form imports the runtime as a module, so the build falls back to
 # the header form, with a note, and runs them as any other
-RUNTIME_HEADER_HOSTS = {"meter", "host_values"}
+RUNTIME_HEADER_HOSTS = {"meter", "host_values", "players", "motion", "cells", "presses"}
 RUNTIME_HEADER_HOST_NOTE = "so the program is built in the header form"
 
 
@@ -532,6 +542,9 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
     "exception_text_deep": ("10 135 1\n235 225\n150 1815 1\n150 rec\n400 4815 1\n400 rec\n900 rec\n1300 rec\n",
                             "10 135 1\n235 225\n150 1815 1\n3315 3305\n400 4815 1\n8815 8805\n900 10815 1\n13215 13205\n1300 15615 1\n13215 13205\n"),
     "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),
+    # a limit past 200 changes nothing there
+    "recursion_limit_deep": ("past the default\npast what this target holds\n",
+                             "past the default\n550725 True False 1\n34603\n551775\n"),
 }
 
 
@@ -629,6 +642,7 @@ MINI_ARENA_NEEDS = {
     # or off; a large-object arena out of the same 1 MiB does not help). --gc-mini-grow runs
     # it, as it runs the others here
     "int_divide_big": 2 << 20,
+    "dynamic_equal_raises": 4 << 20,   # a tuple nested 80,000 deep
 }
 
 # (-Wno-reserved-module-identifier: a module of the program may be named _scan)

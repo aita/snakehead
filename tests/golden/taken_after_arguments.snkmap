@@ -56,13 +56,13 @@ l 686 690
 803 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
 842 52 print(max(iter(b), default=tr(18, 1)))
 876 53 print(max(bags(tr(21, 4)), default=tr(22, 1)), sum(x * y for x in bags(1) for y in bags(5)), sum((x * y for x in bags(1) for y in bags(5)), tr(23, 1)))
-990 54 try:
-994 55 print(max(bags(3), default=bad()))
-l 991 1024
-1026 57 print(e)
-l 1025 1028
-1029 54 try:
-1031 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
-f 303 1074 40 main
-1077 61 main()
-f 1078 1085 1 <module>
+992 54 try:
+996 55 print(max(bags(3), default=bad()))
+l 993 1026
+1028 57 print(e)
+l 1027 1030
+1031 54 try:
+1033 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
+f 303 1076 40 main
+1079 61 main()
+f 1080 1087 1 <module>

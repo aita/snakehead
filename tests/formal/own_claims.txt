@@ -1,0 +1,23 @@
+int ranges: 11 functions verified (2 locals with a range, 52 expressions)
+check: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified given the compiler's for opaque parts
+caller: accepted, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified given the compiler's for opaque parts
+shape: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+sizes: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, changing no object verified given the compiler's for opaque parts
+held: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+lent: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+stored: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
+halves: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified
+resized: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified
+resized_items: accepted with 3 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified
+main: outside the slice (a print of a value outside the slice)
+$init: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
+$start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+Circle.__init__: accepted, raise set verified, frame placement verified, pure verified
+Rect.__init__: accepted, raise set verified, frame placement verified, pure verified
+resized (value): accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+resized_items (value): accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+class Circle: every field set before it is read, verified
+class Rect: every field set before it is read, verified
+resized: integers given back early (1 local), verified
+resized_items: integers given back early (1 local), verified
+formal: 15 accepted (7 with opaque parts), 0 rejected, 2 outside the slice; raise sets: 4 verified, 11 given the compiler's for opaque parts; frame placements: 14 verified, 1 given the compiler's

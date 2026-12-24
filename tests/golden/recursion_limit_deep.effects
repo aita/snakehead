@@ -1,0 +1,5 @@
+total: noraise; may allocate: line 26 calls total, which makes an int that has no range (`total(a)` is a call's result of plain int), which may be a big int, which allocates (line 26)
+nested: noraise; may allocate: line 32 allocates a Sum object (its field left is a Leaf | Sum)
+count: noraise; may allocate: line 36 is a generator, whose call allocates its frame
+deep: may raise KeyError; may allocate: line 43 calls nested, which allocates a Sum object (its field left is a Leaf | Sum) (line 32)
+main: may raise ValueError, OverflowError, KeyError; may allocate: line 51 calls nested, which allocates a Sum object (its field left is a Leaf | Sum) (line 32)

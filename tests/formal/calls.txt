@@ -1,0 +1,7 @@
+int ranges: 4 functions verified (1 local with a range, 28 expressions)
+add: accepted, raise set verified, frame placement verified, pure verified
+fact: accepted, raise set verified, frame placement verified, pure verified
+find: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+shout: accepted, raise set verified, frame placement verified, changing no object verified
+main: accepted, raise set verified, frame placement verified, changing no object verified
+formal: 5 accepted (0 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 5 verified, 0 given the compiler's for opaque parts; frame placements: 5 verified, 0 given the compiler's
