@@ -59,6 +59,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #include <cstring>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -66,6 +67,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
 #include "snakehead/bigint.hpp"
 #endif
@@ -89,6 +91,8 @@ const Descriptor* type_form(const str& text)
         Descriptor desc{};
     };
     static std::vector<std::unique_ptr<Form>> made;
+    static snakehead::os::mutex making;   // (a job's thread asks too)
+    const std::lock_guard<snakehead::os::mutex> hold(making);
     for (const auto& f : made)
         if (f->text == text.view())
             return &f->desc;

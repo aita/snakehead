@@ -167,6 +167,8 @@ JOBS = [
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
+    # every program as one that imports threading: a store into a shared object that does not publish is fatal
+    corpus("clang-all-threads", FULL, LLVM, "--cc", "clang", "--all-threads", "--stress", machines=4),
     # threads (SPEC.md 5.3), under the sanitizers; --stress: a cycle of the shared heap at every safe point
     Job("threads-clang", FULL, FFI, [
         py("tests/runtime_test.py", "--tsan", "--only", "threads"),

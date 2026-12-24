@@ -142,13 +142,14 @@ class Random:
 
     def _next(self) -> int:
         mt = self._state
-        if self._index >= 624:
+        i = self._index  # (read once: another thread may draw from the same generator)
+        if i >= 624:
             for k in range(624):
                 y = (mt[k] & 0x80000000) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
                 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (0x9908B0DF if y & 1 else 0)
-            self._index = 0
-        y = mt[self._index]
-        self._index += 1
+            i = 0
+        y = mt[i]
+        self._index = i + 1
         y ^= y >> 11
         y ^= (y << 7) & 0x9D2C5680
         y ^= (y << 15) & 0xEFC60000

@@ -893,12 +893,15 @@ namespace {
 struct SharedTrace {
     detail::Stack *grey;          /* where what it shades goes */
     bool parent_unscanned;
+    const Object *parent = nullptr;  /* being traced; null: a root */
 };
 
 Object *tombstone(std::uint16_t id) noexcept
 {
     return reinterpret_cast<Object *>(g_tomb_base.load(std::memory_order_relaxed) + std::size_t{id} * alignment);
 }
+
+std::atomic<ViolationFn> violation_fn{nullptr};
 
 /* The shared cycle reached c, through `slot` when its holder's type traces by slots. */
 void shared_visit(SharedTrace &ctx, Object **slot, const Object *c) noexcept
@@ -946,6 +949,8 @@ void shared_visit(SharedTrace &ctx, Object **slot, const Object *c) noexcept
     /* an unpromoted data object below a walked one: never, if every store went
      * through the entry */
     g_counters.violations.fetch_add(1, std::memory_order_relaxed);
+    if (const ViolationFn fn = violation_fn.load(std::memory_order_acquire))
+        fn(ctx.parent, c);
 }
 
 }  // namespace
@@ -1166,6 +1171,11 @@ bool detail::shared_at_slow(const void *p, std::uint16_t e) noexcept
 namespace {
 std::atomic<PublishFaultFn> publish_fault{nullptr};
 }  // namespace
+
+void set_violation_fault(ViolationFn fn) noexcept
+{
+    violation_fn.store(fn, std::memory_order_release);
+}
 
 void set_publish_fault(PublishFaultFn fn) noexcept
 {
@@ -1964,6 +1974,7 @@ void shared_collect_until(std::int64_t deadline_ns, SharedBoxReport *report, Clo
             for (std::uint32_t n = 0; n < s.settings.slice_objects && !s.grey.empty(); ++n) {
                 Object *o = s.grey.pop();
                 ctx.parent_unscanned = is_unscanned(o);
+                ctx.parent = o;
                 trace_whole(o, t);
                 rep.objects_traced += 1;
             }

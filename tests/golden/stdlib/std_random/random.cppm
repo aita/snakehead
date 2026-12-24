@@ -100,59 +100,59 @@ struct Random : snakehead::Object {
     // L143: def _next(self) -> int:
     virtual snakehead::Int _next();
 
-    // L158: def random(self) -> float:
+    // L159: def random(self) -> float:
     // random() -> x in the interval [0, 1).
     virtual double random();
 
-    // L164: def getrandbits(self, k: int) -> int:
+    // L165: def getrandbits(self, k: int) -> int:
     // getrandbits(k) -> x.  Generates an int with k random bits.
     snakehead::Int getrandbits(snakehead::Int k);
 
-    // L183: def randbytes(self, n: int) -> bytes:
+    // L184: def randbytes(self, n: int) -> bytes:
     // Generate n random bytes.
     snakehead::bytes randbytes(snakehead::Int n);
 
-    // L194: def _randbelow(self, n: int) -> int:
+    // L195: def _randbelow(self, n: int) -> int:
     // Return a random int in the range [0,n).  Defined for n > 0.
     snakehead::Int _randbelow(snakehead::Int n);
 
-    // L204: def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
+    // L205: def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
     // Choose a random item from range(stop) or range(start, stop[, step]).
     snakehead::Int randrange(snakehead::Int start, std::variant<snakehead::Int,
                              std::monostate> stop = std::variant<snakehead::Int,
                              std::monostate>{std::in_place_index<1>}, snakehead::Int step = 1);
 
-    // L227: def randint(self, a: int, b: int) -> int:
+    // L228: def randint(self, a: int, b: int) -> int:
     // Return random integer in range [a, b], including both end points.
     snakehead::Int randint(snakehead::Int a, snakehead::Int b);
 
-    // L235: def _index_below(self, n: int) -> int:
+    // L236: def _index_below(self, n: int) -> int:
     snakehead::Int _index_below(snakehead::Int n);
 
-    // L240: def _sample_indices(self, n: int, k: int) -> list[int]:
+    // L241: def _sample_indices(self, n: int, k: int) -> list[int]:
     snakehead::list<snakehead::Int> _sample_indices(snakehead::Int n, snakehead::Int k);
 
-    // L263: def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None, k: int) -> list[int]:
+    // L264: def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None, k: int) -> list[int]:
     snakehead::list<snakehead::Int> _weighted(snakehead::Int n,
                                               std::variant<snakehead::list<double>,
                                               std::monostate> weights,
                                               std::variant<snakehead::list<double>,
                                               std::monostate> cum_weights, snakehead::Int k);
 
-    // L300: def choice[T](self, seq: list[T]) -> T:
+    // L301: def choice[T](self, seq: list[T]) -> T:
     // Choose a random element from a non-empty sequence.
     template <class T> T choice(snakehead::list<T> seq)
     {
         SNK_LIB_FRAME(T);
-        // L302: return seq[self._index_below(len(seq))]
+        // L303: return seq[self._index_below(len(seq))]
         SNK_ROOTS(snakehead::ctx(), decltype(seq));
         snakehead::shadow::root<0>(snk_roots_, seq);
         snakehead::Int _index_below_1 = _index_below(snakehead::len(seq));
-        SNK_CHECK(302);
+        SNK_CHECK(303);
         return seq[_index_below_1];
     }
 
-    // L304: def shuffle[T](self, x: list[T]) -> None:
+    // L305: def shuffle[T](self, x: list[T]) -> None:
     // Shuffle list x in place, and return None.
     template <class T> void shuffle(snakehead::list<T> x)
     {
@@ -161,56 +161,56 @@ struct Random : snakehead::Object {
         snakehead::shadow::root<0>(snk_roots_, x);
         for (std::int64_t i = snakehead::len(x).value() - 1; i > 0; i--) {
             snakehead::Int j = _randbelow(snakehead::small(i + 1));
-            SNK_CHECK(308);
+            SNK_CHECK(309);
             auto snk_held_2 = std::pair<T, T>{x[j], x[i]};
             snakehead::shadow::root<1>(snk_roots_, snk_held_2);
-            auto& [snk_h_unpacked309_12_0, snk_h_unpacked309_18_1] = snk_held_2;
-            x.set(i, snk_h_unpacked309_12_0);
-            x.set(j, snk_h_unpacked309_18_1);
+            auto& [snk_h_unpacked310_12_0, snk_h_unpacked310_18_1] = snk_held_2;
+            x.set(i, snk_h_unpacked310_12_0);
+            x.set(j, snk_h_unpacked310_18_1);
         }
     }
 
-    // L311: def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+    // L312: def sample[T](self, population: Iterable[T], k: int) -> list[T]:
     // Chooses k unique random elements from a population sequence.
     template <class T> snakehead::list<T> sample(snakehead::Iterator<T>* population,
                                                  snakehead::Int k)
     {
         SNK_LIB_FRAME(snakehead::list<T>);
-        // L313: pool = list(population)
-        snakehead::list<T> snk_h_comp_313_20;
-        T snk_h_elt_313_20;
-        // L313: population)
+        // L314: pool = list(population)
+        snakehead::list<T> snk_h_comp_314_20;
+        T snk_h_elt_314_20;
+        // L314: population)
         snakehead::Iterator<T>* generator_1 = population;
         SNK_ROOTS(snakehead::ctx(), decltype(k), snakehead::list<T>, T, snakehead::Iterator<T>*,
                   snakehead::list<T>, snakehead::list<T>);
         snakehead::shadow::root<0>(snk_roots_, k);
-        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_313_20);
-        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_313_20);
+        snakehead::shadow::root<1>(snk_roots_, snk_h_comp_314_20);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_314_20);
         snakehead::shadow::root<3>(snk_roots_, generator_1);
-        while (generator_1->next(snk_h_elt_313_20)) {
-            snakehead::shadow::root<2>(snk_roots_, snk_h_elt_313_20);
-            snk_h_comp_313_20.append(snk_h_elt_313_20);
+        while (generator_1->next(snk_h_elt_314_20)) {
+            snakehead::shadow::root<2>(snk_roots_, snk_h_elt_314_20);
+            snk_h_comp_314_20.append(snk_h_elt_314_20);
         }
-        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_313_20);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_314_20);
         snakehead::shadow::unroot<3>(snk_roots_);
         snakehead::shadow::unroot<2>(snk_roots_);
-        SNK_CHECK(313);
-        snakehead::list<T> pool = snk_h_comp_313_20;
+        SNK_CHECK(314);
+        snakehead::list<T> pool = snk_h_comp_314_20;
         snakehead::shadow::root<4>(snk_roots_, pool);
         snakehead::shadow::unroot<1>(snk_roots_);
-        snakehead::list<T> snk_h_comp_314_15;
-        snakehead::shadow::root<5>(snk_roots_, snk_h_comp_314_15);
-        // L314: [pool[j] for j in self._sample_indices(len(pool), k)]
+        snakehead::list<T> snk_h_comp_315_15;
+        snakehead::shadow::root<5>(snk_roots_, snk_h_comp_315_15);
+        // L315: [pool[j] for j in self._sample_indices(len(pool), k)]
         snakehead::list<snakehead::Int> _sample_indices_1 = _sample_indices(snakehead::len(pool),
                                                                             k);
-        SNK_CHECK(314);
-        for (snakehead::Int snk_h_v_j_314_15 : _sample_indices_1) {
-            snk_h_comp_314_15.append(pool[snk_h_v_j_314_15]);
+        SNK_CHECK(315);
+        for (snakehead::Int snk_h_v_j_315_15 : _sample_indices_1) {
+            snk_h_comp_315_15.append(pool[snk_h_v_j_315_15]);
         }
-        return snk_h_comp_314_15;
+        return snk_h_comp_315_15;
     }
 
-    // L316: def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *, cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
+    // L317: def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *, cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
     // Return a k sized list of population elements chosen with replacement.
     template <class T> snakehead::list<T> choices(snakehead::list<T> population,
                                                   snakehead::Iterator<double>* weights = nullptr,
@@ -218,7 +218,7 @@ struct Random : snakehead::Object {
                                                   snakehead::Int k = 1)
     {
         SNK_LIB_FRAME(snakehead::list<T>);
-        // L319: w = None if weights is None else list(weights)
+        // L320: w = None if weights is None else list(weights)
         std::variant<snakehead::list<double>, std::monostate> value_1;
         SNK_ROOTS(snakehead::ctx(), decltype(population), decltype(weights), decltype(cum_weights),
                   decltype(k), std::variant<snakehead::list<double>, std::monostate>,
@@ -236,110 +236,110 @@ struct Random : snakehead::Object {
             snakehead::shadow::root<4>(snk_roots_, value_1 = std::variant<snakehead::list<double>,
                                        std::monostate>{std::in_place_index<1>});
         } else {
-            snakehead::list<double> snk_h_comp_319_46;
-            snakehead::shadow::root<5>(snk_roots_, snk_h_comp_319_46);
-            double snk_h_elt_319_46;
-            // L319: weights)
+            snakehead::list<double> snk_h_comp_320_46;
+            snakehead::shadow::root<5>(snk_roots_, snk_h_comp_320_46);
+            double snk_h_elt_320_46;
+            // L320: weights)
             snakehead::Iterator<double>* generator_1 = weights;
             snakehead::shadow::root<6>(snk_roots_, generator_1);
-            while (generator_1->next(snk_h_elt_319_46)) {
-                snk_h_comp_319_46.append(snk_h_elt_319_46);
+            while (generator_1->next(snk_h_elt_320_46)) {
+                snk_h_comp_320_46.append(snk_h_elt_320_46);
             }
             snakehead::shadow::unroot<6>(snk_roots_);
-            SNK_CHECK(319);
+            SNK_CHECK(320);
             snakehead::shadow::root<4>(snk_roots_, value_1 = std::variant<snakehead::list<double>,
-                                       std::monostate>{std::in_place_index<0>, snk_h_comp_319_46});
+                                       std::monostate>{std::in_place_index<0>, snk_h_comp_320_46});
             snakehead::shadow::unroot<5>(snk_roots_);
         }
         snakehead::shadow::unroot<1>(snk_roots_);
         std::variant<snakehead::list<double>, std::monostate> w = value_1;
         snakehead::shadow::root<7>(snk_roots_, w);
         snakehead::shadow::unroot<4>(snk_roots_);
-        // L320: c = None if cum_weights is None else list(cum_weights)
+        // L321: c = None if cum_weights is None else list(cum_weights)
         std::variant<snakehead::list<double>, std::monostate> value_2;
         snakehead::shadow::root<8>(snk_roots_, value_2);
         if (cum_weights == nullptr) {
             snakehead::shadow::root<8>(snk_roots_, value_2 = std::variant<snakehead::list<double>,
                                        std::monostate>{std::in_place_index<1>});
         } else {
-            snakehead::list<double> snk_h_comp_320_50;
-            snakehead::shadow::root<9>(snk_roots_, snk_h_comp_320_50);
-            double snk_h_elt_320_50;
-            // L320: cum_weights)
+            snakehead::list<double> snk_h_comp_321_50;
+            snakehead::shadow::root<9>(snk_roots_, snk_h_comp_321_50);
+            double snk_h_elt_321_50;
+            // L321: cum_weights)
             snakehead::Iterator<double>* generator_2 = cum_weights;
             snakehead::shadow::root<10>(snk_roots_, generator_2);
-            while (generator_2->next(snk_h_elt_320_50)) {
-                snk_h_comp_320_50.append(snk_h_elt_320_50);
+            while (generator_2->next(snk_h_elt_321_50)) {
+                snk_h_comp_321_50.append(snk_h_elt_321_50);
             }
             snakehead::shadow::unroot<10>(snk_roots_);
-            SNK_CHECK(320);
+            SNK_CHECK(321);
             snakehead::shadow::root<8>(snk_roots_, value_2 = std::variant<snakehead::list<double>,
-                                       std::monostate>{std::in_place_index<0>, snk_h_comp_320_50});
+                                       std::monostate>{std::in_place_index<0>, snk_h_comp_321_50});
             snakehead::shadow::unroot<9>(snk_roots_);
         }
         snakehead::shadow::unroot<2>(snk_roots_);
         std::variant<snakehead::list<double>, std::monostate> c = value_2;
         snakehead::shadow::root<11>(snk_roots_, c);
         snakehead::shadow::unroot<8>(snk_roots_);
-        snakehead::list<T> snk_h_comp_321_15;
-        snakehead::shadow::root<12>(snk_roots_, snk_h_comp_321_15);
-        // L321: [population[j] for j in self._weighted(len(population), w, c, k)]
+        snakehead::list<T> snk_h_comp_322_15;
+        snakehead::shadow::root<12>(snk_roots_, snk_h_comp_322_15);
+        // L322: [population[j] for j in self._weighted(len(population), w, c, k)]
         snakehead::list<snakehead::Int> _weighted_1 = _weighted(snakehead::len(population), w, c,
                                                                 k);
-        SNK_CHECK(321);
-        for (snakehead::Int snk_h_v_j_321_15 : _weighted_1) {
-            snk_h_comp_321_15.append(population[snk_h_v_j_321_15]);
+        SNK_CHECK(322);
+        for (snakehead::Int snk_h_v_j_322_15 : _weighted_1) {
+            snk_h_comp_322_15.append(population[snk_h_v_j_322_15]);
         }
-        return snk_h_comp_321_15;
+        return snk_h_comp_322_15;
     }
 
-    // L325: def uniform(self, a: float, b: float) -> float:
+    // L326: def uniform(self, a: float, b: float) -> float:
     // Get a random number in the range [a, b) or [a, b] depending on rounding.
     SNK_SMALL double uniform(double a, double b);
 
-    // L329: def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
+    // L330: def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
     // Triangular distribution.
     double triangular(double low = 0.0, double high = 1.0, std::variant<double,
                       std::monostate> mode = std::variant<double,
                       std::monostate>{std::in_place_index<1>});
 
-    // L344: def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+    // L345: def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
     // Normal distribution.
     double normalvariate(double mu = 0.0, double sigma = 1.0);
 
-    // L356: def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+    // L357: def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
     // Gaussian distribution.
     double gauss(double mu = 0.0, double sigma = 1.0);
 
-    // L367: def lognormvariate(self, mu: float, sigma: float) -> float:
+    // L368: def lognormvariate(self, mu: float, sigma: float) -> float:
     // Log normal distribution.
     SNK_SMALL double lognormvariate(double mu, double sigma);
 
-    // L371: def expovariate(self, lambd: float = 1.0) -> float:
+    // L372: def expovariate(self, lambd: float = 1.0) -> float:
     // Exponential distribution.
     SNK_SMALL double expovariate(double lambd = 1.0);
 
-    // L375: def vonmisesvariate(self, mu: float, kappa: float) -> float:
+    // L376: def vonmisesvariate(self, mu: float, kappa: float) -> float:
     // Circular data distribution.
     double vonmisesvariate(double mu, double kappa);
 
-    // L398: def gammavariate(self, alpha: float, beta: float) -> float:
+    // L399: def gammavariate(self, alpha: float, beta: float) -> float:
     // Gamma distribution.  Not the gamma function!
     double gammavariate(double alpha, double beta);
 
-    // L436: def betavariate(self, alpha: float, beta: float) -> float:
+    // L437: def betavariate(self, alpha: float, beta: float) -> float:
     // Beta distribution.
     SNK_SMALL double betavariate(double alpha, double beta);
 
-    // L443: def paretovariate(self, alpha: float) -> float:
+    // L444: def paretovariate(self, alpha: float) -> float:
     // Pareto distribution.  alpha is the shape parameter.
     SNK_SMALL double paretovariate(double alpha);
 
-    // L448: def weibullvariate(self, alpha: float, beta: float) -> float:
+    // L449: def weibullvariate(self, alpha: float, beta: float) -> float:
     // Weibull distribution.
     SNK_SMALL double weibullvariate(double alpha, double beta);
 
-    // L455: def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+    // L456: def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
     // Binomial random variable.
     //
     // Gives the number of successes for n independent trials
@@ -353,24 +353,24 @@ struct Random : snakehead::Object {
 
 namespace snk::random {
 
-// L534: class _Shared(Random):
+// L535: class _Shared(Random):
 // The module's own generator: the runtime's (which seeds itself when first used).
 struct Shared_ : Random {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L537: def _start(self, x: int | None) -> None:
+    // L538: def _start(self, x: int | None) -> None:
     SNK_SMALL void _start(std::variant<snakehead::Int, std::monostate> x) override;
 
-    // L540: def seed(self, a: int | None = None) -> None:
+    // L541: def seed(self, a: int | None = None) -> None:
     SNK_SMALL void seed(std::variant<snakehead::Int,
                         std::monostate> a = std::variant<snakehead::Int,
                         std::monostate>{std::in_place_index<1>}) override;
 
-    // L544: def _next(self) -> int:
+    // L545: def _next(self) -> int:
     SNK_SMALL snakehead::Int _next() override;
 
-    // L547: def random(self) -> float:
+    // L548: def random(self) -> float:
     SNK_SMALL double random() override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -412,92 +412,92 @@ SNK_SMALL snakehead::Int _entropy();
 
 export namespace snk::random {
 
-// L553: def seed(a: int | None = None) -> None:
+// L554: def seed(a: int | None = None) -> None:
 // Initialize internal state from a seed.
 SNK_SMALL void seed(std::variant<snakehead::Int, std::monostate> a = std::variant<snakehead::Int,
                     std::monostate>{std::in_place_index<1>});
 
-// L558: def getrandbits(k: int) -> int:
+// L559: def getrandbits(k: int) -> int:
 // getrandbits(k) -> x.  Generates an int with k random bits.
 SNK_SMALL snakehead::Int getrandbits(snakehead::Int k);
 
-// L563: def randbytes(n: int) -> bytes:
+// L564: def randbytes(n: int) -> bytes:
 // Generate n random bytes.
 SNK_SMALL snakehead::bytes randbytes(snakehead::Int n);
 
-// L568: def randrange(start: int, stop: int | None = None, step: int = 1) -> int:
+// L569: def randrange(start: int, stop: int | None = None, step: int = 1) -> int:
 // Choose a random item from range(stop) or range(start, stop[, step]).
 SNK_SMALL snakehead::Int randrange(snakehead::Int start, std::variant<snakehead::Int,
                                    std::monostate> stop = std::variant<snakehead::Int,
                                    std::monostate>{std::in_place_index<1>},
                                    snakehead::Int step = 1);
 
-// L573: def randint(a: int, b: int) -> int:
+// L574: def randint(a: int, b: int) -> int:
 // Return random integer in range [a, b], including both end points.
 SNK_SMALL snakehead::Int randint(snakehead::Int a, snakehead::Int b);
 
-// L578: def choice[T](seq: list[T]) -> T:
+// L579: def choice[T](seq: list[T]) -> T:
 // Choose a random element from a non-empty sequence.
 template <class T> T choice(snakehead::list<T> seq)
 {
     SNK_LIB_FRAME(T);
-    // L580: return seq[_inst._index_below(len(seq))]
+    // L581: return seq[_inst._index_below(len(seq))]
     SNK_ROOTS(snakehead::ctx(), decltype(seq));
     snakehead::shadow::root<0>(snk_roots_, seq);
     snakehead::Int _index_below_1 = ::snk::random::_inst->_index_below(snakehead::len(seq));
-    SNK_CHECK(580);
+    SNK_CHECK(581);
     return seq[_index_below_1];
 }
 
-// L583: def shuffle[T](x: list[T]) -> None:
+// L584: def shuffle[T](x: list[T]) -> None:
 // Shuffle list x in place, and return None.
 template <class T> void shuffle(snakehead::list<T> x)
 {
     SNK_LIB_FRAME(void);
     ::snk::random::_inst->shuffle<T>(x);
-    SNK_CHECK(585);
+    SNK_CHECK(586);
 }
 
-// L588: def sample[T](population: Iterable[T], k: int) -> list[T]:
+// L589: def sample[T](population: Iterable[T], k: int) -> list[T]:
 // Chooses k unique random elements from a population sequence.
 template <class T> snakehead::list<T> sample(snakehead::Iterator<T>* population, snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    // L590: pool = list(population)
-    snakehead::list<T> snk_h_comp_590_16;
-    T snk_h_elt_590_16;
-    // L590: population)
+    // L591: pool = list(population)
+    snakehead::list<T> snk_h_comp_591_16;
+    T snk_h_elt_591_16;
+    // L591: population)
     snakehead::Iterator<T>* generator_1 = population;
     SNK_ROOTS(snakehead::ctx(), decltype(k), snakehead::list<T>, T, snakehead::Iterator<T>*,
               snakehead::list<T>, snakehead::list<T>);
     snakehead::shadow::root<0>(snk_roots_, k);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_590_16);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_590_16);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_591_16);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_591_16);
     snakehead::shadow::root<3>(snk_roots_, generator_1);
-    while (generator_1->next(snk_h_elt_590_16)) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_590_16);
-        snk_h_comp_590_16.append(snk_h_elt_590_16);
+    while (generator_1->next(snk_h_elt_591_16)) {
+        snakehead::shadow::root<2>(snk_roots_, snk_h_elt_591_16);
+        snk_h_comp_591_16.append(snk_h_elt_591_16);
     }
-    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_590_16);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_elt_591_16);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(590);
-    snakehead::list<T> pool = snk_h_comp_590_16;
+    SNK_CHECK(591);
+    snakehead::list<T> pool = snk_h_comp_591_16;
     snakehead::shadow::root<4>(snk_roots_, pool);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::list<T> snk_h_comp_591_11;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_591_11);
-    // L591: [pool[j] for j in _inst._sample_indices(len(pool), k)]
+    snakehead::list<T> snk_h_comp_592_11;
+    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_592_11);
+    // L592: [pool[j] for j in _inst._sample_indices(len(pool), k)]
     snakehead::list<snakehead::Int> _sample_indices_1 = ::snk::random::_inst->_sample_indices(snakehead::len(pool),
                                                                                               k);
-    SNK_CHECK(591);
-    for (snakehead::Int snk_h_v_j_591_11 : _sample_indices_1) {
-        snk_h_comp_591_11.append(pool[snk_h_v_j_591_11]);
+    SNK_CHECK(592);
+    for (snakehead::Int snk_h_v_j_592_11 : _sample_indices_1) {
+        snk_h_comp_592_11.append(pool[snk_h_v_j_592_11]);
     }
-    return snk_h_comp_591_11;
+    return snk_h_comp_592_11;
 }
 
-// L594: def choices[T](population: list[T], weights: Iterable[float] | None = None, *, cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
+// L595: def choices[T](population: list[T], weights: Iterable[float] | None = None, *, cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
 // Return a k sized list of population elements chosen with replacement.
 template <class T> snakehead::list<T> choices(snakehead::list<T> population,
                                               snakehead::Iterator<double>* weights = nullptr,
@@ -505,7 +505,7 @@ template <class T> snakehead::list<T> choices(snakehead::list<T> population,
                                               snakehead::Int k = 1)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    // L597: w = None if weights is None else list(weights)
+    // L598: w = None if weights is None else list(weights)
     std::variant<snakehead::list<double>, std::monostate> value_1;
     SNK_ROOTS(snakehead::ctx(), decltype(population), decltype(weights), decltype(cum_weights),
               decltype(k), std::variant<snakehead::list<double>, std::monostate>,
@@ -523,110 +523,110 @@ template <class T> snakehead::list<T> choices(snakehead::list<T> population,
         snakehead::shadow::root<4>(snk_roots_, value_1 = std::variant<snakehead::list<double>,
                                    std::monostate>{std::in_place_index<1>});
     } else {
-        snakehead::list<double> snk_h_comp_597_42;
-        snakehead::shadow::root<5>(snk_roots_, snk_h_comp_597_42);
-        double snk_h_elt_597_42;
-        // L597: weights)
+        snakehead::list<double> snk_h_comp_598_42;
+        snakehead::shadow::root<5>(snk_roots_, snk_h_comp_598_42);
+        double snk_h_elt_598_42;
+        // L598: weights)
         snakehead::Iterator<double>* generator_1 = weights;
         snakehead::shadow::root<6>(snk_roots_, generator_1);
-        while (generator_1->next(snk_h_elt_597_42)) {
-            snk_h_comp_597_42.append(snk_h_elt_597_42);
+        while (generator_1->next(snk_h_elt_598_42)) {
+            snk_h_comp_598_42.append(snk_h_elt_598_42);
         }
         snakehead::shadow::unroot<6>(snk_roots_);
-        SNK_CHECK(597);
+        SNK_CHECK(598);
         snakehead::shadow::root<4>(snk_roots_, value_1 = std::variant<snakehead::list<double>,
-                                   std::monostate>{std::in_place_index<0>, snk_h_comp_597_42});
+                                   std::monostate>{std::in_place_index<0>, snk_h_comp_598_42});
         snakehead::shadow::unroot<5>(snk_roots_);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     std::variant<snakehead::list<double>, std::monostate> w = value_1;
     snakehead::shadow::root<7>(snk_roots_, w);
     snakehead::shadow::unroot<4>(snk_roots_);
-    // L598: c = None if cum_weights is None else list(cum_weights)
+    // L599: c = None if cum_weights is None else list(cum_weights)
     std::variant<snakehead::list<double>, std::monostate> value_2;
     snakehead::shadow::root<8>(snk_roots_, value_2);
     if (cum_weights == nullptr) {
         snakehead::shadow::root<8>(snk_roots_, value_2 = std::variant<snakehead::list<double>,
                                    std::monostate>{std::in_place_index<1>});
     } else {
-        snakehead::list<double> snk_h_comp_598_46;
-        snakehead::shadow::root<9>(snk_roots_, snk_h_comp_598_46);
-        double snk_h_elt_598_46;
-        // L598: cum_weights)
+        snakehead::list<double> snk_h_comp_599_46;
+        snakehead::shadow::root<9>(snk_roots_, snk_h_comp_599_46);
+        double snk_h_elt_599_46;
+        // L599: cum_weights)
         snakehead::Iterator<double>* generator_2 = cum_weights;
         snakehead::shadow::root<10>(snk_roots_, generator_2);
-        while (generator_2->next(snk_h_elt_598_46)) {
-            snk_h_comp_598_46.append(snk_h_elt_598_46);
+        while (generator_2->next(snk_h_elt_599_46)) {
+            snk_h_comp_599_46.append(snk_h_elt_599_46);
         }
         snakehead::shadow::unroot<10>(snk_roots_);
-        SNK_CHECK(598);
+        SNK_CHECK(599);
         snakehead::shadow::root<8>(snk_roots_, value_2 = std::variant<snakehead::list<double>,
-                                   std::monostate>{std::in_place_index<0>, snk_h_comp_598_46});
+                                   std::monostate>{std::in_place_index<0>, snk_h_comp_599_46});
         snakehead::shadow::unroot<9>(snk_roots_);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     std::variant<snakehead::list<double>, std::monostate> c = value_2;
     snakehead::shadow::root<11>(snk_roots_, c);
     snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::list<T> snk_h_comp_599_11;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_599_11);
-    // L599: [population[j] for j in _inst._weighted(len(population), w, c, k)]
+    snakehead::list<T> snk_h_comp_600_11;
+    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_600_11);
+    // L600: [population[j] for j in _inst._weighted(len(population), w, c, k)]
     snakehead::list<snakehead::Int> _weighted_1 = ::snk::random::_inst->_weighted(snakehead::len(population),
                                                                                   w, c, k);
-    SNK_CHECK(599);
-    for (snakehead::Int snk_h_v_j_599_11 : _weighted_1) {
-        snk_h_comp_599_11.append(population[snk_h_v_j_599_11]);
+    SNK_CHECK(600);
+    for (snakehead::Int snk_h_v_j_600_11 : _weighted_1) {
+        snk_h_comp_600_11.append(population[snk_h_v_j_600_11]);
     }
-    return snk_h_comp_599_11;
+    return snk_h_comp_600_11;
 }
 
-// L602: def uniform(a: float, b: float) -> float:
+// L603: def uniform(a: float, b: float) -> float:
 // Get a random number in the range [a, b) or [a, b] depending on rounding.
 SNK_SMALL double uniform(double a, double b);
 
-// L607: def triangular(low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
+// L608: def triangular(low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
 // Triangular distribution.
 SNK_SMALL double triangular(double low = 0.0, double high = 1.0, std::variant<double,
                             std::monostate> mode = std::variant<double,
                             std::monostate>{std::in_place_index<1>});
 
-// L612: def normalvariate(mu: float = 0.0, sigma: float = 1.0) -> float:
+// L613: def normalvariate(mu: float = 0.0, sigma: float = 1.0) -> float:
 // Normal distribution.
 SNK_SMALL double normalvariate(double mu = 0.0, double sigma = 1.0);
 
-// L617: def gauss(mu: float = 0.0, sigma: float = 1.0) -> float:
+// L618: def gauss(mu: float = 0.0, sigma: float = 1.0) -> float:
 // Gaussian distribution.
 SNK_SMALL double gauss(double mu = 0.0, double sigma = 1.0);
 
-// L622: def lognormvariate(mu: float, sigma: float) -> float:
+// L623: def lognormvariate(mu: float, sigma: float) -> float:
 // Log normal distribution.
 SNK_SMALL double lognormvariate(double mu, double sigma);
 
-// L627: def expovariate(lambd: float = 1.0) -> float:
+// L628: def expovariate(lambd: float = 1.0) -> float:
 // Exponential distribution.
 SNK_SMALL double expovariate(double lambd = 1.0);
 
-// L632: def vonmisesvariate(mu: float, kappa: float) -> float:
+// L633: def vonmisesvariate(mu: float, kappa: float) -> float:
 // Circular data distribution.
 SNK_SMALL double vonmisesvariate(double mu, double kappa);
 
-// L637: def gammavariate(alpha: float, beta: float) -> float:
+// L638: def gammavariate(alpha: float, beta: float) -> float:
 // Gamma distribution.  Not the gamma function!
 SNK_SMALL double gammavariate(double alpha, double beta);
 
-// L642: def betavariate(alpha: float, beta: float) -> float:
+// L643: def betavariate(alpha: float, beta: float) -> float:
 // Beta distribution.
 SNK_SMALL double betavariate(double alpha, double beta);
 
-// L647: def paretovariate(alpha: float) -> float:
+// L648: def paretovariate(alpha: float) -> float:
 // Pareto distribution.  alpha is the shape parameter.
 SNK_SMALL double paretovariate(double alpha);
 
-// L652: def weibullvariate(alpha: float, beta: float) -> float:
+// L653: def weibullvariate(alpha: float, beta: float) -> float:
 // Weibull distribution.
 SNK_SMALL double weibullvariate(double alpha, double beta);
 
-// L657: def binomialvariate(n: int = 1, p: float = 0.5) -> int:
+// L658: def binomialvariate(n: int = 1, p: float = 0.5) -> int:
 // Binomial random variable.
 SNK_SMALL snakehead::Int binomialvariate(snakehead::Int n = 1, double p = 0.5);
 
