@@ -4,13 +4,14 @@
     python tests/dynamic_random_test.py [--seeds A:B] [--cpp] [--keep DIR]
 
 Each program has two classes, some functions, methods and module variables, and values of several types
-(int, float, bool, None, str, objects, lists that two names share) that reach the same names on some paths.
+(int, float, bool, None, str, objects, functions, dicts, lists that two names share) that reach the same names on some paths.
 Every statement that may raise prints the exception's type. The register VM runs each; with --cpp the C++ path
 too. A program the compiler refuses is counted, and is a failure only if it says so of a type.
 """
 
 import argparse
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -86,7 +87,7 @@ class Gen:
                 return r.choice(names)
             return self.constant() if pick < 0.85 else self.number()
         sub = lambda: self.expr(names, depth - 1)  # noqa: E731
-        kind = r.randrange(17)
+        kind = r.randrange(21)
         if kind < 5:
             return f"({sub()} {r.choice(['+', '-', '*', '+', '//', '/', '%'])} {sub()})"
         if kind == 5:
@@ -110,11 +111,20 @@ class Gen:
         if kind == 12 and names:
             return f"{r.choice(names)}.{r.choice(['scale', 'add', 'only'])}({r.choice([*names, self.constant()])})"
         if kind == 13 and names:
-            return f"{r.choice(names)}[{r.choice(['0', '1', '-1', '0:2'])}]"
+            name, key = r.choice(names), r.choice(["0", "1", "-1", "0:2", "'a'", "'b'"])
+            return f"({name} if isinstance({name}, dict) else {name}[0:2])" if key == "0:2" else f"{name}[{key}]"
         if kind == 14:
             return f"{r.choice(['len', 'str', 'repr', 'bool', 'int', 'float', 'abs'])}({sub()})"
         if kind == 15:
             return f"({sub()} {r.choice(['and', 'or'])} {sub()})"
+        if kind == 17 and self.functions:
+            return r.choice([name for name, _ in self.functions])
+        if kind == 18:
+            return f"(lambda q: {self.expr(['q'], depth - 1)})"
+        if kind == 19 and names:
+            return f"{r.choice([*names, r.choice(names) + '.' + r.choice(['x', 'y'])])}({r.choice([*names, self.constant()])})"
+        if kind == 20:
+            return f"{{{', '.join(repr(k) + ': ' + sub() for k in r.sample(['a', 'b', 'c'], r.randrange(1, 4)))}}}"
         return f"(not {sub()})"
 
     def block(self, names: list[str], own: list[str], depth: int, indent: str) -> list[str]:
@@ -138,11 +148,12 @@ class Gen:
         if kind == 5:
             return [f"{indent}{r.choice(own)} {r.choice(['+=', '-=', '*='])} {self.expr(names, 1)}"]
         if kind == 6:
-            return [f"{indent}{r.choice(names)}.{r.choice(['x', 'y', 'link', 'items'])} = {self.expr(names, 1)}"]
+            name = r.choice(names)   # (a function takes attributes in CPython, not here: docs/differences.md)
+            return [f"{indent}if hasattr({name}, 'link'):", f"{indent}    {name}.{r.choice(['x', 'y', 'link', 'items'])} = {self.expr(names, 1)}"]
         if kind == 7:
             return [f"{indent}{r.choice(names)}.append({r.choice([*names, self.constant()])})"]
         if kind == 8:
-            return [f"{indent}{r.choice(names)}[0] = {self.expr(names, 1)}"]
+            return [f"{indent}{r.choice(names)}[{r.choice(['0', '0', repr('a')])}] = {self.expr(names, 1)}"]
         if kind == 9:
             return [f"{indent}print({', '.join(self.expr(names, 1) for _ in range(2))})"]
         if depth == 0:
@@ -192,7 +203,7 @@ def run(command: list[str], cwd: Path) -> tuple[int, str, str]:
         r = subprocess.run(command, capture_output=True, text=True, cwd=cwd, timeout=60)
     except subprocess.TimeoutExpired:
         return 124, "", "timeout"
-    return r.returncode, r.stdout, r.stderr
+    return r.returncode, re.sub(r"0x[0-9a-f]+", "0x", r.stdout), r.stderr   # (an object's address)
 
 
 def one(shvm: Path, seed: int, cpp: bool, keep: Path | None) -> tuple[str, str]:

@@ -2309,13 +2309,15 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   | p -> notes (); Syntax.Diag.flush_warnings ~default:source; p
   | exception e -> notes (); raise e
 
-(* Fields and results an Any reaches whose value would be copied to become one: Anys *)
+(* Fields and results an Any reaches whose value would be copied to become one, or cannot: Anys *)
 and dynamic_copies () =
+  let hidden t = Types.copied t || Types.unboxable t <> None in
+  let reached n = Hashtbl.mem Anys.reached (Anys.Called n) || Hashtbl.mem Anys.reached (Anys.Read n) in
   List.iter (fun (c : cls) ->
       if Hashtbl.mem Types.mixed_mods c.cmod then begin
-        List.iter (fun (f : field) -> if Types.copied f.fty && Hashtbl.mem Anys.reached (Anys.Read f.fname) then
+        List.iter (fun (f : field) -> if hidden f.fty && reached f.fname then
                       Hashtbl.replace Anys.reached (Anys.Set f.fname) ()) c.fields;
-        List.iter (fun (m : meth) -> if Types.copied m.msig.ret && (Hashtbl.mem Anys.reached (Anys.Called m.mname) || Hashtbl.mem Anys.reached (Anys.Read m.mname)) then
+        List.iter (fun (m : meth) -> if hidden m.msig.ret && reached m.mname then
                       Hashtbl.replace Anys.reached (Anys.Result_of m.mname) ()) c.methods
       end) !all_classes
 

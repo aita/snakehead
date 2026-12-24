@@ -1,17 +1,18 @@
 # Dynamic code: types where the program gives them
 
-State: sections 1 to 7 decided, nothing of them built yet. Section 8 (the operations on values of no
-known type, on the C++ path) is built; section 9 has the measurements.
+State: sections 1 to 3 are built, for every kind of name, and section 8 (the operations on values of no
+known type, on the C++ path). Of section 4, the copies are gone (a list that would be copied makes its name an
+`Any`); a written `list[int]` is still copied. Sections 5 and 6 are not built. Section 9 has the measurements.
 
-`# snakehead: dynamic` makes every name without a hint an `Any`
-([microcontroller.md](microcontroller.md), 9.8). That is slow, and it is also wrong: the marker
-alone changes what a program does. This note makes it a permission: types are inferred as in an
+`# snakehead: dynamic` made every name without a hint an `Any`
+([microcontroller.md](microcontroller.md), 9.8). That was slow, and it was also wrong: the marker
+alone changed what a program does. It is a permission now: types are inferred as in an
 ordinary module, and a name is an `Any` only where the program gives it no one type.
 
-## 1. What the marker does today, and what it will mean
+## 1. What the marker did, and what it means
 
 The programs of `tests/corpus`, `tests/cases` and `tests/infer` that compile without the marker, with
-it added:
+it added, when it made every name an `Any`:
 
 | | programs |
 |---|---:|
@@ -34,13 +35,13 @@ cannot be a list of cases.
 4. an error that is not about types (a statement not built yet) stays an error.
 
 So a program whose names all have hints compiles to the same code with the marker and without. Test:
-`snakehead hir` of each such program gives the same document in both, the `dynamic` flag aside, so that
-both back ends are covered (`tests/marker_test.py`).
+`snakehead hir` of each such program gives the same document in both, so that both back ends are covered
+(`tests/marker_test.py`; 583 of the 586, the others convert an int to an inferred float, the next table).
 
 **Where the marker keeps to CPython and an ordinary module does not.** Inference in an ordinary
 module lets an int into a float's place and converts it. Without hints, that is not CPython's result:
 
-| program without hints | CPython, and the marker today | ordinary module |
+| program without hints | CPython, and dynamic code | ordinary module |
 |---|---|---|
 | `x = 1.5; x = 1; print(x)` | `1` | `1.0` |
 | `p = P(1.5); p.x = 1; print(p.x)` | `1` | `1.0` |
@@ -55,10 +56,10 @@ therefore takes programs with hints; hint-free ones are compared with CPython.
 
 **Other differences the marker makes, and what becomes of them.**
 
-| today, with the marker | with the new meaning |
+| with every name an `Any` | now |
 |---|---|
-| a list crossing between typed and dynamic code is copied: a change is lost, silently (`range_proofs`: `[1, 2, 3]` for `[2, 6, 4]`) or a TypeError ("append() here would change a copy") | gone between names without hints (section 4); a list whose element type is written goes by reference, and storing a value of another type in it is a TypeError |
-| a type `Any` cannot hold (a set, a bytes, an Enum, a value class, a generic class) is refused | gone where the name has that type; as today where it is an `Any` |
+| a list crossing between typed and dynamic code is copied: a change is lost, silently (`range_proofs`: `[1, 2, 3]` for `[2, 6, 4]`) or a TypeError ("append() here would change a copy") | gone between names without hints; a list whose element type is written is to go by reference (section 4), and storing a value of another type in it is a TypeError |
+| a type `Any` cannot hold (a set, a bytes, an Enum, a value class, a generic class) is refused | gone where the name has that type |
 | `for`, `range()` past 64 bits, `to_bytes(length=...)`, a generator's `close()`: not in dynamic code | gone where the operand's type is known |
 | a bool that reaches an int, an int that reaches a float | a conflict, so an `Any`: CPython's value |
 | an override with other parameters; `X, Y = 0, 1` in a class body; a module variable as a default | not the marker's: ordinary modules refuse them too. Features of their own |
@@ -80,22 +81,27 @@ New is one more record, the **exceptions**, a set that only grows:
 - a *name* that is an `Any`: a local, a parameter, a result, a field, a module variable, an element type;
 - a *place*, one expression, whose operands are boxed and whose operation is dynamic (`Hir.Dyn`).
 
-`Dynamic.module_` today declares every unhinted name `Any`. It takes the exceptions as a parameter
-and declares those alone, so today's behaviour is the largest set, and every step towards it
+`Dynamic.module_` declares the exceptions `Any`, and those alone, so the old behaviour, every unhinted name one, is the
+largest set, and every step towards it
 is a mode that exists already.
 
-**A type error adds to the set.** The checker's error has a location; the statement is
-left out, as an unsettled one is today, and the run goes on, so that one run collects many. What is added, the first
-of these not in the set yet:
+**How it runs** (`Front.load_program`, `Anys`). A module is first checked as an ordinary one. If that fails it is loaded
+again as a dynamic one whose exceptions are none, and then with more of them until it passes. In such a module an error leaves its
+statement out and the run goes on, so one run finds many; a statement that reads what a failed one would have
+set is left out too, and blames nothing. `SNAKEHEAD_DYNAMIC_WHY=1` prints each error with the names it added.
 
-1. a value of another type reaches a name whose type was inferred: that name;
-2. an operation the operands' types do not have: that place;
-3. an error at a place that is an exception already: the names the statement assigns, then those it reads;
-4. an error still in that statement: every name without a hint in the function, then in the module.
+**A type error adds to the set.** Where the checker knows the name a value goes to (a parameter, a field) it is that one.
+Else the first of these that adds any (`Anys.widen`):
 
-The last step is today's mode, so whatever compiles today compiles, and the runs end: each adds
-at least one of finitely many names. A run after additions reuses the instances that did not read them
-(`Implicit.reusable`).
+1. the names the statement gives a value; before them, where the error is deeper in the statement, what the expression at its place reads;
+2. what the statement reads;
+3. the results and the parameters of the functions it names;
+4. every name without a hint in the function;
+5. in the module.
+
+The last step is the old mode, so whatever compiled still does, and the runs end: each adds at least one of
+finitely many names. There are places too where only the operation is dynamic, and the types stay: a method the object's class
+lacks, a comparison of types that have none, a display whose items have no one type (a `list[Any]`), the None of a call.
 
 **An `Any` that reaches an inferred type.** It must not be converted: the conversion's TypeError would come at the
 call or the assignment, where CPython raises none. So `Any` joined with `T` is `Any`, and rule 1 applies. (A written hint is
@@ -103,12 +109,12 @@ converted and checked, as today: that is the hint's meaning, docs/differences.md
 contains no check that could fail in the wrong place.
 
 **A None where an object is used.** `self.target = None` in `__init__`, an object later: the type is
-`Ship | None`, and `self.target.x` without a test is an error in an ordinary module. Here the
-place tests for None and raises CPython's `'NoneType' object has no attribute 'x'`; the type
-stays. This is the commonest shape in programs that keep objects in fields.
+`Ship | None`, and `self.target.x` without a test is an error in an ordinary module. The
+place should test for None and raise CPython's `'NoneType' object has no attribute 'x'`, and the type
+stay. This is the commonest shape in programs that keep objects in fields. Not built: such a name is an `Any`.
 
 **Several types.** A function called with an int here and a float there has one version for each, as inference
-already makes them (a type parameter with constraints); past four versions the parameter is an `Any`.
+already makes them (a type parameter with constraints), where its body allows it; else the parameter is an `Any`.
 
 ## 3. What the program does not show
 
@@ -124,8 +130,9 @@ Inference is sound for the values that reach a name through code the compiler se
 | a function a host may call, a REPL chunk | called with anything | as a function used as a value |
 | a class attribute set from outside | visible as an assignment | joins |
 
-The two rules on names that are not constant are for the whole program and cost much, so
-`snakehead check --show-inferred` says which line caused them.
+A list of typed items cannot become an `Any` without a copy, so a name that would is an `Any` too, and so is a function's
+parameters where an operator may call it (`__add__` with anything). A name an except clause unbinds, or a closure may read
+before it is assigned, is an `Any` from the start: only an `Any` can be held unbound.
 
 ## 4. Containers
 
@@ -162,14 +169,17 @@ name lookups or allocate, and come first. No change of the image or of the HIR's
 
 ## 7. Order of work, tests, and what is to be decided
 
-1. The exceptions, for locals and results; `marker_test.py`; then parameters, fields, module variables.
+1. The exceptions, for locals and results; `marker_test.py`; then parameters, fields, module variables: built.
 2. The None test, and places.
-3. Element types, with lists by reference.
+3. Element types, with lists by reference: of inferred lists, built.
 4. Tested entries.
 5. The VM's slowest operations.
 
-Each with golden, rejects, `vm --corpus`, hir_json, selfhost, dynamic_tables, the fuzzers, the clang corpus and its stress run. New: a generator of programs that
-mix types on purpose (int, float, bool, None, two classes; lists shared by two names), compared with CPython on both back ends.
+The count in section 9 says that 4 comes before the rest of 2 and 3 for a program whose data are read when it runs.
+
+Each with golden, rejects, `vm --corpus`, hir_json, selfhost, dynamic_tables, the fuzzers, the clang corpus and its stress run. A generator of programs that
+mix types on purpose (int, float, bool, None, two classes; lists shared by two names) compares both back ends with CPython
+(`tests/dynamic_random_test.py`).
 
 Decided:
 
@@ -179,8 +189,6 @@ Decided:
 
 Open: whether ordinary modules without hints should also stop widening ints (outside this work).
 
-Not known yet: how many names of a real program become `Any`, and so what sections 2 to 4 give without section 5. The first
-step prints that count (`--show-inferred`), and is measured on a large program before the next is begun.
 
 ## 8. Operations on values of no known type (the C++ path)
 
@@ -242,3 +250,26 @@ One operation, an empty loop's instructions taken off (`measure.py --ops`):
 
 What is left between the last two C++ rows of the first table, up to 13 times (`attrs`), is what knowing the types is worth.
 A str's hash is computed at each lookup (CPython keeps it in the object), which is most of a dict access here.
+
+**How many names are `Any`** (`snakehead check --show-inferred` prints it). The five programs above: none, and their code is
+that of their twins with hints. A game engine of 3,400 lines without hints, which draws walls and floors into a list of ints:
+
+| | names | `Any` |
+|---|---:|---:|
+| parameters | 314 | 272 |
+| results | 118 | 39 |
+| locals | 801 | 661 |
+| fields | 47 | 29 |
+| module variables | 57 | 13 |
+
+Three quarters are `Any`, and it runs no faster than with every name one: 1,200 frames in about 26 s both
+ways (CPython runs the original of it at 30 frames/s, 40 s). The reasons are not errors of the inference:
+
+- its numbers are read from a file: `unpack()` gives ints or strs, as a format says that is only known when it runs, and what is
+  computed from an `Any` is one;
+- its canvas comes through a method called on an object of a type that is not known, so each parameter of the 25 methods that
+  draw is an `Any`, and they hold two thirds of the time.
+
+Both are what section 5 is for: at the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats, every time.
+
+Checking it takes 17 s, 38 runs of the checker, which is too long: runs that find one error each are the cost.

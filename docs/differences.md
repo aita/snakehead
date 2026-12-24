@@ -55,6 +55,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or leads back to the dataclass, or where the object is in a list or a dict: these show the
   object's class and address.
 - A `range()` of an int past 64 bits is an OverflowError in dynamic code; CPython takes any int.
+- In dynamic code a function takes no attributes (`f.x = 1` is an AttributeError), `d.items = 1` of a dict is
+  a TypeError (CPython: AttributeError), and so is a slice of a dict (CPython: KeyError).
 - `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
   `FileNotFoundError` of it, shown as `[Errno 2] nope`, and leaves a file name out of `args`. Dynamic
   code reads its `errno`, `strerror` and `filename` (from the arguments); typed code does not yet.
