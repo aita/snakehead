@@ -256,7 +256,28 @@ a dataclass's are, and move to comptime.md's library form when it exists: record
 **Columns, later.** `Particle.columns(n)` would hold one array per field: good for loops over one
 field and SIMD, not what C or a GPU takes, and its element view would be a third kind of reference.
 
-## 9. Open, for the owner
+## 9. After records: the types that go with them
+
+What programs that use records ask for next, in the order planned. Each is typed Python that mypy
+reads with no plugin, and a library over records where that is possible, not a new form of the language.
+
+| When | Type | What it is |
+|---|---|---|
+| 0.4, with records | `Array[T, N]` as a value of its own | a fixed number of elements of a fixed-width type or a record, in one block; `Grid[T]` (two dimensions, row by row) and `Ring[T]` (the oldest is overwritten) are small classes over it |
+| 0.4, with records | `Span[T]` | a borrowed part of an array: no copy, bounds checked, `span[a:b]` another span. It is `memoryview` with an element type; it keeps its owner alive, so it is never dangling |
+| 0.4, after the two | `Pool[T]` and `Handle[T]` | objects kept side by side and named by an index with a generation. `pool.get(h)` is `T \| None`: None when the object is gone, though its place is in use again. For what refers to things that disappear (entities, connections), without a pointer that keeps them |
+| Later | `f32x4`, `i32x4`; `Vec2`, `Vec3`, `Vec4`, `Mat4` | SIMD values and the vectors over them, as frozen records. Large, and slow under CPython; a loop over an `Array[f32, N]` that the C++ compiler vectorizes comes first, and is measured before |
+
+Not planned: a `Result` type. It would stand beside exceptions, which the standard library raises.
+
+A pool is also what a small machine wants: its memory is taken once and does not fragment, and it is
+freed as a whole. A tagged union needs no type of its own: it is a union of records or dataclasses
+with `match` and `assert_never`.
+
+A test of [comptime.md](comptime.md) is a small library of checked models: a base class whose
+fields declare limits, and whose `validate` and `from_dict` are written by the compiler for each class.
+
+## 10. Open, for the owner
 
 1. **Base class or decorator**: `class P(Record, frozen=True)` here, for typed `copy()` and `array()`.
 2. **The `__set__` in the stub of the fixed-width types.** It is what lets mypy accept a

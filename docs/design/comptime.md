@@ -256,7 +256,7 @@ the price of a step before checking. Editors want a language server, later. Not 
 | 4 | Templates: substitution, unrolling, decided branches, constant `getattr`; methods as functions of the decorator's module; the reports; the digest in the build's keys | 1300 lines |
 | 5 | `constructor`, `dataclass_transform` read by the checker | 400 lines |
 | 6 | `@comptime.base`: `Class`, `build` before the class, class keywords; the metaclass in the support package; the refusals (`Enum`, `@dataclass`) | 300 lines of Python, 500 of OCaml |
-| 7 | Clients: `total_ordering`, then `Record`'s methods | 300 lines of Python |
+| 7 | Clients: `total_ordering`, then `Record`'s methods; as a test, a small library of checked models (records.md, section 9) | 400 lines of Python |
 | 8 | The port of 3 and 4 to `selfhost/`, compared tree for tree with the OCaml | as `decorate.py` was |
 
 Open, for the owner:
