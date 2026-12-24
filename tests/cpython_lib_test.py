@@ -234,6 +234,38 @@ def of_floats(text: str) -> str:
     return ast.unparse(ast.Module([*head, *body, normal, *main], [])).replace("self.module.", "statistics.")
 
 
+def of_argparse(text: str) -> str:
+    """test_argparse without its parser and help tests, which a metaclass makes, and without the
+    classes of two bases and the colour tests."""
+    tree = ast.parse(text)
+    dropped = {"ParserTestCase", "HelpTestCase", "bases", "eq_stdin", "eq_stdout", "eq_stderr", "eq_bstdin", "eq_bstdout", "eq_bstderr"}
+    kept: list[ast.stmt] = []
+    for s in tree.body:
+        if isinstance(s, ast.Assign) and any(isinstance(t, ast.Name) and t.id in dropped for t in s.targets):
+            continue
+        if isinstance(s, ast.ClassDef):
+            bases = [b.id for b in s.bases if isinstance(b, ast.Name)]
+            if (len(s.bases) > 1 or dropped & set(bases) or s.name in (
+                    "ParserTesterMetaclass", "TestHelpFormattingMetaclass", "StdIOBuffer", "StdStreamTest", "TestColorized",
+                    "StdStreamComparer")):
+                continue
+        if isinstance(s, ast.FunctionDef) and s.name == "stderr_to_parser_error":
+            s.body = ast.parse(PARSER_ERRORS).body
+        if isinstance(s, ast.ClassDef) and s.name == "NS":
+            s.body = [b for b in s.body if not (isinstance(b, ast.FunctionDef) and b.name in ("__eq__", "__repr__"))]
+        kept.append(s)
+    return ast.unparse(ast.Module(kept, []))
+
+
+# stderr_to_parser_error() without the streams it takes over: a SystemExit is the tests' error
+PARSER_ERRORS = """
+try:
+    return parse_args(*args, **kwargs)
+except SystemExit as e:
+    raise ArgumentParserError("SystemExit", "", "", e.code)
+"""
+
+
 def of_decimal(text: str) -> str:
     """test_decimal's mixin classes, which CPython runs once for its C module and once for the
     Python one, made TestCases of this module: self.decimal.name is decimal.name. The classes of
@@ -674,6 +706,185 @@ class Pieces:
         # the classes of the registry and of the command line are not taken: there is neither
         (r"(?m)^import unittest\.mock$", ""), (r"(?ms)^@unittest\.skipUnless.*?(?=^class MiscTestCase)", ""),
         (r"(?ms)^class CommandLineTest.*(?=^if __name__)", "")]),
+    "argparse": Suite(["test_argparse.py"], keep={"os"}, rewrite=of_argparse, not_run={
+        "TestArgumentParserPickleable.test_pickle_roundtrip": "pickle",
+        **dict.fromkeys([
+            "TestFileTypeDeprecation.test",
+            "TestGroupConstructor.test_group_prefix_chars",
+            "TestGroupConstructor.test_group_prefix_chars_default",
+        ], "assertWarns"),
+        **dict.fromkeys([
+            "TestFileTypeRepr.test_r",
+            "TestFileTypeRepr.test_wb_1",
+            "TestFileTypeRepr.test_r_latin",
+            "TestFileTypeRepr.test_w_big5_ignore",
+            "TestFileTypeRepr.test_r_1_replace",
+            "TestFileTypeOpenArgs.test_invalid_file_type",
+            "TestFileTypeMissingInitialization.test",
+            "TestTypeRegistration.test",
+            "TestActionRegistration.test",
+        ], "the file's import of warnings"),
+        "TestFileTypeOpenArgs.test_open_args": "unittest.mock",
+        **dict.fromkeys([
+            "TestArgumentAndSubparserSuggestions.test_wrong_argument_error_with_suggestions",
+            "TestArgumentAndSubparserSuggestions.test_wrong_argument_error_no_suggestions",
+            "TestArgumentAndSubparserSuggestions.test_wrong_argument_subparsers_with_suggestions",
+            "TestArgumentAndSubparserSuggestions.test_wrong_argument_subparsers_no_suggestions",
+            "TestArgumentAndSubparserSuggestions.test_wrong_argument_no_suggestion_implicit",
+            "TestArgumentAndSubparserSuggestions.test_suggestions_choices_empty",
+            "TestArgumentAndSubparserSuggestions.test_suggestions_choices_int",
+            "TestArgumentAndSubparserSuggestions.test_suggestions_choices_mixed_types",
+        ], "reads what argparse writes to stderr"),
+        **dict.fromkeys([
+            "TestAddSubparsers.test_parse_args_failures",
+            "TestAddSubparsers.test_parse_args_failures_details",
+            "TestAddSubparsers.test_parse_args_failures_details_custom_usage",
+            "TestAddSubparsers.test_parse_args",
+            "TestAddSubparsers.test_parse_known_args",
+            "TestAddSubparsers.test_parse_known_args_to_class_namespace",
+            "TestAddSubparsers.test_abbreviation",
+            "TestAddSubparsers.test_parse_known_args_with_single_dash_option",
+            "TestAddSubparsers.test_dest",
+            "TestAddSubparsers.test_required_subparsers_via_attribute",
+            "TestAddSubparsers.test_required_subparsers_via_kwarg",
+            "TestAddSubparsers.test_required_subparsers_default",
+            "TestAddSubparsers.test_required_subparsers_no_destination_error",
+            "TestAddSubparsers.test_optional_subparsers",
+            "TestAddSubparsers.test_help",
+            "TestAddSubparsers.test_help_extra_prefix_chars",
+            "TestAddSubparsers.test_help_non_breaking_spaces",
+            "TestAddSubparsers.test_help_blank",
+            "TestAddSubparsers.test_help_alternate_prefix_chars",
+            "TestAddSubparsers.test_parser_command_help",
+            "TestAddSubparsers.test_invalid_subparsers_help",
+            "TestAddSubparsers.test_invalid_subparser_help",
+            "TestAddSubparsers.test_subparser_title_help",
+            "TestAddSubparsers.test_subparser1_help",
+            "TestAddSubparsers.test_subparser2_help",
+            "TestAddSubparsers.test_alias_invocation",
+            "TestAddSubparsers.test_error_alias_invocation",
+            "TestAddSubparsers.test_alias_help",
+        ], "complex numbers"),
+        **dict.fromkeys([
+            "TestPositionalsGroups.test_nongroup_first",
+            "TestPositionalsGroups.test_group_first",
+            "TestPositionalsGroups.test_interleaved_groups",
+            "TestParentParsers.test_single_parent",
+            "TestParentParsers.test_single_parent_mutex",
+            "TestParentParsers.test_single_grandparent_mutex",
+            "TestParentParsers.test_multiple_parents",
+            "TestParentParsers.test_multiple_parents_mutex",
+            "TestParentParsers.test_same_argument_name_parents",
+            "TestParentParsers.test_subparser_parents",
+            "TestParentParsers.test_subparser_parents_mutex",
+            "TestSetDefaults.test_set_defaults_no_args",
+            "TestSetDefaults.test_set_defaults_with_args",
+            "TestSetDefaults.test_set_defaults_subparsers",
+            "TestSetDefaults.test_set_defaults_parents",
+            "TestSetDefaults.test_set_defaults_on_parent_and_subparser",
+            "TestSetDefaults.test_set_defaults_same_as_add_argument",
+            "TestSetDefaults.test_set_defaults_same_as_add_argument_group",
+            "TestTypeFunctionCallOnlyOnce.test_type_function_call_only_once",
+            "TestTypeFunctionCalledOnDefault.test_type_function_call_with_non_string_default",
+            "TestTypeFunctionCalledOnDefault.test_type_function_call_with_string_default",
+            "TestTypeFunctionCalledOnDefault.test_no_double_type_conversion_of_default",
+            "TestParseKnownArgs.test_optionals",
+            "TestParseKnownArgs.test_mixed",
+            "TestParseKnownArgs.test_zero_or_more_optional",
+            "TestDoubleDash.test_single_argument_option",
+            "TestDoubleDash.test_multiple_argument_option",
+            "TestDoubleDash.test_multiple_double_dashes",
+            "TestDoubleDash.test_remainder",
+            "TestDoubleDash.test_subparser",
+            "TestDoubleDash.test_subparser_after_multiple_argument_option",
+            "TestIntermixedArgs.test_basic",
+            "TestIntermixedArgs.test_required_exclusive",
+            "TestIntermixedArgs.test_required_exclusive_with_positional",
+        ], "an object's __dict__"),
+        **dict.fromkeys([
+            "TestInvalidArgumentConstructors.test_invalid_keyword_arguments",
+            "TestInvalidArgumentConstructors.test_missing_destination",
+            "TestInvalidArgumentConstructors.test_no_argument_actions",
+            "TestInvalidArgumentConstructors.test_no_argument_no_const_actions",
+            "TestInvalidArgumentConstructors.test_more_than_one_argument_actions",
+            "TestInvalidArgumentConstructors.test_required_const_actions",
+            "TestInvalidArgumentConstructors.test_parsers_action_missing_params",
+            "TestInvalidArgumentConstructors.test_version_missing_params",
+            "TestInvalidArgumentConstructors.test_required_positional",
+        ], "the file's helper for a TypeError"),
+        **dict.fromkeys([
+            "TestOptionalsHelpVersionActions.test_version",
+            "TestOptionalsHelpVersionActions.test_version_format",
+            "TestOptionalsHelpVersionActions.test_version_action",
+            "TestOptionalsHelpVersionActions.test_alternate_help_version",
+            "TestOptionalsHelpVersionActions.test_help_version_extra_arguments",
+            "TestArgumentTypeError.test_argument_type_error",
+        ], "reads what argparse writes to stdout"),
+        "TestNamespace.test_equality_returns_notimplemented": "__eq__ called by name",
+        "TestEncoding.test_argparse_module_encoding": "__file__",
+        **dict.fromkeys([
+            "TestMessageContentError.test_missing_argument_name_in_message",
+            "TestMessageContentError.test_optional_optional_not_in_message",
+            "TestMessageContentError.test_optional_positional_not_in_message",
+            "TestIntermixedArgs.test_remainder",
+            "TestIntermixedMessageContentError.test_missing_argument_name_in_message",
+        ], "assertRegex"),
+        **dict.fromkeys([
+            "TestDeprecatedArguments.test_deprecated_option",
+            "TestDeprecatedArguments.test_deprecated_boolean_option",
+            "TestDeprecatedArguments.test_deprecated_arguments",
+            "TestDeprecatedArguments.test_deprecated_varargument",
+            "TestDeprecatedArguments.test_deprecated_subparser",
+        ], "test.support's captured_stderr"),
+        **dict.fromkeys([
+            "TestImportStar.test",
+            "TestImportStar.test_all_exports_everything_but_modules",
+        ], "the module as a value"),
+        **dict.fromkeys([
+            "TestExitOnError.test_required_args_one_or_more_with_metavar",
+            "TestExitOnError.test_conflicting_mutually_exclusive_args_zero_or_more_with_metavar2",
+        ], "a regular expression of the test's message"),
+        **dict.fromkeys([
+            "TestProgName.test_script",
+            "TestProgName.test_script_compiled",
+            "TestProgName.test_directory",
+            "TestProgName.test_directory_compiled",
+            "TestProgName.test_module",
+            "TestProgName.test_module_compiled",
+            "TestProgName.test_package",
+            "TestProgName.test_package_compiled",
+            "TestProgName.test_zipfile",
+            "TestProgName.test_zipfile_compiled",
+            "TestProgName.test_directory_in_zipfile",
+            "TestProgName.test_directory_in_zipfile_compiled",
+        ], "the file's import of os_helper"),
+    }, changes=[
+        (r"(?m)^(import _colorize|import py_compile|from unittest import mock|from test\.support\.i18n_helper import .*)$", ""),
+        (r"(?m)^ *@(force_not_colorized\w*|os_helper\.\w+)$", ""), (r"\bsys\.executable\b", "'python'"),
+        (r"env = self\.enterContext\(os_helper\.EnvironmentVarGuard\(\)\)\n        env\['COLUMNS'\]", "os.environ['COLUMNS']"),
+        # (an override takes the method's signature, and super().m is no value)
+        (r"(?ms)^(class ErrorRaisingArgumentParser\(argparse\.ArgumentParser\):\n).*?(?=^class )",
+         r"""\1
+    def parse_args(self, args=None, namespace=None):
+        return stderr_to_parser_error(self._parse, args, namespace)
+
+    def _parse(self, args, namespace):
+        return super().parse_args(args, namespace)
+
+    def exit(self, status=0, message=None):
+        return stderr_to_parser_error(self._exit, status, message)
+
+    def _exit(self, status, message):
+        super().exit(status, message)
+
+    def error(self, message):
+        return stderr_to_parser_error(self._error, message)
+
+    def _error(self, message):
+        super().error(message)
+
+
+""")]),
     "decimal": Suite(["test_decimal.py"], rewrite=of_decimal, not_run={
         "ExplicitConstructionTest.test_explicit_from_tuples": "dynamic code's tuple is not taken for a union of tuple types",
         "FormatTest.test_decimal_from_float_argument_type": "from_float() of a subclass gives a Decimal",
