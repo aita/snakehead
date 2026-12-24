@@ -647,16 +647,18 @@ SNAKEHEAD_GC_INLINE void log_store(Heap &h, const Object *o) noexcept
 
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
 /* The header's word in a program with threads: the type, and in its lowest bit (a Type is aligned past it)
- * whether the object may be shared. The bit is set where the object is promoted, by its region's own thread and
- * before the store that lets another thread reach it, so a thread that has a reference to a shared object
+ * whether the object may be shared. The bit is set where the object is promoted, before the store that lets another
+ * thread reach it (after the page's bitmap says so, which nobody asks of an object that he cannot reach), so a thread that has a reference to a shared object
  * reads it set with no order of its own, and an object whose bit is clear is no other thread's to touch. It
  * stays set when a shared cycle gives the object back to its region: the page's bitmap says what is, the
  * bit only what cannot be. */
 class TypeWord {
 public:
     constexpr TypeWord(const Type *t) noexcept : word_(t) {}
-    /* a copy of an object is an object of its own, and what is assigned to one changes no type */
+    /* a copy of an object is an object of its own */
     TypeWord(const TypeWord &other) noexcept : word_(other.get()) {}
+    /* (one object's fields assigned to another whole, as copy.copy does it with a new object: that one's own type
+     * and its own bit stay) */
     TypeWord &operator=(const TypeWord &) noexcept { return *this; }
     ~TypeWord() = default;
 
@@ -667,7 +669,13 @@ public:
     SNAKEHEAD_GC_INLINE operator const Type *() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE const Type *operator->() const noexcept { return get(); }
     SNAKEHEAD_GC_INLINE bool may_be_shared() const noexcept { return (reinterpret_cast<std::uintptr_t>(word_) & 1) != 0; }
-    void set_shared() noexcept { word_ = reinterpret_cast<const Type *>(reinterpret_cast<std::uintptr_t>(word_) | 1); }
+    /* (by whoever promoted the object, one thread: its region's own at a store of Snakehead's. A load check of the
+     * other store entry may have another region's thread do it, beside readers: hence the atomic store.) */
+    void set_shared() noexcept
+    {
+        static_assert(sizeof(std::atomic<std::uintptr_t>) == sizeof word_);
+        reinterpret_cast<std::atomic<std::uintptr_t> *>(&word_)->store(reinterpret_cast<std::uintptr_t>(word_) | 1, std::memory_order_relaxed);
+    }
 
 private:
     const Type *word_;

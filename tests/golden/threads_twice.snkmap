@@ -536,5 +536,5 @@ f 997 1301 131 main
 1331 42 HELD: list[dict[Key, Value]] = []
 f 1305 1335 1 <module>
 1338 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
-1354 131 def main() -> None:
-1359 173 main()
+1355 131 def main() -> None:
+1360 173 main()

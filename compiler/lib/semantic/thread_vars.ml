@@ -1,0 +1,212 @@
+(* SPDX-License-Identifier: MIT *)
+(* The module variables that no code of a started thread touches (docs/design/threads-gc.md section 9): they stay
+   the main thread's, and the first start() does not publish what they reach.
+
+   A walk from what a thread runs: the function values given to a Thread, run() of the classes below Thread, and what
+   these call: functions, constructors, methods with their overrides, the function values the code makes, a
+   module's top where a function imports it, and every dunder method of the classes whose values
+   it may hold (the runtime calls some with no call in the HIR), as Jobs_check's walk of a job. Every
+   module variable met on it, read or assigned, is shared. What the walk cannot follow widens it:
+
+   - a function value it did not see made (a parameter, a field, a variable, a call's result; a Thread's target
+     that is not named where the Thread is made): it may be any that the program makes;
+   - an Any: a dunder method of any class may run;
+   - a method of a Protocol: any class's method of that name;
+   - dynamic code, reflection, a generator or iterator it did not make, the host API: anything
+     may run, and every variable is shared.
+
+   A host whose own threads run script code shares every variable by snakehead::begin_sharing(). *)
+
+open Hir
+
+(* The variables left to the main thread, by module and name. Lifetime: one program. *)
+let own : (string * string, unit) Hashtbl.t = Hashtbl.create 16
+
+let is_own (v : var) =
+  match v.vglobal with
+  | None -> false
+  | Some m ->
+    let r = Hashtbl.mem own (m, v.vname) in
+    Facts.note "own-variable" (m ^ "." ^ v.vname) (fun () -> if r then "1" else "0");
+    r
+
+exception Anything
+
+let is_dunder = Jobs_check.is_dunder
+
+let rec is_thread (c : cls) = (c.cname = "Thread" && c.cmod = "threading") || (match c.base with Some b -> is_thread b | None -> false)
+
+let program (p : program) =
+  Hashtbl.reset own;
+  if !Syntax.Threads.on then begin
+    let std m = Stdmods.is_std_module m in
+    let funcs = program_funcs p and classes = program_classes p in
+    let shared : (string * string, unit) Hashtbl.t = Hashtbl.create 16 in
+    let seen_f = ref [] and seen_m = ref [] and seen_c = ref [] and seen_e = ref [] in
+    let any_seen = ref false and values_seen = ref false in
+    let where = ref "" in   (* the module of the function walked *)
+    let rec func (f : func) =
+      if not (List.memq f !seen_f) then begin
+        seen_f := f :: !seen_f;
+        if f.extern <> None then begin if not (std !where) then raise Anything end
+        else begin
+          let before = !where in
+          where := f.fmod;
+          block f.body;
+          List.iter (fun (ts, g) -> List.iter ty ts; func g) f.mono;
+          List.iter (fun (p : param) -> ty p.pty) f.fsig.params;
+          ty f.fsig.ret;
+          where := before
+        end
+      end
+    and meth (m : meth) =
+      if m.mhost <> None then raise Anything;
+      if not (List.memq m !seen_m) then begin
+        seen_m := m :: !seen_m;
+        let before = !where in
+        where := m.mcls.cmod;
+        block m.mbody;
+        List.iter (fun (p : param) -> ty p.pty) m.msig.params;
+        ty m.msig.ret;
+        where := before;
+        List.iter meth m.moverrides;
+        if is_protocol m.mcls then named m.mname
+      end
+    and named n = List.iter (fun c -> List.iter (fun (m : meth) -> if m.mname = n then meth m) c.methods) classes
+    and dunders (c : cls) =
+      List.iter (fun (m : meth) -> if is_dunder m.mname then meth m) c.methods;
+      List.iter (Option.iter meth) [ c.dstr; c.dfmt; c.dinit ]
+    and cls (c : cls) =
+      if not (List.memq c !seen_c) then begin
+        seen_c := c :: !seen_c;
+        if c.chost <> None then raise Anything;
+        let g = generic_of c in
+        if g != c then cls g;
+        List.iter ty c.targs;
+        Option.iter cls c.base;
+        (match c.ckind with CKErased e -> cls e | _ -> ());
+        List.iter (fun (fd : field) -> ty fd.fty) (c.fields @ c.dfields);
+        List.iter (fun (k : const) -> ty k.kty) c.classvars;
+        dunders c;
+        List.iter cls c.subclasses
+      end
+    and enum (e : enum_) =
+      if not (List.memq e !seen_e) then begin
+        seen_e := e :: !seen_e;
+        List.iter (Option.iter func) [ e.estr; e.erepr ];
+        List.iter (fun (n, f) -> if is_dunder n then func f) e.emethods
+      end
+    and ty (t : ty) =
+      match t with
+      | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TFixed _ | TExcType | TTraceback | TVar _ | TArray _ -> ()
+      | TAny -> if not !any_seen then begin any_seen := true; List.iter dunders classes end
+      | TList t | TTupleOf t | TOptional t | TIter t | TCoro t | TJob t | TSet t | TFrozenSet t | TType t -> ty t
+      | TExecutor -> ()
+      | TTuple ts | TUnion ts -> List.iter ty ts
+      | TGen (a, b, c) -> List.iter ty [ a; b; c ]
+      | TDict (k, v) | TDictView (_, k, v) -> ty k; ty v
+      | TFunc (ts, r) -> List.iter ty (r :: ts)
+      | TClass c -> cls c
+      | TEnum e -> enum e
+      | TLiteral (t, _) -> ty t
+    and callee = function
+      | Func f -> func f
+      | Generic (f, ts) -> List.iter ty ts; func f
+      | GenericMethod (m, ts) -> List.iter ty ts; meth m
+      | Method m | Super m -> meth m
+      | Ctor (c, _) -> cls c; Option.iter meth (ctor_meth c)
+      | Builtin { bk = Dyn _ | Reflect _; _ } -> raise Anything
+      | Builtin _ -> ()
+    (* any function value of the program *)
+    and values () =
+      if not !values_seen then begin
+        values_seen := true;
+        let one (x : expr) = match x.e with
+          | Closure f | FuncRef f | GenericRef (f, _) -> func f
+          | BoundMethod (_, m) -> meth m
+          | _ -> () in
+        everywhere one
+      end
+    and expr (x : expr) =
+      (match x.e with
+       | Local { vglobal = Some m; vname; _ } -> Hashtbl.replace shared (m, vname) ()
+       | Call (c, _, _) -> callee c
+       | Closure f | FuncRef f | GenericRef (f, _) -> func f
+       | BoundMethod (_, m) | Operator (_, _, m, _, _) -> meth m
+       | _ -> ());
+      (* a value made elsewhere: a function's, or what runs a suspended body (threading's own code calls a
+         Thread's target, which is a root by itself) *)
+      let made = match x.e with
+        | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | None_ -> true
+        | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Ctor _), _, _) -> false
+        | _ -> false in
+      let rec carries (t : ty) = match t with
+        | TFunc _ -> true
+        | TOptional t -> carries t
+        | TUnion ts | TTuple ts -> List.exists carries ts
+        | _ -> false in
+      if (not made) && carries x.ty && !where <> "threading" then values ();
+      (match (x.ty, x.e) with
+       | (TGen _ | TIter _ | TCoro _), (Local { vglobal = Some _; _ } | Field _ | Index _) -> raise Anything
+       | _ -> ());
+      ty x.ty;
+      List.iter expr (children x)
+    and stmt (s : stmt) =
+      let assigned = match s.s with
+        | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> [ v ]
+        | Unpack (vs, _) -> vs
+        | With (_, Some v, _, _, _) | Yield (_, Some v) | YieldFrom (_, Some v) | Await (_, Some v) -> [ v ]
+        | _ -> [] in
+      List.iter (fun (v : var) -> Option.iter (fun m -> Hashtbl.replace shared (m, v.vname) ()) v.vglobal; ty v.vty) assigned;
+      (match s.s with
+       | With (_, _, enter, exit, _) -> meth enter; meth exit
+       | BaseInit (m, _, _) -> meth m
+       | Try (_, hs, _, _) -> List.iter (fun h -> List.iter cls h.hclasses) hs
+       | _ -> ());
+      List.iter expr (stmt_exprs s);
+      List.iter block (sub_blocks s)
+    and block b = List.iter stmt b
+    and everywhere (f : expr -> unit) =
+      let body b = List.iter (iter_stmt (fun s -> List.iter (iter_expr f) (stmt_exprs s))) b in
+      List.iter (fun (fn : func) -> body fn.body) funcs;
+      List.iter (fun (m : meth) -> body m.mbody) (program_meths p);
+      List.iter (fun (m : module_) -> Option.iter (fun (fn : func) -> body fn.body) m.main) p.modules in
+    (* the arguments of a Thread made: the function values in them, and where there is another, any *)
+    let rec given (x : expr) =
+      match x.e with
+      | Closure f | FuncRef f | GenericRef (f, _) -> func f
+      | BoundMethod (o, m) -> meth m; given o
+      | Local { vglobal = Some m; vname; _ } -> Hashtbl.replace shared (m, vname) ()   (* (evaluated by the caller; no harm) *)
+      | Call ((Func f | Generic (f, _)), xs, _) when f.fmod = "threading" -> List.iter given xs
+      | _ ->
+        (match x.ty with TFunc _ | TOptional (TFunc _) when x.e <> None_ && children x = [] -> values () | _ -> ());
+        (match x.ty, x.e with
+         | (TFunc _ | TOptional (TFunc _)), (Call _ | CallValue _ | Field _ | Index _ | IfExp _) -> values ()
+         | _ -> ());
+        List.iter given (children x) in
+    let thread_made (x : expr) = match x.e with
+      | Call (Ctor (c, _), xs, _) when is_thread c -> List.iter given xs
+      | _ -> () in
+    let user_vars : (string * string, unit) Hashtbl.t = Hashtbl.create 16 in
+    let var (v : var) = match v.vglobal with
+      | Some m when not (std m) -> Hashtbl.replace user_vars (m, v.vname) ()
+      | _ -> () in
+    try
+      everywhere thread_made;
+      List.iter (fun (c : cls) -> if is_thread c then List.iter (fun (m : meth) -> if m.mname = "run" then meth m) c.methods) classes;
+      (* a Thread's __init__ called by a subclass: super().__init__(target=...) *)
+      let bodies = List.concat_map (fun (c : cls) -> if is_thread c && not (std c.cmod) then List.map (fun (m : meth) -> m.mbody) c.methods else []) classes in
+      List.iter (List.iter (iter_stmt (fun s -> match s.s with BaseInit (_, xs, _) -> List.iter given xs | _ -> ()))) bodies;
+      (* every module variable the program names *)
+      let assigned (s : stmt) = match s.s with
+        | Assign (v, _) | AugLocal (v, _, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> var v
+        | Unpack (vs, _) -> List.iter var vs
+        | With (_, Some v, _, _, _) -> var v
+        | _ -> () in
+      let bodies = List.map (fun (f : func) -> f.body) funcs @ List.map (fun (m : meth) -> m.mbody) (program_meths p)
+        @ List.filter_map (fun (m : module_) -> Option.map (fun (f : func) -> f.body) m.main) p.modules in
+      List.iter (List.iter (iter_stmt assigned)) bodies;
+      everywhere (fun (x : expr) -> match x.e with Local v -> var v | _ -> ());
+      Hashtbl.iter (fun k () -> if not (Hashtbl.mem shared k) then Hashtbl.replace own k ()) user_vars
+    with Anything -> Hashtbl.reset own
+  end

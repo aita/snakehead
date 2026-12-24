@@ -573,7 +573,7 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
             g_counters.mixed_pages.fetch_add(1, std::memory_order_relaxed);
     }
     /* Another region's promotion (a load check, a store into an unscanned
-     * holder) is paired with the owner's stores that still take the object for
+     * holder: the store entry that promotes one object at a time, which Snakehead's code does not use) is paired with the owner's stores that still take the object for
      * a local holder (shared.hpp, store()): the bits above are set, and what
      * the promoter reads of the object's fields comes after this fence. */
     if (detail::current->state.id != id)
@@ -1233,6 +1233,12 @@ Access promote_from(const Object *value, bool bound) noexcept
     std::vector<Object *> &list = records(h).to_enter;
     std::vector<const Object *> &children = records(h).referred;
     list.clear();
+    /* (nor kept for good at the size that one large structure needed) */
+    constexpr std::size_t kept_most = 4096;
+    if (list.capacity() > kept_most)
+        std::vector<Object *>().swap(list);
+    if (children.capacity() > kept_most)
+        std::vector<const Object *>().swap(children);
     const WalkContext context{&list, h.state.id};
     Tracer t(h, Tracer::Mode::collect, &children);
     /* x is referred to by a shared object: settled as the walk would settle it,

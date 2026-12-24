@@ -65,8 +65,8 @@ snakehead::Int churn(snakehead::Int n);
 // L25: def main(number: str, text: str) -> None:
 void main(snakehead::str number, snakehead::str text);
 
-// The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+// Those that only the main thread touches.
+inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, BOX);
 }

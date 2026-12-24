@@ -153,7 +153,7 @@ snakehead::Int contains(snakehead::list<snakehead::Int> xs, snakehead::list<W*> 
     //          if xs[0] != i:
     //              bad += 1
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::load_global(::snk::threads_asked_operators::N);
+    snakehead::Int i_to_1 = snakehead::load_own_global(::snk::threads_asked_operators::N);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -236,7 +236,7 @@ snakehead::Int index(snakehead::list<snakehead::Int> xs, snakehead::list<W*> ws,
     //          if xs[0] != i:
     //              bad += 1
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::load_global(::snk::threads_asked_operators::N);
+    snakehead::Int i_to_1 = snakehead::load_own_global(::snk::threads_asked_operators::N);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -319,7 +319,7 @@ snakehead::Int made_a_set(snakehead::list<snakehead::Int> xs, snakehead::list<W*
     //          if xs[0] != i:
     //              bad += 1
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::load_global(::snk::threads_asked_operators::N);
+    snakehead::Int i_to_1 = snakehead::load_own_global(::snk::threads_asked_operators::N);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -410,7 +410,7 @@ snakehead::Int set_in_place(snakehead::list<snakehead::Int> xs, snakehead::set<W
     //          if xs[0] != i:
     //              bad += 1
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::load_global(::snk::threads_asked_operators::N);
+    snakehead::Int i_to_1 = snakehead::load_own_global(::snk::threads_asked_operators::N);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -481,7 +481,7 @@ snakehead::Int as_text(snakehead::list<snakehead::Int> xs, snakehead::list<W*> w
     //          if xs[0] != i:
     //              bad += 1
     snakehead::Int i_from_1 = snakehead::Int(0);
-    snakehead::Int i_to_1 = snakehead::load_global(::snk::threads_asked_operators::N);
+    snakehead::Int i_to_1 = snakehead::load_own_global(::snk::threads_asked_operators::N);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -569,7 +569,7 @@ snakehead::Int dict_in_place()
     //               bad += 1
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<3>(snk_roots_, i_from_1);
-    snakehead::Int i_to_1 = snakehead::load_global(::snk::threads_asked_operators::N);
+    snakehead::Int i_to_1 = snakehead::load_own_global(::snk::threads_asked_operators::N);
     snakehead::shadow::root<4>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
@@ -650,7 +650,7 @@ snakehead::Int dict_in_a_list()
     //               bad += 1
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<3>(snk_roots_, i_from_1);
-    snakehead::Int i_to_1 = snakehead::load_global(::snk::threads_asked_operators::N);
+    snakehead::Int i_to_1 = snakehead::load_own_global(::snk::threads_asked_operators::N);
     snakehead::shadow::root<4>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
@@ -740,7 +740,7 @@ snakehead::Int list_in_place()
     //               bad += 1
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<3>(snk_roots_, i_from_1);
-    snakehead::Int i_to_1 = snakehead::load_global(::snk::threads_asked_operators::N);
+    snakehead::Int i_to_1 = snakehead::load_own_global(::snk::threads_asked_operators::N);
     snakehead::shadow::root<4>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
@@ -943,6 +943,7 @@ void snk_h_init()
     if (!snk_h_rooted) {
         snk_h_rooted = true;
         snakehead::add_module_roots(&snk_h_trace, nullptr);
+        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
     snk_h_done.end(!snakehead::raised());

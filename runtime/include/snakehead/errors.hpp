@@ -1481,16 +1481,18 @@ SNAKEHEAD_INLINE bool host_left() { return ctx().host_fault ? host_left_() : fal
 // thread that is there already it changes in a call it makes, between two operations and never in one.
 // Never cleared.
 #if defined(SNAKEHEAD_THREADS_MET)   // (a test's: shared from the beginning)
-inline std::atomic<bool> threads_met{true};
+inline std::atomic<bool> threads_met{true}, all_shared{true};
 #else
-inline std::atomic<bool> threads_met{false};
+inline std::atomic<bool> threads_met{false}, all_shared{false};
 #endif
 SNAKEHEAD_INLINE bool one_thread_yet() noexcept { return !threads_met.load(std::memory_order_relaxed); }
 // On the thread that is there: every module variable's objects published. Called by the first start(), by
 // Handle::share(), and by a host before a thread of its own enters script code (snakehead::begin_sharing).
 // A fatal error from another thread, in a job, and in an interrupt poll's callback, which runs inside a loop that
 // may have asked already.
-void begin_sharing();
+// (all: also the variables that the compiler found no started thread's code to touch, which the first start() leaves
+// to the main thread (stored_own_global): what a host asks for, whose threads may enter anywhere.)
+void begin_sharing(bool all = false);
 inline constinit thread_local bool in_poll = false;   // (interrupt.cpp)
 #if defined(SNAKEHEAD_SHARE_AT_CALL)
 // A test's: the data is shared at the SNAKEHEAD_SHARE_AT'th (an environment variable) construction of an object of the

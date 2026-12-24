@@ -1,0 +1,69 @@
+[../../stdlib/threading.py]
+get_ident: noraise; may allocate: line 34 makes an int that has no range (`def get_ident() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_lock_acquire: noraise; noalloc
+_lock_release: may raise RuntimeError; noalloc
+_lock_locked: noraise; noalloc
+_thread_start: may raise IndexError, ValueError, RuntimeError; may allocate: line 62 allocates a thread
+_thread_join: noraise; noalloc
+_thread_done: noraise; noalloc
+_isnan: noraise; noalloc
+_check_range: may raise ValueError, OverflowError; noalloc
+_check_timeout: may raise ValueError, OverflowError; noalloc
+Lock.__init__: noraise; noalloc
+Lock.acquire: may raise ValueError, OverflowError; noalloc
+Lock.release: may raise RuntimeError; noalloc
+Lock.locked: noraise; noalloc
+Lock.__enter__: noraise; noalloc
+Lock.__exit__: may raise RuntimeError; noalloc
+_newname: may raise RuntimeError; may allocate: line 407 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 432 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
+Thread.start: may raise IndexError, ValueError, RuntimeError; may allocate: line 443 makes a function value, which allocates
+Thread.run: may raise IndexError, ValueError, RuntimeError; may allocate: line 454 calls a function value, which may do anything
+Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 465 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Thread.ident: noraise; noalloc
+Thread.is_alive: noraise; noalloc
+_call0: noraise; may allocate: line 489 makes a function value, which allocates
+_call1: noraise; may allocate: line 495 makes a function value, which allocates
+_call3: noraise; may allocate: line 507 makes a function value, which allocates
+$init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
+run (line 489): may raise IndexError, ValueError, RuntimeError; may allocate: line 490 calls a function value, which may do anything
+run (line 495): may raise IndexError, RuntimeError; may allocate: line 496 calls a function value, which may do anything
+run (line 507): may raise IndexError, RuntimeError; may allocate: line 508 calls a function value, which may do anything
+[threads_vars.py]
+Note.__init__: noraise; noalloc
+say: may raise RuntimeError; may allocate: line 42 appends to a list, which can allocate
+called: may raise IndexError, RuntimeError; may allocate: line 46 calls say, which appends to a list, which can allocate (line 42)
+Base.act: noraise; noalloc
+Below.act: may raise IndexError; may allocate: line 56 allocates a Note object (it escapes: stored in a list at line 56)
+Key.__init__: noraise; noalloc
+Key.__hash__: noraise; noalloc
+Key.__eq__: noraise; may allocate: line 68 allocates a Note object (it escapes: stored in a list at line 68)
+Key.__repr__: may raise IndexError; noalloc
+Key.shown: may raise IndexError; noalloc
+Key.__enter__: noraise; may allocate: line 79 allocates a Note object (it escapes: stored in a list at line 79)
+Key.__exit__: may raise IndexError, RuntimeError; may allocate: line 83 calls say, which appends to a list, which can allocate (line 42)
+Holder.__init__: noraise; noalloc
+Speaks.speak: noraise; noalloc
+Dog.speak: may raise IndexError; noalloc
+Worker.__init__: noraise; noalloc
+Worker.go: may raise IndexError, RuntimeError; may allocate: line 105 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Runs.__init__: may raise RuntimeError; may allocate: line 111 calls Thread.__init__, which calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
+Runs.run: may raise IndexError, RuntimeError; may allocate: line 114 calls say, which appends to a list, which can allocate (line 42)
+by_field: may raise IndexError; noalloc
+by_argument: may raise IndexError; noalloc
+by_list: may raise IndexError; noalloc
+by_held: may raise IndexError; noalloc
+held: may raise IndexError, RuntimeError; may allocate: line 134 calls a function value, which may do anything
+direct: may raise IndexError, RuntimeError; may allocate: line 138 calls say, which appends to a list, which can allocate (line 42)
+objects: may raise IndexError, RuntimeError; may allocate: line 143 calls Below.act, which allocates a Note object (it escapes: stored in a list at line 56) (line 56)
+callbacks: may raise IndexError, RuntimeError; may allocate: line 153 calls a function value, which may do anything
+speaks: may raise IndexError, RuntimeError; may allocate: line 160 calls say, which appends to a list, which can allocate (line 42)
+counted: noraise; may allocate: line 165 allocates a list
+sorts: may raise ValueError, IndexError, RuntimeError; may allocate: line 171 allocates a list
+tick: noraise; may allocate: line 179 makes an int that has no range (`TICKS` is a module variable), which may be a big int, which allocates
+last: noraise; noalloc
+main: may raise RuntimeError, IndexError, ValueError, OverflowError; may allocate: line 190 allocates a Worker object (it escapes: kept by a bound method at line 199)
+$init: may raise RuntimeError, IndexError, ValueError, OverflowError; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise RuntimeError, IndexError, ValueError, OverflowError; may allocate: line 1 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+lambda (line 172): noraise; may allocate: line 172 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 198): may raise IndexError, RuntimeError; may allocate: line 198 calls say, which appends to a list, which can allocate (line 42)

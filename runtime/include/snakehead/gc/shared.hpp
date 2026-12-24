@@ -163,7 +163,8 @@ SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
 }
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
 /* The same of an object by its address (not null): its header's bit answers. True also of one that was shared
- * and is its region's again: lock_byte() then gives none, and to publish what it is given does no harm. */
+ * and is its region's again: the lock that lock_byte() then gives is one that nobody else takes, and to publish what
+ * is stored there does no harm. */
 template <class T>
     requires std::is_base_of_v<Object, T>
 SNAKEHEAD_GC_INLINE bool shared_at(const T *o) noexcept

@@ -745,7 +745,10 @@ void add_root_tracer(RootTracerFn fn, void* data);
 void add_module_roots(RootTracerFn fn, void* data);
 // For a host, before a thread of its own first runs script code: on the thread that ran it until then, all
 // that the program's module variables reach becomes any thread's (threading's first start() does the same).
-inline void begin_sharing() { detail::begin_sharing(); }
+inline void begin_sharing() { detail::begin_sharing(true); }
+// The module variables that no code of a started thread touches (the compiler's Thread_vars): the main thread's
+// region's roots for as long as no host asks for begin_sharing().
+void add_own_roots(RootTracerFn fn, void* data);
 #endif
 
 // The write barrier (Dijkstra's insertion barrier): a reference stored into the heap while a
@@ -863,6 +866,27 @@ SNAKEHEAD_INLINE const T& stored_global(const T& v)
         detail::publish(v);
     return detail::only_shaded(v);
 }
+#if defined(SNAKEHEAD_THREADS)
+namespace detail {
+SNAKEHEAD_COLD void not_the_main_thread();   // (core.cpp; the fatal error)
+SNAKEHEAD_INLINE void check_own() noexcept
+{
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+    if (const Context* const first = first_entered.load(std::memory_order_relaxed); first != nullptr && first != &ctx() && !all_shared.load(std::memory_order_relaxed)) [[unlikely]]
+        not_the_main_thread();
+#endif
+}
+}  // namespace detail
+// The same into a variable that no code of a started thread touches.
+template <class T>
+SNAKEHEAD_INLINE const T& stored_own_global(const T& v)
+{
+    detail::check_own();
+    if (detail::all_shared.load(std::memory_order_relaxed)) [[unlikely]]
+        detail::publish(v);
+    return detail::only_shaded(v);
+}
+#endif
 #else
 template <class T, class H>
 SNAKEHEAD_INLINE const T& stored(const H*, const T& v)
@@ -1119,6 +1143,14 @@ SNAKEHEAD_INLINE T load_global(const T& f) noexcept
 #endif
         return load(f);
 }
+#if defined(SNAKEHEAD_THREADS)
+template <class T>
+SNAKEHEAD_INLINE T load_own_global(const T& f) noexcept
+{
+    detail::check_own();
+    return load_global(f);
+}
+#endif
 template <class T>
 SNAKEHEAD_INLINE void store_global(T& f, std::type_identity_t<T> v) noexcept
 {

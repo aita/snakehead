@@ -1584,12 +1584,17 @@ let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
   let tracer_name = Semantic.Names.cpp (Semantic.Names.hidden "trace") in
   (* hidden: a module variable that is a root may itself be named t *)
   let tracer_param = Semantic.Names.cpp (Semantic.Names.hidden "tracer") in
-  let tracer =
-    if traced = [] then []
-    else [ C.DFunc { comment = [ "The module variables that hold references: roots of the collector." ]; ret = "void"; name = tracer_name;
+  (* in a program with threads those that no started thread's code touches apart (Thread_vars): the main thread's *)
+  let own, traced = if !Syntax.Threads.on then List.partition Semantic.Thread_vars.is_own traced else ([], traced) in
+  let own_name = Semantic.Names.cpp (Semantic.Names.hidden "trace_own") in
+  let tracer_of comment name vars =
+    if vars = [] then []
+    else [ C.DFunc { comment = [ comment ]; ret = "void"; name;
                      params = [ "snakehead::Tracer& " ^ tracer_param; "void*" ]; qual = " noexcept"; inits = []; fsrc = None; prefix = "inline ";
-                     body = List.map (fun (v : var) -> C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id tracer_param; C.Id v.cname_ ])))) traced };
+                     body = List.map (fun (v : var) -> C.s (C.ExprS (C.Call (C.Id "snakehead::trace", [ C.Id tracer_param; C.Id v.cname_ ])))) vars };
            C.DBlank ] in
+  let tracer = tracer_of "The module variables that hold references: roots of the collector." tracer_name traced
+    @ tracer_of "Those that only the main thread touches." own_name own in
   let lowered = Lctx.init_of := Some m.mod_name; Fun.protect ~finally:(fun () -> Lctx.init_of := None) (fun () -> lower_func m src f) in
   match lowered with
   | C.DFunc d ->
@@ -1599,11 +1604,12 @@ let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
     (* the top itself, in a function of its own: a raise in it returns from there *)
     let top_fn = C.DFunc { d with comment = [ Printf.sprintf "%s's top, which the initialisation runs." m.file ]; name = top } in
     let roots =
-      if traced = [] then []
+      if traced = [] && own = [] then []
       else [ C.s (C.Decl ("static bool", rooted, C.Eq (C.Id "false")));
              C.s (C.If (C.Un ("!", C.Id rooted),
-                        [ C.s (C.ExprS (C.Bin ("=", C.Id rooted, C.Id "true")));
-                          C.s (C.ExprS (C.Call (C.Id (if !Syntax.Threads.on then "snakehead::add_module_roots" else "snakehead::add_root_tracer"), [ C.Id ("&" ^ tracer_name); C.Id "nullptr" ]))) ], [])) ] in
+                        [ C.s (C.ExprS (C.Bin ("=", C.Id rooted, C.Id "true"))) ]
+                          @ (if traced = [] then [] else [ C.s (C.ExprS (C.Call (C.Id (if !Syntax.Threads.on then "snakehead::add_module_roots" else "snakehead::add_root_tracer"), [ C.Id ("&" ^ tracer_name); C.Id "nullptr" ]))) ])
+                          @ (if own = [] then [] else [ C.s (C.ExprS (C.Call (C.Id "snakehead::add_own_roots", [ C.Id ("&" ^ own_name); C.Id "nullptr" ]))) ]), [])) ] in
     let body =
       if !Syntax.Threads.on then
         (* two threads may import it at once: one runs the top, the other waits until it is done;

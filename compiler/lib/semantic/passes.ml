@@ -411,6 +411,7 @@ let analyse (p : program) =
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
   Effects.claims_and_rules p;
   Effects.find_stops (program_funcs p) (program_meths p);
+  Thread_vars.program p;
   Small.reset ();
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);

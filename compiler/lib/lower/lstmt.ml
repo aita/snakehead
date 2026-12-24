@@ -159,7 +159,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (* a module variable, at namespace scope: a root of the collector, stored through the barrier
        (and T7's store entry: every thread can read it) *)
     let pre, cx = lexpr fx sx x in
-    let cx = store_global_into v.vty cx in
+    let cx = store_global_into v cx in
     split pre (C.s (stores_global (C.Id (var_id v)) cx) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when v.raw ->
     (* a local held as a std::int64_t (C9b): the value, proven 64-bit; a call that may raise is
@@ -325,13 +325,13 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   | AugLocal (v, op, x) when Syntax.Threads.atomic_fields () && (v.vglobal <> None || v.boxed) ->
     (* one atomic read, the operation, one atomic store (T7: `n += 1` as a whole is not atomic) *)
     let target = if v.boxed then C.Arrow (C.Id (var_id v), "value") else C.Id (var_id v) in
-    let read = if v.boxed then loaded target else loaded_global target in
+    let read = if v.boxed then loaded target else loaded_var v target in
     let write cv =
-      if v.boxed then stores target (store_into v.vty (C.Id (var_id v)) cv) else stores_global target (store_global_into v.vty cv) in
+      if v.boxed then stores target (store_into v.vty (C.Id (var_id v)) cv) else stores_global target (store_global_into v cv) in
     aug fx sx s ~read ~write target (mk (Local v) v.vty s.sloc) op x [] split
   | AugLocal (v, op, x) when v.vglobal <> None && holds_references v.vty ->
     (* a module variable holding references: the new value goes through the barrier, as a store does *)
-    let reshade = C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v.vty (C.Id (var_id v))))) in
+    let reshade = C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v (C.Id (var_id v))))) in
     aug fx sx s (C.Id (var_id v)) (mk (Local v) v.vty s.sloc) op x [] (fun pre main -> split pre (main @ [ reshade ]))
   | AugLocal (v, op, x) when v.boxed && holds_references v.vty && new_object_aug v.vty ->
     (* a cell's new value through T7's store entry (a closure may share the cell) *)
@@ -466,7 +466,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
              if Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id) && fx.gen = None
              then C.s (C.Decl (var_ty v, v.cname_, C.Eq (get k)))
              else if v.vglobal <> None && holds_references v.vty then
-               C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v.vty (get k))))   (* a root: the barrier *)
+               C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v (get k))))   (* a root: the barrier *)
              else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), get k)))) vs)
     end
   | ExprStmt x -> (
@@ -1160,7 +1160,7 @@ and lguard fx sx (s : stmt) =
         | Some v when v.vglobal <> None ->
           (* a module variable: the guard's parameter is stored into it first *)
           let p = fresh fx v.cname_ in
-          let cx = store_global_into v.vty (C.Id p) in
+          let cx = store_global_into v (C.Id p) in
           (Some p, [ C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) ])
         | Some v -> (match Hashtbl.find_opt fx.place.decisions v.vid with
             | Some (An.Param id) when id = s.id -> (Some v.cname_, [])

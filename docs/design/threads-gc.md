@@ -398,7 +398,31 @@ What this rests on:
 **For a game:** start the threads while loading, before the frames count. The pause then falls there. (After it the costs are
 those of the last form of the table below, for whatever the module variables reach.)
 
-What is left after the first `start()` is a list's shared read of some 35 instructions, and the promotion of what is
+**What no started thread's code touches stays the main thread's. Built** (`semantic/thread_vars.ml`). After the first
+`start()` the variables that a started thread may come to are shared, and the others are not. The compiler walks the
+whole program from what threads run: the functions given to a `Thread`, `run()` of the classes below it, all that
+they call, and the dunder methods of the classes whose values they may hold. Each module variable met on the way is shared.
+What the walk cannot see through widens it: a function value from elsewhere may be any that the program makes, an `Any`
+may run any dunder method, a Protocol's method is that name in any class, and dynamic code, reflection and the host's API
+may do anything, so that every variable is shared.
+
+- *A variable left to the main thread* is a root of its region for good, and a store into it publishes nothing
+  (`stored_own_global`).
+- *What both reach.* An object in such a variable that a shared one refers to as well is published through that one,
+  by the header as every object is. The walk is about variables, not objects.
+- *A host* whose own threads run script code calls `begin_sharing()`, which shares every variable: the walk does not know
+  what a host's thread enters.
+- *Checked.* In a debug build and with a collection at every safe point each access of such a variable by another thread than
+  the first is the fatal error, so a hole in the walk shows as one wherever a test runs the code
+  (`corpus_test --threads`, each configuration). `tests/cases/threads_vars.py` has a case for each rule of
+  the walk; with a rule left out it stops. The rules for a Protocol's method and for `with` were not seen to matter
+  alone: another rule finds the same variables.
+
+With the World of a load in a module variable, one thread having been started and ended, the loads of
+`bench/host_frames` take the instructions of the table's first case again, but for
+`churn` (1.30 for 1.19; why was not looked into).
+
+What is left after the first `start()` is, for what threads do share, a list's shared read of some 35 instructions, and the promotion of what is
 stored into shared objects. `bench/host_frames/speed.py` counts all three cases for each load.
 
 ## 10. Reads without the lock

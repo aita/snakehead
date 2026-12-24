@@ -383,5 +383,5 @@ f 825 859 119 main
 893 73 OVER = Event()
 f 863 896 1 <module>
 899 1 """A generator's loop over a shared list or dict, whose elements another thread replaces all the time: the
-915 119 def main() -> None:
-920 131 main()
+916 119 def main() -> None:
+921 131 main()

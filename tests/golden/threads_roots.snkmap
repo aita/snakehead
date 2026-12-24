@@ -428,5 +428,5 @@ f 599 735 169 main
 763 159 SHARED: list[Box] = []
 f 739 766 1 <module>
 769 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
-785 169 def main() -> None:
-790 211 main()
+786 169 def main() -> None:
+791 211 main()

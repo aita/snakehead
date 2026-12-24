@@ -11,4 +11,4 @@ def churn(n: int) -> int: may raise IndexError, KeyboardInterrupt, RecursionErro
 def seen() -> str: may raise RecursionError; may allocate
 def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, AttributeError; may allocate
 def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, AttributeError; may allocate
-cpp-interface 5b39d80a631ce2401a9c6bbba5db0602
+cpp-interface 24ee28502fd3962c3c347a61ec10f4a4
