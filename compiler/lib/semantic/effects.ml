@@ -589,7 +589,10 @@ let rec nonzero (e : expr) =
   | Int n -> n <> 0L
   | Const { kvalue; _ } -> nonzero kvalue
   | BigInt n -> Syntax.Bigint.sign n <> 0
-  | (Neg _ | Arith _) when Types.int_folded e -> (match Types.const_big e with Some n -> Syntax.Bigint.sign n <> 0 | None -> false)   (* 2**64 *)
+  (* 2**64, which is 0 where an int has 64 bits *)
+  | (Neg _ | Arith _) when Types.int_folded e ->
+    if !Syntax.Int_mode.bigint then (match Types.const_big e with Some n -> Syntax.Bigint.sign n <> 0 | None -> false)
+    else (match Types.const_value e with Some n -> n <> 0L | None -> false)
   | Neg x | ToFloat x | Widen x -> nonzero x
   | _ -> false
 
