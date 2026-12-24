@@ -20,13 +20,13 @@ job no thread has taken yet runs it on the caller's thread. A program waits for 
 queued ones too, before it exits. The arguments are immutable values, so passing them as they are
 is the same as copying them. Nothing here relies on the GIL: it runs on free-threaded CPython too.
 
-``cpython-compat/sitecustomize.py`` puts the class in place when the support package is on
-``PYTHONPATH`` (each time the standard ``concurrent.futures`` is loaded); a program may also call
-:func:`install` itself before it imports the class.
+``snakehead/_startup.py``, run when the interpreter starts, puts the class in place each time the
+standard ``concurrent.futures`` is loaded; a program may also call :func:`install` itself before it
+imports the class.
 
-This module is the support package's ``snakehead.futures`` (which re-exports it) under a private
-top-level name, so that sitecustomize.py can load it by its path: a program's own ``snakehead.py``
-or ``concurrent`` package does not stand in for it.
+This module is the support package's ``snakehead.futures`` (which re-exports it) as a file of its
+own that _startup.py loads by its path: a program's own ``snakehead.py`` or ``concurrent``
+package does not stand in for it.
 """
 from __future__ import annotations
 

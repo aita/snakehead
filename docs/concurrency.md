@@ -301,10 +301,10 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   pages that hold objects (SPEC.md 5.3 J2: what those cost is open). A program waits for its jobs,
   queued ones too, before it exits, as CPython waits for its threads and `concurrent.futures` for
   its pending work.
-- **Under CPython** (`cpython-compat/_snakehead_futures.py`, re-exported as `snakehead.futures`):
+- **Under CPython** (`cpython-compat/snakehead/_futures.py`, re-exported as `snakehead.futures`):
   CPython 3.14's own class runs a job in a sub-interpreter, which returns only what it can share
-  or pickle, and CPython before 3.14 has none. So `cpython-compat/sitecustomize.py` (run at
-  startup when the support package is on `PYTHONPATH`) puts a `ThreadPoolExecutor` subclass in
+  or pickle, and CPython before 3.14 has none. So `cpython-compat/snakehead/_startup.py`
+  (run at startup by `cpython-compat/sitecustomize.py` when that directory is on `PYTHONPATH`) puts a `ThreadPoolExecutor` subclass in
   `concurrent.futures` in its place, on every version: the same constructor, `max_workers=None`
   and `SNAKEHEAD_MAX_WORKERS` as compiled (0: each job at its submit), and `result()` of a queued
   job run on the caller's thread (SPEC.md 8.1 item 29). Programs keep CPython's spelling
@@ -314,7 +314,7 @@ a thread and a heap of its own, under CPython's own names, a subset of `concurre
   installs the class each time the module is loaded (so `importlib.util.find_spec` first, or an
   import again after the module left `sys.modules`, still get it); a `concurrent.futures` already
   loaded when it runs (a `.pth` file imported it) gets the class at its first attribute read (a
-  module `__getattr__`); the implementation is loaded by its path under a private name, so a
+  module `__getattr__`); the implementation is loaded by its path as `snakehead._futures`, so a
   program's own `snakehead.py` or `concurrent/` neither stands in for it nor is patched.
   `python -S` and `-I` run no sitecustomize: there the class is CPython's own, or missing before
   3.14, as without the support package.
