@@ -62,10 +62,12 @@ module;
 #endif
 #if !defined(SNAKEHEAD_MCU)
 #include <fcntl.h>   // set_stand_alone (interrupt.cpp), files (log.cpp)
-#if defined(_WIN32)
-#include <sys/stat.h>
-#else
+#include <sys/stat.h>   // place.cpp, log.cpp
+#if !defined(_WIN32)
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>   // place.cpp
+#endif
 #endif
 #endif
 #if defined(__EMSCRIPTEN__)
@@ -149,6 +151,7 @@ extern "C++" {
 #include "../src/log.cpp"
 #include "../src/modules.cpp"
 #include "../src/notices.cpp"
+#include "../src/place.cpp"
 #include "../src/re.cpp"
 #include "../src/reflect.cpp"
 #include "../src/report.cpp"

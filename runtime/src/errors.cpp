@@ -2112,7 +2112,11 @@ thread_local StackBounds stack_bounds;
 void list_thread() {}
 void reach_threads() {}
 #else
+#if defined(__MINGW32__)   // (its library's mutex has no constexpr constructor)
+snakehead::os::mutex listed_lock;
+#else
 constinit snakehead::os::mutex listed_lock;
+#endif
 constinit struct Listed* listed = nullptr;
 struct Listed {
     Context* context = nullptr;   // null: not in the list

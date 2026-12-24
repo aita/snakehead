@@ -337,7 +337,8 @@ def file_of(p: Program, is_root: bool, file: str) -> str:
     """The first module by its name alone; a package's __main__.py with the package's, as its other modules."""
     parts = file.split("/")
     if not is_root:
-        return file
+        # (none for a module of stdlib/, whose frames a traceback does not show)
+        return "" if "stdlib" in parts[:-1] else file
     return "/".join(parts[-2:]) if parts[-1] == "__main__.py" else parts[-1]
 
 

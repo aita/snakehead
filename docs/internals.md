@@ -257,6 +257,8 @@ python tests/reuse_test.py                          # inference reusing instance
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found; the shapes of operators and spans
 python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
+python tests/build_kinds_test.py [--kind bundle] [--kind wasm] [--vm-cases] [--pack]  # snakehead build --kind: the same programs in each form against CPython; what a form refuses; then some of the VM's cases, pack_test
+python tests/pack_test.py                           # snakehead build --pack: an .AppImage of each kind, moved and run; what is in it; an .app's files (no Mac runs it); the errors
 python tests/log_env_test.py [--cc gcc] [--no-vm]    # snakehead.log under SNAKEHEAD_LOG, NO_COLOR and a terminal: a built program and the VM against CPython
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/native_test.py [--fetch]                # the C libraries of zlib and sqlite3: each --libs mode, none there, a wrong archive, the notices, the VM
@@ -312,6 +314,10 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   does a line of the pushed commit's message, on any branch but `0.2` and `0.3`:
   `CI-Jobs: runtime-* corpus-clang-stress x20`. A repeated job fails if one run fails, and its
   summary says how many did.
+- **The forms to distribute.** `ship-linux`, of the full set, runs `build_kinds_test` and `pack_test` with one
+  shvm. On Windows `build_kinds_test` runs `bytecode` and `bundle` with some of the VM's cases (`--vm-cases`), not the whole `vm_test`.
+- **By hand only.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none
+  run) is in no set: it runs where its name is asked for.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
   machines, and each machine among its processors.
 - **The proofs** (`formal/README.md`): the full set runs the checks extracted from them on every test

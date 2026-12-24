@@ -78,6 +78,8 @@ extern const vm::host::Entry snakehead_vm_system_natives[] = {
             pointer_from_word<ffi::CData*>(a[0]))); }},
     {"sys:$check_signals", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { check_signals(); *r = 0; }},
     {"sys:$platform", [](std::uint64_t*, std::uint32_t, std::uint64_t* r) { *r = to_word(sys_platform()); }},
+    {"sys:$program_file", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
+        *r = to_word(program_file(str::of_object(pointer_from_word<StrObject*>(a[0])))); }},
     {"sys:$write_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
         *r = to_word(write_output(int_of_word(a[0]), bytes::of_object(pointer_from_word<BytesObject*>(a[1])))); }},
     {"sys:$flush_output", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) { *r = to_word(flush_output(int_of_word(a[0]))); }},

@@ -61,6 +61,32 @@ std::uint64_t word_of_any(const snakehead::Any& a);
 extern Natives* added_natives;   // vm.cpp
 inline Natives::Natives(const Entry* e) : entries(e), next(added_natives) { added_natives = this; }
 
+// What the executable is linked with beside the VM (linked.cpp, whose macros the build chooses);
+// what it has not is null.
+struct Linked {
+    const Entry* natives = nullptr;   // the host glue's, up to one with no name
+    // the standard library's functions of the system ("sys:" and the name; runtime/vm/system.py): not
+    // on a microcontroller
+    const Entry* system = nullptr;
+    const Class* classes = nullptr;   // the host classes the program uses, so too
+    // the program's image, where a host drives the executable (build(main=...))
+    const std::uint8_t* (*program)(std::size_t* size) = nullptr;
+    // build(runner=...): the host's function, which runs the body (it makes what the program reads
+    // of the host first, as the C++ path's generated main hands it the entry)
+    int (*runner)(void (*body)(), int argc, char** argv) = nullptr;
+    // the bytes left on the C stack where it is called (runtime/mcu/freertos: the program task's);
+    // null on a desktop, whose thread's stack outlasts the VM's frames
+    std::size_t (*stack_left)() = nullptr;
+};
+
+}  // namespace snakehead::vm::host
+
+namespace snakehead::vm {
+extern const host::Linked linked;
+}
+
+namespace snakehead::vm::host {
+
 // The VM's words (vm.cpp's Word): an int, a bool or a fixed-width integer as its snakehead::Int's
 // word (with big integers, twice a small value or a Big's address + 1; else the value itself), a
 // float or an f32 as a double's bits, a reference (a str, a host object, None) as its address.

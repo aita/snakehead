@@ -618,6 +618,7 @@ CALLS = {
     "snakehead::math::vector_norm": "math.vector_norm",
     "snakehead::percent_chr": "percent_chr",
     "snakehead::percent_spec": "percent_spec",
+    "snakehead::program_file": "sys:$program_file",
     "snakehead::put_aside": "put_aside",
     "snakehead::put_back": "put_back",
     "snakehead::random::entropy": "random.entropy",

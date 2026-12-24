@@ -741,6 +741,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* open(), input() and sys.stdin, which every module sees, are io's *)
       let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
       let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Implicit_import.on_some_systems parsed in
+      let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
       let parsed = decided_imports st u parsed in
       if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
       let ast = Syntax.Suspend.module_ parsed in
@@ -2638,6 +2639,8 @@ and load_program_once ~again ~project source : program =
   Log_calls.reset ();
   Class_consts.reset ~again;
   Def_defaults.reset ~again;
+  Syntax.Place.named := [];
+  Syntax.Place.project_dir := Option.map Filename.dirname project.pfile;
   closing := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []; not_there := [];
   cycle_rejected := None;
   Guards.reset ();

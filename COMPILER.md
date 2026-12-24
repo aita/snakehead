@@ -112,6 +112,7 @@ note and the sections above disagree about what is built, the sections above are
 | `memoryview`, and a str's UTF-8 as one: a proposal with a trial (nothing built) | [docs/design/memoryview.md](docs/design/memoryview.md) |
 | The runtime's output without stdio (proposed) | [docs/design/output.md](docs/design/output.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | [docs/design/loading.md](docs/design/loading.md) |
+| The kinds of build (native, bytecode, bundle, wasm) and their packing (.AppImage, .app) | [docs/design/build-kinds.md](docs/design/build-kinds.md) |
 | The REPL on a desktop: sessions, editing, completion, files, speed | [docs/design/repl.md](docs/design/repl.md) |
 | The HIR as JSON: the format for tools in other languages | [docs/design/hir-json.md](docs/design/hir-json.md) |
 | Files and the operating system (planned for 0.3) | [docs/design/files.md](docs/design/files.md) |

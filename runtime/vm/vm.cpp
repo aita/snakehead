@@ -65,21 +65,8 @@ import snakehead;
 #endif
 
 #include "vm_host.hpp"
-// the natives of the host glue shvm was built with (vm_host.hpp), if any: null without one
-[[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_host_natives[];
 // the natives of the standard modules over C libraries that shvm was built with
 constinit snakehead::vm::host::Natives* snakehead::vm::host::added_natives = nullptr;
-// the standard library's functions of the system ("sys:" and the name), where shvm is built with
-// them (runtime/vm/system.py): not on a microcontroller
-[[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_system_natives[];
-// the host exception classes the program uses (the glue's), if any
-[[gnu::weak]] extern const snakehead::vm::host::Class snakehead_vm_host_classes[];
-// the program's image linked into an executable whose host drives it (build(main=...): the glue
-// defines it), if any: null without one
-[[gnu::weak]] const std::uint8_t* snakehead_vm_program(std::size_t* size);
-// the bytes left on the C stack where it is called (runtime/mcu/freertos: the program task's),
-// if the platform says: null on a desktop, whose thread's stack outlasts the VM's frames
-extern "C" [[gnu::weak]] std::size_t snakehead_stack_left(void);
 
 #if !defined(SNAKEHEAD_GC_MINI)
 #error "the register VM needs the mini collector (SNAKEHEAD_GC_MINI): it scans registers conservatively"
@@ -1221,8 +1208,8 @@ const BuiltinExc* builtin_exc(const std::string& n)
     for (const auto& h : hosts)
         if (n == h->name)
             return h.get();
-    if (snakehead_vm_host_classes != nullptr)
-        for (const host::Class* c = snakehead_vm_host_classes; c->name != nullptr; c++)
+    if (linked.classes != nullptr)
+        for (const host::Class* c = linked.classes; c->name != nullptr; c++)
             if (n == c->name) {
                 hosts.push_back(std::make_unique<BuiltinExc>(BuiltinExc{c->name, c->desc, c->make}));
                 return hosts.back().get();
@@ -1233,8 +1220,8 @@ const BuiltinExc* builtin_exc(const std::string& n)
 // the glue's entry of name n (null: none)
 const host::Class* host_entry(const std::string& n)
 {
-    if (snakehead_vm_host_classes != nullptr)
-        for (const host::Class* c = snakehead_vm_host_classes; c->name != nullptr; c++)
+    if (linked.classes != nullptr)
+        for (const host::Class* c = linked.classes; c->name != nullptr; c++)
             if (n == c->name)
                 return c;
     return nullptr;
@@ -1243,8 +1230,8 @@ const host::Class* host_entry(const std::string& n)
 // a host exception class's object size (0: not a host's)
 std::size_t host_exc_size(const std::string& n)
 {
-    if (snakehead_vm_host_classes != nullptr)
-        for (const host::Class* c = snakehead_vm_host_classes; c->name != nullptr; c++)
+    if (linked.classes != nullptr)
+        for (const host::Class* c = linked.classes; c->name != nullptr; c++)
             if (n == c->name)
                 return c->size;
     return 0;
@@ -2900,8 +2887,8 @@ constexpr NativeEntry native_table[] = {
 Native native_named(const std::string& n)
 {
 #if defined(SNAKEHEAD_VM_USES)
-    static constexpr auto linked = only_used<count_used(native_table)>(native_table);
-    for (const auto& e : linked)
+    static constexpr auto used_natives = only_used<count_used(native_table)>(native_table);
+    for (const auto& e : used_natives)
 #else
     for (const auto& e : native_table)
 #endif
@@ -2909,7 +2896,7 @@ Native native_named(const std::string& n)
             return e.fn;
     // a host function's ("host:" and its C++ name): the glue's (vm_host.hpp), where shvm was
     // built with one (its words are this file's)
-    for (const host::Entry* e : {+snakehead_vm_host_natives, +snakehead_vm_system_natives})
+    for (const host::Entry* e : {linked.natives, linked.system})
         for (; e != nullptr && e->name != nullptr; e++)
             if (n == e->name)
                 return reinterpret_cast<Native>(e->fn);
@@ -2942,7 +2929,7 @@ struct CompareDepth {
     const snakehead::recursion_guard depth;
     CompareDepth()
     {
-        if (&snakehead_stack_left != nullptr && snakehead_stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN) [[unlikely]]
+        if (linked.stack_left != nullptr && linked.stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN) [[unlikely]]
             snakehead::fault_recursion();
     }
 };
@@ -2967,7 +2954,7 @@ bool is_set_or_view(const Object* o);
 // snakehead_stack_left(), elsewhere by the thread's bounds (snakehead::stack_short).
 bool c_stack_low()
 {
-    if ((&snakehead_stack_left == nullptr || snakehead_stack_left() >= SNAKEHEAD_VM_C_STACK_MARGIN)
+    if ((linked.stack_left == nullptr || linked.stack_left() >= SNAKEHEAD_VM_C_STACK_MARGIN)
         && !snakehead::stack_short(ctx())) [[likely]]
         return false;
     raise_recursion();
@@ -5327,9 +5314,12 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
+    if (const std::uint32_t version = r.u16(); version != image_version) {
+        load_error = "an image of another version: " + std::to_string(version) + ", where this VM runs "
+                     + std::to_string(image_version) + " (compile the program again)";
+        return load_error.c_str();
+    }
     snakehead::dyn::enum_member_value = enum_value_read;
-    if (r.u16() != 28)
-        return "an image of another version";
     r.u16();
     auto* im = new Image;
     // constants
@@ -7767,7 +7757,7 @@ void close_dropped_gen(GenObj* g)
     }
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
     if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS
-        || (&snakehead_stack_left != nullptr && snakehead_stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN)) {
+        || (linked.stack_left != nullptr && linked.stack_left() < SNAKEHEAD_VM_C_STACK_MARGIN)) {
         finish_gen(g);   // no room to run its cleanups
         return;
     }
@@ -8302,7 +8292,7 @@ void ensure_program()
     static Image* program = nullptr;
     if (program == nullptr) {
         std::size_t size = 0;
-        const std::uint8_t* bytes = snakehead_vm_program != nullptr ? snakehead_vm_program(&size) : nullptr;
+        const std::uint8_t* bytes = linked.program != nullptr ? linked.program(&size) : nullptr;
         if (bytes == nullptr)
             vm_fatal("snakehead::vm::call: no program is linked into this executable");
         if (const char* err = load(bytes, size, &program)) {

@@ -136,6 +136,8 @@ STAR_ARGUMENT = "a function called with a * argument: how many arguments a call 
 ORDER_UNHINTED = "a comparison method without its hints: a class meets Ordered, and total_ordering writes the others, only from methods whose types are known"
 TYPE_AS_CALLABLE = "a type (int, float, a class) passed as a function: without the Callable hint the parameter is a type[...] value"
 READ_ONLY_PARAMETER = "a parameter hinted Iterable, Sequence or Mapping: inference writes the one container type a call passes, and cannot join two"
+SLICE_HINT = "the hint is what names slice in the module: without it no slice object is made for o[a:b]"
+BY_DESIGN_CALLABLE = "by design: a Callable parameter that the calls pass an object with a __call__ for: inference writes the object's class"
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
@@ -167,12 +169,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/log_values.py::Out.write": PROTOCOL_CONFORMANCE,
     "tests/cases/log_values.py::either": UNION_RESULTS,
     "tests/cases/log_values.py::fail": RECURSION,
-    "tests/cases/log_values.py::held": BY_DESIGN_ANY,
-SLICE_HINT = "the hint is what names slice in the module: without it no slice object is made for o[a:b]"
-BY_DESIGN_CALLABLE = "by design: a Callable parameter that the calls pass an object with a __call__ for: inference writes the object's class"
-
-# key (see the docstring) -> why inference cannot recover it yet
-KNOWN_GAPS: dict[str, str] = {
     "tests/cases/callable_objects.py::Add.__call__": FUNCTION_VALUES,
     "tests/cases/callable_objects.py::Holder.__init__": BY_DESIGN_CALLABLE,
     "tests/cases/callable_objects.py::apply": BY_DESIGN_CALLABLE,

@@ -22,6 +22,7 @@
 
 #include "snakehead/builtins.hpp"
 #include "snakehead/modules.hpp"
+#include "snakehead/os.hpp"
 #include "snakehead/reflect.hpp"
 #endif
 
