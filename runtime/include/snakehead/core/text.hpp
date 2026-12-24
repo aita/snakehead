@@ -98,8 +98,8 @@ size_t snk_utf8_forward(const char* t, size_t n, size_t at, int64_t count);
 size_t snk_utf8_backward(const char* t, size_t n, int64_t count);
 
 // The first ill-formed sequence of any bytes at or after `from`, as CPython's decoder reports it:
-// from byte `start` to byte `end`. SNK_UTF8_OK: there is none, and both are n. (A surrogate is
-// ill-formed here.)
+// from byte `start` to byte `end`, with the `count` code points between `from` and `start`.
+// SNK_UTF8_OK: there is none, and both are n. (A surrogate is ill-formed here.)
 enum snk_utf8_fault : int32_t {
     SNK_UTF8_OK = 0,
     SNK_UTF8_INVALID_START,          // a byte no sequence starts with
@@ -109,6 +109,7 @@ enum snk_utf8_fault : int32_t {
 struct snk_utf8_check {
     size_t start;
     size_t end;
+    int64_t count;
     snk_utf8_fault fault;
 };
 snk_utf8_check snk_utf8_scan(const char* s, size_t n, size_t from);

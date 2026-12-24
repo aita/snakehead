@@ -474,6 +474,7 @@ str::str(std::string text) : o_(new_str(text)) {}
 str::str(Joined, const str& a, const str& b) : o_(joined(a, b)) {}
 
 str::str(std::string_view text) : o_(new_str(text)) {}
+str str::of_counted(std::string_view text, std::int64_t length) { return of_object(new_str(text, length)); }
 
 bool text_has_code(std::string_view text, char32_t c)
 {
@@ -1367,7 +1368,6 @@ std::string spec_problem(char kind, std::string_view s)
     if (!separator(group))
         return both;
     bool precision = false;
-    char fraction = 0;
     if (take([](char c) { return c == '.'; })) {
         const std::int64_t digits = number();
         if (digits < 0)

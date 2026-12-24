@@ -72,6 +72,8 @@ public:
     // the object is made once for the array's address, outside the heap, and found
     // again by that address; its bytes are compared, so an array that changes is only slower.
     static str of_literal(const char* text, std::size_t n);
+    // The str of valid UTF-8 whose code points are counted already
+    static str of_counted(std::string_view text, std::int64_t length);
     std::string text() const;   // a copy (the bytes are view())
     std::string_view view() const;
 

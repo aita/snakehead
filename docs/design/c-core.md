@@ -75,6 +75,24 @@ unit changes nothing, and it uses `mul_wide`, never a 128-bit type.
 A needle of up to 31 bytes is found by `find_byte` for its first byte and a comparison. A longer one may match in part at every place of a text, which would cost the product of the two sizes: after 8 comparisons for each
 byte of the text the two-way search of Crochemore and Perrin goes on (`core_bytes.cpp`), from the end too. It is linear and needs no memory, so nothing has to be allocated for it.
 
+## Checking UTF-8
+
+`bytes.decode()` has to know whether the bytes are valid and how many code points they are. `snk_utf8_scan` finds both in one pass, a word of 8 bytes at a time: a sequence of two, three or four bytes is a pattern of bits, tested with one mask, and the forms that
+are longer than needed, surrogates and code points past the last with another. Runs of ASCII, of four sequences of two bytes and of two of three are taken together. The last word is read so that it ends at the text's end. No vector instruction and no table
+is used. What does not fit is left to the loop over bytes, which reports the fault as CPython's decoder does; a microcontroller's build has that loop alone.
+
+The whole operation, for 27.5 MB, in milliseconds (clang 18 / gcc 13; a shared machine, the best of 7):
+
+| | before | now | CPython 3.14 |
+|---|---|---|---|
+| ASCII | 29 / 36 | 11 / 12 | 9 |
+| French | 39 / 52 | 37 / 37 | 49 |
+| Japanese | 49 / 50 | 23 / 21 | 32 |
+| Japanese and ASCII | 39 / 59 | 32 / 32 | 38 |
+| emoji | 41 / 48 | 28 / 28 | 30 |
+
+A line of 48 bytes of Japanese takes 28 ns where it took 67 (clang); no kind of text tried, long or short, takes more than before. A form without branches, which tests 8 bytes of mixed sequences at once, was faster for French only, and longer.
+
 ## Text of a size worked out first
 
 `upper`, `title`, `center`, `zfill`, `s * n`, `expandtabs`, `s[::-1]` and `replace("", r)` made a

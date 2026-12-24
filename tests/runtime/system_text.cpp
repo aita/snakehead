@@ -161,7 +161,37 @@ void scans()
         const snk_utf8_check r = snk_utf8_scan(c.bytes.data(), c.bytes.size(), 0);
         expect(r.fault == c.fault && r.start == c.start && r.end == c.end,
                "the ill-formed sequence CPython's decoder reports");
+        // the same at every place of a word, behind and before sequences of every size
+        for (const std::string_view unit : {"a", "\xC3\xA9", "\xE6\xBC\xA2", "\xF0\x9F\x98\x80", "a\xE6\xBC\xA2", "\xC3\xA9zz\xF0\x9F\x98\x80"})
+            for (std::size_t before = 0; before < 20; ++before)
+                for (std::size_t after = 0; after < 10; ++after) {
+                    std::string t;
+                    for (std::size_t k = 0; k < before; ++k)
+                        t += unit;
+                    const std::size_t at = t.size();
+                    t += c.bytes;
+                    if (c.fault != SNK_UTF8_UNEXPECTED_END)
+                        for (std::size_t k = 0; k < after; ++k)
+                            t += unit;
+                    const snk_utf8_check w = snk_utf8_scan(t.data(), t.size(), 0);
+                    const bool whole = c.fault == SNK_UTF8_OK;
+                    expect(w.fault == c.fault && w.start == (whole ? t.size() : at + c.start) && w.end == (whole ? t.size() : at + c.end)
+                               && w.count == snk_utf8_length(t.data(), w.start),
+                           "and wherever it is, with the code points before it");
+                }
     }
+    // every sequence of one lead byte and three others of a few kinds, alone and in a word's middle
+    for (int lead = 0; lead < 256; ++lead)
+        for (const char x : {'\x41', '\x80', '\x8F', '\x90', '\x9F', '\xA0', '\xBF', '\xC3'})
+            for (const char y : {'\x41', '\x80', '\xBF', '\xE3'})
+                for (const char z : {'\x41', '\x80', '\xBF'}) {
+                    const std::string one{static_cast<char>(lead), x, y, z}, in = "abc" + one + "abcdefgh";
+                    const snk_utf8_check r = snk_utf8_scan(one.data(), 4, 0), w = snk_utf8_scan(in.data(), in.size(), 0);   // (bytes; words)
+                    if (r.fault != SNK_UTF8_OK && r.fault != SNK_UTF8_UNEXPECTED_END)
+                        expect(w.fault == r.fault && w.start == r.start + 3 && w.end == r.end + 3 && w.count == r.count + 3, "bytes and words agree");
+                    else if (r.fault == SNK_UTF8_OK)
+                        expect(w.fault == SNK_UTF8_OK && w.count == r.count + 11, "bytes and words agree on what is valid");
+                }
     expect(snk_utf8_has_surrogate("a\xED\xA0\x80", 4) && !snk_utf8_has_surrogate("\xED\x9F\xBF\xED", 4), "a surrogate");
     for (std::uint32_t c : {0u, 0x7Fu, 0x80u, 0x7FFu, 0x800u, 0xD800u, 0xFFFFu, 0x10000u, 0x10FFFFu}) {
         char out[snk_utf8_max];

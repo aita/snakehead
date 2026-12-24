@@ -622,9 +622,12 @@ str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname
     std::string out;
     std::size_t from = 0;   // what is decoded already
     for (;;) {
-        const auto [start, end, fault] = snk_utf8_scan(s.data(), s.size(), from);
-        if (fault == SNK_UTF8_OK)
+        const auto [start, end, count, fault] = snk_utf8_scan(s.data(), s.size(), from);
+        if (fault == SNK_UTF8_OK) {
+            if (from == 0)   // (a fault that starts at 0 ends past it)
+                return str::of_counted(s, count);
             break;
+        }
         if (from == 0)
             out.reserve(s.size());
         out += s.substr(from, start - from);
@@ -652,14 +655,14 @@ str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname
         }
         from = end;
     }
-    if (from == 0)   // (no fault: one that starts at 0 ends past it)
-        return str(s);
     out += s.substr(from);
     return str(out);
 }
 
 str decode_ascii_with(std::string_view s, Handler handler, std::string_view hname)
 {
+    if (snk_bytes_is_ascii(s.data(), s.size()))
+        return str::of_counted(s, static_cast<std::int64_t>(s.size()));
     std::string out;
     out.reserve(s.size());
     for (std::size_t i = 0; i < s.size(); ++i) {
