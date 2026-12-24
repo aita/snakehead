@@ -56,12 +56,13 @@ snakehead::str Node::repr_()
     snakehead::Unrooted unrooted_;
     // L15: return f"Node({self.name}, {self.kids})"
     snakehead::str tmp_1 = name;
-    snakehead::str _format_1 = kids->format_("");
-    SNK_CHECK(15);
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::str _format_1 = kids->format_("");
     snakehead::shadow::root<2>(snk_roots_, _format_1);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
     return snakehead::format("Node(", tmp_1, ", ", _format_1, ")");
 }
 

@@ -81,7 +81,15 @@ SNK_SMALL void Wrap::init_(snakehead::Exception* e, snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "exception_in_args_text.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(e), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, e);
+    snakehead::shadow::root<2>(snk_roots_, n);
     snakehead::set_exception_args(this, snakehead::box(e), snakehead::box(n));
+    snakehead::shadow::root<1>(snk_roots_, e);
+    snakehead::shadow::root<2>(snk_roots_, n);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -196,9 +204,9 @@ void snk_h_top()
     snakehead::ValueError* tmp_1 = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::exception_with<Loud>(snakehead::box(snakehead::str("a")))));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
-    Wrap* wrap_1 = snakehead::init(snakehead::make<Wrap>(),
-                                   snakehead::exception_with<Loud>(snakehead::box(snakehead::str("b"))),
-                                   1);
+    Wrap* wrap_1 = snakehead::init_rooted(snakehead::make<Wrap>(),
+                                          snakehead::exception_with<Loud>(snakehead::box(snakehead::str("b"))),
+                                          1);
     snakehead::shadow::root<1>(snk_roots_, wrap_1);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();

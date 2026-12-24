@@ -30,7 +30,7 @@ def by_property(s: Spins) -> list[Node]: may raise ValueError, OverflowError, Ke
 def by_index(s: Spins) -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
 def by_truth(s: Spins) -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
 def by_contains(s: Spins) -> list[Node]: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError; noalloc
-def by_join(t: Thread) -> list[Node]: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; noalloc
+def by_join(t: Thread) -> list[Node]: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
 def by_with() -> list[Node]: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
 def churn(n: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def held_up(started: Event, n: int) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, RecursionError; may allocate

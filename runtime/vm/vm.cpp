@@ -512,6 +512,8 @@ struct TypeDesc {
     std::vector<std::uint32_t> items;  // TUPLE; ENUM (name, value) const pairs; ANY: the types of its
                                        // list, dict and tuple members, for a union that may hold a
                                        // typed dict, whose words are no Anys (none: any Any)
+    // an Any of any value (not one that only a bytes or a bytearray fits: a is 1 or 2)
+    bool any_value() const { return tag == T_ANY && a == 0; }
     std::uint32_t str_fn = 0, repr_fn = 0;   // ENUM: its own __str__'s, __repr__'s funcref + 1 (0 none)
 };
 
@@ -1261,7 +1263,8 @@ const Descriptor* type_ref(std::int64_t n)
 {
     static const Descriptor* const builtins[] = {&snakehead::int_type, &snakehead::float_type, &snakehead::bool_type,
                                                  &StrObject::descriptor, &snakehead::none_type, &snakehead::list_type,
-                                                 &snakehead::dict_type, &snakehead::set_type, &snakehead::tuple_type};
+                                                 &snakehead::dict_type, &snakehead::set_type, &snakehead::tuple_type,
+                                                 &BytesObject::descriptor, &ByteArrayObject::descriptor};
     if (n < 0)
         return builtins[-n - 1];
     return native_image->classrefs[static_cast<std::size_t>(n)].desc;
@@ -1925,6 +1928,7 @@ const NativeEntry native_table[] = {
     {"random.seed", NV(x) snakehead::random::seed(iv(a[0])); *r = wp(nullptr); NE},
     {"random.random", NV(x) *r = wf(snakehead::random::random()); NE},
     {"random.word", NV(x) *r = wI(snakehead::random::word()); NE},
+    {"random.entropy", NV(x) *r = wI(snakehead::random::entropy()); NE},
     {"third_party_notices", NV(x) *r = of_str(snakehead::third_party_notices()); NE},
     // tracebacks (SPEC.md 4.2): the shared runtime's entries, added as an exception passes a frame
     {"exc.with_tb", NV(x) snakehead::with_traceback(static_cast<BaseException*>(a[0].p), static_cast<Traceback*>(a[1].p)); *r = a[0]; NE},
@@ -3663,6 +3667,8 @@ Word from_any(const snakehead::Any& a)
                 fields_of(t)[i] = from_any(items[Int(i)]);
             return wp(t);
         }
+        if (a.type() == &BytesObject::descriptor)   // (the empty one an object here too)
+            return wbytes(bytes::of_object(static_cast<BytesObject*>(a.object())));
         return wp(a.object());
     }
     // a tuple of the runtime's (a KeyError's key: key_any), which is a list of Anys there
@@ -3992,6 +3998,12 @@ bool any_truth(Word w)
     return true;
 }
 
+// whether w is of a type held as an Any word: any value, a bytes or a bytearray
+inline bool fits_any(Word w, const TypeDesc& d)
+{
+    return d.a == 0 || (any_kind(w) == A_OBJ && w.p->type == (d.a == 1 ? &BytesObject::gc_type : &ByteArrayObject::gc_type));
+}
+
 // isinstance(w, what) of an Any: a type of the image's table, or (cls) a classref
 bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
 {
@@ -4011,7 +4023,7 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_KIND:
         return k == A_OBJ && (im->types[what].a == 0 ? is_dict_object(w.p)
                               : is_set_object(w.p) && is_frozenset_object(w.p) == (im->types[what].a == 2));
-    case T_ANY: return true;
+    case T_ANY: return fits_any(w, im->types[what]);
     default: return false;
     }
 }
@@ -4028,6 +4040,7 @@ const char* any_expected(const Image* im, bool cls, std::uint32_t what)
     case T_STR: return "str";
     case T_LIST: return "list";
     case T_DICT: return "dict";
+    case T_ANY: return im->types[what].a == 1 ? "bytes" : im->types[what].a == 2 ? "bytearray" : "object";
     default: return "object";
     }
 }
@@ -4084,7 +4097,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             }
             break;
         case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out, true); break;   // (a tuple of Anys: a typed copy)
-        case T_ANY: ok = true; *out = w; break;
+        case T_ANY: ok = fits_any(w, im->types[what]); *out = w; break;
         default: break;
         }
     }
@@ -4754,6 +4767,9 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                 d.items.push_back(r.u32());
             d.str_fn = r.u32();
             d.repr_fn = r.u32();
+        } else if (d.tag == 20) {   // a bytes (a: 1) or a bytearray (2), held as an Any word
+            d.tag = T_ANY;
+            d.a = r.u8();
         } else if (d.tag == 18) {   // a union that may hold a typed dict: an Any with its members' types
             d.tag = T_ANY;
             const std::uint32_t n = r.u32();
@@ -6774,7 +6790,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     }
                     if ((flags & D_CONVERT) != 0)
                         for (std::uint32_t i = skip; i < f->nparams; i++) {
-                            if (f->image->types[f->ptypes[i] - 1].tag == T_ANY)
+                            if (f->image->types[f->ptypes[i] - 1].any_value())
                                 continue;
                             const Word v_ = dyn_convert(base[i], f->image, f->ptypes[i] - 1, nullptr);
                             VM_RAISED();

@@ -29,8 +29,19 @@ void snk_h_top()
     snakehead::print(::snk::keyword::softkwlist);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"if", "If", "match", "_", "print",
-                                                            "None", "", "yield"};
+        auto&& snk_held_1 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "if",
+                "If",
+                "match",
+                "_",
+                "print",
+                "None",
+                "",
+                "yield",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         for (snakehead::str word_item_1 : snk_held_1) {
             snakehead::shadow::root<1>(snk_roots_, word_item_1);

@@ -4,7 +4,7 @@ Q.__init__: noraise; noalloc
 Q.__hash__: noraise; noalloc
 Q.__eq__: noraise; noalloc
 Q.twice: may raise IndexError, KeyError, ValueError; may allocate: line 24 calls $cached_double, which makes an int that has no range (`$hits_double` is a module variable), which may be a big int, which allocates (line 33)
-_decorated_show: may raise MemoryError, OverflowError; may allocate: line 30 allocates a str
+_decorated_show: may raise MemoryError, OverflowError; may allocate: line 29 makes the text it prints, which allocates
 $cached_show: may raise KeyError, MemoryError, OverflowError; may allocate: line 27 makes an int that has no range (`$hits_show` is a module variable), which may be a big int, which allocates
 $value_show: may raise KeyError, MemoryError, OverflowError; may allocate: line 27 calls $cached_show, which makes an int that has no range (`$hits_show` is a module variable), which may be a big int, which allocates (line 27)
 show: may raise KeyError, MemoryError, OverflowError; may allocate: line 27 calls $cached_show, which makes an int that has no range (`$hits_show` is a module variable), which may be a big int, which allocates (line 27)

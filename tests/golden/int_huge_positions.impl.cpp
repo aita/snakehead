@@ -133,7 +133,8 @@ void bounds(snakehead::Int n)
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
     // L16: print(xs[n:], xs[:n], xs[1:n], xs[n:3], xs[::n], xs[n::-1])
-    snakehead::list<snakehead::Int> snk_u_9 = xs.slice(n, std::int64_t{9223372036854775807});
+    snakehead::list<snakehead::Int> snk_u_9 = xs.slice(n,
+                                                       snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<16>(snk_roots_, snk_u_9);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::safe_point();
@@ -174,7 +175,8 @@ void bounds(snakehead::Int n)
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::safe_point();
     // L17: print(b[n:], b[:n], b[1:n], b[::n], ba[n:], ba[:n], ba[1:n], ba[::n])
-    snakehead::bytes snk_u_13 = b.slice(n, std::int64_t{9223372036854775807});
+    snakehead::bytes snk_u_13 = b.slice(n,
+                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<22>(snk_roots_, snk_u_13);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::safe_point();
@@ -191,7 +193,8 @@ void bounds(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    snakehead::bytearray snk_u_16 = ba.slice(n, std::int64_t{9223372036854775807});
+    snakehead::bytearray snk_u_16 = ba.slice(n,
+                                             snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<26>(snk_roots_, snk_u_16);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::safe_point();
@@ -246,7 +249,8 @@ void bounds(snakehead::Int n)
                      ba.find(snakehead::bytes(std::string_view("a", 1)), n));
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> ys = xs.slice(0, std::int64_t{9223372036854775807});
+    snakehead::list<snakehead::Int> ys = xs.slice(0,
+                                                  snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<30>(snk_roots_, ys);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();

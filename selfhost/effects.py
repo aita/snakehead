@@ -721,7 +721,7 @@ class Effects:
         if name in VALUE_ERROR:
             return self.err("ValueError")
         match name:
-            case "snakehead::time::sleep" | "snakehead::to_int" | "snakehead::round_float":
+            case "snakehead::time::sleep" | "snakehead::to_int" | "snakehead::round_float" | "snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits":
                 return self.err("ValueError", "OverflowError")
             case "ljust" | "rjust" | "center" | "snakehead::ord" | "snakehead::overload_not_none" | "snakehead::exception_code":
                 return self.err("TypeError")

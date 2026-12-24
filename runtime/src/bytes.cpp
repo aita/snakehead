@@ -310,8 +310,9 @@ bytes bytes::make_count(Int n)
     return bytes(std::string(static_cast<std::size_t>(n.repeat_count()), '\0'));
 }
 
-bytes bytes::make_ints(const list<Int>& xs)
+bytes bytes::make_ints(const list<Int>& given)
 {
+    const list<Int> xs = given.stable();   // (at one moment, T7)
     std::string out;
     out.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
@@ -337,8 +338,9 @@ bytearray bytearray::make_count(Int n)
     return out;
 }
 
-bytearray bytearray::make_ints(const list<Int>& xs)
+bytearray bytearray::make_ints(const list<Int>& given)
 {
+    const list<Int> xs = given.stable();
     bytearray out;
     out.o_->items.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {

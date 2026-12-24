@@ -570,6 +570,10 @@ def type_ref(g: Gen, code: Code, line: int, t: Ty, d: int) -> None:
             known = 8
         case TTuple():
             known = 9
+        case TBytes():
+            known = 10
+        case TByteArray():
+            known = 11
         case TClass(i) if not generic_class(g.program.classes[i]):
             code.abx(LOADI, d, classref(g, g.program.classes[i]) + BIAS)
             native(g, code, d, 1, "type.ref")

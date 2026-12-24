@@ -12,7 +12,7 @@ $init: may raise ValueError; noalloc
 [compat.py]
 $init: may raise ValueError; noalloc
 [../../../stdlib/json/_scan.py]
-ScanError.__init__: noraise; noalloc
+ScanError.__init__: noraise; may allocate: line 27 allocates the exception's args
 _hex_digit: noraise; noalloc
 Scanner.__init__: may raise UnicodeEncodeError, LookupError, ValueError; may allocate: line 45 allocates a bytes
 Scanner.place: may raise IndexError; may allocate: line 61 makes an int that has no range (`n` has no range), which may be a big int, which allocates

@@ -18,12 +18,13 @@ type chk = ?expected:ty -> A.expr -> expr
 
 let prefix = "snakehead::array_"
 
-(* The function array_[name] of the array [b]. [allocates]: why it is no @noalloc code *)
-let op ?allocates ?(writes = false) ?(fails = true) ?(targs = "") loc ret name (xs : expr list) =
-  call_rt (runtime ~fails ?allocates ~level:(if writes then Heap else Pure) ~writes ~escape:in_container (CFunc (prefix ^ name ^ targs))) ret loc xs
+(* The function array_[name] of the array [b]. [allocates]: why it is no @noalloc code, or
+   [nothing] *)
+let op ~allocates ?(writes = false) ?(fails = true) ?(targs = "") loc ret name (xs : expr list) =
+  call_rt (runtime ~fails ~allocates ~level:(if writes then Heap else Pure) ~writes ~escape:in_container (CFunc (prefix ^ name ^ targs))) ret loc xs
 
-let makes = "allocates an array"
-let grows = "grows an array, which can allocate"
+let makes = Some "allocates an array"
+let grows = Some "grows an array, which can allocate"
 
 (* The element's type of a typecode, as typeshed types the constructor *)
 let element loc = function
@@ -87,7 +88,7 @@ let method_call (chk : chk) loc (b : expr) elt attr (args : A.expr list) (kws : 
   let what = Printf.sprintf "array.%s()" attr in
   if kws <> [] then error loc "%s takes no keyword arguments" what;
   let int = int_arg chk what and value = value chk elt in
-  let call ?allocates ?writes ?fails ret xs = op ?allocates ?writes ?fails loc ret attr (b :: xs) in
+  let call ~allocates ?writes ?fails ret xs = op ~allocates ?writes ?fails loc ret attr (b :: xs) in
   match (attr, args) with
   | "append", [ x ] -> call ~allocates:grows ~writes:true TNone [ value x ]
   | "extend", [ a ] -> (
@@ -97,14 +98,14 @@ let method_call (chk : chk) loc (b : expr) elt attr (args : A.expr list) (kws : 
     | Raw x when elt = TInt -> op ~allocates:grows ~writes:true loc TNone "extend_ints" [ b; Bytes_check.to_list loc x ]
     | Raw _ -> error a.loc "%s of an array[float] takes an iterable of floats: frombytes() takes the bytes of the items" what)
   | "insert", [ i; x ] -> call ~allocates:grows ~writes:true TNone [ int i; value x ]
-  | "pop", ([] | [ _ ]) -> call ~writes:true elt (List.map int args)
-  | "remove", [ x ] -> call ~writes:true TNone [ value x ]
-  | "index", (x :: ([] | [ _ ] | [ _; _ ] as bounds)) -> call TInt (value x :: List.map int bounds)
-  | "count", [ x ] -> call ~fails:false TInt [ value x ]
-  | ("reverse" | "byteswap"), [] -> call ~writes:true ~fails:false TNone []
-  | "clear", [] -> call ~writes:true ~fails:(Ffi.in_use ()) TNone []
-  | "tolist", [] -> call ~allocates:"allocates a list" ~fails:false (TList elt) []
-  | "tobytes", [] -> call ~allocates:"allocates a bytes" ~fails:false TBytes []
+  | "pop", ([] | [ _ ]) -> call ~allocates:nothing ~writes:true elt (List.map int args)
+  | "remove", [ x ] -> call ~allocates:nothing ~writes:true TNone [ value x ]
+  | "index", (x :: ([] | [ _ ] | [ _; _ ] as bounds)) -> call ~allocates:nothing TInt (value x :: List.map int bounds)
+  | "count", [ x ] -> call ~allocates:nothing ~fails:false TInt [ value x ]
+  | ("reverse" | "byteswap"), [] -> call ~allocates:nothing ~writes:true ~fails:false TNone []
+  | "clear", [] -> call ~allocates:nothing ~writes:true ~fails:(Ffi.in_use ()) TNone []
+  | "tolist", [] -> call ~allocates:(Some "allocates a list") ~fails:false (TList elt) []
+  | "tobytes", [] -> call ~allocates:(Some "allocates a bytes") ~fails:false TBytes []
   | "frombytes", [ a ] -> call ~allocates:grows ~writes:true TNone [ Bytes_check.byte_like chk what a ]
   | "fromlist", [ a ] -> (
     match source chk what elt a with
@@ -118,14 +119,14 @@ let method_call (chk : chk) loc (b : expr) elt attr (args : A.expr list) (kws : 
 (* a.typecode, a.itemsize *)
 let attribute loc (b : expr) attr =
   match attr with
-  | "typecode" -> Some (op ~allocates:"allocates a str" ~fails:false loc TStr "typecode" [ b ])
-  | "itemsize" -> Some (op ~fails:false loc TInt "itemsize" [ b ])
+  | "typecode" -> Some (op ~allocates:(Some "allocates a str") ~fails:false loc TStr "typecode" [ b ])
+  | "itemsize" -> Some (op ~allocates:nothing ~fails:false loc TInt "itemsize" [ b ])
   | _ -> None
 
 (* `x in a` *)
 let contains loc ~negated (b : expr) elt (x : expr) =
   let x = if equal_ty x.ty elt then x else to_c_double (A.mk (A.Name "") x.loc) (fun () -> expect_ty x.loc ~target:elt x) in
-  let has = call_rt_ (runtime ~escape:in_container (CFunc (prefix ^ "contains"))) TBool loc [ b; x ] [ 1; 0 ] in
+  let has = call_rt_ (runtime ~allocates:nothing ~escape:in_container (CFunc (prefix ^ "contains"))) TBool loc [ b; x ] [ 1; 0 ] in
   if negated then mk (Not has) TBool loc else has
 
 (* a[lo:hi], a[lo:hi:st] *)
@@ -137,11 +138,11 @@ let set_slice (chk : chk) loc (v : expr) bounds (value : A.expr) =
   if not (equal_ty x.ty v.ty) then error value.loc "can only assign array (not \"%s\") to array slice (CPython raises TypeError)" (ty_name x.ty);
   let args = (v :: bounds) @ [ x ] in
   let n = List.length args in
-  call_rt_ (runtime ~fails:true ~allocates:"replaces part of an array, which can allocate" ~level:Heap ~writes:true ~escape:in_container (CFunc (prefix ^ "set_slice")))
+  call_rt_ (runtime ~fails:true ~allocates:(Some "replaces part of an array, which can allocate") ~level:Heap ~writes:true ~escape:in_container (CFunc (prefix ^ "set_slice")))
     TNone loc args ((n - 1) :: List.init (n - 1) Fun.id)
 
-let erase loc (v : expr) i = op ~writes:true loc TNone "erase" [ v; i ]
-let erase_slice loc (v : expr) bounds = op ~writes:true loc TNone "erase_slice" (v :: bounds)
+let erase loc (v : expr) i = op ~allocates:nothing ~writes:true loc TNone "erase" [ v; i ]
+let erase_slice loc (v : expr) bounds = op ~allocates:nothing ~writes:true loc TNone "erase_slice" (v :: bounds)
 
 (* a + b, a * n, n * a; None for other operands *)
 let binop loc op (a : expr) (b : expr) =

@@ -115,16 +115,16 @@ f 408 548 76 slices
 551 95 def operators() -> None:
 562 96 a = arr("i", [0, 0])
 568 97 b = a + arr("i", [1])
-575 98 print(b, b * 2, 2 * b, b * -1, b == a, b != a, a < b, a <= a, b > a, a >= b)
-578 99 c = b
-581 100 b += arr("i", [6])
-587 101 b *= 2
-589 102 print(b, c is b)
-592 103 b.byteswap()
-595 104 print(b)
-598 105 b.clear()
-602 106 print(b, a == arr("h", a), not b)
-611 107 print(arr("i", [1, 2, 1]).index(1, 1), arr("i", [1, 2, 1]).index(1, -1), array.array("Q", [2**64 - 1]))
+576 98 print(b, b * 2, 2 * b, b * -1, b == a, b != a, a < b, a <= a, b > a, a >= b)
+579 99 c = b
+582 100 b += arr("i", [6])
+589 101 b *= 2
+591 102 print(b, c is b)
+595 103 b.byteswap()
+598 104 print(b)
+601 105 b.clear()
+605 106 print(b, a == arr("h", a), not b)
+617 107 print(arr("i", [1, 2, 1]).index(1, 1), arr("i", [1, 2, 1]).index(1, -1), array.array("Q", [2**64 - 1]))
 655 108 nan = arr("d", [float("nan")])
 663 109 print(nan == nan, nan < nan, nan != nan, nan >= nan, arr("d", [1.0]) < arr("d", [1.0, 0.0]))
 f 552 677 95 operators

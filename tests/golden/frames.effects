@@ -5,5 +5,5 @@ Circle.area: noraise; noalloc
 scale: noraise; noalloc
 total_area: noraise; noalloc
 dist2: noraise; noalloc
-depth: may raise OverflowError, ValueError; may allocate: line 49 makes an int that has no range (`int(v.x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-main: may raise OverflowError, ValueError, IndexError; may allocate: line 71 calls depth, which makes an int that has no range (`int(v.x)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 49)
+depth: may raise OverflowError, ValueError; may allocate: line 49 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+main: may raise OverflowError, ValueError, IndexError; may allocate: line 71 calls depth, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 49)

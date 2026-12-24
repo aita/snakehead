@@ -1,5 +1,5 @@
 up: noraise; may allocate: line 4 allocates a list
 down: noraise; may allocate: line 14 allocates a list
-main: noraise; may allocate: line 28 may make an int outside the small range ([2**63, 2**63]), a big int, which allocates
-$init: noraise; may allocate: line 35 calls main, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 28)
-$start: noraise; may allocate: line 35 calls $init, which calls main, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 28)
+main: noraise; may allocate: line 28 allocates a list
+$init: noraise; may allocate: line 35 calls main, which allocates a list (line 28)
+$start: noraise; may allocate: line 35 calls $init, which calls main, which allocates a list (line 28)

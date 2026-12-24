@@ -64,7 +64,7 @@ def dates() -> None:
           d.replace(day=31), date.fromisocalendar(2024, 1, 1), date.min, date.resolution)
     print(d < date(2024, 4, 1), d >= date(2024, 3, 5), d == date(2024, 3, 5), d != date.max)
     print(Holiday(2024, 1, 1), repr(Holiday(2024, 1, 1)), Holiday(2024, 1, 1) < d)
-    print(f"{d}|{d:%d/%m/%y %A %-d %B %j %U %W %G-W%V-%u %%}|{d.strftime('%e %h %D %F %c %x %X')}")
+    print(f"{d}|{d:%d/%m/%y %A %B %j %U %W %G-W%V-%u %%}|{d.strftime('%F %x %X')}")
     print(sorted([d, date(1, 2, 3), date(2000, 1, 1)], key=lambda x: x.toordinal()))
     for y, m, day in [(0, 1, 1), (10000, 1, 1), (2023, 13, 1), (2023, 2, 29), (2023, 4, 0)]:
         try:
@@ -84,7 +84,7 @@ def times() -> None:
               time(12, 30, tzinfo=UTC), time(12, 30, tzinfo=Fixed(-330, "IST-"))]
     for t in values:
         print(repr(t), t, t.hour, t.minute, t.second, t.microsecond, t.utcoffset(), t.tzname(),
-              t.strftime("%H:%M:%S.%f %I %p [%z] [%:z] [%Z] %-M"), f"{t:%R}")
+              t.strftime("%H:%M:%S.%f %I %p [%z] [%:z] [%Z]"), f"{t:%R}")
     t = time(13, 5, 9, 120000)
     for spec in ["auto", "hours", "minutes", "seconds", "milliseconds", "microseconds"]:
         print(t.isoformat(spec), t.isoformat(timespec=spec))

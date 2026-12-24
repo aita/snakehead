@@ -146,9 +146,25 @@ void main()
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::str);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::str>{",s", "+,", " ", "#_", "z.3", "._",
-                                                            ".,_", ",_", ",.3y", "é", "\t", ".3,n",
-                                                            "c,", "+c"};
+        auto&& snk_held_3 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                ",s",
+                "+,",
+                " ",
+                "#_",
+                "z.3",
+                "._",
+                ".,_",
+                ",_",
+                ",.3y",
+                "é",
+                "\t",
+                ".3,n",
+                "c,",
+                "+c",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<0>(snk_roots_, snk_held_3);
         for (snakehead::str spec : snk_held_3) {
             snakehead::shadow::root<1>(snk_roots_, spec);
@@ -242,17 +258,22 @@ void main()
                                                             snakehead::shadow::safe_point();
                                                             SNK_SAFEPOINT(34);
                                                             {
-                                                                auto&& snk_held_11 = snakehead::list<snakehead::str>{"",
-                                                                                                                     "d",
-                                                                                                                     "x",
-                                                                                                                     "c",
-                                                                                                                     "n",
-                                                                                                                     "s",
-                                                                                                                     "f",
-                                                                                                                     "%",
-                                                                                                                     "y",
-                                                                                                                     "ss",
-                                                                                                                     "é"};
+                                                                auto&& snk_held_11 = [] {
+                                                                    static constexpr snakehead::TextRow snk_rows_[] = {
+                                                                        "",
+                                                                        "d",
+                                                                        "x",
+                                                                        "c",
+                                                                        "n",
+                                                                        "s",
+                                                                        "f",
+                                                                        "%",
+                                                                        "y",
+                                                                        "ss",
+                                                                        "é",
+                                                                    };
+                                                                    return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+                                                                }();
                                                                 snakehead::shadow::root<19>(snk_roots_,
                                                                                             snk_held_11);
                                                                 for (snakehead::str t : snk_held_11) {

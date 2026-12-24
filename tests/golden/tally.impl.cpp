@@ -71,6 +71,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(label_1);
     snakehead::shadow::root<1>(snk_roots_, label_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     float half = snakehead::host_call(counter::scale, static_cast<float>(0.5));
     SNK_CHECK(16);
@@ -112,7 +113,6 @@ void main()
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     // L23: print(share(0))   # the host reports a ZeroDivisionError, raised at this line
     std::int64_t share_2 = snakehead::host_call(counter::share, 0);

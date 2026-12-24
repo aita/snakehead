@@ -543,30 +543,19 @@ void snk_h_top()
         }
     }
     {
-        auto&& snk_held_1 = snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>{std::tuple<snakehead::Int,
-                                                                                                        snakehead::Int,
-                                                                                                        snakehead::Int>{0, 10, 3},
-                                                                                                        std::tuple<snakehead::Int,
-                                                                                                        snakehead::Int,
-                                                                                                        snakehead::Int>{0, 9, 3},
-                                                                                                        std::tuple<snakehead::Int,
-                                                                                                        snakehead::Int,
-                                                                                                        snakehead::Int>{10, 0, -3},
-                                                                                                        std::tuple<snakehead::Int,
-                                                                                                        snakehead::Int,
-                                                                                                        snakehead::Int>{9, 0, -3},
-                                                                                                        std::tuple<snakehead::Int,
-                                                                                                        snakehead::Int,
-                                                                                                        snakehead::Int>{0, 0, 1},
-                                                                                                        std::tuple<snakehead::Int,
-                                                                                                        snakehead::Int,
-                                                                                                        snakehead::Int>{5, 0, 2},
-                                                                                                        std::tuple<snakehead::Int,
-                                                                                                        snakehead::Int,
-                                                                                                        snakehead::Int>{0, 5, -1},
-                                                                                                        std::tuple<snakehead::Int,
-                                                                                                        snakehead::Int,
-                                                                                                        snakehead::Int>{0, 1, 7}};
+        auto&& snk_held_1 = [] {
+            static constexpr std::tuple<std::int32_t, std::int32_t, std::int32_t> snk_rows_[] = {
+                {0, 10, 3},
+                {0, 9, 3},
+                {10, 0, -3},
+                {9, 0, -3},
+                {0, 0, 1},
+                {5, 0, 2},
+                {0, 5, -1},
+                {0, 1, 7},
+            };
+            return snakehead::of_rows<snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>>(snk_rows_);
+        }();
         snakehead::shadow::root<7>(snk_roots_, snk_held_1);
         for (std::tuple<snakehead::Int, snakehead::Int,
              snakehead::Int> snk_h_item43_4 : snk_held_1) {
@@ -962,7 +951,6 @@ void snk_h_top()
                                                                                                                                                   3,
                                                                                                                                                   3,
                                                                                                                                                   {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
-    snakehead::shadow::safe_point();
     snakehead::Int snk_h_part_range_start_62_9 = ::snk::range_computed_step::big;
     snakehead::shadow::root<51>(snk_roots_, snk_h_part_range_start_62_9);
     snakehead::Int snk_h_part_range_stop_62_9 = ::snk::range_computed_step::big * 3;

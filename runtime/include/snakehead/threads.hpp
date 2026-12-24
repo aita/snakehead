@@ -127,19 +127,28 @@ T* object_of(T* p) noexcept { return p; }
 template <class T>
 T* object_of(const snakehead::gc::Ref<T>& p) noexcept { return p.get(); }
 
+// What a thread waits on is in a frame of its own while it waits: the caller may have it as a temporary alone (`L.acquire()`
+// of a module variable L), and another thread may give the variable another object meanwhile.
+template <class T>
+using WaitedOn = snakehead::shadow::Kept<T*>;
+
 // threading.Lock's: its state is the field _state (0 free, 1 held, 2 held and waited for).
 // acquire: false when it was not taken (not blocking, or the time ran out), or with
 // KeyboardInterrupt pending. timeout < 0: none.
 template <class L>
 SNAKEHEAD_RAISES bool lock_acquire(const L& lock, bool blocking, double timeout)
 {
-    return detail::acquire(word_of(object_of(lock)->_state), blocking, timeout);
+    auto* const l = object_of(lock);
+    const WaitedOn<std::remove_pointer_t<decltype(l)>> kept(l);
+    return detail::acquire(word_of(l->_state), blocking, timeout);
 }
 // The lock again after a wait that gave it up: nothing cuts it short.
 template <class L>
 void lock_restore(const L& lock)
 {
-    (void)detail::acquire(word_of(object_of(lock)->_state), true, -1.0, false);
+    auto* const l = object_of(lock);
+    const WaitedOn<std::remove_pointer_t<decltype(l)>> kept(l);
+    (void)detail::acquire(word_of(l->_state), true, -1.0, false);
 }
 // release: RuntimeError pending when it is not held
 template <class L>
@@ -165,7 +174,9 @@ SNAKEHEAD_RAISES void thread_start(const T& thread, const str& name, fn<void()> 
 template <class T>
 SNAKEHEAD_RAISES bool thread_join(const T& thread, double timeout)
 {
-    return detail::wait_done(word_of(object_of(thread)->_done), timeout);
+    auto* const t = object_of(thread);
+    const WaitedOn<std::remove_pointer_t<decltype(t)>> kept(t);
+    return detail::wait_done(word_of(t->_done), timeout);
 }
 template <class T>
 bool thread_done(const T& thread)

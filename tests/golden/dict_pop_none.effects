@@ -23,20 +23,20 @@ _values_of: may raise RuntimeError, ValueError, KeyError; may allocate: line 479
 _items_of: may raise RuntimeError, ValueError, KeyError; may allocate: line 484 is a generator, whose call allocates its frame
 odict_keys.__init__: noraise; noalloc
 odict_keys.__len__: noraise; noalloc
-odict_keys.__iter__: noraise; noalloc
-odict_keys.__reversed__: noraise; noalloc
+odict_keys.__iter__: noraise; may allocate: line 499 creates a generator, which allocates its frame
+odict_keys.__reversed__: noraise; may allocate: line 502 creates a generator, which allocates its frame
 odict_keys.__contains__: may raise ValueError; noalloc
 odict_keys.__repr__: may raise RuntimeError, ValueError, KeyError; may allocate: line 508 calls OrderedDict._as_dict, which allocates a dict (line 572)
 odict_values.__init__: noraise; noalloc
 odict_values.__len__: noraise; noalloc
-odict_values.__iter__: noraise; may allocate: line 521 calls _values_of, which resumes a generator, which may do anything (line 480)
-odict_values.__reversed__: noraise; may allocate: line 524 calls _values_of, which resumes a generator, which may do anything (line 480)
+odict_values.__iter__: noraise; may allocate: line 521 creates a generator, which allocates its frame
+odict_values.__reversed__: noraise; may allocate: line 524 creates a generator, which allocates its frame
 odict_values.__contains__: may raise RuntimeError, ValueError, KeyError; may allocate: line 527 calls OrderedDict._as_dict, which allocates a dict (line 572)
 odict_values.__repr__: may raise RuntimeError, ValueError, KeyError; may allocate: line 530 calls OrderedDict._as_dict, which allocates a dict (line 572)
 odict_items.__init__: noraise; noalloc
 odict_items.__len__: noraise; noalloc
-odict_items.__iter__: noraise; may allocate: line 543 calls _items_of, which resumes a generator, which may do anything (line 485)
-odict_items.__reversed__: noraise; may allocate: line 546 calls _items_of, which resumes a generator, which may do anything (line 485)
+odict_items.__iter__: noraise; may allocate: line 543 creates a generator, which allocates its frame
+odict_items.__reversed__: noraise; may allocate: line 546 creates a generator, which allocates its frame
 odict_items.__repr__: may raise RuntimeError, ValueError, KeyError; may allocate: line 549 calls OrderedDict._as_dict, which allocates a dict (line 572)
 OrderedDict.__init__: may raise RuntimeError, ValueError, KeyError; may allocate: line 560 allocates a dict
 OrderedDict._dict: noraise; noalloc
@@ -44,8 +44,8 @@ OrderedDict._as_dict: may raise RuntimeError, ValueError, KeyError; may allocate
 OrderedDict._append: noraise; may allocate: line 583 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates
 OrderedDict._unlink: noraise; may allocate: line 596 makes an int that has no range (`self._state` is a field of plain int), which may be a big int, which allocates
 OrderedDict.__len__: noraise; noalloc
-OrderedDict.__iter__: noraise; noalloc
-OrderedDict.__reversed__: noraise; noalloc
+OrderedDict.__iter__: noraise; may allocate: line 602 creates a generator, which allocates its frame
+OrderedDict.__reversed__: noraise; may allocate: line 605 creates a generator, which allocates its frame
 OrderedDict.__contains__: may raise ValueError; noalloc
 OrderedDict.__getitem__: may raise KeyError, ValueError; noalloc
 OrderedDict.__setitem__: may raise ValueError; may allocate: line 615 allocates a _Link object (its field key is a K)
@@ -78,7 +78,7 @@ Counter.__setitem__: may raise ValueError; may allocate: line 790 stores into a 
 Counter.__delitem__: may raise ValueError, IndexError, KeyError; noalloc
 Counter.total: noraise; may allocate: line 799 allocates a list
 Counter.most_common: may raise ValueError; may allocate: line 805 allocates a list
-Counter.elements: noraise; noalloc
+Counter.elements: noraise; may allocate: line 810 creates a generator, which allocates its frame
 Counter.update: may raise RuntimeError, ValueError, KeyError; may allocate: line 822 resumes a generator, which may do anything
 Counter.subtract: may raise RuntimeError, ValueError, KeyError; may allocate: line 836 resumes a generator, which may do anything
 Counter.popitem: may raise KeyError; noalloc
@@ -109,13 +109,13 @@ Key.__init__: noraise; noalloc
 Key.__hash__: may raise ValueError; noalloc
 Key.__eq__: noraise; noalloc
 missing: noraise; noalloc
-values: may raise ValueError; may allocate: line 36 may make an int outside the small range ([2**80, 2**80]), a big int, which allocates
+values: may raise ValueError; may allocate: line 36 allocates a dict
 objects: noraise; may allocate: line 62 allocates a Box object (it escapes: passed to a built-in at line 62)
 with_none: noraise; may allocate: line 69 allocates a dict
 defaults: noraise; may allocate: line 77 allocates a dict
 keys: may raise ValueError; may allocate: line 82 allocates a Key object (it escapes: passed to a built-in at line 82)
 collections: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 94 makes a function value, which allocates
-main: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 114 calls values, which may make an int outside the small range ([2**80, 2**80]), a big int, which allocates (line 36)
-$init: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 122 calls main, which calls values, which may make an int outside the small range ([2**80, 2**80]), a big int, which allocates (line 36)
-$start: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 2 calls $init, which calls main, which calls values, which may make an int outside the small range ([2**80, 2**80]), a big int, which allocates (line 36)
+main: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 114 calls values, which allocates a dict (line 36)
+$init: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 122 calls main, which calls values, which allocates a dict (line 36)
+$start: may raise ValueError, KeyError, IndexError, RuntimeError; may allocate: line 2 calls $init, which calls main, which calls values, which allocates a dict (line 36)
 lambda (line 94): noraise; noalloc

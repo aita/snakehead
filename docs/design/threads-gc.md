@@ -82,6 +82,11 @@ prevents collection: a host keeps T5's idle point, as 0.2 left hosts.
 a stopped thread holds none. A `threading.Lock` may be held by a stopped thread; the collecting
 thread takes none of those.
 
+**A wait for a byte lock is no blocked state.** A thread that waits for one holds references in no root (it is in the
+middle of an operation), so a stop cannot count it as stopped; the stop waits for it. That is short: the holder of a
+byte lock runs no code of the program, passes no stopping point and waits for nothing but the second lock of a
+pair, so the wait is as long as one operation of a container.
+
 **T7 still holds.** T7 relies on "no buffer is freed while a thread is in compiled code". It becomes:
 no buffer is freed during an operation, as an operation has no stopping point inside it but where it
 calls user code, after which T7 already makes it read its state again.
@@ -304,10 +309,9 @@ shared" holds until this thread next runs code that may publish the object.
 2 comes next. Both leave the guarantee of T7 as it is. What a loop reads from a field (`self.xs[i]`), a set, and
 a range-for over a dict still ask each time.
 
-**A known limit.** A set whose elements have an `__eq__` of the program's, not shared when an operation on it begins
-(`a | b`, `a == b`, `a -= b`), and given to another thread by that `__eq__` in the middle of it: the operation goes on walking
-the table itself (`SetTable::each`), which the other thread may change. A list in the same place is read an element at a
-time (`list::at_now`). To be closed by a copy, or by a look at the table's `version` at each step.
+**What runs the program's code in the middle.** An operation on a whole set (`a | b`, `a == b`) whose elements have an
+`__eq__` of the program's works on copies in a program with threads, shared or not: that `__eq__` may give the
+set to another thread in the middle of it. A list in the same place is read an element at a time (`list::at_now`).
 
 ## 10. Reads without the lock
 

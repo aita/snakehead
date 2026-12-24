@@ -66,17 +66,14 @@ void snk_h_top()
                                                                                               3, 3,
                                                                                               {7u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()));
     SNK_CHECK(20);
-    snakehead::shadow::safe_point();
     ::snk::wrap_i64_big::g(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                               3, 3,
                                                                                               {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()));
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     ::snk::wrap_i64_big::g(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                               3, -3,
                                                                                               {1u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()));
     SNK_CHECK(22);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (wrap_i64_big.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -107,8 +107,14 @@ namespace snk::math {
 snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers)
 {
     snakehead::Int g = 0;
+    SNK_ROOTS(snakehead::ctx(), decltype(integers), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, integers);
+    snakehead::shadow::root<1>(snk_roots_, g);
     for (snakehead::Int a : integers) {
-        g = snakehead::math::gcd2(g, a);
+        snakehead::shadow::root<2>(snk_roots_, a);
+        snakehead::shadow::root<1>(snk_roots_, g = snakehead::math::gcd2(g, a));
+        snakehead::shadow::root<2>(snk_roots_, a);
+        snakehead::shadow::root<1>(snk_roots_, g);
     }
     return g;
 }
@@ -126,14 +132,22 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
         }
     }
     snakehead::Int r = 1;
+    SNK_ROOTS(snakehead::ctx(), decltype(integers), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, integers);
+    snakehead::shadow::root<1>(snk_roots_, a);
+    snakehead::shadow::root<2>(snk_roots_, r);
     for (snakehead::Int a_item_2 : integers) {
-        a = a_item_2;
+        snakehead::shadow::root<3>(snk_roots_, a_item_2);
+        snakehead::shadow::root<1>(snk_roots_, a = a_item_2);
         // L705: q = r // gcd(r, a)
         snakehead::Int floordiv_1{};
+        snakehead::shadow::root<4>(snk_roots_, floordiv_1);
         SNK_REQUIRE(snakehead::floordiv(r, ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{r, a}), floordiv_1),
                     705);
+        snakehead::shadow::root<4>(snk_roots_, floordiv_1);
         snakehead::Int q = floordiv_1;
-        r = (q < 0 ? -q : q) * snakehead::abs_int(a);
+        snakehead::shadow::root<2>(snk_roots_, r = (q < 0 ? -q : q) * snakehead::abs_int(a));
     }
     return r;
 }

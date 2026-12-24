@@ -555,6 +555,7 @@ let rec scan st =
        let word = String.sub st.src i0 (st.i - i0) in
        if String.exists (fun c -> Char.code c >= 0x80) word then
          err st start "non-ASCII identifiers are not supported";
+       let emit_word () = emit st (match List.assoc_opt word keywords with Some k -> k | None -> NAME word) start in
        let q = peek st 0 in
        if (q = '\'' || q = '"') && String.length word <= 2 then begin
          match String.lowercase_ascii word with
@@ -565,9 +566,8 @@ let rec scan st =
          | "f" -> read_fstring st start ~raw:false
          | "fr" | "rf" -> read_fstring st start ~raw:true
          | "t" | "tr" | "rt" -> err st start "template strings are not supported"
-         | _ -> emit st (NAME word) start
-       end else
-         emit st (match List.assoc_opt word keywords with Some k -> k | None -> NAME word) start
+         | _ -> emit_word ()   (* no prefix: `x if"a"else y`, `"a"in"abc"` *)
+       end else emit_word ()
      | _ -> read_operator st);
     scan st
   end

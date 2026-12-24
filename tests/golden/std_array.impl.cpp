@@ -571,6 +571,7 @@ void operators()
     snakehead::shadow::safe_point();
     snakehead::array<snakehead::Int> b = a + tmp_1;
     snakehead::shadow::root<2>(snk_roots_, b);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(b, b * 2, 2 * b, b * -1, b == a, b != a, a < b, a <= a, b > a, a >= b);
     snakehead::shadow::root<2>(snk_roots_, b);
@@ -583,11 +584,13 @@ void operators()
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<2>(snk_roots_, b += tmp_2);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<2>(snk_roots_, b *= 2);
     snakehead::shadow::safe_point();
     snakehead::print(b, snakehead::same_object(c, b));
     snakehead::shadow::root<2>(snk_roots_, b);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::array_byteswap(b);
     snakehead::shadow::root<2>(snk_roots_, b);
@@ -606,6 +609,9 @@ void operators()
     snakehead::shadow::safe_point();
     snakehead::print(b, a == tmp_3, snakehead::len(b) == 0);
     snakehead::shadow::root<2>(snk_roots_, b);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     // L107: print(arr("i", [1, 2, 1]).index(1, 1), arr("i", [1, 2, 1]).index(1, -1), array.array("Q", [2**64 - 1]))
     snakehead::array<snakehead::Int> tmp_4 = snakehead::array_of_list<snakehead::Int, 'i'>(snakehead::list<snakehead::Int>{1,
@@ -617,6 +623,7 @@ void operators()
     snakehead::Int tmp_5 = snakehead::array_index(tmp_4, 1, 1);
     snakehead::shadow::root<7>(snk_roots_, tmp_5);
     snakehead::shadow::root<6>(snk_roots_, tmp_4);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(107);
     snakehead::shadow::safe_point();
     snakehead::array<snakehead::Int> tmp_6 = snakehead::array_of_list<snakehead::Int, 'i'>(snakehead::list<snakehead::Int>{1,
@@ -628,6 +635,7 @@ void operators()
     snakehead::Int tmp_7 = snakehead::array_index(tmp_6, 1, -1);
     snakehead::shadow::root<9>(snk_roots_, tmp_7);
     snakehead::shadow::root<8>(snk_roots_, tmp_6);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(107);
     snakehead::shadow::safe_point();
     snakehead::array<snakehead::Int> tmp_8 = snakehead::array_of_list<snakehead::Int, 'Q'>(snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
@@ -635,14 +643,6 @@ void operators()
                                                                                                                                                                                               3,
                                                                                                                                                                                               {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }())});
     snakehead::shadow::root<10>(snk_roots_, tmp_8);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(107);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_5, tmp_7, tmp_8);

@@ -5,7 +5,7 @@ def show(x: float) -> str: may raise RecursionError; may allocate; escapes x
 def powers() -> None: may raise ValueError, OverflowError, RecursionError, ZeroDivisionError; may allocate
 def trigonometry() -> None: may raise ValueError, OverflowError, RecursionError, IndexError, KeyboardInterrupt; may allocate
 def special() -> None: may raise ValueError, OverflowError, RecursionError; may allocate
-def parts() -> None: may raise ValueError, OverflowError, RecursionError; noalloc
+def parts() -> None: may raise ValueError, OverflowError, RecursionError; may allocate
 def sums() -> None: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate
 def integers() -> None: may raise ValueError, ZeroDivisionError, KeyboardInterrupt, MemoryError, IndexError, RecursionError; may allocate
 def arguments() -> None: may raise ValueError, IndexError, OverflowError, MemoryError, ZeroDivisionError, RecursionError; may allocate

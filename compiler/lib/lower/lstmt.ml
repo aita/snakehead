@@ -32,8 +32,11 @@ let wide_parts (t : ty) =
   let rec size = function
     | TInt | TFloat | TBool | TFixed _ | TList _ | TDict _ | TSet _ -> 8
     | TClass c when not c.value -> 8
+    | TClass c -> List.fold_left (fun n (f : field) -> n + size (Semantic.Types.member_ty c f.fty)) 0 (generic_of c).fields   (* a value struct: its fields *)
     | TStr | TBytes -> 16
     | TTuple ts -> List.fold_left (fun n t -> n + size t) 0 ts
+    | TOptional t -> 8 + size t
+    | TUnion ts -> 8 + List.fold_left (fun n t -> max n (size t)) 0 ts
     | _ -> 32 in
   Shadow.enabled () && size t > 64
 
@@ -96,7 +99,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
 and lstmt_ fx sx (s : stmt) : C.stmt list =
   let src = Some s.id in
   let mark = with_src s.id in
-  Shadow.note_makes s;
+  Shadow.note_makes fx.place.ranges s;
   let comment () = C.s (C.Comment (stmt_comment fx.src s.sloc)) in
   (* statements split into several get the Python line above them *)
   let split pre body =

@@ -151,18 +151,18 @@ void Base::add(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     // L20: self.count += n
-    snakehead::Int snk_h_attribute_value_3;
+    snakehead::Int snk_h_attribute_value_4;
     if (snakehead::field_is_set(this, &Base::fields_set_, 0)) {
         // L20: self.count += n
         SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "count"), 20);
-        snk_h_attribute_value_3 = snakehead::get_field(this, &Base::count, &Base::fields_set_, 0,
+        snk_h_attribute_value_4 = snakehead::get_field(this, &Base::count, &Base::fields_set_, 0,
                                                        "count");
     } else {
-        snk_h_attribute_value_3 = snk_h_get0_count();
+        snk_h_attribute_value_4 = snk_h_get0_count();
         SNK_CHECK(20);
     }
     snakehead::set_field(this, &Base::count, &Base::fields_set_,
-                         0) = snakehead::stored<snakehead::Int>(this, snk_h_attribute_value_3 + n);
+                         0) = snakehead::stored<snakehead::Int>(this, snk_h_attribute_value_4 + n);
 }
 
 // L22: def show(self) -> str:

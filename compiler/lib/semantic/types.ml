@@ -32,7 +32,7 @@ let as_seq_tuple (x : expr) = match x.ty with TTupleOf t -> { x with ty = TList 
 let view_list (x : expr) =
   match x.ty with
   | TDictView (w, k, v) ->
-    Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "list")
+    Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:(Some "allocates a list") ~writes:false ~fails:false "list")
       (TList (dview_elt w k v)) x.loc [ x ]
   | _ -> x
 
@@ -44,17 +44,17 @@ let as_seq (x : expr) = match x.ty with TDictView _ -> view_list x | _ -> as_seq
 let dict_keys_list (x : expr) =
   match x.ty with
   | TArray t ->   (* an array's items (Array_check), as a list *)
-    let tolist = Builtin_facts.runtime ~allocates:"allocates a list" ~escape:Builtin_facts.in_container (CFunc "snakehead::array_tolist") in
+    let tolist = Builtin_facts.runtime ~allocates:(Some "allocates a list") ~escape:Builtin_facts.in_container (CFunc "snakehead::array_tolist") in
     Builtin_facts.call_rt tolist (TList t) x.loc [ x ]
   | TDict (k, v) ->
-    view_list (Builtin_facts.call_rt (Builtin_facts.method_fact ~writes:false ~fails:false "keys_view")
+    view_list (Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:Builtin_facts.nothing ~writes:false ~fails:false "keys_view")
                  (TDictView (VKeys, k, v)) x.loc [ x ])
   | _ -> x
 
 (* d.keys() of a dict: the live view of its keys, which iter(d) walks *)
 let dict_keys_view (x : expr) =
   match x.ty with
-  | TDict (k, v) -> Builtin_facts.call_rt (Builtin_facts.method_fact ~writes:false ~fails:false "keys_view") (TDictView (VKeys, k, v)) x.loc [ x ]
+  | TDict (k, v) -> Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:Builtin_facts.nothing ~writes:false ~fails:false "keys_view") (TDictView (VKeys, k, v)) x.loc [ x ]
   | _ -> x
 
 (* as_seq, also of a dict (its keys) *)
@@ -179,7 +179,7 @@ let rec union_ty loc (members : (A.loc * ty) list) =
   | _ ->
   List.iter (fun (l, t) ->
       match t with
-      | TInt | TFloat | TBool | TStr | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ -> ()
+      | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ -> ()
       | _ -> Syntax.Diag.error l "a %s in a union is not supported yet" (ty_name t)) flat;
   let kind = function
     | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TFrozenSet _ -> Some "frozenset" | TTuple _ -> Some "tuple" | _ -> None in
@@ -875,12 +875,16 @@ let dynamic_params : (int, unit) Hashtbl.t = Hashtbl.create 16
 let is_dynamic_any (p : param) = p.pty = TAny && Hashtbl.mem dynamic_params p.pvar.vid
 let for_dynamic f = boxing_for_dynamic := true; Fun.protect ~finally:(fun () -> boxing_for_dynamic := false) f
 
+(* What dynamic code holds as an Any: what typed code does, a bytes and a bytearray *)
+let dyn_boxed (t : ty) = match t with TBytes | TByteArray -> true | t -> unboxable t = None
+
 (* A field of a typed tuple that dynamic code boxes (the VM's box_as) *)
 let rec dyn_tuple_item (t : ty) =
   match t with
+  | TBytes | TByteArray -> true
   | TTuple ts -> List.for_all dyn_tuple_item ts
   | TTupleOf TAny -> true
-  | TList e -> unboxable e = None
+  | TList e -> dyn_boxed e
   | TOptional e -> dyn_tuple_item e
   | t -> unboxable t = None
 
@@ -892,11 +896,12 @@ let to_any loc (e : expr) =
      stays a bool, an object keeps its own class) *)
   | Call (Builtin { bk = AnyGet _; _ }, [ y ], _), _ -> y
   (* a typed list in dynamic code (str.split()'s): a list[Any] of its elements, a copy *)
-  | _, TList t when dynamic_now () && t <> TAny && unboxable t = None -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
+  | _, TList t when dynamic_now () && t <> TAny && dyn_boxed t -> Builtin_facts.call (Dyn "boxlist") TAny loc [ e ]
   (* a typed list of typed tuples: a list[Any] of tuples of Anys, a copy (box_as) *)
   | _, TList (TTuple ts) when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* a typed tuple in dynamic code: a tuple of Anys, each field boxed (box_as) *)
   | _, TTuple ts when dynamic_now () && List.for_all dyn_tuple_item ts -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
+  | _, (TBytes | TByteArray) when dynamic_now () -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* *args of dynamic code: the tuple it is *)
   | _, TTupleOf TAny when dynamic_now () -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ]
   (* a function or a generator in dynamic code: an object, as it is *)
@@ -938,12 +943,12 @@ let of_dynamic_class (x : expr) =
 (* Whether dynamic code can run an operation on these typed values as Anys (one the types
    refuse, as CPython's TypeError when it runs): each can be boxed. *)
 let dyn_boxable (xs : expr list) =
-  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ | TTupleOf _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> unboxable t = None) xs
+  dynamic_now () && List.for_all (fun (x : expr) -> match x.ty with TList _ | TTuple _ | TTupleOf _ -> dyn_tuple_item x.ty | TFunc _ | TGen _ | TIter _ -> true | t -> dyn_boxed t) xs
 
 (* An Any of dynamic code where a [target] is expected: read as one, checked when it runs. *)
 let rec dyn_reads_as (t : ty) =
   match t with
-  | TAny | TInt | TFloat | TBool | TStr | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
+  | TAny | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
   | TOptional t -> dyn_reads_as t
   | TList e -> dyn_reads_as e && (match e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
   (* a function or an iterator of dynamic code takes and gives Anys, which typed code would read as
@@ -958,7 +963,7 @@ let rec dyn_reads_as (t : ty) =
 (* A member of a union an Any is read as: a type its value tells *)
 and dyn_union_member (t : ty) =
   match t with
-  | TInt | TFloat | TBool | TStr | TNone | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
   | TClass _ -> unboxable t = None
   | _ -> false
 
@@ -975,7 +980,7 @@ let rec deep_copied (t : ty) =
   has_type_var t   (* not inferred yet *)
   || immutable t
   || match t with
-     | TAny | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
+     | TAny | TByteArray | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
      | TClass _ | TOptional (TClass _) -> unboxable t = None
      | TList e -> (match e with TList _ | TDict _ | TOptional _ | TUnion _ -> false | _ -> dyn_reads_as e && deep_copied e)
      | TTuple ts -> List.for_all deep_copied ts
@@ -1012,7 +1017,7 @@ and as_tuple (e : expr) =
   match e.ty with
   | TClass c ->
     let ts = List.map (fun f -> member_ty c f.fty) (generic_of c).fields in
-    Builtin_facts.call_rt (Builtin_facts.runtime (CFunc "as_tuple_")) (TTuple ts) e.loc [ e ]
+    Builtin_facts.call_rt (Builtin_facts.runtime ~allocates:Builtin_facts.nothing (CFunc "as_tuple_")) (TTuple ts) e.loc [ e ]
   | _ -> invalid_arg "as_tuple"
 
 (* Whether NamedTuple [c]'s fields are of types [ts] *)
@@ -1134,6 +1139,12 @@ let no_hidden_member loc (ts : ty list) ?(known = []) (p : cls) =
 (* The members [us] of a union as [ts], which has more *)
 let widened_union loc ts us =
   List.iter (function TClass p when is_protocol p -> no_hidden_member loc ts ~known:us p | _ -> ()) us
+
+(* Whether items of type [u] can be spread into an *args of [t]: its own, or objects of a class below
+   it. The items are read, each into an array or a tuple of the call's, so a list[Derived] is no
+   list[Base] by it. *)
+let spreads_as t u =
+  equal_ty t u || (match (t, u) with TClass c, TClass d -> subclass d c | _ -> false)
 
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e

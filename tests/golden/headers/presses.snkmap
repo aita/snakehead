@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file presses.hpp presses.py
-0 141 main()
+0 154 main()
 22 38 class Combo(Button):
 36 44 class Plain(Button):
 82 112 f: Callable[[float | list[float], float], float] = total
 file presses.cpp presses.py
-0 141 main()
+0 154 main()
 14 39 def __init__(self, keys: list[str]) -> None:
 19 40 super().__init__("combo", keys, hold=2.0)
 22 41 self.size = len(keys)
@@ -115,10 +115,21 @@ l 1249 1252
 1253 125 try:
 1255 129 print(sum(1, 2**62))
 f 1199 1261 116 errors
-1264 132 def main() -> None:
-1269 133 buttons()
-1272 134 constructors()
-1274 135 numbers()
-1276 136 spreads()
-1278 137 errors()
-f 1265 1280 132 main
+1265 132 def derived() -> None:
+1270 134 c = Controls()
+1271 135 combos = [Combo(["down"] * n) for n in (2, 3, 1)]
+1297 136 for more in (0, 20):
+1305 137 combos += [Combo(["up"]) for _ in range(more)]
+1358 138 best = c.longest(*combos)
+1364 139 print(best is combos[1], best.text() if best is not None else "none")
+1383 140 best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos, *(combos[0], combos[1]))
+1403 141 print(best.text() if best is not None else "none")
+f 1266 1428 132 derived
+1431 144 def main() -> None:
+1436 145 buttons()
+1439 146 constructors()
+1441 147 numbers()
+1443 148 derived()
+1445 149 spreads()
+1447 150 errors()
+f 1432 1449 144 main

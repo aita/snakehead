@@ -276,6 +276,8 @@ let type_desc (t : ty) =
   | TDict _ -> "&snakehead::dict_type"
   | TSet _ -> "&snakehead::set_type"
   | TTuple _ -> "&snakehead::tuple_type"
+  | TBytes -> "&snakehead::BytesObject::descriptor"
+  | TByteArray -> "&snakehead::ByteArrayObject::descriptor"
   | TClass c when c.value -> "&" ^ cls_cpp c ^ "::descriptor"
   | TClass c | TOptional (TClass c) -> "&" ^ desc_owner c ^ "::descriptor"
   | TEnum en -> "&" ^ enum_desc en

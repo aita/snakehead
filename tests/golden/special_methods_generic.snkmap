@@ -55,18 +55,18 @@ f 421 426 50 count
 434 54 return self.xs == other.xs
 f 430 435 53 same
 438 74 def first[T](b: Box[T]) -> T:
-448 75 for x in b:
-462 76 return x
-l 456 468
-l 469 473
-476 75 for x in b:
-481 77 raise ValueError("empty")
-f 439 483 74 first
-486 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
-500 91 counts: Table[str, int] = Table(int)
-507 93 lists: Table[str, list[int]] = Table(list)
-514 98 make: Callable[[], str] = str
-521 99 convert: Callable[[int], str] = str
+453 75 for x in b:
+468 76 return x
+l 462 473
+l 474 478
+481 75 for x in b:
+486 77 raise ValueError("empty")
+f 439 488 74 first
+491 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
+505 91 counts: Table[str, int] = Table(int)
+512 93 lists: Table[str, list[int]] = Table(list)
+519 98 make: Callable[[], str] = str
+526 99 convert: Callable[[int], str] = str
 file special_methods_generic.impl.cpp special_methods_generic.py
 21 9 def __init__(self, n: int) -> None:
 26 10 self.n = n
