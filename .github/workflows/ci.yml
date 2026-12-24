@@ -104,6 +104,7 @@ jobs:
             _build/default/compiler/tests/tokens/tokens.exe
             _build/default/compiler/tests/syntax_passes/passes.exe
             _build/default/compiler/tests/checker_parts/parts.exe
+            _build/default/compiler/tests/analyses/analyses.exe
           if-no-files-found: error
           retention-days: 1
 

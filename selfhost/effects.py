@@ -51,6 +51,7 @@ from hir import (
     If,
     Index,
     IntLit,
+    Leaf,
     ListLit,
     Local,
     Meth,
@@ -65,6 +66,7 @@ from hir import (
     StrLit,
     TAny,
     TArray,
+    TBool,
     TByteArray,
     TBytes,
     TClass,
@@ -102,10 +104,10 @@ from hir import (
     children,
     ctor_meth,
     exists_expr,
-    field_may_be_unset,
     find_method,
     generic_of,
     is_default_text,
+    own_exprs,
     stmt_blocks,
     stmt_exprs,
     str_method,
@@ -113,6 +115,7 @@ from hir import (
     subclass,
 )
 from texts import Texts
+from unset import ProtocolReads
 
 # the built-in exceptions the pass names, each after its base
 BUILTIN_BASES = [
@@ -259,6 +262,43 @@ def small_repeat(a: Expr, b: Expr) -> bool:
         if length is not None and length <= 0x10000 and count is not None and count <= 0x100000:
             return True
     return False
+
+
+def int_bits(x: Expr) -> int | None:
+    """At most how many bits an int expression's value has, where its form alone says so."""
+    match x.e:
+        case IntLit(n):
+            return 64 if FOLDING.ints.fits(n) else None
+        case Leaf("bool") | Widen() | Call(CBuiltin(Builtin("len" | "ord")), _):
+            return 64
+        case ConstRef(k):
+            return int_bits(k.value)
+        case Local(v):
+            return 64 if v.raw else None
+        case Call(CBuiltin(Builtin("runtime", cpp="snakehead::Int")), [Expr(ty=TBool())]):
+            return 1
+        case Neg(y):
+            return int_bits(y)
+        case Arith("bitand", a, b) if masks(a) or masks(b):
+            return 64
+        case Arith("mod", _, b):
+            return int_bits(b)
+        case Arith("floordiv", a, _):
+            m = int_bits(a)
+            return None if m is None else m + 1
+        case Arith("add" | "sub" | "bitand" | "mult" as op, a, b):
+            left = int_bits(a)
+            right = int_bits(b)
+            if left is None or right is None:
+                return None
+            return left + right if op == "mult" else max(left, right) + 1
+        case _:
+            return None
+
+
+def masks(x: Expr) -> bool:
+    v = FOLDING.const_value(x)
+    return v is not None and v >= 0
 
 
 def iterates_dict(x: Expr) -> bool:
@@ -411,7 +451,9 @@ class Effects:
         self.generated_of: list[tuple[Cls, str]] = []
         self.recursive: dict[str, bool] = {}
         self.polling: dict[int, bool] = {}
-        self.unset_attributes: dict[tuple[str, str, str], bool] = {}
+        self.checked_reads: dict[int, bool] = {}  # has_checked_read's, by the expression's id()
+        self.by_form = False  # once run() is done: float_overflows as the passes after this one and the lowering ask
+        self.protocols = ProtocolReads(p)  # (Unset, a pass before this one)
         self.generator_raises: list[Cls] = []
         self.job_raises: list[Cls] = []
         self.fn_raises: list[tuple[Ty, list[Cls]]] = []
@@ -782,85 +824,18 @@ class Effects:
                 made = ctor_meth(k)
                 return made is not None and made.fails
 
-    # -- fields that may not be set --
-
-    def protocol_of(self, t: Ty) -> Cls | None:
-        """The Protocol a value of type t is read through."""
-        match t:
-            case TClass():
-                c = self.cls(t)
-                return c if c.kind == "protocol" else None
-            case TVar(n):
-                return self.program.protocols.get(n)
-            case _:
-                return None
-
-    def reads_unset(self, t: Ty, name: str) -> bool:
-        """Whether a read of the field of a value of type t is checked."""
-        p = self.protocol_of(t)
-        if p is not None:
-            return (p.module, p.name, name) in self.unset_attributes
-        match t:
-            case TClass():
-                c = self.cls(t)
-                return not c.value and field_may_be_unset(c, name)
-            case _:
-                return False
-
-    def bind(self, x: Expr, out: list[tuple[Cls, Ty]]) -> None:
-        """The Protocols a value is bound to in an expression, each with the value's type."""
-        match x.e:
-            case Call(CCtor(c), _):
-                proto = generic_of(c).erased
-                if proto is not None and len(c.targs) == 1:
-                    out.append((generic_of(proto), c.targs[0]))
-            case Call(CGeneric(f, ts), _):
-                for name, t in zip(f.tparams, ts):
-                    param = self.program.protocols.get(name)
-                    if param is not None:
-                        out.append((generic_of(param), t))
-            case _:
-                pass
-        for y in children(x):
-            self.bind(y, out)
-
-    def bind_block(self, body: list[Stmt], out: list[tuple[Cls, Ty]]) -> None:
-        for s in body:
-            for x in stmt_exprs(s):
-                self.bind(x, out)
-            for b in sub_blocks(s):
-                self.bind_block(b, out)
-
-    def protocol_bindings(self) -> None:
-        """The attributes of Protocols that a class bound to one may leave unset (Unset, a pass before
-        this one whose result the document does not have)."""
-        bindings: list[tuple[Cls, Ty]] = []
-        for f in self.funcs:
-            self.bind_block(f.body, bindings)
-        for m in self.meths:
-            self.bind_block(m.body, bindings)
-        changed = True
-        while changed:
-            changed = False
-            for proto, t in bindings:
-                for a in proto.fields:
-                    key = (proto.module, proto.name, a.name)
-                    if key not in self.unset_attributes and self.reads_unset(t, a.name):
-                        self.unset_attributes[key] = True
-                        changed = True
-
     # -- expressions --
 
     def checked(self, x: Expr) -> str:
         """The name of the field x reads through a check (it may not be set yet), or ""."""
         match x.e:
             case Field(o, f):
-                return f.name if self.reads_unset(o.ty, f.name) else ""
+                return f.name if self.protocols.reads_unset(o.ty, f.name) else ""
             case _:
                 return ""
 
     def checked_field(self, o: Expr, f: FieldRec) -> bool:
-        return self.reads_unset(o.ty, f.name)
+        return self.protocols.reads_unset(o.ty, f.name)
 
     def arith_raises(self, op: str, t: Ty, b: Expr | None, overflows: bool = True) -> list[Cls]:
         """What the arithmetic op on operands of type t raises of itself; b: the right operand;
@@ -893,6 +868,14 @@ class Effects:
             case _:
                 return []
 
+    def float_overflows(self, x: Expr, by_ranges: bool) -> bool:
+        """float(n) and n / m of an int that may be past a float's range. The raise sets are found with the ranges of the
+        function's ints (the document has the answer); what is asked later, by the int's form alone."""
+        if not self.by_form:
+            return by_ranges
+        n = int_bits(x)
+        return isinstance(x.ty, (TInt, TVar)) and (n is None or n > 1000)
+
     def op_raises(self, x: Expr) -> list[Cls]:
         """What an expression's own operation raises (not its operands')."""
         match x.e:
@@ -904,9 +887,9 @@ class Effects:
                     return [] if not_negative(shift.right) else self.err("ValueError")
                 if op == "mult" and repeated_ty(x.ty):
                     return [] if small_repeat(a, b) else self.arith_raises(op, x.ty, b)
-                return self.arith_raises(op, a.ty, b, over)
-            case ToFloat(_, True):
-                return self.err("OverflowError")
+                return self.arith_raises(op, a.ty, b, op == "div" and self.float_overflows(a, over))
+            case ToFloat(y, over):
+                return self.err("OverflowError") if self.float_overflows(y, over) else []
             case Index(a, _):
                 match a.ty:
                     case TDict(k, _):
@@ -931,6 +914,58 @@ class Effects:
                 return self.err("ValueError")
             case Call(CBuiltin(), [_, *_]) if keyed_by_float(x.ty):
                 return self.err("ValueError")
+            case _:
+                return []
+
+    def arith_tested(self, x: Expr) -> bool:
+        """An arithmetic operation that may raise, whose own result says whether it did: tested where it is."""
+        match x.e:
+            case Arith(op, a, b):
+                if FOLDING.folds(x):
+                    return False
+                shift = masked_shift(FOLDING, x, op, a, b)
+                if shift is not None:
+                    return not not_negative(shift.right)
+                tested = op in ("div", "floordiv", "mod", "pow", "lshift", "rshift")
+                return tested and len(self.op_raises(x)) > 0
+            case _:
+                return False
+
+    def op_tested(self, x: Expr) -> bool:
+        """An operation whose failure the lowering tests before its value is read."""
+        match x.e:
+            case Arith():
+                return self.arith_tested(x)
+            case UnionCast(Expr(e=Call(CFunc(), _))) | NotNone() | NarrowedAs():
+                return True
+            case UnionGet(y) | UnionCast(y):
+                return may_change(y)
+            case Field(o, f):
+                return self.checked_field(o, f)
+            case _:
+                return False
+
+    def has_checked_read(self, x: Expr) -> bool:
+        if id(x) not in self.checked_reads:
+            match x.e:
+                case Field(o, f) if self.checked_field(o, f):
+                    found = True
+                case Comp(b):
+                    found = any(self.has_checked_read(y) for y in own_exprs(b))
+                case _:
+                    found = any(self.has_checked_read(y) for y in children(x))
+            self.checked_reads[id(x)] = found
+        return self.checked_reads[id(x)]
+
+    def compare_raises(self, op: str, a: Expr) -> list[Cls]:
+        """What a == b or a != b of objects that calls their methods raises of them."""
+        match a.ty:
+            case TClass() as t:
+                g = self.cls(t)
+                own = generated_by(g, "__eq__") is not None or find_method(g, "__eq__") is not None
+                if own or (op == "ne" and find_method(g, "__ne__") is not None):
+                    return self.dunders_raise(cmp_dunders(op), a)
+                return []
             case _:
                 return []
 
@@ -1007,9 +1042,9 @@ class Effects:
             case Arith("mult", a, b) if repeated_ty(x.ty):
                 return not small_repeat(a, b) or self.expr_fails(a) or self.expr_fails(b)
             case Arith(op, a, b, over):
-                return over or self.arith_fails(x, op, a, b)
-            case ToFloat(_, True):
-                return True
+                return (op == "div" and self.float_overflows(a, over)) or self.arith_fails(x, op, a, b)
+            case ToFloat(y, over):
+                return self.float_overflows(y, over) or self.expr_fails(y)
             case Call(c, xs):
                 return (self.callee_fails(c) and not cannot_raise(c, xs)) or self.any_fails(xs)
             case Compare("eq" | "ne" as op, Expr(ty=TClass(k)) as a, b):
@@ -1428,7 +1463,7 @@ class Effects:
                     pass
             for x in stmt_exprs(s):
                 self.collect_expr(x)
-            for b in sub_blocks(s):
+            for b in stmt_blocks(s):
                 self.collect(b)
 
     def collect_expr(self, x: Expr) -> None:
@@ -1448,6 +1483,8 @@ class Effects:
                 self.sites.values.append((x.ty, NVirtual(m)))
             case Call(CCtor() | CBuiltin()):
                 self.texts.note_call(x)
+            case Comp(b):  # (where it is: the order of the values is the raise sets')
+                self.collect(b)
             case _:
                 pass
         for y in children(x):
@@ -1497,7 +1534,6 @@ class Effects:
         for b in bodies:
             self.collect(b)
         self.texts.note_held()
-        self.protocol_bindings()
         self.find_recursive(roots)
         counted = [self.counts_func(f) for f in self.funcs] + [self.counts_meth(m) for m in self.meths]
         reads: list[list[Node]] = []
@@ -1510,6 +1546,7 @@ class Effects:
                 shared.append(i)
             reads.append(out)
         FixedPoint(self, dispatch(roots, reads), shared, counted).run()
+        self.by_form = True
 
 
 class FixedPoint:
@@ -1577,7 +1614,8 @@ class FixedPoint:
         if not same_sets(before, e.fn_raises):
             # (the next round's generators' set reads the function values')
             self.stale = True
-            self.work.again()
+            if [len(rs) for _, rs in before] != [len(rs) for _, rs in e.fn_raises]:
+                self.work.again()
             changed = True
         if changed:
             for i in self.shared:

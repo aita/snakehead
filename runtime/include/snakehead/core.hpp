@@ -1856,6 +1856,13 @@ BoundMethod<T, R, A...> bind_method(O* self, R (T::*method)(A...))
     return {self, method};
 }
 
+// (a field's object, `self.inner.ask`)
+template <class O, class T, class R, class... A>
+BoundMethod<T, R, A...> bind_method(const gc::Ref<O>& self, R (T::*method)(A...))
+{
+    return {static_cast<O*>(self), method};
+}
+
 template <class T, class R, class... A>
 BoundValueMethod<T, R, A...> bind_method(const T& self, R (T::*method)(A...) const)
 {

@@ -1,0 +1,12 @@
+index: may raise IndexError; noalloc
+parse: may raise ValueError; may allocate: line 13 makes an int that has no range (`int(text)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Task.__init__: noraise; noalloc
+Task.run: may raise ValueError, IndexError; may allocate: line 21 calls a function value, which may do anything
+result: noraise; may allocate: line 26 calls Task.run, which calls a function value, which may do anything (line 21)
+main: noraise; may allocate: line 34 allocates a list
+$init: noraise; may allocate: line 40 calls main, which allocates a list (line 34)
+$start: noraise; may allocate: line 40 calls $init, which calls main, which allocates a list (line 34)
+lambda (line 35): may raise IndexError; noalloc
+lambda (line 36): may raise IndexError; noalloc
+lambda (line 36): may raise ValueError; may allocate: line 36 calls parse, which makes an int that has no range (`int(text)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 13)
+lambda (line 36): may raise ValueError; may allocate: line 36 calls parse, which makes an int that has no range (`int(text)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 13)

@@ -254,6 +254,30 @@ The questions found faults of the OCaml: `1 << 4611686018427387903` stopped the 
 `3 ** 4611686018427387903` never ended, as the test of the result's length overflowed; `"{99999999999999999999}".format(1)` and
 `"%*.99999999999999999999f" % (3, 1.0)` stopped it too; and a message about a conversion character of several bytes held the first alone.
 
+## The analyses over the HIR
+
+The passes over the whole program after the checker, beside the effects pass above. They read the HIR document and find again what
+the compiler found.
+
+| Piece | What |
+|---|---|
+| `selfhost/instances.py` | generic functions whose instances have no end (`instances.ml`) |
+| `selfhost/unset.py` | the fields that may be read before they are set, the order `vars()` lists fields in, which reads through a Protocol are checked (`unset.ml`) |
+| `selfhost/escape.py` | which objects live in the frame of the function that makes them, and which parameters escape (`escape.ml`) |
+| `selfhost/levels.py` | the side-effect levels the order of evaluation is written by (`levels.ml`) |
+| `selfhost/small.py` | the functions the C++ compiler is told to inline (`small.ml`) |
+| `selfhost/cpp_shape.py` | how an expression's C++ is written: tables of literals, what is stable, whether statements come before it (`cpp_shape.ml`) |
+| `selfhost/cpp_place.py` | where each local is declared, the locals that are machine integers, what a generator closes, the order of generators and classes (`cpp_shape.ml`) |
+| not yet | the claims of `effects.ml` (`@noalloc`, `@noraise`); what `cpp_shape.ml` compares C++ names for, with `names.ml` and its table of C's macros; `restrictions.ml`, `passes.ml`; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document |
+
+**The same result.** `tests/analyses_test.py` compares 246,244 lines of 801 programs, under CPython and compiled: each class's fields; each
+function's level, size, escaping parameters and locals; where each of 6,174 objects lives and why; and eight answers about every expression. No program that compiles
+has instances without an end, so `instances.py` is also asked about 3,835 documents whose generic calls are changed at random; 113 have none, and the
+error and its place are the same.
+
+The port found a fault of the compiler: a method of an object in a field as a value (`ask = self.inner.ask`) gave C++ that does not
+compile (`tests/cases/bound_method_of_field.py`).
+
 ## The gaps
 
 Found in the port ("met") or by small programs run for this note ("probed"). The counts are of the
