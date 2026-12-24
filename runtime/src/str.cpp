@@ -1227,6 +1227,7 @@ str format_digits(const snk_spec& p, std::string_view spec_text, bool negative, 
 // The same of a magnitude of 64 bits
 str format_magnitude(const snk_spec& p, std::string_view spec_text, bool negative, std::uint64_t m)
 {
+    check_width(p);
     char digits[64];
     const int base = spec_base(p);
     if (base == 10)
@@ -1256,6 +1257,7 @@ str format_int(Int v, std::string_view spec_text)
         if (v < 0 || v > 0x10FFFF)
             fault_message(FaultKind::OverflowError, "%c arg not in range(0x110000)",
                           sizeof "%c arg not in range(0x110000)" - 1);
+        check_width(p);
         return padded(p, spec_text, "", chr_unchecked(v.value()).view(), 1);
     default:
         break;
@@ -1302,6 +1304,7 @@ str format_bool(bool v, const char* spec) { return format_bool(v, std::string_vi
 str format_str(const str& s, std::string_view spec_text)
 {
     const snk_spec p = read_spec(spec_text, '<');
+    check_width(p);
     const str body = p.precision >= 0 ? s.slice(0, p.precision) : s;
     return padded(p, spec_text, "", body.view(), body.size().value());
 }
