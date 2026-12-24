@@ -431,7 +431,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `std_re_types.py`.
   - `threading`: `Thread` (`target=`, `args=` a tuple written at the call, of up to six, `name=`;
     `start`, `join`, `is_alive`, `run` overridden in a subclass), `Lock`, `RLock`, `Condition`,
-    `Event`, `get_ident`, `TIMEOUT_MAX`, on real threads (SPEC.md 5.3). The program ends when its
+    `Event`, `Barrier` (with `BrokenBarrierError`), `get_ident`, `TIMEOUT_MAX`, on real threads (SPEC.md 5.3). The program ends when its
     last thread does, or at Ctrl+C while it waits for them, as in CPython. A thread's default name has
     the target's name as it is written at the call (`Thread-1 (work)`; CPython reads `__name__`,
     which differs for a function held in a variable). `args=` follows `target=` at once when it
@@ -439,7 +439,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     a `target=` alone. What `collections` has here is Python code over lists and dicts: one operation
     of a `deque`, a `Counter` or an `OrderedDict` is several atomic ones, so a deque that several
     threads use needs a `Lock`, which CPython's does not. Not `daemon=`, `kwargs=`, `current_thread()`, `local`, `Semaphore`,
-    `Barrier`, `Timer` or `excepthook`; not on WebAssembly, with `--gc mini` or in the VM.
+    `Timer` or `excepthook`; not on WebAssembly, with `--gc mini` or in the VM.
   - `io`: `open()`, `FileIO`, `BufferedReader`, `BufferedWriter`, `BufferedRandom`, `BytesIO`,
     `TextIOWrapper`, `StringIO`, their base classes and `UnsupportedOperation`. The mode is a literal,
     which chooses the class, as typeshed's overloads do (a computed one is an error). A path is a

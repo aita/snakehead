@@ -4,32 +4,32 @@ file threading.cppm ../../stdlib/threading.py
 87 126 class RLock:
 136 192 class Condition:
 214 349 class Event:
-261 414 class Thread:
-369 489 def run() -> None:
-381 490 function()
-392 488 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-394 489 def run() -> None:
-395 491 return run
-399 495 def run() -> None:
-411 496 function(a)
-422 494 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-424 495 def run() -> None:
-425 497 return run
-429 501 def run() -> None:
-442 502 function(a, b)
-454 500 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-457 501 def run() -> None:
-458 503 return run
-462 507 def run() -> None:
-476 508 function(a, b, c)
-489 506 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
-492 507 def run() -> None:
-493 509 return run
-497 513 def run() -> None:
-512 514 function(a, b, c, d)
-526 512 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
-529 513 def run() -> None:
-530 515 return run
+261 577 class Thread:
+369 652 def run() -> None:
+381 653 function()
+392 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+394 652 def run() -> None:
+395 654 return run
+399 658 def run() -> None:
+411 659 function(a)
+422 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+424 658 def run() -> None:
+425 660 return run
+429 664 def run() -> None:
+442 665 function(a, b)
+454 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+457 664 def run() -> None:
+458 666 return run
+462 670 def run() -> None:
+476 671 function(a, b, c)
+489 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+492 670 def run() -> None:
+493 672 return run
+497 676 def run() -> None:
+512 677 function(a, b, c, d)
+526 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
+529 676 def run() -> None:
+530 678 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -207,32 +207,32 @@ l 602 604
 634 397 return signaled
 l 625 635
 637 393 with self._cond:
-660 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-664 430 self._target = target
-666 432 self.name = _newname(_target_name) if name is None or name == "" else name
-684 433 self._ident: int = 0  # set before the thread runs
-685 434 self._started: int = 0
-686 435 self._done: int = 0
-694 437 def start(self) -> None:
-699 443 _thread_start(self, self.name, self.run)
-710 445 def run(self) -> None:
-714 452 target = self._target
-717 453 if target is not None:
-718 454 target()
-730 456 def join(self, timeout: float | None = None) -> None:
-735 463 if self._started == 0:
-737 464 raise RuntimeError("cannot join thread before it is started")
-740 465 if self._ident == get_ident():
-742 466 raise RuntimeError("cannot join current thread")
-745 467 if timeout is None:
-746 468 _thread_join(self, -1.0)
-749 470 _check_range(timeout)
-751 471 _thread_join(self, max(timeout, 0.0))
-759 474 def ident(self) -> int | None:
-761 476 ident = self._ident
-762 477 return ident if ident != 0 else None
-768 479 def is_alive(self) -> bool:
-770 481 return self._started != 0 and not _thread_done(self)
+660 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+664 593 self._target = target
+666 595 self.name = _newname(_target_name) if name is None or name == "" else name
+684 596 self._ident: int = 0  # set before the thread runs
+685 597 self._started: int = 0
+686 598 self._done: int = 0
+694 600 def start(self) -> None:
+699 606 _thread_start(self, self.name, self.run)
+710 608 def run(self) -> None:
+714 615 target = self._target
+717 616 if target is not None:
+718 617 target()
+730 619 def join(self, timeout: float | None = None) -> None:
+735 626 if self._started == 0:
+737 627 raise RuntimeError("cannot join thread before it is started")
+740 628 if self._ident == get_ident():
+742 629 raise RuntimeError("cannot join current thread")
+745 630 if timeout is None:
+746 631 _thread_join(self, -1.0)
+749 633 _check_range(timeout)
+751 634 _thread_join(self, max(timeout, 0.0))
+759 637 def ident(self) -> int | None:
+761 639 ident = self._ident
+762 640 return ident if ident != 0 else None
+768 642 def is_alive(self) -> bool:
+770 644 return self._started != 0 and not _thread_done(self)
 793 34 def get_ident() -> int:
 803 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 813 49 def _lock_release(lock: Lock) -> None: ...
@@ -254,15 +254,15 @@ l 625 635
 889 88 if timeout < 0 and timeout != -1.0:
 891 89 raise ValueError("timeout value must be a non-negative number")
 897 346 def _time() -> float: ...
-903 404 def _newname(target: str) -> str:
-910 406 with _counter_lock:
-914 407 _counter += 1
-916 408 n = _counter
+903 567 def _newname(target: str) -> str:
+910 569 with _counter_lock:
+914 570 _counter += 1
+916 571 n = _counter
 l 913 918
-920 406 with _counter_lock:
-921 409 if target != "":
-922 410 return f"Thread-{n} ({target})"
-925 411 return f"Thread-{n}"
+920 569 with _counter_lock:
+921 572 if target != "":
+922 573 return f"Thread-{n} ({target})"
+925 574 return f"Thread-{n}"
 933 30 TIMEOUT_MAX: float = 9223372036.0
 936 400 _counter_lock = Lock()
 938 401 _counter: int = 0
