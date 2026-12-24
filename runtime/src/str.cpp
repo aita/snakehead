@@ -527,10 +527,10 @@ std::string detail::address_text(const void* p)
     return std::string(text, n);
 }
 
-void detail::fault_ord(std::int64_t length)
+void detail::stage_ord(std::int64_t length)
 {
     char text[96];
-    fault_message(FaultKind::TypeError, text, message(text, "ord() expected a character, but string of length ", length, " found"));
+    fault_stage(text, message(text, "ord() expected a character, but string of length ", length, " found"));
 }
 
 bool text_has_code(std::string_view text, char32_t c)

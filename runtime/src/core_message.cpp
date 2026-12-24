@@ -12,6 +12,14 @@ namespace low = snakehead::low;
 
 extern "C" {
 
+size_t snk_message_cut(const char* t, size_t n)
+{
+    size_t at = n;
+    while (at > 0 && n - at < snk_utf8_max - 1 && snk_utf8_is_continuation(low::load<char>(t, at)))
+        --at;
+    return snk_utf8_is_continuation(low::load<char>(t, at)) ? n : at;
+}
+
 snk_message snk_message_on(char* out, size_t room)
 {
     snk_message r;
@@ -33,8 +41,7 @@ void snk_message_text(snk_message* to, const char* t, size_t n)
         fits = n;
     } else {
         to->full = true;
-        while (fits > 0 && snk_utf8_is_continuation(low::load<char>(t, fits)))
-            --fits;
+        fits = snk_message_cut(t, fits);
     }
     low::copy(low::at(to->out, to->size), t, fits);
     to->size += fits;
