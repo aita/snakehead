@@ -6255,7 +6255,9 @@ and builtin_vars fs loc args kws =
   let a = match args with [ a ] -> a | _ -> error loc "vars() takes one object (vars() of the locals is not supported)" in
   let x = reflect_object fs "vars()" a in
   (match x.ty with
-   | TClass c when c.dslots -> error a.loc "vars() of a %s, a dataclass with slots=True: CPython raises TypeError (it has no __dict__)" c.cname
+   | TClass c when c.dslots && not (has_dict c) -> error a.loc "vars() of a %s, whose class has slots: CPython raises TypeError (it has no __dict__)" c.cname
+   | TClass c when List.exists (fun k -> (generic_of k).dslots) (c :: strict_ancestors c) ->
+     error a.loc "vars() of a %s, some of whose attributes are slots, is not supported: CPython leaves those out" c.cname
    | _ -> ());
   reflect_call "vars" (TDict (TStr, TAny)) loc [ x ]
 
@@ -9180,7 +9182,8 @@ and find_fields menv (c : cls) ~reader =
               match find_method c "__init__" with
               | Some m when m.mcls == c && implicit_meth m -> ()   (* its instance declares the fields *)
               | Some m when m.mcls == c -> Implicit.touch (); m.mbody <- check_method menv c m
-              | _ -> ()));
+              | _ -> ());
+          check_slots c);
       Hashtbl.remove mctx.in_progress c.cname;
       Implicit.note_done c;
       c.fields_done <- true

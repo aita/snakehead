@@ -1,0 +1,44 @@
+snakehead-interface 1
+module class_slots (class_slots.py)
+imports abc
+class P: heap
+  field x: int
+  field y: int
+  def __init__(x: int, y: int) -> None: may raise RecursionError; noalloc; escapes x, y
+  def __repr__() -> str: may raise RecursionError; may allocate
+class Q(P): heap
+  field z: int
+  field _Q__secret: str
+  def __init__() -> None: may raise RecursionError; noalloc
+  def tell() -> str: may raise RecursionError; noalloc
+class Free(P): heap
+  field more: str
+  def __init__() -> None: may raise RecursionError; noalloc
+class One: heap
+  field only: list[int]
+  def __init__() -> None: may raise RecursionError; may allocate
+class Empty: heap
+  classvar LIMIT: int = 3
+  def f() -> int: may raise RecursionError; noalloc
+class Shape(abc.ABC): heap
+  def area() -> int: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in class_slots.Square
+class Square(Shape): heap
+  field side: int
+  def __init__(side: int) -> None: may raise RecursionError; noalloc; escapes side
+  def area() -> int: may raise RecursionError; may allocate
+class Node: heap
+  field value: T
+  field next: Node[T] | None
+  def __init__(value: T, next: Node[T] | None) -> None: may raise RecursionError; noalloc; escapes value, next
+class D: heap dataclass
+  field a: int
+  field b: str
+  dataclass eq repr; init(a: int, b: str)
+class Err(Exception): heap
+  field code: int
+  field extra: int
+  def __init__(code: int) -> None: may raise RecursionError; may allocate; escapes code
+def main() -> None: may raise AttributeError, RecursionError; may allocate
+def $init() -> None: may raise AttributeError, RecursionError; may allocate
+def $start() -> None: may raise AttributeError, RecursionError; may allocate
+cpp-interface 9d7519447fa65ac1a5001b75231f4e32

@@ -427,6 +427,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     dynamic module (in the VM; in C++ such a read stops as not run yet).
   - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
     the fatal error of row 18 for another value.
+- **`__slots__`** in a class body (`tests/cases/class_slots.py`): a tuple or a list of names written out, or one
+  name. It changes no layout: what CPython refuses is refused when compiling (`Decl.declare_slots`,
+  `check_slots`): a name that is no identifier or that the body binds too, an attribute that no class of a
+  chain without a `__dict__` names, `vars()`. `__dict__` and `__weakref__` among them are refused; the `__slots__` of
+  dynamic code's classes is a class attribute like others there, not checked yet.
 - **Static and class methods, properties** (`tests/cases/class_level_methods.py`,
   `class_level_final.py`, `property_setters.py`, `fault_class_method.py`, `tests/modules/classlevel`):
   - A `@staticmethod` or `@classmethod` is a method as any other (`Hir.is_class_level`), so

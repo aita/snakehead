@@ -1,0 +1,82 @@
+snakehead-sourcemap 1
+file abc.cppm ../../stdlib/abc.py
+35 22 class ABC:
+60 30 def abstractmethod[F](funcobj: F, /) -> F:
+62 49 return funcobj
+file abc.impl.cpp ../../stdlib/abc.py
+file class_slots.cppm class_slots.py
+52 6 class P:
+71 17 class Q(P):
+88 29 class Free(P):
+100 37 class One:
+112 44 class Empty:
+124 53 class Shape(ABC):
+135 60 class Square(Shape):
+150 70 class Node[T]:
+164 73 def __init__(self, value: T, next: "Node[T] | None" = None) -> None:
+169 74 self.value = value
+170 75 self.next = next
+f 165 171 73 __init__
+191 79 class D:
+213 85 class Err(Exception):
+file class_slots.impl.cpp class_slots.py
+g 24
+30 9 def __init__(self, x: int, y: int) -> None:
+35 10 self.x = x
+36 11 self.y = y
+f 31 37 9 __init__
+40 13 def __repr__(self) -> str:
+49 14 return f"P({self.x}, {self.y})"
+f 41 50 13 __repr__
+66 20 def __init__(self) -> None:
+71 21 super().__init__(1, 2)
+73 22 self.z = 3
+74 23 self.__secret = "s"
+f 67 75 20 __init__
+78 25 def tell(self) -> str:
+83 26 return self.__secret
+f 79 84 25 tell
+101 32 def __init__(self) -> None:
+106 33 super().__init__(5, 6)
+108 34 self.more = "more"
+f 102 109 32 __init__
+126 40 def __init__(self) -> None:
+131 41 self.only = [1]
+f 127 133 40 __init__
+148 49 def f(self) -> int:
+153 50 return self.LIMIT
+f 149 154 49 f
+166 57 def area(self) -> int: ...
+f 167 173 57 area
+191 63 def __init__(self, side: int) -> None:
+196 64 self.side = side
+f 192 197 63 __init__
+200 66 def area(self) -> int:
+205 67 return self.side ** 2
+f 201 206 66 area
+g 230
+g 236
+g 242
+261 88 def __init__(self, code: int) -> None:
+269 89 super().__init__(f"code {code}")
+272 90 self.code = code
+273 91 self.extra = code + 1
+f 262 274 88 __init__
+292 94 def main() -> None:
+327 95 p = P(1, 2)
+331 96 p.x += 4
+334 97 print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
+394 98 n = Node(1, Node(2))
+404 99 print(n.value, n.next.value if n.next is not None else None)
+422 100 print(D(1, "b"), D(1, "b") == D(1, "b"))
+432 101 try:
+436 102 raise Err(4)
+l 433 441
+444 104 print(e, e.code, e.extra)
+l 442 458
+459 101 try:
+f 293 460 94 main
+463 2 from abc import ABC, abstractmethod
+468 107 main()
+f 464 471 1 <module>
+474 2 from abc import ABC, abstractmethod
