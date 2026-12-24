@@ -280,7 +280,7 @@ class Place:
 
     def is_word(self, x: Expr) -> bool:
         r = self.range_of(x)
-        return r is not None and r.within(self.ranges.ints.lo, self.ranges.ints.hi)
+        return r is not None and r.within(self.ranges.word_lo, self.ranges.word_hi)
 
     def own_loop(self, i: int, t: Step) -> bool:
         match self.stmts[t.id].s:
@@ -306,8 +306,8 @@ class Place:
         first = self.range_of(start)
         last = self.range_of(stop)
         far = abs(step) * LONG_LOOP
-        lo = self.ranges.ints.lo - 1
-        hi = self.ranges.ints.hi + 1
+        lo = self.ranges.word_lo - 1
+        hi = self.ranges.word_hi + 1
         if step > 0:
             if last is not None and last.hi.inf == 0 and last.hi.n <= hi:
                 return True

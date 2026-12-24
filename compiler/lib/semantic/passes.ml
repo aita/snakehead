@@ -265,7 +265,7 @@ let cpython_diffs (p : program) =
     b.ty = TFloat
     && (match (b.e, Builtins.const_float b) with
         | ToFloat _, _ -> false
-        | _, Some f -> Float.of_int (truncate f) <> f
+        | _, Some f -> not (Float.is_integer f)
         | _, None -> true)
     && (match base with Some f -> f < 0.0 | None -> true) in
   let row5 loc =
@@ -276,17 +276,6 @@ let cpython_diffs (p : program) =
     | TTuple ts -> List.exists has_str ts
     | TTupleOf t | TFrozenSet t -> has_str t
     | _ -> false in
-  (* a yield inside a try with a finally block, or inside a with *)
-  let rec yield_in_cleanup (body : Syntax.Ast.stmt list) =
-    List.exists (fun (s : Syntax.Ast.stmt) ->
-        match s.s with
-        | Syntax.Ast.Try (b, hs, o, fin) ->
-          (fin <> [] && (W.contains_yield b || W.contains_yield o || List.exists (fun (h : Syntax.Ast.handler) -> W.contains_yield h.hbody) hs))
-          || yield_in_cleanup b || yield_in_cleanup o || yield_in_cleanup fin
-          || List.exists (fun (h : Syntax.Ast.handler) -> yield_in_cleanup h.hbody) hs
-        | Syntax.Ast.With (_, b) -> W.contains_yield b || yield_in_cleanup b
-        | Syntax.Ast.If (_, a, b) | Syntax.Ast.For (_, _, a, b) | Syntax.Ast.While (_, a, b) -> yield_in_cleanup a || yield_in_cleanup b
-        | _ -> false) body in
   (* a set of strs printed (alone or in a container): 8.1 item 11, as hash() of a str *)
   let rec str_set = function
     | TSet t | TFrozenSet t -> has_str t || str_set t
@@ -360,15 +349,15 @@ let cpython_diffs (p : program) =
      function (Tree_walk) and the method itself (Tree.walk) are both on a cycle *)
   let recursion_warned = Hashtbl.create 16 in
   let func ~recursive ~loc ~name (fast : Syntax.Ast.funcdef) ~generator b =
-    if recursive && not (Names.is_made name) && not (Hashtbl.mem recursion_warned loc) then begin
-      Hashtbl.replace recursion_warned loc ();
+    if recursive && not (Names.is_made name) && not (Hashtbl.mem recursion_warned (!cur_mod, loc)) then begin
+      Hashtbl.replace recursion_warned (!cur_mod, loc) ();
       (* 8.1 item 3 *)
       may loc ~hint:"keep the depth well below CPython's limit (1000), or make it a loop"
         "%s is on a cycle of calls (direct, through a function value or a method's dispatch): the depth at which RecursionError is raised differs from CPython's"
         (if name = "lambda" then "this lambda" else Option.value (Syntax.Ctxmgr.source_name name loc.line) ~default:name)
     end;
     (* a @contextmanager function's generator: its __exit__ finishes or closes it (Syntax.Ctxmgr) *)
-    if generator && yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
+    if generator && W.yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
       (* 8.1 item 1 *)
       may loc ~hint:"close it (g.close()) or run it to its end where it is dropped; a for loop left early closes it"
         "generator %s yields inside try/finally or with: dropped unfinished, it is closed later than CPython closes it (when the collector reclaims it, or at the program's end)" name;

@@ -803,6 +803,17 @@ let rec contains_yield (body : A.stmt list) =
       | A.Return (Some { desc = A.YieldFrom _; _ }) -> true
       | _ -> List.exists contains_yield (blocks s)) body
 
+(* A yield inside a try with a finally block, or inside a with: what dropping the generator unfinished
+   leaves to run *)
+let rec yield_in_cleanup (body : A.stmt list) =
+  List.exists (fun (s : A.stmt) ->
+      match s.s with
+      | A.Try (b, hs, o, fin) ->
+        (fin <> [] && List.exists contains_yield (b :: o :: List.map (fun (h : A.handler) -> h.hbody) hs))
+        || List.exists yield_in_cleanup (blocks s)
+      | A.With (_, b) -> contains_yield b
+      | _ -> List.exists yield_in_cleanup (blocks s)) body
+
 (* The value of the one `:=` of [n] in the expressions [es], none in a comprehension or a lambda. *)
 let walrus_value n (es : A.expr list) =
   let rec find (e : A.expr) =

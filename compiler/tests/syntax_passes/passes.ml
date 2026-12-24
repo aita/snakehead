@@ -33,6 +33,15 @@ let facts () =
             @ Hashtbl.fold (fun n () acc -> Printf.sprintf "left_out %s\n" n :: acc) Decorate.left_out [] in
   String.concat "" (List.sort compare all)
 
+(* what each function's body yields: anything, and in what dropping the generator leaves to run *)
+let rec yields (body : stmt list) =
+  String.concat "" (List.map (fun (s : stmt) ->
+      match s.s with
+      | FunctionDef f ->
+        Printf.sprintf "yields %s %d %b %b\n" f.fname s.sloc.line (Ast_walk.contains_yield f.body) (Ast_walk.yield_in_cleanup f.body) ^ yields f.body
+      | ClassDef c -> yields c.cbody
+      | _ -> String.concat "" (List.map yields (Ast_walk.blocks s))) body)
+
 let write path s = Out_channel.with_open_bin path (fun oc -> output_string oc s)
 
 let () =
@@ -65,6 +74,7 @@ let () =
                 (* (a := after the error has not been seen: what asks for them asks the tree) *)
                 Ast_walk.any_walrus := true;
                 Printf.bprintf o "== %s error %d %d %d %d %s\n" name l.line l.col l.end_line l.end_col msg) passes;
+          Buffer.add_string o (yields !last.body);
           write out (Buffer.contents o))
       | _ -> ());
   Printf.printf "%d programs; %s\n" !programs

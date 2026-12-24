@@ -167,10 +167,11 @@ def main() -> int:
         sides["compiled"] = [str(ROOT / r.stdout.splitlines()[-1])]
 
     ok = True
+    parts = os.cpu_count() or 1
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
         tests = ROOT / "tests"
-        programs = [p for d in ("cases", "escapes", "ranges", "ffi") for p in sorted((tests / d).glob("*.py"))]
+        programs = [p for d in ("cases", "escapes", "ranges", "ffi", "warnings") for p in sorted((tests / d).glob("*.py"))]
         programs += [tests / "analyses" / "leaves.py", *sorted((tests / "hosts").glob("*/*.py")), *(ROOT / "selfhost" / f"{n}.py" for n in ("vmgen", "print_passes", "print_analyses"))]
 
         def hir(p: Path) -> Path | None:
@@ -195,11 +196,16 @@ def main() -> int:
         names.write_text("".join(f"{n}\n" for n in some_names()), encoding="utf-8")
         for what, docs in (([], written), (["--instances"], written + others), (["--restrictions"], written + rejected + shuffled + renamed), (["--names"], [names])):
             for side, cmd in sides.items():
-                jobs = out / "list"
-                jobs.write_text("".join(f"{p} {p}.{side}\n" for p in docs), encoding="utf-8")
-                r = subprocess.run([*cmd, *what, str(jobs)], capture_output=True, text=True, env=env)
-                if r.returncode != 0:
-                    print(f"FAIL {side}: {r.stdout[-1000:]}{r.stderr[-3000:]}")
+                def part(k: int, cmd: list[str] = [*cmd, *what], docs: list[Path] = docs, side: str = side) -> str:
+                    jobs = out / f"list.{k}"
+                    jobs.write_text("".join(f"{p} {p}.{side}\n" for p in docs[k::parts]), encoding="utf-8")
+                    r = subprocess.run([*cmd, str(jobs)], capture_output=True, text=True, env=env)
+                    return "" if r.returncode == 0 else f"FAIL {side}: {r.stdout[-1000:]}{r.stderr[-3000:]}"
+
+                with ThreadPoolExecutor(parts) as pool:
+                    failed = "".join(pool.map(part, range(parts)))
+                if failed:
+                    print(failed)
                     return 1
                 texts = [Path(f"{p}.{side}").read_text(encoding="utf-8").splitlines() for p in docs]
                 if side == "ocaml":
@@ -211,7 +217,8 @@ def main() -> int:
                     elif what == ["--restrictions"]:
                         kinds = Counter("fine" if line.endswith(": fine") else "rejected" for want in wants for line in want)
                     elif what:
-                        kinds = Counter("an end" if want == ["an end"] else "no end" for want in wants)
+                        kinds = Counter("an end" if want[0] == "an end" else "no end" for want in wants)
+                        kinds += Counter("keys fine" if want[1] == "keys fine" else "keys rejected" for want in wants)
                     print(", ".join(f"{n} {kind}" for kind, n in kinds.most_common()))
                     continue
                 same = differ = 0

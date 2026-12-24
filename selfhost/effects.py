@@ -455,6 +455,7 @@ class Effects:
         self.generated_nodes: dict[str, int] = {}
         self.generated_of: list[tuple[Cls, str]] = []
         self.recursive: dict[str, bool] = {}
+        self.script_recursive: dict[str, bool] = {}  # not only by what a host may call back
         self.polling: dict[int, bool] = {}
         self.checked_reads: dict[int, bool] = {}  # has_checked_read's, by the expression's id()
         self.by_form = False  # once run() is done: float_overflows as the passes after this one and the lowering ask
@@ -1525,13 +1526,20 @@ class Effects:
     def find_recursive(self, roots: list[Node]) -> None:
         calls = Graph(roots, lambda i, n: self.callees(n))
         inits = [isinstance(n, NFunc) and n.func.index in self.inits for n in calls.nodes]
-        cycle = on_cycle([[j for j in targets if not inits[j]] for targets in calls.succ])
+        succ = [[j for j in targets if not inits[j]] for targets in calls.succ]
+        cycle = on_cycle(succ)
         for i in range(calls.roots):
             if cycle[i]:
                 self.recursive[key_text(calls.nodes[i])] = True
         for key, n in self.generated_nodes.items():
             if any(cycle[i] for i in calls.find(NSet(n))):
                 self.recursive[key] = True
+        reentry = calls.find(NSet(HOST_REENTRY))
+        if len(reentry) > 0:
+            for i in reentry:
+                succ[i] = []
+            cycle = on_cycle(succ)
+        self.script_recursive = {key_text(calls.nodes[i]): True for i in range(calls.roots) if cycle[i]}
 
     def value_sets(self) -> list[tuple[Ty, list[Cls]]]:
         """What the function values of each type raise, the latest type first."""

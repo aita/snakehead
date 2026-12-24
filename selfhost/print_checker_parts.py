@@ -4,8 +4,8 @@ range_walk.py,
 format_parse.py, jobs_check.py, type_ops.py), in the form of
 compiler/tests/checker_parts/parts.ml, to compare with the OCaml's (tests/checker_parts_test.py).
 
-    print_checker_parts.py [--no-bigint] QUESTIONS OUTPUT
-    print_checker_parts.py [--no-bigint] --hir LIST          lines of `JSON OUTPUT`"""
+    print_checker_parts.py [--int big|64|32] QUESTIONS OUTPUT
+    print_checker_parts.py [--int big|64|32] --hir LIST          lines of `JSON OUTPUT`"""
 
 from __future__ import annotations
 
@@ -531,18 +531,18 @@ class TypeAnswers:
 def main() -> None:
     sys.setrecursionlimit(100_000)
     args = sys.argv[1:]
-    big = True
-    if len(args) > 0 and args[0] == "--no-bigint":
-        big = False
-        args = args[1:]
+    size = "big"
+    if len(args) > 1 and args[0] == "--int":
+        size = args[1]
+        args = args[2:]
     if len(args) != 2:
-        print("usage: print_checker_parts.py [--no-bigint] QUESTIONS OUTPUT | --hir LIST")
+        print("usage: print_checker_parts.py [--int big|64|32] QUESTIONS OUTPUT | --hir LIST")
         sys.exit(2)
-    printer = Printer(Ints(64, big))
+    printer = Printer(Ints(64 if size == "big" else int(size), size == "big"))
     if args[0] == "--hir":
         for job in read_text(args[1]).splitlines():
             path, _, out = job.partition(" ")
-            p = read_document(parse(read_text(path))).program
+            p = read_document(parse(read_text(path)), True).program
             write_text(out, printer.constants(p) + jobs(p) + printer.program_ranges(p) + TypeAnswers(p).text())
     else:
         write_text(args[1], "".join([printer.question(q) + "\n" for q in read_text(args[0]).splitlines()]))
