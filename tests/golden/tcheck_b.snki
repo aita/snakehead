@@ -4,6 +4,6 @@ imports tcheck_a tcheck_shapes
 class B(tcheck_shapes.Shape): heap
   field n: int
   def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def text() -> str: may raise RecursionError; may allocate
+  def text() -> str: may raise ValueError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 cpp-interface d8e6c2e9b0fe04019babb96423bc9588

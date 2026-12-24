@@ -1857,7 +1857,6 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     SNK_CHECK(565);
     if (tmp_1 >= MAXTEMPLATES_) {
         _templates.clear();
-        SNK_CHECK(566);
     }
     _templates.set(repl, t);
     SNK_CHECK(567);

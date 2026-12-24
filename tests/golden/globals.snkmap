@@ -45,17 +45,17 @@ f 22 27 9 double
 43 16 add(4)
 45 17 score.rename("hero")
 47 18 print(score.SCORE, SCORE, score.HISTORY, HISTORY, score.NAME, NAME)
-50 19 score.Board().reset()
-53 20 print(score.SCORE, score.HISTORY, HISTORY)
-56 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
-80 22 double()
-82 23 double()
-84 24 print(LOCAL)
-f 31 86 14 main
-89 3 import score
-97 4 from score import HISTORY, NAME, SCORE, add, ticker
-100 6 LOCAL = 1
-f 90 101 1 <module>
-104 3 import score
-123 14 def main() -> None:
-128 28 main()
+51 19 score.Board().reset()
+54 20 print(score.SCORE, score.HISTORY, HISTORY)
+58 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
+83 22 double()
+85 23 double()
+87 24 print(LOCAL)
+f 31 90 14 main
+93 3 import score
+101 4 from score import HISTORY, NAME, SCORE, add, ticker
+104 6 LOCAL = 1
+f 94 105 1 <module>
+108 3 import score
+127 14 def main() -> None:
+132 28 main()

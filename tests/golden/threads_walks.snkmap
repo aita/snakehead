@@ -241,12 +241,12 @@ l 625 635
 l 913 918
 920 406 with _counter_lock:
 921 409 if target != "":
-922 410 return f"Thread-{n} ({target})"
-925 411 return f"Thread-{n}"
-933 30 TIMEOUT_MAX: float = 9223372036.0
-936 400 _counter_lock = Lock()
-938 401 _counter: int = 0
+923 410 return f"Thread-{n} ({target})"
+931 411 return f"Thread-{n}"
 942 30 TIMEOUT_MAX: float = 9223372036.0
+945 400 _counter_lock = Lock()
+947 401 _counter: int = 0
+951 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_walks.cppm threads_walks.py
 0 131 main()
 26 9 class Node:
@@ -275,115 +275,115 @@ f 136 145 67 __init__
 154 79 self.own = own
 f 149 155 77 __init__
 158 81 def __eq__(self, other: object) -> bool:
-167 84 if self.n == 5 or other.n == 5:
-168 85 HELD.keys = self.own
-170 86 GIVEN.set()
-174 87 return self.n == other.n
-f 159 175 81 __eq__
-192 28 for n in b.xs:
-203 29 b.made = len([n.v, 1])
-206 30 yield n
-c 181 220 27 of_list
-279 34 for n in b.d.values():
-291 35 b.made = len([n.v, 1])
-294 36 yield n
-305 34 for n in b.d.values():
-c 268 314 33 of_values
-373 40 for k, n in b.d.items():
-389 41 b.made = len([k, 1])
-392 42 yield n
-403 40 for k, n in b.d.items():
-c 362 412 39 of_items
-460 45 def replace() -> None:
-465 46 k = 0
-468 47 while not DONE.is_set():
-471 48 k += 1
-473 49 BOX.xs[k % 20] = Node(k)
-478 50 BOX.d[k % 20] = Node(k)
-f 461 482 45 replace
-485 53 def walk(bad: list[str]) -> None:
-500 54 for _ in range(ROUNDS):
-528 55 for n in of_list(BOX):
-534 56 if n.twice != 2 * n.v:
-535 57 bad.append("list")
-540 55 for n in of_list(BOX):
-541 58 for n in of_values(BOX):
-547 59 if n.twice != 2 * n.v:
-548 60 bad.append("values")
-553 58 for n in of_values(BOX):
-554 61 for n in of_items(BOX):
-560 62 if n.twice != 2 * n.v:
-561 63 bad.append("items")
-567 61 for n in of_items(BOX):
-573 54 for _ in range(ROUNDS):
-578 55 for n in of_list(BOX):
-584 56 if n.twice != 2 * n.v:
-585 57 bad.append("list")
-590 55 for n in of_list(BOX):
-591 58 for n in of_values(BOX):
-597 59 if n.twice != 2 * n.v:
-598 60 bad.append("values")
-603 58 for n in of_values(BOX):
-604 61 for n in of_items(BOX):
-610 62 if n.twice != 2 * n.v:
-611 63 bad.append("items")
-617 61 for n in of_items(BOX):
-f 486 621 53 walk
-624 90 def shorten() -> None:
-630 91 while not OVER.is_set():
-632 92 if GIVEN.is_set():
-634 93 xs = HELD.keys
-640 94 for i in range(len(xs) // 2):
-648 95 xs[i] = Key(1000 + i, xs)
-653 96 xs.append(Key(2000 + i, xs))
-657 97 xs.pop()
-f 625 664 90 shorten
-667 100 def compare() -> int:
-672 101 found = 0
-677 102 t = Thread(target=shorten)
-685 103 t.start()
-697 104 for _ in range(ROUNDS):
-720 105 xs: list[Key] = []
-722 106 for i in range(200):
-729 107 xs.append(Key(i, xs))
-734 108 wanted = Key(199, xs)
-737 109 if wanted in xs:
-740 110 found += 1
+166 84 if self.n == 5 or other.n == 5:
+167 85 HELD.keys = self.own
+169 86 GIVEN.set()
+173 87 return self.n == other.n
+f 159 174 81 __eq__
+191 28 for n in b.xs:
+202 29 b.made = len([n.v, 1])
+205 30 yield n
+c 180 219 27 of_list
+278 34 for n in b.d.values():
+290 35 b.made = len([n.v, 1])
+293 36 yield n
+304 34 for n in b.d.values():
+c 267 313 33 of_values
+372 40 for k, n in b.d.items():
+388 41 b.made = len([k, 1])
+391 42 yield n
+402 40 for k, n in b.d.items():
+c 361 411 39 of_items
+459 45 def replace() -> None:
+464 46 k = 0
+467 47 while not DONE.is_set():
+470 48 k += 1
+472 49 BOX.xs[k % 20] = Node(k)
+477 50 BOX.d[k % 20] = Node(k)
+f 460 481 45 replace
+484 53 def walk(bad: list[str]) -> None:
+499 54 for _ in range(ROUNDS):
+527 55 for n in of_list(BOX):
+533 56 if n.twice != 2 * n.v:
+534 57 bad.append("list")
+539 55 for n in of_list(BOX):
+540 58 for n in of_values(BOX):
+546 59 if n.twice != 2 * n.v:
+547 60 bad.append("values")
+552 58 for n in of_values(BOX):
+553 61 for n in of_items(BOX):
+559 62 if n.twice != 2 * n.v:
+560 63 bad.append("items")
+566 61 for n in of_items(BOX):
+572 54 for _ in range(ROUNDS):
+577 55 for n in of_list(BOX):
+583 56 if n.twice != 2 * n.v:
+584 57 bad.append("list")
+589 55 for n in of_list(BOX):
+590 58 for n in of_values(BOX):
+596 59 if n.twice != 2 * n.v:
+597 60 bad.append("values")
+602 58 for n in of_values(BOX):
+603 61 for n in of_items(BOX):
+609 62 if n.twice != 2 * n.v:
+610 63 bad.append("items")
+616 61 for n in of_items(BOX):
+f 485 620 53 walk
+623 90 def shorten() -> None:
+629 91 while not OVER.is_set():
+631 92 if GIVEN.is_set():
+633 93 xs = HELD.keys
+639 94 for i in range(len(xs) // 2):
+649 95 xs[i] = Key(1000 + i, xs)
+654 96 xs.append(Key(2000 + i, xs))
+659 97 xs.pop()
+f 624 666 90 shorten
+669 100 def compare() -> int:
+674 101 found = 0
+678 102 t = Thread(target=shorten)
+686 103 t.start()
+698 104 for _ in range(ROUNDS):
+721 105 xs: list[Key] = []
+723 106 for i in range(200):
+730 107 xs.append(Key(i, xs))
+736 108 wanted = Key(199, xs)
+740 109 if wanted in xs:
+744 110 found += 1
 748 111 found += xs.count(Key(198, xs))
-758 112 if xs.index(Key(197, xs)) == 197:
-765 113 found += 1
-773 104 for _ in range(ROUNDS):
-777 105 xs: list[Key] = []
-779 106 for i in range(200):
-786 107 xs.append(Key(i, xs))
-792 108 wanted = Key(199, xs)
+756 112 if xs.index(Key(197, xs)) == 197:
+763 113 found += 1
+771 104 for _ in range(ROUNDS):
+775 105 xs: list[Key] = []
+777 106 for i in range(200):
+784 107 xs.append(Key(i, xs))
+791 108 wanted = Key(199, xs)
 795 109 if wanted in xs:
-798 110 found += 1
-806 111 found += xs.count(Key(198, xs))
-816 112 if xs.index(Key(197, xs)) == 197:
-823 113 found += 1
-829 114 OVER.set()
-831 115 t.join()
-833 116 return found
-f 668 834 100 compare
-837 119 def main() -> None:
-842 120 bad: list[str] = []
-846 121 t = Thread(target=replace)
-854 122 t.start()
-856 123 walk(bad)
-858 124 DONE.set()
-860 125 t.join()
-863 126 print(len(bad), bad[:3])
-867 127 print(compare() == 3 * ROUNDS)
-f 838 872 119 main
-875 1 """A generator's loop over a shared list or dict, whose elements another thread replaces all the time: the
-884 22 BOX = Box()
-891 23 DONE = Event()
-894 24 ROUNDS = 40
-896 71 HELD = Held()
-903 72 GIVEN = Event()
-906 73 OVER = Event()
-f 876 909 1 <module>
-912 1 """A generator's loop over a shared list or dict, whose elements another thread replaces all the time: the
-928 119 def main() -> None:
-933 131 main()
+799 110 found += 1
+803 111 found += xs.count(Key(198, xs))
+812 112 if xs.index(Key(197, xs)) == 197:
+819 113 found += 1
+825 114 OVER.set()
+827 115 t.join()
+829 116 return found
+f 670 830 100 compare
+833 119 def main() -> None:
+838 120 bad: list[str] = []
+842 121 t = Thread(target=replace)
+850 122 t.start()
+852 123 walk(bad)
+854 124 DONE.set()
+856 125 t.join()
+859 126 print(len(bad), bad[:3])
+864 127 print(compare() == 3 * ROUNDS)
+f 834 869 119 main
+872 1 """A generator's loop over a shared list or dict, whose elements another thread replaces all the time: the
+881 22 BOX = Box()
+888 23 DONE = Event()
+891 24 ROUNDS = 40
+893 71 HELD = Held()
+900 72 GIVEN = Event()
+903 73 OVER = Event()
+f 873 906 1 <module>
+909 1 """A generator's loop over a shared list or dict, whose elements another thread replaces all the time: the
+925 119 def main() -> None:
+930 131 main()

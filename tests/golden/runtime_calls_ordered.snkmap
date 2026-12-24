@@ -17,39 +17,39 @@ f 55 65 14 __hash__
 73 20 return a * 2 + int(b)
 f 69 74 19 both
 77 23 def main() -> None:
-93 24 d = {K(1): 1, K(3): 2}
-101 25 e = {K(1): 1, K(3): 2}
-108 26 print(LOG)
-112 27 LOG[0] += 1 if d == e else 0
-122 28 print("a", LOG)
-126 29 LOG[0] += int(d == e)
-135 30 print("b", LOG)
-139 31 print("c", both(LOG[0], d == e), LOG)
-152 32 print("d", LOG[0] + (1 if d == e else 0), LOG)
-165 33 LOG[0] += 1 if K(1) in d else 0
-179 34 print("e", LOG)
-183 35 LOG[0] += d.get(K(3), 0)
-192 36 print("f", LOG)
-196 37 print("g", LOG[0] + d[K(3)], LOG)
-208 38 LOG[0] += len({K(5), K(7)})
-219 39 print("h", LOG)
-223 40 LOG[0] += len({K(5): 1})
-232 41 print("i", LOG)
-236 42 LOG[0] += len(d.copy() | e)
-248 43 print("j", LOG)
-252 44 xs = [K(1), K(2)]
-259 45 LOG[0] += xs.count(K(2))
-269 46 print("k", LOG)
-273 47 LOG[0] += 1 if xs == [K(1), K(2)] else 0
-291 48 print("l", LOG)
-295 49 LOG[0] += 1 if (1, K(2)) == (1, K(2)) else 0
-310 50 print("m", LOG)
-314 51 LOG[0] += d.setdefault(K(9), 4) + d.pop(K(9))
-329 52 print("n", LOG)
-333 53 LOG[0] += 1 if set(d) == set(e) else 0
-377 54 print("o", LOG)
-f 78 380 23 main
-383 3 LOG = [1]
-389 57 main()
-f 384 392 1 <module>
-395 3 LOG = [1]
+92 24 d = {K(1): 1, K(3): 2}
+100 25 e = {K(1): 1, K(3): 2}
+107 26 print(LOG)
+111 27 LOG[0] += 1 if d == e else 0
+121 28 print("a", LOG)
+125 29 LOG[0] += int(d == e)
+134 30 print("b", LOG)
+138 31 print("c", both(LOG[0], d == e), LOG)
+151 32 print("d", LOG[0] + (1 if d == e else 0), LOG)
+164 33 LOG[0] += 1 if K(1) in d else 0
+178 34 print("e", LOG)
+182 35 LOG[0] += d.get(K(3), 0)
+191 36 print("f", LOG)
+195 37 print("g", LOG[0] + d[K(3)], LOG)
+207 38 LOG[0] += len({K(5), K(7)})
+218 39 print("h", LOG)
+222 40 LOG[0] += len({K(5): 1})
+231 41 print("i", LOG)
+235 42 LOG[0] += len(d.copy() | e)
+247 43 print("j", LOG)
+251 44 xs = [K(1), K(2)]
+258 45 LOG[0] += xs.count(K(2))
+268 46 print("k", LOG)
+272 47 LOG[0] += 1 if xs == [K(1), K(2)] else 0
+290 48 print("l", LOG)
+294 49 LOG[0] += 1 if (1, K(2)) == (1, K(2)) else 0
+309 50 print("m", LOG)
+313 51 LOG[0] += d.setdefault(K(9), 4) + d.pop(K(9))
+328 52 print("n", LOG)
+332 53 LOG[0] += 1 if set(d) == set(e) else 0
+366 54 print("o", LOG)
+f 78 369 23 main
+372 3 LOG = [1]
+378 57 main()
+f 373 381 1 <module>
+384 3 LOG = [1]

@@ -38,26 +38,26 @@ g 237
 262 62 try:
 265 63 g = Gauge(name, value)
 270 64 print(g, g.history)
-l 263 276
-279 66 print("error:", e.what)
-l 277 282
-283 62 try:
-f 254 284 61 make
-287 69 def main() -> None:
-300 70 make("v", 1.5)
-303 71 make("w", -1.0)
-305 72 d = Dial("d", -5.0, 3)
-310 73 print(d, d.history)
-316 74 try:
-319 75 p = Panel("p", 2.0)
-324 76 print(p, p.label, p.history)
-331 77 Panel("q", -2.0)
-l 317 334
-337 79 print("error:", e.what)
-l 335 340
-341 74 try:
-342 80 b = Box(2, h=3)
-344 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
-349 82 s = Spot(1, 2)
-351 83 print(s, s.z, s == Spot(1, 2))
-f 288 356 69 main
+l 263 277
+280 66 print("error:", e.what)
+l 278 283
+284 62 try:
+f 254 285 61 make
+288 69 def main() -> None:
+301 70 make("v", 1.5)
+304 71 make("w", -1.0)
+306 72 d = Dial("d", -5.0, 3)
+311 73 print(d, d.history)
+318 74 try:
+321 75 p = Panel("p", 2.0)
+326 76 print(p, p.label, p.history)
+334 77 Panel("q", -2.0)
+l 319 337
+340 79 print("error:", e.what)
+l 338 343
+344 74 try:
+345 80 b = Box(2, h=3)
+347 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
+352 82 s = Spot(1, 2)
+354 83 print(s, s.z, s == Spot(1, 2))
+f 289 359 69 main

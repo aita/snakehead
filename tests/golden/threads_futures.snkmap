@@ -88,12 +88,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 406 with _counter_lock:
 361 409 if target != "":
-362 410 return f"Thread-{n} ({target})"
-365 411 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 410 return f"Thread-{n} ({target})"
+371 411 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_futures.cppm threads_futures.py
 0 107 main()
 22 7 class Node:
@@ -106,99 +106,99 @@ file threads_futures.impl.cpp threads_futures.py
 f 24 30 8 __init__
 46 13 def job(n: int) -> list[str]:
 51 14 return [f"r{i}" for i in range(n)]
-f 47 101 13 job
-104 17 def small(n: int) -> str:
-111 18 return "s" * n
-f 105 112 17 small
-115 21 def fails(n: int) -> int:
-122 22 if n % 2 == 0:
-124 23 raise ValueError(f"no {n}")
-128 24 return [1, 2][n + 5]
-f 116 131 21 fails
-134 27 def take(f: Future[list[str]], g: Future[str], out: list[int]) -> None:
-144 28 for _ in range(3):
-147 29 out.append(len(f.result()) + len(g.result()))
-155 30 if not f.done() or not g.done():
-156 31 out.append(-1)
-f 136 159 27 take
-162 34 def watch(f: Future[list[str]], out: list[int]) -> None:
-168 35 n = 0
-173 36 while not f.done():
-176 37 n += 1
-177 38 if n % 64 == 0:
-178 39 out.append(0)
-183 40 out.append(len(f.result()))
-f 164 186 34 watch
-189 43 def take_error(f: Future[int], out: list[str]) -> None:
-197 44 try:
-200 45 f.result()
-203 46 out.append("nothing")
-l 198 204
-206 48 out.append(str(e))
-l 205 208
-210 50 out.append(str(e))
-l 209 212
-213 44 try:
-f 190 214 43 take_error
-217 53 def submits(pool: InterpreterPoolExecutor, k: int, lock: Lock, out: list[int]) -> None:
-223 54 fs = [pool.submit(job, k + i) for i in range(20)]
-249 55 total = sum(len(f.result()) for f in fs)
-263 56 with lock:
-264 57 out.append(total)
-l 263 265
-267 56 with lock:
-f 219 269 53 submits
-272 60 def churn(out: list[int]) -> None:
-279 61 for k in range(30):
-285 62 head: Node | None = None
-287 63 for i in range(200):
-293 64 head = Node(i, head)
-298 65 assert head is not None
-302 66 out.append(head.n)
-f 273 306 60 churn
-308 70 return sorted(xs, key=lambda x: len(pool.submit(job, x).result()))
-f 309 327 70 <lambda>
-335 69 def by_result(pool: InterpreterPoolExecutor, xs: list[int]) -> list[int]:
-344 70 return sorted(xs, key=lambda x: len(pool.submit(job, x).result()))
-f 337 350 69 by_result
-353 73 def main() -> None:
-358 74 out: list[int] = []
-359 75 seen: list[int] = []
-360 76 errors: list[str] = []
-378 77 with InterpreterPoolExecutor(2) as pool:
-390 78 for k in range(20):
-396 79 f = pool.submit(job, 500 + k)
-402 80 g = pool.submit(small, k)
-408 81 e = pool.submit(fails, k)
-414 82 ts = [Thread(target=take, args=(f, g, out)) for _ in range(3)]
-440 83 ts.append(Thread(target=watch, args=(f, seen)))
-450 84 ts += [Thread(target=take_error, args=(e, errors)) for _ in range(2)]
-474 85 for t in ts:
-479 86 t.start()
-482 87 for t in ts:
-487 88 t.join()
-l 387 492
-494 77 with InterpreterPoolExecutor(2) as pool:
-l 493 495
-499 89 print(len(out), sum(out), min(out), sum(seen))
-519 90 print(len(errors), sorted(set(errors)))
-531 92 totals: list[int] = []
-533 93 made: list[int] = []
-535 94 lock = Lock()
-537 95 with InterpreterPoolExecutor(2) as pool:
-545 96 ts = [Thread(target=submits, args=(pool, 10 * k, lock, totals)) for k in range(4)]
-570 97 ts += [Thread(target=churn, args=(made,)) for _ in range(2)]
-592 98 for t in ts:
-597 99 t.start()
-601 100 print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in range(41)])
-628 101 for t in ts:
-633 102 t.join()
-l 542 636
-638 95 with InterpreterPoolExecutor(2) as pool:
-l 637 639
-646 103 print(sorted(totals), len(made), sum(made))
-f 354 653 73 main
-656 1 """A Future and an executor used by several threads: each gets the result, or what the job raised,
-f 657 663 1 <module>
-677 73 def main() -> None:
-682 107 main()
+f 47 103 13 job
+106 17 def small(n: int) -> str:
+114 18 return "s" * n
+f 107 120 17 small
+123 21 def fails(n: int) -> int:
+130 22 if n % 2 == 0:
+132 23 raise ValueError(f"no {n}")
+140 24 return [1, 2][n + 5]
+f 124 143 21 fails
+146 27 def take(f: Future[list[str]], g: Future[str], out: list[int]) -> None:
+156 28 for _ in range(3):
+159 29 out.append(len(f.result()) + len(g.result()))
+167 30 if not f.done() or not g.done():
+168 31 out.append(-1)
+f 148 171 27 take
+174 34 def watch(f: Future[list[str]], out: list[int]) -> None:
+180 35 n = 0
+185 36 while not f.done():
+188 37 n += 1
+189 38 if n % 64 == 0:
+190 39 out.append(0)
+195 40 out.append(len(f.result()))
+f 176 198 34 watch
+201 43 def take_error(f: Future[int], out: list[str]) -> None:
+209 44 try:
+212 45 f.result()
+215 46 out.append("nothing")
+l 210 216
+218 48 out.append(str(e))
+l 217 220
+222 50 out.append(str(e))
+l 221 224
+225 44 try:
+f 202 226 43 take_error
+229 53 def submits(pool: InterpreterPoolExecutor, k: int, lock: Lock, out: list[int]) -> None:
+235 54 fs = [pool.submit(job, k + i) for i in range(20)]
+261 55 total = sum(len(f.result()) for f in fs)
+275 56 with lock:
+276 57 out.append(total)
+l 275 277
+279 56 with lock:
+f 231 281 53 submits
+284 60 def churn(out: list[int]) -> None:
+291 61 for k in range(30):
+297 62 head: Node | None = None
+299 63 for i in range(200):
+305 64 head = Node(i, head)
+310 65 assert head is not None
+314 66 out.append(head.n)
+f 285 318 60 churn
+320 70 return sorted(xs, key=lambda x: len(pool.submit(job, x).result()))
+f 321 339 70 <lambda>
+347 69 def by_result(pool: InterpreterPoolExecutor, xs: list[int]) -> list[int]:
+356 70 return sorted(xs, key=lambda x: len(pool.submit(job, x).result()))
+f 349 362 69 by_result
+365 73 def main() -> None:
+370 74 out: list[int] = []
+371 75 seen: list[int] = []
+372 76 errors: list[str] = []
+390 77 with InterpreterPoolExecutor(2) as pool:
+402 78 for k in range(20):
+408 79 f = pool.submit(job, 500 + k)
+414 80 g = pool.submit(small, k)
+420 81 e = pool.submit(fails, k)
+426 82 ts = [Thread(target=take, args=(f, g, out)) for _ in range(3)]
+452 83 ts.append(Thread(target=watch, args=(f, seen)))
+462 84 ts += [Thread(target=take_error, args=(e, errors)) for _ in range(2)]
+486 85 for t in ts:
+491 86 t.start()
+494 87 for t in ts:
+499 88 t.join()
+l 399 504
+506 77 with InterpreterPoolExecutor(2) as pool:
+l 505 507
+511 89 print(len(out), sum(out), min(out), sum(seen))
+532 90 print(len(errors), sorted(set(errors)))
+545 92 totals: list[int] = []
+547 93 made: list[int] = []
+549 94 lock = Lock()
+551 95 with InterpreterPoolExecutor(2) as pool:
+559 96 ts = [Thread(target=submits, args=(pool, 10 * k, lock, totals)) for k in range(4)]
+584 97 ts += [Thread(target=churn, args=(made,)) for _ in range(2)]
+606 98 for t in ts:
+611 99 t.start()
+615 100 print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in range(41)])
+642 101 for t in ts:
+647 102 t.join()
+l 556 650
+652 95 with InterpreterPoolExecutor(2) as pool:
+l 651 653
+660 103 print(sorted(totals), len(made), sum(made))
+f 366 668 73 main
+671 1 """A Future and an executor used by several threads: each gets the result, or what the job raised,
+f 672 678 1 <module>
+692 73 def main() -> None:
+697 107 main()

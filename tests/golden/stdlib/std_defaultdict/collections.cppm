@@ -332,11 +332,9 @@ template <class K, class V> snakehead::Iterator<K>* defaultdict<K, V>::snk_u_ZuZ
 {
     SNK_LIB_FRAME(snakehead::Iterator<K>*);
     // L393: return iter(self._d.keys())
-    snakehead::dict_keys<K, V> tmp_1 = _d.keys_view();
+    snakehead::Iterator<K>* tmp_1 = snakehead::iter_view(_d.keys_view());
     SNK_CHECK(393);
-    snakehead::Iterator<K>* tmp_2 = snakehead::iter_view(tmp_1);
-    SNK_CHECK(393);
-    return tmp_2;
+    return tmp_1;
 }
 
 // L395: def __reversed__(self) -> Iterator[K]:
@@ -344,11 +342,9 @@ template <class K, class V> snakehead::Iterator<K>* defaultdict<K, V>::snk_u_ZuZ
 {
     SNK_LIB_FRAME(snakehead::Iterator<K>*);
     // L396: return reversed(self._d.keys())
-    snakehead::dict_keys<K, V> tmp_1 = _d.keys_view();
+    snakehead::Iterator<K>* tmp_1 = snakehead::reversed_view(_d.keys_view());
     SNK_CHECK(396);
-    snakehead::Iterator<K>* tmp_2 = snakehead::reversed_view(tmp_1);
-    SNK_CHECK(396);
-    return tmp_2;
+    return tmp_1;
 }
 
 // L398: def __contains__(self, key: K, /) -> bool:
@@ -1323,9 +1319,7 @@ template <class T> void deque<T>::clear()
         return;
     }
     _left.clear();
-    SNK_CHECK(224);
     _right.clear();
-    SNK_CHECK(225);
     _state += 1;
 }
 

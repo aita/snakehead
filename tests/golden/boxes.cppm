@@ -278,7 +278,10 @@ template <class T> template <class V> inline double Point<T>::snk_h_tagged_mono(
     snakehead::print(snakehead::len(snakehead::list<V>{v, v, v}));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    return x * 3.0 + snakehead::to_float(n);
+    // L46: return x * 3 + self.n
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(n, value_1), 46);
+    return x * 3.0 + value_1;
 }
 
 // L49: def local_use() -> None:

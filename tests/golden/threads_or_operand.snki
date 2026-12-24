@@ -5,7 +5,7 @@ class H: heap
   field s: str | None
   def __init__() -> None: may raise RecursionError; noalloc
 def flip(h: H) -> None: may raise KeyboardInterrupt, RecursionError; noalloc
-def main() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
-def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
-def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+def main() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
 cpp-interface d051bdbd741b8c11cb3c4c5945388124

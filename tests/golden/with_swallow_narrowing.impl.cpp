@@ -103,15 +103,18 @@ void raised(std::variant<snakehead::Int, std::monostate> v)
         }
         snakehead::print("in", *std::get_if<0>(&v) + 1);
         snakehead::shadow::root<0>(snk_roots_, v);
+        SNK_CHECK(26);
         snakehead::shadow::safe_point();
     });
     SNK_PASS
     if (v.index() == 0) {
         snakehead::print("int", *std::get_if<0>(&v));
         snakehead::shadow::root<0>(snk_roots_, v);
+        SNK_CHECK(28);
         snakehead::shadow::safe_point();
     } else {
         snakehead::print("none", ::snk::with_swallow_narrowing::union_text_(v));
+        SNK_CHECK(30);
         snakehead::shadow::safe_point();
     }
 }
@@ -126,7 +129,7 @@ snakehead::str asserted(std::variant<snakehead::Int, std::monostate> v)
     //          assert v is not None
     Guard* guard_1 = snakehead::init(snakehead::make<Guard>(), true);
     SNK_CHECK(34);
-    SNK_ROOTS(depth_.context(), decltype(v), Guard*, Guard*);
+    SNK_ROOTS(depth_.context(), decltype(v), Guard*, Guard*, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::shadow::root<1>(snk_roots_, guard_1);
     snakehead::with_(snk_fn_, 34, guard_1, [&](Guard*) {
@@ -147,7 +150,20 @@ snakehead::str asserted(std::variant<snakehead::Int, std::monostate> v)
         SNK_PASS
     });
     SNK_PASS
-    return v.index() == 1 ? "none" : snakehead::to_str(*std::get_if<0>(&v));
+    // L36: return "none" if v is None else str(v)
+    snakehead::str value_1;
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    if (v.index() == 1) {
+        snakehead::shadow::root<3>(snk_roots_, value_1 = "none");
+    } else {
+        snakehead::str tmp_1 = snakehead::to_str(*std::get_if<0>(&v));
+        snakehead::shadow::root<4>(snk_roots_, tmp_1);
+        snakehead::shadow::root<0>(snk_roots_, v);
+        SNK_CHECK(36);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<3>(snk_roots_, value_1 = tmp_1);
+    }
+    return value_1;
 }
 
 // L39: def field(x: Node) -> str:
@@ -161,7 +177,7 @@ snakehead::str field(Node* x)
     //              raise ValueError("field")
     Guard* guard_1 = snakehead::init(snakehead::make<Guard>(), true);
     SNK_CHECK(40);
-    SNK_ROOTS(depth_.context(), decltype(x), Guard*, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(x), Guard*, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, guard_1);
     snakehead::with_(snk_fn_, 40, guard_1, [&](Guard*) {
@@ -181,8 +197,11 @@ snakehead::str field(Node* x)
     } else {
         SNK_REQUIRE(snakehead::holds_member<0>(x->n, "field 'n' of 'Node'", "int", "int|NoneType"),
                     43);
-        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::to_str(*std::get_if<0>(&x->n)));
+        snakehead::str tmp_1 = snakehead::to_str(*std::get_if<0>(&x->n));
+        snakehead::shadow::root<3>(snk_roots_, tmp_1);
+        SNK_CHECK(43);
         snakehead::shadow::safe_point();
+        snakehead::shadow::root<2>(snk_roots_, value_1 = tmp_1);
     }
     return value_1;
 }
@@ -228,6 +247,7 @@ void snk_h_top()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(48);
     snakehead::shadow::safe_point();
 }
 

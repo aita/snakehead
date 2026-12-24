@@ -5,7 +5,7 @@ def _decorated_a(x: int) -> int: may raise RecursionError; may allocate
 def _decorated_b(x: int) -> int: may raise RecursionError; may allocate
 class K: heap
   def m(k: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate; escapes k
-def main() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
+def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt; may allocate
 cpp-interface a79dd2b5c293b8d0c137e609e23167b8

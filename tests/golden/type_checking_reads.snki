@@ -11,6 +11,6 @@ class Holder: heap dataclass
   dataclass eq repr; init(pi: float = 0x1p+1)
   def get() -> float: may raise RecursionError; noalloc
 def scale(pi: float) -> float: may raise RecursionError; noalloc
-def $init() -> None: may raise ValueError, OverflowError, RecursionError, NameError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise ValueError, OverflowError, RecursionError, NameError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise ValueError, OverflowError, RecursionError, UnicodeEncodeError, NameError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, OverflowError, RecursionError, UnicodeEncodeError, NameError, KeyboardInterrupt; may allocate
 cpp-interface 5712f8b59db5219c536193cdf03c1aa5

@@ -46,11 +46,13 @@ void main()
     SNK_CHECK(17);
     snakehead::print(::snk::score::SCORE, ::snk::globals::SCORE, ::snk::score::HISTORY,
                      ::snk::globals::HISTORY, ::snk::score::NAME, ::snk::globals::NAME);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     board_obj.make()->reset();
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::score::SCORE, ::snk::score::HISTORY, ::snk::globals::HISTORY);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     // L21: print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
     snakehead::list<snakehead::Int> snk_h_comp_21_15;
@@ -76,12 +78,14 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_21_15);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     ::snk::globals::double_();
     SNK_CHECK(22);
     ::snk::globals::double_();
     SNK_CHECK(23);
     snakehead::print(::snk::globals::LOCAL);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
 }
 

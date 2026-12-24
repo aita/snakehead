@@ -34,44 +34,44 @@ f 149 154 38 __init__
 162 42 if CLEAR.armed:
 163 43 CLEAR.armed = False
 164 44 CLEAR.d.clear()
-167 45 return isinstance(other, Key2) and self.n == other.n
-f 158 168 41 __eq__
-171 47 def __hash__(self) -> int:
-176 48 return 1
-f 172 177 47 __hash__
-180 51 def main() -> None:
-185 52 d = BOX.d
-191 53 for i in range(5):
-198 54 d[Key(8 * i, "k" + str(i))] = i
-205 55 BOX.armed = True
-207 56 print(d.get(Key(32, "k4"), -1), len(d))
-219 57 BOX.armed = True
-221 58 d[Key(40, "new")] = 7
-226 59 print(len(d), d[Key(40, "new")])
-241 60 e = CLEAR.d
-243 61 for i in range(5):
-250 62 e[Key2(i)] = i
-256 63 CLEAR.armed = True
-258 64 print(e.get(Key2(4), -1), len(e))
-270 65 for i in range(5):
-277 66 e[Key2(i)] = i
-283 67 CLEAR.armed = True
-285 68 e[Key2(3)] = 9
-290 69 print(len(e), [k.n for k in e])
-f 181 308 51 main
-311 76 def signs(s: set[float]) -> list[float]:
-318 77 return sorted(s)
-f 312 319 76 signs
-322 9 BOX = Box()
-340 34 CLEAR = Clear()
-347 72 main()
-350 80 a = {0.0, 1.0}
-355 81 b = {-0.0, 1.0}
-360 82 c = {-0.0}
-365 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
-413 84 a &= c
-417 85 print(signs(a))
-422 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
-434 87 print(sorted(f))
-f 323 436 1 <module>
-439 9 BOX = Box()
+166 45 return isinstance(other, Key2) and self.n == other.n
+f 158 167 41 __eq__
+170 47 def __hash__(self) -> int:
+175 48 return 1
+f 171 176 47 __hash__
+179 51 def main() -> None:
+184 52 d = BOX.d
+190 53 for i in range(5):
+197 54 d[Key(8 * i, "k" + str(i))] = i
+204 55 BOX.armed = True
+206 56 print(d.get(Key(32, "k4"), -1), len(d))
+218 57 BOX.armed = True
+220 58 d[Key(40, "new")] = 7
+225 59 print(len(d), d[Key(40, "new")])
+240 60 e = CLEAR.d
+242 61 for i in range(5):
+249 62 e[Key2(i)] = i
+255 63 CLEAR.armed = True
+257 64 print(e.get(Key2(4), -1), len(e))
+269 65 for i in range(5):
+276 66 e[Key2(i)] = i
+282 67 CLEAR.armed = True
+284 68 e[Key2(3)] = 9
+289 69 print(len(e), [k.n for k in e])
+f 180 307 51 main
+310 76 def signs(s: set[float]) -> list[float]:
+317 77 return sorted(s)
+f 311 318 76 signs
+321 9 BOX = Box()
+339 34 CLEAR = Clear()
+346 72 main()
+349 80 a = {0.0, 1.0}
+354 81 b = {-0.0, 1.0}
+359 82 c = {-0.0}
+364 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
+412 84 a &= c
+416 85 print(signs(a))
+421 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
+433 87 print(sorted(f))
+f 322 435 1 <module>
+438 9 BOX = Box()

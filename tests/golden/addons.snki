@@ -4,9 +4,9 @@ imports
 class Plugin: heap
   field n: int
   def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def run() -> str: virtual; may raise RecursionError; may allocate; overridden in addons.Upper
+  def run() -> str: virtual; may raise ValueError, RecursionError; may allocate; overridden in addons.Upper
 class Upper(Plugin): heap
-  def run() -> str: may raise RecursionError; may allocate
+  def run() -> str: may raise ValueError, RecursionError; may allocate
   def shout(word: str) -> str: may raise RecursionError; may allocate
 class Settings: heap dataclass
   field level: int

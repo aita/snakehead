@@ -536,9 +536,7 @@ snakehead::Int snk_h_value_NodeZd_total(Node* snk_h_self, snakehead::Int n)
 // L42: def total(self, n: int) -> int:
 void snk_h_clear_NodeZd_total()
 {
-    SNK_LIB_FRAME(void);
     ::snk::functools_cache_methods::snk_h_cache_NodeZd_total.clear();
-    SNK_CHECK(42);
     ::snk::functools_cache_methods::snk_h_hits_NodeZd_total = 0;
     ::snk::functools_cache_methods::snk_h_misses_NodeZd_total = 0;
 }

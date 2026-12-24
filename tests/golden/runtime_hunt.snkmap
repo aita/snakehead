@@ -123,60 +123,60 @@ f 445 498 85 bytearray_slices
 501 126 def dataclass_repr() -> None:
 507 127 a = N(1)
 510 128 a.nxt = a
-511 129 print(a)
-514 130 b = N(2)
-517 131 c = N(3, b)
-520 132 b.kids.append(c)
-523 133 b.kids.append(b)
-526 134 print(repr(b))
-536 135 print([a, b])
-541 137 d = N(4)
-544 138 d.nxt = d
-546 139 d.boom = Boom(5)
-549 140 try:
-552 141 print(d)
-l 550 555
-558 143 print("IndexError", err)
-l 556 561
-562 140 try:
-564 144 d.boom = Boom(1)
-567 145 print(d)
-571 146 sp = Spelled(1, 2)
-574 147 sp.other = sp
-575 148 print(sp)
-f 502 579 126 dataclass_repr
-582 151 def percent_c() -> None:
-590 152 print("%c|%3c|%-3c|" % (65, 66, 67))
-617 153 for n in [0x110000, -1]:
-624 154 try:
-628 155 print("%c" % n)
-l 625 636
-639 157 print("OverflowError", e)
-l 637 641
-642 154 try:
-643 158 try:
-647 159 print(chr(n))
-l 644 652
-655 161 print("ValueError", e)
-l 653 657
-658 158 try:
-f 583 661 151 percent_c
-664 164 def surrogates() -> None:
-669 165 s = "a\ud800b\udc807"  # lone surrogates in a literal (octal escapes in the C++)
-673 166 print(len(s), repr(s), repr("\udfff\udbff"))
-683 167 for t in [s, "xy" + chr(0xD800), chr(0xDC00) * 3 + "z", "\udfff\udbff"]:
-705 168 try:
-708 169 print(t)
-l 706 711
-714 171 print("UnicodeEncodeError", e)
-l 712 716
+512 129 print(a)
+517 130 b = N(2)
+520 131 c = N(3, b)
+523 132 b.kids.append(c)
+526 133 b.kids.append(b)
+529 134 print(repr(b))
+539 135 print([a, b])
+544 137 d = N(4)
+547 138 d.nxt = d
+549 139 d.boom = Boom(5)
+552 140 try:
+556 141 print(d)
+l 553 561
+564 143 print("IndexError", err)
+l 562 567
+568 140 try:
+570 144 d.boom = Boom(1)
+574 145 print(d)
+580 146 sp = Spelled(1, 2)
+583 147 sp.other = sp
+585 148 print(sp)
+f 502 591 126 dataclass_repr
+594 151 def percent_c() -> None:
+602 152 print("%c|%3c|%-3c|" % (65, 66, 67))
+629 153 for n in [0x110000, -1]:
+636 154 try:
+640 155 print("%c" % n)
+l 637 648
+651 157 print("OverflowError", e)
+l 649 653
+654 154 try:
+655 158 try:
+659 159 print(chr(n))
+l 656 664
+667 161 print("ValueError", e)
+l 665 669
+670 158 try:
+f 595 673 151 percent_c
+676 164 def surrogates() -> None:
+681 165 s = "a\ud800b\udc807"  # lone surrogates in a literal (octal escapes in the C++)
+685 166 print(len(s), repr(s), repr("\udfff\udbff"))
+695 167 for t in [s, "xy" + chr(0xD800), chr(0xDC00) * 3 + "z", "\udfff\udbff"]:
 717 168 try:
-f 665 720 164 surrogates
-723 174 float_pow()
-731 175 dict_iteration()
-733 176 bytearray_slices()
-735 177 dataclass_repr()
-737 178 percent_c()
-739 179 surrogates()
-f 724 741 1 <module>
-744 174 float_pow()
+720 169 print(t)
+l 718 723
+726 171 print("UnicodeEncodeError", e)
+l 724 728
+729 168 try:
+f 677 732 164 surrogates
+735 174 float_pow()
+743 175 dict_iteration()
+745 176 bytearray_slices()
+747 177 dataclass_repr()
+749 178 percent_c()
+751 179 surrogates()
+f 736 753 1 <module>
+756 174 float_pow()

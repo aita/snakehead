@@ -246,12 +246,12 @@ l 625 635
 l 913 918
 920 406 with _counter_lock:
 921 409 if target != "":
-922 410 return f"Thread-{n} ({target})"
-925 411 return f"Thread-{n}"
-933 30 TIMEOUT_MAX: float = 9223372036.0
-936 400 _counter_lock = Lock()
-938 401 _counter: int = 0
+923 410 return f"Thread-{n} ({target})"
+931 411 return f"Thread-{n}"
 942 30 TIMEOUT_MAX: float = 9223372036.0
+945 400 _counter_lock = Lock()
+947 401 _counter: int = 0
+951 30 TIMEOUT_MAX: float = 9223372036.0
 file textwrap.cppm ../../stdlib/textwrap.py
 file textwrap.impl.cpp ../../stdlib/textwrap.py
 46 335 def dedent(text: str) -> str:
@@ -301,48 +301,48 @@ f 103 112 27 said
 181 43 c = Thread(target=last_part, args=("x",))
 189 44 b.name += "!"
 193 45 print(a.name.split(" ")[-1], b.name, c.name.split(" ")[-1])
-218 47 big = 1e30
-219 48 a.start()
-238 49 for timeout in (big, float("nan"), float("inf")):
-250 50 try:
-253 51 a.join(timeout)
-l 251 255
-259 53 print(said(e))
-l 256 262
-263 50 try:
-264 54 try:
-267 55 lock.acquire(True, timeout)
-l 265 269
-273 57 print(said(e))
-l 270 276
-277 54 try:
-278 58 try:
-281 59 RLock().acquire(True, timeout)
-l 279 283
-287 61 print(said(e))
-l 284 290
-291 58 try:
-292 62 try:
-295 63 Event().wait(timeout)
-l 293 298
-302 65 print(said(e))
-l 299 305
-306 62 try:
-309 66 a.join(-5.0)
-312 67 try:
-315 68 lock.acquire(False, big)
-l 313 317
-321 70 print(said(e))
-l 318 325
-326 67 try:
-327 71 cond = Condition(lock)
-333 72 with cond:
-336 73 print(cond.wait(0.001), lock.locked())
-l 333 341
-342 72 with cond:
-343 74 print(lock.locked())
-f 116 346 32 main
-349 1 """Thread's own state: its number is there before it runs, its name, its timeouts."""
-f 350 356 1 <module>
-370 32 def main() -> None:
-375 78 main()
+219 47 big = 1e30
+220 48 a.start()
+239 49 for timeout in (big, float("nan"), float("inf")):
+251 50 try:
+254 51 a.join(timeout)
+l 252 256
+260 53 print(said(e))
+l 257 264
+265 50 try:
+266 54 try:
+269 55 lock.acquire(True, timeout)
+l 267 271
+275 57 print(said(e))
+l 272 279
+280 54 try:
+281 58 try:
+284 59 RLock().acquire(True, timeout)
+l 282 286
+290 61 print(said(e))
+l 287 294
+295 58 try:
+296 62 try:
+299 63 Event().wait(timeout)
+l 297 302
+306 65 print(said(e))
+l 303 310
+311 62 try:
+314 66 a.join(-5.0)
+317 67 try:
+320 68 lock.acquire(False, big)
+l 318 322
+326 70 print(said(e))
+l 323 331
+332 67 try:
+333 71 cond = Condition(lock)
+339 72 with cond:
+342 73 print(cond.wait(0.001), lock.locked())
+l 339 347
+348 72 with cond:
+349 74 print(lock.locked())
+f 116 352 32 main
+355 1 """Thread's own state: its number is there before it runs, its name, its timeouts."""
+f 356 362 1 <module>
+376 32 def main() -> None:
+381 78 main()

@@ -162,7 +162,6 @@ bool Key2::eq_(Key2* other)
     if (::snk::dict_key_changes_table::CLEAR->armed) {
         ::snk::dict_key_changes_table::CLEAR->armed = false;
         ::snk::dict_key_changes_table::CLEAR->d.clear();
-        SNK_CHECK(44);
     }
     return n == other->n;
 }

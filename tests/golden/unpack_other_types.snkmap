@@ -7,41 +7,41 @@ file unpack_other_types.impl.cpp unpack_other_types.py
 56 7 if a is not None:
 58 8 a, b = b, a
 69 9 print(a, b)
-72 10 if a is not None and b is not None:
-73 11 (a, b), c = (b, a), a
-90 12 print(a, b, c)
-f 47 96 6 f
-99 23 def g(p: A) -> A:
-106 24 if isinstance(p, B):
-108 25 p, q = A(), p
-112 26 print(type(q).__name__)
-116 27 return p
-f 100 117 23 g
-120 36 def h(s: str | int, x: float, xs: list[tuple[int, str]]) -> None:
-126 37 n = 5
-127 38 if isinstance(s, int):
-129 39 n, s = s, "was int"
-136 40 print(n, s)
-138 41 x, n = n, 7
-143 42 print(x > 1, n)
-145 43 s, t = xs[0]
-149 44 print(s, t)
-150 45 s, (n, x) = "k", (n + 1, 2)
-159 46 print(s, n, x == 2.0)
-160 47 if isinstance(s, str):
-162 48 s, n = len(s), n
-168 49 print(s, n)
-f 122 170 36 h
-173 30 f(1, None)
-186 31 f(None, 2)
-191 32 f(1, 2)
-197 33 print(type(g(A())).__name__, type(g(B())).__name__)
-217 52 h(3, 1.5, [(8, "e")])
-222 53 h("z", 1.5, [(8, "e")])
-227 54 o: int | None = None
-229 55 w: int | None = 3
-231 56 if w is not None:
-233 57 o, w = w, o
-243 58 print(o, w)
-f 174 246 1 <module>
-249 30 f(1, None)
+73 10 if a is not None and b is not None:
+74 11 (a, b), c = (b, a), a
+91 12 print(a, b, c)
+f 47 98 6 f
+101 23 def g(p: A) -> A:
+108 24 if isinstance(p, B):
+110 25 p, q = A(), p
+114 26 print(type(q).__name__)
+119 27 return p
+f 102 120 23 g
+123 36 def h(s: str | int, x: float, xs: list[tuple[int, str]]) -> None:
+129 37 n = 5
+130 38 if isinstance(s, int):
+132 39 n, s = s, "was int"
+139 40 print(n, s)
+142 41 x, n = n, 7
+150 42 print(x > 1, n)
+153 43 s, t = xs[0]
+157 44 print(s, t)
+159 45 s, (n, x) = "k", (n + 1, 2)
+171 46 print(s, n, x == 2.0)
+173 47 if isinstance(s, str):
+175 48 s, n = len(s), n
+181 49 print(s, n)
+f 125 184 36 h
+187 30 f(1, None)
+200 31 f(None, 2)
+205 32 f(1, 2)
+211 33 print(type(g(A())).__name__, type(g(B())).__name__)
+232 52 h(3, 1.5, [(8, "e")])
+237 53 h("z", 1.5, [(8, "e")])
+242 54 o: int | None = None
+244 55 w: int | None = 3
+246 56 if w is not None:
+248 57 o, w = w, o
+258 58 print(o, w)
+f 188 262 1 <module>
+265 30 f(1, None)

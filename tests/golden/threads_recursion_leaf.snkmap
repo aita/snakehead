@@ -241,12 +241,12 @@ l 625 635
 l 913 918
 920 406 with _counter_lock:
 921 409 if target != "":
-922 410 return f"Thread-{n} ({target})"
-925 411 return f"Thread-{n}"
-933 30 TIMEOUT_MAX: float = 9223372036.0
-936 400 _counter_lock = Lock()
-938 401 _counter: int = 0
+923 410 return f"Thread-{n} ({target})"
+931 411 return f"Thread-{n}"
 942 30 TIMEOUT_MAX: float = 9223372036.0
+945 400 _counter_lock = Lock()
+947 401 _counter: int = 0
+951 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_recursion_leaf.cppm threads_recursion_leaf.py
 22 7 class Flag:
 file threads_recursion_leaf.impl.cpp threads_recursion_leaf.py
@@ -261,27 +261,27 @@ f 44 49 12 leaf
 65 18 wait_deep(n - 1, deep, told, out)
 68 19 return
 72 20 out.append(str(leaf(1)))
-79 21 deep.set()
-82 22 while not told.on:
-86 25 try:
-90 26 out.append(str(leaf(2)))
-l 87 96
-98 28 out.append(type(e).__name__)
-l 97 100
-102 25 try:
-f 54 104 16 wait_deep
-107 31 def main() -> None:
-115 32 deep, told = Event(), Flag()
-124 33 out: list[str] = []
-126 34 t = Thread(target=wait_deep, args=(400, deep, told, out))
-136 35 t.start()
-138 36 deep.wait()
-140 37 sys.setrecursionlimit(300)
-143 38 told.on = True
-144 39 t.join()
-147 40 print(out, sys.getrecursionlimit())
-f 108 151 31 main
-154 2 """A limit set by one thread holds in another for a call of a function that calls nothing."""
-161 43 main()
-f 155 163 1 <module>
-166 2 """A limit set by one thread holds in another for a call of a function that calls nothing."""
+83 21 deep.set()
+86 22 while not told.on:
+90 25 try:
+94 26 out.append(str(leaf(2)))
+l 91 101
+103 28 out.append(type(e).__name__)
+l 102 105
+106 25 try:
+f 54 107 16 wait_deep
+110 31 def main() -> None:
+118 32 deep, told = Event(), Flag()
+127 33 out: list[str] = []
+129 34 t = Thread(target=wait_deep, args=(400, deep, told, out))
+139 35 t.start()
+141 36 deep.wait()
+143 37 sys.setrecursionlimit(300)
+146 38 told.on = True
+147 39 t.join()
+150 40 print(out, sys.getrecursionlimit())
+f 111 155 31 main
+158 2 """A limit set by one thread holds in another for a call of a function that calls nothing."""
+165 43 main()
+f 159 167 1 <module>
+170 2 """A limit set by one thread holds in another for a call of a function that calls nothing."""

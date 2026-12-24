@@ -95,26 +95,27 @@ f 345 358 114 of_dicts
 361 120 def main() -> None:
 374 121 shared = {1: 2}
 378 122 print(ints(shared), ints({1: 3}), ints(None), shared)
-400 123 print(strs({"a": 1, "b": 2}), strs(5))
-413 124 print(objects({"a": A(3)}), objects(A(4)), objects(None))
-437 125 print(first({1: A(1), 2: A(2)}), first({1: A(1)}), first(None))
-461 126 print(by_class({A(1): 9}), by_class(B(3)), by_class(7))
-485 127 print(two({True: 1}, {A(1): 2}), two({True: 1}, {A(1): 3}), two(None, None))
-511 128 print(grown({1, 2}), grown(None), set_or_int({1, 2}), set_or_int(5))
-528 129 print(frozen(frozenset(["a"])), frozen(None))
-542 130 print(frozen_or_str(frozenset(["a"])), frozen_or_str("a"), frozen_or_str(None))
-562 131 print(either_set(frozenset({"a", "b"})), either_set({1}), either_set(None))
-583 132 print(same({1, 2}, {2, 1}), same({1}, {2}), same({1}, 1))
-607 134 pair(({"a": 1}, 2)),
-612 135 pair(None),
-617 136 pair_or_str(({1: 5}, 2)),
-624 137 pair_or_str((None, 3)),
-631 138 pair_or_str("x"),
-638 133 print(
-639 134 pair(({"a": 1}, 2)),
-640 135 pair(None),
-641 136 pair_or_str(({1: 5}, 2)),
-642 137 pair_or_str((None, 3)),
-643 138 pair_or_str("x"),
-646 140 print(of_dicts([{1: 8}]), of_dicts(3))
-f 362 656 120 main
+401 123 print(strs({"a": 1, "b": 2}), strs(5))
+415 124 print(objects({"a": A(3)}), objects(A(4)), objects(None))
+440 125 print(first({1: A(1), 2: A(2)}), first({1: A(1)}), first(None))
+468 126 print(by_class({A(1): 9}), by_class(B(3)), by_class(7))
+493 127 print(two({True: 1}, {A(1): 2}), two({True: 1}, {A(1): 3}), two(None, None))
+519 128 print(grown({1, 2}), grown(None), set_or_int({1, 2}), set_or_int(5))
+537 129 print(frozen(frozenset(["a"])), frozen(None))
+551 130 print(frozen_or_str(frozenset(["a"])), frozen_or_str("a"), frozen_or_str(None))
+572 131 print(either_set(frozenset({"a", "b"})), either_set({1}), either_set(None))
+594 132 print(same({1, 2}, {2, 1}), same({1}, {2}), same({1}, 1))
+618 134 pair(({"a": 1}, 2)),
+623 135 pair(None),
+628 136 pair_or_str(({1: 5}, 2)),
+635 137 pair_or_str((None, 3)),
+642 138 pair_or_str("x"),
+649 133 print(
+650 134 pair(({"a": 1}, 2)),
+651 135 pair(None),
+652 136 pair_or_str(({1: 5}, 2)),
+653 137 pair_or_str((None, 3)),
+654 138 pair_or_str("x"),
+655 133 print(
+658 140 print(of_dicts([{1: 8}]), of_dicts(3))
+f 362 669 120 main

@@ -106,7 +106,6 @@ bool Point::eq_(Point* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "initorder.py", 44};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return v + snakehead::len(::snk::initorder::ORIGIN) == other->v +
            snakehead::len(::snk::initorder::ORIGIN);
@@ -117,7 +116,6 @@ snakehead::Int Point::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "initorder.py", 47};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return v;
 }
@@ -175,6 +173,7 @@ SNK_SMALL snakehead::Int log(snakehead::str what)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("top:", what);
+    SNK_CHECK(95);
     return snakehead::len(what);
 }
 
@@ -200,15 +199,18 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(101);
     snakehead::print(show_1, count_1);
+    SNK_CHECK(101);
     snakehead::shadow::safe_point();
     // L102: print(NEXT, PICK(NEXT))
     snakehead::Int result_1 = ::snk::initorder::PICK(::snk::initorder::NEXT);
     SNK_CHECK(102);
     snakehead::print(::snk::initorder::NEXT, result_1);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::initorder::DOUBLE, ::snk::initorder::TRIPLE,
                      ::snk::initorder::union_text_(::snk::initorder::NOTHING),
                      ::snk::initorder::KINDS.sorted());
+    SNK_CHECK(103);
     snakehead::shadow::safe_point();
     // L104: print(FROM_HANDLER, FROM_CALLBACK, BY_NAME["one"] == ONE, [p.v for p in SORTED], NO_LATER)
     Point* item_1 = nullptr;
@@ -233,6 +235,7 @@ void main()
                      snk_h_comp_104_62, ::snk::initorder::NO_LATER);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_104_62);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(104);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -240,10 +243,10 @@ void main()
             ::snk::initorder::load();
             SNK_CHECK(106);
         },
-        snakehead::quiet(snakehead::except<::snk::state_::Flaky>([&](::snk::state_::Flaky*) {
+        snakehead::except<::snk::state_::Flaky>([&](::snk::state_::Flaky*) {
             snakehead::print("the first import failed");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     // L109: print(load(), load())
     snakehead::Int load_1 = ::snk::initorder::load();
@@ -253,11 +256,13 @@ void main()
     SNK_CHECK(109);
     snakehead::print(load_1, load_2);
     snakehead::shadow::root<6>(snk_roots_, load_1);
+    SNK_CHECK(109);
     snakehead::shadow::safe_point();
     // L110: print(LATE_COUNT, late_count())
     snakehead::Int late_count_1 = ::snk::initorder::late_count();
     SNK_CHECK(110);
     snakehead::print(::snk::initorder::LATE_COUNT, late_count_1);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
 }
 
@@ -324,8 +329,12 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::initorder::KINDS = snakehead::stored_global<snakehead::frozenset<snakehead::str>>(tmp_1);
     SNK_CHECK(26);
-    ::snk::initorder::HANDLERS = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>>>(snakehead::dict<snakehead::str,
-                                                                                                                            snakehead::fn<snakehead::Int()>>{{"a", lambda_closure_1{}}});
+    // L55: HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
+    snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>> tmp_2 = snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>>{{"a",
+                                                                                                                                               lambda_closure_1{}}};
+    SNK_CHECK(55);
+    ::snk::initorder::HANDLERS = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>>>(tmp_2);
+    SNK_CHECK(55);
     ::snk::initorder::CALLBACKS = snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::Int()>>>(snakehead::list<snakehead::fn<snakehead::Int()>>{::snk::initorder::helper});
     snakehead::shadow::unroot<0>(snk_roots_);
     // L57: ONE = Point(1)
@@ -333,18 +342,22 @@ void snk_h_top()
     SNK_CHECK(57);
     ::snk::initorder::ONE = snakehead::stored_global<Point*>(point_1);
     SNK_CHECK(57);
-    ::snk::initorder::BY_NAME = snakehead::stored_global<snakehead::dict<snakehead::str, Point*>>(snakehead::dict<snakehead::str,
-                                                                                                  Point*>{{"one", ::snk::initorder::ONE}});
+    // L58: BY_NAME = {"one": ONE}
+    snakehead::dict<snakehead::str, Point*> tmp_3 = snakehead::dict<snakehead::str, Point*>{{"one",
+                                                                                             ::snk::initorder::ONE}};
+    SNK_CHECK(58);
+    ::snk::initorder::BY_NAME = snakehead::stored_global<snakehead::dict<snakehead::str, Point*>>(tmp_3);
+    SNK_CHECK(58);
     // L59: SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
     Point* point_2 = snakehead::init(snakehead::make<Point>(), 2);
     SNK_CHECK(59);
     snakehead::list<Point*> snk_u = snakehead::list<Point*>{point_2, ::snk::initorder::ONE};
     snakehead::fn<snakehead::Int(Point*)> snk_u_1 = lambda_closure_2{};
-    snakehead::list<Point*> tmp_2 = snakehead::sorted_by(snk_u, snk_u_1, false);
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::list<Point*> tmp_4 = snakehead::sorted_by(snk_u, snk_u_1, false);
+    snakehead::shadow::root<1>(snk_roots_, tmp_4);
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
-    ::snk::initorder::SORTED = snakehead::stored_global<snakehead::list<Point*>>(tmp_2);
+    ::snk::initorder::SORTED = snakehead::stored_global<snakehead::list<Point*>>(tmp_4);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(59);
     ::snk::initorder::STATE = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,

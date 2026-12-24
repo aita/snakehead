@@ -317,8 +317,8 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Maybe>, snakehead::stack<Maybe>,
               snakehead::stack<Maybe>, Pair*, Pair*, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::str, snakehead::str, snakehead::list<snakehead::str>, snakehead::str,
-              Maybe*, snakehead::str, Maybe*, snakehead::str, Point*, Point*, Point*,
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::str, Maybe*,
+              snakehead::str, Maybe*, snakehead::str, Point*, Point*, Point*,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, Point*,
@@ -365,20 +365,19 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, c);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
+    bool eq_1 = c->eq_(d);
+    snakehead::shadow::root<4>(snk_roots_, d);
+    SNK_CHECK(83);
     snakehead::list<snakehead::str> names_2 = ::snk::super_init_skipped_class_default::names(c);
     snakehead::shadow::root<8>(snk_roots_, names_2);
     SNK_CHECK(83);
     snakehead::str what_2 = ::snk::super_init_skipped_class_default::what(c);
-    snakehead::shadow::root<9>(snk_roots_, what_2);
     SNK_CHECK(83);
-    snakehead::print(tmp_2, c->eq_(d), names_2, what_2);
-    snakehead::shadow::root<4>(snk_roots_, d);
+    snakehead::print(tmp_2, eq_1, names_2, what_2);
     snakehead::shadow::root<8>(snk_roots_, names_2);
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
-    snakehead::shadow::root<9>(snk_roots_, what_2);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(83);
     snakehead::shadow::safe_point();
     // L84: c.y += "e"
@@ -390,136 +389,138 @@ void main()
     // L85: print(c.y, names(c), what(c), c == d)
     SNK_REQUIRE(snakehead::field_readable_ok(c, &Pair::fields_set_, 1, 1, "y"), 85);
     snakehead::str snk_u_2 = snakehead::get_field_d(c, &Pair::y, &Pair::fields_set_, 1, 1, "y");
-    snakehead::shadow::root<10>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<9>(snk_roots_, snk_u_2);
     snakehead::list<snakehead::str> names_3 = ::snk::super_init_skipped_class_default::names(c);
-    snakehead::shadow::root<11>(snk_roots_, names_3);
+    snakehead::shadow::root<10>(snk_roots_, names_3);
     SNK_CHECK(85);
     snakehead::str what_3 = ::snk::super_init_skipped_class_default::what(c);
-    snakehead::shadow::root<12>(snk_roots_, what_3);
+    snakehead::shadow::root<11>(snk_roots_, what_3);
     SNK_CHECK(85);
-    snakehead::print(snk_u_2, names_3, what_3, c->eq_(d));
+    bool eq_2 = c->eq_(d);
     snakehead::shadow::root<4>(snk_roots_, d);
-    snakehead::shadow::root<11>(snk_roots_, names_3);
-    snakehead::shadow::root<10>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<12>(snk_roots_, what_3);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(85);
+    snakehead::print(snk_u_2, names_3, what_3, eq_2);
+    snakehead::shadow::root<10>(snk_roots_, names_3);
+    snakehead::shadow::root<9>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<11>(snk_roots_, what_3);
     snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(85);
     snakehead::shadow::safe_point();
     // L86: print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
     Maybe* maybe_1 = snakehead::init(maybe_obj_1.make(), true);
-    snakehead::shadow::root<13>(snk_roots_, maybe_1);
+    snakehead::shadow::root<12>(snk_roots_, maybe_1);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     snakehead::str tmp_3 = snakehead::str(repr_text(maybe_1));
-    snakehead::shadow::root<14>(snk_roots_, tmp_3);
-    snakehead::shadow::root<13>(snk_roots_, maybe_1);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, tmp_3);
+    snakehead::shadow::root<12>(snk_roots_, maybe_1);
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     Maybe* maybe_2 = snakehead::init(maybe_obj_2.make(), true);
-    snakehead::shadow::root<15>(snk_roots_, maybe_2);
+    snakehead::shadow::root<14>(snk_roots_, maybe_2);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     snakehead::str what_4 = ::snk::super_init_skipped_class_default::what(maybe_2);
-    snakehead::shadow::root<16>(snk_roots_, what_4);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::root<15>(snk_roots_, what_4);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(86);
     Maybe* maybe_3 = snakehead::init(snakehead::make<Maybe>(), true);
     SNK_CHECK(86);
     snakehead::list<snakehead::str> names_4 = ::snk::super_init_skipped_class_default::names(maybe_3);
     SNK_CHECK(86);
     snakehead::print(tmp_3, what_4, names_4);
-    snakehead::shadow::root<14>(snk_roots_, tmp_3);
-    snakehead::shadow::root<16>(snk_roots_, what_4);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, tmp_3);
+    snakehead::shadow::root<15>(snk_roots_, what_4);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     Point* a = snakehead::init(snakehead::make<Some>(), true, 7);
-    snakehead::shadow::root<17>(snk_roots_, a);
+    snakehead::shadow::root<16>(snk_roots_, a);
     SNK_CHECK(87);
     Point* b = snakehead::init(snakehead::make<Some>(), true, 3);
-    snakehead::shadow::root<18>(snk_roots_, b);
+    snakehead::shadow::root<17>(snk_roots_, b);
     SNK_CHECK(88);
     Point* e = snakehead::init(snakehead::make<Some>(), false, 0);
-    snakehead::shadow::root<19>(snk_roots_, e);
+    snakehead::shadow::root<18>(snk_roots_, e);
     SNK_CHECK(89);
     // L90: print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
     snakehead::list<snakehead::str> pnames_1 = ::snk::super_init_skipped_class_default::pnames(a);
-    snakehead::shadow::root<20>(snk_roots_, pnames_1);
+    snakehead::shadow::root<19>(snk_roots_, pnames_1);
     SNK_CHECK(90);
     snakehead::list<snakehead::str> pnames_2 = ::snk::super_init_skipped_class_default::pnames(b);
-    snakehead::shadow::root<21>(snk_roots_, pnames_2);
+    snakehead::shadow::root<20>(snk_roots_, pnames_2);
     SNK_CHECK(90);
     snakehead::list<snakehead::str> pnames_3 = ::snk::super_init_skipped_class_default::pnames(e);
-    snakehead::shadow::root<22>(snk_roots_, pnames_3);
+    snakehead::shadow::root<21>(snk_roots_, pnames_3);
     SNK_CHECK(90);
     SNK_REQUIRE(snakehead::field_readable_ok(a, &Point::fields_set_, 1, 1, "w"), 90);
     snakehead::Int snk_u_3 = snakehead::get_field_d(a, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::shadow::root<23>(snk_roots_, snk_u_3);
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::root<22>(snk_roots_, snk_u_3);
+    snakehead::shadow::unroot<16>(snk_roots_);
     SNK_REQUIRE(snakehead::field_readable_ok(b, &Point::fields_set_, 1, 1, "w"), 90);
     snakehead::Int snk_u_4 = snakehead::get_field_d(b, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::shadow::root<24>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<23>(snk_roots_, snk_u_4);
     SNK_REQUIRE(snakehead::field_readable_ok(e, &Point::fields_set_, 1, 1, "w"), 90);
     snakehead::Int snk_u_5 = snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w");
-    snakehead::shadow::root<25>(snk_roots_, snk_u_5);
+    snakehead::shadow::root<24>(snk_roots_, snk_u_5);
     SNK_REQUIRE(snakehead::field_readable_ok(e, &Point::fields_set_, 2, 1, "y"), 90);
     snakehead::print(pnames_1, pnames_2, pnames_3, snk_u_3, snk_u_4, snk_u_5,
                      snakehead::get_field_d(e, &Point::y, &Point::fields_set_, 2, 1, "y"));
-    snakehead::shadow::root<20>(snk_roots_, pnames_1);
-    snakehead::shadow::root<21>(snk_roots_, pnames_2);
-    snakehead::shadow::root<22>(snk_roots_, pnames_3);
-    snakehead::shadow::root<23>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<24>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<25>(snk_roots_, snk_u_5);
+    snakehead::shadow::root<19>(snk_roots_, pnames_1);
+    snakehead::shadow::root<20>(snk_roots_, pnames_2);
+    snakehead::shadow::root<21>(snk_roots_, pnames_3);
+    snakehead::shadow::root<22>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<23>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<24>(snk_roots_, snk_u_5);
+    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
     SNK_CHECK(90);
     snakehead::shadow::safe_point();
     snakehead::set_field(b, &Point::w, &Point::fields_set_, 1, &Point::fields_order_, 1) = 4;
     snakehead::reflect::setattr(e, snakehead::list<snakehead::str>{"w"}.unchecked(0),
                                 snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::root<19>(snk_roots_, e);
+    snakehead::shadow::root<18>(snk_roots_, e);
     SNK_CHECK(92);
     snakehead::shadow::safe_point();
     // L93: print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
     snakehead::list<snakehead::str> pnames_4 = ::snk::super_init_skipped_class_default::pnames(b);
-    snakehead::shadow::root<26>(snk_roots_, pnames_4);
-    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::root<25>(snk_roots_, pnames_4);
+    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(93);
     snakehead::list<snakehead::str> pnames_5 = ::snk::super_init_skipped_class_default::pnames(e);
-    snakehead::shadow::root<27>(snk_roots_, pnames_5);
+    snakehead::shadow::root<26>(snk_roots_, pnames_5);
     SNK_CHECK(93);
     SNK_REQUIRE(snakehead::field_readable_ok(e, &Point::fields_set_, 1, 1, "w"), 93);
     snakehead::print(pnames_4, pnames_5,
                      snakehead::get_field_d(e, &Point::w, &Point::fields_set_, 1, 1, "w"),
                      snakehead::field_is_readable(e, &Point::fields_set_, 2, 1));
-    snakehead::shadow::root<26>(snk_roots_, pnames_4);
-    snakehead::shadow::root<27>(snk_roots_, pnames_5);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::root<25>(snk_roots_, pnames_4);
+    snakehead::shadow::root<26>(snk_roots_, pnames_5);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<27>(snk_roots_);
     SNK_CHECK(93);
     snakehead::shadow::safe_point();
     Point* late = snakehead::init(snakehead::make<Late>());
-    snakehead::shadow::root<28>(snk_roots_, late);
+    snakehead::shadow::root<27>(snk_roots_, late);
     SNK_CHECK(94);
     // L95: print(pnames(late), late.w)
     snakehead::list<snakehead::str> pnames_6 = ::snk::super_init_skipped_class_default::pnames(late);
-    snakehead::shadow::root<29>(snk_roots_, pnames_6);
+    snakehead::shadow::root<28>(snk_roots_, pnames_6);
     SNK_CHECK(95);
     SNK_REQUIRE(snakehead::field_readable_ok(late, &Point::fields_set_, 1, 1, "w"), 95);
     snakehead::print(pnames_6,
                      snakehead::get_field_d(late, &Point::w, &Point::fields_set_, 1, 1, "w"));
-    snakehead::shadow::root<29>(snk_roots_, pnames_6);
+    snakehead::shadow::root<28>(snk_roots_, pnames_6);
+    snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
 }

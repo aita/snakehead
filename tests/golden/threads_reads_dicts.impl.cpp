@@ -136,7 +136,13 @@ SNK_SMALL snakehead::str text(snakehead::Int i)
     static constexpr snakehead::Function fn_{"text", "threads_reads_dicts.py", 66};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format("k", i);
+    // L67: return f"k{i}"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("k", i);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(67);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L70: def write(rounds: int) -> None:
@@ -317,7 +323,10 @@ void write(snakehead::Int rounds)
         snakehead::shadow::root<28>(snk_roots_, snk_held_7);
         auto& [snk_h_v_i_80_13, snk_h_v_n_80_13] = snk_held_7;
         snk_h_count80_37_80_13 += 1;
-        snk_h_comp_80_13.set(snk_h_v_n_80_13, snakehead::to_float(snk_h_v_i_80_13) + 0.5,
+        // L80: {n: i + 0.5 for i, n in enumerate(names)}
+        double value_1{};
+        SNK_REQUIRE(snakehead::to_float(snk_h_v_i_80_13, value_1), 80);
+        snk_h_comp_80_13.set(snk_h_v_n_80_13, value_1 + 0.5,
                              snakehead::Asked{snk_h_comp_80_13_own_1});
     }
     snakehead::dict<snakehead::str, double> floats = snk_h_comp_80_13;
@@ -636,7 +645,11 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                 SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_reads_dicts::ALL)->floats).item(name, item_2),
                             122);
                 double f = item_2;
-                if (f != snakehead::to_float(i) + 0.5) {
+                // L123: if f != i + 0.5:
+                //           bad.append("float")
+                double value_1{};
+                SNK_REQUIRE(snakehead::to_float(i, value_1), 123);
+                if (f != value_1 + 0.5) {
                     bad.append("float");
                 }
                 // L125: if ALL.by_pair[(i, i + 1)] != 5 * i:
@@ -751,6 +764,7 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(145);
         snakehead::print(snakehead::len(bad), bad.slice(0, 3));
+        SNK_CHECK(146);
     }
 }
 

@@ -450,6 +450,7 @@ void main()
     SNK_CHECK(92);
     snakehead::str snk_h_print_text0_92_4 = p->str_();
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(92);
     snakehead::print(snk_h_print_text0_92_4, snk_h_print_arg1_92_4, snk_h_print_arg2_92_4);
     SNK_CHECK(92);
     snakehead::shadow::safe_point();
@@ -463,6 +464,7 @@ void main()
     SNK_CHECK(94);
     snakehead::str snk_h_print_text0_94_4 = q->str_();
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(94);
     snakehead::print(snk_h_print_text0_94_4, snk_h_print_arg1_94_4, snk_h_print_arg2_94_4);
     SNK_CHECK(94);
     snakehead::shadow::safe_point();

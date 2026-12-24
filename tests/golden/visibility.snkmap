@@ -18,4 +18,4 @@ f 52 57 17 _shifted
 f 65 78 21 compute
 81 25 def main() -> None:
 87 26 print(compute(2), compute(-1))
-f 82 92 25 main
+f 82 93 25 main

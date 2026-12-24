@@ -1177,8 +1177,10 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text1_92_0 = snk_h_print_arg1_92_0->str_();
     snakehead::shadow::unroot<43>(snk_roots_);
+    SNK_CHECK(92);
     snakehead::str snk_h_print_text2_92_0 = snk_h_print_arg2_92_0->str_();
     snakehead::shadow::unroot<45>(snk_roots_);
+    SNK_CHECK(92);
     snakehead::print(snk_h_print_arg0_92_0, snk_h_print_text1_92_0, snk_h_print_text2_92_0);
     snakehead::shadow::root<42>(snk_roots_, snk_h_print_arg0_92_0);
     snakehead::shadow::unroot<42>(snk_roots_);

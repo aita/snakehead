@@ -25,7 +25,7 @@ def collected(nums: list[int], floats: list[float], rounds: int) -> int: may rai
 def grow(box: Box, n: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def grow_global(n: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def take_out(xs: list[Key], n: int) -> None: may raise RecursionError, IndexError, KeyError, ValueError, KeyboardInterrupt; may allocate; escapes xs
-def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, KeyError, ValueError, MemoryError, OverflowError, AssertionError, TypeError, Exception; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError, MemoryError, KeyError, OverflowError, AssertionError, TypeError, Exception; may allocate
 def $init() -> None: may raise ValueError, RecursionError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError, MemoryError, OverflowError, AssertionError, TypeError, Exception; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, MemoryError, KeyError, OverflowError, AssertionError, TypeError, Exception; may allocate
 cpp-interface cc79424aba7fb625b8e6482cdb98f29e

@@ -29,6 +29,7 @@ SNK_SMALL void main()
     snakehead::Int current_1 = ::snk::counter_b::current();
     SNK_CHECK(9);
     snakehead::print(::snk::counter_a::count, ::snk::counter_a::seen, current_1);
+    SNK_CHECK(9);
 }
 
 // copied.py's top, which the initialisation runs.

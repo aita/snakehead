@@ -191,7 +191,8 @@ void snk_h_top()
               std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>,
               std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>,
               std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>,
-              snakehead::shadow::ErasedWide, std::pair<snakehead::Int, snakehead::str>, E);
+              snakehead::shadow::ErasedWide, std::pair<snakehead::Int, snakehead::str>,
+              snakehead::Int, std::pair<snakehead::Int, snakehead::str>, E);
     std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a_1 = ::snk::union_containers_typed::a(3);
     snakehead::shadow::root<0>(snk_roots_, a_1);
     SNK_CHECK(70);
@@ -227,6 +228,7 @@ void snk_h_top()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
     // L71: print(
     //          b(1),
@@ -305,6 +307,7 @@ void snk_h_top()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
     // L82: print(e(1), e(1) == e(1), g(1), g(1) == g(1), h(1), i(1), i(1) == i(1))
     std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>, std::monostate> e_1 = ::snk::union_containers_typed::e(1);
@@ -355,6 +358,7 @@ void snk_h_top()
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
     // L83: print(j(1) == j(1), k(1), k(1) == k(1), m(1), o(1), o(1) == o(1))
     std::variant<snakehead::set<E>, std::monostate> j_1 = ::snk::union_containers_typed::j(1);
@@ -400,6 +404,7 @@ void snk_h_top()
     snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::shadow::unroot<29>(snk_roots_);
+    SNK_CHECK(83);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int,
@@ -411,8 +416,17 @@ void snk_h_top()
             ::snk::union_containers_typed::x = x_item_1;
             SNK_SAFEPOINT(84);
             ::snk::union_containers_typed::snk_h_set_x = true;
-            snakehead::print(std::get<0>(::snk::union_containers_typed::x) + 1,
-                             std::get<1>(::snk::union_containers_typed::x));
+            // L85: print(x[0] + 1, x[1])
+            std::pair<snakehead::Int, snakehead::str> x_1 = ::snk::union_containers_typed::x;
+            snakehead::Int snk_u_10 = std::get<0>(x_1) + 1;
+            snakehead::shadow::root<32>(snk_roots_, snk_u_10);
+            std::pair<snakehead::Int, snakehead::str> x_2 = ::snk::union_containers_typed::x;
+            snakehead::shadow::root<33>(snk_roots_, x_2);
+            snakehead::print(snk_u_10, std::get<1>(x_2));
+            snakehead::shadow::root<32>(snk_roots_, snk_u_10);
+            snakehead::shadow::root<33>(snk_roots_, x_2);
+            snakehead::shadow::unroot<33>(snk_roots_);
+            SNK_CHECK(85);
         }
     }
     // L86: bb = b(1)
@@ -424,12 +438,12 @@ void snk_h_top()
         // L88: print(bb[0], bb[0] is E.B)
         E item_1{};
         SNK_REQUIRE((*std::get_if<0>(&::snk::union_containers_typed::bb)).item(0, item_1), 88);
-        snakehead::shadow::root<32>(snk_roots_, item_1);
+        snakehead::shadow::root<34>(snk_roots_, item_1);
         snakehead::shadow::safe_point();
         snakehead::print(item_1,
                          (*std::get_if<0>(&::snk::union_containers_typed::bb)).unchecked(0) == E::B);
-        snakehead::shadow::root<32>(snk_roots_, item_1);
-        snakehead::shadow::unroot<32>(snk_roots_);
+        snakehead::shadow::root<34>(snk_roots_, item_1);
+        snakehead::shadow::unroot<34>(snk_roots_);
         snakehead::shadow::safe_point();
     }
 }

@@ -33,7 +33,8 @@ void Payload::init_(snakehead::Int seed)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_19_22;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(seed), snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(seed), snakehead::list<snakehead::Int>,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, seed);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_19_22);
@@ -44,10 +45,14 @@ void Payload::init_(snakehead::Int seed)
     }
     values = snakehead::stored<snakehead::list<snakehead::Int>>(this, snk_h_comp_19_22);
     snakehead::shadow::unroot<2>(snk_roots_);
-    name = snakehead::stored<snakehead::str>(this, snakehead::format("payload", seed));
+    // L20: self.name = f"payload{seed}"
+    snakehead::str value_1 = snakehead::format("payload", seed);
+    snakehead::shadow::root<3>(snk_roots_, value_1);
     snakehead::shadow::root<1>(snk_roots_, seed);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
+    name = snakehead::stored<snakehead::str>(this, value_1);
 }
 
 // L22: def total(self) -> int:
@@ -113,6 +118,7 @@ SNK_SMALL void Scope::enter_()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("enter", payload->name);
+    SNK_CHECK(37);
 }
 
 // L39: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
@@ -126,6 +132,7 @@ SNK_SMALL bool Scope::exit_(snakehead::BaseException*)
     snakehead::Int total_1 = payload->total();
     SNK_CHECK(41);
     snakehead::print("exit", snk_u, total_1);
+    SNK_CHECK(41);
     // L42: return self.payload.total() < 0   # never swallows
     snakehead::Int total_2 = payload->total();
     SNK_CHECK(42);
@@ -178,8 +185,7 @@ bool held::body_1(snakehead::Int& out)
     case 0:
         // L49: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                   [&] { finally_2(); })) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
             tstate_1 = 1;
             return true;
         }
@@ -244,16 +250,6 @@ bool held::body_2(snakehead::Int& out)
     return false;
 }
 
-// L49: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
-void held::finally_2()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"held", "regions.py", 45};
-    // L52: yield 1
-    // (a fault is unwinding: not suspended here)
-    // L53: yield 2
-    // (a fault is unwinding: not suspended here)
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool held::snk_h_step(snakehead::Int& out)
 {
@@ -269,7 +265,7 @@ bool held::snk_h_step(snakehead::Int& out)
     case 0:
         // L48: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -291,6 +287,12 @@ bool held::snk_h_step(snakehead::Int& out)
             }
             snakehead::print("caught", snk_u, total_1);
             snakehead::shadow::safe_point();
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 55);
+                snakehead::shadow::safe_point();
+                state = -1;
+                return snakehead::raised_out(this);
+            }
             snakehead::generator_unhandle(this, hprev_1);
             snakehead::shadow::safe_point();
         } else if (snakehead::raised()) {
@@ -437,8 +439,7 @@ bool scoped::snk_h_step(snakehead::Int& out)
             return snakehead::raised_out(this);
         }
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { with_1->exit_(nullptr); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -547,20 +548,6 @@ bool inner::body_1(snakehead::Int& out)
     return false;
 }
 
-// L69: finally: (when an error that stays a fault unwinds the try)
-void inner::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"inner", "regions.py", 67};
-    // L73: print("inner finally", p.name, p.total())
-    snakehead::str snk_u = p->name;
-    snakehead::Int total_1 = p->total();
-    if (snakehead::raised()) {
-        snakehead::tb_here(&fn_, 73);
-        return;
-    }
-    snakehead::print("inner finally", snk_u, total_1);
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool inner::snk_h_step(snakehead::Int& out)
 {
@@ -586,8 +573,7 @@ bool inner::snk_h_step(snakehead::Int& out)
         p = payload_1;
         // L69: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -596,8 +582,24 @@ bool inner::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        // L73: print("inner finally", p.name, p.total())
+        snk_u = p->name;
+        total_1 = p->total();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 73);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::print("inner finally", snk_u, total_1);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 73);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
@@ -650,6 +652,8 @@ void inner::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->p);
     snakehead::trace(t, this->v);
     snakehead::trace(t, this->payload_1);
+    snakehead::trace(t, this->snk_u);
+    snakehead::trace(t, this->total_1);
     snakehead::trace(t, this->v_seq_1);
     snakehead::trace(t, this->v_it_1);
     snakehead::trace(t, this->tstate_1);
@@ -676,8 +680,7 @@ bool outer::body_1(snakehead::Int& out)
         // L80: for v in inner(seed):
         inner_1 = snakehead::make<::snk::regions::inner>(seed);
     case 1:;
-        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                   [&] { snakehead::close_generator(inner_1); })) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
             tstate_1 = 1;
             return true;
         }
@@ -689,13 +692,6 @@ bool outer::body_1(snakehead::Int& out)
     }
     tstate_1 = 0;
     return false;
-}
-
-// L79: finally: (when an error that stays a fault unwinds the try)
-void outer::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"outer", "regions.py", 76};
-    snakehead::print("outer finally");
 }
 
 // L80: for: the body, to its next yield (false when it ends)
@@ -748,8 +744,7 @@ bool outer::snk_h_step(snakehead::Int& out)
     case 0:
         // L79: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -758,7 +753,8 @@ bool outer::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("outer finally");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
@@ -861,8 +857,7 @@ bool dropped::body_1(snakehead::Int& out)
             return false;
         }
     case 1:;
-        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                   [&] { with_2->exit_(nullptr); })) {
+        if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
             tstate_1 = 1;
             return true;
         }
@@ -873,14 +868,6 @@ bool dropped::body_1(snakehead::Int& out)
     }
     tstate_1 = 0;
     return false;
-}
-
-// L105: finally: (when an error that stays a fault unwinds the try)
-void dropped::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"dropped", "regions.py", 100};
-    sink->payloads.append(p);
-    snakehead::print("dropped finally", p->name, snakehead::len(sink->payloads));
 }
 
 // L106: with: the body, to its next yield (false when it ends)
@@ -931,8 +918,7 @@ bool dropped::snk_h_step(snakehead::Int& out)
         p = payload_1;
         // L105: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -941,8 +927,16 @@ bool dropped::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        sink->payloads.append(p);
+        snakehead::print("dropped finally", p->name, snakehead::len(sink->payloads));
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 111);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
@@ -1039,13 +1033,6 @@ bool nest::body_1(snakehead::Int& out)
     return false;
 }
 
-// L116: finally: (when an error that stays a fault unwinds the try)
-void nest::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"nest", "regions.py", 114};
-    snakehead::print("nest finally", seed);
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool nest::snk_h_step(snakehead::Int& out)
 {
@@ -1061,8 +1048,7 @@ bool nest::snk_h_step(snakehead::Int& out)
     case 0:
         // L116: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -1071,8 +1057,15 @@ bool nest::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("nest finally", seed);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 119);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
@@ -1162,21 +1155,6 @@ bool faulty::body_1(snakehead::Int& out)
     return false;
 }
 
-// L125: finally: (when an error that stays a fault unwinds the try)
-void faulty::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"faulty", "regions.py", 122};
-    snakehead::print("faulty finally", snakehead::len(sink->payloads));
-    // L130: print(sink.payloads[99].name)
-    Payload* item_1 = nullptr;
-    if (!sink->payloads.item(99, item_1)) {
-        snakehead::tb_here(&fn_, 130);
-        return;
-    }
-    snakehead::print(item_1->name);
-    snakehead::print("never");
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool faulty::snk_h_step(snakehead::Int& out)
 {
@@ -1192,8 +1170,7 @@ bool faulty::snk_h_step(snakehead::Int& out)
     case 0:
         // L125: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -1202,7 +1179,26 @@ bool faulty::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("faulty finally", snakehead::len(sink->payloads));
+        snakehead::shadow::safe_point();
+        // L130: print(sink.payloads[99].name)
+        item_1 = nullptr;
+        if (!sink->payloads.item(99, item_1)) {
+            snakehead::tb_here(&fn_, 130);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::print(item_1->name);
+        snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 130);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        snakehead::print("never");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
@@ -1255,6 +1251,7 @@ void faulty::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->seed);
     snakehead::trace(t, this->sink);
     snakehead::trace(t, this->k);
+    snakehead::trace(t, this->item_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);
@@ -1342,8 +1339,11 @@ snakehead::Int churn(snakehead::Int r)
     snakehead::shadow::root<1>(snk_roots_, junk);
     for (std::int64_t k = 0; k < 200; k++) {
         snakehead::shadow::safe_point();
-        junk.append(snakehead::format("j", r, "-", k));
+        // L150: junk.append(f"j{r}-{k}")
+        snakehead::str value_1 = snakehead::format("j", r, "-", k);
         snakehead::shadow::root<0>(snk_roots_, r);
+        SNK_CHECK(150);
+        junk.append(value_1);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Int total = 0;

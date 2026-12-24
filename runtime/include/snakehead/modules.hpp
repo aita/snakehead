@@ -590,7 +590,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int local_offset(Int t)
 {
     expect_clear();
     std::int64_t offset = 0;
-    if (!local_offset_of(t.value(), offset)) [[unlikely]]
+    if (t != Int(t.clamped()) || !local_offset_of(t.clamped(), offset)) [[unlikely]]
         return raise_kind(FaultKind::OverflowError, "timestamp out of range for platform time_t"), Int{};
     return Int(offset);
 }
@@ -618,7 +618,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep_float(double seconds)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep_int(Int seconds)
 {
     expect_clear();
-    const std::int64_t s = seconds.value();
+    const std::int64_t s = seconds.clamped();
     if (s > 9223372036 || s < -9223372036) [[unlikely]]
         return raise_kind(FaultKind::OverflowError, "timestamp too large to convert to C PyTime_t");
     if (s < 0) [[unlikely]]

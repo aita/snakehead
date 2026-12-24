@@ -672,11 +672,9 @@ namespace {
 // p[lo:hi]: false when an exception is pending
 bool span_of(const CData* c, Int lo, Int hi, std::size_t size, Span& out)
 {
-    std::int64_t a = lo.value(), b = hi.value();
-#if SNAKEHEAD_BIGINT
-    if ((!lo.is_small() && !bigint::to_i64(lo.word(), a)) || (!hi.is_small() && !bigint::to_i64(hi.word(), b)))
-        return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C ssize_t"), false;
-#endif
+    std::int64_t a = 0, b = 0;
+    if (!snakehead::detail::value_fits(lo, a) || !snakehead::detail::value_fits(hi, b))
+        return false;
     if (a > b)
         return raise_kind(FaultKind::IndexError, "slice start > stop"), false;
     if (c->length >= 0) {
@@ -997,7 +995,9 @@ bytes string(const CData* c, Int maxlen)
     }
     if (released(c))
         return detail::raise_released(), bytes();
-    std::int64_t limit = maxlen.sign() < 0 ? -1 : maxlen.value();
+    std::int64_t limit = 0;
+    if (!snakehead::detail::value_fits(maxlen, limit))
+        return bytes();
     if (c->length >= 0 && (limit < 0 || limit > c->length))
         limit = c->length;
     const char* p = reinterpret_cast<const char*>(c->data);
@@ -1035,10 +1035,13 @@ Buffer* buffer(const CData* c, Int size)
 {
     if (released(c) && c->data != nullptr)   // (of the released cdata itself: no bytes)
         return detail::raise_released(), nullptr;
+    std::int64_t given = 0;
+    if (!snakehead::detail::value_fits(size, given))
+        return nullptr;
     Buffer* b = make<Buffer>();
     b->data = c->data;
     b->lent = c->lent;
-    b->size = size.sign() < 0 ? static_cast<std::int64_t>(c->target_size()) : size.value();
+    b->size = given < 0 ? static_cast<std::int64_t>(c->target_size()) : given;
     b->owner = snakehead::stored_new(b, c->owner);
     return b;
 }

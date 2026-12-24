@@ -29,74 +29,74 @@ f 66 79 22 __init__
 95 30 for k, v in vars(self).items():
 108 31 names.append(k)
 111 32 print("in hook", names)
-f 83 115 27 hook
-133 36 def __init__(self, x: int) -> None:
-138 37 self.x = x
-140 38 self.label = "p"
-142 39 self.y = 0
-f 134 143 36 __init__
-162 43 def __init__(self, ready: bool) -> None:
-167 44 self.ready = ready
-168 45 if ready:
-169 46 super().__init__(1)
-f 163 172 43 __init__
-189 50 def __init__(self, k: int) -> None:
-194 51 self.k = k
-196 52 if k == 0:
-197 53 self.y = 0
-198 54 super().__init__(5)
-201 56 super().__init__(6)
-203 57 self.y = 1
-f 190 205 50 __init__
-222 61 def __init__(self) -> None:
-227 62 self.y = 9
-228 63 self.mine = True
-229 64 super().__init__(2)
-f 223 231 61 __init__
-249 68 def __init__(self) -> None:
-254 69 self.r = 0
-f 250 255 68 __init__
-272 73 def __init__(self) -> None:
-277 74 self.m = 1
-278 75 super().__init__()
-f 273 280 73 __init__
-298 79 def __init__(self, go: bool) -> None:
-303 80 if go:
-304 81 super().__init__()
-307 82 self.leaf = 2
-f 299 308 79 __init__
-325 85 def names(o: Base | Point | Root) -> list[str]:
-330 86 out: list[str] = []
-344 87 if isinstance(o, Base):
-347 88 for k, v in vars(o).items():
-364 89 out.append(k)
-367 90 elif isinstance(o, Point):
-370 91 for k, v in vars(o).items():
-387 92 out.append(k)
-393 94 for k, v in vars(o).items():
-410 95 out.append(k)
-414 96 return out
-f 326 415 85 names
-418 99 def show(name: str, o: Base | Point | Root) -> None:
-426 100 print(name, names(o))
-f 419 436 99 show
-439 103 def main() -> None:
-447 104 show("Child", Child())
-456 105 show("Lazy", Lazy(True))
-463 106 b = Lazy(False)
-466 107 show("Lazy", b)
-469 108 setattr(b, "y", 7)
-470 109 b.label = "late"
-472 110 show("Lazy", b)
-475 111 setattr(b, ["x"][0], 3)
-480 112 show("Lazy", b)
-483 113 b.y = 8
-484 114 show("Lazy", b)
-489 115 show("Twice", Twice(0))
-497 116 show("Twice", Twice(1))
-505 117 show("Early", Early())
-513 118 show("Point", Point(4))
-521 119 show("Leaf", Leaf(True))
-529 120 show("Leaf", Leaf(False))
-537 121 show("Mid", Mid())
-f 440 543 103 main
+f 83 116 27 hook
+134 36 def __init__(self, x: int) -> None:
+139 37 self.x = x
+141 38 self.label = "p"
+143 39 self.y = 0
+f 135 144 36 __init__
+163 43 def __init__(self, ready: bool) -> None:
+168 44 self.ready = ready
+169 45 if ready:
+170 46 super().__init__(1)
+f 164 173 43 __init__
+190 50 def __init__(self, k: int) -> None:
+195 51 self.k = k
+197 52 if k == 0:
+198 53 self.y = 0
+199 54 super().__init__(5)
+202 56 super().__init__(6)
+204 57 self.y = 1
+f 191 206 50 __init__
+223 61 def __init__(self) -> None:
+228 62 self.y = 9
+229 63 self.mine = True
+230 64 super().__init__(2)
+f 224 232 61 __init__
+250 68 def __init__(self) -> None:
+255 69 self.r = 0
+f 251 256 68 __init__
+273 73 def __init__(self) -> None:
+278 74 self.m = 1
+279 75 super().__init__()
+f 274 281 73 __init__
+299 79 def __init__(self, go: bool) -> None:
+304 80 if go:
+305 81 super().__init__()
+308 82 self.leaf = 2
+f 300 309 79 __init__
+326 85 def names(o: Base | Point | Root) -> list[str]:
+331 86 out: list[str] = []
+345 87 if isinstance(o, Base):
+348 88 for k, v in vars(o).items():
+365 89 out.append(k)
+368 90 elif isinstance(o, Point):
+371 91 for k, v in vars(o).items():
+388 92 out.append(k)
+394 94 for k, v in vars(o).items():
+411 95 out.append(k)
+415 96 return out
+f 327 416 85 names
+419 99 def show(name: str, o: Base | Point | Root) -> None:
+427 100 print(name, names(o))
+f 420 438 99 show
+441 103 def main() -> None:
+449 104 show("Child", Child())
+458 105 show("Lazy", Lazy(True))
+465 106 b = Lazy(False)
+468 107 show("Lazy", b)
+471 108 setattr(b, "y", 7)
+472 109 b.label = "late"
+474 110 show("Lazy", b)
+477 111 setattr(b, ["x"][0], 3)
+482 112 show("Lazy", b)
+485 113 b.y = 8
+486 114 show("Lazy", b)
+491 115 show("Twice", Twice(0))
+499 116 show("Twice", Twice(1))
+507 117 show("Early", Early())
+515 118 show("Point", Point(4))
+523 119 show("Leaf", Leaf(True))
+531 120 show("Leaf", Leaf(False))
+539 121 show("Mid", Mid())
+f 442 545 103 main

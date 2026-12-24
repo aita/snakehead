@@ -58,7 +58,9 @@ void snk_h_top()
             ::snk::wrap_i64_big::k = k_item_1;
             SNK_SAFEPOINT(10);
             ::snk::wrap_i64_big::snk_h_set_k = true;
-            ::snk::wrap_i64_big::f(::snk::wrap_i64_big::k);
+            // L11: f(k)
+            snakehead::Int k_1 = ::snk::wrap_i64_big::k;
+            ::snk::wrap_i64_big::f(k_1);
             SNK_CHECK(11);
         }
     }

@@ -309,10 +309,10 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snake
             SNK_CHECK(343);
             snakehead::shadow::root<1>(snk_roots_, st = stat_1);
         },
-        snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
+        snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
             result = false;
             returning = true;
-        })));
+        }));
     SNK_PASS
     if (returning)
         return result;

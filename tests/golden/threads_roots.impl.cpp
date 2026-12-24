@@ -712,10 +712,13 @@ void main()
                     snakehead::shadow::unroot<11>(snk_roots_);
                     SNK_CHECK(203);
                     if (got != want || snakehead::len(ys) != 200) {
-                        bad.append(snakehead::format("round ", r, ", ", which, ": ", got, " for ",
-                                                     want));
+                        // L205: bad.append(f"round {r}, {which}: {got} for {want}")
+                        snakehead::str value_1 = snakehead::format("round ", r, ", ", which, ": ",
+                                                                   got, " for ", want);
                         snakehead::shadow::root<13>(snk_roots_, got);
                         snakehead::shadow::root<4>(snk_roots_, want);
+                        SNK_CHECK(205);
+                        bad.append(value_1);
                     }
                     snakehead::shadow::unroot<12>(snk_roots_);
                     t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
@@ -731,6 +734,7 @@ void main()
     snakehead::print(bad);
     snakehead::shadow::root<8>(snk_roots_, bad);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(207);
     snakehead::shadow::safe_point();
 }
 

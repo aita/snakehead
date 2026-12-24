@@ -202,6 +202,7 @@ void main()
                      snakehead::len(snakehead::load_global(::snk::threads_pop_none::MORE)));
     snakehead::shadow::root<10>(snk_roots_, snk_h_sum_of_comp_47_12);
     snakehead::shadow::root<12>(snk_roots_, snk_h_sum_of_comp_48_12);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

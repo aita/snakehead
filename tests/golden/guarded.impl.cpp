@@ -54,6 +54,7 @@ SNK_SMALL Box* Box::enter_()
     SNK_FRAME(Box*);
     SNK_ENTER();
     snakehead::print("enter", tag);
+    SNK_CHECK(15);
     return this;
 }
 
@@ -64,6 +65,7 @@ SNK_SMALL bool Box::exit_(snakehead::BaseException*)
     SNK_FRAME(bool);
     SNK_ENTER();
     snakehead::print("exit", tag);
+    SNK_CHECK(20);
     return false;
 }
 
@@ -93,9 +95,11 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), Box*, Box*);
     snakehead::shadow::root<0>(snk_roots_, box_1);
     snakehead::with_(snk_fn_, 23, box_1, [&](Box* OPENED_1) {
+        SNK_FRAME(void);
         snakehead::shadow::root<1>(snk_roots_, OPENED_1);
         ::snk::guarded::OPENED = snakehead::stored_global<Box*>(OPENED_1);
         snakehead::print("inside", ::snk::guarded::OPENED->tag);
+        SNK_CHECK(24);
         snakehead::shadow::safe_point();
         ::snk::guarded::TAG = snakehead::stored_global<snakehead::str>(::snk::guarded::OPENED->tag);
     });
@@ -109,7 +113,9 @@ void snk_h_top()
             SNK_RAISE(oops_1, 27);
         },
         snakehead::except<Oops>([&](Oops* err) {
+            SNK_FRAME(void);
             snakehead::print("caught", err->why);
+            SNK_CHECK(29);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

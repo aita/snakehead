@@ -138,9 +138,10 @@ void look(::snk::threading::Event* done, snakehead::list<snakehead::str> torn)
               std::pair<snakehead::str, snakehead::Int>, std::pair<snakehead::str, snakehead::Int>,
               std::pair<snakehead::str, snakehead::Int>, std::pair<snakehead::str, snakehead::Int>,
               std::pair<snakehead::str, snakehead::Int>, std::pair<snakehead::str, snakehead::Int>,
-              std::pair<snakehead::str, snakehead::Int>, std::pair<snakehead::str, snakehead::Int>,
-              std::pair<snakehead::str, snakehead::Int>, snakehead::list<std::pair<snakehead::str,
-              snakehead::Int>>, snakehead::shadow::ErasedWide);
+              snakehead::Int, std::pair<snakehead::str, snakehead::Int>, std::pair<snakehead::str,
+              snakehead::Int>, std::pair<snakehead::str, snakehead::Int>,
+              snakehead::list<std::pair<snakehead::str, snakehead::Int>>,
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, done);
     snakehead::shadow::root<1>(snk_roots_, torn);
     snakehead::shadow::root<2>(snk_roots_, none);
@@ -204,8 +205,10 @@ void look(::snk::threading::Event* done, snakehead::list<snakehead::str> torn)
         std::pair<snakehead::str, snakehead::Int> tmp_6 = std::pair<snakehead::str, snakehead::Int>{"add",
                                                                                                     snakehead::len(snakehead::load_global(::snk::threads_whole_reads::ONES) + none)};
         snakehead::shadow::root<12>(snk_roots_, tmp_6);
+        snakehead::list<snakehead::Int> value_1 = snakehead::load_global(::snk::threads_whole_reads::ONES) * 1;
+        SNK_CHECK(47);
         std::pair<snakehead::str, snakehead::Int> tmp_7 = std::pair<snakehead::str, snakehead::Int>{"times",
-                                                                                                    snakehead::len(snakehead::load_global(::snk::threads_whole_reads::ONES) * 1)};
+                                                                                                    snakehead::len(value_1)};
         snakehead::shadow::root<13>(snk_roots_, tmp_7);
         std::pair<snakehead::str, snakehead::Int> tmp_8 = std::pair<snakehead::str, snakehead::Int>{"extend",
                                                                                                     snakehead::mod64(snakehead::len(more).value(), 64) != 0 ? snakehead::len(more) : snakehead::Int(0)};
@@ -239,25 +242,35 @@ void look(::snk::threading::Event* done, snakehead::list<snakehead::str> torn)
         std::pair<snakehead::str, snakehead::Int> tmp_18 = std::pair<snakehead::str, snakehead::Int>{"join bytes",
                                                                                                      snakehead::len(snakehead::bytes_literal<"">().join(snakehead::load_global(::snk::threads_whole_reads::BYTES)))};
         snakehead::shadow::root<22>(snk_roots_, tmp_18);
-        std::pair<snakehead::str, snakehead::Int> tmp_19 = std::pair<snakehead::str, snakehead::Int>{"repr", snakehead::len(snakehead::load_global(::snk::threads_whole_reads::ONES)) != 0 ? snakehead::Int(snakehead::len(
-                snakehead::line_arg(snakehead::str(repr_text(snakehead::load_global(::snk::threads_whole_reads::ONES))))).value() - 2 + 2) : snakehead::Int(0)};
-        snakehead::shadow::root<23>(snk_roots_, tmp_19);
-        snakehead::set<snakehead::Int> tmp_20 = snakehead::set_of(snakehead::load_global(::snk::threads_whole_reads::KEYS));
+        snakehead::Int value_2;
+        snakehead::shadow::root<23>(snk_roots_, value_2);
+        if (snakehead::len(snakehead::load_global(::snk::threads_whole_reads::ONES)) != 0) {
+            snakehead::str tmp_19 = snakehead::str(repr_text(snakehead::load_global(::snk::threads_whole_reads::ONES)));
+            SNK_CHECK(60);
+            snakehead::shadow::root<23>(snk_roots_, value_2 = snakehead::Int(snakehead::len(
+                    snakehead::line_arg(tmp_19)).value() - 2 + 2));
+        } else {
+            snakehead::shadow::root<23>(snk_roots_, value_2 = snakehead::Int(0));
+        }
+        std::pair<snakehead::str, snakehead::Int> tmp_20 = std::pair<snakehead::str, snakehead::Int>{"repr",
+                                                                                                     value_2};
+        snakehead::shadow::root<24>(snk_roots_, tmp_20);
+        snakehead::set<snakehead::Int> tmp_21 = snakehead::set_of(snakehead::load_global(::snk::threads_whole_reads::KEYS));
         SNK_CHECK(61);
-        std::pair<snakehead::str, snakehead::Int> tmp_21 = std::pair<snakehead::str, snakehead::Int>{"set", snakehead::len(
-                snakehead::line_arg(tmp_20))};
-        snakehead::shadow::root<24>(snk_roots_, tmp_21);
-        snakehead::frozenset<snakehead::Int> tmp_22 = snakehead::frozenset_of(snakehead::load_global(::snk::threads_whole_reads::KEYS));
+        std::pair<snakehead::str, snakehead::Int> tmp_22 = std::pair<snakehead::str, snakehead::Int>{"set", snakehead::len(
+                snakehead::line_arg(tmp_21))};
+        snakehead::shadow::root<25>(snk_roots_, tmp_22);
+        snakehead::frozenset<snakehead::Int> tmp_23 = snakehead::frozenset_of(snakehead::load_global(::snk::threads_whole_reads::KEYS));
         SNK_CHECK(62);
-        std::pair<snakehead::str, snakehead::Int> tmp_23 = std::pair<snakehead::str, snakehead::Int>{"frozenset", snakehead::len(
-                snakehead::line_arg(tmp_22))};
-        snakehead::shadow::root<25>(snk_roots_, tmp_23);
+        std::pair<snakehead::str, snakehead::Int> tmp_24 = std::pair<snakehead::str, snakehead::Int>{"frozenset", snakehead::len(
+                snakehead::line_arg(tmp_23))};
+        snakehead::shadow::root<26>(snk_roots_, tmp_24);
         snakehead::list<std::pair<snakehead::str, snakehead::Int>> sizes{tmp_1, tmp_2, tmp_3, tmp_4,
                                                                          tmp_5, tmp_6, tmp_7, tmp_8,
                                                                          tmp_9, tmp_10, tmp_11,
                                                                          tmp_12, tmp_14, tmp_16,
-                                                                         tmp_17, tmp_18, tmp_19,
-                                                                         tmp_21, tmp_23,
+                                                                         tmp_17, tmp_18, tmp_20,
+                                                                         tmp_22, tmp_24,
                                                                          std::pair<snakehead::str,
                                                                          snakehead::Int>{"or", snakehead::len(snakehead::load_global(::snk::threads_whole_reads::KEYS) | no_keys)},
                                                                          std::pair<snakehead::str,
@@ -268,7 +281,7 @@ void look(::snk::threading::Event* done, snakehead::list<snakehead::str> torn)
                                                                          snakehead::Int>{"dict copy", snakehead::len(snakehead::load_global(::snk::threads_whole_reads::TABLE).copy())},
                                                                          std::pair<snakehead::str,
                                                                          snakehead::Int>{"dict or", snakehead::len(snakehead::load_global(::snk::threads_whole_reads::TABLE) | no_table)}};
-        snakehead::shadow::root<26>(snk_roots_, sizes);
+        snakehead::shadow::root<27>(snk_roots_, sizes);
         snakehead::shadow::unroot<6>(snk_roots_);
         snakehead::shadow::unroot<16>(snk_roots_);
         snakehead::shadow::unroot<17>(snk_roots_);
@@ -277,10 +290,10 @@ void look(::snk::threading::Event* done, snakehead::list<snakehead::str> torn)
         snakehead::shadow::unroot<20>(snk_roots_);
         snakehead::shadow::unroot<21>(snk_roots_);
         snakehead::shadow::unroot<22>(snk_roots_);
-        snakehead::shadow::unroot<23>(snk_roots_);
         snakehead::shadow::unroot<7>(snk_roots_);
         snakehead::shadow::unroot<24>(snk_roots_);
         snakehead::shadow::unroot<25>(snk_roots_);
+        snakehead::shadow::unroot<26>(snk_roots_);
         snakehead::shadow::unroot<8>(snk_roots_);
         snakehead::shadow::unroot<9>(snk_roots_);
         snakehead::shadow::unroot<11>(snk_roots_);
@@ -290,19 +303,19 @@ void look(::snk::threading::Event* done, snakehead::list<snakehead::str> torn)
         snakehead::shadow::unroot<15>(snk_roots_);
         const bool sizes_own_1 = sizes.unshared();
         for (auto snk_held_5 : sizes.each_asked(sizes_own_1)) {
-            snakehead::shadow::root<27>(snk_roots_, snk_held_5);
+            snakehead::shadow::root<28>(snk_roots_, snk_held_5);
             snakehead::shadow::safe_point();
             auto& [name, n] = snk_held_5;
             SNK_SAFEPOINT(69);
             if (name == "repr") {
                 n = snakehead::floordiv(n, snakehead::Int(3));
-                snakehead::shadow::root<27>(snk_roots_, snk_held_5);
+                snakehead::shadow::root<28>(snk_roots_, snk_held_5);
             }
             if (static_cast<std::int64_t>(n.low_bits() & 63ULL) != 0) {
                 torn.append(name, snakehead::Asked{torn_own_1});
             }
         }
-        snakehead::shadow::unroot<26>(snk_roots_);
+        snakehead::shadow::unroot<27>(snk_roots_);
     }
 }
 
@@ -385,6 +398,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1.sorted());
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(84);
     snakehead::shadow::safe_point();
 }
 

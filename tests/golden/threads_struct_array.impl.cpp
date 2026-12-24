@@ -198,6 +198,7 @@ void main()
     snakehead::print(snakehead::load_global(::snk::threads_struct_array::BAD),
                      snakehead::array_slice(snakehead::load_global(::snk::threads_struct_array::SHARED), 4, nullptr),
                      snakehead::len(snakehead::load_global(::snk::threads_struct_array::SHARED)));
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
 }
 

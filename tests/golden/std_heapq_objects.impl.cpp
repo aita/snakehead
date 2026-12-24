@@ -447,7 +447,7 @@ void snk_h_top()
               snakehead::list<Job*>, Job*, Job*, Job*, Job*, Job*, snakehead::str,
               snakehead::list<Job*>, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<Job*>, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::shadow::ErasedWide, Task*, Task*);
+              snakehead::shadow::ErasedWide, Task*);
     Queue* queue_1 = snakehead::init_rooted(snakehead::make<Queue>());
     snakehead::shadow::root<0>(snk_roots_, queue_1);
     SNK_CHECK(41);
@@ -734,10 +734,10 @@ void snk_h_top()
         // L74: print(heapq.heappop(tasks))
         Task* _heappop_objects_1 = ::snk::heapq::_heappop_objects<Task*>(::snk::std_heapq_objects::tasks,
                                                                          lambda_closure_13{});
-        snakehead::shadow::root<21>(snk_roots_, _heappop_objects_1);
         SNK_CHECK(74);
-        snakehead::print(_heappop_objects_1->str_());
-        snakehead::shadow::unroot<21>(snk_roots_);
+        snakehead::str _str_1 = _heappop_objects_1->str_();
+        SNK_CHECK(74);
+        snakehead::print(_str_1);
         SNK_CHECK(74);
     }
 }

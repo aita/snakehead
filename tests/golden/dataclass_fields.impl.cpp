@@ -515,7 +515,10 @@ void main()
     snakehead::print(snakehead::len(a->items), a->log, a->version, b->version);
     SNK_CHECK(121);
     snakehead::shadow::safe_point();
-    snakehead::print(a->str_());
+    // L122: print(a)
+    snakehead::str _str_1 = a->str_();
+    SNK_CHECK(122);
+    snakehead::print(_str_1);
     SNK_CHECK(122);
     snakehead::shadow::safe_point();
     snakehead::print(a->eq_(snakehead::init_rooted(inventory_obj_2.make(), "ann", a->items, a->tags,
@@ -564,8 +567,10 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_129_4 = o->str_();
     snakehead::shadow::unroot<34>(snk_roots_);
+    SNK_CHECK(129);
     snakehead::str snk_h_print_text1_129_4 = snk_h_print_arg1_129_4->str_();
     snakehead::shadow::unroot<35>(snk_roots_);
+    SNK_CHECK(129);
     snakehead::print(snk_h_print_text0_129_4, snk_h_print_text1_129_4);
     SNK_CHECK(129);
     snakehead::shadow::safe_point();
@@ -577,8 +582,10 @@ void main()
     snakehead::shadow::root<37>(snk_roots_, snk_h_print_arg1_131_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_131_4 = w->str_();
+    SNK_CHECK(131);
     snakehead::str snk_h_print_text1_131_4 = snk_h_print_arg1_131_4->str_();
     snakehead::shadow::unroot<37>(snk_roots_);
+    SNK_CHECK(131);
     snakehead::print(snk_h_print_text0_131_4, snk_h_print_text1_131_4);
     SNK_CHECK(131);
     snakehead::shadow::safe_point();
@@ -589,6 +596,7 @@ void main()
     // L134: print(acc, acc.cents)
     snakehead::Int snk_h_print_arg1_134_4 = acc->cents;
     snakehead::str snk_h_print_text0_134_4 = acc->str_();
+    SNK_CHECK(134);
     snakehead::print(snk_h_print_text0_134_4, snk_h_print_arg1_134_4);
     SNK_CHECK(134);
     snakehead::shadow::safe_point();
@@ -605,8 +613,10 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_135_4 = snk_h_print_arg0_135_4->str_();
     snakehead::shadow::unroot<39>(snk_roots_);
+    SNK_CHECK(135);
     snakehead::str snk_h_print_text1_135_4 = snk_h_print_arg1_135_4->str_();
     snakehead::shadow::unroot<40>(snk_roots_);
+    SNK_CHECK(135);
     snakehead::print(snk_h_print_text0_135_4, snk_h_print_text1_135_4);
     SNK_CHECK(135);
     snakehead::shadow::safe_point();
@@ -625,7 +635,9 @@ void main()
     // L139: print(s.scaled(), Size.SCALE, s)
     double scaled_1 = s->scaled();
     SNK_CHECK(139);
-    snakehead::print(scaled_1, Size::SCALE, s->str_());
+    snakehead::str _str_2 = s->str_();
+    SNK_CHECK(139);
+    snakehead::print(scaled_1, Size::SCALE, _str_2);
     SNK_CHECK(139);
     snakehead::shadow::safe_point();
     Size* t = snakehead::init_rooted(size_obj_1.make(), s->w, 10, s->unit);
@@ -637,9 +649,12 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_141_4 = t->str_();
     snakehead::shadow::unroot<43>(snk_roots_);
+    SNK_CHECK(141);
     snakehead::str snk_h_print_text1_141_4 = s->str_();
+    SNK_CHECK(141);
     snakehead::str snk_h_print_text2_141_4 = snk_h_print_arg2_141_4->str_();
     snakehead::shadow::unroot<44>(snk_roots_);
+    SNK_CHECK(141);
     snakehead::print(snk_h_print_text0_141_4, snk_h_print_text1_141_4, snk_h_print_text2_141_4);
     SNK_CHECK(141);
     snakehead::shadow::safe_point();
@@ -653,6 +668,7 @@ void main()
     snakehead::str snk_h_print_arg1_143_4 = acc2->secret;
     snakehead::str snk_h_print_text0_143_4 = acc2->str_();
     snakehead::shadow::unroot<45>(snk_roots_);
+    SNK_CHECK(143);
     snakehead::print(snk_h_print_text0_143_4, snk_h_print_arg1_143_4);
     SNK_CHECK(143);
     snakehead::shadow::safe_point();
@@ -696,6 +712,7 @@ void main()
     snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::str snk_h_print_text1_153_4 = rgb->str_();
     snakehead::shadow::unroot<49>(snk_roots_);
+    SNK_CHECK(153);
     snakehead::print(d, snk_h_print_text1_153_4, snk_h_print_arg2_153_4);
     SNK_CHECK(153);
     snakehead::shadow::safe_point();

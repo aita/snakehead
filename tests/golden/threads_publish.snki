@@ -6,8 +6,8 @@ class Box: heap
   field s: str
   field xs: list[str]
   def __init__() -> None: may raise RecursionError; may allocate
-def churn(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def main(number: str, text: str) -> None: may raise AttributeError, TypeError, OverflowError, KeyboardInterrupt, RecursionError; may allocate; escapes number, text
-def $init() -> None: may raise AttributeError, TypeError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
-def $start() -> None: may raise AttributeError, TypeError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
+def churn(n: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def main(number: str, text: str) -> None: may raise AttributeError, TypeError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes number, text
+def $init() -> None: may raise AttributeError, TypeError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise AttributeError, TypeError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 cpp-interface ea8958ba53f5c5b62d5c8ffd012028ec

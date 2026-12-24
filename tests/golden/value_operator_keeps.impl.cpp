@@ -51,7 +51,6 @@ snakehead::Int V::operator+(Node* o) const
 {
     static constexpr snakehead::Function fn_{"__add__", "value_operator_keeps.py", 19};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     ::snk::value_operator_keeps::KEPT.append(o);
@@ -63,7 +62,6 @@ Node* V::operator-(Node* o) const
 {
     static constexpr snakehead::Function fn_{"__sub__", "value_operator_keeps.py", 23};
     SNK_FRAME(Node*);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return o;
 }
@@ -73,7 +71,6 @@ snakehead::Int V::operator*(Node* o) const
 {
     static constexpr snakehead::Function fn_{"__mul__", "value_operator_keeps.py", 26};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return x * o->n;
 }
@@ -234,6 +231,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, total);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
 }
 

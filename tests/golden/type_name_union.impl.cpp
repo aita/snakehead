@@ -160,9 +160,11 @@ void g(std::variant<snakehead::Int, snakehead::str> x, A* y,
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     if (x.index() == 0) {
         snakehead::print(snakehead::type_attr_name(&snakehead::int_type));
+        SNK_CHECK(27);
         snakehead::shadow::safe_point();
     }
     // L28: raise TypeError(f"bad {type(x).__name__}")
@@ -209,6 +211,7 @@ void h(std::variant<snakehead::Int, std::monostate> a, std::variant<snakehead::s
     snakehead::shadow::root<1>(snk_roots_, snk_h_part_type_name_42_33);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
 }
 
@@ -347,7 +350,10 @@ void snk_h_top()
             ::snk::type_name_union::v = v_item_1;
             SNK_SAFEPOINT(20);
             ::snk::type_name_union::snk_h_set_v = true;
-            snakehead::print(::snk::type_name_union::v);
+            // L21: print(v)
+            snakehead::str v_1 = ::snk::type_name_union::v;
+            snakehead::print(v_1);
+            SNK_CHECK(21);
         }
     }
     snakehead::try_(
@@ -362,7 +368,9 @@ void snk_h_top()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(34);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -378,7 +386,9 @@ void snk_h_top()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(38);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -421,6 +431,7 @@ void snk_h_top()
     snakehead::shadow::root<13>(snk_roots_, snk_h_part_type_name_71_49);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     // L72: print(names([1, "a", "b"]), first([1, 2, "x"]), first([1]))
     snakehead::list<snakehead::str> names_1 = ::snk::type_name_union::names(snakehead::list<std::variant<snakehead::Int,
@@ -439,6 +450,7 @@ void snk_h_top()
     snakehead::shadow::root<14>(snk_roots_, names_1);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
     // L73: print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
     snakehead::list<snakehead::str> snk_h_comp_73_15;
@@ -465,6 +477,7 @@ void snk_h_top()
     snakehead::print(snakehead::str(", ").join(snk_h_comp_73_15));
     snakehead::shadow::root<16>(snk_roots_, snk_h_comp_73_15);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
 }
 

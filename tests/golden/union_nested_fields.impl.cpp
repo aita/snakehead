@@ -303,6 +303,7 @@ SNK_SMALL std::variant<X*, Y*> make(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("make", n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     return n > 0 ? std::variant<X*, Y*>{std::in_place_index<0>,
                                         snakehead::init_rooted(snakehead::make<X>(), std::variant<A*, B*>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<A>(), n)})} : std::variant<X*, Y*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<Y>(), std::variant<A*, B*>{std::in_place_index<1>, snakehead::init_rooted(snakehead::make<B>(), n)})};
@@ -335,7 +336,7 @@ SNK_SMALL snakehead::str shown(std::variant<Sub*, Text*> r)
     // L73: return f"{r.twice}"
     std::variant<snakehead::Int, snakehead::str> value_1;
     SNK_ROOTS(depth_.context(), decltype(r), std::variant<snakehead::Int, snakehead::str>,
-              snakehead::Int);
+              snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, r);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (r.index() == 0) {
@@ -353,7 +354,12 @@ SNK_SMALL snakehead::str shown(std::variant<Sub*, Text*> r)
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    return snakehead::format(::snk::union_nested_fields::union_text_(value_1));
+    snakehead::str value_2 = snakehead::format(::snk::union_nested_fields::union_text_(value_1));
+    snakehead::shadow::root<3>(snk_roots_, value_2);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(73);
+    snakehead::shadow::safe_point();
+    return value_2;
 }
 
 // L76: def main() -> None:
@@ -395,6 +401,7 @@ void main()
     snakehead::print(line_1, line_2);
     snakehead::shadow::root<5>(snk_roots_, line_1);
     snakehead::shadow::root<6>(snk_roots_, line_2);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     // L78: print(make(1).r.line, make(-1).r.line + make(2).r.line)
     // L78: make(1).r.line, make(-1).r.line + make(2).r.line)
@@ -451,6 +458,7 @@ void main()
     snakehead::print(snk_h_part_union2_result_78_10,
                      snk_h_part_union2_result_78_26 + snk_h_part_union2_result_78_44);
     snakehead::shadow::root<10>(snk_roots_, snk_h_part_union2_result_78_10);
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
     // L79: print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
     bool among_1 = ::snk::union_nested_fields::among(snakehead::init_rooted(snakehead::make<P>(),
@@ -496,6 +504,7 @@ void main()
     snakehead::print(twice_1, twice_2, twice_3);
     snakehead::shadow::root<20>(snk_roots_, twice_1);
     snakehead::shadow::root<21>(snk_roots_, twice_2);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
     // L81: print(shown(Sub(1)), shown(Text("c")))
     Sub* sub_2 = snakehead::init(sub_obj_1.make(), 1);
@@ -517,6 +526,7 @@ void main()
     snakehead::shadow::root<25>(snk_roots_, shown_2);
     snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::unroot<25>(snk_roots_);
+    SNK_CHECK(81);
     snakehead::shadow::safe_point();
 }
 

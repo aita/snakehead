@@ -123,17 +123,21 @@ void main()
     SNK_CHECK(32);
     snakehead::print(use_1, g->n);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_2 = h->g;
         snakehead::shadow::root<3>(snk_roots_, snk_held_2);
         snakehead::with_(snk_fn_, 33, snk_held_2, [&](bool entered) {
+            SNK_FRAME(void);
             snakehead::print(entered, h->g->n);
+            SNK_CHECK(34);
             snakehead::shadow::safe_point();
         });
     }
     SNK_PASS
     snakehead::print(h->g->n);
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
 }
 

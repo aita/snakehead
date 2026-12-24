@@ -246,12 +246,12 @@ l 625 635
 l 913 918
 920 406 with _counter_lock:
 921 409 if target != "":
-922 410 return f"Thread-{n} ({target})"
-925 411 return f"Thread-{n}"
-933 30 TIMEOUT_MAX: float = 9223372036.0
-936 400 _counter_lock = Lock()
-938 401 _counter: int = 0
+923 410 return f"Thread-{n} ({target})"
+931 411 return f"Thread-{n}"
 942 30 TIMEOUT_MAX: float = 9223372036.0
+945 400 _counter_lock = Lock()
+947 401 _counter: int = 0
+951 30 TIMEOUT_MAX: float = 9223372036.0
 file contextlib.cppm ../../stdlib/contextlib.py
 46 43 class _GeneratorContextManager[T]:
 70 46 def __init__(self, gen: Generator[T, None, None]) -> None:
@@ -341,34 +341,34 @@ f 268 292 49 withs
 302 57 while not stop.is_set():
 305 58 for x in (a, b, cur, held, pair[0]):
 316 59 if x.twice != [x.n, x.n]:
-318 60 bad.append(f"{x.n}")
-322 61 if len(u) != 1 or len(w) != 1 or not pair[1].startswith("t"):
-323 62 bad.append("u")
-f 296 326 56 read
-329 65 def main() -> None:
-341 66 stop = Event()
-344 67 readers = [Thread(target=read, args=(stop,)) for _ in range(2)]
-367 68 writers = [Thread(target=swap), Thread(target=loops), Thread(target=withs)]
-397 69 for t in readers + writers:
-406 70 t.start()
-410 71 for t in writers:
-415 72 t.join()
-419 73 stop.set()
-422 74 for t in readers:
-427 75 t.join()
-432 76 print(bad, a.n, b.n, u, w, pair[1], cur.n, held.n, count)
-f 330 442 65 main
-445 1 """Module variables assigned by unpacking, by loops and by `with`, read by other threads (T7)."""
-454 13 a = Box(1)
-462 14 b = Box(2)
-469 15 u = ["one"]
-471 16 w = ["two"]
-474 17 pair = (Box(3), "three")
-482 18 cur = Box(4)
-490 19 held = Box(5)
-497 20 count = 0
-498 21 bad: list[str] = []
-f 446 501 1 <module>
-504 1 """Module variables assigned by unpacking, by loops and by `with`, read by other threads (T7)."""
-520 65 def main() -> None:
-525 80 main()
+319 60 bad.append(f"{x.n}")
+325 61 if len(u) != 1 or len(w) != 1 or not pair[1].startswith("t"):
+326 62 bad.append("u")
+f 296 329 56 read
+332 65 def main() -> None:
+344 66 stop = Event()
+347 67 readers = [Thread(target=read, args=(stop,)) for _ in range(2)]
+370 68 writers = [Thread(target=swap), Thread(target=loops), Thread(target=withs)]
+400 69 for t in readers + writers:
+409 70 t.start()
+413 71 for t in writers:
+418 72 t.join()
+422 73 stop.set()
+425 74 for t in readers:
+430 75 t.join()
+435 76 print(bad, a.n, b.n, u, w, pair[1], cur.n, held.n, count)
+f 333 446 65 main
+449 1 """Module variables assigned by unpacking, by loops and by `with`, read by other threads (T7)."""
+458 13 a = Box(1)
+466 14 b = Box(2)
+473 15 u = ["one"]
+475 16 w = ["two"]
+478 17 pair = (Box(3), "three")
+486 18 cur = Box(4)
+494 19 held = Box(5)
+501 20 count = 0
+502 21 bad: list[str] = []
+f 450 505 1 <module>
+508 1 """Module variables assigned by unpacking, by loops and by `with`, read by other threads (T7)."""
+524 65 def main() -> None:
+529 80 main()

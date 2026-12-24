@@ -44,10 +44,14 @@ SNK_SMALL snakehead::str Maybe::describe()
     SNK_ENTER();
     // L16: return "maybe " + str(self.n)
     SNK_REQUIRE(snakehead::field_set_ok(this, &::snk::parts::Part::fields_set_, 0, "n"), 16);
-    SNK_ROOTS(depth_.context(), decltype(this));
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("maybe ",
-                             snakehead::get_field(this, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0, "n"));
+    snakehead::str value_1 = snakehead::format("maybe ",
+                                               snakehead::get_field(this, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0, "n"));
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(16);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Maybe::trace_fields(snakehead::Tracer& t) const
@@ -125,6 +129,7 @@ void main()
     snakehead::print(show_1, show_2);
     snakehead::shadow::root<5>(snk_roots_, show_1);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     Maybe* m = snakehead::init_rooted(maybe_obj_1.make(), 5, false);
     snakehead::shadow::root<7>(snk_roots_, m);
@@ -140,6 +145,7 @@ void main()
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(30);
     snakehead::print(show_3);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     Own* o = snakehead::init(own_obj.make());
     snakehead::shadow::root<8>(snk_roots_, o);
@@ -149,12 +155,14 @@ void main()
     SNK_REQUIRE(snakehead::field_set_ok(o, &::snk::parts::Part::fields_set_, 0, "n"), 32);
     snakehead::print(snakehead::get_field(o, &::snk::parts::Part::n,
                                           &::snk::parts::Part::fields_set_, 0, "n"));
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
     // L33: print(show(o))
     snakehead::str show_4 = ::snk::parts::show(o);
     snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(33);
     snakehead::print(show_4);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 

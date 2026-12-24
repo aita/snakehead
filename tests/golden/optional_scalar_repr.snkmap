@@ -19,12 +19,12 @@ f 120 138 26 label
 149 31 return str(t)
 f 142 156 30 nested
 159 34 def run() -> None:
-166 35 print(A())
-176 36 print(A(2.5, 3, "it's", True))
-186 37 print(A(n=-7, s="a\nb"))
-197 38 print(repr(A(b=False)), str(A(score=1e20)))
-216 39 print(Span(), Span((2, 3)), Span(name="x"))
-241 40 print(pair(), pair((3, 4)))
-251 41 print(label(), label(("y", 1, 2.0), "-"))
-266 42 print(nested(), nested(((0, 0), False)))
-f 160 280 34 run
+167 35 print(A())
+184 36 print(A(2.5, 3, "it's", True))
+201 37 print(A(n=-7, s="a\nb"))
+218 38 print(repr(A(b=False)), str(A(score=1e20)))
+249 39 print(Span(), Span((2, 3)), Span(name="x"))
+277 40 print(pair(), pair((3, 4)))
+287 41 print(label(), label(("y", 1, 2.0), "-"))
+302 42 print(nested(), nested(((0, 0), False)))
+f 160 316 34 run

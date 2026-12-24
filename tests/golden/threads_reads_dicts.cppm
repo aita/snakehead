@@ -100,17 +100,20 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
         snakehead::shadow::root<6>(snk_roots_, item_2);
         snakehead::shadow::safe_point();
         d.set(key, item_2);
+        SNK_CHECK(43);
     } else if (k == 4) {
-        if (d.contains(key)) {
-            snakehead::shadow::root<5>(snk_roots_, key);
+        // L45: if key in d:
+        //          del d[key]
+        bool tmp_1 = d.contains(key);
+        snakehead::shadow::root<5>(snk_roots_, key);
+        SNK_CHECK(45);
+        snakehead::shadow::safe_point();
+        if (tmp_1) {
             d.erase(key);
             snakehead::shadow::root<5>(snk_roots_, key);
             SNK_CHECK(46);
             snakehead::shadow::safe_point();
-        } else {
-            snakehead::shadow::root<5>(snk_roots_, key);
         }
-        snakehead::shadow::safe_point();
     } else if (k == 5) {
         // L48: d.pop(key, more[key])
         V item_3 = snakehead::unfilled<V>();
@@ -121,6 +124,7 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
         snakehead::shadow::root<7>(snk_roots_, item_3);
         snakehead::shadow::root<5>(snk_roots_, key);
         snakehead::shadow::unroot<7>(snk_roots_);
+        SNK_CHECK(48);
         snakehead::shadow::safe_point();
     } else if (k == 6) {
         if (snakehead::len(d) > 0) {
@@ -131,6 +135,7 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
     } else if (k == 7) {
         d.update(more);
         snakehead::shadow::root<1>(snk_roots_, more);
+        SNK_CHECK(53);
         snakehead::shadow::safe_point();
     } else if (k == 8) {
         // L55: d.setdefault(key, more[key])
@@ -142,6 +147,7 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
         snakehead::shadow::root<8>(snk_roots_, item_4);
         snakehead::shadow::root<5>(snk_roots_, key);
         snakehead::shadow::unroot<8>(snk_roots_);
+        SNK_CHECK(55);
         snakehead::shadow::safe_point();
     } else {
         // L56: elif k == 9 and r.below(4) == 0:
@@ -173,13 +179,15 @@ template <class K, class V> void change(snakehead::dict<K, V> d, snakehead::dict
                     snakehead::shadow::root<10>(snk_roots_, other);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(61);
-                    if (d.contains(other)) {
-                        snakehead::shadow::root<10>(snk_roots_, other);
+                    // L62: if other in d:
+                    //          d.pop(other)
+                    bool tmp_2 = d.contains(other);
+                    snakehead::shadow::root<10>(snk_roots_, other);
+                    SNK_CHECK(62);
+                    if (tmp_2) {
                         d.pop(other);
                         snakehead::shadow::root<10>(snk_roots_, other);
                         SNK_CHECK(63);
-                    } else {
-                        snakehead::shadow::root<10>(snk_roots_, other);
                     }
                 }
             }

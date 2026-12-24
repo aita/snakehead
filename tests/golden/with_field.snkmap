@@ -31,9 +31,9 @@ f 70 90 21 use
 114 30 g = Gate()
 117 31 h = Holder(g)
 122 32 print(h.use(), g.n)
-127 33 with h.g as entered:
-131 34 print(entered, h.g.n)
-l 130 133
-135 33 with h.g as entered:
-136 35 print(h.g.n)
-f 106 138 29 main
+128 33 with h.g as entered:
+133 34 print(entered, h.g.n)
+l 131 136
+138 33 with h.g as entered:
+139 35 print(h.g.n)
+f 106 142 29 main

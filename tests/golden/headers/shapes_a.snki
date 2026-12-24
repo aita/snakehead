@@ -4,7 +4,7 @@ imports shapes_b
 class Shape: heap
   def area() -> int: virtual; may raise RecursionError; noalloc; overridden in shapes_b.Square
 def make_square(n: int) -> Square: may raise RecursionError; may allocate; escapes n
-def describe(s: Shape) -> str: may raise RecursionError; may allocate
+def describe(s: Shape) -> str: may raise ValueError, RecursionError; may allocate
 def total_area() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 cpp-interface 14d56ec6744761246c70cf793400f763

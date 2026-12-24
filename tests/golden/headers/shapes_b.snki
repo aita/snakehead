@@ -5,6 +5,6 @@ class Square(shapes_a.Shape): heap
   field side: int
   def __init__(side: int) -> None: may raise RecursionError; noalloc; escapes side
   def area() -> int: may raise RecursionError; may allocate
-def label(s: Shape) -> str: may raise RecursionError; may allocate
+def label(s: Shape) -> str: may raise ValueError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 cpp-interface 14d56ec6744761246c70cf793400f763

@@ -39,6 +39,7 @@ SNK_SMALL snakehead::Int Shape::_cached_cachelib_5_Shape_area(snakehead::Int k) 
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("area", n, k);
+    SNK_CHECK(29);
     return n * k;
 }
 
@@ -78,6 +79,7 @@ SNK_SMALL snakehead::Int _decorated_square(snakehead::Int x, snakehead::str name
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("square", x, name);
+    SNK_CHECK(9);
     return x * x;
 }
 
@@ -170,6 +172,7 @@ SNK_SMALL snakehead::Int snk_u_Zudecorated_Zuprivate(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("private", x);
+    SNK_CHECK(15);
     return x;
 }
 

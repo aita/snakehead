@@ -378,7 +378,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - Generators beyond the supported part: a suspension evaluated only sometimes (in a later
   operand of `and`, `or` or a comparison chain, a branch of a conditional expression, an
   assert's message), in an assignment target or a format spec, or in the condition of a while
-  with an else clause; `yield from` or `await` inside a try or a with inside a finally clause;
+  with an else clause;
   `yield from` a generator whose send type has None in one sent another type (what a `next()`
   of the outer one sends the inner one would be the outer type's nothing, not the None
   CPython sends); `StopIteration.value`

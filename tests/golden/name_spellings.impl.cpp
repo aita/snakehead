@@ -341,6 +341,7 @@ void classes()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_102_4 = s->str_();
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(102);
     snakehead::print(snk_h_print_text0_102_4, snk_h_print_arg1_102_4, snk_h_print_arg2_102_4,
                      snk_h_print_arg3_102_4);
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_102_4);

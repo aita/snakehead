@@ -46,5 +46,5 @@ f 41 51 10 pick
 f 55 236 14 run
 239 36 def main() -> None:
 246 37 print(run(7))
-254 38 print(run(40))
-f 240 258 36 main
+255 38 print(run(40))
+f 240 260 36 main

@@ -94,27 +94,27 @@ l 472 477
 500 100 def inner() -> str:
 503 103 print(inner(), kind(k), many(t, "a", t), kwargs(), kwargs(t, None), kwargs(b=k))
 543 104 print(P(1, t), P(1, t) == P(1, "t"), sorted(["b", t or "a"]))
-570 105 g: Callable[[int], str | Any] = lambda q: text(q)
-573 106 print(g(k), [y for y in map(text, [0, 1, k])])
-610 107 while t:
-620 108 t = None
-624 109 print(t)
-627 110 xs: list[str | Any] = []
-629 111 xs.append(t)
-630 112 xs.append("z")
-631 113 xs[0] = "y"
-633 114 print(xs, xs[1].upper(), "z" in xs, None in xs, xs.index("z"))
-659 115 tup = (t, 1)
-663 116 print(tup, tup[0] is None)
-669 117 s = {text(k), "u"}
-676 118 print(len(s))
-679 119 q = [text(i) for i in (0, 1)]
-697 120 for item in q:
-701 121 if item is None:
-702 122 continue
-704 123 print(item.upper())
-f 262 708 72 run
-711 126 def main() -> None:
-716 127 run(1)
-719 128 run(0)
-f 712 721 126 main
+571 105 g: Callable[[int], str | Any] = lambda q: text(q)
+574 106 print(g(k), [y for y in map(text, [0, 1, k])])
+611 107 while t:
+621 108 t = None
+625 109 print(t)
+628 110 xs: list[str | Any] = []
+630 111 xs.append(t)
+631 112 xs.append("z")
+632 113 xs[0] = "y"
+634 114 print(xs, xs[1].upper(), "z" in xs, None in xs, xs.index("z"))
+660 115 tup = (t, 1)
+664 116 print(tup, tup[0] is None)
+670 117 s = {text(k), "u"}
+677 118 print(len(s))
+680 119 q = [text(i) for i in (0, 1)]
+698 120 for item in q:
+702 121 if item is None:
+703 122 continue
+705 123 print(item.upper())
+f 262 709 72 run
+712 126 def main() -> None:
+717 127 run(1)
+720 128 run(0)
+f 713 722 126 main

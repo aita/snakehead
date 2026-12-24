@@ -560,36 +560,36 @@ f 246 261 45 length
 283 61 return lo, hi
 f 265 284 53 minmax
 287 72 def main() -> None:
-296 73 a = make(3)
-300 74 b = make(4, tag=9)
-303 75 c = make(5, weight=0.25)
-306 76 print(a, b, c)
-315 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-328 78 print(length(chain(5)), length(None))
-339 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
-343 80 print("minmax", lo, hi)
-346 81 for x in [-7, -1, 0, 1, 7]:
-353 82 print(x // 2, x % 3, -x // 3, x % -4)
-360 83 for v in evens(7):
-366 84 print("even", v)
-372 83 for v in evens(7):
-373 85 y = 2.0
-374 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
-377 87 random.seed(7)
-378 88 first = random.random()
-380 89 second = random.random()
-382 90 print(first < 1.0, second < 1.0, first != second)
-384 91 items: list[Item] = []
-386 92 for i in range(LIMIT):
-389 93 if i % 4 == 1:
-390 94 continue
-392 95 items.append(Item(i, float(i) * SCALE))
-394 96 if len(items) > 6:
-395 97 break
-398 98 s = 0.0
-399 99 for it in items:
-401 100 s += it.weight
-404 101 print("items", len(items), s, items[-1])
+295 73 a = make(3)
+299 74 b = make(4, tag=9)
+302 75 c = make(5, weight=0.25)
+305 76 print(a, b, c)
+317 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
+330 78 print(length(chain(5)), length(None))
+341 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
+345 80 print("minmax", lo, hi)
+348 81 for x in [-7, -1, 0, 1, 7]:
+355 82 print(x // 2, x % 3, -x // 3, x % -4)
+362 83 for v in evens(7):
+368 84 print("even", v)
+374 83 for v in evens(7):
+375 85 y = 2.0
+376 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
+379 87 random.seed(7)
+380 88 first = random.random()
+382 89 second = random.random()
+384 90 print(first < 1.0, second < 1.0, first != second)
+386 91 items: list[Item] = []
+388 92 for i in range(LIMIT):
+391 93 if i % 4 == 1:
+392 94 continue
+394 95 items.append(Item(i, float(i) * SCALE))
+396 96 if len(items) > 6:
+397 97 break
+400 98 s = 0.0
+401 99 for it in items:
+403 100 s += it.weight
+406 101 print("items", len(items), s, items[-1])
 414 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
 416 103 print("flag", flag, not flag)
 f 288 418 72 main

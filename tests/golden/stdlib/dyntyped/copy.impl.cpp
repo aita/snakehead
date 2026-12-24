@@ -199,25 +199,26 @@ snakehead::Any copy(snakehead::Any x)
         snakehead::shadow::root<3>(snk_roots_, rv);
     }
     // L96: return _reconstruct(x, None, *rv)
-    snakehead::Any snk_u_1 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::copy::_reconstruct>, snakehead::fn<snakehead::Any(snakehead::Any,
-                                                                                                                                                   snakehead::Any,
-                                                                                                                                                   snakehead::Any,
-                                                                                                                                                   snakehead::Any,
-                                                                                                                                                   snakehead::Any,
-                                                                                                                                                   snakehead::Any,
-                                                                                                                                                   snakehead::Any)>>(::snk::copy::_reconstruct, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}, {"memo", 0, false}, {"func", 0, false}, {"args", 0, false}, {"state", 0, true}, {"listiter", 0, true}, {"dictiter", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"_reconstruct", ps, 7}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], a[1], a[2], a[3], (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[4]), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[5]), (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[6])); });
-    snakehead::shadow::root<10>(snk_roots_, snk_u_1);
-    snakehead::Any tmp_15 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*001",
+    snakehead::Any tmp_15 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::copy::_reconstruct>, snakehead::fn<snakehead::Any(snakehead::Any,
+                                                                                                                                                  snakehead::Any,
+                                                                                                                                                  snakehead::Any,
+                                                                                                                                                  snakehead::Any,
+                                                                                                                                                  snakehead::Any,
+                                                                                                                                                  snakehead::Any,
+                                                                                                                                                  snakehead::Any)>>(::snk::copy::_reconstruct, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}, {"memo", 0, false}, {"func", 0, false}, {"args", 0, false}, {"state", 0, true}, {"listiter", 0, true}, {"dictiter", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"_reconstruct", ps, 7}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[4]); const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[5]); const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[6]); if (snakehead::raised()) return snakehead::Any(); return f(a[0], a[1], a[2], a[3], a4_, a5_, a6_); });
+    snakehead::shadow::root<10>(snk_roots_, tmp_15);
+    SNK_CHECK(96);
+    snakehead::Any tmp_16 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*001",
                                                  {x, snakehead::Any(), rv});
-    snakehead::shadow::root<11>(snk_roots_, tmp_15);
+    snakehead::shadow::root<11>(snk_roots_, tmp_16);
     SNK_CHECK(96);
-    snakehead::Any tmp_16 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*", {});
-    snakehead::shadow::root<12>(snk_roots_, tmp_16);
+    snakehead::Any tmp_17 = snakehead::dyn::eval(snakehead::dyn::Op(49), "kwargs*", {});
+    snakehead::shadow::root<12>(snk_roots_, tmp_17);
     SNK_CHECK(96);
-    snakehead::Any tmp_17 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*",
-                                                 {snk_u_1, tmp_15, tmp_16});
+    snakehead::Any tmp_18 = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*",
+                                                 {tmp_15, tmp_16, tmp_17});
     SNK_CHECK(96);
-    return tmp_17;
+    return tmp_18;
 }
 
 }  // namespace snk::copy
@@ -749,28 +750,29 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
                                     } else {
                                         snakehead::shadow::root<6>(snk_roots_, rv);
                                         // L156: y = _reconstruct(x, memo, *rv)
-                                        snakehead::Any snk_u_1 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::copy::_reconstruct>, snakehead::fn<snakehead::Any(snakehead::Any,
-                                                                                                                                                                                       snakehead::Any,
-                                                                                                                                                                                       snakehead::Any,
-                                                                                                                                                                                       snakehead::Any,
-                                                                                                                                                                                       snakehead::Any,
-                                                                                                                                                                                       snakehead::Any,
-                                                                                                                                                                                       snakehead::Any)>>(::snk::copy::_reconstruct, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}, {"memo", 0, false}, {"func", 0, false}, {"args", 0, false}, {"state", 0, true}, {"listiter", 0, true}, {"dictiter", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"_reconstruct", ps, 7}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], a[1], a[2], a[3], (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[4]), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[5]), (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[6])); });
-                                        snakehead::shadow::root<26>(snk_roots_, snk_u_1);
-                                        snakehead::shadow::safe_point();
-                                        snakehead::Any tmp_25 = snakehead::dyn::eval(snakehead::dyn::Op(49),
-                                                                                     "list*001",
-                                                                                     {x, memo, rv});
-                                        snakehead::shadow::root<27>(snk_roots_, tmp_25);
+                                        snakehead::Any tmp_25 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::copy::_reconstruct>, snakehead::fn<snakehead::Any(snakehead::Any,
+                                                                                                                                                                                      snakehead::Any,
+                                                                                                                                                                                      snakehead::Any,
+                                                                                                                                                                                      snakehead::Any,
+                                                                                                                                                                                      snakehead::Any,
+                                                                                                                                                                                      snakehead::Any,
+                                                                                                                                                                                      snakehead::Any)>>(::snk::copy::_reconstruct, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}, {"memo", 0, false}, {"func", 0, false}, {"args", 0, false}, {"state", 0, true}, {"listiter", 0, true}, {"dictiter", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"_reconstruct", ps, 7}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[4]); const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[5]); const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[6]); if (snakehead::raised()) return snakehead::Any(); return f(a[0], a[1], a[2], a[3], a4_, a5_, a6_); });
+                                        snakehead::shadow::root<26>(snk_roots_, tmp_25);
                                         SNK_CHECK(156);
                                         snakehead::shadow::safe_point();
                                         snakehead::Any tmp_26 = snakehead::dyn::eval(snakehead::dyn::Op(49),
+                                                                                     "list*001",
+                                                                                     {x, memo, rv});
+                                        snakehead::shadow::root<27>(snk_roots_, tmp_26);
+                                        SNK_CHECK(156);
+                                        snakehead::shadow::safe_point();
+                                        snakehead::Any tmp_27 = snakehead::dyn::eval(snakehead::dyn::Op(49),
                                                                                      "kwargs*", {});
-                                        snakehead::shadow::root<28>(snk_roots_, tmp_26);
+                                        snakehead::shadow::root<28>(snk_roots_, tmp_27);
                                         SNK_CHECK(156);
                                         snakehead::shadow::safe_point();
                                         snakehead::shadow::root<4>(snk_roots_,
-                                                                   y = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*", {snk_u_1, tmp_25, tmp_26}));
+                                                                   y = snakehead::dyn::eval(snakehead::dyn::Op(37), "/*", {tmp_25, tmp_26, tmp_27}));
                                         snakehead::shadow::unroot<26>(snk_roots_);
                                         snakehead::shadow::unroot<27>(snk_roots_);
                                         snakehead::shadow::unroot<28>(snk_roots_);
@@ -796,10 +798,10 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
     // L159: if y is not x:
     //           memo[d] = y
     //           _keep_alive(x, memo) # Make sure x lives at least as long as d
-    bool tmp_27 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(22), "", {y, x}));
+    bool tmp_28 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(22), "", {y, x}));
     SNK_CHECK(159);
     snakehead::shadow::safe_point();
-    if (tmp_27) {
+    if (tmp_28) {
         snakehead::dyn::eval(snakehead::dyn::Op(39), "", {memo, d, y});
         SNK_CHECK(160);
         snakehead::shadow::safe_point();

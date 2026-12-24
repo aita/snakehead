@@ -508,7 +508,10 @@ void dataclass_repr()
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::safe_point();
     a->nxt = a;
-    snakehead::print(a->str_());
+    // L129: print(a)
+    snakehead::str _str_1 = a->str_();
+    SNK_CHECK(129);
+    snakehead::print(_str_1);
     SNK_CHECK(129);
     snakehead::shadow::safe_point();
     N* b = snakehead::init_rooted(snakehead::make<N>(), 2, nullptr, snakehead::list<N*>(), nullptr);
@@ -549,7 +552,10 @@ void dataclass_repr()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::print(d->str_());
+            // L141: print(d)
+            snakehead::str _str_2 = d->str_();
+            SNK_CHECK(141);
+            snakehead::print(_str_2);
             SNK_CHECK(141);
             snakehead::shadow::safe_point();
         },
@@ -564,16 +570,22 @@ void dataclass_repr()
     Boom* boom_2 = snakehead::init(snakehead::make<Boom>(), 1);
     SNK_CHECK(144);
     d->boom = boom_2;
-    snakehead::print(d->str_());
+    // L145: print(d)
+    snakehead::str _str_3 = d->str_();
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(145);
+    snakehead::print(_str_3);
     SNK_CHECK(145);
     snakehead::shadow::safe_point();
     Spelled* sp = snakehead::init_rooted(snakehead::make<Spelled>(), 1, 2, nullptr);
     snakehead::shadow::root<5>(snk_roots_, sp);
     snakehead::shadow::safe_point();
     sp->other = sp;
-    snakehead::print(sp->str_());
+    // L148: print(sp)
+    snakehead::str _str_4 = sp->str_();
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(148);
+    snakehead::print(_str_4);
     SNK_CHECK(148);
     snakehead::shadow::safe_point();
 }

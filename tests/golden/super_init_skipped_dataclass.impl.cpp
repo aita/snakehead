@@ -149,12 +149,16 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, p);
     snakehead::shadow::safe_point();
     // L35: print(p, p == Pair(3, "c"), names(p))
-    bool snk_h_print_arg1_35_4 = p->eq_(snakehead::init_rooted(pair_obj.make(), 3, "c"));
+    // L35: print(p, p == Pair(3, "c"), names(p))
+    bool eq_1 = p->eq_(snakehead::init_rooted(pair_obj.make(), 3, "c"));
+    SNK_CHECK(35);
     snakehead::shadow::safe_point();
+    bool snk_h_print_arg1_35_4 = eq_1;
     snakehead::list<snakehead::str> snk_h_print_arg2_35_4 = ::snk::super_init_skipped_dataclass::names(p);
     SNK_CHECK(35);
     snakehead::str snk_h_print_text0_35_4 = p->str_();
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(35);
     snakehead::print(snk_h_print_text0_35_4, snk_h_print_arg1_35_4, snk_h_print_arg2_35_4);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
@@ -166,11 +170,15 @@ void main()
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     // L38: print(a, a == b, names(a))
-    bool snk_h_print_arg1_38_4 = a->eq_(b);
+    // L38: print(a, a == b, names(a))
+    bool eq_2 = a->eq_(b);
     snakehead::shadow::root<4>(snk_roots_, b);
+    SNK_CHECK(38);
+    bool snk_h_print_arg1_38_4 = eq_2;
     snakehead::list<snakehead::str> snk_h_print_arg2_38_4 = ::snk::super_init_skipped_dataclass::names(a);
     SNK_CHECK(38);
     snakehead::str snk_h_print_text0_38_4 = a->str_();
+    SNK_CHECK(38);
     snakehead::print(snk_h_print_text0_38_4, snk_h_print_arg1_38_4, snk_h_print_arg2_38_4);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
@@ -190,13 +198,17 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::set_field(c, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
     // L43: print(c, c == a, names(c))
-    bool snk_h_print_arg1_43_4 = c->eq_(a);
+    // L43: print(c, c == a, names(c))
+    bool eq_3 = c->eq_(a);
     snakehead::shadow::root<3>(snk_roots_, a);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(43);
+    bool snk_h_print_arg1_43_4 = eq_3;
     snakehead::list<snakehead::str> snk_h_print_arg2_43_4 = ::snk::super_init_skipped_dataclass::names(c);
     SNK_CHECK(43);
     snakehead::str snk_h_print_text0_43_4 = c->str_();
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(43);
     snakehead::print(snk_h_print_text0_43_4, snk_h_print_arg1_43_4, snk_h_print_arg2_43_4);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();

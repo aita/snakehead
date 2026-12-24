@@ -119,6 +119,7 @@ snakehead::str A::go(Color c, V* v)
     snakehead::shadow::safe_point();
     snakehead::str _format_1 = v->format_("");
     snakehead::shadow::root<8>(snk_roots_, _format_1);
+    SNK_CHECK(44);
     snakehead::str tmp_7 = snakehead::str(repr_text(v));
     snakehead::shadow::root<9>(snk_roots_, tmp_7);
     snakehead::shadow::root<0>(snk_roots_, v);

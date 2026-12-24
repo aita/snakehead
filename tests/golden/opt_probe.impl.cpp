@@ -405,8 +405,11 @@ void main()
             SNK_CHECK(97);
         }
     }
-    snakehead::print(tally->str_());
+    // L98: print(tally)
+    snakehead::str _str_1 = tally->str_();
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(98);
+    snakehead::print(_str_1);
     SNK_CHECK(98);
     snakehead::shadow::safe_point();
     ::snk::opt_probe::paired(snakehead::list<snakehead::str>{"a", "b", "a", "a", "b"});

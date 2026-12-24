@@ -86,6 +86,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, total_1);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::str("ab") * 0 == "",
                      snakehead::len(snakehead::list<snakehead::Int>{1} * 0));

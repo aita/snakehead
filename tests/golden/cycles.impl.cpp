@@ -301,11 +301,13 @@ void main()
     snakehead::print(walk_1, walk_2, walk_3);
     snakehead::shadow::root<6>(snk_roots_, walk_1);
     snakehead::shadow::root<8>(snk_roots_, walk_2);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     // L67: print(caller(4))
     snakehead::Int caller_1 = ::snk::cycles::caller(4);
     SNK_CHECK(67);
     snakehead::print(caller_1);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{1, 8, -1};
@@ -325,15 +327,20 @@ void main()
                     SNK_CHECK(70);
                     snakehead::print(ping_1, countdown_1);
                     snakehead::shadow::root<12>(snk_roots_, ping_1);
+                    SNK_CHECK(70);
                 },
-                snakehead::quiet(snakehead::except<Other>([&](Other*) {
+                snakehead::except<Other>([&](Other*) {
+                    SNK_FRAME(void);
                     snakehead::print("other", n);
                     snakehead::shadow::root<11>(snk_roots_, n);
-                })),
-                snakehead::quiet(snakehead::except<::snk::walker::Bad>([&](::snk::walker::Bad*) {
+                    SNK_CHECK(72);
+                }),
+                snakehead::except<::snk::walker::Bad>([&](::snk::walker::Bad*) {
+                    SNK_FRAME(void);
                     snakehead::print("bad", n);
                     snakehead::shadow::root<11>(snk_roots_, n);
-                })));
+                    SNK_CHECK(74);
+                }));
             SNK_PASS
         }
     }
@@ -346,6 +353,7 @@ void main()
     SNK_CHECK(76);
     snakehead::print(down_1, c->calls);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     // L77: print(Chain(4).length())
     Chain* chain_1 = snakehead::init_rooted(chain_obj.make(), 4);
@@ -356,6 +364,7 @@ void main()
     snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(77);
     snakehead::print(length_1);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
 }
 

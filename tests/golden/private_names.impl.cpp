@@ -225,8 +225,7 @@ void run()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Q>, snakehead::stack<Q>, snakehead::stack<Under_>,
               snakehead::stack<Under_>, snakehead::stack<D>, Q*, snakehead::Int, snakehead::Int, Q*,
-              snakehead::Int, snakehead::Int, snakehead::str, Under_*, snakehead::Int, Under_*, D*,
-              snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::str, Under_*, snakehead::Int, Under_*, D*);
     snakehead::stack<Q> q_obj;
     snakehead::shadow::root<0>(snk_roots_, q_obj);
     snakehead::stack<Q> q_obj_1;
@@ -302,11 +301,11 @@ void run()
     snakehead::shadow::safe_point();
     // L66: print(d.total(), d)
     snakehead::Int total_1 = d->total();
-    snakehead::shadow::root<16>(snk_roots_, total_1);
     SNK_CHECK(66);
-    snakehead::print(total_1, d->str_());
-    snakehead::shadow::root<16>(snk_roots_, total_1);
+    snakehead::str _str_1 = d->str_();
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(66);
+    snakehead::print(total_1, _str_1);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
     snakehead::print(q->snk_u_ZuQ_Zupriv, true);

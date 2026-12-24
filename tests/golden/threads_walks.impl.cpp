@@ -159,7 +159,6 @@ bool Key::eq_(Key* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "threads_walks.py", 81};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
@@ -278,7 +277,7 @@ bool of_values::snk_h_step(Node*& out)
     case 0:
         n_seq_1 = snakehead::load(b->d).values();
         snakehead::shadow::safe_point();
-        n_it_1 = snakehead::raising<snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Value>>(n_seq_1).begin();
+        n_it_1 = n_seq_1.begin();
         snakehead::shadow::safe_point();
         while (n_it_1 != n_seq_1.end()) {
             snakehead::shadow::safe_point();
@@ -372,7 +371,7 @@ bool of_items::snk_h_step(Node*& out)
     case 0:
         snk_h_item40_8_seq_1 = snakehead::load(b->d).items();
         snakehead::shadow::safe_point();
-        snk_h_item40_8_it_1 = snakehead::raising<snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Item>>(snk_h_item40_8_seq_1).begin();
+        snk_h_item40_8_it_1 = snk_h_item40_8_seq_1.begin();
         snakehead::shadow::safe_point();
         while (snk_h_item40_8_it_1 != snk_h_item40_8_seq_1.end()) {
             snakehead::shadow::safe_point();
@@ -637,7 +636,9 @@ void shorten()
             //          xs[i] = Key(1000 + i, xs)
             //          xs.append(Key(2000 + i, xs))
             //          xs.pop()
-            std::int64_t i_stop_1 = snakehead::floordiv64(snakehead::len(xs).value(), 2);
+            snakehead::Int tmp_1 = snakehead::len(xs);
+            SNK_CHECK(94);
+            std::int64_t i_stop_1 = snakehead::floordiv64(tmp_1.value(), 2);
             for (std::int64_t i = 0; i < i_stop_1; ) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(94);
@@ -654,6 +655,7 @@ void shorten()
                                                  xs);
                     SNK_CHECK(96);
                     xs.append(key_2);
+                    SNK_CHECK(96);
                     xs.pop();
                     SNK_CHECK(97);
                 }
@@ -671,8 +673,7 @@ snakehead::Int compare()
     SNK_ENTER();
     snakehead::Int found = 0;
     SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::threading::Thread*, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<Key*>,
-              Key*, Key*, Key*);
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<Key*>);
     snakehead::shadow::root<0>(snk_roots_, found);
     ::snk::threading::Thread* t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                          ::snk::threading::_call0<bool>(::snk::threads_walks::shorten, false),
@@ -729,39 +730,36 @@ snakehead::Int compare()
                     Key* key_1 = snakehead::init(snakehead::make<Key>(), snakehead::small(i), xs);
                     SNK_CHECK(107);
                     xs.append(key_1);
+                    SNK_CHECK(107);
                 }
             }
             Key* wanted = snakehead::init(snakehead::make<Key>(), 199, xs);
-            snakehead::shadow::root<7>(snk_roots_, wanted);
             SNK_CHECK(108);
-            if (snakehead::py_contains(xs, wanted)) {
-                snakehead::shadow::root<7>(snk_roots_, wanted);
-                snakehead::shadow::root<6>(snk_roots_, xs);
+            // L109: if wanted in xs:
+            //           found += 1
+            bool tmp_1 = snakehead::py_contains(xs, wanted);
+            snakehead::shadow::root<6>(snk_roots_, xs);
+            SNK_CHECK(109);
+            if (tmp_1) {
                 snakehead::shadow::root<0>(snk_roots_,
                                            found = snakehead::own::add<1>(found, snakehead::Int(1)));
-            } else {
-                snakehead::shadow::root<7>(snk_roots_, wanted);
-                snakehead::shadow::root<6>(snk_roots_, xs);
             }
-            snakehead::shadow::unroot<7>(snk_roots_);
             // L111: found += xs.count(Key(198, xs))
             Key* key_2 = snakehead::init(snakehead::make<Key>(), 198, xs);
-            snakehead::shadow::root<8>(snk_roots_, key_2);
             SNK_CHECK(111);
-            snakehead::shadow::root<0>(snk_roots_,
-                                       found = snakehead::own::add<1>(found, snakehead::py_count(xs, key_2)));
-            snakehead::shadow::root<8>(snk_roots_, key_2);
+            snakehead::Int tmp_2 = snakehead::py_count(xs, key_2);
             snakehead::shadow::root<6>(snk_roots_, xs);
-            snakehead::shadow::unroot<8>(snk_roots_);
+            SNK_CHECK(111);
+            snakehead::shadow::root<0>(snk_roots_, found = snakehead::own::add<1>(found, tmp_2));
             // L112: if xs.index(Key(197, xs)) == 197:
             //           found += 1
             Key* key_3 = snakehead::init(snakehead::make<Key>(), 197, xs);
             SNK_CHECK(112);
-            snakehead::Int tmp_1 = snakehead::py_index(xs, key_3);
+            snakehead::Int tmp_3 = snakehead::py_index(xs, key_3);
             snakehead::shadow::root<6>(snk_roots_, xs);
             snakehead::shadow::unroot<6>(snk_roots_);
             SNK_CHECK(112);
-            if (tmp_1 == 197) {
+            if (tmp_3 == 197) {
                 snakehead::shadow::root<0>(snk_roots_,
                                            found = snakehead::own::add<1>(found, snakehead::Int(1)));
             }
@@ -787,39 +785,37 @@ snakehead::Int compare()
                                                      xs);
                         SNK_CHECK(107);
                         xs.append(key_4);
+                        SNK_CHECK(107);
                     }
                 }
                 Key* wanted = snakehead::init(snakehead::make<Key>(), 199, xs);
-                snakehead::shadow::root<7>(snk_roots_, wanted);
                 SNK_CHECK(108);
-                if (snakehead::py_contains(xs, wanted)) {
-                    snakehead::shadow::root<7>(snk_roots_, wanted);
-                    snakehead::shadow::root<6>(snk_roots_, xs);
+                // L109: if wanted in xs:
+                //           found += 1
+                bool tmp_4 = snakehead::py_contains(xs, wanted);
+                snakehead::shadow::root<6>(snk_roots_, xs);
+                SNK_CHECK(109);
+                if (tmp_4) {
                     snakehead::shadow::root<0>(snk_roots_,
                                                found = snakehead::own::add<1>(found, snakehead::Int(1)));
-                } else {
-                    snakehead::shadow::root<7>(snk_roots_, wanted);
-                    snakehead::shadow::root<6>(snk_roots_, xs);
                 }
-                snakehead::shadow::unroot<7>(snk_roots_);
                 // L111: found += xs.count(Key(198, xs))
                 Key* key_5 = snakehead::init(snakehead::make<Key>(), 198, xs);
-                snakehead::shadow::root<9>(snk_roots_, key_5);
+                SNK_CHECK(111);
+                snakehead::Int tmp_5 = snakehead::py_count(xs, key_5);
+                snakehead::shadow::root<6>(snk_roots_, xs);
                 SNK_CHECK(111);
                 snakehead::shadow::root<0>(snk_roots_,
-                                           found = snakehead::own::add<1>(found, snakehead::py_count(xs, key_5)));
-                snakehead::shadow::root<9>(snk_roots_, key_5);
-                snakehead::shadow::root<6>(snk_roots_, xs);
-                snakehead::shadow::unroot<9>(snk_roots_);
+                                           found = snakehead::own::add<1>(found, tmp_5));
                 // L112: if xs.index(Key(197, xs)) == 197:
                 //           found += 1
                 Key* key_6 = snakehead::init(snakehead::make<Key>(), 197, xs);
                 SNK_CHECK(112);
-                snakehead::Int tmp_2 = snakehead::py_index(xs, key_6);
+                snakehead::Int tmp_6 = snakehead::py_index(xs, key_6);
                 snakehead::shadow::root<6>(snk_roots_, xs);
                 snakehead::shadow::unroot<6>(snk_roots_);
                 SNK_CHECK(112);
-                if (tmp_2 == 197) {
+                if (tmp_6 == 197) {
                     snakehead::shadow::root<0>(snk_roots_,
                                                found = snakehead::own::add<1>(found, snakehead::Int(1)));
                 }
@@ -862,6 +858,7 @@ void main()
     SNK_CHECK(125);
     snakehead::print(snakehead::len(bad), bad.slice(0, 3));
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(126);
     snakehead::shadow::safe_point();
     // L127: print(compare() == 3 * ROUNDS)
     snakehead::Int compare_1 = ::snk::threads_walks::compare();

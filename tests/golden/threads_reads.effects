@@ -52,15 +52,15 @@ Thread.is_alive: noraise; noalloc
 _call1: noraise; may allocate: line 495 makes a function value, which allocates
 _call2: noraise; may allocate: line 501 makes a function value, which allocates
 $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
-run (line 495): may raise ZeroDivisionError, IndexError, ValueError, KeyError, MemoryError, OverflowError, AssertionError, RuntimeError; may allocate: line 496 calls a function value, which may do anything
+run (line 495): may raise ZeroDivisionError, IndexError, ValueError, KeyError, OverflowError, MemoryError, AssertionError, RuntimeError; may allocate: line 496 calls a function value, which may do anything
 run (line 501): may raise ZeroDivisionError, OverflowError, ValueError; may allocate: line 502 calls a function value, which may do anything
 [threads_reads.py]
 Node.__init__: noraise; may allocate: line 10 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
 Lists.__init__: noraise; may allocate: line 15 allocates a list
 Random.__init__: noraise; noalloc
 Random.below: may raise ZeroDivisionError; may allocate: line 34 makes an int that has no range (`self.s` is a field of plain int), which may be a big int, which allocates
-one: may raise ZeroDivisionError, IndexError, ValueError, KeyError, MemoryError; may allocate: line 40 calls Random.below, which makes an int that has no range (`self.s` is a field of plain int), which may be a big int, which allocates (line 34)
-write: may raise ZeroDivisionError, IndexError, ValueError, KeyError, MemoryError, OverflowError, AssertionError, RuntimeError; may allocate: line 82 allocates a list
+one: may raise ZeroDivisionError, IndexError, ValueError, KeyError, OverflowError, MemoryError; may allocate: line 40 calls Random.below, which makes an int that has no range (`self.s` is a field of plain int), which may be a big int, which allocates (line 34)
+write: may raise ZeroDivisionError, IndexError, ValueError, KeyError, OverflowError, MemoryError, AssertionError, RuntimeError; may allocate: line 82 allocates a list
 read: may raise ZeroDivisionError, OverflowError, ValueError; may allocate: line 113 makes an int that has no range (`reads` has no range), which may be a big int, which allocates
 main: may raise RuntimeError, OverflowError, ValueError, IndexError, KeyError, MemoryError, ZeroDivisionError, AssertionError; may allocate: line 152 allocates a list
 $init: noraise; may allocate: line 1 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

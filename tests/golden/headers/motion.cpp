@@ -128,11 +128,14 @@ SNK_SMALL void Lap::init_(snakehead::Int laps)
     static constexpr snakehead::Function fn_{"__init__", "motion.py", 50};
     SNK_FRAME(void);
     SNK_ENTER();
+    // L51: super().__init__(100.0 * laps)
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(laps, value_1), 51);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(laps));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, laps);
     snakehead::host_call_allocating([](const auto& o, auto... a) { return o->init(a...); }, this,
-                                    100.0 * snakehead::to_float(laps));
+                                    100.0 * value_1);
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     this->laps = snakehead::stored<snakehead::Int>(this, laps);
@@ -218,7 +221,6 @@ SNK_SMALL Matrix* Matrix::operator*(double k)
 {
     static constexpr snakehead::Function fn_{"__mul__", "motion.py", 100};
     SNK_FRAME(Matrix*);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L101: return Matrix(self.a * k, self.d * k)
@@ -308,6 +310,7 @@ double garbage(snakehead::Int n)
             SNK_SAFEPOINT(15);
             snakehead::str snk_h_item_of_comp_15_21 = snakehead::to_str(snk_h_v_i_15_21_big_1);
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_15_21_big_1);
+            SNK_CHECK(15);
             snakehead::shadow::root<0>(snk_roots_, snk_h_len_of_comp_15_21 += 1);
         }
         snakehead::shadow::safe_point();
@@ -325,7 +328,9 @@ double garbage(snakehead::Int n)
             }
         }
     }
-    return snakehead::to_float(snk_h_len_of_comp_15_21);
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(snk_h_len_of_comp_15_21, value_1), 15);
+    return value_1;
 }
 
 // L18: def made(x: float) -> Vec:
@@ -443,6 +448,7 @@ void tracks()
     snakehead::shadow::root<8>(snk_roots_, text_2);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
 }
 
@@ -478,6 +484,7 @@ void heading()
     SNK_CHECK(69);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, ::snk::motion::union_text_(cap_1));
+    SNK_CHECK(69);
     snakehead::shadow::safe_point();
     // L70: body.goal = made(2.0) + Vec(1.0, 0.0)
     vectors::Vec* made_1 = ::snk::motion::made(2.0);
@@ -596,6 +603,7 @@ void heading()
             snakehead::shadow::root<12>(snk_roots_, text_1);
             snakehead::shadow::unroot<13>(snk_roots_);
             snakehead::shadow::unroot<12>(snk_roots_);
+            SNK_CHECK(85);
         }
     }
     snakehead::host_call([](const auto& o, auto... a) { return o->set_cap(a...); }, body,
@@ -720,6 +728,7 @@ void mixed()
     snakehead::shadow::root<10>(snk_roots_, text_3);
     snakehead::shadow::root<16>(snk_roots_, text_4);
     snakehead::shadow::root<19>(snk_roots_, text_5);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
     // L111: print(text(made(1.0) * Matrix(garbage(3), 1.0)), text(10.0 - v * m))
     vectors::Vec* made_1 = ::snk::motion::made(1.0);
@@ -772,6 +781,7 @@ void mixed()
     snakehead::print(text_6, text_7);
     snakehead::shadow::root<23>(snk_roots_, text_6);
     snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(111);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<3>(snk_roots_, v = m->snk_u_ZuZurmul_Zu(v));
     SNK_CHECK(112);
@@ -787,6 +797,7 @@ void mixed()
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(114);
     snakehead::print(text_8);
+    SNK_CHECK(114);
     snakehead::shadow::safe_point();
     // L115: print(text(Probe("q") * m))
     Probe* probe_1 = snakehead::init(snakehead::make<Probe>(), "q");
@@ -797,6 +808,7 @@ void mixed()
     snakehead::str text_9 = ::snk::motion::text(_rmul_8);
     SNK_CHECK(115);
     snakehead::print(text_9);
+    SNK_CHECK(115);
     snakehead::shadow::safe_point();
 }
 
@@ -893,6 +905,7 @@ void arithmetic()
     snakehead::shadow::root<11>(snk_roots_, text_3);
     snakehead::shadow::root<13>(snk_roots_, text_4);
     snakehead::shadow::root<15>(snk_roots_, text_5);
+    SNK_CHECK(121);
     snakehead::shadow::safe_point();
     // L122: print(text(pos), text(stick))
     snakehead::str text_6 = ::snk::motion::text(pos);
@@ -904,6 +917,7 @@ void arithmetic()
     snakehead::print(text_6, text_7);
     snakehead::shadow::root<16>(snk_roots_, text_6);
     snakehead::shadow::root<17>(snk_roots_, text_7);
+    SNK_CHECK(122);
     snakehead::shadow::safe_point();
     // L123: a, b, c = Vec(1.0, 1.0), Vec(2.0, 3.0), 3.0
     vectors::Vec* vec_3 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
@@ -973,6 +987,7 @@ void arithmetic()
         snakehead::shadow::unroot<26>(snk_roots_);
         SNK_CHECK(126);
         snakehead::print("longer", text_8);
+        SNK_CHECK(126);
         snakehead::shadow::safe_point();
     }
     // L127: print(longer(a + b * c, made(1.0) + b * c), text(made(1.0) + made(2.0) * garbage(3) - -made(3.0)))
@@ -1054,6 +1069,7 @@ void arithmetic()
     SNK_CHECK(127);
     snakehead::print(longer_2, text_9);
     snakehead::shadow::root<43>(snk_roots_, text_9);
+    SNK_CHECK(127);
     snakehead::shadow::safe_point();
     // L128: print([text(a + b * float(k)) for k in range(4) if (a + b * float(k)).x > 1.0])
     snakehead::list<snakehead::str> snk_h_comp_128_10;
@@ -1098,6 +1114,7 @@ void arithmetic()
     }
     snakehead::print(snk_h_comp_128_10);
     snakehead::shadow::root<44>(snk_roots_, snk_h_comp_128_10);
+    SNK_CHECK(128);
     snakehead::shadow::safe_point();
     // L129: print(sum([(made(float(k)) + b * c).x for k in range(5)], 0.0), max([(k * a - b).y for k in [1.0, 5.0]]))
     double snk_h_sum_of_comp_129_14 = 0.0;
@@ -1265,6 +1282,7 @@ void arithmetic()
     snakehead::shadow::unroot<53>(snk_roots_);
     SNK_CHECK(135);
     snakehead::print(text_11);
+    SNK_CHECK(135);
     snakehead::shadow::safe_point();
 }
 
@@ -1312,6 +1330,7 @@ void in_place()
     snakehead::print(text_1, text_2);
     snakehead::shadow::root<3>(snk_roots_, text_1);
     snakehead::shadow::root<4>(snk_roots_, text_2);
+    SNK_CHECK(144);
     snakehead::shadow::safe_point();
     Ship* ship = snakehead::init_rooted(ship_obj.make());
     snakehead::shadow::root<5>(snk_roots_, ship);
@@ -1345,6 +1364,7 @@ void in_place()
     snakehead::print(text_3, text_4);
     snakehead::shadow::root<7>(snk_roots_, text_3);
     snakehead::shadow::root<8>(snk_roots_, text_4);
+    SNK_CHECK(149);
     snakehead::shadow::safe_point();
     vectors::Body* body = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Body>(a...); },
                                                           snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }), 0.0, 0.0));
@@ -1403,6 +1423,7 @@ void in_place()
     snakehead::print(text_5, sets_1);
     snakehead::shadow::root<14>(snk_roots_, sets_1);
     snakehead::shadow::root<13>(snk_roots_, text_5);
+    SNK_CHECK(154);
     snakehead::shadow::safe_point();
     // L155: path = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
     vectors::Vec* vec_1 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
@@ -1462,6 +1483,7 @@ void in_place()
     snakehead::print(snk_h_comp_158_10);
     snakehead::shadow::root<20>(snk_roots_, snk_h_comp_158_10);
     snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(158);
     snakehead::shadow::safe_point();
 }
 
@@ -1559,6 +1581,7 @@ void equality()
     snakehead::print(snk_u_8, snk_u_9, text_1, text_2, p->name);
     snakehead::shadow::root<7>(snk_roots_, text_1);
     snakehead::shadow::root<9>(snk_roots_, text_2);
+    SNK_CHECK(168);
     snakehead::shadow::safe_point();
     vectors::Body* body = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Body>(a...); },
                                                           a);
@@ -1628,6 +1651,7 @@ void equality()
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_10, snk_u_11);
     snakehead::shadow::root<17>(snk_roots_, snk_u_11);
+    SNK_CHECK(173);
     snakehead::shadow::safe_point();
     vectors::Vec* maybe = snakehead::len("a") == 1 ? a : nullptr;
     snakehead::shadow::root<18>(snk_roots_, maybe);
@@ -1722,6 +1746,7 @@ void numbers()
     snakehead::shadow::root<6>(snk_roots_, snk_u);
     snakehead::shadow::root<8>(snk_roots_, snk_u_1);
     snakehead::shadow::root<10>(snk_roots_, snk_u_2);
+    SNK_CHECK(179);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -1741,10 +1766,13 @@ void numbers()
             snakehead::shadow::safe_point();
             snakehead::print(_add_2->col);
             snakehead::shadow::unroot<12>(snk_roots_);
+            SNK_CHECK(181);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("ValueError:", snakehead::exception_str(e));
+            SNK_CHECK(183);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1756,21 +1784,23 @@ void unpacking()
     static constexpr snakehead::Function fn_{"unpacking", "motion.py", 186};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), vectors::Vec*, snakehead::Int, vectors::Body*, vectors::Vec*,
-              vectors::Vec*, snakehead::Int, vectors::Vec*, snakehead::Int, vectors::Vec*,
-              vectors::Vec*, snakehead::shadow::ErasedWide, vectors::Vec*, vectors::Vec*,
-              snakehead::Int, snakehead::list<double>, vectors::Vec*, vectors::Vec*,
+    SNK_ROOTS(depth_.context(), vectors::Vec*, snakehead::Int, snakehead::str, vectors::Body*,
+              vectors::Vec*, vectors::Vec*, snakehead::Int, snakehead::str, vectors::Vec*,
+              snakehead::Int, snakehead::str, vectors::Vec*, vectors::Vec*,
               snakehead::shadow::ErasedWide, vectors::Vec*, vectors::Vec*, snakehead::Int,
-              vectors::Row*, vectors::Row*, snakehead::Int, vectors::Cell*, vectors::Cell*,
-              vectors::Cell*, vectors::Cell*, vectors::Cell*, vectors::Cell*, vectors::Row*,
-              snakehead::list<vectors::Cell*>, vectors::Row*, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<vectors::Cell*>,
-              vectors::Cell*, snakehead::list<vectors::Cell*>, snakehead::Int, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int, vectors::Row*, snakehead::Int,
-              vectors::Cell*, vectors::Cell*, snakehead::Int, snakehead::list<double>,
-              vectors::Vec*, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int, snakehead::Int, vectors::Vec*, vectors::Vec*, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
+              snakehead::str, snakehead::list<double>, vectors::Vec*, vectors::Vec*,
+              snakehead::shadow::ErasedWide, vectors::Vec*, vectors::Vec*, snakehead::Int,
+              snakehead::str, vectors::Row*, vectors::Row*, snakehead::Int, snakehead::str,
+              vectors::Cell*, vectors::Cell*, vectors::Cell*, vectors::Cell*, vectors::Cell*,
+              vectors::Cell*, vectors::Row*, snakehead::list<vectors::Cell*>, vectors::Row*,
+              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
+              snakehead::list<vectors::Cell*>, vectors::Cell*, snakehead::list<vectors::Cell*>,
+              snakehead::Int, snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int,
+              vectors::Row*, snakehead::Int, snakehead::str, vectors::Cell*, vectors::Cell*,
+              snakehead::Int, snakehead::list<double>, vectors::Vec*, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
+              vectors::Vec*, vectors::Vec*, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
     vectors::Vec* snk_h_container187_11 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
                                                                           1.5, 2.5);
     snakehead::shadow::root<0>(snk_roots_, snk_h_container187_11);
@@ -1783,8 +1813,13 @@ void unpacking()
     snakehead::shadow::safe_point();
     if (snk_h_index187_11 < 2) {
         // L187: x, y = Vec(1.5, 2.5)
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snk_h_index187_11, ")"))),
-                  187);
+        snakehead::str value_1 = snakehead::format("not enough values to unpack (expected 2, got ",
+                                                   snk_h_index187_11, ")");
+        snakehead::shadow::root<2>(snk_roots_, value_1);
+        snakehead::shadow::root<1>(snk_roots_, snk_h_index187_11);
+        SNK_CHECK(187);
+        snakehead::shadow::safe_point();
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 187);
     }
     if (snk_h_index187_11 > 2) {
         // L187: x, y = Vec(1.5, 2.5)
@@ -1807,32 +1842,37 @@ void unpacking()
     snakehead::shadow::safe_point();
     vectors::Body* body = snakehead::host_call_allocating([](auto... a) { return snakehead::make<vectors::Body>(a...); },
                                                           snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }), 3.0, 4.0));
-    snakehead::shadow::root<2>(snk_roots_, body);
+    snakehead::shadow::root<3>(snk_roots_, body);
     SNK_CHECK(189);
     snakehead::shadow::safe_point();
     // L190: bx, by = body.pos * 2.0
     vectors::Vec* pos_1 = snakehead::host_call([](const auto& o, auto... a) { return o->pos(a...); },
                                                body);
-    snakehead::shadow::root<3>(snk_roots_, pos_1);
-    snakehead::shadow::root<2>(snk_roots_, body);
+    snakehead::shadow::root<4>(snk_roots_, pos_1);
+    snakehead::shadow::root<3>(snk_roots_, body);
     SNK_CHECK(190);
     snakehead::shadow::safe_point();
     vectors::Vec* snk_h_container190_13 = snakehead::host_call_allocating([](vectors::Vec* o, auto... a) { return o->mul(a...); },
                                                                           pos_1, 2.0);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_container190_13);
-    snakehead::shadow::root<3>(snk_roots_, pos_1);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_container190_13);
+    snakehead::shadow::root<4>(snk_roots_, pos_1);
     SNK_CHECK(190);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_index190_13 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
                                                             snk_h_container190_13);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_index190_13);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_container190_13);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_index190_13);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_container190_13);
     SNK_CHECK(190);
     snakehead::shadow::safe_point();
     if (snk_h_index190_13 < 2) {
         // L190: bx, by = body.pos * 2.0
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snk_h_index190_13, ")"))),
-                  190);
+        snakehead::str value_2 = snakehead::format("not enough values to unpack (expected 2, got ",
+                                                   snk_h_index190_13, ")");
+        snakehead::shadow::root<7>(snk_roots_, value_2);
+        snakehead::shadow::root<6>(snk_roots_, snk_h_index190_13);
+        SNK_CHECK(190);
+        snakehead::shadow::safe_point();
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_2)), 190);
     }
     if (snk_h_index190_13 > 2) {
         // L190: bx, by = body.pos * 2.0
@@ -1841,12 +1881,12 @@ void unpacking()
     }
     double snk_h_unpacked190_4_0 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->at(a...); },
                                                         snk_h_container190_13, 0);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_container190_13);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_container190_13);
     SNK_CHECK(190);
     snakehead::shadow::safe_point();
     double snk_h_unpacked190_8_1 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->at(a...); },
                                                         snk_h_container190_13, 1);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_container190_13);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_container190_13);
     SNK_CHECK(190);
     snakehead::shadow::safe_point();
     double bx = snk_h_unpacked190_4_0;
@@ -1855,18 +1895,23 @@ void unpacking()
     snakehead::shadow::safe_point();
     vectors::Vec* snk_h_container192_11 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
                                                                           y, x);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_container192_11);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_container192_11);
     snakehead::shadow::safe_point();
     snakehead::Int snk_h_index192_11 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
                                                             snk_h_container192_11);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_index192_11);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_container192_11);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_index192_11);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_container192_11);
     SNK_CHECK(192);
     snakehead::shadow::safe_point();
     if (snk_h_index192_11 < 2) {
         // L192: x, y = Vec(y, x)
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snk_h_index192_11, ")"))),
-                  192);
+        snakehead::str value_3 = snakehead::format("not enough values to unpack (expected 2, got ",
+                                                   snk_h_index192_11, ")");
+        snakehead::shadow::root<10>(snk_roots_, value_3);
+        snakehead::shadow::root<9>(snk_roots_, snk_h_index192_11);
+        SNK_CHECK(192);
+        snakehead::shadow::safe_point();
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_3)), 192);
     }
     if (snk_h_index192_11 > 2) {
         // L192: x, y = Vec(y, x)
@@ -1875,12 +1920,12 @@ void unpacking()
     }
     double snk_h_unpacked192_4_0 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->at(a...); },
                                                         snk_h_container192_11, 0);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_container192_11);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_container192_11);
     SNK_CHECK(192);
     snakehead::shadow::safe_point();
     double snk_h_unpacked192_7_1 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->at(a...); },
                                                         snk_h_container192_11, 1);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_container192_11);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_container192_11);
     SNK_CHECK(192);
     snakehead::shadow::safe_point();
     x = snk_h_unpacked192_4_0;
@@ -1891,29 +1936,34 @@ void unpacking()
     //           print(px * py, end=" ")
     vectors::Vec* vec_1 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
                                                           1.0, 2.0);
-    snakehead::shadow::root<8>(snk_roots_, vec_1);
+    snakehead::shadow::root<11>(snk_roots_, vec_1);
     snakehead::shadow::safe_point();
     vectors::Vec* vec_2 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
                                                           3.0, 4.0);
-    snakehead::shadow::root<9>(snk_roots_, vec_2);
+    snakehead::shadow::root<12>(snk_roots_, vec_2);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_7 = snakehead::list<vectors::Vec*>{vec_1, vec_2};
-        snakehead::shadow::root<10>(snk_roots_, snk_held_7);
+        snakehead::shadow::root<13>(snk_roots_, snk_held_7);
         for (vectors::Vec* snk_h_item194_8 : snk_held_7) {
-            snakehead::shadow::root<11>(snk_roots_, snk_h_item194_8);
+            snakehead::shadow::root<14>(snk_roots_, snk_h_item194_8);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(194);
             vectors::Vec* snk_h_container194_8 = snk_h_item194_8;
-            snakehead::shadow::root<12>(snk_roots_, snk_h_container194_8);
+            snakehead::shadow::root<15>(snk_roots_, snk_h_container194_8);
             snakehead::Int snk_h_index194_8 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
                                                                    snk_h_container194_8);
-            snakehead::shadow::root<13>(snk_roots_, snk_h_index194_8);
-            snakehead::shadow::root<12>(snk_roots_, snk_h_container194_8);
+            snakehead::shadow::root<16>(snk_roots_, snk_h_index194_8);
+            snakehead::shadow::root<15>(snk_roots_, snk_h_container194_8);
             SNK_CHECK(194);
             if (snk_h_index194_8 < 2) {
                 // L194: for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snk_h_index194_8, ")"))),
+                snakehead::str value_4 = snakehead::format("not enough values to unpack (expected 2, got ",
+                                                           snk_h_index194_8, ")");
+                snakehead::shadow::root<17>(snk_roots_, value_4);
+                snakehead::shadow::root<16>(snk_roots_, snk_h_index194_8);
+                SNK_CHECK(194);
+                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_4)),
                           194);
             }
             if (snk_h_index194_8 > 2) {
@@ -1923,12 +1973,12 @@ void unpacking()
             }
             double snk_h_unpacked194_8_0 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->at(a...); },
                                                                 snk_h_container194_8, 0);
-            snakehead::shadow::root<12>(snk_roots_, snk_h_container194_8);
+            snakehead::shadow::root<15>(snk_roots_, snk_h_container194_8);
             SNK_CHECK(194);
             double snk_h_unpacked194_12_1 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->at(a...); },
                                                                  snk_h_container194_8, 1);
-            snakehead::shadow::root<12>(snk_roots_, snk_h_container194_8);
-            snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::root<15>(snk_roots_, snk_h_container194_8);
+            snakehead::shadow::unroot<15>(snk_roots_);
             SNK_CHECK(194);
             double px = snk_h_unpacked194_8_0;
             double py = snk_h_unpacked194_12_1;
@@ -1937,33 +1987,38 @@ void unpacking()
     }
     // L196: print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
     snakehead::list<double> snk_h_comp_196_10;
-    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_196_10);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_196_10);
     // L196: [py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
     vectors::Vec* vec_3 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
                                                           1.0, 2.0);
-    snakehead::shadow::root<15>(snk_roots_, vec_3);
+    snakehead::shadow::root<19>(snk_roots_, vec_3);
     snakehead::shadow::safe_point();
     vectors::Vec* vec_4 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
                                                           3.0, 4.0);
-    snakehead::shadow::root<16>(snk_roots_, vec_4);
+    snakehead::shadow::root<20>(snk_roots_, vec_4);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_8 = snakehead::list<vectors::Vec*>{vec_3, vec_4};
-        snakehead::shadow::root<17>(snk_roots_, snk_held_8);
+        snakehead::shadow::root<21>(snk_roots_, snk_held_8);
         for (vectors::Vec* snk_h_item196_18_196_10 : snk_held_8) {
-            snakehead::shadow::root<18>(snk_roots_, snk_h_item196_18_196_10);
+            snakehead::shadow::root<22>(snk_roots_, snk_h_item196_18_196_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(196);
             vectors::Vec* snk_h_container196_18_196_10 = snk_h_item196_18_196_10;
-            snakehead::shadow::root<19>(snk_roots_, snk_h_container196_18_196_10);
+            snakehead::shadow::root<23>(snk_roots_, snk_h_container196_18_196_10);
             snakehead::Int snk_h_index196_18_196_10 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
                                                                            snk_h_container196_18_196_10);
-            snakehead::shadow::root<20>(snk_roots_, snk_h_index196_18_196_10);
-            snakehead::shadow::root<19>(snk_roots_, snk_h_container196_18_196_10);
+            snakehead::shadow::root<24>(snk_roots_, snk_h_index196_18_196_10);
+            snakehead::shadow::root<23>(snk_roots_, snk_h_container196_18_196_10);
             SNK_CHECK(196);
             if (snk_h_index196_18_196_10 < 2) {
                 // L196: [py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
-                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 2, got ", snk_h_index196_18_196_10, ")"))),
+                snakehead::str value_5 = snakehead::format("not enough values to unpack (expected 2, got ",
+                                                           snk_h_index196_18_196_10, ")");
+                snakehead::shadow::root<25>(snk_roots_, value_5);
+                snakehead::shadow::root<24>(snk_roots_, snk_h_index196_18_196_10);
+                SNK_CHECK(196);
+                SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_5)),
                           196);
             }
             if (snk_h_index196_18_196_10 > 2) {
@@ -1974,13 +2029,13 @@ void unpacking()
             double snk_h_unpacked196_18_0_196_10 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->at(a...); },
                                                                         snk_h_container196_18_196_10,
                                                                         0);
-            snakehead::shadow::root<19>(snk_roots_, snk_h_container196_18_196_10);
+            snakehead::shadow::root<23>(snk_roots_, snk_h_container196_18_196_10);
             SNK_CHECK(196);
             double snk_h_unpacked196_21_1_196_10 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->at(a...); },
                                                                         snk_h_container196_18_196_10,
                                                                         1);
-            snakehead::shadow::root<19>(snk_roots_, snk_h_container196_18_196_10);
-            snakehead::shadow::unroot<19>(snk_roots_);
+            snakehead::shadow::root<23>(snk_roots_, snk_h_container196_18_196_10);
+            snakehead::shadow::unroot<23>(snk_roots_);
             SNK_CHECK(196);
             double snk_h_v_ZuZu196_10 = snk_h_unpacked196_18_0_196_10;
             double snk_h_v_py_196_10 = snk_h_unpacked196_21_1_196_10;
@@ -1988,22 +2043,27 @@ void unpacking()
         }
     }
     snakehead::print(snk_h_comp_196_10);
-    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_196_10);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_196_10);
     snakehead::shadow::safe_point();
     vectors::Row* row = snakehead::make<vectors::Row>();
-    snakehead::shadow::root<21>(snk_roots_, row);
+    snakehead::shadow::root<26>(snk_roots_, row);
     vectors::Row* snk_h_container198_14 = row;
-    snakehead::shadow::root<22>(snk_roots_, snk_h_container198_14);
+    snakehead::shadow::root<27>(snk_roots_, snk_h_container198_14);
     snakehead::Int snk_h_index198_14 = snakehead::host_call([](vectors::Row* o, auto... a) { return o->len(a...); },
                                                             snk_h_container198_14);
-    snakehead::shadow::root<23>(snk_roots_, snk_h_index198_14);
-    snakehead::shadow::root<22>(snk_roots_, snk_h_container198_14);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_index198_14);
+    snakehead::shadow::root<27>(snk_roots_, snk_h_container198_14);
     SNK_CHECK(198);
     snakehead::shadow::safe_point();
     if (snk_h_index198_14 < 3) {
         // L198: a, b, c = row
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 3, got ", snk_h_index198_14, ")"))),
-                  198);
+        snakehead::str value_6 = snakehead::format("not enough values to unpack (expected 3, got ",
+                                                   snk_h_index198_14, ")");
+        snakehead::shadow::root<29>(snk_roots_, value_6);
+        snakehead::shadow::root<28>(snk_roots_, snk_h_index198_14);
+        SNK_CHECK(198);
+        snakehead::shadow::safe_point();
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_6)), 198);
     }
     if (snk_h_index198_14 > 3) {
         // L198: a, b, c = row
@@ -2013,71 +2073,72 @@ void unpacking()
     vectors::Cell* snk_h_unpacked198_4_0 = snakehead::host_call_allocating([](vectors::Row* o, auto... a) { return o->at(a...); },
                                                                            snk_h_container198_14,
                                                                            0);
-    snakehead::shadow::root<24>(snk_roots_, snk_h_unpacked198_4_0);
-    snakehead::shadow::root<22>(snk_roots_, snk_h_container198_14);
+    snakehead::shadow::root<30>(snk_roots_, snk_h_unpacked198_4_0);
+    snakehead::shadow::root<27>(snk_roots_, snk_h_container198_14);
     SNK_CHECK(198);
     snakehead::shadow::safe_point();
     vectors::Cell* snk_h_unpacked198_7_1 = snakehead::host_call_allocating([](vectors::Row* o, auto... a) { return o->at(a...); },
                                                                            snk_h_container198_14,
                                                                            1);
-    snakehead::shadow::root<25>(snk_roots_, snk_h_unpacked198_7_1);
-    snakehead::shadow::root<22>(snk_roots_, snk_h_container198_14);
+    snakehead::shadow::root<31>(snk_roots_, snk_h_unpacked198_7_1);
+    snakehead::shadow::root<27>(snk_roots_, snk_h_container198_14);
     SNK_CHECK(198);
     snakehead::shadow::safe_point();
     vectors::Cell* snk_h_unpacked198_10_2 = snakehead::host_call_allocating([](vectors::Row* o, auto... a) { return o->at(a...); },
                                                                             snk_h_container198_14,
                                                                             2);
-    snakehead::shadow::root<26>(snk_roots_, snk_h_unpacked198_10_2);
-    snakehead::shadow::root<22>(snk_roots_, snk_h_container198_14);
+    snakehead::shadow::root<32>(snk_roots_, snk_h_unpacked198_10_2);
+    snakehead::shadow::root<27>(snk_roots_, snk_h_container198_14);
     SNK_CHECK(198);
     snakehead::shadow::safe_point();
     vectors::Cell* a = snk_h_unpacked198_4_0;
-    snakehead::shadow::root<27>(snk_roots_, a);
+    snakehead::shadow::root<33>(snk_roots_, a);
     vectors::Cell* b = snk_h_unpacked198_7_1;
-    snakehead::shadow::root<28>(snk_roots_, b);
+    snakehead::shadow::root<34>(snk_roots_, b);
     vectors::Cell* c = snk_h_unpacked198_10_2;
-    snakehead::shadow::root<29>(snk_roots_, c);
+    snakehead::shadow::root<35>(snk_roots_, c);
     snakehead::print(a->row, b->row, c->row);
+    SNK_CHECK(199);
     snakehead::shadow::safe_point();
     vectors::Row* snk_h_unpacked200_4 = row;
-    snakehead::shadow::root<30>(snk_roots_, snk_h_unpacked200_4);
+    snakehead::shadow::root<36>(snk_roots_, snk_h_unpacked200_4);
     // L200: first, *rest = row
     snakehead::list<vectors::Cell*> snk_h_comp_200_19;
-    snakehead::shadow::root<31>(snk_roots_, snk_h_comp_200_19);
+    snakehead::shadow::root<37>(snk_roots_, snk_h_comp_200_19);
     vectors::Row* snk_h_container200_19_200_19 = snk_h_unpacked200_4;
-    snakehead::shadow::root<32>(snk_roots_, snk_h_container200_19_200_19);
+    snakehead::shadow::root<38>(snk_roots_, snk_h_container200_19_200_19);
     // L200: row
     snakehead::Int snk_h_index200_19_200_19_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<33>(snk_roots_, snk_h_index200_19_200_19_from_1);
+    snakehead::shadow::root<39>(snk_roots_, snk_h_index200_19_200_19_from_1);
     snakehead::Int snk_h_index200_19_200_19_to_1 = snakehead::int_constant<std::int64_t{9223372036854775807}>();
-    snakehead::shadow::root<34>(snk_roots_, snk_h_index200_19_200_19_to_1);
+    snakehead::shadow::root<40>(snk_roots_, snk_h_index200_19_200_19_to_1);
     std::int64_t snk_h_index200_19_200_19_a_1 = 0;
     std::int64_t snk_h_index200_19_200_19_b_1 = 0;
     bool snk_h_index200_19_200_19_cut_1 = false;
     snakehead::range_bounds(snk_h_index200_19_200_19_from_1, snk_h_index200_19_200_19_to_1, 1,
                             snk_h_index200_19_200_19_a_1, snk_h_index200_19_200_19_b_1, nullptr,
                             &snk_h_index200_19_200_19_cut_1);
-    snakehead::shadow::root<33>(snk_roots_, snk_h_index200_19_200_19_from_1);
-    snakehead::shadow::root<34>(snk_roots_, snk_h_index200_19_200_19_to_1);
+    snakehead::shadow::root<39>(snk_roots_, snk_h_index200_19_200_19_from_1);
+    snakehead::shadow::root<40>(snk_roots_, snk_h_index200_19_200_19_to_1);
     if (snk_h_index200_19_200_19_cut_1) {
         snakehead::RangeLoop<true> snk_h_index200_19_200_19_range_1 = snakehead::RangeLoop<true>(snk_h_index200_19_200_19_from_1,
                                                                                                  snk_h_index200_19_200_19_to_1,
                                                                                                  1);
-        snakehead::shadow::root<35>(snk_roots_, snk_h_index200_19_200_19_range_1);
-        snakehead::shadow::root<33>(snk_roots_, snk_h_index200_19_200_19_from_1);
-        snakehead::shadow::root<34>(snk_roots_, snk_h_index200_19_200_19_to_1);
+        snakehead::shadow::root<41>(snk_roots_, snk_h_index200_19_200_19_range_1);
+        snakehead::shadow::root<39>(snk_roots_, snk_h_index200_19_200_19_from_1);
+        snakehead::shadow::root<40>(snk_roots_, snk_h_index200_19_200_19_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int snk_h_index200_19_200_19_big_1;
-        snakehead::shadow::root<36>(snk_roots_, snk_h_index200_19_200_19_big_1);
+        snakehead::shadow::root<42>(snk_roots_, snk_h_index200_19_200_19_big_1);
         for (; snk_h_index200_19_200_19_range_1.next(snk_h_index200_19_200_19_big_1); ) {
-            snakehead::shadow::root<36>(snk_roots_, snk_h_index200_19_200_19_big_1);
-            snakehead::shadow::root<35>(snk_roots_, snk_h_index200_19_200_19_range_1);
+            snakehead::shadow::root<42>(snk_roots_, snk_h_index200_19_200_19_big_1);
+            snakehead::shadow::root<41>(snk_roots_, snk_h_index200_19_200_19_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(200);
             // L200: row
             std::int64_t _len_1 = snakehead::host_call([](vectors::Row* o, auto... a) { return o->len(a...); },
                                                        snk_h_container200_19_200_19);
-            snakehead::shadow::root<32>(snk_roots_, snk_h_container200_19_200_19);
+            snakehead::shadow::root<38>(snk_roots_, snk_h_container200_19_200_19);
             SNK_CHECK(200);
             if (!(snk_h_index200_19_200_19_big_1 < _len_1)) {
                 break;
@@ -2085,8 +2146,8 @@ void unpacking()
             vectors::Cell* snk_h_elt_200_19 = snakehead::host_call_allocating([](vectors::Row* o, auto... a) { return o->at(a...); },
                                                                               snk_h_container200_19_200_19,
                                                                               snakehead::host_int(snk_h_index200_19_200_19_big_1));
-            snakehead::shadow::root<32>(snk_roots_, snk_h_container200_19_200_19);
-            snakehead::shadow::root<36>(snk_roots_, snk_h_index200_19_200_19_big_1);
+            snakehead::shadow::root<38>(snk_roots_, snk_h_container200_19_200_19);
+            snakehead::shadow::root<42>(snk_roots_, snk_h_index200_19_200_19_big_1);
             SNK_CHECK(200);
             snk_h_comp_200_19.append(snk_h_elt_200_19);
         }
@@ -2098,7 +2159,7 @@ void unpacking()
             // L200: row
             std::int64_t _len_2 = snakehead::host_call([](vectors::Row* o, auto... a) { return o->len(a...); },
                                                        snk_h_container200_19_200_19);
-            snakehead::shadow::root<32>(snk_roots_, snk_h_container200_19_200_19);
+            snakehead::shadow::root<38>(snk_roots_, snk_h_container200_19_200_19);
             SNK_CHECK(200);
             if (!(snk_h_index200_19_200_19 < _len_2)) {
                 break;
@@ -2106,58 +2167,64 @@ void unpacking()
             vectors::Cell* snk_h_elt_200_19 = snakehead::host_call_allocating([](vectors::Row* o, auto... a) { return o->at(a...); },
                                                                               snk_h_container200_19_200_19,
                                                                               snk_h_index200_19_200_19);
-            snakehead::shadow::root<32>(snk_roots_, snk_h_container200_19_200_19);
+            snakehead::shadow::root<38>(snk_roots_, snk_h_container200_19_200_19);
             SNK_CHECK(200);
             snk_h_comp_200_19.append(snk_h_elt_200_19);
         }
     }
     snakehead::list<vectors::Cell*> snk_h_items200_4 = snk_h_comp_200_19;
-    snakehead::shadow::root<37>(snk_roots_, snk_h_items200_4);
+    snakehead::shadow::root<43>(snk_roots_, snk_h_items200_4);
     if (snakehead::len(snk_h_items200_4) < 1) {
         // L200: first, *rest = row
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected at least 1, got ", snakehead::len(snk_h_items200_4), ")"))),
                   200);
     }
     vectors::Cell* first = snk_h_items200_4.unchecked(0);
-    snakehead::shadow::root<38>(snk_roots_, first);
+    snakehead::shadow::root<44>(snk_roots_, first);
     snakehead::list<vectors::Cell*> rest = snk_h_items200_4.slice(1,
                                                                   snakehead::int_constant<std::int64_t{9223372036854775807}>());
-    snakehead::shadow::root<39>(snk_roots_, rest);
+    snakehead::shadow::root<45>(snk_roots_, rest);
     snakehead::shadow::safe_point();
     // L201: print(first.col, len(rest))
     snakehead::Int snk_u = first->col;
-    snakehead::shadow::root<40>(snk_roots_, snk_u);
+    snakehead::shadow::root<46>(snk_roots_, snk_u);
     snakehead::Int snk_u_1 = snakehead::len(rest);
-    snakehead::shadow::root<41>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<47>(snk_roots_, snk_u_1);
     snakehead::print(snk_u, snk_u_1);
-    snakehead::shadow::root<40>(snk_roots_, snk_u);
-    snakehead::shadow::root<41>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<46>(snk_roots_, snk_u);
+    snakehead::shadow::root<47>(snk_roots_, snk_u_1);
+    SNK_CHECK(201);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_9 = snakehead::list<snakehead::Int>{2, 5};
-        snakehead::shadow::root<42>(snk_roots_, snk_held_9);
+        snakehead::shadow::root<48>(snk_roots_, snk_held_9);
         for (snakehead::Int n : snk_held_9) {
-            snakehead::shadow::root<43>(snk_roots_, n);
+            snakehead::shadow::root<49>(snk_roots_, n);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(202);
             snakehead::host_call([](const auto& o, auto... a) { return o->resize(a...); }, row,
                                  snakehead::host_int(n));
-            snakehead::shadow::root<43>(snk_roots_, n);
-            snakehead::shadow::root<21>(snk_roots_, row);
+            snakehead::shadow::root<49>(snk_roots_, n);
+            snakehead::shadow::root<26>(snk_roots_, row);
             SNK_CHECK(203);
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
                     vectors::Row* snk_h_container205_22 = row;
-                    snakehead::shadow::root<44>(snk_roots_, snk_h_container205_22);
+                    snakehead::shadow::root<50>(snk_roots_, snk_h_container205_22);
                     snakehead::Int snk_h_index205_22 = snakehead::host_call([](vectors::Row* o, auto... a) { return o->len(a...); },
                                                                             snk_h_container205_22);
-                    snakehead::shadow::root<45>(snk_roots_, snk_h_index205_22);
-                    snakehead::shadow::root<44>(snk_roots_, snk_h_container205_22);
+                    snakehead::shadow::root<51>(snk_roots_, snk_h_index205_22);
+                    snakehead::shadow::root<50>(snk_roots_, snk_h_container205_22);
                     SNK_CHECK(205);
                     if (snk_h_index205_22 < 3) {
                         // L205: a, b, c = row
-                        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected 3, got ", snk_h_index205_22, ")"))),
+                        snakehead::str value_7 = snakehead::format("not enough values to unpack (expected 3, got ",
+                                                                   snk_h_index205_22, ")");
+                        snakehead::shadow::root<52>(snk_roots_, value_7);
+                        snakehead::shadow::root<51>(snk_roots_, snk_h_index205_22);
+                        SNK_CHECK(205);
+                        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_7)),
                                   205);
                     }
                     if (snk_h_index205_22 > 3) {
@@ -2168,74 +2235,76 @@ void unpacking()
                     vectors::Cell* snk_h_unpacked205_12_0 = snakehead::host_call_allocating([](vectors::Row* o, auto... a) { return o->at(a...); },
                                                                                             snk_h_container205_22,
                                                                                             0);
-                    snakehead::shadow::root<46>(snk_roots_, snk_h_unpacked205_12_0);
-                    snakehead::shadow::root<44>(snk_roots_, snk_h_container205_22);
+                    snakehead::shadow::root<53>(snk_roots_, snk_h_unpacked205_12_0);
+                    snakehead::shadow::root<50>(snk_roots_, snk_h_container205_22);
                     SNK_CHECK(205);
                     vectors::Cell* snk_h_unpacked205_15_1 = snakehead::host_call_allocating([](vectors::Row* o, auto... a) { return o->at(a...); },
                                                                                             snk_h_container205_22,
                                                                                             1);
-                    snakehead::shadow::root<47>(snk_roots_, snk_h_unpacked205_15_1);
-                    snakehead::shadow::root<44>(snk_roots_, snk_h_container205_22);
+                    snakehead::shadow::root<54>(snk_roots_, snk_h_unpacked205_15_1);
+                    snakehead::shadow::root<50>(snk_roots_, snk_h_container205_22);
                     SNK_CHECK(205);
                     vectors::Cell* snk_h_unpacked205_18_2 = snakehead::host_call_allocating([](vectors::Row* o, auto... a) { return o->at(a...); },
                                                                                             snk_h_container205_22,
                                                                                             2);
-                    snakehead::shadow::root<44>(snk_roots_, snk_h_container205_22);
-                    snakehead::shadow::unroot<44>(snk_roots_);
+                    snakehead::shadow::root<50>(snk_roots_, snk_h_container205_22);
+                    snakehead::shadow::unroot<50>(snk_roots_);
                     SNK_CHECK(205);
-                    snakehead::shadow::root<27>(snk_roots_, a = snk_h_unpacked205_12_0);
-                    snakehead::shadow::unroot<46>(snk_roots_);
-                    snakehead::shadow::root<28>(snk_roots_, b = snk_h_unpacked205_15_1);
-                    snakehead::shadow::unroot<47>(snk_roots_);
-                    snakehead::shadow::root<29>(snk_roots_, c = snk_h_unpacked205_18_2);
+                    snakehead::shadow::root<33>(snk_roots_, a = snk_h_unpacked205_12_0);
+                    snakehead::shadow::unroot<53>(snk_roots_);
+                    snakehead::shadow::root<34>(snk_roots_, b = snk_h_unpacked205_15_1);
+                    snakehead::shadow::unroot<54>(snk_roots_);
+                    snakehead::shadow::root<35>(snk_roots_, c = snk_h_unpacked205_18_2);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+                    SNK_FRAME(void);
                     snakehead::print("ValueError:", snakehead::exception_str(e));
+                    SNK_CHECK(207);
                 }));
             SNK_PASS
         }
     }
     // L208: print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
     snakehead::Int snk_u_2 = c->row;
-    snakehead::shadow::root<48>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<55>(snk_roots_, snk_u_2);
     snakehead::list<double> snk_h_comp_208_22;
-    snakehead::shadow::root<49>(snk_roots_, snk_h_comp_208_22);
+    snakehead::shadow::root<56>(snk_roots_, snk_h_comp_208_22);
     vectors::Vec* snk_h_container208_22_208_22 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
                                                                                  5.0, 6.0);
-    snakehead::shadow::root<50>(snk_roots_, snk_h_container208_22_208_22);
+    snakehead::shadow::root<57>(snk_roots_, snk_h_container208_22_208_22);
     snakehead::shadow::safe_point();
     // L208: Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
     snakehead::Int snk_h_index208_22_208_22_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<51>(snk_roots_, snk_h_index208_22_208_22_from_1);
+    snakehead::shadow::root<58>(snk_roots_, snk_h_index208_22_208_22_from_1);
     snakehead::Int snk_h_index208_22_208_22_to_1 = snakehead::int_constant<std::int64_t{9223372036854775807}>();
-    snakehead::shadow::root<52>(snk_roots_, snk_h_index208_22_208_22_to_1);
+    snakehead::shadow::root<59>(snk_roots_, snk_h_index208_22_208_22_to_1);
     std::int64_t snk_h_index208_22_208_22_a_1 = 0;
     std::int64_t snk_h_index208_22_208_22_b_1 = 0;
     bool snk_h_index208_22_208_22_cut_1 = false;
     snakehead::range_bounds(snk_h_index208_22_208_22_from_1, snk_h_index208_22_208_22_to_1, 1,
                             snk_h_index208_22_208_22_a_1, snk_h_index208_22_208_22_b_1, nullptr,
                             &snk_h_index208_22_208_22_cut_1);
-    snakehead::shadow::root<51>(snk_roots_, snk_h_index208_22_208_22_from_1);
-    snakehead::shadow::root<52>(snk_roots_, snk_h_index208_22_208_22_to_1);
+    snakehead::shadow::root<58>(snk_roots_, snk_h_index208_22_208_22_from_1);
+    snakehead::shadow::root<59>(snk_roots_, snk_h_index208_22_208_22_to_1);
     if (snk_h_index208_22_208_22_cut_1) {
         snakehead::RangeLoop<true> snk_h_index208_22_208_22_range_1 = snakehead::RangeLoop<true>(snk_h_index208_22_208_22_from_1,
                                                                                                  snk_h_index208_22_208_22_to_1,
                                                                                                  1);
-        snakehead::shadow::root<53>(snk_roots_, snk_h_index208_22_208_22_range_1);
-        snakehead::shadow::root<51>(snk_roots_, snk_h_index208_22_208_22_from_1);
-        snakehead::shadow::root<52>(snk_roots_, snk_h_index208_22_208_22_to_1);
+        snakehead::shadow::root<60>(snk_roots_, snk_h_index208_22_208_22_range_1);
+        snakehead::shadow::root<58>(snk_roots_, snk_h_index208_22_208_22_from_1);
+        snakehead::shadow::root<59>(snk_roots_, snk_h_index208_22_208_22_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int snk_h_index208_22_208_22_big_1;
-        snakehead::shadow::root<54>(snk_roots_, snk_h_index208_22_208_22_big_1);
+        snakehead::shadow::root<61>(snk_roots_, snk_h_index208_22_208_22_big_1);
         for (; snk_h_index208_22_208_22_range_1.next(snk_h_index208_22_208_22_big_1); ) {
-            snakehead::shadow::root<54>(snk_roots_, snk_h_index208_22_208_22_big_1);
-            snakehead::shadow::root<53>(snk_roots_, snk_h_index208_22_208_22_range_1);
+            snakehead::shadow::root<61>(snk_roots_, snk_h_index208_22_208_22_big_1);
+            snakehead::shadow::root<60>(snk_roots_, snk_h_index208_22_208_22_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(208);
             // L208: Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
             std::int64_t _len_3 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
                                                        snk_h_container208_22_208_22);
-            snakehead::shadow::root<50>(snk_roots_, snk_h_container208_22_208_22);
+            snakehead::shadow::root<57>(snk_roots_, snk_h_container208_22_208_22);
             SNK_CHECK(208);
             if (!(snk_h_index208_22_208_22_big_1 < _len_3)) {
                 break;
@@ -2243,8 +2312,8 @@ void unpacking()
             double snk_h_elt_208_22 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->at(a...); },
                                                            snk_h_container208_22_208_22,
                                                            snakehead::host_int(snk_h_index208_22_208_22_big_1));
-            snakehead::shadow::root<50>(snk_roots_, snk_h_container208_22_208_22);
-            snakehead::shadow::root<54>(snk_roots_, snk_h_index208_22_208_22_big_1);
+            snakehead::shadow::root<57>(snk_roots_, snk_h_container208_22_208_22);
+            snakehead::shadow::root<61>(snk_roots_, snk_h_index208_22_208_22_big_1);
             SNK_CHECK(208);
             snk_h_comp_208_22.append(snk_h_elt_208_22);
         }
@@ -2256,7 +2325,7 @@ void unpacking()
             // L208: Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
             std::int64_t _len_4 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
                                                        snk_h_container208_22_208_22);
-            snakehead::shadow::root<50>(snk_roots_, snk_h_container208_22_208_22);
+            snakehead::shadow::root<57>(snk_roots_, snk_h_container208_22_208_22);
             SNK_CHECK(208);
             if (!(snk_h_index208_22_208_22 < _len_4)) {
                 break;
@@ -2264,7 +2333,7 @@ void unpacking()
             double snk_h_elt_208_22 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->at(a...); },
                                                            snk_h_container208_22_208_22,
                                                            snk_h_index208_22_208_22);
-            snakehead::shadow::root<50>(snk_roots_, snk_h_container208_22_208_22);
+            snakehead::shadow::root<57>(snk_roots_, snk_h_container208_22_208_22);
             SNK_CHECK(208);
             snk_h_comp_208_22.append(snk_h_elt_208_22);
         }
@@ -2274,49 +2343,49 @@ void unpacking()
     SNK_CHECK(208);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = snakehead::len_result(_len_5);
-    snakehead::shadow::root<55>(snk_roots_, tmp_1);
+    snakehead::shadow::root<62>(snk_roots_, tmp_1);
     SNK_CHECK(208);
     snakehead::shadow::safe_point();
     double snk_h_sought208_50 = 6.0;
     vectors::Vec* snk_h_taken208_50 = snakehead::host_call_allocating(snakehead::host_noraise([](auto... a) { return snakehead::make<vectors::Vec>(a...); }),
                                                                       5.0, 6.0);
-    snakehead::shadow::root<56>(snk_roots_, snk_h_taken208_50);
+    snakehead::shadow::root<63>(snk_roots_, snk_h_taken208_50);
     snakehead::shadow::safe_point();
     bool snk_h_comp_208_50 = false;
     vectors::Vec* snk_h_container208_50_208_50 = snk_h_taken208_50;
-    snakehead::shadow::root<57>(snk_roots_, snk_h_container208_50_208_50);
+    snakehead::shadow::root<64>(snk_roots_, snk_h_container208_50_208_50);
     // L208: 6.0 in Vec(5.0, 6.0))
     snakehead::Int snk_h_index208_50_208_50_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<58>(snk_roots_, snk_h_index208_50_208_50_from_1);
+    snakehead::shadow::root<65>(snk_roots_, snk_h_index208_50_208_50_from_1);
     snakehead::Int snk_h_index208_50_208_50_to_1 = snakehead::int_constant<std::int64_t{9223372036854775807}>();
-    snakehead::shadow::root<59>(snk_roots_, snk_h_index208_50_208_50_to_1);
+    snakehead::shadow::root<66>(snk_roots_, snk_h_index208_50_208_50_to_1);
     std::int64_t snk_h_index208_50_208_50_a_1 = 0;
     std::int64_t snk_h_index208_50_208_50_b_1 = 0;
     bool snk_h_index208_50_208_50_cut_1 = false;
     snakehead::range_bounds(snk_h_index208_50_208_50_from_1, snk_h_index208_50_208_50_to_1, 1,
                             snk_h_index208_50_208_50_a_1, snk_h_index208_50_208_50_b_1, nullptr,
                             &snk_h_index208_50_208_50_cut_1);
-    snakehead::shadow::root<58>(snk_roots_, snk_h_index208_50_208_50_from_1);
-    snakehead::shadow::root<59>(snk_roots_, snk_h_index208_50_208_50_to_1);
+    snakehead::shadow::root<65>(snk_roots_, snk_h_index208_50_208_50_from_1);
+    snakehead::shadow::root<66>(snk_roots_, snk_h_index208_50_208_50_to_1);
     if (snk_h_index208_50_208_50_cut_1) {
         snakehead::RangeLoop<true> snk_h_index208_50_208_50_range_1 = snakehead::RangeLoop<true>(snk_h_index208_50_208_50_from_1,
                                                                                                  snk_h_index208_50_208_50_to_1,
                                                                                                  1);
-        snakehead::shadow::root<60>(snk_roots_, snk_h_index208_50_208_50_range_1);
-        snakehead::shadow::root<58>(snk_roots_, snk_h_index208_50_208_50_from_1);
-        snakehead::shadow::root<59>(snk_roots_, snk_h_index208_50_208_50_to_1);
+        snakehead::shadow::root<67>(snk_roots_, snk_h_index208_50_208_50_range_1);
+        snakehead::shadow::root<65>(snk_roots_, snk_h_index208_50_208_50_from_1);
+        snakehead::shadow::root<66>(snk_roots_, snk_h_index208_50_208_50_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int snk_h_index208_50_208_50_big_1;
-        snakehead::shadow::root<61>(snk_roots_, snk_h_index208_50_208_50_big_1);
+        snakehead::shadow::root<68>(snk_roots_, snk_h_index208_50_208_50_big_1);
         for (; snk_h_index208_50_208_50_range_1.next(snk_h_index208_50_208_50_big_1); ) {
-            snakehead::shadow::root<61>(snk_roots_, snk_h_index208_50_208_50_big_1);
-            snakehead::shadow::root<60>(snk_roots_, snk_h_index208_50_208_50_range_1);
+            snakehead::shadow::root<68>(snk_roots_, snk_h_index208_50_208_50_big_1);
+            snakehead::shadow::root<67>(snk_roots_, snk_h_index208_50_208_50_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(208);
             // L208: 6.0 in Vec(5.0, 6.0))
             std::int64_t _len_6 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
                                                        snk_h_container208_50_208_50);
-            snakehead::shadow::root<57>(snk_roots_, snk_h_container208_50_208_50);
+            snakehead::shadow::root<64>(snk_roots_, snk_h_container208_50_208_50);
             SNK_CHECK(208);
             if (!(snk_h_index208_50_208_50_big_1 < _len_6)) {
                 break;
@@ -2324,8 +2393,8 @@ void unpacking()
             double snk_h_elt_208_50 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->at(a...); },
                                                            snk_h_container208_50_208_50,
                                                            snakehead::host_int(snk_h_index208_50_208_50_big_1));
-            snakehead::shadow::root<57>(snk_roots_, snk_h_container208_50_208_50);
-            snakehead::shadow::root<61>(snk_roots_, snk_h_index208_50_208_50_big_1);
+            snakehead::shadow::root<64>(snk_roots_, snk_h_container208_50_208_50);
+            snakehead::shadow::root<68>(snk_roots_, snk_h_index208_50_208_50_big_1);
             SNK_CHECK(208);
             if (snk_h_elt_208_50 == snk_h_sought208_50) {
                 snk_h_comp_208_50 = true;
@@ -2340,7 +2409,7 @@ void unpacking()
             // L208: 6.0 in Vec(5.0, 6.0))
             std::int64_t _len_7 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
                                                        snk_h_container208_50_208_50);
-            snakehead::shadow::root<57>(snk_roots_, snk_h_container208_50_208_50);
+            snakehead::shadow::root<64>(snk_roots_, snk_h_container208_50_208_50);
             SNK_CHECK(208);
             if (!(snk_h_index208_50_208_50 < _len_7)) {
                 break;
@@ -2348,7 +2417,7 @@ void unpacking()
             double snk_h_elt_208_50 = snakehead::host_call([](vectors::Vec* o, auto... a) { return o->at(a...); },
                                                            snk_h_container208_50_208_50,
                                                            snk_h_index208_50_208_50);
-            snakehead::shadow::root<57>(snk_roots_, snk_h_container208_50_208_50);
+            snakehead::shadow::root<64>(snk_roots_, snk_h_container208_50_208_50);
             SNK_CHECK(208);
             if (snk_h_elt_208_50 == snk_h_sought208_50) {
                 snk_h_comp_208_50 = true;
@@ -2356,34 +2425,35 @@ void unpacking()
             }
         }
     }
-    snakehead::shadow::unroot<27>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
-    snakehead::shadow::unroot<38>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<39>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<32>(snk_roots_);
-    snakehead::shadow::unroot<50>(snk_roots_);
-    snakehead::shadow::unroot<57>(snk_roots_);
-    snakehead::shadow::unroot<37>(snk_roots_);
-    snakehead::shadow::unroot<56>(snk_roots_);
+    snakehead::shadow::unroot<45>(snk_roots_);
     snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::unroot<38>(snk_roots_);
+    snakehead::shadow::unroot<57>(snk_roots_);
+    snakehead::shadow::unroot<64>(snk_roots_);
+    snakehead::shadow::unroot<43>(snk_roots_);
+    snakehead::shadow::unroot<63>(snk_roots_);
+    snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::unroot<36>(snk_roots_);
     snakehead::print(snk_u_2, snk_h_comp_208_22, tmp_1, snk_h_comp_208_50);
-    snakehead::shadow::root<49>(snk_roots_, snk_h_comp_208_22);
-    snakehead::shadow::root<48>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<55>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<49>(snk_roots_);
+    snakehead::shadow::root<56>(snk_roots_, snk_h_comp_208_22);
+    snakehead::shadow::root<55>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<62>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<56>(snk_roots_);
+    SNK_CHECK(208);
     snakehead::shadow::safe_point();
 }
 

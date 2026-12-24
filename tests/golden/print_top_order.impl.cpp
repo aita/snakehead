@@ -191,7 +191,9 @@ void snk_h_top()
     D* snk_h_print_arg0_39_0 = snk_h_part_replaced_result_39_6;
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::str snk_h_print_text0_39_0 = snk_h_print_arg0_39_0->str_();
+    SNK_CHECK(39);
     snakehead::str snk_h_print_text1_39_0 = ::snk::print_top_order::d->str_();
+    SNK_CHECK(39);
     snakehead::print(snk_h_print_text0_39_0, snk_h_print_text1_39_0);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();

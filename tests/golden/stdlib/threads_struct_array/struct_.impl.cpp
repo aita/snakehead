@@ -227,8 +227,10 @@ snakehead::Int _int(snakehead::Int value, snakehead::str code, snakehead::Int si
     }
     if (!(low <= value && value <= high)) {
         // L134: raise error(f"'{code}' format requires {low} <= number <= {high}")
-        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::format("'", code, "' format requires ", low, " <= number <= ", high))),
-                  134);
+        snakehead::str value_4 = snakehead::format("'", code, "' format requires ", low,
+                                                   " <= number <= ", high);
+        SNK_CHECK(134);
+        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_4)), 134);
     }
     return value;
 }
@@ -251,8 +253,10 @@ void _count(snakehead::str function, snakehead::Int expected, snakehead::Int got
     SNK_LIB_FRAME(void);
     if (got != expected) {
         // L146: raise error(f"{function} expected {expected} items for packing (got {got})")
-        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::format(function, " expected ", expected, " items for packing (got ", got, ")"))),
-                  146);
+        snakehead::str value_1 = snakehead::format(function, " expected ", expected,
+                                                   " items for packing (got ", got, ")");
+        SNK_CHECK(146);
+        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_1)), 146);
     }
 }
 
@@ -338,21 +342,29 @@ snakehead::Int _start(snakehead::Int length, snakehead::Int offset, snakehead::I
     if (offset < 0) {
         if (offset + size > 0) {
             // L174: raise error(f"not enough data to unpack {size} bytes at offset {offset}")
-            SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::format("not enough data to unpack ", size, " bytes at offset ", offset))),
-                      174);
+            snakehead::str value_1 = snakehead::format("not enough data to unpack ", size,
+                                                       " bytes at offset ", offset);
+            SNK_CHECK(174);
+            SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_1)), 174);
         }
         if (offset + length < 0) {
             // L176: raise error(f"offset {offset} out of range for {length}-byte buffer")
-            SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::format("offset ", offset, " out of range for ", length, "-byte buffer"))),
-                      176);
+            snakehead::str value_2 = snakehead::format("offset ", offset, " out of range for ",
+                                                       length, "-byte buffer");
+            SNK_CHECK(176);
+            SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_2)), 176);
         }
         offset += length;
     }
     if (length - offset < size) {
         // L179: raise error(f"unpack_from requires a buffer of at least {size + offset} bytes for unpacking "
         //                   f"{size} bytes at offset {offset} (actual buffer size is {length})")
-        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::format("unpack_from requires a buffer of at least ", size + offset, " bytes for unpacking ", size, " bytes at offset ", offset, " (actual buffer size is ", length, ")"))),
-                  179);
+        snakehead::str value_3 = snakehead::format("unpack_from requires a buffer of at least ",
+                                                   size + offset, " bytes for unpacking ", size,
+                                                   " bytes at offset ", offset,
+                                                   " (actual buffer size is ", length, ")");
+        SNK_CHECK(179);
+        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_3)), 179);
     }
     return offset;
 }
@@ -365,21 +377,29 @@ snakehead::Int _into_start(snakehead::Int length, snakehead::Int offset, snakehe
     if (offset < 0) {
         if (offset + size > 0) {
             // L188: raise error(f"no space to pack {size} bytes at offset {offset}")
-            SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::format("no space to pack ", size, " bytes at offset ", offset))),
-                      188);
+            snakehead::str value_1 = snakehead::format("no space to pack ", size,
+                                                       " bytes at offset ", offset);
+            SNK_CHECK(188);
+            SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_1)), 188);
         }
         if (offset + length < 0) {
             // L190: raise error(f"offset {offset} out of range for {length}-byte buffer")
-            SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::format("offset ", offset, " out of range for ", length, "-byte buffer"))),
-                      190);
+            snakehead::str value_2 = snakehead::format("offset ", offset, " out of range for ",
+                                                       length, "-byte buffer");
+            SNK_CHECK(190);
+            SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_2)), 190);
         }
         offset += length;
     }
     if (length - offset < size) {
         // L193: raise error(f"pack_into requires a buffer of at least {size + offset} bytes for packing "
         //                   f"{size} bytes at offset {offset} (actual buffer size is {length})")
-        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(snakehead::format("pack_into requires a buffer of at least ", size + offset, " bytes for packing ", size, " bytes at offset ", offset, " (actual buffer size is ", length, ")"))),
-                  193);
+        snakehead::str value_3 = snakehead::format("pack_into requires a buffer of at least ",
+                                                   size + offset, " bytes for packing ", size,
+                                                   " bytes at offset ", offset,
+                                                   " (actual buffer size is ", length, ")");
+        SNK_CHECK(193);
+        SNK_RAISE(snakehead::exception_with<error>(snakehead::box(value_3)), 193);
     }
     return offset;
 }
@@ -789,7 +809,9 @@ double _as_float(snakehead::Any value)
                 snakehead::Int tmp_4 = snakehead::unbox_int(made, nullptr);
                 snakehead::shadow::root<1>(snk_roots_, made);
                 SNK_CHECK(335);
-                result = snakehead::to_float(tmp_4);
+                double value_1{};
+                SNK_REQUIRE(snakehead::to_float(tmp_4, value_1), 335);
+                result = value_1;
                 returning = true;
                 return;
             } else {
@@ -797,11 +819,11 @@ double _as_float(snakehead::Any value)
             }
             snakehead::shadow::unroot<1>(snk_roots_);
         },
-        snakehead::quiet(snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
+        snakehead::except<snakehead::Exception>([&](snakehead::Exception*) {
             returning = false;
-        })));
+        }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     if (returning)
         return result;
     // L338: raise error("required argument is not a float")

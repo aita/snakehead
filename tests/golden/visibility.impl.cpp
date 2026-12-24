@@ -89,6 +89,7 @@ void main()
     snakehead::Int compute_2 = ::snk::visibility::compute(-1);
     SNK_CHECK(26);
     snakehead::print(compute_1, compute_2);
+    SNK_CHECK(26);
 }
 
 }  // namespace snk::visibility

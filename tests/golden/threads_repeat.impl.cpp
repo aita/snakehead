@@ -59,7 +59,9 @@ void repeat(::snk::threading::Event* start, snakehead::bytearray ba,
     for (std::int64_t _ = 0; _ < 300; _++) {
         snakehead::shadow::safe_point();
         snakehead::shadow::root<1>(snk_roots_, ba *= 1);
+        SNK_CHECK(16);
         snakehead::shadow::root<2>(snk_roots_, xs *= 1);
+        SNK_CHECK(17);
     }
 }
 
@@ -172,6 +174,7 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, snk_u);
     snakehead::shadow::root<1>(snk_roots_, xs);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
 }
 

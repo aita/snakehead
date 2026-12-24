@@ -33,7 +33,6 @@ SNK_SMALL snakehead::str W::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "threads_first_start_repr.py", 30};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     ::snk::threads_first_start_repr::start();
@@ -119,11 +118,17 @@ snakehead::Int work(snakehead::list<W*> ws)
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 200000, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            if (i == 1000 && snakehead::str(repr_text(ws)) != "[W]") {
+            // L39: if i == 1000 and repr(ws) != "[W]":
+            //          bad += 1
+            bool and_1 = i == 1000;
+            if (and_1) {
+                snakehead::str tmp_1 = snakehead::str(repr_text(ws));
                 snakehead::shadow::root<0>(snk_roots_, ws);
+                SNK_CHECK(39);
+                and_1 = tmp_1 != "[W]";
+            }
+            if (and_1) {
                 bad += 1;
-            } else {
-                snakehead::shadow::root<0>(snk_roots_, ws);
             }
             SNK_REQUIRE(xs.put(0, snakehead::small(i)), 41);
             // L42: if xs[0] != i:
@@ -157,6 +162,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(work_1);
     snakehead::shadow::root<1>(snk_roots_, work_1);
+    SNK_CHECK(49);
     SNK_REQUIRE(snakehead::load_global(::snk::threads_first_start_repr::STOP).put(0, true), 50);
     snakehead::shadow::safe_point();
     {

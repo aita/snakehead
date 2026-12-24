@@ -240,8 +240,10 @@ void main()
     snakehead::Int snk_h_print_arg4_89_4 = q->count;
     snakehead::str snk_h_print_text0_89_4 = p->str_();
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(89);
     snakehead::str snk_h_print_text1_89_4 = q->str_();
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(89);
     snakehead::print(snk_h_print_text0_89_4, snk_h_print_text1_89_4, snk_h_print_arg2_89_4,
                      snk_h_print_arg3_89_4, snk_h_print_arg4_89_4);
     SNK_CHECK(89);

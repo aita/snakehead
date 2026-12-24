@@ -32,13 +32,13 @@ f 103 108 29 size
 159 36 print(t == Temp(100.0), t == Temp(0.0))
 175 37 r = Range(5)
 180 38 print(r, r.size())
-186 39 try:
-189 40 Range(-1)
-l 187 192
-195 42 print("caught", e)
-l 193 198
-199 39 try:
-200 44 x = Range(3)
-204 45 y = Range(3)
-209 46 print(x, y, x == y, x == r)
-f 125 222 33 main
+187 39 try:
+190 40 Range(-1)
+l 188 193
+196 42 print("caught", e)
+l 194 199
+200 39 try:
+201 44 x = Range(3)
+205 45 y = Range(3)
+210 46 print(x, y, x == y, x == r)
+f 125 225 33 main

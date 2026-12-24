@@ -14,14 +14,14 @@ f 29 36 6 __hash__
 46 12 return isinstance(other, K) and self.x == other.x
 f 40 47 10 __eq__
 62 15 def main() -> None:
-79 16 d = {K(i): i for i in range(5)}
-97 17 print()
-100 18 print((K(4), 4) in d.items(), (K(4), 5) in d.items(), (K(9), 1) in d.items(), (K(1), 1) not in d.items())
-159 19 print(K(4) in d.keys(), 3 in d.values())
-191 20 e = {1: 2, 3: 4}
-195 21 print((1, 2) in e.items(), (3, 5) in e.items())
-204 22 f = {(1, "a"): [1]}
-209 23 print(((1, "a"), [1]) in f.items())
-f 63 216 15 main
-219 26 main()
-f 220 227 1 <module>
+78 16 d = {K(i): i for i in range(5)}
+96 17 print()
+99 18 print((K(4), 4) in d.items(), (K(4), 5) in d.items(), (K(9), 1) in d.items(), (K(1), 1) not in d.items())
+154 19 print(K(4) in d.keys(), 3 in d.values())
+176 20 e = {1: 2, 3: 4}
+180 21 print((1, 2) in e.items(), (3, 5) in e.items())
+189 22 f = {(1, "a"): [1]}
+194 23 print(((1, "a"), [1]) in f.items())
+f 63 201 15 main
+204 26 main()
+f 205 212 1 <module>

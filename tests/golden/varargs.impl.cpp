@@ -211,7 +211,13 @@ bool Logger_numbers::snk_h_step(snakehead::str& out)
                 return snakehead::raised_out(this);
             }
             // L78: yield f"{self.prefix}{n}"
-            snakehead::shadow::root<1>(snk_roots_, out = snakehead::format(self->prefix, n));
+            value_1 = snakehead::format(self->prefix, n);
+            if (snakehead::raised()) {
+                snakehead::tb_here(&fn_, 78);
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snakehead::shadow::root<1>(snk_roots_, out = value_1);
             state = 1;
             return true;
         case 1:;
@@ -259,6 +265,7 @@ void Logger_numbers::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->n_seq_1);
     snakehead::trace(t, this->n_it_1);
+    snakehead::trace(t, this->value_1);
 }
 
 const snakehead::GcType Logger_numbers::gc_type{sizeof(Logger_numbers),
@@ -312,6 +319,7 @@ void Logger::log(snakehead::tuple_of<Part*> parts, snakehead::Int level)
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
 }
 
@@ -378,10 +386,12 @@ void show(snakehead::tuple_of<snakehead::str> args)
     snakehead::print(snakehead::len(args), args, snakehead::str(repr_text(args)),
                      snakehead::format(args), snakehead::str(repr_text(args)));
     snakehead::shadow::root<0>(snk_roots_, args);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     if (snakehead::len(args) != 0) {
         snakehead::print("first", args[0], "last", args[-1], "has b", args.contains("b"), "not z",
                          !args.contains("z"));
+        SNK_CHECK(25);
         snakehead::shadow::safe_point();
     } else {
         snakehead::print("no args");
@@ -482,7 +492,7 @@ snakehead::list<snakehead::str> counts(snakehead::tuple_of<snakehead::str> words
     SNK_ENTER();
     snakehead::list<snakehead::str> snk_h_comp_56_11;
     SNK_ROOTS(depth_.context(), decltype(words), snakehead::list<snakehead::str>,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int, snakehead::Int);
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, words);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_56_11);
     {
@@ -498,14 +508,15 @@ snakehead::list<snakehead::str> counts(snakehead::tuple_of<snakehead::str> words
             snakehead::Int tmp_1 = snakehead::int_text(words.count(snk_h_v_w_56_11));
             snakehead::shadow::root<4>(snk_roots_, tmp_1);
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_w_56_11);
+            SNK_CHECK(56);
             snakehead::Int tmp_2 = words.index(snk_h_v_w_56_11);
-            snakehead::shadow::root<5>(snk_roots_, tmp_2);
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_w_56_11);
             SNK_CHECK(56);
-            snk_h_comp_56_11.append(snakehead::format(snk_h_v_w_56_11, "=", tmp_1, "@", tmp_2));
+            snakehead::str value_1 = snakehead::format(snk_h_v_w_56_11, "=", tmp_1, "@", tmp_2);
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_w_56_11);
             snakehead::shadow::root<4>(snk_roots_, tmp_1);
-            snakehead::shadow::root<5>(snk_roots_, tmp_2);
+            SNK_CHECK(56);
+            snk_h_comp_56_11.append(value_1);
         }
     }
     return snk_h_comp_56_11;
@@ -529,11 +540,22 @@ SNK_SMALL snakehead::str point(snakehead::Int x, snakehead::Int y, snakehead::In
     static constexpr snakehead::Function fn_{"point", "varargs.py", 98};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(y), decltype(z));
+    // L99: return f"({x}, {y}, {z})"
+    SNK_ROOTS(depth_.context(), decltype(x), decltype(y), decltype(z), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::shadow::root<2>(snk_roots_, z);
-    return snakehead::format("(", x, ", ", y, ", ", z, ")");
+    snakehead::str value_1 = snakehead::format("(", x, ", ", y, ", ", z, ")");
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::root<1>(snk_roots_, y);
+    snakehead::shadow::root<2>(snk_roots_, z);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(99);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L102: def head_tail(first: int, *others: int) -> str:
@@ -542,7 +564,13 @@ SNK_SMALL snakehead::str head_tail(snakehead::Int first, snakehead::tuple_of<sna
     static constexpr snakehead::Function fn_{"head_tail", "varargs.py", 102};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(first, " then ", others);
+    // L103: return f"{first} then {others}"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format(first, " then ", others);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(103);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L116: def order(tag: str) -> int:
@@ -552,6 +580,7 @@ SNK_SMALL snakehead::Int order(snakehead::str tag)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("  evaluated", tag);
+    SNK_CHECK(117);
     return snakehead::len(tag);
 }
 
@@ -605,6 +634,7 @@ void nested()
     snakehead::shadow::root<2>(snk_roots_, result_2);
     snakehead::shadow::root<3>(snk_roots_, result_3);
     snakehead::shadow::root<4>(snk_roots_, result_4);
+    SNK_CHECK(127);
     snakehead::shadow::safe_point();
 }
 
@@ -630,8 +660,7 @@ void main()
               std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::list<Base*>,
-              snakehead::list<snakehead::Int>, Base*, snakehead::list<snakehead::Int>, Base*,
-              snakehead::tuple_of<double>, snakehead::Int);
+              snakehead::list<snakehead::Int>, Base*, snakehead::list<snakehead::Int>, Base*);
     snakehead::stack<Logger> logger_obj;
     snakehead::shadow::root<0>(snk_roots_, logger_obj);
     // L131: print(total(), total(1), total(1, 2, 3))
@@ -647,6 +676,7 @@ void main()
     snakehead::print(total_1, total_2, total_3);
     snakehead::shadow::root<1>(snk_roots_, total_1);
     snakehead::shadow::root<2>(snk_roots_, total_2);
+    SNK_CHECK(131);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> nums{4, 5, 6};
     snakehead::shadow::root<3>(snk_roots_, nums);
@@ -679,6 +709,7 @@ void main()
     snakehead::shadow::root<5>(snk_roots_, total_5);
     snakehead::shadow::root<6>(snk_roots_, total_6);
     snakehead::shadow::root<7>(snk_roots_, total_7);
+    SNK_CHECK(133);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> pair = std::pair<snakehead::Int, snakehead::Int>{7,
                                                                                                8};
@@ -694,6 +725,7 @@ void main()
     SNK_CHECK(135);
     snakehead::print(total_8, total_9);
     snakehead::shadow::root<9>(snk_roots_, total_8);
+    SNK_CHECK(135);
     snakehead::shadow::safe_point();
     // L136: print(describe("plain"), describe("v", 1.0, 2.5), describe("s", 1.0, 2.0, sep=" | ", scale=2.0))
     snakehead::str describe_1 = ::snk::varargs::describe("plain", snakehead::tuple_of<double>(),
@@ -713,6 +745,7 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, describe_2);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(136);
     snakehead::shadow::safe_point();
     ::snk::varargs::show(snakehead::tuple_of<snakehead::str>());
     SNK_CHECK(137);
@@ -733,6 +766,7 @@ void main()
     snakehead::Int clamp_5 = ::snk::varargs::clamp(12, 1, 11);
     SNK_CHECK(140);
     snakehead::print(clamp_1, clamp_2, clamp_3, clamp_4, clamp_5);
+    SNK_CHECK(140);
     snakehead::shadow::safe_point();
     // L141: print(window(width=3), window(height=5, width=2))
     snakehead::Int window_1 = ::snk::varargs::window(3, 2);
@@ -740,6 +774,7 @@ void main()
     snakehead::Int window_2 = ::snk::varargs::window(2, 5);
     SNK_CHECK(141);
     snakehead::print(window_1, window_2);
+    SNK_CHECK(141);
     snakehead::shadow::safe_point();
     // L142: print(stats(3, 1, 2), rest(1, 2, 3), rest(1), rest(), every_other("a", "b", "c", "d", "e"))
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> stats_1 = ::snk::varargs::stats(snakehead::tuple_of<snakehead::Int>{3,
@@ -774,6 +809,7 @@ void main()
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(142);
     snakehead::shadow::safe_point();
     // L143: print(forward(1, 2), forward())
     snakehead::Int forward_1 = ::snk::varargs::forward(snakehead::tuple_of<snakehead::Int>{1, 2});
@@ -786,6 +822,7 @@ void main()
     snakehead::print(forward_1, forward_2);
     snakehead::shadow::root<16>(snk_roots_, forward_1);
     snakehead::shadow::root<17>(snk_roots_, forward_2);
+    SNK_CHECK(143);
     snakehead::shadow::safe_point();
     // L144: print(counts("b", "a", "b", "c", "b"))
     snakehead::list<snakehead::str> counts_1 = ::snk::varargs::counts(snakehead::tuple_of<snakehead::str>{"b",
@@ -795,6 +832,7 @@ void main()
                                                                                                           "b"});
     SNK_CHECK(144);
     snakehead::print(counts_1);
+    SNK_CHECK(144);
     snakehead::shadow::safe_point();
     // L145: print(pick((1, 2, 3), -1), pick(rest(9, 8, 7), 0))
     snakehead::Int pick_1 = ::snk::varargs::pick(snakehead::tuple_of<snakehead::Int>{1, 2, 3}, -1);
@@ -808,6 +846,7 @@ void main()
     SNK_CHECK(145);
     snakehead::print(pick_1, pick_2);
     snakehead::shadow::root<18>(snk_roots_, pick_1);
+    SNK_CHECK(145);
     snakehead::shadow::safe_point();
     snakehead::tuple_of<snakehead::Int> t = snakehead::tuple_of<snakehead::Int>{10, 20, 30};
     snakehead::shadow::root<19>(snk_roots_, t);
@@ -841,6 +880,7 @@ void main()
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(147);
     snakehead::shadow::safe_point();
     Logger* lg = snakehead::init(snakehead::make<Logger>(), "[x]",
                                  snakehead::tuple_of<snakehead::str>{"net", "io"});
@@ -929,6 +969,7 @@ void main()
     snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::unroot<36>(snk_roots_);
     snakehead::shadow::unroot<29>(snk_roots_);
+    SNK_CHECK(151);
     snakehead::shadow::safe_point();
     // L152: print(biggest(3), biggest(3, 9, 4), biggest("pear", "apple", "zoo"))
     snakehead::Int biggest_1 = ::snk::varargs::biggest<snakehead::Int>(3,
@@ -944,6 +985,7 @@ void main()
     SNK_CHECK(152);
     snakehead::print(biggest_1, biggest_2, biggest_3);
     snakehead::shadow::root<39>(snk_roots_, biggest_1);
+    SNK_CHECK(152);
     snakehead::shadow::safe_point();
     // L153: print(count_all(1.5, 2.5), count_all(*["a", "b", "c"]))
     snakehead::Int count_all_1 = ::snk::varargs::count_all<double>(snakehead::tuple_of<double>{1.5,
@@ -954,6 +996,7 @@ void main()
                                                                                                                "c"});
     SNK_CHECK(153);
     snakehead::print(count_all_1, count_all_2);
+    SNK_CHECK(153);
     snakehead::shadow::safe_point();
     ::snk::varargs::nested();
     SNK_CHECK(154);
@@ -994,6 +1037,7 @@ void main()
     snakehead::shadow::unroot<43>(snk_roots_);
     snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::shadow::unroot<45>(snk_roots_);
+    SNK_CHECK(157);
     snakehead::shadow::safe_point();
     // L158: print(head_tail(*xy), head_tail(*xyz), head_tail(*xy, *nums), head_tail(0, *xy), head_tail(*[1]))
     snakehead::str head_tail_1 = ::snk::varargs::head_tail(std::get<0>(xy),
@@ -1040,6 +1084,7 @@ void main()
     snakehead::shadow::unroot<48>(snk_roots_);
     snakehead::shadow::unroot<49>(snk_roots_);
     snakehead::shadow::unroot<50>(snk_roots_);
+    SNK_CHECK(158);
     snakehead::shadow::safe_point();
     snakehead::list<Base*> shapes{snakehead::make<Base>(), snakehead::make<Child>()};
     snakehead::shadow::root<51>(snk_roots_, shapes);
@@ -1072,28 +1117,32 @@ void main()
     snakehead::shadow::root<54>(snk_roots_, snk_h_comp_160_38);
     snakehead::shadow::unroot<52>(snk_roots_);
     snakehead::shadow::unroot<54>(snk_roots_);
+    SNK_CHECK(160);
     snakehead::shadow::safe_point();
     // L162: print(describe("order", float(order("ab")), float(order("cde")), scale=float(order("f"))))
     snakehead::Int order_1 = ::snk::varargs::order("ab");
     SNK_CHECK(162);
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(order_1, value_1), 162);
     snakehead::Int order_2 = ::snk::varargs::order("cde");
     SNK_CHECK(162);
-    snakehead::tuple_of<double> values = snakehead::tuple_of<double>{snakehead::to_float(order_1),
-                                                                     snakehead::to_float(order_2)};
-    snakehead::shadow::root<56>(snk_roots_, values);
+    double value_2{};
+    SNK_REQUIRE(snakehead::to_float(order_2, value_2), 162);
+    snakehead::tuple_of<double> values = snakehead::tuple_of<double>{value_1, value_2};
     snakehead::Int order_3 = ::snk::varargs::order("f");
-    snakehead::shadow::root<57>(snk_roots_, order_3);
     SNK_CHECK(162);
-    snakehead::str describe_4 = ::snk::varargs::describe("order", values, ", ",
-                                                         snakehead::to_float(order_3));
-    snakehead::shadow::unroot<56>(snk_roots_);
+    double value_3{};
+    SNK_REQUIRE(snakehead::to_float(order_3, value_3), 162);
+    snakehead::str describe_4 = ::snk::varargs::describe("order", values, ", ", value_3);
     SNK_CHECK(162);
     snakehead::print(describe_4);
+    SNK_CHECK(162);
     snakehead::shadow::safe_point();
     // L163: print(pick((1, 2), 2))
     snakehead::Int pick_3 = ::snk::varargs::pick(snakehead::tuple_of<snakehead::Int>{1, 2}, 2);
     SNK_CHECK(163);
     snakehead::print(pick_3);
+    SNK_CHECK(163);
     snakehead::shadow::safe_point();
 }
 

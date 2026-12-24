@@ -115,21 +115,21 @@ f 554 605 133 show
 608 138 def main() -> None:
 614 139 for i in range(12):
 620 140 KEPT.clear()
-622 141 if i == 0: print(eq())
-627 142 elif i == 1: print(ne())
-632 143 elif i == 2: print(hsh())
-638 144 elif i == 3: print(lt())
-643 145 elif i == 4: print(fmt())
-649 146 elif i == 5: print(fmt2())
-655 147 elif i == 6: print(derived_str())
-661 148 elif i == 7: derived_print()
-664 149 elif i == 8: print(derived_name())
-670 150 elif i == 9: print(optional_str(1))
-676 151 elif i == 10: print(in_list())
-682 152 show(i)
-687 153 print([key_of(i) for i in range(3)])
-f 609 707 138 main
-710 4 KEPT: list["Base"] = []
-717 156 main()
-f 711 719 1 <module>
-722 4 KEPT: list["Base"] = []
+621 141 if i == 0: print(eq())
+626 142 elif i == 1: print(ne())
+631 143 elif i == 2: print(hsh())
+637 144 elif i == 3: print(lt())
+642 145 elif i == 4: print(fmt())
+648 146 elif i == 5: print(fmt2())
+654 147 elif i == 6: print(derived_str())
+660 148 elif i == 7: derived_print()
+663 149 elif i == 8: print(derived_name())
+669 150 elif i == 9: print(optional_str(1))
+675 151 elif i == 10: print(in_list())
+681 152 show(i)
+686 153 print([key_of(i) for i in range(3)])
+f 609 706 138 main
+709 4 KEPT: list["Base"] = []
+716 156 main()
+f 710 718 1 <module>
+721 4 KEPT: list["Base"] = []

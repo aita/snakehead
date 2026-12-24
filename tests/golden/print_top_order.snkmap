@@ -23,11 +23,11 @@ f 100 107 30 side
 141 37 print(P(), n, sep=side())
 160 38 print(n, P(), sep=side())
 180 39 print(replace(d, a=q.v), d)
-198 40 if n > 0:
-199 41 m = 4
-202 42 print(P(), m, n, side(), P())
-235 43 for i in range(2):
-244 44 print(P(), i, n, side())
-268 45 print(P(), n, side())
-f 111 285 1 <module>
-288 18 n = 0
+200 40 if n > 0:
+201 41 m = 4
+204 42 print(P(), m, n, side(), P())
+237 43 for i in range(2):
+246 44 print(P(), i, n, side())
+270 45 print(P(), n, side())
+f 111 287 1 <module>
+290 18 n = 0

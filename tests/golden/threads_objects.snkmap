@@ -251,12 +251,12 @@ l 625 635
 l 915 920
 922 406 with _counter_lock:
 923 409 if target != "":
-924 410 return f"Thread-{n} ({target})"
-927 411 return f"Thread-{n}"
-935 30 TIMEOUT_MAX: float = 9223372036.0
-938 400 _counter_lock = Lock()
-940 401 _counter: int = 0
+925 410 return f"Thread-{n} ({target})"
+933 411 return f"Thread-{n}"
 944 30 TIMEOUT_MAX: float = 9223372036.0
+947 400 _counter_lock = Lock()
+949 401 _counter: int = 0
+953 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 35 78 def sleep(secs: int | float, /) -> None:
@@ -291,133 +291,133 @@ l 92 105
 114 31 assert len(note) > 0
 f 80 124 23 pay
 144 35 def __init__(self, account: Account, n: int) -> None:
-153 36 super().__init__(name=f"worker-{n}")
-159 37 self.account = account
-161 38 self.n = n
-163 39 self.seen: dict[str, int] = {}
-f 145 166 35 __init__
-169 41 def run(self) -> None:
-174 42 for i in range(500):
-180 43 self.account.pay(self.n, self.name)
-182 44 self.seen[str(i % 10)] = i
-f 170 186 41 run
-207 48 def __init__(self, size: int) -> None:
-215 49 self.items: list[str] = []
-218 50 self.size = size
-220 51 self.cond = Condition()
-223 52 self.closed = False
-f 208 224 48 __init__
-227 54 def put(self, s: str) -> None:
-234 55 with self.cond:
-239 56 while len(self.items) >= self.size:
-242 57 self.cond.wait()
-246 58 self.items.append(s)
-247 59 self.cond.notify_all()
-l 237 250
-253 55 with self.cond:
-f 228 254 54 put
-257 61 def get(self) -> str | None:
-266 62 with self.cond:
-271 63 while len(self.items) == 0:
-274 64 if self.closed:
-275 65 return None
-279 66 self.cond.wait()
-283 67 s = self.items.pop(0)
-287 68 self.cond.notify_all()
-289 69 return s
-l 269 292
-295 62 with self.cond:
-f 258 297 61 get
-300 71 def close(self) -> None:
-306 72 with self.cond:
-311 73 self.closed = True
-312 74 self.cond.notify_all()
-l 309 315
-318 72 with self.cond:
-f 301 319 71 close
-337 84 def produce(q: Queue, k: int) -> None:
-345 85 go.wait()
-349 86 for i in range(200):
-355 87 q.put(f"{k}:{i}")
-f 338 360 84 produce
-363 90 def consume(q: Queue, name: str) -> None:
-368 91 n = 0
-375 92 while True:
-378 93 s = q.get()
-381 94 if s is None:
-382 95 break
-385 96 n += int(s.split(":")[1])
-396 97 with results_lock:
-401 98 with results_lock:
-405 99 results[name] = n
-l 404 406
-409 98 with results_lock:
-l 399 410
-413 97 with results_lock:
-f 364 414 90 consume
-417 102 def spin() -> None:
-422 104 while spinning:
-425 105 turns += 1
-f 418 428 102 spin
-431 108 def fail(n: int) -> None:
-437 109 raise ValueError(f"no {n}")
-f 432 439 108 fail
-442 112 def main() -> None:
-468 114 a = Account("ada")
-472 115 ws = [Worker(a, i) for i in range(1, 5)]
-492 116 for w in ws:
-497 117 w.start()
-500 118 for w in ws:
-505 119 w.join()
-510 120 print(a.balance, len(a.history), sum(n for n, _ in a.history), [len(w.seen) for w in ws])
-546 121 spinner = Thread(target=spin)
-554 122 spinner.start()
-556 123 q = Queue(5)
-560 124 ps = [Thread(target=produce, args=(q, k)) for k in range(3)]
-583 125 cs = [Thread(target=consume, args=(q, f"c{k}"), name=f"consumer {k}") for k in range(2)]
-611 126 for t in ps + cs:
-620 127 t.start()
-624 128 time.sleep(0.01)
-627 129 go.set()
-629 130 for t in ps:
-634 131 t.join()
-637 132 q.close()
-640 133 for t in cs:
-645 134 t.join()
-648 135 spinning = False
-649 136 spinner.join()
-652 137 print(sum(results.values()), sorted(results.keys()), turns > 0)
-657 138 print(ps[0].name, cs[1].name, threading.Thread(target=main).name)
-683 139 lock = Lock()
-687 140 print(lock.acquire(), lock.acquire(False), lock.acquire(timeout=0.01), lock.locked())
-695 141 lock.release()
-697 142 try:
-700 143 lock.release()
-l 698 702
-704 145 print("RuntimeError:", e)
-l 703 706
+154 36 super().__init__(name=f"worker-{n}")
+163 37 self.account = account
+165 38 self.n = n
+167 39 self.seen: dict[str, int] = {}
+f 145 170 35 __init__
+173 41 def run(self) -> None:
+178 42 for i in range(500):
+184 43 self.account.pay(self.n, self.name)
+186 44 self.seen[str(i % 10)] = i
+f 174 190 41 run
+211 48 def __init__(self, size: int) -> None:
+219 49 self.items: list[str] = []
+222 50 self.size = size
+224 51 self.cond = Condition()
+227 52 self.closed = False
+f 212 228 48 __init__
+231 54 def put(self, s: str) -> None:
+238 55 with self.cond:
+243 56 while len(self.items) >= self.size:
+246 57 self.cond.wait()
+250 58 self.items.append(s)
+251 59 self.cond.notify_all()
+l 241 254
+257 55 with self.cond:
+f 232 258 54 put
+261 61 def get(self) -> str | None:
+270 62 with self.cond:
+275 63 while len(self.items) == 0:
+278 64 if self.closed:
+279 65 return None
+283 66 self.cond.wait()
+287 67 s = self.items.pop(0)
+291 68 self.cond.notify_all()
+293 69 return s
+l 273 296
+299 62 with self.cond:
+f 262 301 61 get
+304 71 def close(self) -> None:
+310 72 with self.cond:
+315 73 self.closed = True
+316 74 self.cond.notify_all()
+l 313 319
+322 72 with self.cond:
+f 305 323 71 close
+341 84 def produce(q: Queue, k: int) -> None:
+349 85 go.wait()
+353 86 for i in range(200):
+360 87 q.put(f"{k}:{i}")
+f 342 367 84 produce
+370 90 def consume(q: Queue, name: str) -> None:
+375 91 n = 0
+382 92 while True:
+385 93 s = q.get()
+388 94 if s is None:
+389 95 break
+392 96 n += int(s.split(":")[1])
+403 97 with results_lock:
+408 98 with results_lock:
+412 99 results[name] = n
+l 411 413
+416 98 with results_lock:
+l 406 417
+420 97 with results_lock:
+f 371 421 90 consume
+424 102 def spin() -> None:
+429 104 while spinning:
+432 105 turns += 1
+f 425 435 102 spin
+438 108 def fail(n: int) -> None:
+444 109 raise ValueError(f"no {n}")
+f 439 447 108 fail
+450 112 def main() -> None:
+476 114 a = Account("ada")
+480 115 ws = [Worker(a, i) for i in range(1, 5)]
+500 116 for w in ws:
+505 117 w.start()
+508 118 for w in ws:
+513 119 w.join()
+518 120 print(a.balance, len(a.history), sum(n for n, _ in a.history), [len(w.seen) for w in ws])
+555 121 spinner = Thread(target=spin)
+563 122 spinner.start()
+565 123 q = Queue(5)
+569 124 ps = [Thread(target=produce, args=(q, k)) for k in range(3)]
+592 125 cs = [Thread(target=consume, args=(q, f"c{k}"), name=f"consumer {k}") for k in range(2)]
+620 126 for t in ps + cs:
+629 127 t.start()
+633 128 time.sleep(0.01)
+636 129 go.set()
+638 130 for t in ps:
+643 131 t.join()
+646 132 q.close()
+649 133 for t in cs:
+654 134 t.join()
+657 135 spinning = False
+658 136 spinner.join()
+661 137 print(sum(results.values()), sorted(results.keys()), turns > 0)
+667 138 print(ps[0].name, cs[1].name, threading.Thread(target=main).name)
+694 139 lock = Lock()
+698 140 print(lock.acquire(), lock.acquire(False), lock.acquire(timeout=0.01), lock.locked())
+706 141 lock.release()
 708 142 try:
-710 146 try:
-714 147 ws[0].start()
-l 711 720
-722 149 print("RuntimeError:", e)
-l 721 724
-726 146 try:
-728 150 print(go.wait(0.01), Event().wait(0.01))
-737 151 t = Thread(target=fail, args=(3,))
-741 152 t.start()
-743 153 t.join()
-746 154 last = a.last
-748 155 assert last is not None
-753 156 print("end", last == Point(1, 0.5, "x"), repr(last)[:8], a.owner)
-f 443 759 112 main
-762 1 import threading
-769 77 results: dict[str, int] = {}
-773 78 results_lock = RLock()
-776 79 go = Event()
-779 80 spinning: bool = True
-780 81 turns: int = 0
-f 763 781 1 <module>
+711 143 lock.release()
+l 709 713
+716 145 print("RuntimeError:", e)
+l 714 719
+721 142 try:
+722 146 try:
+726 147 ws[0].start()
+l 723 732
+735 149 print("RuntimeError:", e)
+l 733 738
+740 146 try:
+742 150 print(go.wait(0.01), Event().wait(0.01))
+751 151 t = Thread(target=fail, args=(3,))
+755 152 t.start()
+757 153 t.join()
+760 154 last = a.last
+762 155 assert last is not None
+768 156 print("end", last == Point(1, 0.5, "x"), repr(last)[:8], a.owner)
+f 451 781 112 main
 784 1 import threading
-800 112 def main() -> None:
-805 160 main()
+791 77 results: dict[str, int] = {}
+795 78 results_lock = RLock()
+798 79 go = Event()
+801 80 spinning: bool = True
+802 81 turns: int = 0
+f 785 803 1 <module>
+806 1 import threading
+822 112 def main() -> None:
+827 160 main()

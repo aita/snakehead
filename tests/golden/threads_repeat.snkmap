@@ -241,12 +241,12 @@ l 625 635
 l 913 918
 920 406 with _counter_lock:
 921 409 if target != "":
-922 410 return f"Thread-{n} ({target})"
-925 411 return f"Thread-{n}"
-933 30 TIMEOUT_MAX: float = 9223372036.0
-936 400 _counter_lock = Lock()
-938 401 _counter: int = 0
+923 410 return f"Thread-{n} ({target})"
+931 411 return f"Thread-{n}"
 942 30 TIMEOUT_MAX: float = 9223372036.0
+945 400 _counter_lock = Lock()
+947 401 _counter: int = 0
+951 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_repeat.cppm threads_repeat.py
 0 35 main()
 file threads_repeat.impl.cpp threads_repeat.py
@@ -261,22 +261,22 @@ f 24 42 6 add
 55 14 start.wait()
 59 15 for _ in range(300):
 61 16 ba *= 1
-62 17 xs *= 1
-f 47 64 13 repeat
-67 20 def main() -> None:
-78 21 ba = bytearray()
-81 22 xs: list[int] = []
-83 23 start = Event()
-86 24 ts = [Thread(target=add, args=(start, ba, xs)) for _ in range(2)]
-111 25 ts += [Thread(target=repeat, args=(start, ba, xs)) for _ in range(2)]
-136 26 for t in ts:
-141 27 t.start()
-144 28 start.set()
-147 29 for t in ts:
-152 30 t.join()
-158 31 print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
-f 68 176 20 main
-179 1 """ba *= n and xs *= n of a shared object are one operation: no other thread's append is lost."""
-f 180 186 1 <module>
-200 20 def main() -> None:
-205 35 main()
+63 17 xs *= 1
+f 47 66 13 repeat
+69 20 def main() -> None:
+80 21 ba = bytearray()
+83 22 xs: list[int] = []
+85 23 start = Event()
+88 24 ts = [Thread(target=add, args=(start, ba, xs)) for _ in range(2)]
+113 25 ts += [Thread(target=repeat, args=(start, ba, xs)) for _ in range(2)]
+138 26 for t in ts:
+143 27 t.start()
+146 28 start.set()
+149 29 for t in ts:
+154 30 t.join()
+160 31 print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
+f 70 179 20 main
+182 1 """ba *= n and xs *= n of a shared object are one operation: no other thread's append is lost."""
+f 183 189 1 <module>
+203 20 def main() -> None:
+208 35 main()

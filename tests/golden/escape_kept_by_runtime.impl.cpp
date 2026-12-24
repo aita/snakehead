@@ -537,7 +537,6 @@ void main()
             snakehead::shadow::unroot<1>(snk_roots_);
             auto& [s, d, fs, xs] = snk_held_1;
             ::snk::escape_kept_by_runtime::KEPT.clear();
-            SNK_CHECK(79);
             // L80: print(how, use(how, how, s, d, fs, xs))
             snakehead::str use_1 = ::snk::escape_kept_by_runtime::use(snakehead::small(how),
                                                                       snakehead::small(how), s, d,

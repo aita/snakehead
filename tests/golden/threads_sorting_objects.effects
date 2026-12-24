@@ -30,8 +30,8 @@ V.__init__: noraise; noalloc
 V.__lt__: noraise; noalloc
 work: may raise ValueError, IndexError; may allocate: line 21 makes a function value, which allocates
 sorts: noraise; may allocate: line 40 makes a function value, which allocates
-$init: may raise RuntimeError, ValueError, OverflowError, IndexError; may allocate: line 2 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
-$start: may raise RuntimeError, ValueError, OverflowError, IndexError; may allocate: line 2 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$init: may raise NameError, RuntimeError, ValueError, OverflowError, IndexError; may allocate: line 2 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise NameError, RuntimeError, ValueError, OverflowError, IndexError; may allocate: line 2 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 lambda (line 30): noraise; noalloc
 lambda (line 50): noraise; noalloc
 lambda (line 21): noraise; noalloc

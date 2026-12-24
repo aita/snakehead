@@ -122,17 +122,19 @@ void load(snakehead::str name)
             snakehead::shadow::unroot<2>(snk_roots_);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
             snakehead::print("TypeError:", snakehead::exception_str(e));
+            SNK_CHECK(13);
             snakehead::shadow::safe_point();
             returning = true;
         }));
-    snakehead::onward_if_raised();
+    SNK_PASS
     if (returning)
         return;
-    snakehead::shadow::safe_point();
     if (t == nullptr) {
         snakehead::print(name, "not found");
         snakehead::shadow::root<0>(snk_roots_, name);
+        SNK_CHECK(16);
         snakehead::shadow::safe_point();
         return;
     }
@@ -173,6 +175,7 @@ void load(snakehead::str name)
     snakehead::shadow::root<10>(snk_roots_, run_1);
     snakehead::shadow::root<8>(snk_roots_, snk_u);
     snakehead::shadow::root<9>(snk_roots_, snk_u_1);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -224,10 +227,13 @@ void load(snakehead::str name)
             snakehead::print(result_1);
             snakehead::shadow::root<15>(snk_roots_, result_1);
             snakehead::shadow::unroot<15>(snk_roots_);
+            SNK_CHECK(22);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+            SNK_FRAME(void);
             snakehead::print("AttributeError:", snakehead::exception_str(e));
+            SNK_CHECK(24);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -256,6 +262,7 @@ void main()
     }
     snakehead::print(snakehead::dict<snakehead::str,
                      const snakehead::Descriptor*>{{"level", &snakehead::int_type}});
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
 }
 

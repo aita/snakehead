@@ -2,6 +2,6 @@ t: may raise MemoryError, OverflowError; may allocate: line 18 allocates a str
 s: noraise; may allocate: line 22 allocates a str
 gen: noraise; may allocate: line 25 is a generator, whose call allocates its frame
 with_ctx: may raise RuntimeError; may allocate: line 31 allocates a list
-$init: may raise MemoryError, OverflowError, ValueError, RuntimeError, IndexError; may allocate: line 39 allocates a list
-$start: may raise MemoryError, OverflowError, ValueError, RuntimeError, IndexError; may allocate: line 39 calls $init, which allocates a list (line 39)
+$init: may raise MemoryError, OverflowError, NameError, ValueError, RuntimeError, IndexError; may allocate: line 39 allocates a list
+$start: may raise MemoryError, OverflowError, NameError, ValueError, RuntimeError, IndexError; may allocate: line 39 calls $init, which allocates a list (line 39)
 lambda (line 60): noraise; may allocate: line 60 makes an int that has no range (`q[5]` is a built-in's result, which no rule gives a range), which may be a big int, which allocates

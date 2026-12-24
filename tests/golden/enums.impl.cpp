@@ -263,6 +263,7 @@ void main()
     bool snk_h_print_arg2_126_4 = o->mode != Mode::SAFE;
     snakehead::str snk_h_print_text0_126_4 = o->str_();
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(126);
     snakehead::print(snk_h_print_text0_126_4, snk_h_print_arg1_126_4, snk_h_print_arg2_126_4);
     SNK_CHECK(126);
     snakehead::shadow::safe_point();

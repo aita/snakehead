@@ -49,44 +49,44 @@ f 55 60 18 __exit__
 76 22 def churn(n: int) -> int:
 81 23 total = 0
 85 24 for i in range(n):
-109 25 xs = [str(i), str(i + 1), str(i + 2)]
-113 26 total += len(xs[1])
-120 24 for i in range(n):
-124 25 xs = [str(i), str(i + 1), str(i + 2)]
-127 26 total += len(xs[1])
-132 27 return total
-f 77 133 22 churn
-136 30 def seen() -> str:
-141 31 return node.text + " " + str(number) + " " + word
-f 137 144 30 seen
-147 4 import threading
-161 6 KINDS: tuple[str, ...] = ("a", "b" * 3)
-164 10 next: "Node | None" = None
-166 34 number = 0
-167 35 word = ""
-170 36 node = Node(0)
-182 37 for node in [Node(1), Node(2), Node(3)]:
-204 38 churn(400)
-206 39 print(node.text)
-214 40 for number in range(1 << 70, (1 << 70) + 2):
-234 41 churn(400)
-236 42 print(number)
-239 43 for number, node in enumerate([Node(4), Node(5)]):
-268 44 churn(400)
-271 45 print(seen())
-279 46 node, word = Node(6), "w" + str(number)
-296 47 churn(400)
-299 48 print(seen())
-306 49 with Node(7) as node:
-316 50 churn(400)
-318 51 print(node.text)
-l 310 320
-322 49 with Node(7) as node:
-324 52 node.next = Node(8)
-331 53 churn(400)
-334 54 print(node.next.text, KINDS, threading.get_ident() > 0)
-359 55 for word in ["x" + str(k) for k in range(3)]:
-374 56 churn(400)
-377 57 print(seen())
-f 148 381 1 <module>
-384 4 import threading
+110 25 xs = [str(i), str(i + 1), str(i + 2)]
+122 26 total += len(xs[1])
+129 24 for i in range(n):
+133 25 xs = [str(i), str(i + 1), str(i + 2)]
+136 26 total += len(xs[1])
+141 27 return total
+f 77 142 22 churn
+145 30 def seen() -> str:
+152 31 return node.text + " " + str(number) + " " + word
+f 146 161 30 seen
+164 4 import threading
+178 6 KINDS: tuple[str, ...] = ("a", "b" * 3)
+181 10 next: "Node | None" = None
+183 34 number = 0
+184 35 word = ""
+187 36 node = Node(0)
+199 37 for node in [Node(1), Node(2), Node(3)]:
+221 38 churn(400)
+223 39 print(node.text)
+232 40 for number in range(1 << 70, (1 << 70) + 2):
+252 41 churn(400)
+254 42 print(number)
+258 43 for number, node in enumerate([Node(4), Node(5)]):
+287 44 churn(400)
+290 45 print(seen())
+299 46 node, word = Node(6), "w" + str(number)
+318 47 churn(400)
+321 48 print(seen())
+329 49 with Node(7) as node:
+339 50 churn(400)
+341 51 print(node.text)
+l 333 344
+346 49 with Node(7) as node:
+348 52 node.next = Node(8)
+355 53 churn(400)
+358 54 print(node.next.text, KINDS, threading.get_ident() > 0)
+384 55 for word in ["x" + str(k) for k in range(3)]:
+399 56 churn(400)
+402 57 print(seen())
+f 165 407 1 <module>
+410 4 import threading

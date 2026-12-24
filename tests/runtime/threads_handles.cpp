@@ -143,13 +143,23 @@ struct Use {
                 used.fetch_add(1);
             }
         };
-        tries([this] { check(h, 78); });
+        tries([this] {
+            if (h->get() == nullptr) {
+                CHECK(raised());   // (an empty value, the RuntimeError pending)
+                return;
+            }
+            check(h, 78);
+        });
         tries([this] {
             Held copy(*h);   // (a handle of this thread's own)
+            if (raised())
+                return;
             check(&copy, 78);
         });
         tries([this] {
             Node* n = h->get();
+            if (raised())
+                return;
             *h = nullptr;
             *h = n;
         });

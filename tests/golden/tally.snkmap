@@ -10,15 +10,15 @@ f 22 27 7 _square
 40 12 for i in range(10):
 47 13 add(_square(i))
 56 14 print("total", total(), total() * total())
-68 15 print(label("tally"))
-76 16 half = scale(f32(0.5))
-80 17 print(half, scale(f32(0.1)), half * 2.0)
-87 18 print(share(5))
-92 19 try:
-95 20 add(2**70)   # past the host's std::int64_t: an OverflowError, and add is not entered
-l 93 99
-103 22 print("OverflowError:", e, total())
-l 100 115
-116 19 try:
-118 23 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
-f 35 123 11 main
+69 15 print(label("tally"))
+78 16 half = scale(f32(0.5))
+82 17 print(half, scale(f32(0.1)), half * 2.0)
+89 18 print(share(5))
+95 19 try:
+98 20 add(2**70)   # past the host's std::int64_t: an OverflowError, and add is not entered
+l 96 102
+106 22 print("OverflowError:", e, total())
+l 103 119
+120 19 try:
+122 23 print(share(0))   # the host reports a ZeroDivisionError, raised at this line
+f 35 128 11 main

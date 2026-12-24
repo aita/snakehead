@@ -101,7 +101,6 @@ void empty_closure_1::operator()()
     SNK_FRAME(void);
     SNK_ENTER_POLL();
     d->value.clear();
-    SNK_CHECK(39);
 }
 
 void empty_closure_1::trace_fields(snakehead::Tracer& t) const

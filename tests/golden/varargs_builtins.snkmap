@@ -9,12 +9,12 @@ f 20 25 9 <lambda>
 f 30 35 9 <lambda>
 40 5 def describe(*xs: int) -> None:
 46 6 print(len(xs), sorted(xs), list(reversed(xs)))
-86 7 it = iter(xs)
-91 8 print(next(it), next(it))
-107 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
-159 10 print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
-f 41 181 5 describe
-184 13 def main() -> None:
-189 14 describe(3, -1, 2, 3)
-192 15 describe(5, 4)
-f 185 194 13 main
+88 7 it = iter(xs)
+93 8 print(next(it), next(it))
+110 9 print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
+171 10 print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
+f 41 194 5 describe
+197 13 def main() -> None:
+202 14 describe(3, -1, 2, 3)
+205 15 describe(5, 4)
+f 198 207 13 main

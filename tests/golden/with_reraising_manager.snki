@@ -4,10 +4,10 @@ imports contextlib
 def boom(n: int) -> int: may raise ValueError, RecursionError; noalloc; escapes n
 def a(x: int | str, n: int) -> str: may raise ValueError, RecursionError; may allocate; escapes x, n
 def b(x: int | None, n: int) -> int: may raise ValueError, RecursionError; may allocate; escapes n
-def _contextmanager_logged(name: str) -> Generator[str, None, None]: generator; may raise RuntimeError, BaseException, RecursionError; may allocate; escapes name
+def _contextmanager_logged(name: str) -> Generator[str, None, None]: generator; may raise UnicodeEncodeError, RuntimeError, BaseException, RecursionError; may allocate; escapes name
 def logged(name: str) -> _GeneratorContextManager[str]: may raise RecursionError; may allocate; escapes name
-def c(n: int) -> int: may raise RecursionError, ValueError, RuntimeError, BaseException; may allocate; escapes n
-def d(n: int) -> int: may raise RecursionError, ValueError, RuntimeError, BaseException; may allocate; escapes n
-def $init() -> None: may raise ValueError, RecursionError, RuntimeError, BaseException, KeyboardInterrupt; may allocate
-def $start() -> None: may raise ValueError, RecursionError, RuntimeError, BaseException, KeyboardInterrupt; may allocate
-cpp-interface 67fbe007876e9037317705625301a2db
+def c(n: int) -> int: may raise RecursionError, UnicodeEncodeError, RuntimeError, BaseException, ValueError; may allocate; escapes n
+def d(n: int) -> int: may raise RecursionError, UnicodeEncodeError, RuntimeError, BaseException, ValueError; may allocate; escapes n
+def $init() -> None: may raise ValueError, RecursionError, RuntimeError, BaseException, NameError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, RecursionError, RuntimeError, BaseException, NameError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 895a29efad59216acc9beaab0d963be9

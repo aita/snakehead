@@ -471,8 +471,8 @@ inline void unicode_error_of_args(UnicodeError* e, const tuple_of<Any>& args)
     e->encoding_ = stored(e, static_cast<Object*>(unbox_str(encoding).object()));
     e->object_ = stored(e, static_cast<Object*>(unbox_str(object).object()));
     e->reason_ = stored(e, static_cast<Object*>(unbox_str(reason).object()));
-    e->start_ = unbox_int(start).value();
-    e->end_ = unbox_int(end).value();
+    e->start_ = unbox_int(start).clamped();
+    e->end_ = unbox_int(end).clamped();
     e->filled_ = true;
 }
 }  // namespace detail

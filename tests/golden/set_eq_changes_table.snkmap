@@ -14,32 +14,32 @@ f 42 47 8 __hash__
 60 15 if self.act == 1:
 61 16 self.act = 0
 62 17 S.clear()
-66 18 S.add(K(9, 0))
-71 19 return True
-73 20 if self.act == 2:
-74 21 self.act = 0
-75 22 S.discard(self)
-79 23 S.add(K(8, 0))
-84 24 return True
-86 25 return self.n == o.n
-f 51 87 11 __eq__
-90 32 def main() -> None:
-96 33 for act in range(3):
-102 34 for wanted in (9, 8, 1, 5):
-109 35 for how in range(3):
-115 36 S.clear()
-118 37 S.add(K(1, act))
-123 38 LOG.clear()
-124 39 r = "-"
-126 40 if how == 0:
-128 41 r = str(K(wanted, 0) in S)
-134 42 elif how == 1:
-136 43 S.add(K(wanted, 0))
-142 45 S.discard(K(wanted, 0))
-148 46 print(act, wanted, how, r, len(S), LOG)
-f 91 162 32 main
-165 28 S: set[K] = set()
-172 29 LOG: list[int] = []
-174 49 main()
-f 166 176 1 <module>
-179 28 S: set[K] = set()
+65 18 S.add(K(9, 0))
+70 19 return True
+72 20 if self.act == 2:
+73 21 self.act = 0
+74 22 S.discard(self)
+78 23 S.add(K(8, 0))
+83 24 return True
+85 25 return self.n == o.n
+f 51 86 11 __eq__
+89 32 def main() -> None:
+95 33 for act in range(3):
+101 34 for wanted in (9, 8, 1, 5):
+108 35 for how in range(3):
+114 36 S.clear()
+116 37 S.add(K(1, act))
+121 38 LOG.clear()
+122 39 r = "-"
+124 40 if how == 0:
+126 41 r = str(K(wanted, 0) in S)
+132 42 elif how == 1:
+134 43 S.add(K(wanted, 0))
+140 45 S.discard(K(wanted, 0))
+146 46 print(act, wanted, how, r, len(S), LOG)
+f 90 160 32 main
+163 28 S: set[K] = set()
+170 29 LOG: list[int] = []
+172 49 main()
+f 164 174 1 <module>
+177 28 S: set[K] = set()

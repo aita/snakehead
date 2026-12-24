@@ -285,7 +285,9 @@ void main()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print("left", snakehead::exception_str(e));
+            SNK_CHECK(83);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -313,6 +315,7 @@ void main()
     snakehead::shadow::safe_point();
     c->xs.append(5);
     snakehead::print(c->xs, c->ys, b->xs, b->ys);
+    SNK_CHECK(88);
     snakehead::shadow::safe_point();
     // L89: s = copy.copy(b)
     snakehead::Any copy_1 = ::snk::copy::copy(snakehead::box(b));
@@ -327,6 +330,7 @@ void main()
     snakehead::shadow::safe_point();
     s->xs.append(6);
     snakehead::print(b->xs, s->ys);
+    SNK_CHECK(91);
     snakehead::shadow::safe_point();
     b->xs.pop();
     SNK_CHECK(92);
@@ -390,6 +394,7 @@ void main()
     snakehead::shadow::root<19>(snk_roots_, snk_u_2);
     snakehead::shadow::root<20>(snk_roots_, snk_u_3);
     snakehead::shadow::root<22>(snk_roots_, snk_u_5);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> shared{1, 2};
     snakehead::shadow::root<24>(snk_roots_, shared);
@@ -442,6 +447,7 @@ void main()
     snakehead::shadow::root<28>(snk_roots_, es);
     snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<28>(snk_roots_);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     // L108: h = Holder(Square(2.0))
     Square* square_1 = snakehead::init(snakehead::make<Square>(), 2.0);

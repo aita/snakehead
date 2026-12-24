@@ -218,14 +218,17 @@ SNK_SMALL void on_result()
     SNK_FRAME(void);
     SNK_ENTER();
     // L79: OUT.append(f"result {FUTURE.result()}")
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str);
     snakehead::Int tmp_1 = snakehead::load_global(::snk::threads_waits::FUTURE)->result();
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
-    snakehead::load_global(::snk::threads_waits::OUT_).append(snakehead::format("result ", tmp_1));
+    snakehead::str value_1 = snakehead::format("result ", tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
+    snakehead::load_global(::snk::threads_waits::OUT_).append(value_1);
 }
 
 // L82: def begin(wait: Callable[[], None]) -> None:
@@ -299,6 +302,7 @@ void during(snakehead::fn<void()> wait, snakehead::fn<void()> replace)
     snakehead::shadow::root<4>(snk_roots_, n);
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(96);
     snakehead::shadow::safe_point();
 }
 

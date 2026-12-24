@@ -338,9 +338,7 @@ SNK_SMALL snakehead::Int double_(Q* q, snakehead::Int k)
 // L33: s.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
 void snk_h_clear_double()
 {
-    SNK_LIB_FRAME(void);
     ::snk::functools_cache_objects::snk_h_cache_double.clear();
-    SNK_CHECK(33);
     ::snk::functools_cache_objects::snk_h_hits_double = 0;
     ::snk::functools_cache_objects::snk_h_misses_double = 0;
 }

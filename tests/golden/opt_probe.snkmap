@@ -84,7 +84,7 @@ f 305 350 80 named
 383 95 tally = Tally()
 389 96 for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
 404 97 tally.add(w, x)
-408 98 print(tally)
-412 99 paired(["a", "b", "a", "a", "b"])
-414 100 stepped()
-f 354 416 92 main
+409 98 print(tally)
+415 99 paired(["a", "b", "a", "a", "b"])
+417 100 stepped()
+f 354 419 92 main

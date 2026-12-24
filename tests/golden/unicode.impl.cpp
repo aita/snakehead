@@ -312,6 +312,7 @@ void main()
         snakehead::print(snakehead::repr(w), w.upper(), w.lower(), w.title(), w.capitalize(),
                          w.swapcase(), w.casefold());
         snakehead::shadow::root<4>(snk_roots_, w);
+        SNK_CHECK(68);
         // L69: print("   ", flags(w), len(w.upper()), len(w.lower()), w.upper().lower() == w.lower())
         snakehead::Int flags_1 = ::snk::unicode::flags(w);
         snakehead::shadow::root<5>(snk_roots_, flags_1);
@@ -319,6 +320,7 @@ void main()
         snakehead::print("   ", flags_1, snakehead::len(w.upper()), snakehead::len(w.lower()),
                          w.upper().lower() == w.lower());
         snakehead::shadow::root<5>(snk_roots_, flags_1);
+        SNK_CHECK(69);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     for (snakehead::str d : digits) {
@@ -335,15 +337,18 @@ void main()
         SNK_CHECK(71);
         snakehead::print(d, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, flags_2);
         snakehead::shadow::root<6>(snk_roots_, d);
+        SNK_CHECK(71);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(snakehead::str("ß").upper() == "SS", snakehead::str("ΟΔΟΣ").lower(),
                      snakehead::str("ǅ").swapcase(), snakehead::str("ǆ").title(),
                      snakehead::str("ﬁx").capitalize());
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::str("Straße").casefold() == snakehead::str("STRASSE").casefold(),
                      snakehead::str("ﬃ").casefold(), snakehead::str("ẞ").lower(),
                      snakehead::str("ẞ").casefold());
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::str("_x1").isidentifier_(), snakehead::str("1x").isidentifier_(),
                      snakehead::str("ℕ").isidentifier_(), snakehead::str("x·y").isidentifier_(),
@@ -386,6 +391,7 @@ void main()
             SNK_CHECK(78);
             snakehead::print(snk_u_5, block_1);
             snakehead::shadow::root<11>(snk_roots_, snk_u_5);
+            SNK_CHECK(78);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -403,6 +409,7 @@ void main()
                 SNK_CHECK(78);
                 snakehead::print(snk_u_6, block_2);
                 snakehead::shadow::root<12>(snk_roots_, snk_u_6);
+                SNK_CHECK(78);
             }
         }
     }

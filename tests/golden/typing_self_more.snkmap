@@ -72,11 +72,11 @@ f 299 304 49 <lambda>
 314 73 try:
 318 74 raise F.of(3).tagged("note")
 l 315 336
-338 76 print(e, e.extra)
-l 337 340
-341 73 try:
-343 77 print(P(1, 2).swap())
-348 78 b = Box(3).put(4).put(5)
-356 79 print(b.x, b.n, len(b.both(Box(1))), Box[str]("a").put("b").x)
-376 80 print(B().go().v, B().each(2).w, A().pair()[1])
-f 308 410 72 main
+339 76 print(e, e.extra)
+l 337 342
+343 73 try:
+345 77 print(P(1, 2).swap())
+351 78 b = Box(3).put(4).put(5)
+359 79 print(b.x, b.n, len(b.both(Box(1))), Box[str]("a").put("b").x)
+380 80 print(B().go().v, B().each(2).w, A().pair()[1])
+f 308 415 72 main

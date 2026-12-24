@@ -335,7 +335,9 @@ void main()
             SNK_RAISE(tmp_2, 74);
         },
         snakehead::except<F>([&](F* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e), F::extra);
+            SNK_CHECK(76);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -343,6 +345,7 @@ void main()
     P swap_1 = P{1, 2}.swap();
     SNK_CHECK(77);
     snakehead::print(swap_1);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     // L78: b = Box(3).put(4).put(5)
     Box<snakehead::Int>* box_1 = snakehead::init(snakehead::make<Box<snakehead::Int>>(), 3);
@@ -371,6 +374,7 @@ void main()
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     // L80: print(B().go().v, B().each(2).w, A().pair()[1])
     B* b_1 = snakehead::init(snakehead::make<B>());
@@ -406,6 +410,7 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, snk_h_get1_w_1);
     snakehead::shadow::root<7>(snk_roots_, snk_u_4);
     snakehead::shadow::root<11>(snk_roots_, snk_u_5);
+    SNK_CHECK(80);
     snakehead::shadow::safe_point();
 }
 

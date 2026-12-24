@@ -252,6 +252,7 @@ void h(D* d, D* e, std::variant<D*, snakehead::str> w)
                     if (k == 0) {
                         // L54: print(f"{d} {boom()}")
                         snakehead::str _format_1 = d->format_("");
+                        SNK_CHECK(54);
                         snakehead::Int boom_1 = ::snk::int_text_pieces::boom();
                         SNK_CHECK(54);
                         snakehead::str value_1 = snakehead::format(_format_1, " ", boom_1);

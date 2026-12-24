@@ -182,7 +182,7 @@ void run_line(const std::string& line)
         else if (op == "bitlen")
             got = text_of_int(bi::bit_length(a));
         else if (op == "float") {
-            got = float_result([&] { return bi::to_double(a); });
+            got = float_result([&] { return to_float(Int::of_word(a)); });
             expect(got == float_of_repr(want), line + " (got " + got + ")");
             return;
         } else if (op == "hex")

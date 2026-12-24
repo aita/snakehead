@@ -562,6 +562,7 @@ void run(snakehead::Int k)
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_104_4 = snk_h_print_arg0_104_4->str_();
     snakehead::shadow::unroot<25>(snk_roots_);
+    SNK_CHECK(104);
     snakehead::print(snk_h_print_text0_104_4, snk_h_print_arg1_104_4, snk_h_print_arg2_104_4);
     snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg2_104_4);
     snakehead::shadow::unroot<28>(snk_roots_);

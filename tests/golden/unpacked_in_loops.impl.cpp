@@ -249,11 +249,13 @@ SNK_SMALL void main()
     snakehead::shadow::safe_point();
     snakehead::print(run_1);
     snakehead::shadow::root<0>(snk_roots_, run_1);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     // L38: print(run(40))
     snakehead::Int run_2 = ::snk::unpacked_in_loops::run(40);
     SNK_CHECK(38);
     snakehead::print(run_2);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
 }
 

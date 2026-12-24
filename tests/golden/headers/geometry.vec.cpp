@@ -14,7 +14,6 @@ SNK_SMALL Vec Vec::operator+(const Vec& o) const
 {
     static constexpr snakehead::Function fn_{"__add__", "geometry/vec.py", 14};
     SNK_FRAME(Vec);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return {x + o.x, y + o.y};
 }

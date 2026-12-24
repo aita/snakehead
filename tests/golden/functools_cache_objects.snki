@@ -22,7 +22,7 @@ def $cached_double($how: int, q: Q, k: int) -> int: may raise IndexError, KeyErr
 def $value_double(q: Q, k: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes q, k
 def double(q: Q, k: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes q, k
 def $info_double() -> CacheInfo: may raise RecursionError; may allocate
-def $clear_double() -> None: may raise RecursionError; noalloc
+def $clear_double() -> None: noalloc
 def _decorated_edges(n: int) -> list[int]: may raise RecursionError; may allocate; escapes n
 def $cached_edges($how: int, n: int) -> list[int]: may raise KeyError, RecursionError; may allocate; escapes $how, n
 def $value_edges(n: int) -> list[int]: may raise KeyError, RecursionError; may allocate; escapes n

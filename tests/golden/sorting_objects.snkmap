@@ -146,11 +146,11 @@ l 1115 1120
 1124 90 print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
 1152 91 cards = [Card(2, "b"), Card(2, "a"), Card(1, "z")]
 1157 92 print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
-1191 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
-1198 95 max(Point(1, 2.0), Point(3, 0.0)),
-1204 93 print(
-1205 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
-1206 95 max(Point(1, 2.0), Point(3, 0.0)),
-1209 93 print(
-f 730 1211 1 <module>
-1214 7 calls = 0
+1193 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
+1200 95 max(Point(1, 2.0), Point(3, 0.0)),
+1206 93 print(
+1207 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
+1208 95 max(Point(1, 2.0), Point(3, 0.0)),
+1211 93 print(
+f 730 1213 1 <module>
+1216 7 calls = 0

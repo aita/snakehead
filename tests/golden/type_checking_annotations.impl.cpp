@@ -92,6 +92,7 @@ SNK_SMALL void main()
     SNK_CHECK(38);
     snakehead::print(shifted_1, squares_1);
     snakehead::shadow::root<2>(snk_roots_, shifted_1);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
 }
 

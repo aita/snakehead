@@ -30,18 +30,18 @@ f 96 107 25 inner
 123 33 return inner(n)
 l 120 126
 129 35 print("seen", b.code)
-132 36 raise
-l 127 135
-136 32 try:
-f 111 138 31 middle
-141 39 def main() -> None:
-149 40 s = Square(3)
-153 41 print(s.name, s.sides, s.size)
-156 42 try:
-160 43 print(middle(1))
-165 44 print(middle(5))
-l 157 169
-171 46 print("cleanup")
-l 170 173
-174 42 try:
-f 142 175 39 main
+133 36 raise
+l 127 136
+137 32 try:
+f 111 139 31 middle
+142 39 def main() -> None:
+150 40 s = Square(3)
+154 41 print(s.name, s.sides, s.size)
+158 42 try:
+162 43 print(middle(1))
+168 44 print(middle(5))
+l 159 173
+175 46 print("cleanup")
+l 174 177
+178 42 try:
+f 143 179 39 main

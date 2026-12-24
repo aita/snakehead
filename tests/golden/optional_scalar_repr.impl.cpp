@@ -161,36 +161,57 @@ void run()
     static constexpr snakehead::Function fn_{"run", "optional_scalar_repr.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::str, Span*, Span*, Span*, snakehead::str,
-              snakehead::str);
-    snakehead::print(snakehead::init_rooted(snakehead::make<A>(), std::variant<double,
-                                            std::monostate>{std::in_place_index<1>},
-                                            std::variant<snakehead::Int,
-                                            std::monostate>{std::in_place_index<1>},
-                                            std::variant<snakehead::str,
-                                            std::monostate>{std::in_place_index<1>},
-                                            std::variant<bool,
-                                            std::monostate>{std::in_place_index<1>})->str_());
+    // L35: print(A())
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, Span*, Span*, Span*, snakehead::str, snakehead::str);
+    snakehead::str _str_1 = snakehead::init_rooted(snakehead::make<A>(), std::variant<double,
+                                                   std::monostate>{std::in_place_index<1>},
+                                                   std::variant<snakehead::Int,
+                                                   std::monostate>{std::in_place_index<1>},
+                                                   std::variant<snakehead::str,
+                                                   std::monostate>{std::in_place_index<1>},
+                                                   std::variant<bool,
+                                                   std::monostate>{std::in_place_index<1>})->str_();
+    snakehead::shadow::root<0>(snk_roots_, _str_1);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::init_rooted(snakehead::make<A>(), std::variant<double,
-                                            std::monostate>{std::in_place_index<0>, 2.5},
-                                            std::variant<snakehead::Int,
-                                            std::monostate>{std::in_place_index<0>, 3},
-                                            std::variant<snakehead::str,
-                                            std::monostate>{std::in_place_index<0>, "it's"},
-                                            std::variant<bool,
-                                            std::monostate>{std::in_place_index<0>, true})->str_());
+    snakehead::print(_str_1);
+    snakehead::shadow::root<0>(snk_roots_, _str_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(35);
+    snakehead::shadow::safe_point();
+    // L36: print(A(2.5, 3, "it's", True))
+    snakehead::str _str_2 = snakehead::init_rooted(snakehead::make<A>(), std::variant<double,
+                                                   std::monostate>{std::in_place_index<0>, 2.5},
+                                                   std::variant<snakehead::Int,
+                                                   std::monostate>{std::in_place_index<0>, 3},
+                                                   std::variant<snakehead::str,
+                                                   std::monostate>{std::in_place_index<0>, "it's"},
+                                                   std::variant<bool,
+                                                   std::monostate>{std::in_place_index<0>, true})->str_();
+    snakehead::shadow::root<1>(snk_roots_, _str_2);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::init_rooted(snakehead::make<A>(), std::variant<double,
-                                            std::monostate>{std::in_place_index<1>},
-                                            std::variant<snakehead::Int,
-                                            std::monostate>{std::in_place_index<0>, -7},
-                                            std::variant<snakehead::str,
-                                            std::monostate>{std::in_place_index<0>, "a\nb"},
-                                            std::variant<bool,
-                                            std::monostate>{std::in_place_index<1>})->str_());
+    snakehead::print(_str_2);
+    snakehead::shadow::root<1>(snk_roots_, _str_2);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(36);
+    snakehead::shadow::safe_point();
+    // L37: print(A(n=-7, s="a\nb"))
+    snakehead::str _str_3 = snakehead::init_rooted(snakehead::make<A>(), std::variant<double,
+                                                   std::monostate>{std::in_place_index<1>},
+                                                   std::variant<snakehead::Int,
+                                                   std::monostate>{std::in_place_index<0>, -7},
+                                                   std::variant<snakehead::str,
+                                                   std::monostate>{std::in_place_index<0>, "a\nb"},
+                                                   std::variant<bool,
+                                                   std::monostate>{std::in_place_index<1>})->str_();
+    snakehead::shadow::root<2>(snk_roots_, _str_3);
+    SNK_CHECK(37);
+    snakehead::shadow::safe_point();
+    snakehead::print(_str_3);
+    snakehead::shadow::root<2>(snk_roots_, _str_3);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     // L38: print(repr(A(b=False)), str(A(score=1e20)))
@@ -203,37 +224,52 @@ void run()
                                                                            std::monostate>{std::in_place_index<1>},
                                                                            std::variant<bool,
                                                                            std::monostate>{std::in_place_index<0>, false})));
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_1,
-                     snakehead::init_rooted(snakehead::make<A>(), std::variant<double, std::monostate>{std::in_place_index<0>, 1e20}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>})->str_());
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::str _str_4 = snakehead::init_rooted(snakehead::make<A>(), std::variant<double,
+                                                   std::monostate>{std::in_place_index<0>, 1e20},
+                                                   std::variant<snakehead::Int,
+                                                   std::monostate>{std::in_place_index<1>},
+                                                   std::variant<snakehead::str,
+                                                   std::monostate>{std::in_place_index<1>},
+                                                   std::variant<bool,
+                                                   std::monostate>{std::in_place_index<1>})->str_();
+    snakehead::shadow::root<4>(snk_roots_, _str_4);
+    SNK_CHECK(38);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_1, _str_4);
+    snakehead::shadow::root<4>(snk_roots_, _str_4);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
     // L39: print(Span(), Span((2, 3)), Span(name="x"))
     Span* snk_h_print_arg0_39_4 = snakehead::init_rooted(snakehead::make<Span>(),
                                                          std::pair<snakehead::Int,
                                                          snakehead::Int>{0, 1}, "span");
-    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_39_4);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_print_arg0_39_4);
     snakehead::shadow::safe_point();
     Span* snk_h_print_arg1_39_4 = snakehead::init_rooted(snakehead::make<Span>(),
                                                          std::pair<snakehead::Int,
                                                          snakehead::Int>{2, 3}, "span");
-    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_39_4);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg1_39_4);
     snakehead::shadow::safe_point();
     Span* snk_h_print_arg2_39_4 = snakehead::init_rooted(snakehead::make<Span>(),
                                                          std::pair<snakehead::Int,
                                                          snakehead::Int>{0, 1}, "x");
-    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_39_4);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg2_39_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_39_4 = snk_h_print_arg0_39_4->str_();
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::str snk_h_print_text1_39_4 = snk_h_print_arg1_39_4->str_();
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::str snk_h_print_text2_39_4 = snk_h_print_arg2_39_4->str_();
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::print(snk_h_print_text0_39_4, snk_h_print_text1_39_4, snk_h_print_text2_39_4);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
@@ -251,30 +287,30 @@ void run()
     snakehead::str label_1 = ::snk::optional_scalar_repr::label(std::tuple<snakehead::str,
                                                                 snakehead::Int,
                                                                 double>{"x", -3, 0.5}, ":");
-    snakehead::shadow::root<4>(snk_roots_, label_1);
+    snakehead::shadow::root<8>(snk_roots_, label_1);
     SNK_CHECK(41);
     snakehead::str label_2 = ::snk::optional_scalar_repr::label(std::tuple<snakehead::str,
                                                                 snakehead::Int,
                                                                 double>{"y", 1, 2.0}, "-");
     SNK_CHECK(41);
     snakehead::print(label_1, label_2);
-    snakehead::shadow::root<4>(snk_roots_, label_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::root<8>(snk_roots_, label_1);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     // L42: print(nested(), nested(((0, 0), False)))
     snakehead::str nested_1 = ::snk::optional_scalar_repr::nested(std::pair<std::pair<snakehead::Int,
                                                                   snakehead::Int>,
                                                                   bool>{std::pair<snakehead::Int, snakehead::Int>{1, 2}, true});
-    snakehead::shadow::root<5>(snk_roots_, nested_1);
+    snakehead::shadow::root<9>(snk_roots_, nested_1);
     SNK_CHECK(42);
     snakehead::str nested_2 = ::snk::optional_scalar_repr::nested(std::pair<std::pair<snakehead::Int,
                                                                   snakehead::Int>,
                                                                   bool>{std::pair<snakehead::Int, snakehead::Int>{0, 0}, false});
     SNK_CHECK(42);
     snakehead::print(nested_1, nested_2);
-    snakehead::shadow::root<5>(snk_roots_, nested_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::root<9>(snk_roots_, nested_1);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
 }

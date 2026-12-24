@@ -106,6 +106,7 @@ void main()
     SNK_CHECK(25);
     snakehead::print(bad, ::snk::threads_or_operand::union_text_(snakehead::load(h->s)));
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
 }
 

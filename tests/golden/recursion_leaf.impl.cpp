@@ -608,7 +608,9 @@ void main()
     SNK_CHECK(174);
     snakehead::str snk_h_print_text2_174_4 = snk_h_print_arg2_174_4->str_();
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(174);
     snakehead::str snk_h_print_text3_174_4 = snk_h_print_arg3_174_4->str_();
+    SNK_CHECK(174);
     snakehead::print(snk_h_print_arg0_174_4, snk_h_print_arg1_174_4, snk_h_print_text2_174_4,
                      snk_h_print_text3_174_4);
     SNK_CHECK(174);

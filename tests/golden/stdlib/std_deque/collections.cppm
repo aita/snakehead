@@ -961,9 +961,7 @@ template <class T> void deque<T>::clear()
         return;
     }
     _left.clear();
-    SNK_CHECK(224);
     _right.clear();
-    SNK_CHECK(225);
     _state += 1;
 }
 

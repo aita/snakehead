@@ -39,8 +39,8 @@ f 240 250 32 scale
 f 258 269 44 tagged
 270 44 def tagged[V](self, v: V, x: T) -> T:
 278 45 print(len([v, v, v]))
-281 46 return x * 3 + self.n
-f 272 282 44 tagged
+282 46 return x * 3 + self.n
+f 272 285 44 tagged
 file boxes.impl.cpp boxes.py
 22 9 def __init__(self, x: T) -> None:
 27 10 self.x: T = x * 2
@@ -71,31 +71,31 @@ f 79 85 25 __init__
 94 27 self.y: U = y * 3
 f 89 95 25 __init__
 98 29 def total(self) -> float:
-103 30 return self.x * self.y * 1.0
-f 99 104 29 total
-107 29 def total(self) -> float:
-112 30 return self.x * self.y * 1.0
-f 108 113 29 total
-116 29 def total(self) -> float:
-121 30 return self.x * self.y * 1.0
-f 117 122 29 total
-125 29 def total(self) -> float:
-130 30 return self.x * self.y * 1.0
-f 126 131 29 total
-134 41 def scaled(self, x: T) -> T:
-139 42 return x * 2 + self.n
-f 135 140 41 scaled
-143 41 def scaled(self, x: T) -> T:
-148 42 return x * 2 + self.n
-f 144 149 41 scaled
-152 49 def local_use() -> None:
-164 50 b = Box(1)
-169 51 print(b.twice(), b.bump("s"), b.label())
-180 52 g = Grid(1, 2.5)
-185 53 print(g.scale("v"), g.total())
-192 54 p: Point[int] = Point(1)
-195 55 print(p.scaled(2), p.tagged(0.5, 3))
-f 153 204 49 local_use
+104 30 return self.x * self.y * 1.0
+f 99 107 29 total
+110 29 def total(self) -> float:
+116 30 return self.x * self.y * 1.0
+f 111 119 29 total
+122 29 def total(self) -> float:
+128 30 return self.x * self.y * 1.0
+f 123 132 29 total
+135 29 def total(self) -> float:
+140 30 return self.x * self.y * 1.0
+f 136 141 29 total
+144 41 def scaled(self, x: T) -> T:
+149 42 return x * 2 + self.n
+f 145 150 41 scaled
+153 41 def scaled(self, x: T) -> T:
+159 42 return x * 2 + self.n
+f 154 162 41 scaled
+165 49 def local_use() -> None:
+177 50 b = Box(1)
+182 51 print(b.twice(), b.bump("s"), b.label())
+194 52 g = Grid(1, 2.5)
+199 53 print(g.scale("v"), g.total())
+207 54 p: Point[int] = Point(1)
+210 55 print(p.scaled(2), p.tagged(0.5, 3))
+f 166 220 49 local_use
 file constrained.cppm constrained.py
 0 24 main()
 file constrained.impl.cpp constrained.py
@@ -104,13 +104,13 @@ file constrained.impl.cpp constrained.py
 45 9 local_use()
 48 10 b = Box(3)
 53 11 print(b.x, b.twice(), b.bump([1, 2]), b.label())
-68 12 f: Box[float] = Box(1.5)
-73 13 print(f.x, f.twice(), f.bump(7), f.bump("t"))
-83 14 g = Grid(2, 3)
-87 15 h: Grid[float, int] = Grid(0.5, 4)
-92 16 print(g.total(), h.total())
-99 17 print(g.scale([1]), h.scale("s"))
-109 18 p: Point[int] = Point(2)
-111 19 q: Point[float] = Point(5)
-114 20 print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
-f 24 131 8 main
+69 12 f: Box[float] = Box(1.5)
+74 13 print(f.x, f.twice(), f.bump(7), f.bump("t"))
+84 14 g = Grid(2, 3)
+88 15 h: Grid[float, int] = Grid(0.5, 4)
+93 16 print(g.total(), h.total())
+100 17 print(g.scale([1]), h.scale("s"))
+111 18 p: Point[int] = Point(2)
+113 19 q: Point[float] = Point(5)
+116 20 print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
+f 24 134 8 main

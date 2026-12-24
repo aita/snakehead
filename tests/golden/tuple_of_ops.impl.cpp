@@ -60,6 +60,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::shadow::root<1>(snk_roots_, u);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     snakehead::tuple_of<snakehead::Int> v = ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{1,
                                                                                                              2});
@@ -105,6 +106,7 @@ void main()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     // L17: print(sorted([collect(2), collect(1, 5), collect(1)]), max(collect(1), collect(0, 9)), min([collect(3), collect(2, 1)]))
     snakehead::tuple_of<snakehead::Int> collect_5 = ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{2});
@@ -153,6 +155,7 @@ void main()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L18: print(collect(1) + collect(2, 3) == (1, 2, 3), t <= (1, 2), t >= (1, 2, 0))
     snakehead::tuple_of<snakehead::Int> collect_12 = ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{1});
@@ -181,6 +184,7 @@ void main()
     snakehead::shadow::root<19>(snk_roots_, r2);
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
 }
 

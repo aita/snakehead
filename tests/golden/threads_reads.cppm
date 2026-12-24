@@ -120,6 +120,7 @@ template <class T> void one(snakehead::list<T> xs, snakehead::list<T> make, Rand
         SNK_CHECK(54);
         xs.insert(below_3, x);
         snakehead::shadow::root<4>(snk_roots_, x);
+        SNK_CHECK(54);
         snakehead::shadow::safe_point();
     } else if (k == 4) {
         // L56: del xs[r.below(n)]
@@ -165,6 +166,7 @@ template <class T> void one(snakehead::list<T> xs, snakehead::list<T> make, Rand
         snakehead::shadow::safe_point();
     } else if (k == 12) {
         snakehead::shadow::root<0>(snk_roots_, xs *= 2);
+        SNK_CHECK(74);
         snakehead::shadow::safe_point();
     } else if (k == 13) {
         snakehead::shadow::root<0>(snk_roots_, xs += make.slice(0, 5));

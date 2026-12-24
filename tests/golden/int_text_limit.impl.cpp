@@ -433,6 +433,7 @@ void run(snakehead::Int k, snakehead::Int n)
             snakehead::str _format_1 = snakehead::init_rooted(d_obj_1.make(), 1,
                                                               snakehead::list<snakehead::Int>{n})->format_("");
             snakehead::shadow::root<6>(snk_roots_, _format_1);
+            SNK_CHECK(74);
             snakehead::shadow::safe_point();
             snakehead::str tmp_1 = snakehead::str(snakehead::repr_text(std::pair<snakehead::Int,
                                                                        snakehead::Int>{n, 1}));

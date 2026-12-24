@@ -19,9 +19,15 @@ SNK_SMALL snakehead::list<snakehead::Int> fill(snakehead::Int n)
     static constexpr snakehead::Function fn_{"fill", "pkg/slow.py", 1};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
+    // L2: return [n] * n
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, n);
-    return snakehead::list<snakehead::Int>{n} * n;
+    snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{n} * n;
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(2);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L5: def thrice(n: int) -> int:

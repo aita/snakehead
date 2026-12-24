@@ -36,13 +36,13 @@ file cyclepkg.snk_u_main.impl.cpp cyclepkg/__main__.py
 34 7 w.spawn("ant")
 36 8 w.spawn("bee")
 39 9 print(w.names())
-f 22 44 5 main
-47 1 """Makes a world of units: world imports units, which imports world back."""
-52 2 from cyclepkg.world import World
-f 48 54 1 <module>
-57 1 """Makes a world of units: world imports units, which imports world back."""
-71 5 def main() -> None:
-76 13 main()
+f 22 45 5 main
+48 1 """Makes a world of units: world imports units, which imports world back."""
+53 2 from cyclepkg.world import World
+f 49 55 1 <module>
+58 1 """Makes a world of units: world imports units, which imports world back."""
+72 5 def main() -> None:
+77 13 main()
 file cyclepkg.units.cycle_.cppm cyclepkg/units.py
 30 6 class Unit:
 file cyclepkg.units.cycle_.cppm cyclepkg/world.py

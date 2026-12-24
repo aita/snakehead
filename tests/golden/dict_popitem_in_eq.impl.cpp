@@ -102,7 +102,6 @@ void fill(snakehead::Int n, snakehead::Int pops)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, pops);
     ::snk::dict_popitem_in_eq::D.clear();
-    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     // L31: for i in range(n):
     //          D[K(i, i // 3, 0)] = "v" * i
@@ -180,9 +179,8 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, K*,
-              snakehead::dict_values<K*, snakehead::str>, snakehead::dict<std::pair<snakehead::str,
-              snakehead::Int>, snakehead::Int>, std::pair<std::pair<snakehead::str, snakehead::Int>,
-              snakehead::Int>);
+              snakehead::dict<std::pair<snakehead::str, snakehead::Int>, snakehead::Int>,
+              std::pair<std::pair<snakehead::str, snakehead::Int>, snakehead::Int>);
     for (std::int64_t pops = 0; pops < 4; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(39);
@@ -231,13 +229,9 @@ void main()
                             snk_h_comp_46_18.append(snk_h_v_k_46_18->n);
                         }
                     }
-                    snakehead::dict_values<K*, snakehead::str> tmp_2 = ::snk::dict_popitem_in_eq::D.values_view();
-                    snakehead::shadow::root<5>(snk_roots_, tmp_2);
+                    snakehead::list<snakehead::str> tmp_2 = ::snk::dict_popitem_in_eq::D.values_view().list();
                     SNK_CHECK(46);
-                    snakehead::list<snakehead::str> tmp_3 = tmp_2.list();
-                    snakehead::shadow::unroot<5>(snk_roots_);
-                    SNK_CHECK(46);
-                    snakehead::print(snk_h_comp_46_18, tmp_3, ::snk::dict_popitem_in_eq::LOG);
+                    snakehead::print(snk_h_comp_46_18, tmp_2, ::snk::dict_popitem_in_eq::LOG);
                     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_46_18);
                     snakehead::shadow::unroot<2>(snk_roots_);
                     SNK_CHECK(46);
@@ -246,7 +240,7 @@ void main()
         }
     }
     snakehead::dict<std::pair<snakehead::str, snakehead::Int>, snakehead::Int> e;
-    snakehead::shadow::root<6>(snk_roots_, e);
+    snakehead::shadow::root<5>(snk_roots_, e);
     for (std::int64_t step = 0; step < 200; step++) {
         snakehead::shadow::safe_point();
         e.set(std::pair<snakehead::str,
@@ -254,13 +248,13 @@ void main()
               step);
         if (snakehead::mod64(step, 3) == 0) {
             // L52: print(e.popitem(), len(e), (str(step % 11), step % 5) in e)
-            std::pair<std::pair<snakehead::str, snakehead::Int>, snakehead::Int> tmp_4 = e.popitem();
-            snakehead::shadow::root<7>(snk_roots_, tmp_4);
+            std::pair<std::pair<snakehead::str, snakehead::Int>, snakehead::Int> tmp_3 = e.popitem();
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
             SNK_CHECK(52);
-            snakehead::print(tmp_4, snakehead::len(e),
+            snakehead::print(tmp_3, snakehead::len(e),
                              e.contains(std::pair<snakehead::str, snakehead::Int>{snakehead::to_str(snakehead::Int(snakehead::mod64(step, 11))), snakehead::mod64(step, 5)}));
-            snakehead::shadow::root<7>(snk_roots_, tmp_4);
-            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<6>(snk_roots_);
             SNK_CHECK(52);
         }
     }

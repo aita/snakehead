@@ -66,9 +66,10 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Named>, snakehead::str, snakehead::Int,
               snakehead::str, snakehead::str, snakehead::list<snakehead::str>, snakehead::str,
               snakehead::str, snakehead::str, snakehead::Int, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
-              snakehead::dict<snakehead::str, snakehead::str>, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::str, snakehead::list<snakehead::str>);
+              snakehead::str, snakehead::str, snakehead::str, snakehead::shadow::ErasedWide,
+              snakehead::str, snakehead::str, snakehead::dict<snakehead::str, snakehead::str>,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::list<snakehead::str>);
     snakehead::stack<Named> named_obj;
     snakehead::shadow::root<0>(snk_roots_, named_obj);
     snakehead::str s = "héllo, world";
@@ -146,94 +147,106 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::format(snakehead::repr(s), " ", s, " ",
-                                       snakehead::init_rooted(named_obj.make(), "box", 3)->format_("")));
+    // L21: print(f"{s!r} {s!s} {Named('box', 3)}")
+    snakehead::str tmp_4 = snakehead::repr(s);
+    snakehead::shadow::root<11>(snk_roots_, tmp_4);
     snakehead::shadow::root<1>(snk_roots_, s);
+    snakehead::shadow::safe_point();
+    snakehead::str _format_1 = snakehead::init_rooted(named_obj.make(), "box", 3)->format_("");
+    snakehead::shadow::root<12>(snk_roots_, _format_1);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::format(tmp_4, " ", s, " ", _format_1));
+    snakehead::shadow::root<12>(snk_roots_, _format_1);
+    snakehead::shadow::root<1>(snk_roots_, s);
+    snakehead::shadow::root<11>(snk_roots_, tmp_4);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::str t = "";
-    snakehead::shadow::root<11>(snk_roots_, t);
+    snakehead::shadow::root<13>(snk_roots_, t);
     if (snakehead::len(t) == 0) {
         snakehead::print("empty");
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
     acc_room = 0;
     snakehead::str acc = "";
-    snakehead::shadow::root<12>(snk_roots_, acc);
+    snakehead::shadow::root<14>(snk_roots_, acc);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::str>{"a", "b", "c"};
-        snakehead::shadow::root<13>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<15>(snk_roots_, snk_held_1);
         for (snakehead::str part : snk_held_1) {
-            snakehead::shadow::root<14>(snk_roots_, part);
+            snakehead::shadow::root<16>(snk_roots_, part);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(26);
-            snakehead::shadow::root<12>(snk_roots_,
+            snakehead::shadow::root<14>(snk_roots_,
                                         acc = snakehead::own::append(acc, acc_room, part));
-            snakehead::shadow::root<12>(snk_roots_, acc);
-            snakehead::shadow::root<14>(snk_roots_, part);
+            snakehead::shadow::root<14>(snk_roots_, acc);
+            snakehead::shadow::root<16>(snk_roots_, part);
         }
     }
     acc_room = 0;
     snakehead::str r_1 = acc * 2;
-    snakehead::shadow::root<15>(snk_roots_, r_1);
+    snakehead::shadow::root<17>(snk_roots_, r_1);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<12>(snk_roots_, acc = r_1);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::root<14>(snk_roots_, acc = r_1);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::dict<snakehead::str, snakehead::str> tags = snakehead::dict<snakehead::str, snakehead::str>{{"k",
                                                                                                             "x"}};
-    snakehead::shadow::root<16>(snk_roots_, tags);
+    snakehead::shadow::root<18>(snk_roots_, tags);
     SNK_REQUIRE(tags.update("k", snakehead::aug_add{}, "y"), 30);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::own::share(acc, acc_room), tags);
-    snakehead::shadow::root<16>(snk_roots_, tags);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::root<18>(snk_roots_, tags);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     // L32: print(None, str(None), repr(None), f"<{None}>", str([1, 2]), repr(["a"]), str({"k": [1.5]}), repr((1, "b")))
     snakehead::str snk_u_4 = snakehead::format("<", nullptr, ">");
-    snakehead::shadow::root<17>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<19>(snk_roots_, snk_u_4);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_4 = snakehead::str(repr_text(snakehead::list<snakehead::Int>{1, 2}));
-    snakehead::shadow::root<18>(snk_roots_, tmp_4);
+    snakehead::str tmp_5 = snakehead::str(repr_text(snakehead::list<snakehead::Int>{1, 2}));
+    snakehead::shadow::root<20>(snk_roots_, tmp_5);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     snakehead::str snk_u_5 = snakehead::str(repr_text(snakehead::list<snakehead::str>{"a"}));
-    snakehead::shadow::root<19>(snk_roots_, snk_u_5);
+    snakehead::shadow::root<21>(snk_roots_, snk_u_5);
     snakehead::shadow::safe_point();
     snakehead::str snk_u_6 = snakehead::str(repr_text(snakehead::dict<snakehead::str,
                                                       snakehead::list<double>>{{"k", snakehead::list<double>{1.5}}}));
-    snakehead::shadow::root<20>(snk_roots_, snk_u_6);
+    snakehead::shadow::root<22>(snk_roots_, snk_u_6);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_5 = snakehead::str(snakehead::repr_text(std::pair<snakehead::Int,
+    snakehead::str tmp_6 = snakehead::str(snakehead::repr_text(std::pair<snakehead::Int,
                                                                snakehead::str>{1, "b"}));
-    snakehead::shadow::root<21>(snk_roots_, tmp_5);
+    snakehead::shadow::root<23>(snk_roots_, tmp_6);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
-    snakehead::print(nullptr, "None", "None", snk_u_4, tmp_4, snk_u_5, snk_u_6, tmp_5);
-    snakehead::shadow::root<17>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<19>(snk_roots_, snk_u_5);
-    snakehead::shadow::root<20>(snk_roots_, snk_u_6);
-    snakehead::shadow::root<18>(snk_roots_, tmp_4);
-    snakehead::shadow::root<21>(snk_roots_, tmp_5);
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::print(nullptr, "None", "None", snk_u_4, tmp_5, snk_u_5, snk_u_6, tmp_6);
+    snakehead::shadow::root<19>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<21>(snk_roots_, snk_u_5);
+    snakehead::shadow::root<22>(snk_roots_, snk_u_6);
+    snakehead::shadow::root<20>(snk_roots_, tmp_5);
+    snakehead::shadow::root<23>(snk_roots_, tmp_6);
     snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     // L33: print("x".split(""))
-    snakehead::list<snakehead::str> tmp_6 = snakehead::str("x").split("");
-    snakehead::shadow::root<22>(snk_roots_, tmp_6);
+    snakehead::list<snakehead::str> tmp_7 = snakehead::str("x").split("");
+    snakehead::shadow::root<24>(snk_roots_, tmp_7);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_6);
-    snakehead::shadow::root<22>(snk_roots_, tmp_6);
-    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::print(tmp_7);
+    snakehead::shadow::root<24>(snk_roots_, tmp_7);
+    snakehead::shadow::unroot<24>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }

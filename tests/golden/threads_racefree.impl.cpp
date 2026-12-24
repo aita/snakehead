@@ -31,14 +31,15 @@ SNK_SMALL void Node::init_(snakehead::Int key, Node* below)
     SNK_ENTER();
     snakehead::store(this, this->key, snakehead::stored<snakehead::Int>(this, key));
     snakehead::store(this, this->below, below);
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(key));
+    // L14: self.names: list[str] = [str(key)]
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, key);
-    snakehead::store(this, names,
-                     snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>{snakehead::to_str(key)}));
-    snakehead::shadow::root<1>(snk_roots_, key);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::str tmp_1 = snakehead::to_str(key);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
+    snakehead::store(this, names,
+                     snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>{tmp_1}));
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -487,6 +488,7 @@ void main()
                      snakehead::sorted(snakehead::load(snakehead::load_global(::snk::threads_racefree::ACCOUNT)->log).items_view().list(), false),
                      snakehead::load_global(::snk::threads_racefree::COUNT),
                      snakehead::len(snakehead::load_global(::snk::threads_racefree::WORDS)));
+    SNK_CHECK(112);
     snakehead::shadow::safe_point();
     Channel* ch = snakehead::init_rooted(snakehead::make<Channel>(), 8);
     snakehead::shadow::root<5>(snk_roots_, ch);
@@ -590,6 +592,7 @@ void main()
     snakehead::shadow::root<18>(snk_roots_, item_1);
     snakehead::shadow::root<17>(snk_roots_, snk_u);
     snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(126);
     snakehead::shadow::safe_point();
     ::snk::threading::Event* ready = snakehead::init_rooted(snakehead::make<::snk::threading::Event>());
     snakehead::shadow::root<19>(snk_roots_, ready);
@@ -671,6 +674,7 @@ void main()
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::print(snk_h_sum_of_comp_137_13);
     snakehead::shadow::root<27>(snk_roots_, snk_h_sum_of_comp_137_13);
+    SNK_CHECK(137);
     snakehead::shadow::safe_point();
 }
 

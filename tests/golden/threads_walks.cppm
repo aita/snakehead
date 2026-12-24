@@ -117,7 +117,7 @@ struct of_values final : snakehead::Generator<Node*, snakehead::NoneType, snakeh
     Box* b = nullptr;
     Node* n = nullptr;
     snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Value> n_seq_1;
-    snakehead::iterator_of<snakehead::raising<snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Value>>> n_it_1;
+    snakehead::iterator_of<snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Value>> n_it_1;
 
     explicit of_values(Box* b);
 
@@ -145,7 +145,7 @@ struct of_items final : snakehead::Generator<Node*, snakehead::NoneType, snakehe
     snakehead::Int k;
     Node* n = nullptr;
     snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Item> snk_h_item40_8_seq_1;
-    snakehead::iterator_of<snakehead::raising<snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Item>>> snk_h_item40_8_it_1;
+    snakehead::iterator_of<snakehead::dict<snakehead::Int, Node*>::view<snakehead::dict<snakehead::Int, Node*>::Item>> snk_h_item40_8_it_1;
     std::pair<snakehead::Int, Node*> values_1;
 
     explicit of_items(Box* b);

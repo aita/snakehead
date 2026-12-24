@@ -159,6 +159,7 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(total);
     snakehead::shadow::root<2>(snk_roots_, total);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     std::variant<std::pair<Reg, Reg>, std::monostate> first = moves.unchecked(0)->pair;
     snakehead::shadow::root<6>(snk_roots_, first);
@@ -167,6 +168,7 @@ void main()
         snakehead::print(std::get<0>(*std::get_if<0>(&first)),
                          std::get<1>(*std::get_if<0>(&first)));
         snakehead::shadow::root<6>(snk_roots_, first);
+        SNK_CHECK(49);
         snakehead::shadow::safe_point();
     }
 }

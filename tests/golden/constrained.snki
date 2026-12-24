@@ -1,5 +1,5 @@
 snakehead-interface 1
 module constrained (constrained.py)
 imports boxes
-def main() -> None: may raise RecursionError, OverflowError; may allocate
+def main() -> None: may raise RecursionError, ValueError, OverflowError; may allocate
 cpp-interface 10025d7fe62c3cf5ce4bf231cd3cc9f2

@@ -24,50 +24,50 @@ file union_many.cppm union_many.py
 file union_many.impl.cpp union_many.py
 0 141 main()
 g 36
-g 43
-g 76
+g 48
 g 83
-g 116
-g 123
-g 156
-g 163
-g 196
-g 203
+g 95
+g 130
+g 142
+g 177
+g 189
+g 224
 g 236
-g 243
-g 276
+g 271
 g 283
-g 316
-g 323
-g 356
-g 363
-g 396
-g 403
-g 436
-g 443
-g 476
-g 483
-g 516
-g 523
-g 556
-g 563
-g 596
-g 603
-g 636
-g 643
-g 676
-g 683
-g 716
-g 723
-g 756
-g 763
-g 796
-g 803
-824 130 def same(a: Node, b: Node) -> bool:
-832 131 return a == b
-f 828 833 130 same
-836 134 def main() -> None:
-845 135 a: Node = N3(N7(None, None), None)
-849 136 names: dict[Node, str] = {a: "a", N19(a, a): "b"}
-855 137 print(same(a, N3(N7(None, None), None)), same(a, N3(N8(None, None), None)), names[N19(a, a)], a in names)
-f 837 880 134 main
+g 318
+g 330
+g 365
+g 377
+g 412
+g 424
+g 459
+g 471
+g 506
+g 518
+g 553
+g 565
+g 600
+g 612
+g 647
+g 659
+g 694
+g 706
+g 741
+g 753
+g 788
+g 800
+g 835
+g 847
+g 882
+g 894
+g 929
+g 941
+964 130 def same(a: Node, b: Node) -> bool:
+973 131 return a == b
+f 968 976 130 same
+979 134 def main() -> None:
+988 135 a: Node = N3(N7(None, None), None)
+992 136 names: dict[Node, str] = {a: "a", N19(a, a): "b"}
+999 137 print(same(a, N3(N7(None, None), None)), same(a, N3(N8(None, None), None)), names[N19(a, a)], a in names)
+f 980 1028 134 main

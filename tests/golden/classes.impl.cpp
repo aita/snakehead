@@ -320,6 +320,7 @@ void main()
     bool snk_h_print_arg3_76_4 = b->opened;
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::str snk_h_print_text2_76_4 = snk_h_print_arg2_76_4->str_();
+    SNK_CHECK(76);
     snakehead::print(snk_h_print_arg0_76_4, snk_h_print_arg1_76_4, snk_h_print_text2_76_4,
                      snk_h_print_arg3_76_4);
     SNK_CHECK(76);

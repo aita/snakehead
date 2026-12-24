@@ -19,10 +19,10 @@ class Random: heap
   def __init__(seed: int) -> None: may raise RecursionError; noalloc; escapes seed
   def below(n: int) -> int: may raise ZeroDivisionError, RecursionError; may allocate
 def change[K, V](d: dict[K, V], more: dict[K, V], keys: list[K], r: Random) -> None: may raise ZeroDivisionError, RecursionError, IndexError, ValueError, KeyError, KeyboardInterrupt; may allocate; escapes d, more, keys
-def text(i: int) -> str: may raise RecursionError; may allocate
+def text(i: int) -> str: may raise ValueError, RecursionError; may allocate
 def write(rounds: int) -> None: may raise RecursionError, KeyboardInterrupt, ZeroDivisionError, IndexError, ValueError, KeyError, OverflowError, AssertionError, RuntimeError; may allocate
-def read(seed: int, bad: list[str]) -> None: may raise RecursionError, ZeroDivisionError, OverflowError, KeyboardInterrupt; may allocate; escapes seed
-def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, OverflowError, IndexError, ValueError, KeyError, ZeroDivisionError, AssertionError; may allocate
+def read(seed: int, bad: list[str]) -> None: may raise RecursionError, ZeroDivisionError, ValueError, OverflowError, KeyboardInterrupt; may allocate; escapes seed
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, OverflowError, IndexError, ValueError, KeyError, ZeroDivisionError, AssertionError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, IndexError, ValueError, KeyError, ZeroDivisionError, AssertionError; may allocate
-cpp-interface d0dc98b3f4a6bb3673ab85f91eb17f1e
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, IndexError, ValueError, KeyError, ZeroDivisionError, AssertionError, UnicodeEncodeError; may allocate
+cpp-interface 9bb10476cfc0fc36b9ca10fd9dd89e9b

@@ -127,6 +127,7 @@ snakehead::Int middle(snakehead::Int n)
         snakehead::except<Boom>([&](Boom* b) {
             SNK_FRAME(void);
             snakehead::print("seen", b->code);
+            SNK_CHECK(35);
             snakehead::shadow::safe_point();
             // L36: raise
             snakehead::raise(b);
@@ -152,6 +153,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(s->name, s->sides, s->size);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -160,11 +162,13 @@ void main()
             snakehead::Int middle_1 = ::snk::uncaught::middle(1);
             SNK_CHECK(43);
             snakehead::print(middle_1);
+            SNK_CHECK(43);
             snakehead::shadow::safe_point();
             // L44: print(middle(5))
             snakehead::Int middle_2 = ::snk::uncaught::middle(5);
             SNK_CHECK(44);
             snakehead::print(middle_2);
+            SNK_CHECK(44);
             snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {

@@ -618,7 +618,6 @@ void main()
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
             ::snk::escape_kept_operands::KEPT.clear();
-            SNK_CHECK(140);
             if (i == 0) {
                 // L141: print(eq())
                 bool eq_1 = ::snk::escape_kept_operands::eq();

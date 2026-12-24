@@ -71,6 +71,7 @@ void main()
             snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(10);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -113,6 +114,7 @@ void main()
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<8>(snk_roots_);
+            SNK_CHECK(14);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -149,6 +151,7 @@ void main()
             snakehead::shadow::root<13>(snk_roots_, tmp_14);
             snakehead::shadow::unroot<10>(snk_roots_);
             snakehead::shadow::unroot<13>(snk_roots_);
+            SNK_CHECK(18);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -191,6 +194,7 @@ void main()
             snakehead::shadow::unroot<16>(snk_roots_);
             snakehead::shadow::unroot<17>(snk_roots_);
             snakehead::shadow::unroot<18>(snk_roots_);
+            SNK_CHECK(22);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -204,6 +208,7 @@ void main()
         snakehead::except<snakehead::UnicodeError>([&](snakehead::UnicodeError* e) {
             SNK_FRAME(void);
             snakehead::print(snakehead::exception_str(e));
+            SNK_CHECK(26);
             snakehead::shadow::safe_point();
             if (snakehead::is<snakehead::UnicodeEncodeError>(e)) {
                 // L28: print(e.start, e.end, e.object, e.object[e.start:e.end])
@@ -239,6 +244,7 @@ void main()
                 snakehead::shadow::root<24>(snk_roots_, tmp_25);
                 snakehead::shadow::unroot<21>(snk_roots_);
                 snakehead::shadow::unroot<22>(snk_roots_);
+                SNK_CHECK(28);
                 snakehead::shadow::safe_point();
             }
         }));
@@ -260,6 +266,7 @@ void main()
             snakehead::shadow::root<26>(snk_roots_, tmp_27);
             snakehead::shadow::unroot<25>(snk_roots_);
             snakehead::shadow::unroot<26>(snk_roots_);
+            SNK_CHECK(30);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::UnicodeEncodeError>([&](snakehead::UnicodeEncodeError* e) {
@@ -293,6 +300,7 @@ void main()
             snakehead::shadow::unroot<27>(snk_roots_);
             snakehead::shadow::unroot<30>(snk_roots_);
             snakehead::shadow::unroot<31>(snk_roots_);
+            SNK_CHECK(32);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -335,6 +343,7 @@ void main()
             snakehead::shadow::unroot<32>(snk_roots_);
             snakehead::shadow::unroot<35>(snk_roots_);
             snakehead::shadow::unroot<36>(snk_roots_);
+            SNK_CHECK(36);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

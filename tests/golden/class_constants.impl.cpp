@@ -605,6 +605,7 @@ void main()
     SNK_CHECK(130);
     snakehead::str snk_h_print_text0_130_4 = i->str_();
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(130);
     snakehead::print(snk_h_print_text0_130_4, snk_h_print_arg1_130_4, snk_h_print_arg2_130_4,
                      Item::rate, snk_h_print_arg4_130_4,
                      ::snk::class_constants::snk_h_class_ItemZd_KINDS);

@@ -49,11 +49,13 @@ SNK_SMALL std::tuple<snakehead::Int, snakehead::str, double> three(snakehead::In
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("three", n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     // L12: return n, str(n), n / 2
     snakehead::str tmp_1 = snakehead::to_str(n);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     double truediv_1{};
     SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 12);
@@ -83,6 +85,7 @@ void locals_()
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, snk_held_1);
     snakehead::print(a, b);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     // L28: a, b, a = b, a, a + 10
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 = std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{b,
@@ -102,17 +105,20 @@ void locals_()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(a, b);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     auto snk_held_2 = ::snk::unpack_same_name::three(4);
     snakehead::shadow::root<2>(snk_roots_, snk_held_2);
     auto& [snk_h_unpacked30_4_0, name, _] = snk_held_2;
     SNK_CHECK(30);
     snakehead::print(name, _);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     auto snk_held_3 = std::pair<snakehead::Int, snakehead::Int>{7, 8};
     snakehead::shadow::root<3>(snk_roots_, snk_held_3);
     auto& [snk_h_unpacked32_4_0, q] = snk_held_3;
     snakehead::print(q);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 
@@ -174,6 +180,7 @@ void loops()
     }
     snakehead::print(total);
     snakehead::shadow::root<0>(snk_roots_, total);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     std::int64_t snk_h_count41_24 = 0;
     // L41: for i, (n, _, _) in enumerate([ints(), (4, 5, 6)]):
@@ -214,6 +221,7 @@ void loops()
             snakehead::shadow::root<1>(snk_roots_, _);
             snakehead::shadow::root<11>(snk_roots_, i);
             snakehead::shadow::root<13>(snk_roots_, n);
+            SNK_CHECK(42);
         }
     }
     // L43: print([m for _, m, _ in [ints(), (4, 5, 6)]])
@@ -240,6 +248,7 @@ void loops()
     snakehead::print(snk_h_comp_43_10);
     snakehead::shadow::root<14>(snk_roots_, snk_h_comp_43_10);
     snakehead::shadow::unroot<14>(snk_roots_);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: print({k: k for _, _, k in [ints(), (4, 5, 6)]})
     snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_44_10;
@@ -265,6 +274,7 @@ void loops()
     snakehead::print(snk_h_comp_44_10);
     snakehead::shadow::root<18>(snk_roots_, snk_h_comp_44_10);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     // L45: print(sum(m for _, m, _ in [ints()]))
     snakehead::Int snk_h_sum_of_comp_45_13 = 0;
@@ -286,6 +296,7 @@ void loops()
     }
     snakehead::print(snk_h_sum_of_comp_45_13);
     snakehead::shadow::root<22>(snk_roots_, snk_h_sum_of_comp_45_13);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_14 = snakehead::dict<snakehead::str, snakehead::str>{{"a", "b"},
@@ -298,6 +309,7 @@ void loops()
             auto& [snk_h_unpacked46_8_0, w] = snk_held_13;
             SNK_SAFEPOINT(46);
             snakehead::print(w);
+            SNK_CHECK(47);
         }
     }
 }
@@ -325,6 +337,7 @@ SNK_SMALL void nested()
     snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::print(k, m);
     snakehead::shadow::root<1>(snk_roots_, k);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: o, o = Noisy("one"), Noisy("two")
     Noisy* noisy_1 = snakehead::init(snakehead::make<Noisy>(), "one");
@@ -335,6 +348,7 @@ SNK_SMALL void nested()
     snakehead::shadow::root<2>(snk_roots_, snk_held_16);
     auto& [snk_h_unpacked53_4_0, o] = snk_held_16;
     snakehead::print(o->name);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
 }
 
@@ -360,6 +374,7 @@ void snk_h_top()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::unpack_same_name::x, ::snk::unpack_same_name::_);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     // L21: first, first = "a", "b"
     std::pair<snakehead::str, snakehead::str> values_2 = std::pair<snakehead::str, snakehead::str>{"a",
@@ -367,6 +382,7 @@ void snk_h_top()
     snakehead::str snk_h_unpacked21_0_0 = values_2.first;
     ::snk::unpack_same_name::first = snakehead::stored_global<snakehead::str>(values_2.second);
     snakehead::print(::snk::unpack_same_name::first);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     ::snk::unpack_same_name::locals_();
     SNK_CHECK(57);

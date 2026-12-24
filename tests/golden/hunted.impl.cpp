@@ -1119,6 +1119,7 @@ void self_holding_dataclass()
     SNK_CHECK(237);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_237_4 = a->str_();
+    SNK_CHECK(237);
     snakehead::print(snk_h_print_text0_237_4, snk_h_print_arg1_237_4, snk_h_print_arg2_237_4,
                      snk_h_print_arg3_237_4);
     snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg3_237_4);

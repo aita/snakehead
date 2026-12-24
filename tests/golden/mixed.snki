@@ -18,7 +18,7 @@ def chain(n: int) -> Node: may raise KeyboardInterrupt, RecursionError; may allo
 def length(node: Node | None) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def minmax(xs: list[int]) -> tuple[int, int]: may raise IndexError, KeyboardInterrupt, RecursionError; noalloc
 def evens(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
-def main() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyboardInterrupt, IndexError; may allocate
+def main() -> None: may raise RecursionError, ValueError, UnicodeEncodeError, KeyboardInterrupt, IndexError; may allocate
 def $init() -> None: may raise ValueError, IndexError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, IndexError; may allocate
 cpp-interface 602ff6746637dc259dfe09065863474c

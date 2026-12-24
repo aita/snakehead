@@ -9,28 +9,28 @@ file value_optional_fields.impl.cpp value_optional_fields.py
 g 25
 g 31
 g 52
-g 59
-66 20 def with_base(self, base: Reg | None) -> "Mem":
-73 21 return Mem(base, self.disp)
-f 67 74 20 with_base
-g 96
-g 102
-120 29 def describe(m: Mem) -> str:
-125 30 if m.base is None:
-126 31 return "no base"
-129 32 return "base " + str(m.base.num)
-f 121 134 29 describe
-137 35 def main() -> None:
-143 36 m = Mem(Reg(3), 8)
-147 37 print(m.disp)
-149 38 n = Mem(None, 4)
-153 39 print(n.base is None, m.base is None, m.base is not None)
-155 40 print(m)
-158 41 print(n)
-162 42 print(describe(m), describe(n), describe(n.with_base(Reg(5))), describe(m.with_base(None)))
-186 43 print(m == Mem(Reg(3), 8), m == n)
-192 44 s = Slot()
-197 45 print(s, s.reg is None)
-201 46 s.reg = Reg(7)
-203 47 print(s)
-f 138 206 35 main
+g 61
+68 20 def with_base(self, base: Reg | None) -> "Mem":
+75 21 return Mem(base, self.disp)
+f 69 76 20 with_base
+g 98
+g 107
+125 29 def describe(m: Mem) -> str:
+130 30 if m.base is None:
+131 31 return "no base"
+134 32 return "base " + str(m.base.num)
+f 126 144 29 describe
+147 35 def main() -> None:
+153 36 m = Mem(Reg(3), 8)
+157 37 print(m.disp)
+160 38 n = Mem(None, 4)
+164 39 print(n.base is None, m.base is None, m.base is not None)
+166 40 print(m)
+170 41 print(n)
+175 42 print(describe(m), describe(n), describe(n.with_base(Reg(5))), describe(m.with_base(None)))
+200 43 print(m == Mem(Reg(3), 8), m == n)
+206 44 s = Slot()
+211 45 print(s, s.reg is None)
+217 46 s.reg = Reg(7)
+220 47 print(s)
+f 148 226 35 main

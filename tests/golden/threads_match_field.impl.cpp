@@ -97,33 +97,35 @@ SNK_SMALL snakehead::str Y::go()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     std::variant<A*, B*> snk_h_subject_28_8 = snakehead::load(snakehead::load(x)->e);
-    SNK_ROOTS(depth_.context(), std::variant<A*, B*>, std::variant<A*, B*>, B*, std::variant<A*,
-              B*>, A*);
+    SNK_ROOTS(depth_.context(), std::variant<A*, B*>, std::variant<A*, B*>, snakehead::str,
+              std::variant<A*, B*>, A*);
     snakehead::shadow::root<0>(snk_roots_, snk_h_subject_28_8);
     if (snk_h_subject_28_8.index() == 0) {
         // L30: self.x.e = B("from " + str(self.x.e.n))
         std::variant<A*, B*> value_1 = snakehead::load(snakehead::load(x)->e);
         snakehead::shadow::root<1>(snk_roots_, value_1);
         SNK_REQUIRE(snakehead::holds_member<0>(value_1, "field 'e' of 'X'", "A", "A|B"), 30);
-        B* b_1 = snakehead::init(snakehead::make<B>(),
-                                 snakehead::format("from ", snakehead::load((*std::get_if<0>(&value_1))->n)));
-        snakehead::shadow::root<2>(snk_roots_, b_1);
+        snakehead::str value_2 = snakehead::format("from ",
+                                                   snakehead::load((*std::get_if<0>(&value_1))->n));
+        snakehead::shadow::root<2>(snk_roots_, value_2);
         snakehead::shadow::root<1>(snk_roots_, value_1);
         snakehead::shadow::unroot<1>(snk_roots_);
         SNK_CHECK(30);
         snakehead::shadow::safe_point();
+        B* b_1 = snakehead::init(snakehead::make<B>(), value_2);
+        SNK_CHECK(30);
         snakehead::store(snakehead::load(x)->e, snakehead::stored<std::variant<A*,
                          B*>>(snakehead::load(x), std::variant<A*, B*>{std::in_place_index<1>, b_1}));
         return "A";
     } else {
         // L33: self.x.e = A(len(self.x.e.s))
-        std::variant<A*, B*> value_2 = snakehead::load(snakehead::load(x)->e);
-        snakehead::shadow::root<3>(snk_roots_, value_2);
-        SNK_REQUIRE(snakehead::holds_member<1>(value_2, "field 'e' of 'X'", "B", "A|B"), 33);
+        std::variant<A*, B*> value_3 = snakehead::load(snakehead::load(x)->e);
+        snakehead::shadow::root<3>(snk_roots_, value_3);
+        SNK_REQUIRE(snakehead::holds_member<1>(value_3, "field 'e' of 'X'", "B", "A|B"), 33);
         A* a_1 = snakehead::init(snakehead::make<A>(),
-                                 snakehead::len(snakehead::load((*std::get_if<1>(&value_2))->s)));
+                                 snakehead::len(snakehead::load((*std::get_if<1>(&value_3))->s)));
         snakehead::shadow::root<4>(snk_roots_, a_1);
-        snakehead::shadow::root<3>(snk_roots_, value_2);
+        snakehead::shadow::root<3>(snk_roots_, value_3);
         snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(33);
         snakehead::shadow::safe_point();
@@ -170,6 +172,7 @@ void run()
     snakehead::print(go_1, go_2);
     snakehead::shadow::root<1>(snk_roots_, go_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(41);
     snakehead::shadow::safe_point();
 }
 
@@ -189,7 +192,7 @@ void main()
     SNK_CHECK(45);
     // L46: print(y.go(), y.go())
     SNK_ROOTS(depth_.context(), Y*, snakehead::str, ::snk::threading::Thread*, std::variant<A*, B*>,
-              snakehead::str);
+              snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, y);
     snakehead::str go_1 = y->go();
     snakehead::shadow::root<1>(snk_roots_, go_1);
@@ -200,6 +203,7 @@ void main()
     snakehead::print(go_1, go_2);
     snakehead::shadow::root<1>(snk_roots_, go_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
     snakehead::load_global(::snk::threads_match_field::SHARED).append(y);
     ::snk::threading::Thread* t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
@@ -222,12 +226,28 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, go_3);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(52);
-    snakehead::print(go_3,
-                     e.index() == 0 ? snakehead::to_str(snakehead::load((*std::get_if<0>(&e))->n)) : snakehead::load((*std::get_if<1>(&e))->s));
-    snakehead::shadow::root<3>(snk_roots_, e);
-    snakehead::shadow::root<4>(snk_roots_, go_3);
+    snakehead::str value_1;
+    snakehead::shadow::root<5>(snk_roots_, value_1);
+    if (e.index() == 0) {
+        snakehead::str tmp_1 = snakehead::to_str(snakehead::load((*std::get_if<0>(&e))->n));
+        snakehead::shadow::root<6>(snk_roots_, tmp_1);
+        snakehead::shadow::root<3>(snk_roots_, e);
+        SNK_CHECK(52);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<5>(snk_roots_, value_1 = tmp_1);
+        snakehead::shadow::unroot<6>(snk_roots_);
+    } else {
+        snakehead::shadow::root<5>(snk_roots_, value_1 = snakehead::load((*std::get_if<1>(&e))->s));
+        snakehead::shadow::root<3>(snk_roots_, e);
+        snakehead::shadow::safe_point();
+    }
     snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::print(go_3, value_1);
+    snakehead::shadow::root<4>(snk_roots_, go_3);
+    snakehead::shadow::root<5>(snk_roots_, value_1);
     snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
 }
 

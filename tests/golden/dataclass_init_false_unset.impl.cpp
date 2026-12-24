@@ -268,9 +268,12 @@ void main()
                          1) = snakehead::stored<snakehead::str>(v, "z");
     snakehead::set_field(v, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_,
                          3) = snakehead::stored<snakehead::list<snakehead::str>>(v, snakehead::list<snakehead::str>{"a", "b"});
-    snakehead::print(t->eq_(v));
+    // L48: print(t == v)
+    bool eq_1 = t->eq_(v);
     snakehead::shadow::root<19>(snk_roots_, v);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(48);
+    snakehead::print(eq_1);
     snakehead::shadow::safe_point();
     Temp* u = snakehead::init(temp_obj_1.make(), 1.0);
     snakehead::shadow::root<20>(snk_roots_, u);
@@ -278,8 +281,12 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            snakehead::print(u->eq_(t));
+            SNK_FRAME(void);
+            // L51: print(u == t)
+            bool eq_2 = u->eq_(t);
             snakehead::shadow::root<2>(snk_roots_, t);
+            SNK_CHECK(51);
+            snakehead::print(eq_2);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
@@ -294,17 +301,19 @@ void main()
     snakehead::set_field(u, &Temp::tags, &Temp::fields_set_, 2, &Temp::fields_order_,
                          3) = snakehead::stored<snakehead::list<snakehead::str>>(u, snakehead::list<snakehead::str>{"a", "b"});
     // L56: print(u == t, repr(u))
+    bool eq_3 = u->eq_(t);
+    snakehead::shadow::root<2>(snk_roots_, t);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::str tmp_5 = snakehead::str(repr_text(u));
     snakehead::shadow::root<21>(snk_roots_, tmp_5);
     snakehead::shadow::root<20>(snk_roots_, u);
+    snakehead::shadow::unroot<20>(snk_roots_);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
-    snakehead::print(u->eq_(t), tmp_5);
-    snakehead::shadow::root<2>(snk_roots_, t);
+    snakehead::print(eq_3, tmp_5);
     snakehead::shadow::root<21>(snk_roots_, tmp_5);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
 }

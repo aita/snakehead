@@ -113,6 +113,7 @@ struct Logger_numbers final : snakehead::Generator<snakehead::str, snakehead::No
     snakehead::Int n;
     snakehead::list<snakehead::Int> n_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> n_it_1;
+    snakehead::str value_1;
 
     Logger_numbers(Logger* self, snakehead::tuple_of<snakehead::Int> ns);
 

@@ -83,10 +83,8 @@ bool Item::eq_(Item* other)
     if (::snk::eq_changes_container::W->calls == 2) {
         if (::snk::eq_changes_container::W->how == 1) {
             ::snk::eq_changes_container::W->xs.clear();
-            SNK_CHECK(22);
             snakehead::shadow::safe_point();
             ::snk::eq_changes_container::W->d.clear();
-            SNK_CHECK(23);
             snakehead::shadow::safe_point();
         } else if (::snk::eq_changes_container::W->how == 2) {
             // L25: W.xs.extend([Item(50 + i) for i in range(100)])

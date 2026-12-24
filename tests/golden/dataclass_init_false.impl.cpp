@@ -180,6 +180,7 @@ void main()
     snakehead::Int snk_h_print_arg1_38_4 = r->size();
     SNK_CHECK(38);
     snakehead::str snk_h_print_text0_38_4 = r->str_();
+    SNK_CHECK(38);
     snakehead::print(snk_h_print_text0_38_4, snk_h_print_arg1_38_4);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
@@ -213,8 +214,10 @@ void main()
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::str snk_h_print_text0_46_4 = x->str_();
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::str snk_h_print_text1_46_4 = y->str_();
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::print(snk_h_print_text0_46_4, snk_h_print_text1_46_4, snk_h_print_arg2_46_4,
                      snk_h_print_arg3_46_4);
     SNK_CHECK(46);

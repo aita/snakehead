@@ -137,7 +137,10 @@ from range_walk import Analysis
 from ranges import WORD, Range, Ranges
 from texts import Texts
 from type_ops import Types
-from unset import ProtocolReads
+from unset import ProtocolReads, bit_owner
+
+# a dict's views and clear() run no method of its keys
+NO_KEY_RUN = ["keys", "values", "items", "keys_view", "values_view", "items_view", "clear"]
 
 # the built-in exceptions the pass names, each after its base
 BUILTIN_BASES = [
@@ -922,6 +925,8 @@ class Effects:
         own = self.own_raises(m)
         for o in m.overrides:
             own = union(own, self.meth_raises(o))
+        if is_default_text(m):
+            own = union(own, self.generated_text_raises(m.cls))
         for r in self.default_runs(m):
             if r is not m:
                 own = union(own, self.meth_raises(r))
@@ -1252,12 +1257,34 @@ class Effects:
             case _:
                 return []
 
+    def generated_reads_unset(self, c: Cls, name: str) -> bool:
+        """Whether the method a dataclass generates, c's or a subclass's, reads a field that may be unset."""
+        g = generated_by(c, name)
+        if g is not None:
+            for f in g.dfields:
+                read = f.in_repr if name == "__repr__" else f.in_compare
+                if read and bit_owner(c, f.name) is not None:
+                    return True
+        return any(self.generated_reads_unset(s, name) for s in generic_of(c).subclasses)
+
+    def generated_text_raises(self, c: Cls) -> list[Cls]:
+        """What the __repr__ a dataclass generates raises, c's or a subclass's, behind the default __str__ or
+        __format__ of c: a field not set, the text of a long int, the depth of a recursive one."""
+        t = TClass(c.index)
+        out = self.err("AttributeError") if self.generated_reads_unset(c, "__repr__") else []
+        for k in self.classes_in(t):
+            if self.generates(k, "__repr__") and generated_key(k, "__repr__") in self.recursive:
+                out = union(out, self.err("RecursionError"))
+        return union(out, [self.too_long]) if self.int_in_text(t) else out
+
     def dunders_raise(self, names: list[str], x: Expr) -> list[Cls]:
         """What the methods the runtime calls on the objects x may hold raise."""
         out: list[Cls] = []
         for c in self.classes_in(x.ty):
             for n in names:
                 made = generated_name(n)
+                if self.generated_reads_unset(c, made):
+                    out = union(out, self.err("AttributeError"))
                 if self.generates(c, made) and generated_key(c, made) in self.recursive:
                     out = union(out, self.err("RecursionError"))
                 for m in self.runtime_dunder(c, n):
@@ -1276,6 +1303,8 @@ class Effects:
             case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 for y in xs:
                     out = union(out, self.dunders_raise(TEXT_DUNDERS, y))
+            case Call(CBuiltin(Builtin(cpp=form)), _) if form in NO_KEY_RUN:
+                pass
             case Call(CBuiltin(), xs):
                 for y in xs:
                     out = union(out, self.dunders_raise(KEY_DUNDERS, y))

@@ -329,6 +329,7 @@ void structural()
         }
         snakehead::Int snk_h_print_arg5_80_8 = value_1;
         snakehead::str snk_h_print_text0_80_8 = u->str_();
+        SNK_CHECK(80);
         snakehead::print(snk_h_print_text0_80_8, snk_h_print_arg1_80_8, snk_h_print_arg2_80_8, true,
                          Unit::LIMIT, snk_h_print_arg5_80_8);
         snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg1_80_8);

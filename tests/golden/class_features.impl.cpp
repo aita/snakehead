@@ -275,6 +275,7 @@ void main()
     snakehead::str snk_h_print_arg1_68_4 = a->name;
     snakehead::Int snk_h_print_arg2_68_4 = a->qty;
     snakehead::str snk_h_print_text0_68_4 = a->str_();
+    SNK_CHECK(68);
     snakehead::print(snk_h_print_text0_68_4, snk_h_print_arg1_68_4, snk_h_print_arg2_68_4);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();

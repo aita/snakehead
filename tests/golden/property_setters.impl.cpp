@@ -347,6 +347,7 @@ void main()
     snakehead::Int snk_h_print_arg1_102_4 = a->euros();
     SNK_CHECK(102);
     snakehead::str snk_h_print_text0_102_4 = a->str_();
+    SNK_CHECK(102);
     snakehead::print(snk_h_print_text0_102_4, snk_h_print_arg1_102_4);
     SNK_CHECK(102);
     snakehead::shadow::safe_point();
@@ -378,6 +379,7 @@ void main()
     snakehead::list<snakehead::str> snk_h_print_arg1_106_4 = a->tags();
     SNK_CHECK(106);
     snakehead::str snk_h_print_text0_106_4 = a->str_();
+    SNK_CHECK(106);
     snakehead::print(snk_h_print_text0_106_4, snk_h_print_arg1_106_4);
     SNK_CHECK(106);
     snakehead::shadow::safe_point();
@@ -396,8 +398,11 @@ void main()
     a->snk_h_set_euros(snk_h_unpacked109_4_0);
     SNK_CHECK(109);
     a->owner = snakehead::stored<snakehead::str>(a, snk_h_unpacked109_13_1);
-    snakehead::print(a->str_());
+    // L110: print(a)
+    snakehead::str _str_1 = a->str_();
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(110);
+    snakehead::print(_str_1);
     SNK_CHECK(110);
     snakehead::shadow::safe_point();
 }

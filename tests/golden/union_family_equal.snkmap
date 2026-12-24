@@ -9,46 +9,46 @@ file union_family_equal.impl.cpp union_family_equal.py
 27 8 self.n = n
 f 23 28 7 __init__
 31 10 def __eq__(self, other: object) -> bool:
-37 13 return self.n == other.n
-f 32 38 10 __eq__
-41 15 def __hash__(self) -> int:
-47 16 return hash(self.n)
-f 42 48 15 __hash__
-76 24 def __eq__(self, other: object) -> bool:
-82 25 if not isinstance(other, V6):
-83 26 return False
-85 27 print("V6 asked", end=" ")
-86 28 return self.n == other.n
-f 77 87 24 __eq__
-90 30 def __hash__(self) -> int:
-96 31 return hash(self.n)
-f 91 97 30 __hash__
-126 38 def make(kind: int, n: int) -> V4 | V6 | Named:
-131 39 if kind == 4:
-133 40 return V4(n)
-138 41 return V6(n) if kind == 6 else Named(n)
-f 127 149 38 make
-152 44 def maybe(kind: int, n: int) -> V4 | Named | None:
-157 45 if kind == 0:
-158 46 return None
-161 47 return V4(n) if kind == 4 else Named(n)
-f 153 172 44 maybe
-175 50 def main() -> None:
-209 51 for a, b in [(4, 4), (4, 5), (5, 4), (4, 6), (6, 4), (6, 6)]:
-234 52 print(a, b, make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
-345 53 x = make(4, 3)
-350 54 print(x == V4(3), Named(3) == x, x == x, x == Address(3))
-425 55 for a, b in [(0, 0), (0, 4), (4, 0), (4, 5), (5, 5)]:
-448 56 print(maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
-561 57 print()
-564 58 seen: dict[V4 | V6 | Named, str] = {make(4, 1): "four"}
-570 59 seen[make(5, 1)] = "same"
-574 60 seen[make(5, 2)] = "other"
-578 61 print(len(seen), seen[make(4, 1)], seen.get(make(4, 2)), make(4, 7) in seen)
-603 62 print(len({make(4, 1), make(5, 1), make(5, 9)}))
-619 63 xs = [make(4, 1), make(5, 2)]
-628 64 ys = [make(5, 1), make(4, 2)]
-636 65 print(xs == ys, make(5, 1) in xs, xs.index(make(4, 2)), xs.count(make(4, 1)))
-f 176 662 50 main
-665 68 main()
-f 666 673 1 <module>
+36 13 return self.n == other.n
+f 32 37 10 __eq__
+40 15 def __hash__(self) -> int:
+45 16 return hash(self.n)
+f 41 46 15 __hash__
+74 24 def __eq__(self, other: object) -> bool:
+79 25 if not isinstance(other, V6):
+80 26 return False
+82 27 print("V6 asked", end=" ")
+83 28 return self.n == other.n
+f 75 84 24 __eq__
+87 30 def __hash__(self) -> int:
+92 31 return hash(self.n)
+f 88 93 30 __hash__
+122 38 def make(kind: int, n: int) -> V4 | V6 | Named:
+127 39 if kind == 4:
+129 40 return V4(n)
+134 41 return V6(n) if kind == 6 else Named(n)
+f 123 145 38 make
+148 44 def maybe(kind: int, n: int) -> V4 | Named | None:
+153 45 if kind == 0:
+154 46 return None
+157 47 return V4(n) if kind == 4 else Named(n)
+f 149 168 44 maybe
+171 50 def main() -> None:
+204 51 for a, b in [(4, 4), (4, 5), (5, 4), (4, 6), (6, 4), (6, 6)]:
+229 52 print(a, b, make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
+341 53 x = make(4, 3)
+346 54 print(x == V4(3), Named(3) == x, x == x, x == Address(3))
+421 55 for a, b in [(0, 0), (0, 4), (4, 0), (4, 5), (5, 5)]:
+444 56 print(maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
+557 57 print()
+560 58 seen: dict[V4 | V6 | Named, str] = {make(4, 1): "four"}
+567 59 seen[make(5, 1)] = "same"
+572 60 seen[make(5, 2)] = "other"
+577 61 print(len(seen), seen[make(4, 1)], seen.get(make(4, 2)), make(4, 7) in seen)
+606 62 print(len({make(4, 1), make(5, 1), make(5, 9)}))
+625 63 xs = [make(4, 1), make(5, 2)]
+634 64 ys = [make(5, 1), make(4, 2)]
+642 65 print(xs == ys, make(5, 1) in xs, xs.index(make(4, 2)), xs.count(make(4, 1)))
+f 172 672 50 main
+675 68 main()
+f 676 683 1 <module>

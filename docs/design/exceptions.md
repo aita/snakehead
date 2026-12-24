@@ -305,6 +305,10 @@ is narrowed), and OSError's `[Errno n]` text.
   stores nor calls. In the VM an instruction that leaves an exception pending ends the dispatch loop, which
   finds the handler in its tables; only its outermost loop, or one a host function calls, opens a
   host entry. `HeldLocks` stays: a fatal error under an object's lock lets go of it.
+  Measured (as above, after steps 1 and 2 and after the rest): a loop of `with lock:` 167 and 49
+  instructions an iteration; `try`/`except`, `with` and `try`/`finally` in loops -41%; tiles 0.0%, index +0.2%,
+  interp +0.8%, `bench/vm_jit/typed.py` +0.2%, words 0.3% (its collections' timing moves it by 2%). A GBA cartridge
+  of `print("hi")` is 40,748 bytes (44,308 before).
 
 The rest is a design note, not a description of what is built. It is task P1,
 for the decisions as SPEC.md sections 3.1, 4, 5.2, 7.4, 7.5 and 8.1 have them in

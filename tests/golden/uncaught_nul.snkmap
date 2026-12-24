@@ -5,10 +5,10 @@ file uncaught_nul.impl.cpp uncaught_nul.py
 23 3 try:
 27 4 raise ValueError("a\x00z")
 l 24 29
-31 6 print(repr(str(e)), len(str(e)))
-l 30 34
-35 3 try:
-38 7 raise ValueError("a\x00z")
-f 19 40 2 main
-43 10 main()
-f 44 51 1 <module>
+32 6 print(repr(str(e)), len(str(e)))
+l 30 36
+37 3 try:
+39 7 raise ValueError("a\x00z")
+f 19 41 2 main
+44 10 main()
+f 45 52 1 <module>

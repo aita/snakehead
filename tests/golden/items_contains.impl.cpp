@@ -69,10 +69,9 @@ void main()
               snakehead::dict_items<K*, snakehead::Int>, std::pair<K*, snakehead::Int>,
               snakehead::dict_items<K*, snakehead::Int>, std::pair<K*, snakehead::Int>,
               snakehead::dict_items<K*, snakehead::Int>, std::pair<K*, snakehead::Int>,
-              snakehead::dict_items<K*, snakehead::Int>, K*, snakehead::dict_keys<K*,
-              snakehead::Int>, snakehead::dict<K*, snakehead::Int>, snakehead::dict_values<K*,
-              snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::dict<snakehead::Int,
-              snakehead::Int>, snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
+              snakehead::dict_items<K*, snakehead::Int>, K*, snakehead::dict<K*, snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::dict<snakehead::Int, snakehead::Int>,
+              snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
               snakehead::list<snakehead::Int>>);
     snakehead::stack<K> k_obj;
     snakehead::shadow::root<0>(snk_roots_, k_obj);
@@ -101,11 +100,10 @@ void main()
     SNK_CHECK(18);
     std::pair<K*, snakehead::Int> snk_u = std::pair<K*, snakehead::Int>{k_2, 4};
     snakehead::shadow::root<3>(snk_roots_, snk_u);
-    snakehead::dict_items<K*, snakehead::Int> tmp_1 = d.items_view();
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
-    SNK_CHECK(18);
+    snakehead::dict_items<K*, snakehead::Int> snk_u_1 = d.items_view();
+    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
-    bool tmp_2 = tmp_1.contains(snk_u);
+    bool tmp_1 = snk_u_1.contains(snk_u);
     snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
@@ -113,105 +111,92 @@ void main()
     snakehead::shadow::safe_point();
     K* k_3 = snakehead::init(snakehead::make<K>(), 4);
     SNK_CHECK(18);
-    std::pair<K*, snakehead::Int> snk_u_1 = std::pair<K*, snakehead::Int>{k_3, 5};
-    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
-    snakehead::dict_items<K*, snakehead::Int> tmp_3 = d.items_view();
-    snakehead::shadow::root<6>(snk_roots_, tmp_3);
-    SNK_CHECK(18);
+    std::pair<K*, snakehead::Int> snk_u_2 = std::pair<K*, snakehead::Int>{k_3, 5};
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
+    snakehead::dict_items<K*, snakehead::Int> snk_u_3 = d.items_view();
+    snakehead::shadow::root<6>(snk_roots_, snk_u_3);
     snakehead::shadow::safe_point();
-    bool tmp_4 = tmp_3.contains(snk_u_1);
-    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+    bool tmp_2 = snk_u_3.contains(snk_u_2);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     K* k_4 = snakehead::init(snakehead::make<K>(), 9);
     SNK_CHECK(18);
-    std::pair<K*, snakehead::Int> snk_u_2 = std::pair<K*, snakehead::Int>{k_4, 1};
-    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
-    snakehead::dict_items<K*, snakehead::Int> tmp_5 = d.items_view();
-    snakehead::shadow::root<8>(snk_roots_, tmp_5);
-    SNK_CHECK(18);
+    std::pair<K*, snakehead::Int> snk_u_4 = std::pair<K*, snakehead::Int>{k_4, 1};
+    snakehead::shadow::root<7>(snk_roots_, snk_u_4);
+    snakehead::dict_items<K*, snakehead::Int> snk_u_5 = d.items_view();
+    snakehead::shadow::root<8>(snk_roots_, snk_u_5);
     snakehead::shadow::safe_point();
-    bool tmp_6 = tmp_5.contains(snk_u_2);
-    snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+    bool tmp_3 = snk_u_5.contains(snk_u_4);
+    snakehead::shadow::root<7>(snk_roots_, snk_u_4);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
     K* k_5 = snakehead::init(snakehead::make<K>(), 1);
     SNK_CHECK(18);
-    std::pair<K*, snakehead::Int> snk_u_3 = std::pair<K*, snakehead::Int>{k_5, 1};
-    snakehead::shadow::root<9>(snk_roots_, snk_u_3);
-    snakehead::dict_items<K*, snakehead::Int> tmp_7 = d.items_view();
-    snakehead::shadow::root<10>(snk_roots_, tmp_7);
-    SNK_CHECK(18);
+    std::pair<K*, snakehead::Int> snk_u_6 = std::pair<K*, snakehead::Int>{k_5, 1};
+    snakehead::shadow::root<9>(snk_roots_, snk_u_6);
+    snakehead::dict_items<K*, snakehead::Int> snk_u_7 = d.items_view();
+    snakehead::shadow::root<10>(snk_roots_, snk_u_7);
     snakehead::shadow::safe_point();
-    bool tmp_8 = tmp_7.contains(snk_u_3);
-    snakehead::shadow::root<9>(snk_roots_, snk_u_3);
+    bool tmp_4 = snk_u_7.contains(snk_u_6);
+    snakehead::shadow::root<9>(snk_roots_, snk_u_6);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(18);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_2, tmp_4, tmp_6, !tmp_8);
+    snakehead::print(tmp_1, tmp_2, tmp_3, !tmp_4);
     snakehead::shadow::safe_point();
     // L19: print(K(4) in d.keys(), 3 in d.values())
     K* k_6 = snakehead::init(k_obj.make(), 4);
     snakehead::shadow::root<11>(snk_roots_, k_6);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    snakehead::dict_keys<K*, snakehead::Int> tmp_9 = d.keys_view();
-    snakehead::shadow::root<12>(snk_roots_, tmp_9);
+    snakehead::dict<K*, snakehead::Int> tmp_5 = d.keys_view().mapping();
+    snakehead::shadow::root<12>(snk_roots_, tmp_5);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    snakehead::dict<K*, snakehead::Int> tmp_10 = tmp_9.mapping();
-    snakehead::shadow::root<13>(snk_roots_, tmp_10);
+    bool tmp_6 = tmp_5.contains(k_6);
+    snakehead::shadow::root<11>(snk_roots_, k_6);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    bool tmp_11 = tmp_10.contains(k_6);
-    snakehead::shadow::root<11>(snk_roots_, k_6);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    snakehead::dict_values<K*, snakehead::Int> tmp_12 = d.values_view();
-    snakehead::shadow::root<14>(snk_roots_, tmp_12);
+    snakehead::list<snakehead::Int> tmp_7 = d.values_view().list();
+    snakehead::shadow::root<13>(snk_roots_, tmp_7);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> tmp_13 = tmp_12.list();
-    snakehead::shadow::root<15>(snk_roots_, tmp_13);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_11, tmp_13.contains(3));
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::print(tmp_6, tmp_7.contains(3));
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::Int> e = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 2},
                                                                                                         {3, 4}};
-    snakehead::shadow::root<16>(snk_roots_, e);
+    snakehead::shadow::root<14>(snk_roots_, e);
     // L21: print((1, 2) in e.items(), (3, 5) in e.items())
-    bool tmp_14 = e.items_view().contains(std::pair<snakehead::Int, snakehead::Int>{1, 2});
+    bool tmp_8 = e.items_view().contains(std::pair<snakehead::Int, snakehead::Int>{1, 2});
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    bool tmp_15 = e.items_view().contains(std::pair<snakehead::Int, snakehead::Int>{3, 5});
-    snakehead::shadow::unroot<16>(snk_roots_);
+    bool tmp_9 = e.items_view().contains(std::pair<snakehead::Int, snakehead::Int>{3, 5});
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_14, tmp_15);
+    snakehead::print(tmp_8, tmp_9);
     snakehead::shadow::safe_point();
     snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::list<snakehead::Int>> f = snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::list<snakehead::Int>>{{std::pair<snakehead::Int,
                                                                                                                                                                                                  snakehead::str>{1, "a"},
                                                                                                                                                                                                  snakehead::list<snakehead::Int>{1}}};
-    snakehead::shadow::root<17>(snk_roots_, f);
+    snakehead::shadow::root<15>(snk_roots_, f);
     // L23: print(((1, "a"), [1]) in f.items())
-    bool tmp_16 = f.items_view().contains(std::pair<std::pair<snakehead::Int, snakehead::str>,
+    bool tmp_10 = f.items_view().contains(std::pair<std::pair<snakehead::Int, snakehead::str>,
                                           snakehead::list<snakehead::Int>>{std::pair<snakehead::Int, snakehead::str>{1, "a"}, snakehead::list<snakehead::Int>{1}});
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_16);
+    snakehead::print(tmp_10);
     snakehead::shadow::safe_point();
 }
 

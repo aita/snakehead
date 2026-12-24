@@ -483,6 +483,39 @@ and runtime_raises_ (call : bcpp) =
   | _ when suffix "_u64" -> [ value_error; key_error ]
   | _ -> [ exc ]
 
+(* Whether the text of a value of type [t] may hold an int past 4300 digits, whose text is CPython's ValueError. *)
+let int_in_text (t : ty) =
+  let seen = ref [] in
+  let rec go ?(printed = false) = function   (* (printed: itself, where its __str__ goes first) *)
+    | TInt | TVar _ -> true
+    | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
+    | TDict (k, v) | TDictView (_, k, v) -> go k || go v
+    | TTuple xs | TUnion xs -> List.exists go xs
+    | TClass c when not (List.memq (generic_of c) !seen) -> (
+      seen := generic_of c :: !seen;
+      (match generator_of c "__repr__" with
+       | Some g when not (printed && match find_method c "__str__" with Some m -> not (is_default_text m) | None -> false) ->
+         List.exists (fun (f : field) -> f.fopts.frepr && go (Types.member_ty c f.fty)) g.dfields
+       | _ -> false)
+      || List.exists (fun k -> go ~printed (TClass k)) (generic_of c).subclasses)
+    | _ -> false in
+  go ~printed:true t
+
+(* Whether the method [name] a dataclass generates, [c]'s or a subclass's, reads a field that may be unset
+   (Lower.Decls.require_set: AttributeError) *)
+let rec generated_reads_unset (c : cls) name =
+  (match generator_of c name with
+   | Some g -> List.exists (fun (f : field) -> (if name = "__repr__" then f.fopts.frepr else f.fopts.fcompare) && checked_field c f.fname <> None) g.dfields
+   | None -> false)
+  || List.exists (fun s -> generated_reads_unset s name) (generic_of c).subclasses
+
+(* What the __repr__ a dataclass generates raises, [c]'s or a subclass's, behind the default __str__ or
+   __format__ of [c]: a field not set, the text of a long int, the depth of a recursive one *)
+let generated_text_raises (c : cls) =
+  (if generated_reads_unset c "__repr__" then [ Exceptions.attribute_error ] else [])
+  @ (if List.exists (fun k -> generates k "__repr__" && is_recursive_generated k "__repr__") (classes_in (TClass c)) then [ Exceptions.recursion_error ] else [])
+  @ (if !Syntax.Int_mode.bigint && int_in_text (TClass c) then [ too_long ] else [])
+
 (* What a built-in's own error raises (its facts' bfails): CPython's class (runtime_raises for
    the runtime's functions); Exception, which only `except Exception` (or BaseException, or a
    bare except) is taken to catch, for one not listed. A generator's operations, jobs and the
@@ -529,6 +562,7 @@ and callee_raises_raw = function
   | Method m ->
     let own = own_raises m in
     let own = List.fold_left (fun acc o -> union acc (callee_raises_raw (Method o))) own m.moverrides in
+    let own = if is_default_text m then union own (generated_text_raises m.mcls) else own in
     (* a default __format__ or __str__: what it runs, with that method's overrides *)
     List.fold_left (fun acc n -> match n with Callgraph.V r when r != m -> union acc (callee_raises_raw (Method r)) | _ -> acc) own (default_runs m)
   | GenericMethod (m, _) | Super m -> own_raises m   (* never virtual *)
@@ -803,24 +837,6 @@ let optional_global (e : expr) =
   | Local { vglobal = Some _; vty = TOptional _; _ } -> Syntax.Threads.atomic () && (match e.ty with TOptional _ | TNone -> false | _ -> true)
   | _ -> false
 
-(* Whether the text of a value of type [t] may hold an int past 4300 digits, whose text is CPython's ValueError. *)
-let int_in_text (t : ty) =
-  let seen = ref [] in
-  let rec go ?(printed = false) = function   (* (printed: itself, where its __str__ goes first) *)
-    | TInt | TVar _ -> true
-    | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
-    | TDict (k, v) | TDictView (_, k, v) -> go k || go v
-    | TTuple xs | TUnion xs -> List.exists go xs
-    | TClass c when not (List.memq (generic_of c) !seen) -> (
-      seen := generic_of c :: !seen;
-      (match generator_of c "__repr__" with
-       | Some g when not (printed && match find_method c "__str__" with Some m -> not (is_default_text m) | None -> false) ->
-         List.exists (fun (f : field) -> f.fopts.frepr && go (Types.member_ty c f.fty)) g.dfields
-       | _ -> false)
-      || List.exists (fun k -> go ~printed (TClass k)) (generic_of c).subclasses)
-    | _ -> false in
-  go ~printed:true t
-
 (* Whether an int fits 64 bits for certain, and whether its text has fewer than 4300 digits: by its form, or by
    the ranges of the function being looked at (the lowering, which asks without them, tests more, never less). *)
 let int_known bits held (x : expr) =
@@ -971,6 +987,7 @@ let op_raises (e : expr) =
 let dunders_raises names (x : expr) =
   List.fold_left (fun acc c ->
       List.fold_left (fun acc n ->
+          let acc = if generated_reads_unset c (generated_dunder_name n) then union acc [ Exceptions.attribute_error ] else acc in
           let acc = if is_recursive_generated c (generated_dunder_name n) && generates c (generated_dunder_name n)
             then union acc [ Exceptions.recursion_error ] else acc in
           List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc (callee_raises (Method m)) | _ -> acc) acc (runtime_dunder c n))
@@ -1066,6 +1083,11 @@ let exception_texts (e : expr) : meth list =
     below @ List.filter (fun m -> not (List.memq m below)) !held_texts
   | _ -> []
 
+(* A dict's views and clear() run no method of its keys. *)
+let runs_no_key = function
+  | CMethod ("keys" | "values" | "items" | "keys_view" | "values_view" | "items_view" | "clear") -> true
+  | _ -> false
+
 (* What the runtime runs of the program's code inside the operation [e] itself raises: those
    methods, and the function values a built-in is given (a key=, map()'s function). *)
 let runtime_calls_raises (e : expr) =
@@ -1074,6 +1096,7 @@ let runtime_calls_raises (e : expr) =
     List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs
   | Call (Builtin _, _, _) when exception_texts e <> [] ->
     List.fold_left (fun acc m -> union acc (callee_raises (Method m))) [] (exception_texts e)
+  | Call (Builtin b, _, _) when runs_no_key b.info.bcall -> []
   | Call (Builtin _, xs, _) ->
     List.fold_left (fun acc (x : expr) ->
         union acc (union (dunders_raises key_dunders x) (match x.ty with TFunc _ -> value_raises x.ty | _ -> []))) [] xs

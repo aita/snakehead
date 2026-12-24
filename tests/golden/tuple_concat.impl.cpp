@@ -44,12 +44,14 @@ void main()
     snakehead::print(r, std::get<0>(r), std::get<3>(r));
     snakehead::shadow::root<2>(snk_roots_, r);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::tuple_concat(std::tuple<snakehead::Int>{1}, std::pair<snakehead::Int, snakehead::Int>{2, 3}),
                      snakehead::tuple_concat(std::tuple<>{}, std::tuple<snakehead::Int>{5}),
                      snakehead::tuple_concat(std::pair<snakehead::Int, snakehead::Int>{1, 2}, std::tuple<>{}),
                      snakehead::tuple_concat(std::tuple<snakehead::Int>{1}, std::tuple<snakehead::Int>{2}),
                      snakehead::tuple_concat(std::tuple<>{}, std::tuple<>{}));
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     std::pair<snakehead::str, snakehead::str> names = std::pair<snakehead::str, snakehead::str>{"a",
                                                                                                 "b"};
@@ -65,9 +67,11 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, nums);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::tuple_concat(snakehead::tuple_concat(std::tuple<snakehead::Int>{1}, std::tuple<snakehead::Int>{2}),
                                              std::pair<snakehead::Int, snakehead::Int>{3, 4}));
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::print(std::get<1>(snakehead::tuple_concat(p, q)),
                      std::get<2>(snakehead::tuple_concat(p, q)));
@@ -75,12 +79,14 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, q);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     std::pair<bool, snakehead::str> t = std::pair<bool, snakehead::str>{true, "x"};
     snakehead::shadow::root<5>(snk_roots_, t);
     snakehead::print(snakehead::tuple_concat(t, std::tuple<double>{1.5}), t);
     snakehead::shadow::root<5>(snk_roots_, t);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
 }
 

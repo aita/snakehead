@@ -738,10 +738,16 @@ void optional_fields_printed()
     Tree* b = snakehead::init_rooted(snakehead::make<Tree>(), 2, a);
     snakehead::shadow::root<4>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    snakehead::print(a->str_());
+    // L140: print(a)
+    snakehead::str _str_1 = a->str_();
+    SNK_CHECK(140);
+    snakehead::print(_str_1);
     SNK_CHECK(140);
     snakehead::shadow::safe_point();
-    snakehead::print(b->str_());
+    // L141: print(b)
+    snakehead::str _str_2 = b->str_();
+    SNK_CHECK(141);
+    snakehead::print(_str_2);
     SNK_CHECK(141);
     snakehead::shadow::safe_point();
     // L142: print(repr(b), str(b))
@@ -750,7 +756,9 @@ void optional_fields_printed()
     snakehead::shadow::root<4>(snk_roots_, b);
     SNK_CHECK(142);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_1, b->str_());
+    snakehead::str _str_3 = b->str_();
+    SNK_CHECK(142);
+    snakehead::print(tmp_1, _str_3);
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(142);
@@ -758,6 +766,7 @@ void optional_fields_printed()
     // L143: print(f"{b} {b!r} {b.parent}")
     snakehead::str _format_1 = b->format_("");
     snakehead::shadow::root<6>(snk_roots_, _format_1);
+    SNK_CHECK(143);
     snakehead::str tmp_2 = snakehead::str(repr_text(b));
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     snakehead::shadow::root<4>(snk_roots_, b);
@@ -805,7 +814,10 @@ void optional_fields_printed()
                                      snakehead::list<Tree*>());
     snakehead::shadow::root<13>(snk_roots_, p);
     snakehead::shadow::safe_point();
-    snakehead::print(p->str_());
+    // L146: print(p)
+    snakehead::str _str_4 = p->str_();
+    SNK_CHECK(146);
+    snakehead::print(_str_4);
     SNK_CHECK(146);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::list<Tree*>{a->parent, b->parent}, p->kids);

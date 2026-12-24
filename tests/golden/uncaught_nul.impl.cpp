@@ -28,12 +28,13 @@ void main()
                       4);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
             snakehead::print(snakehead::repr(snakehead::exception_str(e)),
                              snakehead::len(snakehead::exception_str(e)));
+            SNK_CHECK(6);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     // L7: raise ValueError("a\x00z")
     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str(std::string_view("a\000z", 3)))),
               7);

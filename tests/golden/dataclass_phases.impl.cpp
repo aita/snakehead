@@ -270,6 +270,7 @@ void make(snakehead::str name, double value)
             snakehead::list<double> snk_h_print_arg1_64_8 = g->history;
             snakehead::str snk_h_print_text0_64_8 = g->str_();
             snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(64);
             snakehead::print(snk_h_print_text0_64_8, snk_h_print_arg1_64_8);
             SNK_CHECK(64);
             snakehead::shadow::safe_point();
@@ -310,6 +311,7 @@ void main()
     snakehead::list<double> snk_h_print_arg1_73_4 = d->history;
     snakehead::str snk_h_print_text0_73_4 = d->str_();
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(73);
     snakehead::print(snk_h_print_text0_73_4, snk_h_print_arg1_73_4);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
@@ -325,6 +327,7 @@ void main()
             snakehead::list<double> snk_h_print_arg2_76_8 = p->history;
             snakehead::str snk_h_print_text0_76_8 = p->str_();
             snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(76);
             snakehead::print(snk_h_print_text0_76_8, snk_h_print_arg1_76_8, snk_h_print_arg2_76_8);
             SNK_CHECK(76);
             snakehead::shadow::safe_point();

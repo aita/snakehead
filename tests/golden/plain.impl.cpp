@@ -35,6 +35,7 @@ void main()
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(8);
     snakehead::print(describe_1);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
     // L9: print(shapes_a.describe(shapes_a.make_square(2)))
     ::snk::shapes_b::Square* make_square_2 = ::snk::shapes_a::make_square(2);
@@ -42,11 +43,13 @@ void main()
     snakehead::str describe_2 = ::snk::shapes_a::describe(make_square_2);
     SNK_CHECK(9);
     snakehead::print(describe_2);
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
     // L10: print(shapes_a.total_area())
     snakehead::Int total_area_1 = ::snk::shapes_a::total_area();
     SNK_CHECK(10);
     snakehead::print(total_area_1);
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
 }
 

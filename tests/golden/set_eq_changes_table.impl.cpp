@@ -60,7 +60,6 @@ bool K::eq_(K* o)
     if (act == 1) {
         act = 0;
         ::snk::set_eq_changes_table::S.clear();
-        SNK_CHECK(17);
         snakehead::shadow::safe_point();
         // L18: S.add(K(9, 0))
         K* k_1 = snakehead::init(snakehead::make<K>(), 9, 0);
@@ -113,7 +112,6 @@ void main()
                         for (; how < how_end_1; how++) {
                             snakehead::shadow::safe_point();
                             ::snk::set_eq_changes_table::S.clear();
-                            SNK_CHECK(36);
                             // L37: S.add(K(1, act))
                             K* k_1 = snakehead::init(snakehead::make<K>(), 1,
                                                      snakehead::small(act));

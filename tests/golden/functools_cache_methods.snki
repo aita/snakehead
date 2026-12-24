@@ -34,7 +34,7 @@ class Node: heap
 def $cached_Node$_total($how: int, $self: Node, n: int) -> int: may raise RecursionError, KeyError; may allocate; escapes $how, $self, n
 def $value_Node$_total($self: Node, n: int) -> int: may raise RecursionError, KeyError; may allocate; escapes $self, n
 def $info_Node$_total() -> CacheInfo: may raise RecursionError; may allocate
-def $clear_Node$_total() -> None: may raise RecursionError; noalloc
+def $clear_Node$_total() -> None: noalloc
 class Leaf(Node): heap
   def go() -> int: may raise KeyError, RecursionError; may allocate; escapes self
 def apply(f: Callable[[int], int], n: int) -> int: may raise KeyError, RecursionError; may allocate; escapes n

@@ -41,15 +41,15 @@ l 171 176
 263 45 v = Temp(20.0)
 267 46 v.label = "z"
 269 47 v.tags = ["a", "b"]
-271 48 print(t == v)
-275 49 u = Temp(1.0)
-279 50 try:
-281 51 print(u == t)
-l 280 284
-287 53 print("eq:", e)
-l 285 290
-291 50 try:
-292 54 u.label = "z"
-294 55 u.tags = ["a", "b"]
-297 56 print(u == t, repr(u))
-f 99 310 23 main
+272 48 print(t == v)
+278 49 u = Temp(1.0)
+282 50 try:
+286 51 print(u == t)
+l 283 291
+294 53 print("eq:", e)
+l 292 297
+298 50 try:
+299 54 u.label = "z"
+301 55 u.tags = ["a", "b"]
+304 56 print(u == t, repr(u))
+f 99 319 23 main

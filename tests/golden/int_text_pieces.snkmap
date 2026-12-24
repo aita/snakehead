@@ -35,20 +35,20 @@ f 193 231 37 loc
 249 52 try:
 252 53 if k == 0:
 254 54 print(f"{d} {boom()}")
-261 55 elif k == 1:
-263 56 print(f"{e} {boom()}")
-274 58 print(f"{w} {boom()}")
-l 250 283
-286 60 print(k, type(x).__name__)
-l 284 288
-289 52 try:
-f 235 292 50 h
-295 6 n = 10**5000
-314 32 g(n, n, n)
-322 33 g(None, "s", 1.5)
-327 34 g(3, 4, 5)
-334 41 print(loc(1, "x", [1, 2]), loc(None, 2, [3]))
-352 63 h(D(n), D(1, D(n)), D(n))
-358 64 h(D(1), None, "s")
-f 296 362 1 <module>
-365 6 n = 10**5000
+262 55 elif k == 1:
+264 56 print(f"{e} {boom()}")
+275 58 print(f"{w} {boom()}")
+l 250 284
+287 60 print(k, type(x).__name__)
+l 285 289
+290 52 try:
+f 235 293 50 h
+296 6 n = 10**5000
+315 32 g(n, n, n)
+323 33 g(None, "s", 1.5)
+328 34 g(3, 4, 5)
+335 41 print(loc(1, "x", [1, 2]), loc(None, 2, [3]))
+353 63 h(D(n), D(1, D(n)), D(n))
+359 64 h(D(1), None, "s")
+f 297 363 1 <module>
+366 6 n = 10**5000

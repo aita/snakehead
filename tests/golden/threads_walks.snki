@@ -25,7 +25,7 @@ class Key: heap
   def __eq__(other: Key) -> bool: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate
 def shorten() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate
 def compare() -> int: may raise RuntimeError, ValueError, OverflowError, KeyboardInterrupt, AssertionError, IndexError, KeyError, RecursionError; may allocate
-def main() -> None: may raise RuntimeError, KeyboardInterrupt, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
+def main() -> None: may raise RuntimeError, KeyboardInterrupt, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError; may allocate
-cpp-interface 3f7acca558d5ce49ce778dc20ed7714b
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError; may allocate
+cpp-interface bc412de28c6617ccc5dbacd69503aae7

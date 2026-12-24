@@ -199,7 +199,8 @@ code and the runtime have nothing of what follows. How the threads' side works:
   region it is linked in (one compare-and-swap, repeated while others push). The queue is emptied as
   that region's mark starts, all of them at a shared cycle's first stop. A thread's end promotes what
   its handles hold and moves their cells to the shared space's roots. A handle notes the thread that
-  made it, and `get()` compares: on another it is a RuntimeError until `share()` promoted what it holds.
+  made it, and `get()` compares: on another it is a RuntimeError, pending beside an empty value,
+  until `share()` promoted what it holds.
   `tests/runtime/threads_handles.cpp`.
 - **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
   that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads

@@ -85,7 +85,6 @@ void World::act()
               snakehead::list<Item*>, snakehead::Int);
     if (how == 1) {
         xs.clear();
-        SNK_CHECK(16);
         snakehead::shadow::safe_point();
     } else if (how == 2) {
         // L18: self.xs.extend([Item(50 + i) for i in range(40)])
@@ -130,7 +129,6 @@ void World::act()
         SNK_CHECK(24);
     } else if (how == 6) {
         k.clear();
-        SNK_CHECK(26);
         snakehead::shadow::safe_point();
     }
     snakehead::list<Item*> snk_h_comp_27_15;

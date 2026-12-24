@@ -32,7 +32,6 @@ bool Address::eq_(Address* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "union_family_equal.py", 10};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER_LEAF();
     return n == other->n;
 }
@@ -42,7 +41,6 @@ snakehead::Int Address::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "union_family_equal.py", 15};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     return snakehead::hash_int(n);
 }
@@ -77,7 +75,6 @@ SNK_SMALL bool V6::eq_(Address* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "union_family_equal.py", 24};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     if (!snakehead::is<V6>(other)) {
         return false;
@@ -91,7 +88,6 @@ SNK_SMALL snakehead::Int V6::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "union_family_equal.py", 30};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     return snakehead::hash_int(n);
 }
@@ -193,9 +189,8 @@ void main()
               Address*, Address*, Address*, Address*, snakehead::dict<std::variant<Named*, V4*,
               V6*>, snakehead::str>, snakehead::Int, snakehead::str, std::variant<snakehead::str,
               std::monostate>, std::variant<Named*, V4*, V6*>, std::variant<Named*, V4*, V6*>,
-              std::variant<Named*, V4*, V6*>, std::variant<Named*, V4*, V6*>,
-              snakehead::list<std::variant<Named*, V4*, V6*>>, std::variant<Named*, V4*, V6*>,
-              snakehead::Int, snakehead::Int);
+              std::variant<Named*, V4*, V6*>, snakehead::list<std::variant<Named*, V4*, V6*>>,
+              std::variant<Named*, V4*, V6*>, snakehead::Int, snakehead::Int);
     snakehead::stack<V4> v4_obj;
     snakehead::shadow::root<0>(snk_roots_, v4_obj);
     snakehead::stack<Named> named_obj;
@@ -340,6 +335,7 @@ void main()
                              snk_h_part_left_result_52_72);
             snakehead::shadow::root<3>(snk_roots_, a);
             snakehead::shadow::root<4>(snk_roots_, b);
+            SNK_CHECK(52);
         }
     }
     std::variant<Named*, V4*, V6*> x = ::snk::union_family_equal::make(4, 3);
@@ -566,17 +562,21 @@ void main()
     snakehead::dict<std::variant<Named*, V4*, V6*>, snakehead::str> seen = snakehead::dict<std::variant<Named*, V4*, V6*>, snakehead::str>{{make_1,
                                                                                                                                             "four"}};
     snakehead::shadow::root<54>(snk_roots_, seen);
+    SNK_CHECK(58);
     // L59: seen[make(5, 1)] = "same"
     std::variant<Named*, V4*, V6*> make_2 = ::snk::union_family_equal::make(5, 1);
     SNK_CHECK(59);
     seen.set(make_2, "same");
+    SNK_CHECK(59);
     // L60: seen[make(5, 2)] = "other"
     std::variant<Named*, V4*, V6*> make_3 = ::snk::union_family_equal::make(5, 2);
     SNK_CHECK(60);
     seen.set(make_3, "other");
+    SNK_CHECK(60);
     // L61: print(len(seen), seen[make(4, 1)], seen.get(make(4, 2)), make(4, 7) in seen)
-    snakehead::Int snk_u = snakehead::len(seen);
-    snakehead::shadow::root<55>(snk_roots_, snk_u);
+    snakehead::Int tmp_1 = snakehead::len(seen);
+    snakehead::shadow::root<55>(snk_roots_, tmp_1);
+    SNK_CHECK(61);
     std::variant<Named*, V4*, V6*> make_4 = ::snk::union_family_equal::make(4, 1);
     SNK_CHECK(61);
     snakehead::str item_1{};
@@ -585,19 +585,22 @@ void main()
     snakehead::shadow::safe_point();
     std::variant<Named*, V4*, V6*> make_5 = ::snk::union_family_equal::make(4, 2);
     SNK_CHECK(61);
-    std::variant<snakehead::str, std::monostate> snk_u_1 = seen.get_or_none(make_5);
-    snakehead::shadow::root<57>(snk_roots_, snk_u_1);
+    std::variant<snakehead::str, std::monostate> tmp_2 = seen.get_or_none(make_5);
+    snakehead::shadow::root<57>(snk_roots_, tmp_2);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     std::variant<Named*, V4*, V6*> make_6 = ::snk::union_family_equal::make(4, 7);
     SNK_CHECK(61);
-    bool snk_u_2 = seen.contains(make_6);
+    bool tmp_3 = seen.contains(make_6);
     snakehead::shadow::unroot<54>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, item_1, ::snk::union_family_equal::union_text_(snk_u_1), snk_u_2);
+    snakehead::print(tmp_1, item_1, ::snk::union_family_equal::union_text_(tmp_2), tmp_3);
     snakehead::shadow::root<56>(snk_roots_, item_1);
-    snakehead::shadow::root<55>(snk_roots_, snk_u);
+    snakehead::shadow::root<55>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<56>(snk_roots_);
     snakehead::shadow::unroot<57>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     // L62: print(len({make(4, 1), make(5, 1), make(5, 9)}))
     std::variant<Named*, V4*, V6*> make_7 = ::snk::union_family_equal::make(4, 1);
@@ -607,57 +610,64 @@ void main()
     snakehead::shadow::root<59>(snk_roots_, make_8);
     SNK_CHECK(62);
     std::variant<Named*, V4*, V6*> make_9 = ::snk::union_family_equal::make(5, 9);
-    snakehead::shadow::root<60>(snk_roots_, make_9);
     SNK_CHECK(62);
-    snakehead::print(snakehead::len(snakehead::set<std::variant<Named*, V4*,
-                                    V6*>>{make_7, make_8, make_9}));
+    snakehead::set<std::variant<Named*, V4*, V6*>> tmp_4 = snakehead::set<std::variant<Named*, V4*, V6*>>{make_7,
+                                                                                                          make_8,
+                                                                                                          make_9};
     snakehead::shadow::unroot<58>(snk_roots_);
     snakehead::shadow::unroot<59>(snk_roots_);
-    snakehead::shadow::unroot<60>(snk_roots_);
+    SNK_CHECK(62);
+    snakehead::Int tmp_5 = snakehead::len(tmp_4);
+    SNK_CHECK(62);
+    snakehead::print(tmp_5);
     snakehead::shadow::safe_point();
     // L63: xs = [make(4, 1), make(5, 2)]
     std::variant<Named*, V4*, V6*> make_10 = ::snk::union_family_equal::make(4, 1);
-    snakehead::shadow::root<61>(snk_roots_, make_10);
+    snakehead::shadow::root<60>(snk_roots_, make_10);
     SNK_CHECK(63);
     std::variant<Named*, V4*, V6*> make_11 = ::snk::union_family_equal::make(5, 2);
     SNK_CHECK(63);
     snakehead::list<std::variant<Named*, V4*, V6*>> xs{make_10, make_11};
-    snakehead::shadow::root<62>(snk_roots_, xs);
-    snakehead::shadow::unroot<61>(snk_roots_);
+    snakehead::shadow::root<61>(snk_roots_, xs);
+    snakehead::shadow::unroot<60>(snk_roots_);
     // L64: ys = [make(5, 1), make(4, 2)]
     std::variant<Named*, V4*, V6*> make_12 = ::snk::union_family_equal::make(5, 1);
-    snakehead::shadow::root<63>(snk_roots_, make_12);
+    snakehead::shadow::root<62>(snk_roots_, make_12);
     SNK_CHECK(64);
     std::variant<Named*, V4*, V6*> make_13 = ::snk::union_family_equal::make(4, 2);
     SNK_CHECK(64);
     snakehead::list<std::variant<Named*, V4*, V6*>> ys{make_12, make_13};
-    snakehead::shadow::unroot<63>(snk_roots_);
+    snakehead::shadow::unroot<62>(snk_roots_);
     // L65: print(xs == ys, make(5, 1) in xs, xs.index(make(4, 2)), xs.count(make(4, 1)))
-    bool snk_u_3 = snakehead::py_eq(xs, ys);
-    snakehead::shadow::root<62>(snk_roots_, xs);
+    bool value_3 = snakehead::py_eq(xs, ys);
+    snakehead::shadow::root<61>(snk_roots_, xs);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     std::variant<Named*, V4*, V6*> make_14 = ::snk::union_family_equal::make(5, 1);
     SNK_CHECK(65);
-    bool snk_u_4 = snakehead::py_contains(xs, make_14);
-    snakehead::shadow::root<62>(snk_roots_, xs);
+    bool tmp_6 = snakehead::py_contains(xs, make_14);
+    snakehead::shadow::root<61>(snk_roots_, xs);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     std::variant<Named*, V4*, V6*> make_15 = ::snk::union_family_equal::make(4, 2);
     SNK_CHECK(65);
-    snakehead::Int tmp_1 = snakehead::py_index(xs, make_15);
-    snakehead::shadow::root<64>(snk_roots_, tmp_1);
-    snakehead::shadow::root<62>(snk_roots_, xs);
+    snakehead::Int tmp_7 = snakehead::py_index(xs, make_15);
+    snakehead::shadow::root<63>(snk_roots_, tmp_7);
+    snakehead::shadow::root<61>(snk_roots_, xs);
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
     std::variant<Named*, V4*, V6*> make_16 = ::snk::union_family_equal::make(4, 1);
     SNK_CHECK(65);
-    snakehead::Int snk_u_5 = snakehead::py_count(xs, make_16);
-    snakehead::shadow::root<65>(snk_roots_, snk_u_5);
-    snakehead::shadow::root<62>(snk_roots_, xs);
-    snakehead::shadow::unroot<62>(snk_roots_);
+    snakehead::Int tmp_8 = snakehead::py_count(xs, make_16);
+    snakehead::shadow::root<64>(snk_roots_, tmp_8);
+    snakehead::shadow::root<61>(snk_roots_, xs);
+    snakehead::shadow::unroot<61>(snk_roots_);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u_3, snk_u_4, tmp_1, snk_u_5);
-    snakehead::shadow::root<65>(snk_roots_, snk_u_5);
-    snakehead::shadow::root<64>(snk_roots_, tmp_1);
+    snakehead::print(value_3, tmp_6, tmp_7, tmp_8);
+    snakehead::shadow::root<63>(snk_roots_, tmp_7);
+    snakehead::shadow::root<64>(snk_roots_, tmp_8);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
 }
 

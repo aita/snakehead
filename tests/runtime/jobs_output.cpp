@@ -7,9 +7,11 @@
 // runtime_test: not gc-mini (worker threads and a heap a job: the mini collector has one heap and runs every job at its submit)
 #include "snakehead/snakehead.hpp"
 
+#include <chrono>
 #include <cstdio>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 using namespace snakehead;
@@ -96,8 +98,13 @@ int main()
         if (!faulted || std::string(report).find("has no attribute 'other'") == std::string::npos)
             ++failures;
     }
-    for (Future<Int>* j : printing)
+    // (the workers', every one: result() would run a job still queued on this thread, whose unended line
+    // is this thread's)
+    for (Future<Int>* j : printing) {
+        while (!j->done())
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
         (void)j->result();
+    }
     for (Future<Int>* j : raising) {
         const Outcome o = enter([j] { (void)j->result(); });
         if (o.raised == nullptr || descriptor_of(o.raised) != &AttributeError::descriptor ||

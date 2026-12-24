@@ -27,14 +27,14 @@ SNK_SMALL void Item::init_(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    // L10: self.word = f"w{n}"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::store(this, word,
-                     snakehead::stored<snakehead::str>(this, snakehead::format("w", n)));
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::str value_1 = snakehead::format("w", n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
+    snakehead::store(this, word, snakehead::stored<snakehead::str>(this, value_1));
 }
 
 void Item::trace_fields(snakehead::Tracer& t) const
@@ -56,13 +56,16 @@ SNK_SMALL void Gate::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "threads_loops.py", 14};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
+    // L15: self.word = f"g{n}"
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(n), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::store(this, word,
-                     snakehead::stored<snakehead::str>(this, snakehead::format("g", n)));
+    snakehead::str value_1 = snakehead::format("g", n);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     snakehead::shadow::root<1>(snk_roots_, n);
+    SNK_CHECK(15);
     snakehead::shadow::safe_point();
+    snakehead::store(this, word, snakehead::stored<snakehead::str>(this, value_1));
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
     snakehead::store(this, inside, 0);
 }
@@ -87,12 +90,19 @@ SNK_SMALL bool Gate::exit_(snakehead::BaseException*)
     snakehead::Unrooted unrooted_;
     snakehead::store(this, inside,
                      snakehead::stored<snakehead::Int>(this, snakehead::load(inside) - 1));
-    if (!(snakehead::load(word) == snakehead::format("g", snakehead::load(n)))) {
+    // L25: assert self.word == f"g{self.n}"
+    snakehead::str tmp_1 = snakehead::load(word);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    snakehead::str value_1 = snakehead::format("g", snakehead::load(n));
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(25);
+    snakehead::shadow::safe_point();
+    if (!(tmp_1 == value_1)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(25);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::safe_point();
     return false;
 }
 
@@ -218,8 +228,11 @@ snakehead::Int churn(snakehead::Int k)
             snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(47);
-            kept.append(snakehead::format(i_big_1), snakehead::Asked{kept_own_1});
+            // L48: kept.append(f"{i}")
+            snakehead::str value_1 = snakehead::format(i_big_1);
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
+            SNK_CHECK(48);
+            kept.append(value_1, snakehead::Asked{kept_own_1});
             if (kept.size_asked(kept_own_1) > 20) {
                 kept.clear();
             }
@@ -248,15 +261,21 @@ SNK_SMALL snakehead::Int check(Item* x)
     static constexpr snakehead::Function fn_{"check", "threads_loops.py", 54};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x));
+    // L55: assert x.word == f"w{x.n}"
+    snakehead::str tmp_1 = snakehead::load(x->word);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
-    if (!(snakehead::load(x->word) == snakehead::format("w", snakehead::load(x->n)))) {
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::str value_1 = snakehead::format("w", snakehead::load(x->n));
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(55);
+    snakehead::shadow::safe_point();
+    if (!(tmp_1 == value_1)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(55);
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     return 1;
 }
 
@@ -760,6 +779,7 @@ void main()
                      snakehead::load(snakehead::load(snakehead::load_global(::snk::threads_loops::s)->cm)->inside));
     snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(112);
     snakehead::shadow::safe_point();
 }
 

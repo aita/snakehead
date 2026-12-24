@@ -500,7 +500,9 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                 //           bad.append("float")
                 snakehead::Int tmp_1 = snakehead::to_int(f);
                 SNK_CHECK(121);
-                if (f - snakehead::to_float(tmp_1) != 0.5) {
+                double value_1{};
+                SNK_REQUIRE(snakehead::to_float(tmp_1, value_1), 121);
+                if (f - value_1 != 0.5) {
                     bad.append("float", snakehead::Asked{bad_own_1});
                 }
                 // L123: a = ALL.texts[i].split(":")
@@ -557,8 +559,8 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                     bad.append("inner", snakehead::Asked{bad_own_1});
                 }
             },
-            snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
-            })));
+            snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+            }));
         SNK_PASS
         if (snakehead::len(snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->nodes)) > 900 || snakehead::len(snakehead::load(snakehead::load_global(::snk::threads_reads::ALL)->big)) > 900) {
             bad.append("length", snakehead::Asked{bad_own_1});
@@ -698,6 +700,7 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(159);
         snakehead::print(snakehead::len(bad), bad.slice(0, 3));
+        SNK_CHECK(160);
     }
 }
 

@@ -53,32 +53,32 @@ f 235 253 49 go
 337 21 @lru_cache(maxsize=2)
 419 26 @cache
 471 42 @cache
-547 53 def apply(f: Callable[[int], int], n: int) -> int:
-555 54 return f(n)
-f 548 561 53 apply
-564 57 def main() -> None:
-569 58 g = Grid(12, 12)
-576 59 print(g.ways(0, 0), Grid.ways.cache_info())
-591 61 g.name(), g.name(), Grid(12, 12).name(), g.name("g"), g.name(p="g"), g.name(n=2)
-597 60 print(
-627 61 g.name(), g.name(), Grid(12, 12).name(), g.name("g"), g.name(p="g"), g.name(n=2)
-637 60 print(
-639 63 print(Grid.name.cache_info())
-642 64 Grid.name.cache_clear()
-643 65 print(Grid.name.cache_info().currsize)
-646 66 g.show()
-648 67 g.show()
-651 68 Grid(1, 2).show()
-654 69 a, b = Node(1), Node(1)
-662 70 print(a.total(1), b.total(1), a.runs, b.runs, a.total(2), a.total(n=2), a.runs)
-695 71 print(Leaf(7).go(), Leaf(7).go(), Node.total.cache_info())
-717 72 print(apply(a.total, 1), a.runs)
-f 565 726 57 main
-729 1 """functools.cache and lru_cache on methods: self is a part of the key."""
-734 13 @cache
-742 21 @lru_cache(maxsize=2)
-750 26 @cache
-756 42 @cache
-763 75 main()
-f 730 765 1 <module>
-768 1 """functools.cache and lru_cache on methods: self is a part of the key."""
+545 53 def apply(f: Callable[[int], int], n: int) -> int:
+553 54 return f(n)
+f 546 559 53 apply
+562 57 def main() -> None:
+567 58 g = Grid(12, 12)
+574 59 print(g.ways(0, 0), Grid.ways.cache_info())
+589 61 g.name(), g.name(), Grid(12, 12).name(), g.name("g"), g.name(p="g"), g.name(n=2)
+595 60 print(
+625 61 g.name(), g.name(), Grid(12, 12).name(), g.name("g"), g.name(p="g"), g.name(n=2)
+635 60 print(
+637 63 print(Grid.name.cache_info())
+640 64 Grid.name.cache_clear()
+641 65 print(Grid.name.cache_info().currsize)
+644 66 g.show()
+646 67 g.show()
+649 68 Grid(1, 2).show()
+652 69 a, b = Node(1), Node(1)
+660 70 print(a.total(1), b.total(1), a.runs, b.runs, a.total(2), a.total(n=2), a.runs)
+693 71 print(Leaf(7).go(), Leaf(7).go(), Node.total.cache_info())
+715 72 print(apply(a.total, 1), a.runs)
+f 563 724 57 main
+727 1 """functools.cache and lru_cache on methods: self is a part of the key."""
+732 13 @cache
+740 21 @lru_cache(maxsize=2)
+748 26 @cache
+754 42 @cache
+761 75 main()
+f 728 763 1 <module>
+766 1 """functools.cache and lru_cache on methods: self is a part of the key."""

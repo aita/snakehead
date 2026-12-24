@@ -277,6 +277,7 @@ void main()
     snakehead::print(snk_h_comp_68_10);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_68_10);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     std::variant<Color, snakehead::Int> shade = std::variant<Color, snakehead::Int>{std::in_place_index<0>,
                                                                                     Color::RED};
@@ -304,10 +305,12 @@ void main()
     c->bump();
     SNK_CHECK(75);
     snakehead::print(::snk::union_operations::union_text_(c->count));
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     c->relabel();
     SNK_CHECK(77);
     snakehead::print(::snk::union_operations::union_text_(c->label));
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
     c->label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(c,
                                                                                std::variant<snakehead::Int,
@@ -320,6 +323,7 @@ void main()
     SNK_REQUIRE(snakehead::holds_member<1>(c->label, "field 'label' of 'Counter'", "str", "int|str"),
                 82);
     snakehead::print(*std::get_if<1>(&c->label));
+    SNK_CHECK(82);
     snakehead::shadow::safe_point();
     // L83: c.head = Node("a", Node("b", None))
     Node* node_1 = snakehead::init(snakehead::make<Node>(), "b", nullptr);
@@ -336,6 +340,7 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(84);
     snakehead::print(drop_first_1, drop_first_2, drop_first_3);
+    SNK_CHECK(84);
     snakehead::shadow::safe_point();
     Tagged* a = snakehead::init_rooted(snakehead::make<Tagged>(), std::variant<snakehead::Int,
                                        snakehead::str, std::monostate>{std::in_place_index<0>, 1},

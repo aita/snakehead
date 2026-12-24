@@ -91,9 +91,9 @@ f 74 79 70 <lambda>
 230 87 q: Pair[str, list[int]] = Pair("xs", [1, 2], 5)
 236 88 q.value.append(3)
 238 89 print(p, q, p.key, q.value, q.count)
-250 90 print(Tagged[int](3).tag.s)
-258 91 mark = Mark[str](3)
-260 92 print(mark, mark.same("a"), Mark[float](4).same(1.5))
-267 93 empty: Stack[str] = Stack()
-272 94 print(empty.pop())
-f 85 278 67 main
+252 90 print(Tagged[int](3).tag.s)
+260 91 mark = Mark[str](3)
+262 92 print(mark, mark.same("a"), Mark[float](4).same(1.5))
+269 93 empty: Stack[str] = Stack()
+274 94 print(empty.pop())
+f 85 280 67 main

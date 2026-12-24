@@ -4,17 +4,17 @@ imports threading
 class Item: heap
   field n: int
   field word: str
-  def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
+  def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
 class Shelf: heap
   field items: list[Item]
   field lists: list[list[Item]]
   def __init__() -> None: may raise RecursionError; may allocate
 def sorts(xs: list[Item], rounds: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-def reads(xs: list[Item], rounds: int, lock: Lock, out: list[int]) -> None: may raise KeyboardInterrupt, MemoryError, OverflowError, RuntimeError, RecursionError; may allocate
+def reads(xs: list[Item], rounds: int, lock: Lock, out: list[int]) -> None: may raise ValueError, KeyboardInterrupt, MemoryError, OverflowError, RuntimeError, RecursionError; may allocate
 def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int: may raise RecursionError; may allocate; escapes xs
 def churn(rounds: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def own(shelf: Shelf, rounds: int) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate; escapes shelf
-def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, ValueError, IndexError; may allocate
+def own(shelf: Shelf, rounds: int) -> None: may raise RecursionError, KeyboardInterrupt, ValueError; may allocate; escapes shelf
+def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, ValueError, IndexError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, ValueError, IndexError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, ValueError, IndexError, UnicodeEncodeError; may allocate
 cpp-interface f7f8d4150267f1e00e64226748cebb18

@@ -36,12 +36,12 @@ snakehead::Int Key::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "threads_key_errors.py", 13};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     if (snakehead::load(bad) == "hash") {
         // L15: raise ValueError(f"hash {self.n}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("hash ", snakehead::load(n)))),
-                  15);
+        snakehead::str value_1 = snakehead::format("hash ", snakehead::load(n));
+        SNK_CHECK(15);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 15);
     }
     return snakehead::small(static_cast<std::int64_t>(snakehead::load(n).low_bits() & 7ULL));
 }
@@ -51,12 +51,13 @@ bool Key::eq_(Key* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "threads_key_errors.py", 18};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     if (snakehead::load(bad) == "eq" || snakehead::load(other->bad) == "eq") {
         // L22: raise KeyError(f"eq {self.n + other.n}")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::format("eq ", snakehead::load(n) + snakehead::load(other->n)))),
-                  22);
+        snakehead::str value_1 = snakehead::format("eq ",
+                                                   snakehead::load(n) + snakehead::load(other->n));
+        SNK_CHECK(22);
+        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(value_1)), 22);
     }
     return snakehead::load(n) == snakehead::load(other->n);
 }
@@ -103,7 +104,9 @@ snakehead::str attempt(snakehead::Int k, Key* key)
     SNK_ENTER();
     snakehead::str result = {};
     SNK_ROOTS(depth_.context(), decltype(k), decltype(key), snakehead::str, snakehead::Int,
-              snakehead::Int);
+              snakehead::str, std::variant<snakehead::Int, std::monostate>, snakehead::str,
+              snakehead::Int, snakehead::str, snakehead::Int, snakehead::str, snakehead::Int,
+              std::variant<snakehead::Int, std::monostate>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, key);
     snakehead::shadow::root<2>(snk_roots_, result);
@@ -117,30 +120,55 @@ snakehead::str attempt(snakehead::Int k, Key* key)
                             39);
                 snakehead::shadow::root<3>(snk_roots_, item_1);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<2>(snk_roots_, result = snakehead::to_str(item_1));
+                snakehead::str tmp_1 = snakehead::to_str(item_1);
+                snakehead::shadow::root<4>(snk_roots_, tmp_1);
                 snakehead::shadow::root<3>(snk_roots_, item_1);
+                SNK_CHECK(39);
                 snakehead::shadow::safe_point();
+                snakehead::shadow::root<2>(snk_roots_, result = tmp_1);
+                snakehead::shadow::unroot<4>(snk_roots_);
                 return;
             }
             if (k == 1) {
                 snakehead::load_global(::snk::threads_key_errors::D).set(key, 1);
+                SNK_CHECK(41);
             } else if (k == 2) {
-                snakehead::shadow::root<2>(snk_roots_,
-                                           result = snakehead::str(::snk::threads_key_errors::union_text_(snakehead::load_global(::snk::threads_key_errors::D).get_or_none(key))));
+                // L43: return str(D.get(key))
+                std::variant<snakehead::Int, std::monostate> tmp_2 = snakehead::load_global(::snk::threads_key_errors::D).get_or_none(key);
+                snakehead::shadow::root<5>(snk_roots_, tmp_2);
                 snakehead::shadow::root<1>(snk_roots_, key);
+                SNK_CHECK(43);
                 snakehead::shadow::safe_point();
+                snakehead::str tmp_3 = snakehead::str(::snk::threads_key_errors::union_text_(tmp_2));
+                snakehead::shadow::root<6>(snk_roots_, tmp_3);
+                snakehead::shadow::unroot<5>(snk_roots_);
+                SNK_CHECK(43);
+                snakehead::shadow::safe_point();
+                snakehead::shadow::root<2>(snk_roots_, result = tmp_3);
                 return;
             } else if (k == 3) {
-                snakehead::shadow::root<2>(snk_roots_,
-                                           result = snakehead::to_str(snakehead::load_global(::snk::threads_key_errors::D).contains(key)));
+                // L45: return str(key in D)
+                bool tmp_4 = snakehead::load_global(::snk::threads_key_errors::D).contains(key);
                 snakehead::shadow::root<1>(snk_roots_, key);
+                SNK_CHECK(45);
+                snakehead::shadow::safe_point();
+                snakehead::shadow::root<2>(snk_roots_, result = snakehead::to_str(tmp_4));
                 snakehead::shadow::safe_point();
                 return;
             } else if (k == 4) {
-                snakehead::shadow::root<2>(snk_roots_,
-                                           result = snakehead::to_str(snakehead::load_global(::snk::threads_key_errors::D).pop(key, -1)));
+                // L47: return str(D.pop(key, -1))
+                snakehead::Int tmp_5 = snakehead::load_global(::snk::threads_key_errors::D).pop(key,
+                                                                                                -1);
+                snakehead::shadow::root<7>(snk_roots_, tmp_5);
                 snakehead::shadow::root<1>(snk_roots_, key);
+                SNK_CHECK(47);
                 snakehead::shadow::safe_point();
+                snakehead::str tmp_6 = snakehead::to_str(tmp_5);
+                snakehead::shadow::root<8>(snk_roots_, tmp_6);
+                snakehead::shadow::root<7>(snk_roots_, tmp_5);
+                SNK_CHECK(47);
+                snakehead::shadow::safe_point();
+                snakehead::shadow::root<2>(snk_roots_, result = tmp_6);
                 return;
             } else if (k == 5) {
                 snakehead::load_global(::snk::threads_key_errors::D).erase(key);
@@ -148,28 +176,49 @@ snakehead::str attempt(snakehead::Int k, Key* key)
                 SNK_CHECK(49);
                 snakehead::shadow::safe_point();
             } else if (k == 6) {
-                snakehead::shadow::root<2>(snk_roots_,
-                                           result = snakehead::to_str(snakehead::load_global(::snk::threads_key_errors::D).setdefault(key, 5)));
+                // L51: return str(D.setdefault(key, 5))
+                snakehead::Int tmp_7 = snakehead::load_global(::snk::threads_key_errors::D).setdefault(key,
+                                                                                                       5);
+                snakehead::shadow::root<9>(snk_roots_, tmp_7);
                 snakehead::shadow::root<1>(snk_roots_, key);
+                SNK_CHECK(51);
                 snakehead::shadow::safe_point();
+                snakehead::str tmp_8 = snakehead::to_str(tmp_7);
+                snakehead::shadow::root<10>(snk_roots_, tmp_8);
+                snakehead::shadow::root<9>(snk_roots_, tmp_7);
+                SNK_CHECK(51);
+                snakehead::shadow::safe_point();
+                snakehead::shadow::root<2>(snk_roots_, result = tmp_8);
                 return;
             } else if (k == 7) {
                 // L53: D[key] += 1
                 snakehead::Int item_2{};
                 SNK_REQUIRE(snakehead::load_global(::snk::threads_key_errors::D).item(key, item_2),
                             53);
-                snakehead::shadow::root<4>(snk_roots_, item_2);
+                snakehead::shadow::root<11>(snk_roots_, item_2);
                 snakehead::shadow::safe_point();
                 snakehead::load_global(::snk::threads_key_errors::D).set(key, item_2 + 1);
             } else if (k == 8) {
-                snakehead::load_global(::snk::threads_key_errors::D).update(snakehead::dict<Key*,
-                                                                            snakehead::Int>{{key, 3}});
+                // L55: D.update({key: 3})
+                snakehead::dict<Key*, snakehead::Int> tmp_9 = snakehead::dict<Key*, snakehead::Int>{{key,
+                                                                                                     3}};
+                SNK_CHECK(55);
+                snakehead::load_global(::snk::threads_key_errors::D).update(tmp_9);
+                SNK_CHECK(55);
                 snakehead::shadow::safe_point();
             } else if (k == 9) {
-                snakehead::shadow::root<2>(snk_roots_,
-                                           result = snakehead::str(::snk::threads_key_errors::union_text_(snakehead::load_global(::snk::threads_key_errors::D).pop_or_none(key))));
+                // L57: return str(D.pop(key, None))
+                std::variant<snakehead::Int, std::monostate> tmp_10 = snakehead::load_global(::snk::threads_key_errors::D).pop_or_none(key);
+                snakehead::shadow::root<12>(snk_roots_, tmp_10);
                 snakehead::shadow::root<1>(snk_roots_, key);
+                SNK_CHECK(57);
                 snakehead::shadow::safe_point();
+                snakehead::str tmp_11 = snakehead::str(::snk::threads_key_errors::union_text_(tmp_10));
+                snakehead::shadow::root<13>(snk_roots_, tmp_11);
+                snakehead::shadow::unroot<12>(snk_roots_);
+                SNK_CHECK(57);
+                snakehead::shadow::safe_point();
+                snakehead::shadow::root<2>(snk_roots_, result = tmp_11);
                 return;
             }
             snakehead::shadow::root<2>(snk_roots_, result = "done");
@@ -227,8 +276,11 @@ void fail(::snk::threading::Event* start, snakehead::list<snakehead::str> out_)
                                                                                           key_1);
                             snakehead::shadow::unroot<5>(snk_roots_);
                             SNK_CHECK(69);
-                            snakehead::str r = snakehead::format(tmp_1, " ", bad, " ", attempt_1);
+                            snakehead::str value_1 = snakehead::format(tmp_1, " ", bad, " ",
+                                                                       attempt_1);
                             snakehead::shadow::root<4>(snk_roots_, bad);
+                            SNK_CHECK(69);
+                            snakehead::str r = value_1;
                             seen.add_or(r, 0, 1);
                         }
                     }
@@ -250,7 +302,7 @@ void work(::snk::threading::Event* start, snakehead::Int first,
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(start), decltype(first), decltype(out_), Key*,
-              snakehead::str, Key*);
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, start);
     snakehead::shadow::root<1>(snk_roots_, first);
     snakehead::shadow::root<2>(snk_roots_, out_);
@@ -271,6 +323,7 @@ void work(::snk::threading::Event* start, snakehead::Int first,
             snakehead::shadow::root<3>(snk_roots_, k);
             SNK_CHECK(78);
             snakehead::load_global(::snk::threads_key_errors::D).set(k, i);
+            SNK_CHECK(79);
             snakehead::load_global(::snk::threads_key_errors::T).set(std::variant<Pair,
                                                                      snakehead::Int>{std::in_place_index<0>, Pair{snakehead::load(k->n), 2}},
                                                                      snakehead::to_str(snakehead::Int(i)));
@@ -278,8 +331,10 @@ void work(::snk::threading::Event* start, snakehead::Int first,
             //          wrong += 1
             Key* key_1 = snakehead::init(snakehead::make<Key>(), snakehead::load(k->n), "");
             SNK_CHECK(81);
-            bool or_1 = snakehead::load_global(::snk::threads_key_errors::D).get_or_none(key_1) != std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                                                                                                                i};
+            std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::load_global(::snk::threads_key_errors::D).get_or_none(key_1);
+            SNK_CHECK(81);
+            bool or_1 = tmp_1 != std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                                                                              i};
             if (!or_1) {
                 snakehead::str item_1{};
                 SNK_REQUIRE(snakehead::load_global(::snk::threads_key_errors::T).item(std::variant<Pair, snakehead::Int>{std::in_place_index<0>, Pair{snakehead::load(k->n), 2}}, item_1),
@@ -295,16 +350,13 @@ void work(::snk::threading::Event* start, snakehead::Int first,
                 // L84: if D.pop(Key(k.n), -1) != i:
                 //          wrong += 1
                 Key* key_2 = snakehead::init(snakehead::make<Key>(), snakehead::load(k->n), "");
-                snakehead::shadow::root<5>(snk_roots_, key_2);
                 SNK_CHECK(84);
-                if (snakehead::load_global(::snk::threads_key_errors::D).pop(key_2,
-                                                                             -1) != snakehead::small(i)) {
-                    snakehead::shadow::root<5>(snk_roots_, key_2);
+                snakehead::Int tmp_2 = snakehead::load_global(::snk::threads_key_errors::D).pop(key_2,
+                                                                                                -1);
+                SNK_CHECK(84);
+                if (tmp_2 != snakehead::small(i)) {
                     wrong += 1;
-                } else {
-                    snakehead::shadow::root<5>(snk_roots_, key_2);
                 }
-                snakehead::shadow::unroot<5>(snk_roots_);
                 snakehead::load_global(::snk::threads_key_errors::T).erase(std::variant<Pair,
                                                                            snakehead::Int>{std::in_place_index<0>, Pair{snakehead::load(k->n), 2}});
                 SNK_CHECK(86);
@@ -328,6 +380,7 @@ void main()
     Key* key_1 = snakehead::init(snakehead::make<Key>(), 0, "");
     SNK_CHECK(91);
     snakehead::load_global(::snk::threads_key_errors::D).set(key_1, 0);
+    SNK_CHECK(91);
     snakehead::load_global(::snk::threads_key_errors::T).set(std::variant<Pair,
                                                              snakehead::Int>{std::in_place_index<1>, 0},
                                                              "zero");
@@ -475,6 +528,7 @@ void main()
         SNK_SAFEPOINT(102);
         snakehead::print(line);
         snakehead::shadow::root<20>(snk_roots_, line);
+        SNK_CHECK(103);
     }
     snakehead::shadow::unroot<19>(snk_roots_);
     // L104: print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
@@ -491,15 +545,17 @@ void main()
     SNK_REQUIRE(outs.item(3, item_9), 104);
     snakehead::shadow::root<22>(snk_roots_, item_9);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::Int snk_u_1 = snakehead::len(snakehead::load_global(::snk::threads_key_errors::D));
-    snakehead::shadow::root<23>(snk_roots_, snk_u_1);
-    snakehead::print(snk_u, item_8, item_9, snk_u_1,
+    snakehead::Int tmp_1 = snakehead::len(snakehead::load_global(::snk::threads_key_errors::D));
+    snakehead::shadow::root<23>(snk_roots_, tmp_1);
+    SNK_CHECK(104);
+    snakehead::print(snk_u, item_8, item_9, tmp_1,
                      snakehead::len(snakehead::load_global(::snk::threads_key_errors::T)));
     snakehead::shadow::root<21>(snk_roots_, item_8);
     snakehead::shadow::root<22>(snk_roots_, item_9);
-    snakehead::shadow::root<23>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<23>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
+    SNK_CHECK(104);
     snakehead::shadow::safe_point();
 }
 

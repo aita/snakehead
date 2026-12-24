@@ -4,28 +4,28 @@ imports threading
 class Item: heap
   field n: int
   field word: str
-  def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
+  def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
 class Gate: heap
   field word: str
   field n: int
   field inside: int
-  def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
+  def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
   def __enter__() -> int: may raise RecursionError; may allocate
-  def __exit__(t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None: may raise AssertionError, RecursionError; may allocate
-def items(k: int) -> list[Item]: may raise KeyboardInterrupt, RecursionError; may allocate
+  def __exit__(t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None: may raise ValueError, AssertionError, RecursionError; may allocate
+def items(k: int) -> list[Item]: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 class State: heap
   field xs: list[Item]
   field a: list[Item]
   field cm: Gate
   field stop: bool
   field lock: Lock
-  def __init__() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-def churn(k: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def check(x: Item) -> int: may raise AssertionError, RecursionError; may allocate
-def replaces(rounds: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
-def reads(rounds: int, out: list[int]) -> None: may raise AssertionError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate
-def own() -> int: may raise KeyboardInterrupt, RecursionError, AssertionError; may allocate
+  def __init__() -> None: may raise KeyboardInterrupt, RecursionError, ValueError; may allocate
+def churn(k: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def check(x: Item) -> int: may raise ValueError, AssertionError, RecursionError; may allocate
+def replaces(rounds: int) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate
+def reads(rounds: int, out: list[int]) -> None: may raise ValueError, AssertionError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate
+def own() -> int: may raise ValueError, KeyboardInterrupt, RecursionError, AssertionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, AssertionError; may allocate
-def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-def $start() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, AssertionError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError; may allocate
 cpp-interface d9a4dcf8041e59258453097c0bc6e089

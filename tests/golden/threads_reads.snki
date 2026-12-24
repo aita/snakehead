@@ -18,10 +18,10 @@ class Random: heap
   field s: int
   def __init__(seed: int) -> None: may raise RecursionError; noalloc; escapes seed
   def below(n: int) -> int: may raise ZeroDivisionError, RecursionError; may allocate
-def one[T](xs: list[T], make: list[T], r: Random) -> None: may raise ZeroDivisionError, RecursionError, IndexError, ValueError, KeyError, MemoryError; may allocate; escapes xs, make
-def write(rounds: int) -> None: may raise RecursionError, KeyboardInterrupt, ZeroDivisionError, IndexError, ValueError, KeyError, MemoryError, OverflowError, AssertionError, RuntimeError; may allocate
+def one[T](xs: list[T], make: list[T], r: Random) -> None: may raise ZeroDivisionError, RecursionError, IndexError, ValueError, KeyError, OverflowError, MemoryError; may allocate; escapes xs, make
+def write(rounds: int) -> None: may raise RecursionError, KeyboardInterrupt, ZeroDivisionError, IndexError, ValueError, KeyError, OverflowError, MemoryError, AssertionError, RuntimeError; may allocate
 def read(seed: int, bad: list[str]) -> None: may raise RecursionError, ZeroDivisionError, OverflowError, ValueError, KeyboardInterrupt; may allocate; escapes seed
-def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, OverflowError, ValueError, IndexError, KeyError, MemoryError, ZeroDivisionError, AssertionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, OverflowError, ValueError, IndexError, KeyError, MemoryError, ZeroDivisionError, AssertionError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, ValueError, IndexError, KeyError, MemoryError, ZeroDivisionError, AssertionError; may allocate
-cpp-interface 885561d5f2b884521a8c764733fb8cc9
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, ValueError, IndexError, KeyError, MemoryError, ZeroDivisionError, AssertionError, UnicodeEncodeError; may allocate
+cpp-interface 309bbcd8b9673dfe481b4a6a5cbf2298

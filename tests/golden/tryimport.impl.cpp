@@ -48,6 +48,7 @@ void snk_h_top()
     snakehead::print(dumps_1);
     snakehead::shadow::root<0>(snk_roots_, dumps_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L19: print(HAVE_FAST, twice(4), thrice(5), compat.fast.twice(1), math.sqrt(16.0), compat.LEVEL)
     snakehead::Int twice_1 = ::snk::fast::twice(4);
@@ -60,6 +61,7 @@ void snk_h_top()
     SNK_CHECK(19);
     snakehead::print(::snk::compat::HAVE_FAST, twice_1, thrice_1, twice_2, tmp_1,
                      ::snk::compat::LEVEL);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L20: print(SPEED, fill(3), run(2))
     snakehead::list<snakehead::Int> fill_1 = ::snk::pkg::slow::fill(3);
@@ -70,6 +72,7 @@ void snk_h_top()
     snakehead::print(::snk::pkg::SPEED, fill_1, result_1);
     snakehead::shadow::root<1>(snk_roots_, fill_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
 }
 

@@ -56,16 +56,16 @@ f 282 309 70 pnames
 360 81 c.x = 1
 361 82 d.x = 1
 363 83 print(repr(c), c == d, names(c), what(c))
-385 84 c.y += "e"
-391 85 print(c.y, names(c), what(c), c == d)
-413 86 print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
-442 87 a: Point = Some(True, 7)
-445 88 b: Point = Some(True, 3)
-448 89 e: Point = Some(False, 0)
-452 90 print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
-485 91 b.w = 4
-486 92 setattr(e, ["w"][0], 1)
-492 93 print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
-510 94 late: Point = Late()
-514 95 print(pnames(late), late.w)
-f 313 525 77 main
+384 84 c.y += "e"
+390 85 print(c.y, names(c), what(c), c == d)
+414 86 print(repr(Maybe(True)), what(Maybe(True)), names(Maybe(True)))
+443 87 a: Point = Some(True, 7)
+446 88 b: Point = Some(True, 3)
+449 89 e: Point = Some(False, 0)
+453 90 print(pnames(a), pnames(b), pnames(e), a.w, b.w, e.w, e.y)
+486 91 b.w = 4
+487 92 setattr(e, ["w"][0], 1)
+493 93 print(pnames(b), pnames(e), e.w, hasattr(e, "y"))
+511 94 late: Point = Late()
+515 95 print(pnames(late), late.w)
+f 313 526 77 main

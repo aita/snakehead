@@ -1,0 +1,8 @@
+A.__init__: noraise; noalloc
+A.__repr__: may raise ValueError; may allocate: line 14 allocates a str
+B.__str__: may raise ValueError; may allocate: line 19 allocates a str
+Q.__str__: noraise; may allocate: line 33 allocates a str
+show: noraise; may allocate: line 40 calls A.__format__, which allocates a str (line 7)
+showp: noraise; may allocate: line 50 calls P.__format__, which allocates a str (line 25)
+$init: may raise NameError; may allocate: line 66 calls show, which calls A.__format__, which allocates a str (line 7)
+$start: may raise NameError; may allocate: line 66 calls $init, which calls show, which calls A.__format__, which allocates a str (line 7)

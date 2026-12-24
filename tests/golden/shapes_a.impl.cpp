@@ -55,7 +55,7 @@ SNK_SMALL snakehead::str describe(Shape* s)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L26: return shapes_b.label(s) + " of area " + str(s.area())
-    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::str label_1 = ::snk::shapes_b::label(s);
     snakehead::shadow::root<1>(snk_roots_, label_1);
@@ -64,7 +64,13 @@ SNK_SMALL snakehead::str describe(Shape* s)
     snakehead::Int area_1 = s->area();
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(26);
-    return snakehead::format(label_1, " of area ", area_1);
+    snakehead::str value_1 = snakehead::format(label_1, " of area ", area_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::root<1>(snk_roots_, label_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(26);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L29: def total_area() -> int:

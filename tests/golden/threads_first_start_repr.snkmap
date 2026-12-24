@@ -73,12 +73,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 406 with _counter_lock:
 361 409 if target != "":
-362 410 return f"Thread-{n} ({target})"
-365 411 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 410 return f"Thread-{n} ({target})"
+371 411 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_first_start_repr.cppm threads_first_start_repr.py
 24 26 class W:
 file threads_first_start_repr.impl.cpp threads_first_start_repr.py
@@ -86,44 +86,44 @@ file threads_first_start_repr.impl.cpp threads_first_start_repr.py
 28 28 self.n = n
 f 24 29 27 __init__
 32 30 def __repr__(self) -> str:
-39 31 start()
-42 32 return "W"
-f 33 43 30 __repr__
-58 12 def grow() -> None:
-67 13 while not STOP[0]:
-75 14 TABLE.append(1)
-76 15 if len(TABLE) > 3000:
-77 16 del TABLE[8:]
-f 59 81 12 grow
-84 19 def start() -> None:
-90 20 if not STARTED:
-91 21 t = Thread(target=grow)
-99 22 STARTED.append(t)
-100 23 t.start()
-f 85 103 19 start
-106 35 def work(ws: list[W]) -> int:
-111 36 xs = TABLE
-112 37 bad = 0
-116 38 for i in range(200000):
-122 39 if i == 1000 and repr(ws) != "[W]":
-124 40 bad += 1
-128 41 xs[0] = i
-131 42 if xs[0] != i:
-134 43 bad += 1
-138 44 return bad
-f 107 139 35 work
-142 47 def main() -> None:
-147 48 w = W(1)
-153 49 print(work([w]))
-160 50 STOP[0] = True
-162 51 for t in STARTED:
-169 52 t.join()
-173 53 print(len(STARTED))
-f 143 175 47 main
-178 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
-185 7 TABLE: list[int] = [0] * 8
-188 8 STOP: list[bool] = [False]
-190 9 STARTED: list[Thread] = []
-193 56 main()
-f 179 195 1 <module>
-198 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
+38 31 start()
+41 32 return "W"
+f 33 42 30 __repr__
+57 12 def grow() -> None:
+66 13 while not STOP[0]:
+74 14 TABLE.append(1)
+75 15 if len(TABLE) > 3000:
+76 16 del TABLE[8:]
+f 58 80 12 grow
+83 19 def start() -> None:
+89 20 if not STARTED:
+90 21 t = Thread(target=grow)
+98 22 STARTED.append(t)
+99 23 t.start()
+f 84 102 19 start
+105 35 def work(ws: list[W]) -> int:
+110 36 xs = TABLE
+111 37 bad = 0
+115 38 for i in range(200000):
+123 39 if i == 1000 and repr(ws) != "[W]":
+131 40 bad += 1
+133 41 xs[0] = i
+136 42 if xs[0] != i:
+139 43 bad += 1
+143 44 return bad
+f 106 144 35 work
+147 47 def main() -> None:
+152 48 w = W(1)
+158 49 print(work([w]))
+166 50 STOP[0] = True
+168 51 for t in STARTED:
+175 52 t.join()
+179 53 print(len(STARTED))
+f 148 181 47 main
+184 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
+191 7 TABLE: list[int] = [0] * 8
+194 8 STOP: list[bool] = [False]
+196 9 STARTED: list[Thread] = []
+199 56 main()
+f 185 201 1 <module>
+204 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a

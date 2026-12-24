@@ -214,6 +214,7 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, snk_u);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     double big = 1e30;
     a->start();
@@ -259,6 +260,7 @@ void main()
                     snakehead::str said_1 = ::snk::threads_thread::said(e);
                     SNK_CHECK(53);
                     snakehead::print(said_1);
+                    SNK_CHECK(53);
                 }));
             SNK_PASS
             snakehead::try_(
@@ -273,6 +275,7 @@ void main()
                     snakehead::str said_2 = ::snk::threads_thread::said(e);
                     SNK_CHECK(57);
                     snakehead::print(said_2);
+                    SNK_CHECK(57);
                 }));
             SNK_PASS
             snakehead::try_(
@@ -287,6 +290,7 @@ void main()
                     snakehead::str said_3 = ::snk::threads_thread::said(e);
                     SNK_CHECK(61);
                     snakehead::print(said_3);
+                    SNK_CHECK(61);
                 }));
             SNK_PASS
             snakehead::try_(
@@ -302,6 +306,7 @@ void main()
                     snakehead::str said_4 = ::snk::threads_thread::said(e);
                     SNK_CHECK(65);
                     snakehead::print(said_4);
+                    SNK_CHECK(65);
                 }));
             SNK_PASS
         }
@@ -321,6 +326,7 @@ void main()
             snakehead::str said_5 = ::snk::threads_thread::said(e);
             SNK_CHECK(70);
             snakehead::print(said_5);
+            SNK_CHECK(70);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

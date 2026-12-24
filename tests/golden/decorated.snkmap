@@ -46,13 +46,13 @@ f 70 75 8 a
 f 79 84 13 b
 91 28 def main() -> None:
 101 29 print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
-f 92 126 28 main
-129 3 import decolib
-138 4 import classreg
-141 8 @twice
-147 13 @decolib.twice
-152 18 @classreg.register
-f 130 154 1 <module>
-157 3 import decolib
-176 28 def main() -> None:
-181 33 main()
+f 92 127 28 main
+130 3 import decolib
+139 4 import classreg
+142 8 @twice
+148 13 @decolib.twice
+153 18 @classreg.register
+f 131 155 1 <module>
+158 3 import decolib
+177 28 def main() -> None:
+182 33 main()

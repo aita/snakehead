@@ -66,6 +66,7 @@ void fail(snakehead::Int k)
         SNK_REQUIRE((snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}}.item("it's", item_1)),
                     22);
         snakehead::print(item_1);
+        SNK_CHECK(22);
         snakehead::shadow::safe_point();
     }
     if (k == 6) {
@@ -73,6 +74,7 @@ void fail(snakehead::Int k)
         snakehead::Int item_2{};
         SNK_REQUIRE((snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1}}.item(2, item_2)), 24);
         snakehead::print(item_2);
+        SNK_CHECK(24);
         snakehead::shadow::safe_point();
     }
     if (k == 7) {
@@ -119,9 +121,11 @@ void main()
                     SNK_CHECK(39);
                 },
                 snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
+                    SNK_FRAME(void);
                     snakehead::print(k, snakehead::exception_str(e), snakehead::exception_repr(e));
+                    SNK_CHECK(41);
                 }));
-            snakehead::onward_if_raised();
+            SNK_PASS
         }
     }
     // L42: raise KeyError("last", 1)
