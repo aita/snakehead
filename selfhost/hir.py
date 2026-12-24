@@ -1124,6 +1124,49 @@ def find_method(c: Cls, name: str) -> Meth | None:
     return None
 
 
+def shown_own(name: str) -> str:
+    """The name of a method behind a bridge as the program has it: plus of `$own_4_plus_B` (Hir.shown_own)."""
+    if not name.startswith("$own_"):
+        return name
+    end = name.index("_", 5)
+    return name[end + 1 : end + 1 + int(name[5:end])]
+
+
+def is_bridge(m: Meth) -> bool:
+    """Whether m is a bridge to a method of a wider signature (Decl.is_bridge): its body calls that one."""
+    if len(m.body) != 1:
+        return False
+    match m.body[0].s:
+        case Return(x) if x is not None:
+            return calls_own(x, m.name)
+        case ExprStmt(x):
+            return calls_own(x, m.name)
+        case _:
+            return False
+
+
+def is_self(x: Expr) -> bool:
+    match x.e:
+        case Leaf("self"):
+            return True
+        case _:
+            return False
+
+
+def calls_own(x: Expr, name: str) -> bool:
+    match x.e:
+        case Call(CMethod(w), args) if len(args) > 0 and is_self(args[0]):
+            if w.name.startswith("$dflt_"):
+                # (through the trampoline of defaults the overrides disagree on)
+                if shown_own("$" + w.name[6:]) == shown_own(name):
+                    return True
+            elif w.name.startswith("$own_") and w.name != name and shown_own(w.name) == shown_own(name):
+                return True
+        case _:
+            pass
+    return any(calls_own(y, name) for y in children(x))
+
+
 def is_default_text(m: Meth) -> bool:
     return m.cls.dstr is m or m.cls.dfmt is m
 

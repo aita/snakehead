@@ -1,0 +1,19 @@
+timedelta.__init__: noraise; may allocate: line 10 makes an int that has no range (`seconds` is a parameter of plain int), which may be a big int, which allocates
+timedelta.__repr__: noraise; may allocate: line 14 allocates a str
+timedelta.__add__: may raise TypeError; may allocate: line 18 makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates
+timedelta.__radd__: may raise TypeError; may allocate: line 22 calls timedelta.__add__, which makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates (line 18)
+timedelta.__sub__: may raise TypeError; may allocate: line 26 calls timedelta.__neg__, which makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates (line 35)
+timedelta.__rsub__: may raise TypeError; may allocate: line 31 calls timedelta.__neg__, which makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates (line 35)
+timedelta.__neg__: noraise; may allocate: line 35 makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates
+timedelta.__floordiv__: may raise TypeError, ZeroDivisionError; may allocate: line 43 allocates a str
+timedelta.__truediv__: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 54 makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates
+timedelta.__mul__: may raise OverflowError, ValueError, TypeError; may allocate: line 61 makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates
+timedelta.__rmul__: may raise OverflowError, ValueError, TypeError; may allocate: line 61 makes an int that has no range (`self.days` is a field of plain int), which may be a big int, which allocates
+timedelta.__lt__: may raise TypeError; may allocate: line 71 allocates a str
+date.__init__: noraise; noalloc
+date.__repr__: noraise; may allocate: line 79 allocates a str
+date.__add__: may raise TypeError; may allocate: line 83 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+date.__radd__: may raise TypeError; may allocate: line 83 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+date.__sub__: may raise TypeError; may allocate: line 94 makes an int that has no range (`other.days` is a field of plain int), which may be a big int, which allocates
+$init: may raise TypeError, OverflowError, ValueError, ZeroDivisionError; may allocate: line 100 allocates a timedelta object (it escapes: stored in a module variable at line 100)
+$start: may raise TypeError, OverflowError, ValueError, ZeroDivisionError; may allocate: line 100 calls $init, which allocates a timedelta object (it escapes: stored in a module variable at line 100) (line 100)

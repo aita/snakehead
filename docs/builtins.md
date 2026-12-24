@@ -461,11 +461,19 @@ targets may be fields, items and nested tuples as well as names (`self.x, self.y
 `xs[i], xs[j] = xs[j], xs[i]`, `a, (b, c) = v`, `for i, (a, b) in ...`, in comprehensions too):
 the checker unpacks the value into hidden locals (`Context.Hidden.unpacked`) and then assigns
 each target from left to right, its own operands (an object, an index) evaluated when it is
-assigned, which is CPython's order. In `__init__` a field assigned so is declared as by
+assigned, which is CPython's order. A name given twice (`_, x, _ = f()`) keeps the last value
+(`tests/cases/unpack_same_name.py`). In `__init__` a field assigned so is declared as by
 `self.x = v`. **Chained assignment** (`a = b = v`) evaluates `v` once into a hidden local
 (`Hidden.chained`; a constant is assigned as itself) and assigns the targets from left to
 right; an empty container there (`a = b = []`) is rejected, since its type would come from
 neither target.
+
+**A value whose length is known only when the program runs** (`w, h = s.split("x")`,
+`A, B, C = range(3)`; a list, a `tuple[T, ...]`, a dict, a view, an iterator) is counted before the
+first name is assigned (`Check.unpack_counted`), with CPython's ValueErrors (`too many values to
+unpack (expected 2, got 3)`; without the count for an iterable that does not tell its length, of
+which one item past the names is taken). A str is rejected, as mypy does.
+`tests/cases/unpack_counted.py`.
 
 **Starred targets** (`first, *rest = xs`, `*init, last = xs`, `a, *mid, z = t`; in a `for`, a
 comprehension and a nested tuple too): the starred name takes the list of the items the other
@@ -558,8 +566,8 @@ A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(
 `d.pop(k)`/`d.pop(k, default)`, `d.popitem()`, `d.setdefault(k, v)`, `d.clear()`, iteration over its keys and
 `d.items()` in a `for`. Also `d.get(k)`, None when the key is absent (`snakehead::dict::
 get_or_none`: the value type's null pointer where it is an object, else a `T | None` union in a
-std::variant, so only a value type that `Types.union_ty` admits — a union value type needs a
-default); `d.get(k, None)` is the same, and `d.pop(k, None)` gives that type too (`pop_or_none`), where the
+std::variant, so only a value type that `Types.union_ty` admits; of a union value type, that union
+with None, `tests/cases/dict_get_union.py`); `d.get(k, None)` is the same, and `d.pop(k, None)` gives that type too (`pop_or_none`), where the
 values may not be None themselves (`tests/cases/dict_pop_none.py`), `d.update(other)` (another dict's entries copied in, in its order) and `d.copy()` (a
 new dict). A set's are `s.add`, `s.remove`, `s.discard`, `s.clear`, `s | s2`, `s & s2`, `s - s2`
 and `sorted(s)`. A list, a set, a frozenset or a `tuple[T, ...]` makes a set (`set(xs)`, a copy
@@ -589,7 +597,7 @@ all the elements at once (`list()`, `tuple()`, `sorted()`, `set()`, `frozenset()
 `list(d.keys())` makes the one list CPython makes). The lazy consumers, `iter()`, `zip()`, `map()`,
 `filter()` and `enumerate()` outside a `for`, take the dict's own iterator
 (`snakehead::iter_view`), and `reversed()` walks the entries from the last
-(`snakehead::reversed_view`), both live with CPython's `RuntimeError` when the dict changes size
+(`snakehead::reversed_view`; of the dict itself, `reversed(d)`, its keys), both live with CPython's `RuntimeError` when the dict changes size
 between two steps (`for x in enumerate(d.items())` and the other `for` forms loop over the dict
 itself, no iterator made). Indexing a view, `append()` and the other list methods are compile-time errors with
 mypy's messages; `isdisjoint()`, `.mapping`, `is` between views and `==` with other types (a list:

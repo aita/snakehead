@@ -1312,6 +1312,10 @@ and expr_slice env ls (x : expr) : F.expr =
   (* a value of a bounded type parameter read as its bound, where the parameter is abstract *)
   | (Local _ | Field _ | Index _ | Call _) when !entries <> None && as_bound x ->
     F.X (F.XOpaque (ty env x.ty, [ ty env (own_ty x) ], [], same), [ expr env ls { x with ty = own_ty x } ])
+  (* (a cast of the object the Protocol's wrapper holds: no class below the Protocol) *)
+  | Local v when (match[@warning "-4"] v.vty, x.ty with
+      | (TClass p | TOptional (TClass p)), TClass c -> is_protocol p && not (is_protocol c)
+      | _ -> false) -> outside "a Protocol's value narrowed to its object's class"
   (* a module variable: an opaque part of its declared type, which every store into it keeps *)
   | Local v when v.vglobal <> None -> F.Global (global env v)
   | Local v when v.boxed && v.vglobal = None -> F.Field (F.Local (cell_local env ls v), cell_index env v, 0)
@@ -1397,9 +1401,11 @@ and expr_slice env ls (x : expr) : F.expr =
   | Neg a when x.ty = TInt -> F.Neg (expr env ls a)
   | Not a -> F.Not (expr env ls a)
   (* `a == b` of a class with its own __eq__ (no subclass, so no reflected __eq__ comes first):
-     a.__eq__(b); `!=` its negation, as object.__ne__ (where the class has no __ne__) *)
+     a.__eq__(b); `!=` its negation, as object.__ne__ (where the class has no __ne__). Not where it may
+     return NotImplemented: b's is asked too then *)
   | Compare (((Eq | NotEq) as op), ({ ty = TClass c; _ } as a), b)
-    when c.subclasses = [] && own_method (norm_cls c) "__eq__" <> None && own_method c "__ne__" = None ->
+    when c.subclasses = [] && own_method (norm_cls c) "__eq__" <> None && own_method c "__ne__" = None
+      && not (Semantic.Dunders.eq_may_decline c) ->
     let m = Option.get (own_method (norm_cls c) "__eq__") in
     let call = expr env ls { x with e = Call (Method m, [ a; b ], [ 0; 1 ]); ty = TBool } in
     if op = Eq then call else F.Not call

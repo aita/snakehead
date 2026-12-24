@@ -1671,6 +1671,8 @@ val to_ty : pty -> ty option
 
 val default_ty : pty -> ty
 
+val known_ty : pty -> ty
+
 val pty_eqb : pty -> pty -> bool
 
 val ptys_eqb : pty list -> pty list -> bool
@@ -1856,6 +1858,9 @@ val fold_fields :
 val fill_fields : ty option list -> pty list -> ty list
 
 val cl_of : int list list -> ty option list list -> fields_state -> cls list
+
+val cl_known :
+  int list list -> ty option list list -> fields_state -> cls list
 
 val round_cl :
   hierarchy -> int list list -> ty option list list -> event list -> pfunc

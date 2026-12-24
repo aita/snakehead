@@ -275,6 +275,8 @@ PROGRAMS += [
     ("adl", "tests/modules/adl/main.py", "tests/modules/adl/main.py", []),
     # a union of another module's classes, printed in both modules
     ("unionmod", "tests/modules/unionmod/main.py", "tests/modules/unionmod/main.py", []),
+    ("genericoverloads", "tests/modules/genericoverloads/main.py", "tests/modules/genericoverloads/main.py", []),
+    ("unionalias", "tests/modules/unionalias/main.py", "tests/modules/unionalias/main.py", []),
     # statements at the top: loops, tuple and augmented assignments, if, try, with, and a main
     # guard with more than a call of main
     ("toplevel", "tests/modules/toplevel/toplevel.py", "tests/modules/toplevel/toplevel.py", []),
@@ -287,6 +289,8 @@ PROGRAMS += [
     # a typed module's frozen dataclass, whose fields dynamic code cannot set
     ("dynfrozen", "tests/modules/dynfrozen/dynfrozen.py", "tests/modules/dynfrozen/dynfrozen.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
+    # methods without hints that override a typed module's
+    ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     # names bound by := at a module's top, read and rebound across modules
     ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),
