@@ -332,6 +332,7 @@ PROGRAMS += [
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
     # typed functions, methods and generators of every kind of signature called by dynamic code, by name and as values
     ("dynsigs", "tests/modules/dynsigs/dynsigs.py", "tests/modules/dynsigs/dynsigs.py", []),
+    ("dynextras", "tests/modules/dynextras/dynextras.py", "tests/modules/dynextras/dynextras.py", []),
     ("dyntuple", "tests/modules/dyntuple/dyntuple.py", "tests/modules/dyntuple/dyntuple.py", []),
     # typed NamedTuples of values only, held and read by dynamic code
     # typed lists as dynamic code reaches them: a change is seen by typed code or refused

@@ -5712,8 +5712,22 @@ static void hook_dynamic()
 static void hook_dynamic() { set_dynamic_repr(repr_dynamic); }
 #endif
 
+// (dyn_extras_hook)
+static Any attributes_held(const Object* o, const str* name, bool* found)
+{
+    const Any v = Any::of_object(descriptor_of(o), const_cast<Object*>(o));
+    if (name != nullptr) {
+        const ClassMember c = find_member(v, name->view());
+        *found = c.attr != nullptr && c.attr->set != &property_set;
+        return *found ? c.attr->get(v.object()) : Any();
+    }
+    const Any* slot = extras_of(v);
+    return slot == nullptr ? Any() : load(*slot);
+}
+
 bool register_class(const ClassTable* t)
 {
+    dyn_extras_hook.store(attributes_held, std::memory_order_release);
     if ((nclass_tables + 1) * 2 > class_table_slots) {
         const ClassTable** const old = class_tables;
         const std::size_t n = class_table_slots;
