@@ -4,8 +4,8 @@
  * a buffer in the C heap): stdout and stderr are the board's one output, unbuffered, and there are
  * no files. The board's own line buffer, if it has one, is what makes lines.
  *
- * The formats: d i u x X o p c s and %, with the flags - 0 + and space, a width, a precision and
- * the lengths hh h l ll z t j. A format this does not know (a float's: the runtime formats its
+ * The formats: d i u x X o p c s and %, with the flags - 0 + # and space, a width, a precision
+ * and the lengths hh h l ll z t j L. A format this does not know (a float's: the runtime formats its
  * floats itself) is written as it stands, "%f", and its argument is taken.
  */
 #include <stdarg.h>
@@ -101,13 +101,15 @@ static int format(struct target *o, const char *f, va_list *a)
         if (*f == 0)
             break;
         const char *const spec = f++;
-        int left = 0, zero = 0, width = 0, precision = -1;
+        int left = 0, zero = 0, alternate = 0, width = 0, precision = -1;
         char sign = 0;
         for (;; f++) {
             if (*f == '-')
                 left = 1;
             else if (*f == '0')
                 zero = 1;
+            else if (*f == '#')
+                alternate = 1;
             else if (*f == '+' || (*f == ' ' && sign == 0))
                 sign = *f;
             else if (*f != ' ')
@@ -142,7 +144,7 @@ static int format(struct target *o, const char *f, va_list *a)
                 bytes = sizeof(intmax_t);
             else if (*f == 'h')
                 bytes = f[-1] == 'h' ? sizeof(char) : sizeof(short);
-            else
+            else if (*f != 'L')
                 break;
         }
         char digits[24];   /* 2**64 in octal: 22 */
@@ -192,29 +194,34 @@ static int format(struct target *o, const char *f, va_list *a)
             char *p = end;
             for (; v != 0 || (p == end && precision != 0); v /= base)
                 *--p = (kind == 'X' ? "0123456789ABCDEF" : "0123456789abcdef")[v % base];
-            if (kind == 'p') {
-                *--p = 'x';
-                *--p = '0';
-            }
             text = p;
             n = (size_t)(end - p);
+            const char *const prefix = kind == 'p' || (alternate && base == 16 && n != 0 && *p != '0') ? kind == 'X' ? "0X" : "0x" : "";
+            const int before = (sign != 0) + (int)strlen(prefix);
             /* the zeros before the digits: up to the precision, or to the width */
             int zeros = precision > (int)n ? precision - (int)n : 0;
-            if (zero && !left && precision < 0 && width > (int)n + (sign != 0))
-                zeros = width - (int)n - (sign != 0);
-            const int all = (int)n + zeros + (sign != 0);
+            if (zero && !left && precision < 0 && width > (int)n + before)
+                zeros = width - (int)n - before;
+            if (alternate && kind == 'o' && zeros == 0 && (n == 0 || *p != '0'))
+                zeros = 1;
+            const int all = (int)n + zeros + before;
             if (!left)
                 fill(o, ' ', width - all);
             if (sign != 0)
                 put(o, &sign, 1);
+            put(o, prefix, strlen(prefix));
             fill(o, '0', zeros);
             put(o, text, n);
             if (left)
                 fill(o, ' ', width - all);
             continue;
         } else {
-            if (strchr("fFeEgGaA", kind) != NULL)
-                (void)va_arg(*a, double);
+            if (strchr("fFeEgGaA", kind) != NULL) {
+                if (f[-2] == 'L')
+                    (void)va_arg(*a, long double);
+                else
+                    (void)va_arg(*a, double);
+            }
             text = spec;
             n = (size_t)(f - spec);
             width = 0;

@@ -77,7 +77,8 @@ extern "C" void snakehead_board_write(const char* text, size_t n) { written.appe
 int main()
 {
     for (const char* format : {"%d", "%5d", "%-7d|", "%07d", "%+d", "% d", "%.3d", "%8.3d", "%.0d", "%u", "%x", "%08X", "%o", "%hhd",
-                               "%hd", "%hhu", "%hx", "%i", "%+05d", "%012d"})
+                               "%hd", "%hhu", "%hx", "%i", "%+05d", "%012d", "%#x", "%#X", "%#o", "%#10x", "%#010x", "%-#10x|", "%#.4x",
+                               "%#08o", "%#.3o", "%#.0o", "%#.0x", "%#d"})
         for (int v : {0, 1, -1, 42, -12345, INT32_MAX, INT32_MIN})
             check(format, v);
     for (const char* format : {"%lld", "%llu", "%20lld", "%-20lld|", "%llx", "%llo", "%jd", "%025lld"})
@@ -94,6 +95,8 @@ int main()
     char text[40];
     own::own_snprintf(text, sizeof text, "%d %5.2f %d", 1, 2.5, 3);
     same("a float's format, as it stands", text, "1 %5.2f 3");
+    own::own_snprintf(text, sizeof text, "%#x %Lf %s", 31, 2.5L, "end");
+    same("a long double's", text, "0x1f %Lf end");
 
     own::own_printf("%d-%s\n", 7, "x");
     own::own_puts("line");

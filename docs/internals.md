@@ -182,7 +182,7 @@ python runtime/tests/gc/build.py [--tsan]           # the collector alone; test_
                                                     # random interleavings, and that each barrier left out is found
 python tests/int_size_test.py                       # int of 64 and of 32 bits (--int): each operation around the edges against CPython's
                                                     # result modulo 2**N; corpus_test.py --int 32: the corpus so (int32_not_run.txt: not these)
-python tests/mcu_build_test.py                      # a program built for the GBA, PS1 and qemu-mps2 boards, none run (the test's text
+python tests/mcu_build_test.py                      # a program built for the GBA, PS1 and qemu-mps2 boards, one run in the GBA emulator (the test's text
                                                     # says which packages; a board without its toolchain is skipped)
 python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line
                                                     # (MIT; MIT AND PSF-2.0 for what THIRD-PARTY-NOTICES lists as from CPython)
