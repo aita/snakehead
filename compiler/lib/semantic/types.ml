@@ -401,17 +401,22 @@ let require_hashable ?(decl = false) what loc t =
 
 (* The bounds that are no type of their own: Ordered and Hashable, and a Protocol of the program that names them
    among its bases (`class Key(Ordered, Hashable, Protocol)`): its traits, by module and name *)
-type traits = { ordered : bool; hashed : bool }
-let no_traits = { ordered = false; hashed = false }
+type traits = { ordered : bool; hashed : bool; numeric : bool }
+let no_traits = { ordered = false; hashed = false; numeric = false }
 let protocol_traits : (string * string, traits) Hashtbl.t = Hashtbl.create 8
 let traits_of (globals : (string, global) Hashtbl.t) (b : A.expr) =
   match b.desc with
   | A.Name n -> (match Hashtbl.find_opt globals n with
-      | Some (GTyping "Ordered") -> { ordered = true; hashed = false }
-      | Some (GTyping "Hashable") -> { ordered = false; hashed = true }
+      | Some (GTyping "Ordered") -> { no_traits with ordered = true }
+      | Some (GTyping "Hashable") -> { no_traits with hashed = true }
+      | Some (GTyping "Numeric") -> { no_traits with numeric = true }
       | Some (GClass c) when is_protocol c -> Option.value (Hashtbl.find_opt protocol_traits (c.cmod, c.cname)) ~default:no_traits
       | _ -> no_traits)
+  | A.Tuple [ _; { desc = A.Name n; _ } ] when n = Syntax.Read_params.numeric_mark -> { no_traits with numeric = true }
   | _ -> no_traits
+(* The types of snakehead.types.Numeric, a closed list: those of a body checked once for each (the fractions and the
+   decimals once their arithmetic has types here) *)
+let numeric = [ TInt; TFloat; TFixed I8; TFixed I16; TFixed I32; TFixed I64; TFixed U8; TFixed U16; TFixed U32; TFixed U64 ]
 let bound_only loc n =
   error loc "%s is a bound, not a type of its own: write def f[T: %s](x: T)" n n
 
@@ -697,6 +702,7 @@ and type_param_bounds menv (tps : A.type_param list) =
       | Some b when traits_of menv.globals b <> no_traits -> (
           match b.desc with
           | _ when (traits_of menv.globals b).ordered -> Some (t.tname, TOrdered)
+          | _ when (traits_of menv.globals b).numeric -> Some (t.tname, TConstraints numeric)
           (* (what is given for one that is hashed: Passes.hashed_type_args) *)
           | A.Name n -> (match Hashtbl.find_opt menv.globals n with
               | Some (GClass p) when p.fields <> [] || p.methods <> [] -> Some (t.tname, TBound (TClass p))

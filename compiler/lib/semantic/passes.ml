@@ -428,6 +428,7 @@ let given : program option ref = ref None
 let analyse (p : program) =
   given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
+  Numeric_args.program p;
   hashed_type_args p;
   check_hashed p;
   Ordered_args.program p ~order_check:Check.order_check;

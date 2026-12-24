@@ -7187,6 +7187,14 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
         | TIter _, TAny when dynamic_now () && how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           any_items a.loc x
         | _ -> x in
+      (* an i32 for a T: T is i32, where T may be one (not of a list of types without it, such as (int, float)) *)
+      let x = match rename (List.nth params i).pty, x.e with
+        | TVar m, Widen { ty = TFixed _ as t; _ } when how = `One
+            && (match Option.bind (List.find_opt (fun (_, m') -> m' = m) fresh) (fun (orig, _) -> List.assoc_opt orig bounds) with
+                | None | Some TOrdered -> true
+                | Some (TConstraints cs) -> List.exists (equal_ty t) cs
+                | Some (TBound _) -> false) -> unwiden x
+        | _ -> x in
       (* a Thread's target (stdlib/threading.py's _call1 and the others, Syntax.Threads): what it
          returns is dropped, as CPython drops it *)
       let x = match x.ty with
@@ -7219,6 +7227,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
         error loc "%s would be %s, which does not meet its %s" orig (ty_name t)
           (match b with
            | TBound b -> "bound " ^ ty_name b
+           | TConstraints cs when cs == Types.numeric -> "bound Numeric (int, float and the fixed-width ints i8 ... u64)"
            | TConstraints cs -> "constraints (" ^ String.concat ", " (List.map ty_name cs) ^ ")"
            | TOrdered -> "bound Ordered (int, float, str, bool, fixed-width numbers, tuples of int, float, str and bool, and classes with __lt__, __le__, __gt__ and __ge__)")
       | _ -> ()) fresh tys;
@@ -12277,6 +12286,8 @@ and check_method menv (c : cls) (m : meth) : stmt list =
         (* the method's own type parameters that are not constrained: template parameters of
            every combination *)
         let mkeep = List.filter (fun (t : A.type_param) -> not (List.mem_assoc t.tname mconstrained)) m.mast.type_params in
+        if c.tparams <> [] && List.exists (fun (_, ts) -> ts == Types.numeric) (cconstrained @ mconstrained) then
+          error m.mloc "a type parameter bound by Numeric, of a generic class or of its method, is not supported yet: write T: (int, float) with the types it takes";
         if c.tparams <> [] && cconstrained = [] && mconstrained <> [] then begin
           (* a method's own constrained type parameters on a generic class none of whose
              type parameters is constrained: checked once per combination of the method's, the
@@ -12320,6 +12331,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
           end
         end
         else if mconstrained = [] then fst (run ())
+        else if List.exists (fun (_, ts) -> ts == Types.numeric) mconstrained then monomorphise_method ~keep:mkeep menv c m mconstrained
         else begin
           let saved = (mctx.closures, mctx.method_closures, pctx.instances) in
           try fst (run ())
@@ -12336,10 +12348,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
    passes after the checker (effects, escapes, levels), which see every path. *)
 and monomorphise menv (f : func) (cs : (string * ty list) list) (keep : A.type_param list) : stmt list =
   check_combinations f.floc_ f.name cs;
-  let rec combos = function
-    | [] -> [ [] ]
-    | (n, ts) :: rest -> List.concat_map (fun t -> List.map (fun c -> (n, t) :: c) (combos rest)) ts in
-  let instances = List.map (fun binding ->
+  let instances = Numeric_args.each cs (OFunc f) (fun binding ->
       let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
       let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) f.fsig.params in
       let fsig = { params; ret = subst f.fsig.ret } in
@@ -12355,17 +12364,16 @@ and monomorphise menv (f : func) (cs : (string * ty list) list) (keep : A.type_p
              with_body_context menv keep (fun () -> share_targets (check_block fs f.fast.body))) in
       (* an unconstrained type parameter stays a template parameter of the combination *)
       let g = make_func ?fdoc:f.fdoc ?fcname:f.fcname ?generator ~fmod:f.fmod ~name:f.name ~fsig ~floc:f.floc_ ~body { f.fast with type_params = keep } in
-      (List.map snd binding, g)) (combos cs) in
+      (List.map snd binding, g)) in
   Implicit.touch ();
   f.mono <- instances;
-  List.concat_map (fun (_, (g : func)) ->
-      List.map2 (fun p (q : param) -> mk_stmt (Assign (q.pvar, mk (Local p.pvar) p.pty f.floc_)) f.floc_) f.fsig.params g.fsig.params
-      @ g.body) instances
+  Numeric_args.func_body f
 
 (* At most max_combinations combinations of constrained type parameters per function or method:
    each is a specialisation compiled on its own, and their number is the product of the
    constraints' sizes (ten parameters of two types each would be 1024). *)
 and check_combinations loc name (cs : (string * ty list) list) =
+  let max_combinations = if List.exists (fun (_, ts) -> ts == Types.numeric) cs then 2 * max_combinations else max_combinations in
   let n = List.fold_left (fun acc (_, ts) -> if acc > max_combinations then acc else acc * List.length ts) 1 cs in
   if n > max_combinations then
     error loc "%s has %s combinations of its constrained type parameters (%s), more than the %d compiled per function: each is a specialisation of its own; constrain fewer parameters, or give some a bound"
@@ -12387,7 +12395,7 @@ and monomorphise_method ?(discover = false) ?(keep = []) menv (c : cls) (m : met
   mono_init := m.mname = "__init__" && c.tparams <> [];
   Fun.protect ~finally:(fun () -> mono_init := saved_mono) (fun () ->
   if discover then discover_fields menv c m (combos cs);
-  let instances = List.map (fun binding ->
+  let instances = Numeric_args.each cs (OMeth m) (fun binding ->
       let rec subst = function TVar n when List.mem_assoc n binding -> List.assoc n binding | t -> map_ty subst t in
       let params = List.map (fun p -> { p with pty = subst p.pty; pvar = new_var p.pname (subst p.pty) }) m.msig.params in
       let msig = { params; ret = subst m.msig.ret } in
@@ -12407,12 +12415,10 @@ and monomorphise_method ?(discover = false) ?(keep = []) menv (c : cls) (m : met
              let fs = make_scope ~function_scope:true menv ~self_cls:(Some self_cls) ~ret:msig.ret ~in_init:(m.mname = "__init__") ~gen_elt:None params m.mast.body in
              with_body_context menv open_tps (fun () -> share_targets (check_block fs m.mast.body))) in
       let g = { m with msig; mbody = body; mast = { m.mast with type_params = keep } } in
-      (List.map snd binding, g)) (combos cs) in
+      (List.map snd binding, g)) in
   Implicit.touch ();
   m.mmono <- instances;
-  List.concat_map (fun (_, (g : meth)) ->
-      List.map2 (fun p (q : param) -> mk_stmt (Assign (q.pvar, mk (Local p.pvar) p.pty m.mloc)) m.mloc) m.msig.params g.msig.params
-      @ g.mbody) instances)
+  Numeric_args.meth_body m)
 
 (* The fields [c]'s __init__ declared without a hint (those after [before]) whose type names a
    type parameter: hints inference writes (generic_field_sites). *)
@@ -12531,6 +12537,8 @@ and check_function menv (f : func) : stmt list =
   let keep = List.filter (fun (t : A.type_param) -> not (List.mem_assoc t.tname constrained)) f.fast.type_params in
   let inside (l : A.loc) = l.line >= f.floc_.line && l.line <= f.floc_.end_line in
   if constrained = [] then template ()
+  (* (the text of a body for a fixed width is C++'s own arithmetic, which is not that of its type) *)
+  else if List.exists (fun (_, ts) -> ts == Types.numeric) constrained then monomorphise menv f constrained keep
   else begin
     let saved = (mctx.closures, pctx.instances) in
     try template ()
@@ -12706,7 +12714,7 @@ let import_names menv modname (names : A.alias list) =
         | ("collections.abc" | "typing"), ("Iterable" | "Sequence" | "Mapping") -> true   (* (a parameter's: Syntax.Read_params) *)
         | "_collections_abc", ("dict_keys" | "dict_values" | "dict_items") when Stdmods.in_std_module () -> true
         (* (what stands in annotations; `from snakehead import` gives the same) *)
-        | "snakehead.types", n -> n = "Ordered" || n = "narrow" || fixed_of_name n <> None
+        | "snakehead.types", n -> n = "Ordered" || n = "Numeric" || n = "narrow" || fixed_of_name n <> None
         | "snakehead.runtime", n -> n = "third_party_notices"
         | "snakehead.pragma", ("noalloc" | "noraise") -> true
         | "snakehead.pragma", "cpp" when Stdmods.in_std_module () -> true
@@ -12726,7 +12734,7 @@ let import_names menv modname (names : A.alias list) =
           else if modname = "snakehead" then error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
           else error a.alias_loc "from snakehead.pragma import %s: the module has no %s (it has noalloc and noraise)" a.aname a.aname
         else if modname = "snakehead.types" && not ok then
-          error a.alias_loc "from snakehead.types import %s: the module has no %s (it has the fixed-width types i8 ... u64, f32, f64, Ordered and narrow)" a.aname a.aname
+          error a.alias_loc "from snakehead.types import %s: the module has no %s (it has the fixed-width types i8 ... u64, f32, f64, Ordered, Numeric and narrow)" a.aname a.aname
         else if modname = "snakehead.runtime" && not ok then
           error a.alias_loc "from snakehead.runtime import %s: the module has no %s (it has heap_info, HeapInfo, collect_for and third_party_notices)" a.aname a.aname
         else if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname

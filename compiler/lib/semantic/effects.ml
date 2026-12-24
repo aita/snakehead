@@ -1180,7 +1180,10 @@ let constrained_site at (t : ty) =
     let cs =
       match List.find_opt (fun (p : Syntax.Ast.type_param) -> p.tname = n) !cur_tparams with
       | Some { tbound = Some { desc = Syntax.Ast.Tuple cs; _ }; _ } ->
-        List.map (fun (c : Syntax.Ast.expr) -> match c.desc with Name ("int" | "float" | "bool" as t) -> t | _ -> "str") cs
+        List.map (fun (c : Syntax.Ast.expr) -> match c.desc with
+            | Name ("int" | "float" | "bool" as t) -> t
+            | Name n when n = Syntax.Read_params.numeric_mark -> "float"
+            | _ -> "str") cs
       | _ -> [] in
     if List.mem "str" cs then Some (site at (Printf.sprintf "allocates a str where %s is str" n))
     else if !Syntax.Int_mode.bigint && (not !for_steps) && List.mem "int" cs then

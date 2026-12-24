@@ -465,6 +465,10 @@ What the modules needed of the language, generally available now:
   more than once. The body may only read it. One of the functions whose body does not check for its type is left out, and
   an error at a call that needs it. Not yet: `__init__` with one, a default other than None, a `list[Derived]` for a `Sequence[Base]`, a
   set for an Iterable. Tests: `tests/cases/read_params.py`, `tests/modules/readmain`, `tests/rejects/read_param_*.py`.
+- `snakehead.types.Numeric`, the bound of a function's or a method's type parameter (`def poly[T: Numeric](x: T) -> T`): int, float and `i8` ...
+  `u64`. The body is checked once for each (`Check.monomorphise`), and the program keeps those its calls ask for (`Numeric_args`); one
+  whose body does not check is an error at the call that gives that type. Not yet: a class's type parameter, `Fraction` (its arithmetic
+  gives an `Any`), `Decimal` (no such module). Tests: `tests/cases/numeric_bound.py`, `tests/rejects/numeric_*.py`.
 - `collections.abc.Hashable`, a type parameter bound (`def unique[T: Hashable](xs: list[T]) -> list[T]`): what a call gives must be
   usable as a dict key (`Passes.hashed_type_args`). `hash(x)` of a `T`, bound or not, takes what `hash()` takes; an object needs a
   `__hash__` of its own. `class Key(Ordered, Hashable, Protocol)` is both bounds (`Types.traits_of`); neither is the type of a

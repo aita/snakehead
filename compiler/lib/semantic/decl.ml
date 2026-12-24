@@ -784,13 +784,14 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
         let note_traits (t : Types.traits) =
           let k = (cls.cmod, cls.cname) in
           let u = Option.value (Hashtbl.find_opt Types.protocol_traits k) ~default:Types.no_traits in
-          Hashtbl.replace Types.protocol_traits k { ordered = t.ordered || u.ordered; hashed = t.hashed || u.hashed } in
+          Hashtbl.replace Types.protocol_traits k { ordered = t.ordered || u.ordered; hashed = t.hashed || u.hashed; numeric = false } in
         Hashtbl.remove Types.protocol_traits (cls.cmod, cls.cname);   (* (a program compiled before) *)
         let above = List.filter_map (fun (b : A.expr) ->
             if named_protocol menv b then None
             else match b.desc with
               | A.Name _ when Types.traits_of menv.globals b <> Types.no_traits
                               && (match b.desc with A.Name n -> (match Hashtbl.find_opt menv.globals n with Some (GClass _) -> false | _ -> true) | _ -> false) ->
+                if (Types.traits_of menv.globals b).numeric then error b.loc "Numeric among a Protocol's bases is not supported yet: it is the bound of a type parameter alone";
                 note_traits (Types.traits_of menv.globals b);
                 None
               | A.Name n -> (match Hashtbl.find_opt menv.globals n with

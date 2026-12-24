@@ -253,6 +253,25 @@ let expand ~md names (s : A.stmt) : A.stmt list =
     end
   | _ -> [ s ]
 
+(* `T: Numeric` (snakehead.types), written as the list of types it is, `T: (int, $numeric)`: what tells a
+   constrained type parameter from others reads that form *)
+let numeric_mark = "$numeric"
+let numeric (m : A.module_) : A.module_ =
+  let imported = List.exists (fun (s : A.stmt) -> match s.s with
+      | A.ImportFrom (Some "snakehead.types", als, 0) -> List.exists (fun (a : A.alias) -> a.aname = "Numeric" && a.asname = None) als
+      | _ -> false) m.body in
+  if not imported then m
+  else
+    let tparams = List.map (fun (p : A.type_param) -> match p.tbound with
+        | Some ({ desc = A.Name "Numeric"; loc } as b) ->
+          { p with tbound = Some { b with desc = A.Tuple [ A.mk (A.Name "int") loc; A.mk (A.Name numeric_mark) loc ] } }
+        | _ -> p) in
+    let rec stmt (s : A.stmt) = match s.s with
+      | A.FunctionDef f -> { s with s = A.FunctionDef { f with type_params = tparams f.type_params } }
+      | A.ClassDef c -> { s with s = A.ClassDef { c with ctype_params = tparams c.ctype_params; cbody = List.map stmt c.cbody } }
+      | _ -> s in
+    { A.body = List.map stmt m.body }
+
 let module_ ~md (m : A.module_) : A.module_ =
   Hashtbl.filter_map_inplace (fun (md', _) d -> if md' = md then None else Some d) of_def;   (* (a program compiled before) *)
   let names = names_of m in

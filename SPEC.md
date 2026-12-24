@@ -124,7 +124,7 @@ snakehead/
 
   | Module | Names |
   |---|---|
-  | `snakehead.types` | `i8` … `i64`, `u8` … `u64`, `f32`, `f64`, `Ordered`, `narrow` |
+  | `snakehead.types` | `i8` … `i64`, `u8` … `u64`, `f32`, `f64`, `Ordered`, `Numeric`, `narrow` |
   | `snakehead.pragma` | `noalloc`, `noraise`; for the stubs of host APIs and the standard modules `cpp`, `virtual`, `reenters`, `allocates`, `not_overridable` |
   | `snakehead.runtime` | `heap_info`, `HeapInfo`, `collect_for`, `third_party_notices` |
   | `snakehead.reflect`, `snakehead.futures`, `snakehead.ffi` | their own sections |

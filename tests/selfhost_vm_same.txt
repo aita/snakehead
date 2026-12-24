@@ -409,6 +409,7 @@ global_narrowed_silent
 global_set_by_call
 globals
 hash_of_large
+hashable_bound
 hashes
 heap_figures
 heapq_objects_expression
@@ -593,6 +594,7 @@ or_operand_read_once
 order
 order_reflected
 ordered_objects
+ordered_sorting
 overload_methods
 overload_shadowed
 overloads
@@ -611,6 +613,7 @@ private_names
 privateconst
 properties
 property_setters
+protocol_bases
 protocol_called_early
 protocol_in_union
 protocol_isinstance
@@ -629,6 +632,8 @@ range_limits
 range_nested_big
 range_proofs
 range_reversed_big
+read_params
+readmain
 recursion
 recursion_caught
 recursion_limit
@@ -799,6 +804,8 @@ text
 text_changes_container
 timeclash
 toplevel
+total_ordering
+totalmain
 trace_pair_value_structs
 tracebacks
 tryimport
@@ -809,6 +816,7 @@ tuple_of_unions
 tuple_values
 two_phase
 type_aliases
+type_as_function
 type_checking_annotations
 type_checking_reads
 type_name_union

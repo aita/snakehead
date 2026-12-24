@@ -53,7 +53,7 @@ declared as X itself (`xs: list[Closable]`), which a Protocol of plain methods a
 | Name | Members | Met by | Also plain | When |
 |---|---|---|---|---|
 | `Ordered` | `< <= > >=` with `Self` | int, float, str, bool, the fixed widths, tuples of them, classes with the four methods | no: `<` is between two of one type | built |
-| `Numeric` | `+ - *` with `Self \| int` on either side, unary `-`, `< <= > >=` with `Self \| int` | int, float, `i8` ... `u64`, `Fraction`, `Decimal` | no: the same, and the result's type would be lost | **0.3** |
+| `Numeric` | `+ - *` with `Self \| int` on either side, unary `-`, `< <= > >=` with `Self \| int` | int, float, `i8` ... `u64`, `Fraction` and `Decimal` once their arithmetic has types in the standard modules | no: the same, and the result's type would be lost | built |
 | `Additive` | `__add__(Self) -> Self` | int, float, str, lists, a program's `Vec` | no: the same | 0.4 |
 | `Seekable` | `seek(pos, whence=0) -> int`, `tell() -> int` | files, `StringIO`, `BytesIO` | yes | with files |
 | `Closable` | `close() -> None` | files, sockets, a program's class | yes; a list of things to close needs it | with files |
@@ -67,8 +67,8 @@ either: its arithmetic gives a float.
 
 - **`abs(x)` is out of the members.** With `__abs__(self) -> Self` mypy types `abs(x)` as `Numeric`, not T, and refuses to return it.
 - **The compiler has most of it.** `def poly[T: (int, float)](x: T)` with that body works today: a body is checked once per
-  type of the list and each is a C++ function of its own type. `Numeric` can be that list, with an instance made only for the types that calls
-  give. That is less work than operators on an open T, and exact in what each type does (a fixed width wraps).
+  type of the list and each is a C++ function of its own type. `Numeric` is that list, with an instance made only for the types that calls
+  give (built: `Numeric_args`). That is less work than operators on an open T, and exact in what each type does (a fixed width wraps).
 - **No zero.** T does not exist at run time under CPython. `total(xs, start)` takes it, as `sum` does; `xs[0] - xs[0]` is one.
 - `Integer` (adds `// % & | ^ << >>`) and `Real` (adds `/`) are left out: `T: (int, i64)` and `T: (float, f64)` say it today.
 
@@ -83,7 +83,7 @@ Protocols, Protocols with several bases and defaults in a Protocol's method, all
 |---|---|---|
 | `Ord`, `PartialOrd` | `__lt__` and the others | `Ordered`, built |
 | `Eq` + `Hash` | every class has both; `Hashable` | CPython's name, built |
-| `Add`, `Sub`, `Mul`, `Neg` | special methods, no names for them | `Numeric` 0.3, `Additive` 0.4; one name per operator: no |
+| `Add`, `Sub`, `Mul`, `Neg` | special methods, no names for them | `Numeric`, built, `Additive` 0.4; one name per operator: no |
 | `Sum`, `Product` | `sum(xs, start)`, `math.prod` | no: `Additive` and a start |
 | `Zero`, `One` | nothing | no: pass the value |
 | `Default` | a class is a function of no arguments: `fill(int, 3)`, `make: Callable[[], T]` | no type: works today |
@@ -138,7 +138,7 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 
 | | Items |
 |---|---|
-| **0.3** | `Ordered` (built); `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases (built); `Hashable`, `Iterable`, `Mapping`, `Sequence` (built); `Numeric` as a closed list |
+| **0.3** | `Ordered` (built); `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases (built); `Hashable`, `Iterable`, `Mapping`, `Sequence` (built); `Numeric` as a closed list (built) |
 | **with files** | `io.Reader`, `io.Writer`, `Seekable`, `Closable`, `LineReader`, `ReadSeeker`; generic Protocols, defaults in them |
 | **0.4** | operators on an open T and `Additive`; `Sized` and its kin; `SupportsInt` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
 | **no** | everything marked so above |

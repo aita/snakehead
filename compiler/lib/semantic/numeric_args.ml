@@ -1,0 +1,109 @@
+(* SPDX-License-Identifier: MIT *)
+(* The functions and methods with a type parameter bound by snakehead.types.Numeric.
+
+   Their bodies are checked once for each of its types (Check.monomorphise), and the program keeps the instances its
+   calls ask for. One whose body does not check for its type (a fixed width where an int is wanted, say) is an
+   error only at a call that gives that type. *)
+
+open Hir
+
+let error = Syntax.Diag.error
+
+type owner = OFunc of func | OMeth of meth
+let same a b = match a, b with OFunc f, OFunc g -> f == g | OMeth m, OMeth n -> m == n | _ -> false
+let params = function OFunc f -> f.fast.type_params | OMeth m -> m.mast.type_params
+let name_of = function OFunc f -> f.name | OMeth m -> m.mcls.cname ^ "." ^ m.mname
+
+(* The functions with such a type parameter, with the names of all that are constrained; and the instances whose
+   body has an error *)
+let owners : (owner * string list) list ref = ref []
+let failed : (owner * ty list * (Syntax.Ast.loc * string)) list ref = ref []
+
+let reset () = owners := []; failed := []
+
+(* [f] of each combination [cs] gives, but of those with an error where one of them is Numeric's *)
+let each (cs : (string * ty list) list) o f =
+  let rec combos = function
+    | [] -> [ [] ]
+    | (n, ts) :: rest -> List.concat_map (fun t -> List.map (fun c -> (n, t) :: c) (combos rest)) ts in
+  if not (List.exists (fun (_, ts) -> ts == Types.numeric) cs) then List.map f (combos cs)
+  else begin
+    owners := (o, List.map fst cs) :: List.filter (fun (p, _) -> not (same p o)) !owners;
+    failed := List.filter (fun (p, _, _) -> not (same p o)) !failed;
+    let made = List.filter_map (fun binding ->
+        let closures = Context.mctx.closures and method_closures = Context.mctx.method_closures in
+        try Some (f binding)
+        with Syntax.Diag.Error (l, why) ->
+          Context.mctx.closures <- closures; Context.mctx.method_closures <- method_closures;
+          failed := (o, List.map snd binding, (l, why)) :: !failed;
+          None) (combos cs) in
+    if made = [] then (match List.rev !failed with (_, _, (l, why)) :: _ -> error l "%s" why | [] -> ());
+    made
+  end
+
+(* The body of one checked so: the instances' one after the other, each starting from the parameters *)
+let joined loc (ps : param list) (instances : (param list * stmt list) list) =
+  List.concat_map (fun (qs, body) ->
+      List.map2 (fun p (q : param) -> Guards.mk_stmt (Assign (q.pvar, mk (Local p.pvar) p.pty loc)) loc) ps qs @ body) instances
+let func_body (f : func) = joined f.floc_ f.fsig.params (List.map (fun (_, (g : func)) -> (g.fsig.params, g.body)) f.mono)
+let meth_body (m : meth) = joined m.mloc m.msig.params (List.map (fun (_, (g : meth)) -> (g.msig.params, g.mbody)) m.mmono)
+
+let rec iter_all g (b : stmt list) =
+  let seen (x : expr) = g x; match x.e with Closure f -> iter_all g f.body | _ -> () in
+  List.iter (iter_expr seen) (block_exprs b)
+
+let program (p : program) =
+  if !owners <> [] then begin
+    let wanted : (owner * ty list) list ref = ref [] in
+    let rec body b = iter_all (fun (x : expr) ->
+        match x.e with
+        | Call (Generic (f, tys), _, _) | GenericRef (f, tys) -> given x.loc (OFunc f) tys
+        | Call (GenericMethod (m, tys), _, _) -> given x.loc (OMeth m) tys
+        | _ -> ()) b
+    and given loc o tys =
+      match List.find_opt (fun (q, _) -> same q o) !owners with
+      | None -> ()
+      | Some (_, names) ->
+        let named = List.combine (List.map (fun (t : Syntax.Ast.type_param) -> t.tname) (params o)) tys in
+        let tys = List.map (fun n -> List.assoc n named) names in
+        let equal = List.for_all2 equal_ty in
+        if not (List.exists (fun (q, us) -> same q o && equal us tys) !wanted) then begin
+          (match List.find_opt (fun (q, us, _) -> same q o && equal us tys) !failed with
+           | Some (_, _, (l, why)) ->
+             error loc "%s does not take %s: with it its line %d is an error: %s" (name_of o) (String.concat ", " (List.map ty_name tys)) l.line why
+           | None -> ());
+          wanted := (o, tys) :: !wanted;
+          match o with
+          | OFunc f -> List.iter (fun (us, (g : func)) -> if equal us tys then body g.body) f.mono
+          | OMeth m -> List.iter (fun (us, (g : meth)) -> if equal us tys then body g.mbody) m.mmono
+        end in
+    let plain o = not (List.exists (fun (q, _) -> same q o) !owners) in
+    List.iter (fun (m : module_) ->
+        enter_mod m.mod_name;
+        List.iter (function
+            | IFunc f -> if plain (OFunc f) then body f.body
+            | IClass c -> List.iter (fun (me : meth) -> if plain (OMeth me) then body me.mbody) c.methods
+            | IConst _ | IEnum _ -> ()) m.items;
+        Option.iter (fun (f : func) -> body f.body) m.main) p.modules;
+    let gone : func list ref = ref [] in
+    let drop b = iter_all (fun (x : expr) -> match x.e with Closure f -> gone := f :: !gone | _ -> ()) b in
+    (* (of one that no call reaches, its first) *)
+    let kept o all =
+      let asked = List.filter (fun (us, _) -> List.exists (fun (q, tys) -> same q o && List.for_all2 equal_ty us tys) !wanted) all in
+      if asked = [] then [ List.hd all ] else asked in
+    List.iter (fun (o, _) -> match o with
+        | OFunc f ->
+          let k = kept o f.mono in
+          List.iter (fun ((_, (g : func)) as i) -> if not (List.memq i k) then drop g.body) f.mono;
+          f.mono <- k;
+          f.body <- func_body f
+        | OMeth m ->
+          let k = kept o m.mmono in
+          List.iter (fun ((_, (g : meth)) as i) -> if not (List.memq i k) then drop g.mbody) m.mmono;
+          m.mmono <- k;
+          m.mbody <- meth_body m) !owners;
+    if !gone <> [] then
+      List.iter (fun (m : module_) ->
+          m.closures <- List.filter (fun (f, _) -> not (List.memq f !gone)) m.closures;
+          m.method_closures <- List.filter (fun (f, _) -> not (List.memq f !gone)) m.method_closures) p.modules
+  end
