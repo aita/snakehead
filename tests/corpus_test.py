@@ -652,6 +652,7 @@ MINI_ARENA = 256 << 10
 # Programs that --stress does not run, and why
 STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
+    "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
 }
 
 # Programs that --all-threads does not run, and why

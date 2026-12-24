@@ -368,7 +368,7 @@ def main() -> int:
             return r
 
         for program in (*COMPARED, "args", "missing", "overflow", "released", "drift", "archive"):
-            if program == "shared_lists" and wasm:   # no threads there (SPEC.md 5.3)
+            if program in ("shared_lists", "lend_threads") and wasm:   # no threads there (SPEC.md 5.3)
                 continue
             if program == "archive" and wasm:
                 continue
