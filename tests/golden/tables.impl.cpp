@@ -49,7 +49,7 @@ void Walker::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "tables.py", 30};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     at = snakehead::stored<Vec>(this, ::snk::tables::ORIGIN);
 }
 

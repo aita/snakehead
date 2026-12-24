@@ -19,7 +19,7 @@ SNK_SMALL void Bag::init_(snakehead::list<snakehead::Int> items)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_two_ways.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
     unit = snakehead::stored<snakehead::str>(this, "item");
 }
@@ -29,7 +29,7 @@ SNK_SMALL snakehead::Int Bag::size()
 {
     static constexpr snakehead::Function fn_{"size", "protocol_two_ways.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(items);
 }
 
@@ -51,7 +51,7 @@ SNK_SMALL void Rope::init_(snakehead::str text)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_two_ways.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     pad = 7;
     this->text = snakehead::stored<snakehead::str>(this, text);
     unit = snakehead::stored<snakehead::str>(this, "metre");
@@ -62,7 +62,7 @@ SNK_SMALL snakehead::Int Rope::size()
 {
     static constexpr snakehead::Function fn_{"size", "protocol_two_ways.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::small(snakehead::len(text).value() * 2);
 }
 

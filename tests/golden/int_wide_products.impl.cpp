@@ -24,7 +24,7 @@ SNK_SMALL snakehead::Int mix(snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"mix", "int_wide_products.py", 12};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::small(static_cast<std::int64_t>(seed.low_bits() * 2654435761ULL & 4294967295ULL));
 }
 

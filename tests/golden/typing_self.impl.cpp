@@ -46,7 +46,7 @@ SNK_SMALL Circle* Circle::set_radius(snakehead::Int r)
 {
     static constexpr snakehead::Function fn_{"set_radius", "typing_self.py", 63};
     SNK_FRAME(Circle*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     radius = snakehead::stored<snakehead::Int>(this, r);
     return this;
 }
@@ -169,7 +169,7 @@ SNK_SMALL Resource* Resource::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "typing_self.py", 84};
     SNK_FRAME(Resource*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     log.append("enter");
     return this;
@@ -180,7 +180,7 @@ SNK_SMALL bool Resource::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "typing_self.py", 88};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     log.append("exit");
     return false;
@@ -224,7 +224,7 @@ SNK_SMALL Vec Vec::operator+(const Vec& other) const
     static constexpr snakehead::Function fn_{"__add__", "typing_self.py", 109};
     SNK_FRAME(Vec);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x + other.x, y + other.y};
 }
 
@@ -233,7 +233,7 @@ SNK_SMALL Vec Vec::unit() const
 {
     static constexpr snakehead::Function fn_{"unit", "typing_self.py", 113};
     SNK_FRAME(Vec);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {1, 0};
 }
 
@@ -242,7 +242,7 @@ SNK_SMALL Vec Vec::times(snakehead::Int k) const
 {
     static constexpr snakehead::Function fn_{"times", "typing_self.py", 116};
     SNK_FRAME(Vec);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x * k, y};
 }
 
@@ -332,7 +332,7 @@ SNK_SMALL Tree* Tree::snk_h_new_0_Tree_3(snakehead::Int snk_h_maker_arg0, Tree* 
                                          Tree* snk_h_maker_arg2)
 {
     SNK_LIB_FRAME(Tree*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(snk_h_maker_arg0), decltype(snk_h_maker_arg1),
               decltype(snk_h_maker_arg2));
     snakehead::shadow::root<0>(snk_roots_, snk_h_maker_arg0);
@@ -585,7 +585,7 @@ void Shape::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "typing_self.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     scale = 1.0;
     parent = nullptr;
@@ -596,7 +596,7 @@ Shape* Shape::set_scale(double scale)
 {
     static constexpr snakehead::Function fn_{"set_scale", "typing_self.py", 15};
     SNK_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->scale = scale;
     return this;
 }
@@ -634,7 +634,7 @@ Shape* Shape::bigger(Shape* other)
 {
     static constexpr snakehead::Function fn_{"bigger", "typing_self.py", 29};
     SNK_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (other->scale > scale) {
         return other;
     }
@@ -646,7 +646,7 @@ Shape* Shape::find(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"find", "typing_self.py", 34};
     SNK_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this->name == name ? this : nullptr;
 }
 
@@ -655,7 +655,7 @@ Shape* Shape::me()
 {
     static constexpr snakehead::Function fn_{"me", "typing_self.py", 38};
     SNK_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -664,7 +664,7 @@ Shape* Shape::under(Shape* parent)
 {
     static constexpr snakehead::Function fn_{"under", "typing_self.py", 41};
     SNK_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->parent = parent;
     return this;
 }
@@ -727,7 +727,7 @@ snakehead::Int File::write(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"write", "typing_self.py", 99};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     log.append(s);
     return snakehead::len(s);
 }

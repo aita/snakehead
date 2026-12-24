@@ -20,7 +20,7 @@ SNK_SMALL void Shape::init_(snakehead::Int sides)
 {
     static constexpr snakehead::Function fn_{"__init__", "tcheck_shapes.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->sides = snakehead::stored<snakehead::Int>(this, sides);
 }
 

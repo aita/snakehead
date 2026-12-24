@@ -28,7 +28,7 @@ SNK_SMALL void Item::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_asked_types.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
@@ -49,7 +49,7 @@ SNK_SMALL void Shape::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_asked_types.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
@@ -121,7 +121,7 @@ SNK_SMALL void Link::init_(SmallBag* bag, Link* below)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_asked_types.py", 39};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->bag, bag);
     snakehead::store(this, this->below, below);
 }

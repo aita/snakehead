@@ -112,7 +112,7 @@ snakehead::Int AppError::snk_h_get2_code()
 {
     static constexpr snakehead::Function fn_{"$get2_code", "class_constants.py", 102};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return AppError::code;
 }
 
@@ -121,7 +121,7 @@ snakehead::str AppError::snk_h_get2_text()
 {
     static constexpr snakehead::Function fn_{"$get2_text", "class_constants.py", 102};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "app";
 }
 
@@ -142,7 +142,7 @@ SNK_SMALL snakehead::Int NotFound::snk_h_get2_code()
 {
     static constexpr snakehead::Function fn_{"$get2_code", "class_constants.py", 107};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return NotFound::code;
 }
 
@@ -151,7 +151,7 @@ SNK_SMALL snakehead::str NotFound::snk_h_get2_text()
 {
     static constexpr snakehead::Function fn_{"$get2_text", "class_constants.py", 107};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "not found";
 }
 
@@ -243,7 +243,7 @@ snakehead::Int Shape::static_()
 {
     static constexpr snakehead::Function fn_{"static", "class_constants.py", 52};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return Shape::sides + Shape::MASK;
 }
 
@@ -252,7 +252,7 @@ double Shape::snk_h_get0_SCALE()
 {
     static constexpr snakehead::Function fn_{"$get0_SCALE", "class_constants.py", 23};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return Shape::SCALE;
 }
 
@@ -261,7 +261,7 @@ snakehead::str Shape::snk_h_get0_area_unit()
 {
     static constexpr snakehead::Function fn_{"$get0_area_unit", "class_constants.py", 23};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "cm2";
 }
 
@@ -270,7 +270,7 @@ Color Shape::snk_h_get0_default_color()
 {
     static constexpr snakehead::Function fn_{"$get0_default_color", "class_constants.py", 23};
     SNK_FRAME(Color);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_h_class_Shape_default_color;
 }
 
@@ -279,7 +279,7 @@ snakehead::list<snakehead::str> Shape::snk_h_get0_names()
 {
     static constexpr snakehead::Function fn_{"$get0_names", "class_constants.py", 23};
     SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_constants::snk_h_class_Shape_names;
 }
 
@@ -288,7 +288,7 @@ std::variant<snakehead::str, std::monostate> Shape::snk_h_get0_note()
 {
     static constexpr snakehead::Function fn_{"$get0_note", "class_constants.py", 23};
     SNK_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_constants::snk_h_class_Shape_note;
 }
 
@@ -297,7 +297,7 @@ snakehead::Int Shape::snk_h_get0_sides()
 {
     static constexpr snakehead::Function fn_{"$get0_sides", "class_constants.py", 23};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return Shape::sides;
 }
 
@@ -306,7 +306,7 @@ snakehead::dict<snakehead::str, double> Shape::snk_h_get0_weights()
 {
     static constexpr snakehead::Function fn_{"$get0_weights", "class_constants.py", 23};
     SNK_FRAME(snakehead::dict<snakehead::str, double>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_constants::snk_h_class_Shape_weights;
 }
 
@@ -315,7 +315,7 @@ Color Triangle::snk_h_get0_default_color()
 {
     static constexpr snakehead::Function fn_{"$get0_default_color", "class_constants.py", 59};
     SNK_FRAME(Color);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_h_class_Triangle_default_color;
 }
 
@@ -324,7 +324,7 @@ snakehead::list<snakehead::str> Triangle::snk_h_get0_names()
 {
     static constexpr snakehead::Function fn_{"$get0_names", "class_constants.py", 59};
     SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_constants::snk_h_class_Triangle_names;
 }
 
@@ -333,7 +333,7 @@ std::variant<snakehead::str, std::monostate> Triangle::snk_h_get0_note()
 {
     static constexpr snakehead::Function fn_{"$get0_note", "class_constants.py", 59};
     SNK_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "three"};
 }
 
@@ -342,7 +342,7 @@ snakehead::Int Triangle::snk_h_get0_sides()
 {
     static constexpr snakehead::Function fn_{"$get0_sides", "class_constants.py", 59};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return Triangle::sides;
 }
 
@@ -351,7 +351,7 @@ snakehead::str Triangle::snk_h_get1_note()
 {
     static constexpr snakehead::Function fn_{"$get1_note", "class_constants.py", 59};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "three";
 }
 
@@ -360,7 +360,7 @@ snakehead::str Right::snk_h_get0_area_unit()
 {
     static constexpr snakehead::Function fn_{"$get0_area_unit", "class_constants.py", 66};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "mm2";
 }
 
@@ -369,7 +369,7 @@ snakehead::list<snakehead::str> Right::snk_h_get0_names()
 {
     static constexpr snakehead::Function fn_{"$get0_names", "class_constants.py", 66};
     SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_constants::snk_h_class_Right_names;
 }
 
@@ -387,7 +387,7 @@ snakehead::list<snakehead::str> Item::snk_h_get0_names()
 {
     static constexpr snakehead::Function fn_{"$get0_names", "class_constants.py", 76};
     SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_constants::snk_h_class_Item_names;
 }
 

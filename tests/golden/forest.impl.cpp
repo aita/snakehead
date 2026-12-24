@@ -147,7 +147,7 @@ SNK_SMALL void Marker::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "forest.py", 40};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L43: def weight(self) -> float:
@@ -155,7 +155,7 @@ SNK_SMALL double Marker::weight()
 {
     static constexpr snakehead::Function fn_{"weight", "forest.py", 43};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -188,7 +188,7 @@ SNK_SMALL void Log::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "forest.py", 51};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     count = 0;
     weight = 0.0;
 }

@@ -24,7 +24,7 @@ SNK_SMALL void A::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "special_methods_truth.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -33,7 +33,7 @@ snakehead::Int A::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "special_methods_truth.py", 10};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -54,7 +54,7 @@ SNK_SMALL snakehead::Int B::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "special_methods_truth.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * 2;
 }
 
@@ -121,7 +121,7 @@ snakehead::Int lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "special_methods_truth.py", 49};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -131,7 +131,7 @@ double lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "special_methods_truth.py", 53};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 

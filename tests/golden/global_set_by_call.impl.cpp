@@ -22,7 +22,7 @@ SNK_SMALL void setx()
 {
     static constexpr snakehead::Function fn_{"setx", "global_set_by_call.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::global_set_by_call::X = 5;
     ::snk::global_set_by_call::snk_h_set_X = true;
 }

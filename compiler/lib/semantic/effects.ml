@@ -113,6 +113,100 @@ let polls_at_entry_meth (m : meth) =
   let r = counts_meth m && is_recursive_meth m in
   Facts.note "polls-at-entry" (meth_key m) (fun () -> fact_bool r); r
 
+(* The bytes a value of a type takes in a frame: a word for a number or a reference, the whole of a
+   value struct, a tuple or a union. [largest_value]: the program's largest value struct
+   (raises_and_fails), which a type parameter may stand for. *)
+let largest_value = ref 0
+
+let rec value_bytes = function
+  | TClass c when c.value -> List.fold_left (fun n (f : field) -> n + value_bytes f.fty) 0 (generic_of c).fields
+  | TTuple ts -> List.fold_left (fun n t -> n + value_bytes t) 0 ts
+  | TUnion ts -> List.fold_left (fun n t -> max n (value_bytes t)) 0 ts + 8
+  | TOptional t | TLiteral (t, _) -> value_bytes t
+  | TVar _ -> max 64 !largest_value
+  | TAny | TFunc _ | TTupleOf _ -> 32
+  | _ -> 8
+
+(* What a body's values take at most, one for each expression, as a build without optimisation keeps
+   them. A function that calls nothing leaves the native stack's test to its caller, so its frame
+   must be small beside what that test keeps free (256 KiB: SPEC.md 4.3). *)
+let small_frame = 16 * 1024
+let has_small_frame (params : param list) (body : stmt list) =
+  let n = ref (List.fold_left (fun n (p : param) -> n + value_bytes p.pty) 0 params) in
+  let add t = if !n <= small_frame then n := !n + value_bytes t in
+  let rec e (x : expr) = add x.ty; List.iter e (children x) in
+  let rec st (s : stmt) =
+    (match s.s with Assign (v, _) | AugLocal (v, _, _) -> add v.vty | _ -> ());
+    List.iter e (stmt_exprs s);
+    List.iter (List.iter st) (sub_blocks s) in
+  List.iter st body;
+  !n <= small_frame
+
+(* Whether a body begins no activation, its own aside: it runs nothing but operations on numbers,
+   strings and the fields, elements and lengths of what it holds, each of which the runtime does
+   without calling the program or a host. Such a function reads the depth at its entry and
+   writes no count (snakehead::enter_leaf). A list of what is known to call nothing, so a new
+   kind of expression or statement is not among them until it is added. No loop: a safe point
+   is no matter, but the count is nothing beside one. *)
+let begins_nothing (b : stmt list) =
+  let rec plain = function   (* its comparison, truth and arithmetic call nothing *)
+    | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ | TFixed _ -> true
+    | TLiteral (t, _) -> plain t
+    | _ -> false in
+  let sequence = function TList _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false in
+  let sized = function TDict _ | TSet _ | TFrozenSet _ | TByteArray -> true | t -> sequence t in
+  (* (a host class's attribute may be a function's, and a Protocol's is read through its adapter) *)
+  let own (c : cls) = c.chost = None && (match (generic_of c).ckind with CKPlain | CKNamedTuple -> true | _ -> false) in
+  (* an object made of its arguments alone: no __init__ or __post_init__ of the program's, and no
+     default_factory of a field outside __init__ (one in it is an argument) *)
+  let generated_ctor (c : cls) =
+    ctor_meth c = None
+    && (match init_source c with
+        | `Gen d -> List.for_all (fun (f : field) -> f.fopts.finit || f.fopts.ffactory = None) (generic_of d).dfields
+        | _ -> true) in
+  let all = List.for_all in
+  let rec e (x : expr) = match x.e with
+    | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Self | EnumMember _ -> true
+    | Const { kruntime = None; kty; _ } -> plain kty
+    | Field (o, c, _) -> own c && e o
+    | Arith (_, a, b) -> plain a.ty && plain b.ty && e a && e b
+    | Neg a | ToFloat a | Widen a -> plain a.ty && e a
+    | Not a | IsNone (a, _) | NotNone (a, _) | UnionGet (a, _) | IsInstance (a, _) | InstanceOf (a, _) -> e a
+    | ToUnion (_, a) -> e a
+    | Truth a -> (plain a.ty || sized a.ty) && e a
+    | Compare (_, a, b) -> plain a.ty && plain b.ty && e a && e b
+    | Chain (xs, _) -> all (fun (a : expr) -> plain a.ty && e a) xs
+    | And xs | Or xs | TupleLit xs -> all e xs
+    | IfExp (c, a, b) -> e c && e a && e b
+    | Index (a, i) -> sequence a.ty && e a && e i
+    | Call (Ctor (c, _), xs, _) -> own c && generated_ctor c && all e xs
+    | Call (Builtin { bk = Len; _ }, [ a ], _) -> sized a.ty && e a
+    | Call (Builtin { bk = Abs; _ }, [ a ], _) -> plain a.ty && e a
+    | Call (Builtin { bk = Append; _ }, xs, _) -> all e xs
+    | _ -> false in
+  let list_place (a : expr) i = (match a.ty with TList _ -> true | _ -> false) && e a && e i in
+  let rec st (s : stmt) = match s.s with
+    | Assign (_, a) | ExprStmt a -> e a
+    | SetField (o, c, _, a) -> own c && e o && e a
+    | AugField (o, c, f, _, a) -> own c && plain f.fty && plain a.ty && e o && e a
+    | SetIndex (a, i, v) -> list_place a i && e v
+    | AugIndex (a, i, _, v) -> (match a.ty with TList t -> plain t | _ -> false) && plain v.ty && list_place a i && e v
+    | AugLocal (v, _, a) -> plain v.vty && plain a.ty && e a
+    | If (c, a, b) -> e c && all st a && all st b
+    | Return a -> Option.fold ~none:true ~some:e a
+    | Pass | SuperInit -> true
+    | _ -> false in
+  b <> [] && all st b   (* (none: a method the compiler writes, a default __str__, which runs __repr__) *)
+
+(* The entry of a function or method that counts its depth and begins no other activation. *)
+let leaf_func (f : func) =
+  let r = counts_func f && f.generator = None && begins_nothing f.body && has_small_frame f.fsig.params f.body in
+  Facts.note "leaf" (fact_func_key f) (fun () -> fact_bool r); r
+
+let leaf_meth (m : meth) =
+  let r = counts_meth m && not (is_default_text m) && begins_nothing m.mbody && has_small_frame m.msig.params m.mbody in
+  Facts.note "leaf" (meth_key m) (fun () -> fact_bool r); r
+
 (* The classes the claims and the effects report leave out (4.5): those of the depth count and
    the safe points, RecursionError (4.3) and KeyboardInterrupt (4.6). *)
 let counted_raises = [ Exceptions.recursion_error; Exceptions.keyboard_interrupt ]
@@ -1620,6 +1714,7 @@ let reads_of body =
    them, by class), which are recursive, and which classes are made in two phases. Before the escape analysis, which reads
    the recursive ones. *)
 let raises_and_fails (p : program) =
+  largest_value := List.fold_left (fun n c -> if c.value then max n (value_bytes (TClass c)) else n) 0 (program_classes p);
   let funcs = program_funcs p and meths = program_meths p in
   Hashtbl.reset overrides_cache;
   Hashtbl.reset generated_nodes;

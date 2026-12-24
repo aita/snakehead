@@ -21,7 +21,7 @@ SNK_SMALL void C::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "global_aug_order.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -42,7 +42,7 @@ SNK_SMALL snakehead::Int bump()
 {
     static constexpr snakehead::Function fn_{"bump", "global_aug_order.py", 13};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::global_aug_order::gx = 100;
     return 1;
 }

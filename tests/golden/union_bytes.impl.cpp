@@ -22,7 +22,7 @@ SNK_SMALL void H::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "union_bytes.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     data = snakehead::stored<std::variant<snakehead::bytes, std::monostate>>(this,
                                                                              std::variant<snakehead::bytes,
                                                                              std::monostate>{std::in_place_index<1>});

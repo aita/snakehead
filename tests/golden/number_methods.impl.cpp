@@ -30,7 +30,7 @@ SNK_SMALL void Span::init_(snakehead::Int days, snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "number_methods.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->days = snakehead::stored<snakehead::Int>(this, days);
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
@@ -73,7 +73,7 @@ SNK_SMALL snakehead::Int Span::snk_u_ZuZuint_Zu()
 {
     static constexpr snakehead::Function fn_{"__int__", "number_methods.py", 19};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return days;
 }
 
@@ -82,7 +82,7 @@ SNK_SMALL double Span::snk_u_ZuZufloat_Zu()
 {
     static constexpr snakehead::Function fn_{"__float__", "number_methods.py", 22};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::to_float(days) + 0.5;
 }
 
@@ -136,7 +136,7 @@ SNK_SMALL void Index::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "number_methods.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -145,7 +145,7 @@ SNK_SMALL snakehead::Int Index::snk_u_ZuZuindex_Zu()
 {
     static constexpr snakehead::Function fn_{"__index__", "number_methods.py", 37};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -166,7 +166,7 @@ SNK_SMALL void Money::init_(snakehead::Int cents)
 {
     static constexpr snakehead::Function fn_{"__init__", "number_methods.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->cents = snakehead::stored<snakehead::Int>(this, cents);
 }
 

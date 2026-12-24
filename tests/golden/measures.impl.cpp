@@ -21,7 +21,7 @@ SNK_SMALL double Box::volume() const
 {
     static constexpr snakehead::Function fn_{"volume", "../shared/measures.py", 17};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return side * side * side;
 }
 
@@ -38,7 +38,7 @@ SNK_SMALL double area(double w, double h)
 {
     static constexpr snakehead::Function fn_{"area", "../shared/measures.py", 9};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return w * h * UNIT;
 }
 

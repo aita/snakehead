@@ -46,7 +46,7 @@ SNK_SMALL void Mover::init_(double x, double y)
 {
     static constexpr snakehead::Function fn_{"__init__", "int_to_float.py", 12};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = x;
     this->y = y;
     vx = 0.0;
@@ -57,7 +57,7 @@ SNK_SMALL void Mover::step(double dt)
 {
     static constexpr snakehead::Function fn_{"step", "int_to_float.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x += vx * dt;
     vx = 2.0;
 }
@@ -81,7 +81,7 @@ SNK_SMALL double scale(double v, double k)
 {
     static constexpr snakehead::Function fn_{"scale", "int_to_float.py", 22};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * k;
 }
 
@@ -90,7 +90,7 @@ SNK_SMALL double half(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"half", "int_to_float.py", 26};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (n == 0) {
         return 0.0;
     }
@@ -105,7 +105,7 @@ SNK_SMALL std::variant<double, std::monostate> maybe(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"maybe", "int_to_float.py", 32};
     SNK_FRAME(std::variant<double, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (n < 0) {
         return std::variant<double, std::monostate>{std::in_place_index<1>};
     }

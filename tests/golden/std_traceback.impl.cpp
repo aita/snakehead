@@ -71,7 +71,7 @@ SNK_SMALL Watch* Watch::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "std_traceback.py", 60};
     SNK_FRAME(Watch*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 

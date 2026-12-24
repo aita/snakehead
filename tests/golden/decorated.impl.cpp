@@ -57,7 +57,7 @@ snakehead::Int _decorated_local_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"local", "decorated.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + k;
 }
 
@@ -70,7 +70,7 @@ SNK_SMALL snakehead::Int _decorated_a(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"a", "decorated.py", 8};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 3;
 }
 
@@ -79,7 +79,7 @@ SNK_SMALL snakehead::Int _decorated_b(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"b", "decorated.py", 13};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x - 1;
 }
 

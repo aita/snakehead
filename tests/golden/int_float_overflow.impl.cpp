@@ -34,7 +34,7 @@ SNK_SMALL C* C::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "int_float_overflow.py", 13};
     SNK_FRAME(C*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -488,7 +488,7 @@ double lambda_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "int_float_overflow.py", 102};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L102: n / 2 + 1
     double truediv_1{};
     SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 102);
@@ -688,7 +688,7 @@ SNK_SMALL double h(snakehead::Int n, snakehead::list<double> ys)
 {
     static constexpr snakehead::Function fn_{"h", "int_float_overflow.py", 124};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ys.append(snakehead::to_float(n) + 0.5);
     ys.append(snakehead::to_float(n) * 0.5);
     return ys[0];

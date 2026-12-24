@@ -25,7 +25,7 @@ template <> void Box<snakehead::Int>::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x * 2);
 }
 
@@ -34,7 +34,7 @@ template <> void Box<double>::init_(double x)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<double>(this, x * 2.0);
 }
 
@@ -43,7 +43,7 @@ template <> snakehead::Int Box<snakehead::Int>::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "generic_class_constrained.py", 14};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2;
 }
 
@@ -52,7 +52,7 @@ template <> double Box<double>::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "generic_class_constrained.py", 14};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2.0;
 }
 
@@ -61,7 +61,7 @@ template <> void Box<snakehead::Int>::bump()
 {
     static constexpr snakehead::Function fn_{"bump", "generic_class_constrained.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = snakehead::stored<snakehead::Int>(this, x + 1);
 }
 
@@ -70,7 +70,7 @@ template <> void Box<double>::bump()
 {
     static constexpr snakehead::Function fn_{"bump", "generic_class_constrained.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = snakehead::stored<double>(this, x + 1.0);
 }
 
@@ -149,7 +149,7 @@ template <> void Grid<snakehead::Int, snakehead::Int>::init_(snakehead::Int x, s
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x * 2);
     this->y = snakehead::stored<snakehead::Int>(this, y * 3);
 }
@@ -159,7 +159,7 @@ template <> void Grid<snakehead::Int, double>::init_(snakehead::Int x, double y)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x * 2);
     this->y = snakehead::stored<double>(this, y * 3.0);
 }
@@ -169,7 +169,7 @@ template <> void Grid<double, snakehead::Int>::init_(double x, snakehead::Int y)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<double>(this, x * 2.0);
     this->y = snakehead::stored<snakehead::Int>(this, y * 3);
 }
@@ -179,7 +179,7 @@ template <> void Grid<double, double>::init_(double x, double y)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_constrained.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<double>(this, x * 2.0);
     this->y = snakehead::stored<double>(this, y * 3.0);
 }
@@ -189,7 +189,7 @@ template <> double Grid<snakehead::Int, snakehead::Int>::total()
 {
     static constexpr snakehead::Function fn_{"total", "generic_class_constrained.py", 46};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::to_float(x * y) * 1.0;
 }
 
@@ -198,7 +198,7 @@ template <> double Grid<snakehead::Int, double>::total()
 {
     static constexpr snakehead::Function fn_{"total", "generic_class_constrained.py", 46};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::to_float(x) * y * 1.0;
 }
 
@@ -207,7 +207,7 @@ template <> double Grid<double, snakehead::Int>::total()
 {
     static constexpr snakehead::Function fn_{"total", "generic_class_constrained.py", 46};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * snakehead::to_float(y) * 1.0;
 }
 
@@ -216,7 +216,7 @@ template <> double Grid<double, double>::total()
 {
     static constexpr snakehead::Function fn_{"total", "generic_class_constrained.py", 46};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * y * 1.0;
 }
 
@@ -254,7 +254,7 @@ template <> snakehead::Int Show<snakehead::Int>::doubled()
 {
     static constexpr snakehead::Function fn_{"doubled", "generic_class_constrained.py", 55};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2;
 }
 
@@ -263,7 +263,7 @@ template <> double Show<double>::doubled()
 {
     static constexpr snakehead::Function fn_{"doubled", "generic_class_constrained.py", 55};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2.0;
 }
 

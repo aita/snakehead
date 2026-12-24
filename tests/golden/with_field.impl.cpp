@@ -20,7 +20,7 @@ SNK_SMALL void Gate::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "with_field.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 0;
 }
 
@@ -29,7 +29,7 @@ SNK_SMALL bool Gate::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "with_field.py", 9};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n += 1;
     return true;
 }
@@ -39,7 +39,7 @@ SNK_SMALL bool Gate::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "with_field.py", 13};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n -= 1;
     return false;
 }
@@ -61,7 +61,7 @@ SNK_SMALL void Holder::init_(Gate* g)
 {
     static constexpr snakehead::Function fn_{"__init__", "with_field.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->g = g;
 }
 

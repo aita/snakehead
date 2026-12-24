@@ -625,6 +625,7 @@ range_proofs
 range_reversed_big
 recursion
 recursion_caught
+recursion_leaf
 recursion_limit
 recursion_limit_deep
 recursion_values

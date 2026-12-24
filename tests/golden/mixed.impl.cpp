@@ -60,7 +60,7 @@ SNK_SMALL void Node::init_(snakehead::Int value)
 {
     static constexpr snakehead::Function fn_{"__init__", "mixed.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->value = snakehead::stored<snakehead::Int>(this, value);
     next = nullptr;
 }
@@ -171,7 +171,7 @@ SNK_SMALL Item* make(snakehead::Int n, double weight, snakehead::Int tag)
 {
     static constexpr snakehead::Function fn_{"make", "mixed.py", 31};
     SNK_FRAME(Item*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(n), decltype(tag));
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, tag);

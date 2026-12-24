@@ -21,7 +21,7 @@ SNK_SMALL void Tries::init_(snakehead::Int left)
 {
     static constexpr snakehead::Function fn_{"__init__", "exit_returns_int.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->left = snakehead::stored<snakehead::Int>(this, left);
 }
 
@@ -30,7 +30,7 @@ SNK_SMALL snakehead::Int Tries::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_returns_int.py", 8};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return left;
 }
 
@@ -39,7 +39,7 @@ SNK_SMALL snakehead::Int Tries::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "exit_returns_int.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     left -= 1;
     return left;
 }
@@ -61,7 +61,7 @@ SNK_SMALL void Text::init_(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"__init__", "exit_returns_int.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->s = snakehead::stored<snakehead::str>(this, s);
 }
 
@@ -70,7 +70,7 @@ SNK_SMALL void Text::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_returns_int.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L23: def __exit__(self, t: object, v: object, tb: object) -> str:
@@ -78,7 +78,7 @@ SNK_SMALL snakehead::str Text::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "exit_returns_int.py", 23};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return s;
 }
 
@@ -112,7 +112,7 @@ SNK_SMALL void Items::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_returns_int.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L34: def __exit__(self, t: object, v: BaseException | None, tb: object) -> list[str]:

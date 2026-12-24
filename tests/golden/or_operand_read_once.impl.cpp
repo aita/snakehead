@@ -31,7 +31,7 @@ SNK_SMALL void Holder::init_(T* t)
 {
     static constexpr snakehead::Function fn_{"__init__", "or_operand_read_once.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->t = t;
 }
 
@@ -52,7 +52,7 @@ void T::init_(snakehead::str name, bool truth)
 {
     static constexpr snakehead::Function fn_{"__init__", "or_operand_read_once.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->truth = truth;
 }

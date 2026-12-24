@@ -126,7 +126,7 @@ template <class T> snakehead::str Box<T>::show()
 {
     static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 50};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "box";
 }
 

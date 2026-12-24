@@ -23,7 +23,7 @@ snakehead::Int C::snk_h_get0_A()
 {
     static constexpr snakehead::Function fn_{"$get0_A", "class_constants_unpacked.py", 14};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return C::A;
 }
 
@@ -32,7 +32,7 @@ snakehead::Int C::snk_h_get0_B()
 {
     static constexpr snakehead::Function fn_{"$get0_B", "class_constants_unpacked.py", 14};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return C::B;
 }
 
@@ -64,7 +64,7 @@ SNK_SMALL snakehead::Int E::snk_h_get0_A()
 {
     static constexpr snakehead::Function fn_{"$get0_A", "class_constants_unpacked.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return E::A;
 }
 
@@ -73,7 +73,7 @@ SNK_SMALL snakehead::Int E::snk_h_get0_B()
 {
     static constexpr snakehead::Function fn_{"$get0_B", "class_constants_unpacked.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return E::B;
 }
 
