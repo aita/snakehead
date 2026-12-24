@@ -15,8 +15,8 @@ let msvc_flags =
 
 (* The build profiles (COMPILER.md, "Build profiles"): [Dev], the default, compiles without
    optimisation (-O0, /Od) and links with lld where it is found (not with clang on Windows:
-   link.exe, incremental); [Release] (--release) is -O2
-   (/O2) with link-time optimisation: ThinLTO with clang (which needs lld), /GL and /LTCG with
+   link.exe, incremental); [Release] (--release) is -O3
+   (-O2 with Emscripten, whose programs are downloaded; /O2) with link-time optimisation: ThinLTO with clang (which needs lld), /GL and /LTCG with
    MSVC. Debug information (-g, /Zi), which gives a traceback its lines, is --no-debug's choice in
    both; the runtime's debug checks (SNAKEHEAD_DEBUG) are [Dev]'s, with it, and [Release]'s only
    with --debug-checks. *)
@@ -88,7 +88,8 @@ let opt_flags ?(engine = false) t =
   | Msvc _, Dev -> [ "/Od"; "/Ob1" ]
   | Msvc _, Release -> [ "/O2"; "/GL" ]
   | (Clang _ | Gcc _ | Emscripten _), Dev -> [ "-O0" ]
-  | (Clang _ | Gcc _ | Emscripten _), Release -> "-O2" :: (if lto t then [ "-flto=thin" ] else [])
+  | (Clang _ | Gcc _), Release -> "-O3" :: (if lto t then [ "-flto=thin" ] else [])
+  | Emscripten _, Release -> [ "-O2" ]
 
 let obj_ext t = match t.kind with Clang _ | Gcc _ | Emscripten _ -> ".o" | Msvc _ -> ".obj"
 
@@ -652,7 +653,7 @@ let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefine
     let lto_cache =
       if Sys.win32 then [ "-Wl,/lldltocache:" ^ cache; "-Wl,/lldltocachepolicy:" ^ policy ]
       else [ "-Wl,--thinlto-cache-dir=" ^ cache; "-Wl,--thinlto-cache-policy=" ^ policy ] in
-    let lto_args = if lto t then [ "-flto=thin"; "-O2" ] @ lto_cache @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
+    let lto_args = if lto t then [ "-flto=thin"; "-O3" ] @ lto_cache @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
     let pulls =
       if undefined = [] || not (Lazy.force elf) then []
       else

@@ -45,7 +45,7 @@ options:
                      --cc wasm (Emscripten, after emsdk_env.sh; run by node);
                      --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form)
   --runtime DIR      the snakehead runtime (default: found from the executable or the current directory)
-  --release          build, run: the release profile, optimised (-O2, /O2) with link-time
+  --release          build, run: the release profile, optimised (-O3, /O2) with link-time
                      optimisation (ThinLTO with clang and lld, /GL /LTCG with MSVC), without the
                      runtime's debug checks (--debug-checks keeps them); also
                      build(release=True) in snakehead.build. The default is the dev profile: no

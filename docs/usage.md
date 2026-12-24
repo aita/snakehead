@@ -69,7 +69,7 @@ runtime/debug/snakehead_lldb.py`, `snakehead.natvis`).
 beside the system's) into `build/gcc-<major>-linux-dev/`. GCC builds only the header form:
 `--cc gcc` chooses it (Snakehead's module build passes Clang's and MSVC's
 module flags, and GCC 13 crashed on the runtime module). Its flags are clang's (`-std=c++20
--ffp-contract=off -fno-exceptions -fno-rtti` and the profile's `-O0` or `-O2`, without
+-ffp-contract=off -fno-exceptions -fno-rtti` and the profile's `-O0` or `-O3`, without
 link-time optimisation); with debug information it adds
 `-fno-tree-tail-merge -fno-crossjumping`, GCC's tail merging, which as clang's would merge the
 fault calls of several lines into one call and report them all at one line (clang's
@@ -112,11 +112,11 @@ the optimised build, the one to ship and to time:
 
 | toolchain | dev | release |
 |---|---|---|
-| clang (Linux) | `-O0` (a standard module that is an engine `-O1`: stdlib.md); linked by ld.lld (`-fuse-ld=lld`) when found | `-O2 -flto=thin`, linked by lld with ThinLTO (`-O2`, a ThinLTO cache beside the executable) |
+| clang (Linux) | `-O0` (a standard module that is an engine `-O1`: stdlib.md); linked by ld.lld (`-fuse-ld=lld`) when found | `-O3 -flto=thin`, linked by lld with ThinLTO (`-O3`, a ThinLTO cache beside the executable) |
 | clang (Windows) | `-O0`; linked by link.exe, incremental (`-Wl,/INCREMENTAL`) | as on Linux, with lld-link |
-| clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O2` without link-time optimisation, with a note |
+| clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O3` without link-time optimisation, with a note |
 | MSVC | `/Od /Ob1`; `link.exe /INCREMENTAL` | `/O2 /GL`; `link.exe /LTCG` |
-| GCC | `-O0`; lld when found | `-O2`; lld when found (no link-time optimisation) |
+| GCC | `-O0`; lld when found | `-O3`; lld when found (no link-time optimisation) |
 | Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--no-debug` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
 
 - **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
@@ -129,6 +129,10 @@ the optimised build, the one to ship and to time:
   linked without them is linked again.
 - `--static-cxx` (or `build(static_cxx=True)` in snakehead.build) links the C++ standard library
   into the program, in both profiles: "A program without libstdc++.so" in [build.md](build.md).
+- **`-O3` and not `-O2`** with clang and GCC, for what it inlines: a function called in one or two places goes into
+  the loop that calls it. It takes 10% of the instructions of `tests/corpus/aobench.py` and 15% of the load churn of
+  `bench/host_frames` away, nothing of most programs', for 7 to 10% more code (GCC: 12%) and a build that takes as long
+  for a small program and a quarter longer for one of 7,000 lines. Emscripten keeps `-O2`, as its code is downloaded.
 - **Debug information is a separate choice**, `--no-debug`, in both profiles: `-g` (and on Windows
   `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a traceback its line numbers, in the
   release profile as in dev; it costs no instruction a program runs, but the size of the executable.
