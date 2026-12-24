@@ -660,11 +660,6 @@ ALL_THREADS_NOT_RUN = {
     for name in ("global_narrowed_noraise", "global_narrowed_silent")
 } | {"identity_numbers": "its 60,000 objects, marked at every safe point, take a quarter of an hour"}
 
-# Under --no-bigint: the programs with threads that use ints past 64 bits
-NO_BIGINT_NOT_RUN = {
-    "threads_faults": "its errors are those of an index past 64 bits",
-    "threads_top_targets": "one of its module variables is an int past 64 bits",
-}
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
     # reads an object through a raw pointer with no root: the mini collector's scan finds the
@@ -735,8 +730,8 @@ def main() -> int:
                     help="with --gc-mini: the arenas grow from malloc when full (not SNAKEHEAD_GC_MINI_NO_GROW)")
     ap.add_argument("--no-bigint", action="store_true",
                     help="build with int as 64 bits that wrap (snakehead build --no-bigint): for programs whose ints stay small, as with --threads")
-    ap.add_argument("--int", choices=["64", "32"], help="build with int as so many bits that wrap (snakehead build --int N); with 32, the "
-                    "programs of tests/int32_not_run.txt are not run")
+    ap.add_argument("--int", choices=["64", "32"], help="build with int as so many bits that wrap (snakehead build --int N); the "
+                    "programs of tests/intN_not_run.txt are not run")
     ap.add_argument("--assert-ranges", action="store_true",
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
     ap.add_argument("--require-lld", action="store_true",
@@ -785,8 +780,9 @@ def main() -> int:
         if r.returncode != 0:
             ok = False
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
-    int32_not_run = dict(line.split(": ", 1) for line in (ROOT / "tests" / "int32_not_run.txt").read_text(encoding="utf-8").splitlines()
-                         if line and not line.startswith("#"))
+    size = args.int or ("64" if args.no_bigint else None)
+    size_not_run = {} if size is None else dict(line.split(": ", 1) for line in (ROOT / "tests" / f"int{size}_not_run.txt").read_text(encoding="utf-8").splitlines()
+                                                if line and not line.startswith("#"))
     for program, py_file, snakehead_file, pargs in programs:
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
@@ -794,11 +790,8 @@ def main() -> int:
         if uses_threads(py_file) and (args.gc_mini is not None or args.store_entry or toolchains == ["wasm"]):
             rows.append(f"| {program} | | not run: it imports threading (SPEC.md 5.3: no WebAssembly, no mini collector; T7's store entry is always on) | | | |")
             continue
-        if (args.no_bigint or args.int == "64") and program in NO_BIGINT_NOT_RUN:
-            rows.append(f"| {program} | | not run under --no-bigint: {NO_BIGINT_NOT_RUN[program]} | | | |")
-            continue
-        if args.int == "32" and program in int32_not_run:
-            rows.append(f"| {program} | | not run with an int of 32 bits: {int32_not_run[program]} | | | |")
+        if program in size_not_run:
+            rows.append(f"| {program} | | not run with an int of {size} bits: {size_not_run[program]} | | | |")
             continue
         if args.all_threads and program in ALL_THREADS_NOT_RUN:
             rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
