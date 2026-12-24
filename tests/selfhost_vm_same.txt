@@ -636,8 +636,10 @@ number_sweeps
 number_text
 number_text_space
 numbers
+numdecimal
 numeric_bound
 numeric_class
+numeric_decimal
 numeric_listed
 object_annotation
 object_part_after_vtable
@@ -928,6 +930,8 @@ type_name_union
 type_values
 typechecking
 typed_dicts
+types_closable
+types_closable_files
 typing_cast
 typing_self
 typing_self_more
