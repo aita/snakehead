@@ -161,6 +161,7 @@ allocate, which needs the range analysis; the claims' messages; the report).
 | `selfhost/json_value.py`, `hir_json.py` | JSON as a union of dataclasses, and the reader of the HIR's (docs/design/hir-json.md) |
 | `selfhost/callgraph.py` | `callgraph.ml`: the graph, Tarjan's components, the worklist |
 | `selfhost/effects.py` | the pass |
+| `selfhost/leaves.py` | the functions that begin no activation, which count no depth (`Effects.find_leaves`) |
 | `selfhost/check_effects.py` | the program: each function's result against the OCaml's, which the JSON has |
 
 **The same result.** `tests/selfhost_test.py --compiled` runs it on the HIR of every program of the

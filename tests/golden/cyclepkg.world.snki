@@ -4,7 +4,7 @@ imports cyclepkg cyclepkg.units
 class World: heap
   field units: list[Unit]
   def __init__() -> None: may raise RecursionError; may allocate
-  def add(u: Unit) -> None: may raise RecursionError; may allocate; escapes u
+  def add(u: Unit) -> None: may allocate; escapes u
   def spawn(name: str) -> Unit: may raise RecursionError; may allocate; escapes name
   def names() -> str: may raise KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc

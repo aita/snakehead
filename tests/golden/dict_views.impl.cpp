@@ -17,9 +17,6 @@ namespace snk::dict_views {
 
 snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dict_views.py", 36};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 
@@ -27,9 +24,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_1::operator()(snakehead::str k)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dict_views.py", 40};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return k > "b";
 }
 

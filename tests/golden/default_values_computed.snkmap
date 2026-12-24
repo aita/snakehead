@@ -7,77 +7,73 @@ file default_values_computed.cppm default_values_computed.py
 131 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
 file default_values_computed.impl.cpp default_values_computed.py
 21 18 def __init__(self, n: int = W) -> None:
-26 19 self.n = n
-f 22 27 18 __init__
-g 49
-g 55
-95 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
-103 53 names.append(str(x))
-107 54 return names
-f 96 108 52 m
-111 56 def n(self, item: Item = Item("i", [])) -> Item:
-118 57 item.tags.append(str(len(item.tags)))
-120 58 return item
-f 112 121 56 n
-124 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
-151 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
-158 63 return super().m(x, names) + super().m()
-f 152 167 62 m
-170 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
-196 10 def noisy(n: int) -> int:
-201 11 print("computed", n)
-202 12 return n
-f 197 203 10 noisy
-206 31 def f(w: int = W, h: int = H + 1) -> int:
-211 32 return w * 100 + h
-f 207 212 31 f
-215 35 def g(p: P = ORIGIN, *, q: "P | None" = P(50), k: int = noisy(1)) -> int:
-220 36 p.n += 1
-221 37 if q is not None:
-222 38 q.n += k
-223 39 return p.n + q.n
-225 40 return p.n
-f 216 226 35 g
-229 43 def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
-235 44 xs.append(1)
-236 45 d["a"].append(len(xs))
-237 46 return len(xs) + len(d["a"])
-f 231 238 43 h
-241 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
-252 71 tup[1].append(w)
-256 72 return up(w) + len(tup[1])
-f 244 264 70 late
-267 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
-275 86 if n > 0:
-276 87 acc.append(n)
-277 88 recursive(n - 1)
-282 89 return acc
-f 268 283 85 recursive
-285 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
-f 286 291 70 <lambda>
-296 6 W = 3
-318 7 H: int = W * 2
-319 18 def __init__(self, n: int = W) -> None:
-321 28 ORIGIN = P(1)
-326 31 def f(w: int = W, h: int = H + 1) -> int:
-328 35 def g(p: P = ORIGIN, *, q: "P | None" = P(50), k: int = noisy(1)) -> int:
-341 43 def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
-347 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
-353 56 def n(self, item: Item = Item("i", [])) -> Item:
-357 50 seen: list[str] = []
-360 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
-365 66 W = 9
-366 67 H = 0
-367 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
-374 75 print(f(), f(1), f(h=2), P().n)
-398 76 print(g(), g(), g(P(9)), g(q=None), ORIGIN.n)
-426 77 print(h(), h(), h([5]), h())
-446 78 c = C()
-448 79 print(c.m(), c.m(5), c.m(names=[]), c.n(), c.n() is c.n())
-487 80 print(D().m(), D().m(), c.m())
-507 81 W = 100
-509 82 print(late(), late(1), late())
-527 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
-530 92 print(recursive(3), recursive(2), recursive(1, []))
-f 297 551 1 <module>
-554 6 W = 3
+23 19 self.n = n
+g 46
+g 52
+92 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
+100 53 names.append(str(x))
+104 54 return names
+f 93 105 52 m
+108 56 def n(self, item: Item = Item("i", [])) -> Item:
+115 57 item.tags.append(str(len(item.tags)))
+117 58 return item
+f 109 118 56 n
+121 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
+148 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
+155 63 return super().m(x, names) + super().m()
+f 149 164 62 m
+167 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
+193 10 def noisy(n: int) -> int:
+198 11 print("computed", n)
+199 12 return n
+f 194 200 10 noisy
+203 31 def f(w: int = W, h: int = H + 1) -> int:
+205 32 return w * 100 + h
+209 35 def g(p: P = ORIGIN, *, q: "P | None" = P(50), k: int = noisy(1)) -> int:
+211 36 p.n += 1
+212 37 if q is not None:
+213 38 q.n += k
+214 39 return p.n + q.n
+216 40 return p.n
+220 43 def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
+226 44 xs.append(1)
+227 45 d["a"].append(len(xs))
+228 46 return len(xs) + len(d["a"])
+f 222 229 43 h
+232 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
+243 71 tup[1].append(w)
+247 72 return up(w) + len(tup[1])
+f 235 254 70 late
+257 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
+265 86 if n > 0:
+266 87 acc.append(n)
+267 88 recursive(n - 1)
+272 89 return acc
+f 258 273 85 recursive
+275 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
+283 6 W = 3
+305 7 H: int = W * 2
+306 18 def __init__(self, n: int = W) -> None:
+307 28 ORIGIN = P(1)
+309 31 def f(w: int = W, h: int = H + 1) -> int:
+311 35 def g(p: P = ORIGIN, *, q: "P | None" = P(50), k: int = noisy(1)) -> int:
+320 43 def h(xs: list[int] = [], d: dict[str, list[int]] = {"a": []}) -> int:
+326 52 def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
+332 56 def n(self, item: Item = Item("i", [])) -> Item:
+336 50 seen: list[str] = []
+339 62 def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
+344 66 W = 9
+345 67 H = 0
+346 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
+350 75 print(f(), f(1), f(h=2), P().n)
+356 76 print(g(), g(), g(P(9)), g(q=None), ORIGIN.n)
+378 77 print(h(), h(), h([5]), h())
+398 78 c = C()
+400 79 print(c.m(), c.m(5), c.m(names=[]), c.n(), c.n() is c.n())
+439 80 print(D().m(), D().m(), c.m())
+459 81 W = 100
+461 82 print(late(), late(1), late())
+479 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
+482 92 print(recursive(3), recursive(2), recursive(1, []))
+f 284 503 1 <module>
+506 6 W = 3

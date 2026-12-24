@@ -3,62 +3,60 @@ file dict_changed_in_eq.cppm dict_changed_in_eq.py
 50 8 class K:
 file dict_changed_in_eq.impl.cpp dict_changed_in_eq.py
 34 9 def __init__(self, x: int) -> None:
-39 10 self.x = x
-f 35 40 9 __init__
-43 12 def __repr__(self) -> str:
-50 13 return f"K{self.x}"
-f 44 51 12 __repr__
-54 15 def __eq__(self, other: object) -> bool:
-63 16 print("eq", self.x, end="; ")
-65 17 if DO:
-67 18 DO.pop()()
-76 19 return isinstance(other, K) and self.x == other.x
-f 55 77 15 __eq__
-80 21 def __hash__(self) -> int:
-86 22 return 1
-f 81 87 21 __hash__
-90 25 def pop() -> None:
-97 26 print("pop", D[0].popitem(), end="; ")
-f 91 105 25 pop
-108 29 def pop_all() -> None:
-113 30 while D[0]:
-116 31 pop()
-f 109 119 29 pop_all
-122 34 def add() -> None:
-128 35 D[0][K(50 + len(D[0]))] = 0
-f 123 133 34 add
-136 38 def pop_add() -> None:
-141 39 pop()
-144 40 add()
-f 137 146 38 pop_add
-149 43 def pops_adds() -> None:
-154 44 pop_all()
-157 45 add()
-159 46 add()
-f 150 161 43 pops_adds
-164 49 def drop_first() -> None:
-170 50 for k in D[0]:
-177 51 del D[0][k]
-180 52 break
-f 165 183 49 drop_first
-186 55 def garbage() -> None:
-191 56 xs = [[str(i)] for i in range(20000)]
-208 57 print(len(xs), end="; ")
-f 187 211 55 garbage
-214 60 def main() -> None:
-222 61 for act in [pop, pop_all, add, pop_add, pops_adds, drop_first, garbage]:
-235 62 for x in [1, 3, 9]:
-243 63 d = {K(1): 1, K(2): 2, K(3): 3}
-253 64 print()
-254 65 D[:] = [d]
-258 66 DO[:] = [act]
-262 67 print(d.get(K(x)), d)
-269 68 DO[:] = [act]
-273 69 d[K(x)] = 7
-276 70 print(d)
-f 215 283 60 main
-286 4 D: list["dict[K, int]"] = []
-294 5 DO: list[Callable[[], None]] = []
-296 73 main()
-f 287 298 1 <module>
-301 4 D: list["dict[K, int]"] = []
+36 10 self.x = x
+40 12 def __repr__(self) -> str:
+47 13 return f"K{self.x}"
+f 41 48 12 __repr__
+51 15 def __eq__(self, other: object) -> bool:
+60 16 print("eq", self.x, end="; ")
+62 17 if DO:
+64 18 DO.pop()()
+73 19 return isinstance(other, K) and self.x == other.x
+f 52 74 15 __eq__
+77 21 def __hash__(self) -> int:
+79 22 return 1
+83 25 def pop() -> None:
+90 26 print("pop", D[0].popitem(), end="; ")
+f 84 98 25 pop
+101 29 def pop_all() -> None:
+106 30 while D[0]:
+109 31 pop()
+f 102 112 29 pop_all
+115 34 def add() -> None:
+121 35 D[0][K(50 + len(D[0]))] = 0
+f 116 125 34 add
+128 38 def pop_add() -> None:
+133 39 pop()
+136 40 add()
+f 129 138 38 pop_add
+141 43 def pops_adds() -> None:
+146 44 pop_all()
+149 45 add()
+151 46 add()
+f 142 153 43 pops_adds
+156 49 def drop_first() -> None:
+162 50 for k in D[0]:
+169 51 del D[0][k]
+172 52 break
+f 157 175 49 drop_first
+178 55 def garbage() -> None:
+183 56 xs = [[str(i)] for i in range(20000)]
+200 57 print(len(xs), end="; ")
+f 179 203 55 garbage
+206 60 def main() -> None:
+213 61 for act in [pop, pop_all, add, pop_add, pops_adds, drop_first, garbage]:
+226 62 for x in [1, 3, 9]:
+233 63 d = {K(1): 1, K(2): 2, K(3): 3}
+237 64 print()
+238 65 D[:] = [d]
+242 66 DO[:] = [act]
+245 67 print(d.get(K(x)), d)
+248 68 DO[:] = [act]
+251 69 d[K(x)] = 7
+252 70 print(d)
+f 207 259 60 main
+262 4 D: list["dict[K, int]"] = []
+270 5 DO: list[Callable[[], None]] = []
+272 73 main()
+f 263 274 1 <module>
+277 4 D: list["dict[K, int]"] = []

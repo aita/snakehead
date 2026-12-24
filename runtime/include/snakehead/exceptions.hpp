@@ -37,7 +37,8 @@ struct Traceback : Object {
     const Function* function = nullptr;
     std::int32_t line = 0;
     // a native entry (function null): the return addresses of the frames one jump left,
-    // innermost first, stored after the object (report.cpp, native_leg)
+    // innermost first, stored after the object (report.cpp, native_leg); `line` 1: the first of
+    // the program is of a call that its entry refused
     std::uint32_t native = 0;
     inline void* const* pcs() const { return reinterpret_cast<void* const*>(this + 1); }
     inline void** pcs() { return reinterpret_cast<void**>(this + 1); }

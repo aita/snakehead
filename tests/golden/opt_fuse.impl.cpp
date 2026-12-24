@@ -312,9 +312,6 @@ SNK_SMALL void shown(snakehead::str what)
 
 std::pair<snakehead::Int, snakehead::Int> lambda_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "opt_fuse.py", 27};
-    SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
-    SNK_ENTER_LEAF();
     return {x % 3, -x};
 }
 
@@ -1399,9 +1396,6 @@ void strs(snakehead::list<snakehead::str> xs)
 // L64: def later() -> int:
 SNK_SMALL snakehead::Int later()
 {
-    static constexpr snakehead::Function fn_{"later", "opt_fuse.py", 64};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     ::snk::opt_fuse::LOG.append("later");
     return 5;
 }
@@ -1460,7 +1454,6 @@ void effects()
     }
     snakehead::Int later_1 = ::snk::opt_fuse::later();
     snakehead::shadow::root<6>(snk_roots_, later_1);
-    SNK_CHECK(71);
     ::snk::opt_fuse::shown(snakehead::to_str(snk_h_sum_of_comp_71_18 + later_1));
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
@@ -1532,7 +1525,6 @@ void effects()
     }
     snakehead::Int later_2 = ::snk::opt_fuse::later();
     snakehead::shadow::root<15>(snk_roots_, later_2);
-    SNK_CHECK(74);
     ::snk::opt_fuse::shown(snakehead::to_str(snakehead::list_max_or(snk_h_comp_74_18, later_2)));
     snakehead::shadow::root<15>(snk_roots_, later_2);
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_74_18);
@@ -1558,7 +1550,6 @@ void effects()
     // L75: sorted([noted(x) for x in [3, 1, 2]], reverse=later() > 9)))
     snakehead::Int later_3 = ::snk::opt_fuse::later();
     snakehead::shadow::root<19>(snk_roots_, later_3);
-    SNK_CHECK(75);
     snk_h_comp_75_21.sort(later_3 > 9);
     snakehead::shadow::safe_point();
     ::snk::opt_fuse::shown(snakehead::str(repr_text(snk_h_comp_75_21)));
@@ -2058,9 +2049,6 @@ void nested(snakehead::list<Row*> rows)
 
 snakehead::Int add_closure_1::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"add", "opt_fuse.py", 134};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     total->value += x;
     return total->value;
 }
@@ -2091,12 +2079,9 @@ snakehead::Int shared(snakehead::list<snakehead::Int> xs)
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_139_15);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(139);
-        // L139: add(x) for x in xs], total)
-        snakehead::Int result_1 = add(snk_h_v_x_139_15);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_139_15);
-        SNK_CHECK(139);
         snakehead::shadow::root<3>(snk_roots_,
-                                   snk_h_sum_of_comp_139_15 = snakehead::own::add<1>(snk_h_sum_of_comp_139_15, result_1));
+                                   snk_h_sum_of_comp_139_15 = snakehead::own::add<1>(snk_h_sum_of_comp_139_15, add(snk_h_v_x_139_15)));
+        snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_139_15);
     }
     return snk_h_sum_of_comp_139_15 + total->value;
 }

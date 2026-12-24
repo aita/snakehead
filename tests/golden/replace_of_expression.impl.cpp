@@ -94,27 +94,18 @@ SNK_SMALL A* mk()
 // L28: def ch(h: H) -> H:
 SNK_SMALL H* ch(H* h)
 {
-    static constexpr snakehead::Function fn_{"ch", "replace_of_expression.py", 28};
-    SNK_FRAME(H*);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(h));
+    SNK_ROOTS(snakehead::ctx(), decltype(h));
     snakehead::shadow::root<0>(snk_roots_, h);
     h->a = snakehead::init_rooted(snakehead::make<A>(), 100, "changed");
-    snakehead::shadow::safe_point();
     return h;
 }
 
 // L33: def later(h: H) -> int:
 SNK_SMALL snakehead::Int later(H* h)
 {
-    static constexpr snakehead::Function fn_{"later", "replace_of_expression.py", 33};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(h));
+    SNK_ROOTS(snakehead::ctx(), decltype(h));
     snakehead::shadow::root<0>(snk_roots_, h);
     h->a = snakehead::init_rooted(snakehead::make<A>(), 50, "later");
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     return 5;
 }
 
@@ -193,13 +184,11 @@ void snk_h_top()
     // L38: print(replace(ch(h).a, x=later(h)), h)
     // L38: ch(h).a, x=later(h)), h)
     H* ch_1 = ::snk::replace_of_expression::ch(::snk::replace_of_expression::h);
-    SNK_CHECK(38);
     A* snk_h_part_replaced_38_6 = ch_1->a;
     snakehead::shadow::root<15>(snk_roots_, snk_h_part_replaced_38_6);
     // L38: replace(ch(h).a, x=later(h)), h)
     snakehead::Int later_1 = ::snk::replace_of_expression::later(::snk::replace_of_expression::h);
     snakehead::shadow::root<16>(snk_roots_, later_1);
-    SNK_CHECK(38);
     A* snk_h_part_replaced_result_38_6 = snakehead::init_rooted(a_obj_2.make(), later_1,
                                                                 snk_h_part_replaced_38_6->y);
     snakehead::shadow::root<17>(snk_roots_, snk_h_part_replaced_result_38_6);

@@ -118,6 +118,25 @@ let rec chain_depth (e : expr) = Settled.ask depth_answers e @@ fun () ->
 let chain_cut (e : expr) = match e.e with Arith _ when e.ty = TInt -> chain_depth e mod chain_part = 0 | _ -> false
 
 let needs_pre_answers : bool Settled.answers = Settled.answers ()
+
+(* Whether an argument read twice (an exception's leading ones: its __init__'s parameters and its
+   args as well, Hir.exception_sites) is held in a temporary: all but a literal and a constant. The
+   lowering asks the same (Lexpr.lcall). *)
+let held_twice (x : expr) = match x.e with
+  | Int _ | BigInt _ | Float _ | Bool _ | None_ | Self | EnumMember _ -> false
+  | Str s | Const { kvalue = { e = Str s; _ }; _ } -> String.contains s '\000'
+  | Const _ -> false
+  | _ -> true
+
+(* Whether a call of a function of the program's changes something, which gives it a statement of its
+   own before the expression it is in, as one that can raise has: C++ says less of when it evaluates
+   an operand than Python does (a call spreading xs and then calling grow(xs) read xs after grow() had run). *)
+let acts (callee : callee) =
+  (match callee with
+   | Func { extern = None; generator = None; _ } | Generic ({ extern = None; generator = None; _ }, _)   (* (a generator's only makes it) *)
+   | Method { mhost = None; _ } | GenericMethod ({ mhost = None; _ }, _) | Super { mhost = None; _ } -> true
+   | _ -> false) && Levels.callee_level callee = Heap
+
 let rec seq_needs_pre (xs : expr list) =
   List.exists needs_pre xs
   || begin
@@ -202,8 +221,13 @@ and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
   | ToFloat { e = Int _; _ } -> false
   | UnionCast a | WidenUnion a | ToUnion (_, a) | NotNone (a, _) | UnionGet (a, _) | IsInstance (a, _) | Widen a | Neg a | Not a
   | Truth a | IsNone (a, _) | ToFloat a -> needs_pre a
+  (* an exception's leading arguments, each read twice *)
+  | Call (Ctor (c, site), args, _) when subclass c Exceptions.base_exc
+      && (match Hashtbl.find_opt exception_sites site with
+          | Some (Leading k) -> List.exists held_twice (List.filteri (fun i _ -> i < k) args)
+          | _ -> false) -> true
   | Call (callee, args, order) ->
-    args_need_pre callee args order || (Effects.callee_raises callee <> [] && x.ty <> TNone && not (Effects.call_cannot_raise callee args))
+    args_need_pre callee args order || (x.ty <> TNone && (acts callee || (Effects.callee_raises callee <> [] && not (Effects.call_cannot_raise callee args))))
   | Arith _ when Types.int_folded x -> false   (* folded, or literal operands *)
   | Arith _ when Effects.arith_tested x || chain_cut x -> true   (* tested, or cut, in a temporary *)
   | Compare (op, a, _) when Effects.compare_raises op a <> [] -> true   (* tested in a temporary *)

@@ -457,26 +457,6 @@ slow:
 #endif
 }
 SNAKEHEAD_INLINE void count_out(Context& c) { ++c.depth_left; }
-// The limit's test for an activation that begins no other (enter_leaf()): nothing reads the depth
-// before its end, so it writes no count. Two functions of a program that call each other in a
-// loop's body otherwise add to one word again and again, each waiting for the last. The stack is
-// its caller's to test, which leaves far more room than such a function takes. In a program with
-// threads, the mark that another one's sys.setrecursionlimit leaves in stack_low is looked for:
-// what that thread tells this one next must find the new limit here.
-[[nodiscard]] SNAKEHEAD_INLINE bool may_count_in(Context& c)
-{
-#if defined(SNAKEHEAD_THREADS)
-    const bool changed = c.stack_low.load(std::memory_order_relaxed) == UINTPTR_MAX;
-#else
-    constexpr bool changed = false;
-#endif
-    if (c.depth_left > 0 && !changed) [[likely]]
-        return true;
-    if (!count_in(c))   // (the limit may have been changed since the thread last looked)
-        return false;
-    count_out(c);
-    return true;
-}
 
 namespace detail {
 // At a host entry: stack_low from the bounds of the stack the thread runs on, found once for
@@ -779,30 +759,6 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_recursion();   // (exceptions.hpp)
     return true;
 }
 
-// The same for a function that begins no other activation: the test alone.
-[[nodiscard]] SNAKEHEAD_INLINE bool enter_leaf()
-{
-    Context& c = ctx();
-    expect_clear("at a function's entry");
-    if (!may_count_in(c)) [[unlikely]] {
-        raise_recursion();
-        return false;
-    }
-    return true;
-}
-
-// What `depth_` is in such a function: nothing to count out.
-class leaf_activation {
-public:
-    SNAKEHEAD_INLINE leaf_activation() : c_(ctx()) {}
-    SNAKEHEAD_INLINE Context& context() const { return c_; }
-    leaf_activation(const leaf_activation&) = delete;
-    leaf_activation& operator=(const leaf_activation&) = delete;
-
-private:
-    Context& c_;
-};
-
 class activation {
 public:
     // the context kept, as recursion_guard keeps it: the destructor looks up no thread-local
@@ -862,6 +818,9 @@ private:
 // caught, which happens only when Effects' tables miss a class a runtime function faults with, goes
 // on outward as the fault it was, instead of staying pending where no code checks for it.
 [[noreturn]] SNAKEHEAD_COLD void raise_onward();
+// The same of an exception with which a method's entry refused the call (runtime_called): a
+// RecursionError is the call's, as CPython's, whose traceback has no frame of what did not begin.
+[[noreturn]] SNAKEHEAD_COLD void raise_refused();
 SNAKEHEAD_INLINE void onward_if_raised()
 {
     if (raised()) [[unlikely]]
@@ -959,9 +918,18 @@ private:
 class runtime_called {
 public:
     runtime_called() = default;
-    SNAKEHEAD_INLINE ~runtime_called() { onward_if_raised(); }
+    SNAKEHEAD_INLINE ~runtime_called()
+    {
+        if (refused_) [[unlikely]]
+            raise_refused();
+        onward_if_raised();
+    }
+    SNAKEHEAD_INLINE void refuse() { refused_ = true; }   // (SNK_ENTER_CALLED)
     runtime_called(const runtime_called&) = delete;
     runtime_called& operator=(const runtime_called&) = delete;
+
+private:
+    bool refused_ = false;
 };
 
 

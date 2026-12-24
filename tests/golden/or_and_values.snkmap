@@ -9,73 +9,64 @@ file or_and_values.impl.cpp or_and_values.py
 28 8 self.tags: list[str] = []
 f 20 31 5 __init__
 48 12 def __init__(self, n: int) -> None:
-53 13 self.n = n
-f 49 54 12 __init__
-57 15 def __len__(self) -> int:
-62 16 return self.n
-f 58 63 15 __len__
-78 22 def get(xs: list[int]) -> list[int]:
-83 23 calls.append("get")
-84 24 return xs
-f 79 85 22 get
-88 27 def text(s: str | None, d: str = "dflt") -> str:
-93 28 return s or d
-f 89 94 27 text
-97 31 def num(n: int | None) -> int:
-102 32 return n or 7
-f 98 103 31 num
-106 35 def node(c: C | None) -> C:
-114 36 return c or C(99)
-f 107 125 35 node
-128 39 def first(a: str, b: str, c: str) -> str:
-133 40 return a or b or c
-f 129 134 39 first
-137 43 def last(a: str, b: str, c: str) -> str:
-142 44 return a and b and c
-f 138 143 43 last
-146 47 def both(xs: list[int], ys: list[int]) -> list[int]:
-152 48 return xs and ys
-f 148 153 47 both
-156 51 def boolean(a: int, b: int) -> bool:
-161 52 return a > 1 or b > 1
-f 157 162 51 boolean
-165 55 def name_len(c: C | None) -> int:
-170 56 r = c and c.next
-171 57 return -1 if r is None else r.n
-f 166 172 55 name_len
-175 60 def sized(a: Sized, b: Sized) -> int:
-181 61 return (a or b).n
-f 176 186 60 sized
-189 64 def main() -> None:
-220 65 print(text(None), text(""), text("x"), text(None, "q"))
-239 66 print(num(None), num(0), num(3))
-250 67 k = C(1)
-255 68 print(node(None).n, node(k) is k)
-267 69 print(first("", "", "c"), first("", "b", "c"), first("a", "b", "c"), repr(first("", "", "")))
-290 70 print(last("a", "b", "c"), repr(last("a", "", "c")), repr(last("", "b", "c")))
-310 71 print(both([], [1]), both([1], [2]), both([1], []))
-333 72 print(boolean(1, 2), boolean(0, 0))
-340 73 print(name_len(None), name_len(k), name_len(C(1, C(5))))
-363 74 print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
-392 75 print(get([]) or [8], get([4]) or get([5]), calls)
-420 76 xs = get([]) or []
-431 77 xs.append(1)
-432 78 print(xs, calls)
-435 79 d: dict[str, int] = {}
-437 80 e = d or {"a": 1}
-440 81 e["b"] = 2
-441 82 print(e, d, (0.0 or 1.5), (2 and 3), (0 and 3))
-448 83 k.tags = k.tags or ["t"]
-452 84 k.tags += k.tags and ["u"]
-463 85 print(k.tags, [x or -1 for x in [0, 1, 2]], {n: (n or "none") for n in ["", "z"]})
-498 86 t = (1, 2) if k.tags or d else (3, 4)
-500 87 print(t)
-502 88 if not (xs or d) or (k.n and xs):
-503 89 print("cond")
-510 90 while (xs and xs.pop()):
-521 91 print("popped", xs)
-f 190 524 64 main
-527 19 calls: list[str] = []
-534 94 main()
-f 528 536 1 <module>
-539 19 calls: list[str] = []
+50 13 self.n = n
+54 15 def __len__(self) -> int:
+56 16 return self.n
+72 22 def get(xs: list[int]) -> list[int]:
+74 23 calls.append("get")
+75 24 return xs
+79 27 def text(s: str | None, d: str = "dflt") -> str:
+81 28 return s or d
+85 31 def num(n: int | None) -> int:
+87 32 return n or 7
+91 35 def node(c: C | None) -> C:
+99 36 return c or C(99)
+f 92 110 35 node
+113 39 def first(a: str, b: str, c: str) -> str:
+115 40 return a or b or c
+119 43 def last(a: str, b: str, c: str) -> str:
+121 44 return a and b and c
+125 47 def both(xs: list[int], ys: list[int]) -> list[int]:
+128 48 return xs and ys
+132 51 def boolean(a: int, b: int) -> bool:
+134 52 return a > 1 or b > 1
+138 55 def name_len(c: C | None) -> int:
+143 56 r = c and c.next
+144 57 return -1 if r is None else r.n
+f 139 145 55 name_len
+148 60 def sized(a: Sized, b: Sized) -> int:
+154 61 return (a or b).n
+f 149 157 60 sized
+160 64 def main() -> None:
+187 65 print(text(None), text(""), text("x"), text(None, "q"))
+192 66 print(num(None), num(0), num(3))
+196 67 k = C(1)
+201 68 print(node(None).n, node(k) is k)
+212 69 print(first("", "", "c"), first("", "b", "c"), first("a", "b", "c"), repr(first("", "", "")))
+217 70 print(last("a", "b", "c"), repr(last("a", "", "c")), repr(last("", "b", "c")))
+221 71 print(both([], [1]), both([1], [2]), both([1], []))
+225 72 print(boolean(1, 2), boolean(0, 0))
+228 73 print(name_len(None), name_len(k), name_len(C(1, C(5))))
+251 74 print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
+266 75 print(get([]) or [8], get([4]) or get([5]), calls)
+291 76 xs = get([]) or []
+301 77 xs.append(1)
+302 78 print(xs, calls)
+305 79 d: dict[str, int] = {}
+307 80 e = d or {"a": 1}
+310 81 e["b"] = 2
+311 82 print(e, d, (0.0 or 1.5), (2 and 3), (0 and 3))
+318 83 k.tags = k.tags or ["t"]
+322 84 k.tags += k.tags and ["u"]
+333 85 print(k.tags, [x or -1 for x in [0, 1, 2]], {n: (n or "none") for n in ["", "z"]})
+368 86 t = (1, 2) if k.tags or d else (3, 4)
+370 87 print(t)
+372 88 if not (xs or d) or (k.n and xs):
+373 89 print("cond")
+380 90 while (xs and xs.pop()):
+391 91 print("popped", xs)
+f 161 394 64 main
+397 19 calls: list[str] = []
+404 94 main()
+f 398 406 1 <module>
+409 19 calls: list[str] = []

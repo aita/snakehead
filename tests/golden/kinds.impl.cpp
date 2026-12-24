@@ -28,16 +28,12 @@ SNK_SMALL void Cat::init_(snakehead::str name, snakehead::Int lives)
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::creatures::Animal::init_(name);
-    SNK_CHECK(15);
     this->lives = snakehead::stored<snakehead::Int>(this, lives);
 }
 
 // L18: def sound(self) -> str:
 SNK_SMALL snakehead::str Cat::sound()
 {
-    static constexpr snakehead::Function fn_{"sound", "kinds.py", 18};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "meow";
 }
 
@@ -288,10 +284,8 @@ void main()
     SNK_CHECK(72);
     Lion* lion_1 = snakehead::init(snakehead::make<Lion>(), "leo");
     SNK_CHECK(72);
-    ::snk::creatures::Animal* animal_1 = snakehead::init(snakehead::make<::snk::creatures::Animal>(),
-                                                         "blob");
-    SNK_CHECK(72);
-    snakehead::list<::snk::creatures::Animal*> zoo{dog_1, puppy_1, cat_1, lion_1, animal_1};
+    snakehead::list<::snk::creatures::Animal*> zoo{dog_1, puppy_1, cat_1, lion_1,
+                                                   snakehead::init(snakehead::make<::snk::creatures::Animal>(), "blob")};
     SNK_ROOTS(depth_.context(), snakehead::list<::snk::creatures::Animal*>,
               ::snk::creatures::Animal*, snakehead::str, snakehead::str, snakehead::Int,
               const snakehead::Descriptor*, snakehead::str, ::snk::creatures::Animal*);
@@ -306,16 +300,14 @@ void main()
         SNK_CHECK(74);
         snakehead::str sound_1 = a->sound();
         snakehead::shadow::root<3>(snk_roots_, sound_1);
-        SNK_CHECK(74);
-        snakehead::Int tricks_of_1 = ::snk::creatures::tricks_of(a);
-        snakehead::shadow::root<4>(snk_roots_, tricks_of_1);
-        SNK_CHECK(74);
+        snakehead::Int snk_u = ::snk::creatures::tricks_of(a);
+        snakehead::shadow::root<4>(snk_roots_, snk_u);
         snakehead::str kind_1 = ::snk::creatures::kind(a);
         SNK_CHECK(74);
-        snakehead::print(describe_1, "|", sound_1, "|", tricks_of_1, "|", kind_1);
+        snakehead::print(describe_1, "|", sound_1, "|", snk_u, "|", kind_1);
         snakehead::shadow::root<2>(snk_roots_, describe_1);
+        snakehead::shadow::root<4>(snk_roots_, snk_u);
         snakehead::shadow::root<3>(snk_roots_, sound_1);
-        snakehead::shadow::root<4>(snk_roots_, tricks_of_1);
         snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::shadow::unroot<3>(snk_roots_);
         // L75: print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))

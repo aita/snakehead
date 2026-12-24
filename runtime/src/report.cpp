@@ -1033,6 +1033,7 @@ void native_leg(BaseException* e, const void* stop)
     detail::adopt(heap, p, base);
     Traceback* tb = detail::construct_typed<Traceback>(heap, p);
     tb->native = static_cast<std::uint32_t>(n);
+    tb->line = leaves_refused ? 1 : 0;
     std::memcpy(tb->pcs(), walk_buffer.data(), n * sizeof(void*));
     tb->next = stored(tb, load(e->traceback));
     store(e->traceback, stored(e, tb));
@@ -1406,6 +1407,7 @@ struct RawEntry {
     std::size_t count;
     bool bounded;
     Traceback* node;   // the entry it was read from (null: the native stack of a fatal error)
+    bool refused = false;   // its innermost frame of the program is of a call that did not begin (raise_refused)
 };
 
 // The frames of raw entries (outermost first), outermost first, as the report shows them: a native
@@ -1466,6 +1468,7 @@ std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::v
             continue;
         }
         k -= e.count;
+        bool dropped = false;
         for (std::size_t j = 0; j < e.count; ++j) {
             const std::vector<Located>& chain = symbols[k + j];
             if (failed != nullptr && pc_failed[k + j])
@@ -1514,6 +1517,10 @@ std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::v
                     continue;
                 }
                 leg_start = false;
+                if (e.refused && !dropped) {   // (a call that did not begin)
+                    dropped = true;
+                    continue;
+                }
                 inner_first.push_back({at.function->name, at.section->py_name, static_cast<std::int32_t>(at.py_line),
                                        static_cast<std::int32_t>(at.function->def_line)});
                 owner_inner.push_back(i);
@@ -1543,7 +1550,7 @@ std::vector<RawEntry> raw_entries(const Traceback* tb)
             // the object, at the next one, which a conservative scan would then keep alive)
             entries.push_back({t->function, t->line, t->function == nullptr && t->native != 0 ? t->pcs() : nullptr,
                                t->function != nullptr ? 0 : t->native, true,
-                               const_cast<Traceback*>(t)});
+                               const_cast<Traceback*>(t), t->function == nullptr && t->native != 0 && t->line == 1});
     return entries;
 }
 

@@ -42,9 +42,6 @@ struct Box : snakehead::Object {
 // L20: def label(self) -> str:
 template <class T> snakehead::str Box<T>::label()
 {
-    static constexpr snakehead::Function fn_{"label", "boxes.py", 20};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "box";
 }
 

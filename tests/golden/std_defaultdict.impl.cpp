@@ -24,9 +24,6 @@ namespace snk::std_defaultdict {
 // L7: def __init__(self) -> None:
 SNK_SMALL void P::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "std_defaultdict.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     n = 0;
 }
 
@@ -45,9 +42,6 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 // L11: def seven() -> int:
 SNK_SMALL snakehead::Int seven()
 {
-    static constexpr snakehead::Function fn_{"seven", "std_defaultdict.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -95,9 +89,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_1::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 23};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -115,9 +106,6 @@ void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 double lambda_closure_3::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 45};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return 1.5;
 }
 
@@ -125,9 +113,6 @@ void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_4::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 47};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -161,10 +146,7 @@ P* lambda_closure_6::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 50};
     SNK_FRAME(P*);
     SNK_ENTER();
-    // L50: P)
-    P* p_1 = snakehead::init(snakehead::make<P>());
-    SNK_CHECK(50);
-    return p_1;
+    return snakehead::init(snakehead::make<P>());
 }
 
 void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
@@ -190,9 +172,6 @@ void lambda_closure_7::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_8::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 62};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -200,9 +179,6 @@ void lambda_closure_8::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_9::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 70};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -210,9 +186,6 @@ void lambda_closure_9::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_10::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 71};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -220,9 +193,6 @@ void lambda_closure_10::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_11::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 81};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "";
 }
 

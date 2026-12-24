@@ -25,9 +25,9 @@ class C(bases.Base): heap
   def $own_4_name_C(x: Any) -> Any: may raise RecursionError; noalloc
 class V(bases.U): heap
   field n: Any
-  def __init__(n: Any) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: Any) -> None: noalloc; escapes n
   def $own_3_off_U(k: int) -> int: may raise TypeError, RecursionError; noalloc
-  def $own_3_off_V(k: Any, extra: Any) -> Any: may raise RecursionError; noalloc
+  def $own_3_off_V(k: Any, extra: Any) -> Any: noalloc
   def __eq__(o: U) -> bool: may raise RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate; escapes o
   def $own_6___eq___V(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate; escapes o
   def __hash__() -> int: may raise TypeError, RecursionError; noalloc

@@ -6,8 +6,8 @@ class W: heap
   field n: int
   field xs: list[int]
   field how: str
-  def __init__(n: int, xs: list[int], how: str) -> None: may raise RecursionError; noalloc; escapes n, xs, how
-  def give(how: str) -> None: may raise RecursionError; may allocate
+  def __init__(n: int, xs: list[int], how: str) -> None: noalloc; escapes n, xs, how
+  def give(how: str) -> None: may allocate
   def __eq__(other: W) -> bool: may raise RecursionError; may allocate
   def __hash__() -> int: may raise RecursionError; may allocate
   def __repr__() -> str: may raise RecursionError; may allocate
@@ -19,7 +19,7 @@ def as_text(xs: list[int], ws: list[W]) -> int: may raise IndexError, KeyboardIn
 def dict_in_place() -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
 def dict_in_a_list() -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
 def list_in_place() -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise RuntimeError, RecursionError, IndexError, KeyboardInterrupt, Exception, ValueError, OverflowError; may allocate
-def $init() -> None: may raise RuntimeError, RecursionError, IndexError, KeyboardInterrupt, Exception, ValueError, OverflowError; may allocate
-def $start() -> None: may raise RuntimeError, RecursionError, IndexError, KeyboardInterrupt, Exception, ValueError, OverflowError; may allocate
+def main() -> None: may raise RuntimeError, IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, OverflowError; may allocate
+def $init() -> None: may raise RuntimeError, IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, OverflowError; may allocate
+def $start() -> None: may raise RuntimeError, IndexError, KeyboardInterrupt, RecursionError, Exception, ValueError, OverflowError; may allocate
 cpp-interface 993990ab4c4467162a436b546039832e

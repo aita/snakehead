@@ -635,7 +635,8 @@ template <class T> snakehead::Iterator<T>* deque<T>::_iter_of(deque<T>* other)
         SNK_CHECK(155);
         snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::iter_list(_items_1));
     } else {
-        snakehead::shadow::root<2>(snk_roots_, value_1 = other->snk_u_ZuZuiter_Zu());
+        snakehead::Iterator<T>* _iter_1 = other->snk_u_ZuZuiter_Zu();
+        snakehead::shadow::root<2>(snk_roots_, value_1 = _iter_1);
     }
     return value_1;
 }

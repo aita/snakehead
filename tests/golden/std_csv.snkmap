@@ -252,83 +252,83 @@ file csv.cppm ../../stdlib/csv/__init__.py
 290 330 quoted.append(wrap)
 291 331 nulls.append(False)
 295 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-307 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-316 308 if self.extrasaction == "raise":
-317 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-332 310 if wrong:
-334 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-339 312 how = self._dialect.quoting
-341 313 fields: list[str] = []
-343 314 quoted: list[bool] = []
-345 315 nulls: list[bool] = []
-347 316 for name in self.fieldnames:
-349 317 is_str = True
-350 318 text = self.restval
-352 319 if name in rowdict:
-354 320 value = rowdict[name]
-356 321 text = str(value)
-358 322 is_str = _is_str(value)
-364 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-365 324 wrap = True
-366 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-368 326 wrap = is_str
-370 328 wrap = False
-372 329 fields.append(text)
-374 330 quoted.append(wrap)
-375 331 nulls.append(False)
-379 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-391 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-400 308 if self.extrasaction == "raise":
-401 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-416 310 if wrong:
-418 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-423 312 how = self._dialect.quoting
-425 313 fields: list[str] = []
-427 314 quoted: list[bool] = []
-429 315 nulls: list[bool] = []
-431 316 for name in self.fieldnames:
-433 317 is_str = True
-434 318 text = self.restval
-436 319 if name in rowdict:
-438 320 value = rowdict[name]
-439 321 text = str(value)
-440 322 is_str = _is_str(value)
-445 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-446 324 wrap = True
-447 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-449 326 wrap = is_str
-451 328 wrap = False
-453 329 fields.append(text)
-455 330 quoted.append(wrap)
-456 331 nulls.append(False)
-460 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-472 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-481 308 if self.extrasaction == "raise":
-482 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-497 310 if wrong:
-499 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-504 312 how = self._dialect.quoting
-506 313 fields: list[str] = []
-508 314 quoted: list[bool] = []
-510 315 nulls: list[bool] = []
-512 316 for name in self.fieldnames:
-514 317 is_str = True
-515 318 text = self.restval
-517 319 if name in rowdict:
-519 320 value = rowdict[name]
-520 321 text = str(value)
-521 322 is_str = _is_str(value)
-526 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-527 324 wrap = True
-528 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-530 326 wrap = is_str
-532 328 wrap = False
-534 329 fields.append(text)
-536 330 quoted.append(wrap)
-537 331 nulls.append(False)
-541 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-559 208 def _rows(lines: Iterable[str], parser: _Parser) -> Iterator[list[str]]:
-600 255 def _dict_rows(rows: Iterator[list[str]], names: list[str], named: bool,
+305 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+314 308 if self.extrasaction == "raise":
+315 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+330 310 if wrong:
+332 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+337 312 how = self._dialect.quoting
+339 313 fields: list[str] = []
+341 314 quoted: list[bool] = []
+343 315 nulls: list[bool] = []
+345 316 for name in self.fieldnames:
+347 317 is_str = True
+348 318 text = self.restval
+350 319 if name in rowdict:
+352 320 value = rowdict[name]
+354 321 text = str(value)
+356 322 is_str = _is_str(value)
+362 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+363 324 wrap = True
+364 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+366 326 wrap = is_str
+368 328 wrap = False
+370 329 fields.append(text)
+372 330 quoted.append(wrap)
+373 331 nulls.append(False)
+377 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+387 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+396 308 if self.extrasaction == "raise":
+397 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+412 310 if wrong:
+414 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+419 312 how = self._dialect.quoting
+421 313 fields: list[str] = []
+423 314 quoted: list[bool] = []
+425 315 nulls: list[bool] = []
+427 316 for name in self.fieldnames:
+429 317 is_str = True
+430 318 text = self.restval
+432 319 if name in rowdict:
+434 320 value = rowdict[name]
+435 321 text = str(value)
+436 322 is_str = _is_str(value)
+441 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+442 324 wrap = True
+443 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+445 326 wrap = is_str
+447 328 wrap = False
+449 329 fields.append(text)
+451 330 quoted.append(wrap)
+452 331 nulls.append(False)
+456 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+466 307 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+475 308 if self.extrasaction == "raise":
+476 309 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+491 310 if wrong:
+493 311 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+498 312 how = self._dialect.quoting
+500 313 fields: list[str] = []
+502 314 quoted: list[bool] = []
+504 315 nulls: list[bool] = []
+506 316 for name in self.fieldnames:
+508 317 is_str = True
+509 318 text = self.restval
+511 319 if name in rowdict:
+513 320 value = rowdict[name]
+514 321 text = str(value)
+515 322 is_str = _is_str(value)
+520 323 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+521 324 wrap = True
+522 325 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+524 326 wrap = is_str
+526 328 wrap = False
+528 329 fields.append(text)
+530 330 quoted.append(wrap)
+531 331 nulls.append(False)
+535 332 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+551 208 def _rows(lines: Iterable[str], parser: _Parser) -> Iterator[list[str]]:
+592 255 def _dict_rows(rows: Iterator[list[str]], names: list[str], named: bool,
 file csv.impl.cpp ../../stdlib/csv/__init__.py
 61 286 def __init__(self, f: SupportsWrite, fieldnames: list[str], restval: str = "", extrasaction: str = "raise",
 87 291 self.fieldnames = list(fieldnames)
@@ -544,117 +544,116 @@ file std_csv.impl.cpp std_csv.py
 29 7 self.parts: list[str] = []
 f 23 32 6 __init__
 35 9 def write(self, s: str) -> int:
-40 10 self.parts.append(s)
-41 11 return len(s)
-f 36 42 9 write
-57 18 def read() -> None:
-85 19 for row in csv.reader(LINES):
-116 20 print(row)
-l 110 120
-l 121 125
-127 19 for row in csv.reader(LINES):
-128 21 r = csv.reader(LINES, skipinitialspace=True, escapechar="\\")
-150 22 print(next(r))
-161 23 for row in r:
-168 24 print(row)
-173 23 for row in r:
-176 25 for row in csv.reader(["a\tb\t'c d'"], delimiter="\t", quotechar="'"):
-207 26 print(row)
-l 201 211
-l 212 216
-218 25 for row in csv.reader(["a\tb\t'c d'"], delimiter="\t", quotechar="'"):
-221 27 for row in csv.reader(["a|b"], "unix", delimiter="|"):
-252 28 print(row)
-l 246 256
-l 257 261
-264 27 for row in csv.reader(["a|b"], "unix", delimiter="|"):
-266 29 print(list(csv.reader(['a,"b'])), list(csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
-l 296 305
-l 306 310
-l 344 353
-l 354 358
-368 30 for bad in [['"a"b'], ['"abc']]:
-376 31 try:
-380 32 print(list(csv.reader(bad, strict=True)))
-l 408 417
-l 418 421
-l 377 428
-430 34 print(e)
-l 429 431
-432 31 try:
-f 58 435 18 read
-438 37 def write() -> None:
-448 38 out = Out()
-452 39 w = csv.writer(out)
-473 40 w.writerow(["a", "b,c", 'd"e', "f\ng", ""])
-480 41 w.writerow(["x", 1, 2.5, None, True])
-487 42 w.writerow(("t", 2))
-490 43 mixed: list[object] = ["Alice", 30]
-494 44 w.writerow(mixed)
-499 45 w.writerow([""])
-502 46 w.writerow([])
-505 47 table: list[list[str]] = [["1", "2"], ["3", " 4 "]]
-507 48 w.writerows(table)
-510 49 for quoting in (csv.QUOTE_ALL, csv.QUOTE_NONNUMERIC, csv.QUOTE_STRINGS, csv.QUOTE_NOTNULL):
-521 50 csv.writer(out, quoting=quoting, lineterminator=";").writerow(["s", 1, 2.0, None])
-551 51 csv.writer(out, quoting=csv.QUOTE_NONE, escapechar="\\").writerow(["a,b", 'c"d'])
-579 52 csv.writer(out, "excel-tab").writerow(["a\tb", "c"])
-607 53 csv.writer(out, "unix").writerow(["a", "b"])
-635 54 csv.writer(out, doublequote=False, escapechar="!").writerow(['q"q'])
-661 55 for part in out.parts:
-668 56 print(repr(part))
-672 57 try:
-676 58 csv.writer(out, quoting=csv.QUOTE_NONE).writerow(["a,b"])
-l 673 702
-704 60 print(e)
-l 703 706
-707 57 try:
-f 439 708 37 write
-711 63 def dicts() -> None:
-726 64 reader = csv.DictReader(["name,age,city", "ann,31,x", "", "bob,7", "cid,1,y"], restval="?")
-752 65 print(next(reader))
-765 66 for row in reader:
-772 67 print(row["name"], row["age"], repr(row["city"]))
-777 66 for row in reader:
-778 68 out = Out()
-782 69 w = csv.DictWriter(out, ["name", "age"])
-805 70 w.writeheader()
-807 71 w.writerow({"name": "ann", "age": "31"})
-810 72 w.writerows([{"name": "b,c"}, {"age": "2", "name": "d"}])
-813 73 try:
-816 74 w.writerow({"nom": "x"})
-l 814 819
-821 76 print(e)
-l 820 823
-824 73 try:
-825 77 n = csv.DictWriter(out, ["k", "v"], restval="-", extrasaction="ignore", quoting=csv.QUOTE_NONNUMERIC)
-848 78 n.writerow({"k": 1, "v": 2, "w": 3})
-853 79 print(out.parts)
-f 712 856 63 dicts
-859 2 import csv
-872 14 LINES = ["a,b,c", 'x,"y,z","q""r"', "", "1,,3\r\n", ' sp, "quoted"', 'open,"multi', 'line",end', "a\\,b,c",
-888 82 read()
-890 83 write()
-892 84 dicts()
-894 85 csv.register_dialect("pipes", delimiter="|", quoting=csv.QUOTE_ALL)
-909 86 print(sorted(csv.list_dialects()), list(csv.reader(['|a|'], "pipes")))
-l 943 952
-l 953 957
-967 87 csv.unregister_dialect("pipes")
-969 88 for name in ["pipes", "nope"]:
-978 89 try:
-981 90 csv.reader([], name)
-l 979 996
-998 92 print(e)
-l 997 999
-1000 89 try:
-1003 93 for n in [0, 1]:
-1012 94 try:
-1016 95 csv.reader([], delimiter=",,") if n == 0 else csv.reader([], delimiter='"')
-l 1013 1062
-1064 97 print(type(e).__name__, e)
-l 1063 1066
-1067 94 try:
-1071 98 print(csv.field_size_limit())
-f 860 1076 1 <module>
-1079 2 import csv
+37 10 self.parts.append(s)
+38 11 return len(s)
+54 18 def read() -> None:
+82 19 for row in csv.reader(LINES):
+113 20 print(row)
+l 107 117
+l 118 122
+124 19 for row in csv.reader(LINES):
+125 21 r = csv.reader(LINES, skipinitialspace=True, escapechar="\\")
+147 22 print(next(r))
+158 23 for row in r:
+165 24 print(row)
+170 23 for row in r:
+173 25 for row in csv.reader(["a\tb\t'c d'"], delimiter="\t", quotechar="'"):
+204 26 print(row)
+l 198 208
+l 209 213
+215 25 for row in csv.reader(["a\tb\t'c d'"], delimiter="\t", quotechar="'"):
+218 27 for row in csv.reader(["a|b"], "unix", delimiter="|"):
+249 28 print(row)
+l 243 253
+l 254 258
+261 27 for row in csv.reader(["a|b"], "unix", delimiter="|"):
+263 29 print(list(csv.reader(['a,"b'])), list(csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
+l 293 302
+l 303 307
+l 341 350
+l 351 355
+365 30 for bad in [['"a"b'], ['"abc']]:
+373 31 try:
+377 32 print(list(csv.reader(bad, strict=True)))
+l 405 414
+l 415 418
+l 374 425
+427 34 print(e)
+l 426 428
+429 31 try:
+f 55 432 18 read
+435 37 def write() -> None:
+445 38 out = Out()
+449 39 w = csv.writer(out)
+470 40 w.writerow(["a", "b,c", 'd"e', "f\ng", ""])
+477 41 w.writerow(["x", 1, 2.5, None, True])
+484 42 w.writerow(("t", 2))
+487 43 mixed: list[object] = ["Alice", 30]
+491 44 w.writerow(mixed)
+496 45 w.writerow([""])
+499 46 w.writerow([])
+502 47 table: list[list[str]] = [["1", "2"], ["3", " 4 "]]
+504 48 w.writerows(table)
+507 49 for quoting in (csv.QUOTE_ALL, csv.QUOTE_NONNUMERIC, csv.QUOTE_STRINGS, csv.QUOTE_NOTNULL):
+518 50 csv.writer(out, quoting=quoting, lineterminator=";").writerow(["s", 1, 2.0, None])
+548 51 csv.writer(out, quoting=csv.QUOTE_NONE, escapechar="\\").writerow(["a,b", 'c"d'])
+576 52 csv.writer(out, "excel-tab").writerow(["a\tb", "c"])
+604 53 csv.writer(out, "unix").writerow(["a", "b"])
+632 54 csv.writer(out, doublequote=False, escapechar="!").writerow(['q"q'])
+658 55 for part in out.parts:
+665 56 print(repr(part))
+669 57 try:
+673 58 csv.writer(out, quoting=csv.QUOTE_NONE).writerow(["a,b"])
+l 670 699
+701 60 print(e)
+l 700 703
+704 57 try:
+f 436 705 37 write
+708 63 def dicts() -> None:
+723 64 reader = csv.DictReader(["name,age,city", "ann,31,x", "", "bob,7", "cid,1,y"], restval="?")
+749 65 print(next(reader))
+762 66 for row in reader:
+769 67 print(row["name"], row["age"], repr(row["city"]))
+774 66 for row in reader:
+775 68 out = Out()
+779 69 w = csv.DictWriter(out, ["name", "age"])
+802 70 w.writeheader()
+804 71 w.writerow({"name": "ann", "age": "31"})
+807 72 w.writerows([{"name": "b,c"}, {"age": "2", "name": "d"}])
+810 73 try:
+813 74 w.writerow({"nom": "x"})
+l 811 816
+818 76 print(e)
+l 817 820
+821 73 try:
+822 77 n = csv.DictWriter(out, ["k", "v"], restval="-", extrasaction="ignore", quoting=csv.QUOTE_NONNUMERIC)
+845 78 n.writerow({"k": 1, "v": 2, "w": 3})
+850 79 print(out.parts)
+f 709 853 63 dicts
+856 2 import csv
+869 14 LINES = ["a,b,c", 'x,"y,z","q""r"', "", "1,,3\r\n", ' sp, "quoted"', 'open,"multi', 'line",end', "a\\,b,c",
+885 82 read()
+887 83 write()
+889 84 dicts()
+891 85 csv.register_dialect("pipes", delimiter="|", quoting=csv.QUOTE_ALL)
+906 86 print(sorted(csv.list_dialects()), list(csv.reader(['|a|'], "pipes")))
+l 940 949
+l 950 954
+964 87 csv.unregister_dialect("pipes")
+966 88 for name in ["pipes", "nope"]:
+975 89 try:
+978 90 csv.reader([], name)
+l 976 993
+995 92 print(e)
+l 994 996
+997 89 try:
+1000 93 for n in [0, 1]:
+1009 94 try:
+1013 95 csv.reader([], delimiter=",,") if n == 0 else csv.reader([], delimiter='"')
+l 1010 1059
+1061 97 print(type(e).__name__, e)
+l 1060 1063
+1064 94 try:
+1068 98 print(csv.field_size_limit())
+f 857 1073 1 <module>
+1076 2 import csv

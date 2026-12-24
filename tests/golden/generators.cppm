@@ -366,7 +366,6 @@ struct scoped final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::RangeLoop<true> i_range_1;
-    Scope* scope_1 = nullptr;
 
     explicit scoped(snakehead::Int n);
 

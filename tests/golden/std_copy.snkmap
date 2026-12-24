@@ -177,56 +177,54 @@ file std_copy.cppm std_copy.py
 file std_copy.impl.cpp std_copy.py
 0 76 main()
 27 15 def __init__(self, name: str, tags: list[str]) -> None:
-32 16 self.name = name
-33 17 self.tags = tags
-34 18 self.next: Node | None = None
-35 19 self.color = Color.RED
-36 20 self.at = (1, 2.5)
-f 28 38 15 __init__
-57 24 def __init__(self, name: str) -> None:
-64 25 super().__init__(name, [])
-69 26 self.weight = 1.5
-f 58 70 24 __init__
-87 30 def __init__(self, n: int) -> None:
-92 31 self.n = n
-f 88 93 30 __init__
-96 33 def __copy__(self) -> "Counted":
-102 34 return Counted(self.n + 1)
-f 97 105 33 __copy__
-108 36 def __deepcopy__(self, memo: object) -> "Counted":
-114 37 return Counted(self.n + 100)
-f 109 117 36 __deepcopy__
-g 139
-g 145
-167 46 def main() -> None:
-172 47 a = Node("a", ["x"])
-174 48 b = Node("b", ["y"])
-176 49 a.next = b
-177 50 b.next = a
-189 51 s = copy.copy(a)
-198 52 s.tags.append("shared")
-199 53 s.name = "s"
-201 54 print(a.name, a.tags, s.name, s.tags, s.next.name if s.next is not None else None, s.color, s.at)
-227 55 d = copy.deepcopy(a)
-236 56 d.tags.append("own")
-237 57 if d.next is not None:
-239 58 d.next.name = "b2"
-245 59 if d.next.next is not None:
-248 60 d.next.next.name = "the copy itself"
-259 61 print(a.tags, d.tags, b.name, d.name, d.color, d.at)
-262 62 leaf = copy.deepcopy(Leaf("leaf"))
-275 63 print(leaf.name, leaf.weight, leaf.tags, type(leaf).__name__)
-279 64 print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
-311 65 f = Frozen(1, ["x"])
-316 66 g = copy.deepcopy(f)
-325 67 g.names.append("y")
-327 68 print(f, g, f == copy.copy(f))
-341 69 numbers = [3, 1, 2]
-344 70 more = copy.copy(numbers)
-382 71 more.sort()
-385 72 print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
-f 168 413 46 main
-416 4 import copy
-f 417 422 1 <module>
-439 46 def main() -> None:
-444 76 main()
+29 16 self.name = name
+30 17 self.tags = tags
+31 18 self.next: Node | None = None
+32 19 self.color = Color.RED
+33 20 self.at = (1, 2.5)
+54 24 def __init__(self, name: str) -> None:
+61 25 super().__init__(name, [])
+65 26 self.weight = 1.5
+f 55 66 24 __init__
+83 30 def __init__(self, n: int) -> None:
+85 31 self.n = n
+89 33 def __copy__(self) -> "Counted":
+94 34 return Counted(self.n + 1)
+f 90 95 33 __copy__
+98 36 def __deepcopy__(self, memo: object) -> "Counted":
+103 37 return Counted(self.n + 100)
+f 99 104 36 __deepcopy__
+g 126
+g 132
+154 46 def main() -> None:
+159 47 a = Node("a", ["x"])
+160 48 b = Node("b", ["y"])
+161 49 a.next = b
+162 50 b.next = a
+173 51 s = copy.copy(a)
+182 52 s.tags.append("shared")
+183 53 s.name = "s"
+185 54 print(a.name, a.tags, s.name, s.tags, s.next.name if s.next is not None else None, s.color, s.at)
+211 55 d = copy.deepcopy(a)
+220 56 d.tags.append("own")
+221 57 if d.next is not None:
+223 58 d.next.name = "b2"
+229 59 if d.next.next is not None:
+232 60 d.next.next.name = "the copy itself"
+243 61 print(a.tags, d.tags, b.name, d.name, d.color, d.at)
+246 62 leaf = copy.deepcopy(Leaf("leaf"))
+259 63 print(leaf.name, leaf.weight, leaf.tags, type(leaf).__name__)
+263 64 print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
+289 65 f = Frozen(1, ["x"])
+294 66 g = copy.deepcopy(f)
+303 67 g.names.append("y")
+305 68 print(f, g, f == copy.copy(f))
+319 69 numbers = [3, 1, 2]
+322 70 more = copy.copy(numbers)
+358 71 more.sort()
+361 72 print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
+f 155 389 46 main
+392 4 import copy
+f 393 398 1 <module>
+415 46 def main() -> None:
+420 76 main()

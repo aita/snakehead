@@ -346,29 +346,29 @@ f 268 292 49 withs
 323 62 bad.append("u")
 f 296 326 56 read
 329 65 def main() -> None:
-341 66 stop = Event()
-344 67 readers = [Thread(target=read, args=(stop,)) for _ in range(2)]
-367 68 writers = [Thread(target=swap), Thread(target=loops), Thread(target=withs)]
-397 69 for t in readers + writers:
-406 70 t.start()
-410 71 for t in writers:
-415 72 t.join()
-419 73 stop.set()
-422 74 for t in readers:
-427 75 t.join()
-432 76 print(bad, a.n, b.n, u, w, pair[1], cur.n, held.n, count)
-f 330 442 65 main
-445 1 """Module variables assigned by unpacking, by loops and by `with`, read by other threads (T7)."""
-454 13 a = Box(1)
-462 14 b = Box(2)
-469 15 u = ["one"]
-471 16 w = ["two"]
-474 17 pair = (Box(3), "three")
-482 18 cur = Box(4)
-490 19 held = Box(5)
-497 20 count = 0
-498 21 bad: list[str] = []
-f 446 501 1 <module>
-504 1 """Module variables assigned by unpacking, by loops and by `with`, read by other threads (T7)."""
-520 65 def main() -> None:
-525 80 main()
+342 66 stop = Event()
+345 67 readers = [Thread(target=read, args=(stop,)) for _ in range(2)]
+372 68 writers = [Thread(target=swap), Thread(target=loops), Thread(target=withs)]
+414 69 for t in readers + writers:
+423 70 t.start()
+427 71 for t in writers:
+432 72 t.join()
+436 73 stop.set()
+439 74 for t in readers:
+444 75 t.join()
+449 76 print(bad, a.n, b.n, u, w, pair[1], cur.n, held.n, count)
+f 330 459 65 main
+462 1 """Module variables assigned by unpacking, by loops and by `with`, read by other threads (T7)."""
+471 13 a = Box(1)
+479 14 b = Box(2)
+486 15 u = ["one"]
+488 16 w = ["two"]
+491 17 pair = (Box(3), "three")
+499 18 cur = Box(4)
+507 19 held = Box(5)
+514 20 count = 0
+515 21 bad: list[str] = []
+f 463 518 1 <module>
+521 1 """Module variables assigned by unpacking, by loops and by `with`, read by other threads (T7)."""
+537 65 def main() -> None:
+542 80 main()

@@ -7,16 +7,16 @@ class Base(abc.ABC): heap
   def n() -> str: virtual; may raise NotImplementedError, RecursionError; may allocate; overridden in decorators_methods_overrides.Impl
 class Impl(Base): heap
   def m(x: int) -> str: may raise RecursionError; may allocate
-  def _decorated_decorators_methods_overrides_4_Impl_n() -> str: may raise RecursionError; noalloc
+  def _decorated_decorators_methods_overrides_4_Impl_n() -> str: noalloc
   def n() -> str: may raise RecursionError; may allocate
 def plus(f: Callable[[A, int], int]) -> Callable[[A, int], int]: may raise RecursionError; may allocate; escapes f
 class A: heap
-  def _decorated_decorators_methods_overrides_1_A_m(x: int) -> int: may raise RecursionError; noalloc; escapes x
+  def _decorated_decorators_methods_overrides_1_A_m(x: int) -> int: noalloc; escapes x
   def m(x: int) -> int: virtual; may raise RecursionError; may allocate; escapes x; overridden in decorators_methods_overrides.B, decorators_methods_overrides.C
 class B(A): heap
   def m(x: int) -> int: may raise RecursionError; may allocate; escapes x
 class C(A): heap
-  def m(x: int) -> int: may raise RecursionError; may allocate
+  def m(x: int) -> int: may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 cpp-interface 164e08addfb705808924838bd91fba46

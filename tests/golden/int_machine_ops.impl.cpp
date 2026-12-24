@@ -155,7 +155,6 @@ SNK_SMALL snakehead::Int divide(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"divide", "int_machine_ops.py", 56};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     // L58: return a // b + a % b
     snakehead::Int floordiv_1{};
     SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 58);

@@ -7,9 +7,9 @@ class P: heap dataclass frozen
   dataclass eq hash repr; init(x: int, y: str)
 class Q: heap
   field k: int
-  def __init__(k: int) -> None: may raise RecursionError; noalloc; escapes k
+  def __init__(k: int) -> None: noalloc; escapes k
   def __hash__() -> int: may raise RecursionError; noalloc
-  def __eq__(o: Q) -> bool: may raise RecursionError; noalloc
+  def __eq__(o: Q) -> bool: noalloc
   def twice() -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes self
 def _decorated_show(p: P, n: int) -> str: may raise MemoryError, OverflowError, RecursionError; may allocate
 def $cached_show($how: int, p: P, n: int) -> str: may raise KeyError, MemoryError, OverflowError, RecursionError; may allocate; escapes $how, p, n

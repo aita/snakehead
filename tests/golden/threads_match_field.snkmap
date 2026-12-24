@@ -86,40 +86,36 @@ file threads_match_field.cppm threads_match_field.py
 57 23 class Y:
 file threads_match_field.impl.cpp threads_match_field.py
 22 9 def __init__(self, n: int) -> None:
-27 10 self.n = n
-f 23 28 9 __init__
-43 14 def __init__(self, s: str) -> None:
-48 15 self.s = s
-f 44 49 14 __init__
-64 19 def __init__(self, e: A | B) -> None:
-69 20 self.e = e
-f 65 70 19 __init__
-85 24 def __init__(self, x: X) -> None:
-90 25 self.x = x
-f 86 91 24 __init__
-94 27 def go(self) -> str:
-99 28 match self.x.e:
-103 29 case A():
-105 30 self.x.e = B("from " + str(self.x.e.n))
-117 31 return "A"
-120 33 self.x.e = A(len(self.x.e.s))
-132 34 return "B"
-f 95 134 27 go
-149 40 def run() -> None:
-156 41 print(SHARED[0].go(), SHARED[0].go())
-f 150 166 40 run
-169 44 def main() -> None:
-175 45 y = Y(X(A(5)))
-186 46 print(y.go(), y.go())
-196 47 SHARED.append(y)
-197 48 t = Thread(target=run)
-205 49 t.start()
-207 50 t.join()
-210 51 e = y.x.e
-213 52 print(y.go(), str(e.n) if isinstance(e, A) else e.s)
-f 170 224 44 main
-227 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
-234 37 SHARED: list[Y] = []
-237 55 main()
-f 228 239 1 <module>
-242 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+24 10 self.n = n
+40 14 def __init__(self, s: str) -> None:
+42 15 self.s = s
+58 19 def __init__(self, e: A | B) -> None:
+60 20 self.e = e
+76 24 def __init__(self, x: X) -> None:
+78 25 self.x = x
+82 27 def go(self) -> str:
+87 28 match self.x.e:
+90 29 case A():
+92 30 self.x.e = B("from " + str(self.x.e.n))
+100 31 return "A"
+103 33 self.x.e = A(len(self.x.e.s))
+111 34 return "B"
+f 83 113 27 go
+128 40 def run() -> None:
+135 41 print(SHARED[0].go(), SHARED[0].go())
+f 129 145 40 run
+148 44 def main() -> None:
+153 45 y = Y(X(A(5)))
+159 46 print(y.go(), y.go())
+169 47 SHARED.append(y)
+171 48 t = Thread(target=run)
+182 49 t.start()
+184 50 t.join()
+187 51 e = y.x.e
+190 52 print(y.go(), str(e.n) if isinstance(e, A) else e.s)
+f 149 201 44 main
+204 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+211 37 SHARED: list[Y] = []
+214 55 main()
+f 205 216 1 <module>
+219 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before

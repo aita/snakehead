@@ -2,52 +2,51 @@ snakehead-sourcemap 1
 file format_spec_runtime.cppm format_spec_runtime.py
 file format_spec_runtime.impl.cpp format_spec_runtime.py
 17 5 def big(k: int) -> int:
-22 6 return (1 << 70) + k
-f 18 25 5 big
-28 9 def main() -> None:
-33 10 specs = [
-111 17 for spec in specs:
-115 18 out: list[str] = []
-117 19 try:
-121 20 out.append(format(-1234567, spec))
-l 118 128
-130 22 out.append(str(e))
-l 129 131
-132 19 try:
-133 23 try:
-137 24 out.append(format(big(5), spec))
-l 134 148
-150 26 out.append(str(e))
-l 149 151
-152 23 try:
-153 27 try:
-157 28 out.append(format(True, spec))
-l 154 164
-166 30 out.append(str(e))
-l 165 167
-168 27 try:
-169 31 try:
-173 32 out.append(format(-1234.56789012, spec))
-l 170 181
-183 34 out.append(str(e))
-l 182 184
-185 31 try:
-186 35 try:
-190 36 out.append(f"{1.797e308:{spec}}"[:40])
-l 187 197
-199 38 out.append(str(e))
-l 198 200
-201 35 try:
-202 39 try:
-206 40 out.append(format("héy", spec))
-l 203 213
-215 42 out.append(str(e))
-l 214 216
-217 39 try:
-218 43 print(repr(spec))
-220 44 for line in out:
-224 45 print("   ", repr(line))
-230 46 print(f"{1234.56789012:.7_f} {0.5:.,f} {12345.678:,.5,f}")
-f 29 234 9 main
-237 49 main()
-f 238 245 1 <module>
+19 6 return (1 << 70) + k
+25 9 def main() -> None:
+30 10 specs = [
+108 17 for spec in specs:
+112 18 out: list[str] = []
+114 19 try:
+118 20 out.append(format(-1234567, spec))
+l 115 125
+127 22 out.append(str(e))
+l 126 128
+129 19 try:
+130 23 try:
+134 24 out.append(format(big(5), spec))
+l 131 142
+144 26 out.append(str(e))
+l 143 145
+146 23 try:
+147 27 try:
+151 28 out.append(format(True, spec))
+l 148 158
+160 30 out.append(str(e))
+l 159 161
+162 27 try:
+163 31 try:
+167 32 out.append(format(-1234.56789012, spec))
+l 164 175
+177 34 out.append(str(e))
+l 176 178
+179 31 try:
+180 35 try:
+184 36 out.append(f"{1.797e308:{spec}}"[:40])
+l 181 191
+193 38 out.append(str(e))
+l 192 194
+195 35 try:
+196 39 try:
+200 40 out.append(format("héy", spec))
+l 197 207
+209 42 out.append(str(e))
+l 208 210
+211 39 try:
+212 43 print(repr(spec))
+214 44 for line in out:
+218 45 print("   ", repr(line))
+224 46 print(f"{1234.56789012:.7_f} {0.5:.,f} {12345.678:,.5,f}")
+f 26 228 9 main
+231 49 main()
+f 232 239 1 <module>

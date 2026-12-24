@@ -28,16 +28,15 @@ f 25 37 10 __init__
 46 16 return "maybe " + str(self.n)
 f 41 51 15 describe
 70 20 def __init__(self) -> None:
-75 21 self.n = 3
-f 71 76 20 __init__
-93 24 def main() -> None:
-110 25 print(show(Maybe(2, True)), show(Part(1)))
-129 26 m = Maybe(5, False)
-133 27 print(m.ready)
-135 28 m.label = "set later"
-137 29 m.n = 6
-139 30 print(show(m))
-144 31 o = Own()
-149 32 print(o.n)
-154 33 print(show(o))
-f 94 159 24 main
+72 21 self.n = 3
+90 24 def main() -> None:
+107 25 print(show(Maybe(2, True)), show(Part(1)))
+126 26 m = Maybe(5, False)
+130 27 print(m.ready)
+132 28 m.label = "set later"
+134 29 m.n = 6
+136 30 print(show(m))
+141 31 o = Own()
+145 32 print(o.n)
+150 33 print(show(o))
+f 91 155 24 main

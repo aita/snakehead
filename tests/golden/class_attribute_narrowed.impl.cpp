@@ -40,9 +40,6 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
 // L51: class Sub(Node):
 SNK_SMALL bool Sub::snk_h_get0_ready()
 {
-    static constexpr snakehead::Function fn_{"$get0_ready", "class_attribute_narrowed.py", 51};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return Sub::snk_h_value_ready;
 }
 
@@ -65,7 +62,7 @@ snakehead::str Temp::str_()
     static constexpr snakehead::Function fn_{"__str__", "class_attribute_narrowed.py", 83};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L84: return f"{self.value}{self.unit}"
     double snk_h_attribute_value_0;
@@ -107,9 +104,6 @@ const snakehead::Descriptor Temp::descriptor{"Temp", nullptr, &Temp::gc_type, "_
 // L11: def __init__(self, v: int) -> None:
 void Node::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "class_attribute_narrowed.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
     if (v > 5) {
         snakehead::set_field(this, &Node::ready, &Node::fields_set_, 3) = true;
@@ -144,9 +138,6 @@ void Node::link(Node* n)
 // L20: def drop(self) -> None:
 void Node::drop()
 {
-    static constexpr snakehead::Function fn_{"drop", "class_attribute_narrowed.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Node::next, &Node::fields_set_, 0) = nullptr;
     snakehead::set_field(this, &Node::tag, &Node::fields_set_,
                          1) = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "dropped"});
@@ -226,7 +217,6 @@ snakehead::str Node::bad()
     }
     if (snk_h_attribute_value_0 != nullptr) {
         drop();
-        SNK_CHECK(31);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -292,7 +282,6 @@ snakehead::Int Node::tagged()
     snakehead::shadow::root<2>(snk_roots_, snk_h_attribute_value_0);
     if (snk_h_attribute_value_0.index() == 0) {
         drop();
-        SNK_CHECK(40);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -359,9 +348,6 @@ void Node::add(snakehead::Int x)
 // L5: class Node:
 bool Node::snk_h_get0_ready()
 {
-    static constexpr snakehead::Function fn_{"$get0_ready", "class_attribute_narrowed.py", 5};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return snk_h_class_Node_ready;
 }
 
@@ -385,11 +371,8 @@ void snk_h_top()
     ::snk::class_attribute_narrowed::snk_h_class_Node_items = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
     snakehead::shadow::safe_point();
     // L55: a, b = Node(1), Node(9)
-    Node* node_1 = snakehead::init(snakehead::make<Node>(), 1);
-    SNK_CHECK(55);
-    Node* node_2 = snakehead::init(snakehead::make<Node>(), 9);
-    SNK_CHECK(55);
-    std::pair<Node*, Node*> values_1 = std::pair<Node*, Node*>{node_1, node_2};
+    std::pair<Node*, Node*> values_1 = std::pair<Node*, Node*>{snakehead::init(snakehead::make<Node>(), 1),
+                                                               snakehead::init(snakehead::make<Node>(), 9)};
     ::snk::class_attribute_narrowed::a = snakehead::stored_global<Node*>(values_1.first);
     ::snk::class_attribute_narrowed::b = snakehead::stored_global<Node*>(values_1.second);
     ::snk::class_attribute_narrowed::a->link(::snk::class_attribute_narrowed::b);
@@ -410,7 +393,6 @@ void snk_h_top()
                                                        "ready");
     } else {
         snk_h_attribute_value_6 = ::snk::class_attribute_narrowed::a->snk_h_get0_ready();
-        SNK_CHECK(57);
     }
     bool snk_h_attribute_value_7;
     if (snakehead::field_is_set(::snk::class_attribute_narrowed::b, &Node::fields_set_, 3)) {
@@ -422,10 +404,8 @@ void snk_h_top()
                                                        "ready");
     } else {
         snk_h_attribute_value_7 = ::snk::class_attribute_narrowed::b->snk_h_get0_ready();
-        SNK_CHECK(57);
     }
     Sub* snk_h_attribute_of_8 = snakehead::init(snakehead::make<Sub>(), 1);
-    SNK_CHECK(57);
     bool snk_h_attribute_value_8;
     if (snakehead::field_is_set(snk_h_attribute_of_8, &Node::fields_set_, 3)) {
         // L57: Sub(1).ready, Node.ready)
@@ -435,7 +415,6 @@ void snk_h_top()
                                                        &Node::fields_set_, 3, "ready");
     } else {
         snk_h_attribute_value_8 = snk_h_attribute_of_8->snk_h_get0_ready();
-        SNK_CHECK(57);
     }
     snakehead::print(total_1, total_2, snk_h_attribute_value_6, snk_h_attribute_value_7,
                      snk_h_attribute_value_8, snk_h_class_Node_ready);
@@ -566,7 +545,6 @@ void snk_h_top()
                                    snk_h_attribute_value_16 = ::snk::class_attribute_narrowed::snk_h_class_Node_items);
     }
     Sub* snk_h_attribute_of_17 = snakehead::init(snakehead::make<Sub>(), 2);
-    SNK_CHECK(65);
     snakehead::list<snakehead::Int> snk_h_attribute_value_17;
     snakehead::shadow::root<10>(snk_roots_, snk_h_attribute_value_17);
     if (snakehead::field_is_set(snk_h_attribute_of_17, &Node::fields_set_, 2)) {
@@ -619,11 +597,8 @@ void snk_h_top()
                                     snk_h_attribute_value_21 = ::snk::class_attribute_narrowed::snk_h_class_Node_next);
     }
     if (snk_h_attribute_value_21 == nullptr) {
-        // L71: a.next = Sub(3)
-        Sub* sub_1 = snakehead::init(snakehead::make<Sub>(), 3);
-        SNK_CHECK(71);
         snakehead::set_field(::snk::class_attribute_narrowed::a, &Node::next, &Node::fields_set_,
-                             0) = sub_1;
+                             0) = snakehead::init(snakehead::make<Sub>(), 3);
         // L72: print(a.next.v, a.total())
         Node* snk_h_attribute_value_22;
         if (snakehead::field_is_set(::snk::class_attribute_narrowed::a, &Node::fields_set_, 0)) {
@@ -655,11 +630,8 @@ void snk_h_top()
         const std::int64_t snk_h_v_i_73_8_end_1 = snakehead::range_block_end(snk_h_v_i_73_8, 4, 1);
         for (; snk_h_v_i_73_8 < snk_h_v_i_73_8_end_1; snk_h_v_i_73_8++) {
             snakehead::shadow::safe_point();
-            // L73: [Node(i) for i in range(4)]
-            Node* node_3 = snakehead::init(snakehead::make<Node>(),
-                                           snakehead::small(snk_h_v_i_73_8));
-            SNK_CHECK(73);
-            snk_h_comp_73_8.append(node_3);
+            snk_h_comp_73_8.append(snakehead::init(snakehead::make<Node>(),
+                                                   snakehead::small(snk_h_v_i_73_8)));
         }
     }
     ::snk::class_attribute_narrowed::nodes = snakehead::stored_global<snakehead::list<Node*>>(snk_h_comp_73_8);

@@ -1,5 +1,5 @@
 snakehead-interface 1
 module Up_ (_Up.py)
 imports 
-def thrice(x: int) -> int: may raise RecursionError; may allocate
+def thrice(x: int) -> int: may allocate
 cpp-interface e3e2108dea81bff911c503e1b142f15c

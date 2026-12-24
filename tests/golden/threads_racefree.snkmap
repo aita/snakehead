@@ -367,41 +367,41 @@ f 373 406 87 consume
 f 410 424 100 poll
 427 106 def main() -> None:
 432 107 ts = [Thread(target=pay, args=(700,)) for _ in range(4)]
-470 108 for t in ts:
-475 109 t.start()
-478 110 for t in ts:
-483 111 t.join()
-486 112 print(ACCOUNT.total, sorted(ACCOUNT.log.items()), COUNT, len(WORDS))
-491 114 ch = Channel(8)
-495 115 outs: list[list[int]] = [[], [], []]
-500 116 makers = [Thread(target=produce, args=(ch, k * 1000, 300)) for k in range(3)]
-524 117 takers = [Thread(target=consume, args=(ch, out)) for out in outs]
-543 118 for t in makers + takers:
-552 119 t.start()
-556 120 for t in makers:
-561 121 t.join()
-565 122 ch.close()
-568 123 for t in takers:
-573 124 t.join()
-577 125 got = sorted(outs[0] + outs[1] + outs[2])
-581 126 print(len(got), got[0], got[-1], sum(got))
-585 128 ready = Event()
-588 129 seen: list[list[int]] = [[] for _ in range(3)]
-599 130 ts = [Thread(target=poll, args=(ready, s)) for s in seen]
-617 131 for t in ts:
-622 132 t.start()
-626 133 print(all(t.is_alive() for t in ts), ready.is_set())
-637 134 ready.set()
-640 135 for t in ts:
-645 136 t.join()
-651 137 print(sum(len(s) for s in seen))
-f 428 666 106 main
-669 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
-678 63 ACCOUNT = Account()
-686 64 COUNT = 0
-687 65 COUNT_LOCK = Lock()
-689 66 WORDS: set[str] = set()
-f 670 692 1 <module>
-695 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
-711 106 def main() -> None:
-716 141 main()
+474 108 for t in ts:
+479 109 t.start()
+482 110 for t in ts:
+487 111 t.join()
+490 112 print(ACCOUNT.total, sorted(ACCOUNT.log.items()), COUNT, len(WORDS))
+495 114 ch = Channel(8)
+499 115 outs: list[list[int]] = [[], [], []]
+504 116 makers = [Thread(target=produce, args=(ch, k * 1000, 300)) for k in range(3)]
+532 117 takers = [Thread(target=consume, args=(ch, out)) for out in outs]
+555 118 for t in makers + takers:
+564 119 t.start()
+568 120 for t in makers:
+573 121 t.join()
+577 122 ch.close()
+580 123 for t in takers:
+585 124 t.join()
+589 125 got = sorted(outs[0] + outs[1] + outs[2])
+593 126 print(len(got), got[0], got[-1], sum(got))
+597 128 ready = Event()
+600 129 seen: list[list[int]] = [[] for _ in range(3)]
+611 130 ts = [Thread(target=poll, args=(ready, s)) for s in seen]
+633 131 for t in ts:
+638 132 t.start()
+642 133 print(all(t.is_alive() for t in ts), ready.is_set())
+653 134 ready.set()
+656 135 for t in ts:
+661 136 t.join()
+667 137 print(sum(len(s) for s in seen))
+f 428 682 106 main
+685 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
+694 63 ACCOUNT = Account()
+702 64 COUNT = 0
+703 65 COUNT_LOCK = Lock()
+705 66 WORDS: set[str] = set()
+f 686 708 1 <module>
+711 1 """A program that synchronises all it shares: also built with --threads=racy (tests/corpus_test.py
+727 106 def main() -> None:
+732 141 main()

@@ -40,9 +40,6 @@ const snakehead::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_t
 // L12: def to_base(s: Sub | None) -> Base | None:
 SNK_SMALL Base* to_base(Sub* s)
 {
-    static constexpr snakehead::Function fn_{"to_base", "optional_subclass.py", 12};
-    SNK_FRAME(Base*);
-    SNK_ENTER_LEAF();
     return s;
 }
 
@@ -53,16 +50,10 @@ SNK_SMALL void main()
     SNK_FRAME(void);
     SNK_ENTER();
     Base* b = ::snk::optional_subclass::to_base(snakehead::make<Sub>());
-    SNK_CHECK(17);
-    // L18: print(b is not None, to_base(None) is None)
-    Base* to_base_1 = ::snk::optional_subclass::to_base(nullptr);
-    SNK_CHECK(18);
-    SNK_ROOTS(depth_.context(), Base*, Base*);
+    SNK_ROOTS(depth_.context(), Base*);
     snakehead::shadow::root<0>(snk_roots_, b);
-    snakehead::shadow::root<1>(snk_roots_, to_base_1);
-    snakehead::print(b != nullptr, to_base_1 == nullptr);
+    snakehead::print(b != nullptr, ::snk::optional_subclass::to_base(nullptr) == nullptr);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -132,20 +132,20 @@ l 129 131
 f 106 145 43 work
 148 57 def main() -> None:
 153 58 outs: list[list[str]] = [[] for _ in range(3)]
-169 59 ts = [Thread(target=work, args=(out,)) for out in outs]
-188 60 for t in ts:
-193 61 t.start()
-196 62 for t in ts:
-201 63 t.join()
-206 64 print(outs[0])
-213 65 print(
-214 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
-217 65 print(
-f 149 227 57 main
-230 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-237 5 LIST: list[int] = [1, 2, 3]
-239 6 BYTES = bytearray(b"abc")
-f 231 242 1 <module>
-245 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-261 57 def main() -> None:
-266 73 main()
+170 59 ts = [Thread(target=work, args=(out,)) for out in outs]
+193 60 for t in ts:
+198 61 t.start()
+201 62 for t in ts:
+206 63 t.join()
+211 64 print(outs[0])
+218 65 print(
+219 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+222 65 print(
+f 149 232 57 main
+235 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+242 5 LIST: list[int] = [1, 2, 3]
+244 6 BYTES = bytearray(b"abc")
+f 236 247 1 <module>
+250 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+266 57 def main() -> None:
+271 73 main()

@@ -20,9 +20,6 @@ namespace snk::exception_chaining {
 // L16: def __enter__(self) -> "Exit":
 SNK_SMALL Exit* Exit::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "exception_chaining.py", 16};
-    SNK_FRAME(Exit*);
-    SNK_ENTER_LEAF();
     return this;
 }
 

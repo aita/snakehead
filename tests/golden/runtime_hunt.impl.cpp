@@ -26,9 +26,6 @@ namespace snk::runtime_hunt {
 // L103: def __init__(self, i: int) -> None:
 SNK_SMALL void Boom::init_(snakehead::Int i)
 {
-    static constexpr snakehead::Function fn_{"__init__", "runtime_hunt.py", 103};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->i = snakehead::stored<snakehead::Int>(this, i);
 }
 
@@ -38,7 +35,7 @@ SNK_SMALL snakehead::str Boom::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "runtime_hunt.py", 106};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     return snakehead::to_str(snakehead::list<snakehead::Int>{1, 2}[i]);
 }
@@ -491,10 +488,7 @@ void dataclass_repr()
     snakehead::shadow::root<3>(snk_roots_, d);
     snakehead::shadow::safe_point();
     d->nxt = d;
-    // L139: d.boom = Boom(5)
-    Boom* boom_1 = snakehead::init(snakehead::make<Boom>(), 5);
-    SNK_CHECK(139);
-    d->boom = boom_1;
+    d->boom = snakehead::init(snakehead::make<Boom>(), 5);
     snakehead::try_(
         [&] {
             snakehead::print(d->str_());
@@ -506,10 +500,7 @@ void dataclass_repr()
         }));
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
-    // L144: d.boom = Boom(1)
-    Boom* boom_2 = snakehead::init(snakehead::make<Boom>(), 1);
-    SNK_CHECK(144);
-    d->boom = boom_2;
+    d->boom = snakehead::init(snakehead::make<Boom>(), 1);
     snakehead::print(d->str_());
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();

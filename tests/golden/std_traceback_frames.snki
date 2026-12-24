@@ -5,7 +5,7 @@ def lines(tb: TracebackType | None) -> list[int]: may raise KeyboardInterrupt, R
 def names(e: BaseException) -> list[str]: may raise IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 class Box: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: noalloc; escapes n
   def get(i: int) -> int: may raise IndexError, RecursionError; may allocate
   def twice(i: int) -> int: may raise IndexError, RecursionError; may allocate
 def fails(k: int) -> bool: may raise ValueError, RecursionError; noalloc

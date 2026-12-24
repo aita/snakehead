@@ -26,15 +26,15 @@ def $clear_method_4_Grid_show() -> None: noalloc
 class Node: heap
   field k: int
   field runs: int
-  def __init__(k: int) -> None: may raise RecursionError; noalloc; escapes k
-  def __hash__() -> int: may raise RecursionError; noalloc
-  def __eq__(o: Node) -> bool: may raise RecursionError; noalloc
-  def _cached_functools_cache_methods_4_Node_total(n: int) -> int: may raise RecursionError; may allocate
+  def __init__(k: int) -> None: noalloc; escapes k
+  def __hash__() -> int: noalloc
+  def __eq__(o: Node) -> bool: noalloc
+  def _cached_functools_cache_methods_4_Node_total(n: int) -> int: may allocate
   def total(n: int) -> int: may raise KeyError, RecursionError; may allocate; escapes self, n
-def $cached_method_4_Node_total($how: int, $self: Node, n: int) -> int: may raise RecursionError, KeyError; may allocate; escapes $how, $self, n
-def $value_method_4_Node_total($self: Node, n: int) -> int: may raise RecursionError, KeyError; may allocate; escapes $self, n
-def $info_method_4_Node_total() -> CacheInfo: may raise RecursionError; may allocate
-def $clear_method_4_Node_total() -> None: may raise RecursionError; noalloc
+def $cached_method_4_Node_total($how: int, $self: Node, n: int) -> int: may raise KeyError; may allocate; escapes $how, $self, n
+def $value_method_4_Node_total($self: Node, n: int) -> int: may raise KeyError; may allocate; escapes $self, n
+def $info_method_4_Node_total() -> CacheInfo: may allocate
+def $clear_method_4_Node_total() -> None: noalloc
 class Leaf(Node): heap
   def go() -> int: may raise KeyError, RecursionError; may allocate; escapes self
 def apply(f: Callable[[int], int], n: int) -> int: may raise KeyError, RecursionError; may allocate; escapes n

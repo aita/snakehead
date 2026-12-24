@@ -8,26 +8,24 @@ file protocol_in_union.cppm protocol_in_union.py
 f 110 119 34 g
 file protocol_in_union.impl.cpp protocol_in_union.py
 21 11 def name(self) -> str:
-26 12 return "a"
-f 22 27 11 name
-39 16 def name(self) -> str:
-44 17 return "b"
-f 40 45 16 name
-66 24 def f(x: Named | Plain | int | None) -> str:
-71 25 if x is None:
-72 26 return "None"
-74 27 if isinstance(x, int):
-75 28 return "int"
-77 29 if isinstance(x, Plain):
-78 30 return "Plain"
-81 31 return x.name()
-f 67 84 24 f
-87 38 def h(x: Named | int) -> str:
-93 39 return f(x)
-f 88 97 38 h
-100 42 held: list[Named] = [A(), B()]
-111 43 for p in held:
-121 44 print(f(p), g(p), h(p))
-137 45 print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
-f 101 166 1 <module>
-169 42 held: list[Named] = [A(), B()]
+23 12 return "a"
+36 16 def name(self) -> str:
+38 17 return "b"
+60 24 def f(x: Named | Plain | int | None) -> str:
+65 25 if x is None:
+66 26 return "None"
+68 27 if isinstance(x, int):
+69 28 return "int"
+71 29 if isinstance(x, Plain):
+72 30 return "Plain"
+75 31 return x.name()
+f 61 78 24 f
+81 38 def h(x: Named | int) -> str:
+87 39 return f(x)
+f 82 91 38 h
+94 42 held: list[Named] = [A(), B()]
+105 43 for p in held:
+115 44 print(f(p), g(p), h(p))
+131 45 print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
+f 95 160 1 <module>
+163 42 held: list[Named] = [A(), B()]

@@ -43,9 +43,6 @@ const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "_
 // L20: def size(self) -> int:
 SNK_SMALL snakehead::Int Box::size()
 {
-    static constexpr snakehead::Function fn_{"size", "comprehension_none.py", 20};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -133,9 +130,6 @@ snakehead::Int count(snakehead::list<Node*> xs)
 // L32: def twice(x: int) -> int:
 SNK_SMALL snakehead::Int twice(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"twice", "comprehension_none.py", 32};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 2 * x;
 }
 
@@ -152,7 +146,7 @@ void main()
               snakehead::list<Sized*>, snakehead::list<snakehead::Int>, Sized*,
               snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>,
               snakehead::list<snakehead::fn<snakehead::Int(snakehead::Int)>>,
-              snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int, snakehead::list<Node*>,
+              snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::list<Node*>,
               snakehead::list<Node*>);
     snakehead::list<Node*> slots = ::snk::comprehension_none::make(3);
     snakehead::shadow::root<0>(snk_roots_, slots);
@@ -269,22 +263,11 @@ void main()
         snakehead::shadow::root<14>(snk_roots_, f);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(56);
-        // L57: print(-1 if f is None else f(4))
-        snakehead::Int value_2;
-        snakehead::shadow::root<15>(snk_roots_, value_2);
-        if (f == nullptr) {
-            snakehead::shadow::root<15>(snk_roots_, value_2 = snakehead::Int(-1));
-        } else {
-            snakehead::Int result_1 = f(snakehead::Int(4));
-            SNK_CHECK(57);
-            snakehead::shadow::root<15>(snk_roots_, value_2 = result_1);
-        }
-        snakehead::print(value_2);
-        snakehead::shadow::root<15>(snk_roots_, value_2);
+        snakehead::print(f == nullptr ? snakehead::Int(-1) : f(snakehead::Int(4)));
     }
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::list<Node*> snk_h_comp_59_31;
-    snakehead::shadow::root<16>(snk_roots_, snk_h_comp_59_31);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_comp_59_31);
     for (std::int64_t snk_h_v_i_59_31 = 0; snk_h_v_i_59_31 < 4; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(59);
@@ -297,18 +280,18 @@ void main()
         }
     }
     snakehead::list<Node*> mixed = snk_h_comp_59_31;
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::print(mixed);
     snakehead::shadow::safe_point();
     // L61: print(count([None for _ in range(4)]))
     snakehead::list<Node*> snk_h_comp_61_16;
-    snakehead::shadow::root<17>(snk_roots_, snk_h_comp_61_16);
+    snakehead::shadow::root<16>(snk_roots_, snk_h_comp_61_16);
     for (std::int64_t snk_h_v_ZuZu61_16 = 0; snk_h_v_ZuZu61_16 < 4; snk_h_v_ZuZu61_16++) {
         snakehead::shadow::safe_point();
         snk_h_comp_61_16.append(nullptr);
     }
     snakehead::Int count_3 = ::snk::comprehension_none::count(snk_h_comp_61_16);
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
     SNK_CHECK(61);
     snakehead::print(count_3);
     snakehead::shadow::safe_point();

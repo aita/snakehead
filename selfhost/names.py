@@ -23,7 +23,8 @@ CPP_KEYWORDS = [
     # functions it calls unqualified, which a member would hide
     "repr_text", "to_text",
     # the test macros (snakehead/check.hpp)
-    "SNK_FRAME", "SNK_LIB_FRAME", "SNK_ENTER", "SNK_ENTER_POLL", "SNK_SAFEPOINT", "SNK_POLL", "SNK_CHECK",
+    "SNK_FRAME", "SNK_LIB_FRAME", "SNK_ENTER", "SNK_ENTER_POLL", "SNK_ENTER_CALLED", "SNK_ENTER_POLL_CALLED",
+    "SNK_SAFEPOINT", "SNK_POLL", "SNK_CHECK",
     "SNK_REQUIRE", "SNK_PASS", "SNK_RAISE",
     # members every class struct has
     "gc_type", "trace_fields",

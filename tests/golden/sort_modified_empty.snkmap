@@ -12,35 +12,34 @@ f 23 34 10 add_pop
 49 19 return v
 f 38 50 16 add_clear
 53 22 def add_keep(v: int) -> int:
-58 23 if v == 1:
-59 24 xs.append(9)
-61 25 return -v
-f 54 62 22 add_keep
-65 28 def clear_only(v: int) -> int:
-70 29 xs.clear()
-71 30 return v
-f 66 72 28 clear_only
-75 33 def reads(v: int) -> int:
-80 34 return v + len(xs) + sum(xs)
-f 76 82 33 reads
-85 37 def sort_inside(v: int) -> int:
-92 38 xs.sort()
-94 39 return v
-f 86 95 37 sort_inside
-98 42 def main() -> None:
-105 43 for key in [add_pop, add_clear, add_keep, clear_only, reads, sort_inside]:
-117 44 xs[:] = [3, 1, 2]
-120 45 try:
-123 46 xs.sort(key=key)
-126 47 print("sorted", xs)
-l 121 127
-129 49 print("ValueError:", e, xs)
-l 128 131
-132 45 try:
-135 50 xs[:] = [3, 1, 2]
-139 51 xs.sort(key=add_pop, reverse=True)
-f 99 142 42 main
-145 7 xs: list[int] = [3, 1, 2]
-153 54 main()
-f 146 156 1 <module>
-159 7 xs: list[int] = [3, 1, 2]
+55 23 if v == 1:
+56 24 xs.append(9)
+58 25 return -v
+62 28 def clear_only(v: int) -> int:
+67 29 xs.clear()
+68 30 return v
+f 63 69 28 clear_only
+72 33 def reads(v: int) -> int:
+77 34 return v + len(xs) + sum(xs)
+f 73 79 33 reads
+82 37 def sort_inside(v: int) -> int:
+89 38 xs.sort()
+91 39 return v
+f 83 92 37 sort_inside
+95 42 def main() -> None:
+102 43 for key in [add_pop, add_clear, add_keep, clear_only, reads, sort_inside]:
+114 44 xs[:] = [3, 1, 2]
+117 45 try:
+120 46 xs.sort(key=key)
+123 47 print("sorted", xs)
+l 118 124
+126 49 print("ValueError:", e, xs)
+l 125 128
+129 45 try:
+132 50 xs[:] = [3, 1, 2]
+136 51 xs.sort(key=add_pop, reverse=True)
+f 96 139 42 main
+142 7 xs: list[int] = [3, 1, 2]
+150 54 main()
+f 143 153 1 <module>
+156 7 xs: list[int] = [3, 1, 2]

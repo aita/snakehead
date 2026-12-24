@@ -18,13 +18,9 @@ namespace snk::decorators_state {
 
 snakehead::fn<snakehead::Int(snakehead::Int)> deco_closure_0::operator()(snakehead::fn<snakehead::Int(snakehead::Int)> f)
 {
-    static constexpr snakehead::Function fn_{"deco", "decorators_state.py", 12};
-    SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(f));
+    SNK_ROOTS(snakehead::ctx(), decltype(f));
     snakehead::shadow::root<0>(snk_roots_, f);
     ::snk::decorators_state::seen.append("apply " + tag);
-    snakehead::shadow::safe_point();
     return f;
 }
 
@@ -87,18 +83,12 @@ namespace snk::decorators_state {
 // L30: @note("a") @note("b") def one(x: int) -> int:
 SNK_SMALL snakehead::Int _decorated_one(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"one", "decorators_state.py", 30};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x;
 }
 
 // L36: @counted def two(x: int) -> int:
 SNK_SMALL snakehead::Int _decorated_two(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"two", "decorators_state.py", 36};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -142,9 +132,6 @@ void scaled_closure_3::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Int _decorated_inner_closure_4::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"inner", "decorators_state.py", 48};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x + k;
 }
 

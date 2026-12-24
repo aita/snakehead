@@ -55,9 +55,6 @@ const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
 // L21: @twice def local(x: int) -> int:
 snakehead::Int _decorated_local_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"local", "decorated.py", 21};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x + k;
 }
 
@@ -68,18 +65,12 @@ namespace snk::decorated {
 // L8: @twice def a(x: int) -> int:
 SNK_SMALL snakehead::Int _decorated_a(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"a", "decorated.py", 8};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * 3;
 }
 
 // L13: @decolib.twice def b(x: int) -> int:
 SNK_SMALL snakehead::Int _decorated_b(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"b", "decorated.py", 13};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x - 1;
 }
 

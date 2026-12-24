@@ -57,36 +57,24 @@ void lambda_closure_13::trace_fields(snakehead::Tracer& t) const
 // L25: lambda v:
 snakehead::Int lambda_closure_4::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 25};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return v * 2;
 }
 
 // L25: lambda v:
 snakehead::Int lambda_closure_5::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 25};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return v * 2;
 }
 
 // L29: lambda v:
 snakehead::Int lambda_closure_6::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 29};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return v * 3;
 }
 
 // L29: lambda v:
 double lambda_closure_7::operator()(double v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 29};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return v * 3.0;
 }
 
@@ -97,15 +85,9 @@ template <> snakehead::Int Box<snakehead::Int>::scaled()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_8{};
-    // L39: return f(self.x)
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>);
     snakehead::shadow::root<0>(snk_roots_, f);
-    snakehead::Int result_1 = f(x);
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
-    return result_1;
+    return f(x);
 }
 
 // L37: def scaled(self) -> T:
@@ -115,14 +97,9 @@ template <> double Box<double>::scaled()
     SNK_FRAME(double);
     SNK_ENTER();
     snakehead::fn<double(double)> f = lambda_closure_9{};
-    // L39: return f(self.x)
     SNK_ROOTS(depth_.context(), snakehead::fn<double(double)>);
     snakehead::shadow::root<0>(snk_roots_, f);
-    double result_1 = f(x);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
-    return result_1;
+    return f(x);
 }
 
 // L41: def nested(self) -> T:
@@ -132,15 +109,9 @@ template <> snakehead::Int Box<snakehead::Int>::nested()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> g = g_closure_10{};
-    // L44: return g(self.x)
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>);
     snakehead::shadow::root<0>(snk_roots_, g);
-    snakehead::Int result_1 = g(x);
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
-    return result_1;
+    return g(x);
 }
 
 // L41: def nested(self) -> T:
@@ -150,14 +121,9 @@ template <> double Box<double>::nested()
     SNK_FRAME(double);
     SNK_ENTER();
     snakehead::fn<double(double)> g = g_closure_11{};
-    // L44: return g(self.x)
     SNK_ROOTS(depth_.context(), snakehead::fn<double(double)>);
     snakehead::shadow::root<0>(snk_roots_, g);
-    double result_1 = g(x);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
-    return result_1;
+    return g(x);
 }
 
 // L46: def from_self(self) -> T:
@@ -167,15 +133,9 @@ template <> snakehead::Int Box<snakehead::Int>::from_self()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::fn<snakehead::Int()> h = lambda_closure_12{this};
-    // L48: return h()
-    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>);
     snakehead::shadow::root<0>(snk_roots_, h);
-    snakehead::Int result_1 = h();
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(48);
-    snakehead::shadow::safe_point();
-    return result_1;
+    return h();
 }
 
 // L46: def from_self(self) -> T:
@@ -185,75 +145,49 @@ template <> double Box<double>::from_self()
     SNK_FRAME(double);
     SNK_ENTER();
     snakehead::fn<double()> h = lambda_closure_13{this};
-    // L48: return h()
     SNK_ROOTS(depth_.context(), snakehead::fn<double()>);
     snakehead::shadow::root<0>(snk_roots_, h);
-    double result_1 = h();
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(48);
-    snakehead::shadow::safe_point();
-    return result_1;
+    return h();
 }
 
 // L38: lambda v:
 snakehead::Int lambda_closure_8::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 38};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return v * 3;
 }
 
 // L38: lambda v:
 double lambda_closure_9::operator()(double v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 38};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return v * 3.0;
 }
 
 // L42: def g(v: T) -> T:
 snakehead::Int g_closure_10::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"g", "generic_constrained_closure.py", 42};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return v * 2;
 }
 
 // L42: def g(v: T) -> T:
 double g_closure_11::operator()(double v)
 {
-    static constexpr snakehead::Function fn_{"g", "generic_constrained_closure.py", 42};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return v * 2.0;
 }
 
 // L47: lambda:
 snakehead::Int lambda_closure_12::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 47};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return self_->x + 1;
 }
 
 // L47: lambda:
 double lambda_closure_13::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 47};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return self_->x + 1.0;
 }
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return v * 2;
 }
 
@@ -261,9 +195,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 double lambda_closure_1::operator()(double v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 11};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return v * 2.0;
 }
 
@@ -271,9 +202,6 @@ void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int by_closure_2::operator()(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"by", "generic_constrained_closure.py", 16};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return k * 2;
 }
 
@@ -281,9 +209,6 @@ void by_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int by_closure_3::operator()(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"by", "generic_constrained_closure.py", 16};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return k * 2;
 }
 
@@ -352,7 +277,6 @@ void main()
     snakehead::shadow::safe_point();
     Box<snakehead::Int>* b = snakehead::init(snakehead::make<Box<snakehead::Int>>(), 2);
     snakehead::shadow::root<5>(snk_roots_, b);
-    SNK_CHECK(59);
     // L60: print(b.scaled(), b.nested(), b.from_self())
     snakehead::Int scaled_5 = b->scaled();
     snakehead::shadow::root<6>(snk_roots_, scaled_5);
@@ -369,7 +293,6 @@ void main()
     snakehead::shadow::safe_point();
     Box<double>* d = snakehead::init(snakehead::make<Box<double>>(), 1.5);
     snakehead::shadow::root<8>(snk_roots_, d);
-    SNK_CHECK(61);
     // L62: print(d.scaled(), d.nested(), d.from_self())
     double scaled_6 = d->scaled();
     SNK_CHECK(62);

@@ -83,21 +83,20 @@ file threads_identity.cppm threads_identity.py
 21 6 class Key:
 file threads_identity.impl.cpp threads_identity.py
 23 7 def __init__(self, n: int) -> None:
-28 8 self.n = n
-f 24 29 7 __init__
-44 15 def make(n: int) -> None:
-49 16 k = Key(n)
-53 17 before = id(k)
-57 18 KEYS.append(k)
-58 19 IDS.append(before)
-f 45 59 15 make
-62 22 def main() -> None:
-67 23 ts = [Thread(target=make, args=(i,)) for i in range(4)]
+25 8 self.n = n
+41 15 def make(n: int) -> None:
+46 16 k = Key(n)
+49 17 before = id(k)
+53 18 KEYS.append(k)
+54 19 IDS.append(before)
+f 42 55 15 make
+58 22 def main() -> None:
+63 23 ts = [Thread(target=make, args=(i,)) for i in range(4)]
 92 24 for t in ts:
 96 25 t.start()
 98 26 t.join()
 103 27 print([id(k) for k in KEYS] == IDS, len(set(IDS)))
-f 63 129 22 main
+f 59 129 22 main
 132 1 """id(): the same before an object is shared, after, and once the thread that made it has ended; no two
 139 11 IDS: list[int] = []
 142 12 KEYS: list[Key] = []

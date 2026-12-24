@@ -4,7 +4,7 @@ imports functools
 class Repo: heap
   field name: str
   field loads: int
-  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
+  def __init__(name: str) -> None: noalloc; escapes name
   def _cached_identity_keys_4_Repo_load(k: int) -> str: may raise RecursionError; may allocate
   def load(k: int) -> str: may raise KeyError, RecursionError; may allocate; escapes self, k
   def _cached_identity_keys_4_Repo_note() -> None: may raise RecursionError; noalloc
@@ -22,8 +22,8 @@ class Sub(Repo): heap
 class Node: heap
 class Box: heap
   field x: T
-  def __init__(x: T) -> None: may raise RecursionError; noalloc; escapes x
+  def __init__(x: T) -> None: noalloc; escapes x
 def main() -> None: may raise KeyError, KeyboardInterrupt, IndexError, ValueError, RecursionError; may allocate
 def $init() -> None: may raise KeyError, KeyboardInterrupt, IndexError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise KeyError, KeyboardInterrupt, IndexError, ValueError, RecursionError; may allocate
-cpp-interface 626226a4737e3a7b588cc900d7ba14fa
+cpp-interface 3cd458f14c8aa5f91fcc697e8b36c548

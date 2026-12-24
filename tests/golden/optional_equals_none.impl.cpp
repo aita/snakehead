@@ -20,9 +20,6 @@ namespace snk::optional_equals_none {
 // L9: def __init__(self) -> None:
 SNK_SMALL void C::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "optional_equals_none.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     n = 1;
 }
 
@@ -161,7 +158,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "optional_equals_none.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Data>, snakehead::stack<Data>, C*, Below*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Data>, snakehead::stack<Data>);
     snakehead::stack<Data> data_obj;
     snakehead::shadow::root<0>(snk_roots_, data_obj);
     snakehead::stack<Data> data_obj_1;
@@ -176,11 +173,8 @@ void snk_h_top()
                                    std::monostate>{std::in_place_index<1>}, std::variant<double,
                                    std::monostate>{std::in_place_index<1>});
     SNK_CHECK(56);
-    // L57: f(C(), 0, "", [], (0, None), 0.0)
-    C* c_1 = snakehead::init(snakehead::make<C>());
-    snakehead::shadow::root<2>(snk_roots_, c_1);
-    SNK_CHECK(57);
-    ::snk::optional_equals_none::f(c_1, std::variant<snakehead::Int,
+    ::snk::optional_equals_none::f(snakehead::init(snakehead::make<C>()),
+                                   std::variant<snakehead::Int,
                                    std::monostate>{std::in_place_index<0>, 0},
                                    std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, ""},
@@ -190,22 +184,17 @@ void snk_h_top()
                                    std::monostate>{std::in_place_index<0>, std::pair<snakehead::Int, C*>{0, nullptr}},
                                    std::variant<double,
                                    std::monostate>{std::in_place_index<0>, 0.0});
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
-    // L58: f(Below(), 1, "a", [1], (0, C()), 1.5)
-    Below* below_1 = snakehead::init(snakehead::make<Below>());
-    SNK_CHECK(58);
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> x = std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
-                                                                                                                                    snakehead::list<snakehead::Int>{1}};
-    C* c_2 = snakehead::init(snakehead::make<C>());
-    SNK_CHECK(58);
-    ::snk::optional_equals_none::f(below_1, std::variant<snakehead::Int,
+    ::snk::optional_equals_none::f(snakehead::init(snakehead::make<Below>()),
+                                   std::variant<snakehead::Int,
                                    std::monostate>{std::in_place_index<0>, 1},
                                    std::variant<snakehead::str,
-                                   std::monostate>{std::in_place_index<0>, "a"}, x,
+                                   std::monostate>{std::in_place_index<0>, "a"},
+                                   std::variant<snakehead::list<snakehead::Int>,
+                                   std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::Int>{1}},
                                    std::variant<std::pair<snakehead::Int, C*>,
-                                   std::monostate>{std::in_place_index<0>, std::pair<snakehead::Int, C*>{0, c_2}},
+                                   std::monostate>{std::in_place_index<0>, std::pair<snakehead::Int, C*>{0, snakehead::init(snakehead::make<C>())}},
                                    std::variant<double,
                                    std::monostate>{std::in_place_index<0>, 1.5});
     SNK_CHECK(58);
@@ -217,14 +206,9 @@ void snk_h_top()
                                          std::monostate>{std::in_place_index<0>, Value{0}});
     SNK_CHECK(60);
     snakehead::shadow::safe_point();
-    // L61: classes(Data(1, Below()), Value(1))
-    Below* below_2 = snakehead::init(snakehead::make<Below>());
-    snakehead::shadow::root<3>(snk_roots_, below_2);
-    SNK_CHECK(61);
-    ::snk::optional_equals_none::classes(snakehead::init_rooted(data_obj_1.make(), 1, below_2),
+    ::snk::optional_equals_none::classes(snakehead::init_rooted(data_obj_1.make(), 1, snakehead::init(snakehead::make<Below>())),
                                          std::variant<Value,
                                          std::monostate>{std::in_place_index<0>, Value{1}});
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(61);
     snakehead::shadow::safe_point();
 }

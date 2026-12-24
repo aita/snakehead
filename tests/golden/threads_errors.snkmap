@@ -321,53 +321,53 @@ l 267 283
 284 60 with lock:
 f 261 286 59 chain
 289 67 def main() -> None:
-306 68 out: list[str] = []
-308 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
-331 70 for t in ts:
-336 71 t.start()
-339 72 for t in ts:
-344 73 t.join()
-347 74 for line in sorted(out):
-356 75 print(line)
-360 76 out = []
-362 77 gate = Event()
-365 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
-387 79 for t in ts:
-392 80 t.start()
-395 81 gate.set()
-398 82 for t in ts:
-403 83 t.join()
-407 84 print(sorted(out))
-411 85 done = Event()
-414 86 t = Thread(target=leave, args=(done,))
-418 87 t.start()
-420 88 t.join()
-422 89 print("left", done.is_set(), t.is_alive())
-425 90 ws = [Worker(n) for n in (10, 100, 1000)]
-444 91 for w in ws:
-449 92 w.start()
-452 93 for w in ws:
-457 94 w.join()
-462 95 print([(w.name, w.result) for w in ws])
-479 96 lock = Lock()
-481 97 t = Thread(target=chain, args=(lock,), name="chained")
-485 98 t.start()
-487 99 t.join()
-489 100 print("after", lock.locked())
-491 101 try:
-494 102 t.start()
-l 492 496
-498 104 print(e)
-l 497 500
-502 101 try:
-503 105 try:
-507 106 Thread(target=chain, args=(lock,)).join()
-l 504 517
-519 108 print(e)
-l 518 521
-522 105 try:
-f 290 523 67 main
-526 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
-f 527 533 1 <module>
-547 67 def main() -> None:
-552 112 main()
+308 68 out: list[str] = []
+310 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
+337 70 for t in ts:
+342 71 t.start()
+345 72 for t in ts:
+350 73 t.join()
+353 74 for line in sorted(out):
+362 75 print(line)
+366 76 out = []
+368 77 gate = Event()
+371 78 ts = [Thread(target=recurse, args=(out, gate)) for _ in range(3)]
+397 79 for t in ts:
+402 80 t.start()
+405 81 gate.set()
+408 82 for t in ts:
+413 83 t.join()
+417 84 print(sorted(out))
+421 85 done = Event()
+425 86 t = Thread(target=leave, args=(done,))
+433 87 t.start()
+435 88 t.join()
+437 89 print("left", done.is_set(), t.is_alive())
+440 90 ws = [Worker(n) for n in (10, 100, 1000)]
+459 91 for w in ws:
+464 92 w.start()
+467 93 for w in ws:
+472 94 w.join()
+477 95 print([(w.name, w.result) for w in ws])
+494 96 lock = Lock()
+497 97 t = Thread(target=chain, args=(lock,), name="chained")
+505 98 t.start()
+507 99 t.join()
+509 100 print("after", lock.locked())
+511 101 try:
+514 102 t.start()
+l 512 516
+518 104 print(e)
+l 517 520
+522 101 try:
+523 105 try:
+527 106 Thread(target=chain, args=(lock,)).join()
+l 524 540
+542 108 print(e)
+l 541 544
+545 105 try:
+f 290 546 67 main
+549 1 """Errors on threads: caught there, left uncaught (reported, and the program goes on), SystemExit,
+f 550 556 1 <module>
+570 67 def main() -> None:
+575 112 main()

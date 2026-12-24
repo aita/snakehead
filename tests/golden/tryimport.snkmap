@@ -2,24 +2,21 @@ snakehead-sourcemap 1
 file fast.cppm fast.py
 file fast.impl.cpp fast.py
 19 6 def twice(n: int) -> int:
-24 7 return n * 2
-f 20 25 6 twice
-28 3 print("fast is loaded")
-f 29 34 1 <module>
+21 7 return n * 2
+25 3 print("fast is loaded")
+f 26 31 1 <module>
 file pkg.slow.cppm pkg/slow.py
 file pkg.slow.impl.cpp pkg/slow.py
 17 1 def fill(n: int) -> list[int]:
 24 2 return [n] * n
 f 18 25 1 fill
 28 5 def thrice(n: int) -> int:
-33 6 return n + n + n
-f 29 34 5 thrice
+30 6 return n + n + n
 file pkg.cppm pkg/__init__.py
 file pkg.impl.cpp pkg/__init__.py
 18 6 from .slow import fill as fill
-23 8 SPEED = "slow"
-f 19 24 1 <module>
-27 6 from .slow import fill as fill
+20 8 SPEED = "slow"
+24 6 from .slow import fill as fill
 file math.cppm ../../../stdlib/math.py
 file math.impl.cpp ../../../stdlib/math.py
 43 54 def sqrt(x: float, /) -> float:
@@ -31,11 +28,11 @@ file compat.impl.cpp compat.py
 23 4 import fast as fast
 30 10 HAVE_FAST = True
 31 13 from pkg.slow import thrice as thrice
-33 21 import math as math
-35 23 LEVEL = 2
-36 27 print("level", LEVEL)
-f 24 37 1 <module>
-40 4 import fast as fast
+32 21 import math as math
+34 23 LEVEL = 2
+35 27 print("level", LEVEL)
+f 24 36 1 <module>
+39 4 import fast as fast
 file json._scan.cppm ../../../stdlib/json/_scan.py
 40 27 class ScanError(Exception):
 53 47 class Scanner:
@@ -975,10 +972,10 @@ file tryimport.cppm tryimport.py
 file tryimport.impl.cpp tryimport.py
 25 3 import compat
 32 5 from pkg import SPEED, fill
-34 10 run = fill
-36 13 import json
-40 17 print(json.dumps([1, 2]))
-53 19 print(HAVE_FAST, twice(4), thrice(5), compat.fast.twice(1), math.sqrt(16.0), compat.LEVEL)
-65 20 print(SPEED, fill(3), run(2))
-f 26 74 1 <module>
-77 3 import compat
+33 10 run = fill
+35 13 import json
+39 17 print(json.dumps([1, 2]))
+52 19 print(HAVE_FAST, twice(4), thrice(5), compat.fast.twice(1), math.sqrt(16.0), compat.LEVEL)
+61 20 print(SPEED, fill(3), run(2))
+f 26 70 1 <module>
+73 3 import compat

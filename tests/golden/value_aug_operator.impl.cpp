@@ -26,30 +26,18 @@ snakehead::str Vec::repr_() const
 // L13: def __add__(self, o: "Vec") -> "Vec":
 SNK_SMALL Vec Vec::operator+(const Vec& o) const
 {
-    static constexpr snakehead::Function fn_{"__add__", "value_aug_operator.py", 13};
-    SNK_FRAME(Vec);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return {x + o.x, y + o.y};
 }
 
 // L16: def __sub__(self, o: "Vec") -> "Vec":
 SNK_SMALL Vec Vec::operator-(const Vec& o) const
 {
-    static constexpr snakehead::Function fn_{"__sub__", "value_aug_operator.py", 16};
-    SNK_FRAME(Vec);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return {x - o.x, y - o.y};
 }
 
 // L19: def __mul__(self, k: float) -> "Vec":
 SNK_SMALL Vec Vec::operator*(double k) const
 {
-    static constexpr snakehead::Function fn_{"__mul__", "value_aug_operator.py", 19};
-    SNK_FRAME(Vec);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return {x * k, y * k};
 }
 
@@ -65,9 +53,6 @@ const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
 // L24: def __init__(self) -> None:
 SNK_SMALL void Body::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "value_aug_operator.py", 24};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     pos = Vec{0.0, 1.0};
     vel = Vec{0.5, -0.25};
 }
@@ -126,7 +111,6 @@ void main()
     snakehead::shadow::safe_point();
     Body* b = snakehead::init(body_obj.make());
     snakehead::shadow::root<3>(snk_roots_, b);
-    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     for (std::int64_t _ = 0; _ < 3; ) {
         SNK_SAFEPOINT(41);

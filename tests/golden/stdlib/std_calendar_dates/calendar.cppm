@@ -694,6 +694,7 @@ struct Calendar_itermonthdays2 final : snakehead::Generator<snakehead::Any, snak
     snakehead::Any _dyn_d_256_8;
     snakehead::Any tmp_1;
     snakehead::Any tmp_2;
+    snakehead::Iterator<snakehead::Any>* itermonthdays_1 = nullptr;
     snakehead::Any snk_u;
     snakehead::Any tmp_3;
     snakehead::Iterator<snakehead::Any>* tmp_4 = nullptr;

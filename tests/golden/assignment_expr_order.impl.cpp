@@ -665,9 +665,6 @@ void main()
 // assignment_expr_order.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "assignment_expr_order.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::assignment_expr_order::gx = 1;
 }
 
@@ -695,7 +692,6 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::assignment_expr_order::snk_h_init();
-    SNK_CHECK(97);
     ::snk::assignment_expr_order::main();
     SNK_CHECK(107);
 }

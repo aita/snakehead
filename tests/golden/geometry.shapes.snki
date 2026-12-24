@@ -4,13 +4,13 @@ imports geometry geometry.vec
 class Shape: heap
   field name: str
   field at: Vec
-  def __init__(name: str, at: Vec) -> None: may raise RecursionError; noalloc; escapes name, at
-  def area() -> float: virtual; may raise RecursionError; noalloc; overridden in geometry.shapes.Square, zoo.Circle
+  def __init__(name: str, at: Vec) -> None: noalloc; escapes name, at
+  def area() -> float: virtual; noalloc; overridden in geometry.shapes.Square, zoo.Circle
   def describe() -> str: may raise RecursionError; may allocate
 class Square(Shape): heap
   field side: float
   def __init__(at: Vec, side: float) -> None: may raise RecursionError; noalloc; escapes at, side
-  def area() -> float: may raise RecursionError; noalloc
+  def area() -> float: noalloc
 def total_area(shapes: list[Shape]) -> float: may raise KeyboardInterrupt, RecursionError; noalloc
-def spread(shapes: list[Shape]) -> float: may raise RecursionError, KeyboardInterrupt; noalloc
+def spread(shapes: list[Shape]) -> float: may raise KeyboardInterrupt, RecursionError; noalloc
 cpp-interface ba64616681068985a9ea3d00ea40bf70

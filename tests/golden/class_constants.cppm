@@ -252,9 +252,6 @@ template <class T> void Stack<T>::init_()
 // L95: def push(self, x: T) -> bool:
 template <class T> bool Stack<T>::push(T x)
 {
-    static constexpr snakehead::Function fn_{"push", "class_constants.py", 95};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     if (snakehead::len(items) >= snk_h_class_Stack_LIMIT) {
         return false;
     }

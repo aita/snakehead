@@ -9,11 +9,11 @@ class StockError(Exception): heap
 class Stock: heap
   field kind: Kind
   field count: int
-  def __init__(kind: Kind, count: int) -> None: may raise RecursionError; noalloc; escapes kind, count
+  def __init__(kind: Kind, count: int) -> None: noalloc; escapes kind, count
   def take(n: int) -> int: may raise inventory.StockError, RecursionError; may allocate; escapes n
 def counts(stocks: list[Stock]) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes stocks
 def guarded(stocks: list[Stock]) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes stocks
-def pick[T](xs: list[T], i: int) -> T: may raise IndexError, ZeroDivisionError, RecursionError; noalloc
+def pick[T](xs: list[T], i: int) -> T: may raise IndexError, ZeroDivisionError; noalloc
 def clamp(n: int) -> int: may raise RecursionError; noalloc; escapes n
 def Kind_label(self: Kind) -> str: may raise RecursionError; may allocate; escapes self
-cpp-interface 8625286f31248c464900b8792490caf5
+cpp-interface 92cd64c0192e6eec1629d2faf8e39066

@@ -49,9 +49,6 @@ namespace snk::decorators_raise {
 // L15: @bad(1) @bad(2) @bad(3) def f(x: int) -> int:
 SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"f", "decorators_raise.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -109,10 +106,7 @@ void snk_h_top()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    // L22: print(f(1))
-    snakehead::Int result_4 = ::snk::decorators_raise::f(snakehead::Int(1));
-    SNK_CHECK(22);
-    snakehead::print(result_4);
+    snakehead::print(::snk::decorators_raise::f(snakehead::Int(1)));
     snakehead::shadow::safe_point();
 }
 

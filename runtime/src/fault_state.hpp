@@ -37,6 +37,9 @@ std::string format_exception_text(const BaseException* e);
 std::string exception_text(const BaseException* e, Fatal* stopped = nullptr);
 // unwind(): the frames a jump to the record at stop leaves, recorded in front of e's traceback.
 void native_leg(BaseException* e, const void* stop);
+// Set while a jump leaves a method whose entry refused the call (raise_refused): the innermost
+// frame of the program is not one of the traceback's.
+extern thread_local bool leaves_refused;
 // The return addresses of the stack, innermost first, up to the frame holding stop (all: null).
 std::size_t walk_stack(void** pcs, std::size_t cap, const void* stop);
 // A fatal error's frames from the native stack (the Traceback line and the frames), or nothing.

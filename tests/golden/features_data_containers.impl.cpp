@@ -577,9 +577,6 @@ void comprehensions()
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "features_data_containers.py", 102};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x + 1;
 }
 
@@ -587,9 +584,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_1::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "features_data_containers.py", 103};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return x > 1;
 }
 

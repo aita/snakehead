@@ -82,9 +82,6 @@ const snakehead::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__m
 // L21: def getv(k: int) -> V | None:
 SNK_SMALL std::variant<V, std::monostate> getv(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"getv", "eq_with_none_fields.py", 21};
-    SNK_FRAME(std::variant<V, std::monostate>);
-    SNK_ENTER_LEAF();
     return k != 0 ? std::variant<V, std::monostate>{std::in_place_index<0>,
                                                     V{1}} : std::variant<V, std::monostate>{std::in_place_index<1>};
 }
@@ -92,10 +89,7 @@ SNK_SMALL std::variant<V, std::monostate> getv(snakehead::Int k)
 // L25: def gete(k: int) -> E | None:
 SNK_SMALL E* gete(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"gete", "eq_with_none_fields.py", 25};
-    SNK_FRAME(E*);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(k));
+    SNK_ROOTS(snakehead::ctx(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     return k != 0 ? snakehead::init_rooted(snakehead::make<E>(), 1, std::variant<V,
                                            std::monostate>{std::in_place_index<1>},
@@ -116,11 +110,7 @@ void snk_h_top()
             snakehead::shadow::safe_point();
             ::snk::eq_with_none_fields::k = k_i_1;
             ::snk::eq_with_none_fields::snk_h_set_k = true;
-            // L30: v = getv(k)
-            std::variant<V, std::monostate> getv_1 = ::snk::eq_with_none_fields::getv(::snk::eq_with_none_fields::k);
-            SNK_CHECK(30);
-            ::snk::eq_with_none_fields::v = snakehead::stored_global<std::variant<V, std::monostate>>(getv_1);
-            SNK_CHECK(30);
+            ::snk::eq_with_none_fields::v = snakehead::stored_global<std::variant<V, std::monostate>>(::snk::eq_with_none_fields::getv(::snk::eq_with_none_fields::k));
             ::snk::eq_with_none_fields::snk_h_set_v = true;
             snakehead::print(snakehead::py_eq(std::variant<V, std::monostate>{std::in_place_index<0>, V{1}}, ::snk::eq_with_none_fields::v),
                              snakehead::py_eq(::snk::eq_with_none_fields::v, std::variant<V, std::monostate>{std::in_place_index<0>, V{1}}),
@@ -128,11 +118,7 @@ void snk_h_top()
                              snakehead::py_eq(::snk::eq_with_none_fields::v, std::variant<V, std::monostate>{std::in_place_index<1>}),
                              snakehead::py_eq(std::variant<V, std::monostate>{std::in_place_index<1>}, ::snk::eq_with_none_fields::v),
                              snakehead::py_eq(::snk::eq_with_none_fields::v, ::snk::eq_with_none_fields::v));
-            // L32: e = gete(k)
-            E* gete_1 = ::snk::eq_with_none_fields::gete(::snk::eq_with_none_fields::k);
-            SNK_CHECK(32);
-            ::snk::eq_with_none_fields::e = snakehead::stored_global<E*>(gete_1);
-            SNK_CHECK(32);
+            ::snk::eq_with_none_fields::e = snakehead::stored_global<E*>(::snk::eq_with_none_fields::gete(::snk::eq_with_none_fields::k));
             ::snk::eq_with_none_fields::snk_h_set_e = true;
             // L33: print(E(1) == e, e == E(1), E(1) != e, e == None)
             bool eq_1 = snakehead::py_eq(snakehead::init_rooted(snakehead::make<E>(), 1, std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr),

@@ -247,41 +247,42 @@ l 913 918
 936 400 _counter_lock = Lock()
 938 401 _counter: int = 0
 942 30 TIMEOUT_MAX: float = 9223372036.0
-file threads_recursion_leaf.cppm threads_recursion_leaf.py
+file threads_limit_lowered.cppm threads_limit_lowered.py
 22 7 class Flag:
-file threads_recursion_leaf.impl.cpp threads_recursion_leaf.py
+file threads_limit_lowered.impl.cpp threads_limit_lowered.py
 22 8 def __init__(self) -> None:
-27 9 self.on = False
-f 23 28 8 __init__
-43 12 def leaf(n: int) -> int:
-48 13 return n + 1
-f 44 49 12 leaf
-52 16 def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
-64 17 if n > 0:
-65 18 wait_deep(n - 1, deep, told, out)
-68 19 return
-72 20 out.append(str(leaf(1)))
-79 21 deep.set()
-82 22 while not told.on:
-86 25 try:
-90 26 out.append(str(leaf(2)))
-l 87 96
-98 28 out.append(type(e).__name__)
-l 97 100
-102 25 try:
-f 54 104 16 wait_deep
-107 31 def main() -> None:
-115 32 deep, told = Event(), Flag()
-124 33 out: list[str] = []
-126 34 t = Thread(target=wait_deep, args=(400, deep, told, out))
-136 35 t.start()
-138 36 deep.wait()
-140 37 sys.setrecursionlimit(300)
-143 38 told.on = True
-144 39 t.join()
-147 40 print(out, sys.getrecursionlimit())
-f 108 151 31 main
-154 2 """A limit set by one thread holds in another for a call of a function that calls nothing."""
-161 43 main()
-f 155 163 1 <module>
-166 2 """A limit set by one thread holds in another for a call of a function that calls nothing."""
+24 9 self.on = False
+40 12 def leaf(n: int) -> int:
+42 13 return n + 1
+46 16 def step(n: int) -> int:
+51 17 return leaf(n) + 1
+f 47 52 16 step
+55 20 def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
+67 21 if n > 0:
+68 22 wait_deep(n - 1, deep, told, out)
+71 23 return
+75 24 out.append(str(step(1)))
+82 25 deep.set()
+85 26 while not told.on:
+89 29 try:
+93 30 out.append(str(step(2)))
+l 90 99
+101 32 out.append(type(e).__name__)
+l 100 103
+105 29 try:
+f 57 107 20 wait_deep
+110 35 def main() -> None:
+117 36 deep, told = Event(), Flag()
+122 37 out: list[str] = []
+125 38 t = Thread(target=wait_deep, args=(400, deep, told, out))
+139 39 t.start()
+141 40 deep.wait()
+143 41 sys.setrecursionlimit(300)
+146 42 told.on = True
+147 43 t.join()
+150 44 print(out, sys.getrecursionlimit())
+f 111 154 35 main
+157 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""
+164 47 main()
+f 158 166 1 <module>
+169 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""

@@ -3,7 +3,7 @@ module std_deque (std_deque.py)
 imports collections
 class E: heap
   field d: deque[E]
-  def __init__(d: deque[E]) -> None: may raise RecursionError; noalloc; escapes d
+  def __init__(d: deque[E]) -> None: noalloc; escapes d
   def __eq__(o: E) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
 class P: heap dataclass
   field x: int
@@ -11,8 +11,8 @@ class P: heap dataclass
   dataclass eq repr; init(x: int, y: str)
 def show(what: str, d: deque[int]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate
 def mutate(how: int) -> None: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError, ZeroDivisionError; may allocate
-def errors() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, RuntimeError, KeyError; may allocate
-def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError, IndexError, KeyError, RuntimeError, StopIteration; may allocate
-def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError, IndexError, KeyError, RuntimeError, StopIteration; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError, IndexError, KeyError, RuntimeError, StopIteration; may allocate
+def errors() -> None: may raise ValueError, IndexError, RuntimeError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise ValueError, ZeroDivisionError, IndexError, KeyError, KeyboardInterrupt, RecursionError, RuntimeError, StopIteration; may allocate
+def $init() -> None: may raise ValueError, ZeroDivisionError, IndexError, KeyError, KeyboardInterrupt, RecursionError, RuntimeError, StopIteration; may allocate
+def $start() -> None: may raise ValueError, ZeroDivisionError, IndexError, KeyError, KeyboardInterrupt, RecursionError, RuntimeError, StopIteration; may allocate
 cpp-interface 39f9e808d9af8c4bc6a62e44aaac25e7

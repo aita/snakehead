@@ -77,9 +77,6 @@ const snakehead::Descriptor Shout::descriptor{"Shout", &snakehead::Exception::de
 // L24: def __init__(self, name: str) -> None:
 SNK_SMALL void Manager::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 24};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -723,7 +720,8 @@ bool with_raise::snk_h_step(snakehead::str& out)
                                                               "generator_expressions.py", 86};
     const int snk_h_resume = state;
     state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out), snakehead::shadow::ErasedWide,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
@@ -748,20 +746,15 @@ bool with_raise::snk_h_step(snakehead::str& out)
             return snakehead::raised_out(this);
         }
         snakehead::shadow::safe_point();
-        // L87: with Manager((yield "name")) as m:
-        //          print("in", m)
-        manager_1 = snakehead::init(snakehead::make<Manager>(), sent_1);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 87);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
+        {
+            auto&& snk_held_1 = snakehead::init(snakehead::make<Manager>(), sent_1);
+            snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+            snakehead::with_(snk_held_1, [&](snakehead::str m) {
+                snakehead::shadow::root<3>(snk_roots_, m);
+                snakehead::print("in", m);
+                snakehead::shadow::safe_point();
+            });
         }
-        snakehead::with_(manager_1, [&](snakehead::str m) {
-            snakehead::shadow::root<2>(snk_roots_, m);
-            snakehead::print("in", m);
-            snakehead::shadow::safe_point();
-        });
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
@@ -831,7 +824,6 @@ void with_raise::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->m);
     snakehead::trace(t, this->sent_2);
     snakehead::trace(t, this->e);
-    snakehead::trace(t, this->manager_1);
     snakehead::trace(t, this->shout_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);

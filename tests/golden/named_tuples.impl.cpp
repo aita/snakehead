@@ -258,9 +258,6 @@ const snakehead::Descriptor Marked::descriptor{"Marked", nullptr, nullptr, "__ma
 // L35: def shift(p: Point, dx: int) -> Point:
 SNK_SMALL Point shift(const Point& p, snakehead::Int dx)
 {
-    static constexpr snakehead::Function fn_{"shift", "named_tuples.py", 35};
-    SNK_FRAME(Point);
-    SNK_ENTER_LEAF();
     return {p.x + dx, p.y};
 }
 
@@ -315,10 +312,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, p);
     snakehead::shadow::root<8>(snk_roots_, q);
     snakehead::shadow::safe_point();
-    // L47: print(shift(p, 2), p._replace(y=9))
-    Point shift_1 = ::snk::named_tuples::shift(p, 2);
-    SNK_CHECK(47);
-    snakehead::print(shift_1, Point{p.x, 9});
+    snakehead::print(::snk::named_tuples::shift(p, 2), Point{p.x, 9});
     snakehead::shadow::safe_point();
     snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};
     snakehead::shadow::root<10>(snk_roots_, points);

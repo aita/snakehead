@@ -562,7 +562,9 @@ void snk_h_top()
     SNK_CHECK(42);
     ::snk::binascii::BASE64_VALUES_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(_values_1);
     SNK_CHECK(42);
-    ::snk::binascii::CRC_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::binascii::_crc_table());
+    // L183: _CRC = _crc_table()
+    snakehead::list<snakehead::Int> _crc_table_1 = ::snk::binascii::_crc_table();
+    ::snk::binascii::CRC_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(_crc_table_1);
 }
 
 // The module's initialisation (../../stdlib/binascii.py's top): it runs once, at the first import of the module (again after one that raised).

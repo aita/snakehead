@@ -19,9 +19,6 @@ namespace snk::float_nan_branches {
 // L8: def __init__(self, x: float) -> None:
 SNK_SMALL void Box::init_(double x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "float_nan_branches.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = x;
 }
 
@@ -40,9 +37,6 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 // L12: def kind(x: float) -> str:
 SNK_SMALL snakehead::str kind(double x)
 {
-    static constexpr snakehead::Function fn_{"kind", "float_nan_branches.py", 12};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     if (x != x) {
         return "nan";
     }
@@ -148,17 +142,15 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(53);
             // L54: print(x, kind(x), steps(x))
-            snakehead::str kind_1 = ::snk::float_nan_branches::kind(x);
-            snakehead::shadow::root<2>(snk_roots_, kind_1);
-            SNK_CHECK(54);
+            snakehead::str snk_u = ::snk::float_nan_branches::kind(x);
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
             snakehead::Int steps_1 = ::snk::float_nan_branches::steps(x);
             SNK_CHECK(54);
-            snakehead::print(x, kind_1, steps_1);
-            snakehead::shadow::root<2>(snk_roots_, kind_1);
+            snakehead::print(x, snk_u, steps_1);
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
             snakehead::shadow::unroot<2>(snk_roots_);
             Box* b = snakehead::init(box_obj.make(), x);
             snakehead::shadow::root<3>(snk_roots_, b);
-            SNK_CHECK(55);
             if (b->x != b->x) {
                 snakehead::print("a nan field");
             }
@@ -193,9 +185,6 @@ void main()
 // float_nan_branches.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "float_nan_branches.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::float_nan_branches::BIG = 9223372036.0;
 }
 
@@ -218,7 +207,6 @@ void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::float_nan_branches::snk_h_init();
-    SNK_CHECK(51);
     ::snk::float_nan_branches::main();
     SNK_CHECK(67);
 }

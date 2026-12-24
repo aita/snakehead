@@ -58,7 +58,6 @@ struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
-    Manager* manager_1 = nullptr;
     Manager* with_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

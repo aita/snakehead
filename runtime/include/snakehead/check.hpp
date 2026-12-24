@@ -76,11 +76,13 @@
         return snk_ret_();                                                                         \
     snakehead::activation depth_
 
-// Instead of SNK_ENTER in a function that calls nothing of the program's (Effects.leaf_func).
-#define SNK_ENTER_LEAF()                                                                           \
-    if (!snakehead::enter_leaf()) [[unlikely]]                                                     \
+// The same in a method the runtime calls, under its `snakehead::runtime_called snk_onward_`.
+#define SNK_ENTER_CALLED()                                                                         \
+    if (!snakehead::enter()) [[unlikely]] {                                                        \
+        snk_onward_.refuse();                                                                      \
         return snk_ret_();                                                                         \
-    [[maybe_unused]] snakehead::leaf_activation depth_
+    }                                                                                              \
+    snakehead::activation depth_
 
 // The safe points of 4.6 (interrupt.hpp): the entry of a function on a cycle of calls
 // (SNK_ENTER_POLL instead of SNK_ENTER) and a loop's back edge (SNK_SAFEPOINT). A shipping build
@@ -90,11 +92,18 @@
 // generated code is the same in every kind of build.
 #if defined(SNAKEHEAD_NO_INTERRUPT_CHECKS)
 #define SNK_ENTER_POLL() SNK_ENTER()
+#define SNK_ENTER_POLL_CALLED() SNK_ENTER_CALLED()
 #define SNK_POLL() true
 #else
 #define SNK_ENTER_POLL()                                                                           \
     if (!snakehead::enter_and_poll()) [[unlikely]]                                                 \
         return snk_ret_();                                                                         \
+    snakehead::activation depth_
+#define SNK_ENTER_POLL_CALLED()                                                                    \
+    if (!snakehead::enter_and_poll()) [[unlikely]] {                                               \
+        snk_onward_.refuse();                                                                      \
+        return snk_ret_();                                                                         \
+    }                                                                                              \
     snakehead::activation depth_
 #define SNK_POLL() snakehead::safepoint()
 #endif

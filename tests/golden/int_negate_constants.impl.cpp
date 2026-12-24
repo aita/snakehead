@@ -17,9 +17,6 @@ namespace snk::int_negate_constants {
 // L3: def f(a: int, b: int) -> int:
 SNK_SMALL snakehead::Int f(snakehead::Int a, snakehead::Int b)
 {
-    static constexpr snakehead::Function fn_{"f", "int_negate_constants.py", 3};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     snakehead::Int x = 9 + b;
     if (x <= snakehead::small((b % 5).value() + 10)) {
         snakehead::replace(x,
@@ -66,13 +63,8 @@ void snk_h_top()
             ::snk::int_negate_constants::a = a_item_1;
             SNK_SAFEPOINT(14);
             ::snk::int_negate_constants::snk_h_set_a = true;
-            // L15: print(f(a, 2), f(a, 100))
-            snakehead::Int f_1 = ::snk::int_negate_constants::f(::snk::int_negate_constants::a, 2);
-            SNK_CHECK(15);
-            snakehead::Int f_2 = ::snk::int_negate_constants::f(::snk::int_negate_constants::a,
-                                                                100);
-            SNK_CHECK(15);
-            snakehead::print(f_1, f_2);
+            snakehead::print(::snk::int_negate_constants::f(::snk::int_negate_constants::a, 2),
+                             ::snk::int_negate_constants::f(::snk::int_negate_constants::a, 100));
         }
     }
     {

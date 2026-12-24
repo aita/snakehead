@@ -115,9 +115,6 @@ inline snakehead::str first{};
 // L65: def __init__(self, v: T) -> None:
 template <class T> void Cell<T>::init_(T v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "class_attributes.py", 65};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<T>(this, v);
     ::snk::class_attributes::snk_h_class_Cell_made += 1;
     ::snk::class_attributes::snk_h_class_Cell_made = snakehead::stored_global<snakehead::Int>(::snk::class_attributes::snk_h_class_Cell_made);

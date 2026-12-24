@@ -304,28 +304,28 @@ f 194 224 31 take
 227 42 def main() -> None:
 232 43 out: list[int] = []
 233 44 ts = [Thread(target=add, args=(500, k)) for k in range(4)]
-263 45 ts.append(Thread(target=take, args=(1000, out)))
-275 46 for t in ts:
-280 47 t.start()
-283 48 ready.set()
-285 49 for t in ts:
-290 50 t.join()
-294 51 rest = shared.tolist() + out
-299 52 print(len(rest), [rest.count(k) for k in range(4)], floats)
-315 53 del shared[:]
-319 54 t = Thread(target=shuffle, args=(300,))
-323 55 u = Thread(target=shuffle, args=(300,))
-331 56 t.start()
-333 57 u.start()
-335 58 t.join()
-338 59 u.join()
-342 60 print(len(shared), min(shared))
-f 228 352 42 main
-355 1 from array import array
-363 4 shared = array("I")
-367 5 floats = array("d", [0.0] * 8)
-375 6 ready = Event()
-f 356 378 1 <module>
-381 1 from array import array
-397 42 def main() -> None:
-402 64 main()
+268 45 ts.append(Thread(target=take, args=(1000, out)))
+285 46 for t in ts:
+290 47 t.start()
+293 48 ready.set()
+295 49 for t in ts:
+300 50 t.join()
+304 51 rest = shared.tolist() + out
+309 52 print(len(rest), [rest.count(k) for k in range(4)], floats)
+325 53 del shared[:]
+330 54 t = Thread(target=shuffle, args=(300,))
+339 55 u = Thread(target=shuffle, args=(300,))
+350 56 t.start()
+352 57 u.start()
+354 58 t.join()
+357 59 u.join()
+361 60 print(len(shared), min(shared))
+f 228 371 42 main
+374 1 from array import array
+382 4 shared = array("I")
+386 5 floats = array("d", [0.0] * 8)
+394 6 ready = Event()
+f 375 397 1 <module>
+400 1 from array import array
+416 42 def main() -> None:
+421 64 main()

@@ -178,9 +178,6 @@ void slices()
 
 snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "features_operators.py", 61};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 
@@ -188,9 +185,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_1::operator()(snakehead::str snk_h_key)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "features_operators.py", 61};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 
@@ -198,9 +192,6 @@ void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_2::operator()(snakehead::str snk_h_key)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "features_operators.py", 61};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 

@@ -96,6 +96,5 @@ f 604 612 102 <lambda>
 655 103 print(f(3))
 f 618 663 97 main
 666 7 gx: int = 1
-f 667 672 1 <module>
-694 97 def main() -> None:
-699 107 main()
+691 97 def main() -> None:
+695 107 main()

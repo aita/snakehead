@@ -6,7 +6,7 @@ class Key: heap
   field word: str
   def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
   def __eq__(other: Key) -> bool: may raise IndexError, RecursionError; may allocate
-  def __hash__() -> int: may raise RecursionError; noalloc
+  def __hash__() -> int: noalloc
 class Shared: heap
   field ints: set[int]
   field words: set[str]

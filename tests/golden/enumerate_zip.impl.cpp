@@ -289,9 +289,6 @@ const snakehead::Descriptor guarded::descriptor{"guarded", nullptr, &guarded::gc
 // L35: def plus(a: int, b: int) -> int:
 SNK_SMALL snakehead::Int plus(snakehead::Int a, snakehead::Int b)
 {
-    static constexpr snakehead::Function fn_{"plus", "enumerate_zip.py", 35};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return a + b;
 }
 

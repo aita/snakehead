@@ -5,29 +5,26 @@ file reflect_method_values.cppm reflect_method_values.py
 file reflect_method_values.impl.cpp reflect_method_values.py
 0 34 main()
 17 5 def __init__(self) -> None:
-22 6 self.n = 0
-f 18 23 5 __init__
-26 8 def bump(self, k: int) -> int:
-31 9 self.n += k
-32 10 return self.n
-f 27 33 8 bump
-36 12 def name(self) -> str:
-41 13 return "counter"
-f 37 42 12 name
-57 16 def run(c: Counter, ops: list[str]) -> None:
-67 17 for op in ops:
-74 18 f = reflect.method(c, op, int, int)
-101 19 print(op, f(2))
-f 58 107 16 run
-110 22 def main() -> None:
-115 23 c = Counter()
-120 24 run(c, ["bump", "bump"])
-123 25 try:
-126 26 run(c, ["name"])
-l 124 128
-130 28 print(e)
-l 129 132
-133 25 try:
-137 29 handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
-167 30 print(handlers["n"]())
-f 111 176 22 main
+19 6 self.n = 0
+23 8 def bump(self, k: int) -> int:
+25 9 self.n += k
+26 10 return self.n
+30 12 def name(self) -> str:
+32 13 return "counter"
+48 16 def run(c: Counter, ops: list[str]) -> None:
+58 17 for op in ops:
+65 18 f = reflect.method(c, op, int, int)
+91 19 print(op, f(2))
+f 49 95 16 run
+98 22 def main() -> None:
+103 23 c = Counter()
+107 24 run(c, ["bump", "bump"])
+110 25 try:
+113 26 run(c, ["name"])
+l 111 115
+117 28 print(e)
+l 116 119
+120 25 try:
+124 29 handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
+153 30 print(handlers["n"]())
+f 99 156 22 main

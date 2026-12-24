@@ -194,9 +194,6 @@ const snakehead::Descriptor g::descriptor{"g", nullptr, &g::gc_type, nullptr, 0,
 
 snakehead::Int inner_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"inner", "star_targets_module.py", 30};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return n + snakehead::len(more);
 }
 
@@ -214,7 +211,7 @@ snakehead::Int outer(snakehead::list<snakehead::Int> xs)
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_unpacked28_4 = xs;
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::fn<snakehead::Int()>, snakehead::Int);
+              snakehead::list<snakehead::Int>, snakehead::fn<snakehead::Int()>);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, snk_h_unpacked28_4);
     if (snakehead::len(snk_h_unpacked28_4) < 1) {
@@ -233,13 +230,7 @@ snakehead::Int outer(snakehead::list<snakehead::Int> xs)
     snakehead::fn<snakehead::Int()> inner = inner_closure_0{more, n};
     snakehead::shadow::root<4>(snk_roots_, inner);
     snakehead::shadow::unroot<3>(snk_roots_);
-    // L33: return inner()
-    snakehead::Int result_1 = inner();
-    snakehead::shadow::root<5>(snk_roots_, result_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(33);
-    snakehead::shadow::safe_point();
-    return result_1;
+    return inner();
 }
 
 // L36: def summed(*args: int) -> int:
@@ -309,9 +300,6 @@ snakehead::Int rebound()
 
 snakehead::list<snakehead::Int> read_closure_1::operator()()
 {
-    static constexpr snakehead::Function fn_{"read", "star_targets_module.py", 64};
-    SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ENTER_LEAF();
     return rest->value;
 }
 
@@ -330,8 +318,7 @@ snakehead::list<snakehead::Int> shared()
     snakehead::list<snakehead::Int> snk_h_unpacked62_4{5, 6};
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::list<snakehead::Int>>*,
               snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::fn<snakehead::list<snakehead::Int>()>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>);
+              snakehead::fn<snakehead::list<snakehead::Int>()>, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, rest);
     snakehead::shadow::root<1>(snk_roots_, snk_h_unpacked62_4);
     if (snakehead::len(snk_h_unpacked62_4) < 1) {
@@ -360,13 +347,7 @@ snakehead::list<snakehead::Int> shared()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L68: return read()
-    snakehead::list<snakehead::Int> result_1 = read();
-    snakehead::shadow::root<5>(snk_roots_, result_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(68);
-    snakehead::shadow::safe_point();
-    return result_1;
+    return read();
 }
 
 // star_targets_module.py's top, which the initialisation runs.

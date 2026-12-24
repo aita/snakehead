@@ -81,7 +81,6 @@ struct stack final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int v;
     snakehead::BaseException* e = nullptr;
-    Scope* scope_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;

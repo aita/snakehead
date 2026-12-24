@@ -68,8 +68,6 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     snakehead::list<T> first;
     T element;
     snakehead::list<T> _take_1;
-    T value_1;
-    T result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -111,18 +109,7 @@ template <class T> bool accumulate<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
-            // L104: total = total + element if func is None else func(total, element)
-            if (func == nullptr) {
-                value_1 = total + element;
-            } else {
-                result_1 = func(total, element);
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                value_1 = result_1;
-            }
-            total = value_1;
+            total = func == nullptr ? total + element : func(total, element);
             // L105: yield total
             out = total;
             tstate_1 = 1;
@@ -232,8 +219,6 @@ template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->first);
     snakehead::trace(t, this->element);
     snakehead::trace(t, this->_take_1);
-    snakehead::trace(t, this->value_1);
-    snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);

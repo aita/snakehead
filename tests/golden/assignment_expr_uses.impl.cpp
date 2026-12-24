@@ -40,9 +40,6 @@ const snakehead::Descriptor V::descriptor{"V", nullptr, nullptr, "__main__",
 // L24: def name(self) -> str:
 snakehead::str Base::name()
 {
-    static constexpr snakehead::Function fn_{"name", "assignment_expr_uses.py", 24};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -58,18 +55,12 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L29: def name(self) -> str:
 SNK_SMALL snakehead::str Sub::name()
 {
-    static constexpr snakehead::Function fn_{"name", "assignment_expr_uses.py", 29};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "sub";
 }
 
 // L32: def only(self) -> int:
 SNK_SMALL snakehead::Int Sub::only()
 {
-    static constexpr snakehead::Function fn_{"only", "assignment_expr_uses.py", 32};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -173,18 +164,12 @@ const snakehead::Descriptor chunks::descriptor{"chunks", nullptr, &chunks::gc_ty
 // L56: def make(k: int) -> Base | None:
 SNK_SMALL Base* make(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"make", "assignment_expr_uses.py", 56};
-    SNK_FRAME(Base*);
-    SNK_ENTER_LEAF();
     return k == 0 ? nullptr : k == 1 ? static_cast<Base*>(snakehead::make<Sub>()) : snakehead::make<Base>();
 }
 
 // L60: def lit(k: int) -> Literal["a", "b"]:
 SNK_SMALL snakehead::str lit(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"lit", "assignment_expr_uses.py", 60};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return k != 0 ? "a" : "b";
 }
 
@@ -390,7 +375,6 @@ void main()
     k = 3;
     Box<snakehead::Int>* b = snakehead::init(box_obj.make(), k);
     snakehead::shadow::root<2>(snk_roots_, b);
-    SNK_CHECK(118);
     snakehead::shadow::safe_point();
     // L119: print(k, b.swap(4), b.total(), ident(1, 2), ident("a", "b"))
     snakehead::Int swap_1 = b->swap(4);
@@ -442,22 +426,16 @@ void main()
     // L124: if isinstance((o := make(1)), Sub):
     //           print(o.only())
     snakehead::shadow::root<8>(snk_roots_, o = ::snk::assignment_expr_uses::make(1));
-    SNK_CHECK(124);
     if (snakehead::is<Sub>(o)) {
-        // L125: print(o.only())
-        snakehead::Int only_1 = static_cast<Sub*>(o)->only();
-        SNK_CHECK(125);
-        snakehead::print(only_1);
+        snakehead::print(static_cast<Sub*>(o)->only());
         snakehead::shadow::safe_point();
     }
     // L126: if (o := make(2)) is not None and not isinstance(o, Sub):
     //           print(o.name())
     snakehead::shadow::root<8>(snk_roots_, o = ::snk::assignment_expr_uses::make(2));
-    SNK_CHECK(126);
     if (o != nullptr && !snakehead::is<Sub>(o)) {
         // L127: print(o.name())
         snakehead::str name_1 = o->name();
-        SNK_CHECK(127);
         snakehead::print(name_1);
         snakehead::shadow::safe_point();
     }
@@ -469,11 +447,9 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, snk_h_walrus129_11);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<9>(snk_roots_, h = snk_h_walrus129_11);
-    snakehead::Int only_2 = snk_h_walrus129_11->only();
-    snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(129);
-    snakehead::print(only_2, h != nullptr);
+    snakehead::print(snk_h_walrus129_11->only(), h != nullptr);
     snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Any z = snakehead::Any();
     snakehead::shadow::root<11>(snk_roots_, z);
@@ -549,7 +525,6 @@ void main()
     // L136: if (t := lit(1)) == "a":
     //           print(t)
     snakehead::shadow::root<19>(snk_roots_, t = ::snk::assignment_expr_uses::lit(1));
-    SNK_CHECK(136);
     if (t == "a") {
         snakehead::print(t);
         snakehead::shadow::root<19>(snk_roots_, t);

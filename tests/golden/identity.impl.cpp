@@ -20,9 +20,6 @@ namespace snk::identity {
 // L7: def __init__(self, name: str) -> None:
 SNK_SMALL void Node::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "identity.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     parent = nullptr;
 }
@@ -33,7 +30,7 @@ SNK_SMALL bool Node::eq_(Node* other)
     static constexpr snakehead::Function fn_{"__eq__", "identity.py", 11};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::print("eq called");
     return other->name == name;
 }
@@ -93,13 +90,10 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, leaf_obj);
     Node* a = snakehead::init(snakehead::make<Node>(), "a");
     snakehead::shadow::root<2>(snk_roots_, a);
-    SNK_CHECK(27);
     Node* b = snakehead::init(snakehead::make<Node>(), "a");
     snakehead::shadow::root<3>(snk_roots_, b);
-    SNK_CHECK(28);
     Leaf* leaf = snakehead::init(snakehead::make<Leaf>(), "x");
     snakehead::shadow::root<4>(snk_roots_, leaf);
-    SNK_CHECK(29);
     leaf->parent = a;
     // L31: print(a is b, a is not b, a == b)
     bool snk_u = snakehead::same_object(a, b);
@@ -163,13 +157,11 @@ void main()
     snakehead::shadow::safe_point();
     Node* p = snakehead::init(node_obj.make(), "p");
     snakehead::shadow::root<8>(snk_roots_, p);
-    SNK_CHECK(41);
     snakehead::shadow::safe_point();
     Node* q = p;
     snakehead::shadow::root<9>(snk_roots_, q);
     Leaf* r = snakehead::init(leaf_obj.make(), "r");
     snakehead::shadow::root<10>(snk_roots_, r);
-    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: print(p is q, p is r, r is not q)
     bool snk_u_11 = snakehead::same_object(p, q);

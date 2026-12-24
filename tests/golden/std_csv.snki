@@ -4,7 +4,7 @@ imports csv
 class Out: heap
   field parts: list[str]
   def __init__() -> None: may raise RecursionError; may allocate
-  def write(s: str) -> int: may raise RecursionError; may allocate; escapes s
+  def write(s: str) -> int: may allocate; escapes s
 def read() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, KeyboardInterrupt, StopIteration, RecursionError; may allocate
 def write() -> None: may raise RecursionError, csv._core.Error, KeyError, TypeError, ValueError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt; may allocate
 def dicts() -> None: may raise csv._core.Error, KeyError, TypeError, ValueError, IndexError, StopIteration, KeyboardInterrupt, RecursionError; may allocate

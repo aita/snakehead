@@ -27,8 +27,8 @@ class DictWriter: heap
   field _file: SupportsWrite
   field _dialect: Dialect
   def __init__(f: SupportsWrite, fieldnames: list[str], restval: str, extrasaction: str, dialect: str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> None: may raise ValueError, csv._core.Error, KeyError, TypeError; may allocate; escapes f, restval, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
-  def writeheader() -> int: may raise ValueError, KeyError, IndexError, csv._core.Error, RecursionError; may allocate
-  def writerow(rowdict: dict[str, V]) -> int: may raise ValueError, KeyError, IndexError, csv._core.Error, RecursionError; may allocate
-  def writerows(rowdicts: list[dict[str, V]]) -> None: may raise ValueError, KeyError, IndexError, csv._core.Error, RecursionError; may allocate
+  def writeheader() -> int: may raise ValueError, KeyError, IndexError, csv._core.Error; may allocate
+  def writerow(rowdict: dict[str, V]) -> int: may raise ValueError, KeyError, IndexError, csv._core.Error; may allocate
+  def writerows(rowdicts: list[dict[str, V]]) -> None: may raise ValueError, KeyError, IndexError, csv._core.Error; may allocate
 def $init() -> None: may allocate
-cpp-interface 6650f5f9f951529ceabba2d10de56ea3
+cpp-interface d5d9778731d4494dc461c99e829de349

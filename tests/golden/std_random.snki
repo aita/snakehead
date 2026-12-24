@@ -3,7 +3,7 @@ module std_random (std_random.py)
 imports random
 class Card: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: noalloc; escapes n
 def floats(xs: list[float]) -> str: may raise KeyboardInterrupt, RecursionError; may allocate
 def shared(seed: int) -> None: may raise KeyboardInterrupt, RecursionError, OverflowError, ValueError, IndexError, TypeError, ZeroDivisionError; may allocate
 def binomial(seed: int) -> None: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate; escapes seed

@@ -20,7 +20,7 @@ let cpp_keywords =
     (* functions it calls unqualified (argument-dependent lookup), which a member would hide *)
     "repr_text"; "to_text";
     (* the test macros (snakehead/check.hpp) *)
-    "SNK_FRAME"; "SNK_LIB_FRAME"; "SNK_ENTER"; "SNK_ENTER_POLL"; "SNK_ENTER_LEAF"; "SNK_SAFEPOINT"; "SNK_POLL"; "SNK_CHECK"; "SNK_REQUIRE"; "SNK_PASS"; "SNK_RAISE";
+    "SNK_FRAME"; "SNK_LIB_FRAME"; "SNK_ENTER"; "SNK_ENTER_POLL"; "SNK_ENTER_CALLED"; "SNK_ENTER_POLL_CALLED"; "SNK_SAFEPOINT"; "SNK_POLL"; "SNK_CHECK"; "SNK_REQUIRE"; "SNK_PASS"; "SNK_RAISE";
     (* members every class struct has *)
     "gc_type"; "trace_fields";
     (* a function of the C library the macros below do not cover *)

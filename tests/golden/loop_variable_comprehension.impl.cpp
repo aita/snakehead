@@ -19,10 +19,6 @@ namespace snk::loop_variable_comprehension {
 // L5: def __str__(self) -> str:
 SNK_SMALL snakehead::str C::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "loop_variable_comprehension.py", 5};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "c";
 }
 
@@ -58,7 +54,6 @@ void snk_h_top()
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg0_10_4);
             snakehead::str snk_h_print_arg1_10_4 = ::snk::loop_variable_comprehension::c->str_();
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_10_4);
-            SNK_CHECK(10);
             // L10: print(c, str(c), [str(c) for _ in range(2)])
             snakehead::list<snakehead::str> snk_h_comp_10_21;
             snakehead::shadow::root<4>(snk_roots_, snk_h_comp_10_21);
@@ -69,17 +64,13 @@ void snk_h_top()
                                                                                         2, 1);
                 for (; snk_h_v_ZuZu10_21 < snk_h_v_ZuZu10_21_end_1; snk_h_v_ZuZu10_21++) {
                     snakehead::shadow::safe_point();
-                    // L10: [str(c) for _ in range(2)])
-                    snakehead::str _str_1 = ::snk::loop_variable_comprehension::c->str_();
-                    SNK_CHECK(10);
-                    snk_h_comp_10_21.append(_str_1);
+                    snk_h_comp_10_21.append(::snk::loop_variable_comprehension::c->str_());
                 }
             }
             snakehead::list<snakehead::str> snk_h_print_arg2_10_4 = snk_h_comp_10_21;
             snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::str snk_h_print_text0_10_4 = snk_h_print_arg0_10_4->str_();
             snakehead::shadow::unroot<2>(snk_roots_);
-            SNK_CHECK(10);
             snakehead::print(snk_h_print_text0_10_4, snk_h_print_arg1_10_4, snk_h_print_arg2_10_4);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg1_10_4);
             snakehead::shadow::unroot<3>(snk_roots_);

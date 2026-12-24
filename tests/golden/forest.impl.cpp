@@ -143,19 +143,11 @@ const snakehead::Descriptor Item::descriptor{"Item", &tree::TreeNode::descriptor
                                              snakehead::ancestors<tree::TreeNode>};
 
 // L40: def __init__(self) -> None:
-SNK_SMALL void Marker::init_()
-{
-    static constexpr snakehead::Function fn_{"__init__", "forest.py", 40};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Marker::init_() {}
 
 // L43: def weight(self) -> float:
 SNK_SMALL double Marker::weight()
 {
-    static constexpr snakehead::Function fn_{"weight", "forest.py", 43};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -186,9 +178,6 @@ const snakehead::Descriptor Marker::descriptor{"Marker", &tree::TreeNode::descri
 // L51: def __init__(self) -> None:
 SNK_SMALL void Log::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "forest.py", 51};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     count = 0;
     weight = 0.0;
 }
@@ -276,7 +265,6 @@ void install()
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     Log* log = snakehead::init(snakehead::make<Log>());
-    SNK_CHECK(65);
     snakehead::fn<void(tree::TreeNode*, tree::TreeNode*)> on_linked = on_linked_closure_0{log};
     snakehead::host_call(tree::on_link, on_linked);
     SNK_CHECK(75);
@@ -682,9 +670,8 @@ void downcasts(tree::TreeNode* root)
     SNK_FRAME(void);
     SNK_ENTER();
     Marker* m = snakehead::init(snakehead::make<Marker>());
-    SNK_CHECK(164);
     SNK_ROOTS(depth_.context(), decltype(root), Marker*, snakehead::Int,
-              snakehead::list<tree::TreeNode*>, tree::TreeNode*, tree::TreeNode*);
+              snakehead::list<tree::TreeNode*>, tree::TreeNode*, tree::TreeNode*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, root);
     snakehead::shadow::root<1>(snk_roots_, m);
     snakehead::host_call_allocating(tree::link, root, m);
@@ -718,10 +705,11 @@ void downcasts(tree::TreeNode* root)
             snakehead::shadow::root<5>(snk_roots_, parent_1);
             SNK_CHECK(173);
             snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(parent_1));
+            snakehead::shadow::root<6>(snk_roots_, snk_u);
             snakehead::shadow::unroot<5>(snk_roots_);
-            double weight_1 = static_cast<Marker*>(n)->weight();
-            SNK_CHECK(173);
-            snakehead::print("marker under", snk_u, "weight", weight_1);
+            snakehead::print("marker under", snk_u, "weight", static_cast<Marker*>(n)->weight());
+            snakehead::shadow::root<6>(snk_roots_, snk_u);
+            snakehead::shadow::unroot<6>(snk_roots_);
         }
     }
     snakehead::shadow::unroot<3>(snk_roots_);

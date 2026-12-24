@@ -4,8 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// The recursion limit in a function that calls nothing: it raises at the depth that any other
-// function does, and counts nothing for what follows it.
+// Functions that call nothing count no depth (SPEC.md 4.3): called deep in a recursion, up to the
+// limit and to the end of the native stack, they work, and the recursion ends in RecursionError.
 module;
 
 #include "snakehead/check.hpp"
@@ -30,12 +30,6 @@ struct Point : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int x, snakehead::Int y);
-
-    // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
-
-    // (object.__str__: its __repr__)
-    snakehead::str str_();
 
     // L26: def total(self) -> int:
     SNK_SMALL snakehead::Int total();
@@ -109,12 +103,6 @@ struct Made : snakehead::Object {
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int n, snakehead::list<snakehead::Int> xs);
 
-    // (the __repr__ @dataclass generates)
-    snakehead::str repr_() const;
-
-    // (object.__str__: its __repr__)
-    snakehead::str str_();
-
     void trace_fields(snakehead::Tracer& t) const;
 };
 
@@ -177,7 +165,7 @@ struct lambda_closure_0 {
 };
 
 // L127: def deepest(kind: int, p: Point, depth: int) -> int:
-// The depth at which a call of this kind raises, counted by the recursion.
+// The depth the recursion reaches with a call of this kind at each.
 snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth);
 
 // L153: def many_leaves(n: int) -> int:

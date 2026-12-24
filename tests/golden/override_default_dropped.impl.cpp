@@ -18,8 +18,6 @@ namespace snk::override_default_dropped {
 double A::g(double x, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 6};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x + snakehead::to_float(k);
 }
 
@@ -54,8 +52,6 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 SNK_SMALL double D::g(double x, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 11};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return -x - snakehead::to_float(k);
 }
 

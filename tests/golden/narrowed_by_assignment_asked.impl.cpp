@@ -29,9 +29,6 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 // L11: def g(self) -> int:
 SNK_SMALL snakehead::Int B::g()
 {
-    static constexpr snakehead::Function fn_{"g", "narrowed_by_assignment_asked.py", 11};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -50,9 +47,6 @@ const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__m
 // L15: def other_side(v: int | str) -> int:
 SNK_SMALL snakehead::Int other_side(std::variant<snakehead::Int, snakehead::str> v)
 {
-    static constexpr snakehead::Function fn_{"other_side", "narrowed_by_assignment_asked.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};
     if (!(v.index() == 0)) {
         return snakehead::len(*std::get_if<1>(&v));
@@ -63,9 +57,6 @@ SNK_SMALL snakehead::Int other_side(std::variant<snakehead::Int, snakehead::str>
 // L22: def after(v: int | str) -> int:
 SNK_SMALL snakehead::Int after(std::variant<snakehead::Int, snakehead::str> v)
 {
-    static constexpr snakehead::Function fn_{"after", "narrowed_by_assignment_asked.py", 22};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};
     if (v.index() == 0) {
         return *std::get_if<0>(&v);
@@ -98,9 +89,6 @@ SNK_SMALL snakehead::Int joined(std::variant<snakehead::Int, snakehead::str> v)
 // L38: def conditional(v: int | str) -> int:
 SNK_SMALL snakehead::Int conditional(std::variant<snakehead::Int, snakehead::str> v)
 {
-    static constexpr snakehead::Function fn_{"conditional", "narrowed_by_assignment_asked.py", 38};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};
     return (v.index() == 0 ? *std::get_if<0>(&v) : snakehead::len(*std::get_if<1>(&v))) +
            (v.index() == 1 ? snakehead::len(*std::get_if<1>(&v)) : *std::get_if<0>(&v));
@@ -109,9 +97,6 @@ SNK_SMALL snakehead::Int conditional(std::variant<snakehead::Int, snakehead::str
 // L43: def operands(v: int | str) -> int:
 SNK_SMALL snakehead::Int operands(std::variant<snakehead::Int, snakehead::str> v)
 {
-    static constexpr snakehead::Function fn_{"operands", "narrowed_by_assignment_asked.py", 43};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};
     if (v.index() == 1 && snakehead::len(*std::get_if<1>(&v)) > 2 || *std::get_if<0>(&v) > 3) {
         return *std::get_if<0>(&v);
@@ -122,9 +107,6 @@ SNK_SMALL snakehead::Int operands(std::variant<snakehead::Int, snakehead::str> v
 // L50: def three(v: int | str | None) -> int:
 SNK_SMALL snakehead::Int three(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
 {
-    static constexpr snakehead::Function fn_{"three", "narrowed_by_assignment_asked.py", 50};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 5};
     if (v.index() == 2) {
         return 0;
@@ -182,10 +164,7 @@ SNK_SMALL snakehead::Int subclass(A* p, std::variant<A*, snakehead::Int> q)
     p = b_obj.make();
     q = std::variant<A*, snakehead::Int>{std::in_place_index<0>, b_obj_1.make()};
     snakehead::print(p == nullptr, q.index() == 1);
-    // L77: return p.g()
-    snakehead::Int g_1 = static_cast<B*>(p)->g();
-    SNK_CHECK(77);
-    return g_1;
+    return static_cast<B*>(p)->g();
 }
 
 // L80: def looked_up(d: dict[int, int], k: int) -> int:
@@ -206,9 +185,6 @@ SNK_SMALL snakehead::Int looked_up(snakehead::dict<snakehead::Int, snakehead::In
 // L88: def floats(q: float | None) -> float:
 SNK_SMALL double floats(std::variant<double, std::monostate> q)
 {
-    static constexpr snakehead::Function fn_{"floats", "narrowed_by_assignment_asked.py", 88};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     q = std::variant<double, std::monostate>{std::in_place_index<0>, 3.0};
     return *std::get_if<0>(&q) + 1.0;
 }
@@ -227,55 +203,40 @@ void snk_h_top()
     //          operands("a"),
     //          three(None),
     //      )
-    snakehead::Int other_side_1 = ::snk::narrowed_by_assignment_asked::other_side(std::variant<snakehead::Int,
-                                                                                  snakehead::str>{std::in_place_index<1>, "a"});
-    SNK_CHECK(94);
-    snakehead::Int after_1 = ::snk::narrowed_by_assignment_asked::after(std::variant<snakehead::Int,
+    snakehead::Int snk_u = ::snk::narrowed_by_assignment_asked::other_side(std::variant<snakehead::Int,
+                                                                           snakehead::str>{std::in_place_index<1>, "a"});
+    snakehead::Int snk_u_1 = ::snk::narrowed_by_assignment_asked::after(std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<1>, "a"});
-    SNK_CHECK(95);
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, other_side_1);
-    snakehead::shadow::root<1>(snk_roots_, after_1);
+              snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, snk_u);
+    snakehead::shadow::root<1>(snk_roots_, snk_u_1);
     snakehead::Int joined_1 = ::snk::narrowed_by_assignment_asked::joined(std::variant<snakehead::Int,
                                                                           snakehead::str>{std::in_place_index<1>, "a"});
     snakehead::shadow::root<2>(snk_roots_, joined_1);
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
-    snakehead::Int conditional_1 = ::snk::narrowed_by_assignment_asked::conditional(std::variant<snakehead::Int,
-                                                                                    snakehead::str>{std::in_place_index<1>, "a"});
-    snakehead::shadow::root<3>(snk_roots_, conditional_1);
-    SNK_CHECK(97);
-    snakehead::Int operands_1 = ::snk::narrowed_by_assignment_asked::operands(std::variant<snakehead::Int,
-                                                                              snakehead::str>{std::in_place_index<1>, "a"});
-    snakehead::shadow::root<4>(snk_roots_, operands_1);
-    SNK_CHECK(98);
-    snakehead::Int three_1 = ::snk::narrowed_by_assignment_asked::three(std::variant<snakehead::Int,
-                                                                        snakehead::str,
-                                                                        std::monostate>{std::in_place_index<2>});
-    snakehead::shadow::root<5>(snk_roots_, three_1);
-    SNK_CHECK(99);
-    snakehead::print(
-            snakehead::line_arg(other_side_1),
-            snakehead::line_arg(after_1),
-            snakehead::line_arg(joined_1),
-            snakehead::line_arg(conditional_1),
-            snakehead::line_arg(operands_1),
-            snakehead::line_arg(three_1));
+    snakehead::print(snk_u, snk_u_1,
+            snakehead::line_arg(joined_1), ::snk::narrowed_by_assignment_asked::conditional(std::variant<snakehead::Int,
+                                                                                            snakehead::str>{std::in_place_index<1>, "a"}), ::snk::narrowed_by_assignment_asked::operands(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"}), ::snk::narrowed_by_assignment_asked::three(std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>}));
+    snakehead::shadow::root<0>(snk_roots_, snk_u);
+    snakehead::shadow::root<1>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     // L101: print(compared(None, None), subclass(None, 1), floats(None))
     snakehead::Int compared_1 = ::snk::narrowed_by_assignment_asked::compared(nullptr,
                                                                               std::variant<snakehead::Int,
                                                                               std::monostate>{std::in_place_index<1>});
+    snakehead::shadow::root<3>(snk_roots_, compared_1);
     SNK_CHECK(101);
     snakehead::Int subclass_1 = ::snk::narrowed_by_assignment_asked::subclass(nullptr,
                                                                               std::variant<A*,
                                                                               snakehead::Int>{std::in_place_index<1>, 1});
+    snakehead::shadow::root<4>(snk_roots_, subclass_1);
     SNK_CHECK(101);
-    double floats_1 = ::snk::narrowed_by_assignment_asked::floats(std::variant<double,
-                                                                  std::monostate>{std::in_place_index<1>});
-    SNK_CHECK(101);
-    snakehead::print(compared_1, subclass_1, floats_1);
+    snakehead::print(compared_1, subclass_1,
+                     ::snk::narrowed_by_assignment_asked::floats(std::variant<double, std::monostate>{std::in_place_index<1>}));
+    snakehead::shadow::root<3>(snk_roots_, compared_1);
+    snakehead::shadow::root<4>(snk_roots_, subclass_1);
     snakehead::shadow::safe_point();
     ::snk::narrowed_by_assignment_asked::displays(std::variant<snakehead::Int,
                                                   snakehead::str>{std::in_place_index<1>, "a"});
@@ -284,17 +245,17 @@ void snk_h_top()
     snakehead::Int looked_up_1 = ::snk::narrowed_by_assignment_asked::looked_up(snakehead::dict<snakehead::Int,
                                                                                 snakehead::Int>{{1, 5}},
                                                                                 1);
-    snakehead::shadow::root<6>(snk_roots_, looked_up_1);
+    snakehead::shadow::root<5>(snk_roots_, looked_up_1);
     SNK_CHECK(103);
     snakehead::Int looked_up_2 = ::snk::narrowed_by_assignment_asked::looked_up(snakehead::dict<snakehead::Int,
                                                                                 snakehead::Int>(),
                                                                                 2);
-    snakehead::shadow::root<7>(snk_roots_, looked_up_2);
+    snakehead::shadow::root<6>(snk_roots_, looked_up_2);
     SNK_CHECK(103);
     snakehead::shadow::safe_point();
     snakehead::print(looked_up_1, looked_up_2);
-    snakehead::shadow::root<6>(snk_roots_, looked_up_1);
-    snakehead::shadow::root<7>(snk_roots_, looked_up_2);
+    snakehead::shadow::root<5>(snk_roots_, looked_up_1);
+    snakehead::shadow::root<6>(snk_roots_, looked_up_2);
     snakehead::shadow::safe_point();
 }
 

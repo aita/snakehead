@@ -54,9 +54,6 @@ struct Joiner : snakehead::Object {
 // L19: def __init__(self, sep: T) -> None:
 template <class T> void Joiner<T>::init_(T sep)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_collected.py", 19};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->sep = snakehead::stored<T>(this, sep);
 }
 
@@ -68,7 +65,6 @@ template <class T> std::pair<snakehead::list<T>, Node*> Joiner<T>::parts(T x, sn
     SNK_ENTER();
     snakehead::list<T> out_;
     Node* chain = snakehead::init(snakehead::make<Node>(), "first", nullptr);
-    SNK_CHECK(24);
     // L25: for i in range(k):
     //          chain = Node("link" + str(i), chain)
     //          out.append(x + self.sep)
@@ -102,7 +98,6 @@ template <class T> std::pair<snakehead::list<T>, Node*> Joiner<T>::parts(T x, sn
             snakehead::shadow::root<2>(snk_roots_,
                                        chain = snakehead::init(snakehead::make<Node>(), snakehead::format("link", i_big_1), chain));
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            SNK_CHECK(26);
             out_.append(x + sep);
             ::snk::generic_constrained_collected::churn(20);
             SNK_CHECK(28);
@@ -117,7 +112,6 @@ template <class T> std::pair<snakehead::list<T>, Node*> Joiner<T>::parts(T x, sn
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_,
                                            chain = snakehead::init(snakehead::make<Node>(), snakehead::format("link", i), chain));
-                SNK_CHECK(26);
                 out_.append(x + sep);
                 ::snk::generic_constrained_collected::churn(20);
                 SNK_CHECK(28);

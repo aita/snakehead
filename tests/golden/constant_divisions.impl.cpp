@@ -51,9 +51,6 @@ const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
 // L19: def f(a: float = Y, b: float = _Z, c: float = W) -> float:
 SNK_SMALL double f(double a, double b, double c)
 {
-    static constexpr snakehead::Function fn_{"f", "constant_divisions.py", 19};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return a + b + c;
 }
 
@@ -65,10 +62,8 @@ void snk_h_top()
     SNK_ENTER();
     snakehead::stack<K> k_obj;
     ::snk::constant_divisions::H = snakehead::truediv(1, 3) < 0.5;
-    // L29: print(f(), Y, _Z, W, A, B, C, D, F, G, H, I, K())
-    double f_1 = ::snk::constant_divisions::f(Y, Z_, W);
-    SNK_CHECK(29);
-    snakehead::print(f_1, Y, Z_, W, A, B, C, D, F, G, ::snk::constant_divisions::H, I,
+    snakehead::print(::snk::constant_divisions::f(Y, Z_, W), Y, Z_, W, A, B, C, D, F, G,
+                     ::snk::constant_divisions::H, I,
                      snakehead::init_rooted(k_obj.make(), Y, snakehead::truediv(1, 8))->str_());
 }
 

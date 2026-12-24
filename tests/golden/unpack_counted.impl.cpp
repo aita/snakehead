@@ -20,9 +20,6 @@ namespace snk::unpack_counted {
 // L21: def __init__(self) -> None:
 SNK_SMALL void P::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "unpack_counted.py", 21};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     x = 0;
     y = 0;
 }
@@ -584,7 +581,6 @@ void main()
     snakehead::shadow::safe_point();
     P* p = snakehead::init(p_obj.make());
     snakehead::shadow::root<2>(snk_roots_, p);
-    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_unpacked69_4{5, 6};
     snakehead::shadow::root<3>(snk_roots_, snk_h_unpacked69_4);

@@ -7,62 +7,57 @@ file number_methods.cppm number_methods.py
 file number_methods.impl.cpp number_methods.py
 g 23
 29 8 def __init__(self, days: int, name: str = "s") -> None:
-34 9 self.days = days
-35 10 self.name = name
-f 30 36 8 __init__
-39 12 def __repr__(self) -> str:
-46 13 return f"{self.name}{self.days}"
-f 40 47 12 __repr__
-50 15 def __abs__(self) -> "Span":
-57 16 print("abs", self.days)
-60 17 return Span(-self.days) if self.days < 0 else self
-f 51 69 15 __abs__
-72 19 def __int__(self) -> int:
-77 20 return self.days
-f 73 78 19 __int__
-81 22 def __float__(self) -> float:
-86 23 return self.days + 0.5
-f 82 87 22 __float__
-90 25 def __round__(self, ndigits: int | None = None) -> str:
-98 26 return f"rounded {self.days} {ndigits}"
-f 92 99 25 __round__
-102 28 def __divmod__(self, other: "Span") -> "tuple[int, Span]":
-109 29 q, r = divmod(self.days, other.days)
-116 30 return q, Span(r)
-f 103 119 28 __divmod__
-135 34 def __init__(self, n: int) -> None:
-140 35 self.n = n
-f 136 141 34 __init__
-144 37 def __index__(self) -> int:
-149 38 return self.n
-f 145 150 37 __index__
-165 42 def __init__(self, cents: int) -> None:
-170 43 self.cents = cents
-f 166 171 42 __init__
-174 49 def __round__(self, ndigits: int | None = None) -> "int | Money":
-182 50 if ndigits is None:
-184 51 return round(self.cents / 100)
-193 52 return Money(round(self.cents, ndigits - 2))
-f 176 201 49 __round__
-204 54 def __neg__(self) -> "Money":
-210 55 return Money(-self.cents)
-f 205 213 54 __neg__
-216 57 def __abs__(self) -> "Money":
-224 58 return self if self.cents >= 0 else -self
-f 217 235 57 __abs__
-250 62 def __abs__(self) -> Money:
-256 63 return Money(0)
-f 251 259 62 __abs__
-275 66 def total(m: Money) -> int:
-283 67 return abs(m).cents
-f 276 289 66 total
-292 70 s = Span(-3)
-321 71 print(abs(s), abs(Span(4)), int(s) + 1, float(s), abs(s).days)
-355 72 print(round(s), round(s, 2), round(s, ndigits=1), round(s, None))
-379 73 q, r = divmod(Span(17), Span(5))
-397 74 print(q, r, divmod(Span(9), Span(4)))
-424 75 print(int(Index(7)), float(Index(7)))
-444 76 m = Money(1257)
-449 77 print(round(m), round(m, 1).cents, abs(-m).cents, total(m), total(Debt(-5)))
-f 293 488 1 <module>
-491 70 s = Span(-3)
+31 9 self.days = days
+32 10 self.name = name
+36 12 def __repr__(self) -> str:
+43 13 return f"{self.name}{self.days}"
+f 37 44 12 __repr__
+47 15 def __abs__(self) -> "Span":
+54 16 print("abs", self.days)
+56 17 return Span(-self.days) if self.days < 0 else self
+f 48 57 15 __abs__
+60 19 def __int__(self) -> int:
+62 20 return self.days
+66 22 def __float__(self) -> float:
+69 23 return self.days + 0.5
+f 67 70 22 __float__
+73 25 def __round__(self, ndigits: int | None = None) -> str:
+81 26 return f"rounded {self.days} {ndigits}"
+f 75 82 25 __round__
+85 28 def __divmod__(self, other: "Span") -> "tuple[int, Span]":
+92 29 q, r = divmod(self.days, other.days)
+98 30 return q, Span(r)
+f 86 99 28 __divmod__
+115 34 def __init__(self, n: int) -> None:
+117 35 self.n = n
+121 37 def __index__(self) -> int:
+123 38 return self.n
+139 42 def __init__(self, cents: int) -> None:
+141 43 self.cents = cents
+145 49 def __round__(self, ndigits: int | None = None) -> "int | Money":
+153 50 if ndigits is None:
+155 51 return round(self.cents / 100)
+163 52 return Money(round(self.cents, ndigits - 2))
+f 147 165 49 __round__
+168 54 def __neg__(self) -> "Money":
+173 55 return Money(-self.cents)
+f 169 174 54 __neg__
+177 57 def __abs__(self) -> "Money":
+185 58 return self if self.cents >= 0 else -self
+f 178 196 57 __abs__
+211 62 def __abs__(self) -> Money:
+216 63 return Money(0)
+f 212 217 62 __abs__
+233 66 def total(m: Money) -> int:
+241 67 return abs(m).cents
+f 234 247 66 total
+250 70 s = Span(-3)
+276 71 print(abs(s), abs(Span(4)), int(s) + 1, float(s), abs(s).days)
+303 72 print(round(s), round(s, 2), round(s, ndigits=1), round(s, None))
+327 73 q, r = divmod(Span(17), Span(5))
+336 74 print(q, r, divmod(Span(9), Span(4)))
+353 75 print(int(Index(7)), float(Index(7)))
+356 76 m = Money(1257)
+359 77 print(round(m), round(m, 1).cents, abs(-m).cents, total(m), total(Debt(-5)))
+f 251 397 1 <module>
+400 70 s = Span(-3)

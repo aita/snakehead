@@ -23,18 +23,12 @@ namespace snk::features_generics_unions {
 // L10: def __init__(self, name: str) -> None:
 SNK_SMALL void Shape::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "features_generics_unions.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L13: def area(self) -> float:
 double Shape::area()
 {
-    static constexpr snakehead::Function fn_{"area", "features_generics_unions.py", 13};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -57,16 +51,12 @@ SNK_SMALL void Square::init_(double side)
     SNK_FRAME(void);
     SNK_ENTER();
     Shape::init_("square");
-    SNK_CHECK(19);
     this->side = side;
 }
 
 // L22: def area(self) -> float:
 SNK_SMALL double Square::area()
 {
-    static constexpr snakehead::Function fn_{"area", "features_generics_unions.py", 22};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -116,10 +106,7 @@ SNK_SMALL double maybe_area(Shape* s)
     if (s == nullptr) {
         return -1.0;
     }
-    // L69: return s.area()
-    double area_1 = s->area();
-    SNK_CHECK(69);
-    return area_1;
+    return s->area();
 }
 
 // L72: def kind(v: int | str | None) -> str:
@@ -158,10 +145,10 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<Box<snakehead::Int>>,
               snakehead::stack<Box<snakehead::str>>, snakehead::stack<Box<double>>,
               snakehead::stack<Square>, snakehead::stack<Square>, snakehead::stack<Shape>,
-              Box<snakehead::Int>*, Box<snakehead::str>*, snakehead::Int, snakehead::str,
-              Box<double>*, snakehead::Int, Square*, snakehead::str, Square*, Shape*,
-              snakehead::str, snakehead::str, snakehead::list<std::variant<snakehead::Int,
-              snakehead::str>>, std::variant<snakehead::Int, snakehead::str>,
+              snakehead::Int, snakehead::str, Box<snakehead::Int>*, Box<snakehead::str>*,
+              Box<double>*, snakehead::Int, Square*, snakehead::str, Square*, snakehead::str,
+              snakehead::str, snakehead::list<std::variant<snakehead::Int, snakehead::str>>,
+              std::variant<snakehead::Int, snakehead::str>,
               snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)>, snakehead::Int,
               std::variant<snakehead::Int, snakehead::str>);
     snakehead::stack<Box<snakehead::Int>> box_obj;
@@ -180,46 +167,34 @@ void main()
     snakehead::Int first_1 = ::snk::features_generics_unions::first<snakehead::Int>(snakehead::list<snakehead::Int>{1,
                                                                                                                     2,
                                                                                                                     3});
+    snakehead::shadow::root<6>(snk_roots_, first_1);
     SNK_CHECK(85);
     snakehead::str first_2 = ::snk::features_generics_unions::first<snakehead::str>(snakehead::list<snakehead::str>{"a",
                                                                                                                     "b"});
+    snakehead::shadow::root<7>(snk_roots_, first_2);
     SNK_CHECK(85);
-    std::pair<snakehead::Int, snakehead::str> pair_1 = ::snk::features_generics_unions::pair<snakehead::Int, snakehead::str>(1,
-                                                                                                                             "x");
-    SNK_CHECK(85);
-    std::pair<double, bool> pair_2 = ::snk::features_generics_unions::pair<double, bool>(2.5, true);
-    SNK_CHECK(85);
-    snakehead::print(first_1, first_2, pair_1, pair_2);
+    snakehead::print(first_1, first_2, ::snk::features_generics_unions::pair<snakehead::Int,
+                     snakehead::str>(1, "x"), ::snk::features_generics_unions::pair<double,
+                     bool>(2.5, true));
+    snakehead::shadow::root<6>(snk_roots_, first_1);
+    snakehead::shadow::root<7>(snk_roots_, first_2);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     Box<snakehead::Int>* b1 = snakehead::init(box_obj.make(), 10);
-    snakehead::shadow::root<6>(snk_roots_, b1);
-    SNK_CHECK(86);
+    snakehead::shadow::root<8>(snk_roots_, b1);
     snakehead::shadow::safe_point();
     Box<snakehead::str>* b2 = snakehead::init(box_obj_1.make(), "text");
-    snakehead::shadow::root<7>(snk_roots_, b2);
-    SNK_CHECK(87);
+    snakehead::shadow::root<9>(snk_roots_, b2);
     snakehead::shadow::safe_point();
-    // L88: print(b1.get() + 1, b2.get().upper())
-    snakehead::Int get_1 = b1->get();
-    snakehead::shadow::root<8>(snk_roots_, get_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(88);
-    snakehead::str get_2 = b2->get();
-    snakehead::shadow::root<9>(snk_roots_, get_2);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(88);
-    snakehead::print(get_1 + 1, get_2.upper());
+    snakehead::print(b1->get() + 1, b2->get().upper());
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     Box<double>* b3 = snakehead::init(box_obj_2.make(), 1.5);
     snakehead::shadow::root<10>(snk_roots_, b3);
-    SNK_CHECK(89);
     snakehead::shadow::safe_point();
-    // L90: print(b3.get() * 2)
-    double get_3 = b3->get();
+    snakehead::print(b3->get() * 2.0);
     snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(90);
-    snakehead::print(get_3 * 2.0);
     snakehead::shadow::safe_point();
     // L91: print(double(3), double(2.5), describe(Square(3.0)))
     snakehead::Int double_1 = ::snk::features_generics_unions::double_<snakehead::Int>(3);
@@ -268,35 +243,32 @@ void main()
     double maybe_area_2 = ::snk::features_generics_unions::maybe_area(square_2);
     snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(96);
-    Shape* shape_1 = snakehead::init(shape_obj.make(), "base");
-    snakehead::shadow::root<15>(snk_roots_, shape_1);
+    double maybe_area_3 = ::snk::features_generics_unions::maybe_area(snakehead::init(shape_obj.make(),
+                                                                                      "base"));
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
-    double maybe_area_3 = ::snk::features_generics_unions::maybe_area(shape_1);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(96);
     snakehead::print(maybe_area_1, maybe_area_2, maybe_area_3);
     snakehead::shadow::safe_point();
     // L97: print(kind(None), kind(5), kind("z"))
     snakehead::str kind_1 = ::snk::features_generics_unions::kind(std::variant<snakehead::Int,
                                                                   snakehead::str,
                                                                   std::monostate>{std::in_place_index<2>});
-    snakehead::shadow::root<16>(snk_roots_, kind_1);
+    snakehead::shadow::root<15>(snk_roots_, kind_1);
     SNK_CHECK(97);
     snakehead::str kind_2 = ::snk::features_generics_unions::kind(std::variant<snakehead::Int,
                                                                   snakehead::str,
                                                                   std::monostate>{std::in_place_index<0>, 5});
-    snakehead::shadow::root<17>(snk_roots_, kind_2);
+    snakehead::shadow::root<16>(snk_roots_, kind_2);
     SNK_CHECK(97);
     snakehead::str kind_3 = ::snk::features_generics_unions::kind(std::variant<snakehead::Int,
                                                                   snakehead::str,
                                                                   std::monostate>{std::in_place_index<1>, "z"});
     SNK_CHECK(97);
     snakehead::print(kind_1, kind_2, kind_3);
-    snakehead::shadow::root<16>(snk_roots_, kind_1);
-    snakehead::shadow::root<17>(snk_roots_, kind_2);
+    snakehead::shadow::root<15>(snk_roots_, kind_1);
+    snakehead::shadow::root<16>(snk_roots_, kind_2);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<std::variant<snakehead::Int, snakehead::str>, snakehead::str> d = snakehead::dict<std::variant<snakehead::Int, snakehead::str>, snakehead::str>{{std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1}, "one"},
                                                                                                                                                                     {std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "two"}, "two"}};
@@ -317,40 +289,40 @@ void main()
                                                                        snakehead::str>{std::in_place_index<1>, "a"},
                                                                        std::variant<snakehead::Int,
                                                                        snakehead::str>{std::in_place_index<0>, 2}};
-    snakehead::shadow::root<18>(snk_roots_, vals);
+    snakehead::shadow::root<17>(snk_roots_, vals);
     snakehead::print(vals);
-    snakehead::shadow::root<18>(snk_roots_, vals);
+    snakehead::shadow::root<17>(snk_roots_, vals);
     snakehead::shadow::safe_point();
     for (std::variant<snakehead::Int, snakehead::str> v : vals) {
-        snakehead::shadow::root<19>(snk_roots_, v);
+        snakehead::shadow::root<18>(snk_roots_, v);
         SNK_SAFEPOINT(103);
         if (v.index() == 0) {
             snakehead::shadow::safe_point();
             snakehead::print("n", *std::get_if<0>(&v) + 10);
-            snakehead::shadow::root<19>(snk_roots_, v);
+            snakehead::shadow::root<18>(snk_roots_, v);
         } else {
             snakehead::shadow::safe_point();
             snakehead::print("s", (*std::get_if<1>(&v)).upper());
-            snakehead::shadow::root<19>(snk_roots_, v);
+            snakehead::shadow::root<18>(snk_roots_, v);
         }
     }
-    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::fn<snakehead::Int(snakehead::list<snakehead::Int>)> f = ::snk::features_generics_unions::first<snakehead::Int>;
-    snakehead::shadow::root<20>(snk_roots_, f);
+    snakehead::shadow::root<19>(snk_roots_, f);
     // L110: print(f([7, 8]))
     snakehead::Int result_1 = f(snakehead::list<snakehead::Int>{7, 8});
-    snakehead::shadow::root<21>(snk_roots_, result_1);
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::root<20>(snk_roots_, result_1);
+    snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(110);
     snakehead::shadow::safe_point();
     snakehead::print(result_1);
-    snakehead::shadow::root<21>(snk_roots_, result_1);
+    snakehead::shadow::root<20>(snk_roots_, result_1);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, snakehead::str> u = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                                                                                                   5};
-    snakehead::shadow::root<22>(snk_roots_, u);
+    snakehead::shadow::root<21>(snk_roots_, u);
     snakehead::print(u.index() == 0 || u.index() == 1, u.index() == 0, u.index() == 1);
-    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

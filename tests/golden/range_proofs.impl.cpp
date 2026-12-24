@@ -37,9 +37,6 @@ namespace snk::range_proofs {
 // L110: def __init__(self, items: list[int]) -> None:
 SNK_SMALL void Bag::init_(snakehead::list<snakehead::Int> items)
 {
-    static constexpr snakehead::Function fn_{"__init__", "range_proofs.py", 110};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
 }
 
@@ -1068,8 +1065,6 @@ snakehead::Int wide_step(snakehead::list<snakehead::Int> xs)
 SNK_SMALL snakehead::Int first(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"first", "range_proofs.py", 232};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return xs[0] + xs[snakehead::len(xs).value() - 1];
 }
 
@@ -1084,7 +1079,7 @@ void main()
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, Bag*, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, Bag*, Bag*, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::stack<Bag> bag_obj;
     snakehead::shadow::root<0>(snk_roots_, bag_obj);
     snakehead::stack<Bag> bag_obj_1;
@@ -1226,7 +1221,6 @@ void main()
     snakehead::shadow::safe_point();
     Bag* bag = snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>{3, 1, 4, 1, 5});
     snakehead::shadow::root<19>(snk_roots_, bag);
-    SNK_CHECK(247);
     snakehead::shadow::safe_point();
     // L248: print(bag.total(), bag.neighbours(), bag.aliased(), bag.backwards(), Bag([]).total())
     snakehead::Int total_1 = bag->total();
@@ -1242,28 +1236,26 @@ void main()
     snakehead::shadow::root<23>(snk_roots_, backwards_3);
     snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(248);
-    Bag* bag_1 = snakehead::init(bag_obj_1.make(), snakehead::list<snakehead::Int>());
-    snakehead::shadow::root<24>(snk_roots_, bag_1);
+    snakehead::Int total_2 = snakehead::init(bag_obj_1.make(),
+                                             snakehead::list<snakehead::Int>())->total();
+    snakehead::shadow::root<24>(snk_roots_, total_2);
     SNK_CHECK(248);
     snakehead::shadow::safe_point();
-    snakehead::Int total_2 = bag_1->total();
-    snakehead::shadow::unroot<24>(snk_roots_);
-    SNK_CHECK(248);
     snakehead::print(total_1, neighbours_1, aliased_1, backwards_3, total_2);
     snakehead::shadow::root<22>(snk_roots_, aliased_1);
     snakehead::shadow::root<23>(snk_roots_, backwards_3);
     snakehead::shadow::root<21>(snk_roots_, neighbours_1);
     snakehead::shadow::root<20>(snk_roots_, total_1);
+    snakehead::shadow::root<24>(snk_roots_, total_2);
     snakehead::shadow::safe_point();
     // L249: print(field_of_local(Bag([2, 7, 1])))
-    Bag* bag_2 = snakehead::init(bag_obj_2.make(), snakehead::list<snakehead::Int>{2, 7, 1});
-    snakehead::shadow::root<25>(snk_roots_, bag_2);
+    snakehead::Int field_of_local_1 = ::snk::range_proofs::field_of_local(snakehead::init(bag_obj_2.make(),
+                                                                                          snakehead::list<snakehead::Int>{2, 7, 1}));
+    snakehead::shadow::root<25>(snk_roots_, field_of_local_1);
     SNK_CHECK(249);
     snakehead::shadow::safe_point();
-    snakehead::Int field_of_local_1 = ::snk::range_proofs::field_of_local(bag_2);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    SNK_CHECK(249);
     snakehead::print(field_of_local_1);
+    snakehead::shadow::root<25>(snk_roots_, field_of_local_1);
     snakehead::shadow::safe_point();
     // L250: print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
     snakehead::Int offsets_1 = ::snk::range_proofs::offsets(snakehead::list<snakehead::Int>{1, 4, 9,

@@ -20,9 +20,6 @@ namespace snk::generator_fault_outside {
 // L9: def __init__(self, name: str) -> None:
 SNK_SMALL void Scope::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_fault_outside.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -270,13 +267,7 @@ bool stack::body_3(snakehead::Int& out)
                 return false;
             }
             // L33: with Scope("stack"):
-            scope_1 = snakehead::init(snakehead::make<Scope>(), "stack");
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 33);
-                tstate_3 = 0;
-                return false;
-            }
-            with_4 = scope_1;
+            with_4 = snakehead::init(snakehead::make<Scope>(), "stack");
             with_4->enter_();
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 33);
@@ -408,7 +399,6 @@ void stack::trace_fields(snakehead::Tracer& t) const
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->v);
     snakehead::trace(t, this->e);
-    snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);

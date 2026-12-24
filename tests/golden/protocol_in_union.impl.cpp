@@ -20,9 +20,6 @@ namespace snk::protocol_in_union {
 // L11: def name(self) -> str:
 SNK_SMALL snakehead::str A::name()
 {
-    static constexpr snakehead::Function fn_{"name", "protocol_in_union.py", 11};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "a";
 }
 
@@ -38,9 +35,6 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 // L16: def name(self) -> str:
 SNK_SMALL snakehead::str B::name()
 {
-    static constexpr snakehead::Function fn_{"name", "protocol_in_union.py", 16};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "b";
 }
 

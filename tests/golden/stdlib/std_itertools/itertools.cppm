@@ -489,8 +489,6 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     snakehead::list<T> first;
     T element;
     snakehead::list<T> _take_1;
-    T value_1;
-    T result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -532,18 +530,7 @@ template <class T> bool accumulate<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
-            // L104: total = total + element if func is None else func(total, element)
-            if (func == nullptr) {
-                value_1 = total + element;
-            } else {
-                result_1 = func(total, element);
-                if (snakehead::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                value_1 = result_1;
-            }
-            total = value_1;
+            total = func == nullptr ? total + element : func(total, element);
             // L105: yield total
             out = total;
             tstate_1 = 1;
@@ -653,8 +640,6 @@ template <class T> void accumulate<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->first);
     snakehead::trace(t, this->element);
     snakehead::trace(t, this->_take_1);
-    snakehead::trace(t, this->value_1);
-    snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -1221,7 +1206,6 @@ struct dropwhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     snakehead::Iterator<T>* iterable = nullptr;
     snakehead::Iterator<T>* it = nullptr;
     T x;
-    bool result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -1265,15 +1249,7 @@ template <class T> bool dropwhile<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            // L176: if not predicate(x):
-            //           yield x
-            //           break
-            result_1 = predicate(x);
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (!result_1) {
+            if (!predicate(x)) {
                 // L177: yield x
                 out = x;
                 tstate_1 = 1;
@@ -1393,7 +1369,6 @@ template <class T> void dropwhile<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->iterable);
     snakehead::trace(t, this->it);
     snakehead::trace(t, this->x);
-    snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -1434,7 +1409,6 @@ struct filterfalse final : snakehead::Generator<T, snakehead::NoneType, snakehea
     snakehead::fn<bool(T)> predicate;
     snakehead::Iterator<T>* iterable = nullptr;
     T x;
-    bool result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -1472,14 +1446,7 @@ template <class T> bool filterfalse<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            // L191: if not predicate(x):
-            //           yield x
-            result_1 = predicate(x);
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (!result_1) {
+            if (!predicate(x)) {
                 // L192: yield x
                 out = x;
                 tstate_1 = 1;
@@ -1559,7 +1526,6 @@ template <class T> void filterfalse<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->predicate);
     snakehead::trace(t, this->iterable);
     snakehead::trace(t, this->x);
-    snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -2097,7 +2063,6 @@ struct takewhile final : snakehead::Generator<T, snakehead::NoneType, snakehead:
     snakehead::fn<bool(T)> predicate;
     snakehead::Iterator<T>* iterable = nullptr;
     T x;
-    bool result_1;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -2135,16 +2100,7 @@ template <class T> bool takewhile<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            // L388: if predicate(x):
-            //           yield x
-            //       else:
-            //           break
-            result_1 = predicate(x);
-            if (snakehead::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (result_1) {
+            if (predicate(x)) {
                 // L389: yield x
                 out = x;
                 tstate_1 = 1;
@@ -2226,7 +2182,6 @@ template <class T> void takewhile<T>::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->predicate);
     snakehead::trace(t, this->iterable);
     snakehead::trace(t, this->x);
-    snakehead::trace(t, this->result_1);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -3542,7 +3497,7 @@ template <class T> void GroupBy_<T>::init_(snakehead::Iterator<T>* it, snakehead
 template <class T> bool GroupBy_<T>::advance()
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<T>, snakehead::fn<T(T)>, T);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<T>, snakehead::fn<T(T)>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::list<T> got = ::snk::itertools::_take<T>(it);
     snakehead::shadow::root<1>(snk_roots_, got);
@@ -3553,17 +3508,8 @@ template <class T> bool GroupBy_<T>::advance()
     value = snakehead::stored<snakehead::list<T>>(this, got);
     snakehead::fn<T(T)> k = key;
     snakehead::shadow::root<2>(snk_roots_, k);
-    // L233: self.currkey = [got[0] if k is None else k(got[0])]
-    T value_1;
-    snakehead::shadow::root<3>(snk_roots_, value_1);
-    if (k == nullptr) {
-        snakehead::shadow::root<3>(snk_roots_, value_1 = got[0]);
-    } else {
-        T result_1 = k(got[0]);
-        SNK_CHECK(233);
-        snakehead::shadow::root<3>(snk_roots_, value_1 = result_1);
-    }
-    currkey = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{value_1});
+    currkey = snakehead::stored<snakehead::list<T>>(this,
+                                                    snakehead::list<T>{k == nullptr ? got[0] : k(got[0])});
     same = false;
     return true;
 }
@@ -3854,11 +3800,15 @@ template <class T> snakehead::tuple_of<snakehead::Iterator<T>*> tee(snakehead::I
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, _big_1);
             snakehead::shadow::root<6>(snk_roots_, _range_1);
-            its.append(shared->reader());
+            // L401: its.append(shared.reader())
+            snakehead::Iterator<T>* reader_1 = shared->reader();
+            its.append(reader_1);
         }
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; _++) {
-            its.append(shared->reader());
+            // L401: its.append(shared.reader())
+            snakehead::Iterator<T>* reader_2 = shared->reader();
+            its.append(reader_2);
         }
     }
     snakehead::shadow::unroot<2>(snk_roots_);
