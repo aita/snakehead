@@ -42,7 +42,6 @@ def main():
     call(c.pairs)
     call(c.pairs, (5, "m"))
     print(c.pairs((6, "x")), c.rows, c.words, c)
-    print([sigs.Calls()][0].f(4))
     n = [sigs.named()][0]
     print(n, n.a, [n], n == sigs.named())
     for g in (sigs.lists, sigs.tuples):

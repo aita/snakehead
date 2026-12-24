@@ -11,7 +11,7 @@ method, a property, a field, a generator and a module variable, called by name a
 
     python tests/dynamic_signatures_test.py [--cc clang|gcc] [--shvm EXE] [-j N] [--shard K/N] [-k FORM]
 
-About 1100 programs: 10 minutes on 4 cores.
+About 930 programs: 10 minutes on 4 cores.
 """
 from __future__ import annotations
 

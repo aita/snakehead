@@ -2378,6 +2378,13 @@ bool is_property(const VClass* c, std::string_view name)
     return false;
 }
 
+// the method o.name(...) calls: null for a property, whose getter gives what is called
+const Func* called_method(const VClass* c, std::string_view name)
+{
+    const Func* f = find_method(c, name);
+    return f != nullptr && is_property(c, name) ? nullptr : f;
+}
+
 // the hidden class method that gives the class attribute `name` for objects of c (Check.const_getter:
 // "$get", a depth, "_" and the name): the nearest class's that binds it, or null
 const Func* class_value(const VClass* c, std::string_view name)
@@ -2788,7 +2795,7 @@ SNAKEHEAD_VM_HOT const Func* dyn_direct(DOp op, const Word* x, std::uint32_t n, 
             return e->f;
         }
         const std::string_view name = const_name(im, w >> 8);
-        const Func* f = name.find('/') == std::string_view::npos ? find_method(c, name) : nullptr;   // (keywords: bound by name)
+        const Func* f = name.find('/') == std::string_view::npos ? called_method(c, name) : nullptr;   // (keywords: bound by name)
         std::uint8_t fl = f != nullptr ? direct_flags(f, n, 1) : 0;
         if ((fl & D_DIRECT) == 0)
             f = nullptr;
@@ -2904,7 +2911,7 @@ const Func* dyn_bind_kw(DOp op, Word* x, std::uint32_t n, const Image* im, std::
     *fn = nullptr;
     if (op == DOp::CallMethod) {
         const VClass* c = script_class(x[0]);
-        if (c == nullptr || (f = find_method(c, spec.substr(0, slash))) == nullptr)
+        if (c == nullptr || (f = called_method(c, spec.substr(0, slash))) == nullptr)
             return nullptr;
         *base = x;
     } else {
@@ -3225,13 +3232,11 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         }
     }
     if (const VClass* c = script_class(v)) {
-        const Func* f = find_method(c, name);
-        const bool property = f != nullptr && is_property(c, name);
-        if (f != nullptr && !property)
+        if (const Func* f = called_method(c, name))
             return dyn_call(f, args, n, 1, kws);
         Word fn = wp(nullptr);
         const int i = field_of(c, name);
-        if (property)   // o.p(x): what the getter gives, called
+        if (is_property(c, name))   // o.p(x): what the getter gives, called
             fn = dyn_getattr(v, name);
         else if (Word w; i >= 0 && read_field(v.p, static_cast<std::uint32_t>(i), &w))   // a field holding a function
             fn = box_dynamic(w, c->image, c->field_types[static_cast<std::size_t>(i)]);
