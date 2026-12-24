@@ -880,7 +880,6 @@ SUITES: dict[str, Suite] = {
                            (r"(?m)^class \w+\(\w+, [PC]y?Test\):( pass)?$(\n    .*$|\n(?=\n+    ))*", ""),
                            (r"\bself\.json\.json\.", "json."), (r"\bself\.json\.", "json."), (r"\bself\.JSONDecodeError\b", "json.JSONDecodeError")],
                   beside=["json_case.py"], not_run={
-            "TestDecode.test_decimal": "needs decimal",
             "TestDecode.test_bytes": BYTES, "TestDecode.test_string_with_utf8_bom": BYTES,
             "TestDecode.test_object_pairs_hook": COLLECTIONS,
             "TestDecode.test_invalid_input_type": "loads() takes a str: the TypeError is Snakehead's (expected str, got int)",
