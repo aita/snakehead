@@ -9,7 +9,7 @@ Snakehead: the data are floats. Of ints, a result is a float where CPython may g
 mode and multimode take the values a dict may key on (ints, floats, strs and bools), not every
 hashable value. Not there: kde and kde_random. A NormalDist is not pickled, and a number cannot
 stand left of one while typed classes have no __radd__ (write `d + 5`, not `5 + d`). The exact sums need
-ints of any size (not the build with --no-bigint).
+ints of any size (not a build with --int 64 or 32).
 
 The functions' docstrings are CPython 3.14's Lib/statistics.py.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License

@@ -9,7 +9,7 @@ Template._match: may raise IndexError; may allocate: line 98 allocates a str
 Template._substitute: may raise IndexError, ValueError, KeyError; may allocate: line 119 allocates a list
 Template.substitute: may raise IndexError, ValueError, KeyError; may allocate: line 149 allocates a dict
 Template.safe_substitute: may raise IndexError, ValueError, KeyError; may allocate: line 155 allocates a dict
-Template.is_valid: may raise IndexError; may allocate: line 166 makes an int that has no range (`j` has no range), which may be a big int, which allocates
+Template.is_valid: may raise IndexError; may allocate: line 166 calls Template._match, which allocates a str (line 98)
 Template.get_identifiers: may raise IndexError; may allocate: line 174 allocates a list
 [type_checking_annotations.py]
 shifted: noraise; may allocate: line 28 makes an int that has no range (`math` is a parameter of plain int), which may be a big int, which allocates

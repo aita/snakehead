@@ -16,7 +16,7 @@ import snakehead;
 
 export namespace snk::decorators_traceback {
 
-inline snakehead::fn<snakehead::Int(snakehead::Int)> _decorated_other_2{};
+inline snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_Zudecorated_otherZd_2{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> other{};
 
 // L8: def checked(x: int) -> int:
@@ -73,7 +73,7 @@ void show(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int x);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, _decorated_other_2);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_otherZd_2);
     snakehead::trace(snk_h_tracer, other);
 }
 

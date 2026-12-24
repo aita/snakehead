@@ -595,7 +595,7 @@ template <class K, class V> std::pair<K, V> ChainMap<K, V>::popitem()
                   1202);
     }
     // L1203: return self.maps[0].popitem()
-    std::pair<K, V> tmp_1 = maps[0].popitem();
+    std::pair<K, V> tmp_1 = maps.unchecked(0).popitem();
     SNK_CHECK(1203);
     return tmp_1;
 }

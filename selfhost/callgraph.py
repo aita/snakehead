@@ -45,6 +45,15 @@ def meth_key(m: Meth) -> str:
     return f"m:{m.cls.module}:{m.cls.name}.{m.name}"
 
 
+def func_id(f: Func) -> str:
+    """The function's own, where several have one func_key: those a generic function's instances make at one place."""
+    return f"f{f.index}"
+
+
+def meth_id(m: Meth) -> str:
+    return f"m{m.index}"
+
+
 def key_of(n: Node) -> str:
     match n:
         case NFunc(f):

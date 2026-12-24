@@ -19,7 +19,7 @@ SNK_SMALL void Sq::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_bound_method.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -28,7 +28,7 @@ SNK_SMALL snakehead::Int Sq::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocol_bound_method.py", 13};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * n;
 }
 

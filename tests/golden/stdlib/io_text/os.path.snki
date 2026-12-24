@@ -1,0 +1,6 @@
+snakehead-interface 1
+module os.path (../../stdlib/os/path.py)
+imports snakehead_sys ntpath posixpath snakehead_files snakehead_osbase
+def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface e3e76a1294baaf0681633ccb75a01e52

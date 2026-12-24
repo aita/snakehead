@@ -21,7 +21,7 @@ SNK_SMALL void Shape::init_(snakehead::Int size)
 {
     static constexpr snakehead::Function fn_{"__init__", "type_values.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->size = snakehead::stored<snakehead::Int>(this, size);
 }
 
@@ -30,7 +30,7 @@ snakehead::Int Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "type_values.py", 10};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -51,7 +51,7 @@ SNK_SMALL snakehead::Int Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "type_values.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return size * size;
 }
 
@@ -73,7 +73,7 @@ SNK_SMALL snakehead::Int Line::area()
 {
     static constexpr snakehead::Function fn_{"area", "type_values.py", 20};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 

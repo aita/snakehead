@@ -254,7 +254,7 @@ def _reconstruct(x, memo, func, args,
                     __put__(y, key, value)
             if slotstate is not None:
                 for key, value in slotstate.items():
-                    setattr(y, key, value)
+                    __put__(y, key, value)
 
     if listiter is not None:
         if deep:

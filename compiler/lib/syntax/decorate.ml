@@ -638,11 +638,11 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
   else begin
     let top = top_names m.body in
     let names = lazy (Ctxmgr.names_of m) in
-    let fresh fname =
+    (* a name made of f, or of [parts] of it *)
+    let fresh ?(parts = []) fname =
       let used = Lazy.force names in
-      let base = "_decorated_" ^ fname in
       let rec free k =
-        let n = if k = 1 then base else base ^ "_" ^ string_of_int k in
+        let n = Made.name Made.decorated ((fname :: parts) @ (if k = 1 then [] else [ string_of_int k ])) in
         if Hashtbl.mem used n then free (k + 1) else (Hashtbl.replace used n (); n) in
       free 1 in
     let funcs = functions m.body in
@@ -671,8 +671,9 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
        parameter's type (written in as constants, a test of one, `if n == 0`, would be decided when
        compiling): the statements that set them, their names by the parameters', and the wrapper
        with what reads them at its start *)
-    let arguments fname (d : A.expr) (w : wrapping) consts =
-      let held = List.filter_map (fun (n, t, v) -> if uses n w.wrapper.body then Some (n, fresh (fname ^ "_" ^ n), t, v) else None) consts in
+    let arguments ?(of_method = []) fname (d : A.expr) (w : wrapping) consts =
+      let fresh n = fresh ~parts:(of_method @ [ n ]) fname in
+      let held = List.filter_map (fun (n, t, v) -> if uses n w.wrapper.body then Some (n, fresh n, t, v) else None) consts in
       (* (their place is the decorator's end, its start being the wrapper's; after the
          wrapper, whose uses are else taken for theirs: Check.check_init_order) *)
       let after = { d.A.loc with A.line = d.A.loc.end_line; col = d.A.loc.end_col } in
@@ -682,7 +683,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
          of the wrapper first, which its tests narrow, as they do the closure's variable) *)
       let read = List.map (fun (n, x, (t : A.expr), _) -> match t.desc with
           | A.Name ("int" | "float" | "str" | "bool") -> (n, x, None)
-          | _ -> let l = fresh (fname ^ "_" ^ n) in (n, l, Some (l, x, t))) held in
+          | _ -> let l = fresh n in (n, l, Some (l, x, t))) held in
       let with_locals (g : A.funcdef) =
         let at_start = match g.body with s :: _ -> { s.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> d.A.loc in
         let locals = List.filter_map (fun (_, _, l) -> Option.map (fun (l, x, t) ->
@@ -824,7 +825,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
                 || List.mem None own.kw_defaults) then
               error d.loc "%s takes a function of %d parameters, and %s.%s has others (self is one)"
                 (Option.value (root d) ~default:"it") (count w.wrapper.fargs) cname f.fname;
-            let sets, read, with_locals = arguments (cname ^ "_" ^ f.fname) d w consts in
+            let sets, read, with_locals = arguments ~of_method:[ f.fname ] cname d w consts in
             let g = with_locals (expand_method ~fresh w read ~cname ~target ~shown ~fd name d.loc) in
             Ctxmgr.name_source name d.loc.line w.wrapper.fname;
             let g = if k = n then { g with decorators = above @ below_all } else g in

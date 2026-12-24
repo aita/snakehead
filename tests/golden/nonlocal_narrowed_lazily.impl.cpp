@@ -21,7 +21,7 @@ snakehead::Int f_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"f", "nonlocal_narrowed_lazily.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
                                                                                std::monostate>{std::in_place_index<1>});
@@ -70,7 +70,7 @@ snakehead::Int f_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"f", "nonlocal_narrowed_lazily.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
                                                                                std::monostate>{std::in_place_index<1>});
@@ -116,7 +116,7 @@ void clear_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed_lazily.py", 37};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
                                                                                std::monostate>{std::in_place_index<1>});
@@ -166,7 +166,7 @@ void clear_closure_3::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed_lazily.py", 51};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
                                                                                std::variant<snakehead::Int,
                                                                                std::monostate>{std::in_place_index<1>});

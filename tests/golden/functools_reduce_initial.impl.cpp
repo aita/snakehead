@@ -25,7 +25,7 @@ SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"add", "functools_reduce_initial.py", 10};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a + b;
 }
 

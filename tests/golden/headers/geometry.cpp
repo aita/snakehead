@@ -15,7 +15,7 @@ SNK_SMALL ::snk::geometry::vec::Vec unit_x()
 {
     static constexpr snakehead::Function fn_{"unit_x", "geometry/__init__.py", 7};
     SNK_FRAME(::snk::geometry::vec::Vec);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {1.0, 0.0};
 }
 

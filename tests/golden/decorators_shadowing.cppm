@@ -21,12 +21,12 @@ inline snakehead::fn<snakehead::Int(snakehead::Int)> b{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> c{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> d{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> caught_one{};
-inline std::variant<snakehead::str, std::monostate> _decorated_e_pre = std::variant<snakehead::str, std::monostate>{std::monostate{}};
-inline std::variant<snakehead::str, std::monostate> _decorated_e_pre_3 = std::variant<snakehead::str, std::monostate>{std::monostate{}};
-inline snakehead::Int _decorated_g_n{};
-inline double _decorated_g_scale{};
-inline snakehead::Int _decorated_h_n{};
-inline double _decorated_h_scale{};
+inline std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_eZd_pre = std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_eZd_preZd_3 = std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Int snk_u_Zudecorated_gZd_n{};
+inline double snk_u_Zudecorated_gZd_scale{};
+inline snakehead::Int snk_u_Zudecorated_hZd_n{};
+inline double snk_u_Zudecorated_hZd_scale{};
 
 // L9: def helper(n: int) -> int:
 struct helper_closure_0 {
@@ -212,7 +212,7 @@ SNK_SMALL snakehead::Int _decorated_caught_one(snakehead::Int x);
 SNK_SMALL snakehead::Int _decorated_e(snakehead::Int x);
 
 // L149: opt(None) def e(x: int) -> int:
-SNK_SMALL snakehead::Int _decorated_e_2(snakehead::Int x);
+SNK_SMALL snakehead::Int snk_u_Zudecorated_eZd_2(snakehead::Int x);
 
 }  // namespace snk::decorators_shadowing
 
@@ -306,10 +306,10 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, c);
     snakehead::trace(snk_h_tracer, d);
     snakehead::trace(snk_h_tracer, caught_one);
-    snakehead::trace(snk_h_tracer, _decorated_e_pre);
-    snakehead::trace(snk_h_tracer, _decorated_e_pre_3);
-    snakehead::trace(snk_h_tracer, _decorated_g_n);
-    snakehead::trace(snk_h_tracer, _decorated_h_n);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_eZd_pre);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_eZd_preZd_3);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_gZd_n);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_hZd_n);
 }
 
 // decorators_shadowing.py's top, which the initialisation runs.

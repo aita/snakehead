@@ -147,7 +147,7 @@ SNK_SMALL void Marker::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "forest.py", 40};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L43: def weight(self) -> float:
@@ -155,7 +155,7 @@ SNK_SMALL double Marker::weight()
 {
     static constexpr snakehead::Function fn_{"weight", "forest.py", 43};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -188,7 +188,7 @@ SNK_SMALL void Log::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "forest.py", 51};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     count = 0;
     weight = 0.0;
 }
@@ -300,7 +300,6 @@ snakehead::list<tree::TreeNode*> nodes(tree::TreeNode* root)
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(82);
         tree::TreeNode* n = stack.pop();
-        SNK_CHECK(83);
         out_.append(n);
         snakehead::list<tree::TreeNode*> kids = snakehead::host_call_allocating(tree::children_of,
                                                                                 n);
@@ -312,7 +311,7 @@ snakehead::list<tree::TreeNode*> nodes(tree::TreeNode* root)
             const std::int64_t k_end_1 = snakehead::range_block_end(k, -1, -1);
             for (; k > k_end_1; k--) {
                 snakehead::shadow::safe_point();
-                stack.append(kids[k]);
+                stack.append(kids.unchecked(k));
             }
         }
         snakehead::shadow::unroot<2>(snk_roots_);
@@ -327,8 +326,7 @@ tree::TreeNode* build(snakehead::Int count)
     SNK_FRAME(tree::TreeNode*);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(count), Item*, snakehead::list<tree::TreeNode*>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, Item*,
-              snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, Item*);
     snakehead::shadow::root<0>(snk_roots_, count);
     Item* root = snakehead::init_rooted(snakehead::make<Item>(), "root", 0);
     snakehead::shadow::root<1>(snk_roots_, root);
@@ -369,12 +367,9 @@ tree::TreeNode* build(snakehead::Int count)
             snakehead::shadow::root<7>(snk_roots_, it);
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
             SNK_CHECK(95);
-            // L96: link(made[(i * 7) % len(made)], it)
-            snakehead::Int mod_1{};
-            snakehead::shadow::root<8>(snk_roots_, mod_1);
-            SNK_REQUIRE(snakehead::own::mod<1>(i_big_1 * 7, snakehead::len(made), mod_1), 96);
-            snakehead::shadow::root<8>(snk_roots_, mod_1);
-            snakehead::host_call_allocating(tree::link, made[mod_1], it);
+            snakehead::host_call_allocating(tree::link,
+                                            made.unchecked(snakehead::mod64(i_big_1.value() * 7, snakehead::len(made).value())),
+                                            it);
             snakehead::shadow::root<7>(snk_roots_, it);
             SNK_CHECK(96);
             made.append(it);
@@ -392,13 +387,9 @@ tree::TreeNode* build(snakehead::Int count)
                                                   snakehead::format("n", i), i);
                 snakehead::shadow::root<7>(snk_roots_, it);
                 SNK_CHECK(95);
-                // L96: link(made[(i * 7) % len(made)], it)
-                snakehead::Int mod_2{};
-                snakehead::shadow::root<9>(snk_roots_, mod_2);
-                SNK_REQUIRE(snakehead::own::mod<1>(snakehead::Int(i) * 7, snakehead::len(made), mod_2),
-                            96);
-                snakehead::shadow::root<9>(snk_roots_, mod_2);
-                snakehead::host_call_allocating(tree::link, made[mod_2], it);
+                snakehead::host_call_allocating(tree::link,
+                                                made.unchecked(snakehead::mod64(i * 7, snakehead::len(made).value())),
+                                                it);
                 snakehead::shadow::root<7>(snk_roots_, it);
                 SNK_CHECK(96);
                 made.append(it);

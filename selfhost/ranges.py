@@ -166,10 +166,12 @@ def not_negative(r: Range) -> bool:
 class Ranges:
     """The operations, for the program's int. Nothing is tracked beyond `wide` bits, the machine's widest integer: a
     bound outside goes missing as soon as it is computed, a lower one as -inf and an upper one as +inf whichever side it
-    leaves on."""
+    leaves on. `word`: the bits of the machine integer a value is computed in where it fits, whatever the int's size."""
 
-    def __init__(self, ints: Ints, wide: int = 128) -> None:
+    def __init__(self, ints: Ints, wide: int = 128, word: int = 64) -> None:
         self.ints = ints
+        self.word_lo = -(1 << word - 1)
+        self.word_hi = (1 << word - 1) - 1
         self.wide = wide
         self.lo = -(1 << wide - 1)
         self.hi = (1 << wide - 1) - 1
@@ -202,7 +204,9 @@ class Ranges:
         be any int: not even half of what the rule says holds."""
         if self.ints.big or r.within(self.ints.lo, self.ints.hi):
             return r
-        return no_range(f"it may leave {self.ints.bits} bits, where an int wraps (--no-bigint)" if r.full() else r.why)
+        return no_range(
+            f"it may leave {self.ints.bits} bits, where an int wraps (--int {self.ints.bits})" if r.full() else r.why
+        )
 
     def corners(self, f: Callable[[Bound, Bound], Bound], a: Range, b: Range) -> Range:
         xs = [f(a.lo, b.lo), f(a.lo, b.hi), f(a.hi, b.lo), f(a.hi, b.hi)]
@@ -343,11 +347,11 @@ class Ranges:
     def held(self, r: Range) -> str:
         if not r.full():
             return TAGGED
-        return WORD if r.within(self.ints.lo, self.ints.hi) else WIDE
+        return WORD if r.within(self.word_lo, self.word_hi) else WIDE
 
     def small(self, r: Range) -> bool:
         """Inside the tagged word's own ints: such a machine integer is encoded by a shift."""
-        return r.within(self.ints.lo // 2, self.ints.hi // 2)
+        return r.within(self.word_lo // 2, self.word_hi // 2)
 
     def selection(self, r: Range, held: list[str]) -> str:
         """A selection (min, max, a conditional expression, a read) gives one of its operands back: held as a machine

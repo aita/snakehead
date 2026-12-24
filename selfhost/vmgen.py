@@ -180,7 +180,10 @@ def shown_name(f: Func) -> str:
         return "<module>"
     if f.name == "lambda":
         return "<lambda>"
-    return f.name if f.traceback_name is None else f.traceback_name
+    if f.traceback_name is not None:
+        return f.traceback_name
+    # (a built-in as a value, stdlib/_dyn_builtins.py: max, where the module calls it max_)
+    return f.name.removesuffix("_") if f.module == "_dyn_builtins" and len(f.name) > 1 else f.name
 
 
 def compile_func(g: Gen, file: str, f: Func) -> None:

@@ -55,7 +55,7 @@ SNK_SMALL void V::init_(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_inplace.py", 63};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Any>(this, x);
 }
 

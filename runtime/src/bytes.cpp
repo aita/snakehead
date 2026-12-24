@@ -16,6 +16,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/builtins.hpp"
 #include "snakehead/bytes.hpp"
+#include "snakehead/threads.hpp"
 #include "snakehead/os.hpp"
 #include "snakehead/core/message.hpp"
 #include "snakehead/core/bytes.hpp"
@@ -59,14 +60,20 @@ void fault_lent(const ByteArrayObject*) { fault(FaultKind::BufferError, "Existin
 
 namespace {
 
-// A new bytes object: one allocation, the bytes and a NUL after the header.
-BytesObject* new_bytes_object(std::string_view raw)
+// A new bytes object of n zeros: one allocation, the bytes and a NUL after the header.
+BytesObject* new_zero_bytes(std::size_t n)
 {
-    void* p = allocate(sizeof(BytesObject) + raw.size() + 1);
+    void* p = allocate(sizeof(BytesObject) + n + 1);
     Object* typed = detail::typed_cell<BytesObject>(p);   // the cell is zeroed: the NUL is there
     detail::adopt(p, typed);
     auto* o = detail::construct_typed<BytesObject>(p);
-    o->size = raw.size();
+    o->size = n;
+    return o;
+}
+
+BytesObject* new_bytes_object(std::string_view raw)
+{
+    BytesObject* o = new_zero_bytes(raw.size());
     if (!raw.empty())
         std::memcpy(o->data(), raw.data(), raw.size());
     return o;
@@ -160,11 +167,11 @@ void fault_encode(const char* codec, std::string_view text, const std::vector<ch
 
 // -- error handlers -----------------------------------------------------------------
 
-// The handlers Snakehead applies: CPython's "strict", "ignore", "replace" and
-// "backslashreplace", and "surrogatepass", with which utf-8 takes a lone surrogate as its three
-// bytes (any other error is then the codec's own, as "strict" raises it). Any other name is looked
-// up only when the codec meets an error (CPython does the same), and is its LookupError then.
-enum class Handler : std::uint8_t { Strict, Ignore, Replace, BackslashReplace, SurrogatePass, Unknown };
+// The handlers Snakehead applies: CPython's "strict", "ignore", "replace", "backslashreplace",
+// "surrogateescape" (a byte that is not text is a surrogate, U+DC80 to U+DCFF, and back) and
+// "surrogatepass" (utf-8 takes surrogates as other characters). Any other name is looked up only when the codec meets an error (CPython
+// does the same), and is its LookupError then.
+enum class Handler : std::uint8_t { Strict, Ignore, Replace, BackslashReplace, SurrogateEscape, SurrogatePass, Unknown };
 
 Handler handler_named(std::string_view h)
 {
@@ -176,6 +183,8 @@ Handler handler_named(std::string_view h)
         return Handler::Replace;
     if (h == "backslashreplace")
         return Handler::BackslashReplace;
+    if (h == "surrogateescape")
+        return Handler::SurrogateEscape;
     if (h == "surrogatepass")
         return Handler::SurrogatePass;
     return Handler::Unknown;
@@ -212,6 +221,15 @@ void append_utf8(std::string& out, char32_t c)
         out.append(encoded, n);
 }
 
+// surrogateescape on the run points[i, end) an encoder could not take: the bytes of those at its
+// start that stand for one; gives where the first that does not is (end: none)
+std::size_t append_escaped_bytes(std::string& out, const std::vector<char32_t>& points, std::size_t i, std::size_t end)
+{
+    for (; i < end && points[i] >= 0xDC80 && points[i] <= 0xDCFF; ++i)
+        out += static_cast<char>(points[i] - 0xDC00);
+    return i;
+}
+
 // One byte or a narrow code point: ASCII (limit 128) or Latin-1 (256), with an error handler:
 // a run of code points the codec cannot take is the error range (as in CPython's message), and
 // "replace" writes one '?' per code point of it, "backslashreplace" its escapes
@@ -234,7 +252,6 @@ bytes encode_narrow_with(const str& s, char32_t limit, const char* codec, const 
         while (end < points.size() && points[end] >= limit)
             ++end;
         switch (handler) {
-        case Handler::SurrogatePass:
         case Handler::Strict: fault_encode(codec, t, points, i, end, why); return bytes();
         case Handler::Unknown: fault_handler(hname); return bytes();
         case Handler::Ignore: break;
@@ -242,6 +259,11 @@ bytes encode_narrow_with(const str& s, char32_t limit, const char* codec, const 
         case Handler::BackslashReplace:
             for (std::size_t k = i; k < end; ++k)
                 append_escape(out, points[k]);
+            break;
+        case Handler::SurrogateEscape: i = append_escaped_bytes(out, points, i, end); [[fallthrough]];
+        case Handler::SurrogatePass:
+            if (i < end)
+                return fault_encode(codec, t, points, i, end, why), bytes();
             break;
         }
         i = end;
@@ -261,7 +283,7 @@ bytes bytes::make_count(Int n)
     }
     if (!bytes_fit(static_cast<std::uint64_t>(n.repeat_count()), max_bytes_object, "byte string is too large")) [[unlikely]]
         return bytes();
-    return bytes(std::string(static_cast<std::size_t>(n.repeat_count()), '\0'));
+    return n.repeat_count() == 0 ? bytes() : bytes::of_object(new_zero_bytes(static_cast<std::size_t>(n.repeat_count())));
 }
 
 bytes bytes::make_ints(const list<Int>& given)
@@ -646,6 +668,10 @@ str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname
             for (std::size_t k = start; k < end; ++k)
                 append_byte_escape(out, static_cast<unsigned char>(s[k]));
             break;
+        case Handler::SurrogateEscape:
+            for (std::size_t k = start; k < end; ++k)
+                append_utf8(out, 0xDC00u + static_cast<unsigned char>(s[k]));
+            break;
         }
         from = end;
     }
@@ -666,12 +692,13 @@ str decode_ascii_with(std::string_view s, Handler handler, std::string_view hnam
             continue;
         }
         switch (handler) {
-        case Handler::SurrogatePass:
         case Handler::Strict: fault_decode("ascii", s, i, i + 1, "ordinal not in range(128)"); return str();
         case Handler::Unknown: fault_handler(hname); return str();
         case Handler::Ignore: break;
         case Handler::Replace: out += "\xEF\xBF\xBD"; break;
         case Handler::BackslashReplace: append_byte_escape(out, ch); break;
+        case Handler::SurrogateEscape: append_utf8(out, 0xDC00u + ch); break;
+        case Handler::SurrogatePass: fault_decode("ascii", s, i, i + 1, "ordinal not in range(128)"); return str();
         }
     }
     return str(out);
@@ -732,7 +759,6 @@ bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
         while (end < points.size() && is_surrogate(points[end]))
             ++end;
         switch (handler) {
-        case Handler::SurrogatePass:
         case Handler::Strict: fault_encode("utf-8", t, points, i, end, "surrogates not allowed"); return bytes();
         case Handler::Unknown: fault_handler(hname); return bytes();
         case Handler::Ignore: break;
@@ -740,6 +766,12 @@ bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
         case Handler::BackslashReplace:
             for (std::size_t k = i; k < end; ++k)
                 append_escape(out, points[k]);
+            break;
+        case Handler::SurrogatePass: break;   // (returned above)
+        case Handler::SurrogateEscape:
+            i = append_escaped_bytes(out, points, i, end);
+            if (i < end)
+                return fault_encode("utf-8", t, points, i, end, "surrogates not allowed"), bytes();
             break;
         }
         i = end;
@@ -893,13 +925,13 @@ std::int64_t detail::hash_binary(const bytes& b)
     return snk_hash_bytes(v.data(), v.size());
 }
 
-Int hash_bytes(const bytes& b) { return detail::hash_binary(b); }
+Int hash_bytes(const bytes& b) { return detail::hash_seen(detail::hash_binary(b)); }
 
 std::uint64_t hash_key(const bytes& b) { return static_cast<std::uint64_t>(detail::hash_binary(b)); }
 
 bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
 {
-    if (length > Int(INT64_MAX) || length < Int(INT64_MIN))
+    if (length > INT64_MAX || length < INT64_MIN)
         return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C ssize_t"), bytes();
     const bool little = byteorder == "little";
     if (!little && byteorder != "big")
@@ -920,13 +952,55 @@ bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
     std::string out(static_cast<std::size_t>(length.value()), negative ? '\xff' : '\0');
     const auto size = static_cast<std::int64_t>(out.size());
     for (std::int64_t at = 0; at * 8 < needed; at += 7) {
-        std::int64_t part = (rshift(n, Int(at * 8)) & Int((std::int64_t{1} << 56) - 1)).value();
+        std::int64_t part = (rshift(n, Int(at * 8)) & Int::wrapped((std::int64_t{1} << 56) - 1)).value();
         for (std::int64_t k = at; k < size && k < at + 7; ++k, part >>= 8)
             out[static_cast<std::size_t>(k)] = static_cast<char>(part & 0xff);
     }
     if (!little)
         std::reverse(out.begin(), out.end());
     return bytes(std::string_view(out));
+}
+
+// -- the standard output's bytes ---------------------------------------------------------
+
+Int write_output(Int which, const bytes& data)
+{
+    const shadow::Kept<bytes> kept(data);
+    const threading::Blocked waiting;   // (a pipe's reader may be slow: threads.hpp)
+    write_raw(which.value() == 2 ? stderr : stdout, data.view());
+    return -detail::take_output_error(static_cast<int>(which.value()));
+}
+Int flush_output(Int which)
+{
+    const threading::Blocked waiting;
+    flush_stream(which.value() == 2 ? stderr : stdout);
+    return -detail::take_output_error(static_cast<int>(which.value()));
+}
+
+Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
+{
+    const bool little = byteorder == "little";
+    if (!little && byteorder != "big")
+        return raise_kind(FaultKind::ValueError, "byteorder must be either 'little' or 'big'"), Int(0);
+    std::string raw(b.view());
+    if (little)
+        std::reverse(raw.begin(), raw.end());
+    Int v = 0;
+    for (std::size_t i = 0; i < raw.size();) {   // (six bytes at a time)
+        std::int64_t part = 0, unit = 1;
+        for (int k = 0; k < 6 && i < raw.size(); k++, i++) {
+            part = part * 256 + static_cast<unsigned char>(raw[i]);
+            unit *= 256;
+        }
+        v = v * Int(unit) + Int(part);
+    }
+    if (is_signed && !raw.empty() && static_cast<unsigned char>(raw[0]) >= 128) {
+        Int whole_range = 1;
+        for (std::size_t i = 0; i < raw.size(); i++)
+            whole_range = whole_range * Int(256);
+        v = v - whole_range;
+    }
+    return v;
 }
 
 }  // namespace snakehead

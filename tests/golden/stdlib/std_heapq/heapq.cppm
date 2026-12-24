@@ -192,7 +192,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
             first = _take_1;
             if (snakehead::len(first) == 1) {
                 h.append(snakehead::len(values));
-                values.append(first[0]);
+                values.append(first.unchecked(0));
                 orders.append(snakehead::small(order * direction));
                 sources.append(it);
             }
@@ -213,7 +213,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
             }
         }
         while (snakehead::len(h) > 1) {
-            s = h[0];
+            s = h.unchecked(0);
             // L216: yield values[s]
             snakehead::shadow::root<1>(snk_roots_, out = values[s]);
             state = 1;
@@ -231,7 +231,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
             }
             got = _take_2;
             if (snakehead::len(got) == 1) {
-                values.set(s, got[0]);
+                values.set(s, got.unchecked(0));
                 ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, reverse);
                 if (snakehead::raised()) {
                     state = -1;
@@ -246,7 +246,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
                 }
                 last = tmp_1;
                 if (snakehead::len(h) != 0) {
-                    h.set(0, last);
+                    h.set_unchecked(0, last);
                     ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, reverse);
                     if (snakehead::raised()) {
                         state = -1;
@@ -256,7 +256,7 @@ template <class T> bool merge<T>::snk_h_step(T& out)
             }
         }
         if (snakehead::len(h) != 0) {
-            s = h[0];
+            s = h.unchecked(0);
             // L228: yield values[s]
             snakehead::shadow::root<1>(snk_roots_, out = values[s]);
             state = 2;
@@ -360,8 +360,6 @@ template <class T> void heappush(snakehead::list<T> heap, T item)
 {
     SNK_LIB_FRAME(void);
     heap.append(item);
-    SNK_ROOTS(snakehead::ctx(), decltype(heap));
-    snakehead::shadow::root<0>(snk_roots_, heap);
     ::snk::heapq::_siftdown<T>(heap, 0, snakehead::small(snakehead::len(heap).value() - 1));
     SNK_CHECK(35);
 }
@@ -380,11 +378,10 @@ template <class T> T heappop(snakehead::list<T> heap)
     }
     T lastelt = heap.pop();
     snakehead::shadow::root<1>(snk_roots_, lastelt);
-    SNK_CHECK(42);
     if (snakehead::len(heap) != 0) {
-        T returnitem = heap[0];
+        T returnitem = heap.unchecked(0);
         snakehead::shadow::root<2>(snk_roots_, returnitem);
-        heap.set(0, lastelt);
+        heap.set_unchecked(0, lastelt);
         ::snk::heapq::_siftup<T>(heap, 0);
         SNK_CHECK(46);
         return returnitem;
@@ -413,9 +410,9 @@ template <class T> T heapreplace(snakehead::list<T> heap, T item)
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
                   63);
     }
-    T returnitem = heap[0];
+    T returnitem = heap.unchecked(0);
     snakehead::shadow::root<2>(snk_roots_, returnitem);
-    heap.set(0, item);
+    heap.set_unchecked(0, item);
     snakehead::shadow::unroot<1>(snk_roots_);
     ::snk::heapq::_siftup<T>(heap, 0);
     SNK_CHECK(66);
@@ -433,10 +430,10 @@ template <class T> T heappushpop(snakehead::list<T> heap, T item)
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(item), T);
     snakehead::shadow::root<0>(snk_roots_, heap);
     snakehead::shadow::root<1>(snk_roots_, item);
-    if (snakehead::len(heap) != 0 && heap[0] < item) {
+    if (snakehead::len(heap) != 0 && heap.unchecked(0) < item) {
         T returnitem = heap[0];
         snakehead::shadow::root<2>(snk_roots_, returnitem);
-        heap.set(0, item);
+        heap.set_unchecked(0, item);
         ::snk::heapq::_siftup<T>(heap, 0);
         SNK_CHECK(79);
         return returnitem;
@@ -634,7 +631,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
             snakehead::shadow::root<26>(snk_roots_, elem);
             if (elem < top) {
                 values.set(h[0], elem);
-                orders.set(h[0], order);
+                orders.set(h.unchecked(0), order);
                 ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, true);
                 SNK_CHECK(120);
                 snakehead::shadow::root<23>(snk_roots_, top = values[h[0]]);
@@ -811,7 +808,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
             snakehead::shadow::root<25>(snk_roots_, elem);
             if (top < elem) {
                 values.set(h[0], elem);
-                orders.set(h[0], snakehead::small(order));
+                orders.set(h.unchecked(0), snakehead::small(order));
                 ::snk::heapq::_merge_siftup<T>(h, 0, values, orders, false);
                 SNK_CHECK(155);
                 snakehead::shadow::root<23>(snk_roots_, top = values[h[0]]);
@@ -967,11 +964,11 @@ template <class T> void _siftdown(snakehead::list<T> heap, snakehead::Int startp
 {
     T newitem = heap[pos];
     while (pos > startpos) {
-        snakehead::Int parentpos = snakehead::rshift(pos - 1, snakehead::Int(1));
+        std::int64_t parentpos = snakehead::rshift64(pos.value() - 1, 1);
         T parent = heap[parentpos];
         if (newitem < parent) {
             heap.set(pos, parent);
-            pos = parentpos;
+            pos = snakehead::small(parentpos);
             continue;
         }
         break;
@@ -986,7 +983,7 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
     std::int64_t endpos = snakehead::len(heap).value();
     snakehead::Int startpos = pos;
     T newitem = heap[pos];
-    snakehead::Int childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
+    snakehead::Int childpos = snakehead::small(2 * pos.value() + 1);
     while (childpos < snakehead::small(endpos)) {
         snakehead::Int rightpos = childpos + 1;
         if (rightpos < snakehead::small(endpos) && !(heap[childpos] < heap[rightpos])) {
@@ -994,12 +991,9 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
         }
         heap.set(pos, heap[childpos]);
         pos = childpos;
-        childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
+        childpos = snakehead::small(2 * pos.value() + 1);
     }
     heap.set(pos, newitem);
-    SNK_ROOTS(snakehead::ctx(), decltype(pos), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, pos);
-    snakehead::shadow::root<1>(snk_roots_, childpos);
     ::snk::heapq::_siftdown<T>(heap, startpos, pos);
     SNK_CHECK(315);
 }
@@ -1025,7 +1019,7 @@ template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snake
     SNK_LIB_FRAME(void);
     snakehead::Int newitem = h[pos];
     while (pos > startpos) {
-        snakehead::Int parentpos = snakehead::rshift(pos - 1, snakehead::Int(1));
+        std::int64_t parentpos = snakehead::rshift64(pos.value() - 1, 1);
         snakehead::Int parent = h[parentpos];
         // L366: if _merge_before(values, orders, newitem, parent, reverse):
         //           h[pos] = parent
@@ -1036,7 +1030,7 @@ template <class T> void _merge_siftdown(snakehead::list<snakehead::Int> h, snake
         SNK_CHECK(366);
         if (_merge_before_1) {
             h.set(pos, parent);
-            pos = parentpos;
+            pos = snakehead::small(parentpos);
             continue;
         }
         break;
@@ -1053,7 +1047,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
     std::int64_t endpos = snakehead::len(h).value();
     snakehead::Int startpos = pos;
     snakehead::Int newitem = h[pos];
-    snakehead::Int childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
+    snakehead::Int childpos = snakehead::small(2 * pos.value() + 1);
     while (childpos < snakehead::small(endpos)) {
         snakehead::Int rightpos = childpos + 1;
         // L381: if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
@@ -1070,12 +1064,9 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
         }
         h.set(pos, h[childpos]);
         pos = childpos;
-        childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
+        childpos = snakehead::small(2 * pos.value() + 1);
     }
     h.set(pos, newitem);
-    SNK_ROOTS(snakehead::ctx(), decltype(pos), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, pos);
-    snakehead::shadow::root<1>(snk_roots_, childpos);
     ::snk::heapq::_merge_siftdown<T>(h, startpos, pos, values, orders, reverse);
     SNK_CHECK(387);
 }

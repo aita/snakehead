@@ -18,7 +18,7 @@ snakehead::Any rd_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"rd", "dynamic_free_unbound.py", 3};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L4: return e
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "free",
                                                 {e->value, snakehead::box(snakehead::str("e"))});
@@ -35,7 +35,7 @@ snakehead::Any lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_free_unbound.py", 17};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L17: e)())
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "free",
                                                 {e->value, snakehead::box(snakehead::str("e"))});
@@ -283,7 +283,7 @@ snakehead::Any rd_closure_3::operator()()
 {
     static constexpr snakehead::Function fn_{"rd", "dynamic_free_unbound.py", 51};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L52: return e
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "free",
                                                 {e->value, snakehead::box(snakehead::str("e"))});

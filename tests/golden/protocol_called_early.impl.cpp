@@ -87,7 +87,7 @@ void Bag::init_(snakehead::list<snakehead::Int> items)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_called_early.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
 }
 
@@ -96,7 +96,7 @@ snakehead::Int Bag::size()
 {
     static constexpr snakehead::Function fn_{"size", "protocol_called_early.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(items);
 }
 
@@ -117,7 +117,7 @@ snakehead::str Bag::name()
 {
     static constexpr snakehead::Function fn_{"name", "protocol_called_early.py", 17};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "bag";
 }
 

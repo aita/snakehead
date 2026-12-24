@@ -31,7 +31,7 @@ SNK_SMALL void Base::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_reads.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0, &Base::fields_order_,
                          0) = snakehead::stored<snakehead::Int>(this, n);
     snakehead::set_field(this, &Base::label, &Base::fields_set_, 1, &Base::fields_order_,

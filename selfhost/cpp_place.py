@@ -1,9 +1,7 @@
 # SPDX-License-Identifier: MIT
-"""Where the lowering will declare each local of a body, which are plain machine integers, what a generator closes and
-the order of a module's definitions (compiler/lib/semantic/cpp_shape.ml, where the rules are explained).
-
-Not ported: what compares C++ names (generator_member_clash, unique_generator_locals, cpp_name_clash, private_in,
-constant_by_value), which comes with names.ml and its table of C's macros."""
+"""Where the lowering will declare each local of a body, which are plain machine integers, what a generator closes, the
+order of a module's definitions, and which C++ names meet (compiler/lib/semantic/cpp_shape.ml, where the rules are
+explained)."""
 
 from __future__ import annotations
 
@@ -23,6 +21,7 @@ from hir import (
     Cls,
     CMethod,
     Comp,
+    Const,
     Enum,
     Expr,
     ForIter,
@@ -32,7 +31,9 @@ from hir import (
     Leaf,
     Local,
     Meth,
+    Module,
     Param,
+    Program,
     Raise,
     Return,
     Stmt,
@@ -64,8 +65,11 @@ from hir import (
     stmt_exprs,
     sub_blocks,
 )
+from names import cpp, escape, join
+from pyast import Loc
 from range_walk import Analysis
 from ranges import WORD, Range, Ranges
+from type_names import ty_key
 
 # the locals whose value a block's if chain sets in its branches
 REFLECT_VALUES = ["$rmeth_value_", "$ftype_value_", "$tcall_value_"]
@@ -276,7 +280,7 @@ class Place:
 
     def is_word(self, x: Expr) -> bool:
         r = self.range_of(x)
-        return r is not None and r.within(self.ranges.ints.lo, self.ranges.ints.hi)
+        return r is not None and r.within(self.ranges.word_lo, self.ranges.word_hi)
 
     def own_loop(self, i: int, t: Step) -> bool:
         match self.stmts[t.id].s:
@@ -302,8 +306,8 @@ class Place:
         first = self.range_of(start)
         last = self.range_of(stop)
         far = abs(step) * LONG_LOOP
-        lo = self.ranges.ints.lo - 1
-        hi = self.ranges.ints.hi + 1
+        lo = self.ranges.word_lo - 1
+        hi = self.ranges.word_hi + 1
         if step > 0:
             if last is not None and last.hi.inf == 0 and last.hi.n <= hi:
                 return True
@@ -596,3 +600,74 @@ class ClassOrder:
             if self.cycle is not None:
                 return
         self.order.append(c)
+
+
+# -- names ------------------------------------------------------------------------------------
+
+GENERATOR_MEMBERS = ("next", "state", "sent", "returned", "type")
+
+
+def func_cpp(f: Func) -> str:
+    """A function's C++ name (Context.func_cname)."""
+    if f.cpp_name is not None:
+        return f.cpp_name
+    # (a generator is a struct of its name, which would hide these members of its base in it)
+    return escape(f.name) if f.generator and f.name in ("sent", "returned", "close_dropped") else cpp(f.name)
+
+
+def member_clash(f: Func) -> Var | None:
+    """The first local of a generator with the C++ name of a member of its struct, or of the struct: by their ids, then the
+    parameters."""
+    params = [q.var for q in f.params]
+    given = {v.id: True for v in params}
+    found = [v for v in collect_vars(f.body) if v.id not in given]
+    own = func_cpp(f)
+    for v in sorted(found, key=lambda v: v.id) + params:
+        if v.cpp_name == own or v.cpp_name in GENERATOR_MEMBERS:
+            return v
+    return None
+
+
+def unique_generator_locals(p: Program, f: Func) -> None:
+    """Gives a generator's variables of one C++ name and different names or types, which are fields of its struct, C++
+    names of their own."""
+    if not f.generator:
+        return
+    variables = [q.var for q in f.params] + sorted(collect_vars(f.body), key=lambda v: v.id)
+    used = {v.cpp_name: True for v in variables}
+    used[func_cpp(f)] = True
+    seen: dict[str, tuple[str, str, bool, bool]] = {}
+    for v in variables:
+        key = (v.name, ty_key(p, v.ty), v.raw, v.boxed)
+        first = seen.get(v.cpp_name)
+        if first is None:
+            seen[v.cpp_name] = key
+        elif first != key:
+            i = 1
+            while join(v.cpp_name, str(i)) in used:
+                i += 1
+            v.cpp_name = join(v.cpp_name, str(i))
+            used[v.cpp_name] = True
+            seen[v.cpp_name] = key
+
+
+def name_clash(m: Module, classes: list[Cls]) -> tuple[str, Loc] | None:
+    """Two of a module's definitions with one C++ name: the name, and the place of the later one in the order of the C++."""
+    defined: list[tuple[str, Loc]] = [(cpp(e.name), start(e.loc)) for e in m.enums]
+    for item in m.items:
+        if isinstance(item, Const):
+            defined.append((cpp(item.name), Loc(item.value.line, item.value.col, item.value.line, item.value.col)))
+    defined += [(cpp(c.name), start(c.loc)) for c in classes]
+    order = GeneratorOrder([g for g in m.funcs if g.generator]).order
+    for f in order + [g for g in m.funcs if not g.generator]:
+        defined.append((func_cpp(f), Loc(f.line, f.col, f.line, f.col)))
+    seen: dict[str, bool] = {}
+    for name, loc in defined:
+        if name in seen:
+            return (name, loc)
+        seen[name] = True
+    return None
+
+
+def start(at: tuple[int, int]) -> Loc:
+    return Loc(at[0], at[1], at[0], at[1])

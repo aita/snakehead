@@ -80,31 +80,28 @@ std::tuple<snakehead::str, snakehead::str, snakehead::Int> Template::_match(snak
     }
     snakehead::str c = t[i];
     if (c == "$") {
-        return {"escaped", "", i + 1};
+        return {"escaped", "", i.value() + 1};
     }
-    snakehead::Int k;
-    SNK_ROOTS(snakehead::ctx(), decltype(i), snakehead::str, snakehead::str, snakehead::Int,
-              snakehead::Int);
+    std::int64_t k;
+    SNK_ROOTS(snakehead::ctx(), decltype(i), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, i);
     snakehead::shadow::root<1>(snk_roots_, t);
     snakehead::shadow::root<2>(snk_roots_, c);
-    snakehead::shadow::root<3>(snk_roots_, k);
     if (::snk::string::_is_id_start(c)) {
-        snakehead::shadow::root<3>(snk_roots_, k = i + 1);
-        while (k < snakehead::small(n) && ::snk::string::_is_id_cont(t[k])) {
-            snakehead::shadow::root<3>(snk_roots_, k += 1);
+        k = i.value() + 1;
+        while (k < n && ::snk::string::_is_id_cont(t[k])) {
+            k += 1;
         }
         return {"named", t.slice(i, k), k};
     }
     if (c == "{") {
-        snakehead::shadow::root<3>(snk_roots_, k = i + 1);
-        if (k < snakehead::small(n) && ::snk::string::_is_id_start(t[k])) {
-            snakehead::Int m = k + 1;
-            snakehead::shadow::root<4>(snk_roots_, m);
-            while (m < snakehead::small(n) && ::snk::string::_is_id_cont(t[m])) {
-                snakehead::shadow::root<4>(snk_roots_, m += 1);
+        k = i.value() + 1;
+        if (k < n && ::snk::string::_is_id_start(t[k])) {
+            std::int64_t m = k + 1;
+            while (m < n && ::snk::string::_is_id_cont(t[m])) {
+                m += 1;
             }
-            if (m < snakehead::small(n) && t.code_at(m) == U'}') {
+            if (m < n && t.code_at(m) == U'}') {
                 return {"braced", t.slice(k, m), m + 1};
             }
         }
@@ -140,7 +137,7 @@ snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::
         out_.append(template_.slice(i, j));
         snakehead::shadow::root<2>(snk_roots_, i);
         snakehead::shadow::root<3>(snk_roots_, j);
-        auto snk_held_1 = _match(j + 1);
+        auto snk_held_1 = _match(snakehead::small(j.value() + 1));
         snakehead::shadow::root<4>(snk_roots_, snk_held_1);
         auto& [kind, name, k] = snk_held_1;
         SNK_CHECK(128);
@@ -150,7 +147,7 @@ snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::
             if (safe) {
                 out_.append("$");
             } else {
-                _invalid(j + 1);
+                _invalid(snakehead::small(j.value() + 1));
                 SNK_CHECK(135);
             }
         } else if (mapping.contains(name)) {
@@ -228,7 +225,7 @@ bool Template::is_valid()
         if (j < 0) {
             return true;
         }
-        auto snk_held_2 = _match(j + 1);
+        auto snk_held_2 = _match(snakehead::small(j.value() + 1));
         snakehead::shadow::root<2>(snk_roots_, snk_held_2);
         auto& [kind, _name, k] = snk_held_2;
         SNK_CHECK(166);
@@ -259,7 +256,7 @@ snakehead::list<snakehead::str> Template::get_identifiers()
         if (j < 0) {
             break;
         }
-        auto snk_held_3 = _match(j + 1);
+        auto snk_held_3 = _match(snakehead::small(j.value() + 1));
         snakehead::shadow::root<3>(snk_roots_, snk_held_3);
         auto& [kind, name, k] = snk_held_3;
         SNK_CHECK(181);

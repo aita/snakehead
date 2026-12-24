@@ -19,7 +19,7 @@ In none of them may
 - a class leave a field unset that the compiler reads without a test;
 - an integer be given back early, or a str grow in place, while something else holds it;
 - an int local or expression have a value outside the range the compiler gives it, with big integers
-  and with --no-bigint, where an int wraps;
+  and with --int 64 and --int 32, where an int wraps;
 - the verified interpreter print what CPython does not, or end otherwise. A tests/expect program where
   Snakehead stops and CPython does not (SPEC.md 4.3's rows, 8.1's machine-dependent limits) is held
   to its `# expect:` line instead, as tests/expect_test.py holds the compiled program: the
@@ -77,7 +77,7 @@ PINNED = {"accepted": "functions accepted", "opaque": "of them with opaque parts
           "noalloc": "allocating nothing verified", "noalloc_given": "allocating nothing given the compiler's", "noalloc_not": "allocating nothing not verified",
           "classes": "classes whose fields are set before they are read", "owners": "functions giving integers back early",
           "once": "generic functions checked once", "per_instance": "generic functions checked per instance",
-          "ranged": "functions with their int ranges verified", "ranged_not": "functions with an assignment expression, their int ranges not checked", "range_exprs": "int expressions with a range", "ranged_wrapping": "functions with their int ranges verified, --no-bigint",
+          "ranged": "functions with their int ranges verified", "ranged_not": "functions with an assignment expression, their int ranges not checked", "range_exprs": "int expressions with a range", "ranged_64": "functions with their int ranges verified, --int 64", "ranged_32": "functions with their int ranges verified, --int 32",
           "runs": "programs run by the interpreter", "by_expect": "of them held to their expect line",
           "same": "functions inferred the same", "holes": "of them with something to infer", "left": "definitions left to the compiler's inference",
           "cases": "programs of tests/cases", "cases_whole": "of them with every function in the slice and every claim verified",
@@ -113,6 +113,10 @@ def compared(was: str, now: str) -> tuple[str, str]:
     return "", "; ".join(weaker + (["no longer run by the interpreter"] if was.endswith("run") and not now.endswith("run") else []))
 
 
+# Programs whose claims (@noraise, @noalloc) hold only by relations between values, which the checks are run
+# without (docs/design/relations.md, section 8): the compiler rejects them too with --no-relations
+BY_RELATIONS = {"relations_claims.py"}
+
 # Where the verified interpreter does not do what CPython does, and why. One that agrees again fails
 # the test, as one that is not here does.
 INTERP_GAPS = {
@@ -129,19 +133,19 @@ INTERP_GAPS = {
     "tests/cases/bytearray_repr_quotes.py": "a bytearray's repr escapes a quote",
     "tests/cases/eq_changes_container.py": "an __eq__ that changes the list or dict being searched",
     "tests/cases/text_changes_container.py": "a __repr__ that changes the list or dict being shown",
-    "tests/cases/float_percent_inf.py": "the % format of a float whose hundredfold is past the range is no inf",
     "tests/cases/format_fraction_separators.py": "a separator in the digits of a fraction (3.14)",
     "tests/cases/format_spec_checks.py": "the text of a format specifier's error",
     "tests/cases/format_spec_runtime.py": "the text of a format specifier's error, and a separator in the digits of a fraction (3.14)",
     "tests/cases/str_padding_huge.py": "a width past 64 bits",
     "tests/cases/slice_big.py": "the text of the error of an index past 64 bits",
-    "tests/cases/int_float_overflow.py": "float(n) of an n past a float's range is inf, not an OverflowError",
+    "tests/cases/lines_of_operations.py": "a traceback's line of an operation on a later line of its statement is the statement's",
+    "tests/cases/opt_lines.py": "a traceback's line of an operation on a later line of its statement is the statement's",
     "tests/cases/int_text_pieces.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/int_text_limit.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/int_text_order.py": "the text of an int past 4300 digits is no error in print(), a % or a format specifier, or inside a container",
     "tests/cases/map_stop_iteration.py": "a StopIteration of map()'s function does not end the loop",
     "tests/cases/map_function_stops.py": "a StopIteration of map()'s function does not end the loop",
-    "tests/cases/int_big_conversions.py": "float(n) of an n past a float's range, and the text of an int past 4300 digits, are no error",
+    "tests/cases/int_big_conversions.py": "the text of the error of an index past 64 bits, and a round() to such a number of places",
 }
 
 # The functions the verified inference finds no type for, and what it does not know.
@@ -150,6 +154,9 @@ UNTYPED = {
     ("tests/cases/union_classes.py", "main"): "x, k, fs, err, t",
     ("tests/cases/union_containers_narrowed.py", "main"): "shared, a dict of a type a parameter gives, and print's parts",
     ("tests/cases/std_json.py", "main"): "no local",
+    ("tests/cases/bool_values.py", "main"): "the parts of an `or` and an `and` whose value is kept",
+    ("tests/cases/declared_types_kept.py", "Grid.reset"): "no local",
+    ("tests/cases/std_re_threads.py", "main"): "a comprehension's list",
     ("tests/cases/dict_reversed.py", "$init"): "the iterators of reversed(d)",
     ("tests/cases/std_pprint.py", "main"): "a comprehension's list",
     ("tests/cases/declared_types_kept.py", "Grid.reset"): "a comprehension's list of empty ones, by the field it goes to",
@@ -166,6 +173,9 @@ UNTYPED = {
     ("tests/cases/threads_recursion_limit.py", "main"): "a comprehension's list",
     ("tests/cases/list_starred.py", "main"): "the parts of a display with stars",
     ("tests/cases/next_genexp_order.py", "defaults"): "the part of a next() of a generator expression",
+    ("tests/cases/none_in_displays.py", "main"): "rows, shapes: None among the items of a display's tuples",
+    ("tests/cases/comprehension_none.py", "make"): "a comprehension's list of None, by the type it goes to",
+    ("tests/cases/comprehension_none.py", "main"): "a comprehension's list of None, by the type it goes to",
     ("tests/cases/union_fields.py", "deep"): "a local of the compiler's own for a union's part",
 }
 
@@ -177,7 +187,9 @@ UNTYPED = {
 # a lambda given where dynamic code takes any, whose result the compiler has as Any.
 DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_exit.py", "Keep.__exit__"), ("dynamic_list_of_tuples.py", "tup"),
             ("dynamic_list_of_tuples.py", "dl"), ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
+            ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
+            ("dynamic_bytes_errors.py", "lambda (value)"), ("star_args_derived.py", "main"),
             ("dynamic_equal_raises.py", "lambda (value)"), ("dynamic_genexp_stop.py", "lambda (value)")}
 
 
@@ -354,24 +366,26 @@ def mutations(exe: Path, update: bool) -> int:
 
 def controls(exe: Path, update: bool) -> int:
     """The checks refuse what is wrong: every range of the compiler's narrower by one at one end, with
-    big integers and without (but where its own is wider than the rules', as many as WIDER says); a
+    big integers and with ints of 64 and of 32 bits (but where its own is wider than the rules', as many as WIDER says); a
     raise set that leaves out a class the function itself raises, beside an opaque part; parameters
     said to be lent that a function keeps."""
     failed = 0
     programs = sorted((ROOT / "tests" / "formal").glob("*.py")) + sorted((ROOT / "tests" / "ranges").glob("*.py"))
-    for mode in ([], ["--no-bigint"]):
+    for mode in ([], ["--int", "64"], ["--int", "32"]):
         total: Counter[str] = Counter()
         for f in programs:
             r = formal(exe, "narrow", f, None, *mode)
+            if mode and r.returncode == 1 and "integer literal beyond" in r.stderr:   # (no program of ints of that size)
+                continue
             m = re.search(r"^ranges narrower by one: (\d+) of (\d+) ends of locals refused, (\d+) of (\d+) ends of expressions$", r.stdout, re.M)
             if died(r) or not m:
-                print(f"FAIL {f.name}: narrow{' --no-bigint' if mode else ''}\n{r.stdout}{r.stderr}")
+                print(f"FAIL {f.name}: narrow {' '.join(mode)}\n{r.stdout}{r.stderr}")
                 failed += 1
                 continue
             a, b, c, d = map(int, m.groups())
             total.update(locals=b, expressions=d)
             if b - a > WIDER.get((f.name, bool(mode)), 0) or c != d:
-                print(f"FAIL {f.name}{' --no-bigint' if mode else ''}: a range narrower by one passes: {m.group(0)}")
+                print(f"FAIL {f.name} {' '.join(mode)}: a range narrower by one passes: {m.group(0)}")
                 failed += 1
         if total["locals"] < 130 or total["expressions"] < 1500:
             print(f"FAIL ranges narrower by one: only {dict(total)} tried")
@@ -438,7 +452,7 @@ def rewritten(snakehead: Path, exe: Path, python: str, f: Path, plain: subproces
 WIDER = {("examples.py", False): 1}
 
 
-def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool, opt: bool) -> tuple[Counter[str], Counter[str], str, list[str]]:
+def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) -> tuple[Counter[str], Counter[str], str, list[str]]:
     """The gate on one program ([new]: not in FIGURES): its counts ("failed" among them), why its functions are
     outside the slice, what to print, and the functions FIGURES names."""
 
@@ -502,19 +516,20 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool, 
         n["failed"] += 1
         return n, why, f"FAIL {f.relative_to(ROOT)} (exit {r.returncode})\n{r.stderr}{r.stdout}", names
     if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
-        c = subprocess.run([str(snakehead), "check", "--no-ast-compare", str(f)], capture_output=True, text=True)
+        c = subprocess.run([str(snakehead), "check", "--no-ast-compare", *(["--no-relations"] if f.name in BY_RELATIONS else []), str(f)], capture_output=True, text=True)
         if c.returncode != 1 or ": error: " not in c.stderr:
             n["failed"] += 1
             return n, why, f"FAIL {f.relative_to(ROOT)}: snakehead-formal stops on what the compiler takes\n{r.stderr}{r.stdout}", names
         n["not_programs"] += 1
         return n, why, out, names
-    # the ranges once more, of ints that wrap (a literal past 64 bits is an error there)
-    w = formal(exe, "check", f, None, "--no-bigint")
-    if m := re.search(r"^int ranges: (\d+) functions? verified", w.stdout, re.M):
-        n["ranged_wrapping"] = int(m.group(1))
-    if died(w) or "AN INT " in w.stdout:
-        out += f"FAIL {f.relative_to(ROOT)}: a range with --no-bigint\n{w.stderr}{w.stdout}"
-        n["failed"] += 1
+    # the ranges once more, of ints that wrap (a literal past their bits is an error there)
+    for bits in "64", "32":
+        w = formal(exe, "check", f, None, "--int", bits)
+        if m := re.search(r"^int ranges: (\d+) functions? verified", w.stdout, re.M):
+            n["ranged_" + bits] = int(m.group(1))
+        if died(w) or "AN INT " in w.stdout or (w.returncode != 0 and ": error: " not in w.stderr):
+            out += f"FAIL {f.relative_to(ROOT)}: a range with --int {bits}\n{w.stderr}{w.stdout}"
+            n["failed"] += 1
     i = infer_check(exe, f)
     display = {(f.name, u) for u in re.findall(r"^(.*?): DIFFERENT: ", i.stdout, re.M)}
     if died(i):
@@ -532,16 +547,14 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool, 
     n["same"], n["holes"], n["whole"] = inferred_counts(i)
     # not run: the demos, which are long, and the range rules' ints that wrap, which are not CPython's
     if f.parent in (ROOT / "tests" / "corpus", ROOT / "tests" / "ranges" / "no_bigint"):
-        if opt:
-            c, said = rewritten(snakehead, exe, python, f, None)
-            n += c
-            out += said
-        return n, why, out, names
-    i = interp(exe, f)
-    if opt:
-        c, said = rewritten(snakehead, exe, python, f, None if i.returncode == 2 or "out of time" in i.stderr else i)
+        c, said = rewritten(snakehead, exe, python, f, None)
         n += c
         out += said
+        return n, why, out, names
+    i = interp(exe, f)
+    c, said = rewritten(snakehead, exe, python, f, None if i.returncode == 2 or "out of time" in i.stderr else i)
+    n += c
+    out += said
     if "out of time" in i.stderr:   # (its 60 s, which a busy machine may take)
         n["runs"] += 1
         n["slow"] += 1
@@ -573,7 +586,9 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
             # a field only a function outside the slice fills: any element type fits what is left
             ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__"),
-            ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__")}
+            ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__"),
+            # a field given itself `or` a list later, whose first operand the verified inference takes for one that may be None
+            ("or_and_values.py", "C.__init__")}
 
 
 def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:
@@ -679,10 +694,8 @@ def main() -> int:
         lines: list[str] = []
         known = {} if args.update else listed()
         new: list[str] = []
-        # (a compiler without lib/opt has no rewrites to check)
-        opt = "this compiler has no rewrites" not in formal(args.formal, "check", ROOT / "tests" / "formal" / "lists.py", None, "--opt").stderr
         with ThreadPoolExecutor(args.jobs) as pool:
-            for f, (c, why, out, names) in zip(corpus, pool.map(lambda f: corpus_program(args.snakehead, args.formal, args.python, f, not args.update and f.relative_to(ROOT).as_posix() not in known, opt), corpus)):
+            for f, (c, why, out, names) in zip(corpus, pool.map(lambda f: corpus_program(args.snakehead, args.formal, args.python, f, not args.update and f.relative_to(ROOT).as_posix() not in known), corpus)):
                 n += c
                 reasons += why
                 print(out, end="")
@@ -714,14 +727,14 @@ def main() -> int:
               f"{n['noalloc']} functions verified to allocate nothing (and {n['noalloc_given']} given the compiler's, {n['noalloc_not']} not), {n['classes']} classes with no field read before it is set but those the compiler tests, "
               f"{n['owners']} functions that give integers back early or grow strs in place verified, "
               f"{n['once']} generic functions checked once for every type ({n['per_instance']} per instance), "
-              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_wrapping']} functions with --no-bigint), {n['runs']} programs run by the verified interpreter "
+              f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_64']} functions with --int 64, {n['ranged_32']} with --int 32), {n['runs']} programs run by the verified interpreter "
               f"({n['by_expect']} of them held to their `# expect:` line, {n['slow']} out of time), {n['same']} functions typed the same by the verified "
               f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")
         if n["rewritten_not_run"] > REWRITTEN_NOT_RUN:
             print(f"FAIL {n['rewritten_not_run']} programs are no longer run by the verified interpreter once rewritten, {REWRITTEN_NOT_RUN} are expected (REWRITTEN_NOT_RUN)")
             failed += 1
         print(f"rewritten (lib/opt): {n['rewritten']} programs checked again; {n['rewritten_runs']} run by the verified interpreter and held to their run "
-              f"without the rewrites, {n['rewritten_not_run']} no longer run by it ({REWRITTEN_NOT_RUN} expected)" if opt else "rewritten: no lib/opt in this compiler")
+              f"without the rewrites, {n['rewritten_not_run']} no longer run by it ({REWRITTEN_NOT_RUN} expected)")
         print(f"tests/cases: {n['cases']} programs, {n['cases_whole']} with every function in the slice and every claim verified, "
               f"{n['cases_alone']} of them with none given the compiler's word for an opaque part, {n['cases_plain']} with no opaque part")
         if args.reasons:

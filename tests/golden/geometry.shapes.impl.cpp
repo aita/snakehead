@@ -22,7 +22,7 @@ SNK_SMALL void Shape::init_(snakehead::str name, const ::snk::geometry::vec::Vec
 {
     static constexpr snakehead::Function fn_{"__init__", "geometry/shapes.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->at = at;
 }
@@ -32,7 +32,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "geometry/shapes.py", 10};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -85,7 +85,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "geometry/shapes.py", 22};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return side * side;
 }
 

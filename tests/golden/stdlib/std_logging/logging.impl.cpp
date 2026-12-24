@@ -40,7 +40,7 @@ void LogRecord::init_(snakehead::str name, snakehead::Int level, snakehead::Any 
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(name), decltype(level), decltype(msg),
               decltype(args), decltype(exc_text), snakehead::Any, snakehead::Any, snakehead::Int,
-              snakehead::Any, ::snk::datetime::datetime*, snakehead::Any);
+              snakehead::Any, snakehead::Any, ::snk::datetime::datetime*, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, name);
     snakehead::shadow::root<2>(snk_roots_, level);
@@ -71,19 +71,25 @@ void LogRecord::init_(snakehead::str name, snakehead::Int level, snakehead::Any 
     if (and_1) {
         snakehead::Any tmp_2 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
                                                     {args, snakehead::box(snakehead::Int(0))});
+        snakehead::shadow::root<9>(snk_roots_, tmp_2);
         SNK_CHECK(80);
-        and_1 = snakehead::any_is_dict(tmp_2);
-    }
-    if (and_1) {
-        snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
-                                                    {args, snakehead::box(snakehead::Int(0))});
-        snakehead::shadow::root<9>(snk_roots_, tmp_3);
-        SNK_CHECK(80);
-        bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                                  {tmp_3}));
+        bool tmp_3 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(49),
+                                                                  "isinstance_builtin",
+                                                                  {tmp_2, snakehead::box(snakehead::str("dict"))}));
         snakehead::shadow::unroot<9>(snk_roots_);
         SNK_CHECK(80);
-        and_1 = tmp_4;
+        and_1 = tmp_3;
+    }
+    if (and_1) {
+        snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(38), "",
+                                                    {args, snakehead::box(snakehead::Int(0))});
+        snakehead::shadow::root<10>(snk_roots_, tmp_4);
+        SNK_CHECK(80);
+        bool tmp_5 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
+                                                                  {tmp_4}));
+        snakehead::shadow::unroot<10>(snk_roots_);
+        SNK_CHECK(80);
+        and_1 = tmp_5;
     }
     if (and_1) {
         snakehead::shadow::root<4>(snk_roots_,
@@ -93,27 +99,27 @@ void LogRecord::init_(snakehead::str name, snakehead::Int level, snakehead::Any 
     this->args = snakehead::stored<snakehead::Any>(this, args);
     // L83: now = datetime.datetime.now()
     ::snk::datetime::datetime* now_1 = snakehead::class_object<::snk::datetime::datetime>()->now(nullptr);
-    snakehead::shadow::root<10>(snk_roots_, now_1);
+    snakehead::shadow::root<11>(snk_roots_, now_1);
     SNK_CHECK(83);
     snakehead::shadow::root<6>(snk_roots_, now = snakehead::box(now_1));
-    snakehead::shadow::root<10>(snk_roots_, now_1);
+    snakehead::shadow::root<11>(snk_roots_, now_1);
     created = snakehead::stored<snakehead::Any>(this, now);
     // L85: self.msecs = now.microsecond // 1000
-    snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(34), "microsecond", {now});
-    snakehead::shadow::root<11>(snk_roots_, tmp_5);
+    snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(34), "microsecond", {now});
+    snakehead::shadow::root<12>(snk_roots_, tmp_6);
     SNK_CHECK(85);
-    snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(5), "",
-                                                {tmp_5, snakehead::box(snakehead::Int(1000))});
+    snakehead::Any tmp_7 = snakehead::dyn::eval(snakehead::dyn::Op(5), "",
+                                                {tmp_6, snakehead::box(snakehead::Int(1000))});
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(85);
-    msecs = snakehead::stored<snakehead::Any>(this, tmp_6);
+    msecs = snakehead::stored<snakehead::Any>(this, tmp_7);
     this->exc_text = snakehead::stored<snakehead::Any>(this, snakehead::box(exc_text));
     snakehead::shadow::root<5>(snk_roots_, exc_text);
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -485,6 +491,7 @@ snakehead::str Formatter::format(snakehead::Any record)
         std::variant<snakehead::str, std::monostate> tmp_7 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_6,
                                                                                                                                     "str | None");
         snakehead::shadow::root<14>(snk_roots_, tmp_7);
+        snakehead::shadow::root<13>(snk_roots_, tmp_6);
         SNK_CHECK(130);
         snakehead::str formatTime_1 = formatTime(record, tmp_7);
         snakehead::shadow::root<15>(snk_roots_, formatTime_1);
@@ -679,7 +686,7 @@ void StreamHandler::init_(snakehead::Any stream)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(stream));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, stream);
-    Handler::init_(::snk::logging::snk_h_default_Handler_ZuZuinit_ZuZulevel);
+    Handler::init_(::snk::logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level);
     SNK_CHECK(176);
     this->stream = snakehead::stored<snakehead::Any>(this, stream);
 }
@@ -1660,6 +1667,7 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
         // L336: return _loggers[name]
         Logger* tmp_4 = snakehead::dyn::to_object<Logger>(::snk::logging::_loggers[*std::get_if<0>(&name)],
                                                           false);
+        snakehead::shadow::root<0>(snk_roots_, name);
         SNK_CHECK(336);
         return tmp_4;
     } else {
@@ -1667,7 +1675,7 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
     }
     // L337: logger = Logger(name)
     Logger* logger_1 = snakehead::init_rooted(snakehead::make<Logger>(), *std::get_if<0>(&name),
-                                              ::snk::logging::snk_h_default_Logger_ZuZuinit_ZuZulevel);
+                                              ::snk::logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level);
     snakehead::shadow::root<9>(snk_roots_, logger_1);
     snakehead::shadow::root<0>(snk_roots_, name);
     SNK_CHECK(337);
@@ -1726,9 +1734,9 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
     snakehead::shadow::root<4>(snk_roots_, prefix = snakehead::box(*std::get_if<0>(&name) + "."));
     snakehead::shadow::root<0>(snk_roots_, name);
     {
-        auto&& snk_held_34 = ::snk::logging::_loggers;
-        snakehead::shadow::root<12>(snk_roots_, snk_held_34);
-        for (snakehead::str _dyn_other_349_4 : snk_held_34) {
+        auto&& snk_held_36 = ::snk::logging::_loggers;
+        snakehead::shadow::root<12>(snk_roots_, snk_held_36);
+        for (snakehead::str _dyn_other_349_4 : snk_held_36) {
             snakehead::shadow::root<13>(snk_roots_, _dyn_other_349_4);
             snakehead::shadow::root<5>(snk_roots_, other = snakehead::box(_dyn_other_349_4));
             snakehead::shadow::root<13>(snk_roots_, _dyn_other_349_4);
@@ -1795,8 +1803,16 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
             snakehead::shadow::unroot<15>(snk_roots_);
         }
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     // L353: return logger
     Logger* tmp_18 = snakehead::dyn::to_object<Logger>(logger, false);
+    snakehead::shadow::root<1>(snk_roots_, logger);
     SNK_CHECK(353);
     return tmp_18;
 }
@@ -1987,6 +2003,7 @@ void basicConfig(snakehead::dict<snakehead::str, snakehead::Any> kwargs)
     std::variant<snakehead::str, std::monostate> tmp_20 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_19,
                                                                                                                                  "str | None");
     snakehead::shadow::root<12>(snk_roots_, tmp_20);
+    snakehead::shadow::root<11>(snk_roots_, tmp_19);
     SNK_CHECK(376);
     snakehead::Any tmp_21 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
                                                  {kwargs.get("datefmt", snakehead::Any()), snakehead::box(snakehead::str("str | None")), snakehead::box(&snakehead::StrObject::descriptor), snakehead::box(&snakehead::none_type)});
@@ -1995,6 +2012,7 @@ void basicConfig(snakehead::dict<snakehead::str, snakehead::Any> kwargs)
     std::variant<snakehead::str, std::monostate> tmp_22 = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_21,
                                                                                                                                  "str | None");
     snakehead::shadow::root<14>(snk_roots_, tmp_22);
+    snakehead::shadow::root<13>(snk_roots_, tmp_21);
     SNK_CHECK(376);
     snakehead::str tmp_23 = snakehead::dyn::to_str(kwargs.get("style",
                                                               snakehead::box(snakehead::str("%"))));
@@ -2356,9 +2374,9 @@ void snk_h_top()
     ::snk::logging::_defaultFormatter = snakehead::stored_global<snakehead::Any>(snakehead::box(formatter_1));
     snakehead::shadow::root<1>(snk_roots_, formatter_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    ::snk::logging::snk_h_default_Handler_ZuZuinit_ZuZulevel = snakehead::stored_global<snakehead::Any>(snakehead::box(::snk::logging::NOTSET));
+    ::snk::logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level = snakehead::stored_global<snakehead::Any>(snakehead::box(::snk::logging::NOTSET));
     ::snk::logging::_disable = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(0))}));
-    ::snk::logging::snk_h_default_Logger_ZuZuinit_ZuZulevel = snakehead::stored_global<snakehead::Any>(snakehead::box(::snk::logging::NOTSET));
+    ::snk::logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level = snakehead::stored_global<snakehead::Any>(snakehead::box(::snk::logging::NOTSET));
     // L327: root = Logger("root", WARNING)
     Logger* logger_1 = snakehead::init_rooted(snakehead::make<Logger>(), "root",
                                               snakehead::box(::snk::logging::WARNING));
@@ -2369,7 +2387,7 @@ void snk_h_top()
     snakehead::shadow::unroot<2>(snk_roots_);
     ::snk::logging::_loggers = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Any>>(snakehead::dict<snakehead::str,
                                                                                                          snakehead::Any>());
-    ::snk::logging::snk_h_default_disable_level = snakehead::stored_global<snakehead::Int>(::snk::logging::CRITICAL);
+    ::snk::logging::snk_h_default_disableZd_level = snakehead::stored_global<snakehead::Int>(::snk::logging::CRITICAL);
 }
 
 // The module's initialisation (../../stdlib/logging/__init__.py's top): it runs once, at the first import of the module (again after one that raised).

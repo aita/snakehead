@@ -26,7 +26,7 @@ SNK_SMALL bool no()
 {
     static constexpr snakehead::Function fn_{"no", "assign_reads_itself.py", 5};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 

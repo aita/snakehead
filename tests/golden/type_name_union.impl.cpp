@@ -7,6 +7,7 @@
 // type(x).__name__ of a union: the type of the value it holds.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -43,7 +44,7 @@ SNK_SMALL void Holder::init_(std::variant<A*, snakehead::Int, snakehead::str> va
 {
     static constexpr snakehead::Function fn_{"__init__", "type_name_union.py", 50};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->value = snakehead::stored<std::variant<A*, snakehead::Int, snakehead::str>>(this, value);
 }
 
@@ -257,14 +258,10 @@ snakehead::str first(snakehead::list<std::variant<snakehead::Int, snakehead::str
     static constexpr snakehead::Function fn_{"first", "type_name_union.py", 64};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    snakehead::Int n = 0;
+    std::int64_t n = 0;
     // L66: while type(xs[n]).__name__ == "int" and n + 1 < len(xs):
     //          n += 1
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, n);
     while (true) {
-        snakehead::shadow::safe_point();
         std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_66_15 = xs[n];
         snakehead::str snk_h_part_type_name_66_15;
         if (snk_h_part_typed_66_15.index() == 0) {
@@ -272,13 +269,13 @@ snakehead::str first(snakehead::list<std::variant<snakehead::Int, snakehead::str
         } else {
             snk_h_part_type_name_66_15 = "str";
         }
-        if (!(snk_h_part_type_name_66_15 == "int" && n + 1 < snakehead::len(xs)))
+        if (!(snk_h_part_type_name_66_15 == "int" && snakehead::small(n + 1) < snakehead::len(xs)))
             break;
         SNK_SAFEPOINT(66);
-        snakehead::shadow::root<1>(snk_roots_, n += 1);
+        n += 1;
     }
     // L68: return type(xs[n]).__qualname__
-    std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_68_16 = xs[n];
+    std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_68_16 = xs.unchecked(n);
     snakehead::str snk_h_part_type_name_68_16;
     if (snk_h_part_typed_68_16.index() == 0) {
         snk_h_part_type_name_68_16 = "int";

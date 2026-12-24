@@ -52,7 +52,7 @@ SNK_SMALL E* E::of(snakehead::Int n)
 E* E::snk_h_new_2_E_2(snakehead::Any snk_h_maker_arg0, snakehead::Any snk_h_maker_arg1)
 {
     SNK_LIB_FRAME(E*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::exception_with<E>(snk_h_maker_arg0, snk_h_maker_arg1);
 }
 
@@ -70,7 +70,7 @@ const snakehead::Descriptor E::descriptor{"E", &snakehead::Exception::descriptor
 SNK_SMALL E* F::snk_h_new_2_E_2(snakehead::Any snk_h_maker_arg0, snakehead::Any snk_h_maker_arg1)
 {
     SNK_LIB_FRAME(E*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::exception_with<F>(snk_h_maker_arg0, snk_h_maker_arg1);
 }
 
@@ -98,7 +98,7 @@ SNK_SMALL P P::swap() const
 {
     static constexpr snakehead::Function fn_{"swap", "typing_self_more.py", 24};
     SNK_FRAME(P);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {y, x};
 }
 
@@ -174,7 +174,7 @@ SNK_SMALL snakehead::Int B::snk_h_get1_w()
 {
     static constexpr snakehead::Function fn_{"$get1_w", "typing_self_more.py", 65};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return B::w;
 }
 
@@ -195,7 +195,7 @@ void A::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "typing_self_more.py", 43};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     v = 0;
 }
 
@@ -281,7 +281,7 @@ std::pair<A*, snakehead::Int> A::pair()
 {
     static constexpr snakehead::Function fn_{"pair", "typing_self_more.py", 61};
     SNK_FRAME(std::pair<A*, snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {this, v};
 }
 
@@ -290,7 +290,7 @@ void add_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"add", "typing_self_more.py", 47};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     self_->v += n;
 }
 
@@ -299,7 +299,7 @@ A* lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "typing_self_more.py", 49};
     SNK_FRAME(A*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return self_;
 }
 

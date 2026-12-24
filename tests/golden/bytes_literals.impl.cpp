@@ -60,7 +60,7 @@ SNK_SMALL snakehead::bytes pick(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"pick", "bytes_literals.py", 16};
     SNK_FRAME(snakehead::bytes);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (k % 3 == 0) {
         return snakehead::bytes_literal<"zero">();
     }
@@ -233,7 +233,7 @@ void main()
         }
     }
     // L44: print(kept, kept[0] == kept[3], pick(0) == b"zero")
-    bool snk_u = kept[0] == kept[3];
+    bool snk_u = kept.unchecked(0) == kept.unchecked(3);
     snakehead::bytes pick_2 = ::snk::bytes_literals::pick(0);
     snakehead::shadow::root<7>(snk_roots_, pick_2);
     SNK_CHECK(44);

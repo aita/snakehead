@@ -23,7 +23,7 @@ snakehead::Int C::snk_h_get0_A()
 {
     static constexpr snakehead::Function fn_{"$get0_A", "class_constants_unpacked.py", 14};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return C::A;
 }
 
@@ -32,7 +32,7 @@ snakehead::Int C::snk_h_get0_B()
 {
     static constexpr snakehead::Function fn_{"$get0_B", "class_constants_unpacked.py", 14};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return C::B;
 }
 
@@ -64,7 +64,7 @@ SNK_SMALL snakehead::Int E::snk_h_get0_A()
 {
     static constexpr snakehead::Function fn_{"$get0_A", "class_constants_unpacked.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return E::A;
 }
 
@@ -73,7 +73,7 @@ SNK_SMALL snakehead::Int E::snk_h_get0_B()
 {
     static constexpr snakehead::Function fn_{"$get0_B", "class_constants_unpacked.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return E::B;
 }
 
@@ -116,30 +116,31 @@ void snk_h_top()
     snakehead::stack<E> e_obj_1;
     snakehead::shadow::root<2>(snk_roots_, e_obj_1);
     ::snk::class_constants_unpacked::W = 4;
-    ::snk::class_constants_unpacked::snk_h_class_C_X = 7;
-    ::snk::class_constants_unpacked::snk_h_class_C_S = snakehead::stored_global<snakehead::Int>(::snk::class_constants_unpacked::W);
-    ::snk::class_constants_unpacked::snk_h_class_C_T = snakehead::stored_global<snakehead::Int>(::snk::class_constants_unpacked::W + 1);
+    ::snk::class_constants_unpacked::snk_h_class_CZd_X = 7;
+    ::snk::class_constants_unpacked::snk_h_class_CZd_S = snakehead::stored_global<snakehead::Int>(::snk::class_constants_unpacked::W);
+    ::snk::class_constants_unpacked::snk_h_class_CZd_T = snakehead::stored_global<snakehead::Int>(::snk::class_constants_unpacked::W + 1);
     // L20: L = M = made()
     snakehead::list<snakehead::Int> made_1 = ::snk::class_constants_unpacked::made();
     snakehead::shadow::root<3>(snk_roots_, made_1);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    ::snk::class_constants_unpacked::snk_h_class_C_L = snakehead::stored_global<snakehead::list<snakehead::Int>>(made_1);
+    ::snk::class_constants_unpacked::snk_h_class_CZd_L = snakehead::stored_global<snakehead::list<snakehead::Int>>(made_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(20);
-    ::snk::class_constants_unpacked::snk_h_class_C_M = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::class_constants_unpacked::snk_h_class_C_L);
-    ::snk::class_constants_unpacked::snk_h_class_C_U = snakehead::stored_global<snakehead::Int>(C::N + ::snk::class_constants_unpacked::snk_h_class_C_X);
-    ::snk::class_constants_unpacked::snk_h_class_C_V = snakehead::stored_global<snakehead::Int>(::snk::class_constants_unpacked::snk_h_class_C_U);
+    ::snk::class_constants_unpacked::snk_h_class_CZd_M = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::class_constants_unpacked::snk_h_class_CZd_L);
+    ::snk::class_constants_unpacked::snk_h_class_CZd_U = snakehead::stored_global<snakehead::Int>(C::N + ::snk::class_constants_unpacked::snk_h_class_CZd_X);
+    ::snk::class_constants_unpacked::snk_h_class_CZd_V = snakehead::stored_global<snakehead::Int>(::snk::class_constants_unpacked::snk_h_class_CZd_U);
     // L36: print(C.A, C.B, C().B, C.X, C.Y, C.N, C.P, C.Q, C.R, C.S, C.T, C.U, C.V)
     snakehead::Int snk_h_get0_B_1 = c_obj.make()->snk_h_get0_B();
     snakehead::shadow::root<4>(snk_roots_, snk_h_get0_B_1);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    snakehead::print(C::A, C::B, snk_h_get0_B_1, ::snk::class_constants_unpacked::snk_h_class_C_X,
-                     C::Y, C::N, "p", C::Q, C::R, ::snk::class_constants_unpacked::snk_h_class_C_S,
-                     ::snk::class_constants_unpacked::snk_h_class_C_T,
-                     ::snk::class_constants_unpacked::snk_h_class_C_U,
-                     ::snk::class_constants_unpacked::snk_h_class_C_V);
+    snakehead::print(C::A, C::B, snk_h_get0_B_1, ::snk::class_constants_unpacked::snk_h_class_CZd_X,
+                     C::Y, C::N, "p", C::Q, C::R,
+                     ::snk::class_constants_unpacked::snk_h_class_CZd_S,
+                     ::snk::class_constants_unpacked::snk_h_class_CZd_T,
+                     ::snk::class_constants_unpacked::snk_h_class_CZd_U,
+                     ::snk::class_constants_unpacked::snk_h_class_CZd_V);
     snakehead::shadow::root<4>(snk_roots_, snk_h_get0_B_1);
     snakehead::shadow::safe_point();
     // L37: print(E.A, E().B, E.X, E().both())
@@ -147,7 +148,7 @@ void snk_h_top()
     snakehead::shadow::root<5>(snk_roots_, snk_h_get0_B_2);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u = ::snk::class_constants_unpacked::snk_h_class_C_X;
+    snakehead::Int snk_u = ::snk::class_constants_unpacked::snk_h_class_CZd_X;
     snakehead::shadow::root<6>(snk_roots_, snk_u);
     snakehead::Int both_1 = e_obj_1.make()->both();
     snakehead::shadow::root<7>(snk_roots_, both_1);
@@ -158,13 +159,13 @@ void snk_h_top()
     snakehead::shadow::root<5>(snk_roots_, snk_h_get0_B_2);
     snakehead::shadow::root<6>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
-    ::snk::class_constants_unpacked::snk_h_class_C_L.append(2);
-    snakehead::print(::snk::class_constants_unpacked::snk_h_class_C_M,
-                     ::snk::class_constants_unpacked::snk_h_class_C_L);
+    ::snk::class_constants_unpacked::snk_h_class_CZd_L.append(2);
+    snakehead::print(::snk::class_constants_unpacked::snk_h_class_CZd_M,
+                     ::snk::class_constants_unpacked::snk_h_class_CZd_L);
     snakehead::shadow::safe_point();
-    ::snk::class_constants_unpacked::snk_h_class_C_X = 1;
-    snakehead::print(::snk::class_constants_unpacked::snk_h_class_C_X, C::Y,
-                     ::snk::class_constants_unpacked::snk_h_class_C_X);
+    ::snk::class_constants_unpacked::snk_h_class_CZd_X = 1;
+    snakehead::print(::snk::class_constants_unpacked::snk_h_class_CZd_X, C::Y,
+                     ::snk::class_constants_unpacked::snk_h_class_CZd_X);
     snakehead::shadow::safe_point();
     // L42: print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
     snakehead::list<Dir> snk_h_comp_42_6;

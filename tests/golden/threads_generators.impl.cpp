@@ -25,7 +25,7 @@ SNK_SMALL void Holder::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_generators.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, held,
                      snakehead::stored<snakehead::Iterator<snakehead::Int>*>(this, nullptr));
 }
@@ -158,7 +158,6 @@ snakehead::Int churn(snakehead::Int k)
             xs.append(snakehead::list<snakehead::Int>{i_big_1}, snakehead::Asked{xs_own_1});
             if (xs.size_asked(xs_own_1) > 100) {
                 xs.pop(snakehead::Asked{xs_own_1});
-                SNK_CHECK(23);
             }
         }
         snakehead::shadow::safe_point();
@@ -172,7 +171,6 @@ snakehead::Int churn(snakehead::Int k)
                 xs.append(snakehead::list<snakehead::Int>{i}, snakehead::Asked{xs_own_1});
                 if (xs.size_asked(xs_own_1) > 100) {
                     xs.pop(snakehead::Asked{xs_own_1});
-                    SNK_CHECK(23);
                 }
             }
         }

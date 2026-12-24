@@ -1,6 +1,6 @@
 # The Snakehead compiler (OCaml)
 
-The compiler of the specification (`SPEC.md`): a typed subset of Python to a header and a source per Python module (or, with `--modules`, one
+The compiler of the specification (`SPEC.md`): Python, with or without type hints, to a header and a source per Python module (or, with `--modules`, one
 C++20 module per module), against the runtime in `runtime/`. Experimental, like the rest of
 this directory.
 
@@ -81,6 +81,7 @@ note and the sections above disagree about what is built, the sections above are
 |---|---|
 | Exceptions (planned) | [docs/design/exceptions.md](docs/design/exceptions.md) |
 | Integers (planned) | [docs/design/integers.md](docs/design/integers.md) |
+| Relations between values: the prover behind index checks, ranges and claims (built on its branch) | [docs/design/relations.md](docs/design/relations.md) |
 | Integers: where the work stands | [docs/design/integers-status.md](docs/design/integers-status.md) |
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
 | Threads: collecting the shared heap while they run | [docs/design/threads-gc.md](docs/design/threads-gc.md) |
@@ -91,7 +92,7 @@ note and the sections above disagree about what is built, the sections above are
 | Self-hosting: the files a part of the checker is tested with | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
 | The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
-| The size of `int` as an option: `--int big`, `native`, `64`, `32` (proposal) | [docs/design/int-size.md](docs/design/int-size.md) |
+| The size of `int` as an option: `--int big`, `native`, `64`, `32` | [docs/design/int-size.md](docs/design/int-size.md) |
 | Large displays of literals as constant tables, not temporaries in one frame | [docs/design/displays.md](docs/design/displays.md) |
 | Game consoles without an operating system: Game Boy Advance, PlayStation (experiment) | [docs/design/consoles.md](docs/design/consoles.md) |
 | Decorators | [docs/design/decorators.md](docs/design/decorators.md) |
@@ -103,12 +104,19 @@ note and the sections above disagree about what is built, the sections above are
 | The tables of dict and set in the core (proposed) | [docs/design/core-tables.md](docs/design/core-tables.md) |
 | MIR ahead of the plan: a report (experiment) | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
 | The extent of mini-C++: program and system profiles (the runtime's core in it: decided; the rest proposed) | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
+| The module `re`: its sources, its engine, its types | [docs/design/re.md](docs/design/re.md) |
+| `utf8_view`: a str read as its UTF-8 bytes; measured with `json` and `re` (nothing built; recommended: not now) | [docs/design/utf8-view.md](docs/design/utf8-view.md) |
+| `memoryview`, and a str's UTF-8 as one: a proposal with a trial (nothing built) | [docs/design/memoryview.md](docs/design/memoryview.md) |
 | The runtime's output without stdio (proposed) | [docs/design/output.md](docs/design/output.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | [docs/design/loading.md](docs/design/loading.md) |
+| The REPL on a desktop: sessions, editing, completion, files, speed | [docs/design/repl.md](docs/design/repl.md) |
 | The HIR as JSON: the format for tools in other languages | [docs/design/hir-json.md](docs/design/hir-json.md) |
+| Files and the operating system (planned for 0.3) | [docs/design/files.md](docs/design/files.md) |
+| subprocess (proposed for 0.3) | [docs/design/subprocess.md](docs/design/subprocess.md) |
 | Rewrites of the HIR: the stage, `simplify`, `fuse`, `concat` and `probe` (built), what they gain, what comes next | [docs/design/hir-opt.md](docs/design/hir-opt.md) |
 | Contracts on functions and classes, proven by the compiler (notation and prover decided; not built) | [docs/design/contracts.md](docs/design/contracts.md) |
 | array.array: the element's width at run time, its speed, and a width in the type (later) | [docs/design/array.md](docs/design/array.md) |
+| snakehead.ffi in the register VM: what it would take (on paper) | [docs/design/ffi.md](docs/design/ffi.md) |
 
 ## Titles inside a section
 

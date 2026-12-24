@@ -23,7 +23,7 @@ SNK_SMALL void K::init_(snakehead::Int n, snakehead::Int h)
 {
     static constexpr snakehead::Function fn_{"__init__", "set_dunder_calls.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->h = snakehead::stored<snakehead::Int>(this, h);
 }

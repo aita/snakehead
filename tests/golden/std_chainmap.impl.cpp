@@ -493,7 +493,7 @@ void show()
                     snakehead::list<snakehead::str> tmp_1 = snakehead::exception_str(e).strip("'\"").split(":");
                     snakehead::shadow::root<48>(snk_roots_, tmp_1);
                     SNK_CHECK(42);
-                    snakehead::print(tmp_1[0]);
+                    snakehead::print(tmp_1.unchecked(0));
                     snakehead::shadow::unroot<48>(snk_roots_);
                 }));
             SNK_PASS

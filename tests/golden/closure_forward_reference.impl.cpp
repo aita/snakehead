@@ -42,7 +42,7 @@ SNK_SMALL void Node::init_(snakehead::Int value)
 {
     static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 160};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->value = snakehead::stored<snakehead::Int>(this, value);
 }
 
@@ -63,7 +63,7 @@ snakehead::Int lambda_closure_18::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 114};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -154,7 +154,7 @@ snakehead::Int outer2()
     snk_h_bound_y->value = true;
     snakehead::shadow::unroot<2>(snk_roots_);
     // L19: return fs[0]()
-    snakehead::Int result_1 = fs[0]();
+    snakehead::Int result_1 = fs.unchecked(0)();
     snakehead::shadow::root<4>(snk_roots_, result_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(19);
@@ -280,11 +280,11 @@ snakehead::Int outer5()
     snk_h_bound_m->value = true;
     snakehead::shadow::unroot<2>(snk_roots_);
     // L39: return fs[0]() + fs[2]()
-    snakehead::Int result_1 = fs[0]();
+    snakehead::Int result_1 = fs.unchecked(0)();
     snakehead::shadow::root<4>(snk_roots_, result_1);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
-    snakehead::Int result_2 = fs[2]();
+    snakehead::Int result_2 = fs.unchecked(2)();
     snakehead::shadow::root<5>(snk_roots_, result_2);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(39);
@@ -747,7 +747,7 @@ snakehead::str via_global()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            ::snk::closure_forward_reference::saved[0]();
+            ::snk::closure_forward_reference::saved.unchecked(0)();
             SNK_CHECK(127);
             snakehead::shadow::safe_point();
         },

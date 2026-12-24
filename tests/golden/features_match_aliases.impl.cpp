@@ -77,7 +77,7 @@ SNK_SMALL snakehead::str classify(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"classify", "features_match_aliases.py", 38};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (n == 0) {
         return "zero";
     } else if (n == 1 || n == 2) {
@@ -94,7 +94,7 @@ SNK_SMALL snakehead::str color(Color c)
 {
     static constexpr snakehead::Function fn_{"color", "features_match_aliases.py", 50};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (c == Color::RED) {
         return "red";
     } else if (c == Color::GREEN) {
@@ -186,10 +186,10 @@ snakehead::str seq(snakehead::list<snakehead::Int> xs)
     if (snakehead::len(xs) == 0) {
         return "empty";
     } else if (snakehead::len(xs) == 1) {
-        snakehead::Int x = xs[0];
+        snakehead::Int x = xs.unchecked(0);
         return snakehead::format("one ", x);
     } else if (snakehead::len(xs) >= 1) {
-        snakehead::Int first = xs[0];
+        snakehead::Int first = xs.unchecked(0);
         snakehead::shadow::root<1>(snk_roots_, first);
         snakehead::list<snakehead::Int> rest = xs.slice(1,
                                                         snakehead::int_constant<std::int64_t{9223372036854775807}>());
@@ -287,7 +287,7 @@ SNK_SMALL snakehead::Int mode(snakehead::str m)
 {
     static constexpr snakehead::Function fn_{"mode", "features_match_aliases.py", 111};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (m == "fast") {
         return 1;
     } else if (m == "slow") {

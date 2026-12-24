@@ -1,0 +1,9 @@
+Named.__init__: noraise; noalloc
+Named.label: noraise; noalloc
+said: noraise; may allocate: line 15 allocates a str
+first: noraise; may allocate: line 20 allocates a list
+limit: noraise; noalloc
+Tree.__init__: noraise; noalloc
+Tree.text: may raise AttributeError; noalloc
+found: noraise; may allocate: line 47 allocates a str
+main: may raise AttributeError; may allocate: line 56 calls said, which allocates a str (line 15)

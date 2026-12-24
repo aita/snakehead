@@ -1,6 +1,6 @@
 count: noraise; may allocate: line 7 is a generator, whose call allocates its frame
 P.__init__: noraise; noalloc
-size: may raise ValueError, IndexError; may allocate: line 27 allocates a list
+size: may raise ValueError; may allocate: line 27 allocates a list
 attempt: may raise IndexError; may allocate: line 32 allocates a list
 main: may raise ValueError, IndexError; may allocate: line 67 calls size, which allocates a list (line 27)
 $init: may raise ValueError, IndexError; may allocate: line 15 allocates a list

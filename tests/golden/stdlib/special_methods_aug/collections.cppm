@@ -719,7 +719,7 @@ template <class T> void deque<T>::_fill_left()
     SNK_LIB_FRAME(void);
     std::int64_t n = snakehead::floordiv64(snakehead::len(_right).value() + 1, 2);
     for (std::int64_t i = n - 1; i > -1; i--) {
-        _left.append(_right[i]);
+        _left.append(_right.unchecked(i));
     }
     _right.erase_slice(nullptr, n);
     SNK_CHECK(94);
@@ -732,7 +732,7 @@ template <class T> void deque<T>::_fill_right()
     SNK_LIB_FRAME(void);
     std::int64_t n = snakehead::floordiv64(snakehead::len(_left).value() + 1, 2);
     for (std::int64_t i = n - 1; i > -1; i--) {
-        _right.append(_left[i]);
+        _right.append(_left.unchecked(i));
     }
     _left.erase_slice(nullptr, n);
     SNK_CHECK(101);
@@ -912,9 +912,9 @@ template <class T> T deque<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
                   170);
     }
     if (i < snakehead::small(n)) {
-        return _left[n - 1 - i.value()];
+        return _left.unchecked(n - 1 - i.value());
     }
-    return _right[i.value() - n];
+    return _right.unchecked(i.value() - n);
 }
 
 // L175: def __setitem__(self, i: int, x: T, /) -> None:
@@ -931,9 +931,9 @@ template <class T> void deque<T>::snk_u_ZuZusetitem_Zu(snakehead::Int i, T x)
                   180);
     }
     if (i < snakehead::small(n)) {
-        _left.set(n - 1 - i.value(), x);
+        _left.set_unchecked(n - 1 - i.value(), x);
     } else {
-        _right.set(i.value() - n, x);
+        _right.set_unchecked(i.value() - n, x);
     }
 }
 
@@ -1132,9 +1132,7 @@ template <class T> void deque<T>::rotate(snakehead::Int n)
     if (size <= 1) {
         return;
     }
-    snakehead::Int r_1{};
-    SNK_REQUIRE(snakehead::mod(n, size, r_1), 245);
-    n = r_1;
+    n = n % size;
     bool right = n <= snakehead::floordiv(size, snakehead::Int(2));
     if (!right) {
         n = size - n;
@@ -1190,7 +1188,7 @@ template <class T> void deque<T>::insert(snakehead::Int i, T x)
         snakehead::shadow::root<0>(snk_roots_, i = snakehead::small(size));
     }
     if (i <= snakehead::small(n)) {
-        _left.insert(snakehead::small(n) - i, x);
+        _left.insert(n - i.value(), x);
         snakehead::shadow::root<1>(snk_roots_, x);
     } else {
         _right.insert(i - snakehead::small(n), x);

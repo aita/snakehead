@@ -90,6 +90,9 @@ tests ThinLTO and not the fallback: the build's record of its options (`<program
 the executable, "lto true") says so, also when the build found nothing to do and linked nothing
 (Snakehead's note "... not found: linking with the platform's linker" is printed only at a link).
 
+With --assert-wrapping the programs are built so with ints of 64 bits that wrap (--no-bigint), and only the proven
+ranges are looked at: their output is CPython's only where no number passes 64 bits.
+
 With --shard K/N only every N-th program is run, from the K-th (shard.py), in build directories of
 the part's own, so that the parts can run at once.
 """
@@ -100,6 +103,7 @@ import functools
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -145,6 +149,8 @@ PROGRAMS = [
     # generated descriptors (tests/vm/hosts/gauge)
     ("points", "tests/hosts/attrs/points.py", "tests/hosts/attrs/points.py", []),
     ("optionals", "tests/hosts/attrs/optionals.py", "tests/hosts/attrs/optionals.py", []),
+    ("nullable", "tests/hosts/attrs/nullable.py", "tests/hosts/attrs/nullable.py", []),
+    ("claimed_ints", "tests/hosts/attrs/claimed_ints.py", "tests/hosts/attrs/claimed_ints.py", []),
     ("meter", "tests/vm/hosts/gauge/meter.py", "tests/vm/hosts/gauge/meter.py", []),
     # host classes as containers: len(), indexes, loops, `in` (tests/hosts/pads)
     ("players", "tests/hosts/pads/players.py", "tests/hosts/pads/players.py", []),
@@ -200,6 +206,14 @@ PROGRAMS += [
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
+    # a typed module's Enums in dynamic code (Semantic.Enum_twins)
+    ("enum_dynamic", "tests/modules/enum_dynamic/enum_dynamic.py", "tests/modules/enum_dynamic/enum_dynamic.py", []),
+    ("enum_crossing", "tests/modules/enum_crossing/enum_crossing.py", "tests/modules/enum_crossing/enum_crossing.py", []),
+    # and a dynamic module's IntEnum and StrEnum in typed code
+    ("enum_kinds", "tests/modules/enum_kinds/enum_kinds.py", "tests/modules/enum_kinds/enum_kinds.py", []),
+    ("enum_imports", "tests/modules/enum_crossing/enum_imports.py", "tests/modules/enum_crossing/enum_imports.py", []),
+    # dynamic code of a program with threads sets a typed object's fields that were not set yet
+    ("dynunset", "tests/modules/dynunset/dynunset.py", "tests/modules/dynunset/dynunset.py", []),
     # ints past 64 bits where the runtime reads a machine integer (functions called from a list)
     ("intword", "tests/modules/intword/intword.py", "tests/modules/intword/intword.py", []),
     ("lazyimport", "tests/modules/lazyimport/lazyimport.py", "tests/modules/lazyimport/lazyimport.py", []),
@@ -226,6 +240,8 @@ PROGRAMS += [
     # star imports, imports inside functions, locals named like modules, and a module on
     # snakehead.build's paths= (tests/modules/shared), which CPython finds on PYTHONPATH
     ("shelf", "tests/modules/shelf/shelf.py", "tests/modules/shelf/shelf.py", []),
+    # a program without files (snakehead.build's files=False)
+    ("nofiles", "tests/modules/nofiles/nofiles.py", "tests/modules/nofiles/nofiles.py", []),
     # a first module named main.py (its C++ module is snk_u_main)
     ("entry", "tests/modules/entry/main.py", "tests/modules/entry/main.py", []),
     # a module of the program named time_ beside the standard module time (once both were the C++ module time_)
@@ -248,6 +264,8 @@ PROGRAMS += [
      "tests/modules/std_statistics_normal/std_statistics_normal.py", []),
     ("std_statistics_spread", "tests/modules/std_statistics_spread/std_statistics_spread.py",
      "tests/modules/std_statistics_spread/std_statistics_spread.py", []),
+    ("dynamic_std_functions", "tests/modules/dynamic_std_functions/dynamic_std_functions.py",
+     "tests/modules/dynamic_std_functions/dynamic_std_functions.py", []),
     # division and gcd of large integers: in a directory of its own, since CPython's division past
     # its threshold (_pylong) imports decimal, and tests/cases/numbers.py would shadow numbers
     ("int_divide_big", "tests/modules/int_divide_big/int_divide_big.py", "tests/modules/int_divide_big/int_divide_big.py", []),
@@ -287,6 +305,7 @@ PROGRAMS += [
     # a union of another module's classes, printed in both modules
     ("unionmod", "tests/modules/unionmod/main.py", "tests/modules/unionmod/main.py", []),
     ("genericoverloads", "tests/modules/genericoverloads/main.py", "tests/modules/genericoverloads/main.py", []),
+    ("boundimport", "tests/modules/boundimport/boundimport.py", "tests/modules/boundimport/boundimport.py", []),
     ("unionalias", "tests/modules/unionalias/main.py", "tests/modules/unionalias/main.py", []),
     # statements at the top: loops, tuple and augmented assignments, if, try, with, and a main
     # guard with more than a call of main
@@ -297,12 +316,24 @@ PROGRAMS += [
     ("tryimport", "tests/modules/tryimport/tryimport.py", "tests/modules/tryimport/tryimport.py", []),
     ("defaults", "tests/modules/defaults/defaults.py", "tests/modules/defaults/defaults.py", []),
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
-    # a typed module's frozen dataclass, whose fields dynamic code cannot set
+    # typed functions, methods and generators of every kind of signature called by dynamic code, by name and as values
+    ("dynsigs", "tests/modules/dynsigs/dynsigs.py", "tests/modules/dynsigs/dynsigs.py", []),
+    ("dyntuple", "tests/modules/dyntuple/dyntuple.py", "tests/modules/dyntuple/dyntuple.py", []),
+    # typed NamedTuples of values only, held and read by dynamic code
+    # typed lists as dynamic code reaches them: a change is seen by typed code or refused
+    ("dynlists", "tests/modules/dynlists/dynlists.py", "tests/modules/dynlists/dynlists.py", []),
+    ("dynlists_tuples", "tests/modules/dynlists/dynlists_tuples.py", "tests/modules/dynlists/dynlists_tuples.py", []),
+    ("dynvalues", "tests/modules/dynvalues/dynvalues.py", "tests/modules/dynvalues/dynvalues.py", []),
+    ("dynvalueclasses", "tests/modules/dynvalues/dynvalueclasses.py", "tests/modules/dynvalues/dynvalueclasses.py", []),
+    ("dynvalues_threads", "tests/modules/dynvalues/dynvalues_threads.py", "tests/modules/dynvalues/dynvalues_threads.py", []),
+    # a class with methods that give iterators of dicts, beside a dynamic module
+    ("dyniters", "tests/modules/dyniters/dyniters.py", "tests/modules/dyniters/dyniters.py", []),
     ("dynfrozen", "tests/modules/dynfrozen/dynfrozen.py", "tests/modules/dynfrozen/dynfrozen.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
     # methods without hints that override a typed module's
     ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
+    ("dyntop", "tests/modules/dyntop/dyntop.py", "tests/modules/dyntop/dyntop.py", []),
     # names bound by := at a module's top, read and rebound across modules
     ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),
     # __name__ in each module and m.__name__ (python -m names), a package's __init__.py
@@ -348,7 +379,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.p
 PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycles/faults/faults.py", [w]) for w in ("a", "b")]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
-MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "optionals", "boundary"}
+MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "optionals", "nullable", "claimed_ints", "boundary"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 # the programs against a host header that includes the runtime's C++ headers (its classes derive
 # snakehead::Object): the module form imports the runtime as a module, so the build falls back to
@@ -629,6 +660,8 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
                             "10 135 1\n235 225\n150 1815 1\n3315 3305\n400 4815 1\n8815 8805\n900 10815 1\n13215 13205\n1300 15615 1\n13215 13205\n"),
     "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),
     "recursion_limit": ("200\n", "1000\n"),
+    "recursion_leaf": ("[0, -1, 0, 0, 0]\nTrue True Point(x=2, y=2) Made(n=3, xs=[1])\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n1 0\n",
+                       "[0, -1, 0, 0, 0]\nTrue True Point(x=2, y=2) Made(n=3, xs=[1])\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n1 800\n"),
     # a limit past 200 changes nothing there
     "recursion_limit_deep": ("past the default\npast what this target holds\n",
                              "past the default\n550725 True False 1\n34603\n551775\n"),
@@ -701,14 +734,9 @@ WINDOWS_NOT_RUN = {
 ALL_THREADS_NOT_RUN = {
     name: "its @noraise function reads a module variable twice, which another thread may set between (an error with threads)"
     for name in ("global_narrowed_noraise", "global_narrowed_silent")
-} | {"identity_numbers": "its 60,000 objects, marked at every safe point, take a quarter of an hour"}
+} | {"relations_claims": "its @noraise functions read lists another thread may change (an error with threads)",
+     "identity_numbers": "its 60,000 objects, marked at every safe point, take a quarter of an hour"}
 
-# Under --no-bigint: the programs with threads that use ints past 64 bits
-NO_BIGINT_NOT_RUN = {
-    "threads_faults": "its errors are those of an index past 64 bits",
-    "threads_first_start": "one of its module variables is an int past 64 bits",
-    "threads_top_targets": "one of its module variables is an int past 64 bits",
-}
 # The programs whose output is that of the runtime's debug checks: a release build of them is asked to
 # keep those (--debug-checks)
 DEBUG_CHECK_PROGRAMS = {"poison"}
@@ -750,6 +778,45 @@ def reserved_env(cc: str, env: dict[str, str] | None) -> dict[str, str] | None:
     return {**base, "SNAKEHEAD_CLANG_FLAGS": (base.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + RESERVED_FLAGS).strip()}
 
 
+def limit_memory() -> None:
+    import resource
+
+    resource.setrlimit(resource.RLIMIT_AS, (4 << 30, 4 << 30))
+
+
+def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard, bits: str) -> int:
+    """Each program with ints of [bits] bits that wrap, every proven range checked where it runs: a wrong proof stops it with
+    its own message. What the program prints is not CPython's where its numbers pass them, so it is not looked at."""
+    ran = refused = slow = failed = 0
+    for program, py_file, snakehead_file, pargs in part.of(PROGRAMS):
+        extra_env = program_env(py_file)
+        for cc in toolchains:
+            out = BUILD / (cc.replace("=", "-").replace("/", "-") + f"-wrapping{bits}" + part.suffix)
+            b = run([str(snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), "--assert-ranges", "--int", bits])
+            if b.returncode != 0:
+                # an int literal past 64 bits, a claim only ints of any size can keep, a host that is a module
+                known = program in MODULE_HOSTS or "error: " in b.stderr and "generated C++" not in b.stderr
+                refused += known
+                failed += not known
+                if not known:
+                    print(f"BUILD FAILED {program} ({cc})\n{b.stdout[-2000:]}{b.stderr[-2000:]}")
+                continue
+            try:
+                r = subprocess.run([b.stdout.strip().splitlines()[-1], *pargs], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                   env={**os.environ, **extra_env}, stdin=subprocess.DEVNULL, timeout=60,
+                                   # (a range that wraps may ask for a list of 2**63 elements: a MemoryError then)
+                                   preexec_fn=None if sys.platform == "win32" else limit_memory)
+            except subprocess.TimeoutExpired:
+                slow += 1      # a loop that ends only where its numbers do not wrap
+                continue
+            ran += 1
+            if "a range the compiler proved does not hold" in r.stderr or r.returncode < 0 and r.returncode != -signal.SIGINT:   # (keyboard_interrupt ends by it)
+                failed += 1
+                print(f"WRONG {program} ({cc}): exit {r.returncode}\n{r.stderr[-2000:]}")
+    print(f"Ints of {bits} bits that wrap (--int {bits}), every proven range checked: {ran} programs run, {refused} refused, {slow} stopped after a minute, {failed} failures")
+    return 1 if failed else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
@@ -789,10 +856,15 @@ def main() -> int:
                     help="with --gc-mini: the arenas grow from malloc when full (not SNAKEHEAD_GC_MINI_NO_GROW)")
     ap.add_argument("--no-bigint", action="store_true",
                     help="build with int as 64 bits that wrap (snakehead build --no-bigint): for programs whose ints stay small, as with --threads")
+    ap.add_argument("--int", choices=["64", "32"], help="build with int as so many bits that wrap (snakehead build --int N); the "
+                    "programs of tests/intN_not_run.txt are not run")
     ap.add_argument("--assert-ranges", action="store_true",
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
     ap.add_argument("--no-opt", action="store_true",
                     help="build the programs as written, without the rewrites of the HIR (SNAKEHEAD_NO_OPT=1)")
+    ap.add_argument("--assert-wrapping", action="store_true",
+                    help="every program with ints of 64 bits that wrap (--int 32: of 32) and its ranges checked (--int 64 --assert-ranges); no output is compared, "
+                         "only that every proven range holds and no program crashes")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     shard.add_option(ap)
@@ -807,8 +879,10 @@ def main() -> int:
     toolchains = args.cc or default_toolchains()
     if args.no_opt:
         os.environ["SNAKEHEAD_NO_OPT"] = "1"
+    if args.assert_wrapping:
+        return wrapping(args.snakehead, toolchains, args.shard, args.int or "64")
     form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["--assert-ranges"] if args.assert_ranges else [])
-            + (["--no-bigint"] if args.no_bigint else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
+            + (["--no-bigint"] if args.no_bigint else []) + (["--int", args.int] if args.int else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else [])
@@ -842,6 +916,9 @@ def main() -> int:
         if r.returncode != 0:
             ok = False
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
+    size = args.int or ("64" if args.no_bigint else None)
+    size_not_run = {} if size is None else dict(line.split(": ", 1) for line in (ROOT / "tests" / f"int{size}_not_run.txt").read_text(encoding="utf-8").splitlines()
+                                                if line and not line.startswith("#"))
     for program, py_file, snakehead_file, pargs in programs:
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
@@ -849,8 +926,8 @@ def main() -> int:
         if uses_threads(py_file) and (args.gc_mini is not None or args.store_entry or toolchains == ["wasm"]):
             rows.append(f"| {program} | | not run: it imports threading (SPEC.md 5.3: no WebAssembly, no mini collector; T7's store entry is always on) | | | |")
             continue
-        if args.no_bigint and program in NO_BIGINT_NOT_RUN:
-            rows.append(f"| {program} | | not run under --no-bigint: {NO_BIGINT_NOT_RUN[program]} | | | |")
+        if program in size_not_run:
+            rows.append(f"| {program} | | not run with an int of {size} bits: {size_not_run[program]} | | | |")
             continue
         if args.all_threads and program in ALL_THREADS_NOT_RUN:
             rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
@@ -891,7 +968,7 @@ def main() -> int:
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
                          + ("-checks" if checks or args.debug_checks else "")
-                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)
+                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + (f"-int{args.int}" if args.int else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else []), *(["--debug-checks"] if checks else [])]
             cc_env = reserved_env(cc, build_env)

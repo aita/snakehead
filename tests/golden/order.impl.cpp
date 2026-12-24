@@ -27,7 +27,7 @@ SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "order.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 0;
 }
 
@@ -36,7 +36,7 @@ SNK_SMALL snakehead::Int Counter::bump(snakehead::Int by)
 {
     static constexpr snakehead::Function fn_{"bump", "order.py", 16};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n += by;
     return n;
 }
@@ -80,7 +80,7 @@ SNK_SMALL snakehead::Int pair(snakehead::Int first, snakehead::Int second)
 {
     static constexpr snakehead::Function fn_{"pair", "order.py", 30};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(first * 10, second);
 }
 

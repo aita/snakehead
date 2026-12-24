@@ -26,7 +26,7 @@ deque.clear: may raise ValueError, IndexError, KeyError; may allocate: line 226 
 deque.copy: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 230 calls deque._items, which allocates a list (line 146)
 deque.__copy__: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 234 calls deque.copy, which calls deque._items, which allocates a list (line 146)
 deque.reverse: noraise; noalloc
-deque.rotate: may raise ZeroDivisionError, IndexError, ValueError, KeyError; may allocate: line 245 makes an int that has no range (`len(self)` is a call's result of plain int), which may be a big int, which allocates
+deque.rotate: may raise ValueError, IndexError, KeyError; may allocate: line 245 makes an int that has no range (`len(self)` is a call's result of plain int), which may be a big int, which allocates
 deque.insert: may raise ValueError, IndexError, KeyError; may allocate: line 270 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
 deque.count: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 284 calls deque.__getitem__, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 168)
 deque.index: may raise ValueError, IndexError, KeyError, RuntimeError; may allocate: line 298 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
@@ -40,9 +40,9 @@ deque.__eq__: may raise ValueError, IndexError, KeyError; may allocate: line 353
 E.__init__: noraise; noalloc
 E.__eq__: may raise ValueError, IndexError, KeyError; may allocate: line 15 calls deque.append, which appends to a list, which can allocate (line 105)
 show: may raise ValueError, IndexError, KeyError; may allocate: line 26 calls deque.__str__, which allocates a str (line 64)
-mutate: may raise ValueError, RuntimeError, IndexError, KeyError, ZeroDivisionError; may allocate: line 30 allocates a list
+mutate: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 30 allocates a list
 errors: may raise ValueError, IndexError, RuntimeError, KeyError; may allocate: line 62 allocates a list
-main: may raise ValueError, ZeroDivisionError, IndexError, KeyError, RuntimeError, StopIteration; may allocate: line 122 allocates a list
-$init: may raise ValueError, ZeroDivisionError, IndexError, KeyError, RuntimeError, StopIteration; may allocate: line 194 calls main, which allocates a list (line 122)
-$start: may raise ValueError, ZeroDivisionError, IndexError, KeyError, RuntimeError, StopIteration; may allocate: line 4 calls $init, which calls main, which allocates a list (line 122)
+main: may raise ValueError, IndexError, KeyError, RuntimeError, StopIteration; may allocate: line 122 allocates a list
+$init: may raise ValueError, IndexError, KeyError, RuntimeError, StopIteration; may allocate: line 194 calls main, which allocates a list (line 122)
+$start: may raise ValueError, IndexError, KeyError, RuntimeError, StopIteration; may allocate: line 4 calls $init, which calls main, which allocates a list (line 122)
 lambda (line 179): noraise; may allocate: line 179 allocates a str

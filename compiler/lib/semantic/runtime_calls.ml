@@ -17,7 +17,7 @@ let classes_in (t : ty) =
         seen := g :: !seen;
         if g.dataclass then List.iter (fun (f : field) -> go f.fty) g.dfields
       end
-    | TList x | TTupleOf x | TOptional x | TSet x | TFrozenSet x -> go x
+    | TList x | TTupleOf x | TOptional x | TMaybe x | TSet x | TFrozenSet x -> go x
     | TDict (k, v) | TDictView (_, k, v) -> go k; go v
     | TTuple xs | TUnion xs -> List.iter go xs
     | TVar _ -> List.iter (fun c -> go (TClass c)) !Type_args.classes   (* any class the program gives a type parameter *)

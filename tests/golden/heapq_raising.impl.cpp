@@ -21,7 +21,7 @@ SNK_SMALL void Job::init_(snakehead::str name, std::variant<snakehead::Int, std:
 {
     static constexpr snakehead::Function fn_{"__init__", "heapq_raising.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->pri = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, pri);
 }
@@ -77,7 +77,7 @@ void Grows::init_(snakehead::Int n, snakehead::str how)
 {
     static constexpr snakehead::Function fn_{"__init__", "heapq_raising.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->how = snakehead::stored<snakehead::str>(this, how);
 }

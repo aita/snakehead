@@ -29,7 +29,7 @@ SNK_SMALL void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "nonlocal_narrowed.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -138,7 +138,7 @@ void clear_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n->value = snakehead::stored<Node*>(n, nullptr);
 }
 
@@ -190,7 +190,7 @@ void clear_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 51};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     m->value = snakehead::stored<Node*>(m, nullptr);
 }
 
@@ -243,7 +243,7 @@ void change_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"change", "nonlocal_narrowed.py", 67};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     u->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(u,
                                                                                std::variant<snakehead::Int,
                                                                                snakehead::str>{std::in_place_index<1>, "three"});
@@ -288,7 +288,7 @@ void clear_closure_3::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 86};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n->value = snakehead::stored<Node*>(n, nullptr);
 }
 
@@ -343,7 +343,7 @@ void clear_closure_4::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 102};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     m->value = snakehead::stored<Node*>(m, nullptr);
 }
 

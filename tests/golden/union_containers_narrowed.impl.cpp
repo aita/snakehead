@@ -208,7 +208,7 @@ SNK_SMALL snakehead::Int set_or_int(std::variant<snakehead::Int, snakehead::set<
 {
     static constexpr snakehead::Function fn_{"set_or_int", "union_containers_narrowed.py", 70};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (s.index() == 1) {
         return snakehead::len(*std::get_if<1>(&s));
     }
@@ -230,7 +230,7 @@ SNK_SMALL snakehead::Int frozen_or_str(std::variant<snakehead::frozenset<snakehe
 {
     static constexpr snakehead::Function fn_{"frozen_or_str", "union_containers_narrowed.py", 80};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (s.index() == 0) {
         return snakehead::len(*std::get_if<0>(&s));
     }
@@ -243,7 +243,7 @@ SNK_SMALL snakehead::Int either_set(std::variant<snakehead::frozenset<snakehead:
 {
     static constexpr snakehead::Function fn_{"either_set", "union_containers_narrowed.py", 86};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (s.index() == 0) {
         return snakehead::len(*std::get_if<0>(&s));
     } else if (s.index() == 1) {

@@ -5,4 +5,4 @@ classify: may raise TypeError, AttributeError; may allocate: line 52 allocates a
 shape_name: may raise TypeError, AttributeError; may allocate: line 72 allocates a str
 parse: may raise ValueError; may allocate: line 82 makes an int that has no range (`int(text)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 mode_of: noraise; noalloc
-main: may raise TypeError, AttributeError, IndexError, ValueError; may allocate: line 91 allocates a Square object (it escapes: stored in a literal at line 91)
+main: may raise TypeError, AttributeError, ValueError; may allocate: line 91 allocates a Square object (it escapes: stored in a literal at line 91)

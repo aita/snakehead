@@ -115,7 +115,7 @@ SNK_SMALL snakehead::str Told::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dataclass_written_repr.py", 21};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "Told";
 }
 
@@ -125,7 +125,7 @@ SNK_SMALL snakehead::str Told::str_()
     static constexpr snakehead::Function fn_{"__str__", "dataclass_written_repr.py", 24};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "told";
 }
 

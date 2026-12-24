@@ -17,7 +17,7 @@ SNK_SMALL void Team::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "players.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -150,7 +150,7 @@ SNK_SMALL snakehead::str Squad::len()
 {
     static constexpr snakehead::Function fn_{"len", "players.py", 60};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "squad";
 }
 
@@ -159,7 +159,7 @@ SNK_SMALL snakehead::Int Squad::at(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"at", "players.py", 63};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -i;
 }
 
@@ -168,7 +168,7 @@ SNK_SMALL bool Squad::eq(Squad* other)
 {
     static constexpr snakehead::Function fn_{"eq", "players.py", 66};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -177,7 +177,7 @@ SNK_SMALL snakehead::Int Squad::hash()
 {
     static constexpr snakehead::Function fn_{"hash", "players.py", 69};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 

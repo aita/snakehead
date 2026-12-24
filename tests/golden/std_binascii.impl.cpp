@@ -64,7 +64,6 @@ void snk_h_top()
               snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::Int,
               snakehead::Int);
     ::snk::binascii::snk_h_init();
-    SNK_CHECK(2);
     snakehead::shadow::safe_point();
     // L13: samples = [b"", b"a", b"ab", b"abc", b"abcd", b"hello, world", bytes(range(256))]
     snakehead::bytes tmp_1 = snakehead::bytes_literal<"">();

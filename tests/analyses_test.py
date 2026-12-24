@@ -2,7 +2,8 @@
 """The ports of the whole-program analyses after the checker (selfhost/unset.py: the fields that may be read before they are
 set; levels.py: side-effect levels; small.py: the functions to inline; escape.py: which objects live in a frame;
 instances.py: generic functions whose instances have no end; cpp_shape.py and cpp_place.py: how an expression's C++ is written
-and where a local is declared; restrictions.py: what the lowering cannot write) against the compiler's (compiler/lib/semantic/), on the HIR of
+and where a local is declared; restrictions.py: what the lowering cannot write; names.py: C++ names;
+allocations.py and claims.py: what allocates and what @noalloc and @noraise would say) against the compiler's (compiler/lib/semantic/), on the HIR of
 the test programs. No program that compiles has instances without an end, so instances.py is asked about documents
 whose generic calls are changed at random: another generic function, other type arguments
 (compiler/tests/analyses/analyses.ml and selfhost/print_analyses.py write the answers).
@@ -14,8 +15,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import keyword
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -66,7 +69,7 @@ def changed(path: Path, count: int) -> list[Path]:
                 arity = len(args)
             c["type_args"] = [rng.choice(holding) if holding and rng.random() < 0.6 else rng.randrange(len(doc["types"])) for _ in range(arity)]
         to = path.with_suffix(f".{n}.changed")
-        to.write_text(json.dumps(doc), encoding="utf-8")
+        to.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
         out.append(to)
     return out
 
@@ -111,6 +114,40 @@ def moved(path: Path, count: int) -> list[Path]:
     return out
 
 
+def named(path: Path, count: int) -> list[Path]:
+    """Documents where definitions of any module may be private, or have the C++ name of another."""
+    if path.stat().st_size > 400_000:
+        return []
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    tables = {"function": ("function", "functions"), "class": ("class", "classes"), "enum": ("enum", "enums"), "const": ("const", "constants")}
+    out = []
+    for n in range(count):
+        rng = random.Random(f"{path.name} {n}")
+        for m in doc["modules"]:
+            defined = [doc[tables[x["k"]][1]][x[tables[x["k"]][0]]]["name"] for x in m["items"]]
+            m["private_names"] = [name for name in defined if rng.random() < 0.1]
+            functions = [doc["functions"][x["function"]] for x in m["items"] if x["k"] == "function"]
+            if functions and rng.random() < 0.3:
+                rng.choice(functions)["cpp_name"] = rng.choice(defined)
+        to = path.with_suffix(f".{n}.named")
+        to.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+        out.append(to)
+    return out
+
+
+def some_names() -> list[str]:
+    """The C++ keywords and macros the compiler knows, with underscores around them, and random names of what the rules look at."""
+    semantic = ROOT / "compiler" / "lib" / "semantic"
+    listed = re.findall(r'"(\w+)"', (semantic / "names.ml").read_text(encoding="utf-8")) + re.findall(r'^  "(.*)";$', (semantic / "c_macros.ml").read_text(encoding="utf-8"), re.M)
+    rng = random.Random(1)
+    out = {f"{a}{n}{b}": True for n in listed for a, b in [("", ""), (rng.choice(["_", "__"]), rng.choice(["", "_", "__"])), ("", "_")]}
+    parts = ["_", "_", "__", "Z", "Zu", "ZZ", "a", "A", "x1", "int", "class", "init", "repr", "snk_", "snk_h_", "snk_u_", "é", "名"]
+    begins = ["", "", "", "$", "$ov", "$held", "$bound_value", "$walrus"]
+    for _ in range(40_000):
+        out[rng.choice(begins) + "".join(rng.choices(parts, k=rng.randrange(1, 7)))] = True
+    return [n for n in out if not keyword.iskeyword(n)]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     build = ROOT / "_build" / "default" / "compiler"
@@ -131,10 +168,11 @@ def main() -> int:
         sides["compiled"] = [str(ROOT / r.stdout.splitlines()[-1])]
 
     ok = True
+    parts = os.cpu_count() or 1
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
         tests = ROOT / "tests"
-        programs = [p for d in ("cases", "escapes", "ranges", "ffi") for p in sorted((tests / d).glob("*.py"))]
+        programs = [p for d in ("cases", "escapes", "ranges", "ffi", "warnings") for p in sorted((tests / d).glob("*.py"))]
         programs += [tests / "analyses" / "leaves.py", *sorted((tests / "hosts").glob("*/*.py")), *(ROOT / "selfhost" / f"{n}.py" for n in ("vmgen", "print_passes", "print_analyses"))]
 
         def hir(p: Path) -> Path | None:
@@ -154,22 +192,36 @@ def main() -> int:
         shuffled = [q for p in written + rejected for q in moved(p, 2)]
         print(f"{len(rejected)} programs the analyses reject, {len(shuffled)} documents with statements and expressions moved")
         ok &= r.returncode == 0 and len(written) > 0 and len(others) > 0 and len(rejected) > 0
-        for what, docs in (([], written), (["--instances"], written + others), (["--restrictions"], written + rejected + shuffled)):
+        renamed = [q for p in written for q in named(p, 1)]
+        names = out / "names"
+        names.write_text("".join(f"{n}\n" for n in some_names()), encoding="utf-8")
+        for what, docs in (([], written), (["--instances"], written + others), (["--restrictions"], written + rejected + shuffled + renamed), (["--claims"], written + rejected + shuffled[::2]), (["--names"], [names])):
             for side, cmd in sides.items():
-                jobs = out / "list"
-                jobs.write_text("".join(f"{p} {p}.{side}\n" for p in docs), encoding="utf-8")
-                r = subprocess.run([*cmd, *what, str(jobs)], capture_output=True, text=True, env=env)
-                if r.returncode != 0:
-                    print(f"FAIL {side}: {r.stdout[-1000:]}{r.stderr[-3000:]}")
+                def part(k: int, cmd: list[str] = [*cmd, *what], docs: list[Path] = docs, side: str = side) -> str:
+                    jobs = out / f"list.{k}"
+                    jobs.write_text("".join(f"{p} {p}.{side}\n" for p in docs[k::parts]), encoding="utf-8")
+                    r = subprocess.run([*cmd, str(jobs)], capture_output=True, text=True, env=env)
+                    return "" if r.returncode == 0 else f"FAIL {side}: {r.stdout[-1000:]}{r.stderr[-3000:]}"
+
+                with ThreadPoolExecutor(parts) as pool:
+                    failed = "".join(pool.map(part, range(parts)))
+                if failed:
+                    print(failed)
                     return 1
                 texts = [Path(f"{p}.{side}").read_text(encoding="utf-8").splitlines() for p in docs]
                 if side == "ocaml":
                     wants = texts
                     kinds = Counter(line.split()[0] for want in wants for line in want if not line.startswith(" "))
-                    if what == ["--restrictions"]:
+                    if what == ["--names"]:
+                        kinds = Counter({"names": len(wants[0]), "C++ names": len({line.split()[0] for line in wants[0]})})
+                        ok &= kinds["names"] == kinds["C++ names"]  # (one to one)
+                    elif what == ["--claims"]:
+                        kinds = Counter(f"{line.split()[0]} {'fine' if line.endswith((': fine', ' -')) else 'broken'}" for want in wants for line in want if line.startswith(("no", "text")))
+                    elif what == ["--restrictions"]:
                         kinds = Counter("fine" if line.endswith(": fine") else "rejected" for want in wants for line in want)
                     elif what:
-                        kinds = Counter("an end" if want == ["an end"] else "no end" for want in wants)
+                        kinds = Counter("an end" if want[0] == "an end" else "no end" for want in wants)
+                        kinds += Counter("keys fine" if want[1] == "keys fine" else "keys rejected" for want in wants)
                     print(", ".join(f"{n} {kind}" for kind, n in kinds.most_common()))
                     continue
                 same = differ = 0

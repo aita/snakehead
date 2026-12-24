@@ -476,12 +476,14 @@ str chr_unchecked(std::int64_t code);
 // ([[fill]align][sign][z][#][0][width][,|_][.precision][type]).
 str format_int(Int v, std::string_view spec);
 str format_u64(std::uint64_t v, std::string_view spec);   // a u64, its whole range
+str format_i64(std::int64_t v, std::string_view spec);    // an i64 (beside an int of 32 bits)
 str format_float(double v, std::string_view spec);
 str format_str(const str& s, std::string_view spec);
 str format_bool(bool v, std::string_view spec);   // as an int, as bool.__format__ does with a spec
 // a literal spec (no NUL): exact, so that a literal is not ambiguous with the str overload
 str format_int(Int v, const char* spec);
 str format_u64(std::uint64_t v, const char* spec);
+str format_i64(std::int64_t v, const char* spec);
 str format_float(double v, const char* spec);
 str format_str(const str& s, const char* spec);
 str format_bool(bool v, const char* spec);
@@ -510,6 +512,11 @@ SNAKEHEAD_INLINE str format_int(Int v, const str& spec)
 {
     check_spec('i', spec);
     return format_int(v, spec.view());
+}
+SNAKEHEAD_INLINE str format_i64(std::int64_t v, const str& spec)
+{
+    check_spec('i', spec);
+    return format_i64(v, spec.view());
 }
 SNAKEHEAD_INLINE str format_u64(std::uint64_t v, const str& spec)
 {
@@ -640,15 +647,54 @@ inline constexpr bool key_runs_code<std::tuple<Ts...>> = (key_runs_code<Ts> || .
 // a union key: its member's (None's for std::monostate); members of different types differ
 inline std::uint64_t hash_key(std::monostate) { return 0x5bd1e995ULL; }
 inline bool key_equal(std::monostate, std::monostate) { return true; }
+namespace detail {
+// The class whose objects the __eq__ of a union's member takes: members with one of the same are compared
+// as that (Types.eq_family), whichever each is; void where there is none
+template <class C, class R>
+R* eq_operand(bool (C::*)(R*));
+template <class T>
+struct EqFamily {
+    using type = void;
+};
+template <class T>
+    requires requires { eq_operand(&T::eq_); }
+struct EqFamily<T*> {
+    using type = std::remove_pointer_t<decltype(eq_operand(&T::eq_))>;
+};
+template <class T>
+using eq_family_t = typename EqFamily<T>::type;
+template <class A, class B>
+inline constexpr bool one_family = !std::is_same_v<A, B> && !std::is_void_v<eq_family_t<A>> && std::is_same_v<eq_family_t<A>, eq_family_t<B>>;
+// f(x, y) of two members of one family; false for others
+template <class F, class... Ts>
+bool of_family(const std::variant<Ts...>& a, const std::variant<Ts...>& b, F f)
+{
+    return std::visit([&](const auto& x, const auto& y) -> bool {
+        using X = std::decay_t<decltype(x)>;
+        using Y = std::decay_t<decltype(y)>;
+        if constexpr (one_family<X, Y>)
+            return f(static_cast<eq_family_t<X>*>(x), static_cast<eq_family_t<X>*>(y));
+        else
+            return false;
+    }, a, b);
+}
+}  // namespace detail
 template <class... Ts>
 std::uint64_t hash_key(const std::variant<Ts...>& v)
 {
-    return std::visit([](const auto& x) -> std::uint64_t { return hash_key(x); }, v) ^ v.index();
+    return std::visit([&](const auto& x) -> std::uint64_t {
+        if constexpr (std::is_void_v<detail::eq_family_t<std::decay_t<decltype(x)>>>)
+            return hash_key(x) ^ v.index();
+        else
+            return hash_key(x);   // (an equal key may be of another member)
+    }, v);
 }
 template <class... Ts>
 bool key_equal(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
 {
-    return a.index() == b.index() && std::visit([&](const auto& x) -> bool {
+    if (a.index() != b.index())
+        return detail::of_family(a, b, [](auto* x, auto* y) { return key_equal(x, y); });
+    return std::visit([&](const auto& x) -> bool {
         return key_equal(x, *std::get_if<std::decay_t<decltype(x)>>(&b));
     }, a);
 }
@@ -1016,6 +1062,8 @@ inline str to_str(Int v) { return str(to_text(v)); }
 inline str to_str(double v) { return str(to_text(v)); }
 inline str to_str(bool v) { return str(to_text(v)); }
 inline str to_str(std::uint64_t v) { return str(to_text(v)); }   // a u64: the whole range
+inline str to_str(std::int64_t v) { return str(to_text(v)); }    // an i64 or a u32 beside an int of 32 bits
+inline str to_str(std::uint32_t v) { return str(to_text(v)); }
 
 // f"{x:.3f}"
 std::string fixed(double v, int digits);
@@ -1085,6 +1133,9 @@ void write_line(std::FILE* stream, const std::string& line);
 // write to the stream is made under the lock.
 using LineSink = void (*)(std::FILE* stream, const std::string& line, void* data);
 void set_line_sink(LineSink sink, void* data);
+// Whether each "\x1e" a program writes to stdout goes out twice: the REPL's device marks the end of a
+// chunk with one, which the host tells from a program's own so (docs/design/repl.md, 2).
+void escape_marks(bool on) noexcept;
 
 // One write of print() (an argument, a separator, the end) added to [text], as CPython's stream
 // encodes each: a lone surrogate on stdout raises UnicodeEncodeError (strict) after writing
@@ -1116,7 +1167,13 @@ void print_stderr(const Args&... args)
 // the start of a line written by an earlier call put before it.
 void write_text(std::FILE* stream, const std::string& text);
 // print(..., flush=True): what was printed to stdout (or stderr) handed on now
-void flush_output(bool err);
+void flush_printed(bool err);
+
+// sys.stdout.buffer's and sys.stderr's bytes (bytes.hpp, write_output): to the stream print() writes
+// to, after what it wrote, without the C library's translation of "\n" (Windows); a line sink gets
+// them as text.
+void write_raw(std::FILE* stream, std::string_view data);
+void flush_stream(std::FILE* stream);
 
 // The start of a line this thread wrote with print(end=...) and never ended, given to the sink as
 // a line of its own (a job's thread calls it when the job ends).
@@ -1153,7 +1210,7 @@ SNAKEHEAD_INLINE auto host_optional(const std::variant<T, std::monostate>& v)
 {
     if constexpr (std::is_same_v<T, Int>) {
         if (const Int* x = std::get_if<0>(&v))
-            return std::optional<std::int64_t>(x->value());
+            return std::optional<std::int64_t>(host_int(*x));
         return std::optional<std::int64_t>();
     } else if constexpr (std::is_same_v<T, str>) {
         if (const str* x = std::get_if<0>(&v))
@@ -1171,7 +1228,10 @@ SNAKEHEAD_INLINE V host_unoptional(const std::optional<O>& o)
     using T = std::variant_alternative_t<0, V>;
     if (!o)
         return V{std::in_place_index<1>};
-    return V{std::in_place_index<0>, T(*o)};
+    if constexpr (std::is_same_v<T, Int>)
+        return V{std::in_place_index<0>, Int::fit(static_cast<std::int64_t>(*o))};
+    else
+        return V{std::in_place_index<0>, T(*o)};
 }
 
 }  // namespace snakehead

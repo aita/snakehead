@@ -123,7 +123,7 @@ snakehead::Int first_over(snakehead::list<snakehead::Int> xs, snakehead::Int n)
         // L22: next(x for x in xs if seen(x) > n)
         SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 22);
     }
-    snakehead::Int snk_h_part_next_22_11 = snk_h_comp_22_11[0];
+    snakehead::Int snk_h_part_next_22_11 = snk_h_comp_22_11.unchecked(0);
     return snk_h_part_next_22_11;
 }
 
@@ -192,7 +192,7 @@ SNK_SMALL bool bump(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"bump", "next_genexp.py", 32};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::next_genexp::total += x;
     ::snk::next_genexp::total = snakehead::stored_global<snakehead::Int>(::snk::next_genexp::total);
     return false;
@@ -202,7 +202,7 @@ bool inc_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"inc", "next_genexp.py", 41};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n->value += x;
     return false;
 }
@@ -469,7 +469,7 @@ void main()
                 // L67: next(x for x in xs) for xs in [[1], [2, 3]]])
                 SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 67);
             }
-            snakehead::Int snk_h_part_next_67_11 = snk_h_comp_67_11[0];
+            snakehead::Int snk_h_part_next_67_11 = snk_h_comp_67_11.unchecked(0);
             snakehead::shadow::unroot<33>(snk_roots_);
             snk_h_comp_67_10.append(snk_h_part_next_67_11);
         }
@@ -485,7 +485,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "next_genexp.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::next_genexp::total = 0;
 }
 

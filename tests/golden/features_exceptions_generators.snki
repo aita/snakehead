@@ -13,7 +13,7 @@ class Session: heap
   def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> bool: may raise RecursionError; noalloc
 def _contextmanager_tag(name: str) -> Generator[str, None, None]: generator; may raise RecursionError; may allocate; escapes name
 def tag(name: str) -> _GeneratorContextManager[str]: may raise RecursionError; may allocate; escapes name
-def risky(n: int) -> int: may raise ValueError, NotFound, ZeroDivisionError, RecursionError; noalloc
+def risky(n: int) -> int: may raise ValueError, NotFound, RecursionError; noalloc
 def catch(n: int) -> str: may raise RecursionError; may allocate
 def chain() -> None: may raise RecursionError; may allocate
 def chain_none() -> None: may raise RecursionError; may allocate

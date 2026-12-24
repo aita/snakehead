@@ -24,7 +24,7 @@ SNK_SMALL void C::init_(snakehead::Int cache)
 {
     static constexpr snakehead::Function fn_{"__init__", "functools_cache_names.py", 32};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->cache = snakehead::stored<snakehead::Int>(this, cache);
 }
 
@@ -49,7 +49,7 @@ SNK_SMALL snakehead::Int _decorated_f(snakehead::Int len, snakehead::str snk_u_i
 {
     static constexpr snakehead::Function fn_{"f", "functools_cache_names.py", 7};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return len * 2;
 }
 
@@ -243,7 +243,7 @@ SNK_SMALL snakehead::Int len(snakehead::str x)
 {
     static constexpr snakehead::Function fn_{"len", "functools_cache_names.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -1;
 }
 
@@ -287,7 +287,7 @@ snakehead::Int local()
         snakehead::shadow::root<4>(snk_roots_,
                                    snk_h_sum_of_comp_28_14 = snakehead::own::add<3>(snk_h_sum_of_comp_28_14, snk_h_v_cache_28_14 * 2));
     }
-    return snk_h_sum_of_comp_28_14 + lru_cache[0];
+    return snk_h_sum_of_comp_28_14 + lru_cache.unchecked(0);
 }
 
 // functools_cache_names.py's top, which the initialisation runs.

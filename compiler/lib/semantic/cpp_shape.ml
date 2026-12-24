@@ -100,10 +100,10 @@ let rec has_raising_call (e : expr) =
    are statements before the operands: an operand with statements of its own already makes
    some, and one without is a temporary only when it is made of literals, which are pure,
    stable and cannot fail anyway. *)
-(* A u64 read as an int (Hir.Widen), which a comparison or a print takes as the u64 itself
+(* A u64 (or another width whose values an int may not hold, Hir.past_int) read as an int (Hir.Widen), which a comparison or a print takes as the u64 itself
    (Lexpr.is_u64_read, u64_unread). *)
-let u64_read (x : expr) = match x.e with Widen { ty = TFixed U64; _ } -> true | _ -> false
-let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed U64; _ } as y) -> y | _ -> x
+let u64_read (x : expr) = match x.e with Widen { ty = TFixed k; _ } -> past_int k | _ -> false
+let u64_unread (x : expr) = match x.e with Widen ({ ty = TFixed k; _ } as y) when past_int k -> y | _ -> x
 
 (* A HasField that needs no test: True, left out of the C++ (Lexpr.static_true) *)
 let static_true (x : expr) = match x.e with HasField (y, f, false) -> has_field_static y f | _ -> false
@@ -187,8 +187,8 @@ and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
   | Compare (_, a, b) when u64_read a || u64_read b -> seq_needs_pre [ u64_unread a; u64_unread b ]
   | Call ((Builtin { bk = Print _ | StrOf | ReprOf; _ } as callee), args, order) when List.exists u64_read args ->
     needs_pre { x with e = Call (callee, List.map u64_unread args, order) }
-  | ToFloat ({ e = Widen ({ ty = TFixed U64; _ } as y); _ }) -> needs_pre y   (* the u64 itself, rounded once *)
-  | Index (({ ty = TDict _; _ } as l), ({ e = Widen ({ ty = TFixed U64; _ } as m); ty = TInt; _ })) ->
+  | ToFloat ({ e = Widen ({ ty = TFixed k; _ } as y); _ }) when past_int k -> needs_pre y   (* the u64 itself, rounded once *)
+  | Index (({ ty = TDict _; _ } as l), ({ e = Widen ({ ty = TFixed k; _ } as m); ty = TInt; _ })) when past_int k ->
     seq_needs_pre [ l; m ]   (* d[m]: looked up by the u64's value (Lexpr.u64_key) *)
   | _ when Effects.op_tested x -> true   (* tested where it is (Lexpr.tested_read) *)
   | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Const _ | Self | EnumMember _ | FuncRef _ | GenericRef _ | Closure _
@@ -537,6 +537,7 @@ let rec ty_key = function
       | ts -> List.map ty_key ts in
     c.cmod ^ "." ^ c.cname ^ "[" ^ String.concat "," args ^ "]"
   | TOptional t -> ty_key t ^ "|None"
+  | TMaybe t -> ty_key (or_none t)
   | TList t -> "list[" ^ ty_key t ^ "]"
   | TDict (k, v) -> "dict[" ^ ty_key k ^ "," ^ ty_key v ^ "]"
   | TSet t -> "set[" ^ ty_key t ^ "]"

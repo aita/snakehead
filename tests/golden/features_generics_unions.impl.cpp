@@ -25,7 +25,7 @@ SNK_SMALL void Shape::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_generics_unions.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -34,7 +34,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "features_generics_unions.py", 13};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -66,7 +66,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "features_generics_unions.py", 22};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -240,9 +240,9 @@ void main()
     snakehead::list<std::pair<double, double>> p{std::pair<double, double>{1.0, 2.0},
                                                  std::pair<double, double>{3.0, 4.0}};
     // L94: print(norm(p[0]), norm(p[1]))
-    double norm_1 = ::snk::features_generics_unions::norm(p[0]);
+    double norm_1 = ::snk::features_generics_unions::norm(p.unchecked(0));
     SNK_CHECK(94);
-    double norm_2 = ::snk::features_generics_unions::norm(p[1]);
+    double norm_2 = ::snk::features_generics_unions::norm(p.unchecked(1));
     SNK_CHECK(94);
     snakehead::print(norm_1, norm_2);
     snakehead::shadow::safe_point();

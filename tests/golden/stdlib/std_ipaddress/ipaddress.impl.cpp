@@ -657,8 +657,6 @@ BaseAddress_* IPv6Address::_make(snakehead::Int n)
 // L431: def __str__(self) -> str:
 snakehead::str IPv6Address::str_()
 {
-    SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     snakehead::str text;
     SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str, std::variant<snakehead::str,
@@ -666,15 +664,14 @@ snakehead::str IPv6Address::str_()
     snakehead::shadow::root<0>(snk_roots_, text);
     if (snakehead::rshift(_ip, snakehead::Int(32)) != 65535) {
         snakehead::shadow::root<0>(snk_roots_, text = ::snk::ipaddress::_v6_to_string(_ip, 8));
-        SNK_CHECK(433);
     } else {
         // L436: text = f"{_v6_to_string(self._ip >> 32)}:{_v4_to_string(self._ip & 0xFFFFFFFF)}"
         snakehead::str _v6_to_string_1 = ::snk::ipaddress::_v6_to_string(snakehead::rshift(_ip, snakehead::Int(32)),
                                                                          8);
         snakehead::shadow::root<1>(snk_roots_, _v6_to_string_1);
-        SNK_CHECK(436);
+        snakehead::str _v4_to_string_1 = ::snk::ipaddress::_v4_to_string(snakehead::small(static_cast<std::int64_t>(_ip.low_bits() & 4294967295ULL)));
         snakehead::shadow::root<0>(snk_roots_,
-                                   text = snakehead::format(_v6_to_string_1, ":", ::snk::ipaddress::_v4_to_string(snakehead::small(static_cast<std::int64_t>(_ip.low_bits() & 4294967295ULL)))));
+                                   text = snakehead::format(_v6_to_string_1, ":", _v4_to_string_1));
         snakehead::shadow::root<1>(snk_roots_, _v6_to_string_1);
         snakehead::shadow::unroot<1>(snk_roots_);
     }
@@ -722,10 +719,7 @@ snakehead::str IPv6Address::_full()
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::list<snakehead::str>);
     if (scope_id.index() != 1) {
-        // L448: _v6_from_string(str(self))  # CPython reads str(self) again, where a zone is an error
-        snakehead::str _str_1 = str_();
-        SNK_CHECK(448);
-        ::snk::ipaddress::_v6_from_string(_str_1);
+        ::snk::ipaddress::_v6_from_string(str_());
         SNK_CHECK(448);
     }
     snakehead::str hex_str = snakehead::format(snakehead::format_int(_ip, "032x"));
@@ -1045,7 +1039,7 @@ snakehead::Int _parse_octet(snakehead::str octet)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("At most 3 characters permitted in ", snakehead::repr(octet)))),
                   188);
     }
-    if (octet != "0" && octet.code_at(0) == U'0') {
+    if (octet != "0" && octet.code_unchecked(0) == U'0') {
         // L190: raise ValueError(f"Leading zeros are not permitted in {octet!r}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Leading zeros are not permitted in ", snakehead::repr(octet)))),
                   190);
@@ -1158,9 +1152,9 @@ snakehead::Int _v6_from_string(snakehead::str text)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(text), snakehead::stack<IPv4Address>, snakehead::Int,
-              snakehead::str, snakehead::list<snakehead::str>, snakehead::Int, snakehead::str,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::RangeLoop<true>);
+              snakehead::str, snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::RangeLoop<true>);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::stack<IPv4Address> ipv4address_obj;
     snakehead::shadow::root<1>(snk_roots_, ipv4address_obj);
@@ -1198,14 +1192,10 @@ snakehead::Int _v6_from_string(snakehead::str text)
             [&] {
                 SNK_LIB_FRAME(void);
                 // L316: v4 = IPv4Address(parts.pop())._ip
-                snakehead::str tmp_1 = parts.pop();
-                snakehead::shadow::root<6>(snk_roots_, tmp_1);
-                SNK_CHECK(316);
                 IPv4Address* ipv4address_1 = snakehead::init_rooted(ipv4address_obj.make(),
                                                                     std::variant<snakehead::bytes,
                                                                     snakehead::Int,
-                                                                    snakehead::str>{std::in_place_index<2>, tmp_1});
-                snakehead::shadow::unroot<6>(snk_roots_);
+                                                                    snakehead::str>{std::in_place_index<2>, parts.pop()});
                 SNK_CHECK(316);
                 snakehead::shadow::root<5>(snk_roots_, v4 = ipv4address_1->_ip);
             },
@@ -1227,34 +1217,33 @@ snakehead::Int _v6_from_string(snakehead::str text)
                   322);
     }
     snakehead::Int skip = -1;
-    snakehead::shadow::root<7>(snk_roots_, skip);
+    snakehead::shadow::root<6>(snk_roots_, skip);
     snakehead::Int i;
-    snakehead::shadow::root<8>(snk_roots_, i);
+    snakehead::shadow::root<7>(snk_roots_, i);
     std::int64_t i_stop_1 = snakehead::len(parts).value() - 1;
     for (std::int64_t i_i_1 = 1; i_i_1 < i_stop_1; i_i_1++) {
-        snakehead::shadow::root<8>(snk_roots_, i = i_i_1);
-        if (snakehead::len(parts[i]) == 0) {
+        snakehead::shadow::root<7>(snk_roots_, i = i_i_1);
+        if (snakehead::len(parts.unchecked(i.value())) == 0) {
             if (skip >= 0) {
                 // L327: raise AddressValueError(f"At most one '::' permitted in {text!r}")
                 SNK_RAISE(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format("At most one '::' permitted in ", snakehead::repr(text)))),
                           327);
             }
-            snakehead::shadow::root<7>(snk_roots_, skip = i);
+            snakehead::shadow::root<6>(snk_roots_, skip = i);
         }
     }
     snakehead::Int hi = 0;
-    snakehead::shadow::root<9>(snk_roots_, hi);
+    snakehead::shadow::root<8>(snk_roots_, hi);
     snakehead::Int lo = 0;
-    snakehead::shadow::root<10>(snk_roots_, lo);
-    snakehead::Int skipped = 0;
-    snakehead::shadow::root<11>(snk_roots_, skipped);
+    snakehead::shadow::root<9>(snk_roots_, lo);
+    std::int64_t skipped = 0;
     if (skip >= 0) {
-        snakehead::shadow::root<9>(snk_roots_, hi = skip);
+        snakehead::shadow::root<8>(snk_roots_, hi = skip);
         snakehead::replace(lo,
                            snakehead::own::sub<1>(snakehead::len(parts) - skip, snakehead::Int(1)));
-        snakehead::shadow::root<10>(snk_roots_, lo);
-        if (snakehead::len(parts[0]) == 0) {
-            snakehead::shadow::root<9>(snk_roots_, hi -= 1);
+        snakehead::shadow::root<9>(snk_roots_, lo);
+        if (snakehead::len(parts.unchecked(0)) == 0) {
+            snakehead::shadow::root<8>(snk_roots_, hi -= 1);
             if (hi != 0) {
                 // L338: raise AddressValueError(f"Leading ':' only permitted as part of '::' in {text!r}")
                 SNK_RAISE(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format("Leading ':' only permitted as part of '::' in ", snakehead::repr(text)))),
@@ -1262,16 +1251,15 @@ snakehead::Int _v6_from_string(snakehead::str text)
             }
         }
         if (snakehead::len(parts[-1]) == 0) {
-            snakehead::shadow::root<10>(snk_roots_,
-                                        lo = snakehead::own::sub<1>(lo, snakehead::Int(1)));
+            snakehead::shadow::root<9>(snk_roots_,
+                                       lo = snakehead::own::sub<1>(lo, snakehead::Int(1)));
             if (lo != 0) {
                 // L342: raise AddressValueError(f"Trailing ':' only permitted as part of '::' in {text!r}")
                 SNK_RAISE(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format("Trailing ':' only permitted as part of '::' in ", snakehead::repr(text)))),
                           342);
             }
         }
-        snakehead::replace(skipped, snakehead::own::sub<2>(snakehead::Int(8), hi + lo));
-        snakehead::shadow::root<11>(snk_roots_, skipped);
+        skipped = 8 - (hi + lo).value();
         if (skipped < 1) {
             // L345: raise AddressValueError(f"Expected at most 7 other parts with '::' in {text!r}")
             SNK_RAISE(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format("Expected at most 7 other parts with '::' in ", snakehead::repr(text)))),
@@ -1283,7 +1271,7 @@ snakehead::Int _v6_from_string(snakehead::str text)
             SNK_RAISE(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format("Exactly 8 parts expected without '::' in ", snakehead::repr(text)))),
                       348);
         }
-        if (snakehead::len(parts[0]) == 0) {
+        if (snakehead::len(parts.unchecked(0)) == 0) {
             // L350: raise AddressValueError(f"Leading ':' only permitted as part of '::' in {text!r}")
             SNK_RAISE(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format("Leading ':' only permitted as part of '::' in ", snakehead::repr(text)))),
                       350);
@@ -1293,47 +1281,46 @@ snakehead::Int _v6_from_string(snakehead::str text)
             SNK_RAISE(snakehead::exception_with<AddressValueError>(snakehead::box(snakehead::format("Trailing ':' only permitted as part of '::' in ", snakehead::repr(text)))),
                       352);
         }
-        snakehead::shadow::root<9>(snk_roots_, hi = snakehead::len(parts));
+        snakehead::shadow::root<8>(snk_roots_, hi = snakehead::len(parts));
     }
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             snakehead::Int value = 0;
-            snakehead::shadow::root<12>(snk_roots_, value);
+            snakehead::shadow::root<10>(snk_roots_, value);
             snakehead::Int i_from_1 = snakehead::Int(0);
             snakehead::Int i_to_1 = hi;
             snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-            snakehead::shadow::root<13>(snk_roots_, i_range_1);
+            snakehead::shadow::root<11>(snk_roots_, i_range_1);
             for (; i_range_1.next(i); ) {
-                snakehead::shadow::root<8>(snk_roots_, i);
-                snakehead::shadow::root<13>(snk_roots_, i_range_1);
+                snakehead::shadow::root<7>(snk_roots_, i);
+                snakehead::shadow::root<11>(snk_roots_, i_range_1);
                 // L357: value = value << 16 | _parse_hextet(parts[i])
                 snakehead::Int _parse_hextet_1 = ::snk::ipaddress::_parse_hextet(parts[i]);
                 SNK_CHECK(357);
                 snakehead::replace(value,
                                    snakehead::own::or_<1>(snakehead::lshift(value, snakehead::Int(16)), _parse_hextet_1));
-                snakehead::shadow::root<12>(snk_roots_, value);
+                snakehead::shadow::root<10>(snk_roots_, value);
             }
             // L358: value <<= 16 * skipped
             const snakehead::Int old_1 = value;
-            snakehead::Int r_1{};
-            SNK_REQUIRE(snakehead::lshift(value, snakehead::Int(16 * skipped), r_1), 358);
-            snakehead::shadow::root<12>(snk_roots_, value = r_1);
+            snakehead::shadow::root<10>(snk_roots_,
+                                        value = snakehead::lshift(value, snakehead::Int(16 * skipped)));
             snakehead::drop(old_1, value);
-            snakehead::shadow::root<12>(snk_roots_, value);
+            snakehead::shadow::root<10>(snk_roots_, value);
             snakehead::Int i_from_2 = snakehead::len(parts) - lo;
             snakehead::Int i_to_2 = snakehead::len(parts);
             snakehead::RangeLoop<true> i_range_2 = snakehead::RangeLoop<true>(i_from_2, i_to_2, 1);
-            snakehead::shadow::root<14>(snk_roots_, i_range_2);
+            snakehead::shadow::root<12>(snk_roots_, i_range_2);
             for (; i_range_2.next(i); ) {
-                snakehead::shadow::root<8>(snk_roots_, i);
-                snakehead::shadow::root<14>(snk_roots_, i_range_2);
+                snakehead::shadow::root<7>(snk_roots_, i);
+                snakehead::shadow::root<12>(snk_roots_, i_range_2);
                 // L360: value = value << 16 | _parse_hextet(parts[i])
                 snakehead::Int _parse_hextet_2 = ::snk::ipaddress::_parse_hextet(parts[i]);
                 SNK_CHECK(360);
                 snakehead::replace(value,
                                    snakehead::own::or_<1>(snakehead::lshift(value, snakehead::Int(16)), _parse_hextet_2));
-                snakehead::shadow::root<12>(snk_roots_, value);
+                snakehead::shadow::root<10>(snk_roots_, value);
             }
             snakehead::shadow::root<2>(snk_roots_, result = value);
         },
@@ -1350,7 +1337,6 @@ snakehead::Int _v6_from_string(snakehead::str text)
 // L366: def _v6_to_string(ip: int, count: int = 8) -> str:
 snakehead::str _v6_to_string(snakehead::Int ip, snakehead::Int count)
 {
-    SNK_LIB_FRAME(snakehead::str);
     snakehead::list<snakehead::str> snk_h_comp_367_14;
     // L367: [f"{ip >> (16 * (count - 1 - i)) & 0xFFFF:x}" for i in range(count)]
     snakehead::Int snk_h_v_i_367_14_from_1 = snakehead::Int(0);
@@ -1362,9 +1348,9 @@ snakehead::str _v6_to_string(snakehead::Int ip, snakehead::Int count)
                             snk_h_v_i_367_14_b_1, nullptr, &snk_h_v_i_367_14_cut_1);
     SNK_ROOTS(snakehead::ctx(), decltype(ip), decltype(count), snakehead::list<snakehead::str>,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::list<snakehead::str>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>);
+              snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, ip);
     snakehead::shadow::root<1>(snk_roots_, count);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_367_14);
@@ -1382,31 +1368,19 @@ snakehead::str _v6_to_string(snakehead::Int ip, snakehead::Int count)
         for (; snk_h_v_i_367_14_range_1.next(snk_h_v_i_367_14_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, snk_h_v_i_367_14_big_1);
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_367_14_range_1);
-            // L367: [f"{ip >> (16 * (count - 1 - i)) & 0xFFFF:x}" for i in range(count)]
-            snakehead::Int rshift_1{};
-            snakehead::shadow::root<7>(snk_roots_, rshift_1);
-            SNK_REQUIRE(snakehead::rshift(ip, snakehead::own::mul<2>(snakehead::Int(16), snakehead::own::sub<1>(count - 1, snk_h_v_i_367_14_big_1)), rshift_1),
-                        367);
-            snakehead::shadow::root<7>(snk_roots_, rshift_1);
-            snk_h_comp_367_14.append(snakehead::format(snakehead::format_int(static_cast<std::int64_t>(snakehead::own::low_bits(rshift_1) & 65535ULL),
+            snk_h_comp_367_14.append(snakehead::format(snakehead::format_int(static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(ip, snakehead::own::mul<2>(snakehead::Int(16), snakehead::own::sub<1>(count - 1, snk_h_v_i_367_14_big_1)))) & 65535ULL),
                                                                              "x")));
         }
     } else {
         for (std::int64_t snk_h_v_i_367_14 = snk_h_v_i_367_14_a_1; snk_h_v_i_367_14 < snk_h_v_i_367_14_b_1; snk_h_v_i_367_14++) {
-            // L367: [f"{ip >> (16 * (count - 1 - i)) & 0xFFFF:x}" for i in range(count)]
-            snakehead::Int rshift_2{};
-            snakehead::shadow::root<8>(snk_roots_, rshift_2);
-            SNK_REQUIRE(snakehead::rshift(ip, snakehead::own::mul<2>(snakehead::Int(16), snakehead::own::sub<1>(count - 1, snakehead::Int(snk_h_v_i_367_14))), rshift_2),
-                        367);
-            snakehead::shadow::root<8>(snk_roots_, rshift_2);
-            snk_h_comp_367_14.append(snakehead::format(snakehead::format_int(static_cast<std::int64_t>(snakehead::own::low_bits(rshift_2) & 65535ULL),
+            snk_h_comp_367_14.append(snakehead::format(snakehead::format_int(static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(ip, snakehead::own::mul<2>(snakehead::Int(16), snakehead::own::sub<1>(count - 1, snakehead::small(snk_h_v_i_367_14))))) & 65535ULL),
                                                                              "x")));
         }
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::list<snakehead::str> hextets = snk_h_comp_367_14;
-    snakehead::shadow::root<9>(snk_roots_, hextets);
+    snakehead::shadow::root<7>(snk_roots_, hextets);
     snakehead::shadow::unroot<2>(snk_roots_);
     std::int64_t best_start = -1;
     std::int64_t best_len = 0;
@@ -1424,27 +1398,27 @@ snakehead::str _v6_to_string(snakehead::Int ip, snakehead::Int count)
     //               length = 0
     //               start = -1
     snakehead::Int index_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<10>(snk_roots_, index_from_1);
+    snakehead::shadow::root<8>(snk_roots_, index_from_1);
     snakehead::Int index_to_1 = snakehead::len(hextets);
-    snakehead::shadow::root<11>(snk_roots_, index_to_1);
+    snakehead::shadow::root<9>(snk_roots_, index_to_1);
     std::int64_t index_a_1 = 0;
     std::int64_t index_b_1 = 0;
     bool index_cut_1 = false;
     snakehead::range_bounds(index_from_1, index_to_1, 1, index_a_1, index_b_1, nullptr,
                             &index_cut_1);
-    snakehead::shadow::root<10>(snk_roots_, index_from_1);
-    snakehead::shadow::root<11>(snk_roots_, index_to_1);
+    snakehead::shadow::root<8>(snk_roots_, index_from_1);
+    snakehead::shadow::root<9>(snk_roots_, index_to_1);
     if (index_cut_1) {
         snakehead::RangeLoop<true> index_range_1 = snakehead::RangeLoop<true>(index_from_1,
                                                                               index_to_1, 1);
-        snakehead::shadow::root<12>(snk_roots_, index_range_1);
-        snakehead::shadow::root<10>(snk_roots_, index_from_1);
-        snakehead::shadow::root<11>(snk_roots_, index_to_1);
+        snakehead::shadow::root<10>(snk_roots_, index_range_1);
+        snakehead::shadow::root<8>(snk_roots_, index_from_1);
+        snakehead::shadow::root<9>(snk_roots_, index_to_1);
         snakehead::Int index_big_1;
-        snakehead::shadow::root<13>(snk_roots_, index_big_1);
+        snakehead::shadow::root<11>(snk_roots_, index_big_1);
         for (; index_range_1.next(index_big_1); ) {
-            snakehead::shadow::root<13>(snk_roots_, index_big_1);
-            snakehead::shadow::root<12>(snk_roots_, index_range_1);
+            snakehead::shadow::root<11>(snk_roots_, index_big_1);
+            snakehead::shadow::root<10>(snk_roots_, index_range_1);
             if (hextets.unchecked(index_big_1.value()) == "0") {
                 length += 1;
                 if (start == -1) {
@@ -1479,20 +1453,20 @@ snakehead::str _v6_to_string(snakehead::Int ip, snakehead::Int count)
     if (best_len > 1) {
         std::int64_t end = best_start + best_len;
         snakehead::list<snakehead::str> head = hextets.slice(0, best_start);
-        snakehead::shadow::root<14>(snk_roots_, head);
+        snakehead::shadow::root<12>(snk_roots_, head);
         snakehead::list<snakehead::str> tail = hextets.slice(end,
                                                              snakehead::int_constant<std::int64_t{9223372036854775807}>());
-        snakehead::shadow::root<15>(snk_roots_, tail);
+        snakehead::shadow::root<13>(snk_roots_, tail);
         if (snakehead::len(tail) == 0) {
-            snakehead::shadow::root<15>(snk_roots_, tail = snakehead::list<snakehead::str>{""});
+            snakehead::shadow::root<13>(snk_roots_, tail = snakehead::list<snakehead::str>{""});
         }
         if (snakehead::len(head) == 0) {
-            snakehead::shadow::root<14>(snk_roots_, head = snakehead::list<snakehead::str>{""});
+            snakehead::shadow::root<12>(snk_roots_, head = snakehead::list<snakehead::str>{""});
         }
-        snakehead::shadow::root<9>(snk_roots_,
+        snakehead::shadow::root<7>(snk_roots_,
                                    hextets = head + snakehead::list<snakehead::str>{""} + tail);
-        snakehead::shadow::unroot<14>(snk_roots_);
-        snakehead::shadow::unroot<15>(snk_roots_);
+        snakehead::shadow::unroot<12>(snk_roots_);
+        snakehead::shadow::unroot<13>(snk_roots_);
     }
     return snakehead::str(":").join(hextets);
 }

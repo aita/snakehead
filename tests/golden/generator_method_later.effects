@@ -1,0 +1,15 @@
+Bag.__init__: noraise; noalloc
+Bag.each: noraise; may allocate: line 10 creates a generator, which allocates its frame
+Bag.pair: noraise; may allocate: line 15 creates a generator, which allocates its frame
+User.__init__: noraise; noalloc
+User.total: may raise ValueError; may allocate: line 26 calls Bag.each, which creates a generator, which allocates its frame (line 10)
+User.squares: may raise ValueError; may allocate: line 31 allocates a list
+User.names: may raise ValueError; may allocate: line 34 allocates a list
+Tagged.__init__: noraise; noalloc
+Tagged.tags: may raise ValueError; may allocate: line 43 allocates a list
+Tagged.highest: may raise ValueError; may allocate: line 49 allocates a list
+main: may raise ValueError; may allocate: line 53 allocates a Bag object (it escapes: passed to User(), which keeps it at line 53)
+Bag_each: noraise; may allocate: line 10 is a generator, whose call allocates its frame
+Bag_pair: noraise; may allocate: line 15 is a generator, whose call allocates its frame
+$init: may raise ValueError; may allocate: line 58 calls main, which allocates a Bag object (it escapes: passed to User(), which keeps it at line 53) (line 53)
+$start: may raise ValueError; may allocate: line 58 calls $init, which calls main, which allocates a Bag object (it escapes: passed to User(), which keeps it at line 53) (line 53)

@@ -32,7 +32,7 @@ template <class T> T second(T a, std::variant<T, std::monostate> b = std::varian
 {
     static constexpr snakehead::Function fn_{"second", "generic_constrained_default.py", 7};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return b.index() == 1 ? a : *std::get_if<0>(&b);
 }
 

@@ -19,33 +19,33 @@ f 77 95 27 show_default
 f 99 104 31 back
 107 35 def result(x) -> int | float:
 115 36 return x
-f 108 128 35 result
-131 39 def pair(x: tuple[int | float, str]) -> str:
-138 40 return repr(x)
-f 132 139 39 pair
-142 43 def rest(*xs: int | float) -> str:
-149 44 return repr(xs)
-f 143 150 43 rest
-153 47 def float_or_str(x: float | str) -> str:
-160 48 return repr(x)
-f 154 161 47 float_or_str
-164 51 def one(v):
-186 52 print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v), result(v))
-290 53 b = Box(v)
-304 54 print(b, b.v, isinstance(b.v, int))
-317 55 b.w = v
-321 56 print(b, b.w, isinstance(back(v), int))
-343 57 local: int | float = v
-354 58 print(local, pair((v, "a")), rest(v, 1, v))
-399 59 for f in [show, show_none, show_str, show_default, back, result]:
-438 60 print(f(v), end=" ")
-483 61 print()
-f 165 485 51 one
-488 66 one(2**53 + 1)
-497 67 one(-(2**53) - 1)
-500 68 one(3)
-503 69 one(2.5)
-506 70 one(2**70)
-513 71 print(show_none(None), show_str("s"), show_default(), float_or_str("s"), float_or_str(2.5))
-f 489 546 1 <module>
-549 66 one(2**53 + 1)
+f 108 129 35 result
+132 39 def pair(x: tuple[int | float, str]) -> str:
+139 40 return repr(x)
+f 133 140 39 pair
+143 43 def rest(*xs: int | float) -> str:
+150 44 return repr(xs)
+f 144 151 43 rest
+154 47 def float_or_str(x: float | str) -> str:
+161 48 return repr(x)
+f 155 162 47 float_or_str
+165 51 def one(v):
+187 52 print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v), result(v))
+297 53 b = Box(v)
+312 54 print(b, b.v, isinstance(b.v, int))
+325 55 b.w = v
+329 56 print(b, b.w, isinstance(back(v), int))
+352 57 local: int | float = v
+364 58 print(local, pair((v, "a")), rest(v, 1, v))
+412 59 for f in [show, show_none, show_str, show_default, back, result]:
+451 60 print(f(v), end=" ")
+496 61 print()
+f 166 498 51 one
+501 66 one(2**53 + 1)
+510 67 one(-(2**53) - 1)
+513 68 one(3)
+516 69 one(2.5)
+519 70 one(2**70)
+526 71 print(show_none(None), show_str("s"), show_default(), float_or_str("s"), float_or_str(2.5))
+f 502 559 1 <module>
+562 66 one(2**53 + 1)

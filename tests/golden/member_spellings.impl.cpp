@@ -30,7 +30,7 @@ SNK_SMALL void W::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "member_spellings.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     gc_type_ = 4;
     trace_fields_ = 5;
     snk_u_init_ = 6;
@@ -43,7 +43,7 @@ SNK_SMALL snakehead::str W::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "member_spellings.py", 17};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "W()";
 }
 
@@ -52,7 +52,7 @@ SNK_SMALL snakehead::str W::snk_u_repr_()
 {
     static constexpr snakehead::Function fn_{"repr_", "member_spellings.py", 20};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "own repr_";
 }
 
@@ -61,7 +61,7 @@ SNK_SMALL snakehead::str W::snk_u_str_()
 {
     static constexpr snakehead::Function fn_{"str_", "member_spellings.py", 23};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "own str_";
 }
 
@@ -91,7 +91,7 @@ SNK_SMALL void K::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "member_spellings.py", 28};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 3;
 }
 
@@ -123,7 +123,7 @@ SNK_SMALL snakehead::str NoInit::snk_u_init_()
 {
     static constexpr snakehead::Function fn_{"init_", "member_spellings.py", 40};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "own init_";
 }
 
@@ -164,7 +164,7 @@ SNK_SMALL snakehead::str P::snk_u_format_()
 {
     static constexpr snakehead::Function fn_{"format_", "member_spellings.py", 50};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "own format_";
 }
 
@@ -187,7 +187,7 @@ snakehead::Int f_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"f", "member_spellings.py", 34};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return self_->n + snk_u_self_;
 }
 

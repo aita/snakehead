@@ -1,0 +1,8 @@
+snakehead-interface 1
+module std_tempfile (std_tempfile.py)
+imports io os tempfile os.path
+def shown(path: str) -> tuple[bool, int, bool, bool]: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, RecursionError; may allocate; escapes path
+def main() -> None: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, ZeroDivisionError, AttributeError, KeyError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, ZeroDivisionError, AttributeError, KeyError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, ZeroDivisionError, AttributeError, KeyError; may allocate
+cpp-interface e71f57b63e149c6bc6288395eeb2dfdd

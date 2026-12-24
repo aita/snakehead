@@ -21,7 +21,7 @@ SNK_SMALL snakehead::Int N::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "object_annotation.py", 7};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -30,7 +30,7 @@ SNK_SMALL bool N::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "object_annotation.py", 10};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -86,7 +86,7 @@ SNK_SMALL snakehead::Int g(snakehead::list<snakehead::Any> xs)
 {
     static constexpr snakehead::Function fn_{"g", "object_annotation.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(xs);
 }
 
@@ -95,7 +95,7 @@ SNK_SMALL snakehead::Any h(snakehead::Any a)
 {
     static constexpr snakehead::Function fn_{"h", "object_annotation.py", 26};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a;
 }
 

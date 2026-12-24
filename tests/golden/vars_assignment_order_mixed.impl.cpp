@@ -43,7 +43,7 @@ void Root::ping()
 {
     static constexpr snakehead::Function fn_{"ping", "vars_assignment_order_mixed.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 void Root::trace_fields(snakehead::Tracer& t) const
@@ -103,7 +103,7 @@ SNK_SMALL void Leaf::ping()
 {
     static constexpr snakehead::Function fn_{"ping", "vars_assignment_order_mixed.py", 36};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Leaf::late, &Leaf::fields_set_, 0, &Leaf::fields_order_, 2) = 20;
 }
 
