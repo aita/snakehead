@@ -122,6 +122,7 @@ note and the sections above disagree about what is built, the sections above are
 | Protocols of special methods as bounds of type parameters (`Ordered` for classes built, the rest a proposal) | [docs/design/operator-protocols.md](docs/design/operator-protocols.md) |
 | Contracts on functions and classes, proven by the compiler (notation and prover decided; not built) | [docs/design/contracts.md](docs/design/contracts.md) |
 | Records: C-like structs written in Python alone, views and arrays of them (proposed for 0.4; not built) | [docs/design/records.md](docs/design/records.md) |
+| Arenas: memory given back at one moment, and what a precise collection does for a scene already (proposed; not built) | [docs/design/arenas.md](docs/design/arenas.md) |
 | Compile-time decorators and bases, hints that combine, a mypy plugin (proposed for 0.4; not built) | [docs/design/comptime.md](docs/design/comptime.md) |
 | array.array: the element's width at run time, its speed, and a width in the type (later) | [docs/design/array.md](docs/design/array.md) |
 | snakehead.ffi in the register VM: what it would take (on paper) | [docs/design/ffi.md](docs/design/ffi.md) |
