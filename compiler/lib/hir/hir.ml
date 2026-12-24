@@ -632,10 +632,11 @@ let own_attribute_read (x : expr) = match x.e with
   | _ -> None
 
 (* A place a call may change between a test of it and a read: a field, a local a nested function
-   assigns, a module variable a function rebinds. A narrowed read of one is checked again. *)
+   assigns, a module variable a function rebinds, and in a program with threads any module variable,
+   which another thread may store into (T7). A narrowed read of one is checked again. *)
 let may_change (x : expr) = match x.e with
   | Field _ -> true
-  | Local v -> v.boxed || is_rebound v
+  | Local v -> v.boxed || is_rebound v || (v.vglobal <> None && Syntax.Threads.atomic ())
   | _ -> own_attribute_read x <> None
 
 (* Each module's Python name, for its exceptions' type names (CPython prints

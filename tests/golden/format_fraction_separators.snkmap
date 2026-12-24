@@ -9,7 +9,7 @@ f 18 32 3 show
 43 9 print(f"{x:,.6_f} {x:.4,e} {x:._f} {x:.9_g} {x:030_.7,f} {x:.3_%} {x:._} {x:.12,}")
 52 10 print(f"{x:.>20.1f} {5:.>6} {'ab':.<5}")
 56 11 for spec in [",.6_f", ".4,e", "._f", "030_.7,f", ".1_f", ".0,f", "#.0_f", "+.,"]:
-65 12 print(spec, show(x, spec), show(-0.000123456789, spec), show(float("inf"), spec))
-f 36 83 7 main
-86 15 main()
-f 87 94 1 <module>
+76 12 print(spec, show(x, spec), show(-0.000123456789, spec), show(float("inf"), spec))
+f 36 94 7 main
+97 15 main()
+f 98 105 1 <module>

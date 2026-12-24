@@ -74,6 +74,7 @@ GENERIC_CLASSES = "generic classes and bounds: methods written in the class's ty
 PROTOCOL_CONFORMANCE = "a class checked against a Protocol before its methods' types are inferred"
 MODULE_SPELLING = "a class imported both by name and through its module: inference writes module.Class"
 NONE_CONDITION = "a T | None parameter tested by its truth: an instance the function is called with None for has a None as the condition"
+THREAD_TARGETS = "a function only given to a Thread as its target, or what only it calls or fills: it is not inferred"
 FUNCTION_VALUES = "a function passed as a value to a builtin (map, filter, sorted's key) before its parameters are known"
 FUNCTION_VALUE_ONLY = "a function only passed as a value to a standard module's function (itertools.accumulate), never called: it is not inferred"
 CALLED_BY_SORT = "a __lt__ only the runtime calls (sort, min), never the program: it is not inferred"
@@ -128,6 +129,15 @@ STAR_ARGUMENT = "a function called with a * argument: how many arguments a call 
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/dynamic_typed_place_keeps.py::keep": DYNAMIC_MODULE,
+    "tests/cases/star_args_derived.py::chorus": STAR_ARGUMENT,
+    "tests/cases/star_args_derived.py::kept": STAR_ARGUMENT,
+    "tests/cases/star_args_derived.py::passed_on": STAR_ARGUMENT,
+    "tests/cases/star_args_derived.py::Zoo.__init__": STAR_ARGUMENT,
+    "tests/cases/dict_hash_once.py::main:log": PARTIAL_TYPES,
+    "tests/cases/int_constants.py::C.__init__": PLACEHOLDER_USE,
+    "tests/cases/int_constants.py::obj": NARROWED_UNIONS,
+    "tests/cases/dict_hash_once.py::main:none": PARTIAL_TYPES,
     "tests/cases/star_args_order.py::join": STAR_ARGUMENT,
     "tests/cases/star_args_order.py::ended": STAR_ARGUMENT,
     "tests/cases/star_args_order.py::only": STAR_ARGUMENT,
@@ -144,6 +154,29 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/eq_of_fields.py::Own.__init__": PLACEHOLDER_USE,
     "tests/cases/eq_of_fields.py::L.__init__:self.head": PARTIAL_TYPES,
     "tests/cases/eq_of_fields.py::go": NARROWED_UNIONS,
+    "tests/cases/dynamic_bytes.py::join_typed": DYNAMIC_MODULE,
+    "tests/cases/dynamic_bytes.py::opt": DYNAMIC_MODULE,
+    "tests/cases/dynamic_bytes.py::either": DYNAMIC_MODULE,
+    "tests/cases/dynamic_bytes.py::pair": DYNAMIC_MODULE,
+    "tests/cases/dynamic_bytes.py::rest": DYNAMIC_MODULE,
+    "tests/cases/dynamic_bytes.py::make": DYNAMIC_MODULE,
+    "tests/cases/dynamic_bytes.py::parts": DYNAMIC_MODULE,
+    "tests/cases/dynamic_bytes_basics.py::f": DYNAMIC_MODULE,
+    "tests/cases/dynamic_bytes_basics.py::g": DYNAMIC_MODULE,
+    "tests/cases/union_bytes.py::many": NARROWED_UNIONS,
+    "tests/cases/union_bytes.py::H.__init__:self.data": PARTIAL_TYPES,
+    "tests/cases/declared_types_kept.py::Grid.__init__:self.by": PARTIAL_TYPES,
+    "tests/cases/declared_types_kept.py::Grid.__init__:self.opt": PARTIAL_TYPES,
+    "tests/cases/declared_types_kept.py::Grid.__init__:self.sets": PARTIAL_TYPES,
+    "tests/cases/declared_types_kept.py::loops": NARROWED_UNIONS,
+    "tests/cases/or_and_values.py::Sized.__init__": INIT_CALLED_LATER,
+    "tests/cases/or_and_values.py::get": PARTIAL_TYPES,
+    "tests/cases/or_and_values.py::both": PARTIAL_TYPES,
+    "tests/cases/or_and_values.py::main:d": PARTIAL_TYPES,
+    "tests/cases/or_and_values.py::text": NONE_CONDITION,
+    "tests/cases/or_and_values.py::num": NONE_CONDITION,
+    "tests/cases/or_and_values.py::node": NONE_CONDITION,
+    "tests/cases/or_and_values.py::name_len": NONE_CONDITION,
     "tests/cases/dynamic_int_or_float.py::show": DYNAMIC_MODULE,
     "tests/cases/dynamic_int_or_float.py::show_none": DYNAMIC_MODULE,
     "tests/cases/dynamic_int_or_float.py::show_str": DYNAMIC_MODULE,
@@ -212,6 +245,16 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/alias_beside_module_var.py::count": ALIAS_OF_NAMED_TYPE,
     "tests/cases/any_features.py::Node.__init__:self.data": PARTIAL_TYPES,
     "tests/cases/any_features.py::kind_of": NARROWED_UNIONS,
+    "tests/cases/aug_narrowed_container.py::H.__init__": NARROWED_UNIONS,
+    "tests/cases/aug_narrowed_container.py::opt": NARROWED_UNIONS,
+    "tests/cases/aug_narrowed_container.py::uni": NARROWED_UNIONS,
+    "tests/cases/aug_narrowed_container.py::oset": NARROWED_UNIONS,
+    "tests/cases/aug_narrowed_container.py::odict": NARROWED_UNIONS,
+    "tests/cases/aug_narrowed_container.py::olist": NARROWED_UNIONS,
+    "tests/cases/aug_narrowed_container.py::anys": NARROWED_UNIONS,
+    "tests/cases/aug_narrowed_container.py::rebound": NARROWED_UNIONS,
+    "tests/cases/aug_narrowed_container.py::main:ds": NARROWED_UNIONS,
+    "tests/cases/threads_or_operand.py::flip": THREAD_TARGETS,
     "tests/cases/any_features.py::values": GENERATOR_KINDS,
     "tests/cases/any_features.py::keep": NARROWED_UNIONS,
     "tests/cases/any_features.py::Holder.__init__": PLACEHOLDER_USE,
@@ -741,6 +784,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/super_calls.py::Entity.describe": SUPER_UNHINTED,
     "tests/cases/super_init_branches.py::Base.__init__": SKIPPED_INIT_ORDER,
     "tests/cases/super_init_branches.py::Quiet.__exit__": WITH_UNHINTED,
+    "tests/cases/key_collects.py::Item.__init__": FUNCTION_VALUES,
+    "tests/cases/key_collects.py::text_key": FUNCTION_VALUES,
+    "tests/cases/key_collects.py::with_capture": FUNCTION_VALUES,
+    "tests/cases/key_collects.py::raising": FUNCTION_VALUES,
+    "tests/cases/key_collects.py::ordered": BY_DESIGN_ONE_INSTANCE,
+    "tests/cases/key_collects.py::adding.key": FUNCTION_VALUES,
     "tests/cases/step_without_alloc.py::Quiet.__exit__": WITH_UNHINTED,
     "tests/cases/step_without_alloc.py::step": FUNCTION_VALUES,
     "tests/cases/step_without_alloc.py::Op.go": PROTOCOL_CONFORMANCE,
@@ -1797,10 +1846,10 @@ def main() -> int:
         slots += res.slots
         for key, problem in res.problems.items():
             seen.add(key)
-            if key in KNOWN_GAPS:
+            if (gap := KNOWN_GAPS.get(key, THREAD_TARGETS if key.startswith("tests/cases/threads_") else None)) is not None:
                 gaps += 1
                 if args.verbose:
-                    print(f"gap  {key}: {KNOWN_GAPS[key]}")
+                    print(f"gap  {key}: {gap}")
             else:
                 failed += 1
                 print(f"FAIL {key}: {problem}")

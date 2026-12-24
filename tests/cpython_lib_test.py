@@ -63,6 +63,145 @@ OPERATORS = "class _Operators:\n    pass\n\n\noperator = _Operators()\n" + "".jo
         ("add", "+"), ("sub", "-"), ("mul", "*"), ("truediv", "/"), ("floordiv", "//"), ("mod", "%"), ("pow", "**"),
         ("eq", "=="), ("ne", "!="), ("lt", "<"), ("le", "<="), ("gt", ">"), ("ge", ">="))) + "\n\n"
 
+class _Typed(ast.NodeTransformer):
+    """The assertions of bytes as statements of the subset (a bytes cannot be an Any, which
+    assertEqual takes); a statement that hands a module an array, a memoryview, a bytearray or a
+    str where it takes bytes, or that expects a TypeError, is left out (Snakehead's takes bytes
+    only and says so when compiling); a module's function is called by its name, not an alias, and
+    subTest() is not used (they would make a bytes an Any)."""
+
+    def __init__(self) -> None:
+        self.equal = {"self.assertEqual"}
+        self.aliases: dict[str, ast.expr] = {}
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.stmt:
+        self.equal, self.aliases = {"self.assertEqual"}, {}
+        if node.name.startswith("check_"):
+            return ast.Pass()
+        self.generic_visit(node)
+        return node
+
+    def visit_Name(self, node: ast.Name) -> ast.expr:
+        return self.aliases.get(node.id, node)
+
+    def visit_With(self, node: ast.With) -> ast.stmt | list[ast.stmt]:
+        head = ast.unparse(node.items[0].context_expr)
+        if head.startswith("self.assertRaises(TypeError"):
+            return ast.Pass()
+        self.generic_visit(node)
+        return node.body if head.startswith("self.subTest(") else node
+
+    def visit_Assign(self, node: ast.Assign) -> ast.stmt:
+        if ast.unparse(node.value) == "self.assertEqual":
+            self.equal.add(ast.unparse(node.targets[0]))
+            return ast.Pass()
+        value = node.value
+        if isinstance(value, ast.Attribute) and ast.unparse(value.value) in ("base64", "binascii") and \
+                isinstance(node.targets[0], ast.Name):
+            self.aliases[node.targets[0].id] = value
+            return ast.Pass()
+        self.generic_visit(node)
+        return node
+
+    def visit_Expr(self, node: ast.Expr) -> ast.stmt:
+        call = node.value
+        if not isinstance(call, ast.Call):
+            return node
+        self.generic_visit(node)
+        if _other_inputs(call) or ast.unparse(call.func).startswith("self.check_"):
+            return ast.Pass()
+        name, args = ast.unparse(call.func), call.args
+        if name in self.equal:
+            return ast.Assert(ast.Compare(args[0], [ast.Eq()], [args[1]]))
+        if name == "self.assertRaises" and args and ast.unparse(args[0]) == "TypeError":
+            return ast.Pass()
+        if name == "self.assertRaises" and len(args) > 1:
+            raises = ast.Call(call.func, args[:1], [])
+            return ast.With([ast.withitem(raises)], [ast.Expr(ast.Call(args[1], args[2:], call.keywords))])
+        return node
+
+
+def _other_inputs(node: ast.AST) -> bool:
+    for n in ast.walk(node):
+        if isinstance(n, ast.Name) and n.id in ("array", "memoryview", "bytearray"):
+            return True
+        if isinstance(n, ast.Call) and "decode" in ast.unparse(n.func).split(".")[-1].split("(")[0]:
+            if any(isinstance(a, ast.Constant) and isinstance(a.value, str) for a in n.args[:1]):
+                return True
+    return False
+
+
+def typed_asserts(text: str) -> str:
+    return ast.unparse(ast.fix_missing_locations(_Typed().visit(ast.parse(text))))
+
+
+def of_str(text: str) -> str:
+    """test_posixpath's tests of the functions that read the string alone, without their statements
+    of bytes (Snakehead's takes str only); the rest of the file asks an operating system."""
+    tree = ast.parse(text)
+    kept = {"test_join", "test_split", "splitextTest", "test_splitext", "test_splitroot", "test_isabs",
+            "test_basename", "test_dirname", "test_normpath", "test_commonpath"}
+    (tests,) = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "PosixPathTest"]
+    tests.body = [n for n in tests.body if not isinstance(n, ast.FunctionDef) or n.name in kept]
+
+    def takes_bytes(node: ast.stmt) -> bool:
+        source = ast.unparse(node)
+        return any(isinstance(n, ast.Constant) and isinstance(n.value, bytes) for n in ast.walk(node)) or \
+            any(word in source for word in ("bytes(", ".encode(", "fsencode", "TypeError", "iter(", "None)"))
+
+    def strip(body: list[ast.stmt]) -> list[ast.stmt]:
+        out: list[ast.stmt] = []
+        for n in body:
+            if isinstance(n, (ast.FunctionDef, ast.For, ast.With)):
+                n.body = strip(n.body) or [ast.Pass()]
+                out.append(n)
+            elif not takes_bytes(n):
+                out.append(n)
+        return out
+
+    for f in tests.body:
+        if isinstance(f, ast.FunctionDef):
+            f.body = strip(f.body)
+    head: list[ast.stmt] = [ast.parse(line).body[0] for line in ("import unittest", "import posixpath")]
+    main = ast.parse('if __name__ == "__main__":\n    unittest.main()').body
+    return ast.unparse(ast.Module([*head, tests, *main], []))
+
+
+def of_floats(text: str) -> str:
+    """test_statistics' classes of the functions that are there, which need no Fraction and no
+    Decimal; the file's other classes test private helpers, number types or NormalDist."""
+    tree = ast.parse(text)
+    kept = {"TestFMean", "TestGeometricMean", "TestQuantiles", "TestCorrelationAndCovariance", "TestLinearRegression"}
+    head = [ast.parse(line).body[0] for line in ("import math", "import random", "import unittest", "import statistics")]
+    body = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name in kept]
+    main = ast.parse('if __name__ == "__main__":\n    unittest.main()').body
+    return ast.unparse(ast.Module([*head, *body, *main], []))
+
+
+def inlined(text: str) -> str:
+    """Each class with a mixin of the file (a base that is no TestCase) among two bases given the
+    mixin's methods itself: one base a class."""
+    tree = ast.parse(text)
+    lines = text.splitlines()
+    classes = {n.name: n for n in tree.body if isinstance(n, ast.ClassDef)}
+    for c in sorted(classes.values(), key=lambda c: -c.lineno):
+        mixins = [classes[b.id] for b in c.bases if isinstance(b, ast.Name) and b.id in classes and not classes[b.id].bases]
+        if len(c.bases) < 2 or not mixins:
+            continue
+        have = {f.name for f in c.body if isinstance(f, ast.FunctionDef)}
+        body = lines[c.body[0].lineno - 1:c.end_lineno]
+        for m in mixins:
+            for f in m.body:
+                if isinstance(f, ast.FunctionDef) and f.name not in have:
+                    have.add(f.name)
+                    first = min([f.lineno, *(d.lineno for d in f.decorator_list)])
+                    body += ["", *lines[first - 1:f.end_lineno]]
+        rest = [ast.unparse(b) for b in c.bases if not (isinstance(b, ast.Name) and b.id in {m.name for m in mixins})]
+        first = min([c.lineno, *(d.lineno for d in c.decorator_list)])
+        lines[first - 1:c.end_lineno] = [f"class {c.name}({', '.join(rest)}):", *body]
+    return "\n".join(lines) + "\n"
+
+
 def flattened(text: str) -> str:
     """test/datetimetester.py's TestCase classes, each with the methods it inherits written into it
     and `self.theclass` written out as the class it names: a dynamic class holds no class as a
@@ -188,6 +327,109 @@ SUITES: dict[str, Suite] = {
         "FractionTest.test_limit_int": "sets sys.set_int_max_str_digits()",
     }),
     "html": Suite(["test_html.py"]),
+    "colorsys": Suite(["test_colorsys.py"]),
+    "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
+        **{name: "dynamic code cannot pass a list to a typed Iterable[float] parameter" for name in (
+            "TestFMean.test_error_cases", "TestFMean.test_special_values", "TestFMean.test_weights",
+            "TestGeometricMean.test_big_and_small", "TestGeometricMean.test_error_cases",
+            "TestGeometricMean.test_special_values", "TestGeometricMean.test_mixed_int_and_float",
+            "TestQuantiles.test_equal_inputs", "TestQuantiles.test_error_cases")},
+        **{name: "Decimal or Fraction data" for name in (
+            "TestFMean.test_basics", "TestGeometricMean.test_various_input_types",
+            "TestLinearRegression.test_float_output")},
+        "TestGeometricMean.test_basics": "math.prod",
+        **{f"TestQuantiles.test_{name}": "uses random in the file's way" for name in (
+            "specific_cases", "specific_cases_inclusive", "equal_sized_groups")},
+        **{f"TestCorrelationAndCovariance.test_sqrtprod_helper_function_{name}": "a private function" for name in (
+            "fundamentals", "improved_accuracy")}}),
+    "textwrap": Suite(["test_textwrap.py"], not_run={
+        "LongWordTestCase.test_nobreak_long": "passes an int where a bool is expected",
+        "DedentTestCase.test_type_error": "expects a TypeError of a str parameter, which Snakehead says when compiling",
+        **{f"IndentTestCase.test_indent_{name}": "a predicate held in an untyped name of dynamic code" for name in (
+            "nomargin_all_lines", "no_lines", "all_lines", "empty_lines")}}),
+    "posixpath": Suite(["test_posixpath.py"], rewrite=of_str),
+    "getopt": Suite(["test_getopt.py"], changes=[
+        # a program has no environment, and no option string of the module begins with '-'
+        (r"(?ms)^    def setUp\(self\):.*?(?=^    def assertError)", ""),
+        (r"(?ms)^        # Return positional arguments intermixed.*?(?=^        # Posix style via \+)", ""),
+        (r"(?ms)^        # Posix style via POSIXLY_CORRECT.*?(?=^    def test_issue4629)", ""),
+        (r"(?ms)^def test_libref_examples.*?(?=^if __name__)", ""),
+        (r"(?m)^from (test\.support\.os_helper|test\.support\.i18n_helper|test\.support\.\w+) import .*$", ""),
+        (r"(?m)^import doctest$", "")], not_run={
+        **{f"GetoptTests.test_{name}": "a function the module does not export" for name in (
+            "short_has_arg", "long_has_args", "do_shorts", "do_longs")}}),
+    "base64": Suite(["test_base64.py"], changes=[
+        (r"(?m)^from array import array$", "")], rewrite=typed_asserts, not_run={
+        "LazyImportTest.*": "uses CPython's own test helpers",
+        "TestMain.*": "needs os and the command line",
+        **dict.fromkeys(["LegacyBase64TestCase.test_encode", "LegacyBase64TestCase.test_decode"], "needs io (files)"),
+        **{f"BaseXYTestCase.test_{name}": BYTES for name in (
+            "b64decode", "b64decode_altchars", "b64decode_invalid_chars", "b32decode", "b32decode_casefold",
+            "b32decode_map01", "b32decode_error", "b32hexencode", "b32hexdecode", "b32hexdecode_error")},
+        **{f"BaseXYTestCase.test_{name}": "passes a str where the module takes bytes only" for name in (
+            "b64decode_padding_error", "b16decode")},
+        **{f"BaseXYTestCase.test_{name}": "bytes() of a list[Any]" for name in (
+            "b85encode", "b85decode", "b85decode_errors")},
+        **{f"BaseXYTestCase.test_{name}": "a85 and z85 are not in the module" for name in (
+            "a85encode", "a85decode", "a85_padding", "a85decode_errors", "z85encode", "z85decode",
+            "z85decode_errors", "decode_nonascii_str")},
+        "BaseXYTestCase.test_ErrorHeritage": "the unittest of these tests has no assertIsSubclass"}),
+    "keyword": Suite(["test_keyword.py"], {
+        "Test_iskeyword.test_none_value_is_not_a_keyword": "a call that is an error when compiling (a str is taken)",
+        **dict.fromkeys(("Test_iskeyword.test_changing_the_kwlist_does_not_affect_iskeyword",
+                         "Test_iskeyword.test_changing_the_softkwlist_does_not_affect_issoftkeyword"), "a module as a value"),
+        **dict.fromkeys(("Test_iskeyword.test_all_keywords_fail_to_be_used_as_names",
+                         "Test_iskeyword.test_all_soft_keywords_can_be_used_as_names"), "exec()"),
+    }),
+    "random": Suite(["test_random.py"], changes=[
+        (r"(?m)^(import (unittest\.mock|os|time|pickle|shlex|warnings|test\.support)|from functools import partial|from fractions.*|from collections import .*|from test import support)$", ""),
+        (r"(?ms)^try:\n    random\.SystemRandom\(\).*?(?=^class TestRawMersenneTwister)", ""),
+        (r"(?ms)^class CommandLineTest.*?(?=^if __name__)", ""),
+    ], rewrite=inlined, not_run={
+        **dict.fromkeys((
+            "TestRawMersenneTwister.test_bug_41052", "TestRawMersenneTwister.test_bug_42008", "MersenneTwister_TestBasicOps.test_guaranteed_stable",
+            "MersenneTwister_TestBasicOps.test_bug_27706", "MersenneTwister_TestBasicOps.test_setstate_middle_arg",
+            "MersenneTwister_TestBasicOps.test_saverestore", "MersenneTwister_TestBasicOps.test_randrange_index",
+            "MersenneTwister_TestBasicOps.test_randint",
+        ), "tests _random, getstate(), seed()'s version or __index__"),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_bug_31478", "MersenneTwister_TestBasicOps.test_bug_31482",
+            "MersenneTwister_TestBasicOps.test_getrandbits_4G_bits", "MersenneTwister_TestBasicOps.test_randbytes_256M",
+            "MersenneTwister_TestBasicOps.test_autoseed", "MersenneTwister_TestBasicOps.test_seedargs",
+            "MersenneTwister_TestBasicOps.test_seed_no_mutate_bug_44018", "MersenneTwister_TestBasicOps.test_choice_with_numpy",
+            "MersenneTwister_TestBasicOps.test_sample_on_seqsets", "MersenneTwister_TestBasicOps.test_randbelow_logic",
+            "MersenneTwister_TestBasicOps.test_pickling", "TestRandomSubclassing.test_subclasses_overriding_methods", "TestModule.test__all__",
+        ), "a form of the test's own code Snakehead does not take"),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_getrandbits_2G_bits",
+        ), 'too slow on the VM'),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_randbelow_without_getrandbits", "TestDistributions.test_von_mises_range",
+            "TestDistributions.test_gammavariate_alpha_between_zero_and_one", "TestModule.testMagicConstants",
+        ), "reads the module's private constants"),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_choices_algorithms", "MersenneTwister_TestBasicOps.test_sample_counts_equivalence",
+            "MersenneTwister_TestBasicOps.test_sample", "MersenneTwister_TestBasicOps.test_sample_distribution",
+            "MersenneTwister_TestBasicOps.test_sample_inputs", "MersenneTwister_TestBasicOps.test_sample_on_dicts",
+            "MersenneTwister_TestBasicOps.test_sample_on_sets", "MersenneTwister_TestBasicOps.test_sample_with_counts",
+            "MersenneTwister_TestBasicOps.test_choices", "MersenneTwister_TestBasicOps.test_choices_subnormal",
+            "MersenneTwister_TestBasicOps.test_choices_with_all_zero_weights", "MersenneTwister_TestBasicOps.test_choices_negative_total",
+            "MersenneTwister_TestBasicOps.test_choices_infinite_total", "MersenneTwister_TestBasicOps.test_randrange_errors",
+            "TestDistributions.test_binomialvariate",
+        ), 'needs sample() or choices() from dynamic code (no generic methods there), partial, Fraction or Counter'),
+        **dict.fromkeys((
+            "MersenneTwister_TestBasicOps.test_seed_when_randomness_source_not_found", "MersenneTwister_TestBasicOps.test_bug_1727780",
+            "TestDistributions.test_zeroinputs", "TestDistributions.test_avg_std", "TestDistributions.test_gammavariate_alpha_greater_one",
+            "TestDistributions.test_gammavariate_alpha_equal_one", "TestDistributions.test_gammavariate_alpha_equal_one_equals_expovariate",
+            "TestDistributions.test_betavariate_return_zero", "TestModule.test_after_fork",
+        ), 'needs unittest.mock or a part of test.support'),
+        **dict.fromkeys(("MersenneTwister_TestBasicOps.test_shuffle", "MersenneTwister_TestBasicOps.test_choice"),
+                        "needs shuffle() or choice() from dynamic code (no generic methods there)"),
+        "MersenneTwister_TestBasicOps.test_setstate_first_arg": "tests setstate()",
+        **dict.fromkeys(("MersenneTwister_TestBasicOps.test_getrandbits", "MersenneTwister_TestBasicOps.test_randbytes"),
+                        "calls the mixin's method through super(), which the cut writes into the class"),
+        "MersenneTwister_TestBasicOps.test_randbytes_getrandbits": "int.to_bytes() in dynamic code",
+    }),
     "datetime": Suite(["datetimetester.py"], changes=[
         (r"(?m)^(import (contextlib|copy|decimal|io|os|pickle|random|re|struct|textwrap|warnings|datetime as datetime_module|time as _time)"
          r"|import _strptime|from array .*|from operator .*|from test\.support.*|from test import support)$", ""),

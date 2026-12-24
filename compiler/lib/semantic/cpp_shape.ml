@@ -19,6 +19,51 @@
 
 open Hir
 
+(* -- displays of literals ---------------------------------------------------------- *)
+
+(* An int written with literals alone, whose value fits 64 bits and is CPython's. *)
+let literal_int (x : expr) =
+  let rec literal (x : expr) = match x.e with
+    | Int _ -> true
+    | Neg a -> literal a
+    | Arith (_, a, b) -> literal a && literal b
+    | _ -> false in
+  if x.ty = TInt && literal x && Types.const_exact x then Types.const_value x else None
+
+(* float("inf") and float("nan"), which Python has no literal of. *)
+let literal_special (x : expr) =
+  match x.e with
+  | Call (Builtin { bk = ParseFloat; _ }, [ { e = Str s; _ } ], _) ->
+    List.assoc_opt s [ ("inf", Float.infinity); ("-inf", Float.neg_infinity); ("nan", Float.nan) ]
+  | _ -> None
+
+(* Whether an item of a display is a literal the rows of a constant table can hold (docs/design/displays.md):
+   a number, a bool, a str without a NUL, a tuple of these. What makes it neither fails nor runs code. *)
+let rec literal_item (x : expr) =
+  let ty = match x.ty with TLiteral (t, _) -> t | t -> t in
+  match x.e, ty with
+  | Str s, TStr -> not (String.contains s '\000')
+  | Bool _, TBool | Float _, TFloat -> true
+  | ToFloat { e = Int _; _ }, TFloat -> true
+  | Call _, TFloat -> literal_special x <> None
+  | Neg ({ e = Float _ | ToFloat _; _ } as a), TFloat -> literal_item a
+  | (Int _ | Neg _ | Arith _), TInt -> literal_int x <> None
+  | Call (Builtin { bk = WrapFixed _; _ }, [ a ], _), TFixed _ -> literal_int a <> None
+  | TupleLit xs, TTuple ts -> List.length xs = List.length ts && List.for_all literal_item xs
+  | _ -> false
+
+(* From how many items a display of literals is a table. *)
+let table_from = 8
+
+(* Whether a list, set or dict display is made from a constant table in a loop (Lexpr.rows). *)
+let is_table (x : expr) =
+  let all n xs = List.compare_length_with xs (n * table_from) >= 0 && List.for_all literal_item xs in
+  match x.e, x.ty with
+  | ListLit xs, TList _ -> all 1 xs
+  | Call (Builtin { bk = SetLit; _ }, xs, _), TSet _ -> all 1 xs
+  | Call (Builtin { bk = DictLit; _ }, xs, _), TDict _ -> all 2 xs
+  | _ -> false
+
 (* -- evaluation order ------------------------------------------------------------- *)
 
 (* An expression whose value cannot be changed by evaluating something else:
@@ -135,6 +180,7 @@ and store_needs_pre k (x : expr) =
 and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
   match x.e with
   | Comp _ -> true
+  | _ when is_table x -> false
   (* a local of dynamic code that may not be assigned yet: read through a checked call *)
   | Local v when Hashtbl.mem Defassign.maybe_unbound (v.vid, x.loc) -> true
   (* a u64 compared or printed is the u64 itself, not read as an int (Lexpr) *)
@@ -179,6 +225,7 @@ and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
 let value_needs_pre (x : expr) =
   match x.e with
   | ListLit [] | Call (Builtin { bk = DictLit | SetLit; _ }, [], _) -> false
+  | _ when is_table x -> false
   | Call (Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ }, _, _) -> needs_pre x
   | Call (callee, args, order) -> args_need_pre callee args order
   | _ -> needs_pre x

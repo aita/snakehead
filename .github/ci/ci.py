@@ -55,7 +55,7 @@ class Tools:
 
 
 FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
-FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal, which the compiler's job builds
+FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal and replay.exe, which the compiler's job builds
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
 DEBUG = Tools(LINUX, ("llvm", "gdb"))
 SPEED = Tools(LINUX, ("llvm", "valgrind"))
@@ -114,7 +114,10 @@ JOBS = [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
+        py("tests/escape_forms_test.py", "--programs"),
     ]),
+    # the parts of the compiler written in Python give what the OCaml ones give
+    Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/syntax_passes_test.py")]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
     Job("formal", FULL, FORMAL, [py("tests/formal_test.py", "--corpus", "--hint-free")]),
@@ -165,12 +168,32 @@ JOBS = [
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
+    # every program as one that imports threading: a store into a shared object that does not publish is fatal
+    corpus("clang-all-threads", FULL, LLVM, "--cc", "clang", "--all-threads", "--stress", machines=4),
+    # threads (SPEC.md 5.3), under the sanitizers; --stress: a cycle of the shared heap at every safe point
+    Job("threads-clang", FULL, FFI, [
+        py("tests/runtime_test.py", "--tsan", "--only", "threads"),
+        py("tests/runtime_test.py", "--sanitize", "--only", "threads"),
+        py("runtime/tests/gc/build.py", "--tsan"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--no-bigint"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_FULL_STOP"),
+    ]),
+    Job("threads-gcc", FULL, GCC, [
+        py("tests/runtime_test.py", "--cc", "gcc", "--tsan", "--only", "threads"),
+        py("tests/corpus_test.py", "--cc", "gcc", "--threads", "--sanitize", "thread"),
+    ]),
     # random operations and programs against CPython, of fixed seeds
     Job("random-clang", FULL, LLVM, [
         py("tests/model_test.py", "--seed", "1", "--count", "100"),
         py("tests/model_test.py", "--seed", "1", "--count", "3", "--steps", "150", "--sanitize", "--stress"),
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
+        py("tests/escape_forms_test.py", "--build"),
     ]),
     Job("random-gcc", FULL, GCC, [
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--cc", "gcc", "--release"),
@@ -199,6 +222,10 @@ JOBS = [
     expect("msvc", FULL, MSVC, "--cc", "msvc"),
     corpus("msvc", FULL, MSVC, "--cc", "msvc", machines=4),
     corpus("msvc-modules", FULL, MSVC, "--cc", "msvc", "--modules", machines=4),
+    Job("threads-msvc", FULL, MSVC, [
+        py("tests/corpus_test.py", "--cc", "msvc", "--threads"),
+        py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release"),
+    ]),
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", FULL, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),

@@ -510,6 +510,8 @@ struct TypeDesc {
     std::vector<std::uint32_t> items;  // TUPLE; ENUM (name, value) const pairs; ANY: the types of its
                                        // list, dict and tuple members, for a union that may hold a
                                        // typed dict, whose words are no Anys (none: any Any)
+    // an Any of any value (not one that only a bytes or a bytearray fits: a is 1 or 2)
+    bool any_value() const { return tag == T_ANY && a == 0; }
     std::uint32_t str_fn = 0, repr_fn = 0;   // ENUM: its own __str__'s, __repr__'s funcref + 1 (0 none)
 };
 
@@ -1252,7 +1254,8 @@ const Descriptor* type_ref(std::int64_t n)
 {
     static const Descriptor* const builtins[] = {&snakehead::int_type, &snakehead::float_type, &snakehead::bool_type,
                                                  &StrObject::descriptor, &snakehead::none_type, &snakehead::list_type,
-                                                 &snakehead::dict_type, &snakehead::set_type, &snakehead::tuple_type};
+                                                 &snakehead::dict_type, &snakehead::set_type, &snakehead::tuple_type,
+                                                 &BytesObject::descriptor, &ByteArrayObject::descriptor};
     if (n < 0)
         return builtins[-n - 1];
     return native_image->classrefs[static_cast<std::size_t>(n)].desc;
@@ -1839,8 +1842,22 @@ const NativeEntry native_table[] = {
     {"max_or_t", NV(x) *r = list_size(a[0].p) == 0 ? a[1] : extreme_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), true); NE},
     // jobs (dynamic.inc): an executor, a Future made (RuntimeError after shutdown), its value
     // or exception set, result() (what left the job raised again, each time), shutdown
+    {"struct.read_uint", NV(x) *r = wI(snakehead::structs::read_uint(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
+    {"struct.read_int", NV(x) *r = wI(snakehead::structs::read_int(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
+    {"struct.read_bool", NV(x) *r = wi(snakehead::structs::read_bool(bview(a[0]), iv(a[1])) ? 1 : 0); NE},
+    {"struct.read_float", NV(x) *r = wf(snakehead::structs::read_float(bview(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0)); NE},
+    {"struct.read_bytes", NV(x) *r = wbytes(snakehead::structs::read_bytes(bview(a[0]), iv(a[1]), iv(a[2]))); NE},
+    {"struct.read_pascal", NV(x) *r = wbytes(snakehead::structs::read_pascal(bview(a[0]), iv(a[1]), iv(a[2]))); NE},
+    {"struct.write_int", NV(x) snakehead::structs::write_int(ba(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0, iv(a[4])); *r = wp(nullptr); NE},
+    {"struct.write_float", NV(x) snakehead::structs::write_float(ba(a[0]), iv(a[1]), iv(a[2]), a[3].i != 0, a[4].f); *r = wp(nullptr); NE},
+    {"struct.write_bytes", NV(x) snakehead::structs::write_bytes(ba(a[0]), iv(a[1]), iv(a[2]), bview(a[3])); *r = wp(nullptr); NE},
+    {"struct.write_pascal", NV(x) snakehead::structs::write_pascal(ba(a[0]), iv(a[1]), iv(a[2]), bview(a[3])); *r = wp(nullptr); NE},
+    {"struct.native_long", NV(x) *r = wI(snakehead::structs::native_long()); NE},
+    {"struct.native_pointer", NV(x) *r = wI(snakehead::structs::native_pointer()); NE},
     {"random.seed", NV(x) snakehead::random::seed(iv(a[0])); *r = wp(nullptr); NE},
     {"random.random", NV(x) *r = wf(snakehead::random::random()); NE},
+    {"random.word", NV(x) *r = wI(snakehead::random::word()); NE},
+    {"random.entropy", NV(x) *r = wI(snakehead::random::entropy()); NE},
     {"third_party_notices", NV(x) *r = of_str(snakehead::third_party_notices()); NE},
     // tracebacks (SPEC.md 4.2): the shared runtime's entries, added as an exception passes a frame
     {"exc.with_tb", NV(x) snakehead::with_traceback(static_cast<BaseException*>(a[0].p), static_cast<Traceback*>(a[1].p)); *r = a[0]; NE},
@@ -2003,6 +2020,8 @@ const NativeEntry native_table[] = {
         else
             sleep_float(v.float_value());
         *r = wp(nullptr); NE},
+    {"math.hypot2", NV(x) *r = wf(snakehead::math::hypot2(a[0].f, a[1].f)); NE},
+    {"math.hypot3", NV(x) *r = wf(snakehead::math::hypot3(a[0].f, a[1].f, a[2].f)); NE},
     {"math.vector_norm", NV(x) *r = wf(snakehead::math::vector_norm(floats_of(a[0].p), a[1].f, a[2].i != 0)); NE},
     {"round_f_digits", NV(x) *r = wf(snakehead::round_float_digits(a[0].f, iv(a[1]))); NE},
     {"pow_mod", NV(x) *r = wI(snakehead::pow_mod(iv(a[0]), iv(a[1]), iv(a[2]))); NE},
@@ -2104,6 +2123,7 @@ const NativeEntry native_table[] = {
             l.set_slice(lo, hi, iv(a[3]), list_at<T>(a[4].p));
         });
         *r = wp(nullptr); NE},
+    {"list.erase", NV(x) visit_list(a[0].p, [&](auto l) { l.erase(iv(a[1])); }); *r = wi(0); NE},
     {"list.erase_slice", NV(x)
         const std::int64_t flags = iv(a[5]).value();
         const Bound lo = (flags & 1) ? Bound(nullptr) : Bound(iv(a[1]));
@@ -3576,6 +3596,8 @@ Word from_any(const snakehead::Any& a)
                 fields_of(t)[i] = from_any(items[Int(i)]);
             return wp(t);
         }
+        if (a.type() == &BytesObject::descriptor)   // (the empty one an object here too)
+            return wbytes(bytes::of_object(static_cast<BytesObject*>(a.object())));
         return wp(a.object());
     }
     // a tuple of the runtime's (a KeyError's key: key_any), which is a list of Anys there
@@ -3897,6 +3919,12 @@ bool any_truth(Word w)
     return true;
 }
 
+// whether w is of a type held as an Any word: any value, a bytes or a bytearray
+inline bool fits_any(Word w, const TypeDesc& d)
+{
+    return d.a == 0 || (any_kind(w) == A_OBJ && w.p->type == (d.a == 1 ? &BytesObject::gc_type : &ByteArrayObject::gc_type));
+}
+
 // isinstance(w, what) of an Any: a type of the image's table, or (cls) a classref
 bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
 {
@@ -3916,7 +3944,7 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_KIND:
         return k == A_OBJ && (im->types[what].a == 0 ? is_dict_object(w.p)
                               : is_set_object(w.p) && is_frozenset_object(w.p) == (im->types[what].a == 2));
-    case T_ANY: return true;
+    case T_ANY: return fits_any(w, im->types[what]);
     default: return false;
     }
 }
@@ -3933,6 +3961,7 @@ const char* any_expected(const Image* im, bool cls, std::uint32_t what)
     case T_STR: return "str";
     case T_LIST: return "list";
     case T_DICT: return "dict";
+    case T_ANY: return im->types[what].a == 1 ? "bytes" : im->types[what].a == 2 ? "bytearray" : "object";
     default: return "object";
     }
 }
@@ -3989,7 +4018,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             }
             break;
         case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out, true); break;   // (a tuple of Anys: a typed copy)
-        case T_ANY: ok = true; *out = w; break;
+        case T_ANY: ok = fits_any(w, im->types[what]); *out = w; break;
         default: break;
         }
     }
@@ -4608,7 +4637,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 23)
+    if (r.u16() != 27)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -4661,6 +4690,9 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
                 d.items.push_back(r.u32());
             d.str_fn = r.u32();
             d.repr_fn = r.u32();
+        } else if (d.tag == 20) {   // a bytes (a: 1) or a bytearray (2), held as an Any word
+            d.tag = T_ANY;
+            d.a = r.u8();
         } else if (d.tag == 18) {   // a union that may hold a typed dict: an Any with its members' types
             d.tag = T_ANY;
             const std::uint32_t n = r.u32();
@@ -6698,7 +6730,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     }
                     if ((flags & D_CONVERT) != 0)
                         for (std::uint32_t i = skip; i < f->nparams; i++) {
-                            if (f->image->types[f->ptypes[i] - 1].tag == T_ANY)
+                            if (f->image->types[f->ptypes[i] - 1].any_value())
                                 continue;
                             const Word v_ = dyn_convert(base[i], f->image, f->ptypes[i] - 1, nullptr);
                             VM_RAISED();

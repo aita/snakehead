@@ -69,3 +69,7 @@ vars()["x"]
 "later" in vars(), "later" in dir(), "double" in dir()
 import heapq
 "heappush" in dir(heapq)
+
+import threading
+from threading import Lock
+1 + 1

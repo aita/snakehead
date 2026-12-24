@@ -1253,30 +1253,199 @@ void errors()
     SNK_PASS
     // L129: print(sum(1, 2**62))
     std::int64_t sum_3 = snakehead::host_call(controls::sum, 1, snakehead::host_array<std::int64_t,
-                                              1>{{std::int64_t{4611686018427387904}}}.span());
+                                              1>{{snakehead::host_int(snakehead::int_constant<std::int64_t{4611686018427387904}>())}}.span());
     SNK_CHECK(129);
     snakehead::shadow::safe_point();
     snakehead::print(sum_3);
     snakehead::shadow::safe_point();
 }
 
-// L132: def main() -> None:
+// L132: def derived() -> None:
+// A list of a class below the *args's: its items are read, few or many of them.
+void derived()
+{
+    static constexpr snakehead::Function fn_{"derived", "presses.py", 132};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    controls::Controls* c = snakehead::make<controls::Controls>();
+    snakehead::list<Combo*> snk_h_comp_135_13;
+    SNK_ROOTS(depth_.context(), controls::Controls*, snakehead::list<Combo*>,
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::list<Combo*>,
+              controls::Button*, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::list<Combo*>, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
+              snakehead::Int, snakehead::str, controls::Button*, Combo*, Combo*, snakehead::str,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, c);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_135_13);
+    {
+        auto&& snk_held_1 = snakehead::list<snakehead::Int>{2, 3, 1};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        for (snakehead::Int snk_h_v_n_135_13 : snk_held_1) {
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_n_135_13);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(135);
+            // L135: [Combo(["down"] * n) for n in (2, 3, 1)]
+            Combo* combo_1 = snakehead::init(snakehead::make<Combo>(),
+                                             snakehead::list<snakehead::str>{"down"} * snk_h_v_n_135_13);
+            SNK_CHECK(135);
+            snk_h_comp_135_13.append(combo_1);
+        }
+    }
+    snakehead::list<Combo*> combos = snk_h_comp_135_13;
+    snakehead::shadow::root<4>(snk_roots_, combos);
+    controls::Button* best;
+    {
+        auto&& snk_held_2 = snakehead::list<snakehead::Int>{0, 20};
+        snakehead::shadow::root<6>(snk_roots_, snk_held_2);
+        for (snakehead::Int more : snk_held_2) {
+            snakehead::shadow::root<7>(snk_roots_, more);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(136);
+            // L137: combos += [Combo(["up"]) for _ in range(more)]
+            snakehead::list<Combo*> snk_h_comp_137_18;
+            snakehead::shadow::root<8>(snk_roots_, snk_h_comp_137_18);
+            // L137: [Combo(["up"]) for _ in range(more)]
+            snakehead::Int snk_h_v_ZuZu137_18_from_1 = snakehead::Int(0);
+            snakehead::shadow::root<9>(snk_roots_, snk_h_v_ZuZu137_18_from_1);
+            snakehead::Int snk_h_v_ZuZu137_18_to_1 = more;
+            snakehead::shadow::root<10>(snk_roots_, snk_h_v_ZuZu137_18_to_1);
+            std::int64_t snk_h_v_ZuZu137_18_a_1 = 0;
+            std::int64_t snk_h_v_ZuZu137_18_b_1 = 0;
+            bool snk_h_v_ZuZu137_18_cut_1 = false;
+            snakehead::range_bounds(snk_h_v_ZuZu137_18_from_1, snk_h_v_ZuZu137_18_to_1, 1,
+                                    snk_h_v_ZuZu137_18_a_1, snk_h_v_ZuZu137_18_b_1, nullptr,
+                                    &snk_h_v_ZuZu137_18_cut_1);
+            snakehead::shadow::root<9>(snk_roots_, snk_h_v_ZuZu137_18_from_1);
+            snakehead::shadow::root<10>(snk_roots_, snk_h_v_ZuZu137_18_to_1);
+            if (snk_h_v_ZuZu137_18_cut_1) {
+                snakehead::RangeLoop<true> snk_h_v_ZuZu137_18_range_1 = snakehead::RangeLoop<true>(snk_h_v_ZuZu137_18_from_1,
+                                                                                                   snk_h_v_ZuZu137_18_to_1,
+                                                                                                   1);
+                snakehead::shadow::root<11>(snk_roots_, snk_h_v_ZuZu137_18_range_1);
+                snakehead::shadow::root<9>(snk_roots_, snk_h_v_ZuZu137_18_from_1);
+                snakehead::shadow::root<10>(snk_roots_, snk_h_v_ZuZu137_18_to_1);
+                snakehead::Int snk_h_v_ZuZu137_18_big_1;
+                snakehead::shadow::root<12>(snk_roots_, snk_h_v_ZuZu137_18_big_1);
+                for (; snk_h_v_ZuZu137_18_range_1.next(snk_h_v_ZuZu137_18_big_1); ) {
+                    snakehead::shadow::root<12>(snk_roots_, snk_h_v_ZuZu137_18_big_1);
+                    snakehead::shadow::root<11>(snk_roots_, snk_h_v_ZuZu137_18_range_1);
+                    snakehead::shadow::safe_point();
+                    SNK_SAFEPOINT(137);
+                    // L137: [Combo(["up"]) for _ in range(more)]
+                    Combo* combo_2 = snakehead::init(snakehead::make<Combo>(),
+                                                     snakehead::list<snakehead::str>{"up"});
+                    SNK_CHECK(137);
+                    snk_h_comp_137_18.append(combo_2);
+                }
+            } else {
+                for (std::int64_t snk_h_v_ZuZu137_18 = snk_h_v_ZuZu137_18_a_1; snk_h_v_ZuZu137_18 < snk_h_v_ZuZu137_18_b_1; ) {
+                    snakehead::shadow::safe_point();
+                    SNK_SAFEPOINT(137);
+                    const std::int64_t snk_h_v_ZuZu137_18_end_1 = snakehead::range_block_end(snk_h_v_ZuZu137_18,
+                                                                                             snk_h_v_ZuZu137_18_b_1,
+                                                                                             1);
+                    for (; snk_h_v_ZuZu137_18 < snk_h_v_ZuZu137_18_end_1; snk_h_v_ZuZu137_18++) {
+                        snakehead::shadow::safe_point();
+                        // L137: [Combo(["up"]) for _ in range(more)]
+                        Combo* combo_3 = snakehead::init(snakehead::make<Combo>(),
+                                                         snakehead::list<snakehead::str>{"up"});
+                        SNK_CHECK(137);
+                        snk_h_comp_137_18.append(combo_3);
+                    }
+                }
+            }
+            snakehead::shadow::root<4>(snk_roots_, combos += snk_h_comp_137_18);
+            snakehead::shadow::root<5>(snk_roots_,
+                                       best = snakehead::host_call([](const auto& o, auto... a) { return o->longest(a...); }, c, snakehead::host_items<controls::Button*>(combos).span()));
+            snakehead::shadow::root<0>(snk_roots_, c);
+            snakehead::shadow::root<4>(snk_roots_, combos);
+            SNK_CHECK(138);
+            // L139: print(best is combos[1], best.text() if best is not None else "none")
+            bool snk_u = snakehead::same_object(best, combos[1]);
+            snakehead::str value_1;
+            snakehead::shadow::root<13>(snk_roots_, value_1);
+            if (best != nullptr) {
+                snakehead::str text_1 = snakehead::str(snakehead::host_call([](const auto& o, auto... a) { return o->text(a...); },
+                                                                            best));
+                snakehead::shadow::root<5>(snk_roots_, best);
+                SNK_CHECK(139);
+                snakehead::shadow::root<13>(snk_roots_, value_1 = text_1);
+            } else {
+                snakehead::shadow::root<13>(snk_roots_, value_1 = "none");
+            }
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::print(snk_u, value_1);
+            snakehead::shadow::root<13>(snk_roots_, value_1);
+            snakehead::shadow::unroot<13>(snk_roots_);
+        }
+    }
+    // L140: best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos, *(combos[0], combos[1]))
+    controls::Button* snk_u_1 = snakehead::make<controls::Button>("a long one",
+                                                                  snakehead::host_array<std::string_view,
+                                                                  3>{{"with", "several", "keys"}}.span(),
+                                                                  0.0);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
+    Combo* snk_u_2 = combos[0];
+    snakehead::shadow::root<15>(snk_roots_, snk_u_2);
+    Combo* snk_u_3 = combos[1];
+    snakehead::shadow::root<16>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<5>(snk_roots_,
+                               best = snakehead::host_call([](const auto& o, auto... a) { return o->longest(a...); }, c, snakehead::host_items<controls::Button*>(snakehead::HostParts(), snk_u_1, snakehead::spread(combos), snk_u_2, snk_u_3).span()));
+    snakehead::shadow::root<0>(snk_roots_, c);
+    snakehead::shadow::root<4>(snk_roots_, combos);
+    snakehead::shadow::root<14>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<15>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<16>(snk_roots_, snk_u_3);
+    SNK_CHECK(140);
+    snakehead::shadow::safe_point();
+    // L141: print(best.text() if best is not None else "none")
+    snakehead::str value_2;
+    snakehead::shadow::root<17>(snk_roots_, value_2);
+    if (best != nullptr) {
+        snakehead::str text_2 = snakehead::str(snakehead::host_call([](const auto& o, auto... a) { return o->text(a...); },
+                                                                    best));
+        snakehead::shadow::root<18>(snk_roots_, text_2);
+        snakehead::shadow::root<5>(snk_roots_, best);
+        SNK_CHECK(141);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<17>(snk_roots_, value_2 = text_2);
+        snakehead::shadow::unroot<18>(snk_roots_);
+    } else {
+        snakehead::shadow::root<17>(snk_roots_, value_2 = "none");
+    }
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::print(value_2);
+    snakehead::shadow::root<17>(snk_roots_, value_2);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::safe_point();
+}
+
+// L144: def main() -> None:
 SNK_SMALL void main()
 {
-    static constexpr snakehead::Function fn_{"main", "presses.py", 132};
+    static constexpr snakehead::Function fn_{"main", "presses.py", 144};
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::presses::buttons();
-    SNK_CHECK(133);
+    SNK_CHECK(145);
     snakehead::shadow::safe_point();
     ::snk::presses::constructors();
-    SNK_CHECK(134);
+    SNK_CHECK(146);
     ::snk::presses::numbers();
-    SNK_CHECK(135);
+    SNK_CHECK(147);
+    ::snk::presses::derived();
+    SNK_CHECK(148);
     ::snk::presses::spreads();
-    SNK_CHECK(136);
+    SNK_CHECK(149);
     ::snk::presses::errors();
-    SNK_CHECK(137);
+    SNK_CHECK(150);
 }
 
 }  // namespace snk::presses

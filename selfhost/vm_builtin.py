@@ -171,6 +171,24 @@ NATIVES = {
     "snakehead::time::sleep_float": "time.sleep",
     "snakehead::time::sleep": "time.sleep_any",
     "snakehead::time::sleep_int": "time.sleep_any",
+    "snakehead::time::local_offset": "time.local_offset",
+    "snakehead::time::local_name_of": "time.local_name",
+    "snakehead::random::seed": "random.seed",
+    "snakehead::random::random": "random.random",
+    "snakehead::random::word": "random.word",
+    "snakehead::random::entropy": "random.entropy",
+    "snakehead::structs::read_uint": "struct.read_uint",
+    "snakehead::structs::read_int": "struct.read_int",
+    "snakehead::structs::read_bool": "struct.read_bool",
+    "snakehead::structs::read_float": "struct.read_float",
+    "snakehead::structs::read_bytes": "struct.read_bytes",
+    "snakehead::structs::read_pascal": "struct.read_pascal",
+    "snakehead::structs::write_int": "struct.write_int",
+    "snakehead::structs::write_float": "struct.write_float",
+    "snakehead::structs::write_bytes": "struct.write_bytes",
+    "snakehead::structs::write_pascal": "struct.write_pascal",
+    "snakehead::structs::native_long": "struct.native_long",
+    "snakehead::structs::native_pointer": "struct.native_pointer",
     "snakehead::math::vector_norm": "math.vector_norm",
     "snakehead::exception_notes": "exc.notes",
     "snakehead::exception_add_note": "exc.add_note",
@@ -263,6 +281,8 @@ MATH = {
     "remainder": "ff",
     "pow": "ff",
     "fma": "fff",
+    "hypot2": "ff",
+    "hypot3": "fff",
     "ldexp": "fi",
     "frexp_mantissa": "f",
     "frexp_exponent": "f",
@@ -359,6 +379,18 @@ def is_sized_seq(t: Ty) -> bool:
             return False
 
 
+def whole_of_float(bits: str) -> Builtin:
+    match bits:
+        case "snakehead::trunc_bits":
+            return Builtin("float_to_int", "", None, "form", "", True, False)
+        case "snakehead::round_bits":
+            return Builtin("round", "", None, "form", "", True, False)
+        case "snakehead::floor_bits":
+            return Builtin("runtime", "", None, "function", "snakehead::math::floor", True, False)
+        case _:
+            return Builtin("runtime", "", None, "function", "snakehead::math::ceil", True, False)
+
+
 def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: list[int], d: int) -> None:
     line = x.line
     args = given if keeps_view(b) else [view_list(a) if live_view(a.ty) else a for a in given]
@@ -392,6 +424,13 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             match args[0].e:
                 case IntLit() if b.name == "i64":
                     into(g, code, args[0], d)  # a literal of 64 bits: itself
+                case Call(
+                    CBuiltin(Builtin("runtime", cpp=("snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits") as name)),
+                    [y],
+                ):
+                    # the int of a float inside the conversion: whole, then wrapped
+                    whole = Expr(Call(CBuiltin(whole_of_float(name)), [y], [0]), TInt(), args[0].line)
+                    builtin(g, code, x, b, [whole], [0], d)
                 case _:
                     fixed_call(g, code, line, fixed_width(TFixed(b.name)), 11, args[0], None, d)
         case "store_fixed":
@@ -521,7 +560,7 @@ def any_what(g: Gen, line: int, t: Ty) -> tuple[int, int]:
     match base_ty(t):
         case TClass(i):
             return (1, classref(g, g.program.classes[i]))
-        case TInt() | TFloat() | TBool() | TStr() | TList() | TDict() | TNone():
+        case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TList() | TDict() | TNone():
             return (0, type_index(g, t, line))
         case _:
             raise Unsupported("an Any narrowed to this in the VM", line)

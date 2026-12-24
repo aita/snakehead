@@ -228,6 +228,11 @@ let pep479 (r : cls list) =
     union (List.filter (fun c -> not (subclass c Exceptions.stop_iteration)) r) [ Exceptions.runtime_error ]
   else r
 
+(* What the runtime raises for a resumption of any generator: ValueError for one that is running,
+   and in a program with threads RuntimeError for one another thread made (SPEC.md 5.3). *)
+let resumption_errors () =
+  if !Syntax.Threads.on then [ Exceptions.value_error; Exceptions.runtime_error ] else [ Exceptions.value_error ]
+
 (* What resuming the generator (or coroutine) an expression gives may raise: one known only by
    its type may be running already (ValueError, "generator already executing"). *)
 let resumed_raises (g : expr) =
@@ -237,7 +242,7 @@ let resumed_raises (g : expr) =
     f.raises
   | _ ->
     Facts.note "generator-raises" "-" (fun () -> fact_digest (fact_names !any_generator_raises));
-    union !any_generator_raises [ Exceptions.value_error ]
+    union !any_generator_raises (resumption_errors ())
 
 (* What a call of a function value may raise flows through its type: each function type the
    program makes values of (closures, functions, bound methods) with the user exceptions those
@@ -277,13 +282,16 @@ let runtime_raises (call : bcpp) =
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" -> [ keyboard_interrupt ]
+  | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
   | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
   | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
   | "snakehead::time::sleep" -> [ value_error; overflow ]   (* a negative time; one past the clock's range *)
   | "ljust" | "rjust" | "center" -> [ type_error ]
   | "find" | "count" -> [ value_error; type_error ]
   | "snakehead::truediv_u64_int" -> [ zero_division ]
-  | "snakehead::to_int" | "snakehead::round_float" -> [ value_error; overflow ]
+  | "snakehead::to_int" | "snakehead::round_float" | "snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits" ->
+    [ value_error; overflow ]
   | "snakehead::round_float_digits" -> [ overflow ]
   | "expandtabs" -> [ overflow ]   (* a tabsize past a C int *)
   | "snakehead::percent_chr" -> [ overflow ]
@@ -377,10 +385,10 @@ and callee_raises_raw = function
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
   (* each may find the generator running (ValueError) *)
   | Builtin { bk = GenOp "send"; _ } ->   (* a value sent to a just-started generator *)
-    union !any_generator_raises [ Exceptions.stop_iteration; Exceptions.type_error; Exceptions.value_error ]
-  | Builtin { bk = GenOp ("next" | "throw"); _ } -> union !any_generator_raises [ Exceptions.stop_iteration; Exceptions.value_error ]
+    union !any_generator_raises (union [ Exceptions.stop_iteration; Exceptions.type_error ] (resumption_errors ()))
+  | Builtin { bk = GenOp ("next" | "throw"); _ } -> union !any_generator_raises (union [ Exceptions.stop_iteration ] (resumption_errors ()))
   | Builtin { bk = GenOp "close"; _ } -> union !any_generator_raises [ Exceptions.runtime_error; Exceptions.value_error ]   (* GeneratorExit ignored *)
-  | Builtin { bk = GenOp _; _ } -> union !any_generator_raises [ Exceptions.value_error ]
+  | Builtin { bk = GenOp _; _ } -> union !any_generator_raises (resumption_errors ())
   | Builtin { bk = JobOp "result"; _ } -> union !job_raises [ Exceptions.runtime_error ]   (* a job a fatal error stopped *)
   | Builtin b -> builtin_raises b
 
@@ -591,6 +599,13 @@ let arith_tested (e : expr) =
   | Arith ((Syntax.Ast.Div | FloorDiv | Mod | Pow | LShift | RShift) as op, a, b) -> arith_raises ~a op a.ty (Some b) <> []
   | _ -> false
 
+(* An optional module variable read where a test found it not None, in a program with threads:
+   another thread may have stored None since (Lexpr: snakehead::still_object, a TypeError). *)
+let optional_global (e : expr) =
+  match e.e with
+  | Local { vglobal = Some _; vty = TOptional _; _ } -> Syntax.Threads.atomic () && (match e.ty with TOptional _ | TNone -> false | _ -> true)
+  | _ -> false
+
 (* An operation whose failure the lowering tests where it is, before its value is read
    (SNK_REQUIRE): arith_tested's, a u64 read as an int, a field read again after a narrowing (a
    union's member, a union narrowed, not None, a subclass), an overload's result, a field read
@@ -629,6 +644,7 @@ let op_raises (e : expr) =
     | _ -> [ index_error; key_error ])
   | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
+  | Local _ when optional_global e -> [ type_error ]
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> [ overflow ]   (* above 2**63 - 1 *)
   | ToFloat x when float_overflows x -> [ overflow ]   (* the runtime's jump, as an index's (snakehead::to_float) *)
   | NotNone (_, (Attr _ | AttrStore _)) -> [ attribute_error ]   (* None again, an attribute read or stored: CPython's *)
@@ -881,6 +897,7 @@ let rec expr_fails (e : expr) = Settled.ask fails_answers e @@ fun () ->
   | Neg x -> expr_fails x
   | UnionCast { e = Call (Func _, _, _); _ } -> true   (* another member again, an overload's result: TypeError *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> true
+  | Local _ when optional_global e -> true
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> true   (* above 2**63 - 1: OverflowError *)
   | Operator (_, _, m, a, b) -> m.mfails || any [ a; b ]
   | CallValue _ -> true   (* whatever function it holds may fail *)
@@ -940,18 +957,40 @@ let dc_factory_allocates (f : field) =
 (* Every override of [m], and theirs: what a call of [m] may dispatch to. *)
 let rec all_overrides (m : meth) = List.concat_map (fun o -> o :: all_overrides o) m.moverrides
 
+(* The functions and methods a thread may stop in (find_stops, below), by key. *)
+let stopping : (string, unit) Hashtbl.t = Hashtbl.create 64
+
+let may_stop_func (f : func) =
+  let r = !Syntax.Threads.on && Hashtbl.mem stopping (func_key f) in
+  if !Syntax.Threads.on then Facts.note "may-stop" (fact_func_key f) (fun () -> fact_bool r);
+  r
+
+let may_stop_meth (m : meth) =
+  let r = !Syntax.Threads.on && Hashtbl.mem stopping (meth_key m) in
+  if !Syntax.Threads.on then Facts.note "may-stop" (meth_key m) (fun () -> fact_bool r);
+  r
+
 (* The functions and methods a collection may run in (reaches_step below), by key; and, while that
-   is worked out, that only a callee that is one of them counts, and an int operation does not. *)
+   is worked out, that only a callee that is one of them counts, and an int operation does not. In a
+   program with threads the shared heap's collector runs wherever a thread may stop: those too. *)
 let step_keys : (string, unit) Hashtbl.t = Hashtbl.create 64
 let for_steps = ref false
 let func_steps (f : func) =
-  let r = Hashtbl.mem step_keys (func_key f) in
+  let r = Hashtbl.mem step_keys (func_key f) || may_stop_func f in
   Facts.note "steps" (fact_func_key f) (fun () -> fact_bool r); r
 let meth_steps (m : meth) =
-  let r = Hashtbl.mem step_keys (meth_key m) in
+  let r = Hashtbl.mem step_keys (meth_key m) || may_stop_meth m in
   Facts.note "steps" (meth_key m) (fun () -> fact_bool r); r
 let func_site (f : func) = if !for_steps && f.extern = None && not (func_steps f) then None else f.unsafe
-let meth_site (m : meth) = if !for_steps && m.mhost = None && not (meth_steps m) then None else m.munsafe
+(* What a method the compiler writes, which has no body here, makes: a __str__, __repr__ or __format__ its text. *)
+let made_without_body (m : meth) =
+  if m.mhost <> None || m.mbody <> [] then None
+  else match m.msig.ret with
+    | TStr when List.mem m.mname [ "__str__"; "__repr__"; "__format__" ] -> Some "allocates a str"
+    | _ -> None
+let meth_site (m : meth) =
+  if !for_steps && m.mhost = None && not (meth_steps m) then None
+  else if m.munsafe <> None then m.munsafe else Option.map (site m.mloc) (made_without_body m)
 
 let meth_unsafe at (m : meth) =
   first (Option.map (via at (meth_name m)) (meth_site m))
@@ -1000,18 +1039,37 @@ let dc_ctor_unsafe at (c : cls) =
    being looked at, computed once for its body. *)
 let is_int_result (t : ty) = match t with TInt | TLiteral (TInt, _) -> true | _ -> false
 
+(* A built-in or a runtime function whose int result is no new big int: one a container, a tuple, a
+   generator or a box holds already, or a value that is always a small one (a length, a position, a hash, a count,
+   a number, a clock). Every other makes one, so that a new function is not forgotten (makes_int). *)
+let int_held_or_small bk (c : bcpp) =
+  match bk, c with
+  (* (RangeLast: where a loop over reversed(range(n)) begins; the ints a loop over a range gives are not counted either way) *)
+  | (Len | Ord | Hash _ | EnumValue | RangeLast | GenOp _ | JobOp _ | AnyGet _ | Narrow _ | DynTo _ | Dyn _ | Reflect _), _ -> true
+  | Runtime, CMethod n ->
+    List.mem n [ "find"; "rfind"; "index"; "rindex"; "count"; "pop"; "get"; "setdefault" ]
+  | Runtime, CFunc n ->
+    let under = "snakehead::" in
+    let n = if String.starts_with ~prefix:under n then String.sub n 11 (String.length n - 11) else n in
+    let n = match String.index_opt n '<' with Some i -> String.sub n 0 i | None -> n in
+    List.mem n [ "std::get"; "tuple_index"; "free_var"; "overload_member"; "min_of"; "max_of"; "list_min"; "list_max"; "list_min_or"; "list_max_or";
+                 "list_min_by"; "list_max_by"; "min_by"; "max_by"; "pop_u64"; "get_u64"; "setdefault_u64";
+                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
+                 "unicode_error_start"; "unicode_error_end"; "traceback_lineno"; "math::frexp_exponent"; "ffi::size_of"; "ffi::size_of_type"; "ffi::offset";
+                 "ffi::length"; "ffi::buffer_length"; "ffi::distance";
+                 "time::perf_counter_ns"; "time::time_ns" ]
+  | _ -> false
+
 (* the operations that make a new int: 2.3's table, int(), round(), sum(), divmod(), abs(),
    pow(), an int of a fixed-width value, a host function's int; not min, max, a conditional
-   expression, a copy, a read or a comparison *)
+   expression, a copy, a read or a comparison, nor a constant expression, whose value is in the
+   program's data (Lexpr.big_literal, int_constant) *)
 let makes_int (e : expr) =
   match e.e with
-  | Arith _ | Neg _ -> is_int_result e.ty
+  | Arith _ | Neg _ -> is_int_result e.ty && not (Types.int_folded e)
   | Widen y -> is_int_result e.ty && not (is_int_result y.ty)
-  | Call (Builtin { bk = ParseInt | ParseIntBase | FloatToInt | Abs | Round | RoundDigits _ | PowMod; _ }, _, _) -> is_int_result e.ty
   | Call (Builtin { bk = DivMod TInt; _ }, _, _) -> true
-  | Call (Builtin { bk = Runtime; info = { bcall = CFunc n; _ } }, _, _) ->
-    List.mem n [ "snakehead::abs_int"; "snakehead::list_sum"; "snakehead::to_int"; "snakehead::round_float"; "snakehead::round_int_digits";
-                 "snakehead::divmod_int"; "snakehead::pow_mod"; "snakehead::parse_int"; "snakehead::parse_int_base" ]
+  | Call (Builtin { bk; info = { bcall; _ } }, _, _) -> is_int_result e.ty && not (int_held_or_small bk bcall)
   | Call (Func { extern = Some _; _ }, _, _) -> is_int_result e.ty
   | _ -> false
 
@@ -1030,7 +1088,53 @@ let big_int_site (e : expr) =
     let r = match !cur_ranges with
       | Some r when is_int_result e.ty -> Ranges.of_expr (Lazy.force r) e
       | _ -> Ranges.none "" in
-    Option.map (site e.loc) (big_range r)
+    (* an int of a float: there is a form that makes none (Builtins.float_bits) *)
+    let of_float = match e.e with
+      | Call (Builtin { bk = FloatToInt | Round; _ }, _, _)
+      | Call (Builtin { info = { bcall = CFunc ("snakehead::math::floor" | "snakehead::math::ceil" | "snakehead::math::trunc"); _ }; _ }, _, _) -> true
+      | _ -> false in
+    Option.map (fun why -> site e.loc (if of_float then "makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)" else why)) (big_range r)
+
+(* A local held as a machine integer whose range goes past the small ints: an int of any size made
+   of its value is a big one where the value is (C9b), so it is not the read of the local that makes one but the
+   store, the call or the return that takes it as an int *)
+let boxed_local (x : expr) =
+  match x.e, !cur_ranges with
+  | Local v, Some r when !Syntax.Int_mode.bigint && v.vty = TInt -> (
+    match Ranges.local (Lazy.force r) v with
+    | Some { Ranges.held = Ranges.H64; range; _ } when not (Ranges.in_small range) ->
+      Some (site x.loc (Printf.sprintf "makes a big int, which allocates, of `%s`, held as a machine integer whose range ([%s, %s]) goes past the small ints"
+                          v.vname (Ranges.show_bound range.lo) (Ranges.show_bound range.hi)))
+    | _ -> None)
+  | _ -> None
+
+(* ... what an expression or a statement takes as an int (the operands of an operator and of a comparison are
+   the machine integer) *)
+let boxed_in (e : expr) =
+  match e.e with
+  | IfExp (_, a, b) -> first_of boxed_local [ a; b ]
+  | Call ((Func { extern = None; _ } | Generic ({ extern = None; _ }, _) | Method { mhost = None; _ } | GenericMethod ({ mhost = None; _ }, _)
+          | Super { mhost = None; _ } | Ctor ({ chost = None; _ }, _) | Builtin { info = { bcall = CMethod _; _ }; _ }), xs, _) -> first_of boxed_local xs
+  | Call (Builtin { info = { bcall = CFunc f; _ }; _ }, xs, _) when List.exists (fun p -> String.starts_with ~prefix:("snakehead::" ^ p) f) [ "min"; "max" ] ->
+    first_of boxed_local xs
+  | _ -> None
+
+let boxed_by (s : stmt) =
+  match s.s with
+  | SetField _ | SetIndex _ | Return _ -> first_of boxed_local (stmt_exprs s)
+  | Assign (v, x) when (match !cur_ranges with
+      | Some r -> (match Ranges.local (Lazy.force r) v with Some { Ranges.held = Ranges.H64; _ } -> false | _ -> true)
+      | None -> true) -> boxed_local x
+  | _ -> None
+
+(* Whether a loop over a range may give ints past the small ones, which its own step makes: from a small start and
+   by a step of 32 bits it would have to run 2**30 times first. (@noalloc does not count them: SPEC.md 4.5.) *)
+let range_makes (s : stmt) =
+  match s.s, !cur_ranges with
+  | ForRange (_, a, b, step, _), Some r when !Syntax.Int_mode.bigint ->
+    let small x = Ranges.in_small (Ranges.of_expr (Lazy.force r) x) in
+    not (small a && (small b || Int64.abs step < 0x1_0000_0000L))
+  | _ -> false
 
 (* The type parameters in scope where a body is looked at. *)
 let cur_tparams : Syntax.Ast.type_param list ref = ref []
@@ -1086,10 +1190,16 @@ let runtime_calls_unsafe (e : expr) : unsafe option =
     runs [ "__eq__" ] r
   | _ -> None
 
+let rec printed_plainly (t : ty) =
+  match t with
+  | TInt | TFloat | TBool | TStr | TNone | TFixed _ | TEnum _ -> true
+  | TLiteral (t, _) -> printed_plainly t
+  | _ -> false
+
 let rec expr_unsafe (e : expr) : unsafe option =
   first (expr_unsafe_ e) (lazy (first (runtime_calls_unsafe e) (lazy (match e.e with
       | Arith _ | Neg _ -> first (big_int_site e) (lazy (constrained_site e.loc e.ty))
-      | _ -> big_int_site e))))
+      | _ -> first (boxed_in e) (lazy (big_int_site e))))))
 
 and expr_unsafe_ (e : expr) : unsafe option =
   let here why = Option.map (site e.loc) why in
@@ -1101,10 +1211,10 @@ and expr_unsafe_ (e : expr) : unsafe option =
   | Call (c, xs, _) ->
     first (subs (Host_spans.evaluated c xs)) (lazy (
       match c with
-      | Builtin { info = { bcall = CFunc ("snakehead::exception_report_str" | "snakehead::exception_type_name" | "snakehead::traceback_name"
-                                         | "snakehead::traceback_filename" | "snakehead::traceback_source"); _ }; _ } -> here (Some "allocates a str")
+      (* numbers, strs and Enum members are written as they are; the text of anything else may be made first *)
+      | Builtin { bk = Print _; _ } when List.exists (fun (x : expr) -> not (printed_plainly x.ty)) xs -> here (Some "makes the text it prints, which allocates")
       | Builtin b -> here b.info.balloc
-      | Func { generator = Some _; _ } -> here (Some "creates a generator, which allocates its frame")
+      | Func { generator = Some _; _ } | Generic ({ generator = Some _; _ }, _) -> here (Some "creates a generator, which allocates its frame")
       | Func { extern = Some { reenters = true; _ }; name; _ } ->
         here (Some (Printf.sprintf "calls the host function %s, which can re-enter script code" name))
       | Func { extern = Some { allocates = true; _ }; name; _ } ->
@@ -1160,7 +1270,7 @@ and stmt_unsafe (s : stmt) =
     in
     Option.bind x (fun x -> first_of (fun y -> Option.bind (expr_unsafe y) (fun u -> if not_allocation u then Some u else None)) (children x))
   | _ ->
-    first (first_of expr_unsafe (stmt_exprs s)) (lazy (
+    first (first (first_of expr_unsafe (stmt_exprs s)) (lazy (boxed_by s))) (lazy (
       match s.s with
       | AugLocal (v, _, _) -> aug_site s v.vty
       | AugField (_, _, f, _, _) -> aug_site s f.fty
@@ -1933,9 +2043,12 @@ and callee_steps (c : callee) =
   | Method m | GenericMethod (m, _) | Super m -> virtual_steps m
   | Ctor (c, _) -> dc_ctor_unsafe Syntax.Ast.no_loc c <> None || Option.fold ~none:false ~some:virtual_steps (ctor_meth c)
   | Builtin { bk = GenOp _ | JobOp _ | JobSubmit | Dyn _; _ } -> true
+  (* these run a key function under a frame of slots, not an unrooted one *)
+  | Builtin { info = { bcall = CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by" | "snakehead::min_by" | "snakehead::max_by")
+                             | CMethod "sort_by"; _ }; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
-  let r = Hashtbl.mem step_keys (meth_key m) || List.exists (fun o -> Hashtbl.mem step_keys (meth_key o)) (all_overrides m) in
+  let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)
   Facts.note "virtual-steps" (meth_key m) (fun () -> fact_bool r); r
 and stmt_calls_step (s : stmt) =
   (* the statement's own call, which is in no expression of it; no `_`, as above *)
@@ -1950,7 +2063,10 @@ and stmt_calls_step (s : stmt) =
 
 (* Whether a statement's own operation, not the statements in it, may allocate something other than an int
    (which the lowering marks itself): what the shadow stack's pass asks of a loop's step. *)
-let stmt_makes (s : stmt) =
+let stmt_makes ranges (s : stmt) =
+  let saved_ranges = !cur_ranges in
+  cur_ranges := Some ranges;
+  Fun.protect ~finally:(fun () -> cur_ranges := saved_ranges) @@ fun () ->
   let own () = first_of expr_unsafe (stmt_exprs s) <> None in
   let saved = !for_steps in
   for_steps := true;
@@ -1963,18 +2079,21 @@ let stmt_makes (s : stmt) =
 
 (* Whether a call may allocate, an int too: what the lowering reads of a callee beside the steps *)
 let func_allocates (f : func) =
-  let r = f.unsafe <> None in
+  let r = f.unsafe <> None || func_steps f in
   Facts.note "allocates" (fact_func_key f) (fun () -> fact_bool r); r
 let virtual_allocates (m : meth) =
-  let r = meth_unsafe Syntax.Ast.no_loc m <> None in
+  let r = meth_unsafe Syntax.Ast.no_loc m <> None || virtual_steps m in
   Facts.note "allocates" (meth_key m) (fun () -> fact_bool r); r
+
+(* (a loop over a range in it too) *)
+let rec loop_makes (s : stmt) = range_makes s || List.exists (List.exists loop_makes) (stmt_blocks s)
 
 let rec stmt_reaches_step (s : stmt) =
   stmt_calls_step s
   || match s.s with
   | While _ | ForRange _ | ForList _ | ForIter _ ->
     for_steps := false;
-    Fun.protect ~finally:(fun () -> for_steps := true) (fun () -> stmt_unsafe s <> None)
+    Fun.protect ~finally:(fun () -> for_steps := true) (fun () -> stmt_unsafe s <> None || loop_makes s)
   | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | If _ | Return _ | Break | Continue
   | Pass | Raise _ | Try _ | With _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ ->
     stmt_unsafe s <> None || List.exists (List.exists stmt_reaches_step) (stmt_blocks s)
@@ -2024,6 +2143,7 @@ let claims_and_rules (p : program) =
   List.iter (fun ((me : meth), u) -> me.munsafe <- u) ms';
   (* the functions a collection may run in: a fixed point again, on what is known to allocate *)
   Hashtbl.reset step_keys;
+  Hashtbl.reset stopping;
   let w = Callgraph.Worklist.create deps.roots in
   let found i key = Hashtbl.replace step_keys key (); readers i (Callgraph.Worklist.dirty w) in
   Callgraph.Worklist.run w ~round:ignore ~eval:(fun i ->
@@ -2126,3 +2246,52 @@ let report (m : module_) =
       | IConst _ | IEnum _ -> []) m.items
   @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.fails c.unsafe) m.closures
   @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.fails c.unsafe) m.method_closures
+
+(* -- where a thread may stop (SPEC.md 5.3 T5) -------------------------------------------------
+
+   In a program with threads the collector of the shared heap stops every thread: at a safe point
+   of a function that may allocate, at a loop's interrupt check, or in a wait of the runtime's (a
+   Lock's, a join's, a sleep, a job's result). A function that may stop, itself or in a call, keeps
+   its references in a frame as one that may allocate does (Lower.Shadow). Not at a function's
+   entry check: the caller's arguments may be in no slot there. Computed beside the @noalloc sites
+   and apart from them: a @noalloc function may stop. *)
+(* the runtime's functions that may wait *)
+let waits = function
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::lock_restore" | "snakehead::threading::thread_join" | "snakehead::time::sleep" -> true
+  | _ -> false
+
+let find_stops funcs meths =
+  Hashtbl.reset stopping;
+  if !Syntax.Threads.on then begin
+    let func (f : func) = (if f.extern = None && f.generator = None then func_steps f else f.unsafe <> None) || Hashtbl.mem stopping (func_key f) in
+    let meth (m : meth) = List.exists (fun (m : meth) -> if m.mhost = None then meth_steps m else m.munsafe <> None) (m :: all_overrides m) in
+    let expr (x : expr) = match x.e with
+      | Call (c, _, _) -> (
+        match c with
+        | Func f | Generic (f, _) -> func f
+        | Method m | GenericMethod (m, _) | Super m -> meth m
+        | Ctor (c, _) -> (match ctor_meth c with Some m -> meth m | None -> false)
+        | Builtin { bk = JobOp ("result" | "shutdown") | JobSubmit | GenOp _; _ } -> true
+        | Builtin { info = { bcall = CFunc n; _ }; _ } -> waits n
+        | Builtin _ -> false)
+      | CallValue _ | Comp _ -> true
+      | Operator (_, _, m, _, _) -> meth m
+      | _ -> false in
+    let stmt (s : stmt) =
+      Hashtbl.mem polling_loops s.id
+      || (match s.s with
+          | ForIter _ | Yield _ | YieldFrom _ | Await _ -> true
+          | With (_, _, enter, exit, _) -> meth enter || meth exit
+          | BaseInit (m, _, _) -> meth m
+          | _ -> false)
+      || List.exists (exists_expr expr) (stmt_exprs s) in
+    let body b = List.exists (exists_stmt stmt) b in
+    let again = ref true in
+    while !again do
+      again := false;
+      List.iter (fun (f : func) ->
+          if not (Hashtbl.mem stopping (func_key f)) && f.extern = None && body f.body then (Hashtbl.replace stopping (func_key f) (); again := true)) funcs;
+      List.iter (fun (m : meth) ->
+          if not (Hashtbl.mem stopping (meth_key m)) && body m.mbody then (Hashtbl.replace stopping (meth_key m) (); again := true)) meths
+    done
+  end

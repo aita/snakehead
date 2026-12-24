@@ -23,16 +23,41 @@ void main()
     static constexpr snakehead::Function fn_{"main", "std_fnmatch.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::str> names{"main.py", "Main.py", "notes.txt", "a.b.c", ".hidden",
-                                          "x[1].py", "é.py", "line\nbreak.py"};
+    snakehead::list<snakehead::str> names = [] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "main.py",
+            "Main.py",
+            "notes.txt",
+            "a.b.c",
+            ".hidden",
+            "x[1].py",
+            "é.py",
+            "line\nbreak.py",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }();
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide,
               snakehead::str, snakehead::str, snakehead::list<snakehead::str>, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, names);
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::str>{"*.py", "?.py", "[!a-m]*", "*.*.*",
-                                                            "[[]*", "x[[]1].py", "[]-a]*", "*", "",
-                                                            "**.t?t", "[z-a]*", "m[a"};
+        auto&& snk_held_4 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "*.py",
+                "?.py",
+                "[!a-m]*",
+                "*.*.*",
+                "[[]*",
+                "x[[]1].py",
+                "[]-a]*",
+                "*",
+                "",
+                "**.t?t",
+                "[z-a]*",
+                "m[a",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<1>(snk_roots_, snk_held_4);
         for (snakehead::str pattern : snk_held_4) {
             snakehead::shadow::root<2>(snk_roots_, pattern);

@@ -28,6 +28,10 @@ def trigonometry() -> None:
     print(math.degrees(math.pi), math.radians(180.0) == math.pi, math.degrees(1), math.radians(90))
     print(hypot(3.0, 4.0), hypot(), hypot(-5.0), hypot(1, 2, 2), hypot(inf, nan), math.isnan(hypot(nan, 1.0)))
     print(hypot(3e300, 4e300), hypot(3e-320, 4e-320), math.dist([0.0, 0.0], [3.0, 4.0]), math.dist([1.0, 1.0, 1.0], [2.0, 3.0, 3.0]))
+    # two and three coordinates: the runtime's own call, CPython's sum to the bit
+    for x, y, z in [(1.0, 1.0, 1.0), (0.1, 0.2, 0.3), (-7.3, 1e-9, 2e5), (1e308, 1e308, 0.0), (5e-324, 5e-324, 0.0)]:
+        print(repr(hypot(x, y)), repr(math.hypot(x, y, z)), repr(hypot(y, z)))
+    print(hypot(3, 4), hypot(inf, nan), math.hypot(nan, inf, 1.0), hypot(True, 2, 2))
 
 
 def special() -> None:

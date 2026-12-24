@@ -25,3 +25,5 @@ TypeError: missing argument unit
 4
 (False, False, True)
 True
+error: import of threading: the register VM runs one thread
+2

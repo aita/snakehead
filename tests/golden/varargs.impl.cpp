@@ -430,7 +430,7 @@ SNK_SMALL snakehead::tuple_of<snakehead::Int> rest(snakehead::tuple_of<snakehead
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(xs));
     snakehead::shadow::root<0>(snk_roots_, xs);
-    return xs.slice(1, std::int64_t{9223372036854775807});
+    return xs.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>());
 }
 
 // L46: def every_other(*xs: str) -> tuple[str, ...]:

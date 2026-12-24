@@ -5,6 +5,7 @@
 #include "snakehead/os.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/any.hpp"
+#include "snakehead/threads.hpp"
 #include "snakehead/str.hpp"
 #if defined(SNAKEHEAD_HOST_TRACE)
 #include "snakehead/trace.hpp"
@@ -46,6 +47,7 @@
 #endif
 
 #include "fault_state.hpp"
+#include "pauses.hpp"
 
 #if defined(_WIN32)
 #pragma comment(lib, "dbghelp.lib")
@@ -359,6 +361,10 @@ bool dbghelp_ready()
 }  // namespace
 #endif
 
+// (With SNAKEHEAD_MCU there is no symboliser and no file beside the program, so the source map's
+// code is left out, 15 KB: a traceback has the entries whose place the compiler wrote, and a
+// return address stays the "at address" line.)
+
 // The generated C++ line of the fault being unwound, from debug information:
 // false without it. With [accept], the innermost inline frame outside the runtime's headers that
 // it accepts (none: false).
@@ -454,6 +460,7 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
     return false;
 }
 
+#if !defined(SNAKEHEAD_MCU)
 namespace {
 
 // -- the source map (tools/sourcemap.py writes it; the compiler will) -----------------
@@ -616,6 +623,7 @@ bool program_line(const std::string& file, unsigned long line)
     const MapRecord* best = nearest_record(base_name(file), line, nullptr);
     return best != nullptr && !best->generated;
 }
+#endif
 
 // The address unset_fault_in_caller reports at: its frames' lines are read past the methods
 // CPython generates too (program_line), as the walk that found it read them. (Each thread's own:
@@ -626,6 +634,11 @@ thread_local void* past_generated_at = nullptr;
 // the C++ one) where debug information and the source map have them.
 std::string location_lines(void* address)
 {
+#if defined(SNAKEHEAD_MCU)
+    char out[64];
+    std::snprintf(out, sizeof out, "  at address %p (no debug information)\n", address);
+    return out;
+#else
     char out[1024];
     std::string file;
     unsigned long line = 0;
@@ -643,6 +656,7 @@ std::string location_lines(void* address)
     }
     std::snprintf(out, sizeof out, "  File \"%s\", line %lu (no source map)\n", file.c_str(), line);
     return out;
+#endif
 }
 
 // -- a class's own __str__ (E3, SPEC.md 4.2) ----------------------------------------
@@ -1018,12 +1032,13 @@ void native_leg(BaseException* e, const void* stop)
     Traceback* tb = detail::construct_typed<Traceback>(heap, p);
     tb->native = static_cast<std::uint32_t>(n);
     std::memcpy(tb->pcs(), walk_buffer.data(), n * sizeof(void*));
-    tb->next = stored(tb, e->traceback);
-    e->traceback = stored(e, tb);
+    tb->next = stored(tb, load(e->traceback));
+    store(e->traceback, stored(e, tb));
 }
 
 namespace {
 
+#if !defined(SNAKEHEAD_MCU)
 // One C++ frame of a return address: the generated file and line (an inline frame each).
 struct CppFrame {
     std::string file;
@@ -1328,6 +1343,7 @@ std::vector<std::vector<Located>> locate(const std::vector<void*>& pcs, std::vec
     }
     return out;
 }
+#endif
 
 // The source text of a Python line, from the source map (null where it has none: a build shipped
 // without its map prints the frames without their lines, as CPython does for a missing file).
@@ -1349,8 +1365,6 @@ std::vector<SourceLookup>& source_lookups()
 
 const std::string* source_text(const std::string& file, long line)
 {
-    static std::map<std::pair<std::string, long>, std::string> lines;
-    static bool built = false;
     std::lock_guard<snakehead::os::mutex> hold(source_lines_lock());
     if (const auto& added = added_source_lines(); !added.empty()) {
         if (const auto it = added.find({file, line}); it != added.end())
@@ -1364,6 +1378,11 @@ const std::string* source_text(const std::string& file, long line)
             return &found;
         }
     }
+#if defined(SNAKEHEAD_MCU)
+    return nullptr;
+#else
+    static std::map<std::pair<std::string, long>, std::string> lines;
+    static bool built = false;
     if (!built) {
         built = true;
         for (const MapFile& m : source_map())
@@ -1373,6 +1392,7 @@ const std::string* source_text(const std::string& file, long line)
     }
     const auto it = lines.find({file, line});
     return it == lines.end() ? nullptr : &it->second;
+#endif
 }
 
 // One entry before it is resolved: a constant one (function), or a native run (the return
@@ -1411,16 +1431,23 @@ constexpr bool inline_chain_after_holder = false;
 std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::vector<std::size_t>* owners = nullptr,
                                     std::vector<bool>* failed = nullptr)
 {
+    std::vector<TracebackFrame> inner_first;
+    std::vector<std::size_t> owner_inner;   // (inner_first's entries)
+    if (failed != nullptr)
+        failed->assign(entries.size(), false);
+#if defined(SNAKEHEAD_MCU)
+    for (std::size_t i = entries.size(); i-- > 0;)
+        if (const Function* f = entries[i].function; f != nullptr) {
+            inner_first.push_back({f->name, f->file, entries[i].line, f->line});
+            owner_inner.push_back(i);
+        }
+#else
     std::vector<void*> pcs;
     for (const RawEntry& e : entries)
         if (e.function == nullptr)
             pcs.insert(pcs.end(), e.pcs, e.pcs + e.count);
     std::vector<bool> pc_failed;
     const auto symbols = locate(pcs, pc_failed);
-    if (failed != nullptr)
-        failed->assign(entries.size(), false);
-    std::vector<TracebackFrame> inner_first;
-    std::vector<std::size_t> owner_inner;   // (inner_first's entries)
     bool open = false;          // the last frame came from a guard's lambda: its function's own follows
     bool leg_start = false;     // the next frame of the program starts a jump's run
     std::size_t k = pcs.size();
@@ -1492,6 +1519,7 @@ std::vector<TracebackFrame> resolve(const std::vector<RawEntry>& entries, std::v
             }
         }
     }
+#endif
     std::vector<TracebackFrame> frames(inner_first.rbegin(), inner_first.rend());
     if (owners != nullptr)
         owners->assign(owner_inner.rbegin(), owner_inner.rend());
@@ -1910,6 +1938,20 @@ void close_fault_ignored(const char* generator)
 
 }  // namespace detail
 
+#if defined(SNAKEHEAD_THREADS)
+// What left a thread's run (the host entry's outcome), as threading.excepthook writes it; nothing
+// for SystemExit.
+void detail::report_thread(const std::string& name)
+{
+    if (ctx().fault.kind == FaultKind::Uncaught && ctx().fault_object != nullptr && is<SystemExit>(ctx().fault_object))
+        return;
+    std::fflush(stdout);
+    const std::string text = "Exception in thread " + name + ":\n" + fault_report_text();
+    std::fwrite(text.data(), 1, text.size(), stderr);
+    std::fflush(stderr);
+}
+#endif
+
 void init_argv(int argc, char** argv);
 
 int run_host(void (*body)(), int argc, char** argv)
@@ -1951,6 +1993,9 @@ int run_main(void (*body)(), int argc, char** argv)
 int run_main(void (*body)(), int argc, char** argv, const Function* top, std::int32_t line)
 {
     init_argv(argc, argv);
+#if defined(SNAKEHEAD_THREADS)
+    threading::open_main();
+#endif
     catch_sigint();   // Ctrl+C: KeyboardInterrupt at the next safe point (SPEC.md 4.6)
 #if defined(SNAKEHEAD_HOST_TRACE)
     host_trace::in_host() = false;   // the stand-alone program: script code from its start
@@ -1962,16 +2007,35 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     // exception came from there, stands for it: traceback_frames)
     if (BaseException* e = faulted ? ctx().fault_object : ctx().raised; e != nullptr && top != nullptr) {
         Traceback* tb = make<Traceback>();
-        tb->next = stored(tb, e->traceback);
+        tb->next = stored(tb, load(e->traceback));
         tb->function = top;
         tb->line = line;
-        e->traceback = stored(e, tb);
+        store(e->traceback, stored(e, tb));
     }
     if (stopped() != Fatal::none)   // a host entry inside the program (a driver) was stopped
         return 1;   // (status 1 for every kind, as an uncaught exception)
     const BaseException* uncaught = faulted ? (ctx().fault.kind == FaultKind::Uncaught ? ctx().fault_object : nullptr) : ctx().raised;
     const bool interrupted = uncaught != nullptr && is<KeyboardInterrupt>(uncaught);
     int status = main_status(faulted);
+#if defined(SNAKEHEAD_THREADS)
+    // the program ends when its last thread does (CPython's threading._shutdown)
+    const bool all_ended = threading::wait_all();
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+    threading::report_pauses();
+#endif
+    if (!all_ended) {
+        // Ctrl+C during that wait: CPython's note, and the program ends under the threads that run
+        // yet (nothing of theirs, or that they may use, is closed or freed)
+        std::fflush(stdout);
+        std::fputs("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n", stderr);
+        std::fflush(stderr);
+        if (interrupted)
+            status = detail::interrupted_exit();
+        std::_Exit(status);
+    }
+#elif defined(SNAKEHEAD_PAUSE_REPORT)
+    detail::report_pauses();
+#endif
     // then the generators still suspended where a cleanup waits are closed, as CPython closes
     // them at its end (SPEC.md 5.2 A8): the exception that ended the program is done with
     ctx().raised = nullptr;

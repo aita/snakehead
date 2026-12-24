@@ -92,17 +92,17 @@ l 447 451
 483 94 print("after", len(s))
 f 368 487 59 run
 490 4 BIG = 10**5000
-501 5 log: list[str] = []
-504 97 print(direct(BIG), direct(5), log)
-513 98 for k in range(12):
-521 99 log.clear()
-522 100 try:
-525 101 run(k, BIG)
-l 523 528
-530 103 print(k, str(e)[:22], log)
-l 529 533
-534 100 try:
-535 104 run(k, 7)
-540 105 print(direct(BIG))
-f 491 544 1 <module>
-547 4 BIG = 10**5000
+500 5 log: list[str] = []
+503 97 print(direct(BIG), direct(5), log)
+512 98 for k in range(12):
+520 99 log.clear()
+521 100 try:
+524 101 run(k, BIG)
+l 522 527
+529 103 print(k, str(e)[:22], log)
+l 528 532
+533 100 try:
+534 104 run(k, 7)
+539 105 print(direct(BIG))
+f 491 543 1 <module>
+546 4 BIG = 10**5000

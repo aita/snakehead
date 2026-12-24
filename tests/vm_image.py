@@ -59,7 +59,7 @@ def descriptor(r: Reader) -> list[int]:
         case 15:
             head = [r.u32(), r.u32()]
             return [kind, *head, *(r.u32() for _ in range(2 * r.u32())), r.u32(), r.u32()]
-        case 19:
+        case 19 | 20:
             return [kind, r.u8()]
         case _:
             return [kind]

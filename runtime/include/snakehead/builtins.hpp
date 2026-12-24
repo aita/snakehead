@@ -140,7 +140,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
 inline std::uint64_t identity_of(const snakehead::gc::Object* o)
 {
     std::uint64_t n = 0;
-    const snakehead::gc::Status status = snakehead::gc::identity(o, &n);
+    const snakehead::gc::Status status = object_identity(o, &n);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
     return n;
@@ -439,15 +439,16 @@ template <class T>
 frozenset<T> frozenset_of(const list<T>& xs)
 {
     frozenset<T> out;
-    for (std::int64_t i = 0; i < xs.size().value(); ++i)
-        out.add_(xs.unchecked(i));
+    const list<T> items = xs.stable();
+    for (const T& x : items)
+        out.add_(x);
     return out;
 }
 template <class T>
 frozenset<T> frozenset_of(const set<T>& s)
 {
     frozenset<T> out;
-    out.merge_(s.object());
+    out.merge_(s.stable().object());
     return out;
 }
 
@@ -457,8 +458,9 @@ template <class T>
 set<T> set_of(const list<T>& xs)
 {
     set<T> out;
-    for (std::int64_t i = 0; i < xs.size().value(); ++i)
-        out.add(xs.unchecked(i));
+    const list<T> items = xs.stable();   // (at one moment, T7)
+    for (const T& x : items)
+        out.add(x);
     return out;
 }
 // set(d) of a dict, its keys given: CPython sizes the table for them first (set_update_dict)
@@ -475,7 +477,7 @@ template <class T>
 set<T> set_of(const set<T>& s)
 {
     set<T> out;
-    out.object()->table.merge(s.object()->table);
+    out.object()->table.merge(s.stable().object()->table);
     return out;
 }
 template <class T>
@@ -709,8 +711,7 @@ struct ListIter final : Iterator<T> {
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
-        if (at < xs.size().value()) {
-            out = xs.unchecked(at);
+        if (xs.read_at(at, out)) {
             at += 1;
             this->state = 1;
             return true;
@@ -738,8 +739,7 @@ struct ReversedIter final : Iterator<T> {
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
-        if (at >= 0 && at < xs.size().value()) {
-            out = xs.unchecked(at);
+        if (xs.read_at(at, out)) {
             at -= 1;
             this->state = 1;
             return true;
@@ -779,6 +779,27 @@ struct ViewIter final : Iterator<T> {
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        {   // (another thread may step it too: each a copy of its own)
+            typename View::iterator mine;
+            {
+                const LockedRead hold(this);
+                mine = it;
+            }
+            const auto step = mine.step();
+            const bool more = step == View::iterator::Step::found;
+            if (more) {
+                out = *mine;
+                ++mine;
+            }
+            {
+                const Locked hold(this);
+                it = mine;
+                this->state = more ? 1 : step == View::iterator::Step::ended ? -1 : this->state;
+            }
+            return View::iterator::told(step);
+        }
+#else
         if (it != view.end()) {
             out = *it;
             ++it;
@@ -787,6 +808,7 @@ struct ViewIter final : Iterator<T> {
         }
         this->state = -1;
         return false;
+#endif
     }
     void trace_fields(Tracer& t) const
     {
@@ -825,23 +847,37 @@ struct ReversedViewIter final : Iterator<T> {
     std::int64_t at;
     std::int64_t used;
     explicit ReversedViewIter(View v)
-        : view(v), at(static_cast<std::int64_t>(v.object()->table.entries.size()) - 1), used(v.object()->table.used)
+        : view(v)
     {
+        const LockedRead hold(v.object());
+        at = static_cast<std::int64_t>(v.object()->table.entries.size()) - 1;
+        used = v.object()->table.used;
     }
     bool next(T& out) override
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
-        const auto& table = view.object()->table;
-        if (table.used != used) [[unlikely]] {
+        if (!step(out)) [[unlikely]] {
             this->state = -1;
             fault(FaultKind::RuntimeError, "dictionary changed size during iteration");
         }
+        return this->state > 0;
+    }
+    void trace_fields(Tracer& t) const { trace(t, view); }
+
+private:
+    // One step, under the dict's lock; false when its size changed.
+    bool step(T& out)
+    {
+        const LockedRead hold(view.object());
+        const auto& table = view.object()->table;
+        if (table.used != used) [[unlikely]]
+            return false;
         while (at >= 0 && (at >= static_cast<std::int64_t>(table.entries.size()) || !table.entries[static_cast<std::size_t>(at)].live))
             --at;
         if (at < 0) {
             this->state = -1;
-            return false;
+            return true;
         }
         const auto& e = table.entries[static_cast<std::size_t>(at)];
         if constexpr (std::is_same_v<View, dict_keys<typename View::key_type, typename View::mapped_type>>)
@@ -854,7 +890,6 @@ struct ReversedViewIter final : Iterator<T> {
         this->state = 1;
         return true;
     }
-    void trace_fields(Tracer& t) const { trace(t, view); }
 };
 template <class View, class T>
 const GcType ReversedViewIter<View, T>::gc_type = heap_type<ReversedViewIter<View, T>>();
@@ -1049,11 +1084,16 @@ struct EnumerateIter final : Iterator<std::pair<Int, detail::source_t<S>>> {
             this->state = -1;
             return false;
         }
-        out = std::pair<Int, T>(count, x);
-        count = count + Int(1);
+        const Int at = load(count);
+        out = std::pair<Int, T>(at, x);
+        store(count, stored(this, at + Int(1)));
         return true;
     }
-    void trace_fields(Tracer& t) const { detail::trace_source(t, source); }
+    void trace_fields(Tracer& t) const
+    {
+        detail::trace_source(t, source);
+        trace(t, count);
+    }
 };
 template <class S>
 const GcType EnumerateIter<S>::gc_type = heap_type<EnumerateIter<S>>();

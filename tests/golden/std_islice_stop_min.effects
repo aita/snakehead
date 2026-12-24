@@ -1,6 +1,6 @@
 [../../stdlib/itertools.py]
 count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
-islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which makes an int that has no range (`taken` has no range), which may be a big int, which allocates (line 344)
+islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 creates a generator, which allocates its frame
 _islice: may raise ValueError, IndexError; may allocate: line 335 is a generator, whose call allocates its frame
 _advance: may raise IndexError, ValueError; may allocate: line 359 resumes a generator, which may do anything
 _take: may raise IndexError, ValueError; may allocate: line 365 resumes a generator, which may do anything

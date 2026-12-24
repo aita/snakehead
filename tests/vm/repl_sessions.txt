@@ -1506,3 +1506,46 @@ _
 4
 _
 print("a\x1eb\x1e0")
+
+=== a class or a def that raises leaves the earlier one
+class P:
+    v = 1
+
+def show(): return P.v
+
+show()
+class P:
+    v = 2
+    w = 1 / 0
+
+P.v, show()
+p = P()
+class P:
+    v = 3
+    z = [][1]
+
+class P:
+    v = 4
+
+P.v, show(), p.v
+class Q:
+    q = 1 / 0
+
+class Q:
+    q = 1
+    def m(self): return self.q
+
+Q().m()
+def deco(f): return 1 // 0
+
+def g(): return 1
+
+def h(): return g() + 1
+
+@deco
+def g(): return 5
+
+g(), h()
+def g(): return 7
+
+g(), h()

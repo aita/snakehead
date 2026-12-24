@@ -32,8 +32,11 @@ let wide_parts (t : ty) =
   let rec size = function
     | TInt | TFloat | TBool | TFixed _ | TList _ | TDict _ | TSet _ -> 8
     | TClass c when not c.value -> 8
+    | TClass c -> List.fold_left (fun n (f : field) -> n + size (Semantic.Types.member_ty c f.fty)) 0 (generic_of c).fields   (* a value struct: its fields *)
     | TStr | TBytes -> 16
     | TTuple ts -> List.fold_left (fun n t -> n + size t) 0 ts
+    | TOptional t -> 8 + size t
+    | TUnion ts -> 8 + List.fold_left (fun n t -> max n (size t)) 0 ts
     | _ -> 32 in
   Shadow.enabled () && size t > 64
 
@@ -96,7 +99,7 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
 and lstmt_ fx sx (s : stmt) : C.stmt list =
   let src = Some s.id in
   let mark = with_src s.id in
-  Shadow.note_makes s;
+  Shadow.note_makes fx.place.ranges s;
   let comment () = C.s (C.Comment (stmt_comment fx.src s.sloc)) in
   (* statements split into several get the Python line above them *)
   let split pre body =
@@ -110,7 +113,16 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   let decls_before = match Eager.resets s with
     | Some room -> decls_before @ mark [ C.s (C.ExprS (C.Bin ("=", C.Id room, C.Id "0"))) ]
     | None -> decls_before in
+  (* whether another thread reaches the lists the loop reads, asked once (Analysis.find_asks) *)
+  let asks = match Hashtbl.find_opt An.asked s.id with
+    | Some vs when fx.gen = None ->
+      List.map (fun (v : var) ->
+          let own = fresh fx (v.cname_ ^ "_own") in
+          Hashtbl.replace fx.asked (s.id, v.vid) own;
+          C.s (C.Decl ("const bool", own, C.Eq (C.Call (C.Dot (C.Id (var_id v), "unshared"), []))))) vs
+    | _ -> [] in
   decls_before
+  @ mark asks
   @
   match s.s with
   | BaseInit (bm, xs, order) ->
@@ -142,13 +154,13 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (* into the cell the function and its closures share *)
     let pre, cx = lexpr fx sx x in
     let cx = store_into v.vty (C.Id (var_id v)) cx in
-    split pre (C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id (var_id v), "value"), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
+    split pre (C.s (stores (C.Arrow (C.Id (var_id v), "value")) cx) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when v.vglobal <> None ->
     (* a module variable, at namespace scope: a root of the collector, stored through the barrier
        (and T7's store entry: every thread can read it) *)
     let pre, cx = lexpr fx sx x in
     let cx = store_global_into v.vty cx in
-    split pre (C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), cx))) :: (if raises_call x then [ check_stmt fx sx ] else []))
+    split pre (C.s (stores_global (C.Id (var_id v)) cx) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when v.raw ->
     (* a local held as a std::int64_t (C9b): the value, proven 64-bit; a call that may raise is
        tested in its temporary before the store (Lexpr.checked_call) *)
@@ -289,13 +301,14 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         | Some i -> C.Call (C.Id "snakehead::stamp_field", [ target; C.Arrow (co, "fields_order_"); C.Id (string_of_int i) ])
         | None -> target)
       | _ -> target in
-    split pre [ C.s (C.ExprS (C.Bin ("=", target, cx))) ]
+    split pre [ C.s (stores target cx) ]
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
     let cv, cl, ci = (fst (int_value fx.place x (List.nth xks 0)), List.nth xs 1, List.nth xs 2) in
     (* a list's set(): CPython's message for a store out of range; a bytearray's checks the byte *)
     let store = match l.ty with
+      | TList _ when asked fx l <> None -> set_asked_at (Option.get (asked fx l)) cl ci cv
       | TList _ when not (unchecked_index l i) -> set_at cl ci cv
       | TList _ -> set_unchecked_at cl ci ki cv
       | TByteArray -> set_at cl ci cv
@@ -303,6 +316,16 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         let cv = shaded_store x.ty cv in
         C.ExprS (C.Bin ("=", C.Index (cl, ci), cv)) in
     split pre [ C.s store ]
+  (* a cache's count: the read, the addition and the store are one operation *)
+  | AugLocal (v, Syntax.Ast.Add, _) when Syntax.Threads.atomic_fields () && v.vglobal <> None && Syntax.Memo.is_count v.vname ->
+    split [] [ C.s (C.ExprS (C.Call (C.Id "snakehead::count_lookup", [ C.Id (var_id v) ]))) ]
+  | AugLocal (v, op, x) when Syntax.Threads.atomic_fields () && (v.vglobal <> None || v.boxed) ->
+    (* one atomic read, the operation, one atomic store (T7: `n += 1` as a whole is not atomic) *)
+    let target = if v.boxed then C.Arrow (C.Id (var_id v), "value") else C.Id (var_id v) in
+    let read = if v.boxed then loaded target else loaded_global target in
+    let write cv =
+      if v.boxed then stores target (store_into v.vty (C.Id (var_id v)) cv) else stores_global target (store_global_into v.vty cv) in
+    aug fx sx s ~read ~write target (mk (Local v) v.vty s.sloc) op x [] split
   | AugLocal (v, op, x) when v.vglobal <> None && holds_references v.vty ->
     (* a module variable holding references: the new value goes through the barrier, as a store does *)
     let reshade = C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v.vty (C.Id (var_id v))))) in
@@ -327,6 +350,12 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         (pre' @ pre'', co, [ require_stmt fx sx (field_test co obj f) ]) in
     (* a field some class gives a class default: read (the default where it is not set), then
        recorded as set (snakehead::touch_field) *)
+    if Syntax.Threads.atomic_fields () && (match obj.ty with TClass c -> not c.value | _ -> true) then
+      let target = field_cpp ~write:true fx co obj f in
+      let write cv =
+        stores target (if (not (is_member_field f.fty)) && holds_references f.fty then stored (stored_field_ty obj f) co cv else cv) in
+      aug fx sx s ~read:(field_read fx co obj f) ~write target target_h op x (pre @ pre' @ test) split
+    else
     let target = field_cpp ~update:true fx co obj f in
     let write = if (not (is_member_field f.fty)) && holds_references f.fty && new_object_aug f.fty then
         Some (fun cv -> C.ExprS (C.Bin ("=", target, stored (stored_field_ty obj f) (field_holder obj co target) cv)))
@@ -377,18 +406,22 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       if name <> None && key = None && simple && equal_ty x.ty elem && not key_runs_code then name else None in
     let unchecked = (match l.ty with TList _ -> unchecked_index l i | _ -> false) in
     let read = if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
-      else if unchecked then unchecked_at cl ci ki else C.Index (cl, ci) in
+      else if unchecked then unchecked_at cl ci ki
+      else match asked fx l with Some own -> asked_at l own cl ci ki | None -> C.Index (cl, ci) in
     begin match one_lookup with
     | Some f ->
       let pre_v, cx = lexpr fx sx x in
       split (pre @ pre' @ pre_v)
-        [ C.s (C.ExprS (C.Call (C.Dot (cl, "update"), [ ci; C.Id ("snakehead::aug_" ^ f ^ "{}"); cx ]))) ]
+        [ C.s (C.ExprS (C.Call (C.Dot (cl, "update"), ([ ci; C.Id ("snakehead::aug_" ^ f ^ "{}"); cx ] @ match asked fx l with Some own -> [ asked_arg own ] | None -> [])))) ]
     | None ->
     if by_value then begin
       let write v =
         if key <> None then C.ExprS (C.Call (C.Id "snakehead::setitem_u64", [ cl; ci; v ]))
         else if unchecked then set_unchecked_at cl ci ki v
-        else set_at cl ci v in
+        else match (asked fx l, l.ty) with
+          | Some own, TDict _ -> C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; v; asked_arg own ]))
+          | Some own, _ -> set_asked_at own cl ci v
+          | None, _ -> set_at cl ci v in
       aug fx sx s ~read ~write read target_h op x (pre @ pre') split
     end else aug fx sx s read target_h op x (pre @ pre') split
     end
@@ -479,6 +512,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let lp = { break_flag = None; cont_flag = None } in
     let sx' = { sx with loop = Some lp; crossed = false } in
     let pre, cl = lexpr fx sx l in
+    let cl = match asked fx l with Some own -> C.Call (C.Dot (cl, "each_asked"), [ C.Id own ]) | None -> cl in
     let header = Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) in
     if fx.gen <> None then begin
       (* the container and its iterator are fields: next() resumes inside the loop *)
@@ -695,9 +729,8 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
   let in_place =
     match (target_h.ty, op) with
     | (TSet _, (Syntax.Ast.BitOr | BitAnd | BitXor | Sub)) -> true
-    | TList _, (Add | Mult) -> true
+    | (TList _ | TByteArray), (Add | Mult) -> true
     | TDict _, BitOr -> true
-    | TByteArray, (Add | Mult) -> true
     | _ -> false in
   let frozen = (match target_h.ty with TFrozenSet _ | TTupleOf _ -> true | _ -> false) in
   let combine a b =
@@ -1143,6 +1176,7 @@ and lguard fx sx (s : stmt) =
       let suppressed = if exit_returns_truth exit_ && not is_tail then cancel_jumps fx sx b else [] in
       (* the frame's entry, at the with's line, for an exception __enter__ or __exit__ raises *)
       let at = if fx.framed && Semantic.Effects.stmt_raises s <> [] then s.sloc.line else 0 in
+      let cm = if Shadow.enabled () && !Syntax.Threads.on && Semantic.Effects.virtual_steps enter then C.Lined (C.mark_enter, cm) else cm in
       (C.s ~src:s.id (C.WithGuard (cm, t, name, body, suppressed, at)), pre)
     | _ -> assert false
   in

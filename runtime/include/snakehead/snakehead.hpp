@@ -3,6 +3,7 @@
 #pragma once
 
 #include "builtins.hpp"
+#include "array.hpp"
 #include "bytes.hpp"
 #include "any.hpp"
 #include "bigint.hpp"
@@ -16,6 +17,7 @@
 #include "modules.hpp"
 #include "reflect.hpp"
 #include "str.hpp"
+#include "threads.hpp"
 #if defined(SNAKEHEAD_HOST_TRACE)
 #include "trace.hpp"
 #endif

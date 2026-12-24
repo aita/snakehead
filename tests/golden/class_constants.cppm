@@ -316,7 +316,7 @@ inline snakehead::list<snakehead::str> snk_h_class_Shape_all_names = snakehead::
 inline snakehead::list<snakehead::Int> snk_h_class_Shape_squares = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::list<snakehead::str> snk_h_class_Triangle_names = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::list<snakehead::str> snk_h_class_Right_names = snakehead::list<snakehead::str>::of_object(nullptr);
-inline snakehead::tuple_of<snakehead::str> snk_h_class_Item_KINDS{};
+inline snakehead::tuple_of<snakehead::str> snk_h_class_Item_KINDS = snakehead::tuple_of<snakehead::str>(snakehead::list<snakehead::str>::of_object(nullptr));
 inline snakehead::list<snakehead::str> snk_h_class_Item_names = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L15: def noisy(what: str) -> list[int]:

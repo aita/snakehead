@@ -277,8 +277,8 @@ snakehead::Int inner_closure_3::operator()(snakehead::Int x)
 
 void inner_closure_3::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
     snakehead::trace(t, this->acc);
+    snakehead::trace(t, this->n);
 }
 
 // L60: def outer(n: int) -> int:
@@ -289,7 +289,7 @@ snakehead::Int outer(snakehead::Int n)
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* acc = snakehead::make<snakehead::Cell<snakehead::Int>>();
     acc->value = 0;
-    snakehead::fn<snakehead::Int(snakehead::Int)> inner = inner_closure_3{n, acc};
+    snakehead::fn<snakehead::Int(snakehead::Int)> inner = inner_closure_3{acc, n};
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*,
               snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::shadow::ErasedWide,
               snakehead::Int);

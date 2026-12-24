@@ -20,6 +20,7 @@
 #endif
 
 #include "any.hpp"
+#include "bytes.hpp"
 #include "generators.hpp"
 #include "str.hpp"
 
@@ -175,6 +176,49 @@ std::string translate(const str& s, const std::function<bool(const Any& code, An
 // values by turns
 list<Any> maketrans(const Any* args, std::size_t n);
 
+// -- bytes and bytearray (dynamic_bytes.cpp), for both engines --
+inline bool is_bytes(const Any& a) { return a.type() == &BytesObject::descriptor; }
+inline bool is_bytearray(const Any& a) { return a.type() == &ByteArrayObject::descriptor; }
+inline bool is_bytes_like(const Any& a) { return is_bytes(a) || is_bytearray(a); }
+std::string_view byte_view(const Any& a);
+// What these ask of an engine: the values of an iterable of its (false for no iterable), what an
+// object's __index__ gives (another value as it is), and an object's truth
+struct BytesHost {
+    bool (*items)(const Any& a, list<Any>& out);
+    Any (*index)(const Any& a);
+    bool (*truth)(const Any& a);
+};
+// a op b with a bytes or a bytearray on either side (false: no operation of theirs), and a op= b of
+// a bytearray changed in place
+bool bytes_binary(Op op, const Any& a, const Any& b, Any& out);
+bool bytes_inplace(Op op, const Any& a, const Any& b);
+Any bytes_getitem(const Any& a, const Any& key);
+bool bytes_contains(const Any& a, const Any& x);
+Any bytes_slice(const Any& a, const Bound& lo, const Bound& hi, Int step);
+// a[key] = x, del a[key], a[lo:hi:step] = x, del a[lo:hi:step]: CPython's TypeError for a bytes
+void bytes_setitem(const Any& a, const Any& key, const Any& x, const BytesHost& host);
+void bytes_delitem(const Any& a, const Any& key, const BytesHost& host);
+void bytes_setslice(const Any& a, const Bound& lo, const Bound& hi, Int step, const Any& x, const BytesHost& host);
+void bytes_delslice(const Any& a, const Bound& lo, const Bound& hi, Int step);
+// b.name(args...), the number of arguments checked (check_method_args); false for a method not built
+struct BytesResult {
+    enum Shape : std::uint8_t { Value, List, Tuple } shape = Value;
+    Any value;
+    list<Any> parts;   // the items of a List or a Tuple
+};
+bool bytes_call(const Any& self, std::string_view name, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw,
+                const BytesHost& host, BytesResult& r);
+// bytes(...) and bytearray(...); s.encode(...); str(b, encoding, errors); int(b) and float(b)
+Any bytes_new(bool array, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw, const BytesHost& host);
+Any str_encode(const str& s, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw);
+Any str_decoded(const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw);
+Any bytes_number(const Any& a, bool floating);
+// n.to_bytes(...) of an int or a bool; a class or static method of a built-in type: int.from_bytes,
+// bytes.fromhex and bytearray.fromhex (false for another)
+Any int_to_bytes(const Any& self, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw, const BytesHost& host);
+bool type_method(std::string_view type, std::string_view name, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw,
+                 const BytesHost& host, Any& out);
+
 // -- the C++ path's engine (the register VM has its own: runtime/vm/dynamic.inc) -----------
 // Lowered dynamic code calls these: op on the arguments, `name` the operation's text after its
 // ':' in the compiler's spelling ("upper" of "callmethod:upper", "" for none). The values the
@@ -192,6 +236,8 @@ Int to_int(const Any& a);
 double to_float(const Any& a);
 bool to_bool(const Any& a);
 str to_str(const Any& a);
+bytes to_bytes(const Any& a);
+bytearray to_bytearray(const Any& a);
 list<Any> to_list(const Any& a);
 tuple_of<Any> to_tuple(const Any& a);
 list<Int> to_list_int(const Any& a);
@@ -217,6 +263,8 @@ SNK_ANY_TO(Int, a.kind() == Kind::Int, to_int(a));
 SNK_ANY_TO(bool, a.kind() == Kind::Bool, to_bool(a));
 SNK_ANY_TO(double, a.kind() == Kind::Float, to_float(a));
 SNK_ANY_TO(str, a.kind() == Kind::Str, to_str(a));
+SNK_ANY_TO(bytes, is_bytes(a), to_bytes(a));
+SNK_ANY_TO(bytearray, is_bytearray(a), to_bytearray(a));
 SNK_ANY_TO(list<Any>, any_is_list(a), to_list(a));
 SNK_ANY_TO(tuple_of<Any>, a.type() == &tuple_type, to_tuple(a));
 #undef SNK_ANY_TO
@@ -261,8 +309,9 @@ T* to_object(const Any& a, bool optional)
 std::string text(const Any& a, bool as_str);
 // a typed list where dynamic code takes an Any (s.split()): a copy into a list[Any], as the VM's
 template <class T>
-Any box_copy(const list<T>& xs)
+Any box_copy(const list<T>& given)
 {
+    const list<T> xs = given.stable();
     list<Any> out;
     for (const T& x : xs)
         out.append(box(x));
@@ -273,9 +322,10 @@ template <class T>
 Any box_field_list(const list<T>& xs)
 {
     FieldList* out = make<FieldList>();
-    out->of = shaded(xs.object());
+    out->of = stored_new(out, xs.object());
     list<Any> items = list<Any>::of_object(out);
-    for (const T& x : xs)
+    const list<T> now = xs.stable();
+    for (const T& x : now)
         items.append(box(x));
     return Any::of_object(&FieldList::descriptor, out);
 }
@@ -562,7 +612,7 @@ struct FnBox final : FuncObj {
     using Thunk = Any (*)(const fn<Sig>& f, const Any* args);
     fn<Sig> f;
     Thunk thunk;
-    FnBox(fn<Sig> f_, const FuncInfo* info_, Thunk thunk_) : f(shaded(f_)), thunk(thunk_)
+    FnBox(fn<Sig> f_, const FuncInfo* info_, Thunk thunk_) : f(stored_new(this, f_)), thunk(thunk_)
     {
         info = info_;
         closure = [](const FuncObj* self) { return static_cast<const FnBox*>(self)->f.object(); };
@@ -631,7 +681,7 @@ struct GenAdapter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Iterator<T>* it;
-    explicit GenAdapter(Iterator<T>* i) : it(shaded(i)) {}
+    explicit GenAdapter(Iterator<T>* i) : it(stored_new(this, i)) {}
     bool next(Any& out) override
     {
         T v{};
@@ -672,7 +722,7 @@ const Descriptor* type_of_value(const Any& a);
 // dunder method gives. A method whose result is typed bool (__eq__, __lt__) gives false and sets
 // `declined`, which the dispatch clears before a call and reads after it.
 extern const Descriptor not_implemented;
-extern bool declined;
+extern thread_local bool declined;
 // Whether a dunder method's result says that it does not take these operands
 inline bool said_no(const Any& result)
 {

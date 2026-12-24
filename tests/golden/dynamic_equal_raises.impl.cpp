@@ -560,14 +560,14 @@ snakehead::Any lambda_closure_12::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_equal_raises.py", 59};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
-    // L59: nest(200, lambda x: [x]) < nest(200, lambda x: [x])))
+    // L59: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
-    snakehead::Any nest_1 = ::snk::dynamic_equal_raises::nest(200,
+    snakehead::Any nest_1 = ::snk::dynamic_equal_raises::nest(150,
                                                               snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_10{}), []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>.<locals>.<lambda>", ps, 1}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); }));
     snakehead::shadow::root<0>(snk_roots_, nest_1);
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
-    snakehead::Any nest_2 = ::snk::dynamic_equal_raises::nest(200,
+    snakehead::Any nest_2 = ::snk::dynamic_equal_raises::nest(150,
                                                               snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_11{}), []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>.<locals>.<lambda>", ps, 1}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); }));
     snakehead::shadow::root<1>(snk_roots_, nest_2);
     SNK_CHECK(59);
@@ -798,7 +798,7 @@ void main()
     snakehead::shadow::root<20>(snk_roots_, tmp_5);
     snakehead::shadow::root<21>(snk_roots_, tried_10);
     snakehead::shadow::safe_point();
-    // L59: print(tried(lambda: nest(200, lambda x: [x]) < nest(200, lambda x: [x])))
+    // L59: print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
     snakehead::Any tried_11 = ::snk::dynamic_equal_raises::tried(snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_12{}),
                                                                                           []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0}; return &info; }(),
                                                                                           [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); }));

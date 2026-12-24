@@ -172,6 +172,7 @@ template <class T> void Show<T>::show()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print(tag, x);
+    snakehead::shadow::safe_point();
 }
 
 template <class T> void Show<T>::trace_fields(snakehead::Tracer& t) const

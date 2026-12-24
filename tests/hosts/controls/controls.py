@@ -3,7 +3,7 @@ from __future__ import annotations
 
 
 def _several[T](x: T | list[T]) -> list[T]:
-    return x if isinstance(x, list) else [x]
+    return list(x) if isinstance(x, list) else [x]   # (as it is at one moment, whatever another thread does to it)
 
 
 class Button:

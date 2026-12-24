@@ -77,13 +77,13 @@ l 262 266
 281 74 print(k, v2)
 286 73 for k, v2 in pairs(["x", "y", "z"], [1.5, 2.5]):
 291 75 for w in Bag(["p", "q"]).twice(2):
-306 76 print("bag", w)
-l 300 310
-l 311 315
-318 75 for w in Bag(["p", "q"]).twice(2):
-319 77 bag = Bag([1, 2])
-323 78 it = bag.each()
-327 79 print("bag next", next(it), next(it), next(it, 0))
-349 80 g = each([10, 20])
-353 81 print(next(g), next(g), next(g, -1))
-f 155 374 60 main
+308 76 print("bag", w)
+l 302 312
+l 313 317
+320 75 for w in Bag(["p", "q"]).twice(2):
+321 77 bag = Bag([1, 2])
+325 78 it = bag.each()
+329 79 print("bag next", next(it), next(it), next(it, 0))
+351 80 g = each([10, 20])
+355 81 print(next(g), next(g), next(g, -1))
+f 155 376 60 main

@@ -2,4 +2,4 @@ Temp.__init__: noraise; noalloc
 Temp.fahrenheit: noraise; noalloc
 Range.__init__: may raise ValueError; noalloc
 Range.size: noraise; may allocate: line 30 makes an int that has no range (`self.high` is a field of plain int), which may be a big int, which allocates
-main: may raise ValueError; may allocate: line 38 calls Range.size, which makes an int that has no range (`self.high` is a field of plain int), which may be a big int, which allocates (line 30)
+main: may raise ValueError; may allocate: line 35 calls Temp.__str__, which allocates a str (line 8)

@@ -379,6 +379,7 @@ type plan = {
 (* The highest number the device has of each name: that of a definition that raised is not used again,
    though the name keeps its earlier one *)
 let used_numbers : (string, int) Hashtbl.t = Hashtbl.create 16
+let used n = Option.value (Hashtbl.find_opt used_numbers n) ~default:0
 
 (* What the chunk [stmts], at the lines [first] to [last], binds and what that changes.
    [retype]: variables whose declared type a plain assignment ends (`x = "s"` after `x: int = 5`),
@@ -395,7 +396,7 @@ let plan ~dynamic ~retype (st : state) (stmts : A.stmt list) ~first ~last =
             else Some (Some (m, level), a.aname)) names
         | _ -> []) st.cells in
   let numbers = ref st.numbers and changed = ref [] in
-  let bind n = numbers := (n, 1 + max (number !numbers n) (Option.value (Hashtbl.find_opt used_numbers n) ~default:0)) :: List.remove_assoc n !numbers; if not (List.mem n !changed) then changed := n :: !changed in
+  let bind n = numbers := (n, 1 + max (number !numbers n) (used n)) :: List.remove_assoc n !numbers; if not (List.mem n !changed) then changed := n :: !changed in
   let same_import n what = number st.numbers n > 0 && List.mem what (imported n) in
   let vars = if dynamic then Semantic.Dynamic.to_declare ~params:[] stmts else [] in
   (* a function's `global x` of a name nothing binds yet: a variable, bound once the function has run *)
@@ -764,6 +765,10 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     Diag.warning_view := (fun _ -> None);
     Diag.file := "";
     let program = Semantic.Front.load_program ~project file in
+    (* (the chunk's: none before it could import the module) *)
+    if !Syntax.Threads.on then
+      Diag.error (match p.body @ List.map (fun (c : cell) -> c.stmt) p.own with s :: _ -> s.sloc | [] -> A.no_loc)
+        "import of threading: the register VM runs one thread";
     Hashtbl.iter (fun md path -> Hashtbl.replace module_files md (path, Option.value (Hashtbl.find_opt Hir.mod_pynames md) ~default:md)) Hir.mod_files;
     let within cells (l : A.loc) = List.exists (fun c -> l.line >= c.first && l.line <= c.last) cells in
     incr sent;
@@ -859,7 +864,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     | Error (l, msg) -> refused l msg
     | Ok (p, image) ->
       let outcome = fst (deliver image) in
-      if outcome <> Refused then List.iter (fun (n, k) -> Hashtbl.replace used_numbers n (max k (Option.value (Hashtbl.find_opt used_numbers n) ~default:0))) p.after.numbers;
+      if outcome <> Refused then List.iter (fun (n, k) -> Hashtbl.replace used_numbers n (max k (used n))) p.after.numbers;
       match outcome with
       | Done ->
         if List.exists (fun (s : A.stmt) -> match s.s with A.Expr _ -> true | _ -> W.blocks s <> []) p.body then shown := true;

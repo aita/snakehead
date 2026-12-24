@@ -18,38 +18,38 @@ f 25 61 7 ops
 97 22 {3, 1, 2}, {33, 1, 65, 17}, {1, 2, 3, 4, 17}, set([1, 2, 3, 4, 17]), {-1, -2, 5}
 103 21 print(
 104 22 {3, 1, 2}, {33, 1, 65, 17}, {1, 2, 3, 4, 17}, set([1, 2, 3, 4, 17]), {-1, -2, 5}
-109 24 ops({1, 9, 17, 25}, {9, 100, 3, 4, 5, 6})
-113 25 s: set[int] = set()
-115 26 print(s, str(s), repr(s), f"{s}")
-120 27 for i in range(0, 200, 7):
-122 28 s.add(i * 37 % 101)
-124 29 print(s)
-127 30 for i in range(0, 60):
-129 31 s.discard(i)
-131 32 print(s)
-134 33 for i in range(0, 60, 9):
-136 34 s.add(i)
-139 35 print(s, sorted(s) == sorted(set(s)), set(s))
-159 36 print(
-164 42 print(
-172 48 d = {5: "x", 40: "y", 72: "z", 8: "w", 16: "q", 24: "e"}
-180 49 print(set(d), set(d.keys()), {k: {k, k + 1} for k in d})
-202 50 f = frozenset([3, 40, 8, 16, 24, 1])
-219 54 set(f),
-224 55 frozenset({9, 8, 7}),
-230 56 f | frozenset([2]),
-234 51 print(
-235 56 f | frozenset([2]),
-238 57 f - frozenset([3]),
-242 51 print(
-243 54 set(f),
-244 55 frozenset({9, 8, 7}),
-245 57 f - frozenset([3]),
-249 59 e: frozenset[int] = frozenset()
-254 60 print(e, str(f), {frozenset([1, 2]), frozenset([3])})
-273 61 print({x * x for x in range(12)}, set("hello world"), set(range(20, 0, -3)))
-294 62 u: set[int | str | None] = {1, "a", None}
-305 63 print(u, {10**30, 2**64, -(10**25)})
+113 24 ops({1, 9, 17, 25}, {9, 100, 3, 4, 5, 6})
+117 25 s: set[int] = set()
+119 26 print(s, str(s), repr(s), f"{s}")
+124 27 for i in range(0, 200, 7):
+126 28 s.add(i * 37 % 101)
+128 29 print(s)
+131 30 for i in range(0, 60):
+133 31 s.discard(i)
+135 32 print(s)
+138 33 for i in range(0, 60, 9):
+140 34 s.add(i)
+143 35 print(s, sorted(s) == sorted(set(s)), set(s))
+167 36 print(
+172 42 print(
+180 48 d = {5: "x", 40: "y", 72: "z", 8: "w", 16: "q", 24: "e"}
+188 49 print(set(d), set(d.keys()), {k: {k, k + 1} for k in d})
+214 50 f = frozenset([3, 40, 8, 16, 24, 1])
+231 54 set(f),
+236 55 frozenset({9, 8, 7}),
+242 56 f | frozenset([2]),
+246 51 print(
+247 56 f | frozenset([2]),
+251 57 f - frozenset([3]),
+255 51 print(
+256 54 set(f),
+257 55 frozenset({9, 8, 7}),
+258 57 f - frozenset([3]),
+266 59 e: frozenset[int] = frozenset()
+271 60 print(e, str(f), {frozenset([1, 2]), frozenset([3])})
+295 61 print({x * x for x in range(12)}, set("hello world"), set(range(20, 0, -3)))
+319 62 u: set[int | str | None] = {1, "a", None}
+330 63 print(u, {10**30, 2**64, -(10**25)})
 335 64 n = 5
 336 65 print({n, 6, 7, 8, 29}, {5, 6, 7, 8, 29}, {1 + 4, 6, 7, 8, 29})
 f 65 340 20 main

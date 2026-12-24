@@ -149,6 +149,9 @@ def main() -> int:
         if headers and b.returncode != 0 and "needs its host API as a header (__cpp_header__)" in b.stderr:
             skipped += 1
             continue
+        if args.cc == "wasm" and b.returncode != 0 and "import of threading: a WebAssembly build has no threads" in b.stderr:
+            skipped += 1
+            continue
         if b.returncode != 0:
             print(f"FAIL {f.name}: build failed\n{b.stdout}{b.stderr}")
             failed += 1
@@ -192,7 +195,7 @@ def main() -> int:
                     failed += 1
                     break
                 cpython_checks += 1
-    note = f" ({skipped} skipped: host APIs that are C++ modules)" if skipped else ""
+    note = f" ({skipped} skipped: host APIs that are C++ modules, threads on WebAssembly)" if skipped else ""
     programs = len(files) - helpers
     print(f"{programs - skipped - failed} of {programs - skipped} expected stops{note}; {cpython_checks} CPython stops alike")
     return 1 if failed else 0

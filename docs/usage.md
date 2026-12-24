@@ -116,6 +116,10 @@ the optimised build, the one to ship and to time:
 - `--gc mini` builds with the mini conservative collector, the microcontroller's, instead of the
   precise one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md).
+- `--threads=racy` builds a program that imports `threading` without the lock and the atomic
+  reads of its shared objects (SPEC.md 5.3 T2): for a program that synchronises its shared use
+  itself. A data race in it may corrupt memory. `--threads=atomic` is the default (T7). Other
+  programs are the same in both.
 - **The runtime's fault checks stay inlined at `-O0`**: they are `SNAKEHEAD_INLINE`, which clang
   honours without optimisation; MSVC's `/Od` alone ignores `__forceinline`, so dev adds `/Ob1`
   (without it every fault was reported at a line of `list.hpp`, not the program's).
@@ -225,6 +229,14 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - On a Raspberry Pi Pico: [runtime/mcu/boards/pico/README.md](../runtime/mcu/boards/pico/README.md).
 - On a Game Boy Advance or a PlayStation, in an emulator (an experiment):
   [design/consoles.md](design/consoles.md).
+
+  ```bash
+  python runtime/mcu/build.py prog.py --board gba --run
+  ```
+
+  These builds are for small memories and link no libstdc++, only its headers are used: the few
+  functions they need are the runtime's own, and the end of the C heap is a fatal error with a
+  message. `--libstdcxx` links the library instead. `--no-bigint` makes `int` 64 bits that wrap.
 - `python tests/vm_test.py` compares the VM with CPython (tests/vm/cases), replays a REPL
   transcript, and types sessions at the REPL and at CPython's prompt (tests/vm/repl_sessions.txt).
   `--device CMD` runs the transcript and the sessions against another device.
