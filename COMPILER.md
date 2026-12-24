@@ -93,6 +93,7 @@ note and the sections above disagree about what is built, the sections above are
 | Self-hosting: the files a part of the checker is tested with | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
 | The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
 | The performance budget: what each mechanism costs against C++, and what could go | [docs/design/performance-budget.md](docs/design/performance-budget.md) |
+| Ranges of ints over the whole program (a design, for 0.4) | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | The size of `int` as an option: `--int big`, `native`, `64`, `32` | [docs/design/int-size.md](docs/design/int-size.md) |
 | Large displays of literals as constant tables, not temporaries in one frame | [docs/design/displays.md](docs/design/displays.md) |
