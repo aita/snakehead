@@ -635,6 +635,36 @@ void trace(Tracer& t, const std::pair<A, B>& v)
     trace(t, v.second);
 }
 
+// The value of a local, or a generator's field, that has none yet, where its type is a type parameter's: a null
+// pointer or handle, which the collector passes over. T{} would make a list where T is one.
+template <class T>
+struct Unset {
+    static T value()
+    {
+        if constexpr (std::is_class_v<T> && requires { T::of_object(nullptr); })
+            return static_cast<T>(T::of_object(nullptr));
+        else
+            return T{};
+    }
+};
+template <class... Ts>
+struct Unset<std::tuple<Ts...>> {
+    static std::tuple<Ts...> value() { return std::tuple<Ts...>(Unset<Ts>::value()...); }
+};
+template <class A, class B>
+struct Unset<std::pair<A, B>> {
+    static std::pair<A, B> value() { return std::pair<A, B>(Unset<A>::value(), Unset<B>::value()); }
+};
+template <class A, class... Ts>
+struct Unset<std::variant<A, Ts...>> {
+    static std::variant<A, Ts...> value() { return std::variant<A, Ts...>(std::in_place_index<0>, Unset<A>::value()); }
+};
+template <class T>
+SNAKEHEAD_INLINE T unset()
+{
+    return Unset<T>::value();
+}
+
 // A descriptor's trace and finalize functions.
 // An exception's own fields (exceptions.hpp) are traced here for every subclass: a script class's
 // trace_fields does not call its built-in base's.
