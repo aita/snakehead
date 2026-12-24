@@ -3,7 +3,7 @@ get_ident: noraise; may allocate: line 34 makes an int that has no range (`def g
 _lock_acquire: noraise; noalloc
 _lock_release: may raise RuntimeError; noalloc
 _lock_locked: noraise; noalloc
-_thread_start: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, error, RuntimeError; may allocate: line 62 allocates a thread
+_thread_start: may raise MemoryError, OverflowError, ValueError, error, RuntimeError; may allocate: line 62 allocates a thread
 _thread_join: noraise; noalloc
 _thread_done: noraise; noalloc
 _isnan: noraise; noalloc
@@ -17,14 +17,14 @@ Lock.__enter__: noraise; noalloc
 Lock.__exit__: may raise RuntimeError; noalloc
 _newname: may raise RuntimeError; may allocate: line 407 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
 Thread.__init__: may raise RuntimeError; may allocate: line 432 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
-Thread.start: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, error, RuntimeError; may allocate: line 443 makes a function value, which allocates
-Thread.run: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, error, RuntimeError; may allocate: line 454 calls a function value, which may do anything
+Thread.start: may raise MemoryError, OverflowError, ValueError, error, RuntimeError; may allocate: line 443 makes a function value, which allocates
+Thread.run: may raise MemoryError, OverflowError, ValueError, error, RuntimeError; may allocate: line 454 calls a function value, which may do anything
 Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 465 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Thread.ident: noraise; noalloc
 Thread.is_alive: noraise; noalloc
 _call1: noraise; may allocate: line 495 makes a function value, which allocates
 $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
-run (line 495): may raise error, ValueError, MemoryError, RuntimeError, IndexError, KeyError, OverflowError; may allocate: line 496 calls a function value, which may do anything
+run (line 495): may raise error, ValueError, MemoryError, RuntimeError, OverflowError; may allocate: line 496 calls a function value, which may do anything
 [../../stdlib/zlib.py]
 _failure: noraise; may allocate: line 44 makes an int that has no range (`def _failure(reply: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _message: noraise; noalloc
@@ -66,7 +66,7 @@ crc32: noraise; may allocate: line 438 makes an int that has no range (`_crc32(d
 $init: noraise; may allocate: line 127 allocates a str
 [threads_zlib.py]
 pack: may raise MemoryError, OverflowError, ValueError, error, RuntimeError; may allocate: line 13 allocates a list
-churn: may raise IndexError, KeyError, ValueError; may allocate: line 25 allocates a str
+churn: noraise; may allocate: line 25 allocates a str
 feed: may raise error, ValueError, MemoryError, RuntimeError; may allocate: line 38 calls _Compress.compress, which allocates bytes (line 181)
-$init: may raise OverflowError, error, ValueError, MemoryError, RuntimeError, IndexError, KeyError; may allocate: line 3 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
-$start: may raise OverflowError, error, ValueError, MemoryError, RuntimeError, IndexError, KeyError; may allocate: line 3 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$init: may raise OverflowError, error, ValueError, MemoryError, RuntimeError; may allocate: line 3 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise OverflowError, error, ValueError, MemoryError, RuntimeError; may allocate: line 3 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

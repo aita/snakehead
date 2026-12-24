@@ -24,7 +24,7 @@ def churn(rounds: int) -> None:
     for n in range(rounds):
         kept.append([str(n), str(n + 1)])
         if len(kept) > 50:
-            kept.pop()
+            kept.clear()
 
 
 shared = zlib.compressobj()

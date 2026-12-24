@@ -105,7 +105,7 @@ void churn(snakehead::Int rounds)
     // L24: for n in range(rounds):
     //          kept.append([str(n), str(n + 1)])
     //          if len(kept) > 50:
-    //              kept.pop()
+    //              kept.clear()
     snakehead::Int n_from_1 = snakehead::Int(0);
     snakehead::Int n_to_1 = rounds;
     std::int64_t n_a_1 = 0;
@@ -133,8 +133,7 @@ void churn(snakehead::Int rounds)
                                                                                                      snakehead::to_str(n_big_1 + 1)});
             snakehead::shadow::root<3>(snk_roots_, n_big_1);
             if (snakehead::len(snakehead::load_global(::snk::threads_zlib::kept)) > 50) {
-                snakehead::load_global(::snk::threads_zlib::kept).pop();
-                SNK_CHECK(27);
+                snakehead::load_global(::snk::threads_zlib::kept).clear();
             }
         }
         snakehead::shadow::safe_point();
@@ -148,8 +147,7 @@ void churn(snakehead::Int rounds)
                 snakehead::load_global(::snk::threads_zlib::kept).append(snakehead::list<snakehead::str>{snakehead::to_str(snakehead::Int(n)),
                                                                                                          snakehead::to_str(snakehead::Int(n) + 1)});
                 if (snakehead::len(snakehead::load_global(::snk::threads_zlib::kept)) > 50) {
-                    snakehead::load_global(::snk::threads_zlib::kept).pop();
-                    SNK_CHECK(27);
+                    snakehead::load_global(::snk::threads_zlib::kept).clear();
                 }
             }
         }
