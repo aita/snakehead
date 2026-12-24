@@ -2,8 +2,8 @@ snakehead-sourcemap 1
 file recursion_limit_deep.cppm recursion_limit_deep.py
 0 62 main()
 54 11 class Leaf:
-72 16 class Sum:
-96 36 def count(n: int) -> Iterator[int]:
+73 16 class Sum:
+99 36 def count(n: int) -> Iterator[int]:
 file recursion_limit_deep.impl.cpp recursion_limit_deep.py
 0 62 main()
 g 25

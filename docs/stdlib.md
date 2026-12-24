@@ -365,6 +365,17 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `statistics`: `median_low`, `median_high`, `mode`, `multimode`, `fmean` and
     `StatisticsError` (a `stdlib/` module; Standard modules).
   - `textwrap`: `dedent` and `indent`, CPython 3.14's code.
+  - `threading`: `Thread` (`target=`, `args=` a tuple written at the call, of up to six, `name=`;
+    `start`, `join`, `is_alive`, `run` overridden in a subclass), `Lock`, `RLock`, `Condition`,
+    `Event`, `get_ident`, `TIMEOUT_MAX`, on real threads (SPEC.md 5.3). The program ends when its
+    last thread does, or at Ctrl+C while it waits for them, as in CPython. A thread's default name has
+    the target's name as it is written at the call (`Thread-1 (work)`; CPython reads `__name__`,
+    which differs for a function held in a variable). `args=` follows `target=` at once when it
+    evaluates more than names and constants. A `Thread` made through another name of the class takes
+    a `target=` alone. What `collections` has here is Python code over lists and dicts: one operation
+    of a `deque`, a `Counter` or an `OrderedDict` is several atomic ones, so a deque that several
+    threads use needs a `Lock`, which CPython's does not. Not `daemon=`, `kwargs=`, `current_thread()`, `local`, `Semaphore`,
+    `Barrier`, `Timer` or `excepthook`; not on WebAssembly, with `--gc mini` or in the VM.
 - **The dynamic tier.** A module whose speed does not matter is CPython's own `Lib/*.py`, nearly
   unchanged, as dynamic code (`# snakehead: dynamic`, SPEC.md 3.2;
   docs/design/microcontroller.md 9.8, "What library code asked for"). Its public signatures carry
@@ -389,7 +400,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   `re` in a few functions), `html.parser` and `textwrap.wrap` (`re`), and the dates of `calendar`
   (not yet written over `datetime`).
 - **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
-  `shutil`, `tempfile`, `signal`, `asyncio`, `threading`, `multiprocessing` or `concurrent`
+  `shutil`, `tempfile`, `signal`, `asyncio`, `multiprocessing` or `concurrent`
   but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error
   that says what to use instead: what Snakehead offers (`concurrent.futures.InterpreterPoolExecutor`
   (Jobs), `async def` and `await` of a host API's

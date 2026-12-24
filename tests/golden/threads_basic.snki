@@ -1,0 +1,8 @@
+snakehead-interface 1
+module threads_basic (threads_basic.py)
+imports threading
+def add(n: int, step: int) -> int: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes n, step
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError, RecursionError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, IndexError; may allocate
+cpp-interface dd77b8fee838ac2d01a5730be42d4ea4

@@ -160,6 +160,15 @@ let key_comparable =
    numbers. *)
 let sortable = function TFixed _ -> true | t -> key_comparable t
 
+(* What sorted() of a set orders: no objects, as in a list (their C++ values are pointers, whose
+   < is that of addresses). *)
+let rec set_sortable = function
+  | TClass c -> c.value && c.ordered
+  | TOptional _ | TUnion _ | TFunc _ | TNone | TAny | TBytes | TByteArray -> false
+  | TTuple ts -> List.for_all set_sortable ts
+  | TList t | TTupleOf t | TFrozenSet t -> set_sortable t
+  | _ -> true
+
 (* str() and repr() of a type object (type(x)): <class 'mod.C'>, as CPython writes it. *)
 let type_repr loc (x : expr) =
   call_rt (runtime ~allocates:"allocates a str" (CFunc "snakehead::type_repr")) TStr loc [ x ]
@@ -488,6 +497,7 @@ let container_method ~loc t name nargs =
   | TDict (k, v), "values", 0 -> Some ([], TDictView (VValues, k, v), false, false)
   | TDict (k, v), "items", 0 -> Some ([], TDictView (VItems, k, v), false, false)
   | TDict _, "drop_first", 0 -> Some ([], TNone, true, false)   (* Syntax.Memo's alone (Check.call_attribute) *)
+  | TDict (k, _), "to_end", 1 -> Some ([ k ], TNone, true, false)   (* the same *)
   | TDict _, "clear", 0 -> Some ([], TNone, true, false)
   | TSet t, "add", 1 -> Some ([ t ], TNone, true, false)
   | TSet t, "remove", 1 -> Some ([ t ], TNone, true, true)

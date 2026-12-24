@@ -320,6 +320,7 @@ void finish_running(Context& c, const Recovery* r)
     // here and the entry, which no jump may cross (5.2 I3): the process ends.
     if (r == nullptr || r->role == RecoveryRole::main || r->host_calls != c.host_calls)
         fatal_exit(kind);
+    detail::drop_held_locks();
     finish_running(c, r);
     c.recovery = r->outer;
     c.depth = r->depth;
@@ -555,24 +556,53 @@ namespace {
 
 // The exceptions a thread holds outside the heap are roots: the one being handled and a fault's
 // object (the pending one is core.cpp's root).
-void trace_exceptions(Tracer& t, void*) noexcept
+void trace_kept(Tracer& t, const Context& c, const std::vector<OuterState>& outer, const std::vector<HostKept>& host) noexcept
 {
-    const Context& c = ctx();
     t.edge(c.handling);
     t.edge(c.fault_object);
     t.edge(c.host_raised);
-    for (const OuterState& o : outer_states) {
+    for (const OuterState& o : outer) {
         t.edge(o.raised);
         t.edge(o.fault_object);
         t.edge(o.handling);
         t.edge(o.host_raised);
     }
-    for (const HostKept& k : host_kept)
+    for (const HostKept& k : host)
         t.edge(k.raised);
+}
+
+void trace_exceptions(Tracer& t, void*) noexcept
+{
+#if defined(SNAKEHEAD_THREADS)
+    // (another thread's stopped heap, where the collecting one says so: threads.cpp)
+    if (const Context* c = detail::traced_context; c != nullptr && c != &ctx()) {
+        trace_kept(t, *c, *static_cast<const std::vector<OuterState>*>(c->outer_kept),
+                   *static_cast<const std::vector<HostKept>*>(c->host_kept));
+        return;
+    }
+#endif
+    trace_kept(t, ctx(), outer_states, host_kept);
 }
 [[maybe_unused]] const bool exceptions_rooted = (snakehead::add_root_tracer(&trace_exceptions, nullptr), true);
 
 }  // namespace
+
+#if defined(SNAKEHEAD_THREADS)
+void detail::register_kept_states()
+{
+    ctx().outer_kept = &outer_states;
+    ctx().host_kept = &host_kept;
+}
+
+void detail::trace_context(Tracer& t, const Context& c) noexcept
+{
+    t.edge(c.raised);
+    for (const auto* f = static_cast<const shadow::Frame*>(c.shadow_frames); f != nullptr; f = f->prev)
+        f->trace(f, t);
+    trace_kept(t, c, *static_cast<const std::vector<OuterState>*>(c.outer_kept),
+               *static_cast<const std::vector<HostKept>*>(c.host_kept));
+}
+#endif
 
 const Descriptor* fault_class(FaultKind kind)
 {
@@ -986,10 +1016,10 @@ void tb_here(const Function* f, std::int32_t line)
     if (f == nullptr || e == nullptr)
         return;
     Traceback* tb = make<Traceback>();
-    tb->next = stored(tb, e->traceback);
+    tb->next = stored(tb, load(e->traceback));
     tb->function = f;
     tb->line = line;
-    e->traceback = stored(e, tb);
+    store(e->traceback, stored(e, tb));
 }
 
 void raise_kind(FaultKind kind, const char* text) { raise_kind(kind, text, std::strlen(text)); }
@@ -1004,6 +1034,14 @@ void raise_zero_division() { raise_kind(FaultKind::ZeroDivisionError, "division 
 void raise_recursion() { raise_kind(FaultKind::RecursionError, "maximum recursion depth exceeded"); }
 
 // (generators.hpp)
+#if defined(SNAKEHEAD_THREADS)
+void detail::made_elsewhere(const Object* g, bool coroutine)
+{
+    const std::string text = std::string(coroutine ? "coroutine '" : "generator '") + descriptor_of(g)->name + "' was made on another thread";
+    raise_text<RuntimeError>(text.data(), text.size());
+}
+#endif
+
 void detail::already_executing() { raise_text<ValueError>("generator already executing"); }
 
 void detail::sent_none(const char* type_name)
@@ -1091,7 +1129,7 @@ void located_at(const BaseException* e, void*& address, [[maybe_unused]] bool co
     (context ? context_wasm_file : wasm_file) = e->raised_in;
     (context ? context_wasm_offset : wasm_offset) = e->raised_offset;
 #else
-    address = e->raised_at;
+    address = load(e->raised_at);
 #endif
 }
 }  // namespace
@@ -1134,7 +1172,7 @@ bool entry_uncaught()
     wasm_file = e->raised_in;   // where it was first raised, for fault_report
     wasm_offset = e->raised_offset;
 #else
-    c.fault.address = e->raised_at;
+    c.fault.address = load(e->raised_at);
 #endif
     return true;
 }
@@ -1167,6 +1205,7 @@ namespace {
 [[noreturn]] void unwind()
 {
     Context& c = ctx();
+    detail::drop_held_locks();
     snakehead::gc::set_constructing(nullptr);   // a constructor the fault left (make restores it only on return)
     Recovery* r = c.recovery;
     if (r == nullptr) {
@@ -1218,12 +1257,12 @@ void set_context(BaseException* e, BaseException* handled)
     BaseException* o = handled;
     for (int steps = 0; o->context != nullptr && steps < 100000; ++steps) {
         if (o->context == e) {
-            o->context = nullptr;
+            store(o->context, nullptr);
             break;
         }
         o = o->context;
     }
-    e->context = stored(e, handled);
+    store(e->context, stored(e, handled));
 }
 
 // The exception object of a fault: of its kind's class, args = (message,) or the given tuple,
@@ -1240,20 +1279,21 @@ void locate(BaseException* e, [[maybe_unused]] void* address)
         std::snprintf(e->raised_offset, sizeof e->raised_offset, "%s", wasm_offset.c_str());
     }
 #else
-    if (e->raised_at == nullptr)
-        e->raised_at = address;
+    if (load(e->raised_at) == nullptr)
+        store(e->raised_at, address);
 #endif
 }
 
 // The fault's kind and message kept on its object (BaseException::fault_text_). Making the str
-// may fault (out of memory): that fault then has no object and replaces this one.
+// may fault (out of memory): that fault then has no object and replaces this one. An object that
+// several threads raise again (a Future's) has its record already, and keeps it.
 void record_fault(BaseException* e, FaultKind kind, const char* message, std::size_t size)
 {
-    if (making_fault_object || snakehead::gc::in_finalizer())
+    if (making_fault_object || snakehead::gc::in_finalizer() || (detail::shared_now(e) && load(e->fault_text_) != nullptr))
         return;
     making_fault_object = true;
-    e->fault_kind_ = kind;
-    e->fault_text_ = stored(e, static_cast<Object*>(str(std::string_view(message, size)).object()));
+    store(e->fault_kind_, kind);
+    store(e->fault_text_, stored(e, static_cast<Object*>(str(std::string_view(message, size)).object())));
     making_fault_object = false;
 }
 
@@ -1376,7 +1416,7 @@ void raise(BaseException* e)
     }
     set_context(e, c.handling);
     c.raised = e;
-    if (e->raised_at != nullptr)
+    if (load(e->raised_at) != nullptr)
         return;   // raised again (a bare raise, or after a finally): CPython's frame stays the first
 #if defined(__EMSCRIPTEN__)
     e->raised_at = e;   // marked as located
@@ -1389,7 +1429,7 @@ void raise(BaseException* e)
     wasm_file = std::move(fault_file);
     wasm_offset = std::move(fault_offset);
 #else
-    e->raised_at = SNAKEHEAD_RETURN_ADDRESS();
+    store(e->raised_at, SNAKEHEAD_RETURN_ADDRESS());
 #endif
 }
 
@@ -1493,7 +1533,7 @@ void raise_from_host()
     BaseException* e = detail::take_host_exception();
     // an object raised before (handed on from a host entry) goes on as it is: no new __context__
     // and its first place kept, as CPython's exception passing a frame (a re-raise, RERAISE)
-    if (e->raised_at != nullptr) {
+    if (load(e->raised_at) != nullptr) {
         detail::repend(e);
         return;
     }
@@ -1981,6 +2021,20 @@ void host_arg_too_big()
     static const char text[] = "int too big to convert";
     if (!ctx().host_fault)   // the first argument that does not convert
         snakehead_host_fault("OverflowError", text, sizeof text - 1);
+}
+
+void host_index_too_big()
+{
+    static const char text[] = "cannot fit 'int' into an index-sized integer";
+    if (!ctx().host_fault)
+        snakehead_host_fault("IndexError", text, sizeof text - 1);
+}
+
+void host_index_out_of_range()
+{
+    static const char text[] = "list index out of range";
+    if (!ctx().host_fault)   // (the container's len() may have raised)
+        snakehead_host_fault("IndexError", text, sizeof text - 1);
 }
 
 }  // namespace snakehead::detail

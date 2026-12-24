@@ -98,6 +98,27 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
     | Self -> self_member fx n
     | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n))
 
+(* In a program with threads (T7, SPEC.md 5.3) each read of a field, a module variable or a cell a
+   closure shares is one atomic read (snakehead::load), and each store one atomic store
+   (snakehead::store): of a word, or under the object's lock. A read gives a value, so that what
+   was tested is what is used. Otherwise the member itself, and an assignment. *)
+let loaded (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load", [ c ]) else c
+let loaded_global (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load_global", [ c ]) else c
+
+let stores (target : C.expr) (cv : C.expr) =
+  if not (Syntax.Threads.atomic_fields ()) then C.ExprS (C.Bin ("=", target, cv))
+  else match target with
+    | C.Call (C.Id "snakehead::set_field", args) -> C.ExprS (C.Call (C.Id "snakehead::store_set_field", cv :: args))
+    | _ -> C.ExprS (C.Call (C.Id "snakehead::store", [ target; cv ]))
+let stores_global (target : C.expr) (cv : C.expr) =
+  if Syntax.Threads.atomic_fields () then C.ExprS (C.Call (C.Id "snakehead::store_global", [ target; cv ])) else C.ExprS (C.Bin ("=", target, cv))
+
+(* A field as a value read ([field_cpp]'s member): of a value class's value, which is this
+   thread's copy, the member. *)
+let field_read fx (obj : C.expr) (objh : expr) (f : field) =
+  let c = field_cpp fx obj objh f in
+  match objh.ty with TClass c' when c'.value -> c | _ -> loaded c
+
 (* The test before a read of a field that may be unset (Effects.checked, as field_cpp's): set,
    or given its class default; through a Protocol, its set bit. False leaves CPython's
    AttributeError pending. [obj] is read again by field_cpp. *)
@@ -316,6 +337,21 @@ let unchecked_index (l : expr) (_ : expr) = An.unchecked l
 let unchecked_arg (ci : C.expr) k = if k = KInt then C.Call (C.Dot (ci, "value"), []) else ci
 let unchecked_at (cl : C.expr) (ci : C.expr) k = C.Call (C.Dot (cl, "unchecked"), [ unchecked_arg ci k ])
 
+(* The local that says whether no other thread reaches the list l here, asked once before the
+   loop around (Analysis.find_asks: a program with threads). *)
+let asked fx (l : expr) =
+  match (An.asks_for l, l.e) with
+  | Some loop, Local v -> Hashtbl.find_opt fx.asked (loop, v.vid)
+  | _ -> None
+
+(* xs[i] of such a list: list<T>::at_asked, or unchecked_asked for an index proven in range of a
+   list that no other thread changes. *)
+let asked_arg own = C.Braced (Some "snakehead::Asked", [ C.Id own ])
+let asked_at (l : expr) own (cl : C.expr) (ci : C.expr) k =
+  if (match l.ty with TDict _ -> true | _ -> false) then C.Call (C.Dot (cl, "at_asked"), [ asked_arg own; ci ])
+  else if An.unchecked_unshared l then C.Call (C.Dot (cl, "unchecked_asked"), [ C.Id own; unchecked_arg ci k ])
+  else C.Call (C.Dot (cl, "at_asked"), [ C.Id own; ci ])
+
 (* xs[i] = v as a call: containers take values, never give references into their storage
    (SPEC.md 5.3 T7). set() and set_unchecked() run the write barrier themselves. *)
 (* T7's store entry (SPEC.md 5.3; snakehead::stored): the value cv stored into a holder, given
@@ -351,6 +387,8 @@ let field_holder (objh : expr) (co : C.expr) (target : C.expr) =
   | _ -> C.Un ("&", target)
 
 let set_at (cl : C.expr) (ci : C.expr) (cv : C.expr) = C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; cv ]))
+let set_asked_at own (cl : C.expr) (ci : C.expr) (cv : C.expr) =
+  C.ExprS (C.Call (C.Dot (cl, "set_asked"), [ C.Id own; ci; cv ]))
 let set_unchecked_at (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
   C.ExprS (C.Call (C.Dot (cl, "set_unchecked"), [ unchecked_arg ci k; cv ]))
 
@@ -393,9 +431,14 @@ let host_optional_value = function
   | TUnion [ (TInt | TFloat | TBool | TStr | TFixed _); TNone ] -> true
   | _ -> false
 
-let host_args ?(ffi = false) (params : param list) (args : expr list) (kargs : (C.expr * ik) list) =
+let rec host_args ?(ffi = false) (params : param list) (args : expr list) (kargs : (C.expr * ik) list) =
   List.map2 (fun ((p : param), (h : expr)) (a, k) ->
       match (p.pty, h.e) with
+      (* a span (Host_spans): made where the arguments were lowered (lcall_args); the VM's glue has the
+         list the VM gives ([h] stands for a word it read) *)
+      | _, None_ when Semantic.Host_spans.item p <> None ->
+        C.Call (C.Dot (C.Call (C.Id ("snakehead::host_items<" ^ host_cty (Option.get (Semantic.Host_spans.item p)) ^ ">"), [ a ]), "span"), [])
+      | _ when Semantic.Host_spans.item p <> None -> a
       (* an ffi wrapper takes the snakehead::Int, which it checks against the C type as cffi
          does: made here, before the host call, which may not allocate (a big int) *)
       | TInt, _ when ffi -> if k = KInt then a else C.Call (C.Id "snakehead::Int", [ a ])
@@ -410,6 +453,31 @@ let host_args ?(ffi = false) (params : param list) (args : expr list) (kargs : (
          is an OverflowError and the function is not called (snakehead::host_int) *)
       | TInt, _ when k = KInt -> C.Call (C.Id "snakehead::host_int", [ a ])
       | _ -> a) (List.combine params args) kargs
+
+(* The C++ type a host's function takes a value of type [t] as *)
+and host_cty (t : ty) =
+  match t with
+  | TStr -> "std::string_view"
+  | TInt -> "std::int64_t"
+  | t -> cty t
+
+(* A span argument from its items, lowered and in order (which are spread), or from a value whose
+   items are known when it runs *)
+let host_span t (items : ((expr * bool) * (C.expr * ik)) list) =
+  let x = host_cty t in
+  let one (h : expr) k =
+    List.hd (host_args [ { pname = ""; pty = t; pdefault = None; pvar = Semantic.Context.new_var "" t; pkind = Positional } ] [ h ] [ k ]) in
+  let made f cs = C.Call (C.Dot (f cs, "span"), []) in
+  if items = [] then C.Call (C.Id ("snakehead::host_none<" ^ x ^ ">"), [])
+  else if List.exists (fun ((_, spread), _) -> spread) items then
+    match items with
+    | [ (({ ty = TList _ | TTupleOf _; _ }, _), (c, _)) ] -> made (fun cs -> C.Call (C.Id ("snakehead::host_items<" ^ x ^ ">"), cs)) [ c ]
+    | _ ->
+      made (fun cs -> C.Call (C.Id ("snakehead::host_items<" ^ x ^ ">"), C.Id "snakehead::HostParts()" :: cs))
+        (List.map (fun ((h, spread), (c, k)) -> if spread then C.Call (C.Id "snakehead::spread", [ c ]) else one h (c, k)) items)
+  else
+    made (fun cs -> C.Braced (Some (Printf.sprintf "snakehead::host_array<%s, %d>" x (List.length cs)), [ C.Braced (None, cs) ]))
+      (List.map (fun ((h, _), k) -> one h k) items)
 
 (* host_call or host_call_allocating, traced (snakehead-formal build): snakehead::trace's, the name first *)
 let traced_via via = if via = "snakehead::host_call_allocating" then "snakehead::host_trace::host_call<true>" else "snakehead::host_trace::host_call<false>"
@@ -443,14 +511,40 @@ let host_call (f : func) (x : extern) (args : expr list) (kargs : (C.expr * ik) 
 let host_method_call ?(super = false) (m : meth) (x : extern) recv (args : expr list) (kargs : (C.expr * ik) list) =
   (* super().m(...) of a host method: the host's own, named with its class (no override takes
      it), a host call as a non-virtual method's is *)
-  let name = match (super, m.mcls.chost) with true, Some q -> q ^ "::" ^ m.mname | _ -> m.mname in
-  let target = C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" name) in
-  let target = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ target ]) else target in
+  (* a special method (`@cpp("ns::Pads::len") def __len__`) has a C++ name of its own; it is called on
+     the object as its host class's, since a script class deriving from that may have a member of the name *)
+  let unchecked = Hashtbl.find_opt host_unchecked x.cpp in
+  let on_class = is_host_special m || (match unchecked with Some u -> u == m | None -> false) in
+  let owner () = String.sub x.cpp 0 (String.length x.cpp - String.length (last_part x.cpp) - 2) in
+  let claimed (m : meth) text = if m.mnoraise <> None then C.Call (C.Id "snakehead::host_noraise", [ text ]) else text in
+  let is_item = is_host_special m && m.mname = "__getitem__" in
+  let target =
+    if is_item then begin
+      (* o[i]: the length, the index put in range, the item: one host call. An index out of range is this
+         function's own error, not the host's: a claim @noraise is of the host's at() alone *)
+      let len = match find_method m.mcls "__len__" with
+        | Some { mhost = Some l; _ } -> last_part l.cpp
+        | _ -> internal "%s: a __getitem__ without a __len__" x.cpp in
+      let at = last_part x.cpp in
+      let item = match unchecked with
+        | Some ({ mnoraise = Some _; _ } as u) ->
+          Cppgen.Emit.expr (C.Call (claimed u (C.Id (Printf.sprintf "[](%s* p, std::int64_t k) { return p->%s(k); }" (owner ()) at)), [ C.Id "o"; C.Id "i" ]))
+        | _ -> Printf.sprintf "o->%s(i)" at in
+      C.Id (Printf.sprintf "[](%s* o, std::int64_t i) { return snakehead::host_in_range(i, o->%s()) ? %s : decltype(o->%s(i))(); }"
+              (owner ()) len item at)
+    end
+    else if on_class then
+      claimed m (C.Id (Printf.sprintf "[](%s* o, auto... a) { return o->%s(a...); }" (owner ()) (last_part x.cpp)))
+    else
+      let name = match (super, m.mcls.chost) with true, Some q -> q ^ "::" ^ m.mname | _ -> m.mname in
+      claimed m (C.Id (Printf.sprintf "[](const auto& o, auto... a) { return o->%s(a...); }" name)) in
   if m.mvirtual && not super then
     if !Lctx.host_trace then C.Call (C.Id "snakehead::host_trace::host_method_virtual", C.Id (c_string x.cpp) :: target :: recv :: List.map fst kargs)
     else C.Call (C.Id "snakehead::host_method_virtual", target :: recv :: List.map fst kargs)
   else begin
-    let cargs = host_args m.msig.params args kargs in
+    let cargs = match kargs with
+      | [ (i, KInt) ] when is_item -> [ C.Call (C.Id "snakehead::host_index", [ i ]) ]
+      | _ -> host_args m.msig.params args kargs in
     let via = if x.allocates then "snakehead::host_call_allocating" else "snakehead::host_call" in
     let call = if !Lctx.host_trace then C.Call (C.Id (traced_via via), C.Id (c_string x.cpp) :: target :: recv :: cargs)
       else C.Call (C.Id via, target :: recv :: cargs) in
@@ -619,6 +713,8 @@ let box_value (x : expr) ((c : C.expr), k) =
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
     C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
+  (* a list of tuples of dynamic code: a copy, each tuple one of Anys, as the VM's *)
+  | TList (TTuple _) -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
   | _ -> C.Call (C.Id "snakehead::box", [ c ])
 
 (* s[i] of a str, lowered to [c], as the code point it is (snakehead::str::code_at): where it is
@@ -812,6 +908,7 @@ let checked_call fx sx ~top (e : expr) callee pre ce =
   (* a host function returns a plain std::int64_t; the compiled ones a snakehead::Int *)
   let k = match callee with
     | Func ({ extern = Some x; _ } as f) when e.ty = TInt -> if ffi_int_result f x then KInt else KRaw
+    | Method m when is_host_special m && m.mname = "__len__" -> KRaw   (* a std::int64_t len() *)
     | _ -> int_k e in
   let raises = An.callee_raises callee <> [] && (match e.e with Call (_, xs, _) -> not (Semantic.Effects.call_cannot_raise callee xs) | _ -> true) in
   if (not top) && raises && e.ty <> TNone then begin
@@ -931,9 +1028,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
     let d = Option.get (narrowed_class v.vty e.ty) in
-    let c = if v.boxed then C.Arrow (C.Id v.cname_, "value") else C.Id (var_id v) in
+    let c = if v.boxed then loaded (C.Arrow (C.Id v.cname_, "value"))
+      else if v.vglobal <> None then loaded_global (C.Id (var_id v)) else C.Id (var_id v) in
     ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ c ]), KNone)
-  | Local v when v.boxed -> ([], C.Arrow (C.Id v.cname_, "value"), int_k e)   (* in its cell *)
+  | Local v when v.boxed -> ([], loaded (C.Arrow (C.Id v.cname_, "value")), int_k e)   (* in its cell *)
+  | Local v when Semantic.Effects.optional_global e ->
+    ([], C.Call (C.Id "snakehead::still_object", [ loaded_global (C.Id (var_id v)); C.Id (c_string v.vname) ]), KNone)
   | Local ({ vmaybe = true; vglobal = Some md; _ } as v) when !init_of <> Some md ->
     (* a module variable the top may leave unassigned: its flag tested (Check.flag_var) *)
     let flag = module_var_cpp md (Semantic.Names.cpp (Semantic.Check.flag_name v)) in
@@ -941,8 +1041,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       if md = fx.m.mod_name then ("NameError", Printf.sprintf "name '%s' is not defined" v.vname)
       else ("AttributeError", Printf.sprintf "module '%s' has no attribute '%s'"
                                 (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) v.vname) in
-    ([], C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); C.Id flag; C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ]),
+    ([], loaded_global (C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); loaded_global (C.Id flag); C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ])),
      if v.raw then KRaw else int_k e)
+  | Local v when v.vglobal <> None -> ([], loaded_global (C.Id (var_id v)), if v.raw then KRaw else int_k e)
   | Local v when Eager.room v <> None && not (Eager.lends v e) ->
     (* a str that grows in place (Eager), read where its object may be kept *)
     ([], C.Call (C.Id "snakehead::own::share", [ C.Id (var_id v); C.Id (Option.get (Eager.room v)) ]), KNone)
@@ -973,7 +1074,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Self -> ([], self_expr fx, KNone)
   | Field (obj, _, f) ->
     let pre, o = lexpr fx sx obj in
-    (pre, field_cpp fx o obj f, int_k e)
+    (pre, field_read fx o obj f, int_k e)
   | Call (Builtin { bk = (EnumOf en | EnumNamed en) as b; _ }, [ x ], _) ->
     (* Color(value), Color[name]: the error is raised here, so that it is reported at this line *)
     let by_name = (match b with EnumNamed _ -> true | _ -> false) in
@@ -1037,7 +1138,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | BoundMethod (x, m) ->
     (* the object read now, the method called through its pointer (virtual, as in Python) *)
     let pre, c = lexpr fx sx x in
-    (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ cls_cpp (seen_by x m.mcls) ^ "::" ^ method_cpp_name m) ]), KNone)
+    let owner = match x.e with
+      | Local ({ vty = TVar _; _ } as v) when is_protocol m.mcls ->
+        (* a parameter typed as a Protocol: the class it stands for *)
+        (need "type_traits"; "std::remove_pointer_t<" ^ cty v.vty ^ ">")
+      | _ -> cls_cpp (seen_by x m.mcls) in
+    (pre, C.Call (C.Id "snakehead::bind_method", [ c; C.Id ("&" ^ owner ^ "::" ^ method_cpp_name m) ]), KNone)
   | Closure f ->
     (* its struct with the captured values, read now (self first, in a method) *)
     let self_ = if f.captures_self <> None then [ self_expr fx ] else [] in
@@ -1084,6 +1190,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     | TFixed U64 when !Syntax.Int_mode.bigint -> (pre, C.Call (C.Id "snakehead::Int::from_u64", [ c ]), KInt)   (* above 2**63 - 1 too *)
     | TFixed U64 -> internal "line %d: a u64 read as an int is tested (tested_read)" e.loc.line
     | _ -> need "cstdint"; (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw))
+  | Call (Builtin { bk = Len; _ }, [ l ], _) when asked fx l <> None ->
+    let pre, c = lexpr fx sx l in
+    (pre, C.Call (C.Dot (c, "size_asked"), [ C.Id (Option.get (asked fx l)) ]), KInt)
   | Call (callee, args, order) -> lcall_k fx sx ~top:false e callee args order
   | Arith (op, a, b) when fixed_int_ty e.ty ->
     (* wraps modulo the width (Check.fixed_binop) *)
@@ -1268,6 +1377,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
         let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
         if op = NotEq then C.Un ("!", eq) else eq
       else
+      match find_method c "__eq__" with
+      | Some ({ mhost = Some x; _ } as m) ->
+        (* a host's eq(), of an object and itself too, as CPython calls __eq__ *)
+        let eq = host_method_call m x (match a.e with Self -> self_expr fx | _ -> ca) [ b ] [ (cb, kb) ] in
+        if op = NotEq then C.Un ("!", eq) else eq
+      | _ ->
       let call name (m : meth option) =
         let arg = match m with
           | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } when b.ty <> TAny -> box_value b (cb, kb)
@@ -1466,7 +1581,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
     let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
     let cl = as_str_object l cl in
-    (pre, (if unchecked_index l i then unchecked_at cl ci ki else C.Index (cl, ci)), int_k e)
+    (pre, (if unchecked_index l i then unchecked_at cl ci ki
+           else match asked fx l with Some own -> asked_at l own cl ci ki | None -> C.Index (cl, ci)), int_k e)
   | ListLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
     (pre, (if cs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), cs)), KNone)
@@ -1553,11 +1669,11 @@ and lcall_value fx sx (e : expr) =
     (pre, C.Call (cc, cargs), int_k e)
   | _ -> assert false
 
-(* An int as a std::int64_t. *)
+(* An int's low 64 bits, whatever its size, as a std::int64_t. *)
 and lint64 fx sx (x : expr) =
   let pre, c, k = lexpr_k fx sx x in
   need "cstdint";
-  (pre, if k = KInt then C.Call (C.Dot (c, "value"), []) else c)
+  (pre, if k = KInt then C.Call (C.Id "static_cast<std::int64_t>", [ C.Call (C.Dot (c, "low_bits"), []) ]) else c)
 
 (* The low 64 bits of an int expression, as a std::uint64_t that wraps: of + - * & | ^ ~, a
    negation and a shift left by a constant from their operands' low 64 bits, of anything else from
@@ -1686,7 +1802,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
   | Field (obj, _, f) ->
     (* a field that may be unset: CPython's AttributeError *)
     let pre, o = operand obj in
-    (test pre (field_test o obj f), field_cpp fx o obj f, int_k e)
+    (test pre (field_test o obj f), field_read fx o obj f, int_k e)
   | _ -> internal "line %d: a tested read of no such operation" e.loc.line
 
 (* An operation that may raise (Effects.arith_tested), as lowered plainly ([c], an operator or
@@ -1705,7 +1821,7 @@ and tested_arith fx sx (e : expr) ((pre, c, k) : C.stmt list * C.expr * ik) =
     match base with
     | "fixed_floordiv" | "fixed_mod" | "fixed_lshift" | "fixed_rshift" -> (cty e.ty, KNone)
     | "ipow" | "lshift" | "rshift" | "lshift_masked" -> ("snakehead::Int", KInt)
-    | "floordiv64" | "mod64" | "lshift64" | "rshift64" | "pow64" -> ("std::int64_t", KRaw)
+    | "floordiv64" | "mod64" | "lshift64" | "rshift64" | "pow64" -> need "cstdint"; ("std::int64_t", KRaw)
     | "truediv" | "div" | "fpow" | "param_truediv" -> ("double", KNone)
     | "floordiv" | "mod" -> (
       match e.ty with
@@ -1911,13 +2027,22 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       C.Call (mark (match r.e with Self -> self_member fx name | _ -> C.Arrow (cr, name)), List.tl cargs)
     | Ctor (c, site) when is_typeddict c -> ctor_call fx c site (Structural.td_ctor_args c order cargs)
     (* a host class's constructor takes its arguments as a host function does (a str as
-       std::string_view) *)
-    | Ctor (c, site) when c.chost <> None -> ctor_call fx c site (host_args (Semantic.Check.ctor_params c) args kargs)
+       std::string_view), also as the constructor of a script class that has no __init__ of its own *)
+    | Ctor (c, site) when c.chost <> None || (match find_method c "__init__" with Some { mhost = Some _; _ } -> true | _ -> false) ->
+      ctor_call fx c site (host_args (Semantic.Check.ctor_params c) args kargs)
     | Ctor (c, site) when cargs <> [] && Hashtbl.find_opt exception_sites site = Some Boxed && subclass c Semantic.Exceptions.base_exc ->
       (* an exception class without an __init__ of its own: its arguments, boxed, are its args *)
       C.Call (C.Id ("snakehead::exception_with<" ^ cls_cpp c ^ ">"), cargs)
     | Ctor (c, site) -> ctor_call ~boxed fx c site cargs
-    | Builtin b -> builtin_call e b args cargs kargs
+    | Builtin b -> (
+      let c = builtin_call e b args cargs kargs in
+      match args with
+      | l :: _ when An.asked_method b l.ty -> (
+        match (asked fx l, c) with
+        | Some own, C.Call (C.Dot _ as f, xs) -> C.Call (f, xs @ [ asked_arg own ])
+        | Some own, C.Un ("!", C.Call (C.Dot _ as f, xs)) -> C.Un ("!", C.Call (f, xs @ [ asked_arg own ]))
+        | _ -> c)
+      | _ -> c)
   in
   checked_call fx sx ~top e callee pre ce
 
@@ -1926,12 +2051,29 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
    becomes a temporary. The statements before them, the receiver (with its C++), and each
    argument's C++ and int kind by parameter. *)
 and lcall_args fx sx callee (args : expr list) order =
+  match Semantic.Host_spans.flatten callee args order with
+  | Some (flat, flat_order, places) ->
+    (* (the items evaluated as arguments of their own, then the spans made of them in the call) *)
+    let names = List.map (fun _ -> "") flat in
+    let names = match callee with Method _ | Super _ -> "self" :: List.tl names | _ -> names in
+    let pre, recv, kargs = lcall_places fx sx callee names flat flat_order in
+    let at = Array.of_list (List.combine flat kargs) in
+    (pre, recv, List.map (function
+         | Semantic.Host_spans.At k -> snd at.(k)
+         | Span (t, ks) -> (host_span t (List.map (fun (k, spread) -> let x, c = at.(k) in ((x, spread), c)) ks), KNone)
+         | Value (t, k) ->
+           let _, (c, _) = at.(k) in
+           (C.Call (C.Dot (C.Call (C.Id ("snakehead::host_items<" ^ host_cty t ^ ">"), [ c ]), "span"), []), KNone)) places)
+  | None ->
   let params = match callee with
     | Func f | Generic (f, _) -> List.map (fun p -> p.pname) f.fsig.params
     | Method m | GenericMethod (m, _) | Super m -> "self" :: List.map (fun p -> p.pname) m.msig.params
     | Ctor (c, _) -> List.map (fun p -> p.pname) (Semantic.Check.ctor_params c)
     | Builtin _ -> List.map (fun _ -> "") args
   in
+  lcall_places fx sx callee params args order
+
+and lcall_places fx sx callee params (args : expr list) order =
   let text = match callee with Builtin { bk = Print _; _ } -> true | _ -> false in
   let arr = Array.of_list args in
   let recv, rest_order = match callee with

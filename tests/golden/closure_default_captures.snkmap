@@ -1,0 +1,63 @@
+snakehead-sourcemap 1
+file closure_default_captures.cppm closure_default_captures.py
+50 10 def num(n: int, yellow: int = 0) -> int:
+57 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
+68 24 def inner(b: int = 3) -> int:
+76 23 def outer(a: int = 2) -> int:
+83 33 def h(z: int = 4) -> int:
+90 4 class Base:
+117 44 def rep(m: int = 2) -> list[T]:
+132 39 class Box[T]:
+148 40 def __init__(self, v: T) -> None:
+153 41 self.v = v
+f 149 154 40 __init__
+157 43 def get(self, n: int) -> list[T]:
+162 44 def rep(m: int = 2) -> list[T]:
+167 47 return rep() + rep(1)
+f 158 177 43 get
+195 44 def rep(m: int = 2) -> list[T]:
+202 45 return [self.v] * (m + n)
+f 196 203 44 rep
+file closure_default_captures.impl.cpp closure_default_captures.py
+47 5 def __init__(self) -> None:
+52 6 self.k = 1
+53 7 self.name = "b"
+f 48 54 5 __init__
+57 9 def go(self) -> int:
+62 10 def num(n: int, yellow: int = 0) -> int:
+67 13 return num(12) + num(1, 2) + num(1, yellow=3)
+f 58 81 9 go
+84 15 def texts(self, extra: str) -> str:
+89 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
+97 20 return show(1) + show(2, "-") + show(3, end="?", o=4)
+f 85 114 15 texts
+117 22 def made(self) -> int:
+122 23 def outer(a: int = 2) -> int:
+127 29 return outer() + outer(5)
+f 118 137 22 made
+140 32 def cm(cls, q: int) -> int:
+145 33 def h(z: int = 4) -> int:
+150 36 return h() + h(1)
+f 141 160 32 cm
+176 10 def num(n: int, yellow: int = 0) -> int:
+181 11 return n + yellow + self.k
+f 177 182 10 num
+185 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
+191 17 n = n + 1
+197 18 return f"{self.name}{extra}{n}{sep}{f}{o}{end}"
+f 187 199 16 show
+202 24 def inner(b: int = 3) -> int:
+207 25 return a * b + self.k
+f 203 208 24 inner
+211 23 def outer(a: int = 2) -> int:
+216 24 def inner(b: int = 3) -> int:
+221 27 return inner() + inner(4)
+f 212 231 23 outer
+234 33 def h(z: int = 4) -> int:
+239 34 return z + q
+f 235 240 33 h
+243 50 b = Base()
+256 51 print(b.go(), b.texts("x"), b.made(), Base.cm(1))
+278 52 print(Box("a").get(1), Box(3).get(0))
+f 244 295 1 <module>
+298 50 b = Base()

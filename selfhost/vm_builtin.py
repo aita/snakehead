@@ -62,12 +62,13 @@ from vm_expr import (
     expr,
     fixed_call,
     full_order,
+    in_dynamic,
     int_expr,
     into,
     is_boxed_type,
+    is_tuple_list,
     key_there,
     lappend,
-    named_key,
     native,
     read_place,
     to_str,
@@ -148,6 +149,7 @@ from vm_types import (
     py_name,
     tuple_type,
     type_index,
+    union_boxes,
     union_ok,
 )
 
@@ -164,6 +166,8 @@ NATIVES = {
     "snakehead::time::perf_counter_ns": "time.perf_counter_ns",
     "snakehead::time::time": "time.time",
     "snakehead::time::time_ns": "time.time_ns",
+    "snakehead::time::local_offset": "time.local_offset",
+    "snakehead::time::local_name_of": "time.local_name",
     "snakehead::time::sleep_float": "time.sleep",
     "snakehead::time::sleep": "time.sleep_any",
     "snakehead::time::sleep_int": "time.sleep_any",
@@ -565,9 +569,10 @@ def generator_op(g: Gen, code: Code, x: Expr, op: str, args: list[Expr], d: int)
             code.abc(RESUME, base, gen, sent)
             code.word(0)
         case "next_or":
+            # the default is evaluated first, as any argument
+            otherwise = code.temp(line)
+            into(g, code, args[1], otherwise)
             code.abc(LOADNIL, sent, 0, 0)
-            # the default is evaluated before the iterator is asked
-            otherwise = expr(g, code, args[1])
             code.abc(RESUME, base, gen, sent)
             code.word(1)
             j = code.jump(JF, base + 1)
@@ -791,6 +796,8 @@ def box(g: Gen, code: Code, line: int, x: Expr, d: int) -> None:
                 case TNone():
                     code.abc(LOADNIL, d, 0, 0)
                     return
+                case TList() if is_tuple_list(t) and in_dynamic(g):
+                    pass  # (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed)
                 case TUnion() if not union_ok(g, x.ty):
                     raise Unsupported("this boxed as an Any in the VM", line)
                 case TOptional(e) if kind_of(e) != KR:
@@ -959,8 +966,8 @@ def method(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: lis
             lfind(g, code, line, 0 if name == "index" else 1 if name == "count" else 2, args, order, d)
         case TList():
             known_native(g, code, line, "list." + name, args, order, d)
-        case TDict(k, v):
-            dict_method(g, code, x, name, k, v, args, order, d)
+        case TDict(_, v):
+            dict_method(g, code, x, name, v, args, order, d)
         case _:
             raise Unsupported(f"the method {name} of this in the VM", line)
 
@@ -998,9 +1005,10 @@ def str_method(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: 
         known_native(g, code, line, "str." + (name[:-1] if len(name) > 1 and name.endswith("_") else name), args, order, d)
 
 
-def dict_method(g: Gen, code: Code, x: Expr, name: str, k: Ty, v: Ty, args: list[Expr], order: list[int], d: int) -> None:
+def dict_method(g: Gen, code: Code, x: Expr, name: str, v: Ty, args: list[Expr], order: list[int], d: int) -> None:
     line = x.line
-    boxed = kind_of(v) != KR and base_ty(x.ty) != base_ty(v)  # an int | None (an Any word)
+    # an int | None (an Any word), a tuple | None (a tuple of Anys)
+    boxed = union_boxes(v) and base_ty(x.ty) != base_ty(v)
     match name:
         case "get" | "get_or_none":
             if len(args) == 2 and boxed:
@@ -1022,10 +1030,8 @@ def dict_method(g: Gen, code: Code, x: Expr, name: str, k: Ty, v: Ty, args: list
             code.abx(LOADI, base + 1, type_index(g, x.ty, line) + BIAS)
             native(g, code, base, 2, "dict.popitem")
             code.move(d, base)
-        case "pop" if len(args) == 2 and named_key(g, k):
-            base = code.temps(2, line)
-            into(g, code, args[0], base)
-            into(g, code, args[1], base + 1)
+        case "pop" if len(args) == 2:
+            base = window(g, code, line, args, order)
             key_there(g, code, line, args[0].ty, base, base + 1)
             native(g, code, base, 2, "dict.pop")
             code.move(d, base)

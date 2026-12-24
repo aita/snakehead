@@ -1,0 +1,6 @@
+K.__init__: noraise; noalloc
+K.__hash__: noraise; may allocate: line 8 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+K.__eq__: noraise; may allocate: line 13 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+main: may raise ZeroDivisionError; may allocate: line 22 allocates a list
+$init: may raise ZeroDivisionError; may allocate: line 18 allocates a list
+$start: may raise ZeroDivisionError; may allocate: line 18 calls $init, which allocates a list (line 18)

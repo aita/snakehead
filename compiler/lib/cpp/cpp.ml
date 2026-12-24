@@ -35,6 +35,9 @@ let mark_steps = -3
 let mark_bulk = -4
 (* On an operand of an int operator whose result may be a big int, no call in the tree either. *)
 let mark_int = -5
+(* On the manager of a with statement whose __enter__ a collection may run in (a program with threads,
+   where it may wait: Lock.__enter__): with_ calls it. *)
+let mark_enter = -6
 
 type init = NoInit | Eq of expr | Brace of expr list
 

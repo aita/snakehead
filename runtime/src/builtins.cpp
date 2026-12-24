@@ -23,6 +23,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/builtins.hpp"
 #endif
+#include "float_text.hpp"
 
 namespace snakehead {
 
@@ -39,10 +40,10 @@ double round_digits(double x, std::int64_t n)
         return 0.0 * x;
     // x's exact decimal expansion: a double has at most 1074 digits after the point
     char buf[1500];
-    const auto r = std::to_chars(buf, buf + sizeof buf, std::fabs(x), std::chars_format::fixed, 1074);
+    const char* const end = detail::float_chars(buf, buf + sizeof buf, std::fabs(x), std::chars_format::fixed, 1074);
     std::string digits;
     std::int64_t point = 0;
-    for (const char* p = buf; p < r.ptr; ++p) {
+    for (const char* p = buf; p < end; ++p) {
         if (*p == '.')
             point = static_cast<std::int64_t>(digits.size());
         else

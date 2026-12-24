@@ -61,6 +61,8 @@ options:
   --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world,
                      scans RAM conservatively; docs/design/microcontroller.md) instead of the
                      default one; the same as SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MINI
+  --threads=racy     a program that imports threading: no lock and no atomic read, for one that
+                     synchronises its shared use itself (SPEC.md 5.3 T2: a data race has no guarantee)
   --no-bigint        int is 64 bits that wrap (SPEC.md 3.3), not Python's int of any size; the
                      project file's build(bigint=False) is the same
   --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
@@ -141,6 +143,11 @@ let jobs_count n =
   | Some k when k > 0 -> k
   | _ -> prerr_endline ("-j takes a number of jobs, not " ^ n); exit 2
 
+(* An image does not say which int it was made for, and the VM's is Python's: it would give another
+   result where 64 bits wrap. *)
+let vm_without_bigint =
+  "the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) is of programs compiled to C++"
+
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
@@ -160,6 +167,8 @@ let parse_opts args =
     | "--analyse" :: rest -> o.analyse <- true; go rest
     | "--typed" :: rest -> o.typed_repl <- true; go rest
     | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
+    | "--threads=racy" :: rest -> Syntax.Threads.racy := true; go rest
+    | "--threads=atomic" :: rest -> Syntax.Threads.racy := false; go rest
     | "--assert-ranges" :: rest -> Syntax.Int_mode.assert_ranges := true; go rest
     | "--no-eager-free" :: rest -> Syntax.Int_mode.eager_free := false; go rest
     | "--release" :: rest -> o.release <- Some true; go rest
@@ -331,6 +340,7 @@ let () =
     let o = parse_opts rest in
     try
       let project = Semantic.Project.load ?project:o.project (Filename.concat (Sys.getcwd ()) "repl.py") in
+      if not (Option.value o.bigint ~default:project.bigint) then failwith vm_without_bigint;
       Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ()
     with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
@@ -423,6 +433,7 @@ let () =
            go (List.combine files dumps));
       print_endline (file ^ ": ok")
     | "vm" ->
+      if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
       Vm_cmd.vm ?program ~project ?runtime:o.runtime ~out:o.out ~run:o.vm_run ~args:o.args file
     | "hir" ->
       let p = match program with

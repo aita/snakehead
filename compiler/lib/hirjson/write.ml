@@ -306,7 +306,8 @@ and meth_row w
       mmono } : json =
   let host (h : extern) : json =
     obj (extern h @ [ ("property", bool (Hashtbl.mem host_properties h.cpp));
-                         ("setter", opt (meth w) (Hashtbl.find_opt host_setters h.cpp)) ]) in
+                         ("setter", opt (meth w) (Hashtbl.find_opt host_setters h.cpp));
+                         ("unchecked", opt (meth w) (if mname = "__getitem__" then Hashtbl.find_opt host_unchecked h.cpp else None)) ]) in
   obj ([ ("name", str mname); ("class", cls w mcls); ("loc", loc mloc) ] @ signature w msig
           @ [ ("doc", opt str mdoc) ] @ definition mast
           @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files mcls.cmod) mname mloc.line));

@@ -52,7 +52,9 @@ every heap class
   with no lock; the numbers come from a counter of the process, one atomic add per block of 4096;
   a mark's end drops the entries of what it did not reach (before the sweep frees it), and
   `adopt_heap` takes a job heap's entries. An object in its function's frame, outside every heap,
-  gives its address: even, where a number is odd.
+  gives its address: even, where a number is odd. The mini collector's table is an array, with a
+  hash index from 17 entries on: on a small target, an object used as a dict key or in a set by its
+  identity costs 24 to 48 bytes there (`id()` of a few objects, no index).
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
   count them, and a fault's unwind puts the count back.
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`.
@@ -156,12 +158,19 @@ every heap class
 ### Threads and jobs (SPEC.md 5.3)
 
 SPEC.md 5.3 specifies two models side by side: threads on one shared heap,
-with no GIL-like lock and data races as in Go (T1, T2), and jobs on private heaps that behave
-like sub-interpreters (J1 to J3). **What is built is the second only.** Every heap is used by one
-thread at a time: the main thread's default heap, or a job's `Heap` (Jobs, concurrency.md). `threading`
-is rejected (`compiler/lib/semantic/stdmods.ml`) until Snakehead 0.3, and nothing below exists yet. What the shared heap will
-ask of the compiler and the runtime, for the design:
+with no GIL-like lock (T1, T2, T7), and jobs on private heaps that behave
+like sub-interpreters (J1 to J3; concurrency.md). Both are built. A program that imports
+`threading` is built with `SNAKEHEAD_THREADS`, its runtime included; in any other the generated
+code and the runtime have nothing of what follows. How the threads' side works:
 
+- **Where it is.** `runtime/src/threads.cpp` (the threads' records, the stop, the waits, the
+  parking lot, the steps of a cycle), `runtime/src/gc/world.inc` (the cycle and a region's end, no
+  thread started, stopped or waited for there), `runtime/include/snakehead/lock.hpp` (T7's locks),
+  `core.hpp` ("the fields of a shared object"), `stdlib/threading.py`, and in the compiler
+  `syntax/threads.ml` (the mode; `Thread(target=f, args=(...))` typed) and `Effects.find_stops`.
+- **May stop.** A loop's interrupt check is a stopping point, so the effects pass computes which
+  functions reach one, and gives those that hold references a frame, also where nothing allocates.
+  A function's entry check is not one: its arguments may be in no slot there.
 - **Synchronisation points for the analyses** (SPEC.md 5.3 T3, proposed; under `--threads=racy`
   only, T7's rule below holds otherwise). The compiler may
   assume a race-free program, so between two synchronisation points no other thread changes an
@@ -176,18 +185,21 @@ ask of the compiler and the runtime, for the design:
   thread, so a range proof about a list the function made and still owns alone survives a
   synchronisation point. This needs the escape result for lists, which v1 of 5.1 does not
   compute (user classes only): designed with the shared heap.
-- **The collector on the shared heap** collects at the global idle point (SPEC.md 5.3 T5,
-  decided for Snakehead 0.3): nothing changes in generated code. The later stop at safe points,
-  with a shadow stack, would have every function that may allocate and holds a heap reference
-  across a call push it into a per-thread frame record. Decided (SPEC.md 5.3 T5): the collector stays
-  exact, with no conservative scan of a stack (which needs nothing from generated code but
-  cannot work on WebAssembly and keeps what a stale word seems to point to), and generated code
-  stays C++, with no LLVM IR for `gc.statepoint`'s stack maps. Its cost, measured in the
-  compiler, is below ("A shadow stack, measured"): a few per cent in the worst case.
-- **Per-thread allocation buffers and a release queue** (SPEC.md 5.3 T4, T6). Allocation from a
-  buffer the thread owns takes no lock; a handle released on another thread goes on a lock-free
-  queue with many producers, drained where the collector runs. Both are the collector's
-  (`runtime/include/snakehead/gc/gc.hpp` lists them as not built).
+- **The collector on the shared heap** (SPEC.md 5.3 T5; `gc/shared.hpp`, "the same cycle, marked
+  while the threads run"; docs/design/threads-gc.md): two short stops, and between them pieces of
+  the marking at the threads' safe points. A shared object's trace holds its lock byte. A field's
+  store shades the value it overwrites; an operation that replaces or removes a value shades it
+  (`detail::dropping`), one that moves an array's elements has a trace partway through it finished
+  first (`detail::shifting`), and any other change (`LockedWrite`) first shades all the object
+  refers to, once a cycle.
+- **The release queue** (SPEC.md 5.3 T6; `RootCell` in `gc/shared.hpp`). A `Handle<T>` in a
+  program with threads is a pointer to its root, a cell of its own: its destructor on the heap's
+  own thread unlinks and frees the cell; on any other it pushes the cell onto the queue of the
+  region it is linked in (one compare-and-swap, repeated while others push). The queue is emptied as
+  that region's mark starts, all of them at a shared cycle's first stop. A thread's end promotes what
+  its handles hold and moves their cells to the shared space's roots. A handle notes the thread that
+  made it, and `get()` compares: on another it is a RuntimeError until `share()` promoted what it holds.
+  `tests/runtime/threads_handles.cpp`.
 - **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
   that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads
   promotes transitively at a store into a shared holder, so an unpromoted object is one no other
@@ -198,9 +210,15 @@ ask of the compiler and the runtime, for the design:
   builtins.md; host code still has `dict::find()`'s pointer, 5.2 B15), and every store of a
   reference goes through the store entry (built, below), so no load needs the load check. A bounds proof holds only for an object that has not escaped, or that is unpromoted
   when the loop starts and not published by it; a narrowed field is loaded once into a local.
-  Generators stay on the thread that made them.
-- **The store entry** (built for T7; on in a build with `SNAKEHEAD_GC_STORE_ENTRY`, which nothing
-  uses until threads do). `snakehead::stored(holder, v)` (`core.hpp`) is the write barrier and,
+  Generators stay on the thread that made them: one that another thread took out of a shared object is
+  in its region's inbound set while anything refers to it, on whichever thread.
+- **What holds a collection up.** A thread that waits (a `Lock`, `join`, `result()`) under a frame of
+  the runtime that holds references in no root (a `sort` key, a host's callback) withdraws every stop for
+  as long as it waits: no shared cycle starts or ends meanwhile, and the shared heap grows by what the
+  other threads make. The same wait in the program's own code holds nothing up. So a key function or a
+  callback should not wait for long.
+- **The store entry** (built for T7; on in a program with threads, and in a build with
+  `SNAKEHEAD_GC_STORE_ENTRY`). `snakehead::stored(holder, v)` (`core.hpp`) is the write barrier and,
   when the holder is shared (`snakehead::gc::shared_at`, which takes any address inside the
   object: a field's, a container's member), publishes each object `v` refers to with
   `snakehead::gc::promote_graph`: that object and every unpromoted data object it reaches are
@@ -220,6 +238,91 @@ ask of the compiler and the runtime, for the design:
 - **Several collectors** (SPEC.md 5.3 C1, decided): the shared heap's, the job heaps' (today's
   collector) and the bare-metal one, behind a common API where that helps. Which API and
   how much code they share are open (C2, C3).
+
+#### The pauses of threads
+
+`bench/threads/pauses.py THREADS LIVE ROUNDS`: threads replace nodes of a shared table of `LIVE`
+nodes (48 bytes each, in 64 lists) and keep 2000 each to themselves. `large.py` is one list and one
+dict of `LIVE` entries that every thread changes, `region.py LIVE ROUNDS` one thread with all of it its
+own. Built with `SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_PAUSE_REPORT` (add `-DSNAKEHEAD_GC_FULL_STOP` for the
+full stop), `--release --no-debug` (with debug information freed memory is filled, which is a pause
+of its own), clang 18, a Linux virtual machine with 4 cores. The program then prints, by cause, how
+long the collector held a thread up: the median, the 99th and 99.9th percentiles and the longest, of
+the clock and of the thread's own CPU time (`runtime/src/pauses.hpp`).
+
+**What the machine adds.** `noise.cpp` runs threads that only read the clock, for 0.1 ms at a time. On this
+machine, three of them, 5 seconds: 99.9% are over within 0.12 to 0.15 ms, the longest takes 0.8 to 6.3 ms
+of the clock and 0.3 to 0.7 ms of CPU time. So a longest time of the clock says nothing about
+the collector here; the percentiles, and the longest of CPU time down to about 0.5 ms, do.
+
+A safe point, in milliseconds (one that did anything: a step of the thread's region, a piece of the shared
+heap's marking or sweep, a stop), and the stops, from the request to the threads let go; the
+range of three runs (two of `region.py`):
+
+| program, threads, live nodes | p99 | p99.9 | longest, clock | longest, CPU | a stop, longest | of it, all stopped |
+|---|---|---|---|---|---|---|
+| `pauses`, 3, 100 thousand | 0.16–0.17 | 0.25–0.34 | 0.7–2.2 | 0.25–1.9 | 0.12–0.18 | 0.02–0.07 |
+| `pauses`, 3, 1 million | 0.16 | 0.23–0.25 | 1.4–2.7 | 0.39–0.69 | 0.08–0.12 | 0.03 |
+| `pauses`, 3, 10 million | 0.15 | 0.24–0.25 | 1.5–2.9 | 0.63–0.90 | 0.07–0.10 | 0.01–0.02 |
+| `large`, 3, 1 million | 0.25 | 0.46 | 0.6 | 0.40 | 0.08 | 0.01 |
+| `region`, 1, 1 million | 0.14 | 0.16–0.18 | 1.1–1.9 | 0.17–0.18 | | |
+| `region`, 1, 2 million | 0.13–0.14 | 0.16 | 0.18–0.28 | 0.17–0.18 | | |
+| `region`, 1, 10 million | 0.14 | 0.16 | 0.5–1.4 | 0.41–0.47 | | |
+| `pauses`, 8 on the 4 cores, 1 million | 2.4 | 3.8 | 6.2 | 0.49 | 0.69 | 0.01 |
+
+The full stop takes 218 to 234 ms with 1 million nodes (it is what `--threads=racy` has). Not measured: 8
+threads on 8 cores.
+
+What makes them so:
+
+- **A step has a time, not a part of the work**: a safe point gives the collector 0.1 ms, shared by the
+  thread's region (`snakehead::gc::collect_paced`) and the shared heap, in slices of 64 objects or 256
+  references, one page, or half a megabyte given back to the system; a list or a dict is traced in
+  pieces too. A mark that falls behind is stepped more often, down to every 2 KiB allocated, not longer.
+  A program without threads has the same steps ("How long a step is", below).
+- **What a thread makes at once it pays for**: a step after a large allocation is longer by the
+  part of its region's room that it used ("The bound on the heap", below), and, once the threads promoted a
+  quarter of what a cycle has room for, one for each byte it promoted. Without it a cycle falls
+  behind such a thread and ends in a stop of tens of milliseconds, or hundreds.
+- **A stop ends the steps under way** at their next slice, and is waited for awake for 50 µs, about what
+  the system takes to put a thread to sleep and to wake it.
+
+What still takes longer, and why:
+
+- **One operation is one step.** No stop is taken inside an operation of the runtime, so all threads wait
+  for the one in it: up to 3 ms for a copy of a list of a million ints, 33 ms for a sort of it, 10 ms for
+  `"".join` of a million strs. To stop there an operation would have to be reviewed for what it holds.
+- **A structure stored where others reach it** is promoted whole before the store ends (T7): 40 to 85 ms
+  for a million nodes, for the thread that stores it and for a stop asked for meanwhile. The last
+  stop of a cycle took up to 3.5 ms in a program that does nothing else.
+- **A change of all of a large shared container** (`clear`, `sort`) while the shared heap is marked first
+  shades what it holds, under its lock.
+- **More threads than cores**: a stop waits for a thread that is not scheduled.
+- A recursion without a loop that allocates nothing stops nowhere until it returns.
+
+A loop that allocates nothing stops at its interrupt check: with one thread in a loop of ints or of floats, the
+longest of 184 stops took 0.14 and 0.16 ms. The check's cost is below what can be measured: nbody's
+inner loop without its safe points takes the same time.
+
+**What importing `threading` costs a program of one thread** (nine runs, the least; `--release
+--no-debug`; `containers` is a loop over a list, a dict and their operations; the outputs are the same;
+the same programs without the import are as fast as before, within 6%):
+
+| program | default (T7) | `--threads=racy` |
+|---|---|---|
+| nbody | +160% | +9% |
+| aobench | +30% | +21% |
+| containers | +42% | +8% |
+| words | +9% | −15% |
+| interp | +3% | −8% |
+| bintrees | +21% | +17% |
+
+(The figures move by several per cent from run to run.) Where nbody's goes, by hand-edited C++
+(`-O2`, no link-time optimisation, 0.37 s): the fields read and stored as plain words, 0.37 s, nothing gained;
+the two list reads `bodies[i]` without the test for a shared list, 0.21 s. The test itself is a
+load of a table and a comparison (`gc/shared.hpp`, `nothing_shared`). What costs is that behind it is a call,
+for which the C++ compiler keeps the loop's sums in memory instead of registers, and that nothing
+is moved out of the loop across it. docs/design/threads-gc.md, section 9, says what could be done.
 
 #### A shadow stack, measured
 
@@ -489,7 +592,8 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   `zip` and `filter`, a generator's close and `yield from`'s close, a generator resumed by
   `next()`; and, written by the compiler, a method the
   runtime calls by name that may allocate (`__eq__`, `__hash__`, `__repr__`, `__str__`,
-  `__format__`, `__lt__`, the arithmetic operators, `__enter__`, `__exit__`). A generator now
+  `__format__`, `__lt__`, the arithmetic operators, `__enter__`, `__exit__`; in a program with
+  threads `__enter__` is rooted instead, design/threads-gc.md section 3). A generator now
   traces `caller_exc_`, the caller's handled exception, which nothing else holds while it runs.
   `snakehead::init_rooted` keeps a new object in a slot while an `__init__` that may allocate
   runs (only `init`'s frame holds it, and returns it). The guards that set the handled exception

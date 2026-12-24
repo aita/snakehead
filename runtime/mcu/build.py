@@ -88,7 +88,7 @@ def bare_setup(board: str, arena: int | None, measure: bool, stats: bool, vm: bo
         "gc_flags": ["-marm", "-O2"] if gba else ["-O2"],
         "port": bare / "snakehead_bare.cpp", "port_flags": ["-DSNAKEHEAD_BARE_STATS"] if stats else [],
         "ldflags": arch + ["-nostartfiles", "-T", str(bdir / "link.ld"), "-Wl,--gc-sections"]
-        + (["-specs=nano.specs"] if gba else []) + ["-u", "_printf_float"],
+        + (["-specs=nano.specs"] if gba else []),   # (no -u _printf_float, 10 KB: the runtime prints no float by printf)
         # (GCC for mipsel-none-elf links no C library by itself)
         "libs": ["-lm"] if gba else ["-Wl,--start-group", "-lstdc++", "-lm", "-lc", "-lgcc", "-Wl,--end-group"],
     }
@@ -219,6 +219,8 @@ def main() -> int:
     ap.add_argument("--arena", type=int, default=None, help="the collector's arena in bytes")
     ap.add_argument("--gc-measure", action="store_true",
                     help="build the collector's measurement of what moving objects would gain (docs/design/moving_gc.md)")
+    ap.add_argument("--no-bigint", action="store_true",
+                    help="int as 64 bits that wrap (SPEC.md 3.3), without the big integers' code")
     ap.add_argument("--stats", action="store_true",
                     help="a board without FreeRTOS: the program's time, stack, heap and collections on its output, at its end")
     ap.add_argument("--cpu", default="cortex-m3", choices=["cortex-m3", "cortex-m0plus"],
@@ -242,10 +244,13 @@ def main() -> int:
     gen.mkdir(parents=True, exist_ok=True)
     objdir.mkdir(parents=True, exist_ok=True)
 
+    int_mode = ["--no-bigint"] if a.no_bigint else []
+    if a.vm and int_mode:
+        raise SystemExit("build.py: --no-bigint is of programs compiled to C++, not of --vm")
     vm_program = a.vm and a.program is not None
     if not a.vm:
         program = pathlib.Path(a.program).resolve()
-        r = subprocess.run([a.snakehead, "cpp", str(program), "-o", str(gen)], capture_output=True, text=True)
+        r = subprocess.run([a.snakehead, "cpp", str(program), "-o", str(gen), *int_mode], capture_output=True, text=True)
         if r.returncode != 0:
             sys.stderr.write(r.stderr)
             return 1
@@ -272,6 +277,8 @@ def main() -> int:
     jobs: list[tuple[list[str], pathlib.Path, pathlib.Path]] = []
     for src in b["c_sources"]:
         jobs.append(([b["cc"]] + cflags, src, objdir / (src.stem + ".c.o")))
+    if int_mode:
+        cflags = cflags + ["-DSNAKEHEAD_BIGINT=0"]
     cxx = [b["cxx"]] + COMMON_CXX + cflags + b["cxxflags"] + [f"-I{gen}"]
     rt = sorted((RUNTIME / "src").glob("*.cpp")) + [
         RUNTIME / "src" / "gc" / "mini.cpp", b.get("port", HERE / "freertos" / "snakehead_freertos.cpp")]
@@ -298,7 +305,7 @@ def main() -> int:
         return 1
     exe = out / "program.elf"
     objs = [str(o) for _, _, o in jobs]
-    r = subprocess.run([b["cxx"]] + b["ldflags"] + objs + b["libs"] + ["-o", str(exe)],
+    r = subprocess.run([b["cxx"]] + b["ldflags"] + [f"-Wl,-Map={out / 'program.map'}"] + objs + b["libs"] + ["-o", str(exe)],
                        capture_output=True, text=True)
     if r.returncode != 0:
         sys.stderr.write(r.stderr)

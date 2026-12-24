@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file forest.cppm forest.py
 30 17 class Payload:
 43 23 class Item(TreeNode):
-64 37 class Marker(TreeNode):
-81 50 class Log:
-97 67 def on_linked(p: TreeNode, c: TreeNode) -> None:
+65 37 class Marker(TreeNode):
+83 50 class Log:
+99 67 def on_linked(p: TreeNode, c: TreeNode) -> None:
 file forest.impl.cpp forest.py
 31 18 def __init__(self, seed: int) -> None:
 36 19 self.values = [seed * k % 97 for k in range(8)]

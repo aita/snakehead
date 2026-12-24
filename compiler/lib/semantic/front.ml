@@ -339,7 +339,18 @@ let no_name loc m x =
     [ ( "traceback",
         [ "format_exception_only"; "format_list"; "format_stack"; "print_tb"; "print_list"; "print_last"; "print_stack";
           "extract_stack"; "walk_stack"; "walk_tb"; "clear_frames"; "TracebackException"; "StackSummary" ] ) ] in
+  (* threading's (SPEC.md 5.3), each with what does its work here *)
+  let threading =
+    [ ("current_thread", "give the thread's function its Thread or a name, or compare get_ident()");
+      ("main_thread", "keep get_ident() of the main thread");
+      ("local", "keep what is a thread's own in an object made by its function");
+      ("Timer", "a Thread that waits on an Event with a timeout (event.wait(interval)) and then calls the function");
+      ("Semaphore", "a Condition and a count"); ("BoundedSemaphore", "a Condition and a count");
+      ("Barrier", "a Condition and a count"); ("excepthook", "catch the exception in the thread's function");
+      ("enumerate", "keep the Threads in a list"); ("active_count", "keep the Threads in a list") ] in
   match List.assoc_opt m not_yet with
+  | _ when m = "threading" && List.mem_assoc x threading ->
+    error loc "threading.%s is not supported by Snakehead yet (SPEC.md 5.3): %s" x (List.assoc x threading)
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
   | _ when Hashtbl.mem Syntax.Decorate.left_out x ->
     error loc "%s of module %s takes a ParamSpec's Callable: it is supported only as a decorator of its own module's functions (docs/design/decorators.md)" x m
@@ -428,6 +439,11 @@ let submodules_of_loading st (u : unit_) absolute (names : A.alias list) =
 (* The copies an import inside a function makes (D6): by the module and the import's
    location, (the local name, the name bound for the checker) *)
 let fn_copies : (string * A.loc, (string * string) list) Hashtbl.t = Hashtbl.create 8
+
+(* The program's first module as a tool made it, instead of a file's text parsed: its source and
+   its tree (the REPL's, whose tree is what is still defined of all that was typed) *)
+let given : (string * (string * A.module_)) option ref = ref None
+let given_for path = match !given with Some (p, m) when p = path -> Some m | _ -> None
 
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
@@ -539,8 +555,9 @@ and load_unit ?(again = false) st (u : unit_) =
       st.stack <- u.pyname :: st.stack;
       u.stack_at <- st.stack;
       Hashtbl.replace st.provisional u.pyname ();
-      let src = Syntax.Parse.read_file u.path in
-      let parsed = Syntax.Parse.module_ src in
+      let src, parsed = match given_for u.path with
+        | Some m -> m
+        | None -> let src = Syntax.Parse.read_file u.path in (src, Syntax.Parse.module_ src) in
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
       Syntax.Walrus.check parsed;
@@ -549,8 +566,11 @@ and load_unit ?(again = false) st (u : unit_) =
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
+      (* Thread(target=f, args=(...)) (Syntax.Threads), the same way *)
+      let ast = Syntax.Threads.module_ ast in
       (* the program's own decorators (Syntax.Decorate) *)
-      let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
+      let forced = List.mem u.path !Dynamic.forced in
+      let dynamic = Dynamic.is_dynamic_source src || forced in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
@@ -560,7 +580,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
-          Dynamic.module_ ast
+          Dynamic.module_ ~known:(if forced then !Dynamic.known else []) ast
         end
         else Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
@@ -2308,6 +2328,9 @@ and load_program_once ~again ~project source : program =
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
   (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
   Syntax.Timing.phase "parse" (fun () -> load st root; settle st);
+  (* a program that imports threading (T7): how its units are lowered and built *)
+  Syntax.Threads.on := Hashtbl.mem st.units "threading";
+  if !Syntax.Threads.on then Hashtbl.iter (fun _ (u : unit_) -> u.ast <- Syntax.Memo.for_threads u.ast) st.units;
   (* a class attribute some module assigns: a variable where the class is (Class_consts) *)
   if Class_consts.found_assigned () then load_program ~again:true ~project source else
   let cycles = cycles st.order in
@@ -2363,7 +2386,9 @@ and load_program_once ~again ~project source : program =
   let source_of (u : unit_) =
     match Hashtbl.find_opt sources u.path with
     | Some s -> s
-    | None -> let s = Syntax.Parse.read_file u.path in Hashtbl.replace sources u.path s; s in
+    | None ->
+      let s = match given_for u.path with Some (s, _) -> s | None -> Syntax.Parse.read_file u.path in
+      Hashtbl.replace sources u.path s; s in
   let check_all ~(dropped : string list) (asts : A.module_ list) =
     reset_check ();
     Syntax.Diag.reset_warnings ();

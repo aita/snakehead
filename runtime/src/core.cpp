@@ -12,6 +12,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
 #include "snakehead/list.hpp"
+#include "snakehead/threads.hpp"
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
@@ -21,6 +22,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstdint>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
@@ -47,6 +49,11 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/str.hpp"
+#endif
+
+#include "pauses.hpp"
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+#include <ctime>
 #endif
 
 namespace snakehead {
@@ -106,7 +113,7 @@ namespace {
 // The pending user exception is a root of the collector.
 void trace_raised(Tracer& t, void*) noexcept
 {
-    t.edge(ctx().raised);
+    t.edge(roots_context().raised);
 }
 [[maybe_unused]] const bool raised_rooted = (snakehead::add_root_tracer(&trace_raised, nullptr), true);
 // The compiled frames' references (the shadow stack, snakehead/gc/shadow.hpp).
@@ -119,6 +126,15 @@ void add_root_tracer(RootTracerFn fn, void* data)
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
 }
+
+#if defined(SNAKEHEAD_THREADS)
+void add_module_roots(RootTracerFn fn, void* data)
+{
+    const snakehead::gc::Status status = snakehead::gc::add_shared_root_tracer(fn, data);
+    if (status != snakehead::gc::Status::ok)
+        gc_failed(status);
+}
+#endif
 
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
 namespace {
@@ -154,7 +170,15 @@ void shared_boundary(bool force)
 
 void detail::check_store_entry()
 {
+#if defined(SNAKEHEAD_THREADS)
+    // (at the program's end: the main thread alone, idle)
+    while (!threading::collect_shared()) {
+    }
+    while (!snakehead::gc::shared_sweep(~std::uint32_t{0})) {
+    }
+#else
     shared_boundary(true);
+#endif
     if (snakehead::gc::shared_stats().violations != 0)
         fatal(Fatal::host_contract, "a shared object refers to an unshared one: a store passed the store entry by");
 }
@@ -176,9 +200,102 @@ void shadow::NoStep::collected_under(const char* name) noexcept
 namespace {
 [[maybe_unused]] constexpr std::int64_t step_ns = 100'000;
 }  // namespace
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+namespace detail {
+namespace {
+std::uint64_t clock_ns(clockid_t which) noexcept
+{
+    timespec t;
+    clock_gettime(which, &t);
+    return static_cast<std::uint64_t>(t.tv_sec) * 1'000'000'000u + static_cast<std::uint64_t>(t.tv_nsec);
+}
+
+// Counts by time, sixteen to each power of two (a figure read from it is at most 1/16 too long).
+struct Times {
+    static constexpr int fine = 16;
+    std::atomic<std::uint64_t> at[64 * fine];
+    std::atomic<std::uint64_t> longest;
+    static int index(std::uint64_t ns) noexcept
+    {
+        if (ns < fine)
+            return static_cast<int>(ns);
+        const int top = std::bit_width(ns) - 1;
+        return (top - 3) * fine + static_cast<int>((ns >> (top - 4)) - fine);
+    }
+    static std::uint64_t upper(int i) noexcept
+    {
+        if (i < fine)
+            return static_cast<std::uint64_t>(i);
+        const int top = i / fine + 3;
+        return (static_cast<std::uint64_t>(i % fine + fine + 1) << (top - 4)) - 1;
+    }
+    void add(std::uint64_t ns) noexcept
+    {
+        at[index(ns)].fetch_add(1, std::memory_order_relaxed);
+        std::uint64_t was = longest.load(std::memory_order_relaxed);
+        while (ns > was && !longest.compare_exchange_weak(was, ns, std::memory_order_relaxed)) {
+        }
+    }
+    std::uint64_t count() const noexcept
+    {
+        std::uint64_t n = 0;
+        for (const auto& c : at)
+            n += c.load(std::memory_order_relaxed);
+        return n;
+    }
+    // the time that `share` of them took no longer than
+    double ms(double share) const noexcept
+    {
+        const auto need = static_cast<std::uint64_t>(static_cast<double>(count()) * share);
+        std::uint64_t n = 0;
+        for (int i = 0; i < 64 * fine; ++i) {
+            n += at[i].load(std::memory_order_relaxed);
+            if (n > need || (share == 1.0 && n == need))
+                return static_cast<double>(std::min(upper(i), longest.load())) / 1e6;
+        }
+        return static_cast<double>(longest.load()) / 1e6;
+    }
+};
+Times wall_times[static_cast<int>(Pause::count)], cpu_times[static_cast<int>(Pause::count)];
+}  // namespace
+
+Timed::Timed(Pause cause) noexcept : cause_(cause), wall_(clock_ns(CLOCK_MONOTONIC)), cpu_(clock_ns(CLOCK_THREAD_CPUTIME_ID)) {}
+void Timed::end() noexcept
+{
+    if (cause_ == Pause::count)
+        return;
+    cpu_times[static_cast<int>(cause_)].add(clock_ns(CLOCK_THREAD_CPUTIME_ID) - cpu_);
+    wall_times[static_cast<int>(cause_)].add(clock_ns(CLOCK_MONOTONIC) - wall_);
+    cause_ = Pause::count;
+}
+
+void report_pauses()
+{
+    static constexpr const char* names[] = {"safe point", "region step", "marking", "helping", "sweeping", "stopped",
+                                            "first stop", "last stop", "full stop", "stop, held", "change"};
+    std::fprintf(stderr, "%-12s %9s | %-39s | %s\n", "ms", "times", "clock: p50, p99, p99.9, longest", "the thread's CPU: the same");
+    for (int i = 0; i < static_cast<int>(Pause::count); ++i) {
+        const Times &w = wall_times[i], &c = cpu_times[i];
+        if (w.count() == 0)
+            continue;
+        std::fprintf(stderr, "%-12s %9llu |", names[i], static_cast<unsigned long long>(w.count()));
+        for (const Times* t : {&w, &c})
+            std::fprintf(stderr, " %9.4f %9.4f %9.4f %9.4f%s", t->ms(0.5), t->ms(0.99), t->ms(0.999),
+                         static_cast<double>(t->longest.load()) / 1e6, t == &w ? " |" : "\n");
+    }
+}
+}  // namespace detail
+#endif
 void shadow::step()
 {
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+    const detail::Timed timed(detail::Pause::step);
+#endif
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
+#if defined(SNAKEHEAD_THREADS)
+    if (threading::stop_wanted())
+        threading::stopping_point(depth == ctx().rooted_depth);
+#endif
     if (depth != ctx().rooted_depth) {
         // (under a rooted entry the step stays due: a method that allocates and declines at each
         // call would else put it off for ever)
@@ -205,11 +322,29 @@ void shadow::step()
         return;
     }
     snakehead::gc::set_unrooted_frames(0);
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+    detail::Timed region(detail::Pause::region);
+#endif
+#if defined(SNAKEHEAD_THREADS)
+    // (one time for the thread's own heap and the shared one)
+    const std::int64_t until = threading::step_until();
+    const snakehead::gc::Status status = snakehead::gc::collect_paced(threading::region_share(until));
+#else
     const snakehead::gc::Status status = snakehead::gc::collect_paced(step_ns);
+#endif
+#if defined(SNAKEHEAD_PAUSE_REPORT)
+    region.end();
+#endif
 #endif
     snakehead::gc::set_unrooted_frames(depth);
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_GC_STRESS)
+    const std::int64_t until = threading::step_until();
+#endif
+    threading::shared_step(until);
+#endif
 }
 
 bool collect_step()
@@ -243,6 +378,11 @@ bool collect()
         return false;
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+#if defined(SNAKEHEAD_THREADS)
+    if (threading::current() != nullptr)
+        (void)threading::collect_shared();
+    else
+#endif
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
     shared_boundary(false);
 #endif
@@ -329,6 +469,23 @@ std::size_t close_dropped_generators()
 #endif
     for (auto& b : pad)
         b = 0;
+}
+#endif
+
+#if defined(SNAKEHEAD_THREADS)
+void detail::close_unreached_generators()
+{
+    std::size_t suspended = 0;
+    for (std::size_t i = 0; snakehead::gc::next_keeper(i) != nullptr;)
+        suspended += 1;
+    // (bounded as close_suspended_generators below)
+    for (std::size_t budget = 2 * suspended; budget > 0 && stopped() == Fatal::none;) {
+        const snakehead::gc::Status status = snakehead::gc::collect();
+        if (status != snakehead::gc::Status::ok)
+            gc_failed(status);
+        if (close_handed_over(budget) == 0)
+            break;
+    }
 }
 #endif
 
@@ -529,7 +686,7 @@ double neumaier(const list<double>& xs, std::int64_t from, double f)
 }
 }  // namespace
 
-double list_fsum(const list<double>& xs, double start) { return neumaier(xs, 0, start); }
+double list_fsum(const list<double>& xs, double start) { return neumaier(xs.stable(), 0, start); }
 
 // -- slices ------------------------------------------------------------------------------
 
@@ -559,6 +716,8 @@ SliceRange slice_range(Bound start, Bound stop, Int step_, std::int64_t n)
     } else if (a < b) {
         count = (b - a - 1) / step + 1;
     }
+    if (count <= 1 && (step > 2 || step < -2))
+        step = step < 0 ? -2 : 2;   // (one position: a loop that adds the step after it stays in 64 bits)
     return {a, step, count};
 }
 
