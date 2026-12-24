@@ -96,6 +96,7 @@ std_islice_stop_min: a literal past 32 bits
 std_json: a number past 32 bits is parsed
 std_math: a literal past 32 bits
 std_random: getrandbits() of more bits than an int holds
+std_statistics: statistics needs ints of any size
 std_statistics_spread: statistics needs ints of any size
 std_sys_maxsize: sys.maxsize is 2**31 - 1
 std_time: the clocks in nanoseconds pass 32 bits

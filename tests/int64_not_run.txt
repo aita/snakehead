@@ -63,6 +63,7 @@ std_datetime: timedelta's limits pass 64 bits
 std_deepcopy_fields: ints past 64 bits
 std_json: a number past 64 bits is parsed
 std_random: getrandbits() of more bits than an int holds
+std_statistics: statistics needs ints of any size
 std_statistics_spread: statistics needs ints of any size
 storage_given_back: ints past 64 bits
 str_padding_huge: ints past 64 bits
