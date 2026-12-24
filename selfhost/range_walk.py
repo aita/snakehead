@@ -110,6 +110,8 @@ LENGTH_BITS = 48
 
 MIN_OF = "snakehead::min_of<snakehead::Int>"
 MAX_OF = "snakehead::max_of<snakehead::Int>"
+READ_UINT = "snakehead::structs::read_uint"
+READ_INT = "snakehead::structs::read_int"
 
 Place = tuple[int, int]
 
@@ -548,6 +550,15 @@ class Walk:
                 return self.fixed(self.ranges.of(0, 1))
             if b.cpp == "snakehead::abs_int" and len(args) == 1:
                 return self.fixed(self.ranges.abs(self.expr(facts, args[0]).range))
+            if (b.cpp == READ_UINT or b.cpp == READ_INT) and len(args) == 4:
+                match args[2].e:  # so many bytes read as an int
+                    case IntLit(n) if n < 8 and (n <= 2 or self.ranges.ints.big or self.ranges.ints.bits != 32):
+                        self.each(facts, args)
+                        if b.cpp == READ_UINT:
+                            return self.fixed(self.ranges.of(0, (1 << 8 * n) - 1))
+                        return self.fixed(self.ranges.of(-(1 << 8 * n - 1), (1 << 8 * n - 1) - 1))
+                    case _:
+                        pass
             if (b.cpp == MIN_OF or b.cpp == MAX_OF) and len(args) == 2:
                 first = self.expr(facts, args[0])
                 second = self.expr(facts, args[1])
