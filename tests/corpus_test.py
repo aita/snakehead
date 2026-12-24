@@ -490,6 +490,25 @@ def linked_with_lto(exe: str) -> bool:
 # given here (its number, or its source text under CPython's number) instead of CPython's; any
 # other line, or a difference in another frame, is still a difference.
 WINDOWS_STATEMENT_LINES: dict[str, int] = {"fault_continuation_line": 7, "fault_continuation_arg": 16}
+# The same where the program prints the line itself, last on each line of its output: the operand's line, and
+# its statement's, which CodeView may give for it
+WINDOWS_STATEMENT_OUTPUT: dict[str, dict[int, int]] = {"lines_of_operations": {9: 8, 13: 12, 17: 16, 20: 19, 23: 22, 26: 25, 30: 29, 33: 32, 37: 36, 40: 39}}
+
+
+def statement_output_known(program: str, out: str, py_out: str) -> bool:
+    """Whether the output is CPython's but for statements' lines CodeView gives."""
+    first = WINDOWS_STATEMENT_OUTPUT.get(program)
+    if first is None or sys.platform != "win32":
+        return False
+
+    def same(a: str, b: str) -> bool:
+        if a == b:
+            return True
+        (a_text, _, a_line), (b_text, _, b_line) = a.rpartition(" "), b.rpartition(" ")
+        return a_text == b_text and b_line.isdigit() and str(first.get(int(b_line))) == a_line
+
+    lines, py_lines = out.split("\n"), py_out.split("\n")
+    return len(lines) == len(py_lines) and all(same(a, b) for a, b in zip(lines, py_lines))
 
 
 def innermost_source(report: str) -> str | None:
@@ -916,6 +935,7 @@ def main() -> int:
             # a documented stdout difference (SPEC.md 8.1 item 1): both sides are pinned
             known_stdout = KNOWN_STDOUT.get(program)
             stdout_known = known_stdout is not None and (r.stdout, py.stdout) == known_stdout
+            stdout_known = stdout_known or statement_output_known(program, r.stdout, py.stdout)
             # on WebAssembly, the depth of RecursionError (SPEC.md 8.1 item 3)
             wasm_known = exe.endswith(".js") and known_wasm_stdout(program, r.stdout, py.stdout)
             stdout_known = stdout_known or wasm_known
