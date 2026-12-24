@@ -472,7 +472,9 @@ let rec ann_ty menv (e : A.expr) : ty =
         t) args in
     (* each argument meets its parameter's bound or constraints (a type parameter of the code
        naming it is checked where that code is instantiated) *)
-    let bounds = type_param_bounds menv g.tparams in
+    (* (its bounds are names of the module that defines it) *)
+    let home = match Hashtbl.find_opt pctx.module_globals g.cmod with Some globals -> { globals } | None -> menv in
+    let bounds = type_param_bounds home g.tparams in
     List.iter2 (fun (p : A.type_param) ((a : A.expr), t) ->
         match List.assoc_opt p.tname bounds with
         | Some b when not (has_type_var t) && not (!satisfies_hook t b) ->
