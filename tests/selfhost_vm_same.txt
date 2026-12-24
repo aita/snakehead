@@ -219,6 +219,7 @@ dynamic_math_floor
 dynamic_math_log
 dynamic_mul_errors
 dynamic_namedtuple
+dynamic_namedtuple_class
 dynamic_namedtuple_eq
 dynamic_namedtuple_values
 dynamic_object_identity

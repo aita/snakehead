@@ -2555,6 +2555,9 @@ bool type_getattr(Word v, std::string_view name, Word* out)
             if (Word* slot = class_attr(c, name)) {
                 *out = *slot;
                 return true;
+            } else if (c->namedtuple && (name == "_fields" || name == "_make")) {
+                *out = name == "_fields" ? field_names(c) : new_native_bound(v, name);
+                return true;
             }
     // a built-in type's method (str.upper): called with the value as its first argument
     if (const char* n = snakehead::type_short_name(d); snakehead::dyn::builtin_type(n) == d && snakehead::dyn::has_builtin_method(n, name)) {
@@ -2731,6 +2734,12 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
             dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(v.p)[a].p)).set(str(name), x);
             return;
         }
+    }
+    if (const VClass* c = script_class(v); c != nullptr && !put) {
+        if (c->namedtuple)
+            throw_text<AttributeError>("'" + std::string(c->name) + "' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes");
+        if (c->frozen)
+            throw_text<snakehead::FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
     }
     snakehead::dyn::attribute_error(to_any(v), name);
 }
@@ -3376,7 +3385,7 @@ bool namedtuple_method(const VClass* c, Word* args, std::uint32_t n, std::string
     }
     if (name == "_replace") {
         if (n - 1 != kws.size())
-            throw_text<TypeError>("_replace() takes 1 positional argument but " + std::to_string(n - kws.size()) + " were given");
+            throw_text<TypeError>(std::string(c->name) + "._replace() takes 1 positional argument but " + std::to_string(n - kws.size()) + " were given");
         list<Word> unknown;
         for (const std::string_view k : kws)
             if (field_of(c, k) < 0)
@@ -5005,6 +5014,24 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
         const std::string_view name = as_str(bound[1]).view();
         if (is_typebox(bound[0])) {   // str.upper(s)
             const auto* t = reinterpret_cast<const Descriptor*>(fields_of(bound[0].p)[0].p);
+            if (name == "_make") {   // a NamedTuple's
+                if (n != 2 || !kws.empty())
+                    throw_text<TypeError>(std::string(snakehead::type_attr_name(t).view()) + "._make() takes 2 positional arguments but "
+                                          + std::to_string(n) + (n == 1 ? " was" : " were") + " given");
+                const VClass* c = nullptr;
+                for (auto& [link, k] : linker.classes)
+                    if (k->descp == t)
+                        c = k;
+                const Word items = dyn_aslist(x[1]);
+                const std::int64_t given = list_size(items.p);
+                if (given != static_cast<std::int64_t>(c->eq_fields.size()))
+                    throw_text<TypeError>("Expected " + std::to_string(c->eq_fields.size()) + " arguments, got " + std::to_string(given));
+                list<Word> call;
+                call.append(bound[0]);
+                for (std::int64_t i = 0; i < given; i++)
+                    call.append(any_of_element(items.p, i));
+                return dyn_call_any(items_of(call.object()), static_cast<std::uint32_t>(given) + 1, no_names);
+            }
             if (name == "fromkeys" && (n == 2 || n == 3)) {   // a class method
                 const Word keys = dyn_aslist(x[1]);
                 dict<AnyKey, Word> d;

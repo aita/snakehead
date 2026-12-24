@@ -1783,14 +1783,25 @@ Any data_tuple(const Any& v, const ClassTable* t, std::uint8_t method)
 
 // v's own method of its class (not one of tuple's, for a NamedTuple)
 bool defines(const Any& v, const char* name) { return has_table(v) && find_member(v, name).method != nullptr; }
+const ClassTable* namedtuple_of(const Descriptor* d)
+{
+    for (; d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_tuple_bit) != 0)
+            return t;
+    return nullptr;
+}
 const ClassTable* namedtuple_table(const Any& a)
 {
     if (nclass_tables == 0 || a.object() == nullptr || (a.kind() != Kind::Class && a.kind() != Kind::Value))
         return nullptr;
-    for (const Descriptor* d = a.type(); d != nullptr; d = d->base)
-        if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_tuple_bit) != 0)
-            return t;
-    return nullptr;
+    return namedtuple_of(a.type());
+}
+Any namedtuple_fields(const ClassTable* t)
+{
+    list<Any> names;
+    for (std::uint16_t i = 0; i < t->ndata; i++)
+        names.append(of_str(str(t->data[i].name)));
+    return tuple_any(names);
 }
 list<Any> namedtuple_items(const Any& a, const ClassTable* t)
 {
@@ -1948,7 +1959,13 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
                         out = t->attrs[i].get(nullptr);
                         return true;
                     }
-        if (builtin_type(type_short_name(v.type_value())) != v.type_value() || !has_builtin_method(type_short_name(v.type_value()), name))
+        const ClassTable* tuple = name == "_fields" || name == "_make" ? namedtuple_of(v.type_value()) : nullptr;
+        if (tuple != nullptr && name == "_fields") {
+            out = namedtuple_fields(tuple);
+            return true;
+        }
+        if (tuple == nullptr
+            && (builtin_type(type_short_name(v.type_value())) != v.type_value() || !has_builtin_method(type_short_name(v.type_value()), name)))
             return false;
         // a built-in type's method (str.upper): called with the value as its first argument
         NativeBound* b = make<NativeBound>();
@@ -1994,10 +2011,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
     }
     const ClassMember c = find_member(v, name);
     if (const ClassTable* t = name == "_fields" ? namedtuple_table(v) : nullptr) {
-        list<Any> names;
-        for (std::uint16_t i = 0; i < t->ndata; i++)
-            names.append(of_str(str(t->data[i].name)));
-        out = tuple_any(names);
+        out = namedtuple_fields(t);
         return true;
     }
     if (c.method != nullptr) {
@@ -2047,6 +2061,12 @@ void raise_frozen(std::string_view name)
     raise_text<FrozenInstanceError>(text.data(), text.size());
 }
 
+void no_new_attribute(std::string_view type, std::string_view name)
+{
+    const std::string text = "'" + std::string(type) + "' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes";
+    raise_text<AttributeError>(text.data(), text.size());
+}
+
 // setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them);
 // put: of an object being made, as object.__setattr__ (a frozen one's too)
 bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put = false)
@@ -2071,8 +2091,19 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
     if (const ClassMember c = find_member(v, name); c.attr != nullptr && c.attr->set == &property_set)
         no_setter(v, name);
     Any* slot = extras_of(v);
-    if (slot == nullptr)
+    if (slot == nullptr) {
+        if (put)
+            return false;
+        if (namedtuple_table(v) != nullptr) {
+            no_new_attribute(type_name(v), name);
+            raise_onward();
+        }
+        if (const ClassTable* t = table_of(v.type()); t != nullptr && (t->generated & data_frozen) != 0) {
+            raise_frozen(name);
+            raise_onward();
+        }
         return false;
+    }
     if (load(*slot).is_none())
         install_extras(v.object(), slot);
     dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(load(*slot).object())).set(str(name), x);
@@ -3468,7 +3499,7 @@ Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
         const Any it = make_iter(v);
         return raised() ? Any() : unpack(it, n, after);
     }
-    if (has_table(v))
+    if (has_table(v) && namedtuple_table(v) == nullptr)
         type_error(std::string("cannot unpack non-iterable ") + type_name(v) + " object");
     if (!known(v) && !is_seq(v) && !is_dict(v) && !is_set(v) && view_kind(v) < 0 && !is_range(v) && !is_iter(v))
         not_yet(std::string("unpacking a '") + type_name(v) + "'");
@@ -4212,6 +4243,19 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
         m.name = str_of(native_bound(f)->name).view();
         if (native_bound(f)->self.kind() == Kind::Type) {   // str.upper(s)
             const Descriptor* t = native_bound(f)->self.type_value();
+            if (const ClassTable* tuple = m.name == "_make" ? namedtuple_of(t) : nullptr; tuple != nullptr) {
+                if (s.npos != 1 || s.nkw != 0)
+                    type_error(type_attr_name(t).text() + "._make() takes 2 positional arguments but " + std::to_string(s.npos + 1) + (s.npos == 0 ? " was" : " were") + " given");
+                const list<Any> items = values_of(args[0]);
+                if (raised())
+                    return Any();
+                const std::int64_t given = items.size().value();
+                if (given != tuple->ndata)
+                    type_error("Expected " + std::to_string(tuple->ndata) + " arguments, got " + std::to_string(given));
+                Spec made;
+                made.npos = static_cast<std::size_t>(given);
+                return call_spec(native_bound(f)->self, made, static_cast<ListObject<Any>*>(items.object())->items.begin(), held);
+            }
             if (m.name == "fromkeys")   // a class method
                 return dict_method(box_adict(ADict()), m.name, args, s.npos);
             if (m.name == "maketrans")   // a static method
@@ -4261,7 +4305,7 @@ bool namedtuple_method(const Any& n, const ClassTable* t, const Spec& s, const A
     }
     if (s.name == "_replace" && t->make != nullptr) {
         if (s.npos != 0)
-            type_error("_replace() takes 1 positional argument but " + std::to_string(s.npos + 1) + " were given");
+            type_error(std::string(type_name(n)) + "._replace() takes 1 positional argument but " + std::to_string(s.npos + 1) + " were given");
         list<Any> items = namedtuple_items(n, t);
         list<Any> unknown;
         for (std::size_t k = 0; k < s.nkw; k++) {
