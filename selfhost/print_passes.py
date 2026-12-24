@@ -16,6 +16,7 @@ from time import perf_counter
 import cpython_warnings
 import ctxmgr
 import decorate
+import dynamic
 import mangle
 import suspend
 import threads
@@ -25,10 +26,10 @@ from hostio import read_text, write_text
 from image import NotPorted
 from pyast import SourceError, Stmt
 
-PASSES = ["cpython_warnings", "walrus", "suspend", "ctxmgr", "threads", "decorate", "mangle"]
+PASSES = ["cpython_warnings", "walrus", "suspend", "ctxmgr", "threads", "decorate", "mangle", "dynamic"]
 
 
-def run(name: str, body: list[Stmt], facts: ctxmgr.Facts, dynamic: bool) -> list[Stmt]:
+def run(name: str, body: list[Stmt], facts: ctxmgr.Facts, is_dynamic: bool) -> list[Stmt]:
     match name:
         case "cpython_warnings":
             cpython_warnings.check(body)
@@ -41,9 +42,11 @@ def run(name: str, body: list[Stmt], facts: ctxmgr.Facts, dynamic: bool) -> list
         case "threads":
             return threads.module(body)
         case "decorate":
-            return decorate.module(body, facts, "prog.py", dynamic)
+            return decorate.module(body, facts, "prog.py", is_dynamic)
         case "mangle":
             return mangle.module(body)
+        case "dynamic":
+            return dynamic.module(body, [])  # (of every program, as if it said it is dynamic code)
         case _:
             raise ValueError(name)
     return body

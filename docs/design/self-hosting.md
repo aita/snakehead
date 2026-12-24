@@ -216,11 +216,14 @@ makes the trees, which a small text format hands over (`ast_text.py`).
 | `selfhost/mangle.py` | private names |
 | `selfhost/ctxmgr.py`, `threads.py`, `ast_map.py` | `@contextmanager` and `nullcontext()`; `Thread(target=..., args=...)`; the map over a tree both use |
 | `selfhost/decorate.py`, `wrappers.py`, `memo.py` | decorators written in the program: applied, or their wrapper written out; `functools.cache` and `lru_cache` |
-| not yet | `Dynamic.module_` |
+| `selfhost/dynamic.py` | a module of dynamic code: what it leaves unannotated declared as `Any` (`semantic/dynamic.ml`) |
 
 **The same result.** `tests/syntax_passes_test.py` compares the tree after each pass, every place included, or the error and its
-place: 12,853 programs with `--stdlib --damaged 20000`, 1,284 errors, the same under CPython and compiled. Its own cases put 44 expressions with a
-suspension into 38 statements, since few programs have one, and go through what makes a decorator one that only wraps, or not (`tests/decorator_cases.py`).
+place: 13,247 programs with `--stdlib --damaged 20000`, 1,299 errors, the same under CPython and compiled. Its own cases put 44 expressions with a
+suspension into 38 statements, since few programs have one, and go through what makes a decorator one that only wraps, or not (`tests/decorator_cases.py`),
+and what the rewrite of dynamic code looks at (`tests/dynamic_cases.py`). That rewrite is run on every program, as if it said it is dynamic code.
+
+**Speed**, all the passes over those programs: 1.6 s in OCaml, 3.0 s compiled (release), 17 s under CPython.
 
 One thing waits for the parser: `Suspend` makes names a function does not use, and a string that is an annotation uses names. The OCaml parses each string; the port
 takes the names among its tokens, so a string that is no expression can cost a temporary its number. And `Ctxmgr` says "not ported" where
