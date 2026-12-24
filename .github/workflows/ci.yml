@@ -101,6 +101,7 @@ jobs:
           path: |
             _build/default/compiler/formal/main.exe
             _build/default/compiler/tests/cpp_tree/replay.exe
+            _build/default/compiler/tests/checker_parts/parts.exe
           if-no-files-found: error
           retention-days: 1
 

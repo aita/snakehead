@@ -425,6 +425,7 @@ int_big_conversions
 int_bits
 int_comparisons
 int_constants
+int_constants_long
 int_divide_big
 int_eager
 int_eager_jobs

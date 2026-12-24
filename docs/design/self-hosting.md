@@ -229,6 +229,23 @@ One thing waits for the parser: `Suspend` makes names a function does not use, a
 takes the names among its tokens, so a string that is no expression can cost a temporary its number. And `Ctxmgr` says "not ported" where
 a `@contextmanager` function's annotation is a string.
 
+## The checker's leaves
+
+The parts of the checker that depend on nothing else of it, before the checker itself.
+
+| Piece | What |
+|---|---|
+| `selfhost/folding.py` | constant int expressions (`types.ml`, "constants"), which the effects pass uses too |
+| `selfhost/ranges.py` | the bounds and operations of `ranges.ml` (sections 2.1, 2.3 and 2.7 of [integers.md](integers.md)) |
+| not yet | the facts and the walk of `ranges.ml`; `format_parse.ml`, `jobs_check.ml`, `type_args.ml`; the operations on types of `types.ml` |
+
+The size of the program's int, and whether it grows, is a value both are given (`folding.Ints`), not a constant.
+
+**The same result.** `tests/checker_parts_test.py` asks both sides 162,000 questions (every operation on the edges of a word and
+of the 128 tracked bits, and random ones) and what the constant expressions of 723 programs fold to, with ints of any size and with
+ints that wrap: the same answers. The questions found a fault of the OCaml: `1 << 4611686018427387903` stopped the compiler with an
+exception and `3 ** 4611686018427387903` never ended, as the test of the result's length overflowed.
+
 ## The gaps
 
 Found in the port ("met") or by small programs run for this note ("probed"). The counts are of the

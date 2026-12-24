@@ -1,0 +1,92 @@
+(* SPDX-License-Identifier: MIT *)
+(* What the parts of the checker that depend on nothing else of it give, for tests/checker_parts_test.py: the
+   port (selfhost/print_checker_parts.py) must write the same.
+
+       parts [--no-bigint] QUESTIONS OUTPUT      a line each: `fold OP A B`, `big OP A B`, `range OP LO HI LO HI N`
+       parts [--no-bigint] --hir LIST            lines of `JSON OUTPUT`: a program's constant expressions *)
+
+open Hir
+module A = Syntax.Ast
+module B = Syntax.Bigint
+module R = Semantic.Ranges
+module T = Semantic.Types
+
+let ops : (string * A.binop) list =
+  [ ("add", Add); ("sub", Sub); ("mult", Mult); ("matmult", MatMult); ("div", Div); ("mod", Mod); ("pow", Pow); ("lshift", LShift);
+    ("rshift", RShift); ("bitor", BitOr); ("bitxor", BitXor); ("bitand", BitAnd); ("floordiv", FloorDiv) ]
+
+let mk e = { e; ty = TInt; loc = A.no_loc }
+let lit b = match B.to_int64 b with Some n -> mk (Int n) | None -> mk (BigInt b)
+
+(* (a long one by its length and last digits: Python writes no int of more than 4,300) *)
+let big b = if B.bit_length b <= 2000 then B.to_string b else Printf.sprintf "%d bits, %s" (B.bit_length b) (B.to_string (B.logand b (B.pred (B.pow2 64))))
+let opt f = function None -> "-" | Some x -> f x
+
+let folded e = opt (fun (k : T.folded) -> Printf.sprintf "%Ld,%b,%b" k.w k.consistent (T.exact_fold k)) (T.folded e)
+
+let expression (e : expr) =
+  Printf.sprintf "%s %s %b %b %s" (opt Int64.to_string (T.const_value e)) (opt big (T.const_big e)) (T.int_folded e) (T.const_exact e) (folded e)
+
+let bound = function "-inf" -> R.NegInf | "inf" -> R.PosInf | s -> R.Fin (B.of_string s)
+let show (r : R.range) =
+  let held = match R.width r with R.H64 -> "word" | R.H128 -> "wide" | R.Tagged -> "tagged" in
+  let b = function R.NegInf -> "-inf" | R.PosInf -> "inf" | R.Fin x -> B.to_string x in
+  Printf.sprintf "[%s, %s] = [%s, %s] %s %b%s" (b r.lo) (b r.hi) (R.show_bound r.lo) (R.show_bound r.hi) held (R.in_small r)
+    (match r.why with None -> "" | Some w -> " " ^ w)
+
+let range op a b n =
+  match op with
+  | "neg" -> R.neg a
+  | "abs" -> R.abs_ a
+  | "min" -> R.min_ a b
+  | "max" -> R.max_ a b
+  | "hull" -> R.hull a b
+  | _ -> R.binop (List.assoc op ops) a b ~exponent:n
+
+let question line =
+  match String.split_on_char ' ' line with
+  | [ "fold"; op; a; b ] ->
+    let op = List.assoc op ops and a = Int64.of_string a and b = Int64.of_string b in
+    opt (fun (v, differs) -> Printf.sprintf "%Ld %b" v differs) (T.fold_int_wrapped A.no_loc op a b)
+  | [ "big"; op; a; b ] -> expression (mk (Arith (List.assoc op ops, lit (B.of_string a), lit (B.of_string b))))
+  | [ "nested"; op; a; b; op2; c ] ->
+    let inner = mk (Arith (List.assoc op ops, lit (B.of_string a), lit (B.of_string b))) in
+    let c = lit (B.of_string c) in
+    expression (mk (Arith (List.assoc op2 ops, inner, c))) ^ " | " ^ expression (mk (Arith (List.assoc op2 ops, c, mk (Neg inner))))
+  | [ "range"; op; alo; ahi; blo; bhi; n ] ->
+    let a = R.make ~why:"a" (bound alo) (bound ahi) and b = R.make ~why:"b" (bound blo) (bound bhi) in
+    show (range op a b (if n = "-" then None else Some (Int64.of_string n)))
+  | _ -> failwith line
+
+(* every constant operation of the program, by its place *)
+let constants (p : program) =
+  let out = ref [] in
+  let rec expr (e : expr) =
+    (match e.e with
+     | Arith _ | Neg _ | Const _ -> out := Printf.sprintf "%d %d %s\n" e.loc.line e.loc.col (expression e) :: !out
+     | _ -> ());
+    List.iter expr (children e) in
+  let rec block b = List.iter (fun (s : stmt) -> List.iter expr (stmt_exprs s); List.iter block (sub_blocks s)) b in
+  List.iter (fun (f : func) -> block f.body) (program_funcs p);
+  List.iter (fun (m : meth) -> block m.mbody) (program_meths p);
+  String.concat "" (List.sort compare !out)
+
+let read path = In_channel.with_open_bin path In_channel.input_all
+let write path s = Out_channel.with_open_bin path (fun oc -> output_string oc s)
+let lines s = List.filter (fun l -> l <> "") (String.split_on_char '\n' s)
+
+let () =
+  let args = List.tl (Array.to_list Sys.argv) in
+  let bigint, args = match args with "--no-bigint" :: rest -> (false, rest) | _ -> (true, args) in
+  match args with
+  | [ "--hir"; list ] ->
+    List.iter (fun job -> match String.split_on_char ' ' job with
+        | [ json; out ] ->
+          let _, p = Hirjson.Read.of_string (read json) in
+          Syntax.Int_mode.bigint := bigint;
+          write out (constants p)
+        | _ -> failwith job) (lines (read list))
+  | [ questions; out ] ->
+    Syntax.Int_mode.bigint := bigint;
+    write out (String.concat "" (List.map (fun l -> question l ^ "\n") (lines (read questions))))
+  | _ -> prerr_endline "usage: parts [--no-bigint] QUESTIONS OUTPUT | --hir LIST"; exit 2
