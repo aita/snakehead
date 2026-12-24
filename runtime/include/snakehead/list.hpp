@@ -88,7 +88,7 @@ struct ListObject : ContainerObject {
     // The trace in pieces (snakehead::gc::Type::trace_range): a long list is traced over several
     // slices of a time box. The block first, then the elements from `from` until max_marks
     // more marks were made, or eight times as many elements looked at (at least one a call). An operation that moves elements
-    // down or around without the barrier calls snakehead::gc::before_move(this) first (list<T>::moving).
+    // down or around without the barrier calls list<T>::moving_down or detail::rearranging first.
     std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const
     {
         const std::uint64_t start = t.marks();
@@ -194,6 +194,7 @@ inline constexpr bool key_kept = shadow::rooted<F> || std::is_empty_v<F> || std:
 template <class T>
 class list {
     using Slot = detail::ListSlot<T>;
+    using HeapItems = detail::HeapVec<typename Slot::type>;
 
 public:
     list() : o_(make<ListObject<T>>()) {}
@@ -431,10 +432,8 @@ public:
             empty = o_->items.empty();
             const std::int64_t i = position(given);
             if (i >= 0) [[likely]] {
-                moving();
                 T v = Slot::get(o_->items[static_cast<std::size_t>(i)]);
-                detail::dropping(v);
-                o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+                take_out(static_cast<std::size_t>(i));
                 return v;
             }
         }
@@ -449,9 +448,7 @@ public:
             const Locked hold(o_);
             const std::int64_t i = position(given);
             if (i >= 0) [[likely]] {
-                moving();
-                detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
-                o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+                take_out(static_cast<std::size_t>(i));
                 return;
             }
         }
@@ -464,9 +461,7 @@ public:
         const Locked hold(o_);
         if (static_cast<std::uint64_t>(i) >= o_->items.size())
             return;
-        moving();
-        detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
-        o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+        take_out(static_cast<std::size_t>(i));
     }
 
     // xs.insert(i, x): the index is clamped to the list, as CPython does
@@ -496,9 +491,7 @@ public:
             const Locked hold(o_);
             const std::int64_t i = find_held(value);
             if (i >= 0) [[likely]] {
-                moving();
-                detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
-                o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+                take_out(static_cast<std::size_t>(i));
                 return;
             }
         }
@@ -524,14 +517,18 @@ public:
 
     void clear() const
     {
-        const LockedWrite hold(o_);
+        const Locked hold(o_);
+        if (going(0, o_->items.size()) > at_once) [[unlikely]]
+            set_apart([&](HeapItems& gone) { gone.swap(o_->items); });
+        else
+            dropping_all(0, o_->items.size());
         o_->items.clear();
     }
     void reverse() const
     {
         const Locked hold(o_);
-        moving();
-        rearranged([](typename Slot::type* first, std::ptrdiff_t n) { std::reverse(first, first + n); });
+        detail::rearranging(o_);
+        o_->items.reverse();
     }
     list copy() const
     {
@@ -545,7 +542,7 @@ public:
     // ==): whether there was one. (py_remove, which compared the elements with no lock.)
     bool erase_same(std::int64_t i, const T& x) const
     {
-        const LockedWrite hold(o_);
+        const Locked hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         const auto same = [&](std::int64_t k) {
             return std::memcmp(static_cast<const void*>(&o_->items[static_cast<std::size_t>(k)]), static_cast<const void*>(&x), sizeof(x)) == 0;
@@ -555,8 +552,7 @@ public:
             }
         if (i >= n)
             return false;
-        moving();
-        o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+        take_out(static_cast<std::size_t>(i));
         return true;
     }
 
@@ -567,8 +563,8 @@ public:
     void sort(bool descending = false) const
     {
         // (a comparison of its elements runs no user code: under the lock)
-        const LockedWrite hold(o_);
-        moving();
+        const Locked hold(o_);
+        detail::rearranging(o_);
         rearranged([descending](typename Slot::type* first, std::ptrdiff_t n) {
             if (n < 2)
                 return;
@@ -609,8 +605,8 @@ public:
         const LockedRead hold(o_);
         const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
         out.o_->items.reserve(static_cast<std::size_t>(r.count));
-        for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step)
-            out.o_->items.push_back(o_->items[static_cast<std::size_t>(i)]);
+        for (std::int64_t k = 0; k < r.count; ++k)
+            out.o_->items.push_back(o_->items[static_cast<std::size_t>(r.start + k * r.step)]);
         return out;
     }
 
@@ -628,20 +624,26 @@ public:
     bool replace_slice(Bound start, Bound stop, Int step, const list& values, std::int64_t* given = nullptr,
                        std::int64_t* wanted = nullptr) const
     {
-        const LockedPairWrite hold(o_, values.o_);
+        const LockedPair hold(o_, values.o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         const SliceRange r = slice_range(start, stop, step, n);
-        shaded_items(values);   // its elements come into this list (with a step, all this needs)
-        // a copy first: the values may be this list
-        const std::vector<typename Slot::type> v(values.o_->items.begin(), values.o_->items.end());
-        const auto m = static_cast<std::int64_t>(v.size());
+        shaded_items(values);   // its elements come into this list
+        // (a copy first when the values are this list)
+        std::vector<typename Slot::type> copy;
+        if (values.o_ == o_)
+            copy.assign(o_->items.begin(), o_->items.end());
+        const typename Slot::type* const v = values.o_ == o_ ? copy.data() : values.o_->items.begin();
+        const auto m = static_cast<std::int64_t>(values.o_->items.size());
         if (r.step == 1) {
-            moving();   // the part after the slice shifts
-            const std::int64_t lo = r.start, hi = r.start + r.count;
-            std::vector<typename Slot::type> next(o_->items.begin(), o_->items.begin() + lo);
-            next.insert(next.end(), v.begin(), v.end());
-            next.insert(next.end(), o_->items.begin() + hi, o_->items.end());
-            o_->items.assign(next.begin(), next.end());
+            const auto lo = static_cast<std::size_t>(r.start), out = static_cast<std::size_t>(r.count), in = static_cast<std::size_t>(m);
+            dropping_all(lo, out);
+            if (in > out) {   // (first what may need a new block)
+                o_->items.insert(o_->items.begin() + lo + out, v + out, v + in);
+            } else if (in < out) {
+                moving_down(lo + in, out - in);
+                o_->items.erase(lo + in, out - in);
+            }
+            o_->items.overwrite(lo, v, std::min(in, out));
             return true;
         }
         if (m != r.count) [[unlikely]] {
@@ -651,9 +653,11 @@ public:
             }
             return false;
         }
-        for (std::int64_t k = 0, i = r.start; k < r.count; ++k, i += r.step) {
-            (void)stored(o_, Slot::get(v[static_cast<std::size_t>(k)]));
-            o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), v[static_cast<std::size_t>(k)]);
+        for (std::int64_t k = 0; k < r.count; ++k) {
+            const std::int64_t i = r.start + k * r.step;
+            detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
+            (void)stored(o_, Slot::get(v[k]));
+            o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), v[k]);
         }
         return true;
     }
@@ -667,14 +671,23 @@ public:
     }
     void erase_stepped(Bound start, Bound stop, Int step) const
     {
-        const LockedWrite hold(o_);
+        const Locked hold(o_);
         const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
         if (r.count == 0)
             return;
-        moving();
         // the positions from the lowest up
         const std::int64_t first = r.step > 0 ? r.start : r.start + r.step * (r.count - 1);
         const std::int64_t by = r.step > 0 ? r.step : -r.step;
+        const auto lo = static_cast<std::size_t>(first), out = static_cast<std::size_t>(r.count);
+        moving_down(lo, out);
+        if (by == 1) {
+            dropping_all(lo, out);
+            o_->items.erase(lo, out);
+            return;
+        }
+        if (going(lo, o_->items.size() - lo) != 0)
+            for (std::size_t j = 0; j < out; ++j)
+                detail::dropping(Slot::get(o_->items[lo + j * static_cast<std::size_t>(by)]));
         std::int64_t k = 0;
         o_->items.erase_if([&](const auto&) {
             const std::int64_t i = k++;
@@ -1120,17 +1133,85 @@ private:
         return Read::not_now;
     }
 #endif
-    // Before elements move down or around without the barrier: a long list may be partway
-    // traced (ListObject::trace_from), and an element moved from its part not traced yet into
-    // the part traced already would be missed, so the collector finishes its trace first.
-    // Removals (pop, clear, truncation) need no call under today's insertion barrier, with
-    // the roots traced again at the mark's end; a deletion barrier (decision 2 (a2))
-    // must revisit them.
-    void moving() const
+    // What changes the places of elements or takes some out, while a mark is under way: a long list may be
+    // partway traced (ListObject::trace_from), its elements up to some place and none after it.
+    // An element that moves down over that place would be missed, and in a shared list one that goes
+    // out, which another thread may hold, as well. Those are shaded here, and nothing else is looked
+    // at: a list of a million elements takes some 50 ms to trace. (A removal needs nothing under the
+    // insertion barrier of a thread's own heap, whose mark ends with the roots traced again; a deletion
+    // barrier there, decision 2 (a2), must revisit it.)
+    //
+    // Before the elements from first + by on go down by `by` places, or by up to as many.
+    SNAKEHEAD_INLINE void moving_down(std::size_t first, std::size_t by) const
     {
-        snakehead::gc::before_move(o_);
-        detail::shifting(o_);
+        if constexpr (refers) {
+            if (const std::size_t at = snakehead::gc::mark_goes_on_from(o_); at != snakehead::gc::trace_done) [[unlikely]]
+                shade_moving(at, first, by);
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+            if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
+                if (const std::size_t at = snakehead::gc::shared_mark_reached(o_); at != snakehead::gc::trace_done)
+                    shade_moving(at, first, by);
+#endif
+        }
     }
+    SNAKEHEAD_NOINLINE void shade_moving(std::size_t at, std::size_t first, std::size_t by) const
+    {
+        const std::size_t n = o_->items.size();
+        if (at <= first || at >= n)
+            return;
+        for (const std::size_t end = n - at > by ? at + by : n; at < end; ++at) {
+            (void)detail::only_shaded(Slot::get(o_->items[at]));
+            detail::dropping(Slot::get(o_->items[at]));
+        }
+    }
+    // The element at i goes out, those after it down over it.
+    SNAKEHEAD_INLINE void take_out(std::size_t i) const
+    {
+        detail::dropping(Slot::get(o_->items[i]));
+        moving_down(i, 1);
+        o_->items.erase(o_->items.begin() + static_cast<std::ptrdiff_t>(i));
+    }
+    // How many of the n elements from lo on, which are to go out, the shared mark under way has not shaded yet.
+    std::size_t going([[maybe_unused]] std::size_t lo, [[maybe_unused]] std::size_t n) const
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (refers)
+            if (snakehead::gc::shared_mark_under_way()) [[unlikely]] {
+                const std::size_t at = snakehead::gc::shared_mark_reached(o_);
+                return at >= lo + n ? 0 : at > lo ? lo + n - at : n;
+            }
+#endif
+        return 0;
+    }
+    // They go out: few are shaded, and many go into a list made for them, which the cycle traces in pieces.
+#if defined(SNAKEHEAD_GC_STRESS)
+    static constexpr std::size_t at_once = 2;
+#else
+    static constexpr std::size_t at_once = 1024;
+#endif
+    void dropping_all(std::size_t lo, std::size_t n) const
+    {
+        const std::size_t left = going(lo, n);
+        if (left == 0) [[likely]]
+            return;
+        const auto* const first = o_->items.begin() + (lo + n - left);
+        if (left > at_once)
+            set_apart([&](HeapItems& gone) { gone.assign(first, first + left); });
+        else
+            for (std::size_t k = 0; k < left; ++k)
+                detail::dropping(Slot::get(first[k]));
+    }
+    template <class F>
+    static void set_apart([[maybe_unused]] F&& fill)
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        const list gone;
+        fill(gone.o_->items);
+        snakehead::gc::publish_whole(gone.o_->items.block());
+        snakehead::gc::publish_whole(gone.o_);
+#endif
+    }
+    static constexpr bool refers = !std::is_arithmetic_v<T> && !std::is_enum_v<T> && !std::is_empty_v<T>;
     // Another list's elements coming into this one: each shaded while a mark is under way
     // (shading the other list alone misses them if it loses them before it is traced).
     static void shaded_items(const list& other)

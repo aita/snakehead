@@ -230,8 +230,8 @@ SNAKEHEAD_INLINE void changing(const void* p) noexcept
 }
 }  // namespace detail
 // The same, for an operation that changes the object in more than a value or two. One that adds
-// values, or replaces or removes one, takes Locked and calls dropping() (core.hpp) for what goes and
-// shifting() before elements move.
+// values, or replaces or removes some, takes Locked and calls dropping() (core.hpp) for what goes, and
+// has what moves over the place a trace has come to shaded (list<T>::moving_down, rearranging()).
 class LockedWrite : public Locked {
 public:
     template <class T>

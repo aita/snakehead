@@ -533,7 +533,7 @@ what other runtimes need epochs or hazard pointers for.
 3. A key that is compared is dereferenced, so the word is looked at once more between loading the key and
    following it. A key whose `__eq__` runs the program's code takes the path there is now.
 4. The mark of the shared heap: a value read without the lock may be overwritten just after. The change
-   shades what it overwrites (`dropping()`) already, so it is found; `shifting()` likewise.
+   shades what it overwrites (`dropping()`) already, so it is found; what moves elements likewise (section 11).
 
 **The memory order**, written out, as x86-64 hides a mistake in it and ARM does not:
 
@@ -606,3 +606,35 @@ runs in turn. The noise with 4 threads and writes is 10 to 20%.
 **Tested**: `tests/cases/threads_reads.py` and `threads_reads_dicts.py`: three threads read at random while one changes the
 containers in each way there is, with every program of the corpus that has threads under ThreadSanitizer and, with a collection at every
 safe point, AddressSanitizer. The first found that `sort(key=)` sorted a block a read could still see.
+
+## 11. A change of a long container while a cycle marks
+
+A shared list of a million elements, changed by one thread while another allocates: single changes took 45 to
+91 ms, and stops 16 to 27, as a stop waits for the thread in the middle of its change. The trace of the list by
+the collector is cut in pieces of 256 references, with the lock let go between them, and was not the cause. The
+changes were: each `del xs[i]` or `xs.pop(i)` shaded everything the list refers to, whole, and did so again
+each time, and an assignment to a slice copied the list three times.
+
+What a change owes the mark is less. The trace goes from the first element up, so at any time those before some place are
+shaded and those after it are not. (A tracer writes the place down as it lets the lock go; the changing thread, which
+holds the lock then, reads it: `shared_mark_reached()`.)
+
+- **Elements move down** (a removal, a shorter slice): the ones that pass over the place would be missed. They are as
+  many as the gap is wide, and are shaded.
+- **Elements move up** (an insertion): traced twice at worst.
+- **Elements go out**: shaded, as another thread may hold one, but only those the trace has not come to. More than 1024 of them
+  (`clear()`, a long slice) go into a list made for them, which is shared as it stands, with no look at what it
+  refers to, since all of that is shared already (`publish_whole()`); the tracers then have it in pieces. `clear()` hands its
+  block over.
+- **The order changes** (`reverse()`, `sort()`, a table made anew without its dead entries): the trace begins again. After four times in one
+  cycle it is finished by the changing thread instead, so that a program that does nothing else still has its cycles end.
+- **The rest** (`sort(key=)`, `xs *= n`, a dict's or a set's `clear()` and `update()`) shades all the object refers to before the first
+  change in a cycle, as every change did before.
+
+The heap of a thread by itself has the same rule for its own marking (docs/memory.md), without the elements that go
+out, which its barrier does not need.
+
+**Tested**: `test_gc_concurrent.cpp` tries 4000 random interleavings of these changes with the pieces of the trace, each
+checked against a full stop's mark, and finds each rule left out (mutants 55 and 56);
+`tests/cases/threads_long_list.py` does the same operations in a program, where leaving out the first rule or the fourth is
+found with a collection at every safe point, and leaving out the third is not.

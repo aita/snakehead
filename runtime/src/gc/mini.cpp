@@ -1532,6 +1532,8 @@ Status note_finalizable(Heap &, Object *o) noexcept
 }
 
 void finish_partial(Heap &) noexcept {}
+std::size_t partial_from(Heap &) noexcept { return trace_done; }
+void restart_partial(Heap &) noexcept {}
 void settle(const Object *) noexcept {}
 void log_slow(Heap &, const Object *) noexcept {}
 void fail_chunks(std::uint32_t) noexcept {}

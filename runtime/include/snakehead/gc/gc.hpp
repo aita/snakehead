@@ -587,6 +587,8 @@ Status note_shifted(Heap &h, void *cell, std::size_t offset) noexcept;
 Status note_rescan(Heap &h, Object *o) noexcept;
 Status note_finalizable(Heap &h, Object *o) noexcept;
 void finish_partial(Heap &h) noexcept;
+std::size_t partial_from(Heap &h) noexcept;
+void restart_partial(Heap &h) noexcept;
 void settle(const Object *o) noexcept;
 void log_slow(Heap &h, const Object *o) noexcept;
 /* Tests: the next n allocations of a chunk (of a log or a grey stack, of any
@@ -1032,8 +1034,8 @@ inline void before_move(const Object *o) noexcept;
 
 /* The same for p, an address inside an object of the current heap (the table that is a dict's
  * member): the rest of that object's trace, if it is partway traced. Of before_move()'s other two
- * cares, the shading while a shared cycle marks is before_shift()'s (snakehead::detail::shifting, called
- * beside this under the object's lock); and no object is promoted and not walked, as promote_graph()
+ * cares, what a shared cycle under way needs is asked of shared_mark_reached() and shared_mark_again()
+ * (shared.hpp), under the object's lock; and no object is promoted and not walked, as promote_graph()
  * walks what it promotes at once. (The store entry of shared.hpp, store_shared(), and its load_check()
  * promote one object and leave the walk for later; Snakehead's code uses neither, only
  * publish_at().) */
@@ -1046,6 +1048,28 @@ inline void before_move_inside(const void *p) noexcept
     if (o != nullptr && reinterpret_cast<std::uintptr_t>(p) - reinterpret_cast<std::uintptr_t>(o) < o->type->size) [[unlikely]]
         detail::finish_partial(*detail::current);
 #endif
+}
+/* The same two for less than the rest of the trace, which of a million elements takes longer than any
+ * change of them. mark_goes_on_from(p): the element the heap's own mark goes on from in the object p points
+ * into, or trace_done when it is not partway through that: whoever moves elements down over that place
+ * shades those few alone. mark_again(p): before the elements change places with none added or
+ * taken out: a trace partway starts anew. (After a few times in one mark it is finished
+ * instead, or a program that sorts one list over and over would have no mark end.) */
+inline std::size_t mark_goes_on_from(const void *p) noexcept
+{
+#if !defined(SNAKEHEAD_GC_MINI)
+    const Object *o = detail::current->state.partial;
+    if (o != nullptr && reinterpret_cast<std::uintptr_t>(p) - reinterpret_cast<std::uintptr_t>(o) < o->type->size) [[unlikely]]
+        return detail::partial_from(*detail::current);
+#else
+    (void)p;
+#endif
+    return trace_done;
+}
+inline void mark_again(const void *p) noexcept
+{
+    if (mark_goes_on_from(p) != trace_done) [[unlikely]]
+        detail::restart_partial(*detail::current);
 }
 inline void before_move(const Object *o) noexcept
 {

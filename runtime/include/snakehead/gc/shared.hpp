@@ -538,7 +538,8 @@ struct Region {
  * The trace of a shared object holds its lock byte (below), as an operation on it
  * does, so it sees no change half made. A byte that is held is not waited for: the
  * object is tried again. A long array (Type::trace_range) is traced in
- * pieces, the byte let go between them: a change in between shades the rest first. */
+ * pieces, the byte let go between them: a change in between that moves elements, or takes
+ * some out, asks how far the trace is (shared_mark_reached()). */
 void shared_mark_begin(Region *regions) noexcept;
 /* Up to `objects` objects traced, `marks` references marked. True when nothing is
  * left to trace for now. */
@@ -562,10 +563,18 @@ inline bool shared_mark_under_way() noexcept { return detail::shared_marking.loa
  * points into, whose lock byte the caller holds, is about to change otherwise than
  * by a store of one word. shade_overwritten(o): o was overwritten in a field. */
 void before_change(const void *p) noexcept;
-/* Of a change that only adds, or that replaces or removes values it shades itself
- * (shade_overwritten()): nothing, unless it moves an array's elements. Then this, called before
- * they move: an array whose trace is partway is traced to its end first. */
-void before_shift(const void *p) noexcept;
+/* A change that only adds, or that replaces or removes values it shades itself (shade_overwritten()), needs
+ * nothing of this unless it moves an array's elements, and then less than all of it (as for the heap's own
+ * mark: mark_goes_on_from(), mark_again()). shared_mark_reached(p): how far the cycle's trace of the object is, whose lock is held: the
+ * elements before that place were shaded (0: none yet, trace_done: all). Elements that move down over it, and
+ * the ones after it that go out, are the caller's to shade. shared_mark_again(p): before the
+ * elements change places, with none added or taken out. */
+std::size_t shared_mark_reached(const void *p) noexcept;
+void shared_mark_again(const void *p) noexcept;
+/* o, an object of the current heap that no other thread has and that refers to nothing but shared objects,
+ * is shared from here on, with no look at what it refers to: many values taken out of a shared
+ * object go into one that is made for them, which the cycle under way then traces in pieces. */
+void publish_whole(const Object *o) noexcept;
 void shade_overwritten(const Object *o, void *data = nullptr) noexcept;  /* (a Tracer::VisitFn) */
 
 /* Whether a shared cycle is due: as much was promoted since the last one as was

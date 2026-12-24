@@ -1106,7 +1106,7 @@ void loop_stop()
 
 #if !defined(SNAKEHEAD_THREADS_RACY)
 static_assert(lock_free == snakehead::gc::lock_free && lock_held == snakehead::gc::lock_held && lock_waited == snakehead::gc::lock_waited);
-// (each traces the whole container p points into, where the mark has not: a long one is a pause)
+// (each may trace the whole container p points into, where the mark has not: a long one is a pause)
 constexpr std::int64_t least_pause_ns = 10'000;
 void timed_change(const void* p) noexcept
 {
@@ -1117,10 +1117,10 @@ void timed_change(const void* p) noexcept
     snakehead::gc::before_change(p);
     pause.end_of(least_pause_ns);
 }
-void timed_shift(const void* p) noexcept
+void timed_again(const void* p) noexcept
 {
     PauseTimer pause;
-    snakehead::gc::before_shift(p);
+    snakehead::gc::shared_mark_again(p);
     pause.end_of(least_pause_ns);
 }
 // An operation's lock that another thread holds: its operation is short (no user code, no wait, no

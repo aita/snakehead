@@ -45,7 +45,7 @@ struct Bits {
      * the cycle under way, by its trace or before its first change; written
      * under the object's lock byte */
     std::atomic<std::uint64_t> traced[bitmap_words];
-    /* and an array's trace is partway: before its elements move, traced whole (before_shift()) */
+    /* and an array's trace is partway: before its elements move, asked how far (shared_mark_reached()) */
     std::atomic<std::uint64_t> begun[bitmap_words];
     /* a promoted object's header is after a vtable pointer (PageHeader::shifted
      * is its owner's alone to read) */
@@ -179,10 +179,15 @@ enum class SharedPhase : std::uint8_t { idle, marking, sweeping };
 /* An array partway traced by the concurrent marking, and the element it goes on from: a
  * list's node. */
 struct Partway {
-    Partway *next;
+    Partway *next;      /* in the pool, or in a tracer's own list */
+    Partway *chained;   /* in Shared::begun, until the mark ends */
     Object *object;
-    std::size_t from;
+    std::size_t from;           /* (under the object's lock, as the next) */
+    std::uint32_t anew;         /* how many times it was started anew */
 };
+/* How many times in one mark the trace of an array may start anew (mark_again()). */
+inline constexpr std::uint32_t anew_most = 4;
+inline constexpr std::size_t begun_chains = 1024;
 
 struct Shared {
     std::mutex lock;
@@ -206,6 +211,8 @@ struct Shared {
      * pool, under this lock, with the arrays partway traced and where each goes on */
     std::atomic<LockWord> pool{lock_free};
     Partway *partway = nullptr;
+    /* every array partway traced in this mark, by its address: where a change finds how far its trace is */
+    std::atomic<Partway *> begun[begun_chains] = {};
     std::uint32_t tracers = 0;
     std::uint64_t sweep_number = 0;
     std::size_t sweep_next = 0;     /* over pages, then block_pages, then runs */
@@ -1288,6 +1295,19 @@ Access promote_from(const Object *value, bool bound) noexcept
 
 }  // namespace
 
+void publish_whole(const Object *o) noexcept
+{
+    const std::uint16_t e = detail::entry_of(o);
+    if (!heap_entry(e) || promoted(o))
+        return;
+    Heap &h = *detail::current;
+    std::vector<Object *> &list = records(h).to_enter;
+    const WalkContext context{&list, h.state.id};
+    promote(o, e, &Counters::promoted_at_store, &context);
+    list.clear();  /* (nothing to walk) */
+    set_scanned(o);
+}
+
 Access promote_graph(const Object *value) noexcept
 {
     /* (W1's half for the stored value: one shared already; promotion shades the rest) */
@@ -2061,8 +2081,15 @@ void end_boundary(Shared &s, bool lazy) noexcept
                 w.acked_cycle.store(cycle, std::memory_order_release);
         }
     });
-    if (acked)
-        finish_shared_mark(s, lazy);
+    if (!acked)
+        return;
+    for (std::atomic<Partway *> &chain : s.begun)
+        for (Partway *p = chain.exchange(nullptr, std::memory_order_acquire); p != nullptr;) {
+            Partway *const next = p->chained;
+            std::free(p);
+            p = next;
+        }
+    finish_shared_mark(s, lazy);
 }
 
 }  // namespace

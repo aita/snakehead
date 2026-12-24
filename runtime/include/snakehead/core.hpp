@@ -1072,19 +1072,15 @@ SNAKEHEAD_INLINE void dropping([[maybe_unused]] const T& v) noexcept
 #endif
 }
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
-void timed_shift(const void* p) noexcept;   // (threads.cpp: gc::before_shift, a pause where it is long)
+void timed_again(const void* p) noexcept;   // (threads.cpp: gc::shared_mark_again, a pause where it is long)
 #endif
-// The elements of the array p points into are about to move (its lock held, if it is shared).
-SNAKEHEAD_INLINE void shifting([[maybe_unused]] const void* p) noexcept
+// The elements of the array p points into are about to change places, none added or taken out.
+SNAKEHEAD_INLINE void rearranging(const void* p) noexcept
 {
+    snakehead::gc::mark_again(p);
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
-        timed_shift(p);
-#endif
-#if defined(SNAKEHEAD_THREADS)
-    // (the region's own mark may be partway through it as well)
-    if (snakehead::gc::detail::current->state.partial != nullptr) [[unlikely]]
-        snakehead::gc::detail::finish_partial(*snakehead::gc::detail::current);
+        timed_again(p);
 #endif
 }
 }  // namespace detail
@@ -1456,14 +1452,30 @@ public:
     T* erase(T* pos)
     {
         const auto at = static_cast<std::size_t>(pos - data_);
-        if constexpr (by_bytes)
-            move_items(data_ + at, data_ + at + 1, size_ - at - 1);
-        else
-            for (std::size_t k = at; k + 1 < size_; k++)
-                write_item(data_ + k, data_[k + 1]);
-        write_size(size_ - 1);
+        erase(at, 1);
         return data_ + at;
     }
+    void erase(std::size_t at, std::size_t n)
+    {
+        shift_down(data_ + at, data_ + at + n, size_ - at - n);
+        write_size(size_ - n);
+    }
+    // [first, first + n), of another HeapVec, over the elements from `at`
+    void overwrite(std::size_t at, const T* first, std::size_t n)
+    {
+        publish(first, first + n);
+        shift_down(data_ + at, first, n);
+    }
+    // whole elements, so that a read without the lock may look on
+    void reverse()
+    {
+        for (std::size_t a = 0, b = size_; a + 1 < b; ++a) {
+            const T other = data_[--b];
+            write_item(data_ + b, data_[a]);
+            write_item(data_ + a, other);
+        }
+    }
+    const Object* block() const { return buffer_; }
     template <class Pred>
     void erase_if(Pred dead)
     {
@@ -1599,6 +1611,16 @@ private:
 #endif
         if (n != 0)
             std::memmove(static_cast<void*>(to), static_cast<const void*>(from), n * sizeof(T));
+    }
+
+    // n elements from `from` on, to `to`, which is no place after `from` in this block
+    void shift_down(T* to, const T* from, std::size_t n)
+    {
+        if constexpr (by_bytes)
+            move_items(to, from, n);
+        else
+            for (std::size_t k = 0; k < n; ++k)
+                write_item(to + k, from[k]);
     }
 
     // T7's store entry (stored()): when the holder is shared, the elements [first, last) about

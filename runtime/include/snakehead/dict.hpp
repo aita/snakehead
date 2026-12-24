@@ -58,15 +58,16 @@ struct NoValue {
 // many as max_marks. The program runs between two pieces, and changes the table. The rule for each
 // operation of a table:
 // - one that moves an entry without the write barrier (drops the dead ones, closes a gap, sorts, makes
-//   the table anew, takes another's storage) calls snakehead::gc::before_move_inside(this) before it
-//   writes anything: the rest of the table is traced then, as it stands. An entry moved from the part
-//   not traced yet to the part that is would be freed while the table holds it;
+//   the table anew) calls rearranging(this) before it writes anything: a trace partway through the table
+//   starts anew. An entry moved from the part not traced yet to the part that is would be freed while
+//   the table holds it. One that takes another's storage calls snakehead::gc::before_move_inside(this):
+//   the rest of the table is traced then, as it stands;
 //   A table that takes another's storage also shades that block and what its entries refer to, unless
 //   they were all built under the barrier in the same operation: this one may be traced already;
 // - one that adds an entry or replaces a key or a value, anywhere, stores it through the barrier
 //   (shaded, stored), and one that marks an entry dead or drops the last ones does nothing more.
-// In a program with threads the trace of a shared table holds its lock, which the other threads wait
-// for, and an operation that moves entries of one calls shifting(this) as well.
+// In a program with threads the trace of a shared table holds its lock, piece by piece, which the other
+// threads wait for.
 // `from` counts places of the array that is traced, never live entries, and may be past the end of an
 // array that became shorter. A table with no trace_from is traced whole, in one piece that no step
 // can cut: 10 to 20 ns an entry.
@@ -434,8 +435,7 @@ private:
             size *= 2;
         if (filled == static_cast<std::int64_t>(entries.size()) && used == filled && index.size() >= static_cast<std::size_t>(size))
             return;   // (nothing dead: no entry moves)
-        shifting(this);
-        snakehead::gc::before_move_inside(this);
+        rearranging(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         front = 0;
         index.assign(static_cast<std::size_t>(first || size == 8 ? size : size * 2), -1);
@@ -934,12 +934,11 @@ private:
 
     void compact()
     {
-        shifting(this);
         std::vector<std::int64_t> moved(entries.size(), 0);
         std::int64_t kept = 0;
         for (std::size_t i = 0; i < entries.size(); ++i)
             moved[i] = entries[i].live ? kept++ : -1;
-        snakehead::gc::before_move_inside(this);
+        rearranging(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         for (Slot& s : slots)
             if (s.at >= 0)
@@ -1309,8 +1308,7 @@ private:
     // program runs until the last of them has moved.
     void resize(std::int64_t need)
     {
-        shifting(this);
-        snakehead::gc::before_move_inside(this);   // (a trace of this table in pieces, ended first)
+        rearranging(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         std::size_t size = 8;
         while (size < static_cast<std::size_t>(need))
