@@ -740,7 +740,6 @@ let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (bod
           | C.ForEach (t, v, r, a) -> C.ForEach (t, v, r, loop ~names:(if slotted v then [ v ] else []) a)
           | C.Block a -> C.Block (sub a)
           | C.TryGuard _ | C.WithGuard _ | C.Switch _ | C.Case _ -> raise Framed
-          | C.Test (C.TSafepoint _) when !Syntax.Threads.on -> raise Framed
           | st -> st) } in
   match block ~names:params [] body with
   | body -> Some body
@@ -1018,7 +1017,8 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
             go (sub_stmts x)) xs in
         if clears then go body;
         acc in
-      let plain = clears && always = [] && Hashtbl.length kept_whole = 0 && Hashtbl.length stacks = 0 in
+      (* (not with threads: a loop's interrupt check stops there too, and Keep joins what a safe point parts) *)
+      let plain = not !Syntax.Threads.on && clears && always = [] && Hashtbl.length kept_whole = 0 && Hashtbl.length stacks = 0 in
       match (if plain then without_frame ~slotted ~pointer ~in_place ~params:(List.map fst params) body
                  ~kept:(fun v -> v = "this" || is_held v || Hashtbl.mem referred v) else None) with
       | Some body -> body

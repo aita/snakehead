@@ -374,27 +374,6 @@ SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
 #endif
 }
 
-// A field's value that the compiler keeps from one use to the next (its pass Keep); and safe_point_big() of one that was
-// just stored, with the others that are kept: after a safe point each is read again from its field, given after it.
-#if defined(SNAKEHEAD_THREADS)
-SNAKEHEAD_INLINE void read_kept() noexcept {}
-template <class T, class F, class... More>
-SNAKEHEAD_INLINE void read_kept(T& kept, const F& field, More&&... more)
-{
-    kept = snakehead::load(field);
-    read_kept(std::forward<More>(more)...);
-}
-template <class F, class... More>
-SNAKEHEAD_INLINE void safe_point_kept(Int& made, const F& field, More&&... more)
-{
-#if !defined(SNAKEHEAD_GC_STRESS)
-    if (made.is_small()) [[likely]]
-        return;
-#endif
-    safe_point_big(made);
-    read_kept(made, field, std::forward<More>(more)...);
-}
-#endif
 // The two in a function that has no frame, as no collection runs under it but at its own safe points
 // (compiler/lib/lower/shadow.ml, without_frame): `live` are the references it holds here and uses
 // later. Only a step puts them into a frame, so that the way past the test stores none.
@@ -431,6 +410,28 @@ SNAKEHEAD_INLINE void safe_point_big_with([[maybe_unused]] const Int& made, cons
         safe_point_with(live...);
 #endif
 }
+
+// A field's value that the compiler keeps from one use to the next (its pass Keep); and safe_point_big() of one that was
+// just stored, with the others that are kept: after a safe point each is read again from its field, given after it.
+#if defined(SNAKEHEAD_THREADS)
+SNAKEHEAD_INLINE void read_kept() noexcept {}
+template <class T, class F, class... More>
+SNAKEHEAD_INLINE void read_kept(T& kept, const F& field, More&&... more)
+{
+    kept = snakehead::load(field);
+    read_kept(std::forward<More>(more)...);
+}
+template <class F, class... More>
+SNAKEHEAD_INLINE void safe_point_kept(Int& made, const F& field, More&&... more)
+{
+#if !defined(SNAKEHEAD_GC_STRESS)
+    if (made.is_small()) [[likely]]
+        return;
+#endif
+    safe_point_big(made);
+    read_kept(made, field, std::forward<More>(more)...);
+}
+#endif
 
 // x += n (Sub: x -= n), then x compared with m, for a field counted down and tested at once (the compiler
 // joins `b.life -= 1` and the `if b.life <= 0` after it): as two statements the test asks again

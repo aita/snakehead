@@ -554,7 +554,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   runtime's functions that run no code of the program's are listed), and has no try, with or object in its frame,
   gives each safe point the references it holds there and uses later: `safe_point_with(xs, ys)`. Only a step puts
   them into a frame (`shadow::step_with`), so a loop stores nothing on its way round and its locals stay in
-  registers. A program with threads has none in a loop, whose interrupt check may stop there too. Instructions,
+  registers. Not in a program with threads, where a loop's interrupt check may stop too. Instructions,
   release profile: fannkuch -13.6%, `bench/host_frames` pool -3.0%, tiles -1.9%, entities -1.2%, others 0.
 - **The frame is pushed where a collection may first run**: before the first statement of the
   body that makes a call which may reach a safe point. The parameters and the locals declared by
