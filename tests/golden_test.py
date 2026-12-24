@@ -73,7 +73,8 @@ def golden_path(golden_dir: Path, program: str, name: str) -> Path:
     stdlib/, since each program reaches other parts of it."""
     stem = name.split(".")[0]
     top = stem.split(".")[0]   # (json.decoder: of the package json)
-    if stem != program and ((ROOT / "stdlib" / (stem + ".py")).exists() or (ROOT / "stdlib" / top).is_dir()):
+    # (struct is struct_ in C++, whose keyword it is)
+    if stem != program and ((ROOT / "stdlib" / (stem.removesuffix("_") + ".py")).exists() or (ROOT / "stdlib" / top).is_dir()):
         return golden_dir / "stdlib" / program / name
     return golden_dir / name
 
