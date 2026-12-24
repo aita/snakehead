@@ -52,6 +52,7 @@ class Suite:
 
 
 # reasons several tests share
+SLOW = "too slow on the VM"
 BYTES = "a bytes cannot be an Any yet"
 COLLECTIONS = "gives dynamic code an object of collections' generic classes, or a namedtuple (no Any holds one yet)"
 RE = "needs re"
@@ -257,7 +258,7 @@ SUITES: dict[str, Suite] = {
     }),
     "fnmatch": Suite(["test_fnmatch.py"], changes=[(r"(?m)^(IGNORECASE|NORMSEP) = .*$", r"\1 = False"),
                                                     (r"\bfn=fnmatch\b", "fn=None"), (r"(?m)^        if should_match:$", "        fn = fn or fnmatch\n        if should_match:")], not_run={
-        "*.test_mix_bytes_str": BYTES, "FnmatchTestCase.test_bytes": BYTES,
+        "FnmatchTestCase.test_bytes": BYTES,
         "FilterTestCase.test_filter": BYTES, "FilterFalseTestCase.test_filterfalse": BYTES,
         "FnmatchTestCase.test_warnings": "needs warnings", "TranslateTestCase.test_translate": RE,
         "TranslateTestCase.test_star_indices_locations": "imports a private name",
@@ -292,7 +293,7 @@ SUITES: dict[str, Suite] = {
         "TestCopy.test_deepcopy_bound_method": "copies a bound method with its object",
         "TestCopy.test_exceptions": "a module as a value", "MiscTestCase.test__all__": "a module as a value",
         "TestCopy.test_copy_atomic": "needs abc.ABCMeta", "TestCopy.test_deepcopy_atomic": "copies a complex",
-        "TestCopy.test_copy_bytearray": BYTES, "TestCopy.test_deepcopy_issubclass": "a metaclass",
+        "TestCopy.test_deepcopy_issubclass": "a metaclass",
         "TestReplace.test_replace_method": "defines __new__",
         "TestReplace.test_namedtuple": COLLECTIONS, "TestReplace.test_dataclass": "imports inside the test",
     }),
@@ -364,12 +365,10 @@ SUITES: dict[str, Suite] = {
         "TestMain.*": "needs os and the command line",
         **dict.fromkeys(["LegacyBase64TestCase.test_encode", "LegacyBase64TestCase.test_decode"], "needs io (files)"),
         **{f"BaseXYTestCase.test_{name}": BYTES for name in (
-            "b64decode", "b64decode_altchars", "b64decode_invalid_chars", "b32decode", "b32decode_casefold",
-            "b32decode_map01", "b32decode_error", "b32hexencode", "b32hexdecode", "b32hexdecode_error")},
+            "b64decode_altchars", "b64decode_invalid_chars", "b32decode_casefold", "b32decode_map01", "b32decode_error",
+            "b32hexdecode_error")},
         **{f"BaseXYTestCase.test_{name}": "passes a str where the module takes bytes only" for name in (
             "b64decode_padding_error", "b16decode")},
-        **{f"BaseXYTestCase.test_{name}": "bytes() of a list[Any]" for name in (
-            "b85encode", "b85decode", "b85decode_errors")},
         **{f"BaseXYTestCase.test_{name}": "a85 and z85 are not in the module" for name in (
             "a85encode", "a85decode", "a85_padding", "a85decode_errors", "z85encode", "z85decode",
             "z85decode_errors", "decode_nonascii_str")},
@@ -402,7 +401,7 @@ SUITES: dict[str, Suite] = {
         ), "a form of the test's own code Snakehead does not take"),
         **dict.fromkeys((
             "MersenneTwister_TestBasicOps.test_getrandbits_2G_bits",
-        ), 'too slow on the VM'),
+        ), SLOW),
         **dict.fromkeys((
             "MersenneTwister_TestBasicOps.test_randbelow_without_getrandbits", "TestDistributions.test_von_mises_range",
             "TestDistributions.test_gammavariate_alpha_between_zero_and_one", "TestModule.testMagicConstants",
@@ -428,7 +427,6 @@ SUITES: dict[str, Suite] = {
         "MersenneTwister_TestBasicOps.test_setstate_first_arg": "tests setstate()",
         **dict.fromkeys(("MersenneTwister_TestBasicOps.test_getrandbits", "MersenneTwister_TestBasicOps.test_randbytes"),
                         "calls the mixin's method through super(), which the cut writes into the class"),
-        "MersenneTwister_TestBasicOps.test_randbytes_getrandbits": "int.to_bytes() in dynamic code",
     }),
     "datetime": Suite(["datetimetester.py"], changes=[
         (r"(?m)^(import (contextlib|copy|decimal|io|os|pickle|random|re|struct|textwrap|warnings|datetime as datetime_module|time as _time)"
@@ -582,14 +580,12 @@ SUITES: dict[str, Suite] = {
             "TestDecode.test_invalid_input_type": "loads() takes a str: the TypeError is Snakehead's (expected str, got int)",
             "TestDecode.test_limit_int": "sets sys.set_int_max_str_digits()",
             "TestDefault.test_bad_default": COLLECTIONS, "TestDefault.test_ordereddict": COLLECTIONS,
-            "TestDump.test_dump_skipkeys": BYTES, "TestDump.test_dump_skipkeys_indent_empty": BYTES, "TestDump.test_skipkeys_indent": BYTES,
             "TestDump.test_encode_evil_dict": "derives a class from dict",
             "TestEncodeBasestringAscii.test_ordered_dict": COLLECTIONS,
             "TestEnum.*": "Enums of floats, and members whose values are computed",
             "TestFail.test_not_serializable": "takes a module as a value",
             "TestRecursion.test_endless_recursion": "encodes a complex",
-            "TestSeparators.test_illegal_separators": BYTES,
-            "TestUnicode.test_bytes_encode": BYTES, "TestUnicode.test_bytes_decode": BYTES,
+            "TestUnicode.test_bytes_decode": BYTES,
             "TestUnicode.test_object_pairs_hook_with_unicode": COLLECTIONS,
         }),
 }
@@ -826,7 +822,8 @@ def main() -> int:
             path = lib_file(args.lib, name)
             source = test_source(args.lib, suite, name)
             tree = ast.parse(source)
-            cases = [c for c in cases_of(tree) if args.k in c.name]
+            # (what is too slow is not tried either: the others not run are, as one that passes now is told)
+            cases = [c for c in cases_of(tree) if args.k in c.name and suite.not_run.get(c.name) != SLOW]
             for c in cases:
                 d = WORK / module / path.stem / c.name
                 d.mkdir(parents=True, exist_ok=True)
