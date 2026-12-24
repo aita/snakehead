@@ -24,7 +24,7 @@ SNK_SMALL void Node::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "threads_pop_none.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->v, snakehead::stored<snakehead::Int>(this, v));
+    snakehead::store(this, this->v, snakehead::stored<snakehead::Int>(this, v));
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const

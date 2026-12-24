@@ -5168,7 +5168,11 @@ void trace_functions(Tracer& t, void*) noexcept
     for (FuncSlot* s = function_slots.load(std::memory_order_acquire); s != nullptr; s = s->next)
         t.edge(*reinterpret_cast<FuncObj* const*>(&s->value));
 }
+#if defined(SNAKEHEAD_THREADS)
+[[maybe_unused]] const bool functions_rooted = (snakehead::add_module_roots(&trace_functions, nullptr), true);
+#else
 [[maybe_unused]] const bool functions_rooted = (snakehead::add_root_tracer(&trace_functions, nullptr), true);
+#endif
 }  // namespace
 
 // (no collection happens in it: `made` needs no root until the slot is listed)

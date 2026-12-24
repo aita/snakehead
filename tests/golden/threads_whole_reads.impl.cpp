@@ -74,6 +74,7 @@ void change(::snk::threading::Event* done)
             // L21: TABLE.update({i: 1 for i in range(k % 5 * 64, k % 5 * 64 + 64)})
             snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_21_21;
             snakehead::shadow::root<5>(snk_roots_, snk_h_comp_21_21);
+            const bool snk_h_comp_21_21_own_1 = snk_h_comp_21_21.unshared();
             for (std::int64_t snk_h_v_i_21_21 = snakehead::mod64(k,
                                                                  5) * 64; snk_h_v_i_21_21 < snakehead::mod64(k, 5) * 64 + 64; ) {
                 snakehead::shadow::safe_point();
@@ -83,7 +84,8 @@ void change(::snk::threading::Event* done)
                                                                                       1);
                 for (; snk_h_v_i_21_21 < snk_h_v_i_21_21_end_1; snk_h_v_i_21_21++) {
                     snakehead::shadow::safe_point();
-                    snk_h_comp_21_21.set(snk_h_v_i_21_21, 1);
+                    snk_h_comp_21_21.set(snk_h_v_i_21_21, 1,
+                                         snakehead::Asked{snk_h_comp_21_21_own_1});
                 }
             }
             snakehead::load_global(::snk::threads_whole_reads::TABLE).update(snk_h_comp_21_21);
@@ -286,7 +288,8 @@ void look(::snk::threading::Event* done, snakehead::list<snakehead::str> torn)
         snakehead::shadow::unroot<13>(snk_roots_);
         snakehead::shadow::unroot<14>(snk_roots_);
         snakehead::shadow::unroot<15>(snk_roots_);
-        for (auto snk_held_5 : sizes) {
+        const bool sizes_own_1 = sizes.unshared();
+        for (auto snk_held_5 : sizes.each_asked(sizes_own_1)) {
             snakehead::shadow::root<27>(snk_roots_, snk_held_5);
             snakehead::shadow::safe_point();
             auto& [name, n] = snk_held_5;

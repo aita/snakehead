@@ -115,8 +115,28 @@ inline void drop_held_locks() noexcept
     while (held_locks != nullptr)
         lock_drop(*held_locks);
 }
+// The lock of the object p points into, or null: no other thread can be at it.
+template <class T>
+SNAKEHEAD_INLINE std::atomic<LockWord>* lock_of(const T* p) noexcept
+{
+    if constexpr (std::is_base_of_v<snakehead::gc::Object, T>) {
+        if (!snakehead::gc::shared_at(p)) [[likely]]
+            return nullptr;
+    } else if (one_thread_yet()) {
+        return nullptr;
+    }
+    return snakehead::gc::lock_byte(p);
+}
 // Whether another thread may reach the object p points into.
-SNAKEHEAD_INLINE bool shared_now(const void* p) noexcept { return snakehead::gc::shared_at(p); }
+// (T: a heap class, whose header answers, or whatever lies inside an object)
+template <class T>
+SNAKEHEAD_INLINE bool shared_now(const T* p) noexcept
+{
+    if constexpr (!std::is_base_of_v<snakehead::gc::Object, T>)
+        if (one_thread_yet())
+            return false;
+    return snakehead::gc::shared_at(p);
+}
 // The lock of a module variable of several words, which is in no heap: one of a few, by address.
 std::atomic<LockWord>& global_lock(const void* p) noexcept;
 }  // namespace detail
@@ -124,7 +144,8 @@ std::atomic<LockWord>& global_lock(const void* p) noexcept;
 // The lock of the object p points into (its start, or a member's address), while it lives.
 class Locked {
 public:
-    SNAKEHEAD_INLINE explicit Locked(const void* p, Asked asked = {}) noexcept : held_{asked.unshared ? nullptr : snakehead::gc::lock_byte(p), nullptr}
+    template <class T>
+    SNAKEHEAD_INLINE explicit Locked(const T* p, Asked asked = {}) noexcept : held_{asked.unshared ? nullptr : detail::lock_of(p), nullptr}
     {
         if (held_.b != nullptr) [[unlikely]]
             detail::lock_take(held_);
@@ -146,7 +167,8 @@ private:
 // The same, for an operation that only reads.
 class LockedRead {
 public:
-    SNAKEHEAD_INLINE explicit LockedRead(const void* p, Asked asked = {}) noexcept : held_{asked.unshared ? nullptr : snakehead::gc::lock_byte(p), nullptr}
+    template <class T>
+    SNAKEHEAD_INLINE explicit LockedRead(const T* p, Asked asked = {}) noexcept : held_{asked.unshared ? nullptr : detail::lock_of(p), nullptr}
     {
         if (held_.b != nullptr) [[unlikely]]
             detail::lock_take(held_);
@@ -166,8 +188,9 @@ private:
 // The locks of two objects, in address order; one when they are the same object.
 class LockedPair {
 public:
-    SNAKEHEAD_INLINE LockedPair(const void* a, const void* b) noexcept
-        : a_{snakehead::gc::lock_byte(a), nullptr}, b_{snakehead::gc::lock_byte(b), nullptr}
+    template <class A, class B>
+    SNAKEHEAD_INLINE LockedPair(const A* a, const B* b) noexcept
+        : a_{detail::lock_of(a), nullptr}, b_{detail::lock_of(b), nullptr}
     {
         if (a_.b == b_.b)
             b_.b = nullptr;
@@ -207,18 +230,20 @@ SNAKEHEAD_INLINE void changing(const void* p) noexcept
 // shifting() before elements move.
 class LockedWrite : public Locked {
 public:
-    SNAKEHEAD_INLINE explicit LockedWrite(const void* p) noexcept : Locked(p)
+    template <class T>
+    SNAKEHEAD_INLINE explicit LockedWrite(const T* p) noexcept : Locked(p)
     {
-        if (taken()) [[unlikely]]
+        if (snakehead::gc::shared_at(p)) [[unlikely]]   // (locked or not: a mark may be under way)
             detail::changing(p);
     }
 };
 // a is changed, b only read.
 class LockedPairWrite : public LockedPair {
 public:
-    SNAKEHEAD_INLINE LockedPairWrite(const void* a, const void* b) noexcept : LockedPair(a, b)
+    template <class A, class B>
+    SNAKEHEAD_INLINE LockedPairWrite(const A* a, const B* b) noexcept : LockedPair(a, b)
     {
-        if (snakehead::gc::lock_byte(a) != nullptr) [[unlikely]]
+        if (snakehead::gc::shared_at(a)) [[unlikely]]
             detail::changing(a);
     }
 };

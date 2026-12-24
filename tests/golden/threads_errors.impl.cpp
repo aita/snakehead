@@ -47,8 +47,8 @@ SNK_SMALL void Worker::init_(snakehead::Int n)
     snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
-    snakehead::store(result, 0);
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, result, 0);
 }
 
 // L54: def run(self) -> None:
@@ -83,7 +83,7 @@ void Worker::run()
             snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(55);
-            snakehead::store(result,
+            snakehead::store(this, result,
                              snakehead::stored<snakehead::Int>(this, snakehead::load(result) + i_big_1));
         }
         snakehead::shadow::safe_point();
@@ -93,9 +93,9 @@ void Worker::run()
             SNK_SAFEPOINT(55);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
-                snakehead::shadow::safe_point();
-                snakehead::store(result,
+                snakehead::store(this, result,
                                  snakehead::stored<snakehead::Int>(this, snakehead::load(result) + i));
+                snakehead::shadow::safe_point_big(snakehead::load(result));
             }
         }
     }

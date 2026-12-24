@@ -180,7 +180,7 @@ let reach_of (g : C.expr) =
 let roomless (g : C.expr) =
   match g with
   | C.Lined (k, _) -> k = C.mark_pure
-  | C.Id f -> Hashtbl.mem no_room f || Hashtbl.mem no_room (bare f) || starts "static_cast<" f
+  | C.Id f -> Hashtbl.mem no_room f || Hashtbl.mem no_room (bare f) || starts "static_cast<" f || is_access f
   | C.Dot (_, m) -> List.mem m no_room_methods
   | _ -> false
 
@@ -220,7 +220,7 @@ let rec allocates_any (e : C.expr) =
   | C.Call (C.Id f, xs) when is_root_fn f -> !in_roots && List.exists go xs
   | C.Lined (k, _) when k = C.mark_bulk || k = C.mark_int -> true
   | C.Call (C.Dot (a, "index"), []) -> go a
-  | C.Call (C.Dot (s, ("code_at" | "code_unchecked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
   | C.Call (C.Id "snakehead::text_has", xs) -> List.exists go xs
   | C.Call (g, xs) -> not (roomless g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
@@ -506,13 +506,17 @@ let rec step_safe_points (xs : C.stmt list) : C.stmt list =
   (* the place whose new value is the one thing the statement may allocate *)
   let one_int (x : C.stmt) =
     let quiet e = not (allocates_any e) in
+    let is_stored f = String.starts_with ~prefix:"snakehead::stored<" f in
+    let value (e : C.expr) = match e with C.Call (C.Id f, [ _; r ]) when is_stored f -> r | e -> e in
     let made (e : C.expr) = match e with
       | C.Bin (_, C.Lined (k, a), b) when k = C.mark_int -> quiet a && quiet b
       | C.Un (_, C.Lined (k, a)) when k = C.mark_int -> quiet a
       | _ -> false in
     match x.st with
     | C.ExprS (C.Bin (("+=" | "-=" | "*="), p, C.Lined (k, r))) when k = C.mark_int && place p && quiet r -> Some p
-    | C.ExprS (C.Bin ("=", p, C.Call (C.Id "snakehead::stored", [ _; r ]))) when place p && made r -> Some p
+    | C.ExprS (C.Bin ("=", p, C.Call (C.Id f, [ _; r ]))) when is_stored f && place p && made r -> Some p
+    (* a program with threads (Lexpr.stores): the place read again as any other is *)
+    | C.ExprS (C.Call (C.Id "snakehead::store", ([ p; r ] | [ _; p; r ]))) when place p && made (value r) -> Some (C.Call (C.Id "snakehead::load", [ p ]))
     | C.ExprS (C.Bin ("=", p, r)) when place p && made r -> Some p
     | C.Decl ("snakehead::Int", n, C.Eq r) when made r -> Some (C.Id n)
     | _ -> None in

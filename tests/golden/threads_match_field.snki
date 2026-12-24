@@ -1,0 +1,21 @@
+snakehead-interface 1
+module threads_match_field (threads_match_field.py)
+imports threading
+class A: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+class B: heap
+  field s: str
+  def __init__(s: str) -> None: may raise RecursionError; noalloc; escapes s
+class X: heap
+  field e: A | B
+  def __init__(e: A | B) -> None: may raise RecursionError; noalloc; escapes e
+class Y: heap
+  field x: X
+  def __init__(x: X) -> None: may raise RecursionError; noalloc; escapes x
+  def go() -> str: may raise TypeError, RecursionError; may allocate
+def run() -> None: may raise IndexError, TypeError, RecursionError; may allocate
+def main() -> None: may raise RecursionError, TypeError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
+def $init() -> None: may raise RecursionError, TypeError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
+def $start() -> None: may raise RecursionError, TypeError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
+cpp-interface e6b941e29669ed4ec2f367e0493c1363

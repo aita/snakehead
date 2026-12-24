@@ -26,11 +26,12 @@ SNK_SMALL void Key::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "threads_sets.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
     SNK_ROOTS(depth_.context(), decltype(this), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::store(word, snakehead::stored<snakehead::str>(this, snakehead::format("k", n)));
+    snakehead::store(this, word,
+                     snakehead::stored<snakehead::str>(this, snakehead::format("k", n)));
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -79,21 +80,23 @@ SNK_SMALL void Shared::init_()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(ints,
+    snakehead::store(this, ints,
                      snakehead::stored<snakehead::set<snakehead::Int>>(this, snakehead::set<snakehead::Int>()));
     snakehead::shadow::safe_point();
-    snakehead::store(words,
+    snakehead::store(this, words,
                      snakehead::stored<snakehead::set<snakehead::str>>(this, snakehead::set<snakehead::str>()));
     snakehead::shadow::safe_point();
-    snakehead::store(keys, snakehead::stored<snakehead::set<Key*>>(this, snakehead::set<Key*>()));
+    snakehead::store(this, keys,
+                     snakehead::stored<snakehead::set<Key*>>(this, snakehead::set<Key*>()));
     snakehead::shadow::safe_point();
-    snakehead::store(pairs, snakehead::stored<snakehead::set<std::pair<snakehead::Int,
+    snakehead::store(this, pairs, snakehead::stored<snakehead::set<std::pair<snakehead::Int,
                      snakehead::str>>>(this, snakehead::set<std::pair<snakehead::Int, snakehead::str>>()));
     snakehead::shadow::safe_point();
-    snakehead::store(updated,
+    snakehead::store(this, updated,
                      snakehead::stored<snakehead::set<snakehead::Int>>(this, snakehead::set<snakehead::Int>()));
     snakehead::shadow::safe_point();
-    snakehead::store(marks, snakehead::stored<snakehead::set<Key*>>(this, snakehead::set<Key*>()));
+    snakehead::store(this, marks,
+                     snakehead::stored<snakehead::set<Key*>>(this, snakehead::set<Key*>()));
     snakehead::shadow::safe_point();
 }
 
@@ -264,7 +267,7 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
             snakehead::shadow::root<13>(snk_roots_, old_4);
             snakehead::shadow::root<13>(snk_roots_,
                                         old_4 |= snakehead::set<snakehead::Int>{mine, mine + 5000});
-            snakehead::store(s->updated,
+            snakehead::store(s, s->updated,
                              snakehead::stored<snakehead::set<snakehead::Int>>(s, old_4));
             snakehead::shadow::unroot<13>(snk_roots_);
             // L54: s.updated -= {mine + 5000}
@@ -272,7 +275,7 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
             snakehead::shadow::root<14>(snk_roots_, old_5);
             snakehead::shadow::root<14>(snk_roots_,
                                         old_5 -= snakehead::set<snakehead::Int>{mine + 5000});
-            snakehead::store(s->updated,
+            snakehead::store(s, s->updated,
                              snakehead::stored<snakehead::set<snakehead::Int>>(s, old_5));
             snakehead::shadow::unroot<14>(snk_roots_);
             // L55: s.marks |= {Key(mine)}
@@ -283,7 +286,7 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
             SNK_CHECK(55);
             snakehead::shadow::root<15>(snk_roots_, old_6 |= snakehead::set<Key*>{key_5});
             snakehead::shadow::unroot<16>(snk_roots_);
-            snakehead::store(s->marks, snakehead::stored<snakehead::set<Key*>>(s, old_6));
+            snakehead::store(s, s->marks, snakehead::stored<snakehead::set<Key*>>(s, old_6));
             snakehead::shadow::unroot<15>(snk_roots_);
         }
         snakehead::shadow::safe_point();
@@ -377,7 +380,7 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
                 snakehead::shadow::root<20>(snk_roots_, old_1);
                 snakehead::shadow::root<20>(snk_roots_,
                                             old_1 |= snakehead::set<snakehead::Int>{mine, mine + 5000});
-                snakehead::store(s->updated,
+                snakehead::store(s, s->updated,
                                  snakehead::stored<snakehead::set<snakehead::Int>>(s, old_1));
                 snakehead::shadow::unroot<20>(snk_roots_);
                 // L54: s.updated -= {mine + 5000}
@@ -385,7 +388,7 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
                 snakehead::shadow::root<21>(snk_roots_, old_2);
                 snakehead::shadow::root<21>(snk_roots_,
                                             old_2 -= snakehead::set<snakehead::Int>{mine + 5000});
-                snakehead::store(s->updated,
+                snakehead::store(s, s->updated,
                                  snakehead::stored<snakehead::set<snakehead::Int>>(s, old_2));
                 snakehead::shadow::unroot<21>(snk_roots_);
                 // L55: s.marks |= {Key(mine)}
@@ -396,7 +399,7 @@ void adds(Shared* s, snakehead::Int who, snakehead::Int rounds,
                 SNK_CHECK(55);
                 snakehead::shadow::root<22>(snk_roots_, old_3 |= snakehead::set<Key*>{key_10});
                 snakehead::shadow::unroot<23>(snk_roots_);
-                snakehead::store(s->marks, snakehead::stored<snakehead::set<Key*>>(s, old_3));
+                snakehead::store(s, s->marks, snakehead::stored<snakehead::set<Key*>>(s, old_3));
                 snakehead::shadow::unroot<22>(snk_roots_);
             }
         }
@@ -520,7 +523,7 @@ void changes_closure_0::operator()()
     snakehead::shadow::root<0>(snk_roots_, old_1 |= snk_h_comp_101_20);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::store(box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_1));
+    snakehead::store(box, box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_1));
     snakehead::shadow::unroot<0>(snk_roots_);
     // L102: box.ints -= {5, 7, 11, 210}
     snakehead::set<snakehead::Int> old_2 = snakehead::load(box->ints);
@@ -528,7 +531,7 @@ void changes_closure_0::operator()()
     snakehead::shadow::root<2>(snk_roots_,
                                old_2 -= snakehead::set_constant<snakehead::Int>({5, 7, 11, 210}));
     snakehead::shadow::safe_point();
-    snakehead::store(box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_2));
+    snakehead::store(box, box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_2));
     snakehead::shadow::unroot<2>(snk_roots_);
     // L103: box.ints ^= {1, 2, 3, 500}
     snakehead::set<snakehead::Int> old_3 = snakehead::load(box->ints);
@@ -536,7 +539,7 @@ void changes_closure_0::operator()()
     snakehead::shadow::root<3>(snk_roots_,
                                old_3 ^= snakehead::set_constant<snakehead::Int>({1, 2, 3, 500}));
     snakehead::shadow::safe_point();
-    snakehead::store(box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_3));
+    snakehead::store(box, box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_3));
     snakehead::shadow::unroot<3>(snk_roots_);
     // L104: box.ints &= {i for i in range(600) if i % 5 != 0}
     snakehead::set<snakehead::Int> old_4 = snakehead::load(box->ints);
@@ -552,7 +555,7 @@ void changes_closure_0::operator()()
     snakehead::shadow::root<4>(snk_roots_, old_4 &= snk_h_comp_104_20);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::store(box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_4));
+    snakehead::store(box, box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, old_4));
 }
 
 void changes_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -717,7 +720,7 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, box);
     SNK_CHECK(95);
     snakehead::shadow::safe_point();
-    snakehead::store(box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, order));
+    snakehead::store(box, box->ints, snakehead::stored<snakehead::set<snakehead::Int>>(box, order));
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::fn<void()> changes = changes_closure_0{box};
     snakehead::shadow::root<15>(snk_roots_, changes);

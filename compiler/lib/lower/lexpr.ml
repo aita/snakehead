@@ -105,10 +105,15 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
 let loaded (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load", [ c ]) else c
 let loaded_global (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load_global", [ c ]) else c
 
-let stores (target : C.expr) (cv : C.expr) =
-  if not (Syntax.Threads.atomic_fields ()) then C.ExprS (C.Bin ("=", target, cv))
-  else match target with
-    | C.Call (C.Id "snakehead::set_field", args) -> C.ExprS (C.Call (C.Id "snakehead::store_set_field", cv :: args))
+(* (holder: the object whose field the target is, a name that may be written again, when what is
+   stored may refer to an object: its header says at once whether other threads reach it, and if
+   none does the store is a plain one) *)
+let stores ?holder (target : C.expr) (cv : C.expr) =
+  let set_field = match target with C.Call (C.Id "snakehead::set_field", _) -> true | _ -> false in
+  if not (Syntax.Threads.atomic_fields ()) && (holder = None || set_field || not !Syntax.Threads.on) then C.ExprS (C.Bin ("=", target, cv))
+  else match (target, holder) with
+    | C.Call (C.Id "snakehead::set_field", args), _ -> C.ExprS (C.Call (C.Id "snakehead::store_set_field", cv :: args))
+    | _, Some h -> C.ExprS (C.Call (C.Id "snakehead::store", [ h; target; cv ]))
     | _ -> C.ExprS (C.Call (C.Id "snakehead::store", [ target; cv ]))
 let stores_global (target : C.expr) (cv : C.expr) =
   if Syntax.Threads.atomic_fields () then C.ExprS (C.Call (C.Id "snakehead::store_global", [ target; cv ])) else C.ExprS (C.Bin ("=", target, cv))
