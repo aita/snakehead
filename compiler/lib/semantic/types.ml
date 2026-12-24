@@ -399,6 +399,22 @@ let require_hashable ?(decl = false) what loc t =
     | `Elt -> error loc "set elements must be %s yet" hashable_kinds
     | `Either -> error loc "dict keys and set elements must be %s yet (here %s)" hashable_kinds (ty_name t)
 
+(* The bounds that are no type of their own: Ordered and Hashable, and a Protocol of the program that names them
+   among its bases (`class Key(Ordered, Hashable, Protocol)`): its traits, by module and name *)
+type traits = { ordered : bool; hashed : bool }
+let no_traits = { ordered = false; hashed = false }
+let protocol_traits : (string * string, traits) Hashtbl.t = Hashtbl.create 8
+let traits_of (globals : (string, global) Hashtbl.t) (b : A.expr) =
+  match b.desc with
+  | A.Name n -> (match Hashtbl.find_opt globals n with
+      | Some (GTyping "Ordered") -> { ordered = true; hashed = false }
+      | Some (GTyping "Hashable") -> { ordered = false; hashed = true }
+      | Some (GClass c) when is_protocol c -> Option.value (Hashtbl.find_opt protocol_traits (c.cmod, c.cname)) ~default:no_traits
+      | _ -> no_traits)
+  | _ -> no_traits
+let bound_only loc n =
+  error loc "%s is a bound, not a type of its own: write def f[T: %s](x: T)" n n
+
 (* The generic types an annotation may name, with the form that gives their arguments. *)
 let bare_generics =
   [ ("list", "list[T]"); ("dict", "dict[K, V]"); ("set", "set[T]"); ("tuple", "tuple[A, B]");
@@ -480,6 +496,7 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") ->
     error e.loc "write Future[T], T the type of the job's result (a bare Future has an implicit Any argument, which mypy --strict rejects)"
   | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "InterpreterPoolExecutor") -> TExecutor
+  | A.Name n when traits_of menv.globals e <> no_traits -> bound_only e.loc n
   | A.Name n when (match Hashtbl.find_opt menv.globals n with Some (GTyping _) -> fixed_of_name n <> None | _ -> false) ->
     TFixed (Option.get (fixed_of_name n))
   | A.Attribute ({ desc = A.Name "snakehead" | A.Attribute ({ desc = A.Name "snakehead"; _ }, "types"); _ }, n) when fixed_of_name n <> None ->
@@ -674,7 +691,14 @@ and type_param_bounds menv (tps : A.type_param list) =
   List.filter_map (fun (t : A.type_param) ->
       match t.tbound with
       | None -> None
-      | Some { desc = A.Name n; _ } when Hashtbl.find_opt menv.globals n = Some (GTyping "Ordered") -> Some (t.tname, TOrdered)
+      | Some b when traits_of menv.globals b <> no_traits -> (
+          match b.desc with
+          | _ when (traits_of menv.globals b).ordered -> Some (t.tname, TOrdered)
+          (* (what is given for one that is hashed: Passes.hashed_type_args) *)
+          | A.Name n -> (match Hashtbl.find_opt menv.globals n with
+              | Some (GClass p) when p.fields <> [] || p.methods <> [] -> Some (t.tname, TBound (TClass p))
+              | _ -> None)
+          | _ -> None)
       | Some { desc = A.Tuple cs; loc } ->
         if List.length cs < 2 then error loc "a type parameter needs two constraints or more";
         let ts = List.map plain cs in

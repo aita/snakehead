@@ -458,6 +458,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
 
 What the modules needed of the language, generally available now:
 
+- `collections.abc.Hashable`, a type parameter bound (`def unique[T: Hashable](xs: list[T]) -> list[T]`): what a call gives must be
+  usable as a dict key (`Passes.hashed_type_args`). `hash(x)` of a `T`, bound or not, takes what `hash()` takes; an object needs a
+  `__hash__` of its own. `class Key(Ordered, Hashable, Protocol)` is both bounds (`Types.traits_of`); neither is the type of a
+  plain parameter. Tests: `tests/cases/hashable_bound.py`.
 - `snakehead.types.Ordered`, a type parameter bound (`def smallest[T: Ordered](xs: list[T]) -> T`): the
   types `sorted()` orders (int, float, str, bool, fixed-width numbers, tuples of int, float,
   str and bool), compared with `< <= > >= == !=` (C++'s operators, which order them as CPython

@@ -19,11 +19,11 @@ TypeError under CPython:
 
 | | mypy, pyright | The compiler |
 |---|---|---|
-| `def less(a: Ordered, b: Ordered)` | both pass | refuses the declaration: `unknown type Ordered` |
+| `def less(a: Ordered, b: Ordered)` | both pass | refuses the declaration: `Ordered is a bound, not a type of its own: write def f[T: Ordered](x: T)` |
 | `def less[T: Ordered](a: T, b: T)` | both pass: T becomes `Ordered` itself, or `int \| str` | refuses the call: `expected int, got str` |
 
 So neither checker finds this mistake in either form; the compiler finds it in the bound's, because T is one type there. What the bound gives in the checkers is
-the result's type. The compiler's text for the plain form should be `Ordered is a bound, not a type of its own: write def less[T: Ordered](a: T, ...)`.
+the result's type.
 
 ## 1. CPython's own types come first
 
@@ -36,7 +36,7 @@ its stub in snakehead.build)`; it should name what to write instead until the ty
 | `Iterable[T]` | the standard modules only | **0.3** | `C: Iterable[int]`, where C comes back | yes, the usual form: only the elements matter | open the standard modules' form to programs: a parameter that takes a list, a set, a dict, a str, a range or a generator. Small |
 | `Sequence[T]` | refused | **0.3** | `S: Sequence[int]`, where S comes back (`xs[1:]` does not: it is a `Sequence`) | yes, the usual form | a list or a `tuple[T, ...]`, read only (`len`, index, slice, `in`, `for`). One instance for each. Medium |
 | `Mapping[K, V]` | refused | 0.3 | rarely | yes, the usual form | a dict, read only: mostly a check that nothing writes. Small |
-| `Hashable` | refused | 0.3 | yes, the only use | no: `==` and a dict's keys want one type | T without a bound is a key today, so it adds the name and `hash(x)`. Small |
+| `Hashable` | works | 0.3 | yes, the only use | no: `==` and a dict's keys want one type | built: what a call gives must be a key; `hash(x)` of any `T`; a base of a Protocol, beside `Ordered` too |
 | `Sized`, `Container`, `Collection`, `Reversible` | refused | 0.4 | yes | yes, `len(x)` and `in` ask one object | bounds with one or two operations each. Small, rarely written |
 | `MutableSequence`, `MutableMapping`, `Set` | refused | no | | | the concrete type says more; the refusal should say `list[T]`, `dict[K, V]`, `set[T]` |
 | `SupportsInt`, `SupportsFloat`, `SupportsIndex`, `SupportsAbs` | refused | 0.4 | yes | yes, but one instance per type either way | bounds by one special method, on the operators' work |
@@ -105,7 +105,7 @@ Protocols, Protocols with several bases and defaults in a Protocol's method, all
 | Feature | Today | Verdict and cost (estimates) |
 |---|---|---|
 | Default methods | an ABC with a body works, as a base and as a bound. In a Protocol: `a Protocol's method has no body here: write ...` | the ABC is the way: a class names it as its base. A Protocol's body, taken by a class that names it: 0.4, small |
-| Several bounds | works for Protocols of plain methods and attributes, the members of all bases; `class Key(Ordered, Hashable, Protocol)` not yet | the rest with `Hashable`, **0.3** |
+| Several bounds | works: the members of all bases; `class Key(Ordered, Hashable, Protocol)` is both bounds. `Ordered` beside members of its own not yet | `Ordered` with members: 0.4 |
 | Associated types, generic Protocols | `a generic Protocol is not supported yet` | with files, at least for a Protocol given its argument where it is written (`io.Reader[str]`); inference of the argument 0.4 |
 | Defaults in a Protocol's method | `a default value in a Protocol's method is not supported yet` | with files (`read(size=...)`) |
 | `T.parse(s)` | Python has no T at run time. `cls: type[T]` with a base class as the bound: `type[T] has no method parse` | 0.4. `parse: Callable[[str], T]` does it today |
@@ -138,7 +138,7 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 
 | | Items |
 |---|---|
-| **0.3** | `Ordered` (built), and the text for it as a plain type; `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases (built); `Hashable`, `Iterable`, `Mapping`, `Sequence`, each as section 1 says; `Numeric` as a closed list |
+| **0.3** | `Ordered` (built); `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases (built); `Hashable` (built); `Iterable`, `Mapping`, `Sequence`, each as section 1 says; `Numeric` as a closed list |
 | **with files** | `io.Reader`, `io.Writer`, `Seekable`, `Closable`, `LineReader`, `ReadSeeker`; generic Protocols, defaults in them |
 | **0.4** | operators on an open T and `Additive`; `Sized` and its kin; `SupportsInt` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
 | **no** | everything marked so above |

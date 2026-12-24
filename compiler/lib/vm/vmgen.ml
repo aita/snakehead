@@ -3048,6 +3048,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | RandomSeed -> native_call "random.seed"
   | RandomRandom -> native_call "random.random"
   | ThirdPartyNotices -> native_call "third_party_notices"
+  | Hash (TVar _) when (match base_ty (arg 0).ty with TClass _ -> true | _ -> false) ->
+    (* a type parameter that stands for a class here: its __hash__, -1 made -2 *)
+    let c = match base_ty (arg 0).ty with TClass c -> c | _ -> assert false in
+    let h = { e = Call (Method (Option.get (find_method c "__hash__")), [ arg 0 ], [ 0 ]); ty = TInt; loc } in
+    into fc Semantic.Builtin_facts.(call_rt (runtime ~allocates:nothing (CFunc "snakehead::hash_result")) TInt loc [ h ]) d
   | Hash t -> hash_of fc loc (arg 0) t d
   | RoundDigits t when kind_of t = KF -> native_call "round_f_digits"
   | RoundDigits t when kind_of t = KI -> native_call "round_i_digits"

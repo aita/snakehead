@@ -4572,6 +4572,7 @@ and builtin_hash fs loc args kws =
   | TBytes -> call_builtin (Hash TBytes) TInt loc [ x ]
   | TByteArray -> error loc "a bytearray is unhashable (CPython: TypeError: unhashable type: 'bytearray'): hash bytes(b)"
   | t when ok t -> call_builtin (Hash t) TInt loc [ x ]
+  | TVar _ -> call_builtin (Hash x.ty) TInt loc [ x ]   (* (of what types: Passes.hashed_type_args) *)
   | t -> error loc "hash() of a %s is not supported yet" (ty_name t)
 
 (* hex(n), bin(n), oct(n): the int in that base with its prefix, as f"{n:#x}" gives it *)
@@ -12610,6 +12611,7 @@ let import_names menv modname (names : A.alias list) =
             (if n = "runtime_checkable" then ": isinstance() with a Protocol would need the members at run time (Protocols are checked when compiling)" else "")
         | "enum", ("Enum" | "IntEnum" | "StrEnum" | "Flag" | "IntFlag" | "auto") -> true
         | _, "Ordered" when lang -> true
+        | ("collections.abc" | "typing"), "Hashable" -> true
         | ("collections.abc" | "typing"), "Iterable" when Stdmods.in_std_module () -> true
         | "_collections_abc", ("dict_keys" | "dict_values" | "dict_items") when Stdmods.in_std_module () -> true
         (* (what stands in annotations; `from snakehead import` gives the same) *)

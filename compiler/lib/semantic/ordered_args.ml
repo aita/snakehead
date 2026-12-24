@@ -30,9 +30,9 @@ let params = function
 (* Those of an owner's type parameters that Ordered bounds, by place *)
 let ordered_params o =
   let home, tps = params o in
-  List.concat (List.mapi (fun i (p : Syntax.Ast.type_param) -> match p.tbound with
-      | Some { desc = Name n; _ } when Option.bind (Hashtbl.find_opt Context.pctx.module_globals home) (fun g -> Hashtbl.find_opt g n) = Some (Context.GTyping "Ordered") ->
-        [ (i, p.tname) ]
+  let globals = Hashtbl.find_opt Context.pctx.module_globals home in
+  List.concat (List.mapi (fun i (p : Syntax.Ast.type_param) -> match p.tbound, globals with
+      | Some b, Some g when (Types.traits_of g b).ordered -> [ (i, p.tname) ]
       | _ -> []) tps)
 
 let py_name m = if String.ends_with ~suffix:"_" m then String.sub m 0 (String.length m - 1) else m   (* (operator_ in C++) *)

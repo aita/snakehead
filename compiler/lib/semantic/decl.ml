@@ -781,11 +781,22 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
         cls.ckind <- CKNamedTuple; cls.dataclass <- true; cls.frozen <- true
       | "Protocol" ->
         cls.ckind <- CKProtocol;
+        let note_traits (t : Types.traits) =
+          let k = (cls.cmod, cls.cname) in
+          let u = Option.value (Hashtbl.find_opt Types.protocol_traits k) ~default:Types.no_traits in
+          Hashtbl.replace Types.protocol_traits k { ordered = t.ordered || u.ordered; hashed = t.hashed || u.hashed } in
+        Hashtbl.remove Types.protocol_traits (cls.cmod, cls.cname);   (* (a program compiled before) *)
         let above = List.filter_map (fun (b : A.expr) ->
             if named_protocol menv b then None
             else match b.desc with
+              | A.Name _ when Types.traits_of menv.globals b <> Types.no_traits
+                              && (match b.desc with A.Name n -> (match Hashtbl.find_opt menv.globals n with Some (GClass _) -> false | _ -> true) | _ -> false) ->
+                note_traits (Types.traits_of menv.globals b);
+                None
               | A.Name n -> (match Hashtbl.find_opt menv.globals n with
-                  | Some (GClass p) when p != cls -> Some (p, b.loc)
+                  | Some (GClass p) when p != cls ->
+                    if is_protocol p then note_traits (Types.traits_of menv.globals b);
+                    Some (p, b.loc)
                   | _ -> error b.loc "a Protocol's bases are Protocols: %s is not one" n)
               | _ -> error b.loc "a Protocol's base is the name of a Protocol: a generic one is not supported yet") c.bases in
         if above <> [] then protocol_bases := (cls, above) :: !protocol_bases
@@ -1604,7 +1615,12 @@ let protocol_members classes =
             add loc b.fields b.methods) above;
         add p.cloc own_fields own_methods
     end in
-  List.iter (fun (cls, _, _) -> members cls) classes
+  List.iter (fun ((cls : cls), _, _) ->
+      members cls;
+      match Hashtbl.find_opt Types.protocol_traits (cls.cmod, cls.cname) with
+      | Some { ordered = true; _ } when cls.ckind = CKProtocol && (cls.fields <> [] || cls.methods <> []) ->
+        error cls.cloc "%s, a Protocol with Ordered among its bases, has other members too: not supported yet" cls.cname
+      | _ -> ()) classes
 
 let check_bases classes =
   List.iter (fun (cls, _, _) -> match cls.base with
@@ -2318,7 +2334,7 @@ let protocol_params menv (f : A.funcdef) =
         match x.annotation with
         | Some ({ desc = A.Name pn; _ } as ann) when i < n - nd && not (List.exists (asks x.name) f.body) -> (
           match Hashtbl.find_opt menv.globals pn with
-          | Some (GClass p) when is_protocol p ->
+          | Some (GClass p) when is_protocol p && Types.traits_of menv.globals ann = Types.no_traits ->
             let tname = pn ^ "_" ^ x.name in
             Hashtbl.replace protocol_tvars tname p;
             extra := !extra @ [ { A.tname; tbound = Some ann; tloc = x.aloc } ];
