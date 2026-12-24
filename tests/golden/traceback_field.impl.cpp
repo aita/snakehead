@@ -21,9 +21,6 @@ namespace snk::traceback_field {
 // L8: def __init__(self, tb: TracebackType, at: float) -> None:
 SNK_SMALL void Report::init_(snakehead::Traceback* tb, double at)
 {
-    static constexpr snakehead::Function fn_{"__init__", "traceback_field.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->tb = snakehead::stored<snakehead::Traceback*>(this, tb);
     this->at = at;
 }
@@ -48,7 +45,6 @@ SNK_SMALL void Late::init_(snakehead::Traceback* tb, double at, bool urgent)
     SNK_FRAME(void);
     SNK_ENTER();
     Report::init_(tb, at);
-    SNK_CHECK(15);
     this->urgent = urgent;
 }
 
@@ -108,9 +104,7 @@ Report* report(snakehead::Int n)
             if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0) {
                 double truediv_1{};
                 SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 29);
-                Report* report_1 = snakehead::init(snakehead::make<Report>(), tb, truediv_1);
-                SNK_CHECK(29);
-                value_1 = report_1;
+                value_1 = snakehead::init(snakehead::make<Report>(), tb, truediv_1);
             } else {
                 double truediv_2{};
                 SNK_REQUIRE(snakehead::truediv(n, 2, truediv_2), 29);

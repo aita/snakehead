@@ -155,9 +155,6 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
 // L71: class Unit:
 SNK_SMALL snakehead::str snk_u_ShapeZpPointZpUnit::snk_h_get0_NAME()
 {
-    static constexpr snakehead::Function fn_{"$get0_NAME", "nested_classes.py", 71};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "mm";
 }
 
@@ -176,9 +173,6 @@ const snakehead::Descriptor snk_u_ShapeZpPointZpUnit::descriptor{"Shape.Point.Un
 // L74: def __init__(self, x: int) -> None:
 SNK_SMALL void snk_u_ShapeZpPoint::init_(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "nested_classes.py", 74};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
     unit = snakehead::make<snk_u_ShapeZpPointZpUnit>();
 }
@@ -251,31 +245,18 @@ SNK_SMALL void Shape::init_(snk_u_ShapeZpKind kind, snk_u_ShapeZpPoint* at)
     SNK_FRAME(void);
     SNK_ENTER();
     this->kind = kind;
-    // L96: self.at = at if at is not None else self.Point(0)
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(at), snk_u_ShapeZpPoint*,
-              snk_u_ShapeZpPoint*);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(at));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, at);
-    snk_u_ShapeZpPoint* value_1;
-    if (at != nullptr) {
-        snakehead::shadow::root<2>(snk_roots_, value_1 = at);
-    } else {
-        snk_u_ShapeZpPoint* shape_point_1 = snakehead::init_rooted(snakehead::make<snk_u_ShapeZpPoint>(),
-                                                                   0);
-        snakehead::shadow::root<3>(snk_roots_, shape_point_1);
-        SNK_CHECK(96);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<2>(snk_roots_, value_1 = shape_point_1);
-    }
-    this->at = value_1;
+    this->at = at != nullptr ? at : snakehead::init_rooted(snakehead::make<snk_u_ShapeZpPoint>(),
+                                                           0);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L98: def is_round(self) -> bool:
 SNK_SMALL bool Shape::is_round()
 {
-    static constexpr snakehead::Function fn_{"is_round", "nested_classes.py", 98};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return kind == snk_u_ShapeZpKind::ROUND;
 }
 
@@ -285,14 +266,7 @@ SNK_SMALL snk_u_ShapeZpPoint* Shape::origin()
     static constexpr snakehead::Function fn_{"origin", "nested_classes.py", 102};
     SNK_FRAME(snk_u_ShapeZpPoint*);
     SNK_ENTER();
-    // L103: return Shape.Point(0)
-    SNK_ROOTS(depth_.context(), snk_u_ShapeZpPoint*);
-    snk_u_ShapeZpPoint* shape_point_1 = snakehead::init_rooted(snakehead::make<snk_u_ShapeZpPoint>(),
-                                                               0);
-    snakehead::shadow::root<0>(snk_roots_, shape_point_1);
-    SNK_CHECK(103);
-    snakehead::shadow::safe_point();
-    return shape_point_1;
+    return snakehead::init_rooted(snakehead::make<snk_u_ShapeZpPoint>(), 0);
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -311,9 +285,6 @@ const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type,
 // L108: def far(self) -> bool:
 SNK_SMALL bool snk_u_CircleZpCenter::far_()
 {
-    static constexpr snakehead::Function fn_{"far", "nested_classes.py", 108};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return x > 3;
 }
 
@@ -342,20 +313,8 @@ SNK_SMALL void Circle::init_()
     static constexpr snakehead::Function fn_{"__init__", "nested_classes.py", 111};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L112: super().__init__(self.Kind.ROUND, self.Center(9))
-    snk_u_ShapeZpKind tmp_1 = snk_u_ShapeZpKind::ROUND;
-    SNK_ROOTS(depth_.context(), snk_u_ShapeZpKind, snk_u_CircleZpCenter*);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snk_u_CircleZpCenter* circle_center_1 = snakehead::init_rooted(snakehead::make<snk_u_CircleZpCenter>(),
-                                                                   9);
-    snakehead::shadow::root<1>(snk_roots_, circle_center_1);
-    SNK_CHECK(112);
-    snakehead::shadow::safe_point();
-    Shape::init_(tmp_1, circle_center_1);
-    snakehead::shadow::root<1>(snk_roots_, circle_center_1);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    Shape::init_(snk_u_ShapeZpKind::ROUND,
+                 snakehead::init_rooted(snakehead::make<snk_u_CircleZpCenter>(), 9));
     SNK_CHECK(112);
     snakehead::shadow::safe_point();
 }
@@ -538,7 +497,7 @@ snk_u_TreeZpNode* Tree::add(snakehead::Int v)
     static constexpr snakehead::Function fn_{"add", "nested_classes.py", 37};
     SNK_FRAME(snk_u_TreeZpNode*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v), snk_u_TreeZpError*, snk_u_TreeZpNode*);
+    SNK_ROOTS(depth_.context(), decltype(v), snk_u_TreeZpError*);
     snakehead::shadow::root<0>(snk_roots_, v);
     if (v < 0) {
         // L39: raise self.Error(v)
@@ -549,15 +508,10 @@ snk_u_TreeZpNode* Tree::add(snakehead::Int v)
         snakehead::shadow::safe_point();
         SNK_RAISE(tree_error_1, 39);
     }
-    // L40: self.root = self.make(v)
-    snk_u_TreeZpNode* result_1 = make(v);
-    snakehead::shadow::root<2>(snk_roots_, result_1);
+    root = make(v);
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(40);
     snakehead::shadow::safe_point();
-    root = result_1;
-    snakehead::shadow::unroot<2>(snk_roots_);
     // L41: return self.root
     SNK_REQUIRE(snakehead::not_none_ok(root, "field 'root' of 'Tree'", "Tree.Node"), 41);
     snakehead::shadow::safe_point();
@@ -576,10 +530,7 @@ snakehead::Iterator<snakehead::Int>* Tree::values()
 // L50: def single(cls, v: int) -> Node:
 snk_u_TreeZpNode* Tree::single(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"single", "nested_classes.py", 50};
-    SNK_FRAME(snk_u_TreeZpNode*);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(v));
+    SNK_ROOTS(snakehead::ctx(), decltype(v));
     snakehead::shadow::root<0>(snk_roots_, v);
     return snakehead::init_rooted(snakehead::make<snk_u_TreeZpNode>(), v, nullptr, nullptr);
 }
@@ -587,10 +538,7 @@ snk_u_TreeZpNode* Tree::single(snakehead::Int v)
 // L35: lambda v:
 snk_u_TreeZpNode* lambda_closure_0::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "nested_classes.py", 35};
-    SNK_FRAME(snk_u_TreeZpNode*);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(v));
+    SNK_ROOTS(snakehead::ctx(), decltype(v));
     snakehead::shadow::root<0>(snk_roots_, v);
     return snakehead::init_rooted(snakehead::make<snk_u_TreeZpNode>(), v, self_->root, nullptr);
 }
@@ -609,8 +557,8 @@ void main()
               snakehead::list<snakehead::Int>, snakehead::Int, ::snk::nested_classes::Tree_values*,
               snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snk_u_TreeZpNode*, snk_u_TreeZpNode*, const snakehead::Descriptor*, snakehead::str,
-              snakehead::str, snk_u_TreeZpNode*, Circle*, snakehead::Int, snk_u_ShapeZpPoint*,
-              snakehead::Int, snk_u_ShapeZpKind, const snakehead::Descriptor*,
+              snakehead::str, snk_u_TreeZpNode*, Circle*, snakehead::Int, snakehead::Int,
+              snk_u_ShapeZpPoint*, snk_u_ShapeZpKind, const snakehead::Descriptor*,
               const snakehead::Descriptor*, const snakehead::Descriptor*,
               const snakehead::Descriptor*, snakehead::list<snakehead::Int>,
               snakehead::list<snk_u_ShapeZpKind>, snakehead::shadow::ErasedWide, snk_u_ShapeZpKind,
@@ -740,7 +688,6 @@ void main()
     bool snk_h_print_arg2_142_4 = eq_1;
     snk_u_TreeZpNode* snk_h_print_arg3_142_4 = snakehead::class_object<Tree>()->single(3);
     snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg3_142_4);
-    SNK_CHECK(142);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_142_4 = n->str_();
     snakehead::str snk_h_print_text3_142_4 = snk_h_print_arg3_142_4->str_();
@@ -782,26 +729,20 @@ void main()
     SNK_CHECK(147);
     snakehead::shadow::safe_point();
     // L148: print(c.is_round(), c.at.x, isinstance(c.at, Circle.Center), Circle.Point(3).x, Circle.origin().x, c.at.unit.NAME)
-    bool is_round_1 = c->is_round();
-    SNK_CHECK(148);
-    snakehead::Int snk_u = c->at->x;
-    snakehead::shadow::root<26>(snk_roots_, snk_u);
-    bool snk_u_1 = snakehead::is<snk_u_CircleZpCenter>(c->at);
-    snk_u_ShapeZpPoint* shape_point_1 = snakehead::init_rooted(shape_point_obj.make(), 3);
-    snakehead::shadow::root<27>(snk_roots_, shape_point_1);
-    SNK_CHECK(148);
+    bool snk_u = c->is_round();
+    snakehead::Int snk_u_1 = c->at->x;
+    snakehead::shadow::root<26>(snk_roots_, snk_u_1);
+    bool snk_u_2 = snakehead::is<snk_u_CircleZpCenter>(c->at);
+    snakehead::Int snk_u_3 = snakehead::init_rooted(shape_point_obj.make(), 3)->x;
+    snakehead::shadow::root<27>(snk_roots_, snk_u_3);
     snakehead::shadow::safe_point();
-    snakehead::Int snk_u_2 = shape_point_1->x;
-    snakehead::shadow::root<28>(snk_roots_, snk_u_2);
-    snakehead::shadow::unroot<27>(snk_roots_);
     snk_u_ShapeZpPoint* origin_1 = Circle::origin();
+    snakehead::shadow::root<28>(snk_roots_, origin_1);
     SNK_CHECK(148);
-    snakehead::Int snk_u_3 = origin_1->x;
-    snakehead::str snk_h_get0_NAME_1 = c->at->unit->snk_h_get0_NAME();
-    SNK_CHECK(148);
-    snakehead::print(is_round_1, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_h_get0_NAME_1);
-    snakehead::shadow::root<26>(snk_roots_, snk_u);
-    snakehead::shadow::root<28>(snk_roots_, snk_u_2);
+    snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, origin_1->x, c->at->unit->snk_h_get0_NAME());
+    snakehead::shadow::root<26>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<27>(snk_roots_, snk_u_3);
+    snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::shadow::safe_point();
     // L149: print(Shape.Kind.ROUND, repr(Shape.Kind("sq")), Shape.Kind["ROUND"], Shape.Level.HIGH + 1, Shape.Opt.A | Shape.Opt.B, repr(Shape.Level.LOW), repr(Shape.Opt.A))
     snk_u_ShapeZpKind snk_u_4 = snk_u_ShapeZpKind::ROUND;
@@ -922,7 +863,6 @@ void main()
     snakehead::shadow::safe_point();
     snk_u_ShapeZpBox<snakehead::Int>* box = snakehead::init(shape_box_obj.make(), 3);
     snakehead::shadow::root<45>(snk_roots_, box);
-    SNK_CHECK(161);
     snakehead::shadow::safe_point();
     // L162: print(label(c.at), Shape.Kind.ROUND.label(), row, box.item + 1, isinstance(box, Shape.Box), type(box).__name__)
     snakehead::str label_1 = ::snk::nested_classes::label<snk_u_ShapeZpPoint*>(c->at);

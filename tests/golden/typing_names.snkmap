@@ -5,70 +5,66 @@ file typing_names.cppm typing_names.py
 54 64 def numbers() -> Generator[int]:
 file typing_names.impl.cpp typing_names.py
 22 18 def __init__(self, text: str) -> None:
-27 19 self.text = text
-f 23 28 18 __init__
-31 21 def fail(self, why: str) -> NoReturn:
-37 22 raise SyntaxError(why)
-f 32 38 21 fail
-41 24 def number(self) -> int:
-47 25 if self.text.isdigit():
-49 26 return int(self.text)
-56 27 self.fail(f"no number: {self.text}")
-f 42 64 24 number
-115 65 yield 1
-126 66 yield 2
-c 103 139 64 numbers
-177 8 def stop(why: str) -> Never:
-183 9 raise ValueError(why)
-f 178 184 8 stop
-187 12 def again(why: str) -> NoReturn:
-192 13 print("again")
-193 14 stop(why)
-f 188 197 12 again
-200 30 def positive(x: int | None) -> int:
-205 31 if x is None:
-206 32 stop("none")
-211 33 if x > 0:
-212 34 return x
-214 36 again("negative")
-f 201 220 30 positive
-223 39 def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
-246 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
-f 229 266 39 old
-269 43 def literal(q: LiteralString) -> str:
-276 44 return q + "!"
-f 270 277 43 literal
-280 47 def kind(x: int | str | None | float) -> str:
-286 48 if isinstance(x, int | str):
-287 49 return "int or str"
-289 50 if isinstance(x, NoneType):
-290 51 return "none"
-292 52 return "float"
-f 282 293 47 kind
-296 55 def some(x: int | str | None) -> bool:
-301 56 return isinstance(x, int | None)
-f 297 302 55 some
-305 69 def main() -> None:
-324 70 print(positive(3), Parser("12").number())
-338 71 for x in (None, -1):
-348 72 try:
-352 73 print(positive(x))
-l 349 355
-357 75 print("ValueError", e)
-l 356 358
-359 72 try:
-362 76 try:
-366 77 Parser("x").number()
-l 363 373
-375 79 print("SyntaxError", e)
-l 374 377
-378 76 try:
-380 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
-409 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
-437 82 n = assert_type(len("abc"), int)
-439 83 print(n, list(numbers()))
-458 84 row: Row = {"a": 1, "b": "x"}
-461 85 print(row["a"])
-f 306 464 69 main
-467 88 main()
-f 468 475 1 <module>
+24 19 self.text = text
+28 21 def fail(self, why: str) -> NoReturn:
+34 22 raise SyntaxError(why)
+f 29 35 21 fail
+38 24 def number(self) -> int:
+44 25 if self.text.isdigit():
+46 26 return int(self.text)
+53 27 self.fail(f"no number: {self.text}")
+f 39 61 24 number
+112 65 yield 1
+123 66 yield 2
+c 100 136 64 numbers
+174 8 def stop(why: str) -> Never:
+180 9 raise ValueError(why)
+f 175 181 8 stop
+184 12 def again(why: str) -> NoReturn:
+189 13 print("again")
+190 14 stop(why)
+f 185 194 12 again
+197 30 def positive(x: int | None) -> int:
+202 31 if x is None:
+203 32 stop("none")
+208 33 if x > 0:
+209 34 return x
+211 36 again("negative")
+f 198 217 30 positive
+220 39 def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
+243 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
+f 226 262 39 old
+265 43 def literal(q: LiteralString) -> str:
+269 44 return q + "!"
+273 47 def kind(x: int | str | None | float) -> str:
+276 48 if isinstance(x, int | str):
+277 49 return "int or str"
+279 50 if isinstance(x, NoneType):
+280 51 return "none"
+282 52 return "float"
+286 55 def some(x: int | str | None) -> bool:
+288 56 return isinstance(x, int | None)
+292 69 def main() -> None:
+311 70 print(positive(3), Parser("12").number())
+323 71 for x in (None, -1):
+333 72 try:
+337 73 print(positive(x))
+l 334 340
+342 75 print("ValueError", e)
+l 341 343
+344 72 try:
+347 76 try:
+350 77 Parser("x").number()
+l 348 353
+355 79 print("SyntaxError", e)
+l 354 357
+358 76 try:
+360 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
+386 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
+395 82 n = assert_type(len("abc"), int)
+397 83 print(n, list(numbers()))
+416 84 row: Row = {"a": 1, "b": "x"}
+419 85 print(row["a"])
+f 293 422 69 main
+425 88 main()
+f 426 433 1 <module>

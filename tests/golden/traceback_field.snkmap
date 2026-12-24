@@ -36,51 +36,50 @@ file traceback_field.cppm traceback_field.py
 33 13 class Late(Report):
 file traceback_field.impl.cpp traceback_field.py
 22 8 def __init__(self, tb: TracebackType, at: float) -> None:
-27 9 self.tb = tb
-28 10 self.at = at
-f 23 29 8 __init__
-45 14 def __init__(self, tb: TracebackType, at: float, urgent: bool) -> None:
-50 15 super().__init__(tb, at)
-52 16 self.urgent = urgent
-f 46 53 14 __init__
-70 19 def fail(n: int) -> None:
-76 20 raise ValueError(f"number {n}")
-f 71 78 19 fail
-81 23 def report(n: int) -> Report:
-91 24 try:
-94 25 fail(n)
-l 92 96
-99 27 tb = e.__traceback__
-101 28 assert tb is not None
-107 29 return Report(tb, n / 2) if n % 2 == 0 else Late(tb, n / 2, n % 3 == 0)
-l 97 123
-125 24 try:
-130 30 raise AssertionError
-f 82 131 23 report
-134 33 def churn(n: int) -> int:
-139 34 kept: list[list[int]] = []
-144 35 for i in range(n):
-168 36 kept.append([i, i + 1])
-169 37 if len(kept) > 100:
-170 38 kept.clear()
-177 35 for i in range(n):
-181 36 kept.append([i, i + 1])
-182 37 if len(kept) > 100:
-183 38 kept.clear()
-188 39 return len(kept)
-f 135 189 33 churn
-192 42 def names(tb: TracebackType) -> list[str]:
-197 43 return [frame.name for frame in traceback.extract_tb(tb)]
-f 193 215 42 names
-218 46 def main() -> None:
-223 47 reports = [report(i) for i in range(50)]
-245 48 print(churn(200000))
-252 49 for r in reports:
-257 50 r.tb = reports[(int(r.at * 2) + 1) % 50].tb
-263 51 print(churn(200000))
-268 52 print(sum((r.at for r in reports), 0.0), sorted({" ".join(names(r.tb)) for r in reports}))
-f 219 306 46 main
-309 3 import traceback
-315 55 main()
-f 310 318 1 <module>
-321 3 import traceback
+24 9 self.tb = tb
+25 10 self.at = at
+42 14 def __init__(self, tb: TracebackType, at: float, urgent: bool) -> None:
+47 15 super().__init__(tb, at)
+48 16 self.urgent = urgent
+f 43 49 14 __init__
+66 19 def fail(n: int) -> None:
+72 20 raise ValueError(f"number {n}")
+f 67 74 19 fail
+77 23 def report(n: int) -> Report:
+87 24 try:
+90 25 fail(n)
+l 88 92
+95 27 tb = e.__traceback__
+97 28 assert tb is not None
+103 29 return Report(tb, n / 2) if n % 2 == 0 else Late(tb, n / 2, n % 3 == 0)
+l 93 117
+119 24 try:
+124 30 raise AssertionError
+f 78 125 23 report
+128 33 def churn(n: int) -> int:
+133 34 kept: list[list[int]] = []
+138 35 for i in range(n):
+162 36 kept.append([i, i + 1])
+163 37 if len(kept) > 100:
+164 38 kept.clear()
+171 35 for i in range(n):
+175 36 kept.append([i, i + 1])
+176 37 if len(kept) > 100:
+177 38 kept.clear()
+182 39 return len(kept)
+f 129 183 33 churn
+186 42 def names(tb: TracebackType) -> list[str]:
+191 43 return [frame.name for frame in traceback.extract_tb(tb)]
+f 187 209 42 names
+212 46 def main() -> None:
+217 47 reports = [report(i) for i in range(50)]
+239 48 print(churn(200000))
+246 49 for r in reports:
+251 50 r.tb = reports[(int(r.at * 2) + 1) % 50].tb
+257 51 print(churn(200000))
+262 52 print(sum((r.at for r in reports), 0.0), sorted({" ".join(names(r.tb)) for r in reports}))
+f 213 300 46 main
+303 3 import traceback
+309 55 main()
+f 304 312 1 <module>
+315 3 import traceback

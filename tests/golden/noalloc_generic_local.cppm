@@ -188,9 +188,6 @@ template <class T> const snakehead::Descriptor both<T>::descriptor{"both", nullp
 // L9: def pick[T](a: T, b: T, c: bool) -> T:
 template <class T> T pick(T a, T b, bool c)
 {
-    static constexpr snakehead::Function fn_{"pick", "noalloc_generic_local.py", 9};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     T r = snakehead::unset<T>();
     if (c) {
         r = a;

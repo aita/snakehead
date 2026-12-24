@@ -442,9 +442,6 @@ struct snk_u_ShapeZpBox : snakehead::Object {
 // L88: def __init__(self, item: T) -> None:
 template <class T> void snk_u_ShapeZpBox<T>::init_(T item)
 {
-    static constexpr snakehead::Function fn_{"__init__", "nested_classes.py", 88};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->item = snakehead::stored<T>(this, item);
 }
 

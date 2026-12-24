@@ -44,8 +44,6 @@ SNK_SMALL snakehead::str label(std::variant<snakehead::Int, std::monostate> o);
 template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "new_types.py", 27};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return xs[0];
 }
 
