@@ -21,23 +21,23 @@ struct Player : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
 
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline snakehead::list<snakehead::str> EVENTS = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::list<Player*> REGISTRY = snakehead::list<Player*>::of_object(nullptr);
-inline snakehead::tuple_of<snakehead::Int> LEVELS{};
+inline snakehead::tuple_of<snakehead::Int> LEVELS = snakehead::tuple_of<snakehead::Int>(snakehead::list<snakehead::Int>::of_object(nullptr));
 inline snakehead::list<snakehead::Int> items = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline Player* HERO{};
 inline snakehead::Int FIRST{};
 
 // L10: def log(what: str) -> int:
-snakehead::Int log(snakehead::str what);
+SNK_SMALL snakehead::Int log(snakehead::str what);
 
 // L23: def bump() -> None:
-void bump();
+SNK_SMALL void bump();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

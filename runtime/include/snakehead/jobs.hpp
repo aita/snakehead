@@ -45,6 +45,7 @@
 #include "core.hpp"
 #include "list.hpp"
 #include "str.hpp"
+#include "threads.hpp"
 
 SNAKEHEAD_EXPORT namespace snakehead {
 
@@ -226,7 +227,9 @@ std::int64_t live_job_states();
 // exceptions, now objects of the caller's heap, which adopted the job's; a fault's kind and message)
 // and lets go of the state at once: the job's thread has ended with it too, so the state and
 // its emptied heap are deleted there and then, or by the job's thread if it has not let go yet.
-// After that `state` is null and the Future answers from its own fields.
+// After that `state` is null and the Future answers from its own fields. In a program with threads
+// several may ask at once: one claims the taking, the others wait for it as for a Lock, and what it
+// took is written under the object's lock (T7), which done() and the collector take too.
 template <class R>
 struct Future final : Object {
     static const GcType gc_type;
@@ -239,7 +242,12 @@ struct Future final : Object {
     FaultKind fault_kind = FaultKind::RuntimeError;
     bool faulted = false;
     bool fault_uncatchable = false;
+#if defined(SNAKEHEAD_THREADS)
+    std::atomic<bool> taken{false};
+    threading::Word claim{0};               // 1: a thread is taking the result, 2: others wait for it
+#else
     bool taken = false;
+#endif
 
     void trace_fields(Tracer& t) const
     {
@@ -259,44 +267,24 @@ struct Future final : Object {
 
     bool done() const
     {
+        const Locked hold(this);   // (the state is let go of only after `taken` was set under it)
         return taken || state->finished.load(std::memory_order_acquire) != 0;
     }
 
     R result()
     {
         if (!taken) {
-            detail::JobOutcome<R>* s = state;
-            detail::wait_job(s);
-            bool copied = false;
-            if constexpr (detail::is_sendable<R>::value) {
-                // a small sendable result (a number, a str, a tuple of them) copied into the caller's
-                // heap: the job's heap is then freed whole with its pages, rather than adopted (an
-                // adopted heap's pages stay the caller's heap's, a page per size class in use
-                // however little of it the result holds). Nobody else could see the job's objects,
-                // and the copy is made once, so result() still gives the same value every time.
-                if (s->raised == nullptr && !s->faulted && s->result && detail::copy_out(s)) {
-                    value = send(*s->result);
-                    (void)stored(this, *value);
-                    copied = true;
-                }
-            }
-            if (!copied) {
-                detail::adopt_job(s);
-                value = s->result;
-                if (value)
-                    (void)stored(this, *value);
-                error = stored(this, s->raised);
-                fault_error = stored(this, s->fault_object);
-            }
-            if (s->faulted) [[unlikely]] {
-                faulted = true;
-                fault_kind = s->fault_kind;
-                fault_uncatchable = s->fault_uncatchable;
-                fault_message = stored(this, str(std::string_view(s->fault_message)));
-            }
-            taken = true;
-            state = nullptr;
-            detail::release_job(s);
+#if defined(SNAKEHEAD_THREADS)
+            // (in a frame while it waits, as what a thread waits on is: threads.hpp, WaitedOn)
+            const shadow::Kept<Future*> kept(this);
+            if (!threading::detail::claim(claim))
+                return R();   // (KeyboardInterrupt pending)
+            if (!taken)
+                take();
+            threading::detail::unclaim(claim);
+#else
+            take();
+#endif
         }
         if (faulted) [[unlikely]] {   // the same object again (a KeyError keeps its key)
             const std::string_view m = fault_message.view();
@@ -305,6 +293,57 @@ struct Future final : Object {
         if (error != nullptr) [[unlikely]]
             raise(error);   // (what the job's function returned with it pending, as generated code does)
         return *value;
+    }
+
+private:
+    // What the ended job left, into this object.
+    void take()
+    {
+        detail::JobOutcome<R>* s = state;
+        detail::wait_job(s);
+        bool copied = false;
+        std::optional<R> made;
+        if constexpr (detail::is_sendable<R>::value) {
+            // a small sendable result (a number, a str, a tuple of them) copied into the caller's
+            // heap: the job's heap is then freed whole with its pages, rather than adopted (an
+            // adopted heap's pages stay the caller's heap's, a page per size class in use
+            // however little of it the result holds). Nobody else could see the job's objects,
+            // and the copy is made once, so result() still gives the same value every time.
+            if (s->raised == nullptr && !s->faulted && s->result && detail::copy_out(s)) {
+                made = send(*s->result);
+                copied = true;
+            }
+        }
+        if (!copied) {
+            detail::adopt_job(s);
+            made = s->result;
+        }
+        if (made)
+            (void)stored(this, *made);
+        if (!copied) {
+            (void)stored(this, s->raised);
+            (void)stored(this, s->fault_object);
+        }
+        str message;
+        if (s->faulted) [[unlikely]]
+            message = stored(this, str(std::string_view(s->fault_message)));
+        {
+            const Locked hold(this);
+            value = made;
+            if (!copied) {
+                error = s->raised;
+                fault_error = s->fault_object;
+            }
+            if (s->faulted) [[unlikely]] {
+                faulted = true;
+                fault_kind = s->fault_kind;
+                fault_uncatchable = s->fault_uncatchable;
+                fault_message = message;
+            }
+            taken = true;
+            state = nullptr;
+        }
+        detail::release_job(s);
     }
 };
 
@@ -331,7 +370,11 @@ struct Executor final : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::Pool* pool = nullptr;   // null: 0 workers, each job run at its submit
+#if defined(SNAKEHEAD_THREADS)
+    std::atomic<bool> shut{false};  // shutdown() was called: no more submits
+#else
     bool shut = false;              // shutdown() was called: no more submits
+#endif
 
     inline void trace_fields(Tracer&) const {}
     static void finalize(Object* o) noexcept;

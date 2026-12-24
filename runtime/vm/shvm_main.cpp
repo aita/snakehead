@@ -48,6 +48,10 @@ void body()
     const int argc = g_argc;
     char** argv = g_argv;
     if (argc == 2 && std::strcmp(argv[1], "--repl") == 0) {
+        // the prompt's sys.argv is CPython's: no script, no arguments
+        snakehead::list<snakehead::str> none;
+        none.append(snakehead::str(""));
+        snakehead::sys::argv = none;
         snakehead::vm::repl(read_stdin, nullptr);
         return;
     }

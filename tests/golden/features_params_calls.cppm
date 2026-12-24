@@ -10,6 +10,7 @@
 // methods as values; the order arguments are evaluated in.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module features_params_calls;
@@ -25,10 +26,10 @@ struct Greeter : snakehead::Object {
     snakehead::str prefix{};
 
     // L86: def __init__(self, prefix: str) -> None:
-    void init_(snakehead::str prefix);
+    SNK_SMALL void init_(snakehead::str prefix);
 
     // L89: def greet(self, name: str, *, loud: bool = False) -> str:
-    snakehead::str greet(snakehead::str name, bool loud = false);
+    SNK_SMALL snakehead::str greet(snakehead::str name, bool loud = false);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -40,10 +41,10 @@ struct Plain : snakehead::Object {
     snakehead::Int n{};
 
     // L95: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L98: def add(self, x: int) -> int:
-    snakehead::Int add(snakehead::Int x);
+    SNK_SMALL snakehead::Int add(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -52,10 +53,10 @@ inline snakehead::Int COUNTER{};
 inline snakehead::str LABEL{};
 
 // L11: def bump(step: int = 1) -> int:
-snakehead::Int bump(snakehead::Int step = 1);
+SNK_SMALL snakehead::Int bump(snakehead::Int step = 1);
 
 // L17: def set_label(text: str) -> str:
-snakehead::str set_label(snakehead::str text);
+SNK_SMALL snakehead::str set_label(snakehead::str text);
 
 // L23: def sum_all(*xs: int, start: int = 0) -> int:
 snakehead::Int sum_all(snakehead::tuple_of<snakehead::Int> xs, snakehead::Int start = 0);
@@ -65,7 +66,7 @@ snakehead::str tag(snakehead::str name, snakehead::tuple_of<snakehead::str> valu
                    snakehead::str sep = ",", snakehead::str prefix = "#", snakehead::str end = "!");
 
 // L34: def divide(a: int, b: int, /, mode: str = "text") -> str:
-snakehead::str divide(snakehead::Int a, snakehead::Int b, snakehead::str mode = "text");
+SNK_SMALL snakehead::str divide(snakehead::Int a, snakehead::Int b, snakehead::str mode = "text");
 
 // L44: def step(by: int) -> int:
 struct step_closure_0 {
@@ -104,8 +105,8 @@ snakehead::fn<snakehead::Int(snakehead::Int)> compose(snakehead::fn<snakehead::I
 
 // L63: def inner(x: int) -> int:
 struct inner_closure_3 {
-    snakehead::Int n;
     snakehead::Cell<snakehead::Int>* acc;
+    snakehead::Int n;
     snakehead::Int operator()(snakehead::Int x);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -126,14 +127,15 @@ struct go_closure_4 {
 snakehead::Int fact(snakehead::Int n);
 
 // L81: def defaults(x: int, scale: int = 10, offset: int = -1) -> int:
-snakehead::Int defaults(snakehead::Int x, snakehead::Int scale = 10, snakehead::Int offset = -1);
+SNK_SMALL snakehead::Int defaults(snakehead::Int x, snakehead::Int scale = 10,
+                                  snakehead::Int offset = -1);
 
 // L102: def apply(f: Callable[[int], int], xs: list[int]) -> list[int]:
 snakehead::list<snakehead::Int> apply(snakehead::fn<snakehead::Int(snakehead::Int)> f,
                                       snakehead::list<snakehead::Int> xs);
 
 // L106: def order(tag_name: str) -> int:
-snakehead::Int order(snakehead::str tag_name);
+SNK_SMALL snakehead::Int order(snakehead::str tag_name);
 
 // L127: lambda x:
 struct lambda_closure_5 {

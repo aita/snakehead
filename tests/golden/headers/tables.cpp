@@ -52,12 +52,12 @@ snakehead::str Walker::where()
     static constexpr snakehead::Function fn_{"where", "tables.py", 33};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(at.x, ",", at.y, " ", ::snk::tables::NAMES[0], " ",
-                             ::snk::tables::SCALE);
+    return snakehead::format(snakehead::int_text(at.x), ",", snakehead::int_text(at.y), " ",
+                             ::snk::tables::NAMES[0], " ", ::snk::tables::SCALE);
 }
 
 // L37: def area() -> int:
-snakehead::Int area()
+SNK_SMALL snakehead::Int area()
 {
     static constexpr snakehead::Function fn_{"area", "tables.py", 37};
     SNK_FRAME(snakehead::Int);
@@ -67,7 +67,7 @@ snakehead::Int area()
 }
 
 // L41: def counted() -> int:
-snakehead::Int counted()
+SNK_SMALL snakehead::Int counted()
 {
     static constexpr snakehead::Function fn_{"counted", "tables.py", 41};
     SNK_FRAME(snakehead::Int);
@@ -76,7 +76,6 @@ snakehead::Int counted()
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     ::snk::lazy::calls.append(snakehead::len(::snk::lazy::calls));
-    snakehead::shadow::safe_point();
     return snakehead::len(::snk::lazy::calls);
 }
 
@@ -93,7 +92,6 @@ void main()
     snakehead::print(::snk::registry::EVENTS);
     snakehead::shadow::safe_point();
     ::snk::registry::items.append(3);
-    snakehead::shadow::safe_point();
     ::snk::registry::bump();
     SNK_CHECK(50);
     snakehead::print(::snk::registry::items, snakehead::len(::snk::registry::items),
@@ -127,7 +125,6 @@ void main()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::tables::NAMES.append("c");
-    snakehead::shadow::safe_point();
     // L54: print(NAMES, LOOKUP, area(), START)
     snakehead::Int area_1 = ::snk::tables::area();
     SNK_CHECK(54);
@@ -165,13 +162,10 @@ void snk_h_top()
     ::snk::rules::snk_h_init();
     SNK_CHECK(11);
     ::snk::tables::ORIGIN = snakehead::stored_global<Vec>(Vec{1, 2});
-    snakehead::shadow::safe_point();
     ::snk::tables::NAMES = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"a",
                                                                                                                      "b"});
-    snakehead::shadow::safe_point();
     ::snk::tables::SIZES = snakehead::stored_global<std::pair<snakehead::Int, snakehead::Int>>(std::pair<snakehead::Int,
                                                                                                snakehead::Int>{3, 4});
-    snakehead::shadow::safe_point();
     ::snk::tables::SCALE = 2.5;
     snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_24_9;
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_24_9);
@@ -183,21 +177,16 @@ void snk_h_top()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(24);
             snk_h_comp_24_9.set(snk_h_v_n_24_9, snakehead::len(snk_h_v_n_24_9).value() * 2);
-            snakehead::shadow::root<2>(snk_roots_, snk_h_v_n_24_9);
         }
     }
     ::snk::tables::LOOKUP = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::Int>>(snk_h_comp_24_9);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_24_9);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     ::snk::tables::_hidden = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{10});
-    snakehead::shadow::safe_point();
     // L26: START = log("tables")
     snakehead::Int log_1 = ::snk::registry::log("tables");
     SNK_CHECK(26);
     ::snk::tables::START = snakehead::stored_global<snakehead::Int>(log_1);
     SNK_CHECK(26);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (tables.py's top): it runs once, at the first import of the module (again after one that raised).

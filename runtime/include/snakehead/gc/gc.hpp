@@ -62,30 +62,20 @@
  * thread at a time, and its collector runs on that thread.
  *
  * **Threads and jobs (Snakehead SPEC.md 5.3).**
- * "One thread at a time" is the model of jobs: each job is an
- * isolated world on a Heap of its own, and the caller's heap adopts it at the
- * end (adopt_heap). That is what is built. SPEC.md 5.3 also specifies threads on
- * one shared heap, with no lock that serialises them and data races as in Go.
- * None of that is built here, and what it would need is not designed yet:
- *   - an allocation buffer per thread, so that allocating takes no lock (T4);
- *   - a lock-free release queue with many producers, for a Root unlinked on a
- *     thread that may not use its heap, drained where the collector runs (T6);
- *   - a collection that runs only where every thread's unrooted frames are at a
- *     known point: the global idle point, stopping the world at safe points
- *     (with a shadow stack or a conservative stack scan), or concurrent marking
- *     (T5, open);
- *   - possibly a collector of its own: the shared heap, the job heaps and the
- *     bare-metal collector may each have one, behind a common API where
- *     that helps (C1); the API and the code they share are open (C2, C3).
- * shared.hpp's shared space is region model (promotion between regions'
- * heaps), which jobs do not use; threads, not built yet, are to be its
- * regions (SPEC.md 5.3 T1).
+ * A job is an isolated world on a Heap of its own, and the caller's heap adopts
+ * it at the end (adopt_heap). A thread of a program is a region of shared.hpp
+ * (T1): it allocates in a Heap of its own, with no lock, and what another thread
+ * can reach is promoted into the shared heap, which the threads collect together
+ * (T5; src/gc/world.inc, src/threads.cpp). So a heap is used by one thread at a
+ * time in both, but while every thread is stopped, or while its own is blocked,
+ * when another thread may mark it. A Root is
+ * linked and unlinked by the heap's own thread; a RootCell (shared.hpp) may be
+ * let go of by any (T6).
  *
  * **Where it is.** The headers are here (gc.hpp; ref.hpp, Ref<T>, a reference
- * field whose assignment is the write barrier; shared.hpp, the shared heap and
- * promotion, kept as they are until the shared heap is designed again,
- * SPEC.md 5.3). The implementation is one translation unit, src/gc/gc.cpp with
- * space.inc and shared.inc. Its tests are in tests/gc/ (`python
+ * field whose assignment is the write barrier; shared.hpp, the shared heap,
+ * promotion and the threads' cycle, SPEC.md 5.3). The implementation is one
+ * translation unit, src/gc/gc.cpp with space.inc, shared.inc and world.inc. Its tests are in tests/gc/ (`python
  * runtime/tests/gc/build.py` from snakehead/; --sanitize for ASan and UBSan,
  * --tsan for ThreadSanitizer); benchmarks and the promotion model are built by
  * hand (bench/gc/; see each file). A host that does not compile the
@@ -180,8 +170,7 @@
  * Other rules a user keeps:
  *   - A heap is used by one thread at a time, and its collector runs on that
  *     thread (Heap::Scope sets a thread's current heap). This is the model of
- *     Snakehead's jobs; threads on one shared heap are specified in
- *     Snakehead's SPEC.md 5.3 and not built (the comment above).
+ *     Snakehead's jobs and of its threads (the comment above).
  *   - An object's Type is in its header before its constructor runs
  *     (set_constructing()).
  *   - A finalizer may only free what its object owns outside the heap: no
@@ -198,6 +187,11 @@
  */
 #ifndef SNAKEHEAD_GC_GC_HPP
 #define SNAKEHEAD_GC_GC_HPP
+
+/* A program with threads promotes at every store into a shared holder (SPEC.md 5.3 T7). */
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+#define SNAKEHEAD_GC_STORE_ENTRY 1
+#endif
 
 #include <atomic>
 #include <cstddef>
@@ -438,9 +432,12 @@ struct SizeClass {
 /* What the inline functions below read of a heap. */
 struct State {
     SizeClass classes[size_classes] = {};
-    std::uint64_t allocated_bytes = 0;
-    /* step_wanted() once allocated_bytes reaches it (collect_step() sets it). */
-    std::uint64_t step_at = 0;
+    /* The bytes allocated so far (allocated()) are kept as two words: a step of the
+     * collector is due once they reach due_at (plan_step() sets it), and to_step is
+     * how far they are past it, negative until then: the allocator's one addition
+     * says by its sign that a step is due. */
+    std::int64_t to_step = 0;
+    std::uint64_t due_at = 0;
     const Type *constructing = nullptr;
     std::uint32_t unrooted_frames = 0;
     /* The heap's id in the side table (0 until its first use). */
@@ -452,6 +449,9 @@ struct State {
     bool marking = false;
     bool sweeping = false;
     bool in_finalizer = false;
+    /* Nothing in the heap refers to a shared object that could be freed (a job's: set_apart(),
+     * shared.hpp): the shared cycle waits for no mark of it. */
+    bool apart = false;
     /* A mark is due whatever was allocated (request_mark()). */
     bool mark_asked = false;
     /* The barrier's log (the write barrier, below): where its next entry goes
@@ -461,6 +461,43 @@ struct State {
     Object **log_cursor = nullptr;
     Object **log_limit = nullptr;
 };
+
+inline std::uint64_t allocated(const State &s) noexcept { return s.due_at + static_cast<std::uint64_t>(s.to_step); }
+inline void set_allocated(State &s, std::uint64_t n) noexcept { s.to_step = static_cast<std::int64_t>(n - s.due_at); }
+
+#if !defined(SNAKEHEAD_GC_MINI)
+/* What a safe point tests (step_wanted()): a step of the thread's current heap may
+ * be due. Raised by the allocation that makes one due and by set_step_at(), lowered by
+ * settle_step() and decline_step(). A hint: raised for a heap whose step is not due it costs a
+ * call, and while a step is due every allocation raises it. */
+inline constinit thread_local bool step_due = true;
+#endif
+
+/* The flag raised if a step of s, the state of the heap this thread uses, is due. */
+SNAKEHEAD_GC_INLINE void raise_due([[maybe_unused]] const State &s) noexcept
+{
+#if !defined(SNAKEHEAD_GC_MINI)
+    if (s.to_step >= 0) [[unlikely]]
+        step_due = true;
+#endif
+}
+
+/* The allocation at which the next step is due (step_wanted()): written here alone. For a heap
+ * another thread uses, that thread sees one due now at its next allocation. */
+inline void set_step_at(State &s, std::uint64_t at) noexcept
+{
+    const std::uint64_t n = allocated(s);
+    s.due_at = at;
+    s.to_step = static_cast<std::int64_t>(n - at);
+    raise_due(s);
+}
+/* The flag as the current heap's state s has it, once a step of it is planned. */
+inline void settle_step([[maybe_unused]] const State &s) noexcept
+{
+#if !defined(SNAKEHEAD_GC_MINI)
+    step_due = s.to_step >= 0;
+#endif
+}
 
 /* The rest of a heap: its pages, roots, grey stack and sweep (gc.cpp). */
 struct Records;
@@ -473,8 +510,7 @@ inline constexpr std::uint64_t space_bytes = std::uint64_t{detail::space_pages} 
 
 /* A heap of collected objects, with its own roots and its own collector. The
  * functions below work on the calling thread's current heap (current_heap()).
- * A heap is used by one thread at a time (the jobs' model; a heap shared by
- * threads is specified, not built: the comment at the top); destroying one (never the current
+ * A heap is used by one thread at a time (the comment at the top); destroying one (never the current
  * heap of any thread; checked when SNAKEHEAD_GC_DEBUG is defined) runs the finalizers
  * of the objects still in it and frees its memory. A Root still linked to it is
  * cut loose (unlinking it later is harmless), but what it holds is gone. */
@@ -503,9 +539,7 @@ union DefaultHeap {
 extern DefaultHeap the_default_heap;
 
 /* The calling thread's current heap. Constant-initialized: reaching it is a
- * thread-local load, with no guard. (On a shared heap, SPEC.md 5.3, several
- * threads would have the same current heap, and what is per thread, the
- * allocation buffer and the unrooted frames, would move out of State.) */
+ * thread-local load, with no guard. */
 #if defined(SNAKEHEAD_GC_MINI)
 /* The mini collector (src/gc/mini.cpp) has one heap, which the program's threads
  * share (they stop for its collections): a plain global. */
@@ -514,6 +548,13 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept;
 #else
 inline constinit thread_local Heap *current = &the_default_heap.heap;
 #endif
+
+/* Memory of `bytes` bytes was taken from h's room. */
+SNAKEHEAD_GC_INLINE void count_allocated(Heap &h, std::size_t bytes) noexcept
+{
+    h.state.to_step += static_cast<std::int64_t>(bytes);
+    raise_due(h.state);
+}
 
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept;
 void taken_while_sweeping(Heap &h, PageHeader *page, std::size_t cell) noexcept;
@@ -542,12 +583,19 @@ inline Heap &current_heap() noexcept { return *detail::current; }
 
 class Heap::Scope {
 public:
-    explicit Scope(Heap &heap) noexcept : outer_(detail::current) { detail::current = &heap; }
-    ~Scope() noexcept { detail::current = outer_; }
+    explicit Scope(Heap &heap) noexcept : outer_(detail::current) { enter(&heap); }
+    ~Scope() noexcept { enter(outer_); }
     Scope(const Scope &) = delete;
     Scope &operator=(const Scope &) = delete;
 
 private:
+    static void enter(Heap *h) noexcept
+    {
+        detail::current = h;
+#if !defined(SNAKEHEAD_GC_MINI)
+        detail::step_due = true;  /* (this heap's may be: the next safe point asks it) */
+#endif
+    }
     Heap *outer_;
 };
 
@@ -657,6 +705,12 @@ public:
     template <class T>
     void edge(T *const &field) noexcept
     {
+#if defined(SNAKEHEAD_GC_STORE_ENTRY) && defined(__cpp_lib_atomic_ref)
+        /* (a program with threads: another one may be storing into the field) */
+        T *const o = std::atomic_ref<T *>(const_cast<T *&>(field)).load(std::memory_order_acquire);
+        mark(o);
+        return;
+#endif
         edge_at(const_cast<void *>(static_cast<const void *>(&field)), field);
     }
     /* not a field: mark() */
@@ -708,6 +762,15 @@ private:
  * by h's thread, or between frames (S1: a heap is used by one thread at a time). */
 bool contains(Heap &h, const void *p) noexcept;
 
+/* The current heap's next safe point that steps comes within `bytes` allocated. */
+inline void step_within(std::uint64_t bytes) noexcept
+{
+    detail::State &s = detail::current->state;
+    const std::uint64_t at = detail::allocated(s) + bytes;
+    if (s.due_at > at)
+        detail::set_step_at(s, at);
+}
+
 /* An object's identity number (Snakehead's id()): the same for the object's whole
  * life, and never that of another object alive at the same time; an object that
  * dies may leave its number to one made later, as CPython's id() may. It is not
@@ -740,6 +803,14 @@ void release(const void *p) noexcept;
 
 /* -- allocation ------------------------------------------------------------ */
 
+#if defined(SNAKEHEAD_GC_STRESS)
+namespace detail {
+/* The allocations this thread asked for, in the stress mode alone: what a statement said to make nothing is
+ * tested against (snakehead::shadow::said_quiet). */
+inline constinit thread_local std::uint64_t allocations = 0;
+}
+#endif
+
 /* A zeroed cell of `bytes` bytes (at least 1) into *out, aligned to
  * `alignment`; out_of_memory when the heap cannot grow, in_finalizer while a
  * finalizer runs (checked when SNAKEHEAD_GC_DEBUG is defined). Inline: for a constant
@@ -747,6 +818,9 @@ void release(const void *p) noexcept;
  * cell or bumps a pointer. The object built in it is then given to adopt(). */
 [[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate(Heap &heap, std::size_t bytes, void **out) noexcept
 {
+#if defined(SNAKEHEAD_GC_STRESS)
+    detail::allocations += 1;
+#endif
 #if defined(SNAKEHEAD_GC_MINI)
     return detail::mini_allocate(heap, bytes, out);
 #else
@@ -778,7 +852,7 @@ void release(const void *p) noexcept;
     if (s.sweeping) [[unlikely]]
         detail::taken_while_sweeping(heap, pg, i);
     std::memset(p, 0, bytes);
-    s.allocated_bytes += bytes;
+    detail::count_allocated(heap, bytes);
     *out = p;
     return Status::ok;
 #endif
@@ -890,6 +964,25 @@ inline void shade(const Object *o) noexcept
  * mark's end; a deletion barrier (decision 2 (a2)) must revisit them. The
  * object must be of the current heap (S1: a heap's objects are used by the
  * thread whose current heap it is). */
+inline void before_move(const Object *o) noexcept;
+
+/* The same for p, an address inside an object of the current heap (the table that is a dict's
+ * member): the rest of that object's trace, if it is partway traced. Of before_move()'s other two
+ * cares, the shading while a shared cycle marks is before_shift()'s (snakehead::detail::shifting, called
+ * beside this under the object's lock); and no object is promoted and not walked, as promote_graph()
+ * walks what it promotes at once. (The store entry of shared.hpp, store_shared(), and its load_check()
+ * promote one object and leave the walk for later; Snakehead's code uses neither, only
+ * publish_at().) */
+inline void before_move_inside(const void *p) noexcept
+{
+#if defined(SNAKEHEAD_GC_MINI)
+    (void)p;
+#else
+    const Object *o = detail::current->state.partial;
+    if (o != nullptr && reinterpret_cast<std::uintptr_t>(p) - reinterpret_cast<std::uintptr_t>(o) < o->type->size) [[unlikely]]
+        detail::finish_partial(*detail::current);
+#endif
+}
 inline void before_move(const Object *o) noexcept
 {
 #if defined(SNAKEHEAD_GC_MINI)
@@ -932,11 +1025,16 @@ void remove_root_tracer(RootTracerFn fn, void *data) noexcept;
  * under a host entry): while there are any, the collector does nothing. 0 is
  * an idle point. Kept by the binding: it counts its entries, and puts the count
  * back after unwinding. It is the heap's count, so it means "no frame of the one
- * thread using this heap". On a heap shared by threads (SPEC.md 5.3, not built)
- * an idle point would need every thread's count at 0, or the world stopped at
- * safe points (T5, open). */
+ * thread using this heap". (A stop of every thread, SPEC.md 5.3 T5, is the
+ * runtime's: src/threads.cpp.) */
 inline std::uint32_t unrooted_frames() noexcept { return detail::current->state.unrooted_frames; }
-inline void set_unrooted_frames(std::uint32_t n) noexcept { detail::current->state.unrooted_frames = n; }
+inline void set_unrooted_frames(std::uint32_t n) noexcept
+{
+    detail::State &s = detail::current->state;
+    s.unrooted_frames = n;
+    /* a step due that a safe point under an unrooted frame passed over (decline_step()) is asked for again */
+    detail::raise_due(s);
+}
 
 /* Whether a finalizer is running: it may only free what its object owns outside
  * the heap (no allocating, no linking roots, no running script code). */
@@ -952,19 +1050,56 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
  * step until the heap is swept. Called between frames. */
 [[nodiscard]] Status collect_step() noexcept;
 
+/* A step of about `ns` of the clock at most, in the slices of a time box (collect_until()) but finer: for
+ * a host that has so much time to give. It keeps to that whatever the program allocates, so the heap
+ * grows for as long as the host gives too little (collect_paced() does not let it). What runs uncut
+ * in it is the time box's: the scan of the roots, and the end of a mark. */
+[[nodiscard]] Status collect_within(std::int64_t ns) noexcept;
+
+/* The same for a program that collects at its own safe points (step_wanted()), with a bound on the heap:
+ * a mark, and then its sweep, ends before the program has allocated half of what was live
+ * beside it. A mark that falls behind is stepped more often; a step after a large allocation is
+ * longer than `ns` in proportion to that; and once the room is used up, the step ends the mark
+ * or the sweep, however long that is. */
+[[nodiscard]] Status collect_paced(std::int64_t ns) noexcept;
+
+/* cut_steps(true) ends every step of the two above early, at its next slice (a stop of all threads was
+ * asked for), until cut_steps(false). */
+void cut_steps(bool cut) noexcept;
+
 /* A whole collection at once (a mark under way is finished first). */
 [[nodiscard]] Status collect() noexcept;
 
-/* Whether collect_step() has work to do: a mark is due, or one or a sweep is
- * under way and enough was allocated since the last step (64 KiB); always in
- * test mode. Two loads and a compare, for a safe point in compiled code
- * (Snakehead SPEC.md 10, 0.2), which calls collect_step() when it answers true
- * and its frames are rooted. collect_step() sets what it compares against. */
+/* Whether a step of the current heap is due: a mark is, or one or a sweep is
+ * under way and enough was allocated since the last step (64 KiB; 16 KiB or less
+ * after collect_paced()); always in test mode. */
+inline bool step_due() noexcept { return detail::current->state.to_step >= 0; }
+
+/* Whether one may be: what a safe point in compiled code (Snakehead SPEC.md 10,
+ * 0.2) tests, one thread-local flag (detail::step_due), before it asks step_due()
+ * and calls collect_paced() where its frames are rooted. */
 inline bool step_wanted() noexcept
 {
-    const detail::State &s = detail::current->state;
-    return s.allocated_bytes >= s.step_at;
+#if defined(SNAKEHEAD_GC_MINI)
+    return step_due();
+#else
+    return detail::step_due;
+#endif
 }
+
+/* The safe point that found step_wanted() takes no step: none is due, or a frame
+ * under way is not rooted. The flag alone is lowered: a step that is due is asked for again by the next
+ * allocation, and where the count of the unrooted frames is next written (set_unrooted_frames()). */
+inline void decline_step() noexcept
+{
+#if !defined(SNAKEHEAD_GC_MINI)
+    detail::step_due = false;
+#endif
+}
+/* The same where no frame under way is rooted, so that no safe point can take the step before the host's
+ * next call of the collector: it is not due for 16 KiB more, rather than asked for at each allocation (but
+ * in test mode, where every safe point steps). */
+void postpone_step() noexcept;
 
 /* Asks for a mark at the next steps, whatever was allocated: for objects that own
  * memory outside the heap, which paces nothing here (their finalizers free it). No
@@ -973,7 +1108,7 @@ inline void request_mark() noexcept
 {
     detail::State &s = detail::current->state;
     s.mark_asked = !s.marking;
-    s.step_at = 0;
+    detail::set_step_at(s, 0);
 }
 
 /* -- objects kept for their user (Type::keep) ----------------------------------
@@ -1053,7 +1188,7 @@ inline bool sweeping() noexcept { return detail::current->state.sweeping; }
 Stats stats() noexcept;
 
 /* Bytes allocated so far (what paces the collector). */
-inline std::uint64_t allocated_bytes() noexcept { return detail::current->state.allocated_bytes; }
+inline std::uint64_t allocated_bytes() noexcept { return detail::allocated(detail::current->state); }
 
 /* Bytes allocated since the last mark ended (what over_heap_limit() adds to
  * what was live then). */

@@ -24,7 +24,7 @@ import stage.lights;
 namespace snk::toplevel {
 
 // L36: def main() -> None:
-void main()
+SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "toplevel.py", 36};
     SNK_FRAME(void);
@@ -35,9 +35,13 @@ void main()
                      ::snk::toplevel::VAL,
                      snakehead::module_var(::snk::toplevel::i, ::snk::toplevel::snk_h_set_i, snakehead::FaultKind::NameError, "name 'i' is not defined"),
                      snakehead::module_var(::snk::toplevel::w, ::snk::toplevel::snk_h_set_w, snakehead::FaultKind::NameError, "name 'w' is not defined"));
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::counts::COUNTS, ::snk::counts::COUNTS);
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::guarded::LAST, ::snk::guarded::TAG);
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::stage::OPENED_AT, ::snk::stage::lights::BRIGHT);
+    snakehead::shadow::safe_point();
 }
 
 // toplevel.py's top, which the initialisation runs.
@@ -46,9 +50,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "toplevel.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str,
-              std::pair<snakehead::Int, snakehead::str>, snakehead::list<snakehead::Int>,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int);
     ::snk::counts::snk_h_init();
     SNK_CHECK(4);
     snakehead::shadow::safe_point();
@@ -62,10 +64,10 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::toplevel::TOTAL = 0;
     for (std::int64_t i_i_1 = 0; i_i_1 < 4; i_i_1++) {
-        snakehead::shadow::safe_point();
         ::snk::toplevel::i = i_i_1;
         ::snk::toplevel::snk_h_set_i = true;
         ::snk::toplevel::TOTAL += ::snk::toplevel::i;
+        snakehead::shadow::safe_point_big(::snk::toplevel::TOTAL);
         ::snk::toplevel::TOTAL = snakehead::stored_global<snakehead::Int>(::snk::toplevel::TOTAL);
     }
     ::snk::toplevel::NAMES = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
@@ -85,52 +87,36 @@ void snk_h_top()
     // L16: A, B = 1, "two"
     std::pair<snakehead::Int, snakehead::str> values_1 = std::pair<snakehead::Int, snakehead::str>{1,
                                                                                                    "two"};
-    snakehead::shadow::root<2>(snk_roots_, values_1);
     ::snk::toplevel::A = snakehead::stored_global<snakehead::Int>(values_1.first);
-    snakehead::shadow::safe_point();
     ::snk::toplevel::B = snakehead::stored_global<snakehead::str>(values_1.second);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_chained17_0{0};
-    snakehead::shadow::root<3>(snk_roots_, snk_h_chained17_0);
     ::snk::toplevel::C = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_chained17_0);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_chained17_0);
-    snakehead::shadow::safe_point();
     ::snk::toplevel::D = snakehead::stored_global<snakehead::list<snakehead::Int>>(snk_h_chained17_0);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_chained17_0);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::safe_point();
     ::snk::toplevel::WORDS = snakehead::stored_global<snakehead::str>("x");
-    snakehead::shadow::safe_point();
     ::snk::toplevel::WORDS += "yz";
     ::snk::toplevel::WORDS = snakehead::stored_global<snakehead::str>(::snk::toplevel::WORDS);
-    snakehead::shadow::safe_point();
     ::snk::toplevel::k = 0;
     while (::snk::toplevel::k < 3) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(21);
         ::snk::toplevel::k += 1;
+        snakehead::shadow::safe_point_big(::snk::toplevel::k);
         ::snk::toplevel::k = snakehead::stored_global<snakehead::Int>(::snk::toplevel::k);
     }
     if (::snk::toplevel::TOTAL > 3) {
         ::snk::toplevel::MODE = snakehead::stored_global<snakehead::str>("big");
-        snakehead::shadow::safe_point();
     } else {
         ::snk::toplevel::MODE = snakehead::stored_global<snakehead::str>("small");
-        snakehead::shadow::safe_point();
     }
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L28: VAL = int("12")
             snakehead::Int tmp_1 = snakehead::parse_int("12");
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_1);
             SNK_CHECK(28);
             snakehead::shadow::safe_point();
             ::snk::toplevel::VAL = snakehead::stored_global<snakehead::Int>(tmp_1);
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
             SNK_CHECK(28);
-            snakehead::shadow::safe_point();
         },
         snakehead::finally([&] {
             snakehead::print("finally");
@@ -138,9 +124,7 @@ void snk_h_top()
         }));
     SNK_PASS
     ::snk::counts::COUNTS.append(::snk::toplevel::TOTAL);
-    snakehead::shadow::safe_point();
     ::snk::toplevel::C.append(1);
-    snakehead::shadow::safe_point();
     if (!(::snk::toplevel::TOTAL == 6)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(33);

@@ -92,17 +92,14 @@ template <class T> snakehead::list<T> same(snakehead::list<T> xs)
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, snk_h_unpacked47_4);
     if (snakehead::len(snk_h_unpacked47_4) < 1) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_unpacked47_4);
         // L47: head, *t = xs
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("not enough values to unpack (expected at least 1, got ", snakehead::len(snk_h_unpacked47_4), ")"))),
                   47);
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_unpacked47_4);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     T head = snk_h_unpacked47_4[0];
-    snakehead::list<T> t = snk_h_unpacked47_4.slice(1, std::int64_t{9223372036854775807});
+    snakehead::list<T> t = snk_h_unpacked47_4.slice(1,
+                                                    snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<2>(snk_roots_, t);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();

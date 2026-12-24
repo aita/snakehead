@@ -18,6 +18,8 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | The build cache | [docs/build.md](docs/build.md) |
 | Programs of several modules | [docs/modules.md](docs/modules.md) |
 | Standard modules | [docs/stdlib.md](docs/stdlib.md) |
+| Porting a module of CPython's Lib | [docs/stdlib-port.md](docs/stdlib-port.md) |
+| Writing a host | [docs/hosts.md](docs/hosts.md) |
 | The host API and the project file | [docs/hosts.md](docs/hosts.md) |
 | snakehead.ffi | [docs/hosts.md](docs/hosts.md) |
 
@@ -54,7 +56,9 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | Generators | [docs/concurrency.md](docs/concurrency.md) |
 | Coroutines and tasks | [docs/concurrency.md](docs/concurrency.md) |
 | Jobs | [docs/concurrency.md](docs/concurrency.md) |
+| Releases, tags and branches | [docs/releases.md](docs/releases.md) |
 | Differences from CPython (documented) | [docs/differences.md](docs/differences.md) |
+| CPython's own tests: how far Snakehead is | [docs/cpython-survey.md](docs/cpython-survey.md) |
 | Warnings | [docs/differences.md](docs/differences.md) |
 | Not yet | [docs/differences.md](docs/differences.md) |
 
@@ -79,10 +83,16 @@ note and the sections above disagree about what is built, the sections above are
 | Integers (planned) | [docs/design/integers.md](docs/design/integers.md) |
 | Integers: where the work stands | [docs/design/integers-status.md](docs/design/integers-status.md) |
 | Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
+| Threads: collecting the shared heap while they run | [docs/design/threads-gc.md](docs/design/threads-gc.md) |
 | Self-hosting: a pilot with the C++ printer (built, `selfhost/`) | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
-| The recursion limit: a proposal (nothing built) | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
+| Self-hosting: porting the VM's generator (planned) | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
+| The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
+| The size of `int` as an option: `--int big`, `native`, `64`, `32` (proposal) | [docs/design/int-size.md](docs/design/int-size.md) |
+| Large displays of literals as constant tables, not temporaries in one frame | [docs/design/displays.md](docs/design/displays.md) |
+| Game consoles without an operating system: Game Boy Advance, PlayStation (experiment) | [docs/design/consoles.md](docs/design/consoles.md) |
 | Decorators | [docs/design/decorators.md](docs/design/decorators.md) |
+| The host API: containers, operators, parameters (built, 0.3) | [docs/design/host-api.md](docs/design/host-api.md) |
 | A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | The runtime's core in mini-C++: its first parts (big integers, Unicode, str and bytes, the texts of numbers, hash()), conventions and measurements | [docs/design/c-core.md](docs/design/c-core.md) |
@@ -92,6 +102,7 @@ note and the sections above disagree about what is built, the sections above are
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | [docs/design/loading.md](docs/design/loading.md) |
 | The HIR as JSON: the format for tools in other languages | [docs/design/hir-json.md](docs/design/hir-json.md) |
 | Contracts on functions and classes, proven by the compiler (notation and prover decided; not built) | [docs/design/contracts.md](docs/design/contracts.md) |
+| array.array: the element's width at run time, its speed, and a width in the type (later) | [docs/design/array.md](docs/design/array.md) |
 
 ## Titles inside a section
 

@@ -27,7 +27,7 @@ struct Grid : snakehead::Object {
     snakehead::list<snakehead::list<snakehead::Int>> rows{};
 
     // L16: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L19: def total(self) -> int:
     snakehead::Int total();
@@ -98,7 +98,7 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
 };
 
 // L35: def plus(a: int, b: int) -> int:
-snakehead::Int plus(snakehead::Int a, snakehead::Int b);
+SNK_SMALL snakehead::Int plus(snakehead::Int a, snakehead::Int b);
 
 // L39: def closing() -> None:
 void closing();

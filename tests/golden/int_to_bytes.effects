@@ -1,0 +1,2 @@
+show: may raise MemoryError; may allocate: line 8 allocates a bytes
+main: may raise MemoryError, ValueError, OverflowError; may allocate: line 14 allocates a list

@@ -293,7 +293,7 @@ struct Perms : snakehead::Object {
     snakehead::list<Perm> all{};
 
     // L101: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -329,7 +329,7 @@ struct Light : Shade {
     static const snakehead::Descriptor descriptor;
 
     // L146: def name(self) -> str:
-    snakehead::str name() override;
+    SNK_SMALL snakehead::str name() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -351,10 +351,10 @@ struct Tree : snakehead::Object {
     std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> tags{};
 
     // L188: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L193: def reset(self) -> None:
-    void reset();
+    SNK_SMALL void reset();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -433,7 +433,7 @@ struct accumulate_twice final : snakehead::Generator<snakehead::Int, std::varian
 void narrowed_updates();
 
 // L54: def drop(xs: list[Item], x: Item) -> int:
-snakehead::Int drop(snakehead::list<Item*> xs, Item* x);
+SNK_SMALL snakehead::Int drop(snakehead::list<Item*> xs, Item* x);
 
 // L59: def removed_between_reads() -> None:
 void removed_between_reads();
@@ -454,16 +454,16 @@ void flag_updates();
 void narrowed_in_values();
 
 // L154: def shade_of(k: int) -> Shade:
-Shade* shade_of(snakehead::Int k);
+SNK_SMALL Shade* shade_of(snakehead::Int k);
 
 // L158: def maybe_shade(k: int) -> Shade | None:
-Shade* maybe_shade(snakehead::Int k);
+SNK_SMALL Shade* maybe_shade(snakehead::Int k);
 
 // L162: def subclass_branches() -> None:
 void subclass_branches();
 
 // L171: def literal_chains() -> None:
-void literal_chains();
+SNK_SMALL void literal_chains();
 
 // L178: def empty_strs() -> None:
 void empty_strs();
@@ -487,10 +487,10 @@ void none_sent();
 snakehead::list<snakehead::list<snakehead::Int>> triangle(snakehead::Int n);
 
 // L272: def negative_literal_index() -> None:
-void negative_literal_index();
+SNK_SMALL void negative_literal_index();
 
 // L280: def constant_indexes() -> None:
-void constant_indexes();
+SNK_SMALL void constant_indexes();
 
 // L285: def main() -> None:
 void main();

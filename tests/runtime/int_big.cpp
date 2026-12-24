@@ -40,12 +40,9 @@ bi::word hex_word(const std::string& s)
     return bi::from_digits(digits, 16, negative);
 }
 
-// The pending exception as "!Class:message", taken; "" when nothing is pending.
-std::string taken()
+// An exception as "!Class:message"
+std::string text_of(BaseException* e)
 {
-    if (!raised())
-        return "";
-    BaseException* e = take_raised();
     std::string text = "!";
     text += type_short_name(descriptor_of(e));
     text += ":";
@@ -57,6 +54,18 @@ std::string taken()
     return text;
 }
 
+// The pending exception, taken; "" when nothing is pending.
+std::string taken() { return raised() ? text_of(take_raised()) : ""; }
+
+// The operations whose errors are faults (to_double, truediv, to_decimal): f's text, or the fault's
+template <class F>
+std::string or_fault(F f)
+{
+    std::string out;
+    try_([&] { f(out); }, except<BaseException>([&](BaseException* e) { out = text_of(e); }));
+    return out;
+}
+
 std::string hex_of(bi::word w) { return bi::to_base(w, 16, true); }
 
 // a word's result, or the exception it left pending
@@ -66,14 +75,15 @@ std::string result(bi::word w)
     return e.empty() ? hex_of(w) : e;
 }
 
-std::string float_result(double x)
+template <class F>
+std::string float_result(F f)
 {
-    const std::string e = taken();
-    if (!e.empty())
-        return e;
-    char buf[64];
-    std::snprintf(buf, sizeof buf, "%a", x);
-    return buf;
+    return or_fault([&](std::string& out) {
+        const double x = f();
+        char buf[64];
+        std::snprintf(buf, sizeof buf, "%a", x);
+        out = buf;
+    });
 }
 
 std::string float_of_repr(const std::string& r)
@@ -130,7 +140,7 @@ void run_line(const std::string& line)
         else if (op == "cmp")
             got = text_of_int(bi::compare(a, b));
         else {
-            got = float_result(bi::truediv(a, b));
+            got = float_result([&] { return bi::truediv(a, b); });
             expect(got == float_of_repr(want), line + " (got " + got + ")");
             return;
         }
@@ -157,10 +167,8 @@ void run_line(const std::string& line)
         const int base = static_cast<int>(std::strtol(f[1].c_str() + 2, nullptr, 16));
         got = result(bi::from_digits(f[2].substr(1), base, f[2][0] == '-'));
     } else if (op == "str") {
-        got = bi::to_decimal(hex_word(f[1]));
-        const std::string e = taken();
-        if (!e.empty())
-            got = e;
+        const bi::word a = hex_word(f[1]);
+        got = or_fault([&](std::string& out) { out = bi::to_decimal(a); });
     } else {
         const bi::word a = hex_word(f[1]);
         if (op == "neg")
@@ -174,7 +182,7 @@ void run_line(const std::string& line)
         else if (op == "bitlen")
             got = text_of_int(bi::bit_length(a));
         else if (op == "float") {
-            got = float_result(bi::to_double(a));
+            got = float_result([&] { return bi::to_double(a); });
             expect(got == float_of_repr(want), line + " (got " + got + ")");
             return;
         } else if (op == "hex")

@@ -110,18 +110,18 @@ struct FrameSummary : snakehead::Object {
     // the linecache.
     //
     // Snakehead: only line is taken (keyword-only); no lookup_line or locals.
-    void init_(snakehead::str filename, std::variant<snakehead::Int, std::monostate> lineno,
-               snakehead::str name, std::variant<snakehead::str,
-               std::monostate> line = std::variant<snakehead::str,
-               std::monostate>{std::in_place_index<1>});
+    SNK_SMALL void init_(snakehead::str filename, std::variant<snakehead::Int,
+                         std::monostate> lineno, snakehead::str name, std::variant<snakehead::str,
+                         std::monostate> line = std::variant<snakehead::str,
+                         std::monostate>{std::in_place_index<1>});
 
     // L116: def __eq__(self, other: object) -> bool:
     // CPython's: another FrameSummary by filename, lineno, name (and locals, always None
     // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
-    bool eq_(FrameSummary* other);
+    SNK_SMALL bool eq_(FrameSummary* other);
 
     // L123: def __repr__(self) -> str:
-    snakehead::str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -136,23 +136,23 @@ namespace snk::traceback {
 
 // L49: def _tb_name(tb: TracebackType, /) -> str:
 // The name of the entry's function ("<module>" for a module's top).
-snakehead::str _tb_name(snakehead::Traceback* tb);
+SNK_SMALL snakehead::str _tb_name(snakehead::Traceback* tb);
 
 // L55: def _tb_filename(tb: TracebackType, /) -> str:
 // The entry's file, as tracebacks name it.
-snakehead::str _tb_filename(snakehead::Traceback* tb);
+SNK_SMALL snakehead::str _tb_filename(snakehead::Traceback* tb);
 
 // L61: def _tb_source(tb: TracebackType, /) -> str:
 // The entry's source line, stripped; "" where the build has no source for it.
-snakehead::str _tb_source(snakehead::Traceback* tb);
+SNK_SMALL snakehead::str _tb_source(snakehead::Traceback* tb);
 
 // L67: def _type_name(exc: BaseException, /) -> str:
 // type(exc)'s name as the report writes it (its module before it outside __main__).
-snakehead::str _type_name(snakehead::BaseException* exc);
+SNK_SMALL snakehead::str _type_name(snakehead::BaseException* exc);
 
 // L73: def _safe_str(exc: BaseException, /) -> str:
 // str(exc), or "<exception str() failed>" when its __str__ raises.
-snakehead::str _safe_str(snakehead::BaseException* exc);
+SNK_SMALL snakehead::str _safe_str(snakehead::BaseException* exc);
 
 }  // namespace snk::traceback
 
@@ -181,10 +181,10 @@ namespace snk::traceback {
 
 // L152: def _format_frame(frame: FrameSummary) -> str:
 // StackSummary.format_frame_summary, without colours or carets.
-snakehead::str _format_frame(FrameSummary* frame);
+SNK_SMALL snakehead::str _format_frame(FrameSummary* frame);
 
 // L161: def _repeated(count: int) -> str:
-snakehead::str _repeated(snakehead::Int count);
+SNK_SMALL snakehead::str _repeated(snakehead::Int count);
 
 // L166: def _format_frames(frames: list[FrameSummary]) -> list[str]:
 // StackSummary.format: a string per frame; a frame repeated more than three times in a row
@@ -197,9 +197,10 @@ export namespace snk::traceback {
 
 // L187: def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
 // A shorthand for 'format_list(extract_tb(tb, limit))'.
-snakehead::list<snakehead::str> format_tb(snakehead::Traceback* tb, std::variant<snakehead::Int,
-                                          std::monostate> limit = std::variant<snakehead::Int,
-                                          std::monostate>{std::in_place_index<1>});
+SNK_SMALL snakehead::list<snakehead::str> format_tb(snakehead::Traceback* tb,
+                                                    std::variant<snakehead::Int,
+                                                    std::monostate> limit = std::variant<snakehead::Int,
+                                                    std::monostate>{std::in_place_index<1>});
 
 // L192: def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
 // Format a list of tuples or FrameSummary objects for printing.
@@ -214,7 +215,7 @@ snakehead::list<snakehead::str> format_tb(snakehead::Traceback* tb, std::variant
 // whose source text line is not None.
 //
 // Snakehead: a list of FrameSummary objects, as extract_tb gives.
-snakehead::list<snakehead::str> format_list(snakehead::list<FrameSummary*> extracted_list);
+SNK_SMALL snakehead::list<snakehead::str> format_list(snakehead::list<FrameSummary*> extracted_list);
 
 // L209: def format_exception_only(exc: BaseException | None, /) -> list[str]:
 // Format the exception part of a traceback.
@@ -232,7 +233,7 @@ snakehead::list<snakehead::str> format_list(snakehead::list<FrameSummary*> extra
 // well, recursively, with indentation relative to their nesting depth.
 //
 // Snakehead: an exception, not its class; no show_group, and no SyntaxError details.
-snakehead::list<snakehead::str> format_exception_only(snakehead::BaseException* exc);
+SNK_SMALL snakehead::list<snakehead::str> format_exception_only(snakehead::BaseException* exc);
 
 }  // namespace snk::traceback
 
@@ -265,9 +266,9 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
 
 // L302: def format_exc(limit: int | None = None, chain: bool = True) -> str:
 // Like print_exc() but return a string.
-snakehead::str format_exc(std::variant<snakehead::Int,
-                          std::monostate> limit = std::variant<snakehead::Int,
-                          std::monostate>{std::in_place_index<1>}, bool chain = true);
+SNK_SMALL snakehead::str format_exc(std::variant<snakehead::Int,
+                                    std::monostate> limit = std::variant<snakehead::Int,
+                                    std::monostate>{std::in_place_index<1>}, bool chain = true);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

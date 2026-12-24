@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::zero_products {
 
 // L6: def __init__(self, n: int) -> None:
-void Counter::init_(snakehead::Int n)
+SNK_SMALL void Counter::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "zero_products.py", 6};
     SNK_FRAME(void);
@@ -53,8 +53,6 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(12);
         snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, x));
-        snakehead::shadow::root<1>(snk_roots_, t);
-        snakehead::shadow::root<2>(snk_roots_, x);
     }
     return t;
 }

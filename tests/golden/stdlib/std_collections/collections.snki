@@ -79,8 +79,8 @@ class odict_keys: heap
   field _od: OrderedDict[K, V]
   def __init__(od: OrderedDict[K, V]) -> None: noalloc; escapes od
   def __len__() -> int: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError; noalloc
-  def __iter__() -> Iterator[K]: noalloc
-  def __reversed__() -> Iterator[K]: noalloc
+  def __iter__() -> Iterator[K]: may allocate
+  def __reversed__() -> Iterator[K]: may allocate
   def __contains__(key: K) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate
   def __repr__() -> str: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError; may allocate
 class odict_values: heap
@@ -111,10 +111,10 @@ class OrderedDict: heap
   def _append(link: _Link[K]) -> None: may allocate; escapes link
   def _unlink(link: _Link[K]) -> None: may allocate
   def __len__() -> int: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError; noalloc
-  def __iter__() -> Iterator[K]: noalloc; escapes self
-  def __reversed__() -> Iterator[K]: noalloc; escapes self
+  def __iter__() -> Iterator[K]: may allocate; escapes self
+  def __reversed__() -> Iterator[K]: may allocate; escapes self
   def __contains__(key: K) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate
-  def __getitem__(key: K) -> V: may raise KeyError, ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate
+  def __getitem__(key: K) -> V: may raise KeyError, ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate; escapes key
   def __setitem__(key: K, value: V) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate; escapes key, value
   def __delitem__(key: K) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError; may allocate; escapes key
   def __repr__() -> str: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError; may allocate; escapes self
@@ -124,8 +124,9 @@ class OrderedDict: heap
   def update(iterable: Iterator[tuple[K, V]] | None, _mapping: dict[K, V] | None) -> None: may raise RuntimeError, IndexError, ValueError, KeyError, RecursionError, KeyboardInterrupt; may allocate
   def clear() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate
   def pop(key: K, default: tuple[V, ...]) -> V: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError; may allocate; escapes key
+  def _taken(key: K) -> dict[int, V]: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError; may allocate; escapes key
   def popitem(last: bool) -> tuple[K, V]: may raise KeyError, ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError; may allocate
-  def move_to_end(key: K, last: bool) -> None: may raise KeyError, ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate
+  def move_to_end(key: K, last: bool) -> None: may raise KeyError, ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate; escapes key
   def setdefault(key: K, default: V) -> V: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError; may allocate; escapes key, default
   def copy() -> OrderedDict[K, V]: may raise RuntimeError, ValueError, RecursionError, KeyboardInterrupt, KeyError, IndexError; may allocate; escapes self
   def __copy__() -> OrderedDict[K, V]: may raise RuntimeError, ValueError, RecursionError, KeyboardInterrupt, KeyError, IndexError; may allocate; escapes self
@@ -146,7 +147,7 @@ class Counter: heap
   def __delitem__(elem: K) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, KeyError; may allocate; escapes elem
   def total() -> int: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate
   def most_common(n: int | None) -> list[tuple[K, int]]: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError; may allocate; escapes n
-  def elements() -> Iterator[K]: noalloc; escapes self
+  def elements() -> Iterator[K]: may allocate; escapes self
   def update(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise RuntimeError, IndexError, ValueError, KeyError, RecursionError, KeyboardInterrupt; may allocate
   def subtract(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise RuntimeError, IndexError, ValueError, KeyError, RecursionError, KeyboardInterrupt; may allocate
   def popitem() -> tuple[K, int]: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, KeyError; noalloc
@@ -170,4 +171,4 @@ class Counter: heap
   def __ior__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
   def __iand__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
 def Counter_elements[K](self: Counter[K]) -> Iterator[K]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError; noalloc; escapes self
-cpp-interface b57497be0a951321227b3bdb3e0d9e59
+cpp-interface b30e9c143881527ff48ad6389fd01b3e

@@ -1,0 +1,22 @@
+opam-version: "2.0"
+name: "snakehead-formal"
+version: "0.0.0"
+synopsis: "Snakehead's checks, inference and interpreter proved in Rocq, on the compiler's HIR"
+description: """
+For the tests and development of Snakehead (formal/README.md); the compiler does not need it.
+It links zarith, and through it GMP (LGPL). Building it needs no Rocq: the extracted OCaml is in the
+repository.
+"""
+maintainer: "aita"
+authors: "aita"
+license: "MIT"
+depends: [
+  "ocaml" {>= "5.1"}
+  "dune" {>= "3.0"}
+  "menhir" {>= "20230608"}
+  "yojson" {>= "2.0"}
+  "zarith" {>= "1.12"}
+]
+build: [
+  ["dune" "build" "-p" name "-j" jobs]
+]

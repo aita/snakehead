@@ -33,7 +33,7 @@ struct D : A {
     static const snakehead::Descriptor descriptor;
 
     // L11: def g(self, x: float, *, k: int) -> float:
-    double g(double x, snakehead::Int k) override;
+    SNK_SMALL double g(double x, snakehead::Int k) override;
 
     // L11: def g(self, x: float, *, k: int) -> float:
     double snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k) override;

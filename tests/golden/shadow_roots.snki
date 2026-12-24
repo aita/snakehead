@@ -12,7 +12,7 @@ class Resource: heap
   def __exit__(kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> None: may raise RecursionError; may allocate
 class Boom(Exception): heap
   field tag: str
-  def __init__(tag: str) -> None: may raise RecursionError; noalloc; escapes tag
+  def __init__(tag: str) -> None: may raise RecursionError; may allocate; escapes tag
 def inner(i: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def both(a: list[int], b: list[int]) -> int: may raise IndexError, RecursionError; may allocate
 def made(i: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate; escapes i
@@ -55,4 +55,4 @@ def text() -> str: may raise KeyboardInterrupt, RecursionError; may allocate
 def numbered() -> str: may raise RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError, IndexError, MemoryError, OverflowError, ValueError, RuntimeError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError, IndexError, MemoryError, OverflowError, ValueError, RuntimeError; may allocate
-cpp-interface b5912acce963f38766406e16c35ac4df
+cpp-interface a9529f786adc751deef713e4900b62f7

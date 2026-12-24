@@ -32,6 +32,7 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   v whose v assigns p or i, casts, constants and slices past 64 bits: the same as CPython, and with
   collections as above;
 - words.py, intptr_t, uintptr_t, intmax_t and uintmax_t alone: the same as CPython;
+- shared_lists.py, C arrays made of a list that another thread changes: the same as CPython;
 - apart/apart.py, which calls C through another module's functions without hints: the same as
   CPython;
 - args.py WHAT N, an int argument that does not fit its C type: the same stdout, exit status
@@ -97,7 +98,7 @@ def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
                        "callbacks_build.py", "edges_build.py", "words_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "untyped", "apart")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "untyped", "apart", "shared_lists")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
@@ -364,6 +365,8 @@ def main() -> int:
             return r
 
         for program in (*COMPARED, "args", "missing", "overflow", "drift", "archive"):
+            if program == "shared_lists" and wasm:   # no threads there (SPEC.md 5.3)
+                continue
             if program == "archive" and wasm:
                 continue
             src = source_of(program)

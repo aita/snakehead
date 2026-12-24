@@ -1,0 +1,119 @@
+# SPDX-License-Identifier: MIT
+"""The speed check: instructions a frame of this directory's loads, against stored figures.
+
+    python bench/host_frames/speed.py [LOAD ...]           # the check: fails where a load got slower
+    python bench/host_frames/speed.py --update [LOAD ...]  # stores what it counts as the figures
+    python bench/host_frames/speed.py --time               # the median frame's time too (not checked)
+    python bench/host_frames/speed.py --release-tree DIR   # counts the release's own figures again:
+                                                           # DIR, a checkout of it, compiler built
+
+Each load is a script a C++ host drives frame by frame (drive.inc), built as a host ships it: the
+release profile, the module form, the default options. Its output must be CPython's. Instructions
+are counted by valgrind, which repeats from run to run and hardly depends on the machine, where a
+time on a shared one moves by a tenth: a run of 60 frames less a run of 20, so that the start and the
+set-up do not count. figures.json holds what the last accepted change counted ("now") and what the
+release before counted ("release"), both with clang 18 on Linux x86-64; a load over its figure by more
+than TOLERANCE fails, one under it by as much is worth an --update. The table says how each stands
+against the release: what a change to the figures is judged by.
+
+Needs the compiler (dune build), clang++ and lld 18, valgrind, CPython 3.14.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import statistics
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+FIGURES = HERE / "figures.json"
+LOADS = ("lcg", "entities", "tiles", "churn", "pool")
+FRAMES = (20, 60)
+TOLERANCE = 0.03
+
+
+def must(cmd: list[str], cwd: Path = ROOT) -> subprocess.CompletedProcess[str]:
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    if r.returncode != 0:
+        raise SystemExit(f"{' '.join(cmd)}: exit status {r.returncode}\n{(r.stdout + r.stderr)[-3000:]}")
+    return r
+
+
+def build(load: str, tree: Path, label: str) -> Path:
+    out = ROOT / "build" / "host_frames" / f"{load}-{label}"
+    must([str(tree / "_build/default/compiler/bin/main.exe"), "build", str(HERE / f"{load}.py"), "--project", str(HERE / f"{load}.build"),
+          "--cc", "clang", "--release", "--modules", "--no-debug", "-o", str(out)], cwd=tree)
+    return sorted(out.glob(f"*-release/{load}.exe"))[0]
+
+
+def count(exe: Path, frames: int) -> tuple[int, str]:
+    r = must(["valgrind", "--tool=cachegrind", "--cache-sim=no", "--cachegrind-out-file=/dev/null", str(exe), str(frames)])
+    found = re.search(r"I\s+refs:\s+([\d,]+)", r.stderr)
+    assert found, r.stderr
+    return int(found[1].replace(",", "")), r.stdout
+
+
+def measure(load: str, tree: Path, label: str) -> tuple[Path, int]:
+    """The load's program and its instructions a frame."""
+    exe = build(load, tree, label)
+    (few, _), (many, output) = count(exe, FRAMES[0]), count(exe, FRAMES[1])
+    want = must([sys.executable, "run.py", load, str(FRAMES[1])], cwd=HERE).stdout
+    if output != want:
+        raise SystemExit(f"{load}: the output is not CPython's: {output!r}, not {want!r}")
+    return exe, (many - few) // (FRAMES[1] - FRAMES[0])
+
+
+def frame_time(exe: Path) -> str:
+    """The median frame in microseconds, the best of 3 runs at each of 8 positions of the stack, their median:
+    where the stack starts (the environment's length moves it) changes a loop's time by a quarter."""
+    def at(pad: int) -> float:
+        runs = [subprocess.run([str(exe), "300", "time"], capture_output=True, text=True, check=True, env={**os.environ, "SNK_PAD": "x" * (16 * pad + 1)})
+                for _ in range(3)]
+        return min(float(re.findall(r"([0-9.]+) us", r.stderr)[-1]) for r in runs)
+    return f"{statistics.median(at(pad) for pad in range(8)):.1f}"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("loads", nargs="*", metavar="LOAD", help=", ".join(LOADS))
+    ap.add_argument("--update", action="store_true", help="store the counts as the figures")
+    ap.add_argument("--release-tree", type=Path, metavar="DIR", help="count and store the release's figures")
+    ap.add_argument("--time", action="store_true", help="time the frames too")
+    ap.add_argument("-j", type=int, default=2)
+    args = ap.parse_args()
+    if unknown := set(args.loads) - set(LOADS):
+        ap.error(f"no load is named {', '.join(sorted(unknown))}")
+    loads = args.loads or list(LOADS)
+    tree, label, key = (args.release_tree.resolve(), "release", "release") if args.release_tree else (ROOT, "now", "now")
+    with ThreadPoolExecutor(args.j) as pool:
+        counted = dict(zip(loads, pool.map(lambda load: measure(load, tree, label), loads)))
+    figures: dict[str, dict[str, int]] = json.loads(FIGURES.read_text(encoding="utf-8")) if FIGURES.exists() else {"now": {}, "release": {}}
+    print("| load | instructions a frame | figure | change | against the release |" + (" frame, us |" if args.time else ""))
+    print("|---|---|---|---|---|" + ("---|" if args.time else ""))
+    slower, faster = [], []
+    for load, (exe, n) in counted.items():
+        old, release = figures[key].get(load), figures["release"].get(load)
+        change = n / old - 1 if old else 0.0
+        (slower if change > TOLERANCE else faster if change < -TOLERANCE else []).append(load)
+        print(f"| {load} | {n:,} | {f'{old:,}' if old else '-'} | {change:+.1%} | {f'{n / release:.2f}x' if release else '-'} |"
+              + (f" {frame_time(exe)} |" if args.time else ""))
+    if args.update or args.release_tree:
+        figures[key].update({load: n for load, (_, n) in counted.items()})
+        FIGURES.write_text(json.dumps(figures, indent=2) + "\n", encoding="utf-8")
+        print(f"stored in {FIGURES.relative_to(ROOT)}")
+        return 0
+    if faster:
+        print(f"faster by more than {TOLERANCE:.0%}: {', '.join(faster)} (--update keeps it)")
+    if slower:
+        print(f"slower by more than {TOLERANCE:.0%}: {', '.join(slower)} (--update accepts it, with the reason in the commit)")
+    return 1 if slower else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

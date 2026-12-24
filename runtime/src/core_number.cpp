@@ -976,6 +976,7 @@ snk_spec snk_spec_read(const char* t, size_t n, char aligned)
     p.align = 0;
     p.sign = '-';
     p.group = 0;
+    p.fraction_group = 0;
     p.type = 0;
     p.no_neg_0 = false;
     p.alt = false;
@@ -1024,10 +1025,17 @@ snk_spec snk_spec_read(const char* t, size_t n, char aligned)
         at += 1;
     }
     if (is_at(t, n, at, '.')) {
-        const counted precision = read_count(t, n, at + 1);
-        p.precision = precision.value;
-        p.status = p.status == SNK_OK ? precision.status : p.status;
-        at = precision.next;
+        at += 1;
+        if (at < n && snk_ascii_is_digit(low::load<char>(t, at))) {
+            const counted precision = read_count(t, n, at);
+            p.precision = precision.value;
+            p.status = p.status == SNK_OK ? precision.status : p.status;
+            at = precision.next;
+        }
+        if (is_at(t, n, at, ',') || is_at(t, n, at, '_')) {
+            p.fraction_group = low::load<char>(t, at);
+            at += 1;
+        }
     }
     if (at < n)
         p.type = low::load<char>(t, at);
@@ -1047,6 +1055,23 @@ void snk_group(char* out, const char* t, int64_t n, char separator, int64_t ever
             at += 1;
         }
     }
+}
+
+size_t snk_group_fraction(char* out, const char* t, size_t n, char separator)
+{
+    size_t at = 0;
+    bool digits = true;   // (what follows them, an exponent or a '%', stays as it is)
+    for (size_t i = 0; i < n; ++i) {
+        const char c = low::load<char>(t, i);
+        digits = digits && (i == 0 || snk_ascii_is_digit(c));
+        if (digits && i > 1 && (i - 1) % 3 == 0) {
+            low::store<char>(out, at, separator);
+            at += 1;
+        }
+        low::store<char>(out, at, c);
+        at += 1;
+    }
+    return at;
 }
 
 }  // extern "C"

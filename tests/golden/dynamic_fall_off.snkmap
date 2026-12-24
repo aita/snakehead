@@ -1,0 +1,52 @@
+snakehead-sourcemap 1
+file dynamic_fall_off.cppm dynamic_fall_off.py
+17 25 class Box:
+42 35 def inner(m):
+file dynamic_fall_off.impl.cpp dynamic_fall_off.py
+18 26 def __init__(self, v):
+23 27 self.v = v
+f 19 24 26 __init__
+27 29 def get(self, want):
+37 30 if want:
+42 31 return self.v
+44 30 if want:
+f 28 45 29 get
+61 5 def sign(x):
+72 6 if x > 0:
+77 7 return "plus"
+81 8 elif x < 0:
+86 9 return "minus"
+90 6 if x > 0:
+f 62 91 5 sign
+94 12 def find(xs, y):
+104 13 for i in range(len(xs)):
+146 14 if xs[i] == y:
+154 15 return i
+161 13 for i in range(len(xs)):
+170 14 if xs[i] == y:
+178 15 return i
+186 13 for i in range(len(xs)):
+f 95 187 12 find
+190 18 def tried(s):
+200 19 try:
+204 20 return int(s)
+l 201 213
+216 22 print("not a number:", s)
+l 214 219
+221 19 try:
+f 191 226 18 tried
+228 35 def inner(m):
+237 36 if m:
+242 37 return n
+244 36 if m:
+f 229 245 35 inner
+253 34 def outer(n):
+258 35 def inner(m):
+263 39 return [inner(0), inner(1)]
+f 254 273 34 outer
+276 42 print(sign(2), sign(-1), sign(0))
+310 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
+327 44 print(tried("12"), tried("x"))
+342 45 print(Box(5).get(1), Box(5).get(0), outer(3))
+f 277 372 1 <module>
+375 42 print(sign(2), sign(-1), sign(0))

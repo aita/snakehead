@@ -261,6 +261,8 @@ struct Cell {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Cell& o) { return snakehead::hash_fields(o.x, o.y); }
+inline std::int64_t tuple_hash(const Cell& o) { return snakehead::detail::hash_of_fields(o.x,
+                                                                                         o.y); }
 inline bool key_equal(const Cell& a, const Cell& b) { return snakehead::py_eq(a, b); }
 
 // L21: @dataclass(frozen=True)
@@ -282,6 +284,9 @@ struct Tag {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Tag& o) { return snakehead::hash_fields(o.rank, o.cell,
                                                                             o.weight); }
+inline std::int64_t tuple_hash(const Tag& o) { return snakehead::detail::hash_of_fields(o.rank,
+                                                                                        o.cell,
+                                                                                        o.weight); }
 inline bool key_equal(const Tag& a, const Tag& b) { return snakehead::py_eq(a, b); }
 
 // L41: class Oops(Exception):
@@ -296,7 +301,7 @@ struct Oops : snakehead::Exception {
 snakehead::Int middle(snakehead::Int n);
 
 // L52: def count(n: int) -> int:
-snakehead::Int count(snakehead::Int n);
+SNK_SMALL snakehead::Int count(snakehead::Int n);
 
 // L57: def equality() -> None:
 void equality();
@@ -308,10 +313,10 @@ void keys();
 void fixed();
 
 // L100: def no_key() -> None:
-void no_key();
+SNK_SMALL void no_key();
 
 // L106: def empty() -> None:
-void empty();
+SNK_SMALL void empty();
 
 // L121: len
 struct lambda_closure_0 {

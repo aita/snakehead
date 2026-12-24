@@ -5,9 +5,17 @@ against its twin gauge.py:
 - fields of values read, written and augmented; methods with an int, a float and a str;
 - properties: read, written through the host's setter, which reports a ValueError;
 - objects in a list and in a host object's reference (Panel.main), alive across collections;
+- a script class that takes the host class's constructor over, given a str and an int that are no literals;
 - identity, None from a host method, an object passed to a host function.
 """
-from gauge import Dial, Panel, make_dial, sum_levels
+from gauge import Dial, Panel, Plate, make_dial, sum_levels
+
+
+class NamePlate(Plate):
+    """One without an __init__ of its own: the host class's constructor makes it."""
+
+    def framed(self) -> str:
+        return f"[{self.text()}]"
 
 
 def churn(n: int) -> int:
@@ -24,7 +32,14 @@ def churn(n: int) -> int:
     return made + len(out)
 
 
+def plates(names: list[str]) -> None:
+    for i, name in enumerate(names):
+        print(NamePlate(name, i + len(names)).framed(), end=" ")
+    print(NamePlate("last").framed(), NamePlate().text(), Plate(names[0], 7).text())
+
+
 def main() -> None:
+    plates(["fuel", "oil"])
     d = Dial()
     print(d.level, d.ticks, d.armed, d.limit, d.over)
     e = Dial(12.5, True)

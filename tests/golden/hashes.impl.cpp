@@ -25,7 +25,7 @@ void numbers()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1, -1, -2, std::int64_t{2147483648},
                                                             std::int64_t{2305843009213693950},
@@ -33,7 +33,7 @@ void numbers()
                                                             std::int64_t{2305843009213693952},
                                                             std::int64_t{-2305843009213693951},
                                                             -std::int64_t{2305843009213693952},
-                                                            std::int64_t{4611686018427387904},
+                                                            snakehead::int_constant<std::int64_t{4611686018427387904}>(),
                                                             std::int64_t{9223372036854775807},
                                                             (-std::int64_t{9223372036854775807} - 1),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()),
@@ -46,7 +46,6 @@ void numbers()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(6);
             snakehead::print(snakehead::hash_int(n));
-            snakehead::shadow::root<1>(snk_roots_, n);
         }
     }
     double x;
@@ -75,29 +74,25 @@ void numbers()
             SNK_SAFEPOINT(8);
             // L9: print(hash(x), hash(-x))
             snakehead::Int tmp_1 = snakehead::hash_float(x);
-            snakehead::shadow::root<3>(snk_roots_, tmp_1);
             SNK_CHECK(9);
             snakehead::Int tmp_2 = snakehead::hash_float(-x);
             SNK_CHECK(9);
             snakehead::print(tmp_1, tmp_2);
-            snakehead::shadow::root<3>(snk_roots_, tmp_1);
         }
     }
     x = 1.0;
     double y = 1.0;
     for (std::int64_t i = 0; i < 1000; i++) {
-        snakehead::shadow::safe_point();
         x *= 2.0;
         y /= 2.0;
         if (snakehead::mod64(i, 7) == 0) {
+            snakehead::shadow::safe_point();
             // L16: print(hash(x), hash(y * 3.0))
             snakehead::Int tmp_3 = snakehead::hash_float(x);
-            snakehead::shadow::root<4>(snk_roots_, tmp_3);
             SNK_CHECK(16);
             snakehead::Int tmp_4 = snakehead::hash_float(y * 3.0);
             SNK_CHECK(16);
             snakehead::print(tmp_3, tmp_4);
-            snakehead::shadow::root<4>(snk_roots_, tmp_3);
         }
     }
     // L17: print(hash(float("inf")), hash(float("-inf")), hash(True), hash(12345678901.0) == hash(12345678901))
@@ -105,27 +100,24 @@ void numbers()
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_6 = snakehead::hash_float(tmp_5);
-    snakehead::shadow::root<5>(snk_roots_, tmp_6);
+    snakehead::shadow::root<3>(snk_roots_, tmp_6);
     SNK_CHECK(17);
-    snakehead::shadow::safe_point();
     double tmp_7 = snakehead::parse_float("-inf");
     SNK_CHECK(17);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_8 = snakehead::hash_float(tmp_7);
-    snakehead::shadow::root<6>(snk_roots_, tmp_8);
+    snakehead::shadow::root<4>(snk_roots_, tmp_8);
     SNK_CHECK(17);
-    snakehead::shadow::safe_point();
     snakehead::Int snk_u = snakehead::hash_bool(true);
-    snakehead::shadow::root<7>(snk_roots_, snk_u);
+    snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_9 = snakehead::hash_float(12345678901.0);
-    snakehead::shadow::root<8>(snk_roots_, tmp_9);
+    snakehead::shadow::root<6>(snk_roots_, tmp_9);
     SNK_CHECK(17);
-    snakehead::shadow::safe_point();
     snakehead::print(tmp_6, tmp_8, snk_u, tmp_9 == snakehead::hash_int(std::int64_t{12345678901}));
-    snakehead::shadow::root<7>(snk_roots_, snk_u);
-    snakehead::shadow::root<5>(snk_roots_, tmp_6);
-    snakehead::shadow::root<6>(snk_roots_, tmp_8);
+    snakehead::shadow::root<5>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, tmp_6);
+    snakehead::shadow::root<4>(snk_roots_, tmp_8);
     snakehead::shadow::safe_point();
 }
 
@@ -150,8 +142,24 @@ void texts()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(22);
             {
-                auto&& snk_held_4 = snakehead::list<snakehead::Int>{0, 1, 2, 3, 4, 5, 7, 8, 9, 15,
-                                                                    16, 17, 40};
+                auto&& snk_held_4 = [] {
+                    static constexpr std::int32_t snk_rows_[] = {
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        7,
+                        8,
+                        9,
+                        15,
+                        16,
+                        17,
+                        40,
+                    };
+                    return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+                }();
                 snakehead::shadow::root<2>(snk_roots_, snk_held_4);
                 for (snakehead::Int n : snk_held_4) {
                     snakehead::shadow::root<3>(snk_roots_, n);

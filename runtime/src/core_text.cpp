@@ -81,6 +81,32 @@ static bool final_sigma(const char* t, size_t n, size_t start, size_t next)
     return true;
 }
 
+// What repr() and int() ask of a code point past ASCII. A microcontroller's build has small tables for the two
+// (core_unicode.cpp), so that a program that calls no other method leaves the records out, 33 KB.
+static bool is_printable(uint32_t c)
+{
+#if defined(SNAKEHEAD_MCU)
+    return snk_unicode_is_printable(c);
+#else
+    return (snk_unicode_flags(c) & SNK_UNICODE_PRINTABLE) != 0;
+#endif
+}
+// A decimal digit's value, -1 of another code point. The digits come in runs of ten from 0 (a Unicode stability
+// policy), so it is the place in the run.
+static int decimal_value(uint32_t c)
+{
+#if defined(SNAKEHEAD_MCU)
+    return snk_unicode_decimal_value(c);
+#else
+    if ((snk_unicode_flags(c) & SNK_UNICODE_DECIMAL) == 0)
+        return -1;
+    uint32_t first = c;
+    while ((snk_unicode_flags(first - 1) & SNK_UNICODE_DECIMAL) != 0)
+        --first;
+    return static_cast<int>((c - first) % 10);
+#endif
+}
+
 // A full case mapping of c into out at `at`: a delta, or a run of snk_unicode_special. The place
 // after it.
 SNK_FORCE_INLINE size_t mapped(char* out, size_t at, uint32_t c, int32_t mapping, bool extended)
@@ -402,7 +428,7 @@ snk_piece snk_text_repr(char* out, size_t room, const char* t, size_t n, char qu
             continue;
         }
         const snk_utf8_point p = snk_utf8_decode(t, n, at);
-        if (p.code >= 0x80 && (snk_unicode_flags(p.code) & SNK_UNICODE_PRINTABLE) != 0)
+        if (p.code >= 0x80 && is_printable(p.code))
             size = snk_utf8_encode(p.code, out, size);
         else
             size += snk_escape(low::at(out, size), p.code);
@@ -638,18 +664,15 @@ void snk_text_interleave(char* out, const char* t, size_t n, const char* r, size
 
 // -- numbers -----------------------------------------------------------------------------
 
-// Decimal digits come in runs of ten from 0 (a Unicode stability policy), so a digit's value is
-// its place in its run (CPython's _PyUnicode_TransformDecimalAndSpaceToASCII).
+// CPython's _PyUnicode_TransformDecimalAndSpaceToASCII, the digits
 size_t snk_text_ascii_digits(char* out, const char* t, size_t n)
 {
     size_t size = 0, at = 0;
     while (at < n) {
         const snk_utf8_point p = snk_utf8_decode(t, n, at);
-        if (p.code >= 0x80 && (snk_unicode_flags(p.code) & SNK_UNICODE_DECIMAL) != 0) {
-            uint32_t first = p.code;
-            while ((snk_unicode_flags(first - 1) & SNK_UNICODE_DECIMAL) != 0)
-                --first;
-            put(out, size, static_cast<char>('0' + (p.code - first) % 10));
+        const int digit = p.code >= 0x80 ? decimal_value(p.code) : -1;
+        if (digit >= 0) {
+            put(out, size, static_cast<char>('0' + digit));
             ++size;
         } else {
             low::copy(low::at(out, size), low::at(t, at), p.next - at);

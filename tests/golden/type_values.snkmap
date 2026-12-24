@@ -36,19 +36,19 @@ f 174 204 42 make
 220 48 for k in kinds:
 226 49 s = k(3)
 251 50 print(k.__name__, s.area(), isinstance(s, Square), type(s) is k)
-264 51 print(kinds)
-267 52 f = Factory(Square)
-271 53 print(f.make(4).area(), f.fallback is None)
-279 54 print(f)
-282 55 print(pick("line").__name__, make(Square, 5).area())
-297 56 t: type[Shape] = pick("square")
-300 57 print(t == Square, t != Line, issubclass(t, Shape), issubclass(Shape, t))
-306 58 a: Any = Square
-309 59 print(a is Square, a is Line)
-314 60 e: type[Color] = Color
-316 61 print(e.__name__)
-320 62 i: type[int] = int
-322 63 print(i.__name__, i)
-326 64 print(kinds[0])
-329 65 print(f.kind.__name__, f.kind.__module__)
-f 208 332 46 main
+263 51 print(kinds)
+266 52 f = Factory(Square)
+270 53 print(f.make(4).area(), f.fallback is None)
+276 54 print(f)
+279 55 print(pick("line").__name__, make(Square, 5).area())
+292 56 t: type[Shape] = pick("square")
+295 57 print(t == Square, t != Line, issubclass(t, Shape), issubclass(Shape, t))
+301 58 a: Any = Square
+304 59 print(a is Square, a is Line)
+309 60 e: type[Color] = Color
+311 61 print(e.__name__)
+315 62 i: type[int] = int
+317 63 print(i.__name__, i)
+321 64 print(kinds[0])
+324 65 print(f.kind.__name__, f.kind.__module__)
+f 208 327 46 main

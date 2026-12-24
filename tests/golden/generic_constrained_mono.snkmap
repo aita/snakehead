@@ -8,26 +8,23 @@ f 22 27 7 double
 34 8 return x * 2
 f 30 35 7 double
 39 11 def halve[T: (int, float)](x: T) -> float:
-44 12 return x / 2
-f 40 45 11 halve
-47 11 def halve[T: (int, float)](x: T) -> float:
-52 12 return x / 2
-f 48 53 11 halve
-57 15 def shout[S: (str, int)](x: S) -> str:
-62 16 return str(x) + "!"
-f 58 63 15 shout
-65 15 def shout[S: (str, int)](x: S) -> str:
-70 16 return str(x) + "!"
-f 66 71 15 shout
-74 19 def total[T: (int, float)](xs: list[T]) -> T:
-79 20 t = xs[0] - xs[0]
-80 21 for x in xs:
-82 22 t = t + x
-84 23 return t
-f 75 85 19 total
-89 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-97 27 return x * k * 1.0
-f 90 98 26 scaled
+45 12 return x / 2
+f 40 48 11 halve
+50 11 def halve[T: (int, float)](x: T) -> float:
+55 12 return x / 2
+f 51 56 11 halve
+60 15 def shout[S: (str, int)](x: S) -> str:
+67 16 return str(x) + "!"
+f 61 68 15 shout
+70 15 def shout[S: (str, int)](x: S) -> str:
+75 16 return str(x) + "!"
+f 71 76 15 shout
+79 19 def total[T: (int, float)](xs: list[T]) -> T:
+86 20 t = xs[0] - xs[0]
+89 21 for x in xs:
+93 22 t = t + x
+95 23 return t
+f 80 96 19 total
 100 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
 105 27 return x * k * 1.0
 f 101 106 26 scaled
@@ -37,32 +34,35 @@ f 109 114 26 scaled
 116 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
 121 27 return x * k * 1.0
 f 117 122 26 scaled
-126 30 def rem3[T: (int, float)](x: T) -> T:
-131 31 return x % 3
-f 127 132 30 rem3
+124 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+129 27 return x * k * 1.0
+f 125 130 26 scaled
 134 30 def rem3[T: (int, float)](x: T) -> T:
 139 31 return x % 3
 f 135 140 30 rem3
-144 34 def countdown[T: (int, float)](x: T) -> int:
-149 35 if x <= 0:
-150 36 return 0
-155 37 return 1 + countdown(x - 1)
-f 145 161 34 countdown
-163 34 def countdown[T: (int, float)](x: T) -> int:
-168 35 if x <= 0:
-169 36 return 0
-173 37 return 1 + countdown(x - 1)
-f 164 178 34 countdown
+142 30 def rem3[T: (int, float)](x: T) -> T:
+147 31 return x % 3
+f 143 148 30 rem3
+152 34 def countdown[T: (int, float)](x: T) -> int:
+157 35 if x <= 0:
+158 36 return 0
+163 37 return 1 + countdown(x - 1)
+f 153 169 34 countdown
+171 34 def countdown[T: (int, float)](x: T) -> int:
+176 35 if x <= 0:
+177 36 return 0
+181 37 return 1 + countdown(x - 1)
+f 172 186 34 countdown
 file generic_constrained_mono.impl.cpp generic_constrained_mono.py
 0 53 main()
 20 40 def main() -> None:
-28 41 print(double(21), double(1.25))
-38 42 print(halve(7), halve(7.0))
-45 43 print(shout("hi"), shout(3))
-55 44 print(total([1, 2, 3]), total([0.5, 0.25]))
-67 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
-78 46 print(countdown(3), countdown(2.5))
-87 47 print(rem3(10), rem3(-7.5))
-95 48 g: Callable[[int], int] = double
-98 49 print(g(4))
-f 21 106 40 main
+26 41 print(double(21), double(1.25))
+35 42 print(halve(7), halve(7.0))
+42 43 print(shout("hi"), shout(3))
+52 44 print(total([1, 2, 3]), total([0.5, 0.25]))
+64 45 print(scaled(2, 3), scaled(2.5, 2), scaled(1, 0.5), scaled(0.5, 0.5))
+75 46 print(countdown(3), countdown(2.5))
+84 47 print(rem3(10), rem3(-7.5))
+90 48 g: Callable[[int], int] = double
+93 49 print(g(4))
+f 21 101 40 main

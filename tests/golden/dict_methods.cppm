@@ -71,7 +71,7 @@ struct Box : snakehead::Object {
     snakehead::Int n{};
 
     // L18: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

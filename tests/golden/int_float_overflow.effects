@@ -1,0 +1,22 @@
+[../../stdlib/math.py]
+sqrt: may raise ValueError, OverflowError; noalloc
+$init: may raise ValueError; noalloc
+[int_float_overflow.py]
+C.__init__: noraise; may allocate: line 11 allocates a list
+C.__enter__: noraise; noalloc
+C.__exit__: noraise; may allocate: line 17 appends to a list, which can allocate
+fin: may raise OverflowError, ValueError; noalloc
+withs: may raise OverflowError; may allocate: line 38 calls C.__exit__, which appends to a list, which can allocate (line 17)
+gen: may raise OverflowError; may allocate: line 43 is a generator, whose call allocates its frame
+gen2: noraise; may allocate: line 52 is a generator, whose call allocates its frame
+zero: may raise OverflowError; may allocate: line 66 allocates a str
+outer: may raise OverflowError; may allocate: line 72 calls zero, which allocates a str (line 66)
+main: may raise ValueError, OverflowError; may allocate: line 79 allocates a C object (it escapes: passed to withs, which keeps it at line 86)
+f: may raise OverflowError; noalloc
+g: may raise OverflowError; noalloc
+h: may raise OverflowError, IndexError; may allocate: line 125 appends to a list, which can allocate
+k: noraise; noalloc
+more: may raise IndexError; may allocate: line 140 allocates a list
+$init: may raise ValueError, OverflowError, IndexError; may allocate: line 109 calls main, which allocates a C object (it escapes: passed to withs, which keeps it at line 86) (line 79)
+$start: may raise ValueError, OverflowError, IndexError; may allocate: line 4 calls $init, which calls main, which allocates a C object (it escapes: passed to withs, which keeps it at line 86) (line 79)
+lambda (line 102): may raise OverflowError; noalloc

@@ -17,7 +17,7 @@ import snakehead;
 export namespace snk::bytes_methods {
 
 // L4: def describe(data: bytes) -> str:
-snakehead::str describe(snakehead::bytes data);
+SNK_SMALL snakehead::str describe(snakehead::bytes data);
 
 // L8: def main() -> None:
 void main();

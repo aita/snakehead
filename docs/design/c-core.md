@@ -70,6 +70,11 @@ unit changes nothing, and it uses `mul_wide`, never a 128-bit type.
   two more products, a layout after Dragonbox's compact cache. It takes 800 bytes instead of 10,688
   (`tools/number_tables.py`).
 
+## Searching
+
+A needle of up to 31 bytes is found by `find_byte` for its first byte and a comparison. A longer one may match in part at every place of a text, which would cost the product of the two sizes: after 8 comparisons for each
+byte of the text the two-way search of Crochemore and Perrin goes on (`core_bytes.cpp`), from the end too. It is linear and needs no memory, so nothing has to be allocated for it.
+
 ## Text of a size worked out first
 
 `upper`, `title`, `center`, `zfill`, `s * n`, `expandtabs`, `s[::-1]` and `replace("", r)` made a
@@ -148,6 +153,7 @@ Proposed changes to mini-cpp.md. The operations marked "proposed" are in `snakeh
    it where the instruction was not asked for, which the undefined symbols then show.
 8. **A mark for forced inlining.** GCC does not inline the small paths of an operation by itself.
    `SNK_FORCE_INLINE` is a macro of `low.hpp`; the language has no word for it.
+   Its opposite is `SNK_OUT` (`core/base.hpp`): never inlined, and rarely called. Every operation on big integers has it, as a loop over small ones pays for a call that is not marked.
 9. **Section 7's list of C's functions** needs `memchr`, `malloc` and `free`, and `bcmp`, which clang
    makes of some `memcmp`. A distribution's hardening (`_FORTIFY_SOURCE`, the stack protector) adds
    symbols of its own, so the test turns it off.

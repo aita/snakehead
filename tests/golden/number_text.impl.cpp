@@ -232,9 +232,27 @@ void texts()
         }
     }
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::str>{"", ".", "e5", "1e", "1e+", "_1", "1_",
-                                                            "1__0", "1_.5", "1._5", "1e_5", "1e5_",
-                                                            "--1", "1 2", "infinit", "0x10"};
+        auto&& snk_held_3 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "",
+                ".",
+                "e5",
+                "1e",
+                "1e+",
+                "_1",
+                "1_",
+                "1__0",
+                "1_.5",
+                "1._5",
+                "1e_5",
+                "1e5_",
+                "--1",
+                "1 2",
+                "infinit",
+                "0x10",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<4>(snk_roots_, snk_held_3);
         for (snakehead::str t_item_2 : snk_held_3) {
             snakehead::shadow::root<5>(snk_roots_, t_item_2);
@@ -278,8 +296,22 @@ void rounds()
             snakehead::list<snakehead::str> snk_h_comp_72_14;
             snakehead::shadow::root<1>(snk_roots_, snk_h_comp_72_14);
             {
-                auto&& snk_held_5 = snakehead::list<snakehead::Int>{-309, -2, -1, 0, 1, 2, 3, 10,
-                                                                    22, 323, 324};
+                auto&& snk_held_5 = [] {
+                    static constexpr std::int32_t snk_rows_[] = {
+                        -309,
+                        -2,
+                        -1,
+                        0,
+                        1,
+                        2,
+                        3,
+                        10,
+                        22,
+                        323,
+                        324,
+                    };
+                    return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+                }();
                 snakehead::shadow::root<2>(snk_roots_, snk_held_5);
                 for (snakehead::Int snk_h_v_n_72_14 : snk_held_5) {
                     snakehead::shadow::root<3>(snk_roots_, snk_h_v_n_72_14);

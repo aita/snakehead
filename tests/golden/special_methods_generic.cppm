@@ -26,10 +26,10 @@ struct P : snakehead::Object {
     snakehead::Int n{};
 
     // L9: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L12: def __eq__(self, other: object) -> bool:
-    bool eq_(P* other);
+    SNK_SMALL bool eq_(P* other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -145,16 +145,10 @@ template <class K, class V> void Table<K, V>::init_(snakehead::fn<V()> make)
     static constexpr snakehead::Function fn_{"__init__", "special_methods_generic.py", 58};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(make));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, make);
     this->make = snakehead::stored<snakehead::fn<V()>>(this, make);
-    snakehead::shadow::root<1>(snk_roots_, make);
+    SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
     d = snakehead::stored<snakehead::dict<K, V>>(this, snakehead::dict<K, V>());
-    snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::safe_point();
 }
 
@@ -174,10 +168,7 @@ template <class K, class V> V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
         SNK_CHECK(64);
         snakehead::shadow::safe_point();
         d.set(k, result_1);
-        snakehead::shadow::root<0>(snk_roots_, k);
-        snakehead::shadow::root<1>(snk_roots_, result_1);
         snakehead::shadow::unroot<1>(snk_roots_);
-        snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<0>(snk_roots_, k);
     }
@@ -192,7 +183,6 @@ template <class K, class V> void Table<K, V>::snk_u_ZuZusetitem_Zu(K k, V v)
     SNK_FRAME(void);
     SNK_ENTER();
     d.set(k, v);
-    snakehead::shadow::safe_point();
 }
 
 // L70: def __repr__(self) -> str:
@@ -267,13 +257,18 @@ template <class T> bool Box_ZuZuiter_Zu<T>::snk_h_step(T& out)
                                                               "special_methods_generic.py", 40};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         x_seq_1 = self->xs;
         x_it_1 = x_seq_1.begin();
+        snakehead::shadow::safe_point();
         while (x_it_1 != x_seq_1.end()) {
+            snakehead::shadow::safe_point();
             x = *x_it_1;
             ++x_it_1;
             if (!SNK_POLL()) {
@@ -281,7 +276,7 @@ template <class T> bool Box_ZuZuiter_Zu<T>::snk_h_step(T& out)
                 return snakehead::raised_out(this);
             }
             // L42: yield x
-            out = x;
+            snakehead::shadow::root<1>(snk_roots_, out = x);
             state = 1;
             return true;
         case 1:;
@@ -291,6 +286,7 @@ template <class T> bool Box_ZuZuiter_Zu<T>::snk_h_step(T& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -467,6 +463,7 @@ template <class T> T first(Box<T>* b)
             SNK_FRAME(void);
             while (generator_1->next(x)) {
                 snakehead::shadow::root<2>(snk_roots_, x);
+                snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(75);
                 snakehead::shadow::root<1>(snk_roots_, result = x);
                 returning = true;

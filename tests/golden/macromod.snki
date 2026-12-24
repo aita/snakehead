@@ -1,0 +1,6 @@
+snakehead-interface 1
+module macromod (macromod.py)
+imports EDOM_
+def $init() -> None: may raise RecursionError; noalloc
+def $start() -> None: may raise RecursionError; noalloc
+cpp-interface 496d97d8cb7ca1c1446b725d6cd7a722

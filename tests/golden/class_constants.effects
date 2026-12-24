@@ -1,0 +1,31 @@
+noisy: noraise; may allocate: line 17 allocates a list
+Shape.__init__: noraise; may allocate: line 41 makes an int that has no range (`self.sides` is a call's result of plain int), which may be a big int, which allocates
+Shape.describe: may raise IndexError; may allocate: line 45 allocates a str
+Shape.info: may raise IndexError; may allocate: line 49 allocates a str
+Shape.static: noraise; noalloc
+Shape.$get0_SCALE: noraise; noalloc
+Shape.$get0_area_unit: noraise; noalloc
+Shape.$get0_default_color: noraise; noalloc
+Shape.$get0_names: noraise; noalloc
+Shape.$get0_note: noraise; noalloc
+Shape.$get0_sides: noraise; noalloc
+Shape.$get0_weights: noraise; noalloc
+Triangle.$get0_default_color: noraise; noalloc
+Triangle.$get0_names: noraise; noalloc
+Triangle.$get0_note: noraise; noalloc
+Triangle.$get0_sides: noraise; noalloc
+Triangle.$get1_note: noraise; noalloc
+Right.$get0_area_unit: noraise; noalloc
+Right.$get0_names: noraise; noalloc
+Item.ok: noraise; noalloc
+Item.$get0_names: noraise; noalloc
+Stack.__init__: noraise; may allocate: line 93 allocates a list
+Stack.push: noraise; may allocate: line 98 appends to a list, which can allocate
+AppError.$get2_code: noraise; noalloc
+AppError.$get2_text: noraise; noalloc
+NotFound.$get2_code: noraise; noalloc
+NotFound.$get2_text: noraise; noalloc
+make: noraise; may allocate: line 114 allocates a Right object (it escapes: returned at line 114)
+main: may raise IndexError; may allocate: line 118 makes the text it prints, which allocates
+$init: may raise IndexError; may allocate: line 26 allocates a list
+$start: may raise IndexError; may allocate: line 20 calls $init, which allocates a list (line 26)

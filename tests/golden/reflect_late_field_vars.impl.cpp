@@ -15,6 +15,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module reflect_late_field_vars;
@@ -24,7 +25,7 @@ import snakehead;
 namespace snk::reflect_late_field_vars {
 
 // L11: def __init__(self) -> None:
-void Base::init_()
+SNK_SMALL void Base::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_late_field_vars.py", 11};
     SNK_FRAME(void);
@@ -64,7 +65,7 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
                                              &Base_table_};
 
 // L20: def __init__(self) -> None:
-void Child::init_()
+SNK_SMALL void Child::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_late_field_vars.py", 20};
     SNK_FRAME(void);
@@ -77,8 +78,6 @@ void Child::init_()
     SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::set_field(this, &Child::late, &Child::fields_set_, 0, &Child::fields_order_, 1) = 1;
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::safe_point();
 }
 
 // L24: def announce(self) -> None:
@@ -89,10 +88,9 @@ void Child::announce()
     SNK_ENTER();
     // L25: print("late", hasattr(self, ["late"][0]))
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, this);
     bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"late"}[0]);
-    snakehead::shadow::root<0>(snk_roots_, this);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     snakehead::print("late", tmp_1);
@@ -101,15 +99,16 @@ void Child::announce()
     //          print(k)
     snakehead::dict<snakehead::str, snakehead::Any> tmp_2 = snakehead::reflect::vars(this);
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
-    snakehead::shadow::root<0>(snk_roots_, this);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = tmp_2.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        auto&& snk_held_2 = tmp_2.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_1) {
+        for (auto snk_held_1 : snk_held_2) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(26);
             snakehead::print(k);
         }
@@ -137,7 +136,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), Child*, snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::init_rooted(snakehead::make<Base>());
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
@@ -154,11 +153,13 @@ void main()
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_2 = tmp_1.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        auto&& snk_held_4 = tmp_1.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_2) {
+        for (auto snk_held_3 : snk_held_4) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_3);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_3;
             SNK_SAFEPOINT(33);
             snakehead::print(k);
         }

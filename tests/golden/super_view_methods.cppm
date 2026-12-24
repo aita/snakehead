@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module super_view_methods;
@@ -23,9 +24,9 @@ struct A : snakehead::Object {
 
     virtual snakehead::Iterator<snakehead::Int>* items();
 
-    snakehead::list<snakehead::str> keys();
+    SNK_SMALL snakehead::list<snakehead::str> keys();
 
-    snakehead::Iterator<double>* values();
+    SNK_SMALL snakehead::Iterator<double>* values();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -35,7 +36,7 @@ struct B : A {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    snakehead::Iterator<snakehead::Int>* items() override;
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* items() override;
 
     snakehead::Int total();
 

@@ -23,10 +23,10 @@ inline double scale{};
 inline snakehead::list<std::pair<double, double>> history = snakehead::list<std::pair<double, double>>::of_object(nullptr);
 
 // L14: def grow(v: Vec) -> Vec:
-std::pair<double, double> grow(std::pair<double, double> v);
+SNK_SMALL std::pair<double, double> grow(std::pair<double, double> v);
 
 // L20: def count(xs: list[Vec]) -> Score:
-snakehead::Int count(snakehead::list<std::pair<double, double>> xs);
+SNK_SMALL snakehead::Int count(snakehead::list<std::pair<double, double>> xs);
 
 // L24: def main() -> None:
 void main();

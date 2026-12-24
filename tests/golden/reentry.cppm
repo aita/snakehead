@@ -31,15 +31,16 @@ struct Mover : host::Node {
     double vy{};
     snakehead::Int hits{};
     snakehead::list<snakehead::Int> slots{};
+    using snk_host_ = host::Node;
 
     // L12: def __init__(self, i: int) -> None:
-    void init_(snakehead::Int i);
+    SNK_SMALL void init_(snakehead::Int i);
 
     // L21: def update(self, dt: float) -> None:
     void update(double dt) override;
 
     // L30: def on_bounce(self) -> None:
-    void on_bounce() override;
+    SNK_SMALL void on_bounce() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

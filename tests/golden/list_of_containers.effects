@@ -1,0 +1,8 @@
+K.__init__: noraise; noalloc
+K.__eq__: noraise; noalloc
+K.__hash__: noraise; noalloc
+among: noraise; may allocate: line 47 allocates a list
+N.__init__: noraise; noalloc
+N.__eq__: noraise; noalloc
+$init: may raise ValueError, KeyError, TypeError, IndexError; may allocate: line 14 allocates a list
+$start: may raise ValueError, KeyError, TypeError, IndexError; may allocate: line 14 calls $init, which allocates a list (line 14)

@@ -29,7 +29,7 @@ snakehead::Int mix(snakehead::Int h, snakehead::str s)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(h), decltype(s), snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::Int);
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<1>(snk_roots_, s);
     {
@@ -42,12 +42,9 @@ snakehead::Int mix(snakehead::Int h, snakehead::str s)
             SNK_SAFEPOINT(15);
             // L16: h = (h * 131 + ord(ch)) % MODULUS
             snakehead::Int tmp_1 = snakehead::ord(ch);
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
-            snakehead::shadow::root<3>(snk_roots_, ch);
             SNK_CHECK(16);
             snakehead::shadow::root<0>(snk_roots_,
                                        h = snakehead::own::mod<1>(snakehead::own::add<1>(h * 131, tmp_1), snakehead::Int(MODULUS)));
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
         }
     }
     return snakehead::own::mod<1>(snakehead::own::add<1>(h * 131, snakehead::Int(1)),
@@ -90,7 +87,7 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
     snakehead::Int c_from_1 = start;
     snakehead::Int c_to_1 = stop;
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::str, snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int);
+              snakehead::str, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::RangeLoop<true> c_range_1 = snakehead::RangeLoop<true>(c_from_1, c_to_1, 1);
     snakehead::shadow::root<1>(snk_roots_, c_range_1);
@@ -132,11 +129,9 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
                     SNK_CHECK(39);
                     // L40: h = (h * 8191 + flags(s)) % MODULUS
                     snakehead::Int flags_1 = ::snk::unicode::flags(s);
-                    snakehead::shadow::root<6>(snk_roots_, flags_1);
                     SNK_CHECK(40);
                     snakehead::shadow::root<0>(snk_roots_,
                                                h = snakehead::own::mod<1>(snakehead::own::add<1>(h * 8191, flags_1), snakehead::Int(MODULUS)));
-                    snakehead::shadow::root<6>(snk_roots_, flags_1);
                 }
             }
         }
@@ -151,33 +146,155 @@ void main()
     static constexpr snakehead::Function fn_{"main", "unicode.py", 44};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::str> words{"straße", "ﬃ ﬂ ﬅ", "ŉ ǰ ΐ ΰ", "İstanbul",
-                                          "ı i İ I", "ǅemal ǈ ǋ ǲ", "ǆ Ǆ ǉ Ǉ",
-                                          "ὈΔΥΣΣΕΎΣ", "ᾳ ᾼ ῳ ῼ ᾀ ᾈ ᾷ",
-                                          "ΟΔΟΣ ΟΔΟΣ.", "Σ", "ΑΣ", "ΑΣΑ", "Α.Σ",
-                                          "ΑΣ'Β", "ΑΣ­", "ΑΣ́", "ΆΣ", "1Σ", "ΣΑ",
-                                          "ΣΣ", "ABΣ Σ ΣB", "Привет, мир",
-                                          "ЁЖИК в тумане", "ǄǅǆΣσς",
-                                          "Ⓐⓑ Ⅻⅻ", "ᏣᎳᎩ ꮳꮃꭹ", "Բարև Ձեզ",
-                                          "ﬓ ﬔ", "Ⴀ ⴀ Ა ა", "ʰʲ ˢ",
-                                          "ɐ ɑ ɒ Ɐ Ɑ Ɒ", "ȿ ɀ Ȿ Ɀ",
-                                          "日本語のテキスト", "汉字 漢字",
-                                          "한국어 텍스트", "ＡＢＣ ａｂｃ １２３",
-                                          "é ä ô", "ͅ", "Ω ω Ω K Å", "ꙁ Ꙁ ꚙ",
-                                          "𐐀𐐨 𐒰𐓘", "à la carte",
-                                          "they're bill's friends", "hello wORLD ĳssel",
-                                          "ǉubljana", ""};
-    snakehead::list<snakehead::str> digits{"٠١٢", "०१२", "²³", "½¼", "Ⅻ", "①②",
-                                           "๑๒", "𝟘𝟙", "一二三", "42", "4²", "x²"};
-    snakehead::list<snakehead::Int> starts{128, 384, 412, 592, 613, 768, 880, 1024, 1328, 4256,
-                                           5024, 7680, 7936, 8304, 8448, 9312, 11264, 11360, 11520,
-                                           12288, 12540, 19968, 20005, 20141, 42560, 42784, 43888,
-                                           44032, 64256, 65280, 65382, 66560, 66736, 119808,
-                                           125184};
-    snakehead::list<snakehead::Int> stops{384, 411, 592, 612, 768, 880, 1024, 1328, 1424, 4352,
-                                          5120, 7936, 8192, 8352, 8592, 9472, 11360, 11392, 11568,
-                                          12539, 12544, 20004, 20140, 20224, 42656, 42944, 43968,
-                                          44288, 64336, 65381, 65520, 66640, 66816, 120832, 125280};
+    snakehead::list<snakehead::str> words = [] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "straße",
+            "ﬃ ﬂ ﬅ",
+            "ŉ ǰ ΐ ΰ",
+            "İstanbul",
+            "ı i İ I",
+            "ǅemal ǈ ǋ ǲ",
+            "ǆ Ǆ ǉ Ǉ",
+            "ὈΔΥΣΣΕΎΣ",
+            "ᾳ ᾼ ῳ ῼ ᾀ ᾈ ᾷ",
+            "ΟΔΟΣ ΟΔΟΣ.",
+            "Σ",
+            "ΑΣ",
+            "ΑΣΑ",
+            "Α.Σ",
+            "ΑΣ'Β",
+            "ΑΣ­",
+            "ΑΣ́",
+            "ΆΣ",
+            "1Σ",
+            "ΣΑ",
+            "ΣΣ",
+            "ABΣ Σ ΣB",
+            "Привет, мир",
+            "ЁЖИК в тумане",
+            "ǄǅǆΣσς",
+            "Ⓐⓑ Ⅻⅻ",
+            "ᏣᎳᎩ ꮳꮃꭹ",
+            "Բարև Ձեզ",
+            "ﬓ ﬔ",
+            "Ⴀ ⴀ Ა ა",
+            "ʰʲ ˢ",
+            "ɐ ɑ ɒ Ɐ Ɑ Ɒ",
+            "ȿ ɀ Ȿ Ɀ",
+            "日本語のテキスト",
+            "汉字 漢字",
+            "한국어 텍스트",
+            "ＡＢＣ ａｂｃ １２３",
+            "é ä ô",
+            "ͅ",
+            "Ω ω Ω K Å",
+            "ꙁ Ꙁ ꚙ",
+            "𐐀𐐨 𐒰𐓘",
+            "à la carte",
+            "they're bill's friends",
+            "hello wORLD ĳssel",
+            "ǉubljana",
+            "",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }();
+    snakehead::list<snakehead::str> digits = [] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "٠١٢",
+            "०१२",
+            "²³",
+            "½¼",
+            "Ⅻ",
+            "①②",
+            "๑๒",
+            "𝟘𝟙",
+            "一二三",
+            "42",
+            "4²",
+            "x²",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }();
+    snakehead::list<snakehead::Int> starts = [] {
+        static constexpr std::int32_t snk_rows_[] = {
+            128,
+            384,
+            412,
+            592,
+            613,
+            768,
+            880,
+            1024,
+            1328,
+            4256,
+            5024,
+            7680,
+            7936,
+            8304,
+            8448,
+            9312,
+            11264,
+            11360,
+            11520,
+            12288,
+            12540,
+            19968,
+            20005,
+            20141,
+            42560,
+            42784,
+            43888,
+            44032,
+            64256,
+            65280,
+            65382,
+            66560,
+            66736,
+            119808,
+            125184,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }();
+    snakehead::list<snakehead::Int> stops = [] {
+        static constexpr std::int32_t snk_rows_[] = {
+            384,
+            411,
+            592,
+            612,
+            768,
+            880,
+            1024,
+            1328,
+            1424,
+            4352,
+            5120,
+            7936,
+            8192,
+            8352,
+            8592,
+            9472,
+            11360,
+            11392,
+            11568,
+            12539,
+            12544,
+            20004,
+            20140,
+            20224,
+            42656,
+            42944,
+            43968,
+            44288,
+            64336,
+            65381,
+            65520,
+            66640,
+            66816,
+            120832,
+            125280,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }();
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::str,
               snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
@@ -238,18 +355,14 @@ void main()
     //          print(starts[k], block(starts[k], stops[k]))
     snakehead::Int k_from_1 = snakehead::Int(0);
     snakehead::shadow::root<7>(snk_roots_, k_from_1);
-    snakehead::shadow::safe_point();
     snakehead::Int k_to_1 = snakehead::len(starts);
     snakehead::shadow::root<8>(snk_roots_, k_to_1);
-    snakehead::shadow::root<2>(snk_roots_, starts);
-    snakehead::shadow::safe_point();
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
     snakehead::shadow::root<7>(snk_roots_, k_from_1);
     snakehead::shadow::root<8>(snk_roots_, k_to_1);
-    snakehead::shadow::safe_point();
     if (k_cut_1) {
         snakehead::RangeLoop<true> k_range_1 = snakehead::RangeLoop<true>(k_from_1, k_to_1, 1);
         snakehead::shadow::root<9>(snk_roots_, k_range_1);

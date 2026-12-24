@@ -35,10 +35,10 @@ struct Point : snakehead::Object {
 };
 
 // L13: def label(n: int) -> str:
-snakehead::str label(snakehead::Int n);
+SNK_SMALL snakehead::str label(snakehead::Int n);
 
 // L18: def pair(a: int) -> tuple[int, str]:
-std::pair<snakehead::Int, snakehead::str> pair(snakehead::Int a);
+SNK_SMALL std::pair<snakehead::Int, snakehead::str> pair(snakehead::Int a);
 
 // L23: def translating() -> None:
 void translating();
@@ -77,6 +77,6 @@ struct lambda_closure_2 {
 void indexing();
 
 // L106: def main() -> None:
-void main();
+SNK_SMALL void main();
 
 }  // namespace snk::str_tables

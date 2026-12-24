@@ -22,13 +22,13 @@ struct Gate : snakehead::Object {
     snakehead::Int n{};
 
     // L6: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L9: def __enter__(self) -> bool:
-    bool enter_();
+    SNK_SMALL bool enter_();
 
     // L13: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
-    bool exit_(snakehead::BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -40,7 +40,7 @@ struct Holder : snakehead::Object {
     snakehead::member<Gate> g{};
 
     // L18: def __init__(self, g: Gate) -> None:
-    void init_(Gate* g);
+    SNK_SMALL void init_(Gate* g);
 
     // L21: def use(self) -> int:
     snakehead::Int use();

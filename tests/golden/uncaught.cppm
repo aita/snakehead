@@ -24,7 +24,7 @@ struct Shape : snakehead::Object {
     snakehead::Int sides{};
 
     // L6: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -36,7 +36,7 @@ struct Square : Shape {
     snakehead::Int size{};
 
     // L12: def __init__(self, size: int) -> None:
-    void init_(snakehead::Int size);
+    SNK_SMALL void init_(snakehead::Int size);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -48,7 +48,7 @@ struct Boom : snakehead::Exception {
     snakehead::Int code{};
 
     // L20: def __init__(self, code: int) -> None:
-    void init_(snakehead::Int code);
+    SNK_SMALL void init_(snakehead::Int code);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

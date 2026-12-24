@@ -6,6 +6,7 @@
 module;
 
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module super_view_methods;
@@ -44,27 +45,32 @@ bool A_items::snk_h_step(snakehead::Int& out)
                                                               7};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L8: yield 1
-        out = 1;
+        snakehead::shadow::root<1>(snk_roots_, out = 1);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 8);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
         // L9: yield 2
-        out = 2;
+        snakehead::shadow::root<1>(snk_roots_, out = 2);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 9);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -118,17 +124,21 @@ bool A_values::snk_h_step(double& out)
                                                               14};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L15: yield 0.5
-        out = 0.5;
+        snakehead::shadow::root<1>(snk_roots_, out = 0.5);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 15);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -231,16 +241,12 @@ bool B_items::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         generator_1 = items_1;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { snakehead::close_generator(generator_1); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         snakehead::close_generator(generator_1);
@@ -251,7 +257,6 @@ bool B_items::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -371,8 +376,6 @@ snakehead::Int B::total()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(25);
                 snakehead::shadow::root<0>(snk_roots_, t = snakehead::own::add<1>(t, x));
-                snakehead::shadow::root<0>(snk_roots_, t);
-                snakehead::shadow::root<1>(snk_roots_, x);
             }
             snakehead::shadow::root<1>(snk_roots_, x);
         },
@@ -463,7 +466,7 @@ void main()
     SNK_ROOTS(depth_.context(), B*, snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::super_view_methods::B_items*, snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::str, snakehead::dict<snakehead::str, snakehead::Int>,
-              snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_41_11);
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_41_11);
@@ -476,7 +479,6 @@ void main()
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(41);
                 snk_h_comp_41_11.append(snk_h_v_x_41_11);
-                snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_41_11);
             }
             snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_41_11);
             SNK_CHECK(41);
@@ -514,11 +516,13 @@ void main()
                                                                                                          1}};
     snakehead::shadow::root<7>(snk_roots_, d);
     {
-        auto&& snk_held_1 = d.items();
-        snakehead::shadow::root<8>(snk_roots_, snk_held_1);
+        auto&& snk_held_2 = d.items();
+        snakehead::shadow::root<8>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_1) {
+        for (auto snk_held_1 : snk_held_2) {
+            snakehead::shadow::root<9>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(44);
             snakehead::print(k, v);
         }

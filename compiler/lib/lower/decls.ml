@@ -40,6 +40,7 @@ let collect_vars = Semantic.Cpp_shape.collect_vars
 
 (* The C++ name of a parameter a closure shares, whose cell takes the name itself. *)
 let boxed_param_name (v : var) = v.cname_ ^ "_arg"
+let arg_name (v : var) = if v.boxed then boxed_param_name v else v.cname_
 
 let module_names (m : module_) =
   List.concat_map (function
@@ -52,7 +53,9 @@ let member_names (c : cls option) =
   match c with
   | None -> []
   | Some c ->
-    let rec all c = List.map (fun f -> Semantic.Names.cpp f.fname) c.fields
+    (* (an instance's fields and methods are its generic class's) *)
+    let rec all c = let c = generic_of c in
+                    List.map (fun f -> Semantic.Names.cpp f.fname) c.fields
                     @ List.map method_cpp_name c.methods
                     @ (match c.base with Some b -> all b | None -> []) in
     all c
@@ -76,6 +79,7 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
   let place = An.place ~generator:(gen <> None) body ~params:(Semantic.Cpp_shape.place_params ~params body) in
   (* the list indexes proven in range, which the lowering writes unchecked *)
   ignore (An.prove_indices place body);
+  if Syntax.Threads.atomic () && gen = None then An.find_asks body;
   (* the locals whose old values are given back at once (after place, which marks the raw ones) *)
   Eager.compute ~params:pvars ~generator:(gen <> None) body;
   Eager.hoist place.decisions body;
@@ -86,7 +90,7 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
   in
   let fx = { m; src; ret; self_cls; names; shadow; temps = Hashtbl.create 8; place; gen; is_exit;
              need_result = false; need_returning = false; result_name = "result"; returning_name = "returning";
-             tail_guard; self_via = None; frames = Hashtbl.create 4; frame_decls = ref []; framed = gen = None;
+             tail_guard; self_via = None; frames = Hashtbl.create 4; asked = Hashtbl.create 4; frame_decls = ref []; framed = gen = None;
              entries = gen <> None && not (Semantic.Stdmods.is_std_module m.mod_name) } in
   let fx = { fx with result_name = fresh_plain fx "result" } in
   let fx = { fx with returning_name = fresh_plain fx "returning" } in
@@ -106,7 +110,9 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
         (* a parameter a closure shares: its value, passed as <name>_arg, into the cell *)
         if is_param then begin
           let arg = C.Id (boxed_param_name v) in
-          let arg = shaded_store v.vty (arg) in
+          let arg = match shaded_store v.vty arg with
+            | C.Call (C.Id "snakehead::shaded", [ a ]) when !Syntax.Threads.on -> C.Call (C.Id "snakehead::stored_new", [ C.Id v.cname_; a ])
+            | a -> a in
           fx.frame_decls := !(fx.frame_decls) @ [ C.s (C.ExprS (C.Bin ("=", C.Arrow (C.Id v.cname_, "value"), arg))) ]
         end
       end)
@@ -149,7 +155,7 @@ let const_fctx () =
     shadow = Hashtbl.create 1; temps = Hashtbl.create 1;
     place = { An.decisions = Hashtbl.create 1; raw_loops = Hashtbl.create 1; ranges = lazy (Semantic.Ranges.analyse ~params:[] []) }; gen = None; is_exit = false;
     need_result = false; need_returning = false; result_name = ""; returning_name = ""; tail_guard = None;
-    self_via = None; frames = Hashtbl.create 1; frame_decls = ref []; framed = false; entries = false }
+    self_via = None; frames = Hashtbl.create 1; asked = Hashtbl.create 1; frame_decls = ref []; framed = false; entries = false }
 
 (* a function value's defaults, boxed into dynamic code (Lexpr.box_value) *)
 let () = Lexpr.lower_default := (fun d -> let _, e = lexpr (const_fctx ()) top_sx d in Some (Cppgen.Emit.expr e))
@@ -174,6 +180,15 @@ let param_decls ?(q = "") ?(by_value = []) ?(defaults = true) (ps : param list) 
   let arr = Array.of_list ps in
   let trailing i = let r = ref true in Array.iteri (fun j (p : param) -> if j >= i && p.pdefault = None then r := false) arr; !r in
   List.mapi (fun i p -> param_decl ~q ~by_value ~defaults:(defaults && trailing i) p) ps
+
+(* snakehead-formal build: a function's or method's entry noting a call from host code (runtime trace.hpp),
+   its name as `snakehead-formal interp` finds it (module:function, module:Class.method) *)
+let trace_entry name (self : string option) (ps : param list) =
+  if not !Lctx.host_trace then []
+  else
+    let args = (match self with Some s -> [ C.Id s ] | None -> [])
+               @ List.map (fun (p : param) -> C.Id (if p.pvar.boxed then "nullptr" else p.pvar.cname_)) ps in
+    [ C.s (C.Decl ("snakehead::host_trace::Entry", "snk_trace_", C.Brace (C.Id (c_string name) :: args))) ]
 
 (* -- frames (COMPILER.md "Exceptions", question 7) ------------------------------------- *)
 
@@ -284,27 +299,31 @@ let template_prefix (f : func) = template_head f.fast.type_params
 (* The shadow stack's frame, when the measurement asks for one (Shadow): the parameters that
    are references (not a boxed one, whose cell is a local), and `this` in a method of a class
    that is not a value. *)
-let shadow_frame ?(this = false) ~allocates ~enter (params : param list) body =
+let shadow_frame ?(this = false) ~recursive ~allocates ~enter (params : param list) body =
   if not (Shadow.enabled ()) then body
   else
     (* SNK_ROOTS is a macro of snakehead/check.hpp too, which a module then includes *)
     let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
-    Shadow.frame ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body
+    Fuse.statements (Shadow.frame ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body)
+
+(* SNK_SMALL before a function the C++ compiler is told to inline (Small) *)
+let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SMALL ")
 
 let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = shadow_frame ~allocates:(f.unsafe <> None) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
+  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_hidden f.name in
   let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
+  let body = trace_entry (m.mod_name ^ ":" ^ f.name) None f.fsig.params @ body in
   C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
             name = func_decl_cpp f; params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params;
             qual = ""; inits = [];
-            body; fsrc = Some (def_id m f.floc_); prefix = template_prefix f }
+            body; fsrc = Some (def_id m f.floc_); prefix = small_prefix (Semantic.Small.func_size f) ^ template_prefix f }
 
 (* A constrained generic function checked once per combination of its constraints (Hir.func.mono):
    the function template declared, then an explicit specialisation for each combination with its
@@ -370,12 +389,13 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   (* in a method: self is the field self_ *)
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = shadow_frame ~allocates:(f.unsafe <> None) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
+  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
   let body = with_frame ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
   let struct_name = template_prefix f ^ name in
-  let params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params in
+  let by_value = assigned_params f.fsig.params f.body in
+  let params = param_decls ~by_value f.fsig.params in
   let call = { C.comment = []; ret = cty f.fsig.ret; name = "operator()"; params;
                qual = ""; inits = []; body; fsrc = Some (def_id m f.floc_); prefix = "" } in
   let self_field = match f.captures_self with
@@ -389,7 +409,9 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
     (C.DStruct (header_comment src ~decorators:[] f.floc_, struct_name, None,
                 fields @ [ C.MText (Printf.sprintf "%s operator()(%s);" (cty f.fsig.ret) (String.concat ", " params)); trace_method fields ],
                 Some (def_id m f.floc_)),
-     [ C.DFunc { call with name = name ^ template_args f.fast.type_params ^ "::operator()"; prefix = template_prefix f;
+     (* (the defaults are the declaration's) *)
+     [ C.DFunc { call with name = name ^ template_args f.fast.type_params ^ "::operator()";
+                           params = param_decls ~by_value ~defaults:false f.fsig.params; prefix = template_prefix f;
                            comment = header_comment src ~decorators:[] f.floc_ } ])
   else (C.DStruct (header_comment src ~decorators:[] f.floc_, struct_name, None, fields @ [ C.MFunc call; C.MBlank; trace_method fields ],
                    Some (def_id m f.floc_)), [])
@@ -562,6 +584,11 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
                   what it made in no root: an unrooted frame while the body runs, so that what
                   the body calls collects nothing. *)
                body = (if Shadow.enabled () then [ C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) ] else [])
+                      (* (SPEC.md 5.3: only the thread that made it resumes it) *)
+                      @ (if !Syntax.Threads.on then
+                           [ C.s (C.If (C.Call (C.Id "snakehead::elsewhere", [ C.Id "this" ]),
+                                        [ C.s (C.Return (Some (C.Call (C.Id "snakehead::resumed_elsewhere", [ C.Id "this" ])))) ], [])) ]
+                         else [])
                       @ [ C.s (C.Decl ("snakehead::RunningLink", "running_", C.NoInit));
                         C.s (C.ExprS (C.Call (C.Id "snakehead::link_running", [ C.Id "this"; C.Id "running_" ])));
                         C.s (C.Decl ("const bool", "yielded_", C.Eq (C.Call (C.Id next_, [ C.Id "out" ]))));
@@ -577,7 +604,9 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
     if not (Shadow.enabled ()) then body
     else
       let () = uses_tests := true in
-      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~allocates:(f.unsafe <> None)
+      (* by what it allocates, not by what steps: a call of it is no quiet one, and its locals, the fields of the
+         generator, are traced with the object *)
+      Shadow.frame ~context:"snakehead::ctx()" ~always:[ "this"; "out" ] ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:true
         ~enter:(Semantic.Effects.counts_func f) ~params:[ ("this", "decltype(this)"); ("out", "decltype(out)") ] body in
   let step_fn = { C.comment = [ "The machine: runs to the next yield (true) or to the end (false)." ];
                   ret = "bool"; name = step; params = [ targ elt ^ "& out" ]; qual = ""; inits = [];
@@ -664,49 +693,86 @@ let init_of fx (x : expr) : C.init =
   init
 
 (* A method overriding a virtual function of a base (a host class's or the program's), or the
-   default ne_ of a class above (Hir.ne_defaults), which C++ wants marked so once any member of
+   default ne_, str_ or format_ of a class above (Hir.ne_defaults, cls.dstr, cls.dfmt), which C++ wants marked so once any member of
    the class is (-Winconsistent-missing-override). *)
 let overrides_host (c : cls) (me : meth) =
   match Option.bind c.base (fun b -> find_method b me.mname) with
   | Some bm -> bm.mvirtual
-  | None -> me.mname = "__ne__" && (match c.base with Some b -> find_ne_default b <> None | None -> false)
+  | None ->
+    let rec default_above (k : cls option) =
+      match k with
+      | None -> false
+      | Some k ->
+        let virt used (d : meth option) = used && (match d with Some d -> d.mvirtual | None -> false) in
+        (match me.mname with
+         | "__str__" -> virt k.dstr_used k.dstr
+         | "__format__" -> virt k.dfmt_used k.dfmt
+         | _ -> false) || default_above k.base in
+    if me.mname = "__ne__" then (match c.base with Some b -> find_ne_default b <> None | None -> false)
+    else default_above c.base
+
+(* A static method no subclass overrides: a static member function. *)
+let static_member = Hir.static_member
+
+let method_qual (c : cls) (me : meth) =
+  if static_member me then "" else if c.value then " const" else if overrides_host c me then " override" else ""
+
+let method_prefix (c : cls) (me : meth) =
+  if static_member me then "static " else if me.mvirtual && c.chost = None && not (overrides_host c me) then "virtual " else ""
 
 let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : meth) : C.member * C.decl list =
   in_fact_scope (fact_owner_meth me) @@ fun () ->
   let is_exit = me.mname = "__exit__" in
-  let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit in
+  (* one whose C++ takes the pointers the with has (another takes Anys, as any method of its
+     signature does) *)
+  let pointers = is_exit && not (Semantic.Cpp_shape.exit_takes_anys me) in
+  (* what it returns, as any method does: the with tests its truth (errors.hpp's call_exit) *)
+  let exit_value = if me.msig.ret = TNone then "bool" else cty me.msig.ret in
+  let fx = make_fctx m src ~ret:me.msig.ret ~self_cls:(Some c) ~params:me.msig.params ~body:me.mbody ~gen:None ~is_exit:(is_exit && (base_ty me.msig.ret = TBool || (pointers && me.msig.ret = TNone))) in
   in_init := me.mname = "__init__";
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (lblock fx top_sx me.mbody)) in
   let used = collect_vars [] me.mbody in
   let is_used (p : param) = List.exists (fun (v : var) -> v.vid = p.pvar.vid) used in
+  (* a parameter of __exit__ hinted `object`: an Any made at the start of what the with gives, the
+     exception's class, the exception or its traceback *)
+  let boxed = if pointers then List.filter (fun (p : param) -> is_used p && p.pty = TAny) me.msig.params else [] in
+  let given (p : param) = Semantic.Cpp_shape.exit_given p.pvar in
   let params, ret =
-    if is_exit then begin
+    if pointers then begin
       match me.msig.params with
       | [ et; exc; tb ] ->
-        let named ty (p : param) = ty ^ if is_used p then " " ^ p.pvar.cname_ else "" in
+        let named ty (p : param) = ty ^ if is_used p then " " ^ (if List.memq p boxed then given p else arg_name p.pvar) else "" in
         if Semantic.Cpp_shape.exit_takes_three me then
-          ([ named "const snakehead::Descriptor*" et; named "snakehead::BaseException*" exc; named "snakehead::Traceback*" tb ], "bool")
-        else ([ named "snakehead::BaseException*" exc ], "bool")
+          ([ named "const snakehead::Descriptor*" et; named "snakehead::BaseException*" exc; named "snakehead::Traceback*" tb ], exit_value)
+        else ([ named "snakehead::BaseException*" exc ], exit_value)
       | _ -> internal "line %d: __exit__ without (exc_type, exc, tb) (Restrictions rejects it)" me.mloc.line
     end else (param_decls ~by_value:(assigned_params me.msig.params me.mbody) me.msig.params, cty me.msig.ret)
   in
   let params_def =
-    if is_exit then params
+    if pointers then params
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
-    if is_exit && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = shadow_frame ~this:(not c.value) ~allocates:(me.munsafe <> None) ~enter:(Semantic.Effects.counts_meth me) (if is_exit then [] else me.msig.params) body in
+    if pointers && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
+  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~recursive:(Semantic.Effects.is_recursive_meth me) ~allocates:(Semantic.Effects.meth_steps me) ~enter:(Semantic.Effects.counts_meth me) (if pointers then boxed else me.msig.params) body in
+  let body = List.map (fun (p : param) ->
+      let of_object = match me.msig.params with et :: _ when et == p -> C.Id (given p)
+                                              | _ -> C.Call (C.Id "static_cast<const snakehead::Object*>", [ C.Id (given p) ]) in
+      C.s (C.Decl ("snakehead::Any", arg_name p.pvar, C.Eq (C.Call (C.Id "snakehead::box", [ of_object ]))))) boxed @ body in
   (* a method the runtime calls (dict keys, printing, a with statement) runs as an unrooted
-     frame: the runtime's frame under it may hold references in no root (SPEC.md 10, 0.2) *)
+     frame: the runtime's frame under it may hold references in no root (SPEC.md 10, 0.2). Not an
+     __enter__ in a program with threads: it may wait (a Lock's), and an unrooted thread that waits
+     puts off every collection of the others. The with statement keeps what is live across it
+     (Cpp.mark_enter), and with_ holds nothing but the manager then. *)
   let body =
-    if Shadow.enabled () && me.munsafe <> None && (runtime_called me || is_exit || me.mname = "__enter__")
+    if Shadow.enabled () && Semantic.Effects.meth_steps me && (runtime_called me || is_exit || (me.mname = "__enter__" && not !Syntax.Threads.on))
     then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
-  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:me.mname ~line:me.mloc.line ~ret body in
+  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
+  let body = trace_entry (m.mod_name ^ ":" ^ c.cname ^ "." ^ me.mname) (Some (if c.value then "nullptr" else "this")) (if is_exit then [] else me.msig.params) @ body in
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
-             params; qual = (if c.value then " const" else if overrides_host c me then " override" else ""); inits = []; body;
+             params; qual = method_qual c me; inits = []; body;
              fsrc = Some (def_id m me.mloc);
-             prefix = template_head me.mast.type_params
-                      ^ (if me.mvirtual && c.chost = None && not (overrides_host c me) then "virtual " else "") } in
+             prefix = small_prefix (Semantic.Small.meth_size me) ^ template_head me.mast.type_params
+                      ^ method_prefix c me } in
   if not out_of_line then (C.MFunc f, [])
   else
     (* declared in the struct, defined after every class (it uses one defined later) *)
@@ -714,7 +780,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
      [ C.DBlank;
        C.DFunc { f with name = cls_cpp c ^ "::" ^ f.name; params = params_def;
                         prefix = template_head c.tparams ^ template_head me.mast.type_params;
-                        qual = (if c.value then " const" else "") } ])
+                        qual = (if c.value && not (static_member me) then " const" else "") } ])
 
 (* A constrained generic method checked once per combination of its constraints
    (Hir.meth.mmono): the member template declared in the struct, then an explicit
@@ -815,7 +881,7 @@ let dc_base (c : cls) =
 
 (* The C++ members of [c] and of the classes above it, the topmost first. *)
 let rec chain_members (c : cls) =
-  (match c.base with Some b when (not b.cbuiltin) && b.chost = None -> chain_members b | _ -> []) @ c.fields
+  (match c.base with Some b when (not b.cbuiltin) && b.chost = None -> chain_members b | _ -> []) @ (generic_of c).fields
 
 (* The C++ of a field's default where the constructor sets it: its constant, or the value its
    default_factory makes (a field outside __init__). *)
@@ -931,6 +997,14 @@ let repr_running (c : cls) =
                  [ C.s (C.Return (Some (C.Call (C.Id "snakehead::str", [ C.Id "\"...\"" ])))) ], [])) ]
   else []
 
+(* The fields a generated method reads, each read once, atomically, into a local of its name, in a
+   program with threads (Lexpr.loaded); after their set bits were tested. *)
+let load_fields (c : cls) (fields : field list) =
+  if c.value || not (Syntax.Threads.atomic_fields ()) then []
+  else List.map (fun (f : field) ->
+      let n = Semantic.Names.cpp f.fname in
+      C.s (C.Decl ("const auto", n, C.Eq (Lexpr.loaded (C.Arrow (C.Id "this", n)))))) fields
+
 let repr_method (c : cls) : C.member =
   let fields = List.filter (fun (f : field) -> f.fopts.frepr) (dc_fields c) in
   (* the object's own class's name, as CPython's __qualname__, where a subclass may inherit it *)
@@ -965,8 +1039,21 @@ let repr_method (c : cls) : C.member =
   let prefix = if repr_above c then "" else if named then "virtual " else "" in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = (if repr_above c then " const override" else " const"); inits = [];
-            body = generated_guard c "__repr__" (repr_running c @ using @ require_all c "this" fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ]);
+            body = generated_guard c "__repr__" (repr_running c @ using @ require_all c "this" fields @ load_fields c fields @ [ C.s (C.Return (Some (C.Call (C.Id "snakehead::format", parts)))) ]);
             fsrc = None; prefix }
+
+(* A __repr__ written below a dataclass that generates its own: the generated repr_ is const and
+   a written one is not, so the written one overrides it through a const member of the topmost class
+   with one, which calls the one the object's class has. *)
+let written_repr_override (c : cls) : C.member list =
+  if repr_above c && List.exists (fun (m : meth) -> m.mname = "__repr__") c.methods
+     && (match c.base with Some b -> find_method b "__repr__" = None | None -> false) then
+    [ C.MBlank;
+      C.MFunc { comment = [ "(overrides the __repr__ @dataclass generates above)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
+                qual = " const override"; inits = [];
+                body = [ C.s (C.Return (Some (C.Call (C.Arrow (C.Call (C.Id ("const_cast<" ^ cls_cpp c ^ "*>"), [ C.Id "this" ]), "repr_"), [])))) ];
+                fsrc = None; prefix = "" } ]
+  else []
 
 (* The default __ne__ of [c] (Hir.ne_defaults): object's, not eq_ (snakehead::default_ne),
    virtual, with the parameter of the __ne__ below that overrides it. *)
@@ -1007,7 +1094,7 @@ let default_text_methods (c : cls) : C.member list =
 let other = hidden_cpp "other"
 
 (* A field of [c] as `other` holds it. *)
-let other_field (c : cls) n = if c.value then C.Dot (C.Id other, n) else C.Arrow (C.Id other, n)
+let other_field (c : cls) n = if c.value then C.Dot (C.Id other, n) else Lexpr.loaded (C.Arrow (C.Id other, n))
 
 (* == between two values of a field, as CPython's tuple of fields compares them *)
 let field_eq (c : cls) (f : field) =
@@ -1016,7 +1103,7 @@ let field_eq (c : cls) (f : field) =
   | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c n ])
   (* (py_eq: the other operand's method first where its class is a proper subclass:) *)
   | TClass k when reflects_eq k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
-  | TClass k when (k.dataclass && k.deq) || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c n) ])
+  | TClass k when Semantic.Types.has_gen_eq k || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c n) ])
   (* containers, other objects (identity), optional ones, unions, a type parameter's value:
      as Python compares them *)
   | TList _ | TTupleOf _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ | TVar _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
@@ -1032,6 +1119,13 @@ let other_param (c : cls) =
 let eq_method (c : cls) : C.member =
   (* a field that may be unset: tested on both objects before it is compared, as CPython's
      `self.x == other.x and ...` reads them (3.13 on; 3.12 builds two tuples first) *)
+  (* (a program with threads: this one's field read once, as other_field's is) *)
+  let field_eq c (f : field) =
+    if c.value || not (Syntax.Threads.atomic_fields ()) then field_eq c f
+    else
+      let n = Semantic.Names.cpp f.fname in
+      C.Call (C.Id (Printf.sprintf "[&](const auto& %s) { return %s; }" n (Cppgen.Emit.expr (field_eq c f))),
+              [ Lexpr.loaded (C.Arrow (C.Id "this", n)) ]) in
   let field_eq c (f : field) =
     match (require_set c "this" f, require_set c other f) with
     | Some a, Some b -> C.Bin ("&&", C.Bin ("&&", a, b), field_eq c f)
@@ -1076,17 +1170,18 @@ let order_methods (c : cls) : C.member list =
       [ C.MBlank;
         C.MFunc { comment = [ Printf.sprintf "(the %s @dataclass(order=True) generates)" py ]; ret = "bool"; name;
                   params = [ other_param c ]; qual = " const"; inits = [];
-                  body = same @ List.map step fields @ [ C.s (C.Return (Some (C.Id on_equal))) ]; fsrc = None; prefix = "" } ])
+                  body = same @ load_fields c fields @ List.map step fields @ [ C.s (C.Return (Some (C.Id on_equal))) ]; fsrc = None; prefix = "" } ])
     [ ("lt_", "<", "__lt__", "false"); ("le_", "<=", "__le__", "true"); ("gt_", ">", "__gt__", "false"); ("ge_", ">=", "__ge__", "true") ]
 
 (* A ClassVar: a static constant of the struct. *)
 let classvar_member (k : const) : C.member =
+  let name = match k.kcls with Some c -> const_member c k.kname | None -> Semantic.Names.cpp k.kname in
   match k.kvalue.e with
   | BigInt _ ->
     let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
-    C.MText (Printf.sprintf "static inline const snakehead::Int %s = %s;" (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+    C.MText (Printf.sprintf "static inline const snakehead::Int %s = %s;" name (Cppgen.Emit.expr e))
   | _ ->
-  let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
+  let pre, e = lexpr_const (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a ClassVar's value" pre;
   let t = match k.kty with
     | TInt -> need "cstdint"; "std::int64_t"
@@ -1095,7 +1190,7 @@ let classvar_member (k : const) : C.member =
     | TEnum en -> enum_cpp en
     | TFixed f -> fixed_cty f
     | _ -> internal "the ClassVar %s of type %s (Decl rejects it)" k.kname (ty_name k.kty) in
-  C.MText (Printf.sprintf "static constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+  C.MText (Printf.sprintf "static constexpr %s %s = %s;" t name (Cppgen.Emit.expr e))
 
 (* The methods CPython generates or inherits from object (a dataclass's __repr__, __eq__ and
    ordering, object's __str__ and __format__): no line of the program is theirs, so CPython's
@@ -1194,7 +1289,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
             g.maybe_unset) (chain_inst c) in
       if body = [] then []
       else [ C.MBlank; C.MFunc { C.comment = [ "(the class defaults an object of this class reads where it has not set the field)" ];
-                                 ret = ""; name = Semantic.Names.cpp c.cname; params = []; qual = ""; inits = []; body; fsrc = None; prefix = "" } ]
+                                 ret = ""; name = Semantic.Names.type_cpp c.cname; params = []; qual = ""; inits = []; body; fsrc = None; prefix = "" } ]
     end in
   (* the order root of its chain: the record of the order its objects' fields were first set in,
      which vars() lists them in (Semantic.Unset.order_root) *)
@@ -1225,10 +1320,16 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
           let last = match String.rindex_opt q ':' with Some k -> String.sub q (k + 1) (String.length q - k - 1) | None -> q in
           [ C.MText (Printf.sprintf "using %s::%s;   // the host class's constructors (its __init__)" q last) ]
         | _ -> [])
+    (* the host class it derives from: the runtime asks that one, by its own names, for eq() and
+       hash() (snakehead::detail::host_of), not a method of the script's that has such a name *)
+    @ (match c.base with
+        | Some { chost = Some q; cbuiltin = false; _ } -> [ C.MText (Printf.sprintf "using snk_host_ = %s;" q) ]
+        | _ -> [])
     @ (match ctor with Some k -> [ C.MBlank; C.MFunc k ] | None -> [])
     @ reflects_marker c
     @ List.map generated_method
         ((if gen_repr c then [ C.MBlank; repr_method c ] else [])
+         @ written_repr_override c
          @ default_text_methods c
          @ default_ne_method c
          @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])
@@ -1267,10 +1368,16 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       need "cstdint";
       [ C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { return snakehead::hash_key(%s()); }" head t (call "o" "hash_"));
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
+    | None when c.hashed && not c.dhash ->
+      (* no class of its family has a __hash__ or an __eq__: by its identity (Types.identity_root) *)
+      need "cstdint";
+      [ C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o))); }" head t);
+        C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return a == b; }" head t t) ]
     | None when c.hashed && c.dhash ->
       (* the __hash__ @dataclass generates (frozen, or unsafe_hash): of the fields __eq__
          compares, which hash as CPython's tuple of them would agree *)
       need "cstdint";
+      if not c.value then need "variant";   (* std::monostate *)
       let fs = List.filter hash_field (dc_fields c) in
       let args = List.map (fun (f : field) -> call "o" (Semantic.Names.cpp f.fname)) fs in
       [ C.DText "// (the __hash__ @dataclass generates)";
@@ -1278,18 +1385,38 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
                    (if not c.value then "if (o == nullptr) return snakehead::hash_key(std::monostate{}); " else "")
                    (if Semantic.Effects.is_recursive_generated c "__hash__" then "snakehead::recursion_guard recursion_depth_; " else "")
                    (String.concat ", " args));
+        (* CPython's value: the table of the sets and dicts such an object is kept in probes by it *)
+        C.DText (Printf.sprintf "%sinline std::int64_t tuple_hash(%s o) { %s%sreturn snakehead::detail::hash_of_fields(%s); }" head t
+                   (if not c.value then "if (o == nullptr) return snakehead::detail::hash_of_none; " else "")
+                   (if Semantic.Effects.is_recursive_generated c "__hash__" then "snakehead::recursion_guard recursion_depth_; " else "")
+                   (String.concat ", " args));
         C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return snakehead::py_eq(a, b); }" head t t) ]
     | _ -> [] in
   (* an exception class's own __str__, which the report of an uncaught exception and the
-     traceback module call (SPEC.md 4.2, E3): registered with the runtime beside the
+     traceback module call (SPEC.md 4.2, E3), and its __repr__, both for str(e) and repr(e) where
+     only the object tells the class (Effects.exception_texts): registered with the runtime beside the
      descriptor, by a variable of internal linkage of the unit that defines the descriptor (Split
      moves it there; the call is virtual for overrides below) *)
-  let exc_str = match List.find_opt (fun (me : meth) -> me.mname = "__str__") c.methods with
+  let exc_text what = match List.find_opt (fun (me : meth) -> me.mname = "__" ^ what ^ "__") c.methods with
     | Some me when head = "" && (not c.value) && Hir.subclass c Semantic.Exceptions.base_exc ->
       let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn in
-      [ C.DText (Printf.sprintf "static const bool %s_str_registered_ = snakehead::register_exception_str(&%s::descriptor, [](snakehead::BaseException* e) -> snakehead::str { return static_cast<%s*>(e)->%s(); });"
-                   var cn cn (method_cpp_name me)) ]
+      [ C.DText (Printf.sprintf "static const bool %s_%s_registered_ = snakehead::register_exception_%s(&%s::descriptor, [](snakehead::BaseException* e) -> snakehead::str { return static_cast<%s*>(e)->%s(); });"
+                   var what what cn cn (method_cpp_name me)) ]
     | _ -> [] in
+  (* the same of a class whose objects the args of an exception may hold, which its text shows
+     (Effects.held_classes); a dataclass's generated __repr__ too *)
+  let held_text what =
+    let own = match List.find_opt (fun (me : meth) -> me.mname = "__" ^ what ^ "__") c.methods with
+      | Some me when List.memq (generic_of c) !Semantic.Effects.held_classes -> Some (method_cpp_name me)
+      | None when what = "repr" && gen_repr c && Semantic.Effects.held_by_generated c -> Some "repr_"
+      | _ -> None in
+    match own with
+    | Some name when head = "" && (not c.value) && not (Hir.subclass c Semantic.Exceptions.base_exc) ->
+      let var = String.map (fun ch -> match ch with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' -> ch | _ -> '_') cn in
+      [ C.DText (Printf.sprintf "static const bool %s_%s_registered_ = snakehead::register_object_%s(&%s::descriptor, [](snakehead::Object* o) -> snakehead::str { return static_cast<%s*>(o)->%s(); });"
+                   var what what cn cn name) ]
+    | _ -> [] in
+  let exc_str = exc_text "str" @ exc_text "repr" @ held_text "str" @ held_text "repr" in
   let defs = List.concat_map (fun me ->
       if out_of_line || me.mmono <> [] then snd (lower_method ~out_of_line m src c me) else []) methods in
   (* reflection's member table (step 1b), once the program reflects: before the
@@ -1338,15 +1465,56 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
    @ exc_str @ hashing @ Structural.class_decls c,
    defs)
 
+(* The value of a constant's float expression, as CPython computes it on doubles; None where an int
+   in it is past 2**53, which a double may not hold (a division of such ints rounds once), or the
+   operation is another. *)
+let rec float_value (x : expr) : float option =
+  let int (y : expr) = match Semantic.Types.const_value y with
+    | Some n when Int64.compare (Int64.abs n) 0x20000000000000L <= 0 && Int64.compare n Int64.min_int <> 0 -> Some (Int64.to_float n)
+    | _ -> None in
+  let two f a b = match a, b with
+    | Some a, Some b -> let r = f a b in if Float.is_finite r then Some r else None
+    | _ -> None in
+  match x.e with
+  | Float (v, _) -> Some v
+  | ToFloat y -> int y
+  | Const { kruntime = None; kvalue; kty = TFloat; _ } -> float_value kvalue
+  | Neg y -> Option.map Float.neg (float_value y)
+  | Arith (op, a, b) when x.ty = TFloat -> (
+    let operand (y : expr) = if y.ty = TFloat then float_value y else int y in
+    let a = operand a and b = operand b in
+    match op with
+    | Syntax.Ast.Add -> two ( +. ) a b
+    | Sub -> two ( -. ) a b
+    | Mult -> two ( *. ) a b
+    | Div when b <> Some 0.0 -> two ( /. ) a b
+    | _ -> None)
+  | _ -> None
+
+(* A constant's value with each division of ints in it computed: snakehead::truediv is no
+   constexpr function. *)
+let rec divided (x : expr) : expr =
+  match x.e with
+  | Arith (Syntax.Ast.Div, { ty = TInt | TBool; _ }, _) when float_value x <> None ->
+    let v = Option.get (float_value x) in
+    let text = Printf.sprintf "%.17g" v in
+    { x with e = Float (v, if String.contains text '.' || String.contains text 'e' then text else text ^ ".0") }
+  | _ -> Semantic.Guards.map_children divided (fun b -> b) x
+
 let lower_const (k : const) : C.decl =
+  let k = { k with kvalue = divided k.kvalue } in
   match k.kvalue.e with
   | BigInt _ ->
     (* past 64 bits: each read writes the literal (Lexpr), whose data is the constant; the
-       name is kept for what other modules import *)
+       name is kept for what other modules import. A private one is not declared: MSVC does not
+       define a module's inline variable that is neither exported nor used, and then misses it *)
+    if Semantic.Cpp_shape.(private_in !cur_mod (Semantic.Names.cpp k.kname)) then
+      C.DText (Printf.sprintf "// %s: each read writes its value" k.kname)
+    else
     let _, e, _ = lexpr_k (const_fctx ()) top_sx k.kvalue in
     C.DText (Printf.sprintf "inline const snakehead::Int %s = %s;" (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
   | _ ->
-  let pre, e = lexpr (const_fctx ()) top_sx k.kvalue in
+  let pre, e = lexpr_const (const_fctx ()) top_sx k.kvalue in
   no_pre k.kvalue "a constant's value" pre;
   let t = match k.kty with
     | TInt -> need "cstdint"; "std::int64_t"
@@ -1356,7 +1524,12 @@ let lower_const (k : const) : C.decl =
     | TFixed f -> fixed_cty f
     | _ -> internal "the constant %s of type %s (Restrictions rejects it)" k.kname (ty_name k.kty)
   in
-  C.DText (Printf.sprintf "constexpr %s %s = %s;" t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
+  (* what the runtime computes: no constexpr *)
+  let rec computed (x : expr) = match x.e with
+    | Arith ((Syntax.Ast.Div | FloorDiv | Mod | Pow), a, _) when x.ty = TFloat -> a.ty <> TFloat || (match x.e with Arith (Div, _, _) -> false | _ -> true)
+    | Const { kvalue; kruntime = None; _ } -> computed (divided kvalue)
+    | _ -> List.exists computed (children x) in
+  C.DText (Printf.sprintf "%s %s %s = %s;" (if computed k.kvalue then "inline const" else "constexpr") t (Semantic.Names.cpp k.kname) (Cppgen.Emit.expr e))
 
 (* -- the module's variables and initialisation (Check.module_init) ------------------ *)
 
@@ -1391,6 +1564,7 @@ let var_decl (v : var) =
     match t with
     | TList _ | TDict _ | TSet _ | TByteArray -> Some (cty t ^ "::of_object(nullptr)")
     | TFrozenSet _ -> Some (cty t ^ "(nullptr)")
+    | TTupleOf t' -> Some (Printf.sprintf "%s(snakehead::list<%s>::of_object(nullptr))" (cty t) (cty t'))
     | TOptional t' -> unset t'
     | TTuple ts when List.exists (fun t -> unset t <> None) ts ->
       Some (cty t ^ "{" ^ String.concat ", " (List.map (fun t -> Option.value (unset t) ~default:(cty t ^ "{}")) ts) ^ "}")
@@ -1429,8 +1603,16 @@ let lower_init (m : module_) src (f : func) (vars : var list) : C.decl list =
       else [ C.s (C.Decl ("static bool", rooted, C.Eq (C.Id "false")));
              C.s (C.If (C.Un ("!", C.Id rooted),
                         [ C.s (C.ExprS (C.Bin ("=", C.Id rooted, C.Id "true")));
-                          C.s (C.ExprS (C.Call (C.Id "snakehead::add_root_tracer", [ C.Id ("&" ^ tracer_name); C.Id "nullptr" ]))) ], [])) ] in
+                          C.s (C.ExprS (C.Call (C.Id (if !Syntax.Threads.on then "snakehead::add_module_roots" else "snakehead::add_root_tracer"), [ C.Id ("&" ^ tracer_name); C.Id "nullptr" ]))) ], [])) ] in
     let body =
+      if !Syntax.Threads.on then
+        (* two threads may import it at once: one runs the top, the other waits until it is done;
+           on the thread that runs it (a cycle of imports) it goes on, as CPython's does *)
+        [ C.s (C.Decl ("static constinit snakehead::threading::Import", done_, C.NoInit));
+          C.s (C.If (C.Un ("!", C.Call (C.Dot (C.Id done_, "begin"), [])), [ C.s (C.Return None) ], [])) ]
+        @ roots
+        @ [ C.s (C.ExprS (C.Call (C.Id top, []))); C.s (C.ExprS (C.Call (C.Dot (C.Id done_, "end"), [ C.Un ("!", raised) ]))) ]
+      else
       [ C.s (C.Decl ("static bool", done_, C.Eq (C.Id "false")));
         C.s (C.If (C.Id done_, [ C.s (C.Return None) ], []));
         C.s (C.ExprS (C.Bin ("=", C.Id done_, C.Id "true"))) ]
@@ -1478,6 +1660,9 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
      lowering cache's key can include them (Semantic.Facts). *)
   if !Syntax.Timing.enabled then Semantic.Facts.start ();
   Hashtbl.reset includes;
+  Hashtbl.reset An.quiet_calls;
+  Hashtbl.reset An.asked;
+  Syntax.Threads.in_library := Semantic.Stdmods.is_std_module m.mod_name;
   uses_tests := false;
   Hashtbl.reset used_modules;
   enter_mod m.mod_name;
@@ -1534,6 +1719,20 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let enum_pieces = List.concat_map (function
       | IEnum en -> [ (not (List.mem en.ename m.private_names), C.DBlank :: lower_enum src en) ]
       | _ -> []) m.items in
+  (* The prototypes, each with the Protocol of this module it stands after: the last that
+     constrains a type parameter of it (template_head names its concept); None: before every class *)
+  let protos = Hashtbl.fold (fun _ (g : func) acc -> g :: acc) used_early []
+               |> List.filter (fun (g : func) -> g.generator = None)
+               |> List.sort (fun (a : func) b -> compare a.floc_.line b.floc_.line)
+               |> List.map (fun (g : func) ->
+                   let constrains (c : cls) =
+                     List.exists (fun (t : Syntax.Ast.type_param) -> match Hashtbl.find_opt protocol_tvars t.tname with Some p -> p == c | None -> false)
+                       g.fast.type_params in
+                   let after = List.fold_left (fun acc i -> match i with IClass c when constrains c -> Some c | _ -> acc) None m.items in
+                   (after,
+                    (not (List.mem g.name m.private_names),
+                     C.DText (Printf.sprintf "%s%s %s(%s);" (template_prefix g) (cty g.fsig.ret) (func_decl_cpp g)
+                                (String.concat ", " (param_decls ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false g.fsig.params)))))) in
   let pieces = List.concat_map (fun item ->
       if (match item with IEnum _ -> true | _ -> false) then [] else
       let name = match item with IConst k -> k.kname | IClass c -> c.cname | IFunc f -> f.name | IEnum en -> en.ename in
@@ -1588,14 +1787,11 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
         | IClass c, Some l, _ when c == l && not (methods_make_gens && last_gen <> None) -> var_pieces @ flush ()
         | IClass c, Some l, _ when c == l -> var_pieces
         | _ -> [] in
-      (exported, sep @ ds) :: after) m.items in
-  let protos = Hashtbl.fold (fun _ (g : func) acc -> g :: acc) used_early []
-               |> List.filter (fun (g : func) -> g.generator = None)
-               |> List.sort (fun (a : func) b -> compare a.floc_.line b.floc_.line)
-               |> List.map (fun (g : func) ->
-                   (not (List.mem g.name m.private_names),
-                    C.DText (Printf.sprintf "%s%s %s(%s);" (template_prefix g) (cty g.fsig.ret) (func_decl_cpp g)
-                               (String.concat ", " (param_decls ~by_value:(assigned_params g.fsig.params g.body) ~defaults:false g.fsig.params))))) in
+      let mine = match item with
+        | IClass c -> List.filter_map (function Some p, (e, d) when p == c -> Some (e, [ C.DBlank; d ]) | _ -> None) protos
+        | _ -> [] in
+      (exported, sep @ ds) :: mine @ after) m.items in
+  let protos = List.filter_map (fun (after, p) -> if after = None then Some p else None) protos in
   let fwd = List.map (fun (c : cls) -> (not (List.mem c.cname m.private_names),
                                         C.DText (Printf.sprintf "%sstruct %s;" (template_head c.tparams) (cls_name c)))) forward in
   let pre = fwd @ protos in
@@ -1655,9 +1851,11 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let pieces = enum_pieces @ (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
   (* the names of a dynamic module's classes (Dyn_tables), after everything they reach *)
   let pieces =
-    let default_of (p : param) = match p.pdefault with
+    let default_of = function
       | None | Some { e = Local _; _ } -> None
-      | Some d -> let _, e = lexpr (const_fctx ()) top_sx d in Some (Cppgen.Emit.expr e) in
+      | Some d -> (match lexpr (const_fctx ()) top_sx d with
+          | [], e -> Some (Cppgen.Emit.expr e)
+          | _ -> None) in   (* (statements before it) *)
     match List.concat_map (function
         | IClass c -> Dyn_tables.class_decls ~cpp_name:method_cpp_name ~default_of mod_vars c
         | _ -> []) m.items with

@@ -7,10 +7,11 @@
 // functools: reduce.
 //
 // Not yet (COMPILER.md, Not yet): partial (its type is the function's minus the arguments given:
-// ParamSpec), cache, lru_cache, total_ordering (function and class decorators; @wraps(f) on a
-// nested function is the compiler's own, Syntax.Decorate), and
+// ParamSpec), total_ordering (a class decorator), and
 // cmp_to_key (sort keys that are objects with __lt__). reduce() with an initial value of another
 // type than the elements needs generic overloads: here the function takes two elements.
+// cache and lru_cache (Syntax.Memo), and @wraps(f) on a nested function (Syntax.Decorate), are the
+// compiler's own; CacheInfo is what cache_info() gives (CPython's functools._CacheInfo).
 //
 // reduce() is adapted from CPython 3.14's Lib/functools.py (its docstring from
 // Modules/_functoolsmodule.c) (written by Nick Coghlan, Raymond
@@ -35,7 +36,7 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
 export namespace snk::functools {
 
-// L24: def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
+// L33: def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
 // Apply a function of two arguments cumulatively to the items of an iterable, from left to right.
 //
 // This effectively reduces the iterable to a single value.  If initial is present,
@@ -54,32 +55,24 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     snakehead::shadow::root<1>(snk_roots_, iterable);
     snakehead::shadow::root<2>(snk_roots_, args);
     if (snakehead::len(args) > 1) {
-        snakehead::shadow::root<2>(snk_roots_, args);
-        // L39: raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
+        // L48: raise TypeError(f"reduce() takes at most 3 arguments ({len(args) + 2} given)")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("reduce() takes at most 3 arguments (", snakehead::len(args).value() + 2, " given)"))),
-                  39);
-    } else {
-        snakehead::shadow::root<2>(snk_roots_, args);
+                  48);
     }
     snakehead::Iterator<T>* it = iterable;
     snakehead::shadow::root<3>(snk_roots_, it);
     T value;
     snakehead::shadow::root<4>(snk_roots_, value);
     if (snakehead::len(args) == 1) {
-        snakehead::shadow::root<2>(snk_roots_, args);
         snakehead::shadow::root<4>(snk_roots_, value = args[0]);
     } else {
-        snakehead::shadow::root<2>(snk_roots_, args);
         snakehead::list<T> first = ::snk::functools::_take<T>(it);
         snakehead::shadow::root<5>(snk_roots_, first);
-        SNK_CHECK(44);
+        SNK_CHECK(53);
         if (snakehead::len(first) == 0) {
-            snakehead::shadow::root<5>(snk_roots_, first);
-            // L46: raise TypeError("reduce() of empty iterable with no initial value")
+            // L55: raise TypeError("reduce() of empty iterable with no initial value")
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("reduce() of empty iterable with no initial value"))),
-                      46);
-        } else {
-            snakehead::shadow::root<5>(snk_roots_, first);
+                      55);
         }
         snakehead::shadow::root<4>(snk_roots_, value = first[0]);
         snakehead::shadow::unroot<5>(snk_roots_);
@@ -88,22 +81,22 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     snakehead::shadow::unroot<1>(snk_roots_);
     T element;
     snakehead::shadow::root<6>(snk_roots_, element);
-    // L48: for element in it:
+    // L57: for element in it:
     //          value = function(value, element)
     snakehead::Iterator<T>* generator_1 = it;
     snakehead::shadow::root<7>(snk_roots_, generator_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     while (generator_1->next(element)) {
         snakehead::shadow::root<6>(snk_roots_, element);
-        // L49: value = function(value, element)
+        // L58: value = function(value, element)
         T result_1 = function(value, element);
         snakehead::shadow::root<4>(snk_roots_, value);
         snakehead::shadow::root<6>(snk_roots_, element);
-        SNK_CHECK(49);
+        SNK_CHECK(58);
         snakehead::shadow::root<4>(snk_roots_, value = result_1);
     }
     snakehead::shadow::root<6>(snk_roots_, element);
-    SNK_CHECK(48);
+    SNK_CHECK(57);
     return value;
 }
 
@@ -111,12 +104,12 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
 
 namespace snk::functools {
 
-// L53: def _take[T](it: Iterable[T]) -> list[T]:
+// L62: def _take[T](it: Iterable[T]) -> list[T]:
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     T x;
-    // L54: for x in it:
+    // L63: for x in it:
     //          return [x]
     snakehead::Iterator<T>* generator_1 = it;
     SNK_ROOTS(snakehead::ctx(), T, snakehead::Iterator<T>*);
@@ -129,7 +122,7 @@ template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(54);
+    SNK_CHECK(63);
     return snakehead::list<T>();
 }
 

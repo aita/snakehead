@@ -51,10 +51,31 @@ type ctx = { gen : bool; in_lambda : bool; decisions : (int, Cpp_shape.decision)
 
 let is_call (x : expr) = match x.e with Call _ -> true | _ -> false
 
+(* The parameters of the __exit__ whose body is read, if one is, those it assigns left out (a
+   place of vid -1). *)
+let exit_params : var list ref = ref []
+
+(* super().__exit__(...): the base's C++ exit_ takes the class, the exception and the traceback
+   themselves, also where the base hints them `object`. *)
+let super_exit (m : meth) args =
+  if List.length args = List.length m.msig.params then
+    List.iteri (fun i ((p : param), (x : expr)) ->
+        if p.pty = TAny then
+          match Cpp_shape.exit_argument i x with
+          | Some (Pointer _) -> ()
+          | Some (Given v) when (match List.nth_opt !exit_params i with Some g -> g.vid = v.vid | None -> false) -> ()
+          | _ ->
+            error x.loc
+              "super().__exit__() giving an object to %s, hinted object, is not supported yet: give None, %s, or that parameter of the __exit__ the call is in, not assigned"
+              p.pname (List.nth [ "an exception's class"; "an exception"; "a traceback" ] i)) (List.combine m.msig.params args)
+
 (* An expression the lowering writes: [top] when its outermost call is a statement of its own
    (the lowering's `lcall ~top:true`), which may re-enter script code, or raise and return
    nothing. *)
 let rec expr ~top (x : expr) =
+  (match x.e with
+   | Call (Super m, _ :: args, _) when m.mname = "__exit__" && not (Cpp_shape.exit_takes_anys m) -> super_exit m args
+   | _ -> ());
   (match x.e with
    | Call (callee, _, _) when not top ->
      (match callee with
@@ -169,17 +190,31 @@ let closure ~out_of_line (f : func) =
 
 let method_ (me : meth) =
   defaults me.msig.params;
-  body ~gen:false ~params:me.msig.params me.mbody;
-  if me.mname = "__exit__" then begin
+  (* (a parameter it assigns: none of them, its place kept) *)
+  let assigned (v : var) =
+    let found = ref false in
+    let is (x : var) = if x.vid = v.vid then found := true in
+    List.iter (iter_stmt (fun s -> match s.s with
+        | Assign (x, _) | AugLocal (x, _, _) | ForRange (x, _, _, _, _) | ForList (x, _, _) | ForIter (x, _, _) -> is x
+        | Unpack (xs, _) -> List.iter is xs
+        | Yield (_, x) | YieldFrom (_, x) | Await (_, x) | With (_, x, _, _, _) -> Option.iter is x
+        | Try (_, hs, _, _) -> List.iter (fun h -> Option.iter is h.hvar) hs
+        | _ -> ())) me.mbody;
+    !found in
+  let typed_exit = me.mname = "__exit__" && not (Types.is_dyn_exit me) in
+  if typed_exit then
+    exit_params := List.map (fun (p : param) -> if assigned p.pvar then { p.pvar with vid = -1 } else p.pvar) me.msig.params;
+  Fun.protect ~finally:(fun () -> exit_params := []) (fun () -> body ~gen:false ~params:me.msig.params me.mbody);
+  if typed_exit then begin
     match me.msig.params with
     | [ _; _; _ ] -> ()
     | _ -> error me.mloc "__exit__ must take (exc_type, exc, tb)"
   end;
-  (* its C++ answers whether it swallowed the exception: a bool *)
+  (* its truth says whether it swallowed the exception: the with tests it *)
   if me.mname = "__exit__" then
     (match me.msig.ret with
-     | (TOptional _ | TUnion _) as t -> error me.mloc "__exit__ returning a %s is not supported yet: write -> bool (or -> None when it swallows nothing)" (ty_name t)
-     | _ -> ())
+     | t when exit_truth_known t -> ()
+     | t -> error me.mloc "__exit__ returning a %s is not supported yet: write -> bool (or -> None when it swallows nothing)" (ty_name t))
 
 let cls (c : cls) =
   (* a printed dataclass or NamedTuple with an Any field: the repr_ the compiler generates has
@@ -210,12 +245,17 @@ let const (k : const) =
    class it makes, derives from or catches, a method it takes as a value, a constant or an
    Enum member it reads. *)
 let private_names (m : module_) =
+  (* the statement or definition looked at (an expression in it may be another module's: a
+     parameter's default value) *)
+  let at = ref Syntax.Ast.no_loc in
+  let shown md = match Hashtbl.find_opt mod_pynames md with
+    | Some n -> n
+    | None -> if md = m.mod_name then Filename.remove_extension (Filename.basename m.file) else md in
   let name md n =
-    let n = Names.cpp n in
-    if md <> "" && md <> m.mod_name && Cpp_shape.private_in md n then
-      error Syntax.Ast.no_loc
+    if md <> "" && md <> m.mod_name && Cpp_shape.private_in md (Names.cpp n) then
+      error !at
         "module %s uses %s of module %s, which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
-        m.mod_name n md in
+        (shown m.mod_name) n (shown md) in
   let cls_ (c : cls) = let g = generic_of c in name g.cmod g.cname in
   let rec ty = function
     | TClass c -> cls_ c; List.iter ty c.targs
@@ -236,30 +276,35 @@ let private_names (m : module_) =
     | Call ((Func f | Generic (f, _)), _, _) | FuncRef f | GenericRef (f, _) -> func_ f
     | Call (Ctor (c, _), _, _) | InstanceOf (_, c) | NarrowedAs (_, c, _, _) -> cls_ c
     | BoundMethod (_, me) -> cls_ me.mcls
+    | Const k when Cpp_shape.constant_by_value k -> ()
     | Const { kruntime = None; kmod; kname; _ } -> name kmod kname
     | EnumMember (en, _) -> name en.emod en.ename
+    | Local { vglobal = Some md; vname; _ } -> name md vname
     | _ -> ()
   in
   let stmt_ (s : stmt) =
+    at := s.sloc;
     match s.s with
     | Try (_, hs, _, _) -> List.iter (fun h -> List.iter cls_ h.hclasses) hs
     | With (_, _, enter, _, _) -> ty enter.msig.ret
     | BaseInit (bm, _, _) -> cls_ bm.mcls
     | _ -> ()
   in
-  let sig_ (s : signature) = List.iter (fun p -> ty p.pty; Option.iter (iter_expr expr_) p.pdefault) s.params; ty s.ret in
+  let sig_ loc (s : signature) =
+    at := loc;
+    List.iter (fun p -> ty p.pty; Option.iter (iter_expr expr_) p.pdefault) s.params; ty s.ret in
   let body_ (b : stmt list) =
-    List.iter (iter_stmt stmt_) b;
-    List.iter (iter_expr expr_) (block_exprs b);
+    List.iter (iter_stmt (fun s -> stmt_ s; List.iter (iter_expr expr_) (stmt_exprs s))) b;
     List.iter (fun (v : var) -> ty v.vty) (Cpp_shape.collect_vars [] b)
   in
-  let fn (f : func) = sig_ f.fsig; body_ f.body; List.iter (fun (v : var) -> ty v.vty) f.captures in
+  let fn (f : func) = sig_ f.floc_ f.fsig; body_ f.body; List.iter (fun (v : var) -> ty v.vty) f.captures in
   List.iter (function
       | IFunc f -> fn f
       | IClass c ->
+        at := c.cloc;
         Option.iter cls_ c.base;
         List.iter (fun f -> ty f.fty; Option.iter (iter_expr expr_) f.fdefault) c.fields;
-        List.iter (fun me -> sig_ me.msig; body_ me.mbody) c.methods
+        List.iter (fun me -> sig_ me.mloc me.msig; body_ me.mbody) c.methods
       | IConst k -> iter_expr expr_ k.kvalue
       | IEnum _ -> ()) m.items;
   List.iter (fun (f, _) -> fn f) m.closures;

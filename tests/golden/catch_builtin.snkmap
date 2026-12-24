@@ -23,144 +23,144 @@ f 55 61 21 __exit__
 l 84 86
 88 31 return -1
 l 87 89
-90 28 try:
-f 78 92 27 lookup
-95 34 def element(xs: list[int], i: int) -> int:
-100 35 return xs[i]
-f 96 101 34 element
-104 38 def nested(xs: list[int], i: int) -> int:
-114 40 try:
-118 41 return element(xs, i) * 2
-l 115 123
-125 43 return -2
-l 124 126
-127 40 try:
-f 105 129 38 nested
-132 46 def divide(a: int, b: int) -> int:
-142 47 try:
-146 48 return a // b
-l 143 154
-156 50 print("arithmetic")
-158 51 return 0
-l 155 159
-162 47 try:
-f 133 165 46 divide
-168 54 def either(d: dict[str, int], xs: list[int], k: str, i: int) -> int:
-182 55 try:
-184 56 return d[k] + xs[i]
-l 183 185
-187 58 print("lookup failed", type(e).__name__)
-189 59 return 0
-l 186 190
-195 55 try:
-f 170 198 54 either
-201 62 def anything(xs: list[int]) -> str:
-208 63 try:
-210 64 xs[10] = 1
-l 209 211
-213 66 return "bare"
-l 212 215
-216 63 try:
-219 67 return "none"
-f 202 220 62 anything
-223 70 def broad(s: str) -> int:
-232 71 try:
-236 72 return int(s)
-l 233 242
-244 74 return -3
-l 243 245
-247 71 try:
-f 224 250 70 broad
-253 77 def check(n: int) -> int:
-258 78 if n < 0:
-260 79 raise ValueError("negative", n)
-263 80 if n == 0:
-265 81 raise Codes()
-267 82 return n
-f 254 268 77 check
-271 85 def checked(n: int) -> str:
-280 86 try:
-284 87 return str(check(n))
-l 281 291
-293 89 return "codes"
-l 292 294
-296 91 return "value"
-l 295 297
-298 86 try:
-f 272 300 85 checked
-303 94 def cleanup(xs: list[int]) -> int:
-310 95 try:
-313 96 try:
-315 97 return xs[5]
+92 28 try:
+f 78 95 27 lookup
+98 34 def element(xs: list[int], i: int) -> int:
+103 35 return xs[i]
+f 99 104 34 element
+107 38 def nested(xs: list[int], i: int) -> int:
+113 40 try:
+117 41 return element(xs, i) * 2
+l 114 120
+122 43 return -2
+l 121 123
+124 40 try:
+f 108 126 38 nested
+129 46 def divide(a: int, b: int) -> int:
+139 47 try:
+143 48 return a // b
+l 140 146
+148 50 print("arithmetic")
+150 51 return 0
+l 147 151
+154 47 try:
+f 130 157 46 divide
+160 54 def either(d: dict[str, int], xs: list[int], k: str, i: int) -> int:
+174 55 try:
+176 56 return d[k] + xs[i]
+l 175 177
+179 58 print("lookup failed", type(e).__name__)
+181 59 return 0
+l 178 182
+187 55 try:
+f 162 190 54 either
+193 62 def anything(xs: list[int]) -> str:
+200 63 try:
+202 64 xs[10] = 1
+l 201 203
+205 66 return "bare"
+l 204 207
+210 63 try:
+215 67 return "none"
+f 194 216 62 anything
+219 70 def broad(s: str) -> int:
+228 71 try:
+232 72 return int(s)
+l 229 238
+240 74 return -3
+l 239 241
+243 71 try:
+f 220 246 70 broad
+249 77 def check(n: int) -> int:
+254 78 if n < 0:
+256 79 raise ValueError("negative", n)
+259 80 if n == 0:
+261 81 raise Codes()
+263 82 return n
+f 250 264 77 check
+267 85 def checked(n: int) -> str:
+276 86 try:
+280 87 return str(check(n))
+l 277 284
+286 89 return "codes"
+l 285 287
+289 91 return "value"
+l 288 290
+291 86 try:
+f 268 293 85 checked
+296 94 def cleanup(xs: list[int]) -> int:
+306 95 try:
+309 96 try:
+311 97 return xs[5]
+l 310 313
+315 99 print("finally ran")
 l 314 317
-319 99 print("finally ran")
-l 318 320
-321 96 try:
-l 311 324
-326 101 return -4
-l 325 327
-328 95 try:
-f 304 330 94 cleanup
-333 104 def managed(xs: list[int], swallow: bool) -> int:
-343 105 try:
-349 106 with Manager("m", swallow):
-353 107 print("inside")
-355 108 return xs[7]
-l 352 357
-360 106 with Manager("m", swallow):
-l 344 363
-366 110 return -5
-l 364 368
-369 105 try:
-372 111 return -6
-f 334 373 104 managed
-376 114 def outer_catches(d: dict[str, int]) -> int:
-383 115 try:
-386 116 try:
-388 117 return d["missing"]
-l 387 390
-393 119 return -7
-l 391 395
-396 116 try:
-l 384 399
-401 121 return -8
-l 400 402
-403 115 try:
-f 377 405 114 outer_catches
-408 124 def asserts(n: int) -> str:
-414 125 try:
-417 126 assert n > 0, "must be positive"
-421 127 return "ok"
-l 415 422
-424 129 return "assert"
-l 423 425
-426 125 try:
-f 409 428 124 asserts
-431 132 def main() -> None:
-436 133 d = {"a": 1}
-438 134 xs = [1, 2, 3]
-446 135 print(lookup(d, "a"), lookup(d, "b"))
-456 136 print(nested(xs, 1), nested(xs, 9))
-465 137 print(divide(7, 2), divide(7, 0))
-474 138 print(either(d, xs, "a", 0), either(d, xs, "b", 0), either(d, xs, "a", 5))
-487 139 print(anything(xs))
-492 140 print(broad("12"), broad("x"))
-501 141 print(checked(3), checked(0), checked(-1))
-516 142 print(cleanup(xs))
-521 143 print(managed(xs, False))
-526 144 print(managed(xs, True))
-532 145 print(outer_catches(d))
-538 146 print(asserts(1), asserts(-1))
-547 147 try:
-551 148 raise KeyError("k")
-l 548 553
-555 150 print("raised KeyError caught")
-l 554 557
-558 147 try:
-560 151 try:
-564 152 raise RuntimeError
-l 561 565
-567 154 print("raised RuntimeError caught")
-l 566 569
-570 151 try:
-f 432 572 132 main
+318 96 try:
+l 307 321
+323 101 return -4
+l 322 324
+326 95 try:
+f 297 329 94 cleanup
+332 104 def managed(xs: list[int], swallow: bool) -> int:
+342 105 try:
+348 106 with Manager("m", swallow):
+352 107 print("inside")
+354 108 return xs[7]
+l 351 356
+359 106 with Manager("m", swallow):
+l 343 362
+365 110 return -5
+l 363 367
+368 105 try:
+371 111 return -6
+f 333 372 104 managed
+375 114 def outer_catches(d: dict[str, int]) -> int:
+382 115 try:
+385 116 try:
+387 117 return d["missing"]
+l 386 389
+392 119 return -7
+l 390 394
+395 116 try:
+l 383 398
+400 121 return -8
+l 399 401
+404 115 try:
+f 376 407 114 outer_catches
+410 124 def asserts(n: int) -> str:
+419 125 try:
+422 126 assert n > 0, "must be positive"
+427 127 return "ok"
+l 420 428
+430 129 return "assert"
+l 429 431
+433 125 try:
+f 411 436 124 asserts
+439 132 def main() -> None:
+444 133 d = {"a": 1}
+446 134 xs = [1, 2, 3]
+454 135 print(lookup(d, "a"), lookup(d, "b"))
+464 136 print(nested(xs, 1), nested(xs, 9))
+473 137 print(divide(7, 2), divide(7, 0))
+482 138 print(either(d, xs, "a", 0), either(d, xs, "b", 0), either(d, xs, "a", 5))
+495 139 print(anything(xs))
+500 140 print(broad("12"), broad("x"))
+509 141 print(checked(3), checked(0), checked(-1))
+524 142 print(cleanup(xs))
+529 143 print(managed(xs, False))
+534 144 print(managed(xs, True))
+540 145 print(outer_catches(d))
+546 146 print(asserts(1), asserts(-1))
+555 147 try:
+559 148 raise KeyError("k")
+l 556 561
+563 150 print("raised KeyError caught")
+l 562 565
+566 147 try:
+568 151 try:
+572 152 raise RuntimeError
+l 569 573
+575 154 print("raised RuntimeError caught")
+l 574 577
+578 151 try:
+f 440 580 132 main

@@ -40,20 +40,18 @@ snakehead::str Shape::name()
 }
 
 // L17: def describe(self) -> str:
-snakehead::str Shape::describe()
+SNK_SMALL snakehead::str Shape::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "std_abc.py", 17};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     // L18: return f"{self.name()} of area {self.area():.2f}"
-    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::str name_1 = name();
-    snakehead::shadow::root<0>(snk_roots_, name_1);
     SNK_CHECK(18);
-    snakehead::shadow::safe_point();
     double area_1 = area();
     SNK_CHECK(18);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, name_1);
     return snakehead::format(name_1, " of area ", snakehead::fixed(area_1, 2));
 }
 
@@ -73,7 +71,7 @@ const snakehead::Descriptor Shape::descriptor{"Shape", &::snk::abc::ABC::descrip
                                               snakehead::ancestors<::snk::abc::ABC>};
 
 // L22: def __init__(self, side: float) -> None:
-void Square::init_(double side)
+SNK_SMALL void Square::init_(double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_abc.py", 22};
     SNK_FRAME(void);
@@ -82,7 +80,7 @@ void Square::init_(double side)
 }
 
 // L25: def area(self) -> float:
-double Square::area()
+SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "std_abc.py", 25};
     SNK_FRAME(double);
@@ -91,7 +89,7 @@ double Square::area()
 }
 
 // L28: def name(self) -> str:
-snakehead::str Square::name()
+SNK_SMALL snakehead::str Square::name()
 {
     static constexpr snakehead::Function fn_{"name", "std_abc.py", 28};
     SNK_FRAME(snakehead::str);
@@ -120,7 +118,7 @@ void Circle::init_(double r)
 }
 
 // L36: def area(self) -> float:
-double Circle::area()
+SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "std_abc.py", 36};
     SNK_FRAME(double);
@@ -129,7 +127,7 @@ double Circle::area()
 }
 
 // L39: def name(self) -> str:
-snakehead::str Circle::name()
+SNK_SMALL snakehead::str Circle::name()
 {
     static constexpr snakehead::Function fn_{"name", "std_abc.py", 39};
     SNK_FRAME(snakehead::str);
@@ -177,7 +175,7 @@ const snakehead::Descriptor Named::descriptor{"Named", &::snk::abc::ABC::descrip
                                               snakehead::ancestors<::snk::abc::ABC>};
 
 // L49: def label(self) -> str:
-snakehead::str Tag::label()
+SNK_SMALL snakehead::str Tag::label()
 {
     static constexpr snakehead::Function fn_{"label", "std_abc.py", 49};
     SNK_FRAME(snakehead::str);
@@ -226,7 +224,6 @@ void main()
         SNK_CHECK(56);
         snakehead::print(describe_1);
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
     // L57: print(Tag().label())
     snakehead::str label_1 = tag_obj.make()->label();
     snakehead::shadow::root<4>(snk_roots_, label_1);
@@ -236,7 +233,8 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, label_1);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(true);
+    snakehead::print(shapes[0] != nullptr);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -11,14 +11,40 @@ open Hir
 let error = Syntax.Diag.error
 
 (* The method [name] an operation on a value of type [t] calls: one written in a class of the
-   program or of a standard module (a host class's functions are called by name only). *)
+   program or of a standard module, or one a host class's stub gives with its C++ name (Hir.is_host_special). *)
 let find (t : ty) name =
   match t with
   | TClass c when not (is_typeddict c || is_namedtuple c || is_protocol c) -> (
     match find_method c name with
-    | Some m when m.mhost = None && not m.mcls.cbuiltin -> Some m
+    | Some m when (m.mhost = None || is_host_special m) && not m.mcls.cbuiltin -> Some m
     | _ -> None)
   | _ -> None
+
+(* The operators a host class may have, with their reflected forms *)
+let host_reflected = [ ("__add__", "__radd__"); ("__sub__", "__rsub__"); ("__mul__", "__rmul__") ]
+
+(* A host class's special method [name] of a value of type [t] *)
+let host_special (t : ty) name = match find t name with Some m when is_host_special m -> Some m | _ -> None
+
+(* The special methods a script class may not have where the host class it derives from has one of
+   the same group: a call through the host's type goes to the host's, where CPython would ask the
+   object's class (an override, or for a reflected one the right operand's class first). *)
+let host_groups =
+  [ [ "__eq__"; "__ne__"; "__hash__" ] ]
+  @ List.map (fun (n, r) -> [ n; r; "__i" ^ String.sub n 2 (String.length n - 2) ]) host_reflected
+
+(* A host container (a class with a host's __getitem__, or deriving from one), which a loop walks by its
+   length and its items: its class, its __len__, and the C++ method that gives an item of an index
+   known to be in range. *)
+let host_container (t : ty) =
+  match (t, find t "__getitem__", find t "__len__") with
+  | TClass c, Some { mhost = Some h; _ }, Some len ->
+    Option.map (fun at -> (c, len, at)) (Hashtbl.find_opt host_unchecked h.cpp)
+  | _ -> None
+
+(* The special methods with which a class deriving from a host container would change what the
+   operations do that a call through the host's type does by the host's own. *)
+let host_container_own = [ "__iter__"; "__contains__"; "__reversed__" ]
 
 (* The method that decides the truth of a [t]; None where every object is true. *)
 let truth (t : ty) = List.find_opt (fun n -> find t n <> None) [ "__bool__"; "__len__" ]
@@ -26,7 +52,12 @@ let truth (t : ty) = List.find_opt (fun n -> find t n <> None) [ "__bool__"; "__
 (* The first class below [c] with a method [name] of its own. *)
 let rec below (c : cls) name =
   List.find_map (fun (k : cls) ->
-      if List.exists (fun (m : meth) -> m.mname = name) k.methods then Some k else below k name) (generic_of c).subclasses
+      if List.exists (fun (m : meth) -> m.mname = name) k.methods then Some k else below k name)
+    ((generic_of c).subclasses
+     (* (a host class that derives from the host class c: no list of c's has it) *)
+     @ (if c.chost = None then []
+        else List.filter (fun (k : cls) -> k != c && k.chost <> None && subclass k c
+                                           && List.exists (fun (m : meth) -> m.mname = name && is_host_special m) k.methods) !all_classes))
 
 (* Class [k], with its module where it is not [c]'s. *)
 let below_name (k : cls) (c : cls) =
@@ -94,11 +125,11 @@ let check_iop_below loc (t : ty) (op : A.binop) =
     | None -> ())
   | _ -> ()
 
-(* Whether `x op= v` of an x of type [t] is a call of its class's method, in place or not (a
-   frozen value dataclass's operators are C++ operators). *)
+(* Whether `x op= v` of an x of type [t] is a call of its class's method, in place or not: x = x op v
+   without an in-place one, as of a frozen value dataclass, whose operators C++ calls. *)
 let aug (t : ty) (op : A.binop) =
   match t with
-  | TClass c when not c.value -> iop t op <> None || (match binop op with Some n -> find t n <> None | None -> false)
+  | TClass _ -> iop t op <> None || (match binop op with Some n -> find t n <> None | None -> false)
   | _ -> false
 
 let order (op : A.cmpop) =

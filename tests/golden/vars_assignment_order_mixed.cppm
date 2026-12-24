@@ -14,6 +14,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module vars_assignment_order_mixed;
@@ -98,7 +99,7 @@ struct Root : snakehead::Object {
     snakehead::FieldOrder<3> fields_order_;   // the order of first assignments, for vars()
 
     // L16: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L20: def ping(self) -> None:
     virtual void ping();
@@ -130,7 +131,7 @@ struct Mid : Root {
     snakehead::Int mid{};
 
     // L25: def __init__(self, go: bool) -> None:
-    void init_(bool go);
+    SNK_SMALL void init_(bool go);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -162,10 +163,10 @@ struct Leaf : Mid {
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L32: def __init__(self, go: bool) -> None:
-    void init_(bool go);
+    SNK_SMALL void init_(bool go);
 
     // L36: def ping(self) -> None:
-    void ping() override;
+    SNK_SMALL void ping() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -234,7 +235,7 @@ struct Skips : Slot {
     static const snakehead::Descriptor descriptor;
 
     // L58: def __init__(self, go: bool) -> None:
-    void init_(bool go);
+    SNK_SMALL void init_(bool go);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

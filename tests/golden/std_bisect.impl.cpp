@@ -7,6 +7,7 @@
 // bisect from snakehead's standard modules (stdlib/bisect.py), against CPython's.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -19,7 +20,7 @@ import bisect;
 namespace snk::std_bisect {
 
 // L7: def grade(score: int) -> str:
-snakehead::str grade(snakehead::Int score)
+SNK_SMALL snakehead::str grade(snakehead::Int score)
 {
     static constexpr snakehead::Function fn_{"grade", "std_bisect.py", 7};
     SNK_FRAME(snakehead::str);
@@ -140,7 +141,19 @@ void main()
     snakehead::list<snakehead::Int> ys;
     snakehead::shadow::root<12>(snk_roots_, ys);
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::Int>{5, 1, 4, 1, 5, 9, 2, 6};
+        auto&& snk_held_3 = [] {
+            static constexpr std::int32_t snk_rows_[] = {
+                5,
+                1,
+                4,
+                1,
+                5,
+                9,
+                2,
+                6,
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        }();
         snakehead::shadow::root<13>(snk_roots_, snk_held_3);
         for (snakehead::Int v : snk_held_3) {
             snakehead::shadow::root<14>(snk_roots_, v);
@@ -159,9 +172,7 @@ void main()
     SNK_CHECK(24);
     ::snk::bisect::insort_right<snakehead::Int>(ys, 4, 0, std::variant<snakehead::Int,
                                                 std::monostate>{std::in_place_index<0>, snakehead::len(ys)});
-    snakehead::shadow::root<12>(snk_roots_, ys);
     SNK_CHECK(25);
-    snakehead::shadow::safe_point();
     snakehead::print(ys);
     snakehead::shadow::root<12>(snk_roots_, ys);
     snakehead::shadow::unroot<12>(snk_roots_);

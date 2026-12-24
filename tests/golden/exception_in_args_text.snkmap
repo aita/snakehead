@@ -1,0 +1,64 @@
+snakehead-sourcemap 1
+file traceback.cppm ../../stdlib/traceback.py
+file traceback.impl.cpp ../../stdlib/traceback.py
+50 67 def _type_name(exc: BaseException, /) -> str:
+57 73 def _safe_str(exc: BaseException, /) -> str:
+82 209 def format_exception_only(exc: BaseException | None, /) -> list[str]:
+86 228 return _exception_only(exc)
+97 231 def _exception_only(exc: BaseException | None) -> list[str]:
+100 233 if exc is None:
+101 234 return ["NoneType: None\n"]
+107 235 text = _safe_str(exc)
+110 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
+119 237 try:
+123 238 notes = exc.__notes__
+l 120 127
+129 240 notes = []
+l 128 130
+132 237 try:
+133 241 for note in notes:
+137 242 for part in note.split("\n"):
+142 243 lines.append(part + "\n")
+146 244 return lines
+154 45 _RECURSIVE_CUTOFF = 3
+157 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+158 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+162 45 _RECURSIVE_CUTOFF = 3
+file exception_in_args_text.cppm exception_in_args_text.py
+17 4 class Loud(Exception):
+31 12 class Bad(Exception):
+42 17 class Wrap(Exception):
+file exception_in_args_text.impl.cpp exception_in_args_text.py
+18 5 def __str__(self) -> str:
+24 6 return "loud"
+f 19 25 5 __str__
+28 8 def __repr__(self) -> str:
+34 9 return "Loud!"
+f 29 35 8 __repr__
+54 13 def __repr__(self) -> str:
+61 14 raise KeyError("in repr")
+f 55 63 13 __repr__
+79 18 def __init__(self, e: Exception, n: int) -> None:
+88 19 super().__init__(e, n)
+93 20 self.n = n
+f 80 94 18 __init__
+112 23 def show(e: Exception) -> None:
+120 24 try:
+124 25 print(str(e), "|", repr(e), "|", f"{e}")
+l 121 181
+183 27 print("KeyError", k)
+l 182 185
+186 24 try:
+f 113 187 23 show
+190 1 import traceback
+204 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
+252 33 for x in errors:
+261 34 show(x)
+265 35 try:
+269 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
+l 266 277
+281 38 print("".join(traceback.format_exception_only(v)), end="")
+l 278 288
+289 35 try:
+f 191 290 1 <module>
+293 1 import traceback

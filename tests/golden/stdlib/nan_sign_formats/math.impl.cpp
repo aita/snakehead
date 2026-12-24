@@ -38,12 +38,12 @@ import snakehead;
 
 namespace snk::math {
 
-// L409: def copysign(x: float, y: float, /) -> float:
+// L444: def copysign(x: float, y: float, /) -> float:
 // Return a float with the magnitude (absolute value) of x but the sign of y.
 //
 // On platforms that support signed zeros, copysign(1.0, -0.0)
 // returns -1.0.
-double copysign(double x, double y)
+SNK_SMALL double copysign(double x, double y)
 {
     return snakehead::math::copysign(x, y);
 }

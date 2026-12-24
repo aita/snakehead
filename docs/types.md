@@ -194,7 +194,7 @@ order, with the order Python evaluates them in.
   rejected), unpacked into names (its length is known only when the program runs), or be a dict
   key yet. A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
 - `f(*xs)`: a list, a `tuple[T, ...]` or a tuple of `T`s spreads into `*args`
-  (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of exactly the item type.
+  (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of the item type, or of a class below it (`spreads_as`): they are read into the call's own tuple.
   `*t` of a `tuple[T, ...]` alone is `t` itself, as in CPython (a tuple is never changed); a
   literal spread out, `f(*(1, 2))`, is its items given one by one. A tuple variable of known
   length also fills parameters taken by position (`point(*xy)` is
@@ -209,8 +209,8 @@ order, with the order Python evaluates them in.
   them (a generic call infers its type parameters from the items of `*args` too; a spread
   there goes only to `*args`). A function with `*args` or keyword-only parameters is not a
   value yet (a `Callable[[...], R]` takes every parameter by position): call it, or wrap it in
-  a lambda. A lambda takes plain parameters only. Host functions take plain parameters (C++
-  has no `*args`): a stub's function with others is left out with why.
+  a lambda. A lambda takes plain parameters only. A host function's `*args` is a `std::span<const T>` in
+  its C++ (hosts.md); one with `/` or `**kwargs` is left out with why.
 - `**kwargs` and `f(**d)` are out (SPEC.md 3.4).
 - An override's defaults: a call that leaves an argument out takes the
   default of the receiver's class. Where the methods of an override family (the top method and
@@ -309,7 +309,12 @@ P.kwargs` passed on as `f(*args, **kwargs)`) has the expanded form only: the wra
 decorated function's own parameters, names and defaults. One that does more than wrap (a counter,
 a cache), uses `args` alone, or is imported is a compile-time error that says so. On a function that returns
 None, so is one whose variable for the result is bound to something else too (an `except ... as`, a
-nested function's parameter).
+nested function's parameter), or read by a
+nested function whose def comes before the call.
+
+A wrapper written into several functions is as many copies of its code, whose places in the file are
+told apart (`Ast.copied`): the compiler knows a closure, or a local whose type its first use gives,
+by its place. Messages and comments give the place as written.
 
 A wrapper written into several functions is as many copies of its code, whose places in the file are
 told apart (`Ast.copied`): the compiler knows a closure, or a local whose type its first use gives,
@@ -330,11 +335,47 @@ parameter is a parameter's or a result's type for this (its `__name__`, a store 
 expected by `T`'s bound); a decorator with arguments writes `type[Base]`, since its call has no `T` to
 infer.
 
-Not yet: decorators of methods, of generator and async functions (which are not function values),
-of generic functions with a `ParamSpec`, on overloaded functions;
-`functools.cache` and the others of the standard library.
+**A method** of a class at the module's top takes the decorators that have the expanded form
+(`ParamSpec` ones, and `Callable[[C, int], int]` ones, whose first parameter is `self`). The def is a
+method of its own, `_decorated_<file>_C_m`, and `m` the wrapper, which calls it as `self._decorated_...(x)`:
+the name is the class's own, so an override of `m`, decorated or not, and `super().m(x)` run what CPython
+runs. `@property` and `@abstractmethod` go above such decorators, `@override` and `@final` anywhere.
+The application is checked after the class, of a lambda that calls the method
+(`Decorate.decorated_method`). Rejected, each by name: a decorator that keeps something (its value would
+be a class attribute that binds), one of another module, `@staticmethod` and `@classmethod` with a
+decorator, `__init__`, generic, generator and async methods, classes inside functions.
 
-`tests/cases/decorat*.py`, `tests/modules/decorated`, `tests/vm/cases/dynamic_decorators.py`,
+**`__exit__`'s parameters** are hinted `type[BaseException] | None`, `BaseException | None` and
+`TracebackType | None`, or `object`: an object made of what the `with` gives. `super().__exit__(...)`
+gives a base's `object` parameter None, an exception's class, an exception or a traceback, or, in an
+`__exit__`, its own parameter if it does not assign it; any other object is rejected.
+
+**`functools.cache` and `lru_cache`** (`maxsize`, an int written there or None; `@lru_cache` alone keeps
+128) on a function of the module's top: `Syntax.Memo` writes the lookup into the module, in a dict
+keyed by the arguments and by how the call gives them, as CPython's key is (`f(1)` and `f(x=1)` are
+two entries); the checker makes each call of `f` one of that lookup (`Check.memo_call`), which has
+no frame in a traceback and counts no recursion depth. The parameters are of types a dict's key can
+have. `f.cache_info()` and `f.cache_clear()` work, from another module too. **On a method** of a class at the
+module's top `self` is the first of the arguments, as in CPython: the class needs a `__hash__`, or no
+`__eq__` either (then an object is known by its identity), the cache is one for all the objects and keeps them alive, and
+`C.m.cache_info()` reads it. A bound method as a value, and a call through a Protocol, are calls that
+give every argument by position, with a frame of their own. Rejected, each by name:
+`typed=True`, `__wrapped__`, `cache_parameters()`, `*args`, an override of or by a cached method,
+`super().m()` of one, methods of generic classes, nested, generic, generator and
+async functions, another decorator beside it, `cache(f)` as a call. `tests/cases/functools_cache*.py`,
+`tests/modules/cachemain`.
+
+In a program that imports `threading` each step of a lookup is one operation of the dict
+(`Syntax.Memo.for_threads`): a key another thread drops between the test and the read is a miss, a use
+moves its key to the end without taking it out, and a value is stored before the oldest is dropped, so that
+for a moment a cache may hold as many too many as there are threads storing. Hits and misses are counted
+without a loss. A function called with one key by two threads at once may run twice, as in CPython.
+
+Not yet: decorators of generator and async functions (which are not function values),
+of generic functions with a `ParamSpec`, on overloaded functions;
+the other decorators of the standard library.
+
+`tests/cases/decorat*.py`, `tests/modules/decorated`, `tests/modules/methmain`, `tests/vm/cases/dynamic_decorators.py`,
 `tests/rejects/decorator_*.py`.
 
 ## Generics
@@ -361,6 +402,12 @@ are rejected.
   (when each type is ordered) and printing. Where the constraints are `int` and `float`, two
   values of `T` also take `/` (a float: `snakehead::param_truediv`, an overload for each), `//` and
   `%` (a `T`, with CPython's floor semantics for each type), and one takes unary `-`.
+- On a cycle of calls a type parameter may be passed on, swapped with another or replaced by a type
+  that does not name it, but not made larger: `def f[T](x: T): f([x])` needs `f<Int>`,
+  `f<list<Int>>` and so on with no end, where CPython, which has no instances, runs it
+  (`instances.ml`, `tests/rejects/generic_no_end.py`). A generic function nothing calls is not
+  instantiated, so it may. An unannotated function on such a cycle is rejected while its instances are
+  inferred (`tests/rejects/infer_no_end.py`).
 - A function whose type parameters are all constrained and whose body does not check with them
   left as they are (an operator with a constant, `x * 2` on `T: (int, float)`; a built-in or
   method of each type) is checked once per combination of its constraints, as mypy checks it
@@ -460,7 +507,22 @@ are rejected.
   (reference fields, a base class): the checker rejects assignments to its fields. A closure
   in a method of a generic class, or in a generic method, is a struct template whose
   `operator()` is defined after the class (`template <class T> T same_closure<T>::operator()()`).
-  Not yet: deriving from a generic class (`class IntBox(Box[int])`).
+  A class may derive from an instance (below).
+- **Deriving from an instance of a generic class** (`tests/cases/generic_base.py`,
+  `generic_base_match.py`, `generic_base_members.py`, `tests/modules/genericbase`): `class IntBox(Box[int])`,
+  `class Pairs[K, V](Box[tuple[K, V]])`, a class below either. In C++ the base is the instance
+  (`struct IntBox : Box<Int>`). The class's base in the HIR is that instance (`cls.base`,
+  `Decl.generic_base`; an instance of a generic class has its base's in its own arguments,
+  `Types.instance_base`), and `Types.member_ty` reads an inherited member's type through the
+  instances of the chain. An `IntBox` is a `Box[int]`; an override has the base's signature with
+  `int` for `T` and is virtual in the template, so a method of `Box` calls it; `super()`, constants,
+  static and class methods, properties, generators, `isinstance` and `match` work as below an
+  ordinary class. An `IntBox` passed for a `Box[T]` of a generic function gives `int` for `T`.
+  Not yet: a dataclass deriving from a generic dataclass (an ordinary class may), `==` on objects of
+  a class below a generic dataclass, a type parameter that has the name of a base's and stands for
+  another type (`class Lists[T](Box[list[T]])`: name it U), `isinstance` or a class pattern of
+  a `Box[T]` with `IntBox` inside generic code, and reflection that needs the inherited fields (`vars()`,
+  `getattr` with a computed name): an instance has no table, so it is the TypeError of row 18.
 - **Objects behind a type parameter** (`semantic/type_args.ml`). `x in xs`, `xs.index(x)`,
   `xs.count(x)`, `xs.remove(x)` and `==` on a `list[T]` compare by the `__eq__` of the class T
   stands for (they compared addresses before), and a generic class's `__repr__` may show values
@@ -515,6 +577,31 @@ instead, converted at the call ("The host API and the project file").
   its class and the members' names (CPython's `__name__`) into the call, and the runtime picks
   the member held (an object's own class), the text built by one cold function
   (`detail::narrowed_type_fault`) at the caller's line.
+- `if x is None: x = N()` leaves x an `N` after the if, for a local, a module variable and a class
+  attribute: where paths meet, an assignment of a narrower value stands for the other path's test
+  (`Narrow.meet`).
+- An assignment narrows a local, as mypy does: after `node = Node(1)` a `node: Node | None` is a
+  Node, and a `v: int | str` an int after `v = 5`, until the next assignment (a loop's body that
+  assigns it starts without the narrowing). Its declaration does not (`x: int | None = 5` is an
+  int | None). What is asked of it afterwards may still be for another member: `if p:`, `p == None`,
+  isinstance() and a match take the declared type. The side of a test that never runs (`v = 5`, then
+  the body of `if isinstance(v, str):`) is checked with what the test says of the declared type,
+  where mypy does not look at it, and where paths meet it counts for nothing (`Narrow.never`).
+  An object of a subclass is read as one (`p = Sub()` of a `p: Base | None`), and an int given to a
+  `float | None` as the float it becomes. A variable that functions share (a module
+  variable one rebinds, a `nonlocal`) is not narrowed so, which mypy accepts and Snakehead rejects:
+  a call may have set it to None since, and a checked read would raise where CPython goes on.
+  A program that 0.2 accepted may be refused for it, as mypy refuses it: after `v = 5` of a
+  `v: int | str`, `y = v` makes `y` an int and `xs = [v]` a `list[int]`, so `y = "s"` and
+  `xs.append("b")` are errors. Declare the wider type: `y: int | str = v`, `xs: list[int | str] = [v]`.
+- A module variable that a function rebinds, a class attribute the program assigns and a local a nested
+  function assigns are read again with the same check. For an optional reference (`N | None`) the
+  check is left out where only forms known to run no code of the program stand between the test and the
+  read (`Narrow.silent`, `Narrow.silent_unit`: names, constants, plain fields, the operators and
+  comparisons of int, float, bool and str, `len()` and the truth of built-in containers, list and tuple
+  literals, `str()`, `int()`, `min()`, `max()`, `print()` and f-strings of such values, and loops over
+  `range()` or a list whose body holds nothing else); any other form counts as running code
+  (`tests/cases/global_narrowed_dunders.py`). A field, and a member of a union, is always checked.
 - An assignment to a field narrows it to the value's type, as mypy does: after `self.kids = []`
   (a `list[Node] | None` field) or `if self.kids is None: self.kids = []`, `self.kids.append(k)`
   is accepted, each read checked again as above. The narrowing ends where a test's would: at an
@@ -591,7 +678,9 @@ the whole grammar (tests/parser/cases/match_syntax.py and CPython's own test_pat
 same tree as CPython's `ast`).
 
 - The subject is evaluated once: a local not bound by any pattern is used as it is (and is what
-  the cases narrow), anything else goes into a hidden local (`snk_h_subject_12_4`). `match a, b:`
+  the cases narrow), anything else goes into a hidden local (`snk_h_subject_12_4`). Of a field
+  (`match x.e:`) the cases narrow the field too, read again in an arm, until what ends the narrowing
+  of `isinstance(x.e, A)` ends it (`Narrow.note_subject`). `match a, b:`
   evaluates each element once and matches the sequence patterns element by element; a tuple
   subject is taken apart once where a case matches its elements.
 - Patterns, each as its test: a literal (`==`, with `isinstance` first on a union: `case 0` of an
@@ -611,7 +700,8 @@ same tree as CPython's `ast`).
 - Alternatives that take parts out, captures in them or not (`case TList(TInt()) | TFun(_, TInt())`),
   are tried in turn: a flag (`_matched_alt_37_13`) is set by the first that matches, each later one
   is inside `if (!_matched_alt)`, and what a name binds is held in a hidden local
-  (`_part_capture_x_...`) until the whole pattern has matched, as CPython binds it only then.
+  (`_part_capture_x_...`) until the whole pattern has matched, as CPython binds it only then. So is
+  an alternative that binds a name and has several tests, `A(x) | B("k", x)` (`tests/cases/match_or_tested.py`).
   A subject of a union type is narrowed to the members the alternatives name.
 - A case whose tests need a part of the subject as a local (a nested class pattern, an element
   tested further) takes it into a hidden one first, named after it (`_start_92_18`).
@@ -888,7 +978,9 @@ may raise what the Protocol method does not declare (a Protocol declares nothing
 
 Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
 methods with defaults, properties; a value struct (a frozen dataclass or NamedTuple of
-values) or a host class as a conformer; explicit inheritance from a Protocol. `isinstance(x,
+values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
+Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
+object `isinstance(x, C)` of the union would not see). `isinstance(x,
 P)` and `@runtime_checkable` are rejected: conformance is static. A closed-world runtime check
 (the classes that conform to P, which `conform_error` decides, as a membership on
 `snakehead::Descriptor`) is the hook the RTTI work can fill.

@@ -35,10 +35,10 @@ struct Swallow : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L73: def __enter__(self) -> None:
-    void enter_();
+    SNK_SMALL void enter_();
 
     // L76: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
-    bool exit_(snakehead::BaseException* exc);
+    SNK_SMALL bool exit_(snakehead::BaseException* exc);
 
     void trace_fields(snakehead::Tracer&) const;
 };

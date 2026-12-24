@@ -14,7 +14,7 @@ import snakehead;
 export namespace snk::str_sized {
 
 // L5: def show(xs: list[str]) -> None:
-void show(snakehead::list<snakehead::str> xs);
+SNK_SMALL void show(snakehead::list<snakehead::str> xs);
 
 // L9: def one(s: str, t: str, n: int, k: int) -> None:
 void one(snakehead::str s, snakehead::str t, snakehead::Int n, snakehead::Int k);

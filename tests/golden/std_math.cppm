@@ -9,6 +9,7 @@
 // (exact results, or ones far from a rounding boundary); math's errors are in tests/expect/stdlib.
 module;
 
+#include <tuple>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -20,7 +21,7 @@ import snakehead;
 export namespace snk::std_math {
 
 // L9: def show(x: float) -> str:
-snakehead::str show(double x);
+SNK_SMALL snakehead::str show(double x);
 
 // L13: def powers() -> None:
 void powers();
@@ -28,26 +29,26 @@ void powers();
 // L23: def trigonometry() -> None:
 void trigonometry();
 
-// L33: def special() -> None:
+// L37: def special() -> None:
 void special();
 
-// L39: def parts() -> None:
+// L43: def parts() -> None:
 void parts();
 
-// L57: def sums() -> None:
+// L61: def sums() -> None:
 void sums();
 
-// L65: def integers() -> None:
+// L69: def integers() -> None:
 void integers();
 
-// L74: def arguments() -> None:
+// L78: def arguments() -> None:
 void arguments();
 
-// L91: def values() -> None:
+// L95: def values() -> None:
 void values();
 
-// L97: def main() -> None:
-void main();
+// L101: def main() -> None:
+SNK_SMALL void main();
 
 // std_math.py's top, which the initialisation runs.
 void snk_h_top();
@@ -55,7 +56,7 @@ void snk_h_top();
 // The module's initialisation (std_math.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L97: def main() -> None:
+// L101: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::std_math

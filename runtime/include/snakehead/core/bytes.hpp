@@ -16,12 +16,18 @@ inline constexpr size_t snk_not_found = SIZE_MAX;
 // The `np` bytes at `p` in the `n` at `s`: where the first match at `from` or after starts, where
 // the last one does, and how many there are, none overlapping another (np > 0). With np 0 the
 // first match is at `from`, when that is at most n, and the last at n.
+// The time is linear in n: a long needle in a text that nearly matches at every place is found by the slower
+// search of snk_bytes_find_long and its like.
+SNK_OUT size_t snk_bytes_find_long(const char* s, size_t n, const char* p, size_t np, size_t from);
+inline constexpr size_t snk_long_needle = 32;
 inline size_t snk_bytes_find(const char* s, size_t n, const char* p, size_t np, size_t from)
 {
     if (np == 0)
         return from <= n ? from : snk_not_found;
     if (from >= n || n - from < np)
         return snk_not_found;
+    if (np >= snk_long_needle)
+        return snk_bytes_find_long(s, n, p, np, from);
     const uint8_t first = snakehead::low::load<uint8_t>(p, 0);
     const size_t stop = n - np + 1;   // past the last place a match may start
     size_t at = from;
@@ -138,7 +144,8 @@ struct snk_piece {
 };
 // repr(bytes) between its quotes, which are `quote`, in pieces: from byte `at` on, while `room`
 // bytes (4 at least) hold another byte's.
-snk_piece snk_bytes_repr(char* out, size_t room, const char* s, size_t n, char quote, size_t at);
+// `both` escapes a ' whatever the quote is, as a bytearray's repr does.
+snk_piece snk_bytes_repr(char* out, size_t room, const char* s, size_t n, char quote, bool both, size_t at);
 
 // -- hexadecimal -----------------------------------------------------------------------------
 

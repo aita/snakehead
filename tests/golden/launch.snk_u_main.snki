@@ -4,4 +4,4 @@ imports launch launch.parts
 def main() -> None: may raise RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError; may allocate
-cpp-interface bdba4c3aa932faebe0782364c8d708ee
+cpp-interface f0b8d5df7d63758a962d9f067da0efa5

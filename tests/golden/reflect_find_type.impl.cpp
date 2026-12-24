@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::reflect_find_type {
 
 // L8: def __init__(self, n: int) -> None:
-void Plugin::init_(snakehead::Int n)
+SNK_SMALL void Plugin::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_find_type.py", 8};
     SNK_FRAME(void);
@@ -49,7 +49,7 @@ const snakehead::Descriptor Plugin::descriptor{"Plugin", nullptr, &Plugin::gc_ty
                                                snakehead::object_offset_of<Plugin>};
 
 // L16: def run(self) -> str:
-snakehead::str Echo::run()
+SNK_SMALL snakehead::str Echo::run()
 {
     static constexpr snakehead::Function fn_{"run", "reflect_find_type.py", 16};
     SNK_FRAME(snakehead::str);
@@ -80,7 +80,7 @@ const snakehead::Descriptor Other::descriptor{"Other", nullptr, &Other::gc_type,
                                               snakehead::object_offset_of<Other>};
 
 // L27: def helper() -> int:
-snakehead::Int helper()
+SNK_SMALL snakehead::Int helper()
 {
     static constexpr snakehead::Function fn_{"helper", "reflect_find_type.py", 27};
     SNK_FRAME(snakehead::Int);
@@ -114,15 +114,11 @@ void load(snakehead::str name)
             snakehead::str snk_h_ftype_attr_33_12 = snk_h_ftype_name_33_12.slice(snk_h_ftype_name_33_12.rfind(".") + 1,
                                                                                  snakehead::len(snk_h_ftype_name_33_12));
             snakehead::shadow::root<6>(snk_roots_, snk_h_ftype_attr_33_12);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_ftype_name_33_12);
             snakehead::shadow::safe_point();
             if (snakehead::len(snk_h_ftype_attr_33_12) > 4 && snk_h_ftype_attr_33_12.startswith("__") && snk_h_ftype_attr_33_12.endswith("__")) {
-                snakehead::shadow::root<6>(snk_roots_, snk_h_ftype_attr_33_12);
                 // L33: reflect.find_type(name, Plugin)
                 SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_33_12 + "' is not a class derived from Plugin")),
                           33);
-            } else {
-                snakehead::shadow::root<6>(snk_roots_, snk_h_ftype_attr_33_12);
             }
             snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::safe_point();
@@ -212,12 +208,12 @@ void load(snakehead::str name)
         std::int64_t snk_h_tcall_arg0_40_12 = 7;
         if (snk_h_tcall_type_40_12 == &Echo::descriptor) {
             snakehead::shadow::root<7>(snk_roots_,
-                                       snk_h_tcall_value_40_12 = snakehead::init(echo_obj.make(), snk_h_tcall_arg0_40_12));
+                                       snk_h_tcall_value_40_12 = snakehead::init(echo_obj.make(), snakehead::small(snk_h_tcall_arg0_40_12)));
             SNK_CHECK(40);
             snakehead::shadow::safe_point();
         } else if (snk_h_tcall_type_40_12 == &Plugin::descriptor) {
             snakehead::shadow::root<7>(snk_roots_,
-                                       snk_h_tcall_value_40_12 = snakehead::init(plugin_obj.make(), snk_h_tcall_arg0_40_12));
+                                       snk_h_tcall_value_40_12 = snakehead::init(plugin_obj.make(), snakehead::small(snk_h_tcall_arg0_40_12)));
             SNK_CHECK(40);
             snakehead::shadow::safe_point();
         } else {
@@ -253,10 +249,21 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"Echo", "__main__.Plugin", "Other",
-                                                            "helper", "LIMIT", "Missing",
-                                                            "nomodule.Echo", "__name__",
-                                                            "typing.Any", "Plugin"};
+        auto&& snk_held_1 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "Echo",
+                "__main__.Plugin",
+                "Other",
+                "helper",
+                "LIMIT",
+                "Missing",
+                "nomodule.Echo",
+                "__name__",
+                "typing.Any",
+                "Plugin",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         for (snakehead::str name : snk_held_1) {
             snakehead::shadow::root<1>(snk_roots_, name);

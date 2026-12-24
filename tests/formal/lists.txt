@@ -1,0 +1,11 @@
+int ranges: 6 functions verified (0 locals with a range, 46 expressions)
+biggest: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+total: accepted, raise set verified, frame placement verified, pure verified
+last: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+grow: accepted, raise set verified, frame placement verified
+names: accepted, raise set verified, frame placement verified
+main: accepted, raise set verified, frame placement verified
+Box.__init__: accepted, raise set verified, frame placement verified, pure verified
+class Box: every field set before it is read, verified
+total: integers given back early (1 local), verified
+formal: 7 accepted (0 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 7 verified, 0 given the compiler's for opaque parts; frame placements: 7 verified, 0 given the compiler's

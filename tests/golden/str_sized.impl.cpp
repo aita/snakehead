@@ -15,12 +15,17 @@ import snakehead;
 namespace snk::str_sized {
 
 // L5: def show(xs: list[str]) -> None:
-void show(snakehead::list<snakehead::str> xs)
+SNK_SMALL void show(snakehead::list<snakehead::str> xs)
 {
     static constexpr snakehead::Function fn_{"show", "str_sized.py", 5};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs));
+    snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::print(snakehead::len(xs), xs);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
 }
 
 // L9: def one(s: str, t: str, n: int, k: int) -> None:
@@ -56,7 +61,6 @@ void one(snakehead::str s, snakehead::str t, snakehead::Int n, snakehead::Int k)
     SNK_CHECK(14);
     snakehead::shadow::safe_point();
     if (snakehead::len(t) != 0) {
-        snakehead::shadow::root<1>(snk_roots_, t);
         // L16: show(s.split(t))
         snakehead::list<snakehead::str> tmp_1 = s.split(t);
         snakehead::shadow::root<4>(snk_roots_, tmp_1);
@@ -86,10 +90,7 @@ void one(snakehead::str s, snakehead::str t, snakehead::Int n, snakehead::Int k)
         ::snk::str_sized::show(tmp_3);
         snakehead::shadow::unroot<6>(snk_roots_);
         SNK_CHECK(18);
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, t);
     }
-    snakehead::shadow::safe_point();
     ::snk::str_sized::show(snakehead::list<snakehead::str>{s.replace("", t), s.replace("", t, n),
                                                            s.replace(t, "é-", n), s.strip(t),
                                                            s.lstrip(t), s.rstrip(t)});
@@ -170,9 +171,32 @@ void main()
     SNK_ENTER();
     std::uint64_t t_room = 0;
     std::uint64_t s_room = 0;
-    snakehead::list<snakehead::str> pieces{" ", "\t", "\n", "\r", "\r\n", "\013", "\034", "",
-                                           " ", "　", "a", "B", "ab", "é", "â", "漢", "😀",
-                                           "-", "+", "0", "ß"};
+    snakehead::list<snakehead::str> pieces = [] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            " ",
+            "\t",
+            "\n",
+            "\r",
+            "\r\n",
+            "\013",
+            "\034",
+            "",
+            " ",
+            "　",
+            "a",
+            "B",
+            "ab",
+            "é",
+            "â",
+            "漢",
+            "😀",
+            "-",
+            "+",
+            "0",
+            "ß",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }();
     std::int64_t state_ = 1223;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, pieces);
@@ -202,7 +226,6 @@ void main()
                     std::int64_t mod64_1{};
                     SNK_REQUIRE(snakehead::mod64(snakehead::floordiv64(state_, 65536), (snakehead::mod64(i, 3) != 0 ? snakehead::len(pieces) : snakehead::Int(12)).value(), mod64_1),
                                 36);
-                    snakehead::shadow::root<0>(snk_roots_, pieces);
                     snakehead::shadow::root<1>(snk_roots_,
                                                s = snakehead::own::append(s, s_room, pieces[mod64_1]));
                     snakehead::shadow::root<1>(snk_roots_, s);
@@ -221,17 +244,15 @@ void main()
                     std::int64_t mod64_2{};
                     SNK_REQUIRE(snakehead::mod64(snakehead::floordiv64(state_, 65536), snakehead::len(pieces).value(), mod64_2),
                                 39);
-                    snakehead::shadow::root<0>(snk_roots_, pieces);
                     snakehead::shadow::root<2>(snk_roots_,
                                                t = snakehead::own::append(t, t_room, pieces[mod64_2]));
                     snakehead::shadow::root<2>(snk_roots_, t);
                 }
             }
             ::snk::str_sized::one(snakehead::own::share(s, s_room),
-                                  snakehead::own::share(t, t_room), snakehead::mod64(i, 7) - 1,
-                                  snakehead::mod64(i, 31));
-            snakehead::shadow::root<1>(snk_roots_, s);
-            snakehead::shadow::root<2>(snk_roots_, t);
+                                  snakehead::own::share(t, t_room),
+                                  snakehead::small(snakehead::mod64(i, 7) - 1),
+                                  snakehead::small(snakehead::mod64(i, 31)));
             snakehead::shadow::unroot<1>(snk_roots_);
             snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(40);

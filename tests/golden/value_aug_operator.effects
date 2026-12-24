@@ -1,0 +1,6 @@
+Vec.__add__: noraise; noalloc
+Vec.__sub__: noraise; noalloc
+Vec.__mul__: noraise; noalloc
+Body.__init__: noraise; noalloc
+Body.step: noraise; noalloc
+main: may raise IndexError; may allocate: line 39 makes the text it prints, which allocates

@@ -1,0 +1,37 @@
+snakehead-sourcemap 1
+file assignment_expr_effects.cppm assignment_expr_effects.py
+20 20 class Later:
+43 29 def show() -> int:
+file assignment_expr_effects.impl.cpp assignment_expr_effects.py
+21 21 def __init__(self) -> None:
+26 22 self.n = 2
+f 22 27 21 __init__
+30 24 def run(self) -> int:
+37 25 return self.n + (n := self.n + 1) + n
+f 31 40 24 run
+56 9 def low(x: int) -> int:
+65 10 if (y := x & 7) > 3 and (z := y & 3) != 0:
+72 11 return y + z
+74 12 return y
+f 57 75 9 low
+79 16 def sm(x: float) -> float:
+86 17 return (y := x * 2.0) + y
+f 80 88 16 sm
+90 29 def show() -> int:
+96 30 return value
+f 91 99 29 show
+108 28 def late() -> None:
+115 29 def show() -> int:
+121 32 try:
+125 33 print(show())
+l 122 132
+134 35 print(e)
+l 133 136
+137 32 try:
+138 36 value: int = 3
+141 37 print((value := 4), show())
+f 109 154 28 late
+157 40 print(low(6), low(3), sm(1.5), Later().run())
+186 41 late()
+f 158 188 1 <module>
+191 40 print(low(6), low(3), sm(1.5), Later().run())

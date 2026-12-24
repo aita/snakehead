@@ -32,7 +32,7 @@ struct Holder : snakehead::Object {
     void init_(double pi = 2.0);
 
     // L67: def get(self) -> float:
-    double get();
+    SNK_SMALL double get();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -53,7 +53,7 @@ double half();
 double cond(bool b);
 
 // L74: def scale(pi: float) -> float:
-double scale(double pi);
+SNK_SMALL double scale(double pi);
 
 // L80: lambda pi:
 struct lambda_closure_0 {

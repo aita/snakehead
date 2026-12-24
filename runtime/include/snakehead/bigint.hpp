@@ -85,6 +85,26 @@ inline snakehead::Int constant_int(const Constant<N>& k)
     static_assert(offsetof(Constant<N>, size) == sizeof(void*) + 4, "a Constant's size is where a Big's is");
     return snakehead::Int::of_word(word_of(reinterpret_cast<const Big*>(&k)));
 }
+}  // namespace snakehead::bigint
+
+namespace snakehead {
+// The std::int64_t constant V, past the small ints, where an int of any size goes: its Big, one in the program, which
+// reading it does not make
+template <std::int64_t V>
+inline Int int_constant() noexcept
+{
+    static_assert(!bigint::fits_small(V));
+    constexpr std::uint64_t m = V < 0 ? 0 - static_cast<std::uint64_t>(V) : static_cast<std::uint64_t>(V);
+    constexpr std::uint64_t low = (std::uint64_t{1} << bigint::shift) - 1;
+    static constexpr bigint::Constant<3> k{
+        &bigint::Big::gc_type, 3, V < 0 ? -3 : 3,
+        {static_cast<bigint::digit>(m & low), static_cast<bigint::digit>((m >> bigint::shift) & low),
+         static_cast<bigint::digit>(m >> (2 * bigint::shift))}};
+    return bigint::constant_int(k);
+}
+}  // namespace snakehead
+
+namespace snakehead::bigint {
 #endif
 
 // -- making words -------------------------------------------------------------------------
@@ -161,15 +181,16 @@ int compare_double(word a, double x);
 // hash(a): CPython's, modulo 2**61 - 1 with the sign of a, -1 made -2
 std::int64_t hash(word a);
 // float(a): the nearest float, ties to even; OverflowError "int too large to convert to float"
-SNAKEHEAD_RAISES double to_double(word a);
+double to_double(word a);
+bool fits_double(word a, double& out);   // the same, false past a float's range
 // a / b, correctly rounded: ZeroDivisionError "division by zero", OverflowError "integer
 // division result too large for a float"
-SNAKEHEAD_RAISES double truediv(word a, word b);
+double truediv(word a, word b);
 
 // -- text ---------------------------------------------------------------------------------
 
 // str(a): ValueError past 4300 digits (the sign not counted), CPython's text
-SNAKEHEAD_RAISES std::string to_decimal(word a);
+std::string to_decimal(word a);
 // hex(a), oct(a), bin(a) for base 16, 8, 2; with prefix false, the digits after the sign only
 // (format(a, "x")). No limit.
 std::string to_base(word a, int base, bool prefix);

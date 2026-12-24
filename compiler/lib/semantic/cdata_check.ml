@@ -121,11 +121,11 @@ let describe (t : ty) =
 (* A C type's constant (Lower.Ffi_cpp), as a template argument *)
 let type_arg (t : Cdef.ctype) = Ffi.note_type !cur_mod t; Ffi.type_cpp t
 
-let allocates = "makes a cdata, which allocates"
+let allocates = Some ("makes a cdata, which allocates")
 
-let rt ?(fails = false) ?allocates ?(writes = false) name targs ty loc args order =
+let rt ?(fails = false) ~allocates ?(writes = false) name targs ty loc args order =
   let name = "snakehead::ffi::" ^ name ^ (if targs = [] then "" else "<" ^ String.concat ", " targs ^ ">") in
-  call_rt_ (runtime ~fails ?allocates ~level:(if writes then Heap else Pure) ~writes ~escape:in_container (CFunc name)) ty loc args order
+  call_rt_ (runtime ~fails ~allocates ~level:(if writes then Heap else Pure) ~writes ~escape:in_container (CFunc name)) ty loc args order
 
 let seq n = List.init n Fun.id
 let int_lit loc n = mk (Int (Int64.of_int n)) TInt loc
@@ -145,7 +145,7 @@ let lib_value (m : Ffi.cmod) loc attr : expr option =
   Option.map (fun (c : Cdef.const) ->
       match c.value with
       | Some v -> mk (Int v) TInt loc
-      | None -> rt ~fails:(not !Syntax.Int_mode.bigint) "constant" [ Ffi.const_c m c ] TInt loc [] [])
+      | None -> rt ~allocates:nothing ~fails:(not !Syntax.Int_mode.bigint) "constant" [ Ffi.const_c m c ] TInt loc [] [])
     (List.find_opt (fun (c : Cdef.const) -> c.cname = attr) m.consts)
   |> function
   | Some x -> Some x
@@ -188,7 +188,7 @@ let to_pointer ?(bytes = false) (m : Ffi.cmod) (target : Cdef.ctype) (x : expr) 
    length, which its repr(), its size, the check of an index and p + n go by. Only a `void *` that
    is not null is made a pointer of the declared type. *)
 let () = Types.cdata_converted := (fun target x ->
-    let same = Some (rt "as_declared" [] target x.loc [ x ] [ 0 ]) in
+    let same = Some (rt ~allocates:nothing "as_declared" [] target x.loc [ x ] [ 0 ]) in
     match (data_of target, data_of x.ty) with
     | Some (Data (_, ({ d = Cdef.Ptr b; _ } as t))), Some (Data (_, { d = Cdef.Ptr b'; _ })) when is_void b' && not (is_void b) ->
       Some (rt ~allocates "from_void" [ type_arg t ] target x.loc [ x ] [ 0 ])
@@ -300,11 +300,11 @@ let load loc (p : place) : expr =
     | Cdef.Scalar (_, cpp, k) -> ([ cpp ], k = Cdef.KChar)
     | _ -> ([ type_arg t ], true) in
   let suffix = match t.d with Cdef.Scalar _ -> "" | _ -> "_cdata" in
-  let allocates = if alloc then Some allocates else None in
+  let allocates = if alloc then allocates else nothing in
   match p with
-  | Item (_, _, b, i) -> rt ~fails:true ?allocates ("item" ^ suffix) targs (ty_of m t) loc [ b; i ] (seq 2)
+  | Item (_, _, b, i) -> rt ~fails:true ~allocates ("item" ^ suffix) targs (ty_of m t) loc [ b; i ] (seq 2)
   | Member (m, r, k, b) ->
-    let x = rt ~fails:true ?allocates ("field" ^ suffix) (targs @ layout_args r k) (ty_of m t) loc [ b ] [ 0 ] in
+    let x = rt ~fails:true ~allocates ("field" ^ suffix) (targs @ layout_args r k) (ty_of m t) loc [ b ] [ 0 ] in
     let n = runtime_name x in
     if not (List.mem_assoc n !members_read) then members_read := (n, (m, r, k)) :: !members_read;
     x
@@ -339,10 +339,10 @@ let index (chk : chk) loc (v : expr) (i : A.expr) : expr =
   match (data_of v.ty, i.desc) with
   | Some Buffer, A.Slice (lo, hi, None) ->
     (match (lo, hi) with
-     | None, None -> rt ~allocates:"allocates a bytes" "buffer_bytes" [] TBytes loc [ v ] [ 0 ]
-     | _ -> rt ~allocates:"allocates a bytes" "buffer_slice" [] TBytes loc [ v; bound 0L lo; bound Int64.max_int hi ] (seq 3))
+     | None, None -> rt ~allocates:(Some "allocates a bytes") "buffer_bytes" [] TBytes loc [ v ] [ 0 ]
+     | _ -> rt ~allocates:(Some "allocates a bytes") "buffer_slice" [] TBytes loc [ v; bound 0L lo; bound Int64.max_int hi ] (seq 3))
   | Some Buffer, A.Slice _ -> error loc "an ffi.buffer's slice takes no step"
-  | Some Buffer, _ -> rt ~fails:true ~allocates:"allocates a bytes" "buffer_item" [] TBytes loc [ v; subscript_int chk i ] (seq 2)
+  | Some Buffer, _ -> rt ~fails:true ~allocates:(Some "allocates a bytes") "buffer_item" [] TBytes loc [ v; subscript_int chk i ] (seq 2)
   | Some (Data (m, { d = Cdef.Ptr b | Cdef.Arr (b, _); _ })), _ ->
     (match i.desc with
      | A.Slice _ -> error loc "a slice of a cdata is not supported yet: ffi.buffer(p, n)[a:b] reads bytes, a loop the items"
@@ -422,14 +422,14 @@ let rec initialize (chk : chk) (w : writes) loc (p : place) (value : A.expr) =
   let put name targs (x : expr) =
     let x = value_first x in
     store (match p with
-        | Item (_, _, b, i) -> rt ~fails:true ~writes:true ("set_item" ^ name) targs b.ty loc [ b; i; x ] (seq 3)
+        | Item (_, _, b, i) -> rt ~allocates:nothing ~fails:true ~writes:true ("set_item" ^ name) targs b.ty loc [ b; i; x ] (seq 3)
         | Member (_, r, k, b) ->
           let targs = targs @ (if name = "" then [ type_arg t ] else []) in
-          rt ~fails:true ~writes:true ("set_field" ^ name) (targs @ layout_args r k) b.ty loc [ b; x ] (seq 2)) in
+          rt ~allocates:nothing ~fails:true ~writes:true ("set_field" ^ name) (targs @ layout_args r k) b.ty loc [ b; x ] (seq 2)) in
   let whole_cdata name targs (x : expr) =
     let x = value_first x in
     let c = load loc p in
-    store (rt ~fails:true ~writes:true name targs c.ty loc [ c; x ] (seq 2)) in
+    store (rt ~allocates:nothing ~fails:true ~writes:true name targs c.ty loc [ c; x ] (seq 2)) in
   let number cpp ty =
     let x = chk ~expected:ty value in
     no_any x "storing it into C memory";
@@ -516,7 +516,7 @@ let store (chk : chk) loc (read : expr) (value : A.expr) : stmt list =
     | Call (_, [ b; i ], _) ->   (* an ffi.buffer's *)
       let x = chk value in
       if x.ty <> TBytes then error value.loc "must assign a bytes of length 1, not %s" (describe x.ty);
-      [ Guards.mk_stmt (ExprStmt (rt ~fails:true ~writes:true "set_buffer_item" [] TNone loc [ b; i; x ] [ 2; 0; 1 ])) loc ]
+      [ Guards.mk_stmt (ExprStmt (rt ~allocates:nothing ~fails:true ~writes:true "set_buffer_item" [] TNone loc [ b; i; x ] [ 2; 0; 1 ])) loc ]
     | _ -> error loc "this cannot be assigned to")
 
 (* b[lo:hi] = value, of an ffi.buffer *)
@@ -527,7 +527,7 @@ let store_slice (chk : chk) loc (b : expr) lo hi st (value : A.expr) : expr =
     let x = chk value in
     if x.ty <> TBytes && x.ty <> TByteArray then error value.loc "a slice of an ffi.buffer takes a bytes or a bytearray, not %s" (describe x.ty);
     let bound d = function None -> mk (Int d) TInt loc | Some e -> subscript_int chk e in
-    rt ~fails:true ~writes:true "set_buffer_slice" [] TNone loc [ b; bound 0L lo; bound Int64.max_int hi; x ] [ 3; 0; 1; 2 ]
+    rt ~allocates:nothing ~fails:true ~writes:true "set_buffer_slice" [] TNone loc [ b; bound 0L lo; bound Int64.max_int hi; x ] [ 3; 0; 1; 2 ]
   | _ -> error loc "assigning to a slice of a cdata is not supported yet: assign its items, or ffi.buffer(p, n)[a:b] = b\"...\""
 
 (* The for loop's items: whether [t] is an array, which cffi iterates *)
@@ -595,7 +595,7 @@ let new_ (chk : chk) (m : Ffi.cmod) loc (a : A.expr) (init : A.expr option) : ex
       made loc (sized (Option.value n ~default:(List.length xs))) (fun w c -> initialize_items chk w loc m b n ~whole c v)
     | Some n, Some v ->
       let what, targs, x = array_fill m b ~whole (array_value chk b v) in
-      rt ~fails:true ~writes:true ("set_" ^ what) targs ty loc [ sized n; x ] [ 1; 0 ]
+      rt ~allocates:nothing ~fails:true ~writes:true ("set_" ^ what) targs ty loc [ sized n; x ] [ 1; 0 ]
     | None, None -> error loc "ffi.new(\"%s\") needs a length or an initializer (expected new array length or list/tuple/str, not NoneType)" whole
     | None, Some v -> (
       let x = widen (array_value chk b v) in
@@ -612,8 +612,8 @@ let cast (chk : chk) (m : Ffi.cmod) loc (a : A.expr) (v : A.expr) : expr =
   let x = widen (chk v) in
   no_any x "casting it";
   let number_of (n : Cdef.ctype) = match n.d with
-    | Cdef.Scalar (_, _, Cdef.KFloat) -> rt "number_float" [] TFloat loc [ x ] [ 0 ]
-    | Cdef.Scalar (_, cpp, _) -> rt ~fails:true "number_int" [ cpp ] TInt loc [ x ] [ 0 ]
+    | Cdef.Scalar (_, _, Cdef.KFloat) -> rt ~allocates:nothing "number_float" [] TFloat loc [ x ] [ 0 ]
+    | Cdef.Scalar (_, cpp, _) -> rt ~allocates:nothing ~fails:true "number_int" [ cpp ] TInt loc [ x ] [ 0 ]
     | _ -> assert false in
   let x = match data_of x.ty with Some (Number n) -> number_of n | _ -> if x.ty = TBool then expect_ty loc ~target:TInt (Builtins.bool_int x) else x in
   match t.d with
@@ -683,7 +683,7 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
       let x = chk a in
       match data_of x.ty with
       | Some (Data (_, { d = Cdef.Ptr b | Cdef.Arr (b, _); _ })) when is_byte b ->
-        rt ~fails:true ~allocates:"allocates a bytes" "string" [] TBytes loc [ x; maxlen n ] (seq 2)
+        rt ~fails:true ~allocates:(Some "allocates a bytes") "string" [] TBytes loc [ x; maxlen n ] (seq 2)
       | Some _ -> error a.loc "string(): unexpected %s argument" (describe x.ty)
       | None -> error a.loc "%s takes a cdata, not %s" what (describe x.ty))
     | _ -> error loc "%s takes a cdata" what)
@@ -707,11 +707,11 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
        | Cdef.Arr (_, None) -> error a.loc "ctype '%s' is of unknown size" (Cdef.show t)
        | _ when opaque t -> error a.loc "ctype '%s' is of unknown size" (Cdef.show t)
        | _ -> ());
-      rt "size_of_type" [ type_arg t ] TInt loc [] []
+      rt ~allocates:nothing "size_of_type" [ type_arg t ] TInt loc [] []
     | [ Some a ] -> (
       let x = chk a in
       match data_of x.ty with
-      | Some (Data _) -> rt "size_of" [] TInt loc [ x ] [ 0 ]
+      | Some (Data _) -> rt ~allocates:nothing "size_of" [] TInt loc [ x ] [ 0 ]
       | _ -> error a.loc "%s takes a C type as a literal string, or a cdata, not %s" what (describe x.ty))
     | _ -> error loc "%s takes a C type or a cdata" what)
   | "addressof" -> (
@@ -729,7 +729,7 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
           match t.d with
           | Cdef.Rec r ->
             let k = find_member l ("ctype '" ^ Cdef.show t ^ "'") r n in
-            rt "offset" (layout_args r k) TInt loc [] [] :: go (member_of r k).mty rest
+            rt ~allocates:nothing "offset" (layout_args r k) TInt loc [] [] :: go (member_of r k).mty rest
           | _ -> error l "with a field name argument, expected a struct or array ctype, not '%s'" (Cdef.show t))
         | (x : A.expr) :: _ -> error x.loc "%s takes members' names, as literal strings" what in
       (match go (c_type m what a) names with
@@ -749,7 +749,7 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
         x in
       let d = side ~to_:true d in
       let s = side ~to_:false s in
-      rt ~fails:true ~writes:true "memmove" [] TNone loc [ d; s; maxlen (Some n) ] (seq 3)
+      rt ~allocates:nothing ~fails:true ~writes:true "memmove" [] TNone loc [ d; s; maxlen (Some n) ] (seq 3)
     | _ -> error loc "%s takes a destination, a source and a size" what)
   | _ -> unknown loc ffi attr
 
@@ -779,7 +779,7 @@ let binop loc op (a : expr) (b : expr) : expr =
   | A.Sub, Some (_, t), Some (_, u) ->
     if is_array a.ty || not (same_type t u) then error loc "cannot subtract %s and %s" (describe a.ty) (describe b.ty);
     sized t;
-    rt ~fails:true "distance" [] TInt loc [ a; b ] (seq 2)
+    rt ~allocates:nothing ~fails:true "distance" [] TInt loc [ a; b ] (seq 2)
   | _ -> bad ()
 
 (* A struct a C function takes by value: a struct cdata, or a display that makes one *)
@@ -799,10 +799,10 @@ let compare loc (op : A.cmpop) (a : expr) (b : expr) : expr =
   let not_ x = mk (Not x) TBool loc in
   match (data_of a.ty, data_of b.ty) with
   | Some (Data _), Some (Data _) -> (
-    let call name x y order = rt name [] TBool loc [ x; y ] order in
+    let call name x y order = rt ~allocates:nothing name [] TBool loc [ x; y ] order in
     let same () =
-      if is_null b then rt "is_null" [] TBool loc [ a ] [ 0 ]
-      else if is_null a then rt "is_null" [] TBool loc [ b ] [ 0 ]
+      if is_null b then rt ~allocates:nothing "is_null" [] TBool loc [ a ] [ 0 ]
+      else if is_null a then rt ~allocates:nothing "is_null" [] TBool loc [ b ] [ 0 ]
       else call "same" a b [ 0; 1 ] in
     match op with
     | A.Eq -> same ()
@@ -819,27 +819,27 @@ let compare loc (op : A.cmpop) (a : expr) (b : expr) : expr =
 (* A cdata as a condition: a pointer that is not null; an array or a struct always is true *)
 let truth loc (x : expr) : expr =
   match data_of x.ty with
-  | Some (Data (_, { d = Cdef.Ptr _; _ })) -> mk (Not (rt "is_null" [] TBool loc [ x ] [ 0 ])) TBool loc
+  | Some (Data (_, { d = Cdef.Ptr _; _ })) -> mk (Not (rt ~allocates:nothing "is_null" [] TBool loc [ x ] [ 0 ])) TBool loc
   | _ -> error loc "a %s as a condition is not supported (a pointer is, true when it is not null)" (describe x.ty)
 
 (* The built-in [n] of one argument that is a cdata; None for one cdata have no meaning of
    their own for (str, print...: any object's) *)
 let builtin loc n (x : expr) : expr option =
   match (n, data_of x.ty) with
-  | "len", Some (Data (_, { d = Cdef.Arr _; _ })) -> Some (rt "length" [] TInt loc [ x ] [ 0 ])
-  | "len", Some Buffer -> Some (rt "buffer_length" [] TInt loc [ x ] [ 0 ])
+  | "len", Some (Data (_, { d = Cdef.Arr _; _ })) -> Some (rt ~allocates:nothing "length" [] TInt loc [ x ] [ 0 ])
+  | "len", Some Buffer -> Some (rt ~allocates:nothing "buffer_length" [] TInt loc [ x ] [ 0 ])
   | "len", Some _ -> error loc "%s has no len()" (describe x.ty)
-  | "bytes", Some Buffer -> Some (rt ~allocates:"allocates a bytes" "buffer_bytes" [] TBytes loc [ x ] [ 0 ])
+  | "bytes", Some Buffer -> Some (rt ~allocates:(Some "allocates a bytes") "buffer_bytes" [] TBytes loc [ x ] [ 0 ])
   | "bytes", Some _ -> error loc "bytes() of %s is not supported: write ffi.string(p) or ffi.buffer(p, n)[:]" (describe x.ty)
   | "list", Some (Data (m, { d = Cdef.Arr (b, _); _ })) ->
     let name, targs, _ = reader b in
     if opaque b then unknown_size loc b;
-    Some (rt ~fails:true ~allocates:"allocates a list" (if name = "item" then "to_list" else "to_list_cdata") targs (TList (ty_of m b)) loc [ x ] [ 0 ])
+    Some (rt ~fails:true ~allocates:(Some "allocates a list") (if name = "item" then "to_list" else "to_list_cdata") targs (TList (ty_of m b)) loc [ x ] [ 0 ])
   | "list", Some _ -> error loc "%s does not support iteration" (describe x.ty)
   | "int", Some (Number { d = Cdef.Scalar (_, _, Cdef.KFloat); _ }) ->
-    Some (call FloatToInt TInt loc [ rt "number_float" [] TFloat loc [ x ] [ 0 ] ])
-  | "int", Some (Number { d = Cdef.Scalar (_, cpp, _); _ }) -> Some (rt ~fails:true "number_int" [ cpp ] TInt loc [ x ] [ 0 ])
-  | "float", Some (Number { d = Cdef.Scalar (_, _, Cdef.KFloat); _ }) -> Some (rt "number_float" [] TFloat loc [ x ] [ 0 ])
+    Some (call FloatToInt TInt loc [ rt ~allocates:nothing "number_float" [] TFloat loc [ x ] [ 0 ] ])
+  | "int", Some (Number { d = Cdef.Scalar (_, cpp, _); _ }) -> Some (rt ~allocates:nothing ~fails:true "number_int" [ cpp ] TInt loc [ x ] [ 0 ])
+  | "float", Some (Number { d = Cdef.Scalar (_, _, Cdef.KFloat); _ }) -> Some (rt ~allocates:nothing "number_float" [] TFloat loc [ x ] [ 0 ])
   | ("int" | "float"), Some _ -> error loc "%s() not supported on %s" n (describe x.ty)
   | "bool", Some _ -> Some (truth loc x)
   | _ -> None

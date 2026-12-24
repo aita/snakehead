@@ -253,6 +253,49 @@ TEST(gc_time_box_reports_the_uncut_steps)
     snakehead::gc::remove_root_tracer(&trace_head, &head);
 }
 
+/* collect_within(): its own finer slices, whatever the settings say, which are the heap's again
+ * after it; a step ends within its time by the clock but for one slice or one uncut step; nothing
+ * is lost; and the next step is soon while there is work and far off when there is none. */
+TEST(gc_time_box_of_a_step)
+{
+    Heap heap;
+    Heap::Scope here(heap);
+    Settings cfg;
+    cfg.slice_objects = 5000;
+    snakehead::gc::set_settings(cfg);
+    Node *head = nullptr;
+    CHECK(snakehead::gc::add_root_tracer(&trace_head, &head) == Status::ok);
+    CHECK(make_chain(&head, CHAIN));
+    use_test_clock();
+    int steps = 0;
+    bool started = false;
+    std::int64_t longest = 0;
+    for (; steps < 100000; ++steps) {
+        const std::int64_t before = ticks;
+        CHECK(snakehead::gc::collect_within(8) == Status::ok);
+        if (ticks - before > longest)
+            longest = ticks - before;
+        const bool busy = snakehead::gc::marking() || snakehead::gc::sweeping();
+        started = started || busy;
+        const std::uint64_t to_next = snakehead::gc::detail::current->state.due_at - snakehead::gc::allocated_bytes();
+        CHECK(busy ? to_next <= 16 * 1024 : to_next >= 1024 * 1024);
+        if (started && !busy)
+            break;
+    }
+    CHECK(started);
+    CHECK(steps > CHAIN / 64 / 8);
+    CHECK(longest <= 16);
+    CHECK(most_between_reads <= 64);
+    CHECK_EQ(snakehead::gc::settings().slice_objects, 5000);
+    CHECK_EQ(snakehead::gc::stats().live_objects, CHAIN);
+    CHECK_EQ(snakehead::gc::stats().collections, 1);
+    snakehead::gc::set_unrooted_frames(1);
+    CHECK(snakehead::gc::collect_within(1'000'000) == Status::not_idle);
+    snakehead::gc::set_unrooted_frames(0);
+    snakehead::gc::set_clock(nullptr);
+    snakehead::gc::remove_root_tracer(&trace_head, &head);
+}
+
 TEST(gc_time_box_runs_only_at_an_idle_point)
 {
     Heap heap;

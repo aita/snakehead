@@ -17,10 +17,10 @@ import snakehead;
 export namespace snk::assert_narrowing {
 
 // L4: def f(x: int | None) -> int:
-snakehead::Int f(std::variant<snakehead::Int, std::monostate> x);
+SNK_SMALL snakehead::Int f(std::variant<snakehead::Int, std::monostate> x);
 
 // L9: def g(v: int | str) -> str:
-snakehead::str g(std::variant<snakehead::Int, snakehead::str> v);
+SNK_SMALL snakehead::str g(std::variant<snakehead::Int, snakehead::str> v);
 
 // assert_narrowing.py's top, which the initialisation runs.
 void snk_h_top();

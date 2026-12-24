@@ -24,6 +24,7 @@ snakehead::Int load()
     SNK_ENTER();
     ::snk::pc::a::snk_h_init();
     SNK_CHECK(8);
+    snakehead::shadow::safe_point();
     if (::snk::pc::a::snk_h_at <= 4) {
         // L8:     from pc.a import LIMIT
         SNK_RAISE(snakehead::exception_with<snakehead::ImportError>(snakehead::box(snakehead::str("cannot import name 'LIMIT' from partially initialized module 'pc.a' (most likely due to a circular import) (pc/a.py)"))),
@@ -64,7 +65,9 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::pc::a::snk_h_init();
     SNK_CHECK(2);
+    snakehead::shadow::safe_point();
     snakehead::print("b: start");
+    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -72,9 +75,11 @@ void snk_h_top()
             snakehead::Int load_1 = ::snk::pc::b::load();
             SNK_CHECK(17);
             snakehead::print(load_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::ImportError>([&](snakehead::ImportError*) {
             snakehead::print("b: ImportError caught");
+            snakehead::shadow::safe_point();
         })));
     SNK_PASS
     snakehead::try_(
@@ -84,12 +89,15 @@ void snk_h_top()
             snakehead::Int read_1 = ::snk::pc::b::read();
             SNK_CHECK(21);
             snakehead::print(read_1);
+            snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError*) {
             snakehead::print("b: AttributeError caught");
+            snakehead::shadow::safe_point();
         })));
     SNK_PASS
     snakehead::print("b: end");
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (pc/b.py's top): it runs once, at the first import of the module (again after one that raised).

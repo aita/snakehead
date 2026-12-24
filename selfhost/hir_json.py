@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 4): what the effects pass
-needs of it. The raise sets and fail flags in the document are kept apart (Found), to compare with."""
+"""Reads a program's HIR from its JSON (docs/design/hir-json.md, version 11): what the passes ported
+need of it. The raise sets and fail flags in the document are kept apart (Found), to compare with."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from hir import (
     Await,
     BaseInit,
     BoolOp,
+    BoolTag,
     BoundMethod,
     Builtin,
     Call,
@@ -35,11 +36,15 @@ from hir import (
     ConstRef,
     CSuper,
     Desc,
+    Entry,
+    Enum,
+    EnumTag,
     Expr,
     ExprStmt,
     Field,
     FieldRec,
     FloatLit,
+    FloatTag,
     ForIter,
     ForList,
     Format,
@@ -52,6 +57,7 @@ from hir import (
     IfExp,
     Index,
     IntLit,
+    IntTag,
     Items,
     Leaf,
     ListLit,
@@ -60,9 +66,12 @@ from hir import (
     Module,
     NarrowedAs,
     Neg,
+    NoneTag,
     Not,
     NotNone,
     Operator,
+    Param,
+    Part,
     Program,
     Raise,
     Return,
@@ -72,7 +81,9 @@ from hir import (
     Stmt,
     StmtDesc,
     StrLit,
+    StrTag,
     TAny,
+    Tag,
     TBool,
     TByteArray,
     TBytes,
@@ -107,6 +118,7 @@ from hir import (
     Ty,
     UnionCast,
     UnionGet,
+    ValueTag,
     Unpack,
     Var,
     While,
@@ -141,15 +153,73 @@ def ints(o: JObj, key: str) -> list[int]:
     return [as_int(x) for x in o.items(key)]
 
 
+def optional_text(o: JObj, key: str) -> str | None:
+    return None if null(o.at(key)) else o.text(key)
+
+
+def place(o: JObj) -> tuple[int, int]:
+    loc = ints(o, "loc")
+    return (loc[0], loc[1])
+
+
+def hex_int(digits: str) -> int:
+    return int(digits, 16)
+
+
+def text_bytes(v: Json) -> bytes:
+    """A str of the program's, in UTF-8; one that is none is written as {"hex": ...}."""
+    match v:
+        case JStr(s):
+            return s.encode("utf-8")
+        case _:
+            return bytes.fromhex(as_obj(v).text("hex"))
+
+
+def use_name(use: JObj) -> str:
+    return "" if use.text("k") == "passed" else use.text("name")
+
+
+def leading_args(v: Json) -> int:
+    """How many arguments of a constructor's call are the exception's args as well (Leading k)."""
+    if null(v):
+        return 0
+    o = as_obj(v)
+    return o.integer("count") if o.text("k") == "leading" else 0
+
+
+def builtin_flag(op: JObj) -> bool:
+    match op.text("k"):
+        case "print":
+            return op.flag("stderr")
+        case "contains":
+            return op.flag("negated")
+        case _:
+            return False
+
+
+def builtin_ref(op: JObj) -> int:
+    match op.text("k"):
+        case "enum_of" | "enum_named" | "enum_all":
+            return op.integer("enum")
+        case "class_object":
+            return op.integer("class")
+        case _:
+            return -1
+
+
 class Reader:
     def __init__(self, doc: JObj) -> None:
         self.doc = doc
         self.types: list[Ty] = []
         self.classes = [Cls(i, as_obj(c).text("name"), as_obj(c).text("module")) for i, c in enumerate(doc.items("classes"))]
+        self.enums: list[Enum] = []
         self.fields: list[FieldRec] = []
         self.variables: list[Var] = []
         self.functions: list[Func] = []
-        self.methods = [Meth(i, as_obj(m).text("name"), self.classes[as_obj(m).integer("class")]) for i, m in enumerate(doc.items("methods"))]
+        self.methods = [
+            Meth(i, as_obj(m).text("name"), self.classes[as_obj(m).integer("class")])
+            for i, m in enumerate(doc.items("methods"))
+        ]
         self.builtins: list[Builtin] = []
         self.constants: list[Const] = []
         self.make_tables()
@@ -164,12 +234,21 @@ class Reader:
             self.fields.append(FieldRec(o.text("name"), self.ty(o, "type")))
         for x in doc.items("variables"):
             o = as_obj(x)
-            self.variables.append(Var(o.integer("id"), self.ty(o, "type"), not null(o.at("global")), o.flag("boxed")))
+            v = Var(o.integer("id"), self.ty(o, "type"), not null(o.at("global")), o.flag("boxed"), o.flag("rebound"))
+            v.name = o.text("name")
+            v.cpp_name = o.text("cpp_name")
+            v.module = as_text(o.at("global")) if v.is_global else ""
+            v.raw = o.flag("raw")
+            v.maybe_unbound = o.flag("maybe_unbound")
+            v.forward_flag = optional_text(o, "forward_flag")
+            self.variables.append(v)
         for i, x in enumerate(doc.items("functions")):
             o = as_obj(x)
             loc = ints(o, "loc")
             tparams = [as_obj(t).text("name") for t in o.items("type_params")]
             self.functions.append(Func(i, o.text("name"), o.text("module"), loc[0], loc[1], tparams))
+        for i, x in enumerate(doc.items("enums")):
+            self.enums.append(self.read_enum(i, as_obj(x)))
         for x in doc.items("builtins"):
             self.builtins.append(self.read_builtin(as_obj(x)))
         for x in doc.items("constants"):
@@ -179,7 +258,13 @@ class Reader:
                     exact: int | None = int(n)
                 case _:
                     exact = None
-            self.constants.append(Const(Expr(Leaf("none"), TNone()), exact))
+            k = Const(
+                Expr(Leaf("none"), TNone()), exact, o.text("name"), o.text("module"), self.ty(o, "type"), self.cls(o, "class")
+            )
+            if not null(o.at("runtime")):
+                made = o.obj("runtime")
+                k.runtime = made.text("cpp") if made.text("k") == "host_value" else made.text("k")
+            self.constants.append(k)
 
     # -- types and built-ins --
 
@@ -254,7 +339,7 @@ class Reader:
         op = o.obj("op")
         cpp = o.obj("cpp")
         form = cpp.text("k")
-        name = op.text("name") if "name" in op.values else ""
+        name = op.text("name") if "name" in op.values else op.text("fixed") if "fixed" in op.values else ""
         of: Ty | None = None
         if "of" in op.values:
             match op.at("of"):
@@ -263,8 +348,35 @@ class Reader:
                 case _:
                     pass
         return Builtin(
-            op.text("k"), name, of, form, "" if form == "form" else cpp.text("name"), o.flag("fails"), o.flag("writes_receiver")
+            op.text("k"),
+            name,
+            of,
+            form,
+            "" if form == "form" else cpp.text("name"),
+            o.flag("fails"),
+            o.flag("writes_receiver"),
+            builtin_flag(op),
+            "sep_end" in op.values and op.flag("sep_end"),
+            builtin_ref(op),
         )
+
+    def read_enum(self, i: int, o: JObj) -> Enum:
+        members: list[tuple[str, int | str]] = []
+        for x in o.items("members"):
+            m = as_obj(x)
+            value = m.obj("value")
+            exact: int | str = value.text("value")
+            if value.text("k") == "int":
+                exact = int(value.text("value"))
+            members.append((m.text("name"), exact))
+        aliases = [(as_obj(x).text("name"), as_obj(x).integer("member")) for x in o.items("aliases")]
+        e = Enum(i, o.text("name"), o.text("module"), o.text("kind"), members, aliases)
+        e.methods = [(as_obj(x).text("name"), self.func(as_obj(x), "function")) for x in o.items("methods")]
+        e.statics = [as_text(x) for x in o.items("statics")]
+        e.properties = [as_text(x) for x in o.items("properties")]
+        e.own_str = self.optional_func(o, "str")
+        e.own_repr = self.optional_func(o, "repr")
+        return e
 
     # -- records --
 
@@ -283,12 +395,66 @@ class Reader:
     def func(self, o: JObj, key: str) -> Func:
         return self.functions[o.integer(key)]
 
+    def optional_func(self, o: JObj, key: str) -> Func | None:
+        return None if null(o.at(key)) else self.func(o, key)
+
+    def params(self, o: JObj) -> list[Param]:
+        out: list[Param] = []
+        for x in o.items("params"):
+            p = as_obj(x)
+            out.append(
+                Param(
+                    p.text("name"),
+                    self.ty(p, "type"),
+                    p.text("kind"),
+                    self.optional_expr(p, "default"),
+                    self.variables[p.integer("var")],
+                )
+            )
+        return out
+
+    def tag(self, o: JObj) -> Tag:
+        match o.text("k"):
+            case "int":
+                return IntTag(int(o.text("value")))
+            case "float":
+                return FloatTag(o.text("bits"), o.text("text"))
+            case "bool":
+                return BoolTag(o.flag("value"))
+            case "str":
+                return StrTag(o.text("value"))
+            case "none":
+                return NoneTag()
+            case "enum":
+                return EnumTag(o.integer("enum"), o.integer("member"))
+            case "value":
+                return ValueTag(self.classes[o.integer("class")], [self.tag(as_obj(x)) for x in o.items("fields")])
+            case k:
+                raise ValueError(f"unknown constant {k}")
+
+    def fill_field(self, f: FieldRec, o: JObj) -> None:
+        f.default = self.optional_expr(o, "default")
+        f.factory = self.optional_expr(o, "factory")
+        f.init = o.flag("init")
+        f.init_var = o.flag("init_var")
+        f.keyword_only = o.flag("keyword_only")
+        f.in_repr = o.flag("repr")
+        f.in_compare = o.flag("compare")
+        f.in_hash = None if null(o.at("hash")) else o.flag("hash")
+        f.tags = [self.tag(as_obj(x)) for x in o.items("tags")]
+        f.metadata = [Entry(as_obj(x).text("name"), self.tag(as_obj(x).obj("value"))) for x in o.items("metadata")]
+
     def fill_class(self, c: Cls, o: JObj) -> None:
         c.kind = o.obj("kind").text("k")
         if c.kind == "erased":
             c.erased = self.cls(o.obj("kind"), "protocol")
+        if c.kind == "typed_dict":
+            c.not_required = [as_text(x) for x in o.obj("kind").items("not_required")]
+        c.loc = place(o)
         c.builtin = o.flag("builtin")
         c.host = not null(o.at("host"))
+        if c.host:
+            c.cpp = o.obj("host").text("cpp")
         c.base = self.cls(o, "base")
         c.subclasses = [self.classes[i] for i in ints(o, "subclasses")]
         c.origin = self.cls(o, "origin")
@@ -305,22 +471,63 @@ class Reader:
         c.dstr = self.meth(o, "default_str")
         c.dfmt = self.meth(o, "default_format")
         c.maybe_unset = [as_text(x) for x in o.items("maybe_unset")]
+        c.class_vars = [self.constants[i] for i in ints(o, "class_vars")]
+        c.frozen = o.flag("frozen")
+        c.dslots = o.flag("slots")
+        c.dorder = o.flag("order")
+        c.compared = o.flag("compared")
+        c.ordered = o.flag("ordered")
+        c.hashed = o.flag("hashed")
+        c.is_self = o.flag("is_self")
+        c.tparams = [as_obj(x).text("name") for x in o.items("type_params")]
+        c.constrained = constrained(o)
+        c.skips_base_init = o.flag("skips_base_init")
+        c.class_values = [(as_obj(x).text("name"), as_obj(x).text("variable")) for x in o.items("class_values")]
+        c.object_values = [as_text(x) for x in o.items("object_values")]
 
     def fill_func(self, f: Func, o: JObj) -> None:
+        f.params = self.params(o)
+        f.result = self.ty(o, "result")
         f.generator = not null(o.at("yields"))
+        if f.generator:
+            f.yields = self.ty(o, "yields")
+        f.constrained = constrained(o)
+        f.is_async = o.flag("async")
+        f.exceptions_pass = o.flag("exceptions_pass")
+        f.traceback_name = optional_text(o, "traceback_name")
+        f.captures = [self.variables[i] for i in ints(o, "captures")]
+        f.captures_self = self.cls(o, "captures_self")
+        f.instances = [(self.tys(as_obj(x), "type_args"), self.func(as_obj(x), "function")) for x in o.items("instances")]
         f.host = not null(o.at("host"))
         if f.host:
             host = o.obj("host")
+            f.cpp = host.text("cpp")
             # (a call of a C function, through its wrapper, may run what C calls)
             f.reenters = host.flag("reenters") or (host.text("cpp").startswith("ffi_fn_") and self.c_calls())
         f.body = self.block(o, "body")
 
     def fill_meth(self, m: Meth, o: JObj) -> None:
+        m.loc = place(o)
+        m.params = self.params(o)
+        m.result = self.ty(o, "result")
+        m.is_async = o.flag("async")
+        m.is_virtual = o.flag("virtual")
+        m.tparams = [as_obj(x).text("name") for x in o.items("type_params")]
+        m.constrained = constrained(o)
+        m.user_property = any(is_name(as_obj(x), "property") for x in o.items("decorators"))
+        m.traceback_name = optional_text(o, "traceback_name")
+        m.instances = [
+            (self.tys(as_obj(x), "type_args"), self.methods[as_obj(x).integer("method")]) for x in o.items("instances")
+        ]
         m.host = not null(o.at("host"))
         m.noraise = not null(o.at("noraise"))
         m.overrides = [self.methods[i] for i in ints(o, "overridden_by")]
         m.body = self.block(o, "body")
         if m.host:
+            host = o.obj("host")
+            m.cpp = host.text("cpp")
+            m.is_property = host.flag("property")
+            m.setter = self.meth(host, "setter")
             # (a stub's, which the pass takes as given)
             m.raises = [self.classes[i] for i in ints(o, "raises")]
 
@@ -333,35 +540,40 @@ class Reader:
         return [self.read_expr(as_obj(x)) for x in o.items(key)]
 
     def read_expr(self, o: JObj) -> Expr:
-        return Expr(self.desc(o.text("k"), o), self.ty(o, "type"))
+        loc = o.items("loc")
+        return Expr(self.desc(o.text("k"), o), self.ty(o, "type"), as_int(loc[0]), as_int(loc[1]))
 
     def desc(self, k: str, o: JObj) -> Desc:
         match k:
             case "int" | "big_int":
                 return IntLit(int(o.text("value")))
             case "float":
-                bits = o.text("bits")
-                return FloatLit(bits in ("0000000000000000", "8000000000000000"))
+                bits = hex_int(o.text("bits"))
+                return FloatLit(bits == 0 or bits == 1 << 63, bits)
             case "str":
-                match o.at("value"):
-                    case JStr(s):
-                        return StrLit(len(s.encode("utf-8")))
-                    case v:
-                        return StrLit(len(as_obj(v).text("hex")) // 2)
+                data = text_bytes(o.at("value"))
+                return StrLit(len(data), data, False)
             case "bytes":
-                return StrLit(len(o.text("hex")) // 2)
-            case "bool" | "none" | "self" | "enum_member" | "type_ref":
+                data = bytes.fromhex(o.text("hex"))
+                return StrLit(len(data), data, True)
+            case "bool":
+                return Leaf(k, 1 if o.flag("value") else 0)
+            case "enum_member":
+                return Leaf(k, o.integer("enum"), o.integer("member"))
+            case "type_ref":
+                return Leaf(k, 0, 0, self.ty(o, "of"))
+            case "none" | "self":
                 return Leaf(k)
             case "local":
                 return Local(self.variables[o.integer("var")])
             case "const":
                 return ConstRef(self.constants[o.integer("const")])
             case "field":
-                return Field(self.expr(o, "object"), self.fields[o.integer("field")])
+                return Field(self.expr(o, "object"), self.fields[o.integer("field")], self.classes[o.integer("class")])
             case "call":
-                return Call(self.callee(o.obj("callee")), self.exprs(o, "args"))
+                return Call(self.callee(o.obj("callee")), self.exprs(o, "args"), ints(o, "order"))
             case "arith":
-                return Arith(o.text("op"), self.expr(o, "left"), self.expr(o, "right"))
+                return Arith(o.text("op"), self.expr(o, "left"), self.expr(o, "right"), o.flag("overflows"))
             case "neg":
                 return Neg(self.expr(o, "value"))
             case "not":
@@ -371,7 +583,7 @@ class Reader:
             case "chain":
                 return Chain(self.exprs(o, "operands"), [as_text(x) for x in o.items("ops")])
             case "and" | "or":
-                return BoolOp(self.exprs(o, "operands"))
+                return BoolOp(self.exprs(o, "operands"), k == "and")
             case "if_exp":
                 return IfExp(self.expr(o, "test"), self.expr(o, "then"), self.expr(o, "else"))
             case "index":
@@ -379,42 +591,60 @@ class Reader:
             case "list":
                 return ListLit(self.exprs(o, "items"))
             case "tuple":
-                return Items(self.exprs(o, "items"))
+                return Items(self.exprs(o, "items"), False, [])
             case "pack":
-                return Items([self.expr(as_obj(x), "value") for x in o.items("items")])
+                return Items(
+                    [self.expr(as_obj(x), "value") for x in o.items("items")],
+                    True,
+                    [as_obj(x).flag("spread") for x in o.items("items")],
+                )
             case "format":
-                parts = [as_obj(p) for p in o.items("parts")]
-                return Format([self.expr(p, "value") for p in parts if p.text("k") != "text"])
+                parts = [self.part(as_obj(p)) for p in o.items("parts")]
+                return Format([p.value for p in parts if p.value is not None], parts)
             case "to_float":
-                return ToFloat(self.expr(o, "value"))
+                return ToFloat(self.expr(o, "value"), o.flag("overflows"))
             case "widen":
                 return Widen(self.expr(o, "value"))
             case "union_cast":
                 return UnionCast(self.expr(o, "value"))
             case "union_get":
-                return UnionGet(self.expr(o, "value"))
-            case "to_union" | "widen_union" | "is_instance" | "instance_of" | "type_of" | "truth" | "is_none":
+                return UnionGet(self.expr(o, "value"), o.integer("member"))
+            case "to_union" | "is_instance":
+                return Test(k, self.expr(o, "value"), o.integer("member"))
+            case "instance_of":
+                return Test(k, self.expr(o, "value"), 0, self.classes[o.integer("class")])
+            case "is_none":
+                return Test(k, self.expr(o, "value"), 0, None, None, o.flag("is"))
+            case "widen_union" | "type_of" | "truth":
                 return Test(k, self.expr(o, "value"))
             case "has_field":
-                return Test(k, self.expr(o, "object"))
+                return Test(k, self.expr(o, "object"), 0, None, self.fields[o.integer("field")], o.flag("optional"))
             case "narrowed_as":
-                return NarrowedAs(self.expr(o, "value"))
+                use = o.obj("use")
+                return NarrowedAs(
+                    self.expr(o, "value"),
+                    self.classes[o.integer("class")],
+                    optional_text(o, "attribute"),
+                    use.text("k"),
+                    use_name(use),
+                )
             case "not_none":
-                return NotNone(self.expr(o, "value"), o.obj("use").text("k"))
+                use = o.obj("use")
+                return NotNone(self.expr(o, "value"), use.text("k"), use_name(use))
             case "closure":
                 return Closure(self.func(o, "function"))
             case "func_ref":
                 return FuncRef(self.func(o, "function"))
             case "generic_ref":
-                return GenericRef(self.func(o, "function"))
+                return GenericRef(self.func(o, "function"), self.tys(o, "type_args"))
             case "bound_method":
                 return BoundMethod(self.expr(o, "object"), self.methods[o.integer("method")])
             case "call_value":
-                return CallValue(self.expr(o, "function"), self.exprs(o, "args"))
+                return CallValue(self.expr(o, "function"), self.exprs(o, "args"), ints(o, "order"))
             case "operator":
                 return Operator(self.methods[o.integer("method")], self.expr(o, "left"), self.expr(o, "right"))
             case "comp":
-                return Comp(self.block(o, "body"))
+                return Comp(self.block(o, "body"), self.variables[o.integer("result")])
             case _:
                 raise ValueError(f"unknown expression {k}")
 
@@ -427,20 +657,33 @@ class Reader:
             case "method":
                 return CMethod(self.methods[o.integer("method")])
             case "generic_method":
-                return CGenericMethod(self.methods[o.integer("method")])
+                return CGenericMethod(self.methods[o.integer("method")], self.tys(o, "type_args"))
             case "super":
                 return CSuper(self.methods[o.integer("method")])
             case "constructor":
-                return CCtor(self.classes[o.integer("class")])
+                return CCtor(self.classes[o.integer("class")], leading_args(o.at("exception_args")))
             case "builtin":
                 return CBuiltin(self.builtins[o.integer("builtin")])
             case k:
                 raise ValueError(f"unknown callee {k}")
 
+    def part(self, o: JObj) -> Part:
+        match o.text("k"):
+            case "text":
+                return Part(text_bytes(o.at("value")), None, -1)
+            case "fixed":
+                return Part(b"", self.expr(o, "value"), o.integer("digits"))
+            case _:
+                return Part(b"", self.expr(o, "value"), -1)
+
     # -- statements --
 
     def block(self, o: JObj, key: str) -> list[Stmt]:
-        return [Stmt(self.stmt(as_obj(s)), as_obj(s).integer("id")) for s in o.items(key)]
+        return [self.read_stmt(as_obj(s)) for s in o.items(key)]
+
+    def read_stmt(self, o: JObj) -> Stmt:
+        loc = o.items("loc")
+        return Stmt(self.stmt(o), o.integer("id"), as_int(loc[0]), as_int(loc[1]))
 
     def target(self, o: JObj) -> Var:
         return self.variables[o.integer("target")]
@@ -453,13 +696,24 @@ class Reader:
             case "assign":
                 return Assign(self.target(o), self.expr(o, "value"))
             case "set_field":
-                return SetField(self.expr(o, "object"), self.expr(o, "value"))
+                return SetField(
+                    self.expr(o, "object"),
+                    self.expr(o, "value"),
+                    self.classes[o.integer("class")],
+                    self.fields[o.integer("field")],
+                )
             case "set_index":
                 return SetIndex(self.expr(o, "object"), self.expr(o, "index"), self.expr(o, "value"))
             case "aug_local":
                 return AugLocal(self.target(o), o.text("op"), self.expr(o, "value"))
             case "aug_field":
-                return AugField(self.expr(o, "object"), self.fields[o.integer("field")], o.text("op"), self.expr(o, "value"))
+                return AugField(
+                    self.expr(o, "object"),
+                    self.fields[o.integer("field")],
+                    o.text("op"),
+                    self.expr(o, "value"),
+                    self.classes[o.integer("class")],
+                )
             case "aug_index":
                 return AugIndex(self.expr(o, "object"), self.expr(o, "index"), o.text("op"), self.expr(o, "value"))
             case "unpack":
@@ -491,18 +745,20 @@ class Reader:
             case "yield":
                 return Yield(self.expr(o, "value"), self.var(o, "target"))
             case "yield_from":
-                return YieldFrom(self.expr(o, "value"))
+                return YieldFrom(self.expr(o, "value"), self.var(o, "target"))
             case "await":
-                return Await(self.expr(o, "value"))
+                return Await(self.expr(o, "value"), self.var(o, "target"))
             case "base_init":
-                return BaseInit(self.methods[o.integer("method")], self.exprs(o, "args"))
+                return BaseInit(self.methods[o.integer("method")], self.exprs(o, "args"), ints(o, "order"))
             case "break" | "continue" | "pass" | "super_init" as k:
                 return Simple(k)
             case k:
                 raise ValueError(f"unknown statement {k}")
 
     def handler(self, o: JObj) -> Handler:
-        return Handler([self.classes[i] for i in ints(o, "classes")], self.var(o, "var"), self.block(o, "body"))
+        return Handler(
+            [self.classes[i] for i in ints(o, "classes")], self.var(o, "var"), self.block(o, "body"), self.var(o, "unbind")
+        )
 
     # -- the program --
 
@@ -523,10 +779,16 @@ class Reader:
         return Module(
             o.text("name"),
             "" if null(path) else as_text(path),
+            o.text("file"),
+            "" if null(o.at("python_name")) else o.text("python_name"),
+            o.flag("dynamic"),
+            o.text("source"),
+            None if null(o.at("main")) else self.func(o, "main"),
             funcs,
             classes,
             None if null(init) else self.functions[as_int(init)],
             [self.func(as_obj(x), "function") for x in o.items("closures")],
+            [self.func(as_obj(x), "outer") for x in o.items("closures")],
             [self.func(as_obj(x), "function") for x in o.items("method_closures")],
         )
 
@@ -536,12 +798,16 @@ class Reader:
 
     def program(self) -> Program:
         doc = self.doc
-        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 4:
-            raise ValueError("not a version 4 snakehead-hir document")
+        if doc.text("format") != "snakehead-hir" or doc.integer("version") != 11:
+            raise ValueError("not a version 11 snakehead-hir document")
         if doc.text("int") != "big":
             raise ValueError("a program built with --no-bigint: this port folds ints of any size only")
         for c, o in zip(self.classes, doc.items("classes")):
             self.fill_class(c, as_obj(o))
+        for v, o in zip(self.variables, doc.items("variables")):
+            v.flag = self.var(as_obj(o), "flag")
+        for d, o in zip(self.fields, doc.items("fields")):
+            self.fill_field(d, as_obj(o))
         for k, o in zip(self.constants, doc.items("constants")):
             k.value = self.expr(as_obj(o), "value")
         for f, o in zip(self.functions, doc.items("functions")):
@@ -554,8 +820,33 @@ class Reader:
         called = [self.functions[i] for i in ints(doc, "called_by_c")] if self.c_calls() else []
         given = [self.classes[i] for i in ints(doc, "type_arguments")]
         return Program(
-            doc.text("name"), modules, self.classes, declared, protocols, self.functions, self.methods, called, given
+            doc.text("name"),
+            modules,
+            self.classes,
+            declared,
+            protocols,
+            self.functions,
+            self.methods,
+            called,
+            given,
+            self.enums,
+            doc.integer("root"),
+            doc.flag("reflects"),
         )
+
+
+def constrained(o: JObj) -> list[bool]:
+    """Which type parameters of a definition have constraints: a bound written as a tuple."""
+    out: list[bool] = []
+    for x in o.items("type_params"):
+        p = as_obj(x)
+        out.append(not null(p.at("bound")) and p.obj("bound").text("k") == "tuple")
+    return out
+
+
+def is_name(o: JObj, name: str) -> bool:
+    """Whether an expression as written (a decorator) is that name."""
+    return o.text("k") == "name" and o.text("name") == name
 
 
 def literal(o: JObj) -> str:

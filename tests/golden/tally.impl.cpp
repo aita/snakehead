@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::tally {
 
 // L7: def _square(i: int) -> int:
-snakehead::Int _square(snakehead::Int i)
+SNK_SMALL snakehead::Int _square(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"_square", "tally.py", 7};
     SNK_FRAME(snakehead::Int);
@@ -44,7 +44,7 @@ void main()
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
             // L13: add(_square(i))
-            snakehead::Int _square_1 = ::snk::tally::_square(i);
+            snakehead::Int _square_1 = ::snk::tally::_square(snakehead::small(i));
             snakehead::shadow::root<0>(snk_roots_, _square_1);
             SNK_CHECK(13);
             snakehead::host_call(counter::add, snakehead::host_int(_square_1));
@@ -71,6 +71,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(label_1);
     snakehead::shadow::root<1>(snk_roots_, label_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     float half = snakehead::host_call(counter::scale, static_cast<float>(0.5));
     SNK_CHECK(16);
@@ -112,7 +113,6 @@ void main()
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     // L23: print(share(0))   # the host reports a ZeroDivisionError, raised at this line
     std::int64_t share_2 = snakehead::host_call(counter::share, 0);

@@ -42,6 +42,7 @@ struct A : snakehead::Object {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(A* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->x); }
+inline std::int64_t tuple_hash(A* o) { if (o == nullptr) return snakehead::detail::hash_of_none; return snakehead::detail::hash_of_fields(o->x); }
 inline bool key_equal(A* a, A* b) { return snakehead::py_eq(a, b); }
 
 // L12: @dataclass
@@ -58,59 +59,62 @@ struct B : snakehead::Object {
 };
 
 // L17: def ints(d: dict[int, int] | None) -> int:
-snakehead::Int ints(std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                    std::monostate> d);
+SNK_SMALL snakehead::Int ints(std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
+                              std::monostate> d);
 
 // L24: def strs(d: dict[str, int] | int) -> int:
-snakehead::Int strs(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-                    snakehead::Int> d);
+SNK_SMALL snakehead::Int strs(std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
+                              snakehead::Int> d);
 
 // L30: def objects(d: dict[str, A] | A | None) -> int:
-snakehead::Int objects(std::variant<A*, snakehead::dict<snakehead::str, A*>, std::monostate> d);
+SNK_SMALL snakehead::Int objects(std::variant<A*, snakehead::dict<snakehead::str, A*>,
+                                 std::monostate> d);
 
 // L40: def first(d: dict[int, A] | None) -> A:
 A* first(std::variant<snakehead::dict<snakehead::Int, A*>, std::monostate> d);
 
 // L49: def by_class(d: dict[A, int] | B | int) -> int:
-snakehead::Int by_class(std::variant<B*, snakehead::dict<A*, snakehead::Int>, snakehead::Int> d);
+SNK_SMALL snakehead::Int by_class(std::variant<B*, snakehead::dict<A*, snakehead::Int>,
+                                  snakehead::Int> d);
 
 // L57: def two(d: dict[bool, int] | None, e: dict[A, int] | None) -> bool:
-bool two(std::variant<snakehead::dict<bool, snakehead::Int>, std::monostate> d,
-         std::variant<snakehead::dict<A*, snakehead::Int>, std::monostate> e);
+SNK_SMALL bool two(std::variant<snakehead::dict<bool, snakehead::Int>, std::monostate> d,
+                   std::variant<snakehead::dict<A*, snakehead::Int>, std::monostate> e);
 
 // L63: def grown(s: set[int] | None) -> int:
-snakehead::Int grown(std::variant<snakehead::set<snakehead::Int>, std::monostate> s);
+SNK_SMALL snakehead::Int grown(std::variant<snakehead::set<snakehead::Int>, std::monostate> s);
 
 // L70: def set_or_int(s: set[int] | int) -> int:
-snakehead::Int set_or_int(std::variant<snakehead::Int, snakehead::set<snakehead::Int>> s);
+SNK_SMALL snakehead::Int set_or_int(std::variant<snakehead::Int, snakehead::set<snakehead::Int>> s);
 
 // L76: def frozen(s: frozenset[str] | None) -> bool:
-bool frozen(std::variant<snakehead::frozenset<snakehead::str>, std::monostate> s);
+SNK_SMALL bool frozen(std::variant<snakehead::frozenset<snakehead::str>, std::monostate> s);
 
 // L80: def frozen_or_str(s: frozenset[str] | str | None) -> int:
-snakehead::Int frozen_or_str(std::variant<snakehead::frozenset<snakehead::str>, snakehead::str,
-                             std::monostate> s);
+SNK_SMALL snakehead::Int frozen_or_str(std::variant<snakehead::frozenset<snakehead::str>,
+                                       snakehead::str, std::monostate> s);
 
 // L86: def either_set(s: frozenset[str] | set[int] | None) -> int:
-snakehead::Int either_set(std::variant<snakehead::frozenset<snakehead::str>,
-                          snakehead::set<snakehead::Int>, std::monostate> s);
+SNK_SMALL snakehead::Int either_set(std::variant<snakehead::frozenset<snakehead::str>,
+                                    snakehead::set<snakehead::Int>, std::monostate> s);
 
 // L96: def same(s: set[int] | int, t: set[int] | int) -> bool:
-bool same(std::variant<snakehead::Int, snakehead::set<snakehead::Int>> s,
-          std::variant<snakehead::Int, snakehead::set<snakehead::Int>> t);
+SNK_SMALL bool same(std::variant<snakehead::Int, snakehead::set<snakehead::Int>> s,
+                    std::variant<snakehead::Int, snakehead::set<snakehead::Int>> t);
 
 // L100: def pair(t: tuple[dict[str, int], int] | None) -> int:
-snakehead::Int pair(std::variant<std::pair<snakehead::dict<snakehead::str, snakehead::Int>,
-                    snakehead::Int>, std::monostate> t);
+SNK_SMALL snakehead::Int pair(std::variant<std::pair<snakehead::dict<snakehead::str,
+                              snakehead::Int>, snakehead::Int>, std::monostate> t);
 
 // L107: def pair_or_str(t: tuple[dict[int, int] | None, int] | str) -> int:
-snakehead::Int pair_or_str(std::variant<snakehead::str,
-                           std::pair<std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                           std::monostate>, snakehead::Int>> t);
+SNK_SMALL snakehead::Int pair_or_str(std::variant<snakehead::str,
+                                     std::pair<std::variant<snakehead::dict<snakehead::Int,
+                                     snakehead::Int>, std::monostate>, snakehead::Int>> t);
 
 // L114: def of_dicts(t: list[dict[int, int]] | int) -> int:
-snakehead::Int of_dicts(std::variant<snakehead::Int, snakehead::list<snakehead::dict<snakehead::Int,
-                        snakehead::Int>>> t);
+SNK_SMALL snakehead::Int of_dicts(std::variant<snakehead::Int,
+                                  snakehead::list<snakehead::dict<snakehead::Int,
+                                  snakehead::Int>>> t);
 
 // L120: def main() -> None:
 void main();

@@ -1,0 +1,10 @@
+Rng.__init__: noraise; noalloc
+Rng.below: may raise ZeroDivisionError; may allocate: line 16 makes an int that has no range (`self.state` is a field of plain int), which may be a big int, which allocates
+masked: noraise; may allocate: line 22 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+remainders: noraise; may allocate: line 39 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+widths: noraise; may allocate: line 44 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+shifted: may raise ValueError; may allocate: line 48 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+one_value: noraise; may allocate: line 54 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+main: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 60 allocates a list
+$init: noraise; may allocate: line 7 allocates a list
+$start: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 58 calls $init, which allocates a list (line 7)

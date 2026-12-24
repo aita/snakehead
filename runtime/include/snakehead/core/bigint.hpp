@@ -61,13 +61,13 @@ bool snk_rt_big_owned(const snk_big* b);
 
 // -- making words ----------------------------------------------------------------------------
 
-snk_word snk_int_from_i64(int64_t v);
-snk_word snk_int_from_u64(uint64_t v);
-snk_word snk_int_from_i128(int64_t hi, uint64_t lo);
+SNK_OUT snk_word snk_int_from_i64(int64_t v);
+SNK_OUT snk_word snk_int_from_u64(uint64_t v);
+SNK_OUT snk_word snk_int_from_i128(int64_t hi, uint64_t lo);
 // `size` digits at `text`, each checked to be below `base`: SNK_ERR_TOO_MANY_DIGITS.
-snk_int_result snk_int_from_digits(const char* text, size_t size, int base, bool negative);
+SNK_OUT snk_int_result snk_int_from_digits(const char* text, size_t size, int base, bool negative);
 // SNK_ERR_INFINITY, SNK_ERR_NAN.
-snk_int_result snk_int_from_double(double x);
+SNK_OUT snk_int_result snk_int_from_double(double x);
 
 // -- reading words ---------------------------------------------------------------------------
 
@@ -80,56 +80,56 @@ struct snk_int_u64 {
     uint64_t value;
     bool fits;
 };
-snk_int_i64 snk_int_to_i64(snk_word w);
-snk_int_u64 snk_int_to_u64(snk_word w);
-uint64_t snk_int_low_bits(snk_word w);
-int snk_int_sign(snk_word w);
-int64_t snk_int_bit_length(snk_word w);
+SNK_OUT snk_int_i64 snk_int_to_i64(snk_word w);
+SNK_OUT snk_int_u64 snk_int_to_u64(snk_word w);
+SNK_OUT uint64_t snk_int_low_bits(snk_word w);
+SNK_OUT int snk_int_sign(snk_word w);
+SNK_OUT int64_t snk_int_bit_length(snk_word w);
 
 // -- arithmetic ------------------------------------------------------------------------------
 
-snk_word snk_int_add(snk_word a, snk_word b);
-snk_word snk_int_sub(snk_word a, snk_word b);
-snk_word snk_int_mul(snk_word a, snk_word b);
+SNK_OUT snk_word snk_int_add(snk_word a, snk_word b);
+SNK_OUT snk_word snk_int_sub(snk_word a, snk_word b);
+SNK_OUT snk_word snk_int_mul(snk_word a, snk_word b);
 // The same, built in a's cell where it is of the current heap and has the room.
-snk_word snk_int_add_into(snk_word a, snk_word b);
-snk_word snk_int_sub_into(snk_word a, snk_word b);
-snk_word snk_int_mul_into(snk_word a, snk_word b);
-snk_word snk_int_or_into(snk_word a, snk_word b);
-snk_word snk_int_copy(snk_word a);
-snk_word snk_int_neg(snk_word a);
-snk_word snk_int_abs(snk_word a);
-snk_word snk_int_invert(snk_word a);
-snk_word snk_int_and(snk_word a, snk_word b);
-snk_word snk_int_or(snk_word a, snk_word b);
-snk_word snk_int_xor(snk_word a, snk_word b);
-snk_word snk_int_gcd(snk_word a, snk_word b);
+SNK_OUT snk_word snk_int_add_into(snk_word a, snk_word b);
+SNK_OUT snk_word snk_int_sub_into(snk_word a, snk_word b);
+SNK_OUT snk_word snk_int_mul_into(snk_word a, snk_word b);
+SNK_OUT snk_word snk_int_or_into(snk_word a, snk_word b);
+SNK_OUT snk_word snk_int_copy(snk_word a);
+SNK_OUT snk_word snk_int_neg(snk_word a);
+SNK_OUT snk_word snk_int_abs(snk_word a);
+SNK_OUT snk_word snk_int_invert(snk_word a);
+SNK_OUT snk_word snk_int_and(snk_word a, snk_word b);
+SNK_OUT snk_word snk_int_or(snk_word a, snk_word b);
+SNK_OUT snk_word snk_int_xor(snk_word a, snk_word b);
+SNK_OUT snk_word snk_int_gcd(snk_word a, snk_word b);
 // a // b and a % b, or one of them (the other is then not made, and 0): SNK_ERR_ZERO_DIVISION.
 struct snk_int_division {
     snk_word quo;
     snk_word rem;
     snk_status status;
 };
-snk_int_division snk_int_divmod(snk_word a, snk_word b);
-snk_int_result snk_int_floordiv(snk_word a, snk_word b);
-snk_int_result snk_int_mod(snk_word a, snk_word b);
+SNK_OUT snk_int_division snk_int_divmod(snk_word a, snk_word b);
+SNK_OUT snk_int_result snk_int_floordiv(snk_word a, snk_word b);
+SNK_OUT snk_int_result snk_int_mod(snk_word a, snk_word b);
 // SNK_ERR_NEGATIVE_SHIFT, SNK_ERR_SHIFT_TOO_LARGE.
-snk_int_result snk_int_lshift(snk_word a, snk_word n);
+SNK_OUT snk_int_result snk_int_lshift(snk_word a, snk_word n);
 // SNK_ERR_NEGATIVE_SHIFT.
-snk_int_result snk_int_rshift(snk_word a, snk_word n);
-snk_word snk_int_pow(snk_word a, snk_word n);   // n >= 0
+SNK_OUT snk_int_result snk_int_rshift(snk_word a, snk_word n);
+SNK_OUT snk_word snk_int_pow(snk_word a, snk_word n);   // n >= 0
 // SNK_ERR_ZERO_MODULUS, SNK_ERR_NOT_INVERTIBLE.
-snk_int_result snk_int_pow_mod(snk_word a, snk_word n, snk_word m);
+SNK_OUT snk_int_result snk_int_pow_mod(snk_word a, snk_word n, snk_word m);
 
 // -- comparison, hash, float -----------------------------------------------------------------
 
-int snk_int_compare(snk_word a, snk_word b);            // -1, 0 or 1
-int snk_int_compare_double(snk_word a, double x);       // -1, 0 or 1, and 2 when x is a nan
-int64_t snk_int_hash(snk_word a);
+SNK_OUT int snk_int_compare(snk_word a, snk_word b);            // -1, 0 or 1
+SNK_OUT int snk_int_compare_double(snk_word a, double x);       // -1, 0 or 1, and 2 when x is a nan
+SNK_OUT int64_t snk_int_hash(snk_word a);
 // SNK_ERR_FLOAT_OVERFLOW.
-snk_int_float snk_int_to_double(snk_word a);
+SNK_OUT snk_int_float snk_int_to_double(snk_word a);
 // SNK_ERR_ZERO_DIVISION, SNK_ERR_FLOAT_OVERFLOW.
-snk_int_float snk_int_truediv(snk_word a, snk_word b);
+SNK_OUT snk_int_float snk_int_truediv(snk_word a, snk_word b);
 
 // -- text ------------------------------------------------------------------------------------
 //
@@ -145,12 +145,12 @@ struct snk_int_decimal {
     bool negative;
     uint32_t small[24];
 };
-snk_status snk_int_decimal_begin(snk_int_decimal* d, snk_word a);
-void snk_int_decimal_finish(snk_int_decimal* d, char* out);
+SNK_OUT snk_status snk_int_decimal_begin(snk_int_decimal* d, snk_word a);
+SNK_OUT void snk_int_decimal_finish(snk_int_decimal* d, char* out);
 
 // a in base 16, 8 or 2, "0x", "0o" or "0b" before the digits with `prefix`: the length of the
 // text, and the text itself.
-size_t snk_int_base_length(snk_word a, int base, bool prefix);
-void snk_int_base_write(snk_word a, int base, bool prefix, char* out);
+SNK_OUT size_t snk_int_base_length(snk_word a, int base, bool prefix);
+SNK_OUT void snk_int_base_write(snk_word a, int base, bool prefix, char* out);
 
 }  // extern "C"

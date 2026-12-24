@@ -27,8 +27,70 @@ let children (e : A.expr) : A.expr list =
   | A.Lambda (a, body) -> a.defaults @ List.filter_map Fun.id a.kw_defaults @ [ body ]
   | A.Constant _ | A.Name _ -> []
 
+(* [e] with the names it reads that [f] gives an expression for (at a place) replaced by it; not
+   those a lambda or a comprehension inside binds, nor what `:=` assigns *)
+let rec replace_names (f : string -> A.loc -> A.expr option) (e : A.expr) : A.expr =
+  let go = replace_names f in
+  let hiding names g = replace_names (fun n l -> if List.mem n names then None else f n l) g in
+  let rec names (t : A.expr) = match t.desc with
+    | A.Name n -> [ n ]
+    | A.Tuple xs | A.List xs -> List.concat_map names xs
+    | A.Starred x -> names x
+    | _ -> [] in
+  let comp (xs : A.expr list) (gs : A.comprehension list) =
+    let bound = List.concat_map (fun (g : A.comprehension) -> names g.target) gs in
+    let inner = hiding bound in
+    (List.map inner xs,
+     List.mapi (fun i (g : A.comprehension) -> { g with iter = (if i = 0 then go g.iter else inner g.iter); ifs = List.map inner g.ifs }) gs) in
+  let mk desc = { e with desc } in
+  let opt = Option.map go in
+  match e.desc with
+  | A.Name n -> Option.value (f n e.loc) ~default:e
+  | A.Constant _ -> e
+  | A.BoolOp (o, xs) -> mk (A.BoolOp (o, List.map go xs))
+  | A.List xs -> mk (A.List (List.map go xs))
+  | A.Tuple xs -> mk (A.Tuple (List.map go xs))
+  | A.Set xs -> mk (A.Set (List.map go xs))
+  | A.JoinedStr xs -> mk (A.JoinedStr (List.map go xs))
+  | A.BinOp (a, o, b) -> mk (A.BinOp (go a, o, go b))
+  | A.NamedExpr (t, v) -> mk (A.NamedExpr (t, go v))
+  | A.Subscript (a, b) -> mk (A.Subscript (go a, go b))
+  | A.UnaryOp (o, a) -> mk (A.UnaryOp (o, go a))
+  | A.Attribute (a, n) -> mk (A.Attribute (go a, n))
+  | A.Starred a -> mk (A.Starred (go a))
+  | A.Yield a -> mk (A.Yield (opt a))
+  | A.YieldFrom a -> mk (A.YieldFrom (go a))
+  | A.Await a -> mk (A.Await (go a))
+  | A.IfExp (a, b, c) -> mk (A.IfExp (go a, go b, go c))
+  | A.Compare (a, ops, cs) -> mk (A.Compare (go a, ops, List.map go cs))
+  | A.Call (g, args, ks) -> mk (A.Call (go g, List.map go args, List.map (fun (k : A.keyword) -> { k with value = go k.value }) ks))
+  | A.FormattedValue (v, c, s) -> mk (A.FormattedValue (go v, c, opt s))
+  | A.Slice (a, b, c) -> mk (A.Slice (opt a, opt b, opt c))
+  | A.Dict (ks, vs) -> mk (A.Dict (List.map opt ks, List.map go vs))
+  | A.Lambda (a, body) ->
+    let own = List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+    mk (A.Lambda ({ a with defaults = List.map go a.defaults; kw_defaults = List.map opt a.kw_defaults }, hiding own body))
+  | A.ListComp (x, gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.ListComp (x, gs)) | _ -> e)
+  | A.SetComp (x, gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.SetComp (x, gs)) | _ -> e)
+  | A.GeneratorExp (x, gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.GeneratorExp (x, gs)) | _ -> e)
+  | A.DictComp (k, v, gs) -> (match comp [ k; v ] gs with [ k; v ], gs -> mk (A.DictComp (k, v, gs)) | _ -> e)
+
 (* Whether [p] holds of [e] or of an expression inside it. *)
 let rec exists_expr p (e : A.expr) = p e || List.exists (exists_expr p) (children e)
+
+(* Whether a program read so far holds an assignment expression (Walrus.check sets it): what
+   looks for them costs a program without one nothing. *)
+let any_walrus = ref false
+
+(* The names `:=` binds in an expression, in its own scope: one in a comprehension binds in the
+   scope around it (PEP 572), one in a lambda's body does not. *)
+let rec walrus_in (e : A.expr) =
+  if not !any_walrus then []
+  else
+    match e.desc with
+    | A.NamedExpr ({ desc = A.Name n; _ }, v) -> n :: walrus_in v
+    | A.Lambda (a, _) -> List.concat_map walrus_in (a.defaults @ List.filter_map Fun.id a.kw_defaults)
+    | _ -> List.concat_map walrus_in (children e)
 
 (* The names a pattern binds (captures, `as` targets, `*rest` and `**rest`), in source order. *)
 let rec pattern_names (p : A.pattern) : string list =
@@ -62,25 +124,39 @@ let blocks (s : A.stmt) : A.stmt list list =
   | A.Match (_, cases) -> List.map (fun (c : A.match_case) -> c.mbody) cases
   | _ -> []
 
+(* The statement with each of those blocks changed. *)
+let map_blocks (f : A.stmt list -> A.stmt list) (s : A.stmt) : A.stmt =
+  match s.s with
+  | A.If (c, b, o) -> { s with s = A.If (c, f b, f o) }
+  | A.While (c, b, o) -> { s with s = A.While (c, f b, f o) }
+  | A.For (t, it, b, o) -> { s with s = A.For (t, it, f b, f o) }
+  | A.With (items, b) -> { s with s = A.With (items, f b) }
+  | A.Try (b, hs, o, fin) -> { s with s = A.Try (f b, List.map (fun (h : A.handler) -> { h with hbody = f h.hbody }) hs, f o, f fin) }
+  | A.Match (x, cases) -> { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = f c.mbody }) cases) }
+  | _ -> s
+
 (* Every expression a statement evaluates when it runs, those of its blocks included (not a
    nested def's or class's, nor annotations or del targets); an assignment's value before its
    targets. *)
+let own_exprs (s : A.stmt) : A.expr list =
+  match s.s with
+  | A.Expr e -> [ e ]
+  | A.Assign (ts, v) -> v :: ts
+  | A.AugAssign (t, _, v) -> [ t; v ]
+  | A.AnnAssign (t, _, v, _) -> Option.to_list v @ [ t ]
+  | A.Return v -> Option.to_list v
+  | A.Raise (x, y) -> Option.to_list x @ Option.to_list y
+  | A.If (c, _, _) | A.While (c, _, _) -> [ c ]
+  | A.For (t, it, _, _) -> [ t; it ]
+  | A.With (items, _) -> List.concat_map (fun (it : A.withitem) -> it.context_expr :: Option.to_list it.optional_vars) items
+  | A.Assert (x, y) -> x :: Option.to_list y
+  | A.Match (x, cases) ->
+    x :: List.concat_map (fun (c : A.match_case) -> pattern_exprs c.pattern @ Option.to_list c.guard) cases
+  | _ -> []
+
+(* The same, with those of the statements in its blocks. *)
 let rec stmt_exprs (s : A.stmt) : A.expr list =
-  let own = match s.s with
-    | A.Expr e -> [ e ]
-    | A.Assign (ts, v) -> v :: ts
-    | A.AugAssign (t, _, v) -> [ t; v ]
-    | A.AnnAssign (t, _, v, _) -> t :: Option.to_list v
-    | A.Return v -> Option.to_list v
-    | A.Raise (x, y) -> Option.to_list x @ Option.to_list y
-    | A.If (c, _, _) | A.While (c, _, _) -> [ c ]
-    | A.For (t, it, _, _) -> [ t; it ]
-    | A.With (items, _) -> List.concat_map (fun (it : A.withitem) -> it.context_expr :: Option.to_list it.optional_vars) items
-    | A.Assert (x, y) -> x :: Option.to_list y
-    | A.Match (x, cases) ->
-      x :: List.concat_map (fun (c : A.match_case) -> pattern_exprs c.pattern @ Option.to_list c.guard) cases
-    | _ -> [] in
-  own @ List.concat_map (List.concat_map stmt_exprs) (blocks s)
+  own_exprs s @ List.concat_map (List.concat_map stmt_exprs) (blocks s)
 
 (* -- names ------------------------------------------------------------------------ *)
 
@@ -257,6 +333,8 @@ let module_var_names () =
         | None, A.Assign (ts, _) -> List.iter (fun x -> List.iter (fun n -> Hashtbl.replace t n ()) (target_names x)) ts
         | None, (A.AugAssign (x, _, _) | A.For (x, _, _, _)) -> List.iter (fun n -> Hashtbl.replace t n ()) (target_names x)
         | _ -> ()) !module_body;
+    if !any_walrus then
+      List.iter (fun s -> List.iter (fun n -> Hashtbl.replace t n ()) (List.concat_map walrus_in (stmt_exprs s))) !module_body;
     let changed = ref true in
     while !changed do
       changed := false;
@@ -403,7 +481,7 @@ module Dec = struct
 end
 
 (* A constant element's value, as CPython's folding gives it; [Other]: one it folds and this does
-   not (`2**70 % 7`, a character of a str that is not ASCII), told from the others by how it is written *)
+   not (`2**70 % 7`), told from the others by how it is written *)
 type const =
   | CInt of int64
   | CBig of string  (** an int past 64 bits, in decimal *)
@@ -442,11 +520,22 @@ let rec const_value (e : A.expr) : const option =
   let int_text = function CInt v -> Some (Int64.to_string v) | CBig s -> Some s | _ -> None in
   let of_text s = match Int64.of_string_opt s with Some v -> CInt v | None -> CBig s in
   let rec power v n = if n = 0 then "1" else Dec.mul v (power v (n - 1)) in
-  let ascii s = String.for_all (fun c -> Char.code c < 0x80) s in
-  let points s = String.fold_left (fun n c -> if Char.code c land 0xc0 = 0x80 then n else n + 1) 0 s in
+  (* a str's characters *)
+  let chars s =
+    let n = String.length s in
+    let rec go i = if i >= n then [] else begin
+        let j = ref (i + 1) in
+        while !j < n && Char.code s.[!j] land 0xc0 = 0x80 do incr j done;
+        String.sub s i (!j - i) :: go !j
+      end in
+    go 0 in
+  let points s = List.length (chars s) in
   (* n times something of [size] items, of at most [limit] in all *)
   let times n size limit = if size = 0 then Some 0 else if n < 0L || n > Int64.of_int (limit / size) then None else Some (Int64.to_int n) in
   let repeat s n = String.concat "" (List.init n (fun _ -> s)) in
+  let size t =   (* the bits of an int in decimal *)
+    let rec go k p = if Dec.less (snd (Dec.digits t)) (snd (Dec.digits p)) then k else go (k + 1) (Dec.mul p "2") in
+    go 0 "1" in
   match e.desc with
   | A.Constant (A.Int s) -> Some (match Int64.of_string_opt s with Some v -> CInt v | None -> CBig s)
   | A.Constant (A.Float (f, _)) -> Some (CFloat f)
@@ -459,6 +548,8 @@ let rec const_value (e : A.expr) : const option =
   | A.Constant (A.Bool b) -> Some (CBool b)
   | A.Constant A.None_ -> Some (Other "None")
   | A.Constant A.Ellipsis -> Some (Other "...")
+  | A.UnaryOp (A.Not, a) when (match a.desc with A.Constant _ | A.UnaryOp (A.Not, _) -> false | _ -> true) ->
+    None   (* (`not` of a constant as written alone is folded) *)
   | A.UnaryOp (op, a) ->
     Option.bind (const_value a) (fun v ->
         match (op, v) with
@@ -467,13 +558,13 @@ let rec const_value (e : A.expr) : const option =
         | A.Not, CFloat f -> Some (CBool (f = 0.0))
         | A.Not, CBool b -> Some (CBool (not b))
         | A.Not, (CStr s | CBytes s) -> Some (CBool (s = ""))
-        | A.Not, CTuple xs -> Some (CBool (xs = []))
         | (A.USub | A.UAdd), CBool b ->
           let v = if b then 1L else 0L in
           Some (CInt (if op = A.USub then Int64.neg v else v))
         | A.USub, (CInt _ | CBig _) -> Some (of_text (Dec.neg (Option.get (int_text v))))
         | A.UAdd, CBig _ -> Some v
         | A.Not, CBig _ -> Some (CBool false)
+        | A.Invert, CBig s -> Some (of_text (Dec.add (Dec.neg s) "-1"))
         | A.USub, CFloat f -> Some (CFloat (-.f))
         | A.UAdd, (CInt _ | CFloat _) -> Some v
         | A.Invert, CInt v -> Some (CInt (Int64.lognot v))
@@ -483,8 +574,8 @@ let rec const_value (e : A.expr) : const option =
     | Some x, Some y ->
       let other = Some (Other (Printf.sprintf "(%s %d %s)" (const_text x) (Hashtbl.hash op) (const_text y))) in
       let int = function CBool b -> CInt (if b then 1L else 0L) | c -> c in
-      let float = function CInt v -> Some (Int64.to_float v) | CFloat f -> Some f | _ -> None in
-      let exact = function CInt v -> let f = Int64.to_float v in f < 0x1p63 && Int64.of_float f = v | _ -> true in
+      let float = function CInt v -> Some (Int64.to_float v) | CBig s -> Some (float_of_string s) | CFloat f -> Some f | _ -> None in
+      let exact = function CInt v -> let f = Int64.to_float v in f < 0x1p63 && Int64.of_float f = v | CBig _ -> false | _ -> true in
       let floats x y =
         match (op, float x, float y) with
         | A.Div, Some _, Some w when w <> 0.0 && int_text x <> None && int_text y <> None && not (exact x && exact y) ->
@@ -512,13 +603,10 @@ let rec const_value (e : A.expr) : const option =
        match (int x, op, int y) with
        | (CInt _ | CBig _ as v), (A.Add | A.Sub | A.Mult), (CInt _ | CBig _ as w) ->
          let v = Option.get (int_text v) and w = Option.get (int_text w) in
-         let size t =   (* its bits *)
-           let rec go k p = if Dec.less (snd (Dec.digits t)) (snd (Dec.digits p)) then k else go (k + 1) (Dec.mul p "2") in
-           go 0 "1" in
          if op = A.Mult && v <> "0" && w <> "0" && size v + size w > 128 then None
          else Some (of_text (match op with A.Add -> Dec.add v w | A.Sub -> Dec.add v (Dec.neg w) | _ -> Dec.mul v w))
-       | CInt _, (A.FloorDiv | A.Mod), CInt 0L -> None
-       | CInt v, (A.FloorDiv | A.Mod), CInt w when v <> min ->
+       | (CInt _ | CBig _), (A.FloorDiv | A.Mod), CInt 0L -> None
+       | CInt v, (A.FloorDiv | A.Mod), CInt w when not (v = min && w = -1L) ->
          let q = Int64.div v w and r = Int64.rem v w in
          let down = r <> 0L && (r < 0L) <> (w < 0L) in
          Some (CInt (if op = A.Mod then (if down then Int64.add r w else r) else if down then Int64.pred q else q))
@@ -526,7 +614,11 @@ let rec const_value (e : A.expr) : const option =
        | CInt v, A.BitAnd, CInt w -> Some (CInt (Int64.logand v w))
        | CInt v, A.BitXor, CInt w -> Some (CInt (Int64.logxor v w))
        (* (the limits: safe_multiply, safe_lshift and safe_power of CPython's Python/flowgraph.c) *)
-       | CInt _, (A.LShift | A.RShift), CInt w when w < 0L -> None
+       | (CInt _ | CBig _), (A.LShift | A.RShift), CInt w when w < 0L -> None
+       | CBig v, A.LShift, CInt w ->
+         if w > 128L || size v + Int64.to_int w > 128 then None else Some (of_text (Dec.mul v (power "2" (Int64.to_int w))))
+       | CBig v, A.Pow, CInt w when w >= 0L ->
+         if w > 128L || size v * Int64.to_int w > 128 then None else Some (of_text (power v (Int64.to_int w)))
        | CInt v, A.RShift, CInt w -> Some (CInt (Int64.shift_right v (if w > 63L then 63 else Int64.to_int w)))
        | CInt v, A.LShift, CInt w ->
          if v <> 0L && w <> 0L && (w > 128L || bits v > 128 - Int64.to_int w) then None
@@ -548,32 +640,31 @@ let rec const_value (e : A.expr) : const option =
          let rec room left = function CTuple xs -> List.fold_left (fun left x -> if left < 0 then left else room left x) (left - List.length xs) xs | _ -> left in
          Option.bind (times n (List.length xs) 256) (fun n ->
              if n > 0 && room (1024 / n) (CTuple xs) < 0 then None else Some (CTuple (List.concat (List.init n (fun _ -> xs)))))
+       | (CInt _ | CBig _), op, (CInt _ | CBig _ as y) when not (op = A.Div || (op = A.Pow && (match y with CInt w -> w < 0L | _ -> false))) ->
+         (* (what is left of the ints: some past 64 bits) *)
+         if op = A.MatMult || op = A.Pow || op = A.LShift then None else other
        | x, _, y -> floats x y)
     | _ -> None)
-  | A.Subscript (a, { desc = A.Slice (lo, hi, None); _ }) -> (
-    (* (a slice with a step is no constant to CPython) *)
+  | A.Subscript (a, { desc = A.Slice (lo, hi, step); _ }) -> (
+    (* (a constant to CPython where its bounds are constants as written: not `-2`, an operation) *)
     let bound (e : A.expr option) = match e with
-      | None -> Some None
-      | Some e -> (match const_value e with Some (CInt i) -> Some (Some i) | Some (CBool b) -> Some (Some (if b then 1L else 0L))
-                                         | Some (Other "None") -> Some None | _ -> None) in
-    let cut n =
-      match (bound lo, bound hi) with
-      | Some lo, Some hi ->
-        let at i default = match i with
-          | None -> default
-          | Some i ->
-            let len = Int64.of_int n in
-            let i = if i < 0L then (if i < Int64.neg len then 0L else Int64.add i len) else i in
-            if i > len then n else Int64.to_int i in
-        let from = at lo 0 in
-        Some (from, max 0 (at hi n - from))
+      | None | Some { desc = A.Constant A.None_; _ } -> Some None
+      | Some { desc = A.Constant (A.Int s); _ } -> Some (Some (Option.value (Int64.of_string_opt s) ~default:Int64.max_int))
+      | Some { desc = A.Constant (A.Bool b); _ } -> Some (Some (if b then 1L else 0L))
       | _ -> None in
-    match const_value a with
-    | Some (CStr s) when ascii s -> Option.map (fun (i, n) -> CStr (String.sub s i n)) (cut (String.length s))
-    | Some (CBytes s) -> Option.map (fun (i, n) -> CBytes (String.sub s i n)) (cut (String.length s))
-    | Some (CTuple xs) -> Option.map (fun (i, n) -> CTuple (List.filteri (fun k _ -> k >= i && k < i + n) xs)) (cut (List.length xs))
-    | Some (CStr s) -> Option.map (fun (i, n) -> Other (Printf.sprintf "%S[%d:%d]" s i (i + n))) (cut (points s))
-    | _ -> None)
+    match (bound lo, bound hi, bound step) with
+    | _, _, (None | Some (Some 0L)) | None, _, _ | _, None, _ -> None
+    | Some lo, Some hi, Some step ->
+      let cut n =   (* the places taken of [n] *)
+        let at i default = match i with None -> default | Some i -> if i > Int64.of_int n then n else Int64.to_int i in
+        let from = at lo 0 and upto = at hi n and step = Stdlib.max 1 (at step 1) in
+        List.filter (fun k -> k >= from && k < upto && (k - from) mod step = 0) (List.init n Fun.id) in
+      let taken xs = let ks = cut (List.length xs) in List.filteri (fun k _ -> List.mem k ks) xs in
+      match const_value a with
+      | Some (CStr s) -> Some (CStr (String.concat "" (taken (chars s))))
+      | Some (CBytes s) -> Some (CBytes (String.of_seq (List.to_seq (taken (List.of_seq (String.to_seq s))))))
+      | Some (CTuple xs) -> Some (CTuple (taken xs))
+      | _ -> None)
   | A.Subscript (a, b) -> (
     let at i n =
       let len = Int64.of_int n in
@@ -581,19 +672,19 @@ let rec const_value (e : A.expr) : const option =
     match (const_value a, Option.map (function CBool b -> CInt (if b then 1L else 0L) | c -> c) (const_value b)) with
     | Some (CTuple xs), Some (CInt i) -> Option.map (List.nth xs) (at i (List.length xs))
     | Some (CBytes s), Some (CInt i) -> Option.map (fun i -> CInt (Int64.of_int (Char.code s.[i]))) (at i (String.length s))
-    | Some (CStr s), Some (CInt i) when ascii s -> Option.map (fun i -> CStr (String.make 1 s.[i])) (at i (String.length s))
-    | Some (CStr s), Some (CInt i) -> Option.map (fun i -> Other (Printf.sprintf "%S[%d]" s i)) (at i (points s))
+    | Some (CStr s), Some (CInt i) -> let cs = chars s in Option.map (fun i -> CStr (List.nth cs i)) (at i (List.length cs))
     | _ -> None)
   | A.Tuple xs ->
     let vs = List.filter_map const_value xs in
     if List.length vs = List.length xs then Some (CTuple vs) else None
   | _ -> None
 
-(* A set display that CPython keeps as one frozenset constant: three elements or more, each a
-   constant. Its key, what is left in it whatever the order, with those elements, and the ones
-   equal to an element before them, which are not in it. *)
+(* A set display that CPython keeps as one frozenset constant: three to thirty elements, each a
+   constant (a longer one's are added in turn: codegen.c's STACK_USE_GUIDELINE). Its key, what is
+   left in it whatever the order, with those elements, and the ones equal to an element before
+   them, which are not in it. *)
 let constant_set (elts : A.expr list) : (string list * A.expr list * A.expr list) option =
-  if List.length elts < 3 then None
+  if List.length elts < 3 || List.length elts > 30 then None
   else
     let vs = List.map const_value elts in
     if List.mem None vs then None
@@ -711,7 +802,65 @@ let rec contains_yield (body : A.stmt list) =
       | A.Return (Some { desc = A.YieldFrom _; _ }) -> true
       | _ -> List.exists contains_yield (blocks s)) body
 
-(* The names a body assigns (targets, defs, loop and with variables), its blocks included. *)
+(* The value of the one `:=` of [n] in the expressions [es], none in a comprehension or a lambda. *)
+let walrus_value n (es : A.expr list) =
+  let rec find (e : A.expr) =
+    match e.desc with
+    | A.NamedExpr ({ desc = A.Name m; _ }, v) when m = n -> [ v ]
+    | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> []
+    | _ -> List.concat_map find (children e) in
+  if not !any_walrus then None else match List.concat_map find es with v :: _ -> Some v | [] -> None
+
+(* Whether every read of [n] in [es] is in the value of its only `:=` there, not in a
+   comprehension (`node := node.next`): each is then evaluated before n is bound again. *)
+let reads_before_walrus n (es : A.expr list) =
+  let bound = ref 0 and ok = ref true in
+  let rec walk repeated in_value (e : A.expr) =
+    match e.desc with
+    | A.NamedExpr ({ desc = A.Name m; _ }, v) when m = n ->
+      incr bound;
+      if repeated then ok := false;
+      walk repeated true v
+    | A.Name m when m = n -> if not in_value then ok := false
+    | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> List.iter (walk true in_value) (children e)
+    | _ -> List.iter (walk repeated in_value) (children e) in
+  List.iter (walk false false) es;
+  !ok && !bound = 1
+
+(* The reads of names, by their places, that a `:=` evaluated later in the same expressions [es]
+   (in the order CPython evaluates them) overtakes: `x + (x := 2)` has the old x as its left
+   operand, so what reads x there must take it before the right one runs. A `:=` whose own value
+   is still wanted when its name is bound again is one of them. An operand of `and` or `or` and
+   the test of a conditional expression are done with when the next part runs; a comprehension
+   when it ends (its conditions and elements are expressions of their own: Check.check_stmt). *)
+let overtaken (es : A.expr list) : (A.loc * string) list =
+  let found = ref [] in
+  (* what an expression leaves read but not used yet, and the names it binds *)
+  let rec seq parts =
+    List.fold_left (fun (reads, bound) (r, b) ->
+        List.iter (fun (l, n) -> if List.mem n b then found := (l, n) :: !found) reads;
+        (reads @ r, bound @ b)) ([], []) parts
+  and apart parts = (List.concat_map fst parts, List.concat_map snd parts)
+  and go (e : A.expr) =
+    if walrus_in e = [] then (reads [] e, [])
+    else
+      match e.desc with
+      | A.NamedExpr ({ desc = A.Name n; _ }, v) -> let _, b = go v in ([ (e.loc, n) ], b @ [ n ])
+      | A.BoolOp (_, xs) -> apart (List.map go xs)
+      | A.IfExp (t, a, b) -> let _, bound = go t in apart [ ([], bound); go a; go b ]
+      | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> ([], walrus_in e)
+      | A.Dict (ks, vs) -> seq (List.concat (List.map2 (fun k v -> List.map go (Option.to_list k @ [ v ])) ks vs))
+      | _ -> seq (List.map go (children e))
+  and reads acc (e : A.expr) =
+    match e.desc with
+    | A.Name n -> (e.loc, n) :: acc
+    | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> acc
+    | _ -> List.fold_left reads acc (children e) in
+  if !any_walrus && List.exists (fun e -> walrus_in e <> []) es then ignore (seq (List.map go es));
+  !found
+
+(* The names a body assigns (targets, defs, loop and with variables, `:=` targets), its blocks
+   included. *)
 let assigned_names (body : A.stmt list) =
   let names = Hashtbl.create 16 in
   let rec target (e : A.expr) =
@@ -731,10 +880,28 @@ let assigned_names (body : A.stmt list) =
      | A.Match (_, cases) ->
        List.iter (fun (c : A.match_case) -> List.iter (fun n -> Hashtbl.replace names n ()) (pattern_names c.pattern)) cases
      | _ -> ());
+    if !any_walrus then List.iter (fun e -> List.iter (fun n -> Hashtbl.replace names n ()) (walrus_in e)) (own_exprs s);
     List.iter (List.iter stmt) (blocks s)
   in
   List.iter stmt body;
   names
+
+(* A body without its statements that assign one name, `x = v`, `x: T = v` and `x += v` (their
+   values stay): the names left in it are assigned in some other way. *)
+let rec without_plain_assignments (body : A.stmt list) : A.stmt list =
+  let block = without_plain_assignments in
+  List.map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Assign ([ { desc = A.Name _; _ } ], v) | A.AnnAssign ({ desc = A.Name _; _ }, _, Some v, _)
+      | A.AugAssign ({ desc = A.Name _; _ }, _, v) -> { s with s = A.Expr v }
+      | A.If (c, a, b) -> { s with s = A.If (c, block a, block b) }
+      | A.While (c, a, b) -> { s with s = A.While (c, block a, block b) }
+      | A.For (t, it, a, b) -> { s with s = A.For (t, it, block a, block b) }
+      | A.With (items, a) -> { s with s = A.With (items, block a) }
+      | A.Try (a, hs, b, f) ->
+        { s with s = A.Try (block a, List.map (fun (h : A.handler) -> { h with hbody = block h.hbody }) hs, block b, block f) }
+      | A.Match (x, cases) -> { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = block c.mbody }) cases) }
+      | _ -> s) body
 
 (* The names an except clause binds with `as` in a function's own body (a nested def's or
    class's body is a scope of its own, as for assigned_names). *)
@@ -761,6 +928,17 @@ let rec assigned_fields (body : A.stmt list) =
         | _ -> [] in
       own @ List.concat_map assigned_fields (blocks s)) body
 
+(* How often `:=` binds a name in an expression's own scope: one in a comprehension counts twice. *)
+let rec walrus_count name (e : A.expr) =
+  let sum = List.fold_left (fun a e -> a + walrus_count name e) 0 in
+  if not !any_walrus then 0
+  else
+    match e.desc with
+    | A.NamedExpr ({ desc = A.Name n; _ }, v) -> (if n = name then 1 else 0) + walrus_count name v
+    | A.Lambda (a, _) -> sum (a.defaults @ List.filter_map Fun.id a.kw_defaults)
+    | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> 2 * sum (children e)
+    | _ -> sum (children e)
+
 (* How often a name is assigned in a body: a loop counts twice. *)
 let assignments (body : A.stmt list) name =
   let rec target (e : A.expr) =
@@ -771,6 +949,11 @@ let assignments (body : A.stmt list) name =
     | _ -> 0 in
   let rec stmt (s : A.stmt) =
     let inner () = List.fold_left (fun a b -> a + block b) 0 (blocks s) in
+    let own = List.fold_left (fun a e -> a + walrus_count name e) 0 (own_exprs s) in
+    (match s.s with
+     | A.While _ -> own   (* its test runs again *)
+     | _ -> 0)
+    + own +
     match s.s with
     | A.Assign (ts, _) -> List.fold_left (fun a t -> a + target t) 0 ts
     | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target t
@@ -798,6 +981,7 @@ let binding_sites (body : A.stmt list) name =
     | _ -> 0 in
   let rec stmt (s : A.stmt) =
     let inner () = List.fold_left (fun a b -> a + block b) 0 (blocks s) in
+    List.fold_left (fun a e -> a + walrus_count name e) 0 (own_exprs s) +
     match s.s with
     | A.Assign (ts, _) -> List.fold_left (fun a t -> a + target t) 0 ts
     | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target t
@@ -1010,21 +1194,10 @@ let rec import_class_names (body : A.stmt list) =
       | A.ClassDef c -> [ c.cname ]
       | _ -> List.concat_map import_class_names (blocks s)) body
 
-(* The names a body binds with `:=` in its own scope, its blocks included: a walrus in a
-   comprehension binds in the scope around it (PEP 572), one in a lambda or a nested def's or
-   class's body does not. What assigned_names leaves out. *)
-let walrus_names (body : A.stmt list) =
-  let rec ex (e : A.expr) =
-    match e.desc with
-    | A.NamedExpr ({ desc = A.Name n; _ }, v) -> n :: ex v
-    | A.Lambda (a, _) -> List.concat_map ex (a.defaults @ List.filter_map Fun.id a.kw_defaults)
-    | _ -> List.concat_map ex (children e) in
-  List.concat_map ex (List.concat_map stmt_exprs body)
-
-(* The names a body binds in its own scope that assigned_names leaves out: imports, classes,
-   `:=` targets and `except ... as` names. *)
+(* The names a body binds in its own scope that assigned_names leaves out: imports, classes and
+   `except ... as` names. *)
 let other_bindings (body : A.stmt list) =
-  import_class_names body @ walrus_names body @ Hashtbl.fold (fun n () acc -> n :: acc) (handler_names body) []
+  import_class_names body @ Hashtbl.fold (fun n () acc -> n :: acc) (handler_names body) []
 
 (* The names a module's `if TYPE_CHECKING:` blocks import that nothing else at the module's
    level binds (an assignment, a def or class, another import, a function's `global`): CPython
@@ -1035,7 +1208,7 @@ let type_only_names (body : A.stmt list) =
   let bound = assigned_names rest in
   (* (an `except ... as` name is deleted when its clause ends: bound inside the clause only,
      which runtime_reads sees) *)
-  List.iter (fun n -> Hashtbl.replace bound n ()) (import_class_names rest @ walrus_names rest @ rebound_globals rest);
+  List.iter (fun n -> Hashtbl.replace bound n ()) (import_class_names rest @ rebound_globals rest);
   let names = Hashtbl.create 8 in
   List.iter (fun block ->
       List.iter (fun (s : A.stmt) ->

@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 2**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 11**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -52,6 +52,11 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 2: the document has `type_arguments`.
 - Version 3: a method has `traceback_name`, as a function.
 - Version 4: `called_by_c`.
+- Version 5: a function has `exceptions_pass`.
+- Version 6: `typing.Self`, and what a class body binds. Of a class: `is_self`, `self_type`, `class_values`,
+  `final_names`, `object_values`; the built-in `class_object`.
+- Version 7: the parameter kind `var_keywords` (`**kwargs`, of dynamic code).
+- Version 8: `arith` and `to_float` have `overflows`.
 
 ## The document
 
@@ -61,7 +66,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `2` |
+| `version` | `11` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
@@ -185,6 +190,11 @@ module, assigned by its `init`.
 | `two_phase` | bool | allocated whole, then its `__init__` runs |
 | `init_skipped`, `skips_base_init` | bool | a subclass's `__init__` may skip this class's; this class's may skip its base's |
 | `maybe_unset` | [str] | its fields a read may find not set (AttributeError) |
+| `is_self` | bool | this is `typing.Self` in the class `origin`: the class itself in C++ and in the VM |
+| `self_type` | class? | the class's Self (an entry whose `is_self` is true), where the program names it |
+| `class_values` | [{`name`, `variable`}] | what its body binds to more than a number: the module's variable or constant that holds it, by name |
+| `final_names` | [str] | the names of its body that are `Final` |
+| `object_values` | [str] | its fields that its body binds too: an object that has none reads the class's |
 
 ### `fields`
 
@@ -213,7 +223,7 @@ In both:
 | Key | Value | |
 |---|---|---|
 | `name`, `loc`, `doc` | str, place, str? | a name beginning with `$` is the compiler's own |
-| `params` | [parameter] | `{name, type, kind, default, var}`: `kind` is `positional`, `positional_only`, `keyword_only` or `var_args`; `default`: expression?; `var`: the variable it is in the body. A method's `self` is not among them |
+| `params` | [parameter] | `{name, type, kind, default, var}`: `kind` is `positional`, `positional_only`, `keyword_only`, `var_args` or `var_keywords` (dynamic code only); `default`: expression?; `var`: the variable it is in the body. A method's `self` is not among them |
 | `result` | type | |
 | `async` | bool | |
 | `type_params` | [type parameter] | `{name, bound, loc}`; `bound`: syntax?, as written |
@@ -230,13 +240,16 @@ up: the compiler finds them again when it compiles a document (and with `--analy
 
 A function also has `module`: str (`""` for a host's); `cpp_name`: str?, its C++ name where that is not made from
 `name`; `yields`: type?, a generator's element type; `traceback_name`: str?, the name tracebacks show in
-place of its own; `host`: `{cpp, reenters, allocates}`?, a host function: its C++ name, whether it may call back
+place of its own; `exceptions_pass`: bool, a `@contextmanager` function none of whose handlers around its
+`yield` stops an exception, so that a `with` of a call of it swallows nothing; `host`: `{cpp, reenters, allocates}`?, a host function: its C++ name, whether it may call back
 into the program (`reenters`), and whether it `allocates` on the program's heap; `captures`: [variable], a closure's outer variables;
 `captures_self`: class?, the class whose `self` it reads.
 
 A method also has `traceback_name`, as a function; `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
-`host`: as a function's with `property`: bool (read as an attribute) and `setter`: method?, called when
-the attribute is stored.
+`host`: as a function's with `property`: bool (read as an attribute), `setter`: method?, called when
+the attribute is stored, and `unchecked`: method?, of a host container's `__getitem__`: the C++ method itself,
+which a loop calls with an index it knows to be in range (`__getitem__` tests the index first). A host class's
+special method (`__len__`) has the name of its C++ method in `cpp`.
 
 ### `variables`
 
@@ -317,7 +330,7 @@ place needs.
 | `call` | `callee`; `args`; `order` | the arguments by parameter, defaults filled in, a method's receiver first |
 | `call_value` | `function`: expression; `args`; `order` | a function value, evaluated first |
 | `operator` | `name`: str (`__add__`); `class`; `method`; `left`; `right` | an operator of a value struct |
-| `arith` | `op`, `left`, `right` | two ints, two floats, or two of one fixed-width type |
+| `arith` | `op`, `left`, `right`, `overflows` | two ints, two floats, or two of one fixed-width type; `overflows`: `/` of two ints whose left one may be past a float's range, by the ranges of the function's ints (OverflowError) |
 | `neg`, `not`, `truth` | `value` | `truth`: the truth of a value that is no bool |
 | `compare` | `op`, `left`, `right` | |
 | `chain` | `operands`; `ops` | `a < b < c` |
@@ -326,7 +339,8 @@ place needs.
 | `list`, `tuple` | `items` | |
 | `pack` | `items`: `{value, spread}` | the value of a `*args` parameter; `spread`: a `*xs` |
 | `format` | `parts`: `text` (`value`: str), `value` (`value`: expression), `fixed` (`value`; `digits`: `:.2f`) | an f-string |
-| `to_float`, `widen` | `value` | an int as a float; a fixed-width or Literal value as its plain type |
+| `to_float` | `value`, `overflows` | an int as a float; `overflows`: as `arith`'s, of the int |
+| `widen` | `value` | a fixed-width or Literal value as its plain type |
 | `to_union` | `member`: position; `value` | a value as a union's member |
 | `widen_union`, `union_cast` | `value` | a union as a wider one; as a narrower one |
 | `union_get`, `is_instance` | `value`, `member` | the member a union is known to hold; whether it holds it |
@@ -339,7 +353,7 @@ place needs.
 | `closure`, `func_ref` | `function` | a nested function or lambda; a module's function as a value |
 | `generic_ref` | `function`; `type_args` | |
 | `bound_method` | `object`; `method` | |
-| `comp` | `body`: block; `result`: variable | a comprehension: statements, then the variable's value |
+| `comp` | `body`: block; `result`: variable | a comprehension or an assignment expression (`x := e`): statements, then the variable's value |
 
 - `order` lists positions in `args`: the first is evaluated first (Python's order in the source).
 - `use` says which error a failed test is: `passed` (TypeError), `attr` or `attr_store` (`name`: str;
@@ -392,6 +406,7 @@ The operations, with their arguments in order where they are not Python's:
 | `any_is`, `any_get`, `narrow` | `of`: type | isinstance of an Any; an Any narrowed, tested again; `snakehead.narrow` |
 | `dynamic` | `name`: str | an operation of dynamic code on Anys: `add`, `lt`, `truth`, `call`, `getitem`..., or with the attribute after a colon, `getattr:NAME`, `callmethod:NAME` |
 | `dynamic_to` | `of`: type | an Any of dynamic code where this type is expected, or TypeError |
+| `class_object` | `class`: class | the class as the receiver of its static and class methods (`C.m()`): an object no `__init__` ran on |
 | `executor_new`, `job_submit` | — | the executor, the function (`func_ref`), its arguments |
 | `job_op` | `name`: `result`, `done`, `shutdown` | |
 | `reflect` | `name`: str; `of`: type? | `snakehead::reflect::NAME` |
@@ -474,7 +489,7 @@ version.
    decorator named `property`), `factory_syntax`, `tags_syntax`, `metadata_syntax`. Checked forms would let a reader
    ignore the section "Syntax".
 9. **Facts beside the HIR.** The checker keeps in tables what the document has as `python_name`, `path`, `dynamic`,
-   `init`, `rebound`, `flag`, `traceback_name`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
+   `init`, `rebound`, `flag`, `traceback_name`, `exceptions_pass`, `property`, `setter`, `exception_args`, a host class's `module`, `reflects`,
    `declared_classes`, `protocol_params`, `called_by_c`, `default_ne`, `tuple_orders`, `type_arguments`. Fields of the HIR would make a new one of them fail
    the build as a constructor does; now `tests/hir_json_test.py` finds one missing only where a program's C++ or image
    changes by it.

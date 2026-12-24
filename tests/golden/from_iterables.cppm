@@ -26,11 +26,11 @@ struct Bag : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs{};
 
-    void init_(snakehead::list<snakehead::Int> xs);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs);
 
-    snakehead::Iterator<snakehead::Int>* items();
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* items();
 
-    Bag* me();
+    SNK_SMALL Bag* me();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -97,7 +97,7 @@ struct Bag_items final : snakehead::Generator<snakehead::Int, snakehead::NoneTyp
 };
 
 // L19: def pair() -> tuple[int, int]:
-std::pair<snakehead::Int, snakehead::Int> pair();
+SNK_SMALL std::pair<snakehead::Int, snakehead::Int> pair();
 
 // L60: str
 struct lambda_closure_0 {

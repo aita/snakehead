@@ -1,78 +1,78 @@
 snakehead-sourcemap 1
 file comprehensions.cppm comprehensions.py
 0 87 main()
-21 8 class Bad(Exception):
-30 13 class P:
-42 34 class Box:
-61 28 def gen(xs: list[int]) -> Iterator[int]:
-100 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
+22 8 class Bad(Exception):
+31 13 class P:
+43 34 class Box:
+62 28 def gen(xs: list[int]) -> Iterator[int]:
+101 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
 file comprehensions.impl.cpp comprehensions.py
 0 87 main()
-51 35 def __init__(self, xs: list[int]) -> None:
-56 36 self.xs = xs
-f 52 57 35 __init__
-60 38 def big(self) -> list[int]:
-65 39 return [x for x in self.xs if x > len(self.xs)]
-f 61 83 38 big
+52 35 def __init__(self, xs: list[int]) -> None:
+57 36 self.xs = xs
+f 53 58 35 __init__
+61 38 def big(self) -> list[int]:
+66 39 return [x for x in self.xs if x > len(self.xs)]
+f 62 83 38 big
 86 41 def count(self, n: int) -> int:
 92 42 return len([x for x in self.xs if x > n]) + sum(1 for x in self.xs if x < n)
-f 87 128 41 count
-157 29 for x in xs:
-169 30 yield sum(y for y in xs if y < x)
-194 31 yield len([P(y) for y in xs])
-c 146 222 28 gen
-272 17 def noisy(x: int) -> int:
-277 18 print("noisy", x)
-278 19 return x
-f 273 279 17 noisy
-282 22 def check(x: int) -> int:
-287 23 if x > 4:
-289 24 raise Bad()
-291 25 return x
-f 283 292 22 check
-294 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
-f 295 314 79 <lambda>
-322 45 def main() -> None:
-361 46 xs = [3, 1, 4, 1, 5, 9, 2, 6]
-364 47 print(len([x for x in xs if x > 2]), [x * 2 for x in xs][1:3])
-398 48 print(sum(x * x for x in xs), max(x % 5 for x in xs), min(-x for x in xs))
-445 49 print(sorted(x % 4 for x in xs), sorted({x % 3 for x in xs}))
-477 50 print(any(x > 8 for x in xs), all(x > 0 for x in xs), any(x > 100 for x in xs), all(x > 1 for x in xs))
-512 51 print(any(noisy(x) > 3 for x in xs))
-528 52 print(all(noisy(x) < 4 for x in xs))
-544 53 print(all([1, 2, 0]), any(["", "a"]))
+f 87 125 41 count
+154 29 for x in xs:
+166 30 yield sum(y for y in xs if y < x)
+191 31 yield len([P(y) for y in xs])
+c 143 219 28 gen
+269 17 def noisy(x: int) -> int:
+274 18 print("noisy", x)
+275 19 return x
+f 270 276 17 noisy
+279 22 def check(x: int) -> int:
+284 23 if x > 4:
+286 24 raise Bad()
+288 25 return x
+f 280 289 22 check
+291 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
+f 292 310 79 <lambda>
+318 45 def main() -> None:
+357 46 xs = [3, 1, 4, 1, 5, 9, 2, 6]
+372 47 print(len([x for x in xs if x > 2]), [x * 2 for x in xs][1:3])
+403 48 print(sum(x * x for x in xs), max(x % 5 for x in xs), min(-x for x in xs))
+450 49 print(sorted(x % 4 for x in xs), sorted({x % 3 for x in xs}))
+482 50 print(any(x > 8 for x in xs), all(x > 0 for x in xs), any(x > 100 for x in xs), all(x > 1 for x in xs))
+517 51 print(any(noisy(x) > 3 for x in xs))
+531 52 print(all(noisy(x) < 4 for x in xs))
+545 53 print(all([1, 2, 0]), any(["", "a"]))
 576 54 print(any(x == y for x in xs for y in [5, 9] if noisy(x) > 0))
 606 55 print("-".join(str(x) for x in xs), list(x + 1 for x in xs), list(xs))
 634 56 d = {k: [v for v in range(k)] for k in range(4)}
-664 57 print(d, {k: len(v) for k, v in d.items()})
-681 58 n = 0
-685 59 while sum(1 for x in xs if x > n) > 3:
-702 60 n += 1
-704 61 print(n)
-708 62 ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
+663 57 print(d, {k: len(v) for k, v in d.items()})
+682 58 n = 0
+686 59 while sum(1 for x in xs if x > n) > 3:
+703 60 n += 1
+705 61 print(n)
+709 62 ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
 741 63 print(ys, noisy(1) + len([noisy(x) for x in [7, 8]]))
-766 64 s = set(x * x for x in xs)
-778 65 print(sorted(s), xs[0] > 1 and any(x > 5 for x in xs))
-799 66 total = 0
-803 67 for row in [[c * r for c in range(3)] for r in range(3)]:
-828 68 total += sum(v for v in row if v % 2 == 0)
-844 69 print(total)
-847 70 ws = [3, 1, 4, 1, 5]
-849 71 try:
-853 72 print(len([check(x) for x in ws]))
-l 850 868
-870 74 print("bad")
-l 869 872
-873 71 try:
-874 75 try:
-878 76 print(any(check(x) > 3 for x in ws))
-l 875 893
-895 78 print("bad2")
-l 894 897
-898 75 try:
-899 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
-902 80 print(f(2), [g for g in gen(ws)])
-930 81 b = Box(ws)
-935 82 print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
-969 83 print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
-f 323 1016 45 main
+765 64 s = set(x * x for x in xs)
+777 65 print(sorted(s), xs[0] > 1 and any(x > 5 for x in xs))
+798 66 total = 0
+802 67 for row in [[c * r for c in range(3)] for r in range(3)]:
+826 68 total += sum(v for v in row if v % 2 == 0)
+841 69 print(total)
+844 70 ws = [3, 1, 4, 1, 5]
+846 71 try:
+850 72 print(len([check(x) for x in ws]))
+l 847 864
+866 74 print("bad")
+l 865 868
+869 71 try:
+870 75 try:
+874 76 print(any(check(x) > 3 for x in ws))
+l 871 887
+889 78 print("bad2")
+l 888 891
+892 75 try:
+893 79 f: Callable[[int], list[int]] = lambda n: [x for x in ws if x > n]
+896 80 print(f(2), [g for g in gen(ws)])
+922 81 b = Box(ws)
+927 82 print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
+961 83 print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
+f 319 1007 45 main

@@ -11,4 +11,4 @@ Circle.area: noraise; noalloc
 Circle.name: noraise; noalloc
 Named.label: may raise NotImplementedError; noalloc
 Tag.label: noraise; noalloc
-main: may raise NotImplementedError; may allocate: line 54 allocates a Square object (it escapes: stored in a literal at line 54)
+main: may raise NotImplementedError, IndexError; may allocate: line 54 allocates a Square object (it escapes: stored in a literal at line 54)

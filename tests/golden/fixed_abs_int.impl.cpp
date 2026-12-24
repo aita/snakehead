@@ -32,7 +32,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::fixed_abs_int::big = snakehead::fixed_sub<std::uint64_t>(static_cast<std::uint64_t>(0),
                                                                     static_cast<std::uint64_t>(1));
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             snakehead::print(snakehead::Int::from_u64(::snk::fixed_abs_int::big));

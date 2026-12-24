@@ -17,7 +17,7 @@ import geometry.vec;
 namespace snk::geometry {
 
 // L7: def unit_x() -> Vec:
-::snk::geometry::vec::Vec unit_x()
+SNK_SMALL ::snk::geometry::vec::Vec unit_x()
 {
     static constexpr snakehead::Function fn_{"unit_x", "geometry/__init__.py", 7};
     SNK_FRAME(::snk::geometry::vec::Vec);

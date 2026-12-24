@@ -26,6 +26,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <type_traits>
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module super_init_skipped_class_default_mro;
@@ -183,7 +184,7 @@ struct SkipOverride : OverrideT {
     snakehead::Int s{};
 
     // L39: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -293,7 +294,7 @@ struct SkipAdd : AddT {
     snakehead::Int s{};
 
     // L54: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -361,7 +362,7 @@ struct SkipRedeclare : Redeclare {
     snakehead::Int s{};
 
     // L64: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -430,7 +431,7 @@ struct SkipFactory : Factory {
     snakehead::Int s{};
 
     // L74: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -502,7 +503,7 @@ struct SkipInitFalse : InitFalse {
     snakehead::Int s{};
 
     // L84: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -620,7 +621,7 @@ struct SkipLevel2 : Level2 {
     snakehead::Int s{};
 
     // L99: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -654,7 +655,7 @@ struct SkipLevel3 : Level3 {
     snakehead::Int s{};
 
     // L104: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -743,7 +744,7 @@ struct SkipPlain : Plain {
     snakehead::Int s{};
 
     // L118: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -776,7 +777,7 @@ struct SkipOverPlain : OverPlain {
     snakehead::Int s{};
 
     // L123: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -845,7 +846,7 @@ struct SkipSlots : Slots {
     snakehead::Int s{};
 
     // L134: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -919,7 +920,7 @@ struct SkipSlotsOverB : SlotsOverB {
     snakehead::Int s{};
 
     // L144: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1032,7 +1033,7 @@ struct SkipOverSlots : OverSlots {
     snakehead::Int s{};
 
     // L159: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1066,7 +1067,7 @@ struct SkipOverSlotsAgain : OverSlotsAgain {
     snakehead::Int s{};
 
     // L164: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1102,7 +1103,7 @@ inline constexpr snakehead::TypeTable SkipOverSlotsAgain_table_{reflect_pool_,
 snakehead::list<snakehead::str> names_b(B* o);
 
 // L175: def shape(o: B) -> str:
-snakehead::str shape(B* o);
+SNK_SMALL snakehead::str shape(B* o);
 
 // L183: def y_of(h: HasY) -> str:
 template <HasY_protocol HasY_h> snakehead::str y_of(HasY_h h)

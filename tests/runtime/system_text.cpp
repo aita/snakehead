@@ -71,9 +71,9 @@ void in_pieces()
             return p.size;
         });
     };
-    const auto bytes_repr = [&](std::size_t room) {
+    const auto bytes_repr = [&](std::size_t room, bool both = false) {
         return pieces(room, t.size(), [&](char* out, std::size_t& at) {
-            const snk_piece p = snk_bytes_repr(out, room, t.data(), t.size(), '"', at);
+            const snk_piece p = snk_bytes_repr(out, room, t.data(), t.size(), '"', both, at);
             at = p.at;
             return p.size;
         });
@@ -81,8 +81,44 @@ void in_pieces()
     const std::string whole = text_repr(t.size() * 10 + snk_piece_min), raw = bytes_repr(t.size() * 4 + 4);
     expect(whole.find("\\'\"\\\\\\t\\n\\x01\\x7f\\x85\\ud800\\U000e0001\xE6\xBC\xA2") != std::string::npos, "repr's escapes");
     expect(raw.find("'\\\"\\\\\\t\\n\\x01\\x7f\\xc2\\x85") != std::string::npos, "the escapes of bytes");
+    expect(bytes_repr(t.size() * 4 + 4, true).find("\\'\\\"") != std::string::npos, "a bytearray's repr escapes both quotes");
     for (std::size_t room = snk_piece_min; room < 60; ++room)
         expect(text_repr(room) == whole && bytes_repr(room) == raw, "a repr does not depend on its pieces");
+}
+
+// Long needles, among them those that nearly match at every place: the slower search takes over (core_bytes.cpp)
+void long_searches()
+{
+    std::uint64_t seed = 7;
+    const auto next = [&](std::size_t n) {
+        seed = seed * 6364136223846793005u + 1442695040888963407u;
+        return static_cast<std::size_t>((seed >> 33) % n);
+    };
+    for (int k = 0; k < 3000; ++k) {
+        std::string unit, needle, text;
+        for (std::size_t i = next(9) + 1; i > 0; --i)
+            unit += static_cast<char>('a' + next(3));
+        while (needle.size() < 32 + next(60))
+            needle += unit;
+        if (next(2) != 0)
+            needle[next(needle.size())] = 'b';
+        for (const std::size_t n = next(3000); text.size() < n;)
+            text += next(9) == 0 ? needle : next(2) != 0 ? needle.substr(0, next(needle.size())) : unit;
+        const std::string_view t = text, p = needle;
+        const std::size_t from = next(text.size() + 2);
+        std::int64_t count = 0;
+        for (std::size_t at = t.find(p); at != std::string_view::npos; at = t.find(p, at + p.size()))
+            ++count;
+        expect(snk_bytes_find(t.data(), t.size(), p.data(), p.size(), from) == t.find(p, from), "the first match of a long needle");
+        expect(snk_bytes_rfind(t.data(), t.size(), p.data(), p.size()) == t.rfind(p), "the last match of a long needle");
+        expect(snk_bytes_count(t.data(), t.size(), p.data(), p.size()) == count, "the matches of a long needle");
+    }
+    // (a product of the two sizes, 10**11, would not end in this test's time)
+    const std::string text(1000000, 'a'), front = "b" + std::string(200000, 'a'), back = std::string(200000, 'a') + "b";
+    for (const std::string& p : {front, back}) {
+        expect(snk_bytes_find(text.data(), text.size(), p.data(), p.size(), 0) == snk_not_found, "a long needle that is not there");
+        expect(snk_bytes_rfind(text.data(), text.size(), p.data(), p.size()) == snk_not_found, "nor from the end");
+    }
 }
 
 void searches()
@@ -234,6 +270,7 @@ int main()
 {
     in_pieces();
     searches();
+    long_searches();
     scans();
     statuses();
     places();

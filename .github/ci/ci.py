@@ -41,7 +41,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import shard  # noqa: E402
 
-FULL_BRANCHES = ("main", "0.2")
+FULL_BRANCHES = ("0.2", "0.3")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 FAST, FULL = "fast", "full"      # the fast set is part of the full one
 
 LINUX, WINDOWS = "ubuntu-24.04", "windows-2022"
@@ -55,12 +55,15 @@ class Tools:
 
 
 FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
+FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal and replay.exe, which the compiler's job builds
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
 DEBUG = Tools(LINUX, ("llvm", "gdb"))
+SPEED = Tools(LINUX, ("llvm", "valgrind"))
 FFI = Tools(LINUX, ("llvm", "pip"))
 GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld and llvm-symbolizer
 WASM = Tools(LINUX, ("emsdk", "pip"))
 MSVC = Tools(WINDOWS, ("pip",))
+ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
 
 
 @dataclass(frozen=True)
@@ -100,10 +103,10 @@ FRONT_END = [py(f"tests/{t}.py") for t in (
 
 JOBS = [
     # the front end and the generated C++: no program is run
-    Job("front-end", FAST, FRONT, [
+    Job("front-end", FAST, FORMAL, [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
-            "spdx_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "header_depth_test")),
+            "spdx_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         py("tools/unicode_tables.py", "--check"),
         py("tools/number_tables.py", "--check"),
@@ -112,8 +115,16 @@ JOBS = [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
+        py("tests/escape_forms_test.py", "--programs"),
     ]),
+    # the parts of the compiler written in Python give what the OCaml ones give
+    Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/syntax_passes_test.py")]),
+    # the checks extracted from the proofs (formal/), on every test program; then the proofs
+    # themselves, and that the extraction snakehead-formal is built with is theirs
+    Job("formal", FULL, FORMAL, [py("tests/formal_test.py", "--corpus", "--hint-free")]),
+    Job("proofs", FULL, ROCQ, [py("tests/formal_proofs_test.py")]),
     # Linux, clang 18
+    Job("dynamic-tables", FULL, LLVM, [py("tests/dynamic_tables_test.py", sharded=True)]),
     Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py"), py("tests/system_profile_test.py")]),
     Job("runtime-clang-variants", FULL, FFI, [
         py("tests/runtime_test.py", "--sanitize"),
@@ -128,6 +139,8 @@ JOBS = [
         py("tests/cache_test.py"),
         py("tests/debug_test.py"),
         py("tests/notices_test.py"),
+        py("tests/stubgen_test.py"),
+        py("tests/argv_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),
         py("tests/vm_test.py"),
     ]),
@@ -139,14 +152,53 @@ JOBS = [
         py("tests/cache_test.py", "--modules"),
         py("tests/expect_test.py", "--modules", sharded=True),
     ]),
+    # instructions a frame of the loads a host drives, against bench/host_frames/figures.json
+    Job("speed", FULL, SPEED, [py("bench/host_frames/speed.py")]),
+    Job("memory", FULL, LLVM, [py("tests/memory_test.py"), py("tests/memory_rounds_test.py")]),
+    Job("int-fuzz", FULL, LLVM, [
+        py("tests/int_fuzz_test.py", "--count", "6", "-j", "2"),
+        py("tests/int_fuzz_test.py", "--release", "--count", "6", "--seed", "100", "-j", "2"),
+    ]),
     expect("clang", FAST, LLVM),
     expect("clang-stress", FULL, LLVM, "--stress"),
     corpus("clang", FAST, LLVM, "--cc", "clang", machines=3),
     corpus("clang-modules", FULL, LLVM, "--cc", "clang", "--modules", machines=3),
     corpus("clang-assert-ranges", FULL, LLVM, "--cc", "clang", "--assert-ranges"),
+    Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus")]),
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
+    # every program as one that imports threading: a store into a shared object that does not publish is fatal
+    corpus("clang-all-threads", FULL, LLVM, "--cc", "clang", "--all-threads", "--stress", machines=4),
+    # threads (SPEC.md 5.3), under the sanitizers; --stress: a cycle of the shared heap at every safe point
+    Job("threads-clang", FULL, FFI, [
+        py("tests/runtime_test.py", "--tsan", "--only", "threads"),
+        py("tests/runtime_test.py", "--sanitize", "--only", "threads"),
+        py("runtime/tests/gc/build.py", "--tsan"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--no-bigint"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_FULL_STOP"),
+    ]),
+    Job("threads-gcc", FULL, GCC, [
+        py("tests/runtime_test.py", "--cc", "gcc", "--tsan", "--only", "threads"),
+        py("tests/corpus_test.py", "--cc", "gcc", "--threads", "--sanitize", "thread"),
+    ]),
+    # random operations and programs against CPython, of fixed seeds
+    Job("random-clang", FULL, LLVM, [
+        py("tests/model_test.py", "--seed", "1", "--count", "100"),
+        py("tests/model_test.py", "--seed", "1", "--count", "3", "--steps", "150", "--sanitize", "--stress"),
+        py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
+        py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
+        py("tests/escape_forms_test.py", "--build"),
+    ]),
+    Job("random-gcc", FULL, GCC, [
+        py("tests/model_test.py", "--seed", "1", "--count", "60", "--cc", "gcc", "--release"),
+        py("tests/ranges_random_test.py", "--seed", "1", "--count", "20", "--cc", "gcc", "--release", "--no-assert"),
+    ]),
     # Linux, GCC (the header form)
     Job("runtime-gcc", FULL, GCC, [
         py("tests/runtime_test.py", "--cc", "gcc"),
@@ -158,6 +210,7 @@ JOBS = [
     # Windows, MSVC
     Job("front-end-windows", FULL, MSVC, [*FRONT_END, py("tests/fmt_test.py")]),
     Job("build-msvc", FULL, MSVC, [
+        py("tests/argv_test.py", "--cc", "msvc"),
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),
     ]),
@@ -169,6 +222,10 @@ JOBS = [
     expect("msvc", FULL, MSVC, "--cc", "msvc"),
     corpus("msvc", FULL, MSVC, "--cc", "msvc", machines=4),
     corpus("msvc-modules", FULL, MSVC, "--cc", "msvc", "--modules", machines=4),
+    Job("threads-msvc", FULL, MSVC, [
+        py("tests/corpus_test.py", "--cc", "msvc", "--threads"),
+        py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release"),
+    ]),
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", FULL, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),

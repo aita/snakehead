@@ -1,0 +1,172 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Pass
+{
+    float4 pass;
+    float4 pass_sun;
+};
+
+struct main0_out
+{
+    float4 out_color [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 uv [[user(locn0)]];
+};
+
+static inline __attribute__((always_inline))
+float3 face_direction(thread const float2& uv, constant Pass& _48)
+{
+    float2 p = (uv * 2.0) - float2(1.0);
+    switch (int(_48.pass.x))
+    {
+        case 0:
+        {
+            return fast::normalize(float3(1.0, -p.y, -p.x));
+        }
+        case 1:
+        {
+            return fast::normalize(float3(-1.0, -p.y, p.x));
+        }
+        case 2:
+        {
+            return fast::normalize(float3(p.x, 1.0, p.y));
+        }
+        case 3:
+        {
+            return fast::normalize(float3(p.x, -1.0, -p.y));
+        }
+        case 4:
+        {
+            return fast::normalize(float3(p.x, -p.y, 1.0));
+        }
+        default:
+        {
+            return fast::normalize(float3(-p.x, -p.y, -1.0));
+        }
+    }
+}
+
+static inline __attribute__((always_inline))
+float to_top(thread const float3& p, thread const float3& d)
+{
+    float b = dot(p, d);
+    return (-b) + sqrt(fast::max(((b * b) - dot(p, p)) + 41731600.0, 0.0));
+}
+
+static inline __attribute__((always_inline))
+float3 densities(thread const float3& p)
+{
+    float h = fast::max(length(p) - 6360.0, 0.0);
+    return float3(exp((-h) / 8.0), exp((-h) / 1.2000000476837158203125), fast::max(0.0, 1.0 - (abs(h - 25.0) / 15.0)));
+}
+
+static inline __attribute__((always_inline))
+float3 lost(thread const float3& depth)
+{
+    return ((float3(0.00580199994146823883056640625, 0.0135580003261566162109375, 0.033100001513957977294921875) * depth.x) + float3(0.00559999980032444000244140625 * depth.y)) + (float3(0.0006500000017695128917694091796875, 0.001881000003777444362640380859375, 8.4999999671708792448043823242188e-05) * depth.z);
+}
+
+static inline __attribute__((always_inline))
+float3 sky(thread const float3& d, constant Pass& _48)
+{
+    float3 sun = _48.pass_sun.xyz;
+    float3 p = float3(0.0, 6360.2998046875, 0.0);
+    float cosine = dot(d, sun);
+    float air_phase = 0.0596831031143665313720703125 * (1.0 + (cosine * cosine));
+    float g = 0.7599999904632568359375;
+    float haze_phase = (1.0 - (g * g)) / (12.56637096405029296875 * powr((1.0 + (g * g)) - ((2.0 * g) * cosine), 1.5));
+    float3 param = p;
+    float3 param_1 = d;
+    float far = to_top(param, param_1);
+    float3 depth = float3(0.0);
+    float3 sum = float3(0.0);
+    float t = 0.0;
+    for (int i = 0; i < 32; i++)
+    {
+        float next = far * powr(float(i + 1) / 32.0, 2.5);
+        float dt = next - t;
+        float3 q = p + (d * (t + (dt * 0.5)));
+        t = next;
+        float3 param_2 = q;
+        float3 here = densities(param_2);
+        depth += ((here * dt) * 0.5);
+        float3 to_sun = float3(0.0);
+        float3 param_3 = q;
+        float3 param_4 = sun;
+        float s = to_top(param_3, param_4) / 8.0;
+        for (int j = 0; j < 8; j++)
+        {
+            float3 param_5 = q + ((sun * s) * (float(j) + 0.5));
+            to_sun += (densities(param_5) * s);
+        }
+        float3 param_6 = depth + to_sun;
+        float3 light = exp(-lost(param_6));
+        float3 param_7 = depth;
+        float3 param_8 = to_sun;
+        float3 again = (exp(-lost(param_7)) * exp((-lost(param_8)) * 0.25)) * 0.04500000178813934326171875;
+        sum += (((light * (((float3(0.00580199994146823883056640625, 0.0135580003261566162109375, 0.033100001513957977294921875) * here.x) * air_phase) + float3((0.004999999888241291046142578125 * here.y) * haze_phase))) + (again * ((float3(0.00580199994146823883056640625, 0.0135580003261566162109375, 0.033100001513957977294921875) * here.x) + float3(0.004999999888241291046142578125 * here.y)))) * dt);
+        depth += ((here * dt) * 0.5);
+    }
+    return sum * _48.pass.z;
+}
+
+static inline __attribute__((always_inline))
+float value(thread const float2& p)
+{
+    float2 i = floor(p);
+    float2 f = fract(p);
+    f = (f * f) * (float2(3.0) - (f * 2.0));
+    float4 h = fract(sin(float4(dot(i, float2(127.09999847412109375, 311.70001220703125)), dot(i + float2(1.0, 0.0), float2(127.09999847412109375, 311.70001220703125)), dot(i + float2(0.0, 1.0), float2(127.09999847412109375, 311.70001220703125)), dot(i + float2(1.0), float2(127.09999847412109375, 311.70001220703125)))) * 43758.546875);
+    return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+}
+
+static inline __attribute__((always_inline))
+float clouds(thread const float3& d)
+{
+    float2 p = (d.xz / float2(d.y + 0.119999997317790985107421875)) * float2(0.89999997615814208984375, 2.2000000476837158203125);
+    float2 param = p * 1.7000000476837158203125;
+    float2 param_1 = (p * 1.7000000476837158203125) + float2(9.0);
+    p += (float2(value(param), value(param_1)) * 0.800000011920928955078125);
+    float sum = 0.0;
+    float part = 0.5;
+    for (int i = 0; i < 6; i++)
+    {
+        float2 param_2 = p;
+        sum += (part * value(param_2));
+        p = (p * 2.0299999713897705078125) + float2(17.0);
+        part *= 0.5;
+    }
+    return smoothstep(0.4799999892711639404296875, 0.85000002384185791015625, sum) * smoothstep(0.0199999995529651641845703125, 0.25, d.y);
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant Pass& _48 [[buffer(1)]])
+{
+    main0_out out = {};
+    float2 param = in.uv;
+    float3 d = face_direction(param, _48);
+    float3 param_1 = fast::normalize(float3(d.x, fast::max(d.y, 0.0040000001899898052215576171875), d.z));
+    float3 color = sky(param_1, _48);
+    if (d.y > 0.0)
+    {
+        float cosine = fast::max(dot(d, _48.pass_sun.xyz), 0.0);
+        float3 param_2 = fast::normalize(_48.pass_sun.xyz + float3(0.0, 0.119999997317790985107421875, 0.0));
+        float3 lit = sky(param_2, _48) * (0.1599999964237213134765625 + (0.5 * powr(cosine, 6.0)));
+        float3 param_3 = d;
+        color = mix(color, lit + (color * 0.550000011920928955078125), float3(clouds(param_3) * 0.75));
+    }
+    else
+    {
+        color *= mix(1.0, 0.119999997317790985107421875, smoothstep(0.0, 0.25, -d.y));
+    }
+    out.out_color = float4(color, 1.0);
+    return out;
+}
+

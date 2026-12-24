@@ -199,6 +199,22 @@ void range_bounds_big(Int from, Int to, std::int64_t step, std::int64_t& a, std:
         b = edge;
 }
 
+Int range_last_big(Int start, Int stop, Int step)
+{
+    const bool up = step > Int(0);
+    if (up ? !(start < stop) : !(stop < start))
+        return start - step;
+    return start + floordiv(up ? stop - start - Int(1) : start - stop - Int(1), up ? step : -step) * step;
+}
+
+bool range_past_big(Int start, Int stop, Int step)
+{
+    std::int64_t v = 0;
+    std::uint64_t n = 0;
+    return !bigint::to_i64(start.word(), v) || !bigint::to_i64(range_last_big(start, stop, step).word(), v)
+           || !bigint::to_u64((stop - start).word(), n) && !bigint::to_u64((start - stop).word(), n);
+}
+
 void range_reversed_big(Int start, Int stop, Int step, std::int64_t& last, std::uint64_t& count)
 {
     const bool up = step > Int(0);

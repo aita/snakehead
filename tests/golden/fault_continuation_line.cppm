@@ -14,7 +14,7 @@ import snakehead;
 export namespace snk::fault_continuation_line {
 
 // L6: def pick(xs: list[int], i: int) -> int:
-snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int i);
+SNK_SMALL snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int i);
 
 // L12: def main() -> None:
 void main();

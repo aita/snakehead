@@ -7,9 +7,11 @@
 #include <cfloat>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <variant>
 #endif
 
+#include "bytes.hpp"
 #include "list.hpp"
 #include "str.hpp"
 
@@ -333,14 +335,183 @@ double ulp(double x);
 // CPython's vector_norm (an accurate sum of squares)
 double vector_norm(const snakehead::list<double>& v, double max, bool found_nan);
 
+// hypot() of two and of three coordinates: the same vector_norm, with no list made
+double hypot2(double x, double y);
+double hypot3(double x, double y, double z);
+
 }  // namespace snakehead::math
 
 SNAKEHEAD_EXPORT namespace snakehead::random {
 
 void seed(Int n);   // random.seed(n) for an int n
 double random();             // random.random()
+Int word();                  // the generator's next 32 bits (getrandbits, stdlib/random.py)
+Int entropy();               // a seed no other call of the run has given (seed() and Random() without one)
 
 }  // namespace snakehead::random
+
+// struct (snakehead/stdlib/struct.py): the typed reads and writes of one item of a format. The
+// offsets are checked before (once for a whole format, by the module), so these check nothing but
+// a float too large for its format.
+SNAKEHEAD_EXPORT namespace snakehead::structs {
+
+// the size bytes at `at`, least significant first where little
+SNAKEHEAD_INLINE std::uint64_t load(ByteView b, Int at, Int size, bool little)
+{
+    const unsigned char* p = b.data + at.value();
+    const std::int64_t n = size.value();
+    std::uint64_t v = 0;
+    for (std::int64_t i = 0; i < n; ++i)
+        v |= static_cast<std::uint64_t>(p[little ? i : n - 1 - i]) << (8 * i);
+    return v;
+}
+
+SNAKEHEAD_INLINE Int read_uint(ByteView b, Int at, Int size, bool little)
+{
+    return Int::from_u64(load(b, at, size, little));
+}
+
+SNAKEHEAD_INLINE Int read_int(ByteView b, Int at, Int size, bool little)
+{
+    const int shift = 64 - 8 * static_cast<int>(size.value());
+    return Int(static_cast<std::int64_t>(load(b, at, size, little) << shift) >> shift);
+}
+
+SNAKEHEAD_INLINE bool read_bool(ByteView b, Int at) { return b.data[at.value()] != 0; }
+
+SNAKEHEAD_INLINE double read_float(ByteView b, Int at, Int size, bool little)
+{
+    const std::uint64_t v = load(b, at, size, little);
+    if (size == Int(8)) {
+        double d;
+        std::memcpy(&d, &v, 8);
+        return d;
+    }
+    if (size == Int(4)) {
+        const auto w = static_cast<std::uint32_t>(v);
+        float f;
+        std::memcpy(&f, &w, 4);
+        return static_cast<double>(f);
+    }
+    // binary16
+    const int exponent = static_cast<int>((v >> 10) & 31);
+    const double mantissa = static_cast<double>(v & 1023);
+    double x;
+    if (exponent == 0)
+        x = std::ldexp(mantissa, -24);
+    else if (exponent == 31)
+        x = mantissa == 0 ? HUGE_VAL : NAN;
+    else
+        x = std::ldexp(1024 + mantissa, exponent - 25);
+    return (v & 0x8000) != 0 ? -x : x;
+}
+
+// n bytes from `at` ('s', 'c')
+SNAKEHEAD_INLINE bytes read_bytes(ByteView b, Int at, Int n)
+{
+    return bytes(std::string_view(reinterpret_cast<const char*>(b.data) + at.value(), static_cast<std::size_t>(n.value())));
+}
+
+// 'p': a length byte, then at most n - 1 bytes
+SNAKEHEAD_INLINE bytes read_pascal(ByteView b, Int at, Int n)
+{
+    if (n == Int(0))
+        return bytes(std::string_view());
+    std::int64_t length = b.data[at.value()];
+    if (length > n.value() - 1)
+        length = n.value() - 1;
+    return read_bytes(b, at + Int(1), Int(length));
+}
+
+SNAKEHEAD_INLINE void store(const bytearray& out, Int at, Int size, bool little, std::uint64_t v)
+{
+    const std::int64_t n = size.value();
+    const std::int64_t start = at.value();
+    for (std::int64_t i = 0; i < n; ++i)
+        out.set(Int(start + (little ? i : n - 1 - i)), Int(static_cast<std::int64_t>((v >> (8 * i)) & 255)));
+}
+
+// an int already known to fit: its low size bytes (two's complement)
+SNAKEHEAD_INLINE void write_int(const bytearray& out, Int at, Int size, bool little, Int value)
+{
+    std::uint64_t bits;
+    if (value < Int(0) || value <= Int(INT64_MAX))
+        bits = static_cast<std::uint64_t>(value.value());
+    else
+        bits = static_cast<std::uint64_t>((value - Int(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
+    store(out, at, size, little, bits);
+}
+
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void write_float(const bytearray& out, Int at, Int size, bool little, double x)
+{
+    expect_clear();
+    std::uint64_t bits = 0;
+    if (size == Int(8)) {
+        std::memcpy(&bits, &x, 8);
+    } else if (size == Int(4)) {
+        if (std::isfinite(x) && std::fabs(x) >= 0x1.ffffffp127)
+            return raise_kind(FaultKind::OverflowError, "float too large to pack with f format");
+        const auto f = static_cast<float>(x);
+        std::uint32_t w;
+        std::memcpy(&w, &f, 4);
+        bits = w;
+    } else {
+        bits = std::signbit(x) ? 0x8000U : 0U;
+        double m = std::fabs(x);
+        if (std::isnan(x)) {
+            bits |= 0x7e00U;
+        } else if (std::isinf(x)) {
+            bits |= 0x7c00U;
+        } else if (m != 0) {
+            int e = 0;
+            m = std::frexp(m, &e) * 2;
+            e -= 1;
+            if (e < -25) {
+                m = 0;
+                e = 0;
+            } else if (e < -14) {
+                m = std::ldexp(m, 14 + e);
+                e = 0;
+            } else {
+                e += 15;
+                m -= 1;
+            }
+            auto fraction = static_cast<std::uint64_t>(std::nearbyint(m * 1024));
+            if (fraction == 1024) {
+                fraction = 0;
+                ++e;
+            }
+            if (e >= 31)
+                return raise_kind(FaultKind::OverflowError, "float too large to pack with e format");
+            bits |= (static_cast<std::uint64_t>(e) << 10) | fraction;
+        }
+    }
+    store(out, at, size, little, bits);
+}
+
+// at most n bytes of value, the rest of the n zero ('s'; value empty: pad bytes)
+SNAKEHEAD_INLINE void write_bytes(const bytearray& out, Int at, Int n, ByteView value)
+{
+    for (std::int64_t i = 0; i < n.value(); ++i)
+        out.set(at + Int(i), Int(i < static_cast<std::int64_t>(value.size) ? value.data[i] : 0));
+}
+
+SNAKEHEAD_INLINE void write_pascal(const bytearray& out, Int at, Int n, ByteView value)
+{
+    if (n == Int(0))
+        return;
+    std::int64_t length = static_cast<std::int64_t>(value.size);
+    if (length > n.value() - 1)
+        length = n.value() - 1;
+    write_bytes(out, at + Int(1), n - Int(1), value);
+    out.set(at, Int(length > 255 ? 255 : length));
+}
+
+// the sizes of the native types that differ between platforms ('l', 'L'; 'n', 'N', 'P')
+SNAKEHEAD_INLINE Int native_long() { return Int(static_cast<std::int64_t>(sizeof(long))); }
+SNAKEHEAD_INLINE Int native_pointer() { return Int(static_cast<std::int64_t>(sizeof(void*))); }
+
+}  // namespace snakehead::structs
 
 // time (snakehead/stdlib/time.py declares these with @cpp): the monotonic clock (perf_counter and
 // monotonic, as CPython's on Linux: one clock), the system clock, and sleep
@@ -350,7 +521,23 @@ double perf_counter();
 Int perf_counter_ns();
 double time();
 Int time_ns();
-void sleep_seconds(double seconds);
+// False when a request to interrupt (Ctrl+C) ended it before its time.
+bool sleep_seconds(double seconds);
+
+// The C library's local time at a POSIX time (snakehead/stdlib/datetime.py declares the two below
+// with @cpp): how many seconds it is east of UTC there, and the zone's name. False where the C
+// library has no local time for it.
+bool local_offset_of(std::int64_t t, std::int64_t& offset);
+str local_name_of(Int t);
+
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int local_offset(Int t)
+{
+    expect_clear();
+    std::int64_t offset = 0;
+    if (!local_offset_of(t.value(), offset)) [[unlikely]]
+        return raise_kind(FaultKind::OverflowError, "timestamp out of range for platform time_t"), Int{};
+    return offset;
+}
 
 // time.sleep(secs) of a float: CPython's errors, in its order: a nan length, a length whose
 // nanoseconds pass a 64-bit int (CPython's PyTime_t: about 292 years either way, infinities too),
@@ -365,7 +552,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep_float(double seconds)
         return raise_kind(FaultKind::OverflowError, "timestamp out of range for platform time_t");
     if (seconds < 0.0) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "sleep length must be non-negative");
-    sleep_seconds(seconds);
+    if (!sleep_seconds(seconds)) [[unlikely]]
+        (void)detail::safepoint_slow();   // KeyboardInterrupt
 }
 
 // time.sleep(secs) of an int: not through a float, whose text for an overflow differs. A count
@@ -379,7 +567,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep_int(Int seconds)
         return raise_kind(FaultKind::OverflowError, "timestamp too large to convert to C PyTime_t");
     if (s < 0) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "sleep length must be non-negative");
-    sleep_seconds(static_cast<double>(s));
+    if (!sleep_seconds(static_cast<double>(s))) [[unlikely]]
+        (void)detail::safepoint_slow();   // KeyboardInterrupt
 }
 
 // time.sleep(secs), declared `secs: int | float`, which lowers to std::variant<double, Int>
@@ -408,6 +597,13 @@ SNAKEHEAD_EXPORT namespace snakehead::sys {
 
 extern snakehead::list<snakehead::str> argv;
 
+// sys.setrecursionlimit(n) and sys.getrecursionlimit() (SPEC.md 4.3): the process's one limit, an
+// upper bound, since the native stack may run out first. On WebAssembly a value past the default is
+// kept for getrecursionlimit() and changes nothing.
+SNAKEHEAD_RAISES void setrecursionlimit(Int n);
+Int getrecursionlimit();
+// The same at a depth of the caller's own count (the register VM's frames)
+SNAKEHEAD_RAISES void set_limit_at(Int n, std::uint32_t depth);
 }  // namespace snakehead::sys
 
 SNAKEHEAD_EXPORT namespace snakehead {
@@ -436,7 +632,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int(const str& s)
     if (status == 1) [[unlikely]] {
         raise_built(FaultKind::ValueError, [&] {
             std::string message = "invalid literal for int() with base 10: ";
-            message += repr(s).view();
+            message += repr(s).slice(0, 200).view();   // (CPython's %.200R)
             return message;
         });
         return 0;
@@ -456,13 +652,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
 {
     expect_clear();
     std::int64_t value = 0;
-    const int status = detail::parse_int_base(s.view(), static_cast<int>(base.value()), value);
+    const int status = detail::parse_int_base(s.view(), base < 0 || base > 36 ? -1 : static_cast<int>(base.value()), value);
     if (status == 1) [[unlikely]] {
         raise_built(FaultKind::ValueError, [&] {
             std::string message = "invalid literal for int() with base ";
             message += std::to_string(base.value());
             message += ": ";
-            message += repr(s).view();
+            message += repr(s).slice(0, 200).view();   // (CPython's %.200R)
             return message;
         });
         return 0;
@@ -497,6 +693,24 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
     }
     return static_cast<std::int64_t>(f);
 }
+
+// The low 64 bits of the int floor(x), ceil(x), trunc(x) or round(x) gives, computed on the float: what
+// i32(math.floor(x)) and the other widths take, with no big int made (Builtins.float_bits). Past 64
+// bits a float is a multiple of 2**11 at least, so its remainder by 2**64 is exact.
+namespace detail {
+SNAKEHEAD_RAISES SNAKEHEAD_COLD std::int64_t whole_bits_past(double r);
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t whole_bits(double r)
+{
+    expect_clear();
+    if (!(r >= -9223372036854775808.0 && r < 9223372036854775808.0)) [[unlikely]]
+        return whole_bits_past(r);
+    return static_cast<std::int64_t>(r);
+}
+}  // namespace detail
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t floor_bits(double x) { return detail::whole_bits(std::floor(x)); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t ceil_bits(double x) { return detail::whole_bits(std::ceil(x)); }
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t trunc_bits(double x) { return detail::whole_bits(x); }   // (the conversion truncates)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t round_bits(double x) { return detail::whole_bits(std::nearbyint(x)); }
 
 // abs(x) for a float
 inline double abs(double x) { return std::fabs(x); }

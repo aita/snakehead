@@ -94,13 +94,21 @@ def without_specialization_prefix(t: str) -> str:
 def goes_to_source(t: str) -> bool:
     """A text defined once, in the source: a heap class's collector type and descriptor (unless the
     class is a template), snakehead.ffi's libraries and symbols, an exception class's registration
-    of its own __str__ (it has internal linkage)."""
+    of its own __str__ or __repr__ (it has internal linkage)."""
     return (
         is_gc_type_definition(t)
         or without_specialization_prefix(t).startswith("const snakehead::Descriptor ")
         or t.startswith("void* const ffi_")
         or (t.startswith('extern "C" ') and "(*const snakehead_ffi_" in t)
-        or (t.startswith("static const bool ") and "_str_registered_ = snakehead::register_exception_str" in t)
+        or (
+            t.startswith("static const bool ")
+            and (
+                "_str_registered_ = snakehead::register_exception_str" in t
+                or "_repr_registered_ = snakehead::register_exception_repr" in t
+                or "_str_registered_ = snakehead::register_object_str" in t
+                or "_repr_registered_ = snakehead::register_object_repr" in t
+            )
+        )
     )
 
 

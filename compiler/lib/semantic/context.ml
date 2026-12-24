@@ -32,8 +32,8 @@ type menv = { globals : (string, global) Hashtbl.t }
 let builtin_class name base =
   { cname = name; cloc = Syntax.Ast.no_loc; cbuiltin = true; chost = None; base; dataclass = false; frozen = false;
     value = false; fields = []; methods = []; fields_done = true; decorators = []; doc = None;
-    printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; init_skipped = false; skips_base_init = false; maybe_unset = []; tparams = []; targs = []; origin = None;
-    deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; subclasses = []; dinit = None; dnoinit = false;
+    printed = false; compared = false; host_export = false; cmod = ""; two_phase = false; init_skipped = false; skips_base_init = false; maybe_unset = []; tparams = []; targs = []; origin = None; cself = false; selfty = None;
+    deq = true; dorder = false; dhash = false; drepr = true; dfields = []; classvars = []; moved = []; finals = []; subclasses = []; dinit = None; dnoinit = false;
     ordered = false; hashed = false;
     ckind = CKPlain; dslots = false; dstr = None; dstr_used = false; dfmt = None; dfmt_used = false }
 
@@ -44,7 +44,12 @@ let make_func ?fdoc ?generator ?(fails = false) ?extern ?noalloc ?noraise ?(capt
     captures_self; fmod; fcname; mono = [] }
 
 (* A function's C++ name (unqualified) *)
-let func_cname (f : func) = match f.fcname with Some n -> n | None -> Names.cpp f.name
+let func_cname (f : func) =
+  match f.fcname with
+  | Some n -> n
+  (* a generator is a struct of its name, which would hide these members of its base in it *)
+  | None when f.generator <> None && List.mem f.name [ "sent"; "returned"; "close_dropped" ] -> Names.escape f.name
+  | None -> Names.cpp f.name
 
 (* -- hidden locals ---------------------------------------------------------------- *)
 
@@ -80,6 +85,9 @@ module Hidden = struct
 
   (* the object of `obj.prop op= v` and the value of `obj.prop = v` of a host property, evaluated
      once and in Python's order before the setter is called *)
+  let host_container (loc : A.loc) = h (Printf.sprintf "container%d_%d" loc.line loc.col)
+  let host_index (loc : A.loc) = h (Printf.sprintf "index%d_%d" loc.line loc.col)
+  let host_sought (loc : A.loc) = h (Printf.sprintf "sought%d_%d" loc.line loc.col)
   let prop_object (loc : A.loc) = h (Printf.sprintf "object%d_%d" loc.line loc.col)
 
   (* k of `o[k] op= v` where o's class has a __getitem__ and k runs code, evaluated once *)
@@ -89,6 +97,18 @@ module Hidden = struct
   let tested (loc : A.loc) = h (Printf.sprintf "tested%d_%d" loc.line loc.col)
 
   let test_answer (loc : A.loc) = h (Printf.sprintf "test_answer%d_%d" loc.line loc.col)
+
+  (* a local read before a later operand's `:=` binds it again *)
+  let held (loc : A.loc) = h (Printf.sprintf "held_read%d_%d" loc.line loc.col)
+
+  (* the object and the index of `o.x op= v` and `o[k] op= v`, and the local of `x op= v`, whose v
+     binds a name they read; the value of `o.x = v` whose v does *)
+  let aug_object (loc : A.loc) = h (Printf.sprintf "held_object%d_%d" loc.line loc.col)
+  let aug_index (loc : A.loc) = h (Printf.sprintf "held_index%d_%d" loc.line loc.col)
+  let stored (loc : A.loc) = h (Printf.sprintf "held_value%d_%d" loc.line loc.col)
+
+  (* what an assignment expression gives where its name holds it as another type *)
+  let walrus (loc : A.loc) = h (Printf.sprintf "walrus%d_%d" loc.line loc.col)
 
   (* the text of the factory assigned to a defaultdict's default_factory *)
   let shown_text = h "shown_text"
@@ -106,7 +126,31 @@ module Hidden = struct
      may assign), and the lambda *)
   let shorter_fn (loc : A.loc) = h (Printf.sprintf "shorter_fn_%d_%d" loc.line loc.col)
 
+  (* an Any argument of an overloaded function, and the call's result (Check.overload_by_kind) *)
+  let overload_arg (loc : A.loc) = h (Printf.sprintf "overload_arg_%d_%d" loc.line loc.col)
+  let overload_result (loc : A.loc) = h (Printf.sprintf "overload_result_%d_%d" loc.line loc.col)
+
+  (* a part of an augmented assignment's target, evaluated once (Check.once) *)
+  let aug_target (loc : A.loc) = h (Printf.sprintf "aug_%d_%d" loc.line loc.col)
+
   let shorter_value (loc : A.loc) = h (Printf.sprintf "shorter_value_%d_%d" loc.line loc.col)
+
+  (* what a method of a base class gives whose Self is a subclass here, before and after it is
+     read as one (Check.self_result) *)
+  let self_result (loc : A.loc) = h (Printf.sprintf "self_result_%d_%d" loc.line loc.col)
+
+  let self_narrowed (loc : A.loc) = h (Printf.sprintf "self_narrowed_%d_%d" loc.line loc.col)
+
+  (* the read of an attribute both a class and its objects have (Check.instance_attribute): its
+     object and its value, [k] of the scope *)
+  let attribute_of k = h (Printf.sprintf "attribute_of_%d" k)
+  let attribute_value k = h (Printf.sprintf "attribute_value_%d" k)
+
+  (* the object a generator class method's function runs on *)
+  let class_object = h "class_object"
+
+  (* argument [k] of a class's maker (Decl.add_makers) *)
+  let maker_arg k = h (Printf.sprintf "maker_arg%d" k)
 
   (* a call of a type object, t(args) (Check.type_call): the type, argument [k] and the object *)
   let tcall_type (loc : A.loc) = h (Printf.sprintf "tcall_type_%d_%d" loc.line loc.col)
@@ -167,6 +211,9 @@ module Hidden = struct
   (* the value of `a and b` / `a or b` of dynamic code: an operand, as CPython gives it *)
   let boolop = h "boolop"
 
+  (* the generator a generator expression of dynamic code gives *)
+  let genexpr = h "genexpr"
+
   let boolop_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "boolop_%d_%d" loc.line loc.col))
 
   let formatted_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "formatted_%d_%d" loc.line loc.col))
@@ -225,6 +272,12 @@ module Hidden = struct
      what it is *)
   let part what (loc : A.loc) = h (Printf.sprintf "part_%s_%d_%d" what loc.line loc.col)
 
+  (* the StopIteration that leaves a generator expression run as a comprehension (Check.genexp_body) *)
+  let genexp_stop loc = part "stop" loc
+  let is_genexp_stop name = String.starts_with ~prefix:(h "part_stop_") name
+
+  let is_capture name = String.starts_with ~prefix:(h "part_capture_") name
+
   (* whether a case of the match statement at [loc] has matched (where a later case cannot be
      an `elif`: one with a guard, or one whose pattern takes parts out first) *)
   let matched (loc : A.loc) = h (Printf.sprintf "matched_%d_%d" loc.line loc.col)
@@ -253,7 +306,7 @@ end
    loop of any() or all(), leaves the outer one too once the answer is known. *)
 type comp_state = {
   cs_result : var option ref;
-  cs_kind : [ `List | `Set | `Dict | `Any | `All ];
+  cs_kind : [ `List | `First | `Set | `Dict | `Any | `All ];
   cs_elt : ty option;  (** the element (a dict's key) type expected *)
   cs_val : ty option;  (** a dict's value type expected *)
   cs_name : string;
@@ -261,6 +314,9 @@ type comp_state = {
   cs_elts : A.expr list;  (** the element; a dict's key and value *)
   cs_append : A.stmt;
   cs_done : A.stmt;
+  cs_running : var option ref option;
+      (** of a generator expression: whether its own code runs, not its consumer's (a set's hash of
+          an element, the truth any() tests), once something needs to know (Check.genexp_body) *)
 }
 
 type fscope = {
@@ -277,6 +333,8 @@ type fscope = {
   mutable scoped : (string * var) list;  (** handler variables *)
   mutable unbound : string list;  (** names an except clause bound, unbound at its end (for the error) *)
   mutable narrowed : (int * ty) list;  (** var id -> narrowed type *)
+  mutable seen : (int * ty) list list option;
+      (** in a with whose __exit__ may swallow an exception: [narrowed] around each statement of its body *)
   mutable loops : int;
   mutable in_finally : int option;
       (** inside a finally clause: the loops around it then (a break or continue of a loop inside the clause stays in it) *)
@@ -300,6 +358,13 @@ type tbound = TBound of ty | TConstraints of ty list | TOrdered
 (* The body being declared or checked: a function's or a method's, or a class's
    declarations. Set when it begins; with_body_context and check_method restore what they
    change when it ends (ensure_fields checks an __init__ in the middle of another body). *)
+type binding =
+  | Instance  (** self, an object *)
+  | Static  (** neither *)
+  | Class of string option
+      (** cls, the class of the object the method runs on: self's, or, in a generator method's
+          function, that of the parameter of this (hidden) name *)
+
 type fn_ctx = {
   mutable type_vars : string list;  (** the type parameters in scope *)
   mutable type_bounds : (string * tbound) list;  (** their bounds and constraints *)
@@ -311,10 +376,30 @@ type fn_ctx = {
   mutable narrowed_reads : (expr * ty) list;
       (** reads of a union local narrowed to some of its members, with the union of those: where
           such a union is expected the value converts to it *)
+  mutable binding : binding;  (** how the method being checked is bound: what `self` and `cls` name in it *)
+  mutable self_type : bool;  (** the method being checked names Self in its signature: `self` is one *)
+  mutable self_of : cls option;  (** the class Self names in a generator method's function, where [cls] is not set *)
+  mutable self_ann : [ `Yes | `Static ];  (** whether an annotation may name Self (not a static method's) *)
   mutable eq_other : cls option;  (** while __eq__'s signature is read: `other: object` is this class *)
 }
 
-let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; eq_other = None }
+let fctx = { type_vars = []; type_bounds = []; type_params = []; cls = None; narrowed_reads = []; binding = Instance; self_type = false; self_of = None; self_ann = `Yes; eq_other = None }
+
+(* [k] run while a method bound as [b] is checked. *)
+let with_binding b k =
+  let saved = fctx.binding in
+  fctx.binding <- b;
+  Fun.protect ~finally:(fun () -> fctx.binding <- saved) k
+
+(* [k] run while a method's or a function's body is checked whose `self` is a Self, or not. *)
+let with_self_type b k =
+  let saved = fctx.self_type in
+  fctx.self_type <- b;
+  Fun.protect ~finally:(fun () -> fctx.self_type <- saved) k
+
+let signature_names_self (s : signature) = mentions_self s.ret || List.exists (fun p -> mentions_self p.pty) s.params
+
+let method_binding (m : meth) = if is_static_method m then Static else if is_class_method m then Class None else Instance
 
 (* The module being checked: reset when check_module begins. *)
 type module_ctx = {

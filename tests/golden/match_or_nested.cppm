@@ -154,8 +154,8 @@ struct Shape : snakehead::Object {
     snakehead::list<snakehead::Int> xs{};
 
     // L97: def __init__(self, tag: str, at: tuple[int, int], xs: list[int]) -> None:
-    void init_(snakehead::str tag, std::pair<snakehead::Int, snakehead::Int> at,
-               snakehead::list<snakehead::Int> xs);
+    SNK_SMALL void init_(snakehead::str tag, std::pair<snakehead::Int, snakehead::Int> at,
+                         snakehead::list<snakehead::Int> xs);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -169,7 +169,7 @@ struct Dot : Shape {
 };
 
 // L38: def ints(t: Ty) -> bool:
-bool ints(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
+SNK_SMALL bool ints(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);
 
 // L46: def inner(t: Ty) -> str:
 snakehead::str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t);

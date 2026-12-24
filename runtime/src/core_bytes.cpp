@@ -26,7 +26,122 @@ static snk_unhexed unhexed(size_t size, snk_status status)
     return r;
 }
 
+// A text and a needle read from either end: with `back`, place 0 is the last byte.
+struct sought {
+    const char* s;
+    size_t n;
+    const char* p;
+    size_t np;
+    bool back;
+};
+SNK_FORCE_INLINE uint8_t text_at(sought q, size_t i) { return low::load<uint8_t>(q.s, q.back ? q.n - 1 - i : i); }
+SNK_FORCE_INLINE uint8_t needle_at(sought q, size_t i) { return low::load<uint8_t>(q.p, q.back ? q.np - 1 - i : i); }
+
+// The needle's greatest suffix, in the order of the bytes or in its opposite: where it starts, and its period
+struct suffix {
+    size_t start;
+    size_t period;
+};
+static suffix greatest_suffix(sought q, bool opposite)
+{
+    suffix r;
+    r.start = 0;
+    r.period = 1;
+    size_t other = 1, same = 0;   // the suffix it is compared with, and how many bytes of the two are the same
+    while (other + same < q.np) {
+        const uint8_t a = needle_at(q, other + same), b = needle_at(q, r.start + same);
+        if (a == b) {
+            same += 1;
+            if (same == r.period) {
+                other += same;
+                same = 0;
+            }
+        } else if ((a < b) != opposite) {
+            other += same + 1;
+            same = 0;
+            r.period = other - r.start;
+        } else {
+            r.start = other;
+            other += 1;
+            same = 0;
+            r.period = 1;
+        }
+    }
+    return r;
+}
+
+// The first match at `from` or after, by the two-way search of M. Crochemore and D. Perrin ("Two-way string-matching",
+// 1991): at most 2 n comparisons and no memory. The needle is cut where one of its two greatest suffixes starts, the
+// shorter; the part from the cut on is compared forwards, a mismatch moving the needle past it, then the part before.
+static size_t find_two_way(sought q, size_t from)
+{
+    const suffix a = greatest_suffix(q, false), b = greatest_suffix(q, true);
+    const size_t cut = a.start > b.start ? a.start : b.start;
+    const size_t period = a.start > b.start ? a.period : b.period;
+    bool periodic = cut + period <= q.np;   // the whole needle has the suffix's period
+    for (size_t i = 0; periodic && i < cut; ++i)
+        periodic = needle_at(q, i) == needle_at(q, i + period);
+    const size_t longer = cut > q.np - cut ? cut : q.np - cut;
+    const size_t step = periodic ? period : longer + 1;
+    size_t known = 0;   // so many bytes of the needle match already, after a step of its period
+    size_t at = from;
+    while (q.n - at >= q.np) {
+        size_t i = cut > known ? cut : known;
+        while (i < q.np && needle_at(q, i) == text_at(q, at + i))
+            ++i;
+        if (i < q.np) {
+            at += i - cut + 1;
+            known = 0;
+        } else {
+            size_t left = cut;
+            while (left > known && needle_at(q, left - 1) == text_at(q, at + left - 1))
+                --left;
+            if (left <= known)
+                return at;
+            at += step;
+            known = periodic ? q.np - period : 0;
+        }
+        if (at > q.n)
+            return snk_not_found;
+    }
+    return snk_not_found;
+}
+
 extern "C" {
+
+// The plain search until it has compared 8 n bytes, then the two-way one from there on.
+size_t snk_bytes_find_long(const char* s, size_t n, const char* p, size_t np, size_t from)
+{
+    const uint8_t first = low::load<uint8_t>(p, 0);
+    const size_t stop = n - np + 1;   // past the last place a match may start
+    size_t budget = 8 * (n - from) + 256;
+    size_t at = from;
+    while (at < stop) {
+        const size_t next = low::find_byte(low::at(s, at), first, stop - at);
+        if (next == low::none)
+            return snk_not_found;
+        at += next;
+        size_t same = 1;
+        while (same < np && np - same >= 8 && low::load_at<uint64_t>(s, at + same) == low::load_at<uint64_t>(p, same))
+            same += 8;
+        while (same < np && get(s, at + same) == get(p, same))
+            ++same;
+        if (same == np)
+            return at;
+        ++at;
+        if (same >= budget) {
+            sought q;
+            q.s = s;
+            q.n = n;
+            q.p = p;
+            q.np = np;
+            q.back = false;
+            return find_two_way(q, at);
+        }
+        budget -= same;
+    }
+    return snk_not_found;
+}
 
 size_t snk_bytes_rfind(const char* s, size_t n, const char* p, size_t np)
 {
@@ -35,9 +150,32 @@ size_t snk_bytes_rfind(const char* s, size_t n, const char* p, size_t np)
     if (np == 0)
         return n;
     const char first = get(p, 0);
-    for (size_t at = n - np + 1; at > 0; --at)
-        if (get(s, at - 1) == first && (np == 1 || low::equal(low::at(s, at - 1), p, np)))
+    if (np < snk_long_needle) {
+        for (size_t at = n - np + 1; at > 0; --at)
+            if (get(s, at - 1) == first && (np == 1 || low::equal(low::at(s, at - 1), p, np)))
+                return at - 1;
+        return snk_not_found;
+    }
+    // a needle that may match in part at many places: the budget of snk_bytes_find_long
+    size_t budget = 8 * n + 256;
+    for (size_t at = n - np + 1; at > 0; --at) {
+        size_t same = 0;
+        while (same < np && get(s, at - 1 + same) == get(p, same))
+            ++same;
+        if (same == np)
             return at - 1;
+        if (same >= budget) {
+            sought q;
+            q.s = s;
+            q.n = at - 1 + np - 1;   // what is left for a match to be in
+            q.p = p;
+            q.np = np;
+            q.back = true;
+            const size_t found = q.n < np ? snk_not_found : find_two_way(q, 0);
+            return found == snk_not_found ? found : q.n - np - found;
+        }
+        budget -= same;
+    }
     return snk_not_found;
 }
 
@@ -45,6 +183,15 @@ int64_t snk_bytes_count(const char* s, size_t n, const char* p, size_t np)
 {
     if (n < np)
         return 0;
+    if (np >= snk_long_needle) {
+        int64_t found = 0;
+        size_t from = snk_bytes_find(s, n, p, np, 0);
+        while (from != snk_not_found) {
+            ++found;
+            from = snk_bytes_find(s, n, p, np, from + np);
+        }
+        return found;
+    }
     const uint8_t first = low::load<uint8_t>(p, 0);
     const size_t stop = n - np + 1;   // past the last place a match may start
     int64_t count = 0;
@@ -122,7 +269,7 @@ size_t snk_escape(char* out, uint32_t c)
     return 2;
 }
 
-snk_piece snk_bytes_repr(char* out, size_t room, const char* s, size_t n, char quote, size_t start)
+snk_piece snk_bytes_repr(char* out, size_t room, const char* s, size_t n, char quote, bool both, size_t start)
 {
     size_t size = 0, i = start;
     for (; i < n && room - size >= 4; ++i) {
@@ -132,7 +279,7 @@ snk_piece snk_bytes_repr(char* out, size_t room, const char* s, size_t n, char q
             continue;
         }
         const char c = static_cast<char>(b);
-        if (c == quote || c == '\\') {
+        if (c == quote || c == '\\' || (both && c == '\'')) {
             put(out, size, '\\');
             ++size;
         }

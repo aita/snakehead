@@ -40,24 +40,9 @@ template <class N> std::pair<N, N> split(N a, N b)
     SNK_ENTER();
     // L10: return (a // b, a % b)
     N floordiv_1{};
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), N, N);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<2>(snk_roots_, floordiv_1);
     SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 10);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<2>(snk_roots_, floordiv_1);
-    snakehead::shadow::safe_point();
     N mod_1{};
-    snakehead::shadow::root<3>(snk_roots_, mod_1);
     SNK_REQUIRE(snakehead::mod(a, b, mod_1), 10);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
-    snakehead::shadow::root<3>(snk_roots_, mod_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
     return {floordiv_1, mod_1};
 }
 
@@ -76,18 +61,20 @@ template <class N> double mean(snakehead::list<N> xs)
     static constexpr snakehead::Function fn_{"mean", "generic_constrained_ops.py", 17};
     SNK_FRAME(double);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs), N, N);
+    snakehead::shadow::root<0>(snk_roots_, xs);
     N total = xs[0] - xs[0];
+    snakehead::shadow::root<1>(snk_roots_, total);
+    snakehead::shadow::safe_point();
     for (N x : xs) {
+        snakehead::shadow::root<2>(snk_roots_, x);
+        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(19);
-        total = total + x;
+        snakehead::shadow::root<1>(snk_roots_, total = total + x);
     }
     // L21: return sum_ratio(total, xs)
-    SNK_ROOTS(depth_.context(), N);
-    snakehead::shadow::root<0>(snk_roots_, total);
     double sum_ratio_1 = ::snk::generic_constrained_ops::sum_ratio<N>(total, xs);
-    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(21);
-    snakehead::shadow::safe_point();
     return sum_ratio_1;
 }
 
@@ -99,39 +86,35 @@ template <class N> double sum_ratio(N total, snakehead::list<N> xs)
     SNK_ENTER();
     // L25: count = xs[0] // xs[0]
     N floordiv_1{};
-    SNK_ROOTS(depth_.context(), decltype(total), decltype(xs), N, N, snakehead::shadow::ErasedWide,
-              N);
+    SNK_REQUIRE(snakehead::floordiv(xs[0], xs[0], floordiv_1), 25);
+    N count = floordiv_1;
+    SNK_ROOTS(depth_.context(), decltype(total), decltype(xs), N, snakehead::shadow::ErasedWide, N);
     snakehead::shadow::root<0>(snk_roots_, total);
     snakehead::shadow::root<1>(snk_roots_, xs);
-    snakehead::shadow::root<2>(snk_roots_, floordiv_1);
-    SNK_REQUIRE(snakehead::floordiv(xs[0], xs[0], floordiv_1), 25);
-    snakehead::shadow::root<2>(snk_roots_, floordiv_1);
-    snakehead::shadow::safe_point();
-    N count = floordiv_1;
-    snakehead::shadow::root<3>(snk_roots_, count);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, count);
     {
-        auto&& snk_held_1 = xs.slice(1, std::int64_t{9223372036854775807});
-        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
+        auto&& snk_held_1 = xs.slice(1,
+                                     snakehead::int_constant<std::int64_t{9223372036854775807}>());
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (N _ : snk_held_1) {
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(26);
             // L27: count = count + xs[0] // xs[0]
             N floordiv_2{};
-            snakehead::shadow::root<5>(snk_roots_, floordiv_2);
+            snakehead::shadow::root<4>(snk_roots_, floordiv_2);
             SNK_REQUIRE(snakehead::floordiv(xs[0], xs[0], floordiv_2), 27);
-            snakehead::shadow::root<5>(snk_roots_, floordiv_2);
-            snakehead::shadow::root<3>(snk_roots_, count = count + floordiv_2);
-            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::root<4>(snk_roots_, floordiv_2);
+            snakehead::shadow::root<2>(snk_roots_, count = count + floordiv_2);
+            snakehead::shadow::unroot<4>(snk_roots_);
         }
     }
     // L28: return total / count
     double param_truediv_1{};
     SNK_REQUIRE(snakehead::param_truediv(total, count, param_truediv_1), 28);
-    snakehead::shadow::root<3>(snk_roots_, count);
+    snakehead::shadow::root<2>(snk_roots_, count);
     snakehead::shadow::root<0>(snk_roots_, total);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return param_truediv_1;

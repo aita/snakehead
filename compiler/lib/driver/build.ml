@@ -55,7 +55,9 @@ let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
    it: a host header that includes the runtime's C++ headers (snakehead/snakehead.hpp and the
    like, for host classes deriving snakehead::Object) would declare them again in the global
    module, which clang refuses ("different definitions in different modules"). Such a program
-   is built in the header form, with a note (build); `snakehead cpp --modules` reports it. A
+   is built in the header form, with a note (build); `snakehead cpp --modules` reports it. (Where the
+   compiler merges the two, [header_hosts], a program whose host has main() is too: main's unit is no
+   module's, so the header has no global module fragment there, and clang 19 does not merge.) A
    header that includes only snakehead/host.h (the C interface) builds in both forms. *)
 exception Runtime_header_host of string
 
@@ -150,7 +152,7 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
 let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
   check_cycle_reads ();
-  if not modules then check_no_module_hosts project p else if not header_hosts then check_header_hosts_in_modules p;
+  if not modules then check_no_module_hosts project p else if not header_hosts || project.runner <> None || project.main <> None then check_header_hosts_in_modules p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
   if not modules && List.mem (p.name ^ "_main") names then
     failwith (Printf.sprintf "the module %s_main would share its file with the entry point of the program %s in a build \
@@ -164,10 +166,12 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       (uname, ms)) (cycles_of p) in
   let owner name = List.find_map (fun (u, ms) -> if List.exists (fun (m : Hir.module_) -> m.mod_name = name) ms then Some u else None) cycles in
   let members_of u = List.map (fun (m : Hir.module_) -> m.mod_name) (List.assoc u cycles) in
+  Lowering.Cnames.note_hidden_types ~host:(project.main <> None || project.entry <> None) p;
   let lowered = List.map (fun (m : Hir.module_) ->
       let root = m == p.root in
       if root && project.main = None then Semantic.Restrictions.entry_point ~has_entry:(project.entry <> None) m;
       let out = Syntax.Timing.phase ~m:m.mod_name "lower" (fun () ->
+          Semantic.Settled.during @@ fun () ->
           Lowering.Decls.lower_module ?entry:(if root then project.entry else None) ?runner:project.runner ~program_file:(if project.source_path then file else "")
             ~hand_written_main:((not root) || project.main <> None) m) in
       (* (a module importing itself: no import of its own) *)
@@ -513,8 +517,9 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
   (* a runtime object is rebuilt when the runtime changed (its newest file) or when it was built
      with other flags (<object>.key: the profile, link-time optimisation, the debug information,
      SNAKEHEAD_CLANG_FLAGS): a bitcode runtime is no use to a link without lld, and an object built
-     without SNAKEHEAD_DEBUG is not one the program's may be linked with *)
-  let key = Toolchain.flags_key t ^ " modules " ^ string_of_bool modules in
+     without SNAKEHEAD_DEBUG is not one the program's may be linked with. Another runtime's (a
+     build directory used from two checkouts) is not this one's either, however new *)
+  let key = Toolchain.flags_key t ^ " modules " ^ string_of_bool modules ^ " runtime " ^ norm_path runtime in
   let obj_of (src, _, _, prefix) =
     Filename.concat dir (prefix ^ Filename.remove_extension (Filename.basename src) ^ Toolchain.obj_ext t) in
   (* each unit's files: its object, its key, and a clang module interface's BMI *)
@@ -603,26 +608,28 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
           Printf.sprintf "newest %.6f" newest; "defines " ^ String.concat " " defines;
           "preamble " ^ Summary.digest preamble; "snakehead " ^ digest_file Sys.executable_name ]) in
     let kf = pch ^ ".key" in
-    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = key in
     let cache = match cache_root () with
       | Some r -> Some (Filename.concat (Filename.concat r "pch") (String.sub key 0 24))
       | None -> None in
     (* the header the PCH is compiled from stays where the PCH is cached: a PCH records the path of its
        source and clang refuses it once that file is gone, which a build directory (or a temporary one)
-       does not survive *)
+       does not survive (nor one that was written again since: its key holds the file's time) *)
     let src = match cache with
       | Some c -> Toolchain.mkdir_p c; Filename.concat c "snakehead-pch.hpp"
       | None -> Filename.concat dir "snakehead-pch.hpp" in
     write_if_changed src preamble;
+    let made = (Unix.stat src).Unix.st_mtime in
+    let stamp = Printf.sprintf "%s\nheader %.6f" key made in
+    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp in
     let publish () =
       match cache with Some c -> copy_file_atomic pch (Filename.concat c "snakehead-pch.pch") | None -> () in
     if not (usable ()) then begin
       (match cache with
        | Some c ->
          let cf = Filename.concat c "snakehead-pch.pch" in
-         if Sys.file_exists cf then begin
+         if Sys.file_exists cf && (Unix.stat cf).Unix.st_mtime >= made then begin
            copy_file_atomic cf pch;
-           if Sys.file_exists pch then Toolchain.write_file_atomic kf key
+           if Sys.file_exists pch then Toolchain.write_file_atomic kf stamp
          end
        | None -> ());
       if not (usable ()) && Sys.file_exists kf then Sys.remove kf
@@ -635,7 +642,7 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
       (match steps with
        | step :: _ ->
          (Some pch, [ Jobs.job ~label:"compile (runtime) snakehead-pch.hpp" ~provides:[ pch_name ]
-                        ~on_success:(fun () -> Toolchain.write_file_atomic kf key; publish ()) step ])
+                        ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp; publish ()) step ])
        | [] -> (None, []))
   | Toolchain.Gcc _ | Toolchain.Msvc _ | Toolchain.Emscripten _ -> (None, [])
 
@@ -717,6 +724,16 @@ let up_to_date obj key =
 let unmark obj = let kf = obj ^ ".key" in if Sys.file_exists kf then Sys.remove kf
 
 let mark_built obj key = Toolchain.write_file_atomic (obj ^ ".key") key
+
+(* A module interface's BMI is found by the module's name, and an object by the program's or the
+   module's: two programs of one directory, each with a module of the same name, write one BMI and
+   may have an object each. So <module>.bmi.key says whose BMI is there: the object and its key.
+   It is removed before the BMI is written, and written once the object is there. *)
+let bmi_key_file ~dir src = Filename.concat dir (Filename.remove_extension (Filename.basename src) ^ ".bmi.key")
+let bmi_stamp obj key = Filename.basename obj ^ "\n" ^ key
+let bmi_is_of ~dir src obj key =
+  let kf = bmi_key_file ~dir src in
+  Sys.file_exists kf && Syntax.Parse.read_file kf = bmi_stamp obj key
 
 (* The headers a unit read (the compiler's dependency file, beside the object), kept as
    "DIGEST PATH" lines in <object>.deps: an object is also rebuilt when one of them changed
@@ -863,16 +880,18 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   (* --timings: the previous report goes first, so a build that fails leaves none *)
   if !Syntax.Timing.enabled then (try Sys.remove (Filename.concat dir (prog_name ^ ".timings.json")) with Sys_error _ -> ());
   let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
-  (* the profile and the linker: a key of every object (their flags, and whether an object is
-     LLVM bitcode for ThinLTO), and of the link *)
-  let opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "bigint " ^ string_of_bool !Syntax.Int_mode.bigint;
+  (* what every object is keyed by: the compiler, the profile and the linker (their flags, and
+     whether an object is LLVM bitcode for ThinLTO), the form and the project's options *)
+  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "bigint " ^ string_of_bool !Syntax.Int_mode.bigint; "racy " ^ string_of_bool !Syntax.Threads.racy;
                "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
                ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t);
                "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());
                "modules " ^ string_of_bool modules;
                "include_dirs " ^ String.concat " " project.include_dirs;
-               "defines " ^ String.concat " " project.defines;
-               "libraries " ^ String.concat " " project.libraries;
+               "defines " ^ String.concat " " project.defines ] in
+  (* the whole build's: these, and what only the link and the generated C++ depend on *)
+  let opts = object_opts @
+             [ "libraries " ^ String.concat " " project.libraries;
                "link " ^ Toolchain.link_flags_key t ~libraries:project.libraries ~undefined:[];
                "snakeheadpath " ^ Option.value (Sys.getenv_opt "SNAKEHEADPATH") ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
@@ -891,6 +910,14 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
        a member defined in its class and writes no inline-frame record for it, so an error in it
        was reported at the line of its call (COMPILER.md "Build profiles") *)
     let g = generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
+    if !Syntax.Threads.on then begin
+      (match t.kind with
+       | Toolchain.Emscripten _ ->
+         failwith "import of threading: a WebAssembly build has no threads (its main thread cannot wait: SPEC.md 5.3)"
+       | _ -> ());
+      if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then
+        failwith "import of threading: the mini collector (--gc mini) has one heap and no threads"
+    end;
     let module_files, main_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
     (* the keys and what is up to date: --timings's "plan" *)
     let plan_start = Syntax.Timing.now () in
@@ -917,18 +944,23 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     let jobs_rev = ref [] in
     let compile ~key ?(interface = false) ?(generated = true) ?bmi_name ?pch ~waits src obj =
       all_objs := obj :: !all_objs;
-      if not (up_to_date obj key && deps_current obj && bmi_present t ~dir ~interface ~modules src) then begin
+      let has_bmi = interface && modules in
+      if not (up_to_date obj key && deps_current obj && bmi_present t ~dir ~interface ~modules src
+              && (not has_bmi || bmi_is_of ~dir src obj key)) then begin
         unmark obj;
+        if has_bmi then (let kf = bmi_key_file ~dir src in if Sys.file_exists kf then Sys.remove kf);
         compiled := true;
         let steps = Toolchain.compile_steps t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?pch ~interface ~modules ~generated src obj in
         let waits = if modules then waits else (if Option.is_some pch then [ pch_name ] else []) in
         jobs_rev := List.rev_append (unit_jobs ~label:("compile " ^ Filename.basename src) ?bmi_name:(if modules then bmi_name else None)
-                                       ~waits ~on_success:(fun () -> write_deps t obj; mark_built obj key) steps) !jobs_rev
+                                       ~waits ~on_success:(fun () ->
+                                           write_deps t obj; mark_built obj key;
+                                           if has_bmi then Toolchain.write_file_atomic (bmi_key_file ~dir src) (bmi_stamp obj key)) steps) !jobs_rev
       end;
       obj in
     (* what every object depends on: the toolchain and its profile, the build's form, the runtime and the host's
        C++ (its sources, the headers beside them and the hand-written main) *)
-    let env_key = String.concat "\n" (List.filteri (fun i _ -> i < 7) opts @ List.map2 (fun r s -> r ^ " " ^ s) runtime_objs runtime_stamps) in
+    let env_key = String.concat "\n" (object_opts @ List.map2 (fun r s -> r ^ " " ^ s) runtime_objs runtime_stamps) in
     let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
     (* two units must not write one object: the linker would drop one (the header form rejects
        the file-name collision of a <program>_main module; the module form names the files apart

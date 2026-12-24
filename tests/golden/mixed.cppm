@@ -11,6 +11,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module mixed;
@@ -51,7 +52,7 @@ struct Node : snakehead::Object {
     snakehead::member<Node> next{};
 
     // L21: def __init__(self, value: int) -> None:
-    void init_(snakehead::Int value);
+    SNK_SMALL void init_(snakehead::Int value);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -81,10 +82,10 @@ struct evens final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 };
 
 // L26: def tick(label: str, n: int) -> int:
-snakehead::Int tick(snakehead::str label, snakehead::Int n);
+SNK_SMALL snakehead::Int tick(snakehead::str label, snakehead::Int n);
 
 // L31: def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
-Item* make(snakehead::Int n, double weight = 2.5, snakehead::Int tag = 7);
+SNK_SMALL Item* make(snakehead::Int n, double weight = 2.5, snakehead::Int tag = 7);
 
 // L35: def chain(n: int) -> Node:
 Node* chain(snakehead::Int n);
@@ -97,5 +98,14 @@ std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int>
 
 // L72: def main() -> None:
 void main();
+
+// mixed.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (mixed.py's top): it runs once, at the first import of the module (again after one that raised).
+void snk_h_init();
+
+// L72: def main() -> None:
+void snk_h_start();
 
 }  // namespace snk::mixed

@@ -1,0 +1,18 @@
+Node.__init__: noraise; noalloc
+Bag.__init__: noraise; may allocate: line 19 allocates a list
+Counter.__init__: noraise; noalloc
+Counter.bump: noraise; may allocate: line 28 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Loud.bump: noraise; may allocate: line 36 allocates a list
+Loud.name: noraise; may allocate: line 40 allocates a str
+TooMany.__init__: noraise; may allocate: line 45 allocates the exception's args
+total: may raise TypeError; may allocate: line 54 calls total, which makes an int that has no range (`node.tag` is a field of plain int), which may be a big int, which allocates (line 54)
+length: may raise TypeError; may allocate: line 61 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+describe: may raise TypeError; may allocate: line 66 allocates a str
+check: may raise TypeError, TooMany; noalloc
+through_base: may raise TypeError; may allocate: line 77 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+chain: noraise; may allocate: line 84 allocates a Node object (it escapes: passed to Node(), which keeps it at line 86)
+in_a_branch: noraise; may allocate: line 91 allocates a list
+grids: may raise IndexError, TypeError; may allocate: line 104 allocates a list
+big_locals: may raise ZeroDivisionError; may allocate: line 116 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+replaced: noraise; may allocate: line 128 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+main: may raise TypeError, IndexError, ZeroDivisionError; may allocate: line 138 allocates a Counter object (it escapes: stored in a literal at line 138)

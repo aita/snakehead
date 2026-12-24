@@ -8,6 +8,7 @@
 // parameters and results of type Any, each narrowed with isinstance before it is used.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module any_values;
@@ -23,7 +24,7 @@ struct Shape : snakehead::Object {
     snakehead::str name{};
 
     // L7: def __init__(self, name: str) -> None:
-    void init_(snakehead::str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L10: def area(self) -> float:
     virtual double area();
@@ -38,10 +39,10 @@ struct Square : Shape {
     double side{};
 
     // L15: def __init__(self, side: float) -> None:
-    void init_(double side);
+    SNK_SMALL void init_(double side);
 
     // L19: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -53,7 +54,7 @@ struct Slot : snakehead::Object {
     snakehead::Any value{};
 
     // L24: def __init__(self, value: Any) -> None:
-    void init_(snakehead::Any value);
+    SNK_SMALL void init_(snakehead::Any value);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -62,13 +63,13 @@ struct Slot : snakehead::Object {
 snakehead::str describe(snakehead::Any v);
 
 // L48: def first(xs: list[Any]) -> Any:
-snakehead::Any first(snakehead::list<snakehead::Any> xs);
+SNK_SMALL snakehead::Any first(snakehead::list<snakehead::Any> xs);
 
 // L52: def total(xs: list[Any]) -> int:
 snakehead::Int total(snakehead::list<snakehead::Any> xs);
 
 // L60: def bump(v: Any) -> Any:
-snakehead::Any bump(snakehead::Any v);
+SNK_SMALL snakehead::Any bump(snakehead::Any v);
 
 // L66: def main() -> None:
 void main();

@@ -67,9 +67,10 @@ let build_arguments l (ps : param list) =
   let vararg = ref None and kwonly = ref [] and kw_defaults = ref [] and kwarg = ref None in
   let seen_star = ref false in
   List.iter
-    (function
+    (fun p ->
+      if !kwarg <> None then raise (Diag.Error (l, "arguments cannot follow var-keyword argument"));
+      match p with
       | P_plain (a, d) ->
-        if !kwarg <> None then bad ();
         if !seen_star then (kwonly := a :: !kwonly; kw_defaults := d :: !kw_defaults)
         else begin
           args := a :: !args;
@@ -83,7 +84,7 @@ let build_arguments l (ps : param list) =
         args := []
       | P_star -> if !seen_star then bad () else seen_star := true
       | P_vararg a -> if !seen_star then bad () else (seen_star := true; vararg := Some a)
-      | P_kwarg a -> if !kwarg <> None then bad () else kwarg := Some a)
+      | P_kwarg a -> kwarg := Some a)
     ps;
   (* a bare `*` needs a keyword-only parameter after it *)
   if !seen_star && !vararg = None && !kwonly = [] then
@@ -197,6 +198,9 @@ let pat p s e = { p; ploc = loc s e }
 %token LSHIFT RSHIFT LESS GREATER LESSEQ GREATEREQ EQEQ NOTEQ
 %token <Ast.binop> AUGASSIGN
 
+/* `(x := e)` binds x; before any other expression, := is an error of its own (atom) */
+%nonassoc NAME_ALONE
+%nonassoc COLONEQUAL
 %left VBAR
 %left CIRCUMFLEX
 %left AMPER
@@ -556,6 +560,9 @@ yield_expr:
 
 namedexpr_test:
   | e = test { e }
+  | e = namedexpr { e }
+
+namedexpr:
   | n = NAME COLONEQUAL v = test
     { mk (NamedExpr (mk (Name n) (loc $startpos(n) $endpos(n)), v)) (loc $startpos $endpos) }
 
@@ -621,7 +628,7 @@ primary:
   | e = atom { e }
   | f = primary LPAR a = loption(arglist) RPAR
     { let (pos, kws) = split_args (loc $startpos $endpos) a in mk (Call (f, pos, kws)) (loc $startpos $endpos) }
-  | f = primary lp = LPAR g = test c = comp_for rp = RPAR
+  | f = primary lp = LPAR g = namedexpr_test c = comp_for rp = RPAR
     { ignore lp; ignore rp;
       mk (Call (f, [ mk (GeneratorExp (g, c)) (loc $startpos(lp) $endpos(rp)) ], [])) (loc $startpos $endpos) }
   | v = primary LSQB s = subscriptlist RSQB { mk (Subscript (v, s)) (loc $startpos $endpos) }
@@ -637,8 +644,7 @@ argument:
   | n = NAME EQUAL v = test { A_kw { arg = Some n; value = v; kloc = loc $startpos $endpos } }
   | STAR e = test { A_pos (mk (Starred e) (loc $startpos $endpos)) }
   | DSTAR e = test { A_kw { arg = None; value = e; kloc = loc $startpos $endpos } }
-  | n = NAME COLONEQUAL v = test
-    { A_pos (mk (NamedExpr (mk (Name n) (loc $startpos(n) $endpos(n)), v)) (loc $startpos $endpos)) }
+  | e = namedexpr { A_pos e }
 
 subscriptlist:
   | s = subscript { match s.desc with Starred _ -> tuple [ s ] $startpos $endpos | _ -> s }  /* a[*b] is a[(*b,)] */
@@ -651,7 +657,7 @@ subscript_rest:
   | s = subscript COMMA rest = subscript_rest { s :: rest }
 
 subscript:
-  | e = test { e }
+  | e = namedexpr_test { e }
   | e = star_expr { e }
   | lo = test COLON r = slice_rest { let (hi, step) = r in mk (Slice (Some lo, hi, step)) (loc $startpos $endpos) }
   | COLON r = slice_rest { let (hi, step) = r in mk (Slice (None, hi, step)) (loc $startpos $endpos) }
@@ -665,7 +671,7 @@ slice_rest:
   | hi = test COLON step = test { (Some hi, Some step) }
 
 atom:
-  | n = NAME { mk (Name n) (loc $startpos $endpos) }
+  | n = NAME %prec NAME_ALONE { mk (Name n) (loc $startpos $endpos) }
   | c = NUMBER { mk (Constant c) (loc $startpos $endpos) }
   | ss = nonempty_list(string) { join_strings ss (loc $startpos $endpos) }
   | ELLIPSIS { mk (Constant Ellipsis) (loc $startpos $endpos) }
@@ -675,8 +681,10 @@ atom:
   | LPAR RPAR { tuple [] $startpos $endpos }
   | LPAR e = yield_expr RPAR { e }
   | LPAR e = namedexpr_test RPAR { e }
-  | LPAR e = elem COMMA RPAR { tuple [ e ] $startpos $endpos }
-  | LPAR e = elem COMMA rest = elems RPAR { tuple (e :: rest) $startpos $endpos }
+  | LPAR t = test COLONEQUAL
+    { raise (Diag.Error (t.loc, "cannot use assignment expressions with " ^ expr_name t)) }
+  | LPAR e = list_elem COMMA RPAR { tuple [ e ] $startpos $endpos }
+  | LPAR e = list_elem COMMA rest = list_elems RPAR { tuple (e :: rest) $startpos $endpos }
   | LPAR g = namedexpr_test c = comp_for RPAR { mk (GeneratorExp (g, c)) (loc $startpos $endpos) }
   | LSQB RSQB { mk (List []) (loc $startpos $endpos) }
   | LSQB es = list_elems RSQB { mk (List es) (loc $startpos $endpos) }

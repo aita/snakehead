@@ -1,5 +1,5 @@
-numbers: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 6 may make an int outside the small range ([2**62, 2**62]), a big int, which allocates
+numbers: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 6 allocates a list
 texts: may raise MemoryError, OverflowError, UnicodeEncodeError; may allocate: line 22 allocates a list
 groups: may raise ValueError; may allocate: line 30 allocates a list
-$init: may raise OverflowError, ZeroDivisionError, ValueError, MemoryError, UnicodeEncodeError; may allocate: line 35 calls numbers, which may make an int outside the small range ([2**62, 2**62]), a big int, which allocates (line 6)
-$start: may raise OverflowError, ZeroDivisionError, ValueError, MemoryError, UnicodeEncodeError; may allocate: line 35 calls $init, which calls numbers, which may make an int outside the small range ([2**62, 2**62]), a big int, which allocates (line 6)
+$init: may raise OverflowError, ZeroDivisionError, ValueError, MemoryError, UnicodeEncodeError; may allocate: line 35 calls numbers, which allocates a list (line 6)
+$start: may raise OverflowError, ZeroDivisionError, ValueError, MemoryError, UnicodeEncodeError; may allocate: line 35 calls $init, which calls numbers, which allocates a list (line 6)

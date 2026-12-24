@@ -1,0 +1,9 @@
+N.__init__: noraise; noalloc
+lazy: may raise AttributeError; may allocate: line 19 allocates a N object (it escapes: stored in a module variable at line 19)
+lazy_g: may raise AttributeError; may allocate: line 26 allocates a N object (it escapes: stored in a module variable at line 26)
+M.__init__: noraise; noalloc
+loc: noraise; noalloc
+H.__init__: noraise; noalloc
+H.f: may raise AttributeError; may allocate: line 58 allocates a M object (it escapes: stored in a field at line 58)
+$init: may raise AttributeError; may allocate: line 30 calls lazy, which allocates a N object (it escapes: stored in a module variable at line 19) (line 19)
+$start: may raise AttributeError; may allocate: line 11 calls $init, which calls lazy, which allocates a N object (it escapes: stored in a module variable at line 19) (line 19)

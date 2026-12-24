@@ -1,5 +1,5 @@
-accumulate: noraise; may allocate: line 15 may make an int outside the small range ([12157665459056928801, 12157665459056928801]), a big int, which allocates
-accumulate_aug: noraise; may allocate: line 23 may make an int outside the small range ([12157665459056928801, 12157665459056928801]), a big int, which allocates
+accumulate: noraise; may allocate: line 18 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+accumulate_aug: noraise; may allocate: line 26 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 doubled: noraise; may allocate: line 34 makes an int that has no range (`s` has no range), which may be a big int, which allocates
 finally_after_return: noraise; may allocate: line 40 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
 Manager.__enter__: noraise; noalloc
@@ -22,15 +22,15 @@ moved_then_break: noraise; may allocate: line 190 makes an int that has no range
 declared_in_loop: noraise; may allocate: line 198 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
 divided: may raise ZeroDivisionError; may allocate: line 205 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
 divided_by_zero: noraise; may allocate: line 213 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
-large: noraise; may allocate: line 220 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+large: noraise; may allocate: line 222 makes an int that has no range (`x` has no range), which may be a big int, which allocates
 gen: noraise; may allocate: line 228 is a generator, whose call allocates its frame
 fib_pairs: noraise; may allocate: line 240 makes an int that has no range (`a` has no range), which may be a big int, which allocates
 rotations: noraise; may allocate: line 246 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
 raising: noraise; may allocate: line 259 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
 held_elsewhere: noraise; may allocate: line 273 allocates a list
-packed: may raise ZeroDivisionError; may allocate: line 288 may make an int outside the small range ([0, 117397592171526113260752102854268453075]), a big int, which allocates
+packed: noraise; may allocate: line 288 may make an int outside the small range ([0, 117397592171526113260752102854268453075]), a big int, which allocates
 masked_or: noraise; may allocate: line 297 makes an int that has no range (`x` has no range), which may be a big int, which allocates
-main: may raise KeyError, ZeroDivisionError; may allocate: line 303 calls accumulate, which may make an int outside the small range ([12157665459056928801, 12157665459056928801]), a big int, which allocates (line 15)
-$init: may raise KeyError, ZeroDivisionError; may allocate: line 10 may make an int outside the small range ([2**80, 2**80]), a big int, which allocates
-$start: may raise KeyError, ZeroDivisionError; may allocate: line 10 calls $init, which may make an int outside the small range ([2**80, 2**80]), a big int, which allocates (line 10)
+main: may raise KeyError, ZeroDivisionError; may allocate: line 303 calls accumulate, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 18)
+$init: may raise KeyError, ZeroDivisionError; may allocate: line 335 calls main, which calls accumulate, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 18)
+$start: may raise KeyError, ZeroDivisionError; may allocate: line 10 calls $init, which calls main, which calls accumulate, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 18)
 f (line 102): noraise; may allocate: line 103 makes an int that has no range (`x` is a local of the enclosing function), which may be a big int, which allocates

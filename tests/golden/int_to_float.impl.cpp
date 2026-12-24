@@ -42,7 +42,7 @@ const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "_
                                              snakehead::object_offset_of<Body>};
 
 // L12: def __init__(self, x: float, y: float = 0) -> None:
-void Mover::init_(double x, double y)
+SNK_SMALL void Mover::init_(double x, double y)
 {
     static constexpr snakehead::Function fn_{"__init__", "int_to_float.py", 12};
     SNK_FRAME(void);
@@ -53,7 +53,7 @@ void Mover::init_(double x, double y)
 }
 
 // L17: def step(self, dt: float) -> None:
-void Mover::step(double dt)
+SNK_SMALL void Mover::step(double dt)
 {
     static constexpr snakehead::Function fn_{"step", "int_to_float.py", 17};
     SNK_FRAME(void);
@@ -77,7 +77,7 @@ const snakehead::Descriptor Mover::descriptor{"Mover", nullptr, &Mover::gc_type,
                                               snakehead::object_offset_of<Mover>};
 
 // L22: def scale(v: float, k: float = 2) -> float:
-double scale(double v, double k)
+SNK_SMALL double scale(double v, double k)
 {
     static constexpr snakehead::Function fn_{"scale", "int_to_float.py", 22};
     SNK_FRAME(double);
@@ -86,7 +86,7 @@ double scale(double v, double k)
 }
 
 // L26: def half(n: int) -> float:
-double half(snakehead::Int n)
+SNK_SMALL double half(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"half", "int_to_float.py", 26};
     SNK_FRAME(double);
@@ -94,11 +94,14 @@ double half(snakehead::Int n)
     if (n == 0) {
         return 0.0;
     }
-    return snakehead::truediv(n, 2);
+    // L29: return n / 2
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 29);
+    return truediv_1;
 }
 
 // L32: def maybe(n: int) -> float | None:
-std::variant<double, std::monostate> maybe(snakehead::Int n)
+SNK_SMALL std::variant<double, std::monostate> maybe(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"maybe", "int_to_float.py", 32};
     SNK_FRAME(std::variant<double, std::monostate>);
@@ -126,7 +129,6 @@ void main()
     // L41: print(x, scale(3) * 1.0, scale(1.5, 4), half(0) + 0.0, half(5))
     double scale_1 = ::snk::int_to_float::scale(3.0, 2.0);
     SNK_CHECK(41);
-    snakehead::shadow::safe_point();
     double scale_2 = ::snk::int_to_float::scale(1.5, 4.0);
     SNK_CHECK(41);
     double half_1 = ::snk::int_to_float::half(0);
@@ -149,9 +151,7 @@ void main()
     snakehead::list<double> xs{1.0, 2.5, 3.0};
     snakehead::shadow::root<2>(snk_roots_, xs);
     xs.append(4.0);
-    snakehead::shadow::safe_point();
     xs.set(0, 7.0);
-    snakehead::shadow::safe_point();
     // L49: print(sum(xs, 0.0), [v * 1.0 for v in xs])
     double snk_u = snakehead::list_fsum(xs, 0.0);
     snakehead::shadow::root<2>(snk_roots_, xs);
@@ -171,7 +171,6 @@ void main()
     snakehead::dict<snakehead::str, double> d = snakehead::dict<snakehead::str, double>{{"a", 1.0}};
     snakehead::shadow::root<4>(snk_roots_, d);
     d.set("b", 2.0);
-    snakehead::shadow::safe_point();
     snakehead::print(d["a"] + d["b"] + 0.0);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -203,7 +202,6 @@ void main()
     snakehead::shadow::safe_point();
     std::int64_t n = 7;
     double y = static_cast<double>(n);
-    snakehead::shadow::safe_point();
     snakehead::print(y * 1.0);
     snakehead::shadow::safe_point();
 }

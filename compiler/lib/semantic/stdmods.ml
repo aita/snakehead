@@ -53,7 +53,9 @@ let in_std_module () = is_std_module !Hir.cur_mod
    the arguments in parameter order (Builtin Runtime), and the function as a value is a function
    whose body is that call. `fails` (default True): whether it may fail; `pure` (default
    False): its result depends on its arguments alone, so calls need no order among themselves
-   (Hir.level Pure; otherwise Ordered: it reads or writes the runtime's state, as a clock does).
+   (Hir.level Pure; otherwise Ordered: it reads or writes the runtime's state, as a clock does);
+   `keeps` (default False): the runtime keeps its arguments after the call (a thread's), so that
+   none of them lives in its function's frame.
    Only a standard module may declare one; user code meets C++ through host APIs (stubs). *)
 
 (* The functions declared so, by Hir.func_key: their facts. *)
@@ -73,12 +75,22 @@ let cpp_info (d : A.expr) : Hir.builtin_info =
       | None -> default
       | Some { value = { desc = A.Constant (A.Bool b); _ }; _ } -> b
       | Some kw -> Syntax.Diag.error kw.kloc "@cpp's %s takes True or False" k in
+    (* what it allocates, as Builtin_facts.fact's ~allocates: allocates="allocates a str", or None. Always said: one
+       that takes and gives numbers only may make big ints inside (random.seed). An int it gives is not to be said
+       (Effects.makes_int). *)
+    let allocates =
+      match List.find_opt (fun (kw : A.keyword) -> kw.arg = Some "allocates") kws with
+      | None ->
+        Syntax.Diag.error d.loc "@cpp of a standard module's function says what it allocates (allocates=\"allocates a str\", or None: nothing but the int it gives)"
+      | Some { value = { desc = A.Constant (A.Str what); _ }; _ } -> Some what
+      | Some { value = { desc = A.Constant A.None_; _ }; _ } -> None
+      | Some kw -> Syntax.Diag.error kw.kloc "@cpp's allocates takes a str or None" in
     List.iter (fun (kw : A.keyword) ->
         match kw.arg with
-        | Some ("raises" | "pure") -> ()
-        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes raises= and pure= only") kws;
-    { Hir.bcall = Hir.CFunc name; bfails = flag "raises" true; balloc = None;
-      level = (if flag "pure" false then Hir.Pure else Hir.Ordered); writes_receiver = false; args_escape = Hir.ArgsPrinted }
+        | Some ("raises" | "pure" | "keeps" | "allocates") -> ()
+        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes raises=, pure=, keeps= and allocates= only") kws;
+    { Hir.bcall = Hir.CFunc name; bfails = flag "raises" true; balloc = allocates;
+      level = (if flag "pure" false then Hir.Pure else Hir.Ordered); writes_receiver = false; args_escape = (if flag "keeps" false then Hir.ArgsPassed else Hir.ArgsPrinted) }
   | _ -> Syntax.Diag.error d.loc "@cpp takes the C++ name, a str"
 
 (* A function's decorators in a standard module: its @cpp, if any, apart from the others. *)
@@ -105,6 +117,7 @@ let is_abstractmethod (g : Context.global option) =
    those whose nearest definition, from [c] up, is abstract. *)
 let unimplemented (c : Hir.cls) =
   let rec walk seen acc (k : Hir.cls) =
+    let k = Hir.generic_of k in
     let own = List.map (fun (m : Hir.meth) -> m.mname) k.methods in
     let acc = acc @ List.filter (fun n -> not (List.mem n seen) && Hashtbl.mem abstract (abstract_key k n)) own in
     let seen = seen @ own in
@@ -113,14 +126,20 @@ let unimplemented (c : Hir.cls) =
 
 (* Instantiating class [c] at [loc]: CPython's TypeError when it is abstract, at compile time.
    As mypy, whether or not it derives from ABC (CPython checks only under ABCMeta). *)
-let check_instantiable loc (c : Hir.cls) =
+let missing_abstract (c : Hir.cls) =
   let c = match c.origin with Some g -> g | None -> c in
   match unimplemented c with
-    | [] -> ()
-    | [ m ] -> Syntax.Diag.error loc "Can't instantiate abstract class %s without an implementation for abstract method '%s'" c.cname m
+    | [] -> None
+    | [ m ] -> Some (Printf.sprintf "Can't instantiate abstract class %s without an implementation for abstract method '%s'" c.cname m)
     | ms ->
-      Syntax.Diag.error loc "Can't instantiate abstract class %s without an implementation for abstract methods %s" c.cname
-        (String.concat ", " (List.map (fun m -> "'" ^ m ^ "'") ms))
+      Some (Printf.sprintf "Can't instantiate abstract class %s without an implementation for abstract methods %s" c.cname
+              (String.concat ", " (List.map (fun m -> "'" ^ m ^ "'") ms)))
+
+let check_instantiable loc (c : Hir.cls) = Option.iter (fun msg -> Syntax.Diag.error loc "%s" msg) (missing_abstract c)
+
+(* Whether CPython checks it too: [c] derives from abc.ABC. *)
+let rec checks_abstract (c : Hir.cls) =
+  (c.cname = "ABC" && is_std_module c.cmod) || (match c.base with Some b -> checks_abstract b | None -> false)
 
 (* An abstract method's body that only says it is abstract: docstring, `...`, pass or raise
    NotImplementedError[(message)]. Gives the message the error reports when it runs. *)
@@ -139,7 +158,7 @@ let trivial_abstract_body (body : A.stmt list) =
 (* -- modules Snakehead does not support -------------------------------------------------- *)
 
 (* The CPython modules Snakehead does not support, with what to use instead (no OS, file
-   or network modules; no asyncio or threading): what Snakehead offers, or a host API (a stub
+   or network modules; no asyncio): what Snakehead offers, or a host API (a stub
    named in snakehead.build), naming no host. *)
 let files = "files and storage come from a host API, a stub named in snakehead.build"
 let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Future`, or use async def and await of a host API's awaitables"
@@ -149,7 +168,7 @@ let unsupported = [
   ("subprocess", "a program does not start processes; " ^ files);
   ("socket", "the network comes from a host API, a stub named in snakehead.build");
   ("signal", "a compiled program does not handle signals");
-  ("asyncio", jobs); ("threading", jobs); ("multiprocessing", jobs); ("concurrent", jobs);
+  ("asyncio", jobs); ("multiprocessing", jobs); ("concurrent", jobs);
   ("ctypes", "use snakehead.ffi, a static subset of cffi's API mode: a build file with cdef and set_source, named in snakehead.build's cffi_modules(...), and `from _mod import lib` (ctypes itself waits for the register VM)");
 ]
 

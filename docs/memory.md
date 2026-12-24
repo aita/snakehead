@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 ## The collector
 
 A non-moving, incremental mark-and-sweep collector (SPEC.md 5; finalizers, SPEC.md 5.2 A3 and A4). It runs only when the
-host calls `snakehead::collect_step()` (or `snakehead::collect()`, a whole collection) at script depth
+host calls `snakehead::collect_step()` (or `snakehead::collect_within(ns)`, a step of a given time, or `snakehead::collect()`, a whole collection) at script depth
 0: an idle point, where no compiled frame is live, so the C++ stack is never scanned.
 
 A second implementation of the same API, the mini conservative collector, is selected with
@@ -52,7 +52,9 @@ every heap class
   with no lock; the numbers come from a counter of the process, one atomic add per block of 4096;
   a mark's end drops the entries of what it did not reach (before the sweep frees it), and
   `adopt_heap` takes a job heap's entries. An object in its function's frame, outside every heap,
-  gives its address: even, where a number is odd.
+  gives its address: even, where a number is odd. The mini collector's table is an array, with a
+  hash index from 17 entries on: on a small target, an object used as a dict key or in a set by its
+  identity costs 24 to 48 bytes there (`id()` of a few objects, no index).
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
   count them, and a fault's unwind puts the count back.
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`.
@@ -142,7 +144,7 @@ every heap class
   object, its UTF-8 bytes and a NUL after the header, then, where it was grown in place, room to
   spare, and in a long str that is not all ASCII the offsets of every 64th character, filled when
   first needed. Its text never changes while two places hold it. The empty str, those of one ASCII
-  character and a program's short literals are made once and lie outside the heap. The collector counts it
+  character and a program's literals are made once and lie outside the heap, as an int constant past the small ints does. The collector counts it
   all for pacing, and none of them needs a finalizer: only host classes may have one.
 - Finalizers (host classes only: their `gc_type`'s `finalize`). An object whose type has one
   is recorded when made; after a mark, at depth 0 and before the sweep, the unreached ones are
@@ -156,12 +158,19 @@ every heap class
 ### Threads and jobs (SPEC.md 5.3)
 
 SPEC.md 5.3 specifies two models side by side: threads on one shared heap,
-with no GIL-like lock and data races as in Go (T1, T2), and jobs on private heaps that behave
-like sub-interpreters (J1 to J3). **What is built is the second only.** Every heap is used by one
-thread at a time: the main thread's default heap, or a job's `Heap` (Jobs, concurrency.md). `threading`
-is rejected (`compiler/lib/semantic/stdmods.ml`) until Snakehead 0.3, and nothing below exists yet. What the shared heap will
-ask of the compiler and the runtime, for the design:
+with no GIL-like lock (T1, T2, T7), and jobs on private heaps that behave
+like sub-interpreters (J1 to J3; concurrency.md). Both are built. A program that imports
+`threading` is built with `SNAKEHEAD_THREADS`, its runtime included; in any other the generated
+code and the runtime have nothing of what follows. How the threads' side works:
 
+- **Where it is.** `runtime/src/threads.cpp` (the threads' records, the stop, the waits, the
+  parking lot, the steps of a cycle), `runtime/src/gc/world.inc` (the cycle and a region's end, no
+  thread started, stopped or waited for there), `runtime/include/snakehead/lock.hpp` (T7's locks),
+  `core.hpp` ("the fields of a shared object"), `stdlib/threading.py`, and in the compiler
+  `syntax/threads.ml` (the mode; `Thread(target=f, args=(...))` typed) and `Effects.find_stops`.
+- **May stop.** A loop's interrupt check is a stopping point, so the effects pass computes which
+  functions reach one, and gives those that hold references a frame, also where nothing allocates.
+  A function's entry check is not one: its arguments may be in no slot there.
 - **Synchronisation points for the analyses** (SPEC.md 5.3 T3, proposed; under `--threads=racy`
   only, T7's rule below holds otherwise). The compiler may
   assume a race-free program, so between two synchronisation points no other thread changes an
@@ -176,18 +185,21 @@ ask of the compiler and the runtime, for the design:
   thread, so a range proof about a list the function made and still owns alone survives a
   synchronisation point. This needs the escape result for lists, which v1 of 5.1 does not
   compute (user classes only): designed with the shared heap.
-- **The collector on the shared heap** collects at the global idle point (SPEC.md 5.3 T5,
-  decided for Snakehead 0.3): nothing changes in generated code. The later stop at safe points,
-  with a shadow stack, would have every function that may allocate and holds a heap reference
-  across a call push it into a per-thread frame record. Decided (SPEC.md 5.3 T5): the collector stays
-  exact, with no conservative scan of a stack (which needs nothing from generated code but
-  cannot work on WebAssembly and keeps what a stale word seems to point to), and generated code
-  stays C++, with no LLVM IR for `gc.statepoint`'s stack maps. Its cost, measured in the
-  compiler, is below ("A shadow stack, measured"): a few per cent in the worst case.
-- **Per-thread allocation buffers and a release queue** (SPEC.md 5.3 T4, T6). Allocation from a
-  buffer the thread owns takes no lock; a handle released on another thread goes on a lock-free
-  queue with many producers, drained where the collector runs. Both are the collector's
-  (`runtime/include/snakehead/gc/gc.hpp` lists them as not built).
+- **The collector on the shared heap** (SPEC.md 5.3 T5; `gc/shared.hpp`, "the same cycle, marked
+  while the threads run"; docs/design/threads-gc.md): two short stops, and between them pieces of
+  the marking at the threads' safe points. A shared object's trace holds its lock byte. A field's
+  store shades the value it overwrites; an operation that replaces or removes a value shades it
+  (`detail::dropping`), one that moves an array's elements has a trace partway through it finished
+  first (`detail::shifting`), and any other change (`LockedWrite`) first shades all the object
+  refers to, once a cycle.
+- **The release queue** (SPEC.md 5.3 T6; `RootCell` in `gc/shared.hpp`). A `Handle<T>` in a
+  program with threads is a pointer to its root, a cell of its own: its destructor on the heap's
+  own thread unlinks and frees the cell; on any other it pushes the cell onto the queue of the
+  region it is linked in (one compare-and-swap, repeated while others push). The queue is emptied as
+  that region's mark starts, all of them at a shared cycle's first stop. A thread's end promotes what
+  its handles hold and moves their cells to the shared space's roots. A handle notes the thread that
+  made it, and `get()` compares: on another it is a RuntimeError until `share()` promoted what it holds.
+  `tests/runtime/threads_handles.cpp`.
 - **A mode where each operation is atomic** (SPEC.md 5.3 T7, decided: the default for a program
   that starts threads). A thread is a region of `shared.hpp` (T1), and a program with threads
   promotes transitively at a store into a shared holder, so an unpromoted object is one no other
@@ -198,9 +210,15 @@ ask of the compiler and the runtime, for the design:
   builtins.md; host code still has `dict::find()`'s pointer, 5.2 B15), and every store of a
   reference goes through the store entry (built, below), so no load needs the load check. A bounds proof holds only for an object that has not escaped, or that is unpromoted
   when the loop starts and not published by it; a narrowed field is loaded once into a local.
-  Generators stay on the thread that made them.
-- **The store entry** (built for T7; on in a build with `SNAKEHEAD_GC_STORE_ENTRY`, which nothing
-  uses until threads do). `snakehead::stored(holder, v)` (`core.hpp`) is the write barrier and,
+  Generators stay on the thread that made them: one that another thread took out of a shared object is
+  in its region's inbound set while anything refers to it, on whichever thread.
+- **What holds a collection up.** A thread that waits (a `Lock`, `join`, `result()`) under a frame of
+  the runtime that holds references in no root (a `sort` key, a host's callback) withdraws every stop for
+  as long as it waits: no shared cycle starts or ends meanwhile, and the shared heap grows by what the
+  other threads make. The same wait in the program's own code holds nothing up. So a key function or a
+  callback should not wait for long.
+- **The store entry** (built for T7; on in a program with threads, and in a build with
+  `SNAKEHEAD_GC_STORE_ENTRY`). `snakehead::stored(holder, v)` (`core.hpp`) is the write barrier and,
   when the holder is shared (`snakehead::gc::shared_at`, which takes any address inside the
   object: a field's, a container's member), publishes each object `v` refers to with
   `snakehead::gc::promote_graph`: that object and every unpromoted data object it reaches are
@@ -220,6 +238,91 @@ ask of the compiler and the runtime, for the design:
 - **Several collectors** (SPEC.md 5.3 C1, decided): the shared heap's, the job heaps' (today's
   collector) and the bare-metal one, behind a common API where that helps. Which API and
   how much code they share are open (C2, C3).
+
+#### The pauses of threads
+
+`bench/threads/pauses.py THREADS LIVE ROUNDS`: threads replace nodes of a shared table of `LIVE`
+nodes (48 bytes each, in 64 lists) and keep 2000 each to themselves. `large.py` is one list and one
+dict of `LIVE` entries that every thread changes, `region.py LIVE ROUNDS` one thread with all of it its
+own. Built with `SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_PAUSE_REPORT` (add `-DSNAKEHEAD_GC_FULL_STOP` for the
+full stop), `--release --no-debug` (with debug information freed memory is filled, which is a pause
+of its own), clang 18, a Linux virtual machine with 4 cores. The program then prints, by cause, how
+long the collector held a thread up: the median, the 99th and 99.9th percentiles and the longest, of
+the clock and of the thread's own CPU time (`runtime/src/pauses.hpp`).
+
+**What the machine adds.** `noise.cpp` runs threads that only read the clock, for 0.1 ms at a time. On this
+machine, three of them, 5 seconds: 99.9% are over within 0.12 to 0.15 ms, the longest takes 0.8 to 6.3 ms
+of the clock and 0.3 to 0.7 ms of CPU time. So a longest time of the clock says nothing about
+the collector here; the percentiles, and the longest of CPU time down to about 0.5 ms, do.
+
+A safe point, in milliseconds (one that did anything: a step of the thread's region, a piece of the shared
+heap's marking or sweep, a stop), and the stops, from the request to the threads let go; the
+range of three runs (two of `region.py`):
+
+| program, threads, live nodes | p99 | p99.9 | longest, clock | longest, CPU | a stop, longest | of it, all stopped |
+|---|---|---|---|---|---|---|
+| `pauses`, 3, 100 thousand | 0.16–0.17 | 0.25–0.34 | 0.7–2.2 | 0.25–1.9 | 0.12–0.18 | 0.02–0.07 |
+| `pauses`, 3, 1 million | 0.16 | 0.23–0.25 | 1.4–2.7 | 0.39–0.69 | 0.08–0.12 | 0.03 |
+| `pauses`, 3, 10 million | 0.15 | 0.24–0.25 | 1.5–2.9 | 0.63–0.90 | 0.07–0.10 | 0.01–0.02 |
+| `large`, 3, 1 million | 0.25 | 0.46 | 0.6 | 0.40 | 0.08 | 0.01 |
+| `region`, 1, 1 million | 0.14 | 0.16–0.18 | 1.1–1.9 | 0.17–0.18 | | |
+| `region`, 1, 2 million | 0.13–0.14 | 0.16 | 0.18–0.28 | 0.17–0.18 | | |
+| `region`, 1, 10 million | 0.14 | 0.16 | 0.5–1.4 | 0.41–0.47 | | |
+| `pauses`, 8 on the 4 cores, 1 million | 2.4 | 3.8 | 6.2 | 0.49 | 0.69 | 0.01 |
+
+The full stop takes 218 to 234 ms with 1 million nodes (it is what `--threads=racy` has). Not measured: 8
+threads on 8 cores.
+
+What makes them so:
+
+- **A step has a time, not a part of the work**: a safe point gives the collector 0.1 ms, shared by the
+  thread's region (`snakehead::gc::collect_paced`) and the shared heap, in slices of 64 objects or 256
+  references, one page, or half a megabyte given back to the system; a list or a dict is traced in
+  pieces too. A mark that falls behind is stepped more often, down to every 2 KiB allocated, not longer.
+  A program without threads has the same steps ("How long a step is", below).
+- **What a thread makes at once it pays for**: a step after a large allocation is longer by the
+  part of its region's room that it used ("The bound on the heap", below), and, once the threads promoted a
+  quarter of what a cycle has room for, one for each byte it promoted. Without it a cycle falls
+  behind such a thread and ends in a stop of tens of milliseconds, or hundreds.
+- **A stop ends the steps under way** at their next slice, and is waited for awake for 50 µs, about what
+  the system takes to put a thread to sleep and to wake it.
+
+What still takes longer, and why:
+
+- **One operation is one step.** No stop is taken inside an operation of the runtime, so all threads wait
+  for the one in it: up to 3 ms for a copy of a list of a million ints, 33 ms for a sort of it, 10 ms for
+  `"".join` of a million strs. To stop there an operation would have to be reviewed for what it holds.
+- **A structure stored where others reach it** is promoted whole before the store ends (T7): 40 to 85 ms
+  for a million nodes, for the thread that stores it and for a stop asked for meanwhile. The last
+  stop of a cycle took up to 3.5 ms in a program that does nothing else.
+- **A change of all of a large shared container** (`clear`, `sort`) while the shared heap is marked first
+  shades what it holds, under its lock.
+- **More threads than cores**: a stop waits for a thread that is not scheduled.
+- A recursion without a loop that allocates nothing stops nowhere until it returns.
+
+A loop that allocates nothing stops at its interrupt check: with one thread in a loop of ints or of floats, the
+longest of 184 stops took 0.14 and 0.16 ms. The check's cost is below what can be measured: nbody's
+inner loop without its safe points takes the same time.
+
+**What importing `threading` costs a program of one thread** (nine runs, the least; `--release
+--no-debug`; `containers` is a loop over a list, a dict and their operations; the outputs are the same;
+the same programs without the import are as fast as before, within 6%):
+
+| program | default (T7) | `--threads=racy` |
+|---|---|---|
+| nbody | +160% | +9% |
+| aobench | +30% | +21% |
+| containers | +42% | +8% |
+| words | +9% | −15% |
+| interp | +3% | −8% |
+| bintrees | +21% | +17% |
+
+(The figures move by several per cent from run to run.) Where nbody's goes, by hand-edited C++
+(`-O2`, no link-time optimisation, 0.37 s): the fields read and stored as plain words, 0.37 s, nothing gained;
+the two list reads `bodies[i]` without the test for a shared list, 0.21 s. The test itself is a
+load of a table and a comparison (`gc/shared.hpp`, `nothing_shared`). What costs is that behind it is a call,
+for which the C++ compiler keeps the loop's sums in memory instead of registers, and that nothing
+is moved out of the loop across it. docs/design/threads-gc.md, section 9, says what could be done.
 
 #### A shadow stack, measured
 
@@ -374,16 +477,53 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   arithmetic, so a leaf that makes one node has none: what calls it does. It goes after the
   tests that follow the call (an exception the call left pending is tested first), and none
   after a return or a raise. They are put in before the liveness,
-  which counts each as a call, so a reference live across one is in a slot. A safe point is two
-  loads and a compare: `snakehead::gc::step_wanted()`, the bytes allocated against the mark
-  `collect_step()` set (`State::step_at`: 64 KiB on while a mark, a sweep or the walk is under
-  way, otherwise the allocation that makes a mark due). When it answers true, `shadow::step()`
+  which counts each as a call, so a reference live across one is in a slot. A safe point tests
+  one thread-local flag, `snakehead::gc::step_wanted()`. The heap keeps how far the bytes allocated are from
+  the mark the last step set (`State::due_at`: 16 KiB on while a mark, a sweep or the walk is
+  under way, down to 2 KiB when that falls behind, otherwise the allocation that makes a mark due) as one number, negative
+  until then, so that the allocator's addition says by its sign that a step is due, and raises the flag: one
+  instruction more an allocation, two fewer a safe point, and the steps come at the same byte as with the compare a
+  safe point made before. (Not raised by the allocator's slow path, which a class with a long list of freed cells may
+  not take for megabytes.) When it answers true, `shadow::step()`
   (`core.cpp`) takes the step if every frame under way is rooted: the unrooted frames are those
   up to the program's main entry (`Context::rooted_depth`, which `enter_as` sets for
   `RecoveryRole::main` and puts back after it), or up to a job's entry (`run_job_here` sets it
   there: step 4), whose safe points then take steps of the job's heap. Under a host's entry, or
-  outside any entry, it does nothing. It closes no dropped generator and calls no low-memory callback, which run
+  outside any entry, it lowers the flag alone (`decline_step()`): the next
+  allocation raises it again, and so does the end of an unrooted frame, where the step may be taken. Where
+  no frame under way is rooted (a host's entry) no safe point can take it, and it is not due for 16 KiB more. It closes no dropped generator and calls no low-memory callback, which run
   script or host code: those wait for an idle point or the program's end.
+- **Where no collection can run there is no frame** (`Effects.func_steps`, `Shadow.reach_of`). A function
+  *steps* when a collection may run while it does: it allocates something other than an int, has a loop that
+  allocates anything, resumes a generator, runs a with statement, calls what is not known (a function value, a
+  virtual method of a host's) or calls a function that steps; a fixed point over the program, a
+  method with its overrides. One that does not has no frame and no safe point, and a call of it
+  is, for its caller, no place a collection can run: no safe point after it, and nothing kept across it. So int
+  arithmetic, which may in principle make a big int, no longer gives a method that draws a number a frame, nor each
+  of its callers a slot and a safe point. The lowering marks each call's target with what it knows
+  (`Cpp.mark_pure`, `mark_quiet`, `mark_steps`; the marks print as nothing). The runtime's functions that
+  reach no safe point are listed in `Shadow` by name, none guessed.
+  In a function on a cycle of calls a call that may make a big int does count, and such a function steps when it
+  allocates anything: a recursion is a loop.
+- **A loop's step has its safe point on the paths that allocate** (`Shadow.step_safe_points`). A step has none only where
+  everything in it is known to allocate nothing: a call of `len`, a float's function, a field read or stored
+  (`Shadow.no_room`, `allocates_any`). What is not on that list allocates, a display and a closure as well, and so
+  does a statement of which `Effects` says so (`Effects.stmt_makes`), a dict's store whose `__hash__` does; so
+  does a try with except clauses, whatever is in it, since `Effects` does not count what a raise makes, and a with.
+  Where only an `if`'s branch allocates, the safe point is at that branch's head. Where a statement is one int operator
+  (`b.n -= 1`), which allocates only when its result is a big int, it follows the statement, for a big one
+  (`safe_point_big(x)`). Otherwise it is at the step's head. So every allocation of a step has a safe point of that step
+  before it, or right after it, which is what bounds the bytes allocated between two (`tests/memory_test.py`:
+  garbage made in fifty-one ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`).
+  A function with such a try steps, for its callers too. What `Effects` says rests on what each built-in is registered
+  with: `Builtin_facts.fact` has no default for what it allocates, nor has a standard module's `@cpp`
+  (`allocates=`), and an int it gives may be a big one unless `Effects.int_held_or_small` lists it.
+  Two ints are made where there is no operator: one past 2**62 of a machine integer, where a store or a call takes it
+  (`Effects.boxed_local`), and those of a loop over a range past 2**62 (`Effects.range_makes`).
+  The claim is tested: in the code `SNAKEHEAD_SHADOW_STACK=check` makes, each statement said to allocate nothing is put
+  between two readings of the count of allocations (`Shadow.quiet_checks`, `shadow::said_quiet`), and the stress mode
+  ends the program where it moved with no exception pending. It covers what the corpus runs: not a generator's body, nor what
+  a `return` gives or a loop's own condition evaluates.
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such
   call its own statement, with its test after it, and binds what the expression evaluated
@@ -415,6 +555,10 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   `Big` is small, and eager freeing has its own rule), an object's storage, a value the pass bound, a
   local that another is a reference to, nor in a generator's machine, whose labels enter its
   blocks anywhere.
+- **A step of a stand-alone program is a time, not an amount** (`gc::collect_paced`): 0.1 ms
+  (`step_ns`, `core.cpp`), however much is live. "How long a step is", below, has the figures and
+  what is not cut. The next two points are of `collect_step()`, which a host may still call and
+  whose budget is an amount.
 - **A mark ends.** A step traces about one object per 16 bytes allocated since the last; a
   program that allocates at every statement (bintrees) makes new grey objects and barrier
   entries faster than that, and the first mark never ended (one collection in 540 MB). The
@@ -445,14 +589,21 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   compiled code calls from a loop that holds the generator in its frame, runs the body rooted;
   `next()`, the runtime's way in (`list(g)`, `sum(...)`, `yield from`), counts as an unrooted
   frame, as a frame of the runtime may hold what it made in no root.
+- **A key function runs rooted** (`sort(key=)`, `sorted(key=)`, `min` and `max(key=)`, `list.hpp`): the runtime's frame there
+  is one of slots, so a safe point in the key collects. Before, what 3000 calls of a key made (100 KB each) was all freed after
+  the last: 661 MB. The elements set aside and the keys are in a heap object (`SortScratch`), traced in pieces; a key is
+  shaded as it goes in, and every element as it goes back into the list, since the mark under way may have traced
+  either already (`tests/runtime/key_steps.cpp`). A million elements sort in the time they did. A host's
+  C++ lambda with captures, which nothing can trace, still counts as an unrooted frame.
 - **The runtime's calls into script code** (`snakehead::Unrooted`, `errors.hpp`): a frame that
   runs script code while it holds references in no root counts as an unrooted frame while it
   lives, so the safe points under it do nothing; a jump past it puts the count back, as for a
-  host entry. On: `sort(key=)`, `sorted(key=)`, `min`/`max(key=)`, the iterators of `map`,
+  host entry. On: the iterators of `map`,
   `zip` and `filter`, a generator's close and `yield from`'s close, a generator resumed by
   `next()`; and, written by the compiler, a method the
   runtime calls by name that may allocate (`__eq__`, `__hash__`, `__repr__`, `__str__`,
-  `__format__`, `__lt__`, the arithmetic operators, `__enter__`, `__exit__`). A generator now
+  `__format__`, `__lt__`, the arithmetic operators, `__enter__`, `__exit__`; in a program with
+  threads `__enter__` is rooted instead, design/threads-gc.md section 3). A generator now
   traces `caller_exc_`, the caller's handled exception, which nothing else holds while it runs.
   `snakehead::init_rooted` keeps a new object in a slot while an `__init__` that may allocate
   runs (only `init`'s frame holds it, and returns it). The guards that set the handled exception
@@ -464,7 +615,10 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   every one while less than 4 MiB is live and, past that, once a quarter of what is live was
   allocated since the last (a program that builds a chain of a million objects stays linear);
   the default profile poisons freed cells. `tests/corpus_test.py --stress` and
-  `tests/expect_test.py --stress` build with it and `SNAKEHEAD_SHADOW_STACK=live`. What it
+  `tests/expect_test.py --stress` build with it and `SNAKEHEAD_SHADOW_STACK=check`: the frames of "live", and in each
+  function that has none, because no collection can run in it, a mark in the list of frames (`shadow::NoStep`) whose tracing is
+  a fatal error that names the function. So each collection of the stress mode tests what `Effects.func_steps`
+  and the list of quiet runtime functions claim. What it
   found, in this order, and what fixed each: the locals above (a default `list`, a generator's
   `out`, `+=`), a range-for over a list display, a structured binding's tuple (`auto [a, b] =
   f()`), a new object during its `__init__`, an except clause's name shadowing a local of
@@ -476,9 +630,12 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   (`tests/cases/shadow_roots.py` has each, and fails without its fix). With 0.2's dynamic code
   merged: an unpacking's temporary of a tuple of `Any` (`a, b, c = t`), wider than an erased
   slot, now declared with its type and kept in a slot of it; and the runtime's dynamic code,
-  which holds its operands and a sort's lists in no root while a method or a function value of
-  the program runs (`call_bound`, `call_function`, `runtime/src/dynamic.cpp`), counts as
-  unrooted there (the `dynamic_cpp*` cases and the VM's dynamic cases built as C++).
+  which holds its operands and a sort's lists in no root while an operator's method or a key
+  function runs (`call_bound`, `call_function`, `runtime/src/dynamic.cpp`), counts as unrooted
+  there (the `dynamic_cpp*` cases and the VM's dynamic cases built as C++). A method or a function
+  value that compiled code itself calls on an `Any` is not under such a frame: its caller's
+  frame and its own keep what they need, and the runtime keeps the function value while it
+  runs, so collections run below it (`tests/cases/dynamic_callee_keeps.py`, `tests/memory_test.py`).
 - **Eager freeing** (0.2's big integers, `docs/design/integers.md` section 7) gives a `Big` back
   to the heap where the compiler shows nothing holds it any more. A slot is not a holder of its
   own: a local's slot is stored again in the statement that replaces the local
@@ -553,6 +710,101 @@ now runs in a heap the size of what it keeps, 12 to 150 times smaller, and is fa
 reuses that heap's cells rather than taking new pages (interp, words, pixels). bintrees, whose
 long-lived tree each mark traces again, is 22% slower for 16 times less memory; the host form of
 bench/bintrees_gc already paid that under 0.1. (That table is step 4's; what came of it is next.)
+
+#### How long a step is
+
+A step of the program's safe points was an amount of work, paced by what was allocated and doubled
+every 16 steps of one mark, so its longest grew with the heap: 143 ms with a million objects
+live. It is now a time box of 0.1 ms in finer slices than
+`collect_until()`'s (64 objects, 256 references, one page, eight large objects between two reads
+of the clock). A mark that falls behind the program is stepped more often, not for longer:
+every 16 KiB allocated, and every 8, 4 and 2 KiB as a quarter, a half and all of its room (below) is
+used. The roots (the frames, the globals) are scanned at
+the mark's start and again at its end, and what is stored between is the barrier's.
+
+What had to be cut for it: the trace of a dict and a set (`trace_from`, as a list's was already;
+what moves entries down in a table finishes the rest of its trace first,
+`gc::before_move_inside`), a long list of ints (its elements are looked at though few are
+references), and the pages of a large freed buffer, given back to the system 512 KiB at a time.
+
+**The rule for a container traced in pieces.** The program runs between two pieces. An operation that
+moves elements without the write barrier (closes a gap, drops dead entries, sorts, makes the table
+anew, takes another's storage) first calls `gc::before_move(object)`, or `gc::before_move_inside(this)`
+from a member of the object, which traces the rest as it stands: an element moved from the part not
+traced yet to the part that is would be freed while the container holds it. One that adds or replaces
+an element stores it through the barrier and needs nothing else, wherever the element goes; nor does
+one that marks an entry dead or drops the last ones. `trace_from`'s position counts places of the array,
+not live entries, and may be past the end of an array that became shorter.
+Taking another's storage needs more than finishing the receiver's trace: the receiver may have been
+traced already, so the block taken and every reference in it are shaded as they come in, unless
+all of it was built under the barrier in the same operation, with no step between. A new block
+put in after the first piece was traced is no different.
+`tests/runtime/steps_in_pieces.cpp` changes each container during its trace; a new table, or a new
+operation that moves entries, is added there. A container may also leave `trace_from` out: then it is
+traced whole, 10 to 20 ns an element, which with a few thousand elements is well within a step.
+
+**The bound on the heap** (`gc::collect_paced`, which the safe points call). Steps of a fixed time
+alone would let a program outrun its collector: `ys = xs[:]` in a loop allocates 800 KB a step, whose
+trace takes as long as the step, and the first mark never ended (3 GB with 5 MB live). So a
+mark, and then its sweep, each have a room: half of what was live (at least 512 KiB; what the last
+cycle let through does not count as live here; after an allocation much larger than what is live,
+half of that). A step after a large allocation is longer than 0.1 ms, by the part of the room it used:
+that part of half a nanosecond for each byte in use. When the room is used up the step
+ends the mark or the sweep, however long that is. So the program allocates at most about four times
+what is live from one collection's end to the next, whatever the clock says
+(`tests/runtime/steps_in_pieces.cpp`); in practice the peak is two to two and a half times what is live
+(`tests/memory_rounds_test.py`).
+
+Measured on a virtual machine of 4 cores, clang 18, `--release --no-debug`: a list of N nodes of which one
+after another is replaced (three runs or more), then other programs (one run). Longest step in ms
+of CPU time, before and after:
+
+| program | longest step | 99.9% of steps, after | time | peak memory |
+|---|---|---|---|---|
+| 100,000 nodes | 11, 0.2-0.6 | 0.17 | 0.46 s, 0.51 s | 24 MB, 29 MB |
+| 1,000,000 nodes | 140, 0.2-0.5 | 0.17 | 1.90 s, 1.95 s | 192 MB, 241-248 MB |
+| 10,000,000 nodes | 1125, 0.3-1.3 | 0.16 | 4.90 s, 5.38 s | 1108 MB, 1100 MB |
+| bintrees, depth 17 | 4.0, 0.1-0.4 | 0.16 | 0.77 s, 0.79 s | 52 MB, 34 MB |
+| bintrees, depth 20 | 37, 0.33 | 0.13 | 8.8 s, 9.1 s | 300 MB, 315 MB |
+| a dict of 1,000,000 strings to nodes | 23, 0.20 | 0.20 | 0.49 s, 0.48 s | 185 MB, 186 MB |
+| `ys = xs[:]`, 100,000 objects, 4000 times | 0.9, 1.5 | 1.5 | 0.88 s, 1.04 s | 13 MB, 14 MB |
+| `ys = xs[:]`, 2,000,000 objects, 400 times | 21, 31 | 31 | 3.1 s, 3.4 s | 158 MB, 189 MB |
+| `d.copy()`, 500,000 entries, 60 times | 7.9, 16 | 16 | 2.9 s, 3.1 s | 270 MB, 228 MB |
+
+The peak of a program that replaces small objects is up to 30% above what it was: what dies while a
+mark or a sweep is under way waits for the next one, and both now take longer. A variant of the
+node list measured elsewhere gave 38%, with 10% more time.
+
+The price in time (`bench/bench.py`, large sizes, two passes of three runs before and after): bintrees at
+depth 18 takes about 5% longer (1.90 and 1.94 s, then 1.99 and 2.03 s); aobench, nbody and bintrees under a
+host that calls `collect_step()` are the same within the noise.
+
+A host that has a part of a frame to give calls `snakehead::collect_within(ns)` between frames: the same
+slices, and never longer than its time but by a slice, whatever was allocated. So it has no bound on
+the heap: a host that gives less than its scripts need sees the heap grow, and calls
+`collect_step()` or `collect()` at a moment that suits it (`gc::over_heap_limit()` tells). Of a million nodes,
+200 replaced a frame: at most 0.53 ms with 500 us to give, 0.24 ms with 200. `collect_step()` is as it was.
+
+What is not cut, and how long it is:
+
+- the scan of the roots: the frames of a recursion 900 deep took less than 0.07 ms with the step. What
+  the scan at a mark's end reaches is traced in slices and the roots are scanned again, up to
+  eight times; the ninth traces it whole (a program that keeps moving a structure between the heap
+  and its locals);
+- the generators that are suspended, which are traced again at a mark's end: 1 to 1.5 ms for
+  100,000 of them, 0.2 ms for 10,000;
+- the step after a large allocation (above): a few milliseconds for a list of ten million ints
+  (80 MB), beside about 100 for making it;
+- memory outside the heap that objects own (`ffi.new`'s) is counted neither in the room nor in what is
+  live: a program that makes such blocks and drops them may have as many outstanding as it makes while
+  a mark and its sweep run;
+- the operating system: these are CPU times, and a step may be interrupted as any code.
+
+Not explained: a rare step of a few milliseconds. With a million nodes live and 12 million replaced one by one (about 4,000 steps
+a run), 2 runs of 5 had a step over 1 ms once (4.2 and 7.5 ms), and later 1 of 24 (2.3 ms), always one step of the run and
+never the same one. The one recorded in detail had as much CPU time as wall time, no page fault and no switch to another
+thread, so it was not the scheduler's or the memory's doing as the program sees it. The machine is a virtual one: 40 runs of plain arithmetic cut in pieces of the
+same length had pieces up to 0.3 ms too long, but none of milliseconds.
 
 #### The cost of 0.2's collection
 
@@ -636,6 +888,15 @@ The other programs, the same way (minimum of 9 runs; the host form, 5; instructi
 | words | 0.475 s | 0.410 s | 0.392 s | 202.2 → 198.0 M | 430 / 16 / 16 MB |
 | interp | 2.328 s | 1.634 s | 1.536 s | 396.6 → 380.0 M | 1957 / 13 / 13 MB |
 | bintrees, collector (`bench/bintrees_gc`) | 3.185 s | 2.507 s | 2.212 s | | 1981 / 403 / 404 MB |
+
+**Under a host** (`bench/host_frames`: five loads a C++ host drives frame by frame, clang 18, release; a host's
+entry is not rooted, so there every safe point does nothing and every slot is written for nobody): the frames and
+safe points were 3 to 26% of the instructions a frame; with the first of the rules above ("Where no collection can run there is no
+frame") they were 5 to 6%, and 15% on the
+pool's frame of 4 us; with a safe point that tests one flag, on the paths that allocate, the pool's loop only writes its slot. **Not built: an option of the build
+for a program that runs only under a host**, without frames or safe points: what is left does not pay for
+a second kind of build, which would have to refuse a main entry, jobs and threads, and which a
+later release's steps inside long host calls would take away again.
 
 A vacant page may still wait to be taken when a later sweep starts, whose turn has not come to it:
 its first cell is then marked like any cell taken from such a page (the first version did not, and

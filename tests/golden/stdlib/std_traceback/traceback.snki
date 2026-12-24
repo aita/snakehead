@@ -1,11 +1,11 @@
 snakehead-interface 1
 module traceback (../../stdlib/traceback.py)
 imports 
-def _tb_name(tb: TracebackType) -> str: noalloc
-def _tb_filename(tb: TracebackType) -> str: noalloc
-def _tb_source(tb: TracebackType) -> str: noalloc
-def _type_name(exc: BaseException) -> str: noalloc
-def _safe_str(exc: BaseException) -> str: noalloc
+def _tb_name(tb: TracebackType) -> str: may allocate
+def _tb_filename(tb: TracebackType) -> str: may allocate
+def _tb_source(tb: TracebackType) -> str: may allocate
+def _type_name(exc: BaseException) -> str: may allocate
+def _safe_str(exc: BaseException) -> str: may allocate
 class FrameSummary: heap
   field filename: str
   field lineno: int | None
@@ -16,7 +16,7 @@ class FrameSummary: heap
   def __repr__() -> str: may allocate
 def extract_tb(tb: TracebackType | None, limit: int | None) -> list[FrameSummary]: may raise IndexError, ValueError; may allocate; escapes limit
 def _format_frame(frame: FrameSummary) -> str: may allocate
-def _repeated(count: int) -> str: may allocate
+def _repeated(count: int) -> str: may allocate; escapes count
 def _format_frames(frames: list[FrameSummary]) -> list[str]: may allocate
 def format_tb(tb: TracebackType | None, limit: int | None) -> list[str]: may raise IndexError, ValueError; may allocate; escapes limit
 def format_list(extracted_list: list[FrameSummary]) -> list[str]: may allocate
@@ -26,4 +26,4 @@ def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool: noalloc
 def format_exception(exc: BaseException | None, limit: int | None, chain: bool) -> list[str]: may raise IndexError, ValueError; may allocate; escapes exc, limit
 def format_exc(limit: int | None, chain: bool) -> str: may raise IndexError, ValueError; may allocate; escapes limit
 def $init() -> None: noalloc
-cpp-interface ebbb0e3ef574d48add15798de1e1f92c
+cpp-interface a69e3156446d6c8ccb1940b9fd42b657

@@ -17,6 +17,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module object_part_after_vtable;
@@ -158,7 +159,7 @@ struct Skipping : Labelled {
     snakehead::Int extra{};
 
     // L33: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -192,7 +193,7 @@ struct Shape : snakehead::Object {
     double w{};
 
     // L38: def __init__(self, n: int) -> None:
-    void init_(snakehead::Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L42: def area(self) -> float:
     virtual double area();
@@ -223,7 +224,7 @@ struct Square : Shape {
     static const snakehead::Descriptor descriptor;
 
     // L47: def area(self) -> float:
-    double area() override;
+    SNK_SMALL double area() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

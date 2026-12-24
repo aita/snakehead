@@ -115,23 +115,33 @@ word lshift(word a, word n) { return checked(snk_int_lshift(a, n)); }
 word rshift(word a, word n) { return checked(snk_int_rshift(a, n)); }
 word pow_mod(word a, word n, word m) { return checked(snk_int_pow_mod(a, n, m)); }
 
+int compare_i64(word a, std::int64_t b) { return compare(a, from_i64(b)); }
+int compare_u64(word a, std::uint64_t b) { return compare(a, from_u64(b)); }
+
 // -- float -------------------------------------------------------------------------------
 
-double to_double(word a)
+bool fits_double(word a, double& out)
 {
     const snk_int_float r = snk_int_to_double(a);
     if (r.status != SNK_OK) [[unlikely]]
-        raise_kind(FaultKind::OverflowError, "int too large to convert to float");
-    return r.value;
+        return false;
+    out = r.value;
+    return true;
+}
+
+double to_double(word a)
+{
+    double r = 0.0;
+    if (!fits_double(a, r))
+        fault(FaultKind::OverflowError, "int too large to convert to float");
+    return r;
 }
 
 double truediv(word a, word b)
 {
     const snk_int_float r = snk_int_truediv(a, b);
-    if (r.status == SNK_ERR_FLOAT_OVERFLOW) [[unlikely]] {
-        raise_kind(FaultKind::OverflowError, "integer division result too large for a float");
-        return r.value;
-    }
+    if (r.status == SNK_ERR_FLOAT_OVERFLOW) [[unlikely]]
+        fault(FaultKind::OverflowError, "integer division result too large for a float");
     return checked(r);
 }
 
@@ -142,10 +152,8 @@ std::string to_decimal(word w)
     if (!is_big(w))
         return std::to_string(is_bool(w) ? (w == true_word) : small_value(w));
     snk_int_decimal d;
-    if (snk_int_decimal_begin(&d, w) != SNK_OK) [[unlikely]] {
-        raise_kind(FaultKind::ValueError, exceeds_to_str().c_str());
-        return std::string();
-    }
+    if (snk_int_decimal_begin(&d, w) != SNK_OK) [[unlikely]]   // (it holds nothing then: a fault jumps over the destructors)
+        fault_built(FaultKind::ValueError, exceeds_to_str);
     std::string out(d.length, '0');
     snk_int_decimal_finish(&d, out.data());
     return out;
@@ -195,6 +203,44 @@ std::int64_t big_to_i64(bigint::word w)
     fault(FaultKind::OverflowError, "Python int too large to convert to C ssize_t");
 }
 
+double big_to_float(bigint::word w)
+{
+    double r = 0.0;
+    if (!bigint::fits_double(w, r)) [[unlikely]]
+        fault(FaultKind::OverflowError, "int too large to convert to float");
+    return r;
+}
+
+std::int64_t big_to_index(bigint::word w)
+{
+    std::int64_t v = 0;
+    if (bigint::to_i64(w, v))
+        return v;
+    fault(FaultKind::IndexError, "cannot fit 'int' into an index-sized integer");
+}
+
+std::int64_t big_to_count(bigint::word w)
+{
+    std::int64_t v = 0;
+    if (bigint::to_i64(w, v))
+        return v;
+    fault(FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer");
+}
+
+bigint::word big_lshift(bigint::word a, bigint::word n)
+{
+    const bigint::word r = bigint::lshift(a, n);
+    onward_if_raised();
+    return r;
+}
+
+double big_truediv(bigint::word a, bigint::word b)
+{
+    const double r = bigint::truediv(a, b);
+    onward_if_raised();
+    return r;
+}
+
 void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)
 {
     std::string text = "a range the compiler proved does not hold (--assert-ranges): line " + std::to_string(line) + ", ";
@@ -212,6 +258,25 @@ void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)
 #if SNAKEHEAD_BIGINT
 // A big integer nothing holds any more, given back to the collector at once (int.hpp drop()).
 void release_big(bigint::word w) noexcept { snakehead::gc::release(bigint::big_of(w)); }
+
+bigint::word own_op(bigint::word a, bigint::word b, OwnOp op, unsigned owned) noexcept
+{
+    const bool into = (owned & 1) != 0 && bigint::is_big(a);   // the result in a's cell where it fits
+    bigint::word r = 0;
+    switch (op) {
+    case OwnOp::Add: r = into ? bigint::add_into(a, b) : bigint::add(a, b); break;
+    case OwnOp::Sub: r = into ? bigint::sub_into(a, b) : bigint::sub(a, b); break;
+    case OwnOp::Mul: r = into ? bigint::mul_into(a, b) : bigint::mul(a, b); break;
+    case OwnOp::Or: r = into ? bigint::or_into(a, b) : bigint::or_(a, b); break;
+    case OwnOp::And: r = bigint::and_(a, b); break;
+    case OwnOp::Xor: r = bigint::xor_(a, b); break;
+    }
+    if ((owned & 1) != 0)
+        drop(Int::of_word(a), Int::of_word(r));
+    if ((owned & 2) != 0)
+        drop(Int::of_word(b), Int::of_word(r));
+    return r;
+}
 #endif
 
 }  // namespace snakehead::detail

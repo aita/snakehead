@@ -91,22 +91,17 @@ bool _contextmanager_tag_2::snk_h_step(snakehead::str& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -216,11 +211,8 @@ bool _contextmanager_swallow::snk_h_step(snakehead::NoneType& out)
         // L25: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::raised_is<snakehead::KeyError>()) {
@@ -228,21 +220,15 @@ bool _contextmanager_swallow::snk_h_step(snakehead::NoneType& out)
             e = snakehead::take_raised<snakehead::KeyError>();
             snakehead::shadow::safe_point();
             snakehead::generator_handle(this, e, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
             snakehead::print("swallowed", snakehead::exception_repr(e), kinds);
             snakehead::shadow::safe_point();
             snakehead::generator_unhandle(this, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
-        } else {
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            snakehead::shadow::safe_point();
+        } else if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -341,11 +327,8 @@ bool _contextmanager_reraise::snk_h_step(snakehead::Int& out)
         // L33: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::raised_is<snakehead::ValueError>()) {
@@ -353,7 +336,6 @@ bool _contextmanager_reraise::snk_h_step(snakehead::Int& out)
             e = snakehead::take_raised<snakehead::ValueError>();
             snakehead::shadow::safe_point();
             snakehead::generator_handle(this, e, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
             snakehead::print("seen", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
@@ -363,16 +345,11 @@ bool _contextmanager_reraise::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
             snakehead::generator_unhandle(this, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
-        } else {
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            snakehead::shadow::safe_point();
+        } else if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -460,6 +437,9 @@ bool _contextmanager_replace::snk_h_step(snakehead::Int& out)
                                                               "contextlib_contextmanager.py", 40};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -470,17 +450,23 @@ bool _contextmanager_replace::snk_h_step(snakehead::Int& out)
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
         if (snakehead::raised_is<snakehead::ValueError>()) {
             // L44: except ValueError as e:
             e = snakehead::take_raised<snakehead::ValueError>();
+            snakehead::shadow::safe_point();
             snakehead::generator_handle(this, e, hprev_1);
+            snakehead::shadow::safe_point();
             // L45: raise KeyError("replaced") from e
             snakehead::raise(snakehead::with_cause(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("replaced"))),
                                                    e));
+            snakehead::shadow::safe_point();
             snakehead::tb_here(&fn_, 45);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
             snakehead::generator_unhandle(this, hprev_1);
+            snakehead::shadow::safe_point();
         } else if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
@@ -572,6 +558,9 @@ bool _contextmanager_other::snk_h_step(snakehead::Int& out)
                                                               "contextlib_contextmanager.py", 48};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -582,15 +571,20 @@ bool _contextmanager_other::snk_h_step(snakehead::Int& out)
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
         if (snakehead::raised_is<snakehead::ValueError>()) {
             // L52: except ValueError:
             snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);
+            snakehead::shadow::safe_point();
             // L53: raise TypeError("other")
             snakehead::raise(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("other"))));
+            snakehead::shadow::safe_point();
             snakehead::tb_here(&fn_, 53);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
             snakehead::generator_unhandle(this, hprev_1);
+            snakehead::shadow::safe_point();
         } else if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
@@ -658,18 +652,22 @@ bool _contextmanager_maybe::snk_h_step(snakehead::Int& out)
                                                               "contextlib_contextmanager.py", 56};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         if (give) {
             // L59: yield 4
-            out = 4;
+            snakehead::shadow::root<1>(snk_roots_, out = 4);
             state = 1;
             return true;
         case 1:;
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 59);
+                snakehead::shadow::safe_point();
                 state = -1;
                 return snakehead::raised_out(this);
             }
@@ -727,27 +725,32 @@ bool _contextmanager_twice::snk_h_step(snakehead::Int& out)
                                                               "contextlib_contextmanager.py", 62};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L64: yield 5
-        out = 5;
+        snakehead::shadow::root<1>(snk_roots_, out = 5);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 64);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
         // L65: yield 6
-        out = 6;
+        snakehead::shadow::root<1>(snk_roots_, out = 6);
         state = 2;
         return true;
     case 2:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 65);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -825,6 +828,9 @@ bool _contextmanager_stubborn::snk_h_step(snakehead::Int& out)
                                                               "contextlib_contextmanager.py", 68};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
@@ -835,21 +841,26 @@ bool _contextmanager_stubborn::snk_h_step(snakehead::Int& out)
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
         if (snakehead::raised_is<snakehead::ValueError>()) {
             // L72: except ValueError:
             snakehead::generator_handle(this, snakehead::take_raised(), hprev_1);
+            snakehead::shadow::safe_point();
             snakehead::print("yields again");
+            snakehead::shadow::safe_point();
             // L74: yield 8
-            out = 8;
+            snakehead::shadow::root<1>(snk_roots_, out = 8);
             state = 2;
             return true;
         case 2:;
             if (snakehead::raised()) {
                 snakehead::tb_here(&fn_, 74);
+                snakehead::shadow::safe_point();
                 state = -1;
                 return snakehead::raised_out(this);
             }
             snakehead::generator_unhandle(this, hprev_1);
+            snakehead::shadow::safe_point();
         } else if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
@@ -945,7 +956,6 @@ bool _contextmanager_counted::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -1002,17 +1012,21 @@ bool _contextmanager_dotted::snk_h_step(snakehead::str& out)
                                                               "contextlib_contextmanager.py", 88};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L90: yield "dotted"
-        out = "dotted";
+        snakehead::shadow::root<1>(snk_roots_, out = "dotted");
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 90);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -1069,23 +1083,29 @@ bool _contextmanager_late_error::snk_h_step(snakehead::Int& out)
                                                               "contextlib_contextmanager.py", 93};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L95: yield 9
-        out = 9;
+        snakehead::shadow::root<1>(snk_roots_, out = 9);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 95);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
         // L96: raise IndexError("after the yield")
         snakehead::raise(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("after the yield"))));
+        snakehead::shadow::safe_point();
         snakehead::tb_here(&fn_, 96);
+        snakehead::shadow::safe_point();
         state = -1;
         return snakehead::raised_out(this);
     }
@@ -1142,17 +1162,21 @@ bool _contextmanager_short::snk_h_step(snakehead::Int& out)
                                                               "contextlib_contextmanager.py", 99};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L101: yield 11
-        out = 11;
+        snakehead::shadow::root<1>(snk_roots_, out = 11);
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 101);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }
@@ -1260,7 +1284,6 @@ bool inside::snk_h_step(snakehead::str& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         with_1 = tag_1;
         t = with_1->enter_();
         snakehead::shadow::safe_point();
@@ -1270,15 +1293,11 @@ bool inside::snk_h_step(snakehead::str& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { with_1->exit_(nullptr, nullptr, nullptr); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::exit_with(with_1)) {
@@ -1423,22 +1442,17 @@ bool Account_Zucontextmanager_transaction::snk_h_step(snakehead::Int& out)
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                    [&] { finally_1(); })) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         finally_1();
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
-        snakehead::shadow::root<0>(snk_roots_, this);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
@@ -1557,11 +1571,15 @@ bool _contextmanager_plain_gen::snk_h_step(snakehead::Int& out)
                                                               "contextlib_contextmanager.py", 109};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         snakehead::print("plain enter");
+        snakehead::shadow::safe_point();
         // L112: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
@@ -1569,14 +1587,20 @@ bool _contextmanager_plain_gen::snk_h_step(snakehead::Int& out)
             state = 1;
             return true;
         }
+        snakehead::shadow::safe_point();
         held_1 = snakehead::take_raised();
+        snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
+        snakehead::shadow::safe_point();
         finally_1();
+        snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
+        snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
             state = -1;
             return snakehead::raised_out(this);
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -1682,11 +1706,8 @@ bool _contextmanager_captured_gen::snk_h_step(snakehead::str& out)
         // L119: try:
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
-            snakehead::shadow::root<0>(snk_roots_, this);
             state = 1;
             return true;
-        } else {
-            snakehead::shadow::root<0>(snk_roots_, this);
         }
         snakehead::shadow::safe_point();
         if (snakehead::raised_is<snakehead::KeyError>()) {
@@ -1694,21 +1715,15 @@ bool _contextmanager_captured_gen::snk_h_step(snakehead::str& out)
             e = snakehead::take_raised<snakehead::KeyError>();
             snakehead::shadow::safe_point();
             snakehead::generator_handle(this, e, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
             snakehead::print(prefix, "caught", snakehead::exception_repr(e));
             snakehead::shadow::safe_point();
             snakehead::generator_unhandle(this, hprev_1);
-            snakehead::shadow::root<0>(snk_roots_, this);
             snakehead::shadow::safe_point();
-        } else {
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            snakehead::shadow::safe_point();
+        } else if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
@@ -1819,7 +1834,7 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 
 // L14: def tag(name: str) -> Iterator[str]:
 // Prints around the body.
-::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::str>* tag(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"tag", "contextlib_contextmanager.py", 14};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
@@ -1829,7 +1844,7 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 }
 
 // L24: def swallow(*kinds: str) -> Iterator[None]:
-::snk::contextlib::GeneratorContextManagerNone_* swallow(snakehead::tuple_of<snakehead::str> kinds)
+SNK_SMALL ::snk::contextlib::GeneratorContextManagerNone_* swallow(snakehead::tuple_of<snakehead::str> kinds)
 {
     static constexpr snakehead::Function fn_{"swallow", "contextlib_contextmanager.py", 24};
     SNK_FRAME(::snk::contextlib::GeneratorContextManagerNone_*);
@@ -1839,7 +1854,7 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 }
 
 // L32: def reraise() -> Iterator[int]:
-::snk::contextlib::GeneratorContextManager_<snakehead::Int>* reraise()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* reraise()
 {
     static constexpr snakehead::Function fn_{"reraise", "contextlib_contextmanager.py", 32};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
@@ -1849,7 +1864,7 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 }
 
 // L41: def replace() -> Generator[int, None, None]:
-::snk::contextlib::GeneratorContextManager_<snakehead::Int>* replace()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* replace()
 {
     static constexpr snakehead::Function fn_{"replace", "contextlib_contextmanager.py", 41};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
@@ -1859,7 +1874,7 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 }
 
 // L49: def other() -> Iterator[int]:
-::snk::contextlib::GeneratorContextManager_<snakehead::Int>* other()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* other()
 {
     static constexpr snakehead::Function fn_{"other", "contextlib_contextmanager.py", 49};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
@@ -1869,7 +1884,7 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 }
 
 // L57: def maybe(give: bool) -> Iterator[int]:
-::snk::contextlib::GeneratorContextManager_<snakehead::Int>* maybe(bool give)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* maybe(bool give)
 {
     static constexpr snakehead::Function fn_{"maybe", "contextlib_contextmanager.py", 57};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
@@ -1879,7 +1894,7 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 }
 
 // L63: def twice() -> Iterator[int]:
-::snk::contextlib::GeneratorContextManager_<snakehead::Int>* twice()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* twice()
 {
     static constexpr snakehead::Function fn_{"twice", "contextlib_contextmanager.py", 63};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
@@ -1889,7 +1904,7 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 }
 
 // L69: def stubborn() -> Iterator[int]:
-::snk::contextlib::GeneratorContextManager_<snakehead::Int>* stubborn()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* stubborn()
 {
     static constexpr snakehead::Function fn_{"stubborn", "contextlib_contextmanager.py", 69};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
@@ -1899,9 +1914,9 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 }
 
 // L78: def counted(start: int, step: int = 1, *, label: str = "n") -> Iterator[int]:
-::snk::contextlib::GeneratorContextManager_<snakehead::Int>* counted(snakehead::Int start,
-                                                                     snakehead::Int step,
-                                                                     snakehead::str label)
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* counted(snakehead::Int start,
+                                                                               snakehead::Int step,
+                                                                               snakehead::str label)
 {
     static constexpr snakehead::Function fn_{"counted", "contextlib_contextmanager.py", 78};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
@@ -1911,7 +1926,7 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 }
 
 // L89: def dotted() -> Iterator[str]:
-::snk::contextlib::GeneratorContextManager_<snakehead::str>* dotted()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::str>* dotted()
 {
     static constexpr snakehead::Function fn_{"dotted", "contextlib_contextmanager.py", 89};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::str>*);
@@ -1921,7 +1936,7 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 }
 
 // L94: def late_error() -> Iterator[int]:
-::snk::contextlib::GeneratorContextManager_<snakehead::Int>* late_error()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* late_error()
 {
     static constexpr snakehead::Function fn_{"late_error", "contextlib_contextmanager.py", 94};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
@@ -1931,7 +1946,7 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 }
 
 // L100: def short() -> Generator[int]:
-::snk::contextlib::GeneratorContextManager_<snakehead::Int>* short_()
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::Int>* short_()
 {
     static constexpr snakehead::Function fn_{"short", "contextlib_contextmanager.py", 100};
     SNK_FRAME(::snk::contextlib::GeneratorContextManager_<snakehead::Int>*);
@@ -1945,7 +1960,7 @@ snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* 
 namespace snk::contextlib_contextmanager {
 
 // L104: def _contextmanager_tag() -> str:
-snakehead::str _contextmanager_tag()
+SNK_SMALL snakehead::str _contextmanager_tag()
 {
     static constexpr snakehead::Function fn_{"_contextmanager_tag", "contextlib_contextmanager.py",
                                              104};
@@ -2133,7 +2148,6 @@ void show(snakehead::BaseException* e)
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::str snk_h_print_arg0_162_4 = snakehead::type_attr_name(snakehead::type_of(e));
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_162_4);
-    snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_arg2_162_4 = snakehead::exception_repr_or_none(snakehead::exception_context(e));
     snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_162_4);

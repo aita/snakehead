@@ -25,29 +25,29 @@ struct Bag : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> xs{};
 
-    void init_(snakehead::list<snakehead::Int> xs);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs);
 
-    snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
-    snakehead::Int snk_u_ZuZugetitem_Zu(snakehead::Int i);
+    SNK_SMALL snakehead::Int snk_u_ZuZugetitem_Zu(snakehead::Int i);
 
-    void snk_u_ZuZusetitem_Zu(snakehead::Int i, snakehead::Int v);
+    SNK_SMALL void snk_u_ZuZusetitem_Zu(snakehead::Int i, snakehead::Int v);
 
-    void snk_u_ZuZudelitem_Zu(snakehead::Int i);
+    SNK_SMALL void snk_u_ZuZudelitem_Zu(snakehead::Int i);
 
-    bool snk_u_ZuZucontains_Zu(snakehead::Int x);
+    SNK_SMALL bool snk_u_ZuZucontains_Zu(snakehead::Int x);
 
-    snakehead::Iterator<snakehead::Int>* snk_u_ZuZuiter_Zu();
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* snk_u_ZuZuiter_Zu();
 
-    snakehead::Iterator<snakehead::Int>* snk_u_ZuZureversed_Zu();
+    SNK_SMALL snakehead::Iterator<snakehead::Int>* snk_u_ZuZureversed_Zu();
 
-    Bag* operator+(Bag* other);
+    SNK_SMALL Bag* operator+(Bag* other);
 
     Bag* snk_u_ZuZuand_Zu(Bag* other);
 
-    Bag* snk_u_ZuZuiadd_Zu(Bag* other);
+    SNK_SMALL Bag* snk_u_ZuZuiadd_Zu(Bag* other);
 
-    bool snk_u_ZuZult_Zu(Bag* other);
+    SNK_SMALL bool snk_u_ZuZult_Zu(Bag* other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -59,10 +59,10 @@ struct Flag : snakehead::Object {
     bool on{};
 
     // L50: def __init__(self, on: bool) -> None:
-    void init_(bool on);
+    SNK_SMALL void init_(bool on);
 
     // L53: def __bool__(self) -> bool:
-    bool snk_u_ZuZubool_Zu();
+    SNK_SMALL bool snk_u_ZuZubool_Zu();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -74,7 +74,7 @@ struct Holder : snakehead::Object {
     snakehead::member<Bag> bag{};
 
     // L58: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -85,7 +85,7 @@ struct Neg : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L63: def __len__(self) -> int:
-    snakehead::Int snk_u_ZuZulen_Zu();
+    SNK_SMALL snakehead::Int snk_u_ZuZulen_Zu();
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -117,13 +117,13 @@ struct Bag_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snakehead::N
 };
 
 // L67: def key(i: int) -> int:
-snakehead::Int key(snakehead::Int i);
+SNK_SMALL snakehead::Int key(snakehead::Int i);
 
 // L72: def val(i: int) -> int:
-snakehead::Int val(snakehead::Int i);
+SNK_SMALL snakehead::Int val(snakehead::Int i);
 
 // L77: def bag(b: Bag) -> Bag:
-Bag* bag(Bag* b);
+SNK_SMALL Bag* bag(Bag* b);
 
 // L82: def maybe(b: Bag | None) -> str:
 snakehead::str maybe(Bag* b);

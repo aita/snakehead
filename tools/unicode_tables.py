@@ -170,6 +170,42 @@ def numbers(values: list[int], width: int = 100) -> str:
     return "\n".join(lines)
 
 
+RUNS_A_STEP = 64
+
+
+def printable_runs() -> tuple[list[int], list[int]]:
+    """isprintable() as the lengths of its runs, not printable first, seven bits a byte (the high
+    bit: more follow); and for every RUNS_A_STEP-th run its first code point << 12 | its byte."""
+    lengths: list[int] = []
+    at, state = 0, False
+    for c in range(sys.maxunicode + 1):
+        if chr(c).isprintable() != state:
+            lengths.append(c - at)
+            at, state = c, not state
+    assert not state   # (what is left is not printable)
+    data: list[int] = []
+    steps: list[int] = []
+    at = 0
+    for i, n in enumerate(lengths):
+        if i % RUNS_A_STEP == 0:
+            assert at < 1 << 20 and len(data) < 1 << 12
+            steps.append(at << 12 | len(data))
+        at += n
+        while n >= 0x80:
+            data.append(n & 0x7F | 0x80)
+            n >>= 7
+        data.append(n)
+    return data, steps
+
+
+def digit_zeros() -> list[int]:
+    """The first of each ten decimal digits, 0 to 9 in a row (a Unicode stability policy)."""
+    zeros = [c for c in range(0x80, sys.maxunicode + 1) if chr(c).isdecimal() and unicodedata.decimal(chr(c)) == 0]
+    assert sum(chr(c).isdecimal() for c in range(0x80, sys.maxunicode + 1)) == 10 * len(zeros)
+    assert all(unicodedata.decimal(chr(z + i)) == i for z in zeros for i in range(10))
+    return zeros
+
+
 def generate() -> tuple[str, str]:
     """The source and the header."""
     special: list[int] = []
@@ -187,6 +223,9 @@ def generate() -> tuple[str, str]:
     rows = sorted(records, key=lambda r: records[r])
     record_lines = "\n".join(f"    {{{u}, {lo}, {t}, {f}, {fl}}}," for u, lo, t, f, fl in rows)
     t1, t2, t3 = c_type(max(level1)), c_type(max(level2)), c_type(max(level3))
+    runs, steps = printable_runs()
+    zeros = digit_zeros()
+    small_size = len(runs) + 4 * len(steps) + 4 * len(zeros)
     index_size = table_bytes(level1, level2, level3)
     size = index_size + len(rows) * 20 + len(special) * 4
     version = f"{sys.version_info.major}.{sys.version_info.minor}"
@@ -200,6 +239,9 @@ def generate() -> tuple[str, str]:
 // points of special casings, and a three-level index up to U+{last:04X} (shifts {mid} and {low}; {len(level1)},
 // {len(level2)} and {len(level3)} entries, {index_size} bytes). {size} bytes in all. The packing of the case
 // mappings follows CPython's Objects/unicodectype.c (see runtime/src/core_text.cpp's notice).
+//
+// Beside them, {small_size} bytes that answer the two questions of repr() and int() alone, for a
+// microcontroller's build: a program that calls no other method leaves the rest out.
 //
 // The tables are derived from the Unicode Character Database through CPython's str methods,
 // and so are used under the Unicode License v3 (snakehead/runtime/LICENSE-UNICODE):
@@ -228,6 +270,50 @@ const snk_unicode_record snk_unicode_records[{len(rows)}] = {{
 const uint32_t snk_unicode_special[{len(special)}] = {{
 {numbers(special)}
 }};
+
+const uint8_t snk_unicode_printable_runs[{len(runs)}] = {{
+{numbers(runs)}
+}};
+
+const uint32_t snk_unicode_printable_steps[{len(steps)}] = {{
+{numbers(steps)}
+}};
+
+const uint32_t snk_unicode_digit_zeros[{len(zeros)}] = {{
+{numbers(zeros)}
+}};
+
+bool snk_unicode_is_printable(uint32_t c)
+{{
+    int step = {len(steps) - 1};
+    while (c < snk_unicode_printable_steps[step] >> 12)
+        --step;
+    uint32_t at = snk_unicode_printable_steps[step] >> 12;
+    size_t next = snk_unicode_printable_steps[step] & 0xFFF;
+    bool printable = false;
+    while (next < {len(runs)}) {{
+        uint32_t n = 0;
+        uint8_t part = 0x80;
+        for (int shift = 0; part >= 0x80; shift += 7) {{
+            part = snk_unicode_printable_runs[next];
+            n |= (part & 0x7Fu) << shift;
+            ++next;
+        }}
+        at += n;
+        if (c < at)
+            return printable;
+        printable = !printable;
+    }}
+    return false;
+}}
+
+int snk_unicode_decimal_value(uint32_t c)
+{{
+    for (int i = 0; i < {len(zeros)}; ++i)
+        if (c - snk_unicode_digit_zeros[i] < 10)
+            return static_cast<int>(c - snk_unicode_digit_zeros[i]);
+    return -1;
+}}
 
 }}  // extern "C"
 """
@@ -276,6 +362,14 @@ inline size_t snk_unicode_find(uint32_t c)
     return snk_unicode_level3[(middle << {low}) + (c & {(1 << low) - 1})];
 }}
 inline uint16_t snk_unicode_flags(uint32_t c) {{ return snk_unicode_records[snk_unicode_find(c)].flags; }}
+
+// Whether c is printable, as its record says, and the value of a decimal digit past ASCII (-1: none), from
+// small tables of their own.
+extern const uint8_t snk_unicode_printable_runs[{len(runs)}];
+extern const uint32_t snk_unicode_printable_steps[{len(steps)}];
+extern const uint32_t snk_unicode_digit_zeros[{len(zeros)}];
+bool snk_unicode_is_printable(uint32_t c);
+int snk_unicode_decimal_value(uint32_t c);
 
 }}  // extern "C"
 """

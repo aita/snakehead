@@ -1,0 +1,63 @@
+snakehead-sourcemap 1
+file nonlocal_narrowed_lazily.cppm nonlocal_narrowed_lazily.py
+24 6 def f() -> int:
+35 21 def f() -> int:
+46 37 def clear() -> None:
+57 51 def clear() -> None:
+file nonlocal_narrowed_lazily.impl.cpp nonlocal_narrowed_lazily.py
+20 6 def f() -> int:
+25 8 x = None
+28 9 return 1
+f 21 29 6 f
+37 5 def outer(x: int | None) -> int:
+44 6 def f() -> int:
+45 11 if x is None:
+46 12 x = 10
+51 13 y = x + f()
+66 14 return y
+f 38 67 5 outer
+69 21 def f() -> int:
+74 23 x = None
+77 24 return 1
+f 70 78 21 f
+86 20 def two(x: int | None) -> int:
+93 21 def f() -> int:
+94 26 if x is None:
+95 27 return 0
+98 28 return x + f()
+f 87 113 20 two
+115 37 def clear() -> None:
+120 39 x = None
+f 116 123 37 clear
+131 34 def f() -> int:
+137 35 x: int | None = None
+140 37 def clear() -> None:
+141 41 if x is None:
+142 42 x = 3
+150 43 clear()
+155 44 x += 1
+161 45 return x
+f 132 163 34 f
+165 51 def clear() -> None:
+170 53 x = None
+f 166 173 51 clear
+181 48 def g() -> int:
+187 49 x: int | None = None
+190 51 def clear() -> None:
+191 55 if x is None:
+192 56 x = 3
+197 57 x += 1
+206 58 clear()
+211 59 return x + 1
+f 182 213 48 g
+216 17 print(outer(None), outer(3))
+236 31 print(two(3))
+241 62 for h in [f, g]:
+251 63 try:
+255 64 print(h())
+l 252 258
+260 66 print("TypeError")
+l 259 261
+262 63 try:
+f 217 265 1 <module>
+268 17 print(outer(None), outer(3))

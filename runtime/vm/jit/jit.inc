@@ -214,7 +214,7 @@ JH(h_isinst)
     R[opA(ins)] = wi(o != nullptr && is_instance(o, im->classrefs[ip[1]].desc));
     return 0;
 }
-JH(h_box) { R[opA(ins)] = box_as(R[opB(ins)], im, ip[1]); return 0; }
+JH(h_box) { R[opA(ins)] = box_as(R[opB(ins)], im, ip[1], opC(ins) != 0); return 0; }
 JH(h_dynto)
 {
     const Word v = dyn_convert(R[opB(ins)], im, ip[1], nullptr);
@@ -248,7 +248,7 @@ JH(h_resume)
 void fill_attr(Cell* cell, Word o, std::string_view name)
 {
     const VClass* c = script_class(o);
-    if (c == nullptr || c->image == nullptr)
+    if (c == nullptr || c->image == nullptr || c->set_slot >= 0)
         return;
     const int i = field_of(c, name);
     if (i < 0 || static_cast<std::size_t>(i) >= c->field_types.size()
@@ -540,11 +540,11 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
 #define DB(OPS, N) OPS { static constexpr StencilId t[] = T8(N); dbinary(pc, t, b, c); wrote_t(a); return true; }
     switch (static_cast<DOp>(w & 0xff)) {
     DB(case DOp::Add: case DOp::IAdd:, DADD)
-    DB(case DOp::Sub:, DSUB)
-    DB(case DOp::Mul:, DMUL)
-    DB(case DOp::TrueDiv:, DTRUEDIV)
-    DB(case DOp::Mod:, DMOD)
-    DB(case DOp::FloorDiv:, DFLOORDIV)
+    DB(case DOp::Sub: case DOp::ISub:, DSUB)
+    DB(case DOp::Mul: case DOp::IMul:, DMUL)
+    DB(case DOp::TrueDiv: case DOp::ITrueDiv:, DTRUEDIV)
+    DB(case DOp::Mod: case DOp::IMod:, DMOD)
+    DB(case DOp::FloorDiv: case DOp::IFloorDiv:, DFLOORDIV)
     DB(case DOp::Eq:, DEQ)
     DB(case DOp::Ne:, DNE)
     DB(case DOp::Lt:, DLT)
@@ -920,7 +920,7 @@ bool Compiler::run(FnCode* out)
             case H_return_count: v = reinterpret_cast<std::uint64_t>(&return_count); break;
             case H_regs_used: v = reinterpret_cast<std::uint64_t>(&regs_used); break;
             case H_regs_end: v = reinterpret_cast<std::uint64_t>(regs + SNAKEHEAD_VM_REGISTERS); break;
-            case H_frames_last: v = reinterpret_cast<std::uint64_t>(&frames[SNAKEHEAD_VM_FRAMES - 1]); break;
+            case H_frames_last: v = reinterpret_cast<std::uint64_t>(&frame_last); break;
             case H_list_word_type: v = reinterpret_cast<std::uint64_t>(&ListObject<Word>::gc_type); break;
             case H_new: v = reinterpret_cast<std::uint64_t>(&h_new); break;
             case H_fill: v = reinterpret_cast<std::uint64_t>(&h_fill); break;

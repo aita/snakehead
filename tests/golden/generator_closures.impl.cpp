@@ -51,7 +51,6 @@ bool counter::snk_h_step(snakehead::Int& out)
         total->value = 0;
         add = add_closure_0{total};
         i_from_1 = snakehead::Int(0);
-        snakehead::shadow::safe_point();
         i_to_1 = n;
         i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
         snakehead::shadow::safe_point();
@@ -169,7 +168,6 @@ bool watcher::snk_h_step(snakehead::fn<snakehead::Int()>& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         seen->value = 2;
         // L24: yield peek
         snakehead::shadow::root<1>(snk_roots_, out = peek);
@@ -182,7 +180,6 @@ bool watcher::snk_h_step(snakehead::fn<snakehead::Int()>& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        snakehead::shadow::safe_point();
         seen->value = 3;
     }
     state = -1;
@@ -265,7 +262,6 @@ void main()
         SNK_CHECK(33);
         snakehead::print("peek now", result_1);
         peeks.append(p);
-        snakehead::shadow::root<3>(snk_roots_, p);
     }
     snakehead::shadow::root<3>(snk_roots_, p);
     snakehead::shadow::unroot<4>(snk_roots_);

@@ -56,7 +56,7 @@ double snk_float_round(double v, int64_t places);
 
 // -- the layout of a number in a field ----------------------------------------------------------
 
-// A format spec ([[fill]align][sign][z][#][0][width][grouping][.precision][type]), which the caller has
+// A format spec ([[fill]align][sign][z][#][0][width][grouping][.precision[grouping]][type]), which the caller has
 // checked but for SNK_ERR_RANGE: a width or a precision past 64 bits. `aligned` is the type's own
 // alignment, '>' of a number, '<' of a str: which of the two decides what a 0 before the width does.
 struct snk_spec {
@@ -67,6 +67,7 @@ struct snk_spec {
     char align;          // 0 for none
     char sign;
     char group;          // 0, ',' or '_'
+    char fraction_group; // the same, between the digits after the point (3.14)
     char type;           // 0 for none
     bool no_neg_0;       // z
     bool alt;            // #
@@ -111,6 +112,9 @@ inline int64_t snk_group_digits(int64_t n, int64_t every, int64_t width)
 }
 inline int64_t snk_group_size(int64_t digits, int64_t every) { return digits + (digits - 1) / every; }
 void snk_group(char* out, const char* t, int64_t n, char separator, int64_t every, int64_t digits);
+// The n bytes at t, a number's text from its point on, with a separator between each three digits from the
+// point: how many bytes, at most n + n / 3.
+size_t snk_group_fraction(char* out, const char* t, size_t n, char separator);
 
 // -- the tables (tools/number_tables.py) ---------------------------------------------------------
 

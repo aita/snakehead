@@ -16,6 +16,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module super_init_skipped_dataclass;
@@ -74,7 +75,7 @@ const snakehead::Descriptor Pair::descriptor{"Pair", nullptr, &Pair::gc_type, "_
                                              &Pair_table_};
 
 // L20: def __init__(self, ready: bool) -> None:
-void Maybe::init_(bool ready)
+SNK_SMALL void Maybe::init_(bool ready)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_dataclass.py", 20};
     SNK_FRAME(void);
@@ -109,18 +110,20 @@ snakehead::list<snakehead::str> names(Pair* p)
     // L28: for k, v in vars(p).items():
     //          out.append(k)
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::dict<snakehead::str,
-              snakehead::Any>, snakehead::shadow::ErasedWide);
+              snakehead::Any>, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(p);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = tmp_1.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        auto&& snk_held_2 = tmp_1.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_1) {
+        for (auto snk_held_1 : snk_held_2) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(28);
             out_.append(k);
         }
@@ -134,9 +137,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "super_init_skipped_dataclass.py", 33};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Pair>, snakehead::stack<Maybe>, Pair*,
-              snakehead::list<snakehead::str>, Pair*, Pair*, snakehead::list<snakehead::str>, Pair*,
-              snakehead::list<snakehead::str>, Pair*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Pair>, snakehead::stack<Maybe>, Pair*, Pair*,
+              Pair*, Pair*, Pair*);
     snakehead::stack<Pair> pair_obj;
     snakehead::shadow::root<0>(snk_roots_, pair_obj);
     snakehead::stack<Maybe> maybe_obj;
@@ -148,82 +150,63 @@ void main()
     bool snk_h_print_arg1_35_4 = p->eq_(snakehead::init_rooted(pair_obj.make(), 3, "c"));
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_print_arg2_35_4 = ::snk::super_init_skipped_dataclass::names(p);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_35_4);
     SNK_CHECK(35);
     snakehead::str snk_h_print_text0_35_4 = p->str_();
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(snk_h_print_text0_35_4, snk_h_print_arg1_35_4, snk_h_print_arg2_35_4);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg2_35_4);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     Pair* a = snakehead::init(snakehead::make<Maybe>(), true);
-    snakehead::shadow::root<4>(snk_roots_, a);
+    snakehead::shadow::root<3>(snk_roots_, a);
     SNK_CHECK(36);
     Pair* b = snakehead::init(maybe_obj.make(), true);
-    snakehead::shadow::root<5>(snk_roots_, b);
+    snakehead::shadow::root<4>(snk_roots_, b);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     // L38: print(a, a == b, names(a))
     bool snk_h_print_arg1_38_4 = a->eq_(b);
-    snakehead::shadow::root<5>(snk_roots_, b);
+    snakehead::shadow::root<4>(snk_roots_, b);
     snakehead::list<snakehead::str> snk_h_print_arg2_38_4 = ::snk::super_init_skipped_dataclass::names(a);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg2_38_4);
     SNK_CHECK(38);
     snakehead::str snk_h_print_text0_38_4 = a->str_();
     snakehead::print(snk_h_print_text0_38_4, snk_h_print_arg1_38_4, snk_h_print_arg2_38_4);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg2_38_4);
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     Pair* c = snakehead::init(snakehead::make<Maybe>(), false);
-    snakehead::shadow::root<7>(snk_roots_, c);
+    snakehead::shadow::root<5>(snk_roots_, c);
     SNK_CHECK(39);
     // L40: print(hasattr(c, "x"), hasattr(c, "y"), names(c))
     bool snk_u = snakehead::field_is_set(c, &Pair::fields_set_, 0);
-    snakehead::shadow::root<7>(snk_roots_, c);
-    snakehead::shadow::safe_point();
     bool snk_u_1 = snakehead::field_is_set(c, &Pair::fields_set_, 1);
-    snakehead::shadow::root<7>(snk_roots_, c);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> names_1 = ::snk::super_init_skipped_dataclass::names(c);
     SNK_CHECK(40);
     snakehead::print(snk_u, snk_u_1, names_1);
     snakehead::shadow::safe_point();
     snakehead::set_field(c, &Pair::y, &Pair::fields_set_, 1, &Pair::fields_order_,
                          1) = snakehead::stored<snakehead::str>(c, "b");
-    snakehead::shadow::root<7>(snk_roots_, c);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::set_field(c, &Pair::x, &Pair::fields_set_, 0, &Pair::fields_order_, 0) = 1;
-    snakehead::shadow::root<7>(snk_roots_, c);
-    snakehead::shadow::safe_point();
     // L43: print(c, c == a, names(c))
     bool snk_h_print_arg1_43_4 = c->eq_(a);
-    snakehead::shadow::root<4>(snk_roots_, a);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, a);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::list<snakehead::str> snk_h_print_arg2_43_4 = ::snk::super_init_skipped_dataclass::names(c);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg2_43_4);
     SNK_CHECK(43);
     snakehead::str snk_h_print_text0_43_4 = c->str_();
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print(snk_h_print_text0_43_4, snk_h_print_arg1_43_4, snk_h_print_arg2_43_4);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg2_43_4);
-    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     Pair* d = snakehead::init(snakehead::make<Maybe>(), false);
-    snakehead::shadow::root<9>(snk_roots_, d);
+    snakehead::shadow::root<6>(snk_roots_, d);
     SNK_CHECK(44);
     snakehead::set_field(d, &Pair::y, &Pair::fields_set_, 1, &Pair::fields_order_,
                          1) = snakehead::stored<snakehead::str>(d, "z");
-    snakehead::shadow::root<9>(snk_roots_, d);
-    snakehead::shadow::safe_point();
     // L46: print(names(d))
     snakehead::list<snakehead::str> names_2 = ::snk::super_init_skipped_dataclass::names(d);
     SNK_CHECK(46);
     snakehead::print(names_2);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::str(repr_text(d)));
-    snakehead::shadow::root<9>(snk_roots_, d);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, d);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

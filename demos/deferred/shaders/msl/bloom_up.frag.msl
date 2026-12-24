@@ -1,0 +1,31 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct main0_out
+{
+    float4 out_color [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 uv [[user(locn0)]];
+};
+
+fragment main0_out main0(main0_in in [[stage_in]], texture2d<float> from_map [[texture(0)]], sampler from_mapSmplr [[sampler(0)]])
+{
+    main0_out out = {};
+    float2 t = float2(1.0) / float2(int2(from_map.get_width(), from_map.get_height()));
+    float3 sum = from_map.sample(from_mapSmplr, in.uv, level(0.0)).xyz * 4.0;
+    for (int k = -1; k <= 1; k += 2)
+    {
+        sum += (from_map.sample(from_mapSmplr, (in.uv + (float2(float(k), 0.0) * t)), level(0.0)).xyz * 2.0);
+        sum += (from_map.sample(from_mapSmplr, (in.uv + (float2(0.0, float(k)) * t)), level(0.0)).xyz * 2.0);
+        sum += from_map.sample(from_mapSmplr, (in.uv + (float2(float(k), float(k)) * t)), level(0.0)).xyz;
+        sum += from_map.sample(from_mapSmplr, (in.uv + (float2(float(k), float(-k)) * t)), level(0.0)).xyz;
+    }
+    out.out_color = float4(sum / float3(16.0), 1.0);
+    return out;
+}
+

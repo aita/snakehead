@@ -1,0 +1,4 @@
+getv: noraise; noalloc
+gete: noraise; may allocate: line 26 allocates a E object (its field v is a V | None)
+$init: noraise; may allocate: line 32 calls gete, which allocates a E object (its field v is a V | None) (line 26)
+$start: noraise; may allocate: line 29 calls $init, which calls gete, which allocates a E object (its field v is a V | None) (line 26)

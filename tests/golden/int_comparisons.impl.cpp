@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::int_comparisons {
 
 // L12: def same(n: int) -> bool:
-bool same(snakehead::Int n)
+SNK_SMALL bool same(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"same", "int_comparisons.py", 12};
     SNK_FRAME(bool);
@@ -54,7 +54,6 @@ snakehead::Int count_below(snakehead::Int lo, snakehead::Int hi, snakehead::Int 
             if (i < n) {
                 snakehead::shadow::root<1>(snk_roots_,
                                            c = snakehead::own::add<1>(c, snakehead::Int(1)));
-                snakehead::shadow::root<1>(snk_roots_, c);
             }
         }
         snakehead::shadow::safe_point();
@@ -87,7 +86,6 @@ snakehead::Int count_range(snakehead::Int n)
             if (i != std::int64_t{9007199254740993}) {
                 snakehead::shadow::root<0>(snk_roots_,
                                            c = snakehead::own::add<1>(c, snakehead::Int(1)));
-                snakehead::shadow::root<0>(snk_roots_, c);
             }
         }
         snakehead::shadow::safe_point();
@@ -101,21 +99,14 @@ void literals(snakehead::Int n)
     static constexpr snakehead::Function fn_{"literals", "int_comparisons.py", 33};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print(n == std::int64_t{9007199254740993}, n != std::int64_t{9007199254740993},
                      n < std::int64_t{9007199254740993}, n <= std::int64_t{9007199254740993});
-    snakehead::shadow::safe_point();
     snakehead::print(n > std::int64_t{9007199254740991}, n >= std::int64_t{9007199254740993},
                      std::int64_t{9007199254740993} > n, std::int64_t{9007199254740993} == n);
-    snakehead::shadow::safe_point();
     snakehead::print(std::int64_t{9007199254740993} != n, std::int64_t{9007199254740993} <= n,
                      std::int64_t{9007199254740991} < n, std::int64_t{9007199254740993} >= n);
-    snakehead::shadow::safe_point();
     snakehead::print(n - 1 < std::int64_t{9007199254740993} && std::int64_t{9007199254740993} < n + 2,
                      n < std::int64_t{9007199254740993} && std::int64_t{9007199254740993} <= n + 1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // L40: def limits(top: int, bottom: int) -> None:
@@ -124,30 +115,21 @@ void limits(snakehead::Int top, snakehead::Int bottom)
     static constexpr snakehead::Function fn_{"limits", "int_comparisons.py", 40};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(top), decltype(bottom));
-    snakehead::shadow::root<0>(snk_roots_, top);
-    snakehead::shadow::root<1>(snk_roots_, bottom);
     snakehead::print(top > std::int64_t{9223372036854775806},
                      top == std::int64_t{9223372036854775806},
                      top != std::int64_t{9223372036854775806});
-    snakehead::shadow::safe_point();
     snakehead::print(std::int64_t{9223372036854775806} < top,
                      top >= std::int64_t{9223372036854775807},
                      top <= std::int64_t{9223372036854775806});
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(bottom == -std::int64_t{9223372036854775807},
-                     bottom < -std::int64_t{9223372036854775807},
-                     -std::int64_t{9223372036854775807} > bottom);
-    snakehead::shadow::safe_point();
-    snakehead::print(bottom <= -std::int64_t{9223372036854775807},
-                     -std::int64_t{9223372036854775807} == bottom);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::print(bottom == std::int64_t{-9223372036854775807},
+                     bottom < std::int64_t{-9223372036854775807},
+                     std::int64_t{-9223372036854775807} > bottom);
+    snakehead::print(bottom <= std::int64_t{-9223372036854775807},
+                     std::int64_t{-9223372036854775807} == bottom);
 }
 
 // L47: def negatives(n: int) -> None:
-void negatives(snakehead::Int n)
+SNK_SMALL void negatives(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"negatives", "int_comparisons.py", 47};
     SNK_FRAME(void);
@@ -164,12 +146,14 @@ void counters(snakehead::Int n)
     SNK_FRAME(void);
     SNK_ENTER();
     for (std::int64_t i = TWO53 - 1; i < TWO53 + 3; i++) {
-        snakehead::print(i, i == n, i < n, n > i, i >= n, n != i);
+        snakehead::print(i, snakehead::small(i) == n, snakehead::small(i) < n,
+                         n > snakehead::small(i), snakehead::small(i) >= n,
+                         n != snakehead::small(i));
     }
 }
 
 // L57: def constants(n: int) -> None:
-void constants(snakehead::Int n)
+SNK_SMALL void constants(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"constants", "int_comparisons.py", 57};
     SNK_FRAME(void);
@@ -190,32 +174,20 @@ void floats(snakehead::Int n, snakehead::Int m)
     SNK_ENTER();
     // L63: print(m == float(n), m > float(n), float(n) < m, float(n) == n, m != 2.0**53)
     double fpow_1{};
-    SNK_ROOTS(depth_.context(), decltype(n), decltype(m));
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, m);
     SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_1), 63);
-    snakehead::shadow::safe_point();
     snakehead::print(m == snakehead::to_float(n), m > snakehead::to_float(n),
                      snakehead::to_float(n) < m, snakehead::to_float(n) == n, m != fpow_1);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::safe_point();
     // L64: print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == 2.0**53, -m < -9007199254740992.0)
     double fpow_2{};
     SNK_REQUIRE(snakehead::fpow(2.0, 53.0, fpow_2), 64);
-    snakehead::shadow::safe_point();
     snakehead::print(m >= 9007199254740992.0, 9007199254740992.0 >= m, n == fpow_2,
                      -m < -9007199254740992.0);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     std::int64_t big = std::int64_t{9223372036854775807};
     snakehead::print(snakehead::Int(big) == 9.223372036854775807e18,
                      snakehead::Int(big) < 9.223372036854775807e18, snakehead::Int(big) > 9.2e18);
-    snakehead::shadow::safe_point();
     snakehead::print(static_cast<double>(big) > snakehead::Int(big),
                      snakehead::Int(big) != static_cast<double>(big),
                      snakehead::Int(-big - 1) == -9.223372036854775808e18);
-    snakehead::shadow::safe_point();
 }
 
 // L70: def fixed(top: int) -> None:
@@ -224,36 +196,24 @@ void fixed(snakehead::Int top)
     static constexpr snakehead::Function fn_{"fixed", "int_comparisons.py", 70};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(top));
-    snakehead::shadow::root<0>(snk_roots_, top);
     std::uint64_t big = static_cast<std::uint64_t>(9223372036854775807);
-    snakehead::shadow::safe_point();
     std::uint64_t small = static_cast<std::uint64_t>(9007199254740993);
-    snakehead::shadow::safe_point();
     std::int32_t w = static_cast<std::int32_t>(-5);
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::cmp_eq(big, top), snakehead::cmp_gt(big, top - 1),
                      snakehead::cmp_lt(top - 1, big),
-                     snakehead::cmp_ne(big, std::int64_t{9223372036854775806}));
-    snakehead::shadow::root<0>(snk_roots_, top);
-    snakehead::shadow::safe_point();
+                     snakehead::cmp_ne(big, snakehead::int_constant<std::int64_t{9223372036854775806}>()));
     snakehead::print(snakehead::cmp_eq(small, std::int64_t{9007199254740993}),
                      snakehead::cmp_gt(small, TWO53),
                      snakehead::cmp_eq(small, static_cast<double>(TWO53)),
                      snakehead::cmp_gt(small, static_cast<double>(TWO53)));
-    snakehead::shadow::safe_point();
     snakehead::print(snakehead::cmp_eq(big, snakehead::to_float(top)),
                      snakehead::cmp_lt(big, 9.223372036854775807e18),
                      snakehead::cmp_ne(small, std::int64_t{9007199254740992}));
-    snakehead::shadow::root<0>(snk_roots_, top);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
     snakehead::print(static_cast<std::int64_t>(w) == -5, static_cast<std::int64_t>(w) < 0,
                      -6 < static_cast<std::int64_t>(w),
                      static_cast<std::int64_t>(w) > -std::int64_t{2147483648},
                      snakehead::Int(static_cast<std::int64_t>(w)) == -5.0,
                      snakehead::Int(static_cast<std::int64_t>(w)) < -4.5);
-    snakehead::shadow::safe_point();
 }
 
 // L80: def main() -> None:
@@ -264,38 +224,40 @@ void main()
     SNK_ENTER();
     std::int64_t n = std::int64_t{9007199254740992};
     // L82: print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
+    bool same_1 = ::snk::int_comparisons::same(snakehead::small(n));
+    SNK_CHECK(82);
+    bool same_2 = ::snk::int_comparisons::same(snakehead::small(n + 1));
+    SNK_CHECK(82);
     SNK_ROOTS(depth_.context(), snakehead::Int);
-    bool same_1 = ::snk::int_comparisons::same(n);
-    SNK_CHECK(82);
-    snakehead::shadow::safe_point();
-    bool same_2 = ::snk::int_comparisons::same(n + 1);
-    SNK_CHECK(82);
-    snakehead::Int count_below_1 = ::snk::int_comparisons::count_below(n - 2, n + 4, n + 1);
+    snakehead::Int count_below_1 = ::snk::int_comparisons::count_below(snakehead::small(n - 2),
+                                                                       snakehead::small(n + 4),
+                                                                       snakehead::small(n + 1));
     snakehead::shadow::root<0>(snk_roots_, count_below_1);
     SNK_CHECK(82);
-    snakehead::Int count_range_1 = ::snk::int_comparisons::count_range(n + 2);
+    snakehead::shadow::safe_point();
+    snakehead::Int count_range_1 = ::snk::int_comparisons::count_range(snakehead::small(n + 2));
     SNK_CHECK(82);
     snakehead::print(same_1, same_2, count_below_1, count_range_1);
     snakehead::shadow::root<0>(snk_roots_, count_below_1);
     snakehead::shadow::safe_point();
-    ::snk::int_comparisons::literals(n);
+    ::snk::int_comparisons::literals(snakehead::small(n));
     SNK_CHECK(83);
-    ::snk::int_comparisons::literals(n + 2);
+    ::snk::int_comparisons::literals(snakehead::small(n + 2));
     SNK_CHECK(84);
     std::int64_t top = std::int64_t{9223372036854775807};
     ::snk::int_comparisons::limits(top, -top - 1);
     SNK_CHECK(86);
-    ::snk::int_comparisons::negatives(-n);
+    ::snk::int_comparisons::negatives(snakehead::small(-n));
     SNK_CHECK(87);
-    ::snk::int_comparisons::negatives(-n - 1);
+    ::snk::int_comparisons::negatives(snakehead::small(-n - 1));
     SNK_CHECK(88);
-    ::snk::int_comparisons::counters(n + 1);
+    ::snk::int_comparisons::counters(snakehead::small(n + 1));
     SNK_CHECK(89);
-    ::snk::int_comparisons::constants(n);
+    ::snk::int_comparisons::constants(snakehead::small(n));
     SNK_CHECK(90);
-    ::snk::int_comparisons::constants(n + 1);
+    ::snk::int_comparisons::constants(snakehead::small(n + 1));
     SNK_CHECK(91);
-    ::snk::int_comparisons::floats(n, n + 1);
+    ::snk::int_comparisons::floats(snakehead::small(n), snakehead::small(n + 1));
     SNK_CHECK(92);
     ::snk::int_comparisons::fixed(top);
     SNK_CHECK(93);

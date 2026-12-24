@@ -3,8 +3,8 @@
 
 The line is the file's first, or its second after a `#!` line:
 `# SPDX-License-Identifier: MIT` in Python and shell, `// ...` in C and C++, `(* ... *)` in
-OCaml and Menhir. Snakehead's own code is MIT (LICENSE). A file adapted from CPython, as
-runtime/THIRD-PARTY-NOTICES.txt lists them, is `MIT AND PSF-2.0`; the Unicode tables are
+OCaml, Menhir and Rocq. Snakehead's own code is MIT (LICENSE). A file adapted from CPython, as
+runtime/THIRD-PARTY-NOTICES.txt and formal/THIRD-PARTY-NOTICES.txt list them, is `MIT AND PSF-2.0`; the Unicode tables are
 `MIT AND Unicode-3.0`; the binary-trees benchmark, after the Benchmarks Game's program, is
 `MIT AND BSD-3-Clause`.
 
@@ -25,11 +25,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-NOTICES = ROOT / "runtime" / "THIRD-PARTY-NOTICES.txt"
+NOTICES = (ROOT / "runtime" / "THIRD-PARTY-NOTICES.txt", ROOT / "formal" / "THIRD-PARTY-NOTICES.txt")
 
 # what is covered: these trees, and the test drivers themselves (tests/ and tests/parser/
 # only, not the directories of inputs below them)
-TREES = ("backend", "bench", "compiler", "cpython-compat", "runtime", "stdlib", "tools")
+TREES = ("backend", "bench", "compiler", "cpython-compat", "demos", "formal", "runtime", "stdlib", "tools")
 DRIVERS = (":(glob)tests/*.py", ":(glob)tests/parser/*.py")
 SKIP = ("tools/bench_drafts/",)
 
@@ -37,13 +37,16 @@ COMMENT = {
     ".py": ("# ", ""), ".pyi": ("# ", ""), ".sh": ("# ", ""),
     ".c": ("// ", ""), ".h": ("// ", ""), ".cpp": ("// ", ""), ".hpp": ("// ", ""),
     ".cppm": ("// ", ""), ".inc": ("// ", ""),
+    ".glsl": ("// ", ""), ".vert": ("// ", ""), ".frag": ("// ", ""), ".comp": ("// ", ""),
     ".ml": ("(* ", " *)"), ".mli": ("(* ", " *)"), ".mly": ("(* ", " *)"), ".mll": ("(* ", " *)"),
+    ".v": ("(* ", " *)"),
 }
 
 OTHER = {
     "runtime/include/snakehead/core/unicode.hpp": "MIT AND Unicode-3.0",
     "runtime/src/core_unicode.cpp": "MIT AND Unicode-3.0",
     "runtime/src/core_number.cpp": "MIT AND PSF-2.0 AND BSL-1.0",   # (and MIT is fast_float's too)
+    "compiler/lib/formal/unicode_tables.ml": "MIT AND Unicode-3.0",
     "bench/bintrees_gc/bintrees.py": "MIT AND BSD-3-Clause",
 }
 
@@ -51,11 +54,14 @@ LINE = re.compile(r"SPDX-License-Identifier: (.+?)(?: \*\))?$")
 
 
 def from_cpython() -> set[str]:
-    """The files the notices name as adapted from CPython."""
-    found = re.findall(r"^- snakehead/(\S+?):", NOTICES.read_text(encoding="utf-8"), re.M)
-    if not found:
-        sys.exit(f"{NOTICES}: no adapted files listed")
-    return set(found)
+    """The files the notices name as adapted from CPython, or from code it carries."""
+    out: set[str] = set()
+    for notices in NOTICES:
+        found = re.findall(r"^- snakehead/(\S+?):", notices.read_text(encoding="utf-8"), re.M)
+        if not found:
+            sys.exit(f"{notices}: no adapted files listed")
+        out |= set(found)
+    return out
 
 
 def covered() -> list[str]:

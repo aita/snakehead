@@ -1,0 +1,9 @@
+snakehead-interface 1
+module threads_repeat (threads_repeat.py)
+imports threading
+def add(start: Event, ba: bytearray, xs: list[int]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError; may allocate
+def repeat(start: Event, ba: bytearray, xs: list[int]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, MemoryError, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate
+cpp-interface d155718f3cf203613614a76612779013

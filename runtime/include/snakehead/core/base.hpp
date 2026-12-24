@@ -10,6 +10,15 @@
 #include <stddef.h>
 #include <stdint.h>
 
+// A function that is called, never put into its caller's code, and rarely: what a hot loop leaves for a rare case.
+// Link-time optimisation would otherwise bring it back into the loop, and without `cold` the loop pays for the
+// call (6% more instructions in one that only draws random numbers).
+#if defined(_MSC_VER) && !defined(__clang__)
+#define SNK_OUT __declspec(noinline)
+#else
+#define SNK_OUT [[gnu::cold]] [[gnu::noinline]]
+#endif
+
 extern "C" {
 
 // What a function that can fail returns: SNK_OK, or which error it met. The core names the error;

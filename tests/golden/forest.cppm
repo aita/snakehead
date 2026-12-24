@@ -46,15 +46,16 @@ struct Item : tree::TreeNode {
     snakehead::str name{};
     snakehead::list<snakehead::str> tags{};
     snakehead::member<Payload> payload{};
+    using snk_host_ = tree::TreeNode;
 
     // L24: def __init__(self, name: str, seed: int) -> None:
-    void init_(snakehead::str name, snakehead::Int seed);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int seed);
 
     // L30: def weight(self) -> float:
-    double weight() override;
+    SNK_SMALL double weight() override;
 
     // L33: def show(self) -> None:
-    void show() override;
+    SNK_SMALL void show() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -64,15 +65,16 @@ struct Item : tree::TreeNode {
 struct Marker : tree::TreeNode {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
+    using snk_host_ = tree::TreeNode;
 
     // L40: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L43: def weight(self) -> float:
-    double weight() override;
+    SNK_SMALL double weight() override;
 
     // L46: def show(self) -> None:
-    void show() override;
+    SNK_SMALL void show() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -85,13 +87,13 @@ struct Log : snakehead::Object {
     double weight{};
 
     // L51: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L56: def check_link(p: TreeNode, c: TreeNode) -> None:
-void check_link(tree::TreeNode* p, tree::TreeNode* c);
+SNK_SMALL void check_link(tree::TreeNode* p, tree::TreeNode* c);
 
 // L67: def on_linked(p: TreeNode, c: TreeNode) -> None:
 struct on_linked_closure_0 {

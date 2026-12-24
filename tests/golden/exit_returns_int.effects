@@ -1,0 +1,13 @@
+Tries.__init__: noraise; noalloc
+Tries.__enter__: noraise; noalloc
+Tries.__exit__: noraise; may allocate: line 12 makes an int that has no range (`self.left` is a field of plain int), which may be a big int, which allocates
+Text.__init__: noraise; noalloc
+Text.__enter__: noraise; noalloc
+Text.__exit__: noraise; noalloc
+Items.__init__: noraise; may allocate: line 29 allocates a list
+Items.__enter__: noraise; noalloc
+Items.__exit__: noraise; may allocate: line 36 allocates a str
+tries: may raise ValueError; may allocate: line 42 calls Tries.__exit__, which makes an int that has no range (`self.left` is a field of plain int), which may be a big int, which allocates (line 12)
+text: may raise KeyError; may allocate: line 52 allocates a str
+$init: may raise KeyError, OSError; may allocate: line 55 allocates a Tries object (it escapes: stored in a module variable at line 55)
+$start: may raise KeyError, OSError; may allocate: line 55 calls $init, which allocates a Tries object (it escapes: stored in a module variable at line 55) (line 55)

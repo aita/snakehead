@@ -37,6 +37,10 @@ let reflects_ne (c : cls) = reflecting c && (own_method c "__ne__" || find_ne_de
 let includes : (string, unit) Hashtbl.t = Hashtbl.create 8
 let need h = Hashtbl.replace includes h ()
 
+(* what taking a tuple of type [t] apart needs, where the module does not name the type: another
+   module's function gave it *)
+let need_parts (t : ty) = match t with TTuple [ _; _ ] -> need "utility" | TTuple _ -> need "tuple" | _ -> ()
+
 (* whether the module calls fixed_overflow_ (i32(x) and the like) *)
 let fixed_helper = ref false
 
@@ -105,11 +109,60 @@ let union_text name c = union_helper := true; C.Call (C.Id (module_var_cpp !cur_
 let runtime_const_cpp = function SysArgv -> "snakehead::sys::argv" | HostValue q -> q
 
 (* A class's name as an identifier: its definition's, without type arguments *)
-let cls_name (c : cls) = qualify c.cmod (Semantic.Names.cpp c.cname)
+let cls_name (c : cls) = qualify c.cmod (Semantic.Names.type_cpp c.cname)
+
+(* A module's constant as code names it: fully qualified where something else is named so too (a
+   method would read its class's field of that name). *)
+let const_cpp (k : const) =
+  let n = Semantic.Names.cpp k.kname in
+  if k.kmod <> "" && Hashtbl.mem Semantic.Names.hidden_types n then module_var_cpp k.kmod n else qualify k.kmod n
+
+(* Fills Names.hidden_types for the program [p]. Not a class the code of a [host] names. *)
+let note_hidden_types ~host (p : program) =
+  let module N = Semantic.Names in
+  Hashtbl.reset N.hidden_types;
+  let types = Hashtbl.create 64 in
+  let items f = List.iter (fun (m : module_) -> List.iter f m.items) p.modules in
+  items (function
+      | IClass c when c.chost = None && not (host && c.host_export) ->
+        Hashtbl.replace types (N.cpp c.cname) ();
+        (* a Protocol's wrapper class (Types.wrapper_of) *)
+        if is_protocol c then Hashtbl.replace types (N.cpp (c.cname ^ "_of")) ()
+      | IEnum en -> Hashtbl.replace types (N.cpp en.ename) ()
+      | IConst k -> Hashtbl.replace types (N.cpp k.kname) ()
+      | _ -> ());
+  let taken n = if Hashtbl.mem types n then Hashtbl.replace N.hidden_types n () in
+  let body params (b : stmt list) =
+    List.iter (fun (q : param) -> taken q.pvar.cname_) params;
+    List.iter (iter_stmt (fun s ->
+        List.iter (fun (v : var) -> if v.vglobal = None then taken v.cname_)
+          (Semantic.Cpp_shape.own_handler_vars (Semantic.Cpp_shape.own_vars s) s))) b in
+  let func (f : func) =
+    List.iter (fun (t : Syntax.Ast.type_param) -> taken (N.cpp t.tname)) f.fast.type_params;
+    body f.fsig.params f.body in
+  items (function
+      | IFunc f -> func f
+      | IClass c ->
+        List.iter (fun (t : Syntax.Ast.type_param) -> taken (N.cpp t.tname)) c.tparams;
+        List.iter (fun (f : field) -> taken (N.cpp f.fname)) c.fields;
+        List.iter (fun (k : const) -> taken (N.cpp k.kname)) c.classvars;
+        List.iter (fun (me : meth) ->
+            taken (N.cpp me.mname);
+            List.iter (fun (t : Syntax.Ast.type_param) -> taken (N.cpp t.tname)) me.mast.type_params;
+            body me.msig.params me.mbody) c.methods
+      | _ -> ());
+  List.iter (fun (m : module_) ->
+      List.iter (fun (f, _) -> func f) m.closures;
+      List.iter (fun (f, _) -> func f) m.method_closures) p.modules
+
+(* The static member that holds the constant [n] of [c]: under a hidden name where an object has a
+   field of that name, a base's (`o.n` is the field's, `C.n` the constant), or the class has it *)
+let const_member (c : cls) n =
+  Semantic.Names.cpp (if n = c.cname || find_field c n <> None then Semantic.Names.hidden ("value_" ^ n) else n)
 (* an Enum of the runtime's (reflect.Kind) is in namespace snakehead::reflect *)
 let enum_cpp (en : enum_) =
   if en.emod = Semantic.Reflect_types.runtime_mod then "snakehead::reflect::" ^ en.ename
-  else qualify en.emod (Semantic.Names.cpp en.ename)
+  else qualify en.emod (Semantic.Names.type_cpp en.ename)
 (* The name a function is declared and defined under: its own, unqualified (a declarator is not
    qualified inside its namespace). *)
 let func_decl_cpp (f : func) = Semantic.Context.func_cname f
@@ -127,6 +180,7 @@ let func_cpp (f : func) =
    its type arguments (Box<snakehead::Int>). *)
 let rec cls_cpp (c : cls) =
   match c.origin with
+  | Some g when c.targs = [] -> cls_name g   (* a class's Self *)
   | Some g -> cls_name g ^ "<" ^ String.concat ", " (List.map (fun t -> cty t) c.targs) ^ ">"
   | None -> cls_name c ^ template_args c.tparams
 
@@ -220,6 +274,8 @@ let type_desc (t : ty) =
   | TDict _ -> "&snakehead::dict_type"
   | TSet _ -> "&snakehead::set_type"
   | TTuple _ -> "&snakehead::tuple_type"
+  | TBytes -> "&snakehead::BytesObject::descriptor"
+  | TByteArray -> "&snakehead::ByteArrayObject::descriptor"
   | TClass c when c.value -> "&" ^ cls_cpp c ^ "::descriptor"
   | TClass c | TOptional (TClass c) -> "&" ^ desc_owner c ^ "::descriptor"
   | TEnum en -> "&" ^ enum_desc en
@@ -242,6 +298,7 @@ let field_ty (t : ty) =
 (* A raw local's std::int64_t (the header form's header always includes <cstdint>: Build) *)
 let var_ty (v : var) =
   if v.raw then (need "cstdint"; "std::int64_t")
+  else if v.vty = TNone then "snakehead::NoneType"   (* what a loop over an Iterator[None] assigns: not a function's void *)
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
   else cty v.vty
 
@@ -359,5 +416,6 @@ let shaded_store ty (c : C.expr) =
       s = "true" || s = "false"
       || (s <> "" && String.length s <= 19 && String.for_all (fun ch -> (ch >= '0' && ch <= '9') || ch = '-') s
           && String.length (if s.[0] = '-' then String.sub s 1 (String.length s - 1) else s) <= 18)
+    | C.Call (C.Id "snakehead::small", _) -> true   (* an int proven small (Lexpr.int_value) *)
     | _ -> false in
   if holds_references ty && not literal then C.Call (C.Id "snakehead::shaded", [ c ]) else c

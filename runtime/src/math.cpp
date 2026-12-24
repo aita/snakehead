@@ -91,9 +91,8 @@ inline DoubleLength dl_fast_sum(double a, double b)
     return {x, b - z};
 }
 
-double norm(std::vector<double>& vec, double max, bool found_nan)
+double norm(double* vec, std::size_t n, double max, bool found_nan)
 {
-    const std::size_t n = vec.size();
     if (std::isinf(max))
         return max;
     if (found_nan)
@@ -103,14 +102,14 @@ double norm(std::vector<double>& vec, double max, bool found_nan)
     int max_e = 0;
     std::frexp(max, &max_e);
     if (max_e < -1023) {   // ldexp(1.0, -max_e) would overflow: subnormals made normal
-        for (double& x : vec)
-            x /= DBL_MIN;
-        return DBL_MIN * norm(vec, max / DBL_MIN, found_nan);
+        for (std::size_t i = 0; i < n; ++i)
+            vec[i] /= DBL_MIN;
+        return DBL_MIN * norm(vec, n, max / DBL_MIN, found_nan);
     }
     const double scale = std::ldexp(1.0, -max_e);
     double csum = 1.0, frac1 = 0.0, frac2 = 0.0;
-    for (double x : vec) {
-        x *= scale;   // lossless scaling
+    for (std::size_t i = 0; i < n; ++i) {
+        const double x = vec[i] * scale;   // lossless scaling
         const DoubleLength pr = dl_mul(x, x);
         const DoubleLength sm = dl_fast_sum(csum, pr.hi);
         csum = sm.hi;
@@ -128,6 +127,22 @@ double norm(std::vector<double>& vec, double max, bool found_nan)
     return h / scale;
 }
 
+// the norm of N coordinates on the stack, as math.py's hypot takes them: absolute values, the
+// largest of them and whether one is a nan
+template <std::size_t N>
+double norm_of(double (&v)[N])
+{
+    double max = 0.0;
+    bool found_nan = false;
+    for (double& x : v) {
+        x = std::fabs(x);
+        found_nan = found_nan || std::isnan(x);
+        if (x > max)
+            max = x;
+    }
+    return norm(v, N, max, found_nan);
+}
+
 }  // namespace
 
 double vector_norm(const snakehead::list<double>& v, double max, bool found_nan)
@@ -136,7 +151,35 @@ double vector_norm(const snakehead::list<double>& v, double max, bool found_nan)
     vec.reserve(static_cast<std::size_t>(v.size().value()));
     for (std::int64_t i = 0; i < v.size().value(); i++)
         vec.push_back(v[i]);
-    return norm(vec, max, found_nan);
+    return norm(vec.data(), vec.size(), max, found_nan);
+}
+
+double hypot2(double x, double y)
+{
+    double v[2] = {x, y};
+    return norm_of(v);
+}
+
+double hypot3(double x, double y, double z)
+{
+    double v[3] = {x, y, z};
+    return norm_of(v);
 }
 
 }  // namespace snakehead::math
+
+namespace snakehead {
+
+std::int64_t detail::whole_bits_past(double r)
+{
+    if (std::isnan(r))
+        return raise_kind(FaultKind::ValueError, "cannot convert float NaN to integer"), 0;
+    if (std::isinf(r))
+        return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), 0;
+    double rest = std::fmod(r, 18446744073709551616.0);   // (exact, with the sign of r)
+    if (rest < 0)
+        rest += 18446744073709551616.0;
+    return static_cast<std::int64_t>(static_cast<std::uint64_t>(rest));
+}
+
+}  // namespace snakehead

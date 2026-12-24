@@ -56,4 +56,12 @@ inline size_t snk_unicode_find(uint32_t c)
 }
 inline uint16_t snk_unicode_flags(uint32_t c) { return snk_unicode_records[snk_unicode_find(c)].flags; }
 
+// Whether c is printable, as its record says, and the value of a decimal digit past ASCII (-1: none), from
+// small tables of their own.
+extern const uint8_t snk_unicode_printable_runs[1561];
+extern const uint32_t snk_unicode_printable_steps[23];
+extern const uint32_t snk_unicode_digit_zeros[75];
+bool snk_unicode_is_printable(uint32_t c);
+int snk_unicode_decimal_value(uint32_t c);
+
 }  // extern "C"

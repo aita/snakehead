@@ -1,0 +1,17 @@
+snakehead-interface 1
+module threads_globals (threads_globals.py)
+imports threading contextlib
+class Box: heap
+  field n: int
+  field twice: list[int]
+  def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
+def swap() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def loops() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def _contextmanager_box(n: int) -> Generator[Box, None, None]: generator; may raise RecursionError; may allocate; escapes n
+def box(n: int) -> _GeneratorContextManager[Box]: may raise RecursionError; may allocate; escapes n
+def withs() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, KeyboardInterrupt; may allocate
+def read(stop: Event) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, BaseException, OverflowError, AssertionError, IndexError, KeyError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, BaseException, OverflowError, AssertionError, IndexError, KeyError; may allocate
+cpp-interface efa7ecd74637eabc25f0581c7eb37edd

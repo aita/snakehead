@@ -33,6 +33,7 @@ let ropt f = function None -> "" | Some x -> f x
 let rlist xs = String.concat "," xs
 
 let own_init (c : cls) =
+  let c = generic_of c in
   let r = List.find_opt (fun m -> m.mname = "__init__") c.methods in
   Facts.note "init" (fact_class c) (fun () -> match r with None -> "" | Some m -> Hir.meth_key m); r
 
@@ -54,6 +55,8 @@ let rec sees_self (x : expr) =
   (* a host property of self read or set: host code on the host's own state, which runs no
      script code and keeps nothing *)
   | Call (Method m, { e = Self; _ } :: xs, _) when is_host_accessor m -> List.exists sees_self xs
+  (* a static or class method of self reads its class alone *)
+  | Call (Method m, { e = Self; _ } :: xs, _) when is_class_level m -> List.exists sees_self xs
   | Closure f -> f.captures_self <> None
   | Comp (b, _) -> List.exists stmt_sees_self b
   | _ -> List.exists sees_self (children x)
@@ -64,10 +67,11 @@ and stmt_sees_self (s : stmt) =
    | BaseInit (_, xs, _) -> List.exists sees_self xs
    | ExprStmt { e = Call (Method { mname = "__init__"; _ }, { e = Self; _ } :: xs, _); _ } -> List.exists sees_self xs
    | _ -> List.exists sees_self (stmt_exprs s))
-  || List.exists (List.exists stmt_sees_self) (sub_blocks s)
+  || List.exists (List.exists stmt_sees_self) (stmt_blocks s)
 
 (* Whether making an object of [c] lets `self` be seen before it returns. *)
 let rec construction_sees_self (c : cls) =
+  let c = generic_of c in
   match own_init c with
   | Some m -> List.exists stmt_sees_self m.mbody || (match c.base with Some b when not b.cbuiltin && b.chost = None -> construction_sees_self b | _ -> false)
   | None when c.dataclass -> find_method c "__post_init__" <> None
@@ -86,8 +90,9 @@ let rec has_return (s : stmt) = (match s.s with Return _ -> true | _ -> false) |
      generated __init__ of a dataclass(init=True) assigns is not here (own_init is None), and
      neither is one a subclass may leave unset ([c].init_skipped, all fields). *)
 let late_fields (c : cls) =
+  let class_values = List.filter_map (fun (f : field) -> if is_instance_attribute c f.fname then Some f.fname else None) c.fields in
   match own_init c with
-  | None -> []
+  | None -> class_values
   | Some m ->
     let base_sees = match c.base with Some b when not b.cbuiltin && b.chost = None -> construction_sees_self b | Some b -> b.chost <> None | None -> false in
     let after_super = ref false and returned = ref false and unset = ref [] and seen = ref [] in
@@ -110,7 +115,7 @@ let late_fields (c : cls) =
             | _ -> ()) s) m.mbody;
     List.filter_map (fun (f : field) ->
         let never = not f.fopts.finitvar && not (Hashtbl.mem assigned f.fname) in
-        if List.mem f.fname !unset || never then Some f.fname else None) c.fields
+        if List.mem f.fname !unset || never || List.mem f.fname class_values then Some f.fname else None) c.fields
 
 (* The fields of [c]'s own that may be read before they are set, in field order: its late
    fields, or every field when a subclass's __init__ may not call [c]'s (item 6). *)
@@ -383,9 +388,10 @@ let classes (p : program) =
 (* -- reflection's facts, shared by the C++ path's member tables (Lower.Reflect_tables) and the
    VM's class records -- *)
 
-(* The classes whose objects carry their descriptor and get a table. *)
+(* The classes whose objects carry their descriptor and get a table: not one with an attribute that
+   objects have where they were given it and the class else (a table has no such member). *)
 let has_table (c : cls) =
-  (not c.cbuiltin) && c.chost = None && c.tparams = [] && c.origin = None
+  (not (List.exists (fun (f : field) -> is_instance_attribute c f.fname) c.fields)) && (not c.cbuiltin) && c.chost = None && c.tparams = [] && c.origin = None
   && (match c.ckind with CKPlain | CKNamedTuple -> true | CKTypedDict _ | CKProtocol | CKErased _ -> false)
 
 (* 3.4: the table lists every non-dunder attribute CPython would find. *)

@@ -7,43 +7,43 @@ file callable_module_function.cppm callable_module_function.py
 86 16 return x
 f 82 87 15 ident
 file callable_module_function.impl.cpp callable_module_function.py
-21 20 def __init__(self) -> None:
-28 21 self.f: Callable[[], bool] = no
-f 22 31 20 __init__
-34 23 def flip(self) -> bool:
-40 24 return not self.f()
-f 35 44 23 flip
-79 34 def __init__(self) -> None:
-84 35 self.n = 0
-f 80 85 34 __init__
-88 37 def bump(self) -> bool:
-93 38 self.n += 1
-94 39 return self.n % 2 == 1
-f 89 95 37 bump
-110 7 def yes() -> bool:
-115 8 return True
-f 111 116 7 yes
-119 11 def no() -> bool:
-124 12 return False
-f 120 125 11 no
-128 42 c = Cell()
-149 43 print(c.f())
-153 44 c.f = yes
-157 45 print(c.f(), c.flip())
-163 47 fs: list[Callable[[], bool]] = [yes, no]
-166 48 fs.append(yes)
-169 49 print([f() for f in fs])
-187 51 table: dict[str, Callable[[], bool]] = {"y": yes, "n": no}
-190 52 table["z"] = yes
-193 53 print(sorted((k, v()) for k, v in table.items()))
-211 55 o = Opts(yes)
-216 56 print(o.check(), Opts(no).check())
-225 58 k = Counter()
-232 59 c.f = k.bump
-236 60 print(c.f(), c.f(), k.n)
-242 62 g: Callable[[int], int] = ident
-245 63 print(g(4))
-252 64 h: list[Callable[[str], str]] = [ident, ident]
-260 65 print(h[1]("s"))
-f 129 268 1 <module>
-271 42 c = Cell()
+22 20 def __init__(self) -> None:
+27 21 self.f: Callable[[], bool] = no
+f 23 28 20 __init__
+31 23 def flip(self) -> bool:
+37 24 return not self.f()
+f 32 41 23 flip
+76 34 def __init__(self) -> None:
+81 35 self.n = 0
+f 77 82 34 __init__
+85 37 def bump(self) -> bool:
+90 38 self.n += 1
+91 39 return self.n % 2 == 1
+f 86 92 37 bump
+107 7 def yes() -> bool:
+112 8 return True
+f 108 113 7 yes
+116 11 def no() -> bool:
+121 12 return False
+f 117 122 11 no
+125 42 c = Cell()
+144 43 print(c.f())
+148 44 c.f = yes
+151 45 print(c.f(), c.flip())
+157 47 fs: list[Callable[[], bool]] = [yes, no]
+159 48 fs.append(yes)
+161 49 print([f() for f in fs])
+179 51 table: dict[str, Callable[[], bool]] = {"y": yes, "n": no}
+181 52 table["z"] = yes
+183 53 print(sorted((k, v()) for k, v in table.items()))
+203 55 o = Opts(yes)
+208 56 print(o.check(), Opts(no).check())
+217 58 k = Counter()
+222 59 c.f = k.bump
+226 60 print(c.f(), c.f(), k.n)
+232 62 g: Callable[[int], int] = ident
+234 63 print(g(4))
+240 64 h: list[Callable[[str], str]] = [ident, ident]
+247 65 print(h[1]("s"))
+f 126 255 1 <module>
+258 42 c = Cell()
