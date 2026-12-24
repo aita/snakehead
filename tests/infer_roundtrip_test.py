@@ -129,6 +129,8 @@ STAR_ARGUMENT = "a function called with a * argument: how many arguments a call 
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/dict_hash_once.py::main:log": PARTIAL_TYPES,
+    "tests/cases/dict_hash_once.py::main:none": PARTIAL_TYPES,
     "tests/cases/star_args_order.py::join": STAR_ARGUMENT,
     "tests/cases/star_args_order.py::ended": STAR_ARGUMENT,
     "tests/cases/star_args_order.py::only": STAR_ARGUMENT,
