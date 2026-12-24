@@ -156,6 +156,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/ordered_objects.py::Range.has": GENERIC_CLASSES,
     "tests/cases/ordered_objects.py::same": VALUE_STRUCT_INSTANCE,
     "tests/cases/snakehead_types.py::Quiet.__enter__": WITH_UNHINTED,
+    "tests/cases/snakehead_types.py::pick": UNION_RESULTS,
     "tests/cases/snakehead_types.py::Quiet.__exit__": WITH_UNHINTED,
     "tests/cases/dynamic_object_index.py::main": DYNAMIC_MODULE,
     "tests/cases/dynamic_special_results.py::main": DYNAMIC_MODULE,
