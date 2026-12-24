@@ -42717,6 +42717,7 @@ type exp =
 | EIf of cnd * exp * exp
 | EFrom of cnd * range
 | ESay of range * exp
+| EMeet of range * exp
 and cnd =
 | CCmp of cmp * exp * exp
 | CAnd of cnd * cnd
@@ -42735,7 +42736,7 @@ type exit =
 type stm =
 | SSkip
 | SAssign of int * exp
-| SAug of int * iop * exp * range
+| SAug of int * iop * exp * range * range * range
 | SAny of int * range
 | SUse of cnd
 | SSeq of stm * stm
@@ -42959,6 +42960,7 @@ let rec locals = function
 | EIf (c, a, b) -> app (clocals c) (app (locals a) (locals b))
 | EFrom (c, _) -> clocals c
 | ESay (_, a) -> locals a
+| EMeet (_, a) -> locals a
 
 (** val clocals : cnd -> int list **)
 
@@ -42976,6 +42978,7 @@ and clocals = function
 let rec local_of = function
 | EVar v -> Some v
 | ESay (_, a) -> local_of a
+| EMeet (_, a) -> local_of a
 | _ -> None
 
 (** val cut_of : cmp -> range -> range **)
@@ -43032,6 +43035,12 @@ let cut f v r =
   in
   if bleb l h then make l h else r
 
+(** val confine : range -> range -> range **)
+
+let confine x r =
+  let l = bmax x.lo r.lo in
+  let h = bmin x.hi r.hi in if bleb l h then make l h else x
+
 (** val rng :
     intsize -> (int -> range) -> fact0 list -> exp -> range option **)
 
@@ -43066,6 +43075,7 @@ let rng size0 r =
     (match rng0 f a with
      | Some x -> if inside_of x r0 then Some x else None
      | None -> None)
+  | EMeet (r0, a) -> option_map (fun x -> confine x r0) (rng0 f a)
   and cfacts0 f = function
   | CCmp (o, a, b) ->
     (match rng0 f a with
@@ -43143,6 +43153,7 @@ let cfacts size0 r =
     (match rng0 f a with
      | Some x -> if inside_of x r0 then Some x else None
      | None -> None)
+  | EMeet (r0, a) -> option_map (fun x -> confine x r0) (rng0 f a)
   and cfacts0 f = function
   | CCmp (o, a, b) ->
     (match rng0 f a with
@@ -43189,7 +43200,7 @@ let cfacts size0 r =
 
 let rec defs = function
 | SAssign (v, _) -> v :: []
-| SAug (v, _, _, _) -> v :: []
+| SAug (v, _, _, _, _, _) -> v :: []
 | SAny (v, _) -> v :: []
 | SSeq (a, b) -> app (defs a) (defs b)
 | SIf (_, a, b) -> app (defs a) (defs b)
@@ -43264,16 +43275,20 @@ let rec walk size0 r f = function
   (match rng size0 r f e with
    | Some r0 -> Some ((drop (v :: []) f), (KDef (v, r0)))
    | None -> None)
-| SAug (v, o, e, says) ->
+| SAug (v, o, e, old0, new0, says) ->
   (match rng size0 r f e with
    | Some re ->
-     let r0 = op_range size0 o (cut f v (r v)) re in
-     if inside_of { lo = (bmax r0.lo (r v).lo); hi = (bmin r0.hi (r v).hi) }
+     let r0 = confine (cut f v (r v)) old0 in
+     let r1 = confine (op_range size0 o r0 re) new0 in
+     if inside_of { lo = (bmax r1.lo (r v).lo); hi = (bmin r1.hi (r v).hi) }
           says
      then Some ((drop (v :: []) f),
             (if (||) (any_size size0) (inside_of (r v) (word size0))
-             then KAug (v, o, re, (binop0 o (cut f v (r v)) re))
-             else KDef (v, r0)))
+             then KAug (v, o, re,
+                    (if any_size size0
+                     then confine (binop0 o r0 re) new0
+                     else binop0 o r0 re))
+             else KDef (v, r1)))
      else None
    | None -> None)
 | SAny (v, r0) -> Some ((drop (v :: []) f), (KDef (v, r0)))
