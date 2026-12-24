@@ -73,6 +73,8 @@ class SupportsWrite(Protocol):
 
 # -- values (section 3) ---------------------------------------------------------------------------
 
+_DEEPEST: Final = 64  # the lists, tuples, dicts and exceptions a value may be inside of: one deeper is "<more>"
+
 
 def _check_keys(what: str, values: Mapping[str, object]) -> None:
     for k in values:
@@ -83,6 +85,25 @@ def _check_keys(what: str, values: Mapping[str, object]) -> None:
 def _failed(e: Exception) -> str:
     text = _message(e)
     return f"<repr failed: {type(e).__name__}: {text}>" if text else f"<repr failed: {type(e).__name__}>"
+
+
+def _complaint(text: str) -> None:
+    """One line on stderr, where there is one that takes it."""
+    try:
+        if sys.stderr is not None:
+            sys.stderr.write(f"snakehead.log: {text}\n")
+    except (OSError, ValueError):  # (full, or closed)
+        pass
+
+
+def _number(n: int) -> int:
+    """n as the runtime keeps it: of 64 bits."""
+    return max(-(1 << 63), min(n, (1 << 63) - 1))
+
+
+def _limited(level: int) -> int:
+    """A level as the runtime compares it: of 64 bits, but for the last, which stands for none at all."""
+    return max(2 - (1 << 63), min(level, (1 << 63) - 2))
 
 
 def _message(e: BaseException) -> str:
@@ -128,10 +149,14 @@ def _value(x: object, path: tuple[int, ...] = ()) -> Any:
     if type(x) is list or type(x) is tuple:
         if id(x) in path:
             return "<cycle>"
+        if len(path) >= _DEEPEST:
+            return "<more>"
         return [_value(item, (*path, id(x))) for item in x]
     if type(x) is dict:
         if id(x) in path:
             return "<cycle>"
+        if len(path) >= _DEEPEST:
+            return "<more>"
         out: dict[str, Any] = {}
         for k, v in x.items():
             if not isinstance(k, str):
@@ -155,7 +180,7 @@ def _value(x: object, path: tuple[int, ...] = ()) -> Any:
 def _exception(e: BaseException, path: tuple[int, ...], depth: int = 0) -> Any:
     if id(e) in path:
         return "<cycle>"
-    if depth > 8:
+    if depth > 8 or len(path) >= _DEEPEST:
         return "<more>"
     path = (*path, id(e))
     frames: list[Any] = []
@@ -242,7 +267,7 @@ class _Settings:
             elif not eq and level is not None:
                 self.env_level = level
             else:
-                sys.stderr.write(f"snakehead.log: SNAKEHEAD_LOG: unknown level '{_escaped((value if eq else name).strip(' \t'))}'\n")
+                _complaint(f"SNAKEHEAD_LOG: unknown level '{_escaped((value if eq else name).strip(' \t'))}'")
 
     def merge(self) -> None:
         self.base = self.level if self.env_level is None else self.env_level
@@ -287,7 +312,7 @@ def _complain(kind: int, text: str) -> None:
         if kind in _complained:
             return
         _complained.add(kind)
-    sys.stderr.write(f"snakehead.log: {_escaped(text)}\n")
+    _complaint(_escaped(text))
 
 
 def _said(e: Exception) -> str:
@@ -296,21 +321,24 @@ def _said(e: Exception) -> str:
 
 
 def _sink_raised(e: Exception) -> None:
-    _complain(0, f"a sink raised {_said(e)}; later errors of it are not shown")
+    _complain(0, f"a sink raised {_said(e)}; later errors of sinks are not shown")
 
 
 def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None,
               values: dict[str, Any] | None = None) -> None:
     """Changes the settings of the process; what is left out stays as it is."""
+    for k in values or ():
+        if k in _OWN_KEYS:
+            raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
     s = _settings()
     if redact is not None:
         s.redact = frozenset(k.lower() for k in redact)
     if values is not None:
         s.values = _converted(values)
     if level is not None:
-        s.level = level
+        s.level = _limited(level)
     if levels is not None:
-        s.levels = dict(levels)
+        s.levels = {name: _limited(n) for name, n in levels.items()}
     if sink is not None:
         s.sink = sink
     s.merge()
@@ -400,10 +428,10 @@ class _TextLine:
 def _text_line(r: Record, color: bool, with_time: bool) -> str:
     line = _TextLine(color)
     if with_time:
-        second, ns = divmod(r.time_ns, 1_000_000_000)
+        second, ns = divmod(_number(r.time_ns), 1_000_000_000)
         t = time.localtime(second)
         line.out = line.paint("2", f"{t.tm_hour:02}:{t.tm_min:02}:{t.tm_sec:02}.{ns // 1_000_000:03}") + " "
-    level = _level(r.level)
+    level = _level(_limited(r.level))
     line.out += line.paint("1;31" if r.level >= ERROR else "33" if r.level >= WARNING else "32" if r.level >= INFO else "90", level)
     line.out += " " * max(8 - len(level), 1)
     span = f"[{_escaped(r.span)}]" if r.span else ""
@@ -436,15 +464,15 @@ def _json(v: Any) -> str:
 
 
 def _json_line(r: Record) -> str:
-    second, ns = divmod(r.time_ns, 1_000_000_000)
+    second, ns = divmod(_number(r.time_ns), 1_000_000_000)
     t = time.gmtime(second)
     stamp = f"{t.tm_year:04}-{t.tm_mon:02}-{t.tm_mday:02}T{t.tm_hour:02}:{t.tm_min:02}:{t.tm_sec:02}.{ns // 1000:06}Z"
-    pairs: list[tuple[str, Any]] = [("time", stamp), ("level", _level(r.level)), ("logger", r.logger), ("msg", r.msg), *r.values.items()]
+    pairs: list[tuple[str, Any]] = [("time", stamp), ("level", _level(_limited(r.level))), ("logger", r.logger), ("msg", r.msg), *r.values.items()]
     if r.span:
         pairs += [("span", r.span), ("trace_id", r.trace_id), ("span_id", r.span_id)]
     if r.thread != threading.main_thread().ident:
-        pairs.append(("thread", r.thread))
-    pairs += [("file", r.file), ("line", r.line), ("func", r.func)]
+        pairs.append(("thread", _number(r.thread)))
+    pairs += [("file", r.file), ("line", _number(r.line)), ("func", r.func)]
     return "{" + ",".join([f"{_json(k)}:{_json(v)}" for k, v in pairs]) + "}\n"
 
 
@@ -472,7 +500,17 @@ def _stderr(r: Record) -> None:
 
 def _cleaned(r: Record) -> Record:
     """r as a sink made here writes it: a program may have put any value in, and under any key."""
-    return r._holding(_clean(_converted(r.values), _settings().redact))
+    values = _converted(r.values)
+    if not _OWN_KEYS.isdisjoint(values):
+        values = {_other_name(k, values) if k in _OWN_KEYS else k: v for k, v in values.items()}
+    return r._holding(_clean(values, _settings().redact))
+
+
+def _other_name(key: str, values: dict[str, Any]) -> str:
+    """A key that every line has already, with underscores after it."""
+    while key in _OWN_KEYS or key in values:
+        key += "_"
+    return key
 
 
 def stderr() -> Sink:
@@ -498,7 +536,7 @@ def tee(*sinks: tuple[int, Sink]) -> Sink:
     """Several sinks, each with the level from which it gets the records."""
     def write(r: Record) -> None:
         for level, sink in sinks:
-            if r.level >= level:
+            if _limited(r.level) >= _limited(level):
                 try:
                     sink(r)
                 except Exception as e:
@@ -513,7 +551,7 @@ def pipe(sink: Sink, /, *fs: Callable[[Record], Record | None]) -> Sink:
             try:
                 changed = f(r)
             except Exception as e:
-                _complain(3, f"a function of log.pipe() raised {_said(e)}; the record is not written, and later errors of it are not shown")
+                _complain(3, f"a function of log.pipe() raised {_said(e)}; the record is not written, and later errors of such functions are not shown")
                 return
             if changed is None:
                 return
@@ -621,7 +659,7 @@ def _emit(level: int, frame: FrameType, name: str | None, msg: str, bound: dict[
     s = _settings()
     if name is None:
         name = _logger_name(frame)
-    if level < s.level_of(name):
+    if _limited(level) < s.level_of(name):
         return
     if _thread.in_sink:
         _complain(1, "a sink logged while it handled a record; such records are dropped, and later ones are not shown")
@@ -667,7 +705,7 @@ class Logger:
         _emit(level, sys._getframe(1), self._name, msg, self._values, values, "log")
 
     def enabled(self, level: int, /) -> bool:
-        return level >= _settings().level_of(self._name)
+        return _limited(level) >= _settings().level_of(self._name)
 
     def bind(self, **values: object) -> Logger:
         """A logger with these values too."""
@@ -697,7 +735,7 @@ def log(level: int, msg: str, /, **values: object) -> None:
 
 def enabled(level: int, /) -> bool:
     """Whether a record of this level is wanted of the calling module: for a value that costs to compute."""
-    return level >= _settings().level_of(_logger_name(sys._getframe(1)))
+    return _limited(level) >= _settings().level_of(_logger_name(sys._getframe(1)))
 
 
 def bind(**values: object) -> Logger:

@@ -54,9 +54,9 @@ void each(snakehead::str what)
     snakehead::print("--", what);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_10 = ::snk::log_levels::NAMES;
-        snakehead::shadow::root<0>(snk_roots_, snk_held_10);
-        for (snakehead::str name : snk_held_10) {
+        auto&& snk_held_11 = ::snk::log_levels::NAMES;
+        snakehead::shadow::root<0>(snk_roots_, snk_held_11);
+        for (snakehead::str name : snk_held_11) {
             snakehead::shadow::root<1>(snk_roots_, name);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(17);
@@ -206,6 +206,7 @@ void main()
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(28);
     ::snk::log_levels::each("as it starts");
     SNK_CHECK(29);
     ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
@@ -216,6 +217,7 @@ void main()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(30);
     ::snk::log_levels::each("level=WARNING");
     SNK_CHECK(31);
     ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
@@ -226,6 +228,7 @@ void main()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(32);
     ::snk::log_levels::each("levels");
     SNK_CHECK(33);
     ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
@@ -236,6 +239,7 @@ void main()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(34);
     ::snk::log_levels::each("level=DEBUG, the levels kept");
     SNK_CHECK(35);
     ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
@@ -246,6 +250,7 @@ void main()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(36);
     ::snk::log_levels::each("this module's own");
     SNK_CHECK(37);
     ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
@@ -256,6 +261,7 @@ void main()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     ::snk::log_levels::each("none");
     SNK_CHECK(39);
@@ -267,6 +273,7 @@ void main()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(40);
     std::int64_t level_41_29_ = -5;
     if (snakehead::log::wanted("log_levels", level_41_29_)) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_41_29_ = snakehead::log::emit("log_levels",

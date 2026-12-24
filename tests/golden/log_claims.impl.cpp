@@ -397,6 +397,7 @@ void main()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(43);
     ::snk::log_claims::quiet(1);
     SNK_CHECK(44);
     Node* n = snakehead::init(snakehead::make<Node>(), "n");
@@ -576,9 +577,9 @@ void main()
             }
             ::snk::_snakehead_log::Capture* cap;
             {
-                auto&& snk_held_10 = ::snk::_snakehead_log::capture();
-                snakehead::shadow::root<16>(snk_roots_, snk_held_10);
-                snakehead::with_(snk_fn_, 60, snk_held_10, [&](::snk::_snakehead_log::Capture* cap_1) {
+                auto&& snk_held_11 = ::snk::_snakehead_log::capture();
+                snakehead::shadow::root<16>(snk_roots_, snk_held_11);
+                snakehead::with_(snk_fn_, 60, snk_held_11, [&](::snk::_snakehead_log::Capture* cap_1) {
                     SNK_FRAME(void);
                     snakehead::shadow::root<17>(snk_roots_, cap_1);
                     snakehead::shadow::root<15>(snk_roots_, cap = cap_1);

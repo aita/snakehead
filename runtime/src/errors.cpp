@@ -656,6 +656,7 @@ std::string any_repr_alone(const Any& a)
     return text;
 }
 std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook{nullptr};
+std::atomic<char (*)(const Any& a, DynPair pair, void* data)> dyn_pairs_hook{nullptr};
 
 // The text of an exception by its class's own __str__ or __repr__ (report.cpp's, set once a class
 // of the program registers one): false where it has none

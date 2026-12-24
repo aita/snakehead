@@ -293,6 +293,11 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char*
 // A dict of dynamic code (of any keys) where a dict[str, Any] is read: a copy, when its keys are
 // all strs (dynamic.cpp sets the hook when such a dict can be); false for another value
 extern std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook;
+// What snakehead.log looks into of dynamic code's: a dict of any keys, each pair given to [pair] ('d'; a key
+// that is no str is a TypeError), a set ('s'), or
+// another value (0). Set with the hook above.
+using DynPair = void (*)(void* data, const Any& key, const Any& value);
+extern std::atomic<char (*)(const Any& a, DynPair pair, void* data)> dyn_pairs_hook;
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]

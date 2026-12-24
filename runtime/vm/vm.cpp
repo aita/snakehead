@@ -4014,11 +4014,15 @@ slog::Value log_items(slog::Convert& c, const Object* o, slog::Value::Kind kind,
 {
     if (c.path != nullptr && c.path->holds(o))
         return c.text("<cycle>");
+    if (c.depth >= slog::Convert::deepest)
+        return c.text("<more>");
+    ++c.depth;
     const slog::Path here{o, c.path};
     c.path = &here;
     slog::Items items;
     each(items);
     c.path = here.outer;
+    --c.depth;
     return items.done(c.store, kind);
 }
 
@@ -4121,6 +4125,15 @@ slog::Value log_any(slog::Convert& c, Word w)
     return log_object(c, {w, nullptr, 0});
 }
 
+// A record's values: a dict, which is no level of theirs
+slog::Value log_values(slog::Convert& c, Word w)
+{
+    c.depth = -1;
+    const slog::Value v = log_any(c, w);
+    c.depth = 0;
+    return v;
+}
+
 // A record's value as the program's Record holds it: an Any's word
 Word log_word(const slog::Value& v)
 {
@@ -4170,7 +4183,7 @@ void log_native(int which, Word* a, int n, Word* r)
         const str keys = as_str(p[3]);
         values(call.convert(), which + 7, keys.view(), [&](std::string_view k, const slog::Value& v) { call.values().add(k, v); });
         if (which == 1)
-            call.values().add_all(log_any(call.convert(), a[0]));
+            call.values().add_all(log_values(call.convert(), a[0]));
         if (!call.written())
             *r = log_word(call.values().dict());
         return;
@@ -4180,8 +4193,8 @@ void log_native(int which, Word* a, int n, Word* r)
     slog::Store store;
     slog::Convert c(store);
     const auto record = [&](const Word* p) {   // time_ns, level, logger, msg, (values), file, line, func, thread, span, trace_id, span_id
-        return slog::Record{iv(p[0]).value(), iv(p[1]).value(), as_str(p[2]).view(), as_str(p[3]).view(), as_str(p[5]).view(), as_str(p[7]).view(),
-                            as_str(p[9]).view(), as_str(p[10]).view(), as_str(p[11]).view(), iv(p[6]).value(), iv(p[8]).value(), true, nullptr};
+        return slog::Record{slog::number(iv(p[0])), slog::level_number(iv(p[1])), as_str(p[2]).view(), as_str(p[3]).view(), as_str(p[5]).view(), as_str(p[7]).view(),
+                            as_str(p[9]).view(), as_str(p[10]).view(), as_str(p[11]).view(), slog::number(iv(p[6])), slog::number(iv(p[8])), true, nullptr};
     };
     switch (which) {
     case 2: {   // keys, the values
@@ -4194,10 +4207,10 @@ void log_native(int which, Word* a, int n, Word* r)
         *r = log_word(items.done(store, slog::Value::Kind::dict));
         return;
     }
-    case 3: *r = log_word(slog::clean(store, log_any(c, a[0]))); return;
-    case 4: slog::set_values(log_any(c, a[0])); return;
-    case 5: slog::write(iv(a[0]), record(a + 1), log_any(c, a[5])); return;
-    case 6: *r = of_str(str(std::string_view(slog::format(iv(a[0]), a[1].i != 0, a[2].i != 0, record(a + 3), log_any(c, a[7]))))); return;
+    case 3: *r = log_word(slog::clean(store, log_values(c, a[0]))); return;
+    case 4: slog::set_values(log_values(c, a[0])); return;
+    case 5: slog::write(iv(a[0]), record(a + 1), log_values(c, a[5])); return;
+    case 6: *r = of_str(str(std::string_view(slog::format(iv(a[0]), a[1].i != 0, a[2].i != 0, record(a + 3), log_values(c, a[7]))))); return;
     default: return;
     }
 }

@@ -5276,12 +5276,35 @@ bool str_dict(const Any& a, dict<str, Any>& out)
 }
 }  // namespace
 
+// dyn_pairs_hook: with no `pair`, only what the value is
+static char pairs_of(const Any& a, DynPair pair, void* data)
+{
+    if (is_set(a))
+        return 's';
+    if (!is_adict(a))
+        return 0;
+    if (pair != nullptr) {
+        const ADict held = adict_of(a).stable();   // (a value's __repr__ may change the dict)
+        for (auto [k, v] : held.items()) {
+            if (k.a.kind() != Kind::Str) {
+                const Any key = k.a;
+                fault_built(FaultKind::TypeError, [&] { return std::string("log: a dict's keys must be strs, not ") + type_name(key); });
+            }
+            pair(data, k.a, v);
+        }
+    }
+    return 'd';
+}
+
 Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
 {
     const Any* x = args.begin();
     const std::size_t n = args.size();
     set_dynamic_repr(repr_dynamic);   // an exception's args may hold the values made here
-    dyn_dict_hook.store(str_dict, std::memory_order_relaxed);
+    if (dyn_dict_hook.load(std::memory_order_relaxed) == nullptr) [[unlikely]] {
+        dyn_pairs_hook.store(pairs_of, std::memory_order_relaxed);
+        dyn_dict_hook.store(str_dict, std::memory_order_relaxed);
+    }
     Any r;
     switch (op) {
     case Op::Add: case Op::Sub: case Op::Mul: case Op::MatMul: case Op::TrueDiv: case Op::FloorDiv:

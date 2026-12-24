@@ -1,0 +1,18 @@
+snakehead-interface 1
+module log_limits (log_limits.py)
+imports _snakehead_log
+class Out: heap
+  def write(s: str) -> int: may raise ValueError, RecursionError; may allocate; escapes s
+def levels() -> None: may raise ValueError, SystemExit, RuntimeError, KeyboardInterrupt, RecursionError, IndexError, KeyError; may allocate
+def nested(n: int) -> list[Any]: may raise KeyboardInterrupt, RecursionError; may allocate
+def deep() -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError, SystemExit, RuntimeError; may allocate
+def made(cause: ValueError, i: int) -> ValueError: may raise RecursionError; noalloc; escapes cause
+def own(r: Record) -> Record | None: may raise RecursionError; may allocate
+def keys() -> None: may raise SystemExit, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError, ValueError; may allocate
+class Leaves: heap
+  def __repr__() -> str: may raise SystemExit, RecursionError; noalloc
+def leaves() -> None: may raise IndexError, KeyError, ValueError, SystemExit, RuntimeError, KeyboardInterrupt, TypeError, RecursionError; may allocate
+def main() -> None: may raise ValueError, SystemExit, RuntimeError, KeyboardInterrupt, RecursionError, IndexError, KeyError, TypeError; may allocate
+def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
+def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, SystemExit, RuntimeError, KeyboardInterrupt, TypeError; may allocate
+cpp-interface 3d4b23d0112409f61745ce154e3a7c79

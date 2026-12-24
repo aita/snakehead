@@ -6,6 +6,7 @@ const INFO: int = 20
 const WARNING: int = 30
 const ERROR: int = 40
 const _NEVER: int = 9223372036854775807
+def _level(n: int) -> int: noalloc; escapes n
 def _set_level(level: int) -> None: noalloc
 def _set_levels(spec: str) -> None: noalloc
 def _set_redact(keys: str) -> None: noalloc
@@ -83,7 +84,7 @@ class _State: heap
   field sink: Callable[[Record], None]
   field stacks: dict[int, list[Callable[[Record], None]]]
   def __init__() -> None: may raise IndexError, KeyError, ValueError; may allocate
-def configure(level: int | None, levels: dict[str, int] | None, sink: Callable[[Record], None] | None, redact: list[str] | None, values: dict[str, Any] | None) -> None: may allocate; escapes sink
+def configure(level: int | None, levels: dict[str, int] | None, sink: Callable[[Record], None] | None, redact: list[str] | None, values: dict[str, Any] | None) -> None: may raise ValueError, RuntimeError; may allocate; escapes sink
 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None: may raise KeyboardInterrupt; may allocate; escapes values, logger, level, msg, file, line, func
 def _push(sink: Callable[[Record], None]) -> None: may raise RecursionError, KeyboardInterrupt; may allocate; escapes sink
 def _pop() -> None: may raise IndexError, KeyError, ValueError; may allocate
@@ -98,22 +99,23 @@ class _Capturing: heap
   def __enter__() -> Capture: may raise RecursionError, KeyboardInterrupt; may allocate
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: Any) -> None: may raise IndexError, KeyError, ValueError; may allocate
 def capture() -> _Capturing: may allocate
+def _untyped() -> None: may raise TypeError; noalloc
 class Logger: heap
   field _name: str
   field _values: dict[str, Any]
   def __init__(name: str, values: dict[str, Any]) -> None: noalloc; escapes name, values
   def name() -> str: noalloc
-  def debug(msg: str) -> None: may raise KeyboardInterrupt; may allocate; escapes msg
-  def info(msg: str) -> None: may raise KeyboardInterrupt; may allocate; escapes msg
-  def warning(msg: str) -> None: may raise KeyboardInterrupt; may allocate; escapes msg
-  def error(msg: str) -> None: may raise KeyboardInterrupt; may allocate; escapes msg
-  def log(level: int, msg: str) -> None: may raise KeyboardInterrupt; may allocate; escapes level, msg
+  def debug(msg: str) -> None: may raise TypeError, KeyboardInterrupt; may allocate; escapes msg
+  def info(msg: str) -> None: may raise TypeError, KeyboardInterrupt; may allocate; escapes msg
+  def warning(msg: str) -> None: may raise TypeError, KeyboardInterrupt; may allocate; escapes msg
+  def error(msg: str) -> None: may raise TypeError, KeyboardInterrupt; may allocate; escapes msg
+  def log(level: int, msg: str) -> None: may raise TypeError, KeyboardInterrupt; may allocate; escapes level, msg
   def enabled(level: int) -> bool: noalloc
   def bind() -> Logger: may raise RuntimeError; may allocate
   def _bind(values: dict[str, Any]) -> Logger: may raise RuntimeError; may allocate; escapes values
 def _logger(name: str, values: dict[str, Any]) -> Logger: may allocate; escapes name, values
-def info(msg: str) -> None: may raise KeyboardInterrupt; may allocate; escapes msg
+def info(msg: str) -> None: may raise TypeError, KeyboardInterrupt; may allocate; escapes msg
 def bind() -> Logger: may allocate
 def logger(name: str) -> Logger: may allocate; escapes name
 def $init() -> None: may raise IndexError, KeyError, ValueError; may allocate
-cpp-interface 302a88815d93c9227a66b026bfd8fa76
+cpp-interface 9f49a653791d1581d0b782bb580f7987

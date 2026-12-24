@@ -66,8 +66,9 @@ void main()
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(13);
     {
-        auto&& snk_held_10 = [] {
+        auto&& snk_held_11 = [] {
             static constexpr std::int32_t snk_rows_[] = {
                 5,
                 10,
@@ -81,8 +82,8 @@ void main()
             };
             return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
         }();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_10);
-        for (snakehead::Int level : snk_held_10) {
+        snakehead::shadow::root<1>(snk_roots_, snk_held_11);
+        for (snakehead::Int level : snk_held_11) {
             snakehead::shadow::root<2>(snk_roots_, level);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(14);

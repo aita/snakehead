@@ -2,6 +2,7 @@
 // Snakehead runtime, text: to_text (float repr in Python's spelling), print.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
+#include <cerrno>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -278,7 +279,17 @@ void detail::write_whole(bool err, std::string_view text)
 #if defined(__EMSCRIPTEN__)
     snakehead_write_bytes(err ? 2 : 1, text.data(), static_cast<int>(text.size()));
 #else
-    std::fwrite(text.data(), 1, text.size(), err ? stderr : stdout);
+    // (a signal's handler may interrupt the write after some of it or none: the rest is written then, as CPython does)
+    std::FILE* stream = err ? stderr : stdout;
+    while (!text.empty()) {
+        errno = 0;
+        text.remove_prefix(std::fwrite(text.data(), 1, text.size(), stream));
+        if (!text.empty()) {
+            if (errno != EINTR)
+                break;
+            std::clearerr(stream);
+        }
+    }
 #endif
 }
 

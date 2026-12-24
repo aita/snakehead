@@ -824,6 +824,7 @@ void main()
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Any>{{"service", snakehead::box(snakehead::str("shop"))}, {"x", snakehead::box(snakehead::Int(0))}}});
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     // L80: Server("one").serve(1)
     Server* server_1 = snakehead::init_rooted(server_obj.make(), "one");

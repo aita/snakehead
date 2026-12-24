@@ -4,11 +4,13 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
 #include <atomic>
+#include <charconv>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <new>
@@ -64,6 +66,7 @@ struct Config {
     std::int64_t base = level_info;           // with SNAKEHEAD_LOG's over them
     std::vector<Level> names;
     std::vector<std::string> redact;
+    int format = 0;                     // SNAKEHEAD_LOG's, of stderr(): 2 text, 3 JSON
     std::uint32_t redact_starts = 0;    // a bit for each first letter there is among them
     const Value* values = nullptr;      // a dict's, or null
     std::shared_ptr<Store> values_store;   // what holds it, with every settings that have the same
@@ -292,6 +295,7 @@ void parse(Environment& e, std::string_view spec, Line& problems)
 void merge(Config& c)
 {
     c.base = environment.has_level ? environment.level : c.level;
+    c.format = environment.format;
     c.names.clear();
     if (!environment.has_level)
         for (const Level& l : c.levels) {
@@ -972,7 +976,8 @@ void write_plan(std::int64_t number, const Record& r)
             return;
         }
         static const bool terminal = terminal_error();
-        const int kind = environment.format != 0 ? environment.format : terminal ? 2 : 3;
+        const Reading reading;
+        const int format = config().format, kind = format != 0 ? format : terminal ? 2 : 3;
         static const bool color = terminal && colored_error();
         write_line(2, kind, r, color, true);
         return;
@@ -1269,8 +1274,9 @@ Value Convert::exception(const BaseException* e, int depth)
 {
     if (path != nullptr && path->holds(e))
         return text("<cycle>");
-    if (depth > 8)
+    if (depth > 8 || this->depth >= deepest)
         return text("<more>");
+    ++this->depth;
     const Path inside{e, path};
     path = &inside;
     Items items;
@@ -1307,7 +1313,33 @@ Value Convert::exception(const BaseException* e, int depth)
     else if (e->context != nullptr && !e->suppress_context)
         put("context", exception(e->context, depth + 1));
     path = inside.outer;
+    --this->depth;
     return items.done(store, Value::Kind::dict);
+}
+
+// A dict of dynamic code, whose keys may be anything
+Value Convert::dynamic_dict(const Any& a, char (*pairs)(const Any& a, DynPair pair, void* data))
+{
+    if (path != nullptr && path->holds(a.object()))
+        return text("<cycle>");
+    if (depth >= deepest)
+        return text("<more>");
+    ++depth;
+    const Path here{a.object(), path};
+    path = &here;
+    struct Gather {
+        Convert* c;
+        Items items;
+    } gather{this, {}};
+    pairs(a, [](void* data, const Any& key, const Any& v) {
+        auto* g = static_cast<Gather*>(data);
+        // (kept: the pairs are of a copy of the dict)
+        g->items.add(g->c->text(unbox_str(key).view()));
+        g->items.add(g->c->any(v));
+    }, &gather);
+    path = here.outer;
+    --depth;
+    return gather.items.done(store, Value::Kind::dict);
 }
 
 Value Convert::any(const Any& a)
@@ -1336,6 +1368,13 @@ Value Convert::any(const Any& a)
         if (const Descriptor* d = moment_class(descriptor_of(a.object())); d != nullptr)
             return moment(d, [](const void* p, std::string& out) { out = any_object_str(*static_cast<const Any*>(p)); }, &a);
     }
+    if (const auto pairs = dyn_pairs_hook.load(std::memory_order_relaxed); pairs != nullptr) {
+        const char kind = pairs(a, nullptr, nullptr);
+        if (kind == 's')
+            fault(FaultKind::TypeError, "log: a set has no order; pass sorted(s)");
+        if (kind == 'd')
+            return dynamic_dict(a, pairs);
+    }
     return shown([](const void* p, std::string& out) { out = any_repr_text(*static_cast<const Any*>(p)); }, &a);
 }
 
@@ -1357,6 +1396,55 @@ void Values::add(std::string_view key, const Value& v)
                             : v.kind == Value::Kind::list || v.kind == Value::Kind::dict ? redacted(c, store_, v)
                                                                                           : v;
     ++size_;
+}
+
+namespace {
+
+bool own_key(std::string_view key)
+{
+    static constexpr std::string_view own[] = {"time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms"};
+    return std::find(std::begin(own), std::end(own), key) != std::end(own);
+}
+
+// The key a value gets that a program (or a host) put under one of every record's own: `msg_`, or with as many
+// underscores as no other key has.
+template <class Has>
+std::string_view renamed(Store& store, std::string_view key, Has has)
+{
+    std::string name(key);
+    do
+        name += '_';
+    while (has(name));
+    return store.copy(name);
+}
+
+}  // namespace
+
+void Values::add_record(const Value& dict)
+{
+    for (std::uint32_t i = 0; i < dict.size; ++i) {
+        const std::string_view key = dict.items[2 * i].text();
+        add(own_key(key) ? renamed(store_, key, [&](std::string_view k) { return find(dict, k) != nullptr; }) : key, dict.items[2 * i + 1]);
+    }
+}
+
+std::int64_t level_number(Int level)
+{
+    constexpr std::int64_t most = never - 1;
+    return std::clamp(number(level), -most, most);
+}
+
+std::int64_t number(Int v)
+{
+#if SNAKEHEAD_BIGINT
+    if (!v.is_small()) [[unlikely]] {
+        if (v > Int(std::numeric_limits<std::int64_t>::max()))
+            return std::numeric_limits<std::int64_t>::max();
+        if (v < Int(std::numeric_limits<std::int64_t>::min()))
+            return std::numeric_limits<std::int64_t>::min();
+    }
+#endif
+    return v.value();
 }
 
 void Values::add_all(const Value& dict)
@@ -1414,13 +1502,13 @@ bool settle(Site& s)
 bool wanted_of_any(Int level)
 {
     const Reading reading;
-    return level.value() >= lowest(config());
+    return level_number(level) >= lowest(config());
 }
 
 bool wanted(Text logger, Int level)
 {
     const Reading reading;
-    return level.value() >= level_of(config(), logger.view());
+    return level_number(level) >= level_of(config(), logger.view());
 }
 
 bool Call::dropped() const
@@ -1456,7 +1544,7 @@ bool Call::written()
 Value clean(Store& store, const Value& values)
 {
     Values out(store);
-    out.add_all(values);
+    out.add_record(values);
     // (copied out: Values is a frame's)
     Value v = out.dict();
     Value* kept = store.values(2 * static_cast<std::size_t>(v.size));
@@ -1471,7 +1559,7 @@ namespace {
 Value read(Convert& c, const dict<str, Any>& values)
 {
     const Unrooted runtime_frame;
-    return value(c, values);
+    return values_of(c, values);
 }
 
 }  // namespace
@@ -1483,9 +1571,22 @@ dict<str, Any> clean(const dict<str, Any>& values)
     return to_dict(clean(store, read(convert, values)));
 }
 
+namespace {
+
+// digits after a "-" or none, of a number of 64 bits (stdlib/_snakehead_log.py's _level)
+std::int64_t parsed(std::string_view text)
+{
+    std::int64_t n = 0;
+    (void)std::from_chars(text.data(), text.data() + text.size(), n);
+    return n;
+}
+
+}  // namespace
+
 void set_level(Int level)
 {
-    change([&](Config& c) { c.level = level.value(); });
+    const std::int64_t to = level_number(level);
+    change([&](Config& c) { c.level = to; });
 }
 
 void set_levels(Text spec)
@@ -1496,12 +1597,7 @@ void set_levels(Text spec)
         std::string_view left = spec.view();
         while (!left.empty()) {
             const std::size_t eq = left.find('='), end = left.find('\0');
-            std::int64_t level = 0;
-            std::string_view digits = left.substr(0, eq);
-            const bool below = !digits.empty() && digits.front() == '-';
-            for (const char d : digits.substr(below ? 1 : 0))
-                level = level * 10 + (d - '0');
-            c.levels.push_back({std::string(left.substr(eq + 1, end - eq - 1)), below ? -level : level});
+            c.levels.push_back({std::string(left.substr(eq + 1, end - eq - 1)), parsed(left.substr(0, eq))});
             left.remove_prefix(end + 1);
         }
     });
@@ -1557,13 +1653,10 @@ Int tee_plan(Text parts)
     auto* p = new Plan{4, 2, false, true, {}, std::string(parts.view())};
     std::string_view left = parts.view();
     const auto number = [&](char end) {
-        const bool below = !left.empty() && left.front() == '-';
-        std::int64_t n = 0;
-        std::size_t at = below ? 1 : 0;
-        for (; at < left.size() && left[at] != end; ++at)
-            n = n * 10 + (left[at] - '0');
+        const std::size_t at = std::min(left.find(end), left.size());
+        const std::int64_t n = parsed(left.substr(0, at));
         left.remove_prefix(std::min(at + 1, left.size()));
-        return below ? -n : n;
+        return n;
     };
     while (!left.empty()) {
         const std::int64_t level = number(':');
@@ -1613,7 +1706,7 @@ void write(Int plan, Record r, const Value& values)
 {
     Store store;
     Values out(store);
-    out.add_all(values);
+    out.add_record(values);
     r.values = &out;
     r.main_thread = r.thread == 1;
     write_plan(plan.value(), r);
@@ -1623,7 +1716,7 @@ std::string format(Int kind, bool color, bool time, Record r, const Value& value
 {
     Store store;
     Values out(store);
-    out.add_all(values);
+    out.add_record(values);
     r.values = &out;
     r.main_thread = r.thread == 1;
     Line line;
@@ -1639,8 +1732,8 @@ void write(Int plan, Int time_ns, Int level, Text logger, Text msg, const dict<s
 {
     Store store;
     Convert convert(store);
-    write(plan, {time_ns.value(), level.value(), logger.view(), msg.view(), file.view(), func.view(), span.view(), trace_id.view(), span_id.view(),
-                 line.value(), thread.value(), true, nullptr},
+    write(plan, {number(time_ns), level_number(level), logger.view(), msg.view(), file.view(), func.view(), span.view(), trace_id.view(), span_id.view(),
+                 number(line), number(thread), true, nullptr},
           read(convert, values));
 }
 
@@ -1650,8 +1743,8 @@ str format(Int kind, bool color, bool time, Int time_ns, Int level, Text logger,
     Store store;
     Convert convert(store);
     return str(std::string_view(format(kind, color, time,
-                                       {time_ns.value(), level.value(), logger.view(), msg.view(), file.view(), func.view(), span.view(), trace_id.view(),
-                                        span_id.view(), line.value(), thread.value(), true, nullptr},
+                                       {number(time_ns), level_number(level), logger.view(), msg.view(), file.view(), func.view(), span.view(), trace_id.view(),
+                                        span_id.view(), number(line), number(thread), true, nullptr},
                                        read(convert, values))));
 }
 
@@ -1725,11 +1818,14 @@ void emit(int level, std::string_view logger, std::string_view msg, std::span<co
 {
     if (!wanted(logger, Int(std::int64_t{level})))
         return;
+    Store store;
     Call call(logger, Int(std::int64_t{level}), msg, "", "", Int(std::int64_t{0}), "");
     if (call.dropped())
         return;
     for (std::size_t i = 0; i < keys.size(); ++i)
-        call.values().add(keys[i], values[i]);
+        call.values().add(own_key(keys[i]) ? renamed(store, keys[i], [&](std::string_view k) { return std::find(keys.begin(), keys.end(), k) != keys.end(); })
+                                           : keys[i],
+                          values[i]);
     if (call.written())
         return;
     if (const Deliver f = deliver.load(std::memory_order_relaxed); f != nullptr)

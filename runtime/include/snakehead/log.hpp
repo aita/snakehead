@@ -187,6 +187,9 @@ public:
     inline explicit Convert(Store& store) : store(store) {}
     Store& store;
     const Path* path = nullptr;
+    int depth = 0;   // the lists, tuples, dicts and exceptions it is inside of
+    // One deeper than this many is the text "<more>": what walks a value calls itself for each
+    static constexpr int deepest = 64;
 
     Value integer(Int v);
     inline Value text(std::string_view s) { return Value::of(store.copy(s)); }
@@ -196,6 +199,7 @@ public:
     Value moment(const Descriptor* d, void (*make)(const void* from, std::string& out), const void* from);
     Value exception(const BaseException* e, int depth = 0);
     Value any(const Any& a);
+    Value dynamic_dict(const Any& a, char (*pairs)(const Any& a, DynPair pair, void* data));
     Value member(std::string_view repr);   // an Enum's, from its repr(): Color.RED
 };
 
@@ -275,6 +279,9 @@ Value value(Convert& c, const T& x)
     } else if constexpr (IsList<T>::value) {
         if (c.path != nullptr && c.path->holds(x.object()))
             return c.text("<cycle>");
+        if (c.depth >= Convert::deepest)
+            return c.text("<more>");
+        ++c.depth;
         const Path here{x.object(), c.path};
         c.path = &here;
         Items items;
@@ -290,14 +297,22 @@ Value value(Convert& c, const T& x)
                 items.add(value(c, item));
         }
         c.path = here.outer;
+        --c.depth;
         return items.done(c.store, Value::Kind::list);
     } else if constexpr (IsTuple<T>::value) {
+        if (c.depth >= Convert::deepest)
+            return c.text("<more>");
+        ++c.depth;
         Items items;
         std::apply([&](const auto&... xs) { (items.add(value(c, xs)), ...); }, x);
+        --c.depth;
         return items.done(c.store, Value::Kind::list);
     } else if constexpr (IsDict<T>::value) {
         if (c.path != nullptr && c.path->holds(x.object()))
             return c.text("<cycle>");
+        if (c.depth >= Convert::deepest)
+            return c.text("<more>");
+        ++c.depth;
         const Path here{x.object(), c.path};
         c.path = &here;
         Items items;
@@ -307,6 +322,7 @@ Value value(Convert& c, const T& x)
             items.add(value(c, v));
         }
         c.path = here.outer;
+        --c.depth;
         return items.done(c.store, Value::Kind::dict);
     } else if constexpr (std::is_enum_v<T>) {
         return c.member(repr_text(x));
@@ -324,7 +340,21 @@ Value value(Convert& c, const T& x)
     }
 }
 
+// A record's values, which are a dict: it is no level of theirs.
+inline Value values_of(Convert& c, const dict<str, Any>& d)
+{
+    c.depth = -1;
+    const Value v = value(c, d);
+    c.depth = 0;
+    return v;
+}
+
 // -- a record -----------------------------------------------------------------------------------
+
+// A level as the runtime keeps one: of 64 bits, and never the end of them, which stands for none at all.
+std::int64_t level_number(Int level);
+// Any other int of a program's record: of 64 bits
+std::int64_t number(Int v);
 
 // A record's values by their keys, the first of a key winning; a value under a key of the redact
 // list becomes "***", at any depth.
@@ -333,6 +363,7 @@ public:
     inline explicit Values(Store& store) : store_(store) {}
     void add(std::string_view key, const Value& v);
     void add_all(const Value& dict);
+    void add_record(const Value& dict);   // the same of a program's Record: a key that every line has gets another name
     inline std::size_t size() const { return size_; }
     inline std::string_view key(std::size_t i) const { return items_[2 * i].text(); }
     inline const Value& value(std::size_t i) const { return items_[2 * i + 1]; }
@@ -372,7 +403,7 @@ class Call {
 public:
     inline Call(Text logger, Int level, Text msg, Text keys, Text file, Int line, Text func)
         : values_(store_), convert_(store_), logger_(logger), msg_(msg), file_(file), func_(func), keys_(keys.view()),
-          level_(level.value()), line_(line.value())
+          level_(level_number(level)), line_(line.value())
     {
     }
     template <class T>
@@ -382,7 +413,7 @@ public:
         values_.add(keys_.substr(0, end), value(convert_, x));
         keys_.remove_prefix(end == std::string_view::npos ? keys_.size() : end + 1);
     }
-    inline void bound(const dict<str, Any>& d) { values_.add_all(value(convert_, d)); }
+    inline void bound(const dict<str, Any>& d) { values_.add_all(values_of(convert_, d)); }
     // the record written, where only built-in sinks want it; else false, and values() are the record's
     bool written();
     bool dropped() const;   // made while this thread's sink handles a record

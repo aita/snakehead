@@ -198,6 +198,7 @@ void kinds()
                                          std::monostate>{std::in_place_index<1>},
                                          std::variant<snakehead::dict<snakehead::str,
                                          snakehead::Any>, std::monostate>{std::in_place_index<1>});
+        SNK_CHECK(37);
         if (snakehead::log::on<"log_sinks", 20>()) {
             std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_38_28_ = snakehead::log::emit("log_sinks",
                                                                                                                              20,
@@ -371,6 +372,7 @@ void tees()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(50);
     if (snakehead::log::on<"log_sinks", 10>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_51_18_ = snakehead::log::emit("log_sinks",
                                                                                                                          10,
@@ -490,6 +492,7 @@ void tees()
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(56);
     if (snakehead::log::on<"log_sinks", 40>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_57_27_ = snakehead::log::emit("log_sinks",
                                                                                                                          40,
@@ -518,6 +521,7 @@ void tees()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(58);
 }
 
 void lambda_closure_5::operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnakehead_a0)
@@ -579,6 +583,7 @@ void standard()
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(63);
     if (snakehead::log::on<"log_sinks", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_64_30_ = snakehead::log::emit("log_sinks",
                                                                                                                          20,
@@ -651,6 +656,7 @@ void standard()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(67);
     if (snakehead::log::on<"log_sinks", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_68_20_ = snakehead::log::emit("log_sinks",
                                                                                                                          20,
@@ -723,6 +729,7 @@ void standard()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(71);
     if (snakehead::log::on<"log_sinks", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_72_35_ = snakehead::log::emit("log_sinks",
                                                                                                                          20,
@@ -835,6 +842,7 @@ void blocks()
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(84);
     ::snk::_snakehead_log::Capture* cap;
     // L85: with log.to(log.Text(Out("outer"), time=False)):
     //          log.info("1")
@@ -856,9 +864,9 @@ void blocks()
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(85);
     {
-        auto&& snk_held_12 = ::snk::_snakehead_log::to(Text_2);
-        snakehead::shadow::root<5>(snk_roots_, snk_held_12);
-        snakehead::with_(snk_fn_, 85, snk_held_12, [&](void) {
+        auto&& snk_held_13 = ::snk::_snakehead_log::to(Text_2);
+        snakehead::shadow::root<5>(snk_roots_, snk_held_13);
+        snakehead::with_(snk_fn_, 85, snk_held_13, [&](void) {
             SNK_FRAME(void);
             if (snakehead::log::on<"log_sinks", 20>()) {
                 std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_86_21_ = snakehead::log::emit("log_sinks",
@@ -881,9 +889,9 @@ void blocks()
             }
             snakehead::shadow::safe_point();
             {
-                auto&& snk_held_13 = ::snk::_snakehead_log::capture();
-                snakehead::shadow::root<7>(snk_roots_, snk_held_13);
-                snakehead::with_(snk_fn_, 87, snk_held_13, [&](::snk::_snakehead_log::Capture* cap_1) {
+                auto&& snk_held_14 = ::snk::_snakehead_log::capture();
+                snakehead::shadow::root<7>(snk_roots_, snk_held_14);
+                snakehead::with_(snk_fn_, 87, snk_held_14, [&](::snk::_snakehead_log::Capture* cap_1) {
                     SNK_FRAME(void);
                     snakehead::shadow::root<8>(snk_roots_, cap_1);
                     snakehead::shadow::root<2>(snk_roots_, cap = cap_1);
@@ -938,9 +946,9 @@ void blocks()
                     snakehead::shadow::root<11>(snk_roots_, Text_3);
                     SNK_CHECK(90);
                     {
-                        auto&& snk_held_14 = ::snk::_snakehead_log::to(Text_3);
-                        snakehead::shadow::root<12>(snk_roots_, snk_held_14);
-                        snakehead::with_(snk_fn_, 90, snk_held_14, [&](void) {
+                        auto&& snk_held_15 = ::snk::_snakehead_log::to(Text_3);
+                        snakehead::shadow::root<12>(snk_roots_, snk_held_15);
+                        snakehead::with_(snk_fn_, 90, snk_held_15, [&](void) {
                             SNK_FRAME(void);
                             if (snakehead::log::on<"log_sinks", 20>()) {
                                 std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_91_29_ = snakehead::log::emit("log_sinks",
@@ -1023,9 +1031,9 @@ void blocks()
         [&] {
             SNK_FRAME(void);
             {
-                auto&& snk_held_15 = ::snk::_snakehead_log::capture();
-                snakehead::shadow::root<16>(snk_roots_, snk_held_15);
-                snakehead::with_(snk_fn_, 96, snk_held_15, [&](::snk::_snakehead_log::Capture* cap_2) {
+                auto&& snk_held_16 = ::snk::_snakehead_log::capture();
+                snakehead::shadow::root<16>(snk_roots_, snk_held_16);
+                snakehead::with_(snk_fn_, 96, snk_held_16, [&](::snk::_snakehead_log::Capture* cap_2) {
                     SNK_FRAME(void);
                     snakehead::shadow::root<17>(snk_roots_, cap_2);
                     snakehead::shadow::root<2>(snk_roots_, cap = cap_2);
@@ -1171,6 +1179,7 @@ void raising()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(112);
     snakehead::shadow::safe_point();
     if (snakehead::log::on<"log_sinks", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_113_20_ = snakehead::log::emit("log_sinks",
@@ -1235,6 +1244,7 @@ void raising()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(116);
     if (snakehead::log::on<"log_sinks", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_117_20_ = snakehead::log::emit("log_sinks",
                                                                                                                           20,
@@ -1264,6 +1274,7 @@ void raising()
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(118);
     if (snakehead::log::on<"log_sinks", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_119_17_ = snakehead::log::emit("log_sinks",
                                                                                                                           20,

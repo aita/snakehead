@@ -1459,11 +1459,11 @@ void cycles()
     snakehead::ValueError* tmp_2 = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("b")));
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
-    auto snk_held_47 = std::pair<snakehead::ValueError*, snakehead::ValueError*>{tmp_1, tmp_2};
-    snakehead::shadow::root<8>(snk_roots_, snk_held_47);
+    auto snk_held_48 = std::pair<snakehead::ValueError*, snakehead::ValueError*>{tmp_1, tmp_2};
+    snakehead::shadow::root<8>(snk_roots_, snk_held_48);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
-    auto& [a, b] = snk_held_47;
+    auto& [a, b] = snk_held_48;
     ::snk::log_values::linked(a, b);
     SNK_CHECK(160);
     ::snk::log_values::linked(b, a);
@@ -1592,6 +1592,7 @@ void main()
                                      std::monostate>{std::in_place_index<1>},
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
+    SNK_CHECK(179);
     ::snk::log_values::scalars();
     SNK_CHECK(180);
     ::snk::log_values::containers();

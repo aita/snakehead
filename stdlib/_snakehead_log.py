@@ -29,6 +29,12 @@ CRITICAL: Final = 50
 _NEVER: Final = 9223372036854775807
 
 
+def _level(n: int) -> int:
+    """n as the runtime compares levels: of 64 bits, below _NEVER."""
+    return max(1 - _NEVER, min(n, _NEVER - 1))
+
+
+
 @cpp("snakehead::log::clean", allocates="allocates a dict", raises=False)
 def _clean(values: dict[str, Any]) -> dict[str, Any]: ...
 
@@ -253,7 +259,7 @@ def _said(e: Exception) -> str:
 
 
 def _sink_raised(e: Exception) -> None:
-    _complain(0, f"a sink raised {_said(e)}; later errors of it are not shown")
+    _complain(0, f"a sink raised {_said(e)}; later errors of sinks are not shown")
 
 
 class _Tee:
@@ -262,7 +268,7 @@ class _Tee:
 
     def write(self, r: Record) -> None:
         for level, sink in self.sinks:
-            if r.level >= level:
+            if _level(r.level) >= _level(level):
                 try:
                     sink(r)
                 except Exception as e:
@@ -277,9 +283,9 @@ def tee(*sinks: tuple[int, Sink]) -> Sink:
     for level, s in sinks:
         b = _known(s)
         if b.plan != 0:
-            parts += f"{level}:{b.plan} "
+            parts += f"{_level(level)}:{b.plan} "
         if b.low != _NEVER:
-            low = min(low, max(level, b.low))
+            low = min(low, max(_level(level), b.low))
     return _remember(sink, _tee_plan(parts), low)
 
 
@@ -293,7 +299,7 @@ class _Pipe:
             try:
                 changed = f(r)
             except Exception as e:
-                _complain(3, f"a function of log.pipe() raised {_said(e)}; the record is not written, and later errors of it are not shown")
+                _complain(3, f"a function of log.pipe() raised {_said(e)}; the record is not written, and later errors of such functions are not shown")
                 return
             if changed is None:
                 return
@@ -316,11 +322,16 @@ class _State:
 
 
 _state: Final = _State()
+_OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
 
 
 def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None,
               values: dict[str, Any] | None = None) -> None:
     """Changes the settings of the process; what is left out stays as it is."""
+    if values is not None:
+        for k in values:
+            if k in _OWN_KEYS:
+                raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
     if redact is not None:
         _set_redact("".join([k.lower() + "\n" for k in redact]))
     if values is not None:
@@ -328,7 +339,7 @@ def configure(*, level: int | None = None, levels: dict[str, int] | None = None,
     if level is not None:
         _set_level(level)
     if levels is not None:
-        _set_levels("".join([f"{n}={name}\0" for name, n in levels.items()]))
+        _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
     if sink is not None:
         b = _known(sink)
         _state.sink = sink
@@ -426,6 +437,10 @@ def capture() -> _Capturing:
 # this module, and no program runs one.
 
 
+def _untyped() -> None:
+    raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+
+
 @final
 class Logger:
     """A logger's name with values of its own; never changed, so threads may share one."""
@@ -439,18 +454,23 @@ class Logger:
         return self._name
 
     def debug(self, msg: str, /) -> None:
+        _untyped()
         _deliver({}, self._name, DEBUG, msg, "", 0, "")
 
     def info(self, msg: str, /) -> None:
+        _untyped()
         _deliver({}, self._name, INFO, msg, "", 0, "")
 
     def warning(self, msg: str, /) -> None:
+        _untyped()
         _deliver({}, self._name, WARNING, msg, "", 0, "")
 
     def error(self, msg: str, /) -> None:
+        _untyped()
         _deliver({}, self._name, ERROR, msg, "", 0, "")
 
     def log(self, level: int, msg: str, /) -> None:
+        _untyped()
         _deliver({}, self._name, level, msg, "", 0, "")
 
     def enabled(self, level: int, /) -> bool:
@@ -473,22 +493,27 @@ def _logger(name: str, values: dict[str, Any]) -> Logger:
 
 
 def debug(msg: str, /) -> None:
+    _untyped()
     _deliver({}, "", DEBUG, msg, "", 0, "")
 
 
 def info(msg: str, /) -> None:
+    _untyped()
     _deliver({}, "", INFO, msg, "", 0, "")
 
 
 def warning(msg: str, /) -> None:
+    _untyped()
     _deliver({}, "", WARNING, msg, "", 0, "")
 
 
 def error(msg: str, /) -> None:
+    _untyped()
     _deliver({}, "", ERROR, msg, "", 0, "")
 
 
 def log(level: int, msg: str, /) -> None:
+    _untyped()
     _deliver({}, "", level, msg, "", 0, "")
 
 

@@ -9,7 +9,7 @@ def adds(r: Record) -> Record | None: may raise RuntimeError, RecursionError; ma
 def no_peer(r: Record) -> Record | None: may raise RuntimeError, RecursionError; may allocate; escapes r
 def breaks(r: Record) -> Record | None: may raise ValueError, RecursionError; noalloc; escapes r
 def number(r: Record, key: str) -> int: may raise KeyError, TypeError, AttributeError, RecursionError; noalloc; escapes key
-def main() -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RuntimeError, TypeError, AttributeError, RecursionError; may allocate
+def main() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, KeyboardInterrupt, TypeError, AttributeError, RecursionError; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
-def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt, RuntimeError, TypeError, AttributeError; may allocate
+def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError, KeyboardInterrupt, TypeError, AttributeError; may allocate
 cpp-interface 8a52419a376b86651b7f47b7697fd041

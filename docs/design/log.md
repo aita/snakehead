@@ -290,7 +290,8 @@ so that the two agree.
   the level first. So `__repr__` is not called for a record that is off, in both.
 - **A `__repr__` that raises** gives the value `<repr failed: ValueError: ...>`. A log call
   raises nothing of its own except the two errors of this section and of 2.3, which are errors
-  of the program's text.
+  of the program's text. What is no `Exception` goes on: a `__repr__` that calls `sys.exit()` ends
+  the program, and a function that logs such a value cannot be claimed `@noraise`.
 - **No hook like slog's `LogValuer`** and no dataclass as a group. A dataclass with a field
   `password` would then be written field by field past its own `__repr__`. The few types of the
   standard library with a text everyone means (the table's dates, `Path`, `UUID`, `Decimal`) are
@@ -304,17 +305,23 @@ so that the two agree.
   it: a lexer logs tokens. It holds before a record reaches any sink or any function of a
   `pipe` (section 5). Given up: redaction by type or by pattern in the text, which costs
   on every record and still misses.
+- **In dynamic code** a value is what it is when the program runs, secrets inside its dicts masked, and
+  the `TypeError`s are CPython's. A `Logger` needs its type written (`x: log.Logger = log.bind(...)`):
+  a call is made where the program is compiled, and one on a value of no known type is a `TypeError`
+  that says so.
 - **What the compiler does not take yet**, each a compile error where CPython's side converts it: a
   `TypedDict` (write the dict out), an object known only by a Protocol, an Enum with a `__repr__` of
   its own (pass `x.name`), a value of a type parameter's type, and an object whose class has no
   `__repr__` that prints here. A subclass of `list`, `dict` or `tuple` (a `NamedTuple`, a
   `defaultdict`) is shown by its `repr()`, in both.
-- **Depth and size are not limited.** A list of a million ints is written. Given up: a guard
+- **Size is not limited**, depth is (below). A list of a million ints is written. Given up: a guard
   against the mistake; a limit that cuts silently is worse than the long line.
 - **A value that holds itself ends.** The conversion keeps the lists, dicts and exceptions it
   is inside of, by identity; one met again on that path becomes the str `<cycle>` (`xs` that
   holds itself is `["<cycle>"]`; an exception whose `__cause__` or `__context__` leads back to
-  it has `"cause": "<cycle>"`). An exception's chain past 8 deep ends with the str `<more>` in
+  it has `"cause": "<cycle>"`). **At most 64 deep**: a list, a tuple, a dict or an exception inside
+  of 64 others becomes the str `<more>`, so that no value, however deep, can overflow the stack
+  of a program that logs it, and what reads the JSON meets no line its own limit refuses. An exception's chain past 8 deep ends with the str `<more>` in
   the same place. The same object twice side by side is no cycle and is written twice. Both
   sides use the same rule, so the bytes are the same.
 - **Ints of any length** are a record's ints, and are written as all their digits, in text and
@@ -448,25 +455,35 @@ whole by `configure`.
   or None, which drops it. Three rules keep a mask a mask:
   - an `f` that raises: **the record is not written**, never the unmasked one instead, and one
     line on stderr says so (`snakehead.log: a function of log.pipe() raised ValueError: ...; the
-    record is not written, and later errors of it are not shown`);
+    record is not written, and later errors of such functions are not shown`);
   - the redaction by keys is applied before the first `f`, and again to what comes out of each,
     so a key `password` that an `f` adds is `"***"`;
   - an `f` runs only for a record that is wanted: levels are tested first, and no `Record` is
     made for one that is off.
+- **A line has each key once.** A record's own keys (2.3) are refused in a call, where the program is
+  compiled, and in `configure(values=)`, a `ValueError` before anything is changed. A function of a
+  `pipe` may still build a `Record` whose values have one, and a host may give one: its value is written
+  as `msg_`, with as many underscores as no other key has.
 - **`configure(values={...})`** puts values on every record of the process (a service's name, a
   version), converted once, in `configure`. The built-in sinks write them without a `Record`.
 - **`log.stderr()`** writes text when stderr is a terminal and JSON otherwise, unless
   `SNAKEHEAD_LOG` says which. Colour only on a terminal and not when `NO_COLOR` is set
   (section 6). It writes through one function of the runtime, a whole line to stderr
-  (`snakehead::detail::write_error_line`), so a record, a `print` to stderr and a traceback keep
+  (`snakehead::detail::write_whole`), so a record, a `print` to stderr and a traceback keep
   their order; the runtime's own stream (docs/design/output.md) takes that function's place.
 - **A record is one write.** `Text` and `Json` build the whole line and call `write()` once;
   `File` and the runtime's stderr make it one `write(2)`. Nothing is kept in a buffer of the
   library's, so there is nothing to flush at the end and nothing lost in a crash. Given up:
   throughput (a system call per record, about a microsecond), which the background writer
-  of step 3 gives back to those who ask for it.
+  of step 3 gives back to those who ask for it. `Text(sys.stdout)` and `Json(sys.stdout)` are the
+  exception: they write where `print` does, through its buffer, so that records and prints keep
+  their order; what a program killed by a signal had not flushed is lost, as its prints are.
+- **A write that a signal interrupts** is finished; one that fails (a full disk, a closed stderr)
+  is lost without a word where it was stderr's own, and the program goes on.
+- **A level is an `int`**, and one past 64 bits is the last one there is: `log.log(10**30, ...)`
+  is logged, and shown as `CRITICAL+9223372036854775756`. A sink of the program's gets it as it was.
 - **A sink that raises** does not reach the program: the first time, one line on stderr
-  (`snakehead.log: a sink raised ValueError: ...; later errors of it are not shown`), and the
+  (`snakehead.log: a sink raised ValueError: ...; later errors of sinks are not shown`: one line for the process, whichever sink it is), and the
   record is lost. A sink that logs while it handles a record has those records dropped and
   counted in the same way. CPython's `logging` prints a traceback every time (`raiseExceptions`).
 - **`on_error(sink, keep=200, level=INFO)`** (step 2) passes records at `level` and above on at

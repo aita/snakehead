@@ -13,7 +13,7 @@ def evaluated() -> None: may raise RecursionError; may allocate
 def numbers(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
 def places() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def tested() -> None: may raise RecursionError; may allocate
-def main() -> None: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError, KeyboardInterrupt; may allocate
-def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise IndexError, KeyError, ValueError, RecursionError, RuntimeError, KeyboardInterrupt; may allocate
+def main() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, RecursionError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, RecursionError, KeyboardInterrupt; may allocate
 cpp-interface 6943411f798daa5c92decb4b477fd708

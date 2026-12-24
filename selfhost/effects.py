@@ -179,6 +179,16 @@ def chain_dunders(ops: list[str]) -> list[str]:
     return ["__eq__", "__ne__"] if "ne" in ops else ["__eq__"]
 
 
+def is_ordinary(c: Cls) -> bool:
+    """Whether c is Exception or a class below it: what `except Exception` catches."""
+    k: Cls | None = c
+    while k is not None:
+        if k.builtin and k.name == "Exception":
+            return True
+        k = k.base
+    return False
+
+
 def union(a: list[Cls], b: list[Cls]) -> list[Cls]:
     """a and what b adds: a itself where that is nothing, so a set of classes is never changed in place."""
     out = a
@@ -1021,8 +1031,13 @@ class Effects:
             case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 for y in xs:
                     out = union(out, self.dunders_raise(TEXT_DUNDERS, y))
-            case Call(CBuiltin(b), _) if is_log_call(b):
-                pass
+            case Call(CBuiltin(b), xs) if is_log_call(b):
+                # what its texts raise stays in the record, but for what is no Exception (sys.exit()'s)
+                for y in xs:
+                    out = union(out, self.dunders_raise(TEXT_DUNDERS, y))
+                for m in self.texts.logged(x):
+                    out = union(out, self.meth_raises(m))
+                return [c for c in out if not is_ordinary(c)]
             case Call(CBuiltin(), xs):
                 for y in xs:
                     out = union(out, self.dunders_raise(KEY_DUNDERS, y))

@@ -132,6 +132,15 @@ STAR_ARGUMENT = "a function called with a * argument: how many arguments a call 
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/log_dynamic.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/log_dynamic.py::keep": LOG_SINK,
+    "tests/cases/log_limits.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/log_limits.py::deep:d": PARTIAL_TYPES,
+    "tests/cases/log_limits.py::deep:seen": LOG_SINK,
+    "tests/cases/log_limits.py::levels:kept": LOG_SINK,
+    "tests/cases/log_limits.py::nested": BY_DESIGN_ANY,
+    "tests/cases/log_limits.py::nested:x": BY_DESIGN_ANY,
+    "tests/cases/log_limits.py::own": LOG_SINK,
     "tests/cases/log_bind.py::Out.write": PROTOCOL_CONFORMANCE,
     "tests/cases/log_colors.py::Out.write": PROTOCOL_CONFORMANCE,
     "tests/cases/log_inject.py::Out.write": PROTOCOL_CONFORMANCE,

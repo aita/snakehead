@@ -61,8 +61,10 @@ lines_of_operations: an int of 5,000 digits
 log_bind: snakehead.log keeps times in nanoseconds, past 32 bits
 log_claims: snakehead.log keeps times in nanoseconds, past 32 bits
 log_colors: snakehead.log keeps times in nanoseconds, past 32 bits
+log_dynamic: snakehead.log keeps times in nanoseconds, past 32 bits
 log_inject: snakehead.log keeps times in nanoseconds, past 32 bits
 log_levels: snakehead.log keeps times in nanoseconds, past 32 bits
+log_limits: snakehead.log keeps times in nanoseconds, past 32 bits
 log_names: snakehead.log keeps times in nanoseconds, past 32 bits
 log_pipe: snakehead.log keeps times in nanoseconds, past 32 bits
 log_sinks: snakehead.log keeps times in nanoseconds, past 32 bits
