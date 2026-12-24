@@ -25,7 +25,7 @@ SNK_SMALL void Walker::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "recursion_caught.py", 29};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     steps = 0;
 }
 
@@ -64,7 +64,7 @@ SNK_SMALL void Deep::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "recursion_caught.py", 112};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -116,7 +116,7 @@ SNK_SMALL snakehead::Int Deep::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "recursion_caught.py", 121};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -650,7 +650,7 @@ snakehead::Int lambda_closure_2::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "recursion_caught.py", 108};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -n;
 }
 
@@ -769,7 +769,7 @@ SNK_SMALL snakehead::Int helper(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"helper", "recursion_caught.py", 146};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * 2;
 }
 

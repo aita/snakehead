@@ -20,7 +20,7 @@ SNK_SMALL void Money::init_(snakehead::Int cents)
 {
     static constexpr snakehead::Function fn_{"__init__", "reflected_operators.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->cents = snakehead::stored<snakehead::Int>(this, cents);
 }
 
@@ -60,7 +60,7 @@ SNK_SMALL snakehead::Int Money::snk_u_ZuZursub_Zu(snakehead::Int other)
 {
     static constexpr snakehead::Function fn_{"__rsub__", "reflected_operators.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return other - cents;
 }
 
@@ -78,7 +78,7 @@ SNK_SMALL double Money::snk_u_ZuZurmul_Zu(double other)
 {
     static constexpr snakehead::Function fn_{"__rmul__", "reflected_operators.py", 21};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return other * snakehead::to_float(cents);
 }
 

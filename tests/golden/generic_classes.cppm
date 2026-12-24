@@ -46,7 +46,7 @@ struct Box : snakehead::Object {
     {
         static constexpr snakehead::Function fn_{"pair_with", "generic_classes.py", 24};
         SNK_FRAME(std::pair<T, U>);
-        SNK_ENTER();
+        SNK_ENTER_LEAF();
         return {item, other};
     }
 
@@ -71,7 +71,7 @@ template <class T> T Box<T>::get()
 {
     static constexpr snakehead::Function fn_{"get", "generic_classes.py", 14};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return item;
 }
 
@@ -80,7 +80,7 @@ template <class T> void Box<T>::put(T item)
 {
     static constexpr snakehead::Function fn_{"put", "generic_classes.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->item = snakehead::stored<T>(this, item);
     history.append(item);
 }
@@ -172,7 +172,7 @@ template <class T> void Stack<T>::push(T x)
 {
     static constexpr snakehead::Function fn_{"push", "generic_classes.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     items.append(x);
 }
 
@@ -193,7 +193,7 @@ template <class T> snakehead::Int Stack<T>::size()
 {
     static constexpr snakehead::Function fn_{"size", "generic_classes.py", 41};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(items);
 }
 
@@ -364,7 +364,7 @@ template <class T> T Mark<T>::same(T x) const
 {
     static constexpr snakehead::Function fn_{"same", "generic_classes.py", 115};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

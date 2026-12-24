@@ -22,21 +22,21 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `cpython-may-diff` points out; `math.pow` and `math.sqrt` keep CPython's ValueError); 0.0 to a negative power a
   ZeroDivisionError; a result beyond double an OverflowError.
 - `& | ^ ~ << >>` on ints, and their augmented forms. A negative shift count is a ValueError
-  (CPython's); with `--no-bigint`, `<<` keeps the low 64 bits (`x << 64` is 0), `>>` by 63 or
+  (CPython's); with `--int 64`, `<<` keeps the low 64 bits (`x << 64` is 0), `>>` by 63 or
   more leaves the sign.
 - **Ints have arbitrary precision** by default (SPEC.md 3.3; docs/design/integers.md, "What C9a
   and C9c built"): every operation, conversion and constant gives CPython's value, a result
   past ±2**62 becoming a big integer on the heap (`tests/cases/int_big.py`); a literal or a
   constant expression past that is folded exactly and written into the program's data, once
   (`snakehead::int_constant`), so evaluating it allocates nothing (`tests/cases/int_constants.py`).
-  The rest of this item, and the folding below, describe `--no-bigint`
-  (`tests/expect/no_bigint/`).
-- **With `--no-bigint`, int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
+  The rest of this item, and the folding below, describe an int of a fixed size, with 64 bits
+  (`--int 64`; `tests/expect/no_bigint/`, `tests/int_size_test.py`); with 32 read 32.
+- **With `--int 64`, int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
   `i64`'s does: `+ - *`, unary minus, `abs()`, `<<`, `**`, `sum()`, `round(n, -k)`, and `//`,
   `%`, `divmod()` with the most negative int `// -1` itself and `% -1` 0. Nothing raises
   OverflowError but the conversions (`int()` of a large float, `round()` of a large float);
   `int()` of a str beyond 64 bits is a catchable ValueError. A wrapped value can pass an index check where CPython's would fail (`xs[i * 4]` with
-  `i = 2**62 + 1` reads `xs[4]`; CPython raises IndexError). `snakehead::Int` computes `+ - *` on 64 unsigned bits, so no signed C++ overflow
+  `i = 2**62 + 1` reads `xs[4]`; CPython raises IndexError). `snakehead::Int` computes `+ - *` on unsigned bits, so no signed C++ overflow
   (undefined behaviour) is evaluated, and the raise sets and `fails` flags list none of it. A
   `range()` loop whose step is not 1 or -1 steps with `snakehead::range_step`, which gives the
   stop where the step would reach or pass it, so a counter near the limit ends the loop instead
@@ -68,7 +68,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `abs()` of an int or a float; `abs()` of the most negative int wraps to itself.
 - `int(s)` and `float(s)` of a str take Python's syntax (surrounding whitespace, a sign,
   underscores between digits); another str is a ValueError fault with CPython's message, and
-  with `--no-bigint` an int beyond 64 bits a catchable ValueError ("int() result does not fit in 64 bits ..."
+  with `--int 64` an int beyond 64 bits a catchable ValueError ("int() result does not fit in 64 bits ..."
   SPEC.md 8.1 item 20; `tests/expect/no_bigint/int_str_too_big.py`). `int(s, base)` takes CPython's bases 2 to 36, and 0 with
   a `0x`/`0o`/`0b` prefix (a prefix of another base is a digit only where that base has it, as
   in CPython): another base is CPython's ValueError at run time, catchable; a constant one is

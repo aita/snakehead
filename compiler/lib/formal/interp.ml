@@ -889,6 +889,18 @@ let short_int ctx pre (a : F.expr) =
                     [ raise_ (new_exc "ValueError" [ str "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit" ]) ], []));
     a
 
+(* An int as a float: from halfway between the largest float and 2**1024 on, CPython's OverflowError *)
+let float_of ctx pre (t : ty) (a : F.expr) =
+  match[@warning "-4"] t, a with
+  | TInt, F.Int n when Z.numbits n < 1000 -> xp F.PToFloat [ a ]
+  | TInt, _ when !Syntax.Int_mode.bigint ->
+    let a = spill ctx pre a in
+    let limit = F.Int (Z.sub (Z.shift_left Z.one 1024) (Z.shift_left Z.one 970)) in
+    push pre (F.If (F.Or (xp (F.PCmp F.GtE) [ a; limit ], xp (F.PCmp F.GtE) [ xp F.PNeg [ a ]; limit ]),
+                    [ raise_ (new_exc "OverflowError" [ str "int too large to convert to float" ]) ], []));
+    xp F.PToFloat [ a ]
+  | _ -> xp F.PToFloat [ a ]
+
 (* The same as spill, a local's value too: what a loop runs over, or a `with`'s manager, stays the object it
    was when the body assigns the local. *)
 let hold ctx pre e = let t = fresh ctx in push pre (F.Assign (t, e)); F.Local t
@@ -1441,7 +1453,9 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
             let finite v = xp (F.PCmp F.Eq0) [ xp (F.PBin F.Sub) [ fl v; fl v ]; F.X (F.XFloat 0.0, []) ] in
             let r = xp (F.PFloatOp 60) [ fl a; fl b ] in
             let inf = xp (F.PCmp F.Eq0) [ xp F.PAbs [ r ]; F.X (F.XFloat Float.infinity, []) ] in
-            push pre (F.If (F.And (finite a, F.And (finite b, inf)), [ raise_ (new_exc "OverflowError" [ int 34; str why ]) ], []));
+            (* (0.0 to a power below 0 is the operation's own ZeroDivisionError) *)
+            let zero = xp (F.PCmp F.Eq0) [ fl a; F.X (F.XFloat 0.0, []) ] in
+            push pre (F.If (F.And (finite a, F.And (finite b, F.And (inf, xp F.PNot [ zero ]))), [ raise_ (new_exc "OverflowError" [ int 34; str why ]) ], []));
             arith op a b) a b)
     | (Syntax.Ast.Add | Syntax.Ast.Sub | Syntax.Ast.Mult | Syntax.Ast.MatMult | Syntax.Ast.Div | Syntax.Ast.Mod | Syntax.Ast.Pow | Syntax.Ast.LShift | Syntax.Ast.RShift | Syntax.Ast.BitOr | Syntax.Ast.BitXor | Syntax.Ast.BitAnd | Syntax.Ast.FloorDiv), (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _), (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _) -> keep_fixed x.ty (two env ctx pre (arith op) a b))
   | Neg a -> keep_fixed x.ty (xp F.PNeg (exprs env ctx pre [ a ]))
@@ -1629,7 +1643,7 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
           let v = List.hd !vs in
           vs := List.tl !vs;
           xp F.PFormat [ v; str (Printf.sprintf ".%df" k) ]) parts)
-  | ToFloat a -> xp F.PToFloat (exprs env ctx pre [ a ])
+  | ToFloat a -> float_of ctx pre a.ty (List.hd (exprs env ctx pre [ a ]))
   | Widen ({ ty = TFixed F32; _ } as y) -> expr env ctx pre y   (* an f32 is a float *)
   | Widen { e = Widen ({ ty = TFixed U64; _ } as y); _ } when not !Syntax.Int_mode.bigint ->
     (* int(x) of a u64 (Builtins.int_of): one above 2**63 - 1 does not fit a 64-bit int *)

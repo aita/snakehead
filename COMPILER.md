@@ -91,7 +91,7 @@ note and the sections above disagree about what is built, the sections above are
 | Self-hosting: the files a part of the checker is tested with | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
 | The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
-| The size of `int` as an option: `--int big`, `native`, `64`, `32` (proposal) | [docs/design/int-size.md](docs/design/int-size.md) |
+| The size of `int` as an option: `--int big`, `native`, `64`, `32` | [docs/design/int-size.md](docs/design/int-size.md) |
 | Large displays of literals as constant tables, not temporaries in one frame | [docs/design/displays.md](docs/design/displays.md) |
 | Game consoles without an operating system: Game Boy Advance, PlayStation (experiment) | [docs/design/consoles.md](docs/design/consoles.md) |
 | Decorators | [docs/design/decorators.md](docs/design/decorators.md) |
@@ -111,6 +111,7 @@ note and the sections above disagree about what is built, the sections above are
 | Rewrites of the HIR: the stage, `simplify`, `fuse`, `concat` and `probe` (built), what they gain, what comes next | [docs/design/hir-opt.md](docs/design/hir-opt.md) |
 | Contracts on functions and classes, proven by the compiler (notation and prover decided; not built) | [docs/design/contracts.md](docs/design/contracts.md) |
 | array.array: the element's width at run time, its speed, and a width in the type (later) | [docs/design/array.md](docs/design/array.md) |
+| snakehead.ffi in the register VM: what it would take (on paper) | [docs/design/ffi.md](docs/design/ffi.md) |
 
 ## Titles inside a section
 

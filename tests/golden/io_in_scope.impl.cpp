@@ -125,7 +125,7 @@ SNK_SMALL void Steps::init_(snakehead::Iterator<snakehead::str>* steps)
 {
     static constexpr snakehead::Function fn_{"__init__", "io_in_scope.py", 102};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->steps = snakehead::stored<snakehead::Iterator<snakehead::str>*>(this, steps);
 }
 
@@ -169,7 +169,7 @@ snakehead::str Job::path()
 {
     static constexpr snakehead::Function fn_{"path", "io_in_scope.py", 97};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return dir->name;
 }
 
@@ -763,7 +763,7 @@ snakehead::str lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "io_in_scope.py", 108};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return d->name;
 }
 

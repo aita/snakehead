@@ -1119,16 +1119,16 @@ void main()
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, size);
     {
-        auto&& snk_held_23 = snakehead::list<snakehead::str>{"rb+", "ab+", "wb+"};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_23);
-        for (snakehead::str mode : snk_held_23) {
+        auto&& snk_held_25 = snakehead::list<snakehead::str>{"rb+", "ab+", "wb+"};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_25);
+        for (snakehead::str mode : snk_held_25) {
             snakehead::shadow::root<2>(snk_roots_, mode);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(143);
             {
-                auto&& snk_held_24 = snakehead::list<snakehead::Int>{1, 7, 16, 64, 8192};
-                snakehead::shadow::root<3>(snk_roots_, snk_held_24);
-                for (snakehead::Int size_item_1 : snk_held_24) {
+                auto&& snk_held_26 = snakehead::list<snakehead::Int>{1, 7, 16, 64, 8192};
+                snakehead::shadow::root<3>(snk_roots_, snk_held_26);
+                for (snakehead::Int size_item_1 : snk_held_26) {
                     snakehead::shadow::root<4>(snk_roots_, size_item_1);
                     snakehead::shadow::safe_point();
                     snakehead::shadow::root<0>(snk_roots_, size = size_item_1);
@@ -1153,9 +1153,9 @@ void main()
     ::snk::io_mixed::text();
     SNK_CHECK(148);
     {
-        auto&& snk_held_25 = snakehead::list<snakehead::Int>{2, 16, 100, 8192};
-        snakehead::shadow::root<5>(snk_roots_, snk_held_25);
-        for (snakehead::Int size_item_2 : snk_held_25) {
+        auto&& snk_held_27 = snakehead::list<snakehead::Int>{2, 16, 100, 8192};
+        snakehead::shadow::root<5>(snk_roots_, snk_held_27);
+        for (snakehead::Int size_item_2 : snk_held_27) {
             snakehead::shadow::root<6>(snk_roots_, size_item_2);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<0>(snk_roots_, size = size_item_2);

@@ -22,7 +22,7 @@ SNK_SMALL void Rng::init_(snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"__init__", "set_order.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = snakehead::stored<snakehead::Int>(this, seed);
 }
 
@@ -31,7 +31,7 @@ SNK_SMALL snakehead::Int Rng::below(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"below", "set_order.py", 8};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = snakehead::small(static_cast<std::int64_t>(x.low_bits() * 1103515245ULL + 12345ULL & 2147483647ULL));
     // L10: return (self.x >> 8) % n
     snakehead::Int mod_1{};

@@ -6,7 +6,8 @@
                                 what escapes
      analyses --instances LIST  only whether the generic functions' instances have an end
      analyses --rejected LIST   lines "SOURCE DOCUMENT": the HIR of the programs that the analyses reject
-     analyses --restrictions LIST  what the lowering cannot write of each definition *)
+     analyses --restrictions LIST  what the lowering cannot write of each definition, and the C++ names of a generator's locals
+     analyses --names LIST      lines "NAMES OUTPUT": the C++ names of the names in a file *)
 
 open Hir
 module U = Semantic.Unset
@@ -139,8 +140,22 @@ let restrictions (p : program) =
   Semantic.Unset.classes p;
   Semantic.Effects.raises_and_fails p;
   Semantic.Levels.compute p;
+  (* (the documents have the names made unique already) *)
+  List.iter (fun (f : func) -> if f.generator <> None then begin
+      let vars = List.map (fun q -> q.pvar) f.fsig.params @ C.collect_vars [] f.body in
+      List.iter (fun (v : var) -> v.cname_ <- Semantic.Names.cpp v.vname) vars;
+      C.unique_generator_locals f;
+      Printf.bprintf out "fields %s: %s: fine\n" (func_key f) (String.concat " " (List.map (fun (v : var) -> v.cname_) vars))
+    end) (program_funcs p);
+  let names (m : module_) = match C.order_items m.items with
+    | Error _ -> ()
+    | Ok ordered -> match C.cpp_name_clash ordered with
+      | Some (n, loc) -> Syntax.Diag.error loc "two definitions have the C++ name %s: rename one" n
+      | None -> () in
   List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
+      ask "names" m.mod_name names m;
+      ask "private names" m.mod_name R.private_names m;
       ask "value classes" m.mod_name R.value_classes m;
       List.iter (fun ((f : func), _) -> ask "closure" (func_key f) (R.closure ~out_of_line:false) f) (m.closures @ List.map (fun (f, _) -> (f, f)) m.method_closures);
       List.iter (function
@@ -151,6 +166,18 @@ let restrictions (p : program) =
       ask "None" m.mod_name Semantic.Passes.none_values m) p.modules;
   Buffer.contents out
 
+(* How each name is written in C++, alone and joined to the one after it, and what it says of itself *)
+let names (ns : string list) =
+  let module N = Semantic.Names in
+  Hashtbl.reset N.hidden_types;
+  List.iteri (fun i n -> if i mod 3 = 0 then Hashtbl.replace N.hidden_types (N.cpp n) ()) ns;
+  let rec go = function
+    | a :: (b :: _ as rest) ->
+      Printf.sprintf "%s %s %s %s %s %s%s%s%s\n" (N.cpp a) (N.type_cpp a) (N.escape a) (N.hidden a) (N.join a b)
+        (flag (N.is_hidden a)) (flag (N.is_made a)) (flag (N.holds_operand a)) (flag (N.reserved a)) :: go rest
+    | _ -> [] in
+  String.concat "" (go ns)
+
 let () =
   let each f list = List.iter (fun job -> match String.split_on_char ' ' job with
       | [ json; out ] -> write out (f (snd (Hirjson.Read.of_string (read json))))
@@ -160,6 +187,9 @@ let () =
   | [ "--restrictions"; list ] ->
     (* (an analysis before them may reject the program) *)
     each (fun p -> try restrictions p with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d:%d %s\n" l.line l.col m) list
+  | [ "--names"; list ] -> List.iter (fun job -> match String.split_on_char ' ' job with
+      | [ path; out ] -> write out (names (lines (read path)))
+      | _ -> failwith job) (lines (read list))
   | [ "--rejected"; list ] ->
     Syntax.Diag.diff_mode := Off;
     Syntax.Diag.may_diff_mode := Off;
@@ -171,4 +201,4 @@ let () =
       Hashtbl.reset Semantic.Defassign.maybe_unbound;   (* (the last program's: the compiler has one) *)
       Hirjson.Read.analyse p;
       analyses p) list
-  | _ -> prerr_endline "usage: analyses [--instances | --rejected | --restrictions] LIST"; exit 2
+  | _ -> prerr_endline "usage: analyses [--instances | --rejected | --restrictions | --names] LIST"; exit 2

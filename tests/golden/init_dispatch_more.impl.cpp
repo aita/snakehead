@@ -52,7 +52,7 @@ snakehead::Int Lam::step()
 {
     static constexpr snakehead::Function fn_{"step", "init_dispatch_more.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -74,7 +74,7 @@ SNK_SMALL snakehead::Int BigLam::step()
 {
     static constexpr snakehead::Function fn_{"step", "init_dispatch_more.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 100;
 }
 
@@ -141,7 +141,7 @@ snakehead::str Shown::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "init_dispatch_more.py", 35};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "Shown()";
 }
 
@@ -165,7 +165,7 @@ SNK_SMALL snakehead::str Shown2::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "init_dispatch_more.py", 40};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "Shown2()";
 }
 
@@ -204,7 +204,7 @@ snakehead::str Labelled::show()
 {
     static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 59};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "labelled";
 }
 
@@ -239,7 +239,7 @@ snakehead::str Root::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "init_dispatch_more.py", 77};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "root";
 }
 
@@ -260,7 +260,7 @@ SNK_SMALL snakehead::str Mid::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "init_dispatch_more.py", 82};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "mid";
 }
 
@@ -322,7 +322,7 @@ bool EqA::eq_(EqA* other)
     static constexpr snakehead::Function fn_{"__eq__", "init_dispatch_more.py", 97};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -344,7 +344,7 @@ SNK_SMALL bool EqB::eq_(EqA* other)
     static constexpr snakehead::Function fn_{"__eq__", "init_dispatch_more.py", 102};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 

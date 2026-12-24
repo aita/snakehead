@@ -40,7 +40,7 @@ SNK_SMALL std::variant<A*, B*> op(snakehead::str p, snakehead::str mode,
 {
     static constexpr snakehead::Function fn_{"op", "overload_keyword_only.py", 18};
     SNK_FRAME(std::variant<A*, B*>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (mode == "rb") {
         return std::variant<A*, B*>{std::in_place_index<1>, snakehead::make<B>()};
     }
@@ -53,7 +53,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> must(std::variant<snakehe
 {
     static constexpr snakehead::Function fn_{"must", "overload_keyword_only.py", 28};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n.index() == 1 ? std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                                                                          *std::get_if<1>(&n)} : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, *std::get_if<0>(&n) + k};
 }

@@ -776,7 +776,7 @@ std::int64_t index_sized(const Any& a, bool item)
     const Int v = int_val(a);
     if (v.is_small()) [[likely]]   // (the bounds below are big ints: made anew each time)
         return v.value();
-    if (v > Int(INT64_MAX) || v < Int(INT64_MIN))
+    if (v > INT64_MAX || v < INT64_MIN)
         fault(item ? FaultKind::IndexError : FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer");
     return v.value();
 }
@@ -833,7 +833,7 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
         if (!is_intlike(a))
             type_error(quoted(a) + " object cannot be interpreted as an integer");
         const Int v = int_val(a);
-        if (v > Int(INT64_MAX) || v < Int(INT64_MIN))
+        if (v > INT64_MAX || v < INT64_MIN)
             fault(FaultKind::OverflowError, "Python int too large to convert to C ssize_t");
         return v;
     };
@@ -1151,6 +1151,9 @@ void not_container(const Any& a) { type_error("argument of type " + quoted(a) + 
 namespace {
 
 // (CPython's hashes: snakehead/core/hash.hpp)
+
+// What the program sees of a hash is what its sets use too: an object's __hash__ may be another value's
+std::int64_t seen(std::int64_t h) { return detail::hash_seen_word(snk_hash_fix(h)); }
 
 // -- the objects --
 
@@ -2008,12 +2011,12 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
 bool hash_of(const Any& a, std::int64_t* out, const char** bad)
 {
     switch (a.kind()) {
-    case Kind::None: *out = snk_hash_none; return true;
+    case Kind::None: *out = detail::hash_of_none; return true;
     case Kind::Bool: *out = a.bool_value() ? 1 : 0; return true;
     case Kind::Int: *out = hash_int(a.int_value()).value(); return true;
-    case Kind::Float: *out = snk_hash_double(a.float_value()); return true;
-    case Kind::Str: *out = hash_str(str_of(a)).value(); return true;
-    case Kind::Type: *out = snk_hash_fix(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
+    case Kind::Float: *out = detail::word_bits == 32 && !std::isnan(a.float_value()) ? detail::hash_double_32(a.float_value()) : snk_hash_double(a.float_value()); return true;
+    case Kind::Str: *out = detail::hash_seen_word(detail::hash_text(str_of(a))); return true;
+    case Kind::Type: *out = seen(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
     default: break;
     }
     if (is_bytes(a)) {
@@ -2038,7 +2041,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
                 return false;
             acc = snk_hash_tuple_add(acc, lane);
         }
-        *out = snk_hash_tuple_end(acc, static_cast<std::uint64_t>(items.size().value()));
+        *out = detail::hash_seen_word(snk_hash_tuple_end(acc, static_cast<std::uint64_t>(items.size().value())));
         return true;
     }
     if (is_frozenset(a)) {   // CPython's frozenset_hash (builtins.hpp)
@@ -2046,7 +2049,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         for (const SetSlot& e : set_obj(a)->table)
             if (e.state == 1)
                 h = snk_hash_set_add(h, e.hash);
-        *out = snk_hash_set_end(h, static_cast<std::uint64_t>(set_obj(a)->used));
+        *out = detail::hash_seen_word(snk_hash_set_end(h, static_cast<std::uint64_t>(set_obj(a)->used)));
         return true;
     }
     if (is_range(a)) {   // the tuple (length, first, step), None for what an empty or a one-value range has not
@@ -2072,11 +2075,11 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         }
     }
     if (is_bound(a)) {   // by its object and its method
-        *out = snk_hash_fix(snakehead::identity_hash(bound_obj(a)->self.object()) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
+        *out = seen(snakehead::identity_hash(bound_obj(a)->self.object()) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
         return true;
     }
     // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
-    *out = snk_hash_fix(snakehead::identity_hash(identity(a)));
+    *out = seen(snakehead::identity_hash(identity(a)));
     return true;
 }
 
@@ -4613,7 +4616,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         std::int64_t h = 0;
         const char* bad = nullptr;
         (void)hash_of(x[0], &h, &bad);
-        return Any::of_int((std::int64_t{1} << 60) + (h & ((std::int64_t{1} << 56) - 1)) * 8 + static_cast<int>(x[0].kind()) % 8);
+        constexpr int top = detail::word_bits == 32 ? 30 : 60;
+        return Any::of_int((std::int64_t{1} << top) + (h & ((std::int64_t{1} << (top - 4)) - 1)) * 8 + static_cast<int>(x[0].kind()) % 8);
     }
     if (name == "hash") {
         only({});
@@ -5081,6 +5085,11 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out)
             mantissa *= 2.0;
             exponent--;
         }
+#if !SNAKEHEAD_BIGINT
+        // (one of the two past an int of a fixed size: not what wraps)
+        if (exponent < 0 ? -exponent > detail::word_bits - 2 || !detail::word_holds(mantissa) : !detail::word_holds(f))
+            fault(FaultKind::OverflowError, detail::float_past_int);
+#endif
         const Any scale = Any::of_int(exponent < 0 ? -exponent : exponent);
         out.value = Any::of_int(snakehead::to_int(mantissa));
         if (exponent > 0)

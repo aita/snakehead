@@ -183,7 +183,7 @@ template <class T> snakehead::Int count_all(snakehead::tuple_of<T> items)
 {
     static constexpr snakehead::Function fn_{"count_all", "varargs.py", 94};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(items);
 }
 

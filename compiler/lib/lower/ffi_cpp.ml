@@ -207,7 +207,14 @@ let callbacks cname ~cpp_name : C.decl list =
   List.concat_map (fun (d : F.defined) ->
       let m = d.cmod and f = d.cb.cfn in
       let thunk = Printf.sprintf "ffi_python_%s_%s_" (F.mangle m) f.name in
+      (* an integer that an int of a fixed size may not hold: read, and tested, before the call *)
+      let tested (t : D.ctype) = match t.d with
+        | D.Scalar (_, _, D.KInt) -> not !Syntax.Int_mode.bigint
+        | _ -> false in
+      let args_read = List.concat (List.mapi (fun i t ->
+          if tested t then [ Printf.sprintf "const auto p%d = snakehead::ffi::to_python(a%d);" i i; "if (snakehead::raised())"; "return;" ] else []) f.args) in
       let from i (t : D.ctype) = match t.d with
+        | D.Scalar _ when tested t -> Printf.sprintf "p%d" i
         | D.Scalar _ -> Printf.sprintf "snakehead::ffi::to_python(a%d)" i
         | D.Rec _ -> Printf.sprintf "snakehead::ffi::copied_record(%s, a%d)" (F.type_cpp t) i
         | _ -> Printf.sprintf "snakehead::ffi::of_pointer<%s>(a%d)" (F.type_cpp t) i in
@@ -232,6 +239,7 @@ let callbacks cname ~cpp_name : C.decl list =
         | _ -> [ Printf.sprintf "result = reinterpret_cast<%s>(value->data);" (D.cpp_name f.ret) ] in
       let body = String.concat " "
           ([ "[&](bool& converting) {" ]
+           @ args_read
            @ (if keep = [] then [ call ^ ";"; "static_cast<void>(converting);" ]
               else [ Printf.sprintf "const auto value = %s;" call; "if (snakehead::raised())"; "return;"; "converting = true;" ] @ keep)
            @ [ "}" ]) in

@@ -145,6 +145,7 @@ PROGRAMS = [
     # generated descriptors (tests/vm/hosts/gauge)
     ("points", "tests/hosts/attrs/points.py", "tests/hosts/attrs/points.py", []),
     ("optionals", "tests/hosts/attrs/optionals.py", "tests/hosts/attrs/optionals.py", []),
+    ("nullable", "tests/hosts/attrs/nullable.py", "tests/hosts/attrs/nullable.py", []),
     ("meter", "tests/vm/hosts/gauge/meter.py", "tests/vm/hosts/gauge/meter.py", []),
     # host classes as containers: len(), indexes, loops, `in` (tests/hosts/pads)
     ("players", "tests/hosts/pads/players.py", "tests/hosts/pads/players.py", []),
@@ -339,7 +340,7 @@ PROGRAMS += [(f"cycle_{d}", f"tests/cycles/{d}/{d}.py", f"tests/cycles/{d}/{d}.p
 PROGRAMS += [(f"cycle_faults_{w}", "tests/cycles/faults/faults.py", "tests/cycles/faults/faults.py", [w]) for w in ("a", "b")]
 
 # programs whose host API is a C++ module (__cpp_module__), which the header form cannot build
-MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "optionals", "boundary"}
+MODULE_HOSTS = {"reentry", "entries", "churn", "forest", "tasks", "ledger", "attrs", "points", "optionals", "nullable", "boundary"}
 MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 # the programs against a host header that includes the runtime's C++ headers (its classes derive
 # snakehead::Object): the module form imports the runtime as a module, so the build falls back to
@@ -694,12 +695,6 @@ ALL_THREADS_NOT_RUN = {
     for name in ("global_narrowed_noraise", "global_narrowed_silent")
 } | {"identity_numbers": "its 60,000 objects, marked at every safe point, take a quarter of an hour"}
 
-# Under --no-bigint: the programs with threads that use ints past 64 bits
-NO_BIGINT_NOT_RUN = {
-    "threads_faults": "its errors are those of an index past 64 bits",
-    "threads_first_start": "one of its module variables is an int past 64 bits",
-    "threads_top_targets": "one of its module variables is an int past 64 bits",
-}
 # The programs whose output is that of the runtime's debug checks: a release build of them is asked to
 # keep those (--debug-checks)
 DEBUG_CHECK_PROGRAMS = {"poison"}
@@ -780,6 +775,8 @@ def main() -> int:
                     help="with --gc-mini: the arenas grow from malloc when full (not SNAKEHEAD_GC_MINI_NO_GROW)")
     ap.add_argument("--no-bigint", action="store_true",
                     help="build with int as 64 bits that wrap (snakehead build --no-bigint): for programs whose ints stay small, as with --threads")
+    ap.add_argument("--int", choices=["64", "32"], help="build with int as so many bits that wrap (snakehead build --int N); the "
+                    "programs of tests/intN_not_run.txt are not run")
     ap.add_argument("--assert-ranges", action="store_true",
                     help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
     ap.add_argument("--no-opt", action="store_true",
@@ -799,7 +796,7 @@ def main() -> int:
     if args.no_opt:
         os.environ["SNAKEHEAD_NO_OPT"] = "1"
     form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["--assert-ranges"] if args.assert_ranges else [])
-            + (["--no-bigint"] if args.no_bigint else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
+            + (["--no-bigint"] if args.no_bigint else []) + (["--int", args.int] if args.int else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS"] if args.stress else [])
@@ -833,6 +830,9 @@ def main() -> int:
         if r.returncode != 0:
             ok = False
             print(f"stale stubs in {project.parent}:\n{r.stdout}{r.stderr}")
+    size = args.int or ("64" if args.no_bigint else None)
+    size_not_run = {} if size is None else dict(line.split(": ", 1) for line in (ROOT / "tests" / f"int{size}_not_run.txt").read_text(encoding="utf-8").splitlines()
+                                                if line and not line.startswith("#"))
     for program, py_file, snakehead_file, pargs in programs:
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
@@ -840,8 +840,8 @@ def main() -> int:
         if uses_threads(py_file) and (args.gc_mini is not None or args.store_entry or toolchains == ["wasm"]):
             rows.append(f"| {program} | | not run: it imports threading (SPEC.md 5.3: no WebAssembly, no mini collector; T7's store entry is always on) | | | |")
             continue
-        if args.no_bigint and program in NO_BIGINT_NOT_RUN:
-            rows.append(f"| {program} | | not run under --no-bigint: {NO_BIGINT_NOT_RUN[program]} | | | |")
+        if program in size_not_run:
+            rows.append(f"| {program} | | not run with an int of {size} bits: {size_not_run[program]} | | | |")
             continue
         if args.all_threads and program in ALL_THREADS_NOT_RUN:
             rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
@@ -882,7 +882,7 @@ def main() -> int:
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
                          + ("-checks" if checks or args.debug_checks else "")
-                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)
+                         + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + (f"-int{args.int}" if args.int else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
                    *(["--release"] if release and not args.release else []), *(["--debug-checks"] if checks else [])]
             cc_env = reserved_env(cc, build_env)

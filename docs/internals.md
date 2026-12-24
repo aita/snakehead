@@ -152,6 +152,8 @@ python tests/corpus_test.py --threads [--sanitize thread|address] [--stress]
                                                     # mark; SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_FULL_STOP: the full stop itself
 python runtime/tests/gc/build.py [--tsan]           # the collector alone; test_gc_concurrent.cpp: the marking beside the threads, in
                                                     # random interleavings, and that each barrier left out is found
+python tests/int_size_test.py                       # int of 64 and of 32 bits (--int): each operation around the edges against CPython's
+                                                    # result modulo 2**N; corpus_test.py --int 32: the corpus so (int32_not_run.txt: not these)
 python tests/mcu_build_test.py                      # a program built for the GBA, PS1 and qemu-mps2 boards, none run (the test's text
                                                     # says which packages; a board without its toolchain is skipped)
 python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line

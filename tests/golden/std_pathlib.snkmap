@@ -2708,78 +2708,78 @@ file snakehead_glob.cppm ../../stdlib/snakehead_glob.py
 123 57 def _children(self, path: str, part: str, parts: list[str], at: int) -> Iterator[str]:
 157 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 file snakehead_glob.impl.cpp ../../stdlib/snakehead_glob.py
-110 31 n = len(parts)
-111 32 if at == n:
-114 33 if exists or os.path.lexists(path):
-127 34 yield path
-136 35 return
-139 36 part = parts[at]
-140 37 at += 1
-141 38 if part == "**":
-142 39 while at < n and parts[at] == "**":
-148 40 at += 1
-150 41 joined = "**"
-151 42 if self.follow_symlinks:
-152 43 while at < n and not _special(parts[at]):
-158 44 joined += self.sep + parts[at]
-159 45 at += 1
-163 46 yield from self._recursive(path, joined, parts, at, exists)
-179 47 elif _special(part):
-181 48 yield from self.select(path + part + (self.sep if at < n else ""), parts, at, exists)
-198 49 elif not self.pedantic and not has_magic(part):
-199 50 while at < n and not has_magic(parts[at]):
-205 51 part += self.sep + parts[at]
-206 52 at += 1
-209 53 yield from self.select(path + part + (self.sep if at < n else ""), parts, at, False)
-228 55 yield from self._children(path, part, parts, at)
-312 68 every = joined == "**"
-313 69 dir_only = at < len(parts)
-314 70 segments = [Segment(p, self.fold, True) for p in joined.split(self.sep)]
-345 71 start = len(path)
-348 72 if every or match_from([""], 0, segments, 0):
-361 73 yield from self.select(path, parts, at, exists)
-377 74 stack = [path]
-378 75 while stack:
-397 76 for entry in _entries(stack.pop()):
-418 77 is_dir = entry.is_dir(follow_symlinks=self.follow_symlinks)
-424 78 if not is_dir and dir_only:
-425 79 continue
-427 80 found = entry.path
-428 81 below = found + self.sep if dir_only else found
-434 82 if every or match_from(found[start:].split(self.sep), 0, segments, 0):
-449 83 if dir_only:
-451 84 yield from self.select(below, parts, at, True)
-469 86 yield below
-479 87 if is_dir:
-480 88 stack.append(below)
-563 58 every = part == "*"
-565 59 pattern = Pattern(part, self.fold)
-579 60 for entry in _entries(path):
-601 61 if every or pattern.matches(entry.name):
-611 62 if at == len(parts):
-613 63 yield entry.path
-624 64 elif entry.is_dir():
-631 65 yield from self.select(entry.path + self.sep, parts, at, True)
-703 23 def __init__(self, sep: str, fold: bool, pedantic: bool, follow_symlinks: bool) -> None:
-705 24 self.sep = sep
-706 25 self.fold = fold
-707 26 self.pedantic = pedantic          # look for a part without magic among the names too
-708 27 self.follow_symlinks = follow_symlinks
-713 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
-723 57 def _children(self, path: str, part: str, parts: list[str], at: int) -> Iterator[str]:
-733 67 def _recursive(self, path: str, joined: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
-748 91 def _special(part: str) -> bool:
-750 92 return part in ("", ".", "..")
-754 95 def _entries(path: str) -> list[os.DirEntry[str]]:
-763 96 try:
-767 97 return list(os.scandir(path))
-l 764 784
-786 99 return []
-l 785 788
-789 96 try:
-798 12 import os
-803 15 from snakehead_pattern import Pattern, Segment, has_magic, match_from
-807 12 import os
+111 31 n = len(parts)
+112 32 if at == n:
+115 33 if exists or os.path.lexists(path):
+128 34 yield path
+137 35 return
+140 36 part = parts[at]
+141 37 at += 1
+142 38 if part == "**":
+143 39 while at < n and parts[at] == "**":
+149 40 at += 1
+151 41 joined = "**"
+152 42 if self.follow_symlinks:
+153 43 while at < n and not _special(parts[at]):
+159 44 joined += self.sep + parts[at]
+160 45 at += 1
+164 46 yield from self._recursive(path, joined, parts, at, exists)
+180 47 elif _special(part):
+182 48 yield from self.select(path + part + (self.sep if at < n else ""), parts, at, exists)
+199 49 elif not self.pedantic and not has_magic(part):
+200 50 while at < n and not has_magic(parts[at]):
+206 51 part += self.sep + parts[at]
+207 52 at += 1
+210 53 yield from self.select(path + part + (self.sep if at < n else ""), parts, at, False)
+229 55 yield from self._children(path, part, parts, at)
+313 68 every = joined == "**"
+314 69 dir_only = at < len(parts)
+315 70 segments = [Segment(p, self.fold, True) for p in joined.split(self.sep)]
+346 71 start = len(path)
+349 72 if every or match_from([""], 0, segments, 0):
+362 73 yield from self.select(path, parts, at, exists)
+378 74 stack = [path]
+379 75 while stack:
+398 76 for entry in _entries(stack.pop()):
+419 77 is_dir = entry.is_dir(follow_symlinks=self.follow_symlinks)
+425 78 if not is_dir and dir_only:
+426 79 continue
+428 80 found = entry.path
+429 81 below = found + self.sep if dir_only else found
+435 82 if every or match_from(found[start:].split(self.sep), 0, segments, 0):
+450 83 if dir_only:
+452 84 yield from self.select(below, parts, at, True)
+470 86 yield below
+480 87 if is_dir:
+481 88 stack.append(below)
+564 58 every = part == "*"
+566 59 pattern = Pattern(part, self.fold)
+580 60 for entry in _entries(path):
+602 61 if every or pattern.matches(entry.name):
+612 62 if at == len(parts):
+614 63 yield entry.path
+625 64 elif entry.is_dir():
+632 65 yield from self.select(entry.path + self.sep, parts, at, True)
+704 23 def __init__(self, sep: str, fold: bool, pedantic: bool, follow_symlinks: bool) -> None:
+706 24 self.sep = sep
+707 25 self.fold = fold
+708 26 self.pedantic = pedantic          # look for a part without magic among the names too
+709 27 self.follow_symlinks = follow_symlinks
+714 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
+724 57 def _children(self, path: str, part: str, parts: list[str], at: int) -> Iterator[str]:
+734 67 def _recursive(self, path: str, joined: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
+749 91 def _special(part: str) -> bool:
+751 92 return part in ("", ".", "..")
+755 95 def _entries(path: str) -> list[os.DirEntry[str]]:
+764 96 try:
+768 97 return list(os.scandir(path))
+l 765 785
+787 99 return []
+l 786 789
+790 96 try:
+799 12 import os
+804 15 from snakehead_pattern import Pattern, Segment, has_magic, match_from
+808 12 import os
 file pathlib.cppm ../../stdlib/pathlib.py
 74 67 class PurePath:
 298 416 class PurePosixPath(PurePath):

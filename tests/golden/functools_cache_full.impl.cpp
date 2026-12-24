@@ -24,7 +24,7 @@ SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"f", "functools_cache_full.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

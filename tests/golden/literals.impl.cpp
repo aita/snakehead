@@ -75,7 +75,7 @@ SNK_SMALL snakehead::str pick(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"pick", "literals.py", 29};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (n > 2) {
         return "fast";
     }
@@ -120,7 +120,7 @@ SNK_SMALL bool warm(Color c)
 {
     static constexpr snakehead::Function fn_{"warm", "literals.py", 52};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return c == Color::RED;
 }
 
@@ -129,7 +129,7 @@ SNK_SMALL snakehead::str flag(bool on)
 {
     static constexpr snakehead::Function fn_{"flag", "literals.py", 56};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return on ? snakehead::str("on") : snakehead::str("off");
 }
 
@@ -138,7 +138,7 @@ SNK_SMALL snakehead::str first_word(snakehead::str w)
 {
     static constexpr snakehead::Function fn_{"first_word", "literals.py", 60};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (w != "a" && w != "b") {
         return "a";
     } else {

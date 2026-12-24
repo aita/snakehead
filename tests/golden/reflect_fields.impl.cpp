@@ -110,7 +110,7 @@ SNK_SMALL void Point::init_(snakehead::Int x, snakehead::Int y)
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 43};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
     this->y = snakehead::stored<snakehead::Int>(this, y);
     note = snakehead::stored<snakehead::str>(this, "p");
@@ -165,7 +165,7 @@ SNK_SMALL void Secret::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_fields.py", 57};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snk_u_ZuSecret_Zupin = 7;
     _hint = snakehead::stored<snakehead::str>(this, "h");
 }
@@ -175,7 +175,7 @@ SNK_SMALL snakehead::Int Secret::pin()
 {
     static constexpr snakehead::Function fn_{"pin", "reflect_fields.py", 61};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_u_ZuSecret_Zupin;
 }
 

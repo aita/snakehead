@@ -32,7 +32,7 @@ SNK_SMALL Node* Node::me()
 {
     static constexpr snakehead::Function fn_{"me", "frame_objects_in_loops.py", 14};
     SNK_FRAME(Node*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -41,7 +41,7 @@ SNK_SMALL Node* Node::other(Node* o)
 {
     static constexpr snakehead::Function fn_{"other", "frame_objects_in_loops.py", 17};
     SNK_FRAME(Node*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return o->n > n ? o : this;
 }
 
@@ -50,7 +50,7 @@ SNK_SMALL snakehead::Int Node::bump()
 {
     static constexpr snakehead::Function fn_{"bump", "frame_objects_in_loops.py", 20};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n += 1;
     return n;
 }
@@ -87,7 +87,7 @@ SNK_SMALL snakehead::Int Keeper::keep(Node* n)
 {
     static constexpr snakehead::Function fn_{"keep", "frame_objects_in_loops.py", 30};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     last = n;
     return n->n;
 }
@@ -141,7 +141,7 @@ SNK_SMALL P* P::add(P* o)
 {
     static constexpr snakehead::Function fn_{"add", "frame_objects_in_loops.py", 157};
     SNK_FRAME(P*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, o);
     return snakehead::init_rooted(snakehead::make<P>(), x + o->x, y + o->y);
@@ -178,7 +178,7 @@ SNK_SMALL void Ctx::init_(Node* n)
 {
     static constexpr snakehead::Function fn_{"__init__", "frame_objects_in_loops.py", 246};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = n;
 }
 
@@ -187,7 +187,7 @@ SNK_SMALL Node* Ctx::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "frame_objects_in_loops.py", 249};
     SNK_FRAME(Node*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -351,7 +351,7 @@ SNK_SMALL Node* ident(Node* n)
 {
     static constexpr snakehead::Function fn_{"ident", "frame_objects_in_loops.py", 35};
     SNK_FRAME(Node*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     Node* m = n;
     return m;
 }

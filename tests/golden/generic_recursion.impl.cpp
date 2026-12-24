@@ -19,7 +19,7 @@ snakehead::Int lambda_closure_1::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_recursion.py", 77};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 2;
 }
 

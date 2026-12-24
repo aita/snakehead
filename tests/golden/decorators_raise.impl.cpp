@@ -51,7 +51,7 @@ SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"f", "decorators_raise.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

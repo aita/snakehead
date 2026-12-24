@@ -21,7 +21,7 @@ SNK_SMALL void More::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "aug_reflected.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -30,7 +30,7 @@ SNK_SMALL snakehead::Int More::snk_u_ZuZuradd_Zu(snakehead::Int o)
 {
     static constexpr snakehead::Function fn_{"__radd__", "aug_reflected.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return o + n;
 }
 
@@ -39,7 +39,7 @@ SNK_SMALL snakehead::str More::snk_u_ZuZurmul_Zu(snakehead::str o)
 {
     static constexpr snakehead::Function fn_{"__rmul__", "aug_reflected.py", 14};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, o);
     return o * n;
@@ -83,7 +83,7 @@ SNK_SMALL void Plain::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "aug_reflected.py", 36};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -294,7 +294,7 @@ void Tail::init_(snakehead::list<snakehead::Int> items)
 {
     static constexpr snakehead::Function fn_{"__init__", "aug_reflected.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
 }
 

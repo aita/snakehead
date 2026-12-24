@@ -33,7 +33,7 @@ SNK_SMALL double Holder::get()
 {
     static constexpr snakehead::Function fn_{"get", "type_checking_reads.py", 67};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return pi;
 }
 
@@ -133,7 +133,7 @@ SNK_SMALL double scale(double pi)
 {
     static constexpr snakehead::Function fn_{"scale", "type_checking_reads.py", 74};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return pi * 2.0;
 }
 
@@ -141,7 +141,7 @@ double lambda_closure_0::operator()(double pi)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "type_checking_reads.py", 80};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return pi + 1.0;
 }
 

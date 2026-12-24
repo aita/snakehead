@@ -757,7 +757,7 @@ void raise_too_many(const char* what, const CType* type, std::int64_t given)
 
 void raise_result_overflow()
 {
-    raise_text(FaultKind::OverflowError, "a C value past 2**63 - 1 does not fit in an int (--no-bigint)");
+    raise_text(FaultKind::OverflowError, snakehead::detail::word_bits == 32 ? "a C value past 32 bits does not fit in an int (--int 32)" : "a C value past 2**63 - 1 does not fit in an int (--int 64)");
 }
 
 }  // namespace detail

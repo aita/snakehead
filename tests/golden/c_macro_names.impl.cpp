@@ -23,7 +23,7 @@ SNK_SMALL void CLOCK_REALTIME_::init_(snakehead::Int EPERM_)
 {
     static constexpr snakehead::Function fn_{"__init__", "c_macro_names.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     EACCES_ = snakehead::stored<snakehead::Int>(this, EPERM_ + 1);
     M_E_ = 2.71;
 }
@@ -33,7 +33,7 @@ SNK_SMALL snakehead::Int CLOCK_REALTIME_::stdout_(snakehead::Int R_OK_)
 {
     static constexpr snakehead::Function fn_{"stdout", "c_macro_names.py", 26};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return EACCES_ + R_OK_;
 }
 
@@ -57,7 +57,7 @@ SNK_SMALL void snk_u_PATH_MAX_::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "c_macro_names.py", 31};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     LC_ALL_ = 3;
 }
 
@@ -111,7 +111,7 @@ SNK_SMALL snakehead::Int Based_::snk_u_Zuraise(snakehead::Int snk_u_Zuinline)
 {
     static constexpr snakehead::Function fn_{"_raise", "c_macro_names.py", 50};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(snk_u_Zuasm + snk_u_Zuinline, snk_u_Zuexcept[0]);
 }
 
@@ -137,7 +137,7 @@ SNK_SMALL snakehead::Int FLT_MAX_(snakehead::Int EOF_, snakehead::Int NULL_)
 {
     static constexpr snakehead::Function fn_{"FLT_MAX", "c_macro_names.py", 12};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int ULONG_MAX_ = EOF_ + NULL_;
     return ULONG_MAX_;
 }
@@ -147,7 +147,7 @@ SNK_SMALL snakehead::Int errno_(snakehead::Int stdin_)
 {
     static constexpr snakehead::Function fn_{"errno", "c_macro_names.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return stdin_ * 2;
 }
 
@@ -160,7 +160,7 @@ SNK_SMALL snakehead::Int snk_u_Zuleave(snakehead::Int snk_u_Zutry, snakehead::In
 {
     static constexpr snakehead::Function fn_{"_leave", "c_macro_names.py", 40};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int snk_u_Zuint64 = snk_u_Zutry + snk_u_Zufinally;
     return snk_u_Zuint64;
 }
@@ -273,7 +273,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "c_macro_names.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::c_macro_names::M_PI_ = 3.14159;
     ::snk::c_macro_names::DBL_MAX_ = 1.5;
     ::snk::c_macro_names::EINVAL_ = 22;

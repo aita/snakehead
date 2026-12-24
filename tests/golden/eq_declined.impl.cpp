@@ -24,7 +24,7 @@ SNK_SMALL void Animal::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_declined.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -34,7 +34,7 @@ bool Animal::eq_(Animal* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined.py", 11};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return name == other->name;
 }
 
@@ -126,7 +126,7 @@ SNK_SMALL void Draft::init_(std::variant<snakehead::Int, std::monostate> n)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_declined.py", 39};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
 }
 
@@ -168,7 +168,7 @@ SNK_SMALL void Odd::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_declined.py", 50};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -178,7 +178,7 @@ SNK_SMALL bool Odd::eq_(Odd* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_declined.py", 53};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -252,7 +252,7 @@ SNK_SMALL snakehead::Int Kennel::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "eq_declined.py", 72};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 

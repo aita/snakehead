@@ -43,7 +43,7 @@ SNK_SMALL void Item::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "bases.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -77,7 +77,7 @@ Item* Base::ident(Item* x)
 {
     static constexpr snakehead::Function fn_{"ident", "bases.py", 18};
     SNK_FRAME(Item*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -86,7 +86,7 @@ snakehead::Int Base::count(snakehead::Int n, snakehead::Int step)
 {
     static constexpr snakehead::Function fn_{"count", "bases.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n + step;
 }
 
@@ -95,7 +95,7 @@ snakehead::str Base::name(Item* x)
 {
     static constexpr snakehead::Function fn_{"name", "bases.py", 24};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -113,7 +113,7 @@ std::variant<snakehead::Int, std::monostate> Base::maybe(double x)
 {
     static constexpr snakehead::Function fn_{"maybe", "bases.py", 30};
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
 
@@ -122,7 +122,7 @@ snakehead::Int Base::size()
 {
     static constexpr snakehead::Function fn_{"size", "bases.py", 34};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -140,7 +140,7 @@ std::variant<snakehead::Int, std::monostate> T::off()
 {
     static constexpr snakehead::Function fn_{"off", "bases.py", 61};
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
 
@@ -158,7 +158,7 @@ std::pair<snakehead::Int, snakehead::str> T::pair(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"pair", "bases.py", 67};
     SNK_FRAME(std::pair<snakehead::Int, snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {n, "t"};
 }
 
@@ -203,7 +203,7 @@ snakehead::Int U::snk_h_own_3_off_U(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"off", "bases.py", 75};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k;
 }
 
@@ -213,7 +213,7 @@ bool U::eq_(U* o)
     static constexpr snakehead::Function fn_{"__eq__", "bases.py", 78};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -223,7 +223,7 @@ snakehead::Int U::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "bases.py", 81};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -233,7 +233,7 @@ snakehead::str U::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "bases.py", 84};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "U";
 }
 

@@ -14,6 +14,7 @@
 // Changes: a pattern is a list of pieces, not a regular expression; the selectors are one generator.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 

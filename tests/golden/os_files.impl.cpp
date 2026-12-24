@@ -47,7 +47,7 @@ void Named::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "os_files.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -249,7 +249,7 @@ snakehead::str lambda_closure_0::operator()(::snk::os::DirEntry* e)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "os_files.py", 84};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return e->name;
 }
 
@@ -259,7 +259,7 @@ snakehead::str lambda_closure_1::operator()(::snk::os::DirEntry* e)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "os_files.py", 84};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return e->name;
 }
 
@@ -1401,7 +1401,7 @@ SNK_SMALL snakehead::str name_of(::snk::os::DirEntry* entry)
 {
     static constexpr snakehead::Function fn_{"name_of", "os_files.py", 164};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return entry->name;
 }
 

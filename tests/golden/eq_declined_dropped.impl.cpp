@@ -19,7 +19,7 @@ SNK_SMALL void Draft::init_(std::variant<snakehead::Int, std::monostate> n)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_declined_dropped.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
 }
 

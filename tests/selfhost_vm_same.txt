@@ -351,6 +351,7 @@ generator_handling
 generator_in_method
 generator_kinds
 generator_local_rename_collision
+generator_method_later
 generator_nested
 generator_over_enum
 generator_regions
@@ -645,6 +646,7 @@ range_proofs
 range_reversed_big
 recursion
 recursion_caught
+recursion_leaf
 recursion_limit
 recursion_limit_deep
 recursion_values

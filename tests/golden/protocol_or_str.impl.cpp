@@ -21,7 +21,7 @@ SNK_SMALL void Here::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_or_str.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -30,7 +30,7 @@ snakehead::str Here::snk_u_ZuZufspath_Zu()
 {
     static constexpr snakehead::Function fn_{"__fspath__", "protocol_or_str.py", 14};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "/" + name;
 }
 

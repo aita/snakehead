@@ -19,7 +19,7 @@ SNK_SMALL snakehead::str A::str_()
     static constexpr snakehead::Function fn_{"__str__", "exception_in_args.py", 2};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "sA";
 }
 
@@ -29,7 +29,7 @@ SNK_SMALL snakehead::str A::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "exception_in_args.py", 5};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "<A>";
 }
 

@@ -26,7 +26,7 @@ SNK_SMALL void Popper::init_(snakehead::list<snakehead::Int> xs, snakehead::Int 
 {
     static constexpr snakehead::Function fn_{"__init__", "index_proofs_broken.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }

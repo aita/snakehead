@@ -142,7 +142,7 @@ SNK_SMALL snakehead::str V::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dataclass_repr_inherited.py", 29};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "V!";
 }
 

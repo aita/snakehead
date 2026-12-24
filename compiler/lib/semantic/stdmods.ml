@@ -220,6 +220,23 @@ let check_files (body : A.stmt list) =
   if not !files_allowed then
     match unsupported_imports body with (at, why) :: _ -> Syntax.Diag.error at "%s" why | [] -> ()
 
+(* The standard modules that compute on ints of any size, with an int of a fixed size: an error where one is
+   imported. *)
+let any_size = [ "statistics"; "ipaddress" ]
+let rec check_any_size (body : A.stmt list) =
+  let one loc n =
+    if List.mem n any_size then
+      Syntax.Diag.error loc "import of %s: it needs ints of any size, and int has %d bits (--int %d)" n (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()) in
+  if not !Syntax.Int_mode.bigint then
+    List.iter (fun (s : A.stmt) ->
+        (match s.s with
+         | A.Import aliases -> List.iter (fun (a : A.alias) -> one a.alias_loc a.aname) aliases
+         | A.ImportFrom (Some m, _, 0) -> one s.sloc m
+         | A.FunctionDef f -> check_any_size f.body
+         | A.ClassDef c -> check_any_size c.cbody
+         | _ -> ());
+        List.iter check_any_size (W.blocks s)) body
+
 let within (outer : A.loc) (l : A.loc) =
   (l.line > outer.line || (l.line = outer.line && l.col >= outer.col))
   && (l.end_line < outer.end_line || (l.end_line = outer.end_line && l.end_col <= outer.end_col))

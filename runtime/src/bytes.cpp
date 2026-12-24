@@ -925,13 +925,13 @@ std::int64_t detail::hash_binary(const bytes& b)
     return snk_hash_bytes(v.data(), v.size());
 }
 
-Int hash_bytes(const bytes& b) { return detail::hash_binary(b); }
+Int hash_bytes(const bytes& b) { return detail::hash_seen(detail::hash_binary(b)); }
 
 std::uint64_t hash_key(const bytes& b) { return static_cast<std::uint64_t>(detail::hash_binary(b)); }
 
 bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
 {
-    if (length > Int(INT64_MAX) || length < Int(INT64_MIN))
+    if (length > INT64_MAX || length < INT64_MIN)
         return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C ssize_t"), bytes();
     const bool little = byteorder == "little";
     if (!little && byteorder != "big")
@@ -952,7 +952,7 @@ bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
     std::string out(static_cast<std::size_t>(length.value()), negative ? '\xff' : '\0');
     const auto size = static_cast<std::int64_t>(out.size());
     for (std::int64_t at = 0; at * 8 < needed; at += 7) {
-        std::int64_t part = (rshift(n, Int(at * 8)) & Int((std::int64_t{1} << 56) - 1)).value();
+        std::int64_t part = (rshift(n, Int(at * 8)) & Int::wrapped((std::int64_t{1} << 56) - 1)).value();
         for (std::int64_t k = at; k < size && k < at + 7; ++k, part >>= 8)
             out[static_cast<std::size_t>(k)] = static_cast<char>(part & 0xff);
     }

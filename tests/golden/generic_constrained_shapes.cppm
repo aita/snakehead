@@ -56,7 +56,7 @@ template <class A> void Holder<A>::init_(A a)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->a = snakehead::stored<A>(this, a);
 }
 
@@ -121,14 +121,14 @@ template <class A> inline snakehead::Int Holder<A>::snk_h_twice_mono(snakehead::
 {
     static constexpr snakehead::Function fn_{"twice", "generic_constrained_shapes.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2;
 }
 template <class A> inline double Holder<A>::snk_h_twice_mono(double x)
 {
     static constexpr snakehead::Function fn_{"twice", "generic_constrained_shapes.py", 24};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2.0;
 }
 template <class A> template <class V> inline snakehead::Int Holder<A>::snk_h_pair_mono(snakehead::Int x,

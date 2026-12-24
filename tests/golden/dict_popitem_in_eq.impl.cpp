@@ -34,7 +34,7 @@ void K::init_(snakehead::Int n, snakehead::Int h, snakehead::Int pops)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_popitem_in_eq.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->h = snakehead::stored<snakehead::Int>(this, h);
     this->pops = snakehead::stored<snakehead::Int>(this, pops);

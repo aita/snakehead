@@ -64,7 +64,7 @@ SNK_SMALL void Bag::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "iterator_classes.py", 45};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -512,7 +512,7 @@ void Count::init_(snakehead::Int stop)
 {
     static constexpr snakehead::Function fn_{"__init__", "iterator_classes.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     i = 0;
     this->stop = snakehead::stored<snakehead::Int>(this, stop);
 }
@@ -522,7 +522,7 @@ Count* Count::snk_u_ZuZuiter_Zu()
 {
     static constexpr snakehead::Function fn_{"__iter__", "iterator_classes.py", 12};
     SNK_FRAME(Count*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -633,7 +633,7 @@ Broken* Broken::snk_u_ZuZuiter_Zu()
 {
     static constexpr snakehead::Function fn_{"__iter__", "iterator_classes.py", 53};
     SNK_FRAME(Broken*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 

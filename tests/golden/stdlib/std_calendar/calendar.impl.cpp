@@ -1896,11 +1896,11 @@ snakehead::Any Calendar::_weeks_of_dates(snakehead::Any year, snakehead::Any mon
     snakehead::shadow::root<8>(snk_roots_, Calendar_itermonthdays3_1);
     while (Calendar_itermonthdays3_1->snk_h_next(snk_h_item234_44_234_16)) {
         snakehead::shadow::root<5>(snk_roots_, snk_h_item234_44_234_16);
-        std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> snk_held_35 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
+        std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> snk_held_37 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                                                                               snakehead::Any,
                                                                                                               snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::eval(snakehead::dyn::Op(48), "3", {snk_h_item234_44_234_16}));
-        snakehead::shadow::root<9>(snk_roots_, snk_held_35);
-        auto& [snk_h_v_y_234_16, snk_h_v_m_234_16, snk_h_v_d_234_16] = snk_held_35;
+        snakehead::shadow::root<9>(snk_roots_, snk_held_37);
+        auto& [snk_h_v_y_234_16, snk_h_v_m_234_16, snk_h_v_d_234_16] = snk_held_37;
         SNK_CHECK(234);
         // L234: [datetime.date(y, m, d) for y, m, d in self.itermonthdays3(year, month)]
         snakehead::Int tmp_3 = snakehead::dyn::to_int(snk_h_v_y_234_16);
@@ -2464,11 +2464,11 @@ snakehead::str TextCalendar::formatweek(snakehead::Any theweek, snakehead::Int w
             while (generator_1->next(snk_h_item367_57_367_23)) {
                 snakehead::shadow::root<4>(snk_roots_, snk_h_item367_57_367_23);
                 snk_h_part_running_367_23 = true;
-                auto snk_held_38 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                auto snk_held_40 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
                                                                                 "2",
                                                                                 {snk_h_item367_57_367_23}));
-                snakehead::shadow::root<7>(snk_roots_, snk_held_38);
-                auto& [snk_h_v_d_367_23, snk_h_v_wd_367_23] = snk_held_38;
+                snakehead::shadow::root<7>(snk_roots_, snk_held_40);
+                auto& [snk_h_v_d_367_23, snk_h_v_wd_367_23] = snk_held_40;
                 SNK_CHECK(367);
                 // L367: (self.formatday(d, wd, width) for (d, wd) in theweek)
                 snakehead::Int tmp_2 = snakehead::dyn::to_int(snk_h_v_d_367_23);
@@ -2926,10 +2926,10 @@ snakehead::str TextCalendar::formatyear(snakehead::Int theyear, snakehead::Int w
     SNK_CHECK(431);
     for (snakehead::Any snk_h_counted431_24 : yeardays2calendar_1) {
         snakehead::shadow::root<31>(snk_roots_, snk_h_counted431_24);
-        auto snk_held_39 = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(snk_h_count431_24)),
+        auto snk_held_41 = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(snk_h_count431_24)),
                                                                      snk_h_counted431_24};
-        snakehead::shadow::root<32>(snk_roots_, snk_held_39);
-        auto& [_dyn_i_431_8, _dyn_row_431_8] = snk_held_39;
+        snakehead::shadow::root<32>(snk_roots_, snk_held_41);
+        auto& [_dyn_i_431_8, _dyn_row_431_8] = snk_held_41;
         snk_h_count431_24 += 1;
         snakehead::shadow::root<12>(snk_roots_, i = _dyn_i_431_8);
         snakehead::shadow::root<13>(snk_roots_, row = _dyn_row_431_8);
@@ -3426,11 +3426,11 @@ snakehead::str HTMLCalendar::formatweek(snakehead::Any theweek)
             while (generator_1->next(snk_h_item501_46_501_19)) {
                 snakehead::shadow::root<4>(snk_roots_, snk_h_item501_46_501_19);
                 snk_h_part_running_501_19 = true;
-                auto snk_held_41 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
+                auto snk_held_43 = snakehead::dyn::as_pair(snakehead::dyn::eval(snakehead::dyn::Op(48),
                                                                                 "2",
                                                                                 {snk_h_item501_46_501_19}));
-                snakehead::shadow::root<7>(snk_roots_, snk_held_41);
-                auto& [snk_h_v_d_501_19, snk_h_v_wd_501_19] = snk_held_41;
+                snakehead::shadow::root<7>(snk_roots_, snk_held_43);
+                auto& [snk_h_v_d_501_19, snk_h_v_wd_501_19] = snk_held_43;
                 SNK_CHECK(501);
                 // L501: (self.formatday(d, wd) for (d, wd) in theweek)
                 snakehead::Int tmp_2 = snakehead::dyn::to_int(snk_h_v_d_501_19);

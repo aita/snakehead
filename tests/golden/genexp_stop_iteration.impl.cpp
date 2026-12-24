@@ -457,7 +457,7 @@ SNK_SMALL bool big(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"big", "genexp_stop_iteration.py", 55};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x > 3;
 }
 

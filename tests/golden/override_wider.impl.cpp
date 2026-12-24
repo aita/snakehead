@@ -173,7 +173,7 @@ snakehead::Int Square::snk_h_own_4_find_Square(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"find", "override_wider.py", 46};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k * 10;
 }
 
@@ -212,7 +212,7 @@ SNK_SMALL snakehead::Int Square::side()
 {
     static constexpr snakehead::Function fn_{"side", "override_wider.py", 52};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -308,7 +308,7 @@ SNK_SMALL snakehead::Int Tile::snk_h_own_4_find_Tile(snakehead::Int k, snakehead
 {
     static constexpr snakehead::Function fn_{"find", "override_wider.py", 61};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k + more;
 }
 
@@ -469,7 +469,7 @@ void Shape::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "override_wider.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -488,7 +488,7 @@ Shape* Shape::parent()
 {
     static constexpr snakehead::Function fn_{"parent", "override_wider.py", 16};
     SNK_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return nullptr;
 }
 
@@ -523,7 +523,7 @@ std::variant<snakehead::Int, snakehead::str, std::monostate> Shape::find(snakehe
 {
     static constexpr snakehead::Function fn_{"find", "override_wider.py", 25};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k == 0 ? std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>} : std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
                                                                                                                                                                         k};
 }

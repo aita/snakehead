@@ -23,7 +23,7 @@ SNK_SMALL void Counter::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_stop_iteration.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     i = 0;
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
