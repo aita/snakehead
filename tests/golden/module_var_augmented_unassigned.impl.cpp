@@ -18,6 +18,7 @@ SNK_SMALL void f()
 {
     static constexpr snakehead::Function fn_{"f", "module_var_augmented_unassigned.py", 9};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L11: s += "b"
     static_cast<void>(snakehead::module_var(::snk::module_var_augmented_unassigned::s,
                                             ::snk::module_var_augmented_unassigned::snk_h_set_s,
@@ -33,6 +34,7 @@ SNK_SMALL void g()
 {
     static constexpr snakehead::Function fn_{"g", "module_var_augmented_unassigned.py", 14};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L16: n += 1
     static_cast<void>(snakehead::module_var(::snk::module_var_augmented_unassigned::n,
                                             ::snk::module_var_augmented_unassigned::snk_h_set_n,
@@ -47,6 +49,7 @@ SNK_SMALL void h()
 {
     static constexpr snakehead::Function fn_{"h", "module_var_augmented_unassigned.py", 19};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L21: xs += [2]
     static_cast<void>(snakehead::module_var(::snk::module_var_augmented_unassigned::xs,
                                             ::snk::module_var_augmented_unassigned::snk_h_set_xs,
@@ -63,6 +66,7 @@ void inner()
 {
     static constexpr snakehead::Function fn_{"inner", "module_var_augmented_unassigned.py", 31};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::try_(
         [&] {
             // L34: n *= 2
@@ -139,6 +143,7 @@ void snk_h_top()
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     ::snk::module_var_augmented_unassigned::g();
+    SNK_CHECK(43);
 }
 
 // The module's initialisation (module_var_augmented_unassigned.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -28,6 +28,7 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "toplevel.py", 36};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(::snk::toplevel::TOTAL, ::snk::toplevel::NAMES, ::snk::toplevel::A,
                      ::snk::toplevel::B, ::snk::toplevel::C, ::snk::toplevel::D,
                      ::snk::toplevel::WORDS, ::snk::toplevel::k, ::snk::toplevel::MODE,
@@ -68,9 +69,9 @@ void snk_h_top()
     ::snk::toplevel::NAMES = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>());
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::str>{"a", "bb", "ccc"};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_2);
-        for (snakehead::str w_item_1 : snk_held_2) {
+        auto&& snk_held_1 = snakehead::list<snakehead::str>{"a", "bb", "ccc"};
+        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
+        for (snakehead::str w_item_1 : snk_held_1) {
             snakehead::shadow::root<1>(snk_roots_, w_item_1);
             snakehead::shadow::safe_point();
             ::snk::toplevel::w = w_item_1;
@@ -128,6 +129,7 @@ void snk_h_top()
     snakehead::print("guard");
     snakehead::shadow::safe_point();
     ::snk::toplevel::main();
+    SNK_CHECK(45);
 }
 
 // The module's initialisation (toplevel.py's top): it runs once, at the first import of the module (again after one that raised).

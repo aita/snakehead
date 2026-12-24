@@ -22,6 +22,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_math_fma.py", 8};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L9: print(math.fma(2.0, 3.0, 4.0), math.fma(0.1, 10.0, -1.0), math.fma(-0.0, 1.0, 0.0), math.fma(1.0, 1.0, -1.0))
     double tmp_1 = snakehead::math::fma(2.0, 3.0, 4.0);
     SNK_CHECK(9);

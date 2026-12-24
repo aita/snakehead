@@ -77,6 +77,7 @@ template <class T> void Box<T>::init_(T item)
 {
     static constexpr snakehead::Function fn_{"__init__", "type_aliases.py", 11};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->item = snakehead::stored<T>(this, item);
 }
 

@@ -1,5 +1,5 @@
 snakehead-interface 1
 module geometry (geometry/__init__.py)
 imports geometry.vec
-def unit_x() -> Vec: noalloc
+def unit_x() -> Vec: may raise RecursionError; noalloc
 cpp-interface 6ac0188db3e9f8a79f35260f89349774

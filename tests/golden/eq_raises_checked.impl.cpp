@@ -22,6 +22,7 @@ SNK_SMALL void Strict::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_raises_checked.py", 8};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -91,6 +92,7 @@ SNK_SMALL bool check(Strict* a, Strict* b)
 {
     static constexpr snakehead::Function fn_{"check", "eq_raises_checked.py", 24};
     SNK_FRAME(bool);
+    SNK_ENTER();
     // L25: return a == b
     bool eq_1 = a->eq_(b);
     SNK_CHECK(25);
@@ -102,10 +104,11 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "eq_raises_checked.py", 28};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Strict>, snakehead::stack<Strict>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Strict>, snakehead::stack<Strict>,
               snakehead::stack<Strict>, snakehead::stack<Strict>, snakehead::stack<Strict>,
-              snakehead::stack<Strict>, snakehead::stack<Strict>, snakehead::stack<Strict>,
-              Strict*);
+              snakehead::stack<Strict>, snakehead::stack<Strict>, snakehead::stack<Strict>, Strict*,
+              Strict*, Strict*, Strict*, Strict*, Strict*, Strict*, Strict*);
     snakehead::stack<Strict> strict_obj;
     snakehead::shadow::root<0>(snk_roots_, strict_obj);
     snakehead::stack<Strict> strict_obj_1;
@@ -124,14 +127,20 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, strict_obj_7);
     Strict* a = snakehead::init(strict_obj.make(), 1);
     snakehead::shadow::root<8>(snk_roots_, a);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L31: print(a == Strict(-1))
-            bool eq_1 = a->eq_(snakehead::init(strict_obj_1.make(), -1));
+            Strict* strict_1 = snakehead::init(strict_obj_1.make(), -1);
+            snakehead::shadow::root<9>(snk_roots_, strict_1);
             SNK_CHECK(31);
             snakehead::shadow::safe_point();
+            bool eq_1 = a->eq_(strict_1);
+            snakehead::shadow::root<9>(snk_roots_, strict_1);
+            snakehead::shadow::unroot<9>(snk_roots_);
+            SNK_CHECK(31);
             snakehead::print(eq_1);
             snakehead::shadow::safe_point();
         },
@@ -144,7 +153,13 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L35: r = a != Strict(0)
-            bool ne_1 = a->ne_(snakehead::box(snakehead::init(strict_obj_2.make(), 0)));
+            Strict* strict_2 = snakehead::init(strict_obj_2.make(), 0);
+            snakehead::shadow::root<10>(snk_roots_, strict_2);
+            SNK_CHECK(35);
+            snakehead::shadow::safe_point();
+            bool ne_1 = a->ne_(snakehead::box(strict_2));
+            snakehead::shadow::root<10>(snk_roots_, strict_2);
+            snakehead::shadow::unroot<10>(snk_roots_);
             SNK_CHECK(35);
             snakehead::shadow::safe_point();
             bool r = ne_1;
@@ -157,10 +172,21 @@ void main()
         }));
     SNK_PASS
     // L39: print(a == Strict(1), a != Strict(2))
-    bool eq_2 = a->eq_(snakehead::init(strict_obj_3.make(), 1));
+    Strict* strict_3 = snakehead::init(strict_obj_3.make(), 1);
+    snakehead::shadow::root<11>(snk_roots_, strict_3);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
-    bool ne_2 = a->ne_(snakehead::box(snakehead::init(strict_obj_4.make(), 2)));
+    bool eq_2 = a->eq_(strict_3);
+    snakehead::shadow::root<11>(snk_roots_, strict_3);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(39);
+    Strict* strict_4 = snakehead::init(strict_obj_4.make(), 2);
+    snakehead::shadow::root<12>(snk_roots_, strict_4);
+    SNK_CHECK(39);
+    snakehead::shadow::safe_point();
+    bool ne_2 = a->ne_(snakehead::box(strict_4));
+    snakehead::shadow::root<12>(snk_roots_, strict_4);
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     snakehead::print(eq_2, ne_2);
@@ -169,14 +195,20 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L41: print(check(a, Strict(1)), check(a, Strict(-5)))
-            bool check_1 = ::snk::eq_raises_checked::check(a,
-                                                           snakehead::init(strict_obj_5.make(), 1));
+            Strict* strict_5 = snakehead::init(strict_obj_5.make(), 1);
+            snakehead::shadow::root<13>(snk_roots_, strict_5);
             SNK_CHECK(41);
             snakehead::shadow::safe_point();
-            bool check_2 = ::snk::eq_raises_checked::check(a,
-                                                           snakehead::init(strict_obj_6.make(), -5));
+            bool check_1 = ::snk::eq_raises_checked::check(a, strict_5);
+            snakehead::shadow::unroot<13>(snk_roots_);
+            SNK_CHECK(41);
+            Strict* strict_6 = snakehead::init(strict_obj_6.make(), -5);
+            snakehead::shadow::root<14>(snk_roots_, strict_6);
             SNK_CHECK(41);
             snakehead::shadow::safe_point();
+            bool check_2 = ::snk::eq_raises_checked::check(a, strict_6);
+            snakehead::shadow::unroot<14>(snk_roots_);
+            SNK_CHECK(41);
             snakehead::print(check_1, check_2);
             snakehead::shadow::safe_point();
         },
@@ -186,9 +218,15 @@ void main()
         }));
     SNK_PASS
     // L44: print(a == Strict(-2) or True)
-    bool eq_3 = a->eq_(snakehead::init(strict_obj_7.make(), -2));
+    Strict* strict_7 = snakehead::init(strict_obj_7.make(), -2);
+    snakehead::shadow::root<15>(snk_roots_, strict_7);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
+    bool eq_3 = a->eq_(strict_7);
+    snakehead::shadow::root<15>(snk_roots_, strict_7);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(44);
     snakehead::print(eq_3 || true);
     snakehead::shadow::safe_point();
 }

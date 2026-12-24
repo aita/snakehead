@@ -251,11 +251,12 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "exit_arguments.py", 41};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L42: with Manager("swallow"):
     //          raise KeyError("x")
     Manager* manager_1 = snakehead::init(snakehead::make<Manager>(), "swallow");
     SNK_CHECK(42);
-    SNK_ROOTS(snakehead::ctx(), Manager*, Manager*, Manager*, snakehead::shadow::ErasedWide,
+    SNK_ROOTS(depth_.context(), Manager*, Manager*, Manager*, snakehead::shadow::ErasedWide,
               snakehead::Int, ::snk::exit_arguments::numbers*, snakehead::Generator<snakehead::Int,
               snakehead::NoneType, snakehead::NoneType>*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, manager_1);
@@ -329,6 +330,7 @@ void main()
             snakehead::shadow::root<5>(snk_roots_, numbers_1);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_PASS
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::snk::exit_arguments::numbers>();
     snakehead::shadow::root<6>(snk_roots_, g);
@@ -343,6 +345,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::close_by_hand(g);
     snakehead::shadow::root<6>(snk_roots_, g);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
 }

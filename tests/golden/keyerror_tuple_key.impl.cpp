@@ -23,10 +23,11 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "keyerror_tuple_key.py", 5};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> d = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{{std::pair<snakehead::Int,
                                                                                                                                                                snakehead::Int>{1, 2},
                                                                                                                                                                1}};
-    SNK_ROOTS(snakehead::ctx(), snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
+    SNK_ROOTS(depth_.context(), snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
               snakehead::Int>, snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>,
               snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, d);
@@ -41,6 +42,7 @@ void main()
             snakehead::print(snakehead::exception_repr(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int> d3 = snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int>{{std::tuple<snakehead::Int,
@@ -59,6 +61,7 @@ void main()
             snakehead::print(snakehead::exception_repr(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
 }

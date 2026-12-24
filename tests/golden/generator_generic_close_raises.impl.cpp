@@ -35,9 +35,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_generic_close_raises.py", 21};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int n;
     ::snk::generator_generic_close_raises::fragile<snakehead::Int>* fragile_1 = snakehead::make<::snk::generator_generic_close_raises::fragile<snakehead::Int>>(3);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::Int,
               ::snk::generator_generic_close_raises::fragile<snakehead::Int>*, snakehead::str,
               ::snk::generator_generic_close_raises::fragile<snakehead::str>*);
     snakehead::shadow::root<0>(snk_roots_, n);
@@ -62,6 +63,7 @@ void main()
             snakehead::shadow::root<1>(snk_roots_, fragile_1);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     snakehead::str s;
     snakehead::shadow::root<2>(snk_roots_, s);
@@ -87,6 +89,8 @@ void main()
             snakehead::shadow::root<3>(snk_roots_, fragile_2);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_PASS
     snakehead::print("went on");
     snakehead::shadow::safe_point();

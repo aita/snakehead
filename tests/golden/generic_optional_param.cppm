@@ -31,6 +31,7 @@ template <class T> void Box<T>::init_(T v)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_optional_param.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->v = snakehead::stored<T>(this, v);
 }
 
@@ -70,6 +71,7 @@ template <class T> void Node<T>::init_(T v, Node<T>* nxt)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_optional_param.py", 11};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->v = snakehead::stored<T>(this, v);
     this->nxt = nxt;
 }
@@ -79,9 +81,10 @@ template <class T> snakehead::Int Node<T>::total()
 {
     static constexpr snakehead::Function fn_{"total", "generic_optional_param.py", 15};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int n = 0;
     Node<T>* cur = this;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, Node<T>*);
+    SNK_ROOTS(depth_.context(), snakehead::Int, Node<T>*);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, cur);
     while (cur != nullptr) {
@@ -127,6 +130,7 @@ template <class T> void Holder<T>::init_(Box<T>* b)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_optional_param.py", 25};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->b = b;
 }
 
@@ -151,6 +155,7 @@ template <class T> T get(Box<T>* b, T d)
 {
     static constexpr snakehead::Function fn_{"get", "generic_optional_param.py", 29};
     SNK_FRAME(T);
+    SNK_ENTER();
     if (b == nullptr) {
         return d;
     }

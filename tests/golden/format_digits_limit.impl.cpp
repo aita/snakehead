@@ -21,7 +21,9 @@ namespace snk::format_digits_limit {
 void show(double v, snakehead::str spec)
 {
     static constexpr snakehead::Function fn_{"show", "format_digits_limit.py", 6};
-    SNK_ROOTS(snakehead::ctx(), decltype(spec), snakehead::str);
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(spec), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, spec);
     snakehead::try_(
         [&] {
@@ -34,12 +36,14 @@ void show(double v, snakehead::str spec)
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::format(tmp_1));
             snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
             snakehead::print("ValueError", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
 }
@@ -49,6 +53,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "format_digits_limit.py", 13};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::snk::format_digits_limit::show(1.5, "8.2f");
     SNK_CHECK(14);
     snakehead::shadow::safe_point();

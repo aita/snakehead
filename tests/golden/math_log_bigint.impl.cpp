@@ -20,6 +20,7 @@ double lambda_closure_0::operator()(double snk_u_ZuZusnakehead_a0)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "math_log_bigint.py", 23};
     SNK_FRAME(double);
+    SNK_ENTER();
     // L23: math.log2, log10]
     double log2_1 = ::snk::math::log2(std::variant<double,
                                       snakehead::Int>{std::in_place_index<0>, snk_u_ZuZusnakehead_a0});
@@ -33,6 +34,7 @@ double lambda_closure_1::operator()(double snk_u_ZuZusnakehead_a0)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "math_log_bigint.py", 23};
     SNK_FRAME(double);
+    SNK_ENTER();
     // L23: log10]
     double log10_1 = ::snk::math::log10(std::variant<double,
                                         snakehead::Int>{std::in_place_index<0>, snk_u_ZuZusnakehead_a0});

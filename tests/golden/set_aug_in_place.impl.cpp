@@ -18,6 +18,7 @@ SNK_SMALL void C::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "set_aug_in_place.py", 32};
     SNK_FRAME(void);
+    SNK_ENTER();
     s = snakehead::stored<snakehead::set<snakehead::Int>>(this, snakehead::set<snakehead::Int>{1});
 }
 
@@ -38,6 +39,7 @@ SNK_SMALL void Box::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "set_aug_in_place.py", 99};
     SNK_FRAME(void);
+    SNK_ENTER();
     s = snakehead::stored<snakehead::set<snakehead::Int>>(this, snakehead::set<snakehead::Int>{1});
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>{1});
@@ -65,9 +67,10 @@ void local(snakehead::list<snakehead::Int> items)
 {
     static constexpr snakehead::Function fn_{"local", "set_aug_in_place.py", 75};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{0};
     snakehead::set<snakehead::Int> alias = s;
-    SNK_ROOTS(snakehead::ctx(), decltype(items), snakehead::set<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), decltype(items), snakehead::set<snakehead::Int>,
               snakehead::set<snakehead::Int>, snakehead::Int, snakehead::frozenset<snakehead::str>,
               snakehead::frozenset<snakehead::str>, snakehead::frozenset<snakehead::str>,
               snakehead::set<snakehead::str>, snakehead::set<snakehead::str>);
@@ -80,6 +83,7 @@ void local(snakehead::list<snakehead::Int> items)
         SNK_SAFEPOINT(78);
         snakehead::shadow::root<1>(snk_roots_, s |= snakehead::set<snakehead::Int>{i, i + 1});
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::root<1>(snk_roots_, s -= snakehead::set<snakehead::Int>{2});
     snakehead::shadow::safe_point();
     snakehead::shadow::root<1>(snk_roots_, s ^= snakehead::set<snakehead::Int>{0, 1});
@@ -87,6 +91,8 @@ void local(snakehead::list<snakehead::Int> items)
     snakehead::shadow::root<1>(snk_roots_, s &= snakehead::set_constant<snakehead::Int>({0, 3, 4}));
     snakehead::shadow::safe_point();
     snakehead::print(s.sorted(), alias.sorted());
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::frozenset<snakehead::str> fs = snakehead::frozenset_of(snakehead::set<snakehead::str>{"a"});
     snakehead::shadow::root<4>(snk_roots_, fs);
@@ -100,16 +106,21 @@ void local(snakehead::list<snakehead::Int> items)
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<4>(snk_roots_, fs = fs | tmp_1);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(fs.sorted(), keep.sorted());
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::str> t = snakehead::set<snakehead::str>{"p", "q"};
     snakehead::shadow::root<7>(snk_roots_, t);
     snakehead::set<snakehead::str> u = t;
     snakehead::shadow::root<8>(snk_roots_, u);
     snakehead::shadow::root<7>(snk_roots_, t -= snakehead::set<snakehead::str>{"p"});
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(u.sorted());
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -118,6 +129,7 @@ SNK_SMALL snakehead::set<snakehead::Int> rebind_set(Box* box)
 {
     static constexpr snakehead::Function fn_{"rebind_set", "set_aug_in_place.py", 108};
     SNK_FRAME(snakehead::set<snakehead::Int>);
+    SNK_ENTER();
     box->s = snakehead::stored<snakehead::set<snakehead::Int>>(box,
                                                                snakehead::set<snakehead::Int>{100});
     return snakehead::set<snakehead::Int>{2};
@@ -128,6 +140,7 @@ SNK_SMALL snakehead::list<snakehead::Int> rebind_list(Box* box)
 {
     static constexpr snakehead::Function fn_{"rebind_list", "set_aug_in_place.py", 113};
     SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     box->items = snakehead::stored<snakehead::list<snakehead::Int>>(box,
                                                                     snakehead::list<snakehead::Int>{100});
     return snakehead::list<snakehead::Int>{2};
@@ -138,6 +151,7 @@ SNK_SMALL snakehead::dict<snakehead::str, snakehead::Int> rebind_dict(Box* box)
 {
     static constexpr snakehead::Function fn_{"rebind_dict", "set_aug_in_place.py", 118};
     SNK_FRAME(snakehead::dict<snakehead::str, snakehead::Int>);
+    SNK_ENTER();
     box->d = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Int>>(box,
                                                                                 snakehead::dict<snakehead::str,
                                                                                 snakehead::Int>{{"z", 100}});

@@ -20,6 +20,7 @@ SNK_SMALL snakehead::Int C::_decorated_methlib_1_C_m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"m", "methlib.py", 15};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return x + 1;
 }
 
@@ -28,8 +29,12 @@ snakehead::Int C::m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"wrapper", "methlib.py", 15};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("lib", "m");
-    return _decorated_methlib_1_C_m(x);
+    // L9: return f(*args, **kwargs)
+    snakehead::Int _decorated_methlib_1_C_m_1 = _decorated_methlib_1_C_m(x);
+    SNK_CHECK(9);
+    return _decorated_methlib_1_C_m_1;
 }
 
 // L19: @log def n(self, x: int) -> int:
@@ -37,7 +42,11 @@ SNK_SMALL snakehead::Int C::_decorated_methlib_1_C_n(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"n", "methlib.py", 19};
     SNK_FRAME(snakehead::Int);
-    return m(x) * 2;
+    SNK_ENTER();
+    // L21: return self.m(x) * 2
+    snakehead::Int m_1 = m(x);
+    SNK_CHECK(21);
+    return m_1 * 2;
 }
 
 // L19: log def n(self, x: int) -> int:
@@ -45,8 +54,12 @@ SNK_SMALL snakehead::Int C::n(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"wrapper", "methlib.py", 19};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("lib", "n");
-    return _decorated_methlib_1_C_n(x);
+    // L9: return f(*args, **kwargs)
+    snakehead::Int _decorated_methlib_1_C_n_1 = _decorated_methlib_1_C_n(x);
+    SNK_CHECK(9);
+    return _decorated_methlib_1_C_n_1;
 }
 
 void C::trace_fields(snakehead::Tracer&) const {}

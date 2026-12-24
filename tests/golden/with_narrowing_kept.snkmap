@@ -68,45 +68,45 @@ file with_narrowing_kept.cppm with_narrowing_kept.py
 38 18 @contextmanager
 file with_narrowing_kept.impl.cpp with_narrowing_kept.py
 19 14 def __init__(self) -> None:
-25 15 self.log: list[str] = []
-f 20 28 14 __init__
-55 22 yield db
-c 50 67 18 tx
-82 20 db.log.append("begin")
-85 21 try:
-94 24 db.log.append("rollback")
-96 25 raise
-102 21 try:
-107 27 db.log.append("commit")
-c 71 112 18 tx
-169 5 def f(x: int | str) -> str:
-178 6 if isinstance(x, int):
-179 7 with suppress(ValueError):
-185 8 x = x + 1
-l 184 189
-191 7 with suppress(ValueError):
-193 9 return str(x + 1)
-195 10 return x
-f 170 196 5 f
-199 19 def tx(db: DB) -> Iterator[DB]:
-f 200 205 19 tx
-208 30 def use(db: DB, n: int | None) -> int:
-221 31 with tx(db) as d:
-228 32 if n is None:
-230 33 raise ValueError("none")
-233 34 r = n + 1
-l 225 237
-238 31 with tx(db) as d:
-239 35 return r + n
-f 209 240 30 use
-243 1 from collections.abc import Iterator
-251 38 db = DB()
-259 39 print(f(1), f("a"), use(db, 3), db.log)
-277 40 try:
-280 41 use(db, None)
-l 278 284
-287 43 print(e, db.log)
-l 285 298
-299 40 try:
-f 244 300 1 <module>
-303 1 from collections.abc import Iterator
+26 15 self.log: list[str] = []
+f 20 29 14 __init__
+56 22 yield db
+c 51 68 18 tx
+83 20 db.log.append("begin")
+86 21 try:
+95 24 db.log.append("rollback")
+97 25 raise
+103 21 try:
+108 27 db.log.append("commit")
+c 72 113 18 tx
+170 5 def f(x: int | str) -> str:
+180 6 if isinstance(x, int):
+181 7 with suppress(ValueError):
+187 8 x = x + 1
+l 186 191
+193 7 with suppress(ValueError):
+195 9 return str(x + 1)
+197 10 return x
+f 171 198 5 f
+201 19 def tx(db: DB) -> Iterator[DB]:
+f 202 208 19 tx
+211 30 def use(db: DB, n: int | None) -> int:
+225 31 with tx(db) as d:
+232 32 if n is None:
+234 33 raise ValueError("none")
+237 34 r = n + 1
+l 229 241
+242 31 with tx(db) as d:
+243 35 return r + n
+f 212 244 30 use
+247 1 from collections.abc import Iterator
+255 38 db = DB()
+263 39 print(f(1), f("a"), use(db, 3), db.log)
+281 40 try:
+284 41 use(db, None)
+l 282 288
+291 43 print(e, db.log)
+l 289 302
+303 40 try:
+f 248 304 1 <module>
+307 1 from collections.abc import Iterator

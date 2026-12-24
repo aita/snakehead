@@ -5,7 +5,7 @@ class Page: heap dataclass
   field title: Template | None
   field parts: list[Template]
   dataclass eq repr; init(title: Template | None, parts: list[Template])
-def shifted(math: int) -> int: may allocate
+def shifted(math: int) -> int: may raise RecursionError; may allocate
 def squares() -> list[int]: may raise RecursionError; may allocate
 def main() -> None: may raise RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc

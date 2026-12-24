@@ -2,41 +2,41 @@ snakehead-sourcemap 1
 file int_text_order.cppm int_text_order.py
 file int_text_order.impl.cpp int_text_order.py
 19 4 def note(s: str) -> str:
-23 5 log.append(s)
-24 6 return s
-f 20 25 4 note
-28 9 def bad() -> int:
-32 10 log.append("bad")
-34 11 raise KeyError("k")
-f 29 36 9 bad
-39 14 def f(k: int, n: int, z: int) -> str:
-49 15 if k == 0:
-51 16 return f"{n}{note('b')}"
-59 17 if k == 1:
-61 18 return f"{note('a')}{n + 1}{bad()}"
-72 19 if k == 2:
-74 20 return f"{n}{1 // z}"
-82 21 if k == 3:
-84 22 return f"{[n]}{bad()}"
-91 23 if k == 4:
-93 24 return f"{1 // z}{n}"
-97 25 if k == 5:
-99 26 return "{}{}".format(n, bad())
-110 27 if k == 6:
-112 28 return f"{n:>5}{bad()}"
-120 29 if k == 7:
-122 30 return f"{(n, 1)!r}{note('c')}{n}"
-130 31 return f"{n}{z}"
-f 40 131 14 f
-134 1 log: list[str] = []
-142 34 for big in (3, 10**5000):
-153 35 for k in range(9):
-161 36 log.clear()
-162 37 try:
-166 38 print(k, f(k, big, 0), log)
-l 163 172
-174 40 print(k, type(e).__name__, str(e)[:20], log)
-l 173 178
-179 37 try:
-f 135 184 1 <module>
-187 1 log: list[str] = []
+24 5 log.append(s)
+25 6 return s
+f 20 26 4 note
+29 9 def bad() -> int:
+34 10 log.append("bad")
+36 11 raise KeyError("k")
+f 30 38 9 bad
+41 14 def f(k: int, n: int, z: int) -> str:
+52 15 if k == 0:
+54 16 return f"{n}{note('b')}"
+62 17 if k == 1:
+64 18 return f"{note('a')}{n + 1}{bad()}"
+75 19 if k == 2:
+77 20 return f"{n}{1 // z}"
+85 21 if k == 3:
+87 22 return f"{[n]}{bad()}"
+94 23 if k == 4:
+96 24 return f"{1 // z}{n}"
+100 25 if k == 5:
+102 26 return "{}{}".format(n, bad())
+113 27 if k == 6:
+115 28 return f"{n:>5}{bad()}"
+123 29 if k == 7:
+125 30 return f"{(n, 1)!r}{note('c')}{n}"
+134 31 return f"{n}{z}"
+f 42 135 14 f
+138 1 log: list[str] = []
+146 34 for big in (3, 10**5000):
+157 35 for k in range(9):
+165 36 log.clear()
+166 37 try:
+170 38 print(k, f(k, big, 0), log)
+l 167 176
+178 40 print(k, type(e).__name__, str(e)[:20], log)
+l 177 182
+183 37 try:
+f 139 188 1 <module>
+191 1 log: list[str] = []

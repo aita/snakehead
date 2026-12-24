@@ -21,6 +21,7 @@ void rethrow()
 {
     static constexpr snakehead::Function fn_{"rethrow", "reraise_uncaught.py", 5};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L6: raise
     SNK_REQUIRE(snakehead::reraise(), 6);
     SNK_PASS
@@ -31,6 +32,7 @@ snakehead::Int check(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"check", "reraise_uncaught.py", 9};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (n > 1) {
         // L11: raise ValueError("too big", n) from KeyError(n)
         snakehead::ValueError* snk_u = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("too big")),
@@ -46,6 +48,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "reraise_uncaught.py", 15};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L16: print(check(1))
     snakehead::Int check_1 = ::snk::reraise_uncaught::check(1);
     SNK_CHECK(16);

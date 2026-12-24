@@ -15,6 +15,7 @@ SNK_SMALL snakehead::Int rule_count()
 {
     static constexpr snakehead::Function fn_{"rule_count", "rules.py", 8};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(::snk::rules::RULES) + ::snk::rules::DONE;
 }
 

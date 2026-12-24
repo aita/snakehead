@@ -20,6 +20,7 @@ snakehead::Int check(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"check", "system_exit_zero.py", 5};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (snakehead::len(xs) == 0) {
         // L7: sys.exit()
         SNK_RAISE(snakehead::exception_with<snakehead::SystemExit>(), 7);

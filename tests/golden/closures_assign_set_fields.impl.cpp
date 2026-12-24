@@ -19,6 +19,7 @@ SNK_SMALL void K::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "closures_assign_set_fields.py", 8};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -39,10 +40,22 @@ SNK_SMALL void H::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "closures_assign_set_fields.py", 13};
     SNK_FRAME(void);
-    s = snakehead::stored<snakehead::set<K*>>(this,
-                                              snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 1), snakehead::init(snakehead::make<K>(), 2), snakehead::init(snakehead::make<K>(), 3)});
+    SNK_ENTER();
+    // L14: self.s = {K(1), K(2), K(3)}
+    K* k_1 = snakehead::init(snakehead::make<K>(), 1);
+    SNK_CHECK(14);
+    K* k_2 = snakehead::init(snakehead::make<K>(), 2);
+    SNK_CHECK(14);
+    K* k_3 = snakehead::init(snakehead::make<K>(), 3);
+    SNK_CHECK(14);
+    s = snakehead::stored<snakehead::set<K*>>(this, snakehead::set<K*>{k_1, k_2, k_3});
+    // L15: self.d = {K(1): 1, K(2): 2}
+    K* k_4 = snakehead::init(snakehead::make<K>(), 1);
+    SNK_CHECK(15);
+    K* k_5 = snakehead::init(snakehead::make<K>(), 2);
+    SNK_CHECK(15);
     d = snakehead::stored<snakehead::dict<K*, snakehead::Int>>(this, snakehead::dict<K*,
-                                                               snakehead::Int>{{snakehead::init(snakehead::make<K>(), 1), 1}, {snakehead::init(snakehead::make<K>(), 2), 2}});
+                                                               snakehead::Int>{{k_4, 1}, {k_5, 2}});
 }
 
 void H::trace_fields(snakehead::Tracer& t) const
@@ -62,11 +75,27 @@ void act_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"act", "closures_assign_set_fields.py", 25};
     SNK_FRAME(void);
+    SNK_ENTER();
+    // L26: h.s = {K(70), K(71), K(72), K(73), K(74), K(75), K(76)}
+    K* k_1 = snakehead::init(snakehead::make<K>(), 70);
+    SNK_CHECK(26);
+    K* k_2 = snakehead::init(snakehead::make<K>(), 71);
+    SNK_CHECK(26);
+    K* k_3 = snakehead::init(snakehead::make<K>(), 72);
+    SNK_CHECK(26);
+    K* k_4 = snakehead::init(snakehead::make<K>(), 73);
+    SNK_CHECK(26);
+    K* k_5 = snakehead::init(snakehead::make<K>(), 74);
+    SNK_CHECK(26);
+    K* k_6 = snakehead::init(snakehead::make<K>(), 75);
+    SNK_CHECK(26);
+    K* k_7 = snakehead::init(snakehead::make<K>(), 76);
+    SNK_CHECK(26);
     h->s = snakehead::stored<snakehead::set<K*>>(h,
-                                                 snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 70), snakehead::init(snakehead::make<K>(), 71), snakehead::init(snakehead::make<K>(), 72), snakehead::init(snakehead::make<K>(), 73), snakehead::init(snakehead::make<K>(), 74), snakehead::init(snakehead::make<K>(), 75), snakehead::init(snakehead::make<K>(), 76)});
+                                                 snakehead::set<K*>{k_1, k_2, k_3, k_4, k_5, k_6, k_7});
     // L27: G[0] ^= o
     snakehead::set<K*> old_1 = ::snk::closures_assign_set_fields::G[0];
-    SNK_ROOTS(snakehead::ctx(), snakehead::set<K*>);
+    SNK_ROOTS(depth_.context(), snakehead::set<K*>);
     snakehead::shadow::root<0>(snk_roots_, old_1);
     snakehead::shadow::root<0>(snk_roots_, old_1 ^= o);
     snakehead::shadow::safe_point();
@@ -84,22 +113,30 @@ void f(snakehead::Int op)
 {
     static constexpr snakehead::Function fn_{"f", "closures_assign_set_fields.py", 21};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(op), H*, snakehead::fn<void()>);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(op), H*, snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, op);
     H* h = snakehead::init_rooted(snakehead::make<H>());
     snakehead::shadow::root<1>(snk_roots_, h);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
-    snakehead::set<K*> o = snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 3),
-                                              snakehead::init(snakehead::make<K>(), 4)};
+    // L23: o = {K(3), K(4)}
+    K* k_1 = snakehead::init(snakehead::make<K>(), 3);
+    SNK_CHECK(23);
+    K* k_2 = snakehead::init(snakehead::make<K>(), 4);
+    SNK_CHECK(23);
+    snakehead::set<K*> o = snakehead::set<K*>{k_1, k_2};
     snakehead::fn<void()> act = act_closure_0{h, o};
     snakehead::shadow::root<2>(snk_roots_, act);
     act();
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::print(op, snakehead::len(h->s),
                      snakehead::len(::snk::closures_assign_set_fields::G[0]));
     snakehead::shadow::root<0>(snk_roots_, op);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -107,8 +144,12 @@ void act_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"act", "closures_assign_set_fields.py", 36};
     SNK_FRAME(void);
+    SNK_ENTER();
+    // L37: h.d = {K(8): 8}
+    K* k_1 = snakehead::init(snakehead::make<K>(), 8);
+    SNK_CHECK(37);
     h->d = snakehead::stored<snakehead::dict<K*, snakehead::Int>>(h, snakehead::dict<K*,
-                                                                  snakehead::Int>{{snakehead::init(snakehead::make<K>(), 8), 8}});
+                                                                  snakehead::Int>{{k_1, 8}});
 }
 
 void act_closure_1::trace_fields(snakehead::Tracer& t) const
@@ -121,7 +162,8 @@ void j()
 {
     static constexpr snakehead::Function fn_{"j", "closures_assign_set_fields.py", 33};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), H*, snakehead::fn<void()>);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), H*, snakehead::fn<void()>);
     H* h = snakehead::init_rooted(snakehead::make<H>());
     snakehead::shadow::root<0>(snk_roots_, h);
     SNK_CHECK(34);
@@ -129,9 +171,11 @@ void j()
     snakehead::fn<void()> act = act_closure_1{h};
     snakehead::shadow::root<1>(snk_roots_, act);
     act();
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(h->d));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -143,9 +187,16 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::closures_assign_set_fields::ACT = snakehead::stored_global<snakehead::list<snakehead::fn<void()>>>(snakehead::list<snakehead::fn<void()>>());
     snakehead::shadow::safe_point();
-    ::snk::closures_assign_set_fields::G = snakehead::stored_global<snakehead::list<snakehead::set<K*>>>(snakehead::list<snakehead::set<K*>>{snakehead::set<K*>{snakehead::init(snakehead::make<K>(), 1),
-                                                                                                                                                                snakehead::init(snakehead::make<K>(), 2),
-                                                                                                                                                                snakehead::init(snakehead::make<K>(), 3)}});
+    // L18: G: list[set[K]] = [{K(1), K(2), K(3)}]
+    K* k_1 = snakehead::init(snakehead::make<K>(), 1);
+    SNK_CHECK(18);
+    K* k_2 = snakehead::init(snakehead::make<K>(), 2);
+    SNK_CHECK(18);
+    K* k_3 = snakehead::init(snakehead::make<K>(), 3);
+    SNK_CHECK(18);
+    ::snk::closures_assign_set_fields::G = snakehead::stored_global<snakehead::list<snakehead::set<K*>>>(snakehead::list<snakehead::set<K*>>{snakehead::set<K*>{k_1,
+                                                                                                                                                                k_2,
+                                                                                                                                                                k_3}});
     ::snk::closures_assign_set_fields::f(1);
     SNK_CHECK(43);
     ::snk::closures_assign_set_fields::j();

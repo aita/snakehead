@@ -70,6 +70,7 @@ SNK_SMALL void Unit::init_(snakehead::Int hp)
 {
     static constexpr snakehead::Function fn_{"__init__", "fixed_width.py", 30};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->hp = static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(hp.low_bits())));
     speed = static_cast<float>(0.1);
     mass = 2.5;
@@ -80,6 +81,7 @@ SNK_SMALL void Unit::hit(snakehead::Int damage)
 {
     static constexpr snakehead::Function fn_{"hit", "fixed_width.py", 35};
     SNK_FRAME(void);
+    SNK_ENTER();
     std::int32_t left = snakehead::fixed_sub<std::int32_t>(hp,
                                                            static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(damage.low_bits()))));
     hp = static_cast<std::int64_t>(left) > 0 ? left : static_cast<std::int32_t>(0);
@@ -104,6 +106,7 @@ SNK_SMALL std::uint8_t channel(std::uint8_t v, snakehead::Int by)
 {
     static constexpr snakehead::Function fn_{"channel", "fixed_width.py", 40};
     SNK_FRAME(std::uint8_t);
+    SNK_ENTER();
     snakehead::Int s = snakehead::small(static_cast<std::int64_t>(v)) + by;
     return static_cast<std::uint8_t>(static_cast<std::int64_t>((s < 255 ? s : snakehead::Int(255)).low_bits()));
 }
@@ -113,12 +116,18 @@ Pixel* brighter(Pixel* p, snakehead::Int by)
 {
     static constexpr snakehead::Function fn_{"brighter", "fixed_width.py", 45};
     SNK_FRAME(Pixel*);
-    SNK_ROOTS(snakehead::ctx(), decltype(p), decltype(by));
+    SNK_ENTER();
+    // L46: return Pixel(channel(p.r, by), channel(p.g, by), channel(p.b, by), p.alpha)
+    std::uint8_t channel_1 = ::snk::fixed_width::channel(p->r, by);
+    SNK_CHECK(46);
+    std::uint8_t channel_2 = ::snk::fixed_width::channel(p->g, by);
+    SNK_CHECK(46);
+    std::uint8_t channel_3 = ::snk::fixed_width::channel(p->b, by);
+    SNK_CHECK(46);
+    SNK_ROOTS(depth_.context(), decltype(p));
     snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::root<1>(snk_roots_, by);
-    return snakehead::init_rooted(snakehead::make<Pixel>(), ::snk::fixed_width::channel(p->r, by),
-                                  ::snk::fixed_width::channel(p->g, by),
-                                  ::snk::fixed_width::channel(p->b, by), p->alpha);
+    return snakehead::init_rooted(snakehead::make<Pixel>(), channel_1, channel_2, channel_3,
+                                  p->alpha);
 }
 
 // L49: def total(xs: list[i32]) -> int:
@@ -126,8 +135,9 @@ snakehead::Int total(snakehead::list<std::int32_t> xs)
 {
     static constexpr snakehead::Function fn_{"total", "fixed_width.py", 49};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int s = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, s);
     for (std::int32_t x : xs) {
@@ -144,6 +154,7 @@ SNK_SMALL std::uint16_t halve(std::uint16_t v)
 {
     static constexpr snakehead::Function fn_{"halve", "fixed_width.py", 56};
     SNK_FRAME(std::uint16_t);
+    SNK_ENTER();
     // L57: return u16(v // 2)
     std::uint16_t fixed_floordiv_1{};
     SNK_REQUIRE(snakehead::fixed_floordiv<std::uint16_t>(v, static_cast<std::uint16_t>(2), fixed_floordiv_1),
@@ -156,6 +167,7 @@ SNK_SMALL std::int64_t big(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"big", "fixed_width.py", 60};
     SNK_FRAME(std::int64_t);
+    SNK_ENTER();
     return static_cast<std::int64_t>(n.low_bits() * 1000000ULL);
 }
 
@@ -164,7 +176,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "fixed_width.py", 64};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Unit>, snakehead::stack<Pixel>, Unit*, Pixel*,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Unit>, snakehead::stack<Pixel>, Unit*, Pixel*,
               Cell, snakehead::list<std::int32_t>, snakehead::Int, snakehead::list<float>);
     snakehead::stack<Unit> unit_obj;
     snakehead::shadow::root<0>(snk_roots_, unit_obj);
@@ -175,6 +188,7 @@ void main()
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
     u->hit(3);
+    SNK_CHECK(66);
     snakehead::print(static_cast<std::int64_t>(u->hp), static_cast<double>(u->speed), u->mass,
                      static_cast<std::int64_t>(snakehead::fixed_add<std::int32_t>(snakehead::fixed_mul<std::int32_t>(u->hp, static_cast<std::int32_t>(2)), static_cast<std::int32_t>(1))),
                      snakehead::truediv(static_cast<std::int64_t>(u->hp), 4),
@@ -190,12 +204,14 @@ void main()
                                                                                                       p->g));
     double snk_h_print_arg2_69_4 = static_cast<double>(p->alpha);
     snakehead::str snk_h_print_text0_69_4 = p->str_();
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::print(snk_h_print_text0_69_4, snk_h_print_arg1_69_4, snk_h_print_arg2_69_4);
     snakehead::shadow::safe_point();
     Cell c{static_cast<std::int16_t>(-3), static_cast<std::int16_t>(4)};
     snakehead::shadow::root<4>(snk_roots_, c);
     snakehead::print(static_cast<std::int64_t>(snakehead::fixed_mul<std::int16_t>(c.x, c.y)),
                      static_cast<std::int64_t>(c.x), static_cast<std::int64_t>(c.y));
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<std::int32_t> xs{static_cast<std::int32_t>(1), static_cast<std::int32_t>(-2),
                                      static_cast<std::int32_t>(30000)};
@@ -209,11 +225,14 @@ void main()
     snakehead::print(xs, total_1, snakehead::len(xs));
     snakehead::shadow::root<6>(snk_roots_, total_1);
     snakehead::shadow::root<5>(snk_roots_, xs);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     // L76: print(halve(u16(65535)), big(3), i8(-128), u32(4000000000) + 1)
     std::uint16_t halve_1 = ::snk::fixed_width::halve(static_cast<std::uint16_t>(65535));
     SNK_CHECK(76);
-    snakehead::print(static_cast<std::int64_t>(halve_1), ::snk::fixed_width::big(3),
+    std::int64_t big_1 = ::snk::fixed_width::big(3);
+    SNK_CHECK(76);
+    snakehead::print(static_cast<std::int64_t>(halve_1), big_1,
                      static_cast<std::int64_t>(static_cast<std::int8_t>(-128)),
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint32_t>(static_cast<std::uint32_t>(4000000000), static_cast<std::uint32_t>(1))));
     snakehead::shadow::safe_point();
@@ -223,6 +242,7 @@ void main()
                      static_cast<std::int64_t>(static_cast<std::uint16_t>(65535)));
     snakehead::shadow::safe_point();
     std::int32_t h = u->hp;
+    snakehead::shadow::unroot<2>(snk_roots_);
     h = snakehead::fixed_add<std::int32_t>(h, static_cast<std::int32_t>(1));
     snakehead::print(static_cast<std::int64_t>(h), static_cast<double>(static_cast<float>(1e-50)),
                      static_cast<double>(static_cast<float>(3.4e38)) * 10.0,
@@ -232,6 +252,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, floats);
     snakehead::print(floats, static_cast<double>(floats[1]) * 3.0);
     snakehead::shadow::root<7>(snk_roots_, floats);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(static_cast<std::int64_t>(static_cast<std::int32_t>(static_cast<std::uint32_t>(2147483647 + snakehead::len(snakehead::sys::argv).value()))));
     snakehead::shadow::safe_point();

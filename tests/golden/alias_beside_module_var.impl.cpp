@@ -24,7 +24,8 @@ SNK_SMALL std::pair<double, double> grow(std::pair<double, double> v)
 {
     static constexpr snakehead::Function fn_{"grow", "alias_beside_module_var.py", 14};
     SNK_FRAME(std::pair<double, double>);
-    SNK_ROOTS(snakehead::ctx(), std::pair<double, double>);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), std::pair<double, double>);
     std::pair<double, double> g = std::pair<double, double>{std::get<0>(v) * ::snk::alias_beside_module_var::scale,
                                                             std::get<1>(v) * ::snk::alias_beside_module_var::scale};
     snakehead::shadow::root<0>(snk_roots_, g);
@@ -38,6 +39,7 @@ SNK_SMALL snakehead::Int count(snakehead::list<std::pair<double, double>> xs)
 {
     static constexpr snakehead::Function fn_{"count", "alias_beside_module_var.py", 20};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(xs);
 }
 
@@ -46,8 +48,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "alias_beside_module_var.py", 24};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L25: print(grow((1.0, 2.0)), grow((0.5, 0.5)))
-    SNK_ROOTS(snakehead::ctx(), std::pair<double, double>);
+    SNK_ROOTS(depth_.context(), std::pair<double, double>);
     std::pair<double, double> grow_1 = ::snk::alias_beside_module_var::grow(std::pair<double,
                                                                             double>{1.0, 2.0});
     snakehead::shadow::root<0>(snk_roots_, grow_1);
@@ -58,9 +61,12 @@ void main()
     SNK_CHECK(25);
     snakehead::print(grow_1, grow_2);
     snakehead::shadow::root<0>(snk_roots_, grow_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::alias_beside_module_var::count(::snk::alias_beside_module_var::history),
-                     ::snk::alias_beside_module_var::history);
+    // L26: print(count(history), history)
+    snakehead::Int count_1 = ::snk::alias_beside_module_var::count(::snk::alias_beside_module_var::history);
+    SNK_CHECK(26);
+    snakehead::print(count_1, ::snk::alias_beside_module_var::history);
     snakehead::shadow::safe_point();
 }
 

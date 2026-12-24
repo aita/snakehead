@@ -29,6 +29,7 @@ SNK_SMALL void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "nonlocal_narrowed.py", 10};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -49,7 +50,9 @@ SNK_SMALL void Big::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "nonlocal_narrowed.py", 15};
     SNK_FRAME(void);
+    SNK_ENTER();
     Node::init_(v);
+    SNK_CHECK(16);
     w = snakehead::stored<snakehead::Int>(this, v * 2);
 }
 
@@ -125,6 +128,7 @@ void clear_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 35};
     SNK_FRAME(void);
+    SNK_ENTER();
     n->value = snakehead::stored<Node*>(n, nullptr);
 }
 
@@ -138,10 +142,15 @@ void none_again()
 {
     static constexpr snakehead::Function fn_{"none_again", "nonlocal_narrowed.py", 32};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Cell<Node*>* n = snakehead::make<snakehead::Cell<Node*>>();
-    n->value = snakehead::stored<Node*>(n, snakehead::init(snakehead::make<Node>(), 1));
+    // L33: n: Node | None = Node(1)
+    Node* node_1 = snakehead::init(snakehead::make<Node>(), 1);
+    SNK_CHECK(33);
+    n->value = snakehead::stored<Node*>(n, node_1);
+    SNK_CHECK(33);
     snakehead::fn<void()> clear = clear_closure_0{n};
-    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<Node*>*, snakehead::fn<void()>);
+    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, clear);
     if (n->value != nullptr) {
@@ -171,6 +180,7 @@ void clear_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 51};
     SNK_FRAME(void);
+    SNK_ENTER();
     m->value = snakehead::stored<Node*>(m, nullptr);
 }
 
@@ -184,10 +194,15 @@ void subclass_again()
 {
     static constexpr snakehead::Function fn_{"subclass_again", "nonlocal_narrowed.py", 48};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Cell<Node*>* m = snakehead::make<snakehead::Cell<Node*>>();
-    m->value = snakehead::stored<Node*>(m, snakehead::init(snakehead::make<Big>(), 2));
+    // L49: m: Node | None = Big(2)
+    Big* big_1 = snakehead::init(snakehead::make<Big>(), 2);
+    SNK_CHECK(49);
+    m->value = snakehead::stored<Node*>(m, big_1);
+    SNK_CHECK(49);
     snakehead::fn<void()> clear = clear_closure_1{m};
-    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<Node*>*, snakehead::fn<void()>);
+    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, m);
     snakehead::shadow::root<1>(snk_roots_, clear);
     if (snakehead::is<Big>(m->value)) {
@@ -218,6 +233,7 @@ void change_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"change", "nonlocal_narrowed.py", 67};
     SNK_FRAME(void);
+    SNK_ENTER();
     u->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(u,
                                                                                std::variant<snakehead::Int,
                                                                                snakehead::str>{std::in_place_index<1>, "three"});
@@ -233,12 +249,13 @@ void union_again()
 {
     static constexpr snakehead::Function fn_{"union_again", "nonlocal_narrowed.py", 64};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>* u = snakehead::make<snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>>();
     u->value = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(u,
                                                                                std::variant<snakehead::Int,
                                                                                snakehead::str>{std::in_place_index<0>, 3});
     snakehead::fn<void()> change = change_closure_2{u};
-    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>*,
+    SNK_ROOTS(depth_.context(), snakehead::Cell<std::variant<snakehead::Int, snakehead::str>>*,
               snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, u);
     snakehead::shadow::root<1>(snk_roots_, change);
@@ -251,7 +268,9 @@ void union_again()
         SNK_CHECK(73);
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(::snk::nonlocal_narrowed::union_text_(u->value));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -259,6 +278,7 @@ void clear_closure_3::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 86};
     SNK_FRAME(void);
+    SNK_ENTER();
     n->value = snakehead::stored<Node*>(n, nullptr);
 }
 
@@ -272,9 +292,14 @@ void loop_before_def()
 {
     static constexpr snakehead::Function fn_{"loop_before_def", "nonlocal_narrowed.py", 77};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Cell<Node*>* n = snakehead::make<snakehead::Cell<Node*>>();
-    n->value = snakehead::stored<Node*>(n, snakehead::init(snakehead::make<Node>(), 3));
-    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<Node*>*, snakehead::Int, snakehead::fn<void()>);
+    // L78: n: Node | None = Node(3)
+    Node* node_1 = snakehead::init(snakehead::make<Node>(), 3);
+    SNK_CHECK(78);
+    n->value = snakehead::stored<Node*>(n, node_1);
+    SNK_CHECK(78);
+    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, snakehead::Int, snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, n);
     if (n->value != nullptr) {
         snakehead::Int i = 0;
@@ -296,6 +321,7 @@ void loop_before_def()
             snakehead::fn<void()> clear = clear_closure_3{n};
             snakehead::shadow::root<2>(snk_roots_, clear);
             clear();
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(89);
             snakehead::shadow::root<1>(snk_roots_,
                                        i = snakehead::own::add<1>(i, snakehead::Int(1)));
@@ -307,6 +333,7 @@ void clear_closure_4::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 102};
     SNK_FRAME(void);
+    SNK_ENTER();
     m->value = snakehead::stored<Node*>(m, nullptr);
 }
 
@@ -321,9 +348,14 @@ void loop_before_def_subclass()
     static constexpr snakehead::Function fn_{"loop_before_def_subclass", "nonlocal_narrowed.py",
                                              93};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Cell<Node*>* m = snakehead::make<snakehead::Cell<Node*>>();
-    m->value = snakehead::stored<Node*>(m, snakehead::init(snakehead::make<Big>(), 4));
-    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<Node*>*, snakehead::Int, snakehead::fn<void()>);
+    // L94: m: Node | None = Big(4)
+    Big* big_1 = snakehead::init(snakehead::make<Big>(), 4);
+    SNK_CHECK(94);
+    m->value = snakehead::stored<Node*>(m, big_1);
+    SNK_CHECK(94);
+    SNK_ROOTS(depth_.context(), snakehead::Cell<Node*>*, snakehead::Int, snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, m);
     if (snakehead::is<Big>(m->value)) {
         snakehead::Int i = 0;
@@ -346,6 +378,7 @@ void loop_before_def_subclass()
             snakehead::fn<void()> clear = clear_closure_4{m};
             snakehead::shadow::root<2>(snk_roots_, clear);
             clear();
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(105);
             snakehead::shadow::root<1>(snk_roots_,
                                        i = snakehead::own::add<1>(i, snakehead::Int(1)));
@@ -357,6 +390,7 @@ void clear_closure_5::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 116};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L118: e = AppError(2)
     AppError* apperror_1 = snakehead::init(snakehead::make<AppError>(), 2);
     SNK_CHECK(118);
@@ -374,8 +408,9 @@ void handler_before_def()
 {
     static constexpr snakehead::Function fn_{"handler_before_def", "nonlocal_narrowed.py", 109};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Cell<AppError*>* e = snakehead::make<snakehead::Cell<AppError*>>();
-    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<AppError*>*, BigError*, snakehead::fn<void()>,
+    SNK_ROOTS(depth_.context(), snakehead::Cell<AppError*>*, BigError*, snakehead::fn<void()>,
               BigError*);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::try_(
@@ -398,10 +433,12 @@ void handler_before_def()
                 SNK_REQUIRE(snakehead::field_set_ok(value_1, &BigError::fields_set_, 0, "w"), 114);
                 snakehead::print(snakehead::get_field(value_1, &BigError::w, &BigError::fields_set_,
                                                       0, "w"));
+                snakehead::shadow::unroot<1>(snk_roots_);
                 snakehead::shadow::safe_point();
                 snakehead::fn<void()> clear = clear_closure_5{e};
                 snakehead::shadow::root<2>(snk_roots_, clear);
                 clear();
+                snakehead::shadow::unroot<2>(snk_roots_);
                 SNK_CHECK(120);
                 snakehead::shadow::safe_point();
                 snakehead::try_(
@@ -416,6 +453,7 @@ void handler_before_def()
                                     124);
                         snakehead::print(snakehead::get_field(value_2, &BigError::w,
                                                               &BigError::fields_set_, 0, "w"));
+                        snakehead::shadow::unroot<3>(snk_roots_);
                         snakehead::shadow::safe_point();
                     },
                     snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::AttributeError, snakehead::TypeError>([&](snakehead::Exception*) {
@@ -433,6 +471,7 @@ void clear_closure_6::operator()()
 {
     static constexpr snakehead::Function fn_{"clear", "nonlocal_narrowed.py", 140};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L142: e = AppError(4)
     AppError* apperror_1 = snakehead::init(snakehead::make<AppError>(), 4);
     SNK_CHECK(142);
@@ -451,8 +490,9 @@ void handler_loop_before_def()
     static constexpr snakehead::Function fn_{"handler_loop_before_def", "nonlocal_narrowed.py",
                                              129};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Cell<AppError*>* e = snakehead::make<snakehead::Cell<AppError*>>();
-    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<AppError*>*, snakehead::Int, BigError*,
+    SNK_ROOTS(depth_.context(), snakehead::Cell<AppError*>*, snakehead::Int, BigError*,
               snakehead::fn<void()>);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::try_(
@@ -484,6 +524,7 @@ void handler_loop_before_def()
                                         137);
                             snakehead::print(snakehead::get_field(value_1, &BigError::w,
                                                                   &BigError::fields_set_, 0, "w"));
+                            snakehead::shadow::unroot<2>(snk_roots_);
                         },
                         snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::AttributeError, snakehead::TypeError>([&](snakehead::Exception*) {
                             snakehead::print("caught");
@@ -492,6 +533,7 @@ void handler_loop_before_def()
                     snakehead::fn<void()> clear = clear_closure_6{e};
                     snakehead::shadow::root<3>(snk_roots_, clear);
                     clear();
+                    snakehead::shadow::unroot<3>(snk_roots_);
                     SNK_CHECK(143);
                     snakehead::shadow::root<1>(snk_roots_,
                                                i = snakehead::own::add<1>(i, snakehead::Int(1)));
@@ -506,6 +548,7 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "nonlocal_narrowed.py", 147};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::snk::nonlocal_narrowed::none_again();
     SNK_CHECK(148);
     snakehead::shadow::safe_point();

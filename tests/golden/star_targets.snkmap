@@ -4,76 +4,76 @@ file star_targets.cppm star_targets.py
 37 13 def gen(n: int) -> Iterator[int]:
 file star_targets.impl.cpp star_targets.py
 24 9 def __init__(self, xs: list[int]) -> None:
-28 10 self.a, *self.b = xs
-f 25 47 9 __init__
-77 14 for i in range(n):
-88 15 yield i * i
-c 66 102 13 gen
-145 18 def lists(xs: list[int]) -> None:
-149 19 first, *rest = xs
-170 20 print(first, rest)
-174 21 *init, last = xs
-186 22 print(init, last)
-190 23 a, *mid, z = xs
-204 24 print(a, mid, z)
-209 25 (*every,) = xs
-215 26 print(every, every == xs)
-219 27 [p, q, *r] = xs
-234 28 print(p, q, r)
-f 146 239 18 lists
-242 31 def others(t: tuple[int, ...], u: tuple[int, str, float], d: dict[str, int]) -> None:
-247 32 b, *s = t
-283 33 print(b, s)
-287 34 c2, *v2, e2 = u
-300 35 print(c2, v2, e2)
-304 36 (*k,) = d
-312 37 print(k)
-315 38 *o, q = gen(5)
-345 39 print(o, q)
-350 40 *w, z = range(3)
-368 41 print(w, z)
-372 42 q1, *q2 = (1, 2, 3)
-386 43 print(q1, q2)
-390 44 for h, *i in [(1, 2, 3), (4, 5, 6)]:
-412 45 print(h, i)
-416 46 for h2, *i2 in [[7, 8, 9], [1]]:
-435 47 print(h2, i2)
-440 48 print([j for _, *j in [[1, 2, 3], [4]]])
-466 49 x, (y, *ys) = 1, [2, 3, 4]
-485 50 print(x, y, ys)
-f 244 490 31 others
-493 53 def targets() -> None:
-505 54 p = P([1, 2, 3])
-509 55 print(p.a, p.b)
-511 56 xs = [10, 20, 30]
-513 57 xs[1], *p.b = xs
-528 58 print(xs, p.b)
-531 59 xs, *_ = [xs, [5]]
-544 60 fl: list[float] = []
-546 61 x4, *fl = 1, 2.0, 3.5
-558 62 print(x4, fl)
-562 63 rest = [0]
-564 64 n, *rest = xs
-576 65 print(n, rest)
-f 494 580 53 targets
-583 68 def short(xs: list[int]) -> None:
-590 69 try:
-593 70 a, b, *c = xs
-608 71 print(a, b, c)
-l 591 613
-615 73 print("ValueError", e)
-l 614 617
-618 69 try:
-f 584 619 68 short
-622 76 def main() -> None:
-629 77 lists([1, 2, 3, 4])
-632 78 others((1, 2, 3), (1, "a", 2.5), {"a": 1, "b": 2})
-637 79 targets()
-639 80 short([])
-642 81 short([1])
-644 82 short([1, 2])
-646 83 a, *b = gen(0)
-676 84 print(a, b)
-f 623 680 76 main
-683 87 main()
-f 684 691 1 <module>
+29 10 self.a, *self.b = xs
+f 25 50 9 __init__
+80 14 for i in range(n):
+91 15 yield i * i
+c 69 105 13 gen
+148 18 def lists(xs: list[int]) -> None:
+153 19 first, *rest = xs
+174 20 print(first, rest)
+178 21 *init, last = xs
+190 22 print(init, last)
+194 23 a, *mid, z = xs
+208 24 print(a, mid, z)
+213 25 (*every,) = xs
+219 26 print(every, every == xs)
+223 27 [p, q, *r] = xs
+248 28 print(p, q, r)
+f 149 254 18 lists
+257 31 def others(t: tuple[int, ...], u: tuple[int, str, float], d: dict[str, int]) -> None:
+263 32 b, *s = t
+299 33 print(b, s)
+303 34 c2, *v2, e2 = u
+316 35 print(c2, v2, e2)
+320 36 (*k,) = d
+328 37 print(k)
+331 38 *o, q = gen(5)
+361 39 print(o, q)
+366 40 *w, z = range(3)
+384 41 print(w, z)
+388 42 q1, *q2 = (1, 2, 3)
+402 43 print(q1, q2)
+406 44 for h, *i in [(1, 2, 3), (4, 5, 6)]:
+429 45 print(h, i)
+433 46 for h2, *i2 in [[7, 8, 9], [1]]:
+453 47 print(h2, i2)
+458 48 print([j for _, *j in [[1, 2, 3], [4]]])
+485 49 x, (y, *ys) = 1, [2, 3, 4]
+527 50 print(x, y, ys)
+f 259 533 31 others
+536 53 def targets() -> None:
+549 54 p = P([1, 2, 3])
+553 55 print(p.a, p.b)
+555 56 xs = [10, 20, 30]
+557 57 xs[1], *p.b = xs
+572 58 print(xs, p.b)
+575 59 xs, *_ = [xs, [5]]
+588 60 fl: list[float] = []
+590 61 x4, *fl = 1, 2.0, 3.5
+602 62 print(x4, fl)
+606 63 rest = [0]
+608 64 n, *rest = xs
+629 65 print(n, rest)
+f 537 634 53 targets
+637 68 def short(xs: list[int]) -> None:
+645 69 try:
+648 70 a, b, *c = xs
+664 71 print(a, b, c)
+l 646 670
+672 73 print("ValueError", e)
+l 671 674
+675 69 try:
+f 638 676 68 short
+679 76 def main() -> None:
+687 77 lists([1, 2, 3, 4])
+690 78 others((1, 2, 3), (1, "a", 2.5), {"a": 1, "b": 2})
+695 79 targets()
+697 80 short([])
+700 81 short([1])
+702 82 short([1, 2])
+704 83 a, *b = gen(0)
+738 84 print(a, b)
+f 680 743 76 main
+746 87 main()
+f 747 754 1 <module>

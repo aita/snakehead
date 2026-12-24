@@ -22,6 +22,7 @@ SNK_SMALL void setx()
 {
     static constexpr snakehead::Function fn_{"setx", "global_set_by_call.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::snk::global_set_by_call::X = 5;
     ::snk::global_set_by_call::snk_h_set_X = true;
 }
@@ -31,6 +32,7 @@ SNK_SMALL void show()
 {
     static constexpr snakehead::Function fn_{"show", "global_set_by_call.py", 11};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("X is",
                      snakehead::module_var(::snk::global_set_by_call::X, ::snk::global_set_by_call::snk_h_set_X, snakehead::FaultKind::NameError, "name 'X' is not defined"));
 }
@@ -40,7 +42,9 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "global_set_by_call.py", 20};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::snk::global_set_by_call::show();
+    SNK_CHECK(21);
 }
 
 // global_set_by_call.py's top, which the initialisation runs.
@@ -50,7 +54,9 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::global_set_by_call::setx();
+    SNK_CHECK(15);
     ::snk::global_set_by_call::show();
+    SNK_CHECK(16);
     ::snk::global_set_by_call::X = 1;
     ::snk::global_set_by_call::snk_h_set_X = true;
 }
@@ -81,6 +87,7 @@ void snk_h_start()
     ::snk::global_set_by_call::snk_h_init();
     SNK_CHECK(20);
     ::snk::global_set_by_call::main();
+    SNK_CHECK(25);
 }
 
 }  // namespace snk::global_set_by_call

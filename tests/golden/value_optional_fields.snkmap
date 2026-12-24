@@ -11,26 +11,26 @@ g 31
 g 52
 g 59
 66 20 def with_base(self, base: Reg | None) -> "Mem":
-72 21 return Mem(base, self.disp)
-f 67 73 20 with_base
-g 95
-g 101
-119 29 def describe(m: Mem) -> str:
-123 30 if m.base is None:
-124 31 return "no base"
-127 32 return "base " + str(m.base.num)
-f 120 132 29 describe
-135 35 def main() -> None:
-140 36 m = Mem(Reg(3), 8)
-144 37 print(m.disp)
-146 38 n = Mem(None, 4)
-150 39 print(n.base is None, m.base is None, m.base is not None)
-152 40 print(m)
-155 41 print(n)
-159 42 print(describe(m), describe(n), describe(n.with_base(Reg(5))), describe(m.with_base(None)))
-180 43 print(m == Mem(Reg(3), 8), m == n)
-184 44 s = Slot()
-189 45 print(s, s.reg is None)
-193 46 s.reg = Reg(7)
-195 47 print(s)
-f 136 197 35 main
+73 21 return Mem(base, self.disp)
+f 67 74 20 with_base
+g 96
+g 102
+120 29 def describe(m: Mem) -> str:
+125 30 if m.base is None:
+126 31 return "no base"
+129 32 return "base " + str(m.base.num)
+f 121 134 29 describe
+137 35 def main() -> None:
+143 36 m = Mem(Reg(3), 8)
+147 37 print(m.disp)
+149 38 n = Mem(None, 4)
+153 39 print(n.base is None, m.base is None, m.base is not None)
+155 40 print(m)
+158 41 print(n)
+162 42 print(describe(m), describe(n), describe(n.with_base(Reg(5))), describe(m.with_base(None)))
+186 43 print(m == Mem(Reg(3), 8), m == n)
+192 44 s = Slot()
+197 45 print(s, s.reg is None)
+201 46 s.reg = Reg(7)
+203 47 print(s)
+f 138 206 35 main

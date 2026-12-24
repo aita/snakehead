@@ -44,6 +44,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> twice(snakehead::fn<snakehead::Int
 {
     static constexpr snakehead::Function fn_{"twice", "decolib.py", 7};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_ENTER();
     ::snk::decolib::log.append("twice");
     snakehead::fn<snakehead::Int(snakehead::Int)> wrapper = wrapper_closure_0{f};
     return wrapper;

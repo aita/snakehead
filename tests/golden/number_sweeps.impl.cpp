@@ -25,6 +25,7 @@ SNK_SMALL void quotient(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"quotient", "number_sweeps.py", 17};
     SNK_FRAME(void);
+    SNK_ENTER();
     if (b == 0) {
         snakehead::print(a, b, "ZeroDivisionError");
     } else {
@@ -40,6 +41,7 @@ SNK_SMALL void float_quotient(double x, double y)
 {
     static constexpr snakehead::Function fn_{"float_quotient", "number_sweeps.py", 24};
     SNK_FRAME(void);
+    SNK_ENTER();
     if (y == 0.0) {
         snakehead::print(x, y, "ZeroDivisionError");
     } else {
@@ -55,6 +57,7 @@ SNK_SMALL void compare(snakehead::Int a, double x)
 {
     static constexpr snakehead::Function fn_{"compare", "number_sweeps.py", 31};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(a, x, a == x, a != x, a < x, a <= x, a > x, a >= x, x == a, x != a, x < a,
                      x <= a, x > a, x >= a);
 }
@@ -64,6 +67,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "number_sweeps.py", 35};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int a;
     {
         auto&& snk_held_1 = ::snk::number_sweeps::INTS;
@@ -96,7 +100,7 @@ void main()
             }
         }
     }
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::shadow::ErasedWide,
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::shadow::ErasedWide);
@@ -134,6 +138,7 @@ void main()
                     x = x_item_2;
                     SNK_SAFEPOINT(44);
                     ::snk::number_sweeps::compare(a, x);
+                    SNK_CHECK(46);
                 }
             }
         }

@@ -20,6 +20,7 @@ SNK_SMALL snakehead::str describe(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"describe", "launch/parts.py", 5};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "part " + snakehead::to_str(n);
 }
 

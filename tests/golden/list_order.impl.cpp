@@ -21,6 +21,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::list<snakehead::str> x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "list_order.py", 13};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(x);
 }
 
@@ -31,9 +32,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "list_order.py", 5};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> a{1, 2};
     snakehead::list<snakehead::Int> b{1, 3};
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::list<snakehead::str>>,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
@@ -59,6 +61,7 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::list<snakehead::str>> xs{snakehead::list<snakehead::str>{"b"},
                                                         snakehead::list<snakehead::str>{"a", "z"},
@@ -81,17 +84,24 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, tmp_2);
     snakehead::shadow::root<5>(snk_roots_, tmp_3);
     snakehead::shadow::root<3>(snk_roots_, xs);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     // L14: print([[1], [2]] < [[1], [3]], a < b < [5], [1, 2] <= [1, 2] <= [1, 3])
     bool snk_u = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1},
                                                                   snakehead::list<snakehead::Int>{2}} < snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1}, snakehead::list<snakehead::Int>{3}};
     bool snk_u_1 = a < b && b < snakehead::list<snakehead::Int>{5};
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::list<snakehead::Int> tmp_4 = snakehead::list<snakehead::Int>{1, 2};
     snakehead::shadow::root<6>(snk_roots_, tmp_4);
     snakehead::list<snakehead::Int> tmp_5 = snakehead::list<snakehead::Int>{1, 2};
     snakehead::shadow::root<7>(snk_roots_, tmp_5);
     snakehead::print(snk_u, snk_u_1,
                      tmp_4 <= tmp_5 && tmp_5 <= snakehead::list<snakehead::Int>{1, 3});
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::list<std::pair<snakehead::Int, snakehead::str>>> pairs{snakehead::list<std::pair<snakehead::Int,
                                                                                       snakehead::str>>{std::pair<snakehead::Int, snakehead::str>{2, "x"}},
@@ -100,6 +110,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, pairs);
     snakehead::print(snakehead::sorted(pairs, false));
     snakehead::shadow::root<8>(snk_roots_, pairs);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

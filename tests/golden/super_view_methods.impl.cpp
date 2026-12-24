@@ -325,6 +325,7 @@ snakehead::list<snakehead::str> A::keys()
 {
     static constexpr snakehead::Function fn_{"keys", "super_view_methods.py", 11};
     SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
     return snakehead::list<snakehead::str>{"a", "b"};
 }
 
@@ -333,6 +334,7 @@ snakehead::Iterator<double>* A::values()
 {
     static constexpr snakehead::Function fn_{"values", "super_view_methods.py", 14};
     SNK_FRAME(snakehead::Iterator<double>*);
+    SNK_ENTER();
     return snakehead::make<::snk::super_view_methods::A_values>(this);
 }
 
@@ -391,12 +393,13 @@ snakehead::str B::names()
 {
     static constexpr snakehead::Function fn_{"names", "super_view_methods.py", 29};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     std::uint64_t out_room = 0;
     out_room = 0;
     snakehead::str out_ = "";
     // L31: for k in super().keys():
     //          out += k
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::list<snakehead::str>, snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::list<snakehead::str>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::list<snakehead::str> keys_1 = A::keys();
     snakehead::shadow::root<1>(snk_roots_, keys_1);

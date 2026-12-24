@@ -42,6 +42,7 @@ SNK_SMALL void Move::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "trace_pair_value_structs.py", 15};
     SNK_FRAME(void);
+    SNK_ENTER();
     pair = snakehead::stored<std::variant<std::pair<Reg, Reg>, std::monostate>>(this,
                                                                                 std::variant<std::pair<Reg,
                                                                                 Reg>,
@@ -66,6 +67,7 @@ SNK_SMALL void Move::assign(const Reg& src, const Reg& dst)
 {
     static constexpr snakehead::Function fn_{"assign", "trace_pair_value_structs.py", 22};
     SNK_FRAME(void);
+    SNK_ENTER();
     pair = snakehead::stored<std::variant<std::pair<Reg, Reg>, std::monostate>>(this,
                                                                                 std::variant<std::pair<Reg,
                                                                                 Reg>,
@@ -105,8 +107,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "trace_pair_value_structs.py", 29};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<Move*> moves;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<Move*>, Move*, snakehead::Int, Move*,
+    SNK_ROOTS(depth_.context(), snakehead::list<Move*>, Move*, snakehead::Int, Move*,
               std::variant<std::pair<Reg, Reg>, std::monostate>, std::variant<std::tuple<Reg, Reg,
               Reg>, std::monostate>, std::variant<std::pair<Reg, Reg>, std::monostate>);
     snakehead::shadow::root<0>(snk_roots_, moves);
@@ -118,8 +121,10 @@ void main()
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, m = snakehead::init(snakehead::make<Move>()));
+            SNK_CHECK(32);
             if (snakehead::mod64(i, 2) == 0) {
                 m->assign(Reg{1, snakehead::small(i)}, Reg{2, snakehead::small(i + 1)});
+                SNK_CHECK(34);
             }
             moves.append(m);
         }
@@ -138,6 +143,7 @@ void main()
                                        total += std::get<0>(*std::get_if<0>(&p)).index + std::get<1>(*std::get_if<0>(&p)).index);
             snakehead::shadow::root<4>(snk_roots_, p);
         }
+        snakehead::shadow::unroot<4>(snk_roots_);
         snakehead::shadow::root<2>(snk_roots_,
                                    total += std::get<1>(std::get<0>(m->nested)).index + std::get<1>(m->nested));
         snakehead::shadow::root<2>(snk_roots_,
@@ -148,12 +154,15 @@ void main()
             snakehead::shadow::root<2>(snk_roots_, total += std::get<2>(*std::get_if<0>(&t)).kind);
             snakehead::shadow::root<5>(snk_roots_, t);
         }
+        snakehead::shadow::unroot<5>(snk_roots_);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(total);
     snakehead::shadow::root<2>(snk_roots_, total);
     snakehead::shadow::safe_point();
     std::variant<std::pair<Reg, Reg>, std::monostate> first = moves[0]->pair;
     snakehead::shadow::root<6>(snk_roots_, first);
+    snakehead::shadow::unroot<0>(snk_roots_);
     if (first.index() != 1) {
         snakehead::print(std::get<0>(*std::get_if<0>(&first)),
                          std::get<1>(*std::get_if<0>(&first)));

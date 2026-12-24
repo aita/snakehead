@@ -118,9 +118,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_except_as_twice.py", 19};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int v;
     ::snk::generator_except_as_twice::g* g_1 = snakehead::make<::snk::generator_except_as_twice::g>();
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, ::snk::generator_except_as_twice::g*);
+    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::generator_except_as_twice::g*);
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::shadow::root<1>(snk_roots_, g_1);
     while (g_1->snk_h_next(v)) {
@@ -131,6 +132,7 @@ void main()
         snakehead::shadow::root<0>(snk_roots_, v);
     }
     snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
 }

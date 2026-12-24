@@ -3,11 +3,11 @@ module kinds (kinds.py)
 imports creatures
 class Cat(creatures.Animal): heap
   field lives: int
-  def __init__(name: str, lives: int) -> None: noalloc; escapes name, lives
-  def sound() -> str: noalloc
+  def __init__(name: str, lives: int) -> None: may raise RecursionError; noalloc; escapes name, lives
+  def sound() -> str: may raise RecursionError; noalloc
 class Lion(Cat): heap
   field mane: bool
-  def __init__(name: str) -> None: noalloc; escapes name
+  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
 def describe(a: Animal) -> str: may raise RecursionError; may allocate
 def attributes(a: Animal) -> None: may raise TypeError, AttributeError, RecursionError; may allocate
 class Medal(creatures.Badge): heap dataclass

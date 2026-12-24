@@ -7,14 +7,14 @@ def pairs(n: int) -> Iterator[tuple[str, list[int]]]: generator; may raise Memor
 class Resource: heap
   field name: str
   field closed: int
-  def __init__(name: str) -> None: noalloc; escapes name
+  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
   def __enter__() -> list[str]: may raise RecursionError; may allocate
   def __exit__(kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> None: may raise RecursionError; may allocate
 class Boom(Exception): heap
   field tag: str
   def __init__(tag: str) -> None: may raise RecursionError; noalloc; escapes tag
 def inner(i: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def both(a: list[int], b: list[int]) -> int: may raise IndexError; may allocate
+def both(a: list[int], b: list[int]) -> int: may raise IndexError, RecursionError; may allocate
 def made(i: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate; escapes i
 def generators() -> int: may raise MemoryError, OverflowError, KeyboardInterrupt, RecursionError, IndexError, ValueError; may allocate
 def withs() -> int: may raise KeyboardInterrupt, RecursionError, IndexError; may allocate
@@ -35,7 +35,7 @@ class Mgr: heap
 def nested(q: Quiet, m: Mgr, flag: bool) -> str: may raise KeyboardInterrupt, RecursionError; may allocate
 class Named: heap
   field name: str
-  def __init__(name: str) -> None: noalloc; escapes name
+  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
   def __enter__() -> str: may raise RecursionError; noalloc
   def __exit__(a: Any, b: Any, c: Any) -> None: may raise RecursionError; may allocate
 def text_first(q: Quiet, m: Mgr, flag: bool) -> str: may raise KeyboardInterrupt, RecursionError; may allocate

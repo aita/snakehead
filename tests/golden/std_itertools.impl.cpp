@@ -2158,6 +2158,7 @@ snakehead::list<snakehead::Int> range_list(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"range_list", "std_itertools.py", 78};
     SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_79_11;
     // L79: [i for i in range(n)]
     snakehead::Int snk_h_v_i_79_11_from_1 = snakehead::Int(0);
@@ -2167,7 +2168,7 @@ snakehead::list<snakehead::Int> range_list(snakehead::Int n)
     bool snk_h_v_i_79_11_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_79_11_from_1, snk_h_v_i_79_11_to_1, 1, snk_h_v_i_79_11_a_1,
                             snk_h_v_i_79_11_b_1, nullptr, &snk_h_v_i_79_11_cut_1);
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_79_11);
     snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_79_11_from_1);

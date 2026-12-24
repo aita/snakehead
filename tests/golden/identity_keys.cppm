@@ -94,6 +94,7 @@ template <class T> void Box<T>::init_(T x)
 {
     static constexpr snakehead::Function fn_{"__init__", "identity_keys.py", 38};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->x = snakehead::stored<T>(this, x);
 }
 

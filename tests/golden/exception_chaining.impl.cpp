@@ -52,13 +52,15 @@ SNK_SMALL void describe(snakehead::BaseException* e)
 {
     static constexpr snakehead::Function fn_{"describe", "exception_chaining.py", 7};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(e));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(e));
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
                      snakehead::exception_repr_or_none(snakehead::exception_cause(e)),
                      snakehead::exception_repr_or_none(snakehead::exception_context(e)),
                      snakehead::exception_suppress_context(e));
     snakehead::shadow::root<0>(snk_roots_, e);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -67,6 +69,7 @@ void fail_inside()
 {
     static constexpr snakehead::Function fn_{"fail_inside", "exception_chaining.py", 11};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L12: raise RuntimeError("from a call")
     SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("from a call"))),
               12);
@@ -77,7 +80,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "exception_chaining.py", 23};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::ValueError*, snakehead::KeyError*, snakehead::OSError*,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::ValueError*, snakehead::KeyError*, snakehead::OSError*,
               snakehead::shadow::ErasedWide, snakehead::ValueError*);
     snakehead::try_(
         [&] {

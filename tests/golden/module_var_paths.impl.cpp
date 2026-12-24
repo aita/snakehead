@@ -34,6 +34,7 @@ snakehead::Int parse(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"parse", "module_var_paths.py", 11};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (s == "x") {
         // L13: raise Skip()
         SNK_RAISE(snakehead::make<Skip>(), 13);
@@ -46,6 +47,7 @@ SNK_SMALL snakehead::str report()
 {
     static constexpr snakehead::Function fn_{"report", "module_var_paths.py", 32};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format(snakehead::module_var(::snk::module_var_paths::MODE, ::snk::module_var_paths::snk_h_set_MODE, snakehead::FaultKind::NameError, "name 'MODE' is not defined"),
                              " ",
                              snakehead::module_var(::snk::module_var_paths::ITEM, ::snk::module_var_paths::snk_h_set_ITEM, snakehead::FaultKind::NameError, "name 'ITEM' is not defined"),
@@ -58,14 +60,16 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "module_var_paths.py", 36};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L37: print(report(), CFG)
-    SNK_ROOTS(snakehead::ctx(), snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::str report_1 = ::snk::module_var_paths::report();
     snakehead::shadow::root<0>(snk_roots_, report_1);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::print(report_1, ::snk::module_var_paths::CFG);
     snakehead::shadow::root<0>(snk_roots_, report_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -106,8 +110,7 @@ void snk_h_top()
         snakehead::quiet(snakehead::except<Skip>([&](Skip*) {
             ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(-1);
         })));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     ::snk::module_var_paths::WHOLE = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
     snakehead::shadow::safe_point();
     if (snakehead::len(snakehead::sys::argv) >= 0) {

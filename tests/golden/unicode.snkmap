@@ -4,47 +4,47 @@ file unicode.cppm unicode.py
 file unicode.impl.cpp unicode.py
 0 82 main()
 26 14 def mix(h: int, s: str) -> int:
-34 15 for ch in s:
-43 16 h = (h * 131 + ord(ch)) % MODULUS
-49 17 return (h * 131 + 1) % MODULUS
-f 27 51 14 mix
-54 20 def flags(s: str) -> int:
-60 21 bits = [s.isalpha(), s.isdigit(), s.isdecimal(), s.isnumeric(), s.isalnum(), s.isupper(),
-65 23 n = 0
-67 24 for b in bits:
-70 25 n = n * 2 + (1 if b else 0)
-74 26 return n
-f 55 75 20 flags
-78 29 def block(start: int, stop: int) -> int:
-82 30 h = 0
-83 31 for c in range(start, stop):
-99 32 ch = chr(c)
-103 33 for s in [ch, "A" + ch, ch + "Σ", "AΣ" + ch, "a" + ch + "b"]:
-111 34 h = mix(h, s.upper())
-113 35 h = mix(h, s.lower())
-115 36 h = mix(h, s.title())
-117 37 h = mix(h, s.capitalize())
-120 38 h = mix(h, s.swapcase())
-123 39 h = mix(h, s.casefold())
-127 40 h = (h * 8191 + flags(s)) % MODULUS
-136 41 return h
-f 79 137 29 block
-140 44 def main() -> None:
-144 45 words = [
-160 55 digits = ["٠١٢", "०१२", "²³", "½¼", "Ⅻ", "①②", "๑๒", "𝟘𝟙", "一二三", "42", "4²", "x²"]
-162 59 starts = [0x80, 0x180, 0x19C, 0x250, 0x265, 0x300, 0x370, 0x400, 0x530, 0x10A0, 0x13A0,
-167 63 stops = [0x180, 0x19B, 0x250, 0x264, 0x300, 0x370, 0x400, 0x530, 0x590, 0x1100, 0x1400,
-179 67 for w in words:
-183 68 print(repr(w), w.upper(), w.lower(), w.title(), w.capitalize(), w.swapcase(), w.casefold())
-187 69 print("   ", flags(w), len(w.upper()), len(w.lower()), w.upper().lower() == w.lower())
-194 70 for d in digits:
-199 71 print(d, d.isdigit(), d.isdecimal(), d.isnumeric(), d.isalnum(), d.isalpha(), flags(d))
-209 72 print("ß".upper() == "SS", "ΟΔΟΣ".lower(), "ǅ".swapcase(), "ǆ".title(), "ﬁx".capitalize())
-213 73 print("Straße".casefold() == "STRASSE".casefold(), "ﬃ".casefold(), "ẞ".lower(), "ẞ".casefold())
-217 74 print("_x1".isidentifier(), "1x".isidentifier(), "ℕ".isidentifier(), "x·y".isidentifier(),
-223 76 print(repr("\u00a0\u00ad\u2028\u200b\ue000\U000f0000\u0378\ufdd0 é ✓ 字"))
-227 77 for k in range(len(starts)):
-251 78 print(starts[k], block(starts[k], stops[k]))
-262 77 for k in range(len(starts)):
-267 78 print(starts[k], block(starts[k], stops[k]))
-f 141 276 44 main
+35 15 for ch in s:
+44 16 h = (h * 131 + ord(ch)) % MODULUS
+50 17 return (h * 131 + 1) % MODULUS
+f 27 52 14 mix
+55 20 def flags(s: str) -> int:
+62 21 bits = [s.isalpha(), s.isdigit(), s.isdecimal(), s.isnumeric(), s.isalnum(), s.isupper(),
+68 23 n = 0
+70 24 for b in bits:
+73 25 n = n * 2 + (1 if b else 0)
+77 26 return n
+f 56 78 20 flags
+81 29 def block(start: int, stop: int) -> int:
+86 30 h = 0
+87 31 for c in range(start, stop):
+103 32 ch = chr(c)
+107 33 for s in [ch, "A" + ch, ch + "Σ", "AΣ" + ch, "a" + ch + "b"]:
+115 34 h = mix(h, s.upper())
+117 35 h = mix(h, s.lower())
+119 36 h = mix(h, s.title())
+121 37 h = mix(h, s.capitalize())
+124 38 h = mix(h, s.swapcase())
+127 39 h = mix(h, s.casefold())
+131 40 h = (h * 8191 + flags(s)) % MODULUS
+140 41 return h
+f 82 141 29 block
+144 44 def main() -> None:
+149 45 words = [
+165 55 digits = ["٠١٢", "०१२", "²³", "½¼", "Ⅻ", "①②", "๑๒", "𝟘𝟙", "一二三", "42", "4²", "x²"]
+167 59 starts = [0x80, 0x180, 0x19C, 0x250, 0x265, 0x300, 0x370, 0x400, 0x530, 0x10A0, 0x13A0,
+172 63 stops = [0x180, 0x19B, 0x250, 0x264, 0x300, 0x370, 0x400, 0x530, 0x590, 0x1100, 0x1400,
+184 67 for w in words:
+188 68 print(repr(w), w.upper(), w.lower(), w.title(), w.capitalize(), w.swapcase(), w.casefold())
+192 69 print("   ", flags(w), len(w.upper()), len(w.lower()), w.upper().lower() == w.lower())
+200 70 for d in digits:
+205 71 print(d, d.isdigit(), d.isdecimal(), d.isnumeric(), d.isalnum(), d.isalpha(), flags(d))
+216 72 print("ß".upper() == "SS", "ΟΔΟΣ".lower(), "ǅ".swapcase(), "ǆ".title(), "ﬁx".capitalize())
+220 73 print("Straße".casefold() == "STRASSE".casefold(), "ﬃ".casefold(), "ẞ".lower(), "ẞ".casefold())
+224 74 print("_x1".isidentifier(), "1x".isidentifier(), "ℕ".isidentifier(), "x·y".isidentifier(),
+230 76 print(repr("\u00a0\u00ad\u2028\u200b\ue000\U000f0000\u0378\ufdd0 é ✓ 字"))
+234 77 for k in range(len(starts)):
+258 78 print(starts[k], block(starts[k], stops[k]))
+269 77 for k in range(len(starts)):
+274 78 print(starts[k], block(starts[k], stops[k]))
+f 145 283 44 main

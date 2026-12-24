@@ -67,6 +67,7 @@ SNK_SMALL snakehead::str f(std::variant<Named*, Plain*, snakehead::Int, std::mon
 {
     static constexpr snakehead::Function fn_{"f", "protocol_in_union.py", 24};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (x.index() == 3) {
         return "None";
     }
@@ -87,6 +88,7 @@ SNK_SMALL snakehead::str h(std::variant<Named*, snakehead::Int> x)
 {
     static constexpr snakehead::Function fn_{"h", "protocol_in_union.py", 38};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L39: return f(x)
     snakehead::str f_1 = ::snk::protocol_in_union::f(std::visit([](const auto& x) { return std::variant<Named*, Plain*, snakehead::Int, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
                                                                 x));

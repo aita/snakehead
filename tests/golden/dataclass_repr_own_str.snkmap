@@ -17,9 +17,9 @@ g 91
 103 27 return "C!"
 f 98 104 26 __str__
 119 30 def main() -> None:
-133 31 print(repr(A(1)))
-135 32 print(f"{B(1)!r}")
-139 33 print("%r" % C(1), C(2))
-f 120 151 30 main
-154 36 main()
-f 155 162 1 <module>
+134 31 print(repr(A(1)))
+136 32 print(f"{B(1)!r}")
+140 33 print("%r" % C(1), C(2))
+f 120 154 30 main
+157 36 main()
+f 158 165 1 <module>

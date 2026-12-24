@@ -2,23 +2,23 @@ snakehead-sourcemap 1
 file enumerate_big_start.cppm enumerate_big_start.py
 file enumerate_big_start.impl.cpp enumerate_big_start.py
 22 5 def churn(n: int) -> int:
-26 6 total = 0
-30 7 for i in range(n):
-55 8 total += len([str(i), str(i + 1)])
-58 9 total += ((1 << 90) + i) % 7
-65 7 for i in range(n):
-69 8 total += len([str(i), str(i + 1)])
-71 9 total += ((1 << 90) + i) % 7
-76 10 return total
-f 23 77 5 churn
-80 13 def main() -> None:
-86 14 it = enumerate(["a", "b", "c", "d"], (1 << 80) + 5)
-90 15 total = 0
-92 16 for _ in range(4):
-98 17 n, x = next(it)
-104 18 total += churn(30)
-107 19 print(n, x)
-110 20 print(total > 0)
-f 81 112 13 main
-115 23 main()
-f 116 123 1 <module>
+27 6 total = 0
+31 7 for i in range(n):
+56 8 total += len([str(i), str(i + 1)])
+59 9 total += ((1 << 90) + i) % 7
+66 7 for i in range(n):
+70 8 total += len([str(i), str(i + 1)])
+72 9 total += ((1 << 90) + i) % 7
+77 10 return total
+f 23 78 5 churn
+81 13 def main() -> None:
+88 14 it = enumerate(["a", "b", "c", "d"], (1 << 80) + 5)
+92 15 total = 0
+94 16 for _ in range(4):
+100 17 n, x = next(it)
+106 18 total += churn(30)
+109 19 print(n, x)
+113 20 print(total > 0)
+f 82 115 13 main
+118 23 main()
+f 119 126 1 <module>

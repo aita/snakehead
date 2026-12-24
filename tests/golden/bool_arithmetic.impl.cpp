@@ -22,9 +22,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "bool_arithmetic.py", 5};
     SNK_FRAME(void);
+    SNK_ENTER();
     std::int64_t three = 3;
     std::int64_t one = 1;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<bool>, snakehead::list<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), snakehead::list<bool>, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::list<snakehead::Int>);
     snakehead::print(snakehead::Int(true).value() + snakehead::Int(true).value(),
                      -snakehead::Int(true).value(), snakehead::Int(true), snakehead::Int(true),
@@ -78,6 +79,7 @@ void main()
     snakehead::Int snk_u_10 = snakehead::list_sum(snk_h_comp_18_13);
     snakehead::shadow::root<2>(snk_roots_, snk_u_10);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_18_13);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_18_38;
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_18_38);
@@ -86,9 +88,11 @@ void main()
         SNK_SAFEPOINT(18);
         snk_h_comp_18_38.append(snakehead::small(snakehead::Int(snk_h_v_x_18_38).value() * 10));
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(snk_u_10, snk_h_comp_18_38);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_18_38);
     snakehead::shadow::root<2>(snk_roots_, snk_u_10);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

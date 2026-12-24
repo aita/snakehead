@@ -11,46 +11,46 @@ file raise_fault.cppm raise_fault.py
 file raise_fault.impl.cpp raise_fault.py
 0 57 main()
 35 13 def checked_sqrt(x: float) -> float:
-39 14 if x < 0:
-41 15 raise ValueError(f"math domain error: {x}")
-45 16 return math.sqrt(x)
-f 36 48 13 checked_sqrt
-51 19 def kind(n: int) -> str:
-55 20 if n == 0:
-56 21 return "zero"
-58 22 if n > 0:
-59 23 return "positive"
-61 24 if n < 0:
-62 25 return "negative"
-65 26 raise RuntimeError("unreachable")
-f 52 67 19 kind
-70 29 def first(xs: list[int]) -> int:
-74 30 if not xs:
-76 31 raise Empty()
-78 32 if xs[0] < 0:
-80 33 raise IndexError("negative head")
-83 34 return xs[0]
-f 71 84 29 first
-87 37 def pick(d: dict[str, int], k: str) -> int:
-91 38 if k in d:
-92 39 return d[k]
-95 40 raise KeyError(k)
-f 88 96 37 pick
-99 43 def main() -> None:
-104 44 print(checked_sqrt(16.0))
-110 45 print(kind(3), kind(0), kind(-2))
-119 46 print(pick({"a": 1, "b": 2}, "b"))
-124 47 for xs in [[4, 5], []]:
-133 48 try:
-137 49 print(first(xs))
-l 134 140
-142 51 print("empty")
-l 141 143
-145 53 print("checked", len(xs))
-l 144 146
-147 48 try:
-f 100 150 43 main
-153 6 import math
-f 154 160 1 <module>
-177 43 def main() -> None:
-182 57 main()
+40 14 if x < 0:
+42 15 raise ValueError(f"math domain error: {x}")
+46 16 return math.sqrt(x)
+f 36 49 13 checked_sqrt
+52 19 def kind(n: int) -> str:
+57 20 if n == 0:
+58 21 return "zero"
+60 22 if n > 0:
+61 23 return "positive"
+63 24 if n < 0:
+64 25 return "negative"
+67 26 raise RuntimeError("unreachable")
+f 53 69 19 kind
+72 29 def first(xs: list[int]) -> int:
+77 30 if not xs:
+79 31 raise Empty()
+81 32 if xs[0] < 0:
+83 33 raise IndexError("negative head")
+86 34 return xs[0]
+f 73 87 29 first
+90 37 def pick(d: dict[str, int], k: str) -> int:
+95 38 if k in d:
+96 39 return d[k]
+99 40 raise KeyError(k)
+f 91 100 37 pick
+103 43 def main() -> None:
+109 44 print(checked_sqrt(16.0))
+115 45 print(kind(3), kind(0), kind(-2))
+124 46 print(pick({"a": 1, "b": 2}, "b"))
+129 47 for xs in [[4, 5], []]:
+138 48 try:
+142 49 print(first(xs))
+l 139 145
+147 51 print("empty")
+l 146 148
+150 53 print("checked", len(xs))
+l 149 151
+152 48 try:
+f 104 155 43 main
+158 6 import math
+f 159 165 1 <module>
+182 43 def main() -> None:
+187 57 main()

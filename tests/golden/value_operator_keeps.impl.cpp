@@ -22,6 +22,7 @@ SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "value_operator_keeps.py", 8};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -50,6 +51,8 @@ snakehead::Int V::operator+(Node* o) const
 {
     static constexpr snakehead::Function fn_{"__add__", "value_operator_keeps.py", 19};
     SNK_FRAME(snakehead::Int);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     ::snk::value_operator_keeps::KEPT.append(o);
     return x + o->n;
@@ -60,6 +63,8 @@ Node* V::operator-(Node* o) const
 {
     static constexpr snakehead::Function fn_{"__sub__", "value_operator_keeps.py", 23};
     SNK_FRAME(Node*);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return o;
 }
 
@@ -68,6 +73,8 @@ snakehead::Int V::operator*(Node* o) const
 {
     static constexpr snakehead::Function fn_{"__mul__", "value_operator_keeps.py", 26};
     SNK_FRAME(snakehead::Int);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
     return x * o->n;
 }
 
@@ -76,8 +83,10 @@ SNK_SMALL snakehead::Int add(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"add", "value_operator_keeps.py", 30};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     Node* b = snakehead::init(snakehead::make<Node>(), k + 1);
-    SNK_ROOTS(snakehead::ctx(), decltype(k), Node*);
+    SNK_CHECK(31);
+    SNK_ROOTS(depth_.context(), decltype(k), Node*);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, b);
     return V{k} + b;
@@ -88,7 +97,8 @@ SNK_SMALL snakehead::Int hand(const V& v, Node* o)
 {
     static constexpr snakehead::Function fn_{"hand", "value_operator_keeps.py", 35};
     SNK_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(v), decltype(o));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(v), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::shadow::root<1>(snk_roots_, o);
     return v + o;
@@ -99,12 +109,15 @@ SNK_SMALL snakehead::Int handed(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"handed", "value_operator_keeps.py", 39};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     Node* b = snakehead::init(snakehead::make<Node>(), k + 20);
+    SNK_CHECK(40);
     // L41: return hand(V(k), b)
-    SNK_ROOTS(snakehead::ctx(), decltype(k), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::Int hand_1 = ::snk::value_operator_keeps::hand(V{k}, b);
     snakehead::shadow::root<1>(snk_roots_, hand_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     return hand_1;
@@ -115,8 +128,10 @@ SNK_SMALL Node* back(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"back", "value_operator_keeps.py", 44};
     SNK_FRAME(Node*);
+    SNK_ENTER();
     Node* b = snakehead::init(snakehead::make<Node>(), k + 40);
-    SNK_ROOTS(snakehead::ctx(), decltype(k), Node*);
+    SNK_CHECK(45);
+    SNK_ROOTS(depth_.context(), decltype(k), Node*);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, b);
     return V{k} - b;
@@ -127,8 +142,10 @@ SNK_SMALL snakehead::Int read(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"read", "value_operator_keeps.py", 49};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::stack<Node> node_obj;
     Node* b = snakehead::init(node_obj.make(), k + 60);
+    SNK_CHECK(50);
     return V{k} * b;
 }
 
@@ -137,12 +154,16 @@ SNK_SMALL snakehead::Int fill(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"fill", "value_operator_keeps.py", 54};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::stack<Node> node_obj;
     snakehead::stack<Node> node_obj_1;
     snakehead::stack<Node> node_obj_2;
     Node* a = snakehead::init(node_obj.make(), k * 7);
+    SNK_CHECK(55);
     Node* b = snakehead::init(node_obj_1.make(), k * 11);
+    SNK_CHECK(56);
     Node* c = snakehead::init(node_obj_2.make(), k * 13);
+    SNK_CHECK(57);
     return snakehead::own::add<1>(a->n + b->n, c->n);
 }
 
@@ -151,9 +172,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "value_operator_keeps.py", 61};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int total = 0;
     snakehead::list<Node*> nodes;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::list<Node*>, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<Node*>, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, Node*,
               snakehead::list<snakehead::Int>, Node*);
     snakehead::shadow::root<0>(snk_roots_, total);
@@ -170,14 +192,18 @@ void main()
             SNK_CHECK(65);
             snakehead::Int handed_1 = ::snk::value_operator_keeps::handed(snakehead::small(i));
             SNK_CHECK(65);
+            snakehead::Int read_1 = ::snk::value_operator_keeps::read(snakehead::small(i));
+            SNK_CHECK(65);
             snakehead::shadow::root<0>(snk_roots_,
-                                       total += snakehead::own::add<1>(add_1 + handed_1, ::snk::value_operator_keeps::read(snakehead::small(i))));
+                                       total += snakehead::own::add<1>(add_1 + handed_1, read_1));
             // L66: nodes.append(back(i))
             Node* back_1 = ::snk::value_operator_keeps::back(snakehead::small(i));
             SNK_CHECK(66);
             nodes.append(back_1);
-            snakehead::shadow::root<0>(snk_roots_,
-                                       total += ::snk::value_operator_keeps::fill(snakehead::small(i + 100)));
+            // L67: total += fill(i + 100)
+            snakehead::Int fill_1 = ::snk::value_operator_keeps::fill(snakehead::small(i + 100));
+            SNK_CHECK(67);
+            snakehead::shadow::root<0>(snk_roots_, total += fill_1);
         }
     }
     // L68: print(total, [p.n for p in KEPT], [p.n for p in nodes])
@@ -201,10 +227,13 @@ void main()
         SNK_SAFEPOINT(68);
         snk_h_comp_68_38.append(snk_h_v_p_68_38->n);
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(total, snk_h_comp_68_17, snk_h_comp_68_38);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_68_17);
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_68_38);
     snakehead::shadow::root<0>(snk_roots_, total);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

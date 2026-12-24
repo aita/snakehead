@@ -20,39 +20,39 @@ f 61 68 15 shout
 75 16 return str(x) + "!"
 f 71 76 15 shout
 79 19 def total[T: (int, float)](xs: list[T]) -> T:
-85 20 t = xs[0] - xs[0]
-88 21 for x in xs:
-92 22 t = t + x
-94 23 return t
-f 80 95 19 total
-99 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-104 27 return x * k * 1.0
-f 100 105 26 scaled
-107 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-112 27 return x * k * 1.0
-f 108 113 26 scaled
-115 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-120 27 return x * k * 1.0
-f 116 121 26 scaled
-123 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
-128 27 return x * k * 1.0
-f 124 129 26 scaled
-133 30 def rem3[T: (int, float)](x: T) -> T:
-138 31 return x % 3
-f 134 139 30 rem3
-141 30 def rem3[T: (int, float)](x: T) -> T:
-146 31 return x % 3
-f 142 147 30 rem3
-151 34 def countdown[T: (int, float)](x: T) -> int:
-156 35 if x <= 0:
-157 36 return 0
-162 37 return 1 + countdown(x - 1)
-f 152 168 34 countdown
-170 34 def countdown[T: (int, float)](x: T) -> int:
-175 35 if x <= 0:
-176 36 return 0
-180 37 return 1 + countdown(x - 1)
-f 171 185 34 countdown
+86 20 t = xs[0] - xs[0]
+89 21 for x in xs:
+93 22 t = t + x
+95 23 return t
+f 80 96 19 total
+100 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+105 27 return x * k * 1.0
+f 101 106 26 scaled
+108 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+113 27 return x * k * 1.0
+f 109 114 26 scaled
+116 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+121 27 return x * k * 1.0
+f 117 122 26 scaled
+124 26 def scaled[T: (int, float), U: (int, float)](x: T, k: U) -> float:
+129 27 return x * k * 1.0
+f 125 130 26 scaled
+134 30 def rem3[T: (int, float)](x: T) -> T:
+139 31 return x % 3
+f 135 140 30 rem3
+142 30 def rem3[T: (int, float)](x: T) -> T:
+147 31 return x % 3
+f 143 148 30 rem3
+152 34 def countdown[T: (int, float)](x: T) -> int:
+157 35 if x <= 0:
+158 36 return 0
+163 37 return 1 + countdown(x - 1)
+f 153 169 34 countdown
+171 34 def countdown[T: (int, float)](x: T) -> int:
+176 35 if x <= 0:
+177 36 return 0
+181 37 return 1 + countdown(x - 1)
+f 172 186 34 countdown
 file generic_constrained_mono.impl.cpp generic_constrained_mono.py
 0 53 main()
 20 40 def main() -> None:

@@ -25,6 +25,7 @@ SNK_SMALL void Rng::init_(snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"__init__", "int_low_bits.py", 12};
     SNK_FRAME(void);
+    SNK_ENTER();
     state_ = snakehead::small(static_cast<std::int64_t>(seed.low_bits() & 2147483647ULL));
 }
 
@@ -33,6 +34,7 @@ SNK_SMALL snakehead::Int Rng::below(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"below", "int_low_bits.py", 15};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     state_ = snakehead::small(static_cast<std::int64_t>(state_.low_bits() * 1103515245ULL + 12345ULL & 2147483647ULL));
     // L17: return self.state % n
     snakehead::Int mod_1{};
@@ -57,7 +59,8 @@ snakehead::list<snakehead::Int> masked(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"masked", "int_low_bits.py", 20};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     return snakehead::list<snakehead::Int>{static_cast<std::int64_t>(a.low_bits() * b.low_bits() + 12345ULL & 2147483647ULL),
@@ -80,7 +83,8 @@ snakehead::list<snakehead::Int> remainders(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"remainders", "int_low_bits.py", 38};
     SNK_FRAME(snakehead::list<snakehead::Int>);
-    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     return snakehead::list<snakehead::Int>{static_cast<std::int64_t>(a.low_bits() + b.low_bits() & 1ULL),
@@ -101,6 +105,7 @@ SNK_SMALL std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> w
 {
     static constexpr snakehead::Function fn_{"widths", "int_low_bits.py", 43};
     SNK_FRAME(std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t>);
+    SNK_ENTER();
     return {static_cast<std::uint8_t>(static_cast<std::int64_t>(a.low_bits() + b.low_bits())),
             static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(a.low_bits() * b.low_bits()))),
             static_cast<std::uint32_t>(static_cast<std::int64_t>(a.low_bits() * b.low_bits() + 1ULL)),
@@ -112,6 +117,7 @@ SNK_SMALL snakehead::Int shifted(snakehead::Int a, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"shifted", "int_low_bits.py", 47};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L48: return (a << n) & 0xFFFFFFFF
     snakehead::Int lshift_masked_1{};
     SNK_REQUIRE(snakehead::lshift_masked(a, n, std::int64_t{4294967295}, lshift_masked_1), 48);
@@ -124,6 +130,7 @@ SNK_SMALL snakehead::Int one_value(snakehead::Int a)
 {
     static constexpr snakehead::Function fn_{"one_value", "int_low_bits.py", 51};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     std::int64_t low = static_cast<std::int64_t>(a.low_bits() & 255ULL);
     std::int64_t high = static_cast<std::int64_t>(snakehead::own::low_bits(snakehead::rshift(a,
                                                                                              snakehead::Int(8))) & 255ULL);
@@ -135,7 +142,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "int_low_bits.py", 58};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Rng>, snakehead::shadow::ErasedWide,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Rng>, snakehead::shadow::ErasedWide,
               snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int, Rng*,
@@ -171,8 +179,13 @@ void main()
                     snakehead::shadow::root<2>(snk_roots_, a);
                     snakehead::shadow::root<4>(snk_roots_, b);
                     snakehead::shadow::root<5>(snk_roots_, masked_1);
-                    snakehead::print(::snk::int_low_bits::widths(a, b),
-                                     ::snk::int_low_bits::one_value(a));
+                    // L62: print(widths(a, b), one_value(a))
+                    std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t> widths_1 = ::snk::int_low_bits::widths(a,
+                                                                                                                                b);
+                    SNK_CHECK(62);
+                    snakehead::Int one_value_1 = ::snk::int_low_bits::one_value(a);
+                    SNK_CHECK(62);
+                    snakehead::print(widths_1, one_value_1);
                 }
             }
         }
@@ -215,11 +228,11 @@ void main()
             snakehead::print("ValueError:", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     Rng* rng = snakehead::init(rng_obj.make(),
                                ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {99u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }()));
     snakehead::shadow::root<10>(snk_roots_, rng);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{3, 1, 4, 1, 5};
     snakehead::shadow::root<11>(snk_roots_, xs);
@@ -278,8 +291,7 @@ void main()
             snakehead::print("ZeroDivisionError:", rng->state_);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::print(7,
                      ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }()),
                      std::int64_t{5076944270305263616});

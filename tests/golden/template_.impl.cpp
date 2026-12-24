@@ -18,6 +18,7 @@ SNK_SMALL snakehead::Int number()
 {
     static constexpr snakehead::Function fn_{"number", "template.py", 1};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return 17;
 }
 

@@ -86,15 +86,15 @@ file std_html.cppm std_html.py
 file std_html.impl.cpp std_html.py
 0 24 main()
 22 8 def main() -> None:
-27 9 print(html.escape("<a href='x'>\"Tom & Jerry\"</a>"))
-29 10 print(html.escape("<a href='x'>", quote=False))
-31 11 for s in [
-45 19 print(repr(html.unescape(s)))
-52 20 print(len(html5), len(name2codepoint), codepoint2name[233], entitydefs["eacute"])
-f 23 57 8 main
-60 4 import html
-68 5 from html.entities import codepoint2name, entitydefs, html5, name2codepoint
-f 61 70 1 <module>
-73 4 import html
-87 8 def main() -> None:
-92 24 main()
+28 9 print(html.escape("<a href='x'>\"Tom & Jerry\"</a>"))
+30 10 print(html.escape("<a href='x'>", quote=False))
+32 11 for s in [
+46 19 print(repr(html.unescape(s)))
+54 20 print(len(html5), len(name2codepoint), codepoint2name[233], entitydefs["eacute"])
+f 23 59 8 main
+62 4 import html
+70 5 from html.entities import codepoint2name, entitydefs, html5, name2codepoint
+f 63 72 1 <module>
+75 4 import html
+89 8 def main() -> None:
+94 24 main()

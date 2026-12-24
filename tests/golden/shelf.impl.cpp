@@ -29,8 +29,9 @@ snakehead::Int count_items(snakehead::list<snakehead::Int> tools)
 {
     static constexpr snakehead::Function fn_{"count_items", "shelf.py", 13};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(tools), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(tools), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, tools);
     snakehead::shadow::root<1>(snk_roots_, total);
     for (snakehead::Int t : tools) {
@@ -48,6 +49,7 @@ SNK_SMALL snakehead::Int shadowed()
 {
     static constexpr snakehead::Function fn_{"shadowed", "shelf.py", 21};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> measures{1, 2, 3};
     measures.append(4);
     return snakehead::len(measures);
@@ -58,7 +60,11 @@ SNK_SMALL double lazy_area(double w, double h)
 {
     static constexpr snakehead::Function fn_{"lazy_area", "shelf.py", 28};
     SNK_FRAME(double);
-    return ::snk::measures::area(w, h);
+    SNK_ENTER();
+    // L31: return area(w, h)
+    double area_1 = ::snk::measures::area(w, h);
+    SNK_CHECK(31);
+    return area_1;
 }
 
 // L34: def lazy_root(x: float) -> float:
@@ -66,6 +72,7 @@ SNK_SMALL double lazy_root(double x)
 {
     static constexpr snakehead::Function fn_{"lazy_root", "shelf.py", 34};
     SNK_FRAME(double);
+    SNK_ENTER();
     ::snk::math::snk_h_init();
     SNK_CHECK(35);
     // L37: return math.sqrt(x) + m.sqrt(x + 9.0)
@@ -81,14 +88,24 @@ SNK_SMALL snakehead::Int lazy_module(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"lazy_module", "shelf.py", 40};
     SNK_FRAME(snakehead::Int);
-    return ::snk::tools::double_(n) + ::snk::tools::triple(n);
+    SNK_ENTER();
+    // L43: return t.double(n) + tools.triple(n)
+    snakehead::Int double_1 = ::snk::tools::double_(n);
+    SNK_CHECK(43);
+    snakehead::Int triple_1 = ::snk::tools::triple(n);
+    SNK_CHECK(43);
+    return double_1 + triple_1;
 }
 
 snakehead::Int inner_closure_0::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"inner", "shelf.py", 49};
     SNK_FRAME(snakehead::Int);
-    return ::snk::colors::mix(k, n);
+    SNK_ENTER();
+    // L50: return colors.mix(k, n)
+    snakehead::Int mix_1 = ::snk::colors::mix(k, n);
+    SNK_CHECK(50);
+    return mix_1;
 }
 
 void inner_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -101,10 +118,17 @@ snakehead::Int nested(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"nested", "shelf.py", 46};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> inner = inner_closure_0{n};
-    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::Int(snakehead::Int)>);
+    // L52: return inner(1)
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, inner);
-    return inner(snakehead::Int(1));
+    snakehead::Int result_1 = inner(snakehead::Int(1));
+    snakehead::shadow::root<1>(snk_roots_, result_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(52);
+    snakehead::shadow::safe_point();
+    return result_1;
 }
 
 // L55: def main() -> None:
@@ -112,75 +136,95 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "shelf.py", 55};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<::snk::tools::Counter>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::str>,
-              snakehead::shadow::ErasedWide, snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::tools::Counter>, snakehead::Int,
+              snakehead::Int, snakehead::Int, ::snk::tools::Counter*, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::stack<::snk::tools::Counter> counter_obj;
     snakehead::shadow::root<0>(snk_roots_, counter_obj);
-    snakehead::print(::snk::colors::RED, ::snk::colors::GREEN,
-                     ::snk::colors::mix(::snk::colors::RED, ::snk::colors::GREEN),
-                     ::snk::colors::Shade::DARK, enum_value_(::snk::colors::Shade::LIGHT));
+    // L56: print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
+    snakehead::Int mix_1 = ::snk::colors::mix(::snk::colors::RED, ::snk::colors::GREEN);
+    snakehead::shadow::root<1>(snk_roots_, mix_1);
+    SNK_CHECK(56);
+    snakehead::print(::snk::colors::RED, ::snk::colors::GREEN, mix_1, ::snk::colors::Shade::DARK,
+                     enum_value_(::snk::colors::Shade::LIGHT));
+    snakehead::shadow::root<1>(snk_roots_, mix_1);
     snakehead::shadow::safe_point();
     // L57: print(double(4), triple(2), Counter(3).bump(), tools.double(5))
-    snakehead::Int snk_u = ::snk::tools::double_(4);
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::Int snk_u_1 = ::snk::tools::triple(2);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
-    snakehead::Int snk_u_2 = snakehead::init(counter_obj.make(), 3)->bump();
-    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
+    snakehead::Int double_1 = ::snk::tools::double_(4);
+    snakehead::shadow::root<2>(snk_roots_, double_1);
+    SNK_CHECK(57);
+    snakehead::Int triple_1 = ::snk::tools::triple(2);
+    snakehead::shadow::root<3>(snk_roots_, triple_1);
+    SNK_CHECK(57);
+    ::snk::tools::Counter* counter_1 = snakehead::init(counter_obj.make(), 3);
+    snakehead::shadow::root<4>(snk_roots_, counter_1);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, snk_u_1, snk_u_2, ::snk::tools::double_(5));
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
-    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
+    snakehead::Int bump_1 = counter_1->bump();
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(57);
+    snakehead::Int double_2 = ::snk::tools::double_(5);
+    SNK_CHECK(57);
+    snakehead::print(double_1, triple_1, bump_1, double_2);
+    snakehead::shadow::root<2>(snk_roots_, double_1);
+    snakehead::shadow::root<3>(snk_roots_, triple_1);
     snakehead::shadow::safe_point();
     // L58: print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
     snakehead::Int count_items_1 = ::snk::shelf::count_items(snakehead::list<snakehead::Int>{1, 2,
                                                                                              3});
-    snakehead::shadow::root<4>(snk_roots_, count_items_1);
+    snakehead::shadow::root<5>(snk_roots_, count_items_1);
     SNK_CHECK(58);
     snakehead::Int shadowed_1 = ::snk::shelf::shadowed();
-    snakehead::shadow::root<5>(snk_roots_, shadowed_1);
+    snakehead::shadow::root<6>(snk_roots_, shadowed_1);
     SNK_CHECK(58);
-    double snk_u_3 = ::snk::shelf::lazy_area(2.0, 3.5);
+    double lazy_area_1 = ::snk::shelf::lazy_area(2.0, 3.5);
+    SNK_CHECK(58);
     double lazy_root_1 = ::snk::shelf::lazy_root(16.0);
     SNK_CHECK(58);
-    snakehead::Int snk_u_4 = ::snk::shelf::lazy_module(21);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_4);
+    snakehead::Int lazy_module_1 = ::snk::shelf::lazy_module(21);
+    snakehead::shadow::root<7>(snk_roots_, lazy_module_1);
+    SNK_CHECK(58);
     snakehead::Int nested_1 = ::snk::shelf::nested(4);
     SNK_CHECK(58);
-    snakehead::print(count_items_1, shadowed_1, snk_u_3, lazy_root_1, snk_u_4, nested_1);
-    snakehead::shadow::root<4>(snk_roots_, count_items_1);
-    snakehead::shadow::root<5>(snk_roots_, shadowed_1);
-    snakehead::shadow::root<6>(snk_roots_, snk_u_4);
+    snakehead::print(count_items_1, shadowed_1, lazy_area_1, lazy_root_1, lazy_module_1, nested_1);
+    snakehead::shadow::root<5>(snk_roots_, count_items_1);
+    snakehead::shadow::root<7>(snk_roots_, lazy_module_1);
+    snakehead::shadow::root<6>(snk_roots_, shadowed_1);
     snakehead::shadow::safe_point();
     // L59: print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
     snakehead::list<snakehead::Int> snk_h_comp_59_10;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_59_10);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_59_10);
     for (std::int64_t snk_h_v_tools_59_10 = 0; snk_h_v_tools_59_10 < 3; snk_h_v_tools_59_10++) {
         snakehead::shadow::safe_point();
         snk_h_comp_59_10.append(snakehead::small(snk_h_v_tools_59_10 * 2));
     }
     snakehead::list<snakehead::str> snk_h_comp_59_45;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_59_45);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_59_45);
     {
         auto&& snk_held_1 = snakehead::str("ab").chars();
-        snakehead::shadow::root<9>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<10>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (snakehead::str snk_h_v_measures_59_45 : snk_held_1) {
-            snakehead::shadow::root<10>(snk_roots_, snk_h_v_measures_59_45);
+            snakehead::shadow::root<11>(snk_roots_, snk_h_v_measures_59_45);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(59);
             snk_h_comp_59_45.append(snk_h_v_measures_59_45);
         }
     }
     snakehead::print(snk_h_comp_59_10, snk_h_comp_59_45);
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_59_10);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_59_45);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_59_10);
+    snakehead::shadow::root<9>(snk_roots_, snk_h_comp_59_45);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::measures::UNIT, ::snk::measures::area(1.0, 2.0),
-                     ::snk::measures::Box{2.0}.volume());
+    // L60: print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
+    double area_1 = ::snk::measures::area(1.0, 2.0);
+    SNK_CHECK(60);
+    double volume_1 = ::snk::measures::Box{2.0}.volume();
+    SNK_CHECK(60);
+    snakehead::print(::snk::measures::UNIT, area_1, volume_1);
     snakehead::shadow::safe_point();
     ::snk::tools::lookup("missing");
     SNK_CHECK(61);

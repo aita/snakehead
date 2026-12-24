@@ -31,6 +31,7 @@ SNK_SMALL void Circle::init_(double r)
 {
     static constexpr snakehead::Function fn_{"__init__", "narrowed_none_attribute.py", 11};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->r = r;
 }
 
@@ -53,7 +54,11 @@ SNK_SMALL void Holder::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "narrowed_none_attribute.py", 16};
     SNK_FRAME(void);
-    item = snakehead::init(snakehead::make<Circle>(), 2.0);
+    SNK_ENTER();
+    // L17: self.item: Shape | None = Circle(2.0)
+    Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 2.0);
+    SNK_CHECK(17);
+    item = circle_1;
 }
 
 // L19: def clear(self) -> None:
@@ -61,6 +66,7 @@ SNK_SMALL void Holder::clear()
 {
     static constexpr snakehead::Function fn_{"clear", "narrowed_none_attribute.py", 19};
     SNK_FRAME(void);
+    SNK_ENTER();
     item = nullptr;
 }
 
@@ -81,7 +87,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "narrowed_none_attribute.py", 23};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Holder>, Holder*);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, Holder*);
     snakehead::stack<Holder> holder_obj;
     snakehead::shadow::root<0>(snk_roots_, holder_obj);
     Holder* h = snakehead::init_rooted(holder_obj.make());
@@ -95,6 +102,7 @@ void main()
         snakehead::print(snakehead::narrowed_cast<Circle, Shape>(h->item)->r);
         snakehead::shadow::safe_point();
         h->clear();
+        SNK_CHECK(27);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
@@ -110,7 +118,10 @@ void main()
             }));
         SNK_PASS
     }
-    h->item = snakehead::init(snakehead::make<Circle>(), 3.0);
+    // L32: h.item = Circle(3.0)
+    Circle* circle_1 = snakehead::init(snakehead::make<Circle>(), 3.0);
+    SNK_CHECK(32);
+    h->item = circle_1;
     // L33: if isinstance(h.item, Circle):
     //          h.clear()
     //          try:
@@ -121,6 +132,7 @@ void main()
     snakehead::shadow::safe_point();
     if (snakehead::is<Circle>(snakehead::not_none(h->item))) {
         h->clear();
+        SNK_CHECK(34);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);

@@ -21,6 +21,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "system_exit_message.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

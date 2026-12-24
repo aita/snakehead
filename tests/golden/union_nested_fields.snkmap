@@ -13,31 +13,31 @@ file union_nested_fields.cppm union_nested_fields.py
 file union_nested_fields.impl.cpp union_nested_fields.py
 0 85 main()
 113 33 def __init__(self, n: int) -> None:
-117 34 self.n = n
-f 114 118 33 __init__
-121 37 def twice(self) -> int:
-125 38 return self.n * 2
-f 122 126 37 twice
-190 55 def line(p: P) -> int:
-196 56 return p.node.r.line
-f 191 211 55 line
-214 59 def among(p: P) -> bool:
-220 60 return p.node.r.line in (1, 2) or 5 < p.node.r.line < 9
-f 215 278 59 among
-281 63 def make(n: int) -> X | Y:
-287 64 print("make", n)
-290 65 return X(A(n)) if n > 0 else Y(B(n))
-f 282 292 63 make
-295 68 def twice(r: Half | Twice) -> int:
-299 69 return r.twice
-f 296 300 68 twice
-303 72 def shown(r: Sub | Text) -> str:
-309 73 return f"{r.twice}"
-f 304 312 72 shown
-315 76 def main() -> None:
-336 77 print(line(P(X(A(3)))), line(P(Y(B(4)))))
-354 78 print(make(1).r.line, make(-1).r.line + make(2).r.line)
-400 79 print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
-417 80 print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
-422 81 print(shown(Sub(1)), shown(Text("c")))
-f 316 436 76 main
+118 34 self.n = n
+f 114 119 33 __init__
+122 37 def twice(self) -> int:
+127 38 return self.n * 2
+f 123 128 37 twice
+192 55 def line(p: P) -> int:
+199 56 return p.node.r.line
+f 193 217 55 line
+220 59 def among(p: P) -> bool:
+227 60 return p.node.r.line in (1, 2) or 5 < p.node.r.line < 9
+f 221 294 59 among
+297 63 def make(n: int) -> X | Y:
+304 64 print("make", n)
+307 65 return X(A(n)) if n > 0 else Y(B(n))
+f 298 309 63 make
+312 68 def twice(r: Half | Twice) -> int:
+318 69 return r.twice
+f 313 327 68 twice
+330 72 def shown(r: Sub | Text) -> str:
+336 73 return f"{r.twice}"
+f 331 357 72 shown
+360 76 def main() -> None:
+383 77 print(line(P(X(A(3)))), line(P(Y(B(4)))))
+401 78 print(make(1).r.line, make(-1).r.line + make(2).r.line)
+456 79 print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
+474 80 print(twice(Half(4)), twice(Twice(5)), twice(Sub(6)))
+501 81 print(shown(Sub(1)), shown(Text("c")))
+f 361 521 76 main

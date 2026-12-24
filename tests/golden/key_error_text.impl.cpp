@@ -59,6 +59,7 @@ SNK_SMALL void Named::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "key_error_text.py", 24};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -110,7 +111,8 @@ void enums(snakehead::dict<Color, snakehead::Int> d, snakehead::dict<Level, snak
 {
     static constexpr snakehead::Function fn_{"enums", "key_error_text.py", 37};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(d), decltype(e), snakehead::str, snakehead::str,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(d), decltype(e), snakehead::str, snakehead::str,
               snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::root<1>(snk_roots_, e);
@@ -132,8 +134,11 @@ void enums(snakehead::dict<Color, snakehead::Int> d, snakehead::dict<Level, snak
             snakehead::print(snk_h_print_text0_41_8, snk_h_print_arg1_41_8, snk_h_print_arg2_41_8);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg1_41_8);
             snakehead::shadow::root<3>(snk_roots_, snk_h_print_text0_41_8);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -154,6 +159,8 @@ void enums(snakehead::dict<Color, snakehead::Int> d, snakehead::dict<Level, snak
             snakehead::print(snk_h_print_text0_45_8, snk_h_print_arg1_45_8);
             snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg1_45_8);
             snakehead::shadow::root<5>(snk_roots_, snk_h_print_text0_45_8);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -164,7 +171,8 @@ SNK_SMALL snakehead::Int spots(snakehead::dict<Spot*, snakehead::Int> d)
 {
     static constexpr snakehead::Function fn_{"spots", "key_error_text.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(d));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(d));
     snakehead::shadow::root<0>(snk_roots_, d);
     return d[snakehead::init_rooted(snakehead::make<Spot>(), 2, "é")];
 }
@@ -251,14 +259,19 @@ void objects()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    snakehead::dict<Named*, snakehead::Int> d = snakehead::dict<Named*, snakehead::Int>{{snakehead::init(snakehead::make<Named>(), "a"),
+    // L63: d = {Named("a"): 1}
+    Named* named_1 = snakehead::init(snakehead::make<Named>(), "a");
+    SNK_CHECK(63);
+    snakehead::dict<Named*, snakehead::Int> d = snakehead::dict<Named*, snakehead::Int>{{named_1,
                                                                                          1}};
     snakehead::shadow::root<4>(snk_roots_, d);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L65: print(d.pop(Named("b")))
-            snakehead::Int tmp_1 = d.pop(snakehead::init(snakehead::make<Named>(), "b"));
+            Named* named_2 = snakehead::init(snakehead::make<Named>(), "b");
+            SNK_CHECK(65);
+            snakehead::Int tmp_1 = d.pop(named_2);
             snakehead::shadow::root<5>(snk_roots_, tmp_1);
             SNK_CHECK(65);
             snakehead::shadow::safe_point();
@@ -304,7 +317,8 @@ void bytes_and_enum_tuples()
 {
     static constexpr snakehead::Function fn_{"bytes_and_enum_tuples", "key_error_text.py", 76};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::dict<snakehead::bytes, snakehead::Int>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::bytes, snakehead::Int>,
               snakehead::dict<std::pair<Color, snakehead::Int>, snakehead::Int>);
     snakehead::dict<snakehead::bytes, snakehead::Int> b = snakehead::dict<snakehead::bytes, snakehead::Int>{{snakehead::bytes(std::string_view("a", 1)),
                                                                                                              1}};
@@ -319,6 +333,7 @@ void bytes_and_enum_tuples()
             snakehead::print(snakehead::exception_str(k));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     snakehead::dict<std::pair<Color, snakehead::Int>, snakehead::Int> t = snakehead::dict<std::pair<Color, snakehead::Int>, snakehead::Int>{{std::pair<Color,
@@ -334,6 +349,7 @@ void bytes_and_enum_tuples()
             snakehead::print(snakehead::exception_str(k));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
 }

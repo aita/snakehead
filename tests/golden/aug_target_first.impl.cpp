@@ -19,6 +19,7 @@ SNK_SMALL snakehead::Int none(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"none", "aug_target_first.py", 2};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L3: return xs.index(99)
     snakehead::Int tmp_1 = xs.index(99);
     SNK_CHECK(3);
@@ -30,12 +31,13 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "aug_target_first.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2};
     snakehead::dict<snakehead::str, double> ds = snakehead::dict<snakehead::str, double>{{"a",
                                                                                           1.5}};
     snakehead::list<snakehead::list<snakehead::Int>> ys{snakehead::list<snakehead::Int>{1},
                                                         snakehead::list<snakehead::Int>{2}};
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str,
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str,
               double>, snakehead::list<snakehead::list<snakehead::Int>>, snakehead::str,
               snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
@@ -80,6 +82,7 @@ void main()
                         snakehead::shadow::root<5>(snk_roots_, old_4);
                         snakehead::shadow::root<5>(snk_roots_, old_4 += ys[7]);
                         ys.set(i, old_4);
+                        snakehead::shadow::unroot<5>(snk_roots_);
                     } else {
                         // L23: xs[i] //= int("x") % 7
                         snakehead::Int old_5 = xs[i];
@@ -95,6 +98,7 @@ void main()
                     snakehead::print(n, snakehead::type_attr_name(snakehead::type_of(e)),
                                      snakehead::exception_str(e));
                 }));
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_PASS
         }
     }
@@ -102,6 +106,9 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, ds);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<2>(snk_roots_, ys);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

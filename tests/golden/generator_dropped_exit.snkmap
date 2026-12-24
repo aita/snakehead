@@ -26,14 +26,14 @@ c 165 183 27 catching
 221 28 try:
 c 187 228 27 catching
 279 35 def main() -> None:
-283 36 s = scoped()
-286 37 print(next(s))
-293 38 c = catching()
-295 39 print(next(c))
-302 40 try:
-306 41 sys.exit(3)
-l 303 307
-309 43 print("finally of main")
-l 308 311
-312 40 try:
-f 280 313 35 main
+284 36 s = scoped()
+287 37 print(next(s))
+294 38 c = catching()
+296 39 print(next(c))
+303 40 try:
+307 41 sys.exit(3)
+l 304 308
+310 43 print("finally of main")
+l 309 312
+313 40 try:
+f 280 314 35 main

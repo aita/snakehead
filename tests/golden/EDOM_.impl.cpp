@@ -18,6 +18,7 @@ SNK_SMALL void Err::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "EDOM.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -38,6 +39,7 @@ SNK_SMALL snakehead::Int code()
 {
     static constexpr snakehead::Function fn_{"code", "EDOM.py", 1};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return 2;
 }
 

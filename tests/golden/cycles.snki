@@ -11,7 +11,7 @@ def pong(n: int) -> int: may raise walker.Bad, Other, RecursionError, KeyboardIn
 def caller(n: int) -> int: may raise Other, walker.Bad, RecursionError, KeyboardInterrupt; may allocate
 class Counter: heap
   field calls: int
-  def __init__() -> None: noalloc
+  def __init__() -> None: may raise RecursionError; noalloc
   def down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 class Chain: heap
   field n: int

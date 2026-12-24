@@ -7,36 +7,36 @@ file overloads.impl.cpp overloads.py
 g 32
 g 38
 56 19 def double(x: int | str) -> int | str:
-63 20 if isinstance(x, int):
-64 21 return x * 2
-67 22 return x + x
-f 58 69 19 double
-72 29 def find(name: str, missing_ok: bool = False) -> Box | None:
-76 30 if name == "" and missing_ok:
-77 31 return None
-81 32 return Box(name.upper())
-f 73 82 29 find
-85 39 def scale(x: int | float, by: int = 3) -> int | float:
-90 40 if isinstance(x, int):
-91 41 return x * by
-94 42 return x * by
-f 87 96 39 scale
-99 49 def parse(text: str | int, as_int: bool = True) -> int | str | float:
-105 50 if isinstance(text, int):
-106 51 return text
-109 52 if as_int:
-111 53 return int(text)
-115 54 return text
-f 102 117 49 parse
-120 57 def main() -> None:
-129 58 n = double(21)
-140 59 s = double("ab")
-147 60 print(n + 1, s.upper())
-150 61 b = find("key")
-156 62 print(b.label)
-158 63 maybe = find("", True)
-162 64 print(maybe is None, find("x", missing_ok=False))
-167 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
-202 66 v = parse("12", True)
-216 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))
-f 121 237 57 main
+64 20 if isinstance(x, int):
+65 21 return x * 2
+68 22 return x + x
+f 58 70 19 double
+73 29 def find(name: str, missing_ok: bool = False) -> Box | None:
+78 30 if name == "" and missing_ok:
+79 31 return None
+83 32 return Box(name.upper())
+f 74 84 29 find
+87 39 def scale(x: int | float, by: int = 3) -> int | float:
+93 40 if isinstance(x, int):
+94 41 return x * by
+97 42 return x * by
+f 89 99 39 scale
+102 49 def parse(text: str | int, as_int: bool = True) -> int | str | float:
+109 50 if isinstance(text, int):
+110 51 return text
+113 52 if as_int:
+115 53 return int(text)
+119 54 return text
+f 105 121 49 parse
+124 57 def main() -> None:
+134 58 n = double(21)
+146 59 s = double("ab")
+153 60 print(n + 1, s.upper())
+157 61 b = find("key")
+163 62 print(b.label)
+166 63 maybe = find("", True)
+170 64 print(maybe is None, find("x", missing_ok=False))
+176 65 print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
+211 66 v = parse("12", True)
+226 67 print(v, parse(7) + 1, parse(text="ab", as_int=False))
+f 125 249 57 main

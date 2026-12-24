@@ -25,8 +25,9 @@ SNK_SMALL void Box::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_expressions.py", 11};
     SNK_FRAME(void);
+    SNK_ENTER();
     n = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>());
@@ -983,7 +984,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_expressions.py", 102};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), Box*, snakehead::Generator<snakehead::Int, snakehead::Int,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), Box*, snakehead::Generator<snakehead::Int, snakehead::Int,
               snakehead::Int>*, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
@@ -1077,6 +1079,7 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, tmp_8);
     snakehead::shadow::safe_point();
     box->items.set(0, 500);
+    snakehead::shadow::unroot<0>(snk_roots_);
     // L120: print(g.send(9))
     snakehead::Int tmp_9 = snakehead::send(g, 9);
     snakehead::shadow::root<10>(snk_roots_, tmp_9);
@@ -1143,6 +1146,7 @@ void main()
             snakehead::print("done");
             snakehead::shadow::safe_point();
         })));
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::str>* o = snakehead::make<::snk::generator_expressions::outer>();
     snakehead::shadow::root<16>(snk_roots_, o);
@@ -1176,6 +1180,7 @@ void main()
             snakehead::print("outer done");
             snakehead::shadow::safe_point();
         })));
+    snakehead::shadow::unroot<16>(snk_roots_);
     SNK_PASS
     snakehead::Generator<snakehead::str, snakehead::str, snakehead::NoneType>* w = snakehead::make<::snk::generator_expressions::with_raise>();
     snakehead::shadow::root<19>(snk_roots_, w);
@@ -1187,6 +1192,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_17);
     snakehead::shadow::root<20>(snk_roots_, tmp_17);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::safe_point();
     // L141: print(w.send("cm"))
     snakehead::str tmp_18 = snakehead::send(w, "cm");
@@ -1196,6 +1202,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_18);
     snakehead::shadow::root<21>(snk_roots_, tmp_18);
+    snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -1209,6 +1216,7 @@ void main()
             snakehead::print("with done");
             snakehead::shadow::safe_point();
         })));
+    snakehead::shadow::unroot<19>(snk_roots_);
     SNK_PASS
     // L147: c = calls(Box())
     Box* box_1 = snakehead::init_rooted(snakehead::make<Box>());
@@ -1217,6 +1225,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::Generator<snakehead::Int, snakehead::Int, snakehead::NoneType>* c = snakehead::make<::snk::generator_expressions::calls>(box_1);
     snakehead::shadow::root<23>(snk_roots_, c);
+    snakehead::shadow::unroot<22>(snk_roots_);
     // L148: print(next(c))
     snakehead::Int tmp_19 = snakehead::next_or_stop(c);
     snakehead::shadow::root<24>(snk_roots_, tmp_19);

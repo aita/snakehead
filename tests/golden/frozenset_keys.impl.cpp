@@ -23,7 +23,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "frozenset_keys.py", 6};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::frozenset<std::pair<std::pair<snakehead::Int,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::frozenset<std::pair<std::pair<snakehead::Int,
               snakehead::Int>, snakehead::Int>>,
               snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>,
               snakehead::Int>>, snakehead::dict<std::int32_t, snakehead::str>, snakehead::str,
@@ -44,6 +45,8 @@ void main()
                      snakehead::py_eq(snakehead::list<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>>{a}, snakehead::list<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>>{b}),
                      snakehead::py_eq(snakehead::dict<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>, snakehead::Int>{{a, 1}}, snakehead::dict<snakehead::frozenset<std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>>, snakehead::Int>{{b, 1}}),
                      snakehead::len(a));
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<std::int32_t, snakehead::str> keys = snakehead::dict<std::int32_t, snakehead::str>{{static_cast<std::int32_t>(3), "x"},
                                                                                                        {static_cast<std::int32_t>(-1), "y"}};
@@ -62,6 +65,10 @@ void main()
     snakehead::print(keys, snk_u, tmp_1 == tmp_2);
     snakehead::shadow::root<2>(snk_roots_, keys);
     snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -47,7 +47,8 @@ void World::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_changes_container.py", 4};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     xs = snakehead::stored<snakehead::list<Item*>>(this, snakehead::list<Item*>());
     snakehead::shadow::safe_point();

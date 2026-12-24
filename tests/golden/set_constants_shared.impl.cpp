@@ -24,6 +24,7 @@ SNK_SMALL snakehead::str C::m()
 {
     static constexpr snakehead::Function fn_{"m", "set_constants_shared.py", 27};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::str(repr_text(snakehead::set_constant<snakehead::Int>({135, 71, 7})));
 }
 
@@ -41,6 +42,7 @@ SNK_SMALL void f()
 {
     static constexpr snakehead::Function fn_{"f", "set_constants_shared.py", 4};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(snakehead::set_constant<snakehead::Int>({17, 9, 1}),
                      snakehead::set_constant<snakehead::Int>({17, 9, 1}));
     snakehead::shadow::safe_point();
@@ -50,6 +52,7 @@ void h_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"h", "set_constants_shared.py", 9};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(snakehead::set_constant<snakehead::Int>({33, 1, 65}));
     snakehead::shadow::safe_point();
 }
@@ -61,13 +64,15 @@ void g()
 {
     static constexpr snakehead::Function fn_{"g", "set_constants_shared.py", 8};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::fn<void()> h = h_closure_1{};
-    SNK_ROOTS(snakehead::ctx(), snakehead::fn<void()>, snakehead::set<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), snakehead::fn<void()>, snakehead::set<snakehead::Int>,
               snakehead::list<snakehead::set<snakehead::Int>>);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::print(snakehead::set_constant<snakehead::Int>({33, 1, 65}));
     snakehead::shadow::safe_point();
     h();
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     // L14: print({4, 68, 100}, [{8, 72, 136} for _ in range(1)], {136, 72, 8})
@@ -84,6 +89,8 @@ void g()
                      snakehead::set_constant<snakehead::Int>({8, 72, 136}));
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_14_24);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

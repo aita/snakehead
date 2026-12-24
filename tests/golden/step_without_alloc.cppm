@@ -348,11 +348,13 @@ template <class T> snakehead::Int by_type(T o)
 {
     static constexpr snakehead::Function fn_{"by_type", "step_without_alloc.py", 86};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L87: return o.go()
-    SNK_ROOTS(snakehead::ctx(), decltype(o), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(o), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, o);
     snakehead::Int go_1 = o->go();
     snakehead::shadow::root<1>(snk_roots_, go_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
     return go_1;
@@ -363,11 +365,13 @@ template <class T> snakehead::Int by_protocol(T o)
 {
     static constexpr snakehead::Function fn_{"by_protocol", "step_without_alloc.py", 90};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L91: return o.go()
-    SNK_ROOTS(snakehead::ctx(), decltype(o), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(o), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, o);
     snakehead::Int go_1 = o->go();
     snakehead::shadow::root<1>(snk_roots_, go_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(91);
     snakehead::shadow::safe_point();
     return go_1;

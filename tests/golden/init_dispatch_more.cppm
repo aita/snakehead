@@ -112,9 +112,13 @@ template <class T> void Box<T>::init_(T item)
 {
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 45};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->item = snakehead::stored<T>(this, item);
     text = snakehead::stored<snakehead::str>(this, "");
-    text = snakehead::stored<snakehead::str>(this, show());
+    // L48: self.text = self.show()
+    snakehead::str show_1 = show();
+    SNK_CHECK(48);
+    text = snakehead::stored<snakehead::str>(this, show_1);
 }
 
 // L50: def show(self) -> str:
@@ -122,6 +126,7 @@ template <class T> snakehead::str Box<T>::show()
 {
     static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 50};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "box";
 }
 
@@ -176,6 +181,7 @@ template <class T> void GBox<T>::init_(T item)
 {
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch_more.py", 64};
     SNK_FRAME(void);
+    SNK_ENTER();
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item, item});
     Labelled::init_();
     SNK_CHECK(66);
@@ -187,6 +193,7 @@ template <class T> snakehead::str GBox<T>::show()
 {
     static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 68};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "gbox of " + snakehead::to_str(snakehead::len(items));
 }
 

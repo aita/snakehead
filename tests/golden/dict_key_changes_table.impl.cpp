@@ -70,7 +70,8 @@ void Box::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_key_changes_table.py", 4};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     d = snakehead::stored<snakehead::dict<Key*, snakehead::Int>>(this, snakehead::dict<Key*,
                                                                  snakehead::Int>());
@@ -135,7 +136,8 @@ void Clear::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_key_changes_table.py", 29};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     d = snakehead::stored<snakehead::dict<Key2*, snakehead::Int>>(this, snakehead::dict<Key2*,
                                                                   snakehead::Int>());
@@ -148,6 +150,7 @@ void Key2::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_key_changes_table.py", 38};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -232,12 +235,17 @@ void main()
         const std::int64_t i_end_2 = snakehead::range_block_end(i, 5, 1);
         for (; i < i_end_2; i++) {
             snakehead::shadow::safe_point();
-            e.set(snakehead::init(snakehead::make<Key2>(), snakehead::small(i)), i);
+            // L62: e[Key2(i)] = i
+            Key2* key2_1 = snakehead::init(snakehead::make<Key2>(), snakehead::small(i));
+            SNK_CHECK(62);
+            e.set(key2_1, i);
         }
     }
     ::snk::dict_key_changes_table::CLEAR->armed = true;
     // L64: print(e.get(Key2(4), -1), len(e))
-    snakehead::Int snk_u_4 = e.get(snakehead::init(snakehead::make<Key2>(), 4), -1);
+    Key2* key2_2 = snakehead::init(snakehead::make<Key2>(), 4);
+    SNK_CHECK(64);
+    snakehead::Int snk_u_4 = e.get(key2_2, -1);
     snakehead::shadow::root<3>(snk_roots_, snk_u_4);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_5 = snakehead::len(e);
@@ -250,11 +258,17 @@ void main()
         const std::int64_t i_end_3 = snakehead::range_block_end(i, 5, 1);
         for (; i < i_end_3; i++) {
             snakehead::shadow::safe_point();
-            e.set(snakehead::init(snakehead::make<Key2>(), snakehead::small(i)), i);
+            // L66: e[Key2(i)] = i
+            Key2* key2_3 = snakehead::init(snakehead::make<Key2>(), snakehead::small(i));
+            SNK_CHECK(66);
+            e.set(key2_3, i);
         }
     }
     ::snk::dict_key_changes_table::CLEAR->armed = true;
-    e.set(snakehead::init(snakehead::make<Key2>(), 3), 9);
+    // L68: e[Key2(3)] = 9
+    Key2* key2_4 = snakehead::init(snakehead::make<Key2>(), 3);
+    SNK_CHECK(68);
+    e.set(key2_4, 9);
     // L69: print(len(e), [k.n for k in e])
     snakehead::Int snk_u_6 = snakehead::len(e);
     snakehead::shadow::root<4>(snk_roots_, snk_u_6);
@@ -279,7 +293,8 @@ SNK_SMALL snakehead::list<double> signs(snakehead::set<double> s)
 {
     static constexpr snakehead::Function fn_{"signs", "dict_key_changes_table.py", 76};
     SNK_FRAME(snakehead::list<double>);
-    SNK_ROOTS(snakehead::ctx(), decltype(s));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     return s.sorted();
 }

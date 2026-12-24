@@ -116,6 +116,7 @@ snakehead::Int bad()
 {
     static constexpr snakehead::Function fn_{"bad", "next_default_order.py", 19};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     ::snk::next_default_order::LOG.append("bad");
     // L21: raise ValueError("bad")
     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad"))),
@@ -138,7 +139,8 @@ void mx(snakehead::list<snakehead::Int> xs, snakehead::list<double> fs,
 {
     static constexpr snakehead::Function fn_{"mx", "next_default_order.py", 24};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), decltype(fs), decltype(ss),
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(fs), decltype(ss),
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, fs);
@@ -199,6 +201,7 @@ void mx(snakehead::list<snakehead::Int> xs, snakehead::list<double> fs,
                         }
                         snakehead::Int tmp_7 = snakehead::list_max(snk_h_comp_32_35);
                         snakehead::shadow::root<3>(snk_roots_, snk_h_comp_32_35);
+                        snakehead::shadow::unroot<3>(snk_roots_);
                         SNK_CHECK(32);
                         snakehead::print(tmp_7);
                     } else if (k == 6) {
@@ -218,6 +221,7 @@ void mx(snakehead::list<snakehead::Int> xs, snakehead::list<double> fs,
                         }
                         snakehead::Int tmp_9 = snakehead::list_max(snk_h_comp_34_27);
                         snakehead::shadow::root<5>(snk_roots_, snk_h_comp_34_27);
+                        snakehead::shadow::unroot<5>(snk_roots_);
                         SNK_CHECK(34);
                         snakehead::print(tmp_9);
                     }
@@ -236,9 +240,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "next_default_order.py", 39};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::next_default_order::gen>(1);
     // L41: print(next(g, d(3)), next(g, d(4)), LOG)
-    SNK_ROOTS(snakehead::ctx(), snakehead::Iterator<snakehead::Int>*, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::Iterator<snakehead::Int>*, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Iterator<snakehead::Int>*, snakehead::Int,
               snakehead::Iterator<snakehead::Int>*, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Iterator<snakehead::Int>*, snakehead::Int, snakehead::Int);
@@ -258,6 +263,7 @@ void main()
     snakehead::Int tmp_2 = snakehead::next_or(g, d_2);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
     snakehead::shadow::root<0>(snk_roots_, g);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1, tmp_2, ::snk::next_default_order::LOG);
@@ -277,6 +283,7 @@ void main()
             snakehead::Int tmp_3 = snakehead::next_or(snk_u, bad_1);
             snakehead::shadow::root<5>(snk_roots_, tmp_3);
             snakehead::shadow::root<4>(snk_roots_, snk_u);
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(44);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_3);
@@ -314,6 +321,7 @@ void main()
     snakehead::Int tmp_6 = snakehead::next_or(it, d_5);
     snakehead::shadow::root<9>(snk_roots_, tmp_6);
     snakehead::shadow::root<6>(snk_roots_, it);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_4, tmp_5, tmp_6, ::snk::next_default_order::LOG);
@@ -340,6 +348,7 @@ void main()
     snakehead::Int tmp_8 = snakehead::next_or(m, d_7);
     snakehead::shadow::root<12>(snk_roots_, tmp_8);
     snakehead::shadow::root<10>(snk_roots_, m);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_7, tmp_8, ::snk::next_default_order::LOG);

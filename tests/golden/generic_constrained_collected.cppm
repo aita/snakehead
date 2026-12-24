@@ -56,6 +56,7 @@ template <class T> void Joiner<T>::init_(T sep)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_collected.py", 19};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->sep = snakehead::stored<T>(this, sep);
 }
 

@@ -12,163 +12,163 @@ file int_float_overflow.cppm int_float_overflow.py
 130 102 f: Callable[[int], float] = lambda n: n / 2 + 1
 file int_float_overflow.impl.cpp int_float_overflow.py
 19 9 def __init__(self) -> None:
-23 10 self.x = 1.0
-26 11 self.log: list[str] = []
-f 20 29 9 __init__
-32 13 def __enter__(self) -> "C":
-37 14 return self
-f 33 38 13 __enter__
-41 16 def __exit__(self, a: object, b: object, c: object) -> None:
-47 17 self.log.append("exit")
-48 18 print("exit")
-f 42 51 16 __exit__
-75 45 yield 1.0
-85 46 yield n / 2
-101 47 yield 3.0
-c 70 113 43 gen
-119 49 print("gen finally")
-c 117 120 43 gen
-137 44 try:
-c 124 159 43 gen
-221 53 try:
-229 58 print("gen2", e)
-231 59 yield 4.0
-241 53 try:
-c 216 248 52 gen2
-254 61 print("gen2 finally")
-c 252 255 52 gen2
-264 54 yield 1.0
-274 55 yield n * 1.5
-284 56 yield 3.0
-c 259 296 52 gen2
-313 53 try:
-c 300 335 52 gen2
-394 21 def fin(n: int, k: int) -> float:
-398 22 r = 0.0
-399 23 try:
-402 24 if k == 0:
-403 25 r = n + 1.5
-404 26 elif k == 1:
-406 27 r = n / 2
-409 28 elif k == 2:
-411 29 r = math.sqrt(n)
-414 30 elif k == 3:
-415 31 r = max(1.0, float(n))
-l 400 417
-419 33 print("finally", r)
-l 418 420
-421 23 try:
-422 34 return r
-f 395 423 21 fin
-426 37 def withs(c: C, n: int) -> None:
-433 38 with c:
-434 39 c.x = n * 0.5
-435 40 print("not here")
-l 433 437
-438 38 with c:
-f 427 439 37 withs
-442 64 def zero(n: int, d: int) -> str:
-451 65 try:
-455 66 return str(n / d)
-l 452 459
-461 68 return "zero"
-l 460 462
-463 65 try:
-f 443 465 64 zero
-468 71 def outer(n: int, d: int) -> str:
-473 72 s = zero(n, d)
-477 73 print("outer goes on")
-479 74 return s
-f 469 480 71 outer
-482 102 f: Callable[[int], float] = lambda n: n / 2 + 1
-f 483 490 102 <lambda>
-495 77 def main() -> None:
-502 78 big = 10**400
-507 79 c = C()
-511 80 for k in range(4):
-517 81 try:
-521 82 print(fin(big, k))
-l 518 524
-526 84 print(k, e)
-l 525 527
-528 81 try:
-531 85 try:
-534 86 withs(c, big)
-l 532 536
-539 88 print(e, c.x, c.log)
-l 537 549
-550 85 try:
-551 89 try:
-555 90 for x in gen(big):
-563 91 print(x)
-l 558 566
-l 567 571
-572 90 for x in gen(big):
-l 552 573
-575 93 print(e)
-l 574 577
-578 89 try:
-580 94 for y in gen2(big):
-588 95 print(y)
-l 583 591
-l 592 596
-597 94 for y in gen2(big):
-599 96 print(outer(1, 0))
-603 97 try:
-607 98 print(outer(big, 3))
-l 604 611
-613 100 print(e)
-l 612 615
-616 97 try:
-618 101 print([i / 2 for i in range(3)], len("abc") / 2, (big % 7) / 2, (big & 255) / 2)
-629 102 f: Callable[[int], float] = lambda n: n / 2 + 1
-631 103 try:
-635 104 print(f(big))
-l 632 641
-643 106 print(e)
-l 642 645
-646 103 try:
-f 496 648 77 main
-651 112 def f(n: int) -> float:
-656 113 x = n / 2
-659 114 print("after div", x)
-660 115 return x
-f 652 661 112 f
-664 118 def g(n: int) -> float:
-668 119 x = float(n)
-669 120 print("after float", x)
-670 121 return x
-f 665 671 118 g
-674 124 def h(n: int, ys: list[float]) -> float:
-678 125 ys.append(n + 0.5)
-679 126 ys.append(n * 0.5)
-680 127 return ys[0]
-f 675 681 124 h
-684 130 def k(n: int) -> None:
-691 131 try:
-695 132 x = n / 2
-l 692 698
-700 134 print("caught")
-702 135 return
-l 699 703
-704 131 try:
-708 136 print("not caught", x)
-f 685 710 130 k
-713 139 def more() -> None:
-717 140 ys: list[float] = []
-720 141 for i in range(4):
-726 142 try:
-729 143 if i == 0: f(10**400)
-736 144 if i == 1: g(10**400)
-743 145 if i == 2: h(10**400, ys)
-748 146 if i == 3: k(10**400)
-l 727 755
-757 148 print(i, e, ys)
-l 756 759
-760 142 try:
-f 714 763 139 more
-766 4 import math
-773 109 main()
-776 151 more()
-f 767 778 1 <module>
-781 4 import math
+24 10 self.x = 1.0
+27 11 self.log: list[str] = []
+f 20 30 9 __init__
+33 13 def __enter__(self) -> "C":
+38 14 return self
+f 34 39 13 __enter__
+42 16 def __exit__(self, a: object, b: object, c: object) -> None:
+48 17 self.log.append("exit")
+49 18 print("exit")
+f 43 52 16 __exit__
+76 45 yield 1.0
+86 46 yield n / 2
+102 47 yield 3.0
+c 71 114 43 gen
+120 49 print("gen finally")
+c 118 121 43 gen
+138 44 try:
+c 125 160 43 gen
+222 53 try:
+230 58 print("gen2", e)
+232 59 yield 4.0
+242 53 try:
+c 217 249 52 gen2
+255 61 print("gen2 finally")
+c 253 256 52 gen2
+265 54 yield 1.0
+275 55 yield n * 1.5
+285 56 yield 3.0
+c 260 297 52 gen2
+314 53 try:
+c 301 336 52 gen2
+395 21 def fin(n: int, k: int) -> float:
+400 22 r = 0.0
+401 23 try:
+404 24 if k == 0:
+405 25 r = n + 1.5
+406 26 elif k == 1:
+408 27 r = n / 2
+411 28 elif k == 2:
+413 29 r = math.sqrt(n)
+416 30 elif k == 3:
+417 31 r = max(1.0, float(n))
+l 402 419
+421 33 print("finally", r)
+l 420 422
+423 23 try:
+424 34 return r
+f 396 425 21 fin
+428 37 def withs(c: C, n: int) -> None:
+436 38 with c:
+437 39 c.x = n * 0.5
+438 40 print("not here")
+l 436 440
+441 38 with c:
+f 429 442 37 withs
+445 64 def zero(n: int, d: int) -> str:
+455 65 try:
+459 66 return str(n / d)
+l 456 463
+465 68 return "zero"
+l 464 466
+467 65 try:
+f 446 469 64 zero
+472 71 def outer(n: int, d: int) -> str:
+478 72 s = zero(n, d)
+482 73 print("outer goes on")
+484 74 return s
+f 473 485 71 outer
+487 102 f: Callable[[int], float] = lambda n: n / 2 + 1
+f 488 496 102 <lambda>
+501 77 def main() -> None:
+509 78 big = 10**400
+514 79 c = C()
+518 80 for k in range(4):
+524 81 try:
+528 82 print(fin(big, k))
+l 525 531
+533 84 print(k, e)
+l 532 534
+535 81 try:
+538 85 try:
+541 86 withs(c, big)
+l 539 543
+546 88 print(e, c.x, c.log)
+l 544 558
+560 85 try:
+561 89 try:
+565 90 for x in gen(big):
+573 91 print(x)
+l 568 576
+l 577 581
+583 90 for x in gen(big):
+l 562 584
+586 93 print(e)
+l 585 588
+589 89 try:
+591 94 for y in gen2(big):
+599 95 print(y)
+l 594 602
+l 603 607
+609 94 for y in gen2(big):
+611 96 print(outer(1, 0))
+615 97 try:
+619 98 print(outer(big, 3))
+l 616 623
+625 100 print(e)
+l 624 627
+628 97 try:
+630 101 print([i / 2 for i in range(3)], len("abc") / 2, (big % 7) / 2, (big & 255) / 2)
+642 102 f: Callable[[int], float] = lambda n: n / 2 + 1
+644 103 try:
+648 104 print(f(big))
+l 645 654
+656 106 print(e)
+l 655 658
+659 103 try:
+f 502 660 77 main
+663 112 def f(n: int) -> float:
+669 113 x = n / 2
+672 114 print("after div", x)
+673 115 return x
+f 664 674 112 f
+677 118 def g(n: int) -> float:
+682 119 x = float(n)
+683 120 print("after float", x)
+684 121 return x
+f 678 685 118 g
+688 124 def h(n: int, ys: list[float]) -> float:
+693 125 ys.append(n + 0.5)
+694 126 ys.append(n * 0.5)
+695 127 return ys[0]
+f 689 696 124 h
+699 130 def k(n: int) -> None:
+708 131 try:
+712 132 x = n / 2
+l 709 715
+717 134 print("caught")
+719 135 return
+l 716 720
+722 131 try:
+726 136 print("not caught", x)
+f 700 728 130 k
+731 139 def more() -> None:
+736 140 ys: list[float] = []
+739 141 for i in range(4):
+745 142 try:
+748 143 if i == 0: f(10**400)
+755 144 if i == 1: g(10**400)
+762 145 if i == 2: h(10**400, ys)
+767 146 if i == 3: k(10**400)
+l 746 774
+776 148 print(i, e, ys)
+l 775 778
+779 142 try:
+f 732 782 139 more
+785 4 import math
+792 109 main()
+795 151 more()
+f 786 797 1 <module>
+800 4 import math

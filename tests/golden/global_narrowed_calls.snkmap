@@ -3,86 +3,86 @@ file global_narrowed_calls.cppm global_narrowed_calls.py
 20 5 class N:
 file global_narrowed_calls.impl.cpp global_narrowed_calls.py
 33 6 def __init__(self, n: int) -> None:
-37 7 self.n = n
-f 34 38 6 __init__
-41 9 def go(self) -> int:
-45 11 cur = None
-46 12 return self.n
-f 42 47 9 go
-50 18 def clear() -> bool:
-54 20 cur = None
-55 21 return True
-f 51 56 18 clear
-59 24 def show(f: str, k: int) -> None:
-63 25 print(f, k)
-f 60 64 24 show
-67 28 def a1() -> int:
-71 30 cur = N(1)
-73 31 if cur is not None and clear():
-74 32 return -1
-76 33 cur = N(2)
-78 34 if cur is not None and clear():
-80 35 return cur.n
-83 36 return 0
-f 68 84 28 a1
-87 39 def a2() -> int:
-91 41 cur = N(3)
-93 42 if cur is not None:
-94 43 k = cur.go()
-96 44 return k + cur.n
-99 45 return 0
-f 88 100 39 a2
-103 48 def a3() -> int:
-107 50 cur = N(4)
-109 51 t = 0
-112 52 if cur is not None:
-113 53 for i in range(3):
-120 54 t += cur.n
-124 55 if i == 1:
-125 56 clear()
-130 57 return t
-f 104 131 48 a3
-134 60 def a4() -> int:
-138 62 cur = N(5)
-140 63 if cur is not None:
-142 64 return cur.go() + cur.n
-147 65 return 0
-f 135 148 60 a4
-151 68 def a5() -> int:
-155 70 cur = N(6)
-157 71 if cur is None:
-158 72 return 0
-160 73 if len("ab") == 2:
-161 74 clear()
-164 75 return cur.n
-f 152 166 68 a5
-169 78 def a6() -> int:
-173 80 cur = N(7)
-176 81 while cur is not None:
-178 82 t = cur.n
-180 83 clear()
-182 84 t += cur.n
-187 85 return t
-189 86 return 0
-f 170 190 78 a6
-193 89 def a7() -> int:
-197 91 cur = N(8)
-199 92 if cur is not None:
-200 93 try:
-202 94 clear()
-l 201 203
-207 96 print(cur.n)
-l 204 211
-212 93 try:
-214 97 return 0
-f 194 215 89 a7
-218 15 cur: N | None = None
-225 100 for f in [a1, a2, a3, a4, a5, a6, a7]:
-240 101 try:
-244 102 print(f())
-l 241 247
-249 104 print("AE", e)
-l 248 250
-251 101 try:
-f 219 254 1 <module>
-257 15 cur: N | None = None
+38 7 self.n = n
+f 34 39 6 __init__
+42 9 def go(self) -> int:
+47 11 cur = None
+48 12 return self.n
+f 43 49 9 go
+52 18 def clear() -> bool:
+57 20 cur = None
+58 21 return True
+f 53 59 18 clear
+62 24 def show(f: str, k: int) -> None:
+67 25 print(f, k)
+f 63 68 24 show
+71 28 def a1() -> int:
+77 30 cur = N(1)
+83 31 if cur is not None and clear():
+90 32 return -1
+93 33 cur = N(2)
+99 34 if cur is not None and clear():
+107 35 return cur.n
+110 36 return 0
+f 72 111 28 a1
+114 39 def a2() -> int:
+120 41 cur = N(3)
+124 42 if cur is not None:
+125 43 k = cur.go()
+128 44 return k + cur.n
+131 45 return 0
+f 115 132 39 a2
+135 48 def a3() -> int:
+141 50 cur = N(4)
+145 51 t = 0
+148 52 if cur is not None:
+149 53 for i in range(3):
+156 54 t += cur.n
+160 55 if i == 1:
+161 56 clear()
+167 57 return t
+f 136 168 48 a3
+171 60 def a4() -> int:
+177 62 cur = N(5)
+181 63 if cur is not None:
+183 64 return cur.go() + cur.n
+188 65 return 0
+f 172 189 60 a4
+192 68 def a5() -> int:
+198 70 cur = N(6)
+202 71 if cur is None:
+203 72 return 0
+205 73 if len("ab") == 2:
+206 74 clear()
+210 75 return cur.n
+f 193 212 68 a5
+215 78 def a6() -> int:
+221 80 cur = N(7)
+226 81 while cur is not None:
+228 82 t = cur.n
+230 83 clear()
+233 84 t += cur.n
+238 85 return t
+240 86 return 0
+f 216 241 78 a6
+244 89 def a7() -> int:
+250 91 cur = N(8)
+254 92 if cur is not None:
+255 93 try:
+258 94 clear()
+l 256 260
+264 96 print(cur.n)
+l 261 268
+269 93 try:
+271 97 return 0
+f 245 272 89 a7
+275 15 cur: N | None = None
+282 100 for f in [a1, a2, a3, a4, a5, a6, a7]:
+297 101 try:
+301 102 print(f())
+l 298 304
+306 104 print("AE", e)
+l 305 307
+308 101 try:
+f 276 311 1 <module>
+314 15 cur: N | None = None

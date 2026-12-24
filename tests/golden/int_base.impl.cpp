@@ -24,6 +24,7 @@ SNK_SMALL snakehead::Int base_zero(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"base_zero", "int_base.py", 10};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L11: return int(s, 0)
     snakehead::Int tmp_1 = snakehead::parse_int_base(s, 0);
     SNK_CHECK(11);
@@ -35,6 +36,7 @@ SNK_SMALL snakehead::Int parse(snakehead::str s, snakehead::Int base)
 {
     static constexpr snakehead::Function fn_{"parse", "int_base.py", 14};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L15: return int(s, base)
     snakehead::Int tmp_1 = snakehead::parse_int_base(s, base);
     SNK_CHECK(15);
@@ -46,8 +48,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "int_base.py", 18};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::str s;
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::str, snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::Int, snakehead::Int,
@@ -72,6 +75,7 @@ void main()
             SNK_CHECK(20);
             snakehead::print(snk_u, tmp_1);
             snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
     {
@@ -91,6 +95,7 @@ void main()
             SNK_CHECK(22);
             snakehead::print(snk_u_1, tmp_2);
             snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+            snakehead::shadow::unroot<6>(snk_roots_);
         }
     }
     // L23: print(int("777", 8), int("0o777", 8), int("z", 36), int("Z", 36))
@@ -210,8 +215,7 @@ void main()
             snakehead::print("value", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     {
         auto&& snk_held_4 = snakehead::list<snakehead::str>{"8", "0b2", "0x", "1__0", "_1", "0x_",
                                                             "0123", "0o7"};

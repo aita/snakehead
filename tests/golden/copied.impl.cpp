@@ -24,7 +24,11 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "copied.py", 8};
     SNK_FRAME(void);
-    snakehead::print(::snk::counter_a::count, ::snk::counter_a::seen, ::snk::counter_b::current());
+    SNK_ENTER();
+    // L9: print(counter_a.count, counter_a.seen, counter_b.current())
+    snakehead::Int current_1 = ::snk::counter_b::current();
+    SNK_CHECK(9);
+    snakehead::print(::snk::counter_a::count, ::snk::counter_a::seen, current_1);
 }
 
 // copied.py's top, which the initialisation runs.
@@ -60,6 +64,7 @@ void snk_h_start()
     ::snk::copied::snk_h_init();
     SNK_CHECK(8);
     ::snk::copied::main();
+    SNK_CHECK(13);
 }
 
 }  // namespace snk::copied

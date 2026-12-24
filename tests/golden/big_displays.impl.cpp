@@ -21,6 +21,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "big_displays.py", 25};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> ints{0, 7, 14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98,
                                          105, 112, 119, 126, 133, 140, 147, 154, 161, 168, 175, 182,
                                          189, 196, 203, 210, 217, 224, 231, 238, 245, 252, 259, 266,
@@ -421,7 +422,7 @@ void main()
                                          "s280", "s281", "s282", "s283", "s284", "s285", "s286",
                                          "s287", "s288", "s289", "s290", "s291", "s292", "s293",
                                          "s294", "s295", "s296", "s297", "s298", "s299"};
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str,
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str,
               snakehead::Int>, snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
               snakehead::Int>, snakehead::set<snakehead::Int>, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, ints);
@@ -433,10 +434,15 @@ void main()
                      snakehead::len(ints), snakehead::list_sum(ints), codes["k139"],
                      codes.keys_view().list().slice(70, 73));
     snakehead::shadow::root<0>(snk_roots_, ints);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(pairs[std::pair<snakehead::Int, snakehead::Int>{139, 1}],
                      snakehead::len(pairs), snakehead::len(some), some.contains(13),
                      some.contains(311), strs[299], snakehead::len(strs));
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -2,9 +2,9 @@ snakehead-interface 1
 module measures (../shared/measures.py)
 imports 
 const UNIT: float
-def area(w: float, h: float) -> float: noalloc
+def area(w: float, h: float) -> float: may raise RecursionError; noalloc
 class Box: value dataclass frozen
   field side: float
   dataclass eq hash repr; init(side: float)
-  def volume() -> float: noalloc
+  def volume() -> float: may raise RecursionError; noalloc
 cpp-interface 5689bd56006961a35ef501590255ab4e

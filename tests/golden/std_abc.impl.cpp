@@ -21,6 +21,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "std_abc.py", 10};
     SNK_FRAME(double);
+    SNK_ENTER();
     // L10: def area(self) -> float: ...
     SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 10);
 }
@@ -31,6 +32,7 @@ snakehead::str Shape::name()
 {
     static constexpr snakehead::Function fn_{"name", "std_abc.py", 13};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L13: def name(self) -> str:
     //          """The shape's name."""
     //          raise NotImplementedError
@@ -42,12 +44,13 @@ SNK_SMALL snakehead::str Shape::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "std_abc.py", 17};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L18: return f"{self.name()} of area {self.area():.2f}"
     snakehead::str name_1 = name();
     SNK_CHECK(18);
     double area_1 = area();
     SNK_CHECK(18);
-    SNK_ROOTS(snakehead::ctx(), snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, name_1);
     return snakehead::format(name_1, " of area ", snakehead::fixed(area_1, 2));
 }
@@ -72,6 +75,7 @@ SNK_SMALL void Square::init_(double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_abc.py", 22};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->side = side;
 }
 
@@ -80,6 +84,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "std_abc.py", 25};
     SNK_FRAME(double);
+    SNK_ENTER();
     return side * side;
 }
 
@@ -88,6 +93,7 @@ SNK_SMALL snakehead::str Square::name()
 {
     static constexpr snakehead::Function fn_{"name", "std_abc.py", 28};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "square";
 }
 
@@ -116,6 +122,7 @@ SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "std_abc.py", 36};
     SNK_FRAME(double);
+    SNK_ENTER();
     return 3.14159 * r * r;
 }
 
@@ -124,6 +131,7 @@ SNK_SMALL snakehead::str Circle::name()
 {
     static constexpr snakehead::Function fn_{"name", "std_abc.py", 39};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "circle";
 }
 
@@ -146,6 +154,7 @@ snakehead::str Named::label()
 {
     static constexpr snakehead::Function fn_{"label", "std_abc.py", 45};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L45: def label(self) -> str: ...
     SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(), 45);
 }
@@ -170,6 +179,7 @@ SNK_SMALL snakehead::str Tag::label()
 {
     static constexpr snakehead::Function fn_{"label", "std_abc.py", 49};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "tag";
 }
 
@@ -191,15 +201,22 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_abc.py", 53};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Tag>, snakehead::list<Shape*>, Shape*);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Tag>, Square*, snakehead::list<Shape*>, Shape*,
+              snakehead::str);
     snakehead::stack<Tag> tag_obj;
     snakehead::shadow::root<0>(snk_roots_, tag_obj);
-    snakehead::list<Shape*> shapes{snakehead::init(snakehead::make<Square>(), 2.0),
+    // L54: shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+    Square* square_1 = snakehead::init(snakehead::make<Square>(), 2.0);
+    snakehead::shadow::root<1>(snk_roots_, square_1);
+    SNK_CHECK(54);
+    snakehead::list<Shape*> shapes{square_1,
                                    snakehead::init_rooted(snakehead::make<Circle>(), 1.0)};
-    snakehead::shadow::root<1>(snk_roots_, shapes);
+    snakehead::shadow::root<2>(snk_roots_, shapes);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     for (Shape* s : shapes) {
-        snakehead::shadow::root<2>(snk_roots_, s);
+        snakehead::shadow::root<3>(snk_roots_, s);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(55);
         // L56: print(s.describe())
@@ -207,9 +224,17 @@ void main()
         SNK_CHECK(56);
         snakehead::print(describe_1);
     }
-    snakehead::print(tag_obj.make()->label());
+    // L57: print(Tag().label())
+    snakehead::str label_1 = tag_obj.make()->label();
+    snakehead::shadow::root<4>(snk_roots_, label_1);
+    SNK_CHECK(57);
+    snakehead::shadow::safe_point();
+    snakehead::print(label_1);
+    snakehead::shadow::root<4>(snk_roots_, label_1);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(shapes[0] != nullptr);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

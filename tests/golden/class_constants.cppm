@@ -242,7 +242,8 @@ template <class T> void Stack<T>::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "class_constants.py", 92};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
     snakehead::shadow::safe_point();
@@ -253,6 +254,7 @@ template <class T> bool Stack<T>::push(T x)
 {
     static constexpr snakehead::Function fn_{"push", "class_constants.py", 95};
     SNK_FRAME(bool);
+    SNK_ENTER();
     if (snakehead::len(items) >= snk_h_class_Stack_LIMIT) {
         return false;
     }

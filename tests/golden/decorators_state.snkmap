@@ -9,55 +9,55 @@ file decorators_state.cppm decorators_state.py
 file decorators_state.impl.cpp decorators_state.py
 0 61 main()
 19 12 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-25 13 seen.append("apply " + tag)
-27 14 return f
-f 20 28 12 deco
-36 9 def note(tag: str) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-42 10 seen.append("make " + tag)
-44 12 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
-45 16 return deco
-f 37 46 9 note
-48 22 def wrapper(x: int) -> int:
-53 24 calls += 1
-56 25 return f(x) * 100 + calls
-f 49 61 22 wrapper
-70 19 def counted(f: Callable[[int], int]) -> Callable[[int], int]:
-75 20 calls = 0
-76 22 def wrapper(x: int) -> int:
-77 27 return wrapper
-f 71 78 19 counted
-85 30 @note("a")
-90 33 return x
-f 86 91 30 one
-94 36 @counted
-99 38 return x
-f 95 100 36 two
-106 43 def wrapper(x: int) -> int:
-113 44 return f(x) * k
-f 107 118 43 wrapper
-126 42 def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
-130 43 def wrapper(x: int) -> int:
-131 46 return wrapper
-f 127 132 42 scaled
-139 48 @scaled
-144 51 return x + k
-f 140 145 48 inner
-153 41 def outer(k: int) -> int:
-158 42 def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
-159 48 @scaled
-166 49 @counted
-171 48 @scaled
-182 53 return inner(1) + inner(2)
-f 154 192 41 outer
-195 56 def main() -> None:
-202 57 print(seen, one(3), two(1), two(1), outer(3))
-f 196 219 56 main
-222 6 seen: list[str] = []
-235 30 @note("a")
-241 31 @note("b")
-252 30 @note("a")
-257 36 @counted
-f 223 261 1 <module>
-264 6 seen: list[str] = []
-283 56 def main() -> None:
-288 61 main()
+26 13 seen.append("apply " + tag)
+28 14 return f
+f 20 29 12 deco
+37 9 def note(tag: str) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
+44 10 seen.append("make " + tag)
+46 12 def deco(f: Callable[[int], int]) -> Callable[[int], int]:
+47 16 return deco
+f 38 48 9 note
+50 22 def wrapper(x: int) -> int:
+55 24 calls += 1
+58 25 return f(x) * 100 + calls
+f 51 63 22 wrapper
+72 19 def counted(f: Callable[[int], int]) -> Callable[[int], int]:
+78 20 calls = 0
+79 22 def wrapper(x: int) -> int:
+80 27 return wrapper
+f 73 81 19 counted
+88 30 @note("a")
+93 33 return x
+f 89 94 30 one
+97 36 @counted
+102 38 return x
+f 98 103 36 two
+109 43 def wrapper(x: int) -> int:
+116 44 return f(x) * k
+f 110 121 43 wrapper
+129 42 def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
+134 43 def wrapper(x: int) -> int:
+135 46 return wrapper
+f 130 136 42 scaled
+143 48 @scaled
+148 51 return x + k
+f 144 149 48 inner
+157 41 def outer(k: int) -> int:
+162 42 def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
+163 48 @scaled
+170 49 @counted
+175 48 @scaled
+186 53 return inner(1) + inner(2)
+f 158 196 41 outer
+199 56 def main() -> None:
+206 57 print(seen, one(3), two(1), two(1), outer(3))
+f 200 223 56 main
+226 6 seen: list[str] = []
+239 30 @note("a")
+245 31 @note("b")
+256 30 @note("a")
+261 36 @counted
+f 227 265 1 <module>
+268 6 seen: list[str] = []
+287 56 def main() -> None:
+292 61 main()

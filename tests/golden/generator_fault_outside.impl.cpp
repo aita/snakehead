@@ -436,11 +436,12 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_fault_outside.py", 42};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{10};
     snakehead::Int k = 0;
     snakehead::Int s;
     ::snk::generator_fault_outside::stack* stack_1 = snakehead::make<::snk::generator_fault_outside::stack>();
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
               ::snk::generator_fault_outside::stack*);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, k);

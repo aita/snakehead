@@ -20,7 +20,8 @@ void show(snakehead::Int what)
 {
     static constexpr snakehead::Function fn_{"show", "bigint_ranges_of_values.py", 3};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(what), snakehead::Int, snakehead::bytes,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(what), snakehead::Int, snakehead::bytes,
               snakehead::bytearray, snakehead::bytearray, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
@@ -40,6 +41,7 @@ void show(snakehead::Int what)
                 snakehead::shadow::safe_point();
                 snakehead::print(tmp_1);
                 snakehead::shadow::root<2>(snk_roots_, tmp_1);
+                snakehead::shadow::unroot<2>(snk_roots_);
                 snakehead::shadow::safe_point();
             } else if (what == 1) {
                 // L9: print(bytearray([-big]))
@@ -49,6 +51,7 @@ void show(snakehead::Int what)
                 snakehead::shadow::safe_point();
                 snakehead::print(tmp_2);
                 snakehead::shadow::root<3>(snk_roots_, tmp_2);
+                snakehead::shadow::unroot<3>(snk_roots_);
                 snakehead::shadow::safe_point();
             } else {
                 snakehead::bytearray b;

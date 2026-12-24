@@ -6,33 +6,33 @@ file optional_equals_none.cppm optional_equals_none.py
 59 24 class Value:
 file optional_equals_none.impl.cpp optional_equals_none.py
 21 9 def __init__(self) -> None:
-25 10 self.n = 1
-f 22 26 9 __init__
-g 61
-g 80
-94 28 def classes(d: Data | None, v: Value | None) -> None:
-98 29 print(d == None, None == d, d != None, None != d)
-99 30 print(v == None, None == v, v != None, None != v)
-103 31 if d is not None:
-104 32 print(d.next == None, None != d.next)
-f 95 106 28 classes
-109 35 def side(c: C | None) -> C | None:
-113 36 print("side")
-114 37 return c
-f 110 115 35 side
-118 40 def f(
-125 48 print(c == None, None == c, c != None, None != c)
-126 49 print(i == None, None == i, i != None, None != i, g == None)
-131 50 print(s == None, None == s, s != None, None != s)
-135 51 print(x == None, None == x, x != None, None != x)
-139 52 print(t == None, None == t, t != None, None != t)
-144 53 print(sys.exception() == None, side(c) == None, None != side(c))
-f 122 148 40 f
-151 56 f(None, None, None, None, None, None)
-170 57 f(C(), 0, "", [], (0, None), 0.0)
-182 58 f(Below(), 1, "a", [1], (0, C()), 1.5)
-193 59 classes(None, None)
-195 60 classes(Data(1), Value(0))
-199 61 classes(Data(1, Below()), Value(1))
-f 152 203 1 <module>
-206 56 f(None, None, None, None, None, None)
+26 10 self.n = 1
+f 22 27 9 __init__
+g 62
+g 81
+95 28 def classes(d: Data | None, v: Value | None) -> None:
+100 29 print(d == None, None == d, d != None, None != d)
+101 30 print(v == None, None == v, v != None, None != v)
+105 31 if d is not None:
+106 32 print(d.next == None, None != d.next)
+f 96 108 28 classes
+111 35 def side(c: C | None) -> C | None:
+116 36 print("side")
+117 37 return c
+f 112 118 35 side
+121 40 def f(
+129 48 print(c == None, None == c, c != None, None != c)
+130 49 print(i == None, None == i, i != None, None != i, g == None)
+135 50 print(s == None, None == s, s != None, None != s)
+139 51 print(x == None, None == x, x != None, None != x)
+143 52 print(t == None, None == t, t != None, None != t)
+148 53 print(sys.exception() == None, side(c) == None, None != side(c))
+f 125 156 40 f
+159 56 f(None, None, None, None, None, None)
+180 57 f(C(), 0, "", [], (0, None), 0.0)
+197 58 f(Below(), 1, "a", [1], (0, C()), 1.5)
+212 59 classes(None, None)
+215 60 classes(Data(1), Value(0))
+221 61 classes(Data(1, Below()), Value(1))
+f 160 230 1 <module>
+233 56 f(None, None, None, None, None, None)

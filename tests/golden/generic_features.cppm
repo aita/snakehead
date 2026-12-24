@@ -80,8 +80,9 @@ struct Labeler : snakehead::Object {
     {
         static constexpr snakehead::Function fn_{"tag", "generic_features.py", 100};
         SNK_FRAME(std::pair<snakehead::str, T>);
+        SNK_ENTER();
         count += 1;
-        SNK_ROOTS(snakehead::ctx(), decltype(x));
+        SNK_ROOTS(depth_.context(), decltype(x));
         snakehead::shadow::root<0>(snk_roots_, x);
         return {prefix + snakehead::to_str(count), x};
     }
@@ -91,11 +92,14 @@ struct Labeler : snakehead::Object {
     {
         static constexpr snakehead::Function fn_{"pick", "generic_features.py", 104};
         SNK_FRAME(T);
-        SNK_ROOTS(snakehead::ctx(), decltype(xs), decltype(i), snakehead::shadow::ErasedWide);
+        SNK_ENTER();
+        SNK_ROOTS(depth_.context(), decltype(xs), decltype(i), snakehead::shadow::ErasedWide);
         snakehead::shadow::root<0>(snk_roots_, xs);
         snakehead::shadow::root<1>(snk_roots_, i);
         auto snk_held_1 = tag<T>(xs[i]);
         snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        snakehead::shadow::unroot<1>(snk_roots_);
+        snakehead::shadow::unroot<0>(snk_roots_);
         snakehead::shadow::safe_point();
         auto& [label, v] = snk_held_1;
         SNK_CHECK(105);
@@ -110,13 +114,16 @@ template <class S> S largest(snakehead::list<S> shapes)
 {
     static constexpr snakehead::Function fn_{"largest", "generic_features.py", 34};
     SNK_FRAME(S);
+    SNK_ENTER();
     S best = shapes[0];
     for (S s : shapes) {
         SNK_SAFEPOINT(36);
         // L37: if s.area() > best.area():
         //          best = s
         double area_1 = s->area();
+        SNK_CHECK(37);
         double area_2 = best->area();
+        SNK_CHECK(37);
         if (area_1 > area_2) {
             best = s;
         }
@@ -129,13 +136,17 @@ template <class S> snakehead::str describe(S s)
 {
     static constexpr snakehead::Function fn_{"describe", "generic_features.py", 42};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L43: return s.name + " " + str(s.area())
-    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::str tmp_1 = s->name + " ";
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_2 = snakehead::to_str(s->area());
+    double area_1 = s->area();
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(43);
+    snakehead::str tmp_2 = snakehead::to_str(area_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
     return tmp_1 + tmp_2;
@@ -146,8 +157,9 @@ template <class N> snakehead::Int total(snakehead::list<N> xs)
 {
     static constexpr snakehead::Function fn_{"total", "generic_features.py", 46};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int t = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int, N);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, N);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, t);
     for (N x : xs) {
@@ -164,7 +176,8 @@ template <class T> T twice(T x)
 {
     static constexpr snakehead::Function fn_{"twice", "generic_features.py", 53};
     SNK_FRAME(T);
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
     return x + x;
 }
@@ -174,6 +187,7 @@ template <class T> T biggest(T a, T b)
 {
     static constexpr snakehead::Function fn_{"biggest", "generic_features.py", 57};
     SNK_FRAME(T);
+    SNK_ENTER();
     return a > b ? a : b;
 }
 
@@ -266,6 +280,7 @@ template <class T> snakehead::fn<snakehead::Int(T)> counter_of(snakehead::list<T
 {
     static constexpr snakehead::Function fn_{"counter_of", "generic_features.py", 78};
     SNK_FRAME(snakehead::fn<snakehead::Int(T)>);
+    SNK_ENTER();
     snakehead::fn<snakehead::Int(T)> count = count_closure_0<T>{xs};
     return count;
 }

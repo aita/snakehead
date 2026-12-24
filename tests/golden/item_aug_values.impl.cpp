@@ -25,6 +25,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "item_aug_values.py", 7};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     xs.set(0, 10);
     xs.set(-1, xs[-1] + 5);
@@ -36,7 +37,7 @@ void main()
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::list<snakehead::Int>>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<double>,
@@ -85,6 +86,7 @@ void main()
     snakehead::shadow::root<7>(snk_roots_, old_1 += snakehead::list<snakehead::Int>{9});
     snakehead::shadow::safe_point();
     ll.set(0, old_1);
+    snakehead::shadow::unroot<7>(snk_roots_);
     ll.set(1, snakehead::list<snakehead::Int>{7, 8});
     // L17: ll[0] *= 2
     snakehead::list<snakehead::Int> old_2 = ll[0];
@@ -92,10 +94,12 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, old_2 *= 2);
     snakehead::shadow::safe_point();
     ll.set(0, old_2);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::print(xs, ll, inner);
     snakehead::shadow::root<5>(snk_roots_, inner);
     snakehead::shadow::root<6>(snk_roots_, ll);
     snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<double> fs{1.0, 2.0};
     snakehead::shadow::root<9>(snk_roots_, fs);
@@ -115,6 +119,8 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, old_3 += snakehead::list<snakehead::Int>{0});
     snakehead::shadow::safe_point();
     runs.set("r", old_3);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::dict<snakehead::str, snakehead::set<snakehead::str>> tags = snakehead::dict<snakehead::str, snakehead::set<snakehead::str>>{{"t",
                                                                                                                                             snakehead::set<snakehead::str>{"x"}}};
     snakehead::shadow::root<13>(snk_roots_, tags);
@@ -126,6 +132,8 @@ void main()
     snakehead::shadow::root<15>(snk_roots_, old_4 |= snakehead::set<snakehead::str>{"y"});
     snakehead::shadow::safe_point();
     tags.set("t", old_4);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc",
                                                                                              3)));
     snakehead::shadow::root<16>(snk_roots_, b);
@@ -142,6 +150,9 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, fs);
     snakehead::shadow::root<5>(snk_roots_, inner);
     snakehead::shadow::root<17>(snk_roots_, ss);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -154,6 +165,7 @@ void main()
             snakehead::print("ZeroDivisionError", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -199,6 +211,9 @@ void main()
     snakehead::shadow::root<16>(snk_roots_, b);
     snakehead::shadow::root<10>(snk_roots_, d);
     snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

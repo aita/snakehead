@@ -4,131 +4,131 @@ file global_narrowed_loops.cppm global_narrowed_loops.py
 37 99 class Loud:
 file global_narrowed_loops.impl.cpp global_narrowed_loops.py
 21 6 def __init__(self, n: int) -> None:
-25 7 self.n = n
-f 22 26 6 __init__
-29 10 def p(self) -> int:
-33 11 clear()
-35 12 return 1
-f 30 36 10 p
-g 51
-57 100 def __init__(self) -> None:
-61 101 self.items = [1, 2]
-f 58 63 100 __init__
-66 103 def __iadd__(self, o: int) -> "Loud":
-71 104 clear()
-73 105 return self
-f 67 74 103 __iadd__
-77 107 def __str__(self) -> str:
-83 108 clear()
-85 109 return "x"
-f 78 86 107 __str__
-101 18 def clear() -> None:
-106 20 cur = None
-f 102 107 18 clear
-110 23 def b(w: int) -> int:
-114 25 cur = N(1)
-116 26 t = 0
-119 27 if cur is not None:
-120 28 for i in range(3):
-126 29 for j in range(2):
-129 30 t += cur.n
-134 31 if i == 1:
-135 32 clear()
-141 33 return t
-f 111 142 23 b
-145 36 def c(w: int) -> int:
-152 38 cur = N(1)
-154 39 o = N(2)
-157 40 t = 0
-159 41 if cur is not None:
-160 42 for i in range(3):
-167 43 t += cur.n
-172 44 t += o.p
-178 45 return t
-f 146 179 36 c
-182 48 def d(w: int) -> int:
-186 50 cur = N(1)
-188 51 t = 0
-191 52 if cur is not None:
-192 53 while t < 5:
-196 54 t += cur.n
-199 55 for i in range(2):
-201 56 t += 1
-204 57 clear()
-208 58 return t
-f 183 209 48 d
-212 61 def e(w: int) -> int:
-216 63 if cur is None:
-217 64 cur = N(5)
-220 65 clear()
-222 66 if cur is None:
-223 67 cur = N(6)
-227 68 t = cur.n
-229 69 if cur is None:
-230 70 return -1
-232 71 clear()
-235 72 return t + cur.n
-f 213 237 61 e
-240 75 def f(w: int) -> int:
-248 76 x: N | None = None if w > 0 else N(1)
-249 77 if x is None:
-250 78 if w > 1:
-251 79 x = N(3)
-253 81 x = N(4)
-256 82 t = x.n
-257 83 x = None
-258 84 if x is None:
-259 85 x = N(9)
-261 86 for i in range(2):
-262 87 if i == 0:
-263 88 x = None
-266 89 return t
-f 241 267 75 f
-270 112 def g(w: int) -> int:
-274 114 cur = N(1)
-278 115 louds = [Loud(), Loud()]
-288 116 t = 0
-290 117 if cur is not None:
-291 118 for i in louds:
-296 119 t += cur.n
-300 120 print(i)
-305 121 return t
-f 271 306 112 g
-309 124 def h(w: int) -> int:
-313 126 cur = N(1)
-316 127 x = Loud()
-320 128 t = 0
-322 129 if cur is not None:
-323 130 for i in range(2):
-330 131 t += cur.n
-334 132 x += i
-340 133 return t
-f 310 341 124 h
-344 136 def k(w: int) -> int:
-348 138 cur = N(1)
-352 139 xs = [Loud()]
-358 140 t = 0
-360 141 if cur is not None:
-361 142 while t < 3:
-365 143 t += cur.n
-369 144 s = f"{xs[0]}"
-372 145 t += len(s)
-376 146 return t
-f 345 377 136 k
-380 15 cur: N | None = None
-389 92 for fn in [b, c, d, e, f]:
-402 93 try:
-406 94 print(fn(1), fn(2))
-l 403 413
-415 96 print(er)
-l 414 416
-417 93 try:
-420 149 for fn in [g, h, k]:
-431 150 try:
-435 151 print(fn(1))
-l 432 438
-440 153 print(er)
-l 439 441
-442 150 try:
-f 381 445 1 <module>
-448 15 cur: N | None = None
+26 7 self.n = n
+f 22 27 6 __init__
+30 10 def p(self) -> int:
+35 11 clear()
+37 12 return 1
+f 31 38 10 p
+g 53
+59 100 def __init__(self) -> None:
+64 101 self.items = [1, 2]
+f 60 66 100 __init__
+69 103 def __iadd__(self, o: int) -> "Loud":
+74 104 clear()
+76 105 return self
+f 70 77 103 __iadd__
+80 107 def __str__(self) -> str:
+86 108 clear()
+88 109 return "x"
+f 81 89 107 __str__
+104 18 def clear() -> None:
+109 20 cur = None
+f 105 110 18 clear
+113 23 def b(w: int) -> int:
+119 25 cur = N(1)
+123 26 t = 0
+126 27 if cur is not None:
+127 28 for i in range(3):
+133 29 for j in range(2):
+136 30 t += cur.n
+141 31 if i == 1:
+142 32 clear()
+148 33 return t
+f 114 149 23 b
+152 36 def c(w: int) -> int:
+161 38 cur = N(1)
+165 39 o = N(2)
+169 40 t = 0
+171 41 if cur is not None:
+172 42 for i in range(3):
+179 43 t += cur.n
+184 44 t += o.p
+190 45 return t
+f 153 191 36 c
+194 48 def d(w: int) -> int:
+200 50 cur = N(1)
+204 51 t = 0
+207 52 if cur is not None:
+208 53 while t < 5:
+212 54 t += cur.n
+215 55 for i in range(2):
+217 56 t += 1
+220 57 clear()
+224 58 return t
+f 195 225 48 d
+228 61 def e(w: int) -> int:
+233 63 if cur is None:
+235 64 cur = N(5)
+240 65 clear()
+242 66 if cur is None:
+244 67 cur = N(6)
+250 68 t = cur.n
+252 69 if cur is None:
+253 70 return -1
+255 71 clear()
+258 72 return t + cur.n
+f 229 260 61 e
+263 75 def f(w: int) -> int:
+273 76 x: N | None = None if w > 0 else N(1)
+282 77 if x is None:
+283 78 if w > 1:
+284 79 x = N(3)
+287 81 x = N(4)
+291 82 t = x.n
+292 83 x = None
+293 84 if x is None:
+294 85 x = N(9)
+297 86 for i in range(2):
+298 87 if i == 0:
+299 88 x = None
+302 89 return t
+f 264 303 75 f
+306 112 def g(w: int) -> int:
+312 114 cur = N(1)
+318 115 louds = [Loud(), Loud()]
+330 116 t = 0
+332 117 if cur is not None:
+333 118 for i in louds:
+338 119 t += cur.n
+342 120 print(i)
+347 121 return t
+f 307 348 112 g
+351 124 def h(w: int) -> int:
+357 126 cur = N(1)
+362 127 x = Loud()
+366 128 t = 0
+368 129 if cur is not None:
+369 130 for i in range(2):
+376 131 t += cur.n
+380 132 x += i
+386 133 return t
+f 352 387 124 h
+390 136 def k(w: int) -> int:
+396 138 cur = N(1)
+402 139 xs = [Loud()]
+409 140 t = 0
+411 141 if cur is not None:
+412 142 while t < 3:
+416 143 t += cur.n
+420 144 s = f"{xs[0]}"
+423 145 t += len(s)
+427 146 return t
+f 391 428 136 k
+431 15 cur: N | None = None
+440 92 for fn in [b, c, d, e, f]:
+453 93 try:
+457 94 print(fn(1), fn(2))
+l 454 464
+466 96 print(er)
+l 465 467
+468 93 try:
+471 149 for fn in [g, h, k]:
+482 150 try:
+486 151 print(fn(1))
+l 483 489
+491 153 print(er)
+l 490 492
+493 150 try:
+f 432 496 1 <module>
+499 15 cur: N | None = None

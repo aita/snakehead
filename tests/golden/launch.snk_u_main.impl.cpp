@@ -23,6 +23,7 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "launch/__main__.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::snk::launch::snk_h_init();
     SNK_CHECK(7);
     snakehead::shadow::safe_point();

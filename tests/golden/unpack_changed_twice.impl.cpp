@@ -23,10 +23,11 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "unpack_changed_twice.py", 5};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::set<snakehead::Int>> sets{snakehead::set<snakehead::Int>{1, 2},
                                                          snakehead::set<snakehead::Int>{3}};
     std::int64_t n = snakehead::len(sets).value();
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::set<snakehead::Int>>,
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::set<snakehead::Int>>,
               snakehead::shadow::ErasedWide, snakehead::list<snakehead::list<snakehead::Int>>,
               snakehead::set<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, sets);
@@ -61,8 +62,10 @@ void main()
         SNK_SAFEPOINT(12);
         snk_h_comp_12_10.append(snk_h_v_s_12_10.sorted());
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(snk_h_comp_12_10);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_12_10);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

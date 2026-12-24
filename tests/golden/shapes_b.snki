@@ -3,8 +3,8 @@ module shapes_b (shapes_b.py)
 imports shapes_a
 class Square(shapes_a.Shape): heap
   field side: int
-  def __init__(side: int) -> None: noalloc; escapes side
-  def area() -> int: may allocate
+  def __init__(side: int) -> None: may raise RecursionError; noalloc; escapes side
+  def area() -> int: may raise RecursionError; may allocate
 def label(s: Shape) -> str: may raise RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 cpp-interface f2ecad1aba7f8721630a4b79cc8a04ec

@@ -27,7 +27,8 @@ SNK_SMALL snakehead::Int small_repeats()
 {
     static constexpr snakehead::Function fn_{"small_repeats", "memory_sizes.py", 10};
     SNK_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<double>);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::list<double>);
     snakehead::list<double> row = snakehead::list<double>{0.5} * 4;
     snakehead::shadow::root<0>(snk_roots_, row);
     snakehead::shadow::safe_point();
@@ -40,13 +41,16 @@ SNK_SMALL void show(snakehead::str what, snakehead::Exception* e)
 {
     static constexpr snakehead::Function fn_{"show", "memory_sizes.py", 16};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(what), decltype(e));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(what), decltype(e));
     snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::root<1>(snk_roots_, e);
     snakehead::print(what, snakehead::type_attr_name(snakehead::type_of(e)),
                      snakehead::repr(snakehead::exception_str(e)));
     snakehead::shadow::root<1>(snk_roots_, e);
     snakehead::shadow::root<0>(snk_roots_, what);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -55,7 +59,8 @@ void lists(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"lists", "memory_sizes.py", 20};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::list<snakehead::Int>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::try_(
@@ -110,6 +115,7 @@ void lists(snakehead::Int n)
     SNK_PASS
     snakehead::print(xs);
     snakehead::shadow::root<1>(snk_roots_, xs);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> words{"a", "b"};
     snakehead::shadow::root<2>(snk_roots_, words);
@@ -123,12 +129,15 @@ void lists(snakehead::Int n)
             ::snk::memory_sizes::show("words * 2**61", e);
             SNK_CHECK(43);
         }));
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_PASS
     snakehead::list<snakehead::Int> empty = snakehead::list<snakehead::Int>{5} * 0;
     snakehead::shadow::root<3>(snk_roots_, empty);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::len(empty * n),
                      snakehead::len(snakehead::list<snakehead::Int>{7} * -n));
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -137,7 +146,8 @@ void strs(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"strs", "memory_sizes.py", 48};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::try_(
         [&] {
@@ -226,6 +236,8 @@ void strs(snakehead::Int n)
     SNK_PASS
     snakehead::print(s, snakehead::str("") * n == "");
     snakehead::shadow::root<1>(snk_roots_, s);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -234,7 +246,8 @@ void byte_seqs(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"byte_seqs", "memory_sizes.py", 81};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::bytearray, snakehead::bytes,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::bytearray, snakehead::bytes,
               snakehead::bytes, snakehead::bytearray);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::try_(
@@ -304,6 +317,7 @@ void byte_seqs(snakehead::Int n)
             SNK_CHECK(101);
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::len(tmp_1));
+            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
@@ -322,6 +336,7 @@ void byte_seqs(snakehead::Int n)
             SNK_CHECK(105);
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::len(tmp_2));
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError* e) {
@@ -340,6 +355,7 @@ void byte_seqs(snakehead::Int n)
             SNK_CHECK(109);
             snakehead::shadow::safe_point();
             snakehead::print(snakehead::len(tmp_3));
+            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::MemoryError>([&](snakehead::MemoryError* e) {
@@ -356,8 +372,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "memory_sizes.py", 114};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L115: print(small_repeats())
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int small_repeats_1 = ::snk::memory_sizes::small_repeats();
     snakehead::shadow::root<0>(snk_roots_, small_repeats_1);
     SNK_CHECK(115);

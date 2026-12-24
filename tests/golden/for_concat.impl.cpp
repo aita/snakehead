@@ -18,6 +18,7 @@ SNK_SMALL void Box::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "for_concat.py", 2};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -26,7 +27,11 @@ SNK_SMALL Box* Box::next()
 {
     static constexpr snakehead::Function fn_{"next", "for_concat.py", 5};
     SNK_FRAME(Box*);
-    return snakehead::init(snakehead::make<Box>(), n + 1);
+    SNK_ENTER();
+    // L6: return Box(self.n + 1)
+    Box* box_1 = snakehead::init(snakehead::make<Box>(), n + 1);
+    SNK_CHECK(6);
+    return box_1;
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -46,11 +51,19 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "for_concat.py", 9};
     SNK_FRAME(void);
-    snakehead::list<Box*> a{snakehead::init(snakehead::make<Box>(), 1),
-                            snakehead::init(snakehead::make<Box>(), 2)};
-    snakehead::list<Box*> b{snakehead::init(snakehead::make<Box>(), 3)};
+    SNK_ENTER();
+    // L10: a = [Box(1), Box(2)]
+    Box* box_1 = snakehead::init(snakehead::make<Box>(), 1);
+    SNK_CHECK(10);
+    Box* box_2 = snakehead::init(snakehead::make<Box>(), 2);
+    SNK_CHECK(10);
+    snakehead::list<Box*> a{box_1, box_2};
+    // L11: b = [Box(3)]
+    Box* box_3 = snakehead::init(snakehead::make<Box>(), 3);
+    SNK_CHECK(11);
+    snakehead::list<Box*> b{box_3};
     snakehead::Int total = 0;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<Box*>, snakehead::list<Box*>, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::list<Box*>, snakehead::list<Box*>, snakehead::Int,
               snakehead::shadow::ErasedWide, Box*);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);

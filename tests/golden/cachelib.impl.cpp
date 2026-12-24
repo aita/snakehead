@@ -37,6 +37,7 @@ SNK_SMALL snakehead::Int Shape::_cached_cachelib_5_Shape_area(snakehead::Int k) 
 {
     static constexpr snakehead::Function fn_{"area", "cachelib.py", 27};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("area", n, k);
     return n * k;
 }
@@ -46,8 +47,9 @@ SNK_SMALL snakehead::Int Shape::area(snakehead::Int k) const
 {
     static constexpr snakehead::Function fn_{"area", "cachelib.py", 27};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L27: cache
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int snk_h_cached_method_5_Shape_area_1 = ::snk::cachelib::snk_h_cached_method_5_Shape_area(3,
                                                                                                           *this,
                                                                                                           k);
@@ -74,6 +76,7 @@ SNK_SMALL snakehead::Int _decorated_square(snakehead::Int x, snakehead::str name
 {
     static constexpr snakehead::Function fn_{"square", "cachelib.py", 7};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("square", x, name);
     return x * x;
 }
@@ -85,6 +88,7 @@ namespace snk::cachelib {
 // L7: e def square(x: int, name: str = "n") -> int:
 snakehead::Int snk_h_cached_square(snakehead::Int snk_h_how, snakehead::Int x, snakehead::str name)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     std::tuple<snakehead::Int, snakehead::Int, snakehead::str> snk_h_key = std::tuple<snakehead::Int, snakehead::Int, snakehead::str>{snk_h_how,
                                                                                                                                       x,
                                                                                                                                       name};
@@ -104,6 +108,7 @@ snakehead::Int snk_h_cached_square(snakehead::Int snk_h_how, snakehead::Int x, s
     ::snk::cachelib::snk_h_misses_square += 1;
     ::snk::cachelib::snk_h_misses_square = snakehead::stored_global<snakehead::Int>(::snk::cachelib::snk_h_misses_square);
     snakehead::Int snk_h_result = ::snk::cachelib::_decorated_square(x, name);
+    SNK_CHECK(7);
     ::snk::cachelib::snk_h_cache_square.set(snk_h_key, snk_h_result);
     return snk_h_result;
 }
@@ -123,8 +128,9 @@ SNK_SMALL snakehead::Int square(snakehead::Int x, snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"square", "cachelib.py", 7};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L7: cache
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int snk_h_cached_square_1 = ::snk::cachelib::snk_h_cached_square(3, x, name);
     snakehead::shadow::root<0>(snk_roots_, snk_h_cached_square_1);
     SNK_CHECK(7);
@@ -159,6 +165,7 @@ SNK_SMALL snakehead::Int snk_u_Zudecorated_Zuprivate(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"_private", "cachelib.py", 13};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("private", x);
     return x;
 }
@@ -197,6 +204,7 @@ snakehead::Int snk_h_cached_Zuprivate(snakehead::Int snk_h_how, snakehead::Int x
     snakehead::shadow::root<2>(snk_roots_,
                                snk_h_result = ::snk::cachelib::snk_u_Zudecorated_Zuprivate(x));
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(13);
     if (!::snk::cachelib::snk_h_cache_Zuprivate.contains(snk_h_key)) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_key);
         if (snakehead::len(::snk::cachelib::snk_h_cache_Zuprivate) >= 1) {
@@ -228,8 +236,9 @@ SNK_SMALL snakehead::Int _private(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"_private", "cachelib.py", 13};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L13: lru_cache(maxsize=1)
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int snk_h_cached_Zuprivate_1 = ::snk::cachelib::snk_h_cached_Zuprivate(2, x);
     snakehead::shadow::root<0>(snk_roots_, snk_h_cached_Zuprivate_1);
     SNK_CHECK(13);
@@ -265,8 +274,9 @@ SNK_SMALL snakehead::Int through(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"through", "cachelib.py", 19};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L20: return _private(x) + square(x)
-    SNK_ROOTS(snakehead::ctx(), decltype(x), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::Int snk_h_cached_Zuprivate_1 = ::snk::cachelib::snk_h_cached_Zuprivate(2, x);
     snakehead::shadow::root<1>(snk_roots_, snk_h_cached_Zuprivate_1);
@@ -281,6 +291,7 @@ SNK_SMALL snakehead::Int through(snakehead::Int x)
 snakehead::Int snk_h_cached_method_5_Shape_area(snakehead::Int snk_h_how, const Shape& snk_h_self,
                                                 snakehead::Int k)
 {
+    SNK_LIB_FRAME(snakehead::Int);
     std::tuple<snakehead::Int, Shape, snakehead::Int> snk_h_key = std::tuple<snakehead::Int, Shape, snakehead::Int>{snk_h_how,
                                                                                                                     snk_h_self,
                                                                                                                     k};
@@ -300,6 +311,7 @@ snakehead::Int snk_h_cached_method_5_Shape_area(snakehead::Int snk_h_how, const 
     ::snk::cachelib::snk_h_misses_method_5_Shape_area += 1;
     ::snk::cachelib::snk_h_misses_method_5_Shape_area = snakehead::stored_global<snakehead::Int>(::snk::cachelib::snk_h_misses_method_5_Shape_area);
     snakehead::Int snk_h_result = snk_h_self._cached_cachelib_5_Shape_area(k);
+    SNK_CHECK(27);
     ::snk::cachelib::snk_h_cache_method_5_Shape_area.set(snk_h_key, snk_h_result);
     return snk_h_result;
 }

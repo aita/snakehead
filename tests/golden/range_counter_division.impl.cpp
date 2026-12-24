@@ -20,6 +20,7 @@ snakehead::list<double> halves(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"halves", "range_counter_division.py", 7};
     SNK_FRAME(snakehead::list<double>);
+    SNK_ENTER();
     snakehead::list<double> snk_h_comp_8_11;
     // L8: [i / 2 for i in range(n)]
     snakehead::Int snk_h_v_i_8_11_from_1 = snakehead::Int(0);
@@ -29,7 +30,7 @@ snakehead::list<double> halves(snakehead::Int n)
     bool snk_h_v_i_8_11_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_8_11_from_1, snk_h_v_i_8_11_to_1, 1, snk_h_v_i_8_11_a_1,
                             snk_h_v_i_8_11_b_1, nullptr, &snk_h_v_i_8_11_cut_1);
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<double>, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_8_11);
     snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_8_11_from_1);
@@ -76,6 +77,7 @@ snakehead::list<std::pair<double, bool>> pairs(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"pairs", "range_counter_division.py", 11};
     SNK_FRAME(snakehead::list<std::pair<double, bool>>);
+    SNK_ENTER();
     snakehead::list<std::pair<double, bool>> snk_h_comp_12_11;
     // L12: [((i + 1) / 2, i == 1) for i in range(n)]
     snakehead::Int snk_h_v_i_12_11_from_1 = snakehead::Int(0);
@@ -85,7 +87,7 @@ snakehead::list<std::pair<double, bool>> pairs(snakehead::Int n)
     bool snk_h_v_i_12_11_cut_1 = false;
     snakehead::range_bounds(snk_h_v_i_12_11_from_1, snk_h_v_i_12_11_to_1, 1, snk_h_v_i_12_11_a_1,
                             snk_h_v_i_12_11_b_1, nullptr, &snk_h_v_i_12_11_cut_1);
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<std::pair<double, bool>>, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::list<std::pair<double, bool>>, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_12_11);
     snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_12_11_from_1);
@@ -133,6 +135,7 @@ double loop(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"loop", "range_counter_division.py", 15};
     SNK_FRAME(double);
+    SNK_ENTER();
     double total = 0.0;
     // L17: for i in range(n):
     //          total += i / 4
@@ -144,7 +147,7 @@ double loop(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, i_from_1);
@@ -230,10 +233,11 @@ snakehead::list<double> past(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"past", "range_counter_division.py", 24};
     SNK_FRAME(snakehead::list<double>);
+    SNK_ENTER();
     snakehead::list<double> snk_h_comp_25_11;
     snakehead::Int snk_h_v_i_25_11_from_1 = a;
     snakehead::Int snk_h_v_i_25_11_to_1 = b;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<double>, snakehead::RangeLoop<true>,
+    SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::RangeLoop<true>,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_25_11);
     snakehead::RangeLoop<true> snk_h_v_i_25_11_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_25_11_from_1,

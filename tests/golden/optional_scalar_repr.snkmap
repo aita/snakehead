@@ -10,21 +10,21 @@ g 46
 g 74
 g 80
 99 22 def pair(t: tuple[int, int] = (1, 2)) -> int:
-103 23 return t[0] * 10 + t[1]
-f 100 104 22 pair
-107 26 def label(t: tuple[str, int, float] = ("x", -3, 0.5), sep: str = ":") -> str:
-115 27 return t[0] + sep + str(t[1]) + sep + str(t[2])
-f 109 117 26 label
-120 30 def nested(t: tuple[tuple[int, int], bool] = ((1, 2), True)) -> str:
-126 31 return str(t)
-f 121 127 30 nested
-130 34 def run() -> None:
-135 35 print(A())
-144 36 print(A(2.5, 3, "it's", True))
-153 37 print(A(n=-7, s="a\nb"))
-162 38 print(repr(A(b=False)), str(A(score=1e20)))
-166 39 print(Span(), Span((2, 3)), Span(name="x"))
-186 40 print(pair(), pair((3, 4)))
-190 41 print(label(), label(("y", 1, 2.0), "-"))
-203 42 print(nested(), nested(((0, 0), False)))
-f 131 215 34 run
+104 23 return t[0] * 10 + t[1]
+f 100 105 22 pair
+108 26 def label(t: tuple[str, int, float] = ("x", -3, 0.5), sep: str = ":") -> str:
+117 27 return t[0] + sep + str(t[1]) + sep + str(t[2])
+f 110 119 26 label
+122 30 def nested(t: tuple[tuple[int, int], bool] = ((1, 2), True)) -> str:
+129 31 return str(t)
+f 123 130 30 nested
+133 34 def run() -> None:
+139 35 print(A())
+148 36 print(A(2.5, 3, "it's", True))
+157 37 print(A(n=-7, s="a\nb"))
+166 38 print(repr(A(b=False)), str(A(score=1e20)))
+170 39 print(Span(), Span((2, 3)), Span(name="x"))
+194 40 print(pair(), pair((3, 4)))
+203 41 print(label(), label(("y", 1, 2.0), "-"))
+217 42 print(nested(), nested(((0, 0), False)))
+f 134 230 34 run

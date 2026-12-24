@@ -1095,9 +1095,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generic_constrained_generator.py", 37};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int a;
     ::snk::generic_constrained_generator::doubles<snakehead::Int>* doubles_1 = snakehead::make<::snk::generic_constrained_generator::doubles<snakehead::Int>>(2);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::Int,
               ::snk::generic_constrained_generator::doubles<snakehead::Int>*,
               ::snk::generic_constrained_generator::doubles<double>*, snakehead::Int,
               ::snk::generic_constrained_generator::labelled<snakehead::Int>*,
@@ -1119,6 +1120,7 @@ void main()
         snakehead::shadow::root<0>(snk_roots_, a);
     }
     snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(38);
     snakehead::shadow::safe_point();
     double b;
@@ -1129,6 +1131,7 @@ void main()
         SNK_SAFEPOINT(40);
         snakehead::print(b);
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(40);
     snakehead::Int c;
     snakehead::shadow::root<3>(snk_roots_, c);
@@ -1143,6 +1146,7 @@ void main()
         snakehead::shadow::root<3>(snk_roots_, c);
     }
     snakehead::shadow::root<3>(snk_roots_, c);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(42);
     double d;
     ::snk::generic_constrained_generator::labelled<double>* labelled_2 = snakehead::make<::snk::generic_constrained_generator::labelled<double>>(snakehead::list<double>{0.5,
@@ -1153,6 +1157,7 @@ void main()
         SNK_SAFEPOINT(44);
         snakehead::print(d);
     }
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(44);
     snakehead::Int e;
     snakehead::shadow::root<6>(snk_roots_, e);
@@ -1166,6 +1171,7 @@ void main()
         snakehead::shadow::root<6>(snk_roots_, e);
     }
     snakehead::shadow::root<6>(snk_roots_, e);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(46);
     double f;
     ::snk::generic_constrained_generator::chained<double>* chained_2 = snakehead::make<::snk::generic_constrained_generator::chained<double>>(2.5);
@@ -1175,6 +1181,7 @@ void main()
         SNK_SAFEPOINT(48);
         snakehead::print(f);
     }
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(48);
     Seq* s = snakehead::make<Seq>();
     snakehead::shadow::root<9>(snk_roots_, s);
@@ -1203,11 +1210,13 @@ void main()
             snakehead::shadow::root<11>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(51);
     double h;
     // L53: for h in s.items(1.5):
     //          print(h)
     snakehead::Iterator<double>* items_2 = s->items<double>(1.5);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(53);
     snakehead::Iterator<double>* generator_2 = items_2;
     snakehead::shadow::root<12>(snk_roots_, generator_2);
@@ -1225,6 +1234,7 @@ void main()
             snakehead::shadow::root<12>(snk_roots_, generator_2);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(53);
     std::pair<snakehead::Int, snakehead::Int> i;
     snakehead::shadow::root<13>(snk_roots_, i);
@@ -1239,6 +1249,8 @@ void main()
         snakehead::shadow::root<13>(snk_roots_, i);
     }
     snakehead::shadow::root<13>(snk_roots_, i);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(55);
     std::pair<double, double> j;
     snakehead::shadow::root<15>(snk_roots_, j);

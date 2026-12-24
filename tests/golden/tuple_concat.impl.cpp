@@ -26,6 +26,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "tuple_concat.py", 8};
     SNK_FRAME(void);
+    SNK_ENTER();
     std::pair<snakehead::Int, snakehead::Int> p = std::pair<snakehead::Int, snakehead::Int>{1, 2};
     std::pair<snakehead::Int, snakehead::Int> q = std::pair<snakehead::Int, snakehead::Int>{3, 4};
     std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int> r = snakehead::tuple_concat(p,

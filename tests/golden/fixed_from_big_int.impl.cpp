@@ -19,9 +19,10 @@ snakehead::str f(snakehead::Int k, snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"f", "fixed_from_big_int.py", 6};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     std::uint64_t c = static_cast<std::uint64_t>(static_cast<std::int64_t>(v.low_bits() & 18446744073709551615ULL));
     std::uint64_t d = static_cast<std::uint64_t>(7);
-    SNK_ROOTS(snakehead::ctx(), decltype(k), decltype(v));
+    SNK_ROOTS(depth_.context(), decltype(k), decltype(v));
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, v);
     if (k == 0) {
@@ -89,6 +90,8 @@ snakehead::str f(snakehead::Int k, snakehead::Int v)
         return snakehead::to_str(snakehead::cmp_lt(c,
                                                    ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()))) + snakehead::to_str(snakehead::cmp_eq(v, c));
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     return snakehead::to_str(snakehead::max_of<snakehead::Int>(snakehead::Int::from_u64(c), 3));
 }
 
@@ -97,7 +100,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "fixed_from_big_int.py", 33};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
     for (std::int64_t k = 0; k < 20; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(34);
@@ -140,7 +144,8 @@ void widths()
 {
     static constexpr snakehead::Function fn_{"widths", "fixed_from_big_int.py", 45};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int);
     {
         auto&& snk_held_2 = snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {200u, 2u, 16u}}; return snakehead::bigint::constant_int(k); }()),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {5u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
@@ -172,7 +177,8 @@ void shifts(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"shifts", "fixed_from_big_int.py", 51};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::list<std::uint8_t>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<std::uint8_t>,
               snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     for (std::int64_t k = 0; k < 6; ) {
@@ -235,6 +241,7 @@ void shifts(snakehead::Int n)
                                          static_cast<std::int64_t>(n.low_bits()) < 5);
                         snakehead::shadow::root<0>(snk_roots_, n);
                         snakehead::shadow::root<1>(snk_roots_, snk_h_comp_59_29);
+                        snakehead::shadow::unroot<1>(snk_roots_);
                     }
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {

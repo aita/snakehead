@@ -2,8 +2,8 @@ snakehead-interface 1
 module decorplaces (decorplaces.py)
 imports placelib
 def d(f: Callable[[int], int]) -> Callable[[int], int]: may raise RecursionError; may allocate; escapes f
-def _decorated_f(x: int) -> int: may raise ValueError; noalloc; escapes x
-def f(x: int) -> int: may raise ValueError; noalloc; escapes x
+def _decorated_f(x: int) -> int: may raise ValueError, RecursionError; noalloc; escapes x
+def f(x: int) -> int: may raise ValueError, RecursionError; noalloc; escapes x
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError; noalloc
 cpp-interface 636f63812875795c44ffcd8dacd02290

@@ -21,6 +21,7 @@ SNK_SMALL snakehead::Int f(snakehead::str s, snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"f", "dict_comp_order.py", 5};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print(s, x);
     return x;
 }
@@ -30,9 +31,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "dict_comp_order.py", 10};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L11: print({f("k", i): f("v", i) for i in range(2)})
     snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_11_10;
-    SNK_ROOTS(snakehead::ctx(), snakehead::dict<snakehead::Int, snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_11_10);
     for (std::int64_t snk_h_v_i_11_10 = 0; snk_h_v_i_11_10 < 2; ) {
         snakehead::shadow::safe_point();
@@ -42,21 +44,24 @@ void main()
         for (; snk_h_v_i_11_10 < snk_h_v_i_11_10_end_1; snk_h_v_i_11_10++) {
             snakehead::shadow::safe_point();
             // L11: {f("k", i): f("v", i) for i in range(2)})
-            snakehead::Int snk_u = ::snk::dict_comp_order::f("k",
-                                                             snakehead::small(snk_h_v_i_11_10));
-            snakehead::Int snk_u_1 = ::snk::dict_comp_order::f("v",
-                                                               snakehead::small(snk_h_v_i_11_10));
-            snk_h_comp_11_10.set(snk_u, snk_u_1);
+            snakehead::Int f_1 = ::snk::dict_comp_order::f("k", snakehead::small(snk_h_v_i_11_10));
+            SNK_CHECK(11);
+            snakehead::Int f_2 = ::snk::dict_comp_order::f("v", snakehead::small(snk_h_v_i_11_10));
+            SNK_CHECK(11);
+            snk_h_comp_11_10.set(f_1, f_2);
         }
     }
     snakehead::print(snk_h_comp_11_10);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_11_10);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::Int> d;
     // L13: d[f("key", 1)] = f("value", 2)
-    snakehead::Int snk_u_2 = ::snk::dict_comp_order::f("value", 2);
-    snakehead::Int snk_u_3 = ::snk::dict_comp_order::f("key", 1);
-    d.set(snk_u_3, snk_u_2);
+    snakehead::Int f_3 = ::snk::dict_comp_order::f("value", 2);
+    SNK_CHECK(13);
+    snakehead::Int f_4 = ::snk::dict_comp_order::f("key", 1);
+    SNK_CHECK(13);
+    d.set(f_4, f_3);
     snakehead::print(d);
     snakehead::shadow::safe_point();
 }

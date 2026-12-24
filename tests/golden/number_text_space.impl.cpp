@@ -20,10 +20,11 @@ void f(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"f", "number_text_space.py", 3};
     SNK_FRAME(void);
+    SNK_ENTER();
     std::uint64_t r_room = 0;
     r_room = 0;
     snakehead::str r = "";
-    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::str, snakehead::shadow::ErasedWide,
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, r);
@@ -112,6 +113,7 @@ void f(snakehead::str s)
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::own::share(r, r_room));
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -120,7 +122,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "number_text_space.py", 22};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str);
     {
         auto&& snk_held_2 = snakehead::list<snakehead::str>{"\034", "\035", "\036", "\037", "",
                                                             " ", " ", "　", " ", "\t", "\013",

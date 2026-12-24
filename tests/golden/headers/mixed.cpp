@@ -50,6 +50,7 @@ SNK_SMALL void Node::init_(snakehead::Int value)
 {
     static constexpr snakehead::Function fn_{"__init__", "mixed.py", 21};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->value = snakehead::stored<snakehead::Int>(this, value);
     next = nullptr;
 }
@@ -150,6 +151,7 @@ SNK_SMALL snakehead::Int tick(snakehead::str label, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"tick", "mixed.py", 26};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("tick", label);
     return n;
 }
@@ -159,7 +161,8 @@ SNK_SMALL Item* make(snakehead::Int n, double weight, snakehead::Int tag)
 {
     static constexpr snakehead::Function fn_{"make", "mixed.py", 31};
     SNK_FRAME(Item*);
-    SNK_ROOTS(snakehead::ctx(), decltype(n), decltype(tag));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), decltype(tag));
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, tag);
     return snakehead::init_rooted(snakehead::make<Item>(), n, weight, tag);
@@ -170,7 +173,9 @@ Node* chain(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"chain", "mixed.py", 35};
     SNK_FRAME(Node*);
+    SNK_ENTER();
     Node* head = snakehead::init(snakehead::make<Node>(), 0);
+    SNK_CHECK(36);
     Node* cur = head;
     // L38: for i in range(1, n):
     //          nxt = Node(i * i)
@@ -182,7 +187,7 @@ Node* chain(snakehead::Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), Node*, Node*, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), Node*, Node*, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, head);
     snakehead::shadow::root<1>(snk_roots_, cur);
@@ -202,6 +207,7 @@ Node* chain(snakehead::Int n)
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(38);
             Node* nxt = snakehead::init(snakehead::make<Node>(), i_big_1 * i_big_1);
+            SNK_CHECK(39);
             cur->next = nxt;
             snakehead::shadow::root<1>(snk_roots_, cur = nxt);
         }
@@ -215,6 +221,7 @@ Node* chain(snakehead::Int n)
                 snakehead::shadow::safe_point();
                 Node* nxt = snakehead::init(snakehead::make<Node>(),
                                             snakehead::Int(i) * snakehead::Int(i));
+                SNK_CHECK(39);
                 cur->next = nxt;
                 snakehead::shadow::root<1>(snk_roots_, cur = nxt);
             }
@@ -228,8 +235,9 @@ snakehead::Int length(Node* node)
 {
     static constexpr snakehead::Function fn_{"length", "mixed.py", 45};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int k = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(node), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(node), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, node);
     snakehead::shadow::root<1>(snk_roots_, k);
     while (node != nullptr) {
@@ -246,6 +254,7 @@ std::pair<snakehead::Int, snakehead::Int> minmax(snakehead::list<snakehead::Int>
 {
     static constexpr snakehead::Function fn_{"minmax", "mixed.py", 53};
     SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
+    SNK_ENTER();
     snakehead::Int lo = xs[0];
     snakehead::Int hi = xs[0];
     for (snakehead::Int x : xs) {
@@ -265,7 +274,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "mixed.py", 72};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), Item*, Item*, snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), Item*, Item*, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
               snakehead::Int, snakehead::Int, ::snk::mixed::evens*, snakehead::list<Item*>);
     Item* a = ::snk::mixed::make(3, 2.5, 7);
@@ -279,17 +289,22 @@ void main()
     SNK_CHECK(75);
     // L76: print(a, b, c)
     snakehead::str snk_h_print_text0_76_4 = a->str_();
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::str snk_h_print_text1_76_4 = b->str_();
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::str snk_h_print_text2_76_4 = c->str_();
     snakehead::print(snk_h_print_text0_76_4, snk_h_print_text1_76_4, snk_h_print_text2_76_4);
     snakehead::shadow::safe_point();
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
     snakehead::Int tick_1 = ::snk::mixed::tick("ab", 2);
     snakehead::shadow::root<2>(snk_roots_, tick_1);
+    SNK_CHECK(77);
     snakehead::Int tick_2 = ::snk::mixed::tick("cde", 3);
     snakehead::shadow::root<3>(snk_roots_, tick_2);
+    SNK_CHECK(77);
     snakehead::Int tick_3 = ::snk::mixed::tick("f", 1);
     snakehead::shadow::root<4>(snk_roots_, tick_3);
+    SNK_CHECK(77);
     snakehead::print(snakehead::own::add<2>(tick_1, tick_2 * tick_3));
     snakehead::shadow::safe_point();
     // L78: print(length(chain(5)), length(None))
@@ -332,6 +347,7 @@ void main()
         snakehead::shadow::root<9>(snk_roots_, v);
     }
     snakehead::shadow::root<9>(snk_roots_, v);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(83);
     double y = 2.0;
     snakehead::print(1 < y && y < 3, 0 < y && y < 1,
@@ -367,6 +383,7 @@ void main()
     snakehead::print("items", snakehead::len(items), s, items[-1]->str_());
     snakehead::shadow::safe_point();
     bool flag = snakehead::len(items) > 3 && s > 1.0 || snakehead::len(items) == 0;
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::print("flag", flag, !flag);
     snakehead::shadow::safe_point();
 }

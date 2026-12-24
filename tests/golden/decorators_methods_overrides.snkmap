@@ -14,46 +14,46 @@ file decorators_methods_overrides.cppm decorators_methods_overrides.py
 105 45 @plus
 file decorators_methods_overrides.impl.cpp decorators_methods_overrides.py
 20 15 @abstractmethod
-f 21 28 15 m
-31 19 @abstractmethod
-36 22 raise NotImplementedError
-f 32 37 19 n
-40 20 @loud
-45 9 return f(*args, **kwargs) + "!"
-f 41 50 20 w
-67 26 def m(self, x: int) -> str:
-71 27 return str(x)
-f 68 72 26 m
-75 29 @loud
-79 31 return "n"
-f 76 80 29 n
-83 29 @loud
-87 9 return f(*args, **kwargs) + "!"
-f 84 88 29 w
-104 45 @plus
-108 47 return x
-f 105 109 45 m
-112 45 @plus
-116 39 return f(a, x) + 1
-f 113 117 45 w
-129 51 def m(self, x: int, /) -> int:
-133 52 return super().m(x) * 10
-f 130 134 51 m
-149 56 def m(self, x: int) -> int:
-153 57 return x * 100
-f 150 154 56 m
-168 38 def w(a: "A", x: int) -> int:
-175 39 return f(a, x) + 1
-f 169 180 38 w
-188 37 def plus(f: Callable[["A", int], int]) -> Callable[["A", int], int]:
-193 38 def w(a: "A", x: int) -> int:
-194 41 return w
-f 190 195 37 plus
-197 45 @plus
-f 198 202 45 <lambda>
-207 3 from abc import ABC, abstractmethod
-219 34 print(Impl().m(1), Impl().n())
-233 60 for a in [A(), B(), C()]:
-243 61 print(a.m(2))
-f 208 246 1 <module>
-249 3 from abc import ABC, abstractmethod
+f 21 29 15 m
+32 19 @abstractmethod
+38 22 raise NotImplementedError
+f 33 39 19 n
+42 20 @loud
+48 9 return f(*args, **kwargs) + "!"
+f 43 53 20 w
+70 26 def m(self, x: int) -> str:
+75 27 return str(x)
+f 71 76 26 m
+79 29 @loud
+84 31 return "n"
+f 80 85 29 n
+88 29 @loud
+94 9 return f(*args, **kwargs) + "!"
+f 89 99 29 w
+115 45 @plus
+120 47 return x
+f 116 121 45 m
+124 45 @plus
+130 39 return f(a, x) + 1
+f 125 133 45 w
+145 51 def m(self, x: int, /) -> int:
+151 52 return super().m(x) * 10
+f 146 154 51 m
+169 56 def m(self, x: int) -> int:
+174 57 return x * 100
+f 170 175 56 m
+189 38 def w(a: "A", x: int) -> int:
+196 39 return f(a, x) + 1
+f 190 201 38 w
+209 37 def plus(f: Callable[["A", int], int]) -> Callable[["A", int], int]:
+215 38 def w(a: "A", x: int) -> int:
+216 41 return w
+f 211 217 37 plus
+219 45 @plus
+f 220 228 45 <lambda>
+233 3 from abc import ABC, abstractmethod
+245 34 print(Impl().m(1), Impl().n())
+259 60 for a in [A(), B(), C()]:
+270 61 print(a.m(2))
+f 234 275 1 <module>
+278 3 from abc import ABC, abstractmethod

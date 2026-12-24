@@ -22,6 +22,7 @@ template <class T> const snakehead::Descriptor* register_(const snakehead::Descr
 {
     static constexpr snakehead::Function fn_{"register", "classreg.py", 6};
     SNK_FRAME(const snakehead::Descriptor*);
+    SNK_ENTER();
     ::snk::classreg::names.append(snakehead::type_attr_name(cls));
     snakehead::shadow::safe_point();
     return cls;

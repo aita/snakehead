@@ -23,6 +23,7 @@ SNK_SMALL void Counter::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_stop_iteration.py", 9};
     SNK_FRAME(void);
+    SNK_ENTER();
     i = 0;
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
@@ -683,6 +684,7 @@ void main()
     SNK_CHECK(85);
     Counter* c = snakehead::init(counter_obj.make(), 2);
     snakehead::shadow::root<13>(snk_roots_, c);
+    SNK_CHECK(88);
     snakehead::shadow::safe_point();
     // L89: print(c.step(), c.step())
     snakehead::Int step_1 = c->step();
@@ -708,8 +710,10 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, snk_h_comp_94_15);
     snakehead::Int snk_h_elt_94_15;
     snakehead::shadow::root<15>(snk_roots_, snk_h_elt_94_15);
-    ::snk::generator_stop_iteration::counting* counting_1 = snakehead::make<::snk::generator_stop_iteration::counting>(snakehead::init(snakehead::make<Counter>(),
-                                                                                                                                       3));
+    // L94: counting(Counter(3))))
+    Counter* counter_1 = snakehead::init(snakehead::make<Counter>(), 3);
+    SNK_CHECK(94);
+    ::snk::generator_stop_iteration::counting* counting_1 = snakehead::make<::snk::generator_stop_iteration::counting>(counter_1);
     snakehead::shadow::root<16>(snk_roots_, counting_1);
     while (counting_1->snk_h_next(snk_h_elt_94_15)) {
         snakehead::shadow::root<15>(snk_roots_, snk_h_elt_94_15);

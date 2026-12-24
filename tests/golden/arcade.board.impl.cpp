@@ -22,7 +22,8 @@ void Board::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "arcade/board.py", 6};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     cells = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>());
@@ -38,6 +39,7 @@ SNK_SMALL void Board::put(snakehead::Int row, snakehead::Int col, snakehead::Int
 {
     static constexpr snakehead::Function fn_{"put", "arcade/board.py", 11};
     SNK_FRAME(void);
+    SNK_ENTER();
     cells.set(snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE), col), value);
 }
 
@@ -46,6 +48,7 @@ SNK_SMALL snakehead::Int Board::get(snakehead::Int row, snakehead::Int col)
 {
     static constexpr snakehead::Function fn_{"get", "arcade/board.py", 14};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return cells[snakehead::own::add<1>(row * snakehead::Int(::snk::arcade::SIZE), col)];
 }
 
@@ -54,6 +57,7 @@ SNK_SMALL snakehead::Int Board::score()
 {
     static constexpr snakehead::Function fn_{"score", "arcade/board.py", 17};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::list_sum(cells);
 }
 

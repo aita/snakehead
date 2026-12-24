@@ -19,6 +19,7 @@ snakehead::Int g()
 {
     static constexpr snakehead::Function fn_{"g", "except_as_leaving.py", 1};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     std::int64_t e = 2;
     for (std::int64_t i = 0; i < 3; i++) {
         snakehead::shadow::safe_point();
@@ -46,6 +47,8 @@ snakehead::Int g()
 snakehead::Int h()
 {
     static constexpr snakehead::Function fn_{"h", "except_as_leaving.py", 12};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     std::int64_t e = 3;
     for (std::int64_t i = 0; i < 3; i++) {
         snakehead::shadow::safe_point();

@@ -23,6 +23,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generic_constrained_ops.py", 31};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L32: print(ratio(7, 2), ratio(7.5, 2.5), ratio(-7, 2))
     double ratio_1 = ::snk::generic_constrained_ops::ratio<snakehead::Int>(7, 2);
     SNK_CHECK(32);
@@ -45,8 +46,12 @@ void main()
     SNK_CHECK(33);
     snakehead::print(split_1, split_2, split_3, split_4);
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::generic_constrained_ops::negated<snakehead::Int>(3),
-                     ::snk::generic_constrained_ops::negated<double>(-2.5));
+    // L34: print(negated(3), negated(-2.5))
+    snakehead::Int negated_1 = ::snk::generic_constrained_ops::negated<snakehead::Int>(3);
+    SNK_CHECK(34);
+    double negated_2 = ::snk::generic_constrained_ops::negated<double>(-2.5);
+    SNK_CHECK(34);
+    snakehead::print(negated_1, negated_2);
     snakehead::shadow::safe_point();
     // L35: print(mean([1, 2, 4]), mean([0.5, 1.5]))
     double mean_1 = ::snk::generic_constrained_ops::mean<snakehead::Int>(snakehead::list<snakehead::Int>{1,

@@ -23,6 +23,7 @@ SNK_SMALL void Base::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_late_nested.py", 8};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::set_field(this, &Base::a, &Base::fields_set_, 0) = 1;
     show();
     SNK_CHECK(10);
@@ -33,6 +34,7 @@ void Base::show()
 {
     static constexpr snakehead::Function fn_{"show", "super_init_late_nested.py", 12};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L13: print("Base", self.a)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Base::fields_set_, 0, "a"), 13);
     snakehead::print("Base", snakehead::get_field(this, &Base::a, &Base::fields_set_, 0, "a"));
@@ -55,7 +57,8 @@ SNK_SMALL void Under::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_late_nested.py", 17};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(k));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, k);
     if (k > 0) {
@@ -72,6 +75,7 @@ SNK_SMALL void Under::show()
 {
     static constexpr snakehead::Function fn_{"show", "super_init_late_nested.py", 22};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L23: print("Under", len(self.c))
     SNK_REQUIRE(snakehead::field_set_ok(this, &Under::fields_set_, 0, "c"), 23);
     snakehead::print("Under",
@@ -96,7 +100,9 @@ const snakehead::Descriptor Under::descriptor{"Under", &Base::descriptor, &Under
 void Tried::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_late_nested.py", 27};
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::try_(
         [&] {
@@ -109,8 +115,7 @@ void Tried::init_()
             snakehead::print("caught", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::set_field(this, &Tried::c, &Tried::fields_set_,
                          0) = snakehead::stored<snakehead::str>(this, snakehead::str("x") * 40);
     snakehead::shadow::safe_point();
@@ -121,6 +126,7 @@ SNK_SMALL void Tried::show()
 {
     static constexpr snakehead::Function fn_{"show", "super_init_late_nested.py", 34};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L35: print("Tried", self.c)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Tried::fields_set_, 0, "c"), 35);
     snakehead::print("Tried", snakehead::get_field(this, &Tried::c, &Tried::fields_set_, 0, "c"));
@@ -153,6 +159,7 @@ SNK_SMALL void Point::post_init_()
 {
     static constexpr snakehead::Function fn_{"__post_init__", "super_init_late_nested.py", 42};
     SNK_FRAME(void);
+    SNK_ENTER();
     show();
     SNK_CHECK(43);
 }
@@ -162,6 +169,7 @@ void Point::show()
 {
     static constexpr snakehead::Function fn_{"show", "super_init_late_nested.py", 45};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L46: print("Point", self.x)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Point::fields_set_, 0, "x"), 46);
     snakehead::print("Point", snakehead::get_field(this, &Point::x, &Point::fields_set_, 0, "x"));
@@ -184,6 +192,7 @@ void Named::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_late_nested.py", 50};
     SNK_FRAME(void);
+    SNK_ENTER();
     for (std::int64_t i = 0; i < 2; i++) {
         if (i == 1) {
             Point::init_(3);
@@ -198,6 +207,7 @@ SNK_SMALL void Named::show()
 {
     static constexpr snakehead::Function fn_{"show", "super_init_late_nested.py", 56};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L57: print("Named", self.name)
     SNK_REQUIRE(snakehead::field_set_ok(this, &Named::fields_set_, 0, "name"), 57);
     snakehead::print("Named",
@@ -223,7 +233,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "super_init_late_nested.py", 60};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Tried>, snakehead::stack<Named>, Tried*);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Tried>, snakehead::stack<Named>, Tried*);
     snakehead::stack<Tried> tried_obj;
     snakehead::shadow::root<0>(snk_roots_, tried_obj);
     snakehead::stack<Named> named_obj;
@@ -254,6 +265,7 @@ void main()
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
     t->show();
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(68);
     snakehead::try_(
         [&] {
@@ -266,8 +278,7 @@ void main()
             snakehead::print(snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 }  // namespace snk::super_init_late_nested

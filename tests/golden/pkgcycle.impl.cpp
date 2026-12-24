@@ -26,8 +26,9 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "pkgcycle.py", 9};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L10: print("main", pc.a.LIMIT, b.load(), b.read())
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int load_1 = ::snk::pc::b::load();
     snakehead::shadow::root<0>(snk_roots_, load_1);
     SNK_CHECK(10);

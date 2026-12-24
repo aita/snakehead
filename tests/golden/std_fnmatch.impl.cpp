@@ -22,9 +22,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_fnmatch.py", 7};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::str> names{"main.py", "Main.py", "notes.txt", "a.b.c", ".hidden",
                                           "x[1].py", "é.py", "line\nbreak.py"};
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide,
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide,
               snakehead::str, snakehead::str, snakehead::list<snakehead::str>, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, names);
@@ -60,6 +61,8 @@ void main()
             snakehead::print(snk_u, snk_h_comp_10_29, snk_u_1);
             snakehead::shadow::root<4>(snk_roots_, snk_h_comp_10_29);
             snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
     // L11: print(fnmatch.filter(names, "*.py"))
@@ -71,16 +74,19 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(filter_1);
     snakehead::shadow::root<6>(snk_roots_, filter_1);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     // L12: print(fnmatch.filterfalse(names, "*.py"))
     snakehead::list<snakehead::str> filterfalse_1 = ::snk::fnmatch::filterfalse(snakehead::iter_list(names),
                                                                                 "*.py");
     snakehead::shadow::root<7>(snk_roots_, filterfalse_1);
     snakehead::shadow::root<0>(snk_roots_, names);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
     snakehead::print(filterfalse_1);
     snakehead::shadow::root<7>(snk_roots_, filterfalse_1);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     // L13: print(fnmatch.fnmatch("main.py", "main.*"), fnmatch.fnmatchcase("main.py", "MAIN.*"))
     bool fnmatch_1 = ::snk::fnmatch::fnmatch("main.py", "main.*");

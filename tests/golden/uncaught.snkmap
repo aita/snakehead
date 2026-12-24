@@ -7,41 +7,41 @@ file uncaught.cppm uncaught.py
 file uncaught.impl.cpp uncaught.py
 0 50 main()
 20 6 def __init__(self, name: str) -> None:
-24 7 self.name = name
-25 8 self.sides = 0
-f 21 26 6 __init__
-42 12 def __init__(self, size: int) -> None:
-46 13 super().__init__("rect")
-47 14 self.name = "square"
-48 15 self.sides = 4
-49 16 self.size = size
-f 43 50 12 __init__
-67 20 def __init__(self, code: int) -> None:
-72 21 super().__init__()
-73 22 self.code = code
-f 68 74 20 __init__
-92 25 def inner(n: int) -> int:
-96 26 if n > 2:
-98 27 raise Boom(n)
-102 28 return n
-f 93 103 25 inner
-106 31 def middle(n: int) -> int:
-114 32 try:
-118 33 return inner(n)
-l 115 121
-124 35 print("seen", b.code)
-127 36 raise
-l 122 130
-131 32 try:
-f 107 133 31 middle
-136 39 def main() -> None:
-143 40 s = Square(3)
-146 41 print(s.name, s.sides, s.size)
-148 42 try:
-152 43 print(middle(1))
-157 44 print(middle(5))
-l 149 161
-163 46 print("cleanup")
-l 162 165
-166 42 try:
-f 137 167 39 main
+25 7 self.name = name
+26 8 self.sides = 0
+f 21 27 6 __init__
+43 12 def __init__(self, size: int) -> None:
+48 13 super().__init__("rect")
+50 14 self.name = "square"
+51 15 self.sides = 4
+52 16 self.size = size
+f 44 53 12 __init__
+70 20 def __init__(self, code: int) -> None:
+75 21 super().__init__()
+76 22 self.code = code
+f 71 77 20 __init__
+95 25 def inner(n: int) -> int:
+100 26 if n > 2:
+102 27 raise Boom(n)
+106 28 return n
+f 96 107 25 inner
+110 31 def middle(n: int) -> int:
+119 32 try:
+123 33 return inner(n)
+l 120 126
+129 35 print("seen", b.code)
+132 36 raise
+l 127 135
+136 32 try:
+f 111 138 31 middle
+141 39 def main() -> None:
+149 40 s = Square(3)
+153 41 print(s.name, s.sides, s.size)
+156 42 try:
+160 43 print(middle(1))
+165 44 print(middle(5))
+l 157 169
+171 46 print("cleanup")
+l 170 173
+174 42 try:
+f 142 175 39 main

@@ -52,7 +52,8 @@ SNK_SMALL A* get(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"get", "eq_with_none.py", 13};
     SNK_FRAME(A*);
-    SNK_ROOTS(snakehead::ctx(), decltype(k));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     return k != 0 ? snakehead::init_rooted(snakehead::make<A>(), 1) : nullptr;
 }
@@ -62,6 +63,7 @@ SNK_SMALL P* getp(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"getp", "eq_with_none.py", 17};
     SNK_FRAME(P*);
+    SNK_ENTER();
     return k != 0 ? snakehead::make<P>() : nullptr;
 }
 
@@ -70,7 +72,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "eq_with_none.py", 21};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<P>, A*, P*, A*, P*, snakehead::list<A*>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<P>, A*, P*, A*, P*, snakehead::list<A*>,
               snakehead::Int);
     snakehead::stack<P> p_obj;
     snakehead::shadow::root<0>(snk_roots_, p_obj);
@@ -100,8 +103,10 @@ void main()
             snakehead::print(p == q, snakehead::py_eq(q, p), q == nullptr, q != nullptr);
             snakehead::shadow::root<2>(snk_roots_, p);
             snakehead::shadow::root<4>(snk_roots_, q);
+            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::list<A*> xs{o, nullptr};
             snakehead::shadow::root<5>(snk_roots_, xs);
+            snakehead::shadow::unroot<3>(snk_roots_);
             // L30: print(None in xs, xs.count(None), a in xs, xs.index(None))
             bool snk_u = snakehead::py_contains(xs, nullptr);
             snakehead::shadow::root<5>(snk_roots_, xs);
@@ -113,6 +118,7 @@ void main()
             snakehead::shadow::root<1>(snk_roots_, a);
             snakehead::Int tmp_1 = snakehead::py_index(xs, nullptr);
             snakehead::shadow::root<5>(snk_roots_, xs);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(30);
             snakehead::print(snk_u, snk_u_1, snk_u_2, tmp_1);
             snakehead::shadow::root<6>(snk_roots_, snk_u_1);

@@ -187,6 +187,7 @@ SNK_SMALL snakehead::str g(snakehead::Int a, snakehead::Int r, snakehead::Int q)
 {
     static constexpr snakehead::Function fn_{"g", "assignment_expr_order.py", 10};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format(a, " ", r, " ", q);
 }
 
@@ -195,12 +196,13 @@ void local()
 {
     static constexpr snakehead::Function fn_{"local", "assignment_expr_order.py", 14};
     SNK_FRAME(void);
+    SNK_ENTER();
     std::uint64_t snk_h_held_object46_4_room = 0;
     snakehead::Int x = 1;
     // L16: print(x + (x := 2) + x)
     snakehead::Int snk_h_held_read16_10 = x;
     x = 2;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
@@ -256,6 +258,7 @@ void local()
     snk_h_held_object28_4.set(snk_h_held_index28_7, old_1 + i);
     snakehead::print(xs, i);
     snakehead::shadow::root<4>(snk_roots_, xs);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_, x = 1);
     // L31: print(g(x, r=(x := 2), q=x))
@@ -369,25 +372,31 @@ void local()
     snakehead::shadow::safe_point();
     snakehead::shadow::root<12>(snk_roots_,
                                 s = snakehead::own::share(snk_h_held_object46_4, snk_h_held_object46_4_room));
+    snakehead::shadow::unroot<13>(snk_roots_);
     // L47: print(s + (s := s + "c") + s)
     snakehead::str snk_h_held_read47_10 = s;
     snakehead::shadow::root<14>(snk_roots_, snk_h_held_read47_10);
     snakehead::shadow::root<12>(snk_roots_, s = s + "c");
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_held_read47_10 + s + s);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::safe_point();
     // L48: s = s + "d" + (s := "e")
     snakehead::str snk_h_held_read48_8 = s;
     snakehead::shadow::root<15>(snk_roots_, snk_h_held_read48_8);
     snakehead::str tmp_10 = snk_h_held_read48_8 + "d";
     snakehead::shadow::root<16>(snk_roots_, tmp_10);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<12>(snk_roots_, s = "e");
     snakehead::shadow::root<12>(snk_roots_, s = tmp_10 + s);
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<12>(snk_roots_, s += "f");
     snakehead::print(s);
     snakehead::shadow::root<12>(snk_roots_, s);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -396,13 +405,14 @@ void global_()
 {
     static constexpr snakehead::Function fn_{"global_", "assignment_expr_order.py", 53};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::snk::assignment_expr_order::gx = 1;
     // L56: print(gx + (gx := 2) + gx)
     snakehead::Int snk_h_held_read56_10 = ::snk::assignment_expr_order::gx;
     ::snk::assignment_expr_order::gx = 2;
     snakehead::Int snk_h_bound_value56_16_1 = ::snk::assignment_expr_order::gx;
     snakehead::Int tmp_1 = snk_h_held_read56_10 + snk_h_bound_value56_16_1;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::print(snakehead::own::add<1>(tmp_1, ::snk::assignment_expr_order::gx));
@@ -474,12 +484,13 @@ snakehead::Int inner_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"inner", "assignment_expr_order.py", 69};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L71: print(x + (x := 2) + x)
     snakehead::Int snk_h_held_read71_14 = x->value;
     x->value = 2;
     snakehead::Int snk_h_bound_value71_19_12 = x->value;
     snakehead::Int tmp_1 = snk_h_held_read71_14 + snk_h_bound_value71_19_12;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::print(snakehead::own::add<1>(tmp_1, x->value));
     snakehead::shadow::safe_point();
@@ -519,11 +530,12 @@ void cell()
 {
     static constexpr snakehead::Function fn_{"cell", "assignment_expr_order.py", 66};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* x = snakehead::make<snakehead::Cell<snakehead::Int>>();
     x->value = 1;
     snakehead::fn<snakehead::Int()> inner = inner_closure_0{x};
     // L76: print(inner(), x)
-    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<snakehead::Int>*, snakehead::fn<snakehead::Int()>,
+    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::fn<snakehead::Int()>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
@@ -578,14 +590,17 @@ void cell()
     snakehead::str g_1 = ::snk::assignment_expr_order::g(snk_h_held_read82_12,
                                                          snk_h_bound_value82_18_11, x->value);
     snakehead::shadow::root<8>(snk_roots_, g_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(82);
     snakehead::Int result_2 = inner();
     snakehead::shadow::root<9>(snk_roots_, result_2);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(82);
     snakehead::shadow::safe_point();
     snakehead::print(g_1, result_2);
     snakehead::shadow::root<8>(snk_roots_, g_1);
     snakehead::shadow::root<9>(snk_roots_, result_2);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -593,6 +608,7 @@ snakehead::Int lambda_closure_1::operator()(snakehead::Int a)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "assignment_expr_order.py", 102};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int b;
     // L102: (b := a + 1) * b
     b = a + 1;
@@ -606,7 +622,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "assignment_expr_order.py", 97};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::Int,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::assignment_expr_order::gen*, snakehead::fn<snakehead::Int(snakehead::Int)>,
               snakehead::Int);
     ::snk::assignment_expr_order::local();
@@ -630,15 +647,18 @@ void main()
         snk_h_comp_101_15.append(snk_h_elt_101_15);
     }
     snakehead::shadow::root<1>(snk_roots_, snk_h_elt_101_15);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(101);
     snakehead::print(snk_h_comp_101_15);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_101_15);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Int(snakehead::Int)> f = lambda_closure_1{};
     snakehead::shadow::root<3>(snk_roots_, f);
     // L103: print(f(3))
     snakehead::Int result_1 = f(snakehead::Int(3));
     snakehead::shadow::root<4>(snk_roots_, result_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(103);
     snakehead::shadow::safe_point();
     snakehead::print(result_1);

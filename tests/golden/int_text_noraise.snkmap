@@ -5,48 +5,48 @@ file int_text_noraise.impl.cpp int_text_noraise.py
 g 26
 g 32
 52 13 def fixed(n: i64, b: bool, x: float) -> str:
-56 14 return f"{n} {b} {x}" + str(5)
-f 53 57 13 fixed
-61 18 def ranged(n: int) -> str:
-67 19 if -(2**63) <= n < 2**63:
-71 20 return str(n)
-74 21 return "big"
-f 62 75 18 ranged
-79 25 def caught(n: int) -> str:
-87 26 try:
-89 27 return f"<{n}>"
-l 88 92
-94 29 return "too long"
-l 93 95
-96 26 try:
-f 80 99 25 caught
-103 33 def counted(k: i64) -> int:
-110 34 t = 0
-112 35 for i in range(10):
-114 36 print(i, end=" ")
-115 37 t += len(str(i))
-119 38 print(D(k, "a"), [k])
-126 39 return t
-f 104 127 33 counted
-131 53 def bounded(n: int, xs: list[int], s: str) -> None:
-140 54 print(f"{n:x}"[:5], f"{n:#b}"[:5], hex(n)[:5], xs.count(1), s.find("b"))
-146 55 for i, x in enumerate(xs, 1):
-156 56 print(i, i + 1, x == n)
-f 132 158 53 bounded
-161 42 print(
-176 43 fixed(i64(3), True, 1.5),
-181 44 ranged(7),
-184 45 ranged(10**5000),
-191 46 caught(10**5000),
-198 47 caught(4),
-201 48 counted(i64(2)),
-204 42 print(
-205 43 fixed(i64(3), True, 1.5),
-206 44 ranged(7),
-207 45 ranged(10**5000),
-208 46 caught(10**5000),
-209 47 caught(4),
+57 14 return f"{n} {b} {x}" + str(5)
+f 53 58 13 fixed
+62 18 def ranged(n: int) -> str:
+69 19 if -(2**63) <= n < 2**63:
+73 20 return str(n)
+77 21 return "big"
+f 63 78 18 ranged
+82 25 def caught(n: int) -> str:
+91 26 try:
+93 27 return f"<{n}>"
+l 92 96
+98 29 return "too long"
+l 97 99
+101 26 try:
+f 83 104 25 caught
+108 33 def counted(k: i64) -> int:
+116 34 t = 0
+118 35 for i in range(10):
+120 36 print(i, end=" ")
+121 37 t += len(str(i))
+125 38 print(D(k, "a"), [k])
+133 39 return t
+f 109 134 33 counted
+138 53 def bounded(n: int, xs: list[int], s: str) -> None:
+148 54 print(f"{n:x}"[:5], f"{n:#b}"[:5], hex(n)[:5], xs.count(1), s.find("b"))
+155 55 for i, x in enumerate(xs, 1):
+165 56 print(i, i + 1, x == n)
+f 139 167 53 bounded
+170 42 print(
+185 43 fixed(i64(3), True, 1.5),
+190 44 ranged(7),
+193 45 ranged(10**5000),
+200 46 caught(10**5000),
+207 47 caught(4),
 210 48 counted(i64(2)),
-212 59 bounded(10**5000, [1, 2], "ab")
-f 162 221 1 <module>
-224 42 print(
+213 42 print(
+214 43 fixed(i64(3), True, 1.5),
+215 44 ranged(7),
+216 45 ranged(10**5000),
+217 46 caught(10**5000),
+218 47 caught(4),
+219 48 counted(i64(2)),
+221 59 bounded(10**5000, [1, 2], "ab")
+f 171 230 1 <module>
+233 42 print(

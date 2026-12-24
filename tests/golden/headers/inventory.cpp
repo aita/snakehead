@@ -29,6 +29,7 @@ SNK_SMALL void Stock::init_(Kind kind, snakehead::Int count)
 {
     static constexpr snakehead::Function fn_{"__init__", "inventory.py", 30};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->kind = kind;
     this->count = snakehead::stored<snakehead::Int>(this, count);
 }
@@ -38,6 +39,7 @@ snakehead::Int Stock::take(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"take", "inventory.py", 34};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (n > count) {
         // L36: raise StockError()
         SNK_RAISE(snakehead::make<StockError>(), 36);
@@ -279,6 +281,7 @@ SNK_SMALL snakehead::Int clamp(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"clamp", "inventory.py", 60};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::min_of<snakehead::Int>(n, LIMIT);
 }
 
@@ -287,6 +290,7 @@ SNK_SMALL snakehead::str Kind_label(Kind self)
 {
     static constexpr snakehead::Function fn_{"Kind_label", "inventory.py", 16};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::str(enum_name_(self)).lower();
 }
 

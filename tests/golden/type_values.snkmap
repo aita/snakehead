@@ -8,47 +8,47 @@ file type_values.cppm type_values.py
 file type_values.impl.cpp type_values.py
 0 69 main()
 20 7 def __init__(self, size: int) -> None:
-24 8 self.size = size
-f 21 25 7 __init__
-28 10 def area(self) -> int:
-32 11 return 0
-f 29 33 10 area
-48 15 def area(self) -> int:
-52 16 return self.size * self.size
-f 49 53 15 area
-69 20 def area(self) -> int:
-73 21 return 0
-f 70 74 20 area
-g 97
-g 103
-109 33 def make(self, n: int) -> Shape:
-119 34 return self.kind(n)
-f 110 138 33 make
-154 37 def pick(name: str) -> type[Shape]:
-158 38 table: dict[str, type[Shape]] = {"square": Square, "line": Line}
-160 39 return table[name]
-f 155 161 37 pick
-164 42 def make(t: type[Shape], n: int) -> Shape:
-172 43 return t(n)
-f 165 191 42 make
-194 46 def main() -> None:
-198 47 kinds: list[type[Shape]] = [Square, Line, Shape]
-206 48 for k in kinds:
-212 49 s = k(3)
-232 50 print(k.__name__, s.area(), isinstance(s, Square), type(s) is k)
-241 51 print(kinds)
-244 52 f = Factory(Square)
-248 53 print(f.make(4).area(), f.fallback is None)
-253 54 print(f)
-256 55 print(pick("line").__name__, make(Square, 5).area())
-267 56 t: type[Shape] = pick("square")
-270 57 print(t == Square, t != Line, issubclass(t, Shape), issubclass(Shape, t))
-275 58 a: Any = Square
-278 59 print(a is Square, a is Line)
-282 60 e: type[Color] = Color
-284 61 print(e.__name__)
-287 62 i: type[int] = int
-289 63 print(i.__name__, i)
-292 64 print(kinds[0])
-294 65 print(f.kind.__name__, f.kind.__module__)
-f 195 296 46 main
+25 8 self.size = size
+f 21 26 7 __init__
+29 10 def area(self) -> int:
+34 11 return 0
+f 30 35 10 area
+50 15 def area(self) -> int:
+55 16 return self.size * self.size
+f 51 56 15 area
+72 20 def area(self) -> int:
+77 21 return 0
+f 73 78 20 area
+g 101
+g 107
+113 33 def make(self, n: int) -> Shape:
+124 34 return self.kind(n)
+f 114 146 33 make
+162 37 def pick(name: str) -> type[Shape]:
+167 38 table: dict[str, type[Shape]] = {"square": Square, "line": Line}
+169 39 return table[name]
+f 163 170 37 pick
+173 42 def make(t: type[Shape], n: int) -> Shape:
+182 43 return t(n)
+f 174 204 42 make
+207 46 def main() -> None:
+212 47 kinds: list[type[Shape]] = [Square, Line, Shape]
+220 48 for k in kinds:
+226 49 s = k(3)
+251 50 print(k.__name__, s.area(), isinstance(s, Square), type(s) is k)
+263 51 print(kinds)
+266 52 f = Factory(Square)
+270 53 print(f.make(4).area(), f.fallback is None)
+276 54 print(f)
+279 55 print(pick("line").__name__, make(Square, 5).area())
+292 56 t: type[Shape] = pick("square")
+295 57 print(t == Square, t != Line, issubclass(t, Shape), issubclass(Shape, t))
+301 58 a: Any = Square
+304 59 print(a is Square, a is Line)
+309 60 e: type[Color] = Color
+311 61 print(e.__name__)
+315 62 i: type[int] = int
+317 63 print(i.__name__, i)
+321 64 print(kinds[0])
+324 65 print(f.kind.__name__, f.kind.__module__)
+f 208 327 46 main

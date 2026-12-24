@@ -81,6 +81,7 @@ SNK_SMALL double nan()
 {
     static constexpr snakehead::Function fn_{"nan", "nan_tuples_by_value.py", 13};
     SNK_FRAME(double);
+    SNK_ENTER();
     // L14: return float("nan")
     double tmp_1 = snakehead::parse_float("nan");
     SNK_CHECK(14);
@@ -91,6 +92,7 @@ std::pair<double, snakehead::Int> lambda_closure_0::operator()(std::pair<double,
 {
     static constexpr snakehead::Function fn_{"<lambda>", "nan_tuples_by_value.py", 20};
     SNK_FRAME(std::pair<double, snakehead::Int>);
+    SNK_ENTER();
     return {std::get<0>(p), std::get<1>(p)};
 }
 
@@ -100,6 +102,7 @@ std::pair<snakehead::Int, double> lambda_closure_1::operator()(std::pair<double,
 {
     static constexpr snakehead::Function fn_{"<lambda>", "nan_tuples_by_value.py", 25};
     SNK_FRAME(std::pair<snakehead::Int, double>);
+    SNK_ENTER();
     return {std::get<1>(p), std::get<0>(p)};
 }
 
@@ -109,6 +112,7 @@ std::pair<snakehead::Int, double> lambda_closure_2::operator()(std::pair<double,
 {
     static constexpr snakehead::Function fn_{"<lambda>", "nan_tuples_by_value.py", 25};
     SNK_FRAME(std::pair<snakehead::Int, double>);
+    SNK_ENTER();
     return {std::get<1>(p), std::get<0>(p)};
 }
 
@@ -118,6 +122,7 @@ std::pair<double, snakehead::Int> lambda_closure_3::operator()(std::pair<double,
 {
     static constexpr snakehead::Function fn_{"<lambda>", "nan_tuples_by_value.py", 26};
     SNK_FRAME(std::pair<double, snakehead::Int>);
+    SNK_ENTER();
     return p;
 }
 
@@ -127,6 +132,7 @@ std::pair<double, snakehead::Int> lambda_closure_4::operator()(std::pair<double,
 {
     static constexpr snakehead::Function fn_{"<lambda>", "nan_tuples_by_value.py", 26};
     SNK_FRAME(std::pair<double, snakehead::Int>);
+    SNK_ENTER();
     return p;
 }
 
@@ -137,6 +143,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "nan_tuples_by_value.py", 17};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L18: x = math.sqrt(2.0) * 1e308 * 10.0
     double tmp_1 = snakehead::math::sqrt(2.0);
     SNK_CHECK(18);
@@ -149,7 +156,7 @@ void main()
     SNK_CHECK(19);
     snakehead::list<std::pair<double, snakehead::Int>> ps{tmp_2, tmp_3, tmp_4, std::pair<double,
                                                           snakehead::Int>{nan_1, 0}};
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<std::pair<double, snakehead::Int>>,
+    SNK_ROOTS(depth_.context(), snakehead::list<std::pair<double, snakehead::Int>>,
               std::pair<double, snakehead::Int>, std::pair<double, snakehead::Int>,
               std::pair<double, snakehead::Int>, std::pair<double, snakehead::Int>,
               std::pair<double, snakehead::Int>, std::pair<double, snakehead::Int>, Vec, Vec, Vec,
@@ -181,6 +188,8 @@ void main()
     snakehead::print(tmp_5, tmp_6);
     snakehead::shadow::root<1>(snk_roots_, tmp_5);
     snakehead::shadow::root<2>(snk_roots_, tmp_6);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     // L25: print(min(ps, key=lambda p: (p[1], p[0])), max(ps, key=lambda p: (p[1], p[0])))
     std::pair<double, snakehead::Int> tmp_7 = snakehead::list_min_by(ps, lambda_closure_1{});
@@ -191,11 +200,14 @@ void main()
     std::pair<double, snakehead::Int> tmp_8 = snakehead::list_max_by(ps, lambda_closure_2{});
     snakehead::shadow::root<4>(snk_roots_, tmp_8);
     snakehead::shadow::root<0>(snk_roots_, ps);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_7, tmp_8);
     snakehead::shadow::root<3>(snk_roots_, tmp_7);
     snakehead::shadow::root<4>(snk_roots_, tmp_8);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     // L26: print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda p: p))
     double nan_2 = ::snk::nan_tuples_by_value::nan();
@@ -221,6 +233,8 @@ void main()
     snakehead::print(tmp_9, tmp_10);
     snakehead::shadow::root<6>(snk_roots_, tmp_10);
     snakehead::shadow::root<5>(snk_roots_, tmp_9);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     Vec a{1.0, 2.0};
     snakehead::shadow::root<7>(snk_roots_, a);
@@ -234,6 +248,7 @@ void main()
     snakehead::print(a.lt_(b), b.lt_(a), a.le_(b), b.ge_(a), a.gt_(b));
     snakehead::shadow::root<7>(snk_roots_, a);
     snakehead::shadow::root<8>(snk_roots_, b);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     // L31: print(c < a, a < c, c <= Vec(nan(), 1.0), c >= Vec(nan(), 0.0), Vec(0.5, nan()) < Vec(0.5, 1.0))
     double nan_5 = ::snk::nan_tuples_by_value::nan();
@@ -249,6 +264,8 @@ void main()
     snakehead::print(c.lt_(a), a.lt_(c), snk_u_6, snk_u_7, Vec{0.5, nan_7}.lt_(Vec{0.5, 1.0}));
     snakehead::shadow::root<7>(snk_roots_, a);
     snakehead::shadow::root<9>(snk_roots_, c);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     // L32: xs = [nan(), 1.0]
     double nan_8 = ::snk::nan_tuples_by_value::nan();
@@ -273,6 +290,7 @@ void main()
     double nan_11 = ::snk::nan_tuples_by_value::nan();
     SNK_CHECK(33);
     snakehead::print(snk_u_8, snk_u_9, snk_u_10, snk_u_11, xs.count(nan_11));
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     // L34: print((nan(), 1) == (nan(), 1), (1.0, 1) == (1.0, 1))
     double nan_12 = ::snk::nan_tuples_by_value::nan();
@@ -284,6 +302,7 @@ void main()
     snakehead::print(snakehead::py_eq(tmp_11, std::pair<double, snakehead::Int>{nan_13, 1}),
                      snakehead::py_eq(std::pair<double, snakehead::Int>{1.0, 1}, std::pair<double, snakehead::Int>{1.0, 1}));
     snakehead::shadow::root<11>(snk_roots_, tmp_11);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

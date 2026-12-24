@@ -24,16 +24,16 @@ c 202 207 22 reader
 225 23 try:
 c 211 247 22 reader
 300 33 def main() -> None:
-306 34 print(next(later))
-313 35 k = keeper(41)
-315 36 print(next(k))
-322 37 j = keeper(42)
-324 38 print(next(j))
-332 39 raise KeyError("the end")
-f 301 334 33 main
-337 29 saved: list[Box] = []
-344 30 later = reader(saved)
-f 338 345 1 <module>
-348 29 saved: list[Box] = []
-367 33 def main() -> None:
-372 43 main()
+307 34 print(next(later))
+314 35 k = keeper(41)
+316 36 print(next(k))
+323 37 j = keeper(42)
+325 38 print(next(j))
+333 39 raise KeyError("the end")
+f 301 335 33 main
+338 29 saved: list[Box] = []
+345 30 later = reader(saved)
+f 339 346 1 <module>
+349 29 saved: list[Box] = []
+368 33 def main() -> None:
+373 43 main()

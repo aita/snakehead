@@ -21,7 +21,8 @@ void chain()
 {
     static constexpr snakehead::Function fn_{"chain", "exception_context_narrowing.py", 3};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::BaseException*, snakehead::str,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::BaseException*, snakehead::str,
               snakehead::BaseException*, snakehead::str, snakehead::BaseException*,
               snakehead::BaseException*);
     snakehead::try_(
@@ -65,6 +66,7 @@ void chain()
                 snakehead::shadow::safe_point();
                 snakehead::str snk_u = snakehead::exception_repr(snakehead::not_none(value_1));
                 snakehead::shadow::root<1>(snk_roots_, snk_u);
+                snakehead::shadow::unroot<0>(snk_roots_);
                 snakehead::shadow::safe_point();
                 snakehead::BaseException* value_2 = snakehead::exception_context(e);
                 snakehead::shadow::root<2>(snk_roots_, value_2);
@@ -73,6 +75,8 @@ void chain()
                 snakehead::print(snk_u,
                                  snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none(value_2))));
                 snakehead::shadow::root<1>(snk_roots_, snk_u);
+                snakehead::shadow::unroot<1>(snk_roots_);
+                snakehead::shadow::unroot<2>(snk_roots_);
                 snakehead::shadow::safe_point();
             }
             snakehead::shadow::safe_point();
@@ -86,6 +90,7 @@ void chain()
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<3>(snk_roots_,
                                            value_3 = snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none(value_4))));
+                snakehead::shadow::unroot<4>(snk_roots_);
                 snakehead::shadow::safe_point();
             } else {
                 snakehead::shadow::root<3>(snk_roots_, value_3 = "none");
@@ -93,6 +98,7 @@ void chain()
             snakehead::shadow::safe_point();
             snakehead::print(value_3);
             snakehead::shadow::root<3>(snk_roots_, value_3);
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
             snakehead::BaseException* c = snakehead::exception_cause(e);
             snakehead::shadow::root<5>(snk_roots_, c);

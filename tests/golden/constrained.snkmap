@@ -2,45 +2,45 @@ snakehead-sourcemap 1
 file boxes.cppm boxes.py
 22 8 class Box[T: (int, float)]:
 43 20 def label(self) -> str:
-47 21 return "box"
-f 44 48 20 label
-65 24 class Grid[T: (int, float), U: (int, float)]:
-108 38 class Point[T: (int, float)]:
-g 128
-150 15 def bump[U](self, u: U) -> T:
-156 16 self.x = self.x + 1
-159 17 print(len([u, u]))
-162 18 return self.x * 3
-f 152 163 15 bump
-164 15 def bump[U](self, u: U) -> T:
-170 16 self.x = self.x + 1
-173 17 print(len([u, u]))
-176 18 return self.x * 3
-f 166 177 15 bump
-194 32 def scale[V](self, v: V) -> T:
-203 33 print(len([v]))
-206 34 return self.x * 2
-f 197 207 32 scale
-208 32 def scale[V](self, v: V) -> T:
-217 33 print(len([v]))
-220 34 return self.x * 2
-f 211 221 32 scale
-222 32 def scale[V](self, v: V) -> T:
-231 33 print(len([v]))
-234 34 return self.x * 2
-f 225 235 32 scale
-236 32 def scale[V](self, v: V) -> T:
-245 33 print(len([v]))
-248 34 return self.x * 2
-f 239 249 32 scale
-254 44 def tagged[V](self, v: V, x: T) -> T:
-264 45 print(len([v, v, v]))
-267 46 return x * 3 + self.n
-f 257 268 44 tagged
-269 44 def tagged[V](self, v: V, x: T) -> T:
-277 45 print(len([v, v, v]))
-280 46 return x * 3 + self.n
-f 271 281 44 tagged
+48 21 return "box"
+f 44 49 20 label
+66 24 class Grid[T: (int, float), U: (int, float)]:
+109 38 class Point[T: (int, float)]:
+g 129
+151 15 def bump[U](self, u: U) -> T:
+157 16 self.x = self.x + 1
+160 17 print(len([u, u]))
+163 18 return self.x * 3
+f 153 164 15 bump
+165 15 def bump[U](self, u: U) -> T:
+171 16 self.x = self.x + 1
+174 17 print(len([u, u]))
+177 18 return self.x * 3
+f 167 178 15 bump
+195 32 def scale[V](self, v: V) -> T:
+204 33 print(len([v]))
+207 34 return self.x * 2
+f 198 208 32 scale
+209 32 def scale[V](self, v: V) -> T:
+218 33 print(len([v]))
+221 34 return self.x * 2
+f 212 222 32 scale
+223 32 def scale[V](self, v: V) -> T:
+232 33 print(len([v]))
+235 34 return self.x * 2
+f 226 236 32 scale
+237 32 def scale[V](self, v: V) -> T:
+246 33 print(len([v]))
+249 34 return self.x * 2
+f 240 250 32 scale
+255 44 def tagged[V](self, v: V, x: T) -> T:
+265 45 print(len([v, v, v]))
+268 46 return x * 3 + self.n
+f 258 269 44 tagged
+270 44 def tagged[V](self, v: V, x: T) -> T:
+278 45 print(len([v, v, v]))
+281 46 return x * 3 + self.n
+f 272 282 44 tagged
 file boxes.impl.cpp boxes.py
 22 9 def __init__(self, x: T) -> None:
 27 10 self.x: T = x * 2
@@ -89,28 +89,28 @@ f 135 140 41 scaled
 148 42 return x * 2 + self.n
 f 144 149 41 scaled
 152 49 def local_use() -> None:
-163 50 b = Box(1)
-168 51 print(b.twice(), b.bump("s"), b.label())
-178 52 g = Grid(1, 2.5)
-183 53 print(g.scale("v"), g.total())
-189 54 p: Point[int] = Point(1)
-192 55 print(p.scaled(2), p.tagged(0.5, 3))
-f 153 200 49 local_use
+164 50 b = Box(1)
+169 51 print(b.twice(), b.bump("s"), b.label())
+180 52 g = Grid(1, 2.5)
+185 53 print(g.scale("v"), g.total())
+192 54 p: Point[int] = Point(1)
+195 55 print(p.scaled(2), p.tagged(0.5, 3))
+f 153 204 49 local_use
 file constrained.cppm constrained.py
 0 24 main()
 file constrained.impl.cpp constrained.py
 0 24 main()
 23 8 def main() -> None:
-44 9 local_use()
-47 10 b = Box(3)
-52 11 print(b.x, b.twice(), b.bump([1, 2]), b.label())
-66 12 f: Box[float] = Box(1.5)
-71 13 print(f.x, f.twice(), f.bump(7), f.bump("t"))
-80 14 g = Grid(2, 3)
-84 15 h: Grid[float, int] = Grid(0.5, 4)
-89 16 print(g.total(), h.total())
-96 17 print(g.scale([1]), h.scale("s"))
-104 18 p: Point[int] = Point(2)
-106 19 q: Point[float] = Point(5)
-109 20 print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
-f 24 124 8 main
+45 9 local_use()
+48 10 b = Box(3)
+53 11 print(b.x, b.twice(), b.bump([1, 2]), b.label())
+68 12 f: Box[float] = Box(1.5)
+73 13 print(f.x, f.twice(), f.bump(7), f.bump("t"))
+83 14 g = Grid(2, 3)
+87 15 h: Grid[float, int] = Grid(0.5, 4)
+92 16 print(g.total(), h.total())
+99 17 print(g.scale([1]), h.scale("s"))
+109 18 p: Point[int] = Point(2)
+111 19 q: Point[float] = Point(5)
+114 20 print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
+f 24 131 8 main

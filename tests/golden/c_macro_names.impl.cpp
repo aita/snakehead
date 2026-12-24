@@ -23,6 +23,7 @@ SNK_SMALL void CLOCK_REALTIME_::init_(snakehead::Int EPERM_)
 {
     static constexpr snakehead::Function fn_{"__init__", "c_macro_names.py", 22};
     SNK_FRAME(void);
+    SNK_ENTER();
     EACCES_ = snakehead::stored<snakehead::Int>(this, EPERM_ + 1);
     M_E_ = 2.71;
 }
@@ -32,6 +33,7 @@ SNK_SMALL snakehead::Int CLOCK_REALTIME_::stdout_(snakehead::Int R_OK_)
 {
     static constexpr snakehead::Function fn_{"stdout", "c_macro_names.py", 26};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return EACCES_ + R_OK_;
 }
 
@@ -55,6 +57,7 @@ SNK_SMALL void snk_u_PATH_MAX_::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "c_macro_names.py", 31};
     SNK_FRAME(void);
+    SNK_ENTER();
     LC_ALL_ = 3;
 }
 
@@ -93,6 +96,7 @@ SNK_SMALL snakehead::Int FLT_MAX_(snakehead::Int EOF_, snakehead::Int NULL_)
 {
     static constexpr snakehead::Function fn_{"FLT_MAX", "c_macro_names.py", 12};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int ULONG_MAX_ = EOF_ + NULL_;
     return ULONG_MAX_;
 }
@@ -102,6 +106,7 @@ SNK_SMALL snakehead::Int errno_(snakehead::Int stdin_)
 {
     static constexpr snakehead::Function fn_{"errno", "c_macro_names.py", 17};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return stdin_ * 2;
 }
 
@@ -110,9 +115,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "c_macro_names.py", 39};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<CLOCK_REALTIME_>, snakehead::stack<INTPTR_MAX_>,
-              snakehead::stack<snk_u_PATH_MAX_>, CLOCK_REALTIME_*, INTPTR_MAX_*,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<CLOCK_REALTIME_>, snakehead::stack<INTPTR_MAX_>,
+              snakehead::stack<snk_u_PATH_MAX_>, CLOCK_REALTIME_*, INTPTR_MAX_*, snakehead::Int,
+              snk_u_PATH_MAX_*, snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
     snakehead::stack<CLOCK_REALTIME_> clock_realtime_obj;
     snakehead::shadow::root<0>(snk_roots_, clock_realtime_obj);
     snakehead::stack<INTPTR_MAX_> intptr_max_obj;
@@ -123,18 +129,42 @@ void main()
                      ::snk::c_macro_names::EINVAL_, ::snk::c_macro_names::SEEK_SET_,
                      ::snk::c_macro_names::PATH_MAX_);
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::c_macro_names::FLT_MAX_(1, 7), ::snk::c_macro_names::FLT_MAX_(1, 2),
-                     ::snk::c_macro_names::errno_(21));
+    // L41: print(FLT_MAX(1), FLT_MAX(1, NULL=2), errno(21))
+    snakehead::Int FLT_MAX_1 = ::snk::c_macro_names::FLT_MAX_(1, 7);
+    SNK_CHECK(41);
+    snakehead::Int FLT_MAX_2 = ::snk::c_macro_names::FLT_MAX_(1, 2);
+    SNK_CHECK(41);
+    snakehead::Int errno_1 = ::snk::c_macro_names::errno_(21);
+    SNK_CHECK(41);
+    snakehead::print(FLT_MAX_1, FLT_MAX_2, errno_1);
     snakehead::shadow::safe_point();
     CLOCK_REALTIME_* c = snakehead::init(clock_realtime_obj.make(), 5);
     snakehead::shadow::root<3>(snk_roots_, c);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
-    snakehead::print(c->EACCES_, c->M_E_, c->stdout_(10));
+    // L43: print(c.EACCES, c.M_E, c.stdout(10))
+    snakehead::Int snk_u = c->EACCES_;
+    double snk_u_1 = c->M_E_;
+    snakehead::Int stdout_1 = c->stdout_(10);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(43);
+    snakehead::print(snk_u, snk_u_1, stdout_1);
     snakehead::shadow::safe_point();
     INTPTR_MAX_* d = snakehead::init(intptr_max_obj.make(), 1);
     snakehead::shadow::root<4>(snk_roots_, d);
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
-    snakehead::print(d->EACCES_, snakehead::init(path_max_obj.make())->LC_ALL_);
+    // L45: print(d.EACCES, PATH_MAX_().LC_ALL)
+    snakehead::Int snk_u_2 = d->EACCES_;
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snk_u_PATH_MAX_* path_max_1 = snakehead::init(path_max_obj.make());
+    snakehead::shadow::root<6>(snk_roots_, path_max_1);
+    SNK_CHECK(45);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u_2, path_max_1->LC_ALL_);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_2);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t snk_u_Zuenviron = 1;
     std::int64_t snk_u_Zudoserrno = snk_u_Zuenviron + 1;
@@ -142,17 +172,19 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> STDIN_FILENO_{::snk::c_macro_names::EINVAL_,
                                                   ::snk::c_macro_names::SEEK_SET_};
-    snakehead::shadow::root<5>(snk_roots_, STDIN_FILENO_);
+    snakehead::shadow::root<7>(snk_roots_, STDIN_FILENO_);
     // L50: print(STDIN_FILENO, [M_PI for M_PI in range(3)])
     snakehead::list<snakehead::Int> snk_h_comp_50_24;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_50_24);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_50_24);
     for (std::int64_t snk_h_v_M_PI_Zu50_24 = 0; snk_h_v_M_PI_Zu50_24 < 3; snk_h_v_M_PI_Zu50_24++) {
         snakehead::shadow::safe_point();
         snk_h_comp_50_24.append(snakehead::small(snk_h_v_M_PI_Zu50_24));
     }
     snakehead::print(STDIN_FILENO_, snk_h_comp_50_24);
-    snakehead::shadow::root<5>(snk_roots_, STDIN_FILENO_);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_50_24);
+    snakehead::shadow::root<7>(snk_roots_, STDIN_FILENO_);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_50_24);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

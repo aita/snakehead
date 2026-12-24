@@ -21,6 +21,7 @@ void _decorated_say(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"say", "decorators_none_result.py", 24};
     SNK_FRAME(void);
+    SNK_ENTER();
     if (s == "x") {
         // L27: raise ValueError(s)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(s)), 27);
@@ -37,8 +38,9 @@ void say(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"wrapper", "decorators_none_result.py", 24};
     SNK_FRAME(void);
+    SNK_ENTER();
     bool r;
-    SNK_ROOTS(snakehead::ctx(), decltype(s));
+    SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::try_(
         [&] {
@@ -55,6 +57,7 @@ void say(snakehead::str s)
             SNK_CHECK(12);
             r = true;
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_PASS
     for (std::int64_t _ = 0; _ < 2; _++) {
         snakehead::shadow::safe_point();

@@ -3,18 +3,18 @@ file global_narrowed_noraise.cppm global_narrowed_noraise.py
 19 6 class N:
 file global_narrowed_noraise.impl.cpp global_narrowed_noraise.py
 19 7 def __init__(self) -> None:
-23 8 self.n = 3
-f 20 24 7 __init__
-39 14 def set_cur() -> None:
-43 16 cur = N()
-f 40 44 14 set_cur
-48 20 def f() -> int:
-52 22 if cur is not None:
-53 23 return cur.n
-55 24 return 0
-f 49 56 20 f
-59 11 cur: N | None = None
-65 27 set_cur()
-68 28 print(f())
-f 60 70 1 <module>
-73 11 cur: N | None = None
+24 8 self.n = 3
+f 20 25 7 __init__
+40 14 def set_cur() -> None:
+46 16 cur = N()
+f 41 50 14 set_cur
+54 20 def f() -> int:
+59 22 if cur is not None:
+60 23 return cur.n
+62 24 return 0
+f 55 63 20 f
+66 11 cur: N | None = None
+72 27 set_cur()
+76 28 print(f())
+f 67 80 1 <module>
+83 11 cur: N | None = None

@@ -10,13 +10,13 @@ c 58 61 10 gen
 78 11 try:
 c 65 100 10 gen
 152 18 def main() -> None:
-156 19 g = gen()
-160 20 for x in g:
-168 21 break
-171 20 for x in g:
-173 22 print("after loop")
-f 153 175 18 main
-178 26 main()
-186 29 print("module end")
-f 179 188 1 <module>
-191 26 main()
+157 19 g = gen()
+161 20 for x in g:
+169 21 break
+173 20 for x in g:
+175 22 print("after loop")
+f 153 177 18 main
+180 26 main()
+188 29 print("module end")
+f 181 190 1 <module>
+193 26 main()

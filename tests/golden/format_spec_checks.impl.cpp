@@ -19,8 +19,10 @@ namespace snk::format_spec_checks {
 snakehead::str one(snakehead::Int k, snakehead::str spec)
 {
     static constexpr snakehead::Function fn_{"one", "format_spec_checks.py", 4};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::str result = {};
-    SNK_ROOTS(snakehead::ctx(), decltype(k), decltype(spec), snakehead::str, snakehead::str,
+    SNK_ROOTS(depth_.context(), decltype(k), decltype(spec), snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, spec);
@@ -37,6 +39,7 @@ snakehead::str one(snakehead::Int k, snakehead::str spec)
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_, result = snakehead::format(tmp_1));
                 snakehead::shadow::root<3>(snk_roots_, tmp_1);
+                snakehead::shadow::unroot<3>(snk_roots_);
                 snakehead::shadow::safe_point();
                 return;
             }
@@ -49,6 +52,7 @@ snakehead::str one(snakehead::Int k, snakehead::str spec)
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_, result = snakehead::format(tmp_2));
                 snakehead::shadow::root<4>(snk_roots_, tmp_2);
+                snakehead::shadow::unroot<4>(snk_roots_);
                 snakehead::shadow::safe_point();
                 return;
             }
@@ -61,6 +65,7 @@ snakehead::str one(snakehead::Int k, snakehead::str spec)
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<2>(snk_roots_, result = snakehead::format(tmp_3));
                 snakehead::shadow::root<5>(snk_roots_, tmp_3);
+                snakehead::shadow::unroot<5>(snk_roots_);
                 snakehead::shadow::safe_point();
                 return;
             }
@@ -72,6 +77,7 @@ snakehead::str one(snakehead::Int k, snakehead::str spec)
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, result = snakehead::format(tmp_4));
             snakehead::shadow::root<6>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
@@ -82,6 +88,8 @@ snakehead::str one(snakehead::Int k, snakehead::str spec)
             snakehead::shadow::root<2>(snk_roots_, result = snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     return result;
@@ -92,10 +100,11 @@ snakehead::Int mix(snakehead::Int h, snakehead::str r)
 {
     static constexpr snakehead::Function fn_{"mix", "format_spec_checks.py", 19};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L20: return (h * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
     snakehead::list<snakehead::Int> snk_h_comp_20_25;
     std::int64_t snk_h_count20_55_20_25 = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(h), decltype(r), snakehead::list<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), decltype(h), decltype(r), snakehead::list<snakehead::Int>,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, h);
     snakehead::shadow::root<1>(snk_roots_, r);
@@ -127,7 +136,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "format_spec_checks.py", 23};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::str,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::Int, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::str, snakehead::shadow::ErasedWide, snakehead::str,
@@ -164,6 +174,7 @@ void main()
             snakehead::print(spec, snk_h_comp_25_20);
             snakehead::shadow::root<2>(snk_roots_, snk_h_comp_25_20);
             snakehead::shadow::root<1>(snk_roots_, spec);
+            snakehead::shadow::unroot<2>(snk_roots_);
         }
     }
     snakehead::Int n = 0;

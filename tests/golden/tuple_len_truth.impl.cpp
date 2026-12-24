@@ -21,6 +21,7 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "tuple_len_truth.py", 4};
     SNK_FRAME(void);
+    SNK_ENTER();
     std::tuple<snakehead::Int, snakehead::str, double> p = std::tuple<snakehead::Int, snakehead::str, double>{1,
                                                                                                               "a",
                                                                                                               2.5};
@@ -35,6 +36,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::tuple_len_truth::main();
+    SNK_CHECK(10);
 }
 
 // The module's initialisation (tuple_len_truth.py's top): it runs once, at the first import of the module (again after one that raised).

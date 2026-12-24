@@ -8,22 +8,22 @@ file replace_rebinding.impl.cpp replace_rebinding.py
 g 27
 g 33
 52 16 def move() -> int:
-56 18 origin = P(50, 60)
-59 19 return 9
-f 53 60 16 move
-62 25 def change() -> int:
-66 27 p = P(70, 80)
-68 28 return 5
-f 63 69 25 change
-77 22 def local() -> P:
-85 23 p = P(3, 4)
-87 25 def change() -> int:
-90 30 return replace(p, x=change())
-f 78 102 22 local
-105 33 def main() -> None:
-114 34 print(replace(origin, x=move()), origin, local())
-f 106 136 33 main
-139 13 origin = P(1, 2)
-f 140 147 1 <module>
-169 33 def main() -> None:
-174 38 main()
+57 18 origin = P(50, 60)
+60 19 return 9
+f 53 61 16 move
+63 25 def change() -> int:
+68 27 p = P(70, 80)
+70 28 return 5
+f 64 71 25 change
+79 22 def local() -> P:
+88 23 p = P(3, 4)
+90 25 def change() -> int:
+93 30 return replace(p, x=change())
+f 80 108 22 local
+111 33 def main() -> None:
+121 34 print(replace(origin, x=move()), origin, local())
+f 112 147 33 main
+150 13 origin = P(1, 2)
+f 151 158 1 <module>
+180 33 def main() -> None:
+185 38 main()

@@ -74,11 +74,12 @@ void classes()
 {
     static constexpr snakehead::Function fn_{"classes", "keyerror_class_key.py", 19};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::dict<std::variant<A, B*>, snakehead::Int> u;
     snakehead::dict<A, snakehead::Int> d;
     snakehead::dict<std::pair<A, snakehead::Int>, snakehead::Int> t;
     snakehead::set<A> s;
-    SNK_ROOTS(snakehead::ctx(), snakehead::dict<std::variant<A, B*>, snakehead::Int>,
+    SNK_ROOTS(depth_.context(), snakehead::dict<std::variant<A, B*>, snakehead::Int>,
               snakehead::dict<A, snakehead::Int>, snakehead::dict<std::pair<A, snakehead::Int>,
               snakehead::Int>, snakehead::set<A>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, u);
@@ -120,6 +121,7 @@ void classes()
                     snakehead::print(snk_h_print_text0_37_12, snk_h_print_arg1_37_12,
                                      snk_h_print_arg2_37_12);
                     snakehead::shadow::root<4>(snk_roots_, snk_h_print_arg1_37_12);
+                    snakehead::shadow::unroot<4>(snk_roots_);
                 }));
             SNK_PASS
         }
@@ -131,7 +133,8 @@ void fixed(std::uint64_t m, snakehead::dict<snakehead::Int, snakehead::Int> k)
 {
     static constexpr snakehead::Function fn_{"fixed", "keyerror_class_key.py", 40};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(k), snakehead::str, snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(k), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::try_(
         [&] {
@@ -152,8 +155,11 @@ void fixed(std::uint64_t m, snakehead::dict<snakehead::Int, snakehead::Int> k)
             snakehead::print(snk_h_print_text0_44_8, snk_h_print_arg1_44_8, snk_h_print_arg2_44_8);
             snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_44_8);
             snakehead::shadow::root<2>(snk_roots_, snk_h_print_text0_44_8);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
 }
@@ -163,6 +169,7 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "keyerror_class_key.py", 47};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::snk::keyerror_class_key::classes();
     SNK_CHECK(48);
     snakehead::shadow::safe_point();

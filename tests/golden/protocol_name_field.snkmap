@@ -3,28 +3,28 @@ file protocol_name_field.cppm protocol_name_field.py
 105 12 class Sq:
 121 21 class Holder:
 140 31 def one[T: Shape](Shape: T, Size: int) -> int:
-145 32 return Shape.area() + Size
-f 141 148 31 one
+146 32 return Shape.area() + Size
+f 141 149 31 one
 file protocol_name_field.impl.cpp protocol_name_field.py
 20 13 def __init__(self, n: int) -> None:
-24 14 self.n = n
-25 15 self.size = n
-f 21 26 13 __init__
-29 17 def area(self) -> int:
-34 18 return self.n * self.n
-f 30 35 17 area
-51 22 def __init__(self, s: Shape) -> None:
-55 23 self.Shape: Shape = s
-56 24 self.Shape_of = 7
-57 25 self.Size = 1
-f 52 58 22 __init__
-61 27 def Shape_protocol(self) -> int:
-66 28 return self.Shape.area() + self.Shape_of
-f 62 69 27 Shape_protocol
-86 35 def big(xs: list[Size]) -> int:
-91 36 return max(x.size for x in xs)
-f 87 108 35 big
-111 39 h = Holder(Sq(3))
-123 40 print(h.Shape.area(), h.Shape_protocol(), one(Sq(4), 1), big([Sq(5), Sq(2)]), h.Size)
-f 112 142 1 <module>
-145 39 h = Holder(Sq(3))
+25 14 self.n = n
+26 15 self.size = n
+f 21 27 13 __init__
+30 17 def area(self) -> int:
+35 18 return self.n * self.n
+f 31 36 17 area
+52 22 def __init__(self, s: Shape) -> None:
+57 23 self.Shape: Shape = s
+58 24 self.Shape_of = 7
+59 25 self.Size = 1
+f 53 60 22 __init__
+63 27 def Shape_protocol(self) -> int:
+69 28 return self.Shape.area() + self.Shape_of
+f 64 72 27 Shape_protocol
+89 35 def big(xs: list[Size]) -> int:
+95 36 return max(x.size for x in xs)
+f 90 114 35 big
+117 39 h = Holder(Sq(3))
+135 40 print(h.Shape.area(), h.Shape_protocol(), one(Sq(4), 1), big([Sq(5), Sq(2)]), h.Size)
+f 118 166 1 <module>
+169 39 h = Holder(Sq(3))

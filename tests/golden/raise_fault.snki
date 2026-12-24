@@ -2,11 +2,11 @@ snakehead-interface 1
 module raise_fault (raise_fault.py)
 imports math
 class Empty(Exception): heap
-def checked_sqrt(x: float) -> float: may raise ValueError, OverflowError; noalloc
-def kind(n: int) -> str: may raise RuntimeError; noalloc
-def first(xs: list[int]) -> int: may raise Empty, IndexError; noalloc
-def pick(d: dict[str, int], k: str) -> int: may raise KeyError; noalloc; escapes k
-def main() -> None: may raise ValueError, OverflowError, RuntimeError, KeyError, IndexError, KeyboardInterrupt, RecursionError; may allocate
+def checked_sqrt(x: float) -> float: may raise ValueError, OverflowError, RecursionError; noalloc
+def kind(n: int) -> str: may raise RuntimeError, RecursionError; noalloc
+def first(xs: list[int]) -> int: may raise Empty, IndexError, RecursionError; noalloc
+def pick(d: dict[str, int], k: str) -> int: may raise KeyError, RecursionError; noalloc; escapes k
+def main() -> None: may raise ValueError, OverflowError, RecursionError, RuntimeError, KeyError, IndexError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError, OverflowError, RuntimeError, KeyError, IndexError, KeyboardInterrupt; may allocate
 cpp-interface 864d4772b8826b529a37f55f6a24fb04

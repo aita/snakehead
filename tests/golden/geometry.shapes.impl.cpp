@@ -22,6 +22,7 @@ SNK_SMALL void Shape::init_(snakehead::str name, const ::snk::geometry::vec::Vec
 {
     static constexpr snakehead::Function fn_{"__init__", "geometry/shapes.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->at = at;
 }
@@ -31,6 +32,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "geometry/shapes.py", 10};
     SNK_FRAME(double);
+    SNK_ENTER();
     return 0.0;
 }
 
@@ -39,12 +41,14 @@ SNK_SMALL snakehead::str Shape::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "geometry/shapes.py", 13};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L14: return f"{self.name} at ({self.at.x}, {self.at.y}) area {self.area():.2f}"
     snakehead::str tmp_1 = name;
     double tmp_2 = at.x;
     double tmp_3 = at.y;
     double area_1 = area();
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::str);
+    SNK_CHECK(14);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     return snakehead::format(tmp_1, " at (", tmp_2, ", ", tmp_3, ") area ",
@@ -70,7 +74,9 @@ SNK_SMALL void Square::init_(const ::snk::geometry::vec::Vec& at, double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "geometry/shapes.py", 18};
     SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_("square", at);
+    SNK_CHECK(19);
     this->side = side;
 }
 
@@ -79,6 +85,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "geometry/shapes.py", 22};
     SNK_FRAME(double);
+    SNK_ENTER();
     return side * side;
 }
 
@@ -102,10 +109,14 @@ double total_area(snakehead::list<Shape*> shapes)
 {
     static constexpr snakehead::Function fn_{"total_area", "geometry/shapes.py", 26};
     SNK_FRAME(double);
+    SNK_ENTER();
     double total = 0.0;
     for (Shape* s : shapes) {
         SNK_SAFEPOINT(28);
-        total += s->area();
+        // L29: total += s.area()
+        double area_1 = s->area();
+        SNK_CHECK(29);
+        total += area_1;
     }
     return total;
 }
@@ -116,12 +127,16 @@ double spread(snakehead::list<Shape*> shapes)
 {
     static constexpr snakehead::Function fn_{"spread", "geometry/shapes.py", 33};
     SNK_FRAME(double);
+    SNK_ENTER();
     double best = 0.0;
     for (Shape* a : shapes) {
         SNK_SAFEPOINT(36);
         for (Shape* b : shapes) {
             SNK_SAFEPOINT(37);
-            best = snakehead::max_of<double>(best, ::snk::geometry::vec::dot(a->at, b->at));
+            // L38: best = max(best, dot(a.at, b.at))
+            double dot_1 = ::snk::geometry::vec::dot(a->at, b->at);
+            SNK_CHECK(38);
+            best = snakehead::max_of<double>(best, dot_1);
         }
     }
     return best;

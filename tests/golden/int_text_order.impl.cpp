@@ -20,6 +20,7 @@ SNK_SMALL snakehead::str note(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"note", "int_text_order.py", 4};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     ::snk::int_text_order::log.append(s);
     return s;
 }
@@ -29,6 +30,7 @@ snakehead::Int bad()
 {
     static constexpr snakehead::Function fn_{"bad", "int_text_order.py", 9};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     ::snk::int_text_order::log.append("bad");
     // L11: raise KeyError("k")
     SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))),
@@ -40,7 +42,8 @@ snakehead::str f(snakehead::Int k, snakehead::Int n, snakehead::Int z)
 {
     static constexpr snakehead::Function fn_{"f", "int_text_order.py", 14};
     SNK_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(k), decltype(n), decltype(z), snakehead::Int,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(k), decltype(n), decltype(z), snakehead::Int,
               snakehead::str, snakehead::Int, snakehead::Int, snakehead::str, snakehead::Int,
               snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
@@ -127,6 +130,7 @@ snakehead::str f(snakehead::Int k, snakehead::Int n, snakehead::Int z)
         SNK_CHECK(30);
         return snakehead::format(tmp_6, note_3, n);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::format(n, z);
 }
 

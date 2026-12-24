@@ -32,6 +32,7 @@ SNK_SMALL void Counter::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_methods.py", 28};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -52,7 +53,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generic_constrained_methods.py", 36};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Calc>, snakehead::stack<Counter>, Calc*,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Calc>, snakehead::stack<Counter>, Calc*,
               snakehead::str, snakehead::Int, Counter*);
     snakehead::stack<Calc> calc_obj;
     snakehead::shadow::root<0>(snk_roots_, calc_obj);
@@ -85,6 +87,7 @@ void main()
     SNK_CHECK(40);
     snakehead::print(label_1, label_2);
     snakehead::shadow::root<3>(snk_roots_, label_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     // L41: print(c.total([1, 2, 3]), c.total([0.5, 0.25]))
     snakehead::Int total_1 = c->total<snakehead::Int>(snakehead::list<snakehead::Int>{1, 2, 3});
@@ -97,11 +100,13 @@ void main()
     snakehead::shadow::safe_point();
     // L42: print(c.last_of([1.5, 2.5]))
     double last_of_1 = c->last_of<double>(snakehead::list<double>{1.5, 2.5});
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(42);
     snakehead::print(last_of_1);
     snakehead::shadow::safe_point();
     Counter* k = snakehead::init(counter_obj.make(), 0);
     snakehead::shadow::root<5>(snk_roots_, k);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     // L44: print(k.add(3), k.add(2.5), k.n)
     snakehead::Int add_1 = k->add<snakehead::Int>(3);
@@ -109,6 +114,7 @@ void main()
     double add_2 = k->add<double>(2.5);
     SNK_CHECK(44);
     snakehead::print(add_1, add_2, k->n);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

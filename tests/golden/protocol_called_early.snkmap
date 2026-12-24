@@ -5,38 +5,38 @@ file protocol_called_early.cppm protocol_called_early.py
 145 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
 151 34 class After:
 168 48 def measure(extra: Sized2) -> int:
-173 49 return extra.size()
-f 169 176 48 measure
-179 52 def both(a: Named, b: Sized2) -> str:
-185 53 return f"{a.name()} {b.size()}"
-f 181 190 52 both
+174 49 return extra.size()
+f 169 177 48 measure
+180 52 def both(a: Named, b: Sized2) -> str:
+187 53 return f"{a.name()} {b.size()}"
+f 182 192 52 both
 file protocol_called_early.impl.cpp protocol_called_early.py
 40 35 def go(self) -> int:
-48 36 return measure(Bag([1]))
-f 41 54 35 go
-57 39 def held(self) -> int:
-61 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
-65 41 return f()
-f 58 70 39 held
-82 8 def __init__(self, items: list[int]) -> None:
-86 9 self.items = items
-f 83 87 8 __init__
-90 11 def size(self) -> int:
-95 12 return len(self.items)
-f 91 96 11 size
-99 14 def twice(self) -> int:
-104 15 return measure(self) * 2
-f 100 107 14 twice
-110 17 def name(self) -> str:
-115 18 return "bag"
-f 111 116 17 name
-119 26 def go(self) -> str:
-129 27 return both(Bag([1, 2]), Bag([3]))
-f 120 135 26 go
-138 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
-f 139 152 40 <lambda>
-155 44 def early() -> str:
-165 45 return both(Bag([]), Bag([7, 7]))
-f 156 171 44 early
-174 56 print(After().go(), After().held, Bag([1, 2]).twice(), Before().go(), early())
-f 175 217 1 <module>
+49 36 return measure(Bag([1]))
+f 41 56 35 go
+59 39 def held(self) -> int:
+64 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
+68 41 return f()
+f 60 74 39 held
+86 8 def __init__(self, items: list[int]) -> None:
+91 9 self.items = items
+f 87 92 8 __init__
+95 11 def size(self) -> int:
+100 12 return len(self.items)
+f 96 101 11 size
+104 14 def twice(self) -> int:
+110 15 return measure(self) * 2
+f 105 113 14 twice
+116 17 def name(self) -> str:
+121 18 return "bag"
+f 117 122 17 name
+125 26 def go(self) -> str:
+136 27 return both(Bag([1, 2]), Bag([3]))
+f 126 147 26 go
+150 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
+f 151 166 40 <lambda>
+169 44 def early() -> str:
+180 45 return both(Bag([]), Bag([7, 7]))
+f 170 191 44 early
+194 56 print(After().go(), After().held, Bag([1, 2]).twice(), Before().go(), early())
+f 195 240 1 <module>

@@ -39,6 +39,7 @@ SNK_SMALL void Bag::init_(snakehead::list<snakehead::Int> items)
 {
     static constexpr snakehead::Function fn_{"__init__", "range_proofs.py", 110};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
 }
 
@@ -47,6 +48,7 @@ snakehead::Int Bag::total()
 {
     static constexpr snakehead::Function fn_{"total", "range_proofs.py", 113};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     // L116: for i in range(len(self.items)):
     //           total += self.items[i]
@@ -56,7 +58,7 @@ snakehead::Int Bag::total()
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, total);
     snakehead::shadow::root<1>(snk_roots_, i_from_1);
@@ -98,11 +100,12 @@ snakehead::Int Bag::neighbours()
 {
     static constexpr snakehead::Function fn_{"neighbours", "range_proofs.py", 120};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     // L123: for i in range(len(self.items) - 1):
     //           total += self.items[i + 1] - self.items[i]
     std::int64_t i_stop_1 = snakehead::len(items).value() - 1;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, total);
     for (std::int64_t i = 0; i < i_stop_1; ) {
         snakehead::shadow::safe_point();
@@ -122,9 +125,10 @@ snakehead::Int Bag::aliased()
 {
     static constexpr snakehead::Function fn_{"aliased", "range_proofs.py", 127};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     std::int64_t n = snakehead::len(items).value();
     snakehead::Int total = 0;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, total);
     for (std::int64_t i = 0; i < n; ) {
         snakehead::shadow::safe_point();
@@ -143,8 +147,9 @@ snakehead::Int Bag::backwards()
 {
     static constexpr snakehead::Function fn_{"backwards", "range_proofs.py", 135};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, total);
     for (std::int64_t i = snakehead::len(items).value() - 1; i > -1; ) {
         snakehead::shadow::safe_point();
@@ -176,6 +181,7 @@ double pairs(snakehead::list<double> xs)
 {
     static constexpr snakehead::Function fn_{"pairs", "range_proofs.py", 23};
     SNK_FRAME(double);
+    SNK_ENTER();
     double total = 0.0;
     std::int64_t n = snakehead::len(xs).value();
     for (std::int64_t i = 0; i < n; ) {
@@ -200,8 +206,9 @@ snakehead::Int steps(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"steps", "range_proofs.py", 34};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, total);
     for (std::int64_t i = 0; i < snakehead::len(xs).value() - 1; ) {
@@ -224,6 +231,7 @@ snakehead::Int from_one(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"from_one", "range_proofs.py", 42};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     // L44: for i in range(1, len(xs)):
     //          total += xs[i - 1] * xs[i]
@@ -233,7 +241,7 @@ snakehead::Int from_one(snakehead::list<snakehead::Int> xs)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -276,8 +284,9 @@ snakehead::Int backwards(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"backwards", "range_proofs.py", 49};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, total);
     for (std::int64_t i = snakehead::len(xs).value() - 1; i > -1; ) {
@@ -298,6 +307,7 @@ snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"reversed_ranges", "range_proofs.py", 56};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     std::int64_t n = snakehead::len(xs).value();
     // L59: for i in reversed(range(n)):
@@ -305,7 +315,7 @@ snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::Int i_to_1 = snakehead::Int(n);
     snakehead::Int i_by_1 = snakehead::Int(1);
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
@@ -384,6 +394,7 @@ snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs)
             snakehead::shadow::root<1>(snk_roots_, total);
         }
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     return total;
 }
@@ -393,9 +404,10 @@ snakehead::Int doubled_then_summed(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"doubled_then_summed", "range_proofs.py", 68};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     std::int64_t n = snakehead::len(xs).value();
     snakehead::list<snakehead::Int> snk_h_comp_71_9;
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::list<snakehead::Int>, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_71_9);
@@ -407,6 +419,7 @@ snakehead::Int doubled_then_summed(snakehead::list<snakehead::Int> xs)
     }
     snakehead::list<snakehead::Int> ys = snk_h_comp_71_9;
     snakehead::shadow::root<3>(snk_roots_, ys);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::Int total = 0;
     snakehead::shadow::root<4>(snk_roots_, total);
     for (std::int64_t i = 0; i < n; ) {
@@ -427,6 +440,7 @@ snakehead::Int prefix_pairs(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"prefix_pairs", "range_proofs.py", 78};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int count = 0;
     // L80: for i in range(len(xs)):
     //          for j in range(i):
@@ -438,7 +452,7 @@ snakehead::Int prefix_pairs(snakehead::list<snakehead::Int> xs)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
@@ -522,7 +536,8 @@ void smooth(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"smooth", "range_proofs.py", 87};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(xs));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs));
     snakehead::shadow::root<0>(snk_roots_, xs);
     for (std::int64_t i = 0; i < snakehead::len(xs).value() - 1; ) {
         snakehead::shadow::safe_point();
@@ -542,10 +557,11 @@ snakehead::Int rounds(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"rounds", "range_proofs.py", 94};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     snakehead::Int k = 0;
     std::int64_t n = snakehead::len(xs).value();
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, total);
     snakehead::shadow::root<2>(snk_roots_, k);
@@ -572,6 +588,7 @@ snakehead::Int field_of_local(Bag* bag)
 {
     static constexpr snakehead::Function fn_{"field_of_local", "range_proofs.py", 143};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     // L146: for i in range(len(bag.items)):
     //           total += bag.items[i]
@@ -581,7 +598,7 @@ snakehead::Int field_of_local(Bag* bag)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(bag), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(bag), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, bag);
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -624,8 +641,9 @@ snakehead::Int offsets(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"offsets", "range_proofs.py", 154};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, total);
     for (std::int64_t i = 0; i < snakehead::len(xs).value() - 1; ) {
@@ -647,6 +665,7 @@ snakehead::Int may_reach_end(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"may_reach_end", "range_proofs.py", 162};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     // L165: for i in range(len(xs)):
     //           total += i + 1
@@ -656,7 +675,7 @@ snakehead::Int may_reach_end(snakehead::list<snakehead::Int> xs)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, total);
     snakehead::shadow::root<1>(snk_roots_, i_from_1);
@@ -698,6 +717,7 @@ snakehead::Int scaled(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"scaled", "range_proofs.py", 170};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     // L173: for i in range(len(xs)):
     //           total += i * 2 + xs[i]
@@ -707,7 +727,7 @@ snakehead::Int scaled(snakehead::list<snakehead::Int> xs)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -750,6 +770,7 @@ snakehead::Int wide_counter(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"wide_counter", "range_proofs.py", 178};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     // L181: for i in range(0, len(xs), 2):
     //           total += i + 1
@@ -760,7 +781,7 @@ snakehead::Int wide_counter(snakehead::list<snakehead::Int> xs)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 2, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -807,6 +828,7 @@ snakehead::Int negative_start(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"negative_start", "range_proofs.py", 191};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     // L194: for i in range(-1, len(xs)):
     //           total = total * 10 + xs[i]
@@ -816,7 +838,7 @@ snakehead::Int negative_start(snakehead::list<snakehead::Int> xs)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -859,6 +881,7 @@ snakehead::Int other_list(snakehead::list<snakehead::Int> xs, snakehead::list<sn
 {
     static constexpr snakehead::Function fn_{"other_list", "range_proofs.py", 199};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     // L201: for i in range(len(xs)):
     //           total += ys[i]
@@ -868,7 +891,7 @@ snakehead::Int other_list(snakehead::list<snakehead::Int> xs, snakehead::list<sn
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(ys), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(ys), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, ys);
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -911,9 +934,10 @@ snakehead::Int append_in_loop(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"append_in_loop", "range_proofs.py", 206};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     std::int64_t n = snakehead::len(xs).value();
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, total);
     for (std::int64_t i = 0; i < n; ) {
@@ -934,6 +958,7 @@ snakehead::Int alias_reassigned(snakehead::list<snakehead::Int> xs, bool shrink)
 {
     static constexpr snakehead::Function fn_{"alias_reassigned", "range_proofs.py", 215};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int n = snakehead::len(xs);
     if (shrink) {
         n = n - 1;
@@ -947,7 +972,7 @@ snakehead::Int alias_reassigned(snakehead::list<snakehead::Int> xs, bool shrink)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, n);
@@ -991,6 +1016,7 @@ snakehead::Int wide_step(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"wide_step", "range_proofs.py", 225};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
     // L227: for i in range(0, len(xs), 2):
     //           total += xs[i]
@@ -1000,7 +1026,7 @@ snakehead::Int wide_step(snakehead::list<snakehead::Int> xs)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 2, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -1043,6 +1069,7 @@ SNK_SMALL snakehead::Int first(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"first", "range_proofs.py", 232};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return xs[0] + xs[snakehead::len(xs).value() - 1];
 }
 
@@ -1051,12 +1078,13 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "range_proofs.py", 236};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Bag>, snakehead::stack<Bag>, snakehead::stack<Bag>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Bag>, snakehead::stack<Bag>, snakehead::stack<Bag>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, Bag*, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, Bag*, Bag*, snakehead::Int, snakehead::Int);
     snakehead::stack<Bag> bag_obj;
     snakehead::shadow::root<0>(snk_roots_, bag_obj);
     snakehead::stack<Bag> bag_obj_1;
@@ -1147,6 +1175,7 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, rounds_1);
     snakehead::shadow::root<13>(snk_roots_, rounds_2);
     snakehead::shadow::root<11>(snk_roots_, ys);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     // L244: print(negative_start([1, 2, 3]), other_list([1, 2], [5, 6, 7]), append_in_loop([1, 2]))
     snakehead::Int negative_start_1 = ::snk::range_proofs::negative_start(snakehead::list<snakehead::Int>{1,
@@ -1197,6 +1226,7 @@ void main()
     snakehead::shadow::safe_point();
     Bag* bag = snakehead::init(bag_obj.make(), snakehead::list<snakehead::Int>{3, 1, 4, 1, 5});
     snakehead::shadow::root<19>(snk_roots_, bag);
+    SNK_CHECK(247);
     snakehead::shadow::safe_point();
     // L248: print(bag.total(), bag.neighbours(), bag.aliased(), bag.backwards(), Bag([]).total())
     snakehead::Int total_1 = bag->total();
@@ -1210,27 +1240,30 @@ void main()
     SNK_CHECK(248);
     snakehead::Int backwards_3 = bag->backwards();
     snakehead::shadow::root<23>(snk_roots_, backwards_3);
+    snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(248);
-    snakehead::Int total_2 = snakehead::init(bag_obj_1.make(),
-                                             snakehead::list<snakehead::Int>())->total();
-    snakehead::shadow::root<24>(snk_roots_, total_2);
+    Bag* bag_1 = snakehead::init(bag_obj_1.make(), snakehead::list<snakehead::Int>());
+    snakehead::shadow::root<24>(snk_roots_, bag_1);
     SNK_CHECK(248);
     snakehead::shadow::safe_point();
+    snakehead::Int total_2 = bag_1->total();
+    snakehead::shadow::unroot<24>(snk_roots_);
+    SNK_CHECK(248);
     snakehead::print(total_1, neighbours_1, aliased_1, backwards_3, total_2);
     snakehead::shadow::root<22>(snk_roots_, aliased_1);
     snakehead::shadow::root<23>(snk_roots_, backwards_3);
     snakehead::shadow::root<21>(snk_roots_, neighbours_1);
     snakehead::shadow::root<20>(snk_roots_, total_1);
-    snakehead::shadow::root<24>(snk_roots_, total_2);
     snakehead::shadow::safe_point();
     // L249: print(field_of_local(Bag([2, 7, 1])))
-    snakehead::Int field_of_local_1 = ::snk::range_proofs::field_of_local(snakehead::init(bag_obj_2.make(),
-                                                                                          snakehead::list<snakehead::Int>{2, 7, 1}));
-    snakehead::shadow::root<25>(snk_roots_, field_of_local_1);
+    Bag* bag_2 = snakehead::init(bag_obj_2.make(), snakehead::list<snakehead::Int>{2, 7, 1});
+    snakehead::shadow::root<25>(snk_roots_, bag_2);
     SNK_CHECK(249);
     snakehead::shadow::safe_point();
+    snakehead::Int field_of_local_1 = ::snk::range_proofs::field_of_local(bag_2);
+    snakehead::shadow::unroot<25>(snk_roots_);
+    SNK_CHECK(249);
     snakehead::print(field_of_local_1);
-    snakehead::shadow::root<25>(snk_roots_, field_of_local_1);
     snakehead::shadow::safe_point();
     // L250: print(offsets([1, 4, 9, 16]), may_reach_end([5, 6, 8]), scaled([2, 3, 5]))
     snakehead::Int offsets_1 = ::snk::range_proofs::offsets(snakehead::list<snakehead::Int>{1, 4, 9,

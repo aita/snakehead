@@ -2,35 +2,35 @@ snakehead-sourcemap 1
 file except_as_leaving.cppm except_as_leaving.py
 file except_as_leaving.impl.cpp except_as_leaving.py
 18 1 def g() -> int:
-22 2 e = 2
-23 3 for i in range(3):
-25 4 print(e)
-26 5 try:
-30 6 print(int("x" if i == 1 else "1"))
-l 27 33
-37 8 raise RuntimeError("r")
-l 34 39
-40 5 try:
-42 9 return 0
-f 19 43 1 g
-46 12 def h() -> int:
-49 13 e = 3
-50 14 for i in range(3):
-53 15 print(e)
-54 16 try:
-58 17 print(int("x" if i == 1 else "1"))
-l 55 61
-63 19 break
-l 62 64
-65 16 try:
-69 20 return 0
-f 47 70 12 h
-73 23 try:
-81 24 g()
-l 79 84
-86 26 print(x)
-l 85 88
-89 23 try:
-92 27 print(h())
-f 74 96 1 <module>
-99 23 try:
+23 2 e = 2
+24 3 for i in range(3):
+26 4 print(e)
+27 5 try:
+31 6 print(int("x" if i == 1 else "1"))
+l 28 34
+38 8 raise RuntimeError("r")
+l 35 40
+41 5 try:
+43 9 return 0
+f 19 44 1 g
+47 12 def h() -> int:
+52 13 e = 3
+53 14 for i in range(3):
+56 15 print(e)
+57 16 try:
+61 17 print(int("x" if i == 1 else "1"))
+l 58 64
+66 19 break
+l 65 67
+68 16 try:
+72 20 return 0
+f 48 73 12 h
+76 23 try:
+84 24 g()
+l 82 87
+89 26 print(x)
+l 88 91
+92 23 try:
+95 27 print(h())
+f 77 99 1 <module>
+102 23 try:

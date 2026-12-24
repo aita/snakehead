@@ -19,8 +19,9 @@ snakehead::str run(snakehead::Int k, snakehead::Int w)
 {
     static constexpr snakehead::Function fn_{"run", "str_padding_huge.py", 3};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     snakehead::str s = "ab";
-    SNK_ROOTS(snakehead::ctx(), decltype(k), decltype(w), snakehead::str, snakehead::str,
+    SNK_ROOTS(depth_.context(), decltype(k), decltype(w), snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
@@ -110,6 +111,7 @@ snakehead::str run(snakehead::Int k, snakehead::Int w)
         snakehead::shadow::safe_point();
         return snakehead::format(tmp_8);
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     if (k == 16) {
         // L16: return ("a\tb").expandtabs(w)
         snakehead::str tmp_9 = snakehead::str("a\tb").expandtabs(w);
@@ -137,7 +139,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "str_padding_huge.py", 21};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{(-std::int64_t{9223372036854775807} - 1),

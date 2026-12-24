@@ -237,15 +237,11 @@ let uses_tests = Lctx.uses_tests
    point (SPEC.md 4.6, Semantic.Effects.polls_at_entry_func). [onward]: one the runtime calls without a test after it
    until Q1 (runtime_called below): an exception pending where it returns goes on as a fault
    (snakehead::runtime_called, declared before SNK_ENTER so that the entry's RecursionError goes
-   on too). [program]: a function of the program (Semantic.Effects.depth_func), which keeps its
-   fn_ with no count and no test: the source map's `f` record, by which a report finds the frame of
-   an error of the runtime's that jumps out of it, is made of that (Cppgen.Emit); SNK_FRAME uses
-   it, so that no compiler warns. *)
-let with_frame ?(hidden = false) ?(program = false) ?(enter = false) ?(poll = false) ?(onward = false) (m : module_) ~name ~line ~ret (body : C.stmt list) =
-  let tested = enter || any_test body in
-  if not (tested || program) then body
+   on too). *)
+let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(onward = false) (m : module_) ~name ~line ~ret (body : C.stmt list) =
+  if not (enter || any_test body) then body
   else
-    let () = if tested || not (hidden || Semantic.Stdmods.is_std_module m.mod_name) then uses_tests := true in
+    let () = uses_tests := true in
     (* a function the compiler made ($start, which runs the initialisation and main) has no
        frame of its own in a traceback either *)
     let lib = hidden || Semantic.Stdmods.is_std_module m.mod_name in
@@ -255,9 +251,9 @@ let with_frame ?(hidden = false) ?(program = false) ?(enter = false) ?(poll = fa
     let fn = if lib then []
       else [ C.s (C.Decl ("static constexpr snakehead::Function", "fn_",
                           C.Brace [ C.Id (c_string name); C.Id (c_string m.file); C.Line line ])) ] in
-    let onward = if onward && tested then [ C.s (C.Decl ("snakehead::runtime_called", "snk_onward_", C.NoInit)) ] else [] in
+    let onward = if onward then [ C.s (C.Decl ("snakehead::runtime_called", "snk_onward_", C.NoInit)) ] else [] in
     let enter = if enter then [ C.s (C.ExprS (C.Call (C.Id (if poll then "SNK_ENTER_POLL" else "SNK_ENTER"), []))) ] else [] in
-    fn @ (if enter <> [] || direct_test body || not (tested || lib) then [ frame_line ~lib ret ] else []) @ onward @ enter @ body
+    fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ onward @ enter @ body
 
 (* The methods the runtime calls by their C++ names without a test after them, until Q1:
    __eq__ and __hash__ (dict keys, set elements, == of containers), the text methods (print,
@@ -290,17 +286,15 @@ let template_prefix (f : func) = template_head f.fast.type_params
 
 (* The shadow stack's frame, when the measurement asks for one (Shadow): the parameters that
    are references (not a boxed one, whose cell is a local), and `this` in a method of a class
-   that is not a value. [enter]: a function of the program (Semantic.Effects.depth_func); where it
-   does not count its depth ([counts]) it has no snakehead::activation to reach the context by. *)
-let shadow_frame ?(this = false) ~recursive ~allocates ~enter ~counts (params : param list) body =
+   that is not a value. *)
+let shadow_frame ?(this = false) ~recursive ~allocates ~enter (params : param list) body =
   if not (Shadow.enabled ()) then body
   else
     (* SNK_ROOTS is a macro of snakehead/check.hpp too, which a module then includes *)
     let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
-    let context = if enter && not counts then "snakehead::ctx()" else "" in
-    Fuse.statements (Shadow.frame ~context ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body)
+    Fuse.statements (Shadow.frame ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body)
 
 (* SNK_SMALL before a function the C++ compiler is told to inline (Small) *)
 let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SMALL ")
@@ -309,10 +303,10 @@ let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.depth_func f) ~counts:(Semantic.Effects.counts_func f) f.fsig.params body in
+  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_hidden f.name in
-  let body = with_frame ~hidden ~program:(Semantic.Effects.depth_func f) ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
+  let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
   C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = cty f.fsig.ret;
             name = func_decl_cpp f; params = param_decls ~by_value:(assigned_params f.fsig.params f.body) f.fsig.params;
             qual = ""; inits = [];
@@ -382,8 +376,8 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   (* in a method: self is the field self_ *)
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.depth_func f) ~counts:(Semantic.Effects.counts_func f) f.fsig.params body in
-  let body = with_frame ~program:(Semantic.Effects.depth_func f) ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
+  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
+  let body = with_frame ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
   let struct_name = template_prefix f ^ name in
@@ -741,7 +735,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if pointers && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~recursive:(Semantic.Effects.is_recursive_meth me) ~allocates:(Semantic.Effects.meth_steps me) ~enter:(Semantic.Effects.depth_meth me) ~counts:(Semantic.Effects.counts_meth me) (if pointers then boxed else me.msig.params) body in
+  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~recursive:(Semantic.Effects.is_recursive_meth me) ~allocates:(Semantic.Effects.meth_steps me) ~enter:(Semantic.Effects.counts_meth me) (if pointers then boxed else me.msig.params) body in
   let body = List.map (fun (p : param) ->
       let of_object = match me.msig.params with et :: _ when et == p -> C.Id (given p)
                                               | _ -> C.Call (C.Id "static_cast<const snakehead::Object*>", [ C.Id (given p) ]) in
@@ -751,7 +745,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let body =
     if Shadow.enabled () && Semantic.Effects.meth_steps me && (runtime_called me || is_exit || me.mname = "__enter__")
     then C.s (C.Decl ("snakehead::Unrooted", "unrooted_", C.NoInit)) :: body else body in
-  let body = with_frame ~program:(Semantic.Effects.depth_meth me) ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
+  let body = with_frame ~enter:(Semantic.Effects.counts_meth me) ~poll:(Semantic.Effects.polls_at_entry_meth me) ~onward:(runtime_called me) ~hidden:(Semantic.Decl.trampoline_of_name me.mname) m ~name:(shown_method me) ~line:me.mloc.line ~ret body in
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = method_qual c me; inits = []; body;
              fsrc = Some (def_id m me.mloc);

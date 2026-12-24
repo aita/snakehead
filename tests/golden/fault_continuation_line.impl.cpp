@@ -19,6 +19,7 @@ SNK_SMALL snakehead::Int pick(snakehead::list<snakehead::Int> xs, snakehead::Int
 {
     static constexpr snakehead::Function fn_{"pick", "fault_continuation_line.py", 6};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::own::add<1>(xs[0] +
             xs[1],
             snakehead::line_arg(xs[i]));
@@ -29,6 +30,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "fault_continuation_line.py", 12};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     std::int64_t a = 1;
     std::int64_t b = 2;
@@ -39,7 +41,7 @@ void main()
             xs[2];
     std::int64_t floordiv64_1{};
     SNK_REQUIRE(snakehead::floordiv64(a, b, floordiv64_1), 18);
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::print("start", snk_u,
             snakehead::line_arg(floordiv64_1));
@@ -52,6 +54,7 @@ void main()
     snakehead::shadow::safe_point();
     // L21: print(pick(xs, 7))
     snakehead::Int pick_2 = ::snk::fault_continuation_line::pick(xs, 7);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(21);
     snakehead::print(pick_2);
     snakehead::shadow::safe_point();

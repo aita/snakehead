@@ -119,6 +119,7 @@ template <class R> snakehead::fn<R(snakehead::Int)> log(snakehead::fn<R(snakehea
 {
     static constexpr snakehead::Function fn_{"log", "decorators_values.py", 53};
     SNK_FRAME(snakehead::fn<R(snakehead::Int)>);
+    SNK_ENTER();
     snakehead::fn<R(snakehead::Int)> wrapper = wrapper_closure_4<R>{f};
     return wrapper;
 }

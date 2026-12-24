@@ -187,6 +187,7 @@ SNK_SMALL snakehead::list<snakehead::Int> one()
 {
     static constexpr snakehead::Function fn_{"one", "generator_sources.py", 36};
     SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     return snakehead::list<snakehead::Int>{7, 8};
 }
 

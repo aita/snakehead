@@ -59,6 +59,7 @@ SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "unpack_wide_values.py", 35};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -79,7 +80,11 @@ SNK_SMALL std::pair<Node*, Nine> make(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"make", "unpack_wide_values.py", 43};
     SNK_FRAME(std::pair<Node*, Nine>);
-    return {snakehead::init(snakehead::make<Node>(), n), ::snk::unpack_wide_values::NINE};
+    SNK_ENTER();
+    // L44: return Node(n), NINE
+    Node* node_1 = snakehead::init(snakehead::make<Node>(), n);
+    SNK_CHECK(44);
+    return {node_1, ::snk::unpack_wide_values::NINE};
 }
 
 // L47: def nested(n: int) -> tuple[Node, tuple[Node, Pair]]:
@@ -87,8 +92,14 @@ SNK_SMALL std::pair<Node*, std::pair<Node*, Pair>> nested(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"nested", "unpack_wide_values.py", 47};
     SNK_FRAME(std::pair<Node*, std::pair<Node*, Pair>>);
-    return {snakehead::init(snakehead::make<Node>(), n), std::pair<Node*,
-            Pair>{snakehead::init(snakehead::make<Node>(), n + 1), Pair{::snk::unpack_wide_values::NINE, ::snk::unpack_wide_values::FOUR}}};
+    SNK_ENTER();
+    // L48: return Node(n), (Node(n + 1), Pair(NINE, FOUR))
+    Node* node_1 = snakehead::init(snakehead::make<Node>(), n);
+    SNK_CHECK(48);
+    Node* node_2 = snakehead::init(snakehead::make<Node>(), n + 1);
+    SNK_CHECK(48);
+    return {node_1, std::pair<Node*,
+            Pair>{node_2, Pair{::snk::unpack_wide_values::NINE, ::snk::unpack_wide_values::FOUR}}};
 }
 
 // L51: def main() -> None:
@@ -96,7 +107,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "unpack_wide_values.py", 51};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Node>, snakehead::stack<Node>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Node>, snakehead::stack<Node>,
               snakehead::stack<Node>, snakehead::stack<Node>, snakehead::stack<Node>,
               snakehead::stack<Node>, snakehead::stack<Node>, std::pair<Node*, Nine>, Node*,
               std::pair<Node*, Nine>, snakehead::list<Node*>, snakehead::list<Node*>,
@@ -105,9 +117,10 @@ void main()
               std::pair<snakehead::Int, std::pair<Node*, Nine>>, snakehead::Int, std::pair<Node*,
               Nine>, Node*, snakehead::dict<snakehead::Int, std::pair<Node*, Pair>>,
               snakehead::shadow::ErasedWide, std::pair<snakehead::Int, std::pair<Node*, Pair>>,
-              snakehead::Int, std::pair<Node*, Pair>, Node*, std::tuple<Node*, Four, Four,
+              snakehead::Int, std::pair<Node*, Pair>, Node*, Node*, std::tuple<Node*, Four, Four,
               snakehead::str>, Node*, snakehead::list<std::tuple<snakehead::Int, double,
-              snakehead::Int>>, std::pair<Node*, Nine>, std::pair<Node*, Nine>, Node*);
+              snakehead::Int>>, std::pair<Node*, Nine>, snakehead::Int, std::pair<Node*, Nine>,
+              Node*);
     snakehead::stack<Node> node_obj;
     snakehead::shadow::root<0>(snk_roots_, node_obj);
     snakehead::stack<Node> node_obj_1;
@@ -123,12 +136,14 @@ void main()
     snakehead::stack<Node> node_obj_6;
     snakehead::shadow::root<6>(snk_roots_, node_obj_6);
     Node* node = snakehead::init(snakehead::make<Node>(), 1);
+    SNK_CHECK(52);
     std::pair<Node*, Nine> snk_held_1 = std::pair<Node*, Nine>{node,
                                                                ::snk::unpack_wide_values::NINE};
     snakehead::shadow::root<7>(snk_roots_, snk_held_1);
     auto& [a, b] = snk_held_1;
     Node* c = snakehead::init(node_obj.make(), 2);
     snakehead::shadow::root<8>(snk_roots_, c);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     snakehead::print(a->n, b.i, c->n);
     snakehead::shadow::safe_point();
@@ -144,13 +159,18 @@ void main()
         const std::int64_t snk_h_v_i_57_8_end_1 = snakehead::range_block_end(snk_h_v_i_57_8, 3, 1);
         for (; snk_h_v_i_57_8 < snk_h_v_i_57_8_end_1; snk_h_v_i_57_8++) {
             snakehead::shadow::safe_point();
-            snk_h_comp_57_8.append(snakehead::init(snakehead::make<Node>(),
-                                                   snakehead::small(snk_h_v_i_57_8)));
+            // L57: [Node(i) for i in range(3)]
+            Node* node_1 = snakehead::init(snakehead::make<Node>(),
+                                           snakehead::small(snk_h_v_i_57_8));
+            SNK_CHECK(57);
+            snk_h_comp_57_8.append(node_1);
         }
     }
     snakehead::list<Node*> f = snk_h_comp_57_8;
     snakehead::shadow::root<11>(snk_roots_, f);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::print(d->n, e.h, snakehead::len(f));
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
     std::pair<Node*, std::pair<Node*, Pair>> snk_held_3 = ::snk::unpack_wide_values::nested(4);
     snakehead::shadow::root<12>(snk_roots_, snk_held_3);
@@ -163,13 +183,20 @@ void main()
     auto& [h, i] = snk_held_4;
     Node* j = snakehead::init(node_obj_1.make(), 6);
     snakehead::shadow::root<15>(snk_roots_, j);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     snakehead::print(g->n, h->n, i.p.c, i.q.d, j->n);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::list<std::pair<Node*, Nine>> pairs{std::pair<Node*,
-                                                  Nine>{snakehead::init(snakehead::make<Node>(), 7), ::snk::unpack_wide_values::NINE},
-                                                  std::pair<Node*,
-                                                  Nine>{snakehead::init(snakehead::make<Node>(), 8), ::snk::unpack_wide_values::NINE}};
+    // L62: pairs = [(Node(7), NINE), (Node(8), NINE)]
+    Node* node_2 = snakehead::init(snakehead::make<Node>(), 7);
+    SNK_CHECK(62);
+    std::pair<Node*, Nine> tmp_1 = std::pair<Node*, Nine>{node_2, ::snk::unpack_wide_values::NINE};
+    Node* node_3 = snakehead::init(snakehead::make<Node>(), 8);
+    SNK_CHECK(62);
+    snakehead::list<std::pair<Node*, Nine>> pairs{tmp_1, std::pair<Node*,
+                                                  Nine>{node_3, ::snk::unpack_wide_values::NINE}};
     snakehead::shadow::root<16>(snk_roots_, pairs);
     std::int64_t snk_h_count63_21 = 0;
     for (std::pair<Node*, Nine> snk_h_counted63_21 : pairs) {
@@ -188,12 +215,17 @@ void main()
         snk_h_count63_21 += 1;
         Node* o = snakehead::init(node_obj_2.make(), k);
         snakehead::shadow::root<21>(snk_roots_, o);
+        SNK_CHECK(64);
         snakehead::print(k, m->n, n.a, o->n);
         snakehead::shadow::root<19>(snk_roots_, k);
+        snakehead::shadow::unroot<21>(snk_roots_);
     }
+    // L66: q = {1: (Node(9), Pair(NINE, FOUR))}
+    Node* node_4 = snakehead::init(snakehead::make<Node>(), 9);
+    SNK_CHECK(66);
     snakehead::dict<snakehead::Int, std::pair<Node*, Pair>> q = snakehead::dict<snakehead::Int, std::pair<Node*, Pair>>{{1,
                                                                                                                          std::pair<Node*,
-                                                                                                                         Pair>{snakehead::init(snakehead::make<Node>(), 9), Pair{::snk::unpack_wide_values::NINE, ::snk::unpack_wide_values::FOUR}}}};
+                                                                                                                         Pair>{node_4, Pair{::snk::unpack_wide_values::NINE, ::snk::unpack_wide_values::FOUR}}}};
     snakehead::shadow::root<22>(snk_roots_, q);
     {
         auto&& snk_held_11 = q.items();
@@ -211,44 +243,66 @@ void main()
             auto& [s, t] = snk_held_7;
             Node* u = snakehead::init(node_obj_3.make(), r);
             snakehead::shadow::root<27>(snk_roots_, u);
+            SNK_CHECK(68);
             snakehead::print(r, s->n, t.p.b, u->n);
             snakehead::shadow::root<25>(snk_roots_, r);
+            snakehead::shadow::unroot<27>(snk_roots_);
         }
     }
-    std::tuple<Node*, Four, Four, snakehead::str> snk_held_9 = std::tuple<Node*, Four, Four, snakehead::str>{snakehead::init(snakehead::make<Node>(), 1),
+    // L70: v, w, x, y = Node(1), FOUR, FOUR, "s" + str(c.n)
+    Node* node_5 = snakehead::init(snakehead::make<Node>(), 1);
+    snakehead::shadow::root<28>(snk_roots_, node_5);
+    SNK_CHECK(70);
+    std::tuple<Node*, Four, Four, snakehead::str> snk_held_9 = std::tuple<Node*, Four, Four, snakehead::str>{node_5,
                                                                                                              ::snk::unpack_wide_values::FOUR,
                                                                                                              ::snk::unpack_wide_values::FOUR,
                                                                                                              "s" + snakehead::to_str(c->n)};
-    snakehead::shadow::root<28>(snk_roots_, snk_held_9);
+    snakehead::shadow::root<29>(snk_roots_, snk_held_9);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::shadow::safe_point();
     auto& [v, w, x, y] = snk_held_9;
     Node* z = snakehead::init(node_obj_4.make(), 2);
-    snakehead::shadow::root<29>(snk_roots_, z);
+    snakehead::shadow::root<30>(snk_roots_, z);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     snakehead::print(v->n, w.a, x.b, y, z->n);
+    snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::safe_point();
     // L73: print([(m.n, n.i, Node(5).n) for m, n in pairs])
     snakehead::list<std::tuple<snakehead::Int, double, snakehead::Int>> snk_h_comp_73_10;
-    snakehead::shadow::root<30>(snk_roots_, snk_h_comp_73_10);
+    snakehead::shadow::root<31>(snk_roots_, snk_h_comp_73_10);
     for (std::pair<Node*, Nine> snk_held_10 : pairs) {
-        snakehead::shadow::root<31>(snk_roots_, snk_held_10);
+        snakehead::shadow::root<32>(snk_roots_, snk_held_10);
         snakehead::shadow::safe_point();
         auto& [snk_h_v_m_73_10, snk_h_v_n_73_10] = snk_held_10;
         SNK_SAFEPOINT(73);
+        // L73: [(m.n, n.i, Node(5).n) for m, n in pairs])
+        snakehead::Int tmp_2 = snk_h_v_m_73_10->n;
+        snakehead::shadow::root<33>(snk_roots_, tmp_2);
+        Node* node_6 = snakehead::init(node_obj_5.make(), 5);
+        SNK_CHECK(73);
         snk_h_comp_73_10.append(std::tuple<snakehead::Int, double,
-                                snakehead::Int>{snk_h_v_m_73_10->n, snk_h_v_n_73_10.i, snakehead::init(node_obj_5.make(), 5)->n});
+                                snakehead::Int>{tmp_2, snk_h_v_n_73_10.i, node_6->n});
     }
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::print(snk_h_comp_73_10);
-    snakehead::shadow::root<30>(snk_roots_, snk_h_comp_73_10);
+    snakehead::shadow::root<31>(snk_roots_, snk_h_comp_73_10);
+    snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::safe_point();
-    std::pair<Node*, Nine> whole = std::pair<Node*, Nine>{snakehead::init(snakehead::make<Node>(), 3),
-                                                          ::snk::unpack_wide_values::NINE};
-    snakehead::shadow::root<32>(snk_roots_, whole);
+    // L74: whole = (Node(3), NINE)
+    Node* node_7 = snakehead::init(snakehead::make<Node>(), 3);
+    SNK_CHECK(74);
+    std::pair<Node*, Nine> whole = std::pair<Node*, Nine>{node_7, ::snk::unpack_wide_values::NINE};
+    snakehead::shadow::root<34>(snk_roots_, whole);
     Node* held = snakehead::init(node_obj_6.make(), 4);
-    snakehead::shadow::root<33>(snk_roots_, held);
+    snakehead::shadow::root<35>(snk_roots_, held);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
     snakehead::print(std::get<0>(whole)->n, std::get<1>(whole).b, held->n);
-    snakehead::shadow::root<32>(snk_roots_, whole);
+    snakehead::shadow::root<34>(snk_roots_, whole);
+    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

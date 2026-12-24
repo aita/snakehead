@@ -24,7 +24,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "std_time.py", 8};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int, snakehead::Int,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::fn<double()>);
     double a = snakehead::time::perf_counter();
     snakehead::shadow::safe_point();
@@ -69,6 +70,7 @@ void main()
     snakehead::fn<double()> clock = ::snk::time::perf_counter;
     snakehead::shadow::root<3>(snk_roots_, clock);
     snakehead::print(clock() >= a);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

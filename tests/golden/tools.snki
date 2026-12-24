@@ -1,12 +1,12 @@
 snakehead-interface 1
 module tools (tools.py)
 imports 
-def double(n: int) -> int: may allocate
-def triple(n: int) -> int: may allocate
-def helper(n: int) -> int: may allocate
+def double(n: int) -> int: may raise RecursionError; may allocate
+def triple(n: int) -> int: may raise RecursionError; may allocate
+def helper(n: int) -> int: may raise RecursionError; may allocate
 class Counter: heap
   field n: int
-  def __init__(n: int) -> None: noalloc; escapes n
-  def bump() -> int: may allocate
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def bump() -> int: may raise RecursionError; may allocate
 def lookup(key: str) -> int: may raise KeyError, RecursionError; may allocate; escapes key
 cpp-interface 247617493296fa1b574b6c53934aff66

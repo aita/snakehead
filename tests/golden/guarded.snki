@@ -6,7 +6,7 @@ class Oops(Exception): heap
   def __init__(why: str) -> None: may raise RecursionError; noalloc; escapes why
 class Box: heap
   field tag: str
-  def __init__(tag: str) -> None: noalloc; escapes tag
+  def __init__(tag: str) -> None: may raise RecursionError; noalloc; escapes tag
   def __enter__() -> Box: may raise RecursionError; noalloc; escapes self
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: may raise RecursionError; noalloc
 def $init() -> None: may raise RecursionError; may allocate

@@ -24,9 +24,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "tcheck_main.py", 10};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<::snk::tcheck_shapes::Shape>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::tcheck_shapes::Shape>,
               snakehead::stack<::snk::tcheck_b::B>, snakehead::stack<::snk::tcheck_b::B>,
-              snakehead::str, snakehead::str, snakehead::str);
+              ::snk::tcheck_shapes::Shape*, ::snk::tcheck_b::B*, ::snk::tcheck_b::B*);
     snakehead::stack<::snk::tcheck_shapes::Shape> shape_obj;
     snakehead::shadow::root<0>(snk_roots_, shape_obj);
     snakehead::stack<::snk::tcheck_b::B> b_obj;
@@ -34,28 +35,34 @@ void main()
     snakehead::stack<::snk::tcheck_b::B> b_obj_1;
     snakehead::shadow::root<2>(snk_roots_, b_obj_1);
     // L11: print(tcheck_a.describe(Shape(3)))
-    snakehead::str describe_1 = ::snk::tcheck_a::describe(snakehead::init(shape_obj.make(), 3));
-    snakehead::shadow::root<3>(snk_roots_, describe_1);
+    ::snk::tcheck_shapes::Shape* shape_1 = snakehead::init(shape_obj.make(), 3);
+    snakehead::shadow::root<3>(snk_roots_, shape_1);
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
+    snakehead::str describe_1 = ::snk::tcheck_a::describe(shape_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(11);
     snakehead::print(describe_1);
-    snakehead::shadow::root<3>(snk_roots_, describe_1);
     snakehead::shadow::safe_point();
     // L12: print(tcheck_b.B(7).text())
-    snakehead::str text_1 = snakehead::init(b_obj.make(), 7)->text();
-    snakehead::shadow::root<4>(snk_roots_, text_1);
+    ::snk::tcheck_b::B* b_1 = snakehead::init(b_obj.make(), 7);
+    snakehead::shadow::root<4>(snk_roots_, b_1);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
+    snakehead::str text_1 = b_1->text();
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::print(text_1);
-    snakehead::shadow::root<4>(snk_roots_, text_1);
     snakehead::shadow::safe_point();
     // L13: print(tcheck_a.named(tcheck_b.B(5)))
-    snakehead::str named_1 = ::snk::tcheck_a::named(snakehead::init(b_obj_1.make(), 5));
-    snakehead::shadow::root<5>(snk_roots_, named_1);
+    ::snk::tcheck_b::B* b_2 = snakehead::init(b_obj_1.make(), 5);
+    snakehead::shadow::root<5>(snk_roots_, b_2);
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
+    snakehead::str named_1 = ::snk::tcheck_a::named(b_2);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(13);
     snakehead::print(named_1);
-    snakehead::shadow::root<5>(snk_roots_, named_1);
     snakehead::shadow::safe_point();
 }
 

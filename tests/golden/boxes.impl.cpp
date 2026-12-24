@@ -153,9 +153,10 @@ void local_use()
 {
     static constexpr snakehead::Function fn_{"local_use", "boxes.py", 49};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Box<snakehead::Int>>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Box<snakehead::Int>>,
               snakehead::stack<Grid<snakehead::Int, double>>, Box<snakehead::Int>*, snakehead::Int,
-              snakehead::Int, Grid<snakehead::Int, double>*, Point<snakehead::Int>, snakehead::Int);
+              Grid<snakehead::Int, double>*, Point<snakehead::Int>, snakehead::Int);
     snakehead::stack<Box<snakehead::Int>> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
     snakehead::stack<Grid<snakehead::Int, double>> grid_obj;
@@ -169,33 +170,36 @@ void local_use()
     snakehead::shadow::root<3>(snk_roots_, twice_1);
     SNK_CHECK(51);
     snakehead::Int bump_1 = b->bump<snakehead::str>("s");
-    snakehead::shadow::root<4>(snk_roots_, bump_1);
     SNK_CHECK(51);
-    snakehead::print(twice_1, bump_1, b->label());
-    snakehead::shadow::root<4>(snk_roots_, bump_1);
+    snakehead::str label_1 = b->label();
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(51);
+    snakehead::print(twice_1, bump_1, label_1);
     snakehead::shadow::root<3>(snk_roots_, twice_1);
     snakehead::shadow::safe_point();
     Grid<snakehead::Int, double>* g = snakehead::init(grid_obj.make(), 1, 2.5);
-    snakehead::shadow::root<5>(snk_roots_, g);
+    snakehead::shadow::root<4>(snk_roots_, g);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: print(g.scale("v"), g.total())
     snakehead::Int scale_1 = g->scale<snakehead::str>("v");
     SNK_CHECK(53);
     double total_1 = g->total();
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(53);
     snakehead::print(scale_1, total_1);
     snakehead::shadow::safe_point();
     Point<snakehead::Int> p{1};
-    snakehead::shadow::root<6>(snk_roots_, p);
+    snakehead::shadow::root<5>(snk_roots_, p);
     // L55: print(p.scaled(2), p.tagged(0.5, 3))
     snakehead::Int scaled_1 = p.scaled(2);
-    snakehead::shadow::root<7>(snk_roots_, scaled_1);
+    snakehead::shadow::root<6>(snk_roots_, scaled_1);
     SNK_CHECK(55);
     snakehead::Int tagged_1 = p.tagged<double>(0.5, 3);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(55);
     snakehead::print(scaled_1, tagged_1);
-    snakehead::shadow::root<7>(snk_roots_, scaled_1);
+    snakehead::shadow::root<6>(snk_roots_, scaled_1);
     snakehead::shadow::safe_point();
 }
 

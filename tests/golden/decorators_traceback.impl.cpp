@@ -48,6 +48,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> guard(snakehead::fn<snakehead::Int
 {
     static constexpr snakehead::Function fn_{"guard", "decorators_traceback.py", 7};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> checked = checked_closure_0{f};
     return checked;
 }
@@ -78,6 +79,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> kept(snakehead::fn<snakehead::Int(
 {
     static constexpr snakehead::Function fn_{"kept", "decorators_traceback.py", 16};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> n{0};
     snakehead::fn<snakehead::Int(snakehead::Int)> remembered = remembered_closure_1{n, f};
     return remembered;

@@ -1,6 +1,6 @@
 snakehead-interface 1
 module std_counted_args (std_counted_args.py)
 imports functools itertools
-def add(a: int, b: int) -> int: may allocate
+def add(a: int, b: int) -> int: may raise RecursionError; may allocate
 def main() -> None: may raise TypeError, IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate
 cpp-interface f531e9970936c5ef321d12edd68aa841

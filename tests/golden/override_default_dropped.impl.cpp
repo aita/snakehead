@@ -19,6 +19,7 @@ double A::g(double x, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 6};
     SNK_FRAME(double);
+    SNK_ENTER();
     return x + snakehead::to_float(k);
 }
 
@@ -26,6 +27,7 @@ double A::g(double x, snakehead::Int k)
 double A::snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k)
 {
     SNK_LIB_FRAME(double);
+    SNK_ENTER();
     if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 1ULL) != 0) {
         x = 1.5;
     }
@@ -53,6 +55,7 @@ SNK_SMALL double D::g(double x, snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"g", "override_default_dropped.py", 11};
     SNK_FRAME(double);
+    SNK_ENTER();
     return -x - snakehead::to_float(k);
 }
 
@@ -60,6 +63,7 @@ SNK_SMALL double D::g(double x, snakehead::Int k)
 double D::snk_h_dflt_g(snakehead::Int snk_h_mask, double x, snakehead::Int k)
 {
     SNK_LIB_FRAME(double);
+    SNK_ENTER();
     if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 3ULL) == 3) {
         // L11: def g(self, x: float, *, k: int) -> float:
         //          return -x - k
@@ -102,7 +106,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "override_default_dropped.py", 15};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<A>, snakehead::stack<D>, A*, A*);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<A>, snakehead::stack<D>, A*, A*);
     snakehead::stack<A> a_obj;
     snakehead::shadow::root<0>(snk_roots_, a_obj);
     snakehead::stack<D> d_obj;
@@ -112,6 +117,7 @@ void main()
     snakehead::shadow::safe_point();
     // L17: print(a.g())
     double snk_h_dflt_g_1 = a->snk_h_dflt_g(3, 1.5, 2);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(17);
     snakehead::print(snk_h_dflt_g_1);
     snakehead::shadow::safe_point();

@@ -2,32 +2,32 @@ snakehead-sourcemap 1
 file nested_element_search.cppm nested_element_search.py
 file nested_element_search.impl.cpp nested_element_search.py
 21 5 def nested() -> None:
-25 7 xs = [["a"], ["b"], ["b", "c"]]
-33 8 print(xs.index(["b"]), xs.count(["b"]), ["b", "c"] in xs)
-43 9 xs.remove(["b"])
-47 10 print(xs)
-50 11 ds = [{"a": 1}, {"b": 2}]
-56 12 print(ds.index({"b": 2}))
-65 13 ds.remove({"a": 1})
-69 14 print(ds)
-72 15 ts = [(1, [2]), (3, [4])]
-77 16 print(ts.index((3, [4])))
-85 17 try:
-88 18 xs.remove(["z"])
-l 86 92
-94 20 print(e)
-l 93 96
-97 17 try:
-f 22 99 5 nested
-102 23 def long_text() -> None:
-106 25 try:
-110 26 print(int("é" * 300))
-l 107 117
-119 28 print(len(str(e)), e)
-l 118 122
-123 25 try:
-f 103 125 23 long_text
-128 31 nested()
-136 32 long_text()
-f 129 138 1 <module>
-141 31 nested()
+26 7 xs = [["a"], ["b"], ["b", "c"]]
+34 8 print(xs.index(["b"]), xs.count(["b"]), ["b", "c"] in xs)
+44 9 xs.remove(["b"])
+48 10 print(xs)
+51 11 ds = [{"a": 1}, {"b": 2}]
+57 12 print(ds.index({"b": 2}))
+66 13 ds.remove({"a": 1})
+70 14 print(ds)
+74 15 ts = [(1, [2]), (3, [4])]
+79 16 print(ts.index((3, [4])))
+87 17 try:
+90 18 xs.remove(["z"])
+l 88 94
+96 20 print(e)
+l 95 98
+100 17 try:
+f 22 102 5 nested
+105 23 def long_text() -> None:
+111 25 try:
+115 26 print(int("é" * 300))
+l 112 122
+124 28 print(len(str(e)), e)
+l 123 127
+128 25 try:
+f 106 130 23 long_text
+133 31 nested()
+141 32 long_text()
+f 134 143 1 <module>
+146 31 nested()

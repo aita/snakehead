@@ -218,6 +218,7 @@ SNK_SMALL void Token::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "union_classes.py", 52};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -274,7 +275,7 @@ void main()
               snakehead::frozenset<std::variant<Bin*, Call*, Name*, Num>>, std::variant<Cell*,
               Row*>, std::variant<Cell*, Row*>, snakehead::Int, snakehead::list<std::variant<Cell*,
               Row*>>, snakehead::Int, Token*, std::variant<Token*, snakehead::list<snakehead::Int>,
-              snakehead::str>, std::variant<Token*, snakehead::list<snakehead::Int>,
+              snakehead::str>, Token*, std::variant<Token*, snakehead::list<snakehead::Int>,
               snakehead::str>, std::variant<double, std::monostate>);
     snakehead::stack<Row> row_obj;
     snakehead::shadow::root<0>(snk_roots_, row_obj);
@@ -513,22 +514,28 @@ void main()
     snakehead::shadow::safe_point();
     Token* t = snakehead::init(token_obj.make(), 1);
     snakehead::shadow::root<22>(snk_roots_, t);
+    SNK_CHECK(105);
     snakehead::shadow::safe_point();
     std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str> m = std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>,
                                                                                                                                                     t};
     snakehead::shadow::root<23>(snk_roots_, m);
-    std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str> n = std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>,
-                                                                                                                                                    snakehead::init(token_obj_1.make(), 1)};
-    snakehead::shadow::root<24>(snk_roots_, n);
+    // L107: n: Token | str | list[int] = Token(1)
+    Token* token_1 = snakehead::init(token_obj_1.make(), 1);
+    snakehead::shadow::root<24>(snk_roots_, token_1);
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
+    std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str> n = std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>,
+                                                                                                                                                    token_1};
+    snakehead::shadow::root<25>(snk_roots_, n);
+    snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::print(snakehead::py_eq(m, n),
                      snakehead::py_eq(m, std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>, t}),
                      !snakehead::py_eq(n, std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>{std::in_place_index<0>, t}));
     snakehead::shadow::root<23>(snk_roots_, m);
-    snakehead::shadow::root<24>(snk_roots_, n);
+    snakehead::shadow::root<25>(snk_roots_, n);
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<24>(snk_roots_, n = std::variant<Token*,
+    snakehead::shadow::root<25>(snk_roots_, n = std::variant<Token*,
                                 snakehead::list<snakehead::Int>,
                                 snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::Int>{1, 2}});
     snakehead::shadow::root<23>(snk_roots_, m = std::variant<Token*,
@@ -536,18 +543,18 @@ void main()
                                 snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::Int>{1, 2}});
     snakehead::print(snakehead::py_eq(m, n));
     snakehead::shadow::root<23>(snk_roots_, m);
-    snakehead::shadow::root<24>(snk_roots_, n);
+    snakehead::shadow::root<25>(snk_roots_, n);
     snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::safe_point();
     std::variant<double, std::monostate> o = std::variant<double, std::monostate>{std::in_place_index<0>,
                                                                                   1.5};
-    snakehead::shadow::root<25>(snk_roots_, o);
+    snakehead::shadow::root<26>(snk_roots_, o);
     snakehead::print(snakehead::py_eq(o, std::variant<double, std::monostate>{std::in_place_index<0>, 1.5}),
                      snakehead::py_eq(o, std::variant<double, std::monostate>{std::in_place_index<1>}),
                      !snakehead::py_eq(std::variant<double, std::monostate>{std::in_place_index<1>}, o));
-    snakehead::shadow::root<25>(snk_roots_, o);
-    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::root<26>(snk_roots_, o);
+    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -40,6 +40,7 @@ snakehead::fn<void()> show(snakehead::fn<void()> f)
 {
     static constexpr snakehead::Function fn_{"show", "decorated_main.py", 7};
     SNK_FRAME(snakehead::fn<void()>);
+    SNK_ENTER();
     snakehead::fn<void()> wrapper = wrapper_closure_0{f};
     return wrapper;
 }
@@ -49,6 +50,7 @@ SNK_SMALL snakehead::fn<void()> first(snakehead::fn<void()> f)
 {
     static constexpr snakehead::Function fn_{"first", "decorated_main.py", 16};
     SNK_FRAME(snakehead::fn<void()>);
+    SNK_ENTER();
     snakehead::print("first");
     return f;
 }
@@ -85,8 +87,16 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "decorated_main.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::decorated_main::main = snakehead::stored_global<snakehead::fn<void()>>(::snk::decorated_main::first(::snk::decorated_main::_decorated_main));
-    ::snk::decorated_main::other = snakehead::stored_global<snakehead::fn<void()>>(::snk::decorated_main::first(::snk::decorated_main::_decorated_other));
+    // L21: first
+    snakehead::fn<void()> first_1 = ::snk::decorated_main::first(::snk::decorated_main::_decorated_main);
+    SNK_CHECK(21);
+    ::snk::decorated_main::main = snakehead::stored_global<snakehead::fn<void()>>(first_1);
+    SNK_CHECK(21);
+    // L26: first
+    snakehead::fn<void()> first_2 = ::snk::decorated_main::first(::snk::decorated_main::_decorated_other);
+    SNK_CHECK(26);
+    ::snk::decorated_main::other = snakehead::stored_global<snakehead::fn<void()>>(first_2);
+    SNK_CHECK(26);
     ::snk::decorated_main::other();
     SNK_CHECK(31);
     snakehead::shadow::safe_point();

@@ -140,6 +140,7 @@ template <Named_protocol Named_n> snakehead::str name(Named_n n)
 {
     static constexpr snakehead::Function fn_{"name", "protocol_name_hidden.py", 34};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return n->Named;
 }
 

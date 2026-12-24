@@ -65,6 +65,7 @@ SNK_SMALL snakehead::Int T::total()
 {
     static constexpr snakehead::Function fn_{"total", "factory_inherited.py", 18};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return x + snakehead::list_sum(s);
 }
 
@@ -141,6 +142,7 @@ void snk_h_top()
     snakehead::Int snk_h_print_arg2_29_0 = snakehead::init_rooted(t_obj.make(), 5,
                                                                   snakehead::list<snakehead::Int>{1, 2})->total();
     snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg2_29_0);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     U* snk_h_print_arg3_29_0 = snakehead::init_rooted(u_obj.make(), 1,
                                                       snakehead::list<snakehead::Int>(),

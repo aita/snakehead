@@ -87,7 +87,8 @@ template <Shape_protocol Shape_s> snakehead::Int area_of(Shape_s s)
 {
     static constexpr snakehead::Function fn_{"area_of", "protocol_bound_method.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::Int()>, snakehead::Int);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int()>, snakehead::Int);
     snakehead::fn<snakehead::Int()> g = snakehead::bind_method(s,
                                                                &std::remove_pointer_t<Shape_s>::area);
     snakehead::shadow::root<0>(snk_roots_, g);
@@ -95,6 +96,7 @@ template <Shape_protocol Shape_s> snakehead::Int area_of(Shape_s s)
     // L26: return g()
     snakehead::Int result_1 = g();
     snakehead::shadow::root<1>(snk_roots_, result_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
     return result_1;

@@ -7,8 +7,8 @@ class Vec: value dataclass frozen
   field x: float
   field y: float
   dataclass eq hash repr; init(x: float, y: float)
-  def __add__(o: Vec) -> Vec: noalloc
-  def scaled(k: float) -> Vec: noalloc
-def dot(a: Vec, b: Vec) -> float: noalloc
-def is_zero(v: Vec) -> bool: noalloc
+  def __add__(o: Vec) -> Vec: may raise RecursionError; noalloc
+  def scaled(k: float) -> Vec: may raise RecursionError; noalloc
+def dot(a: Vec, b: Vec) -> float: may raise RecursionError; noalloc
+def is_zero(v: Vec) -> bool: may raise RecursionError; noalloc
 cpp-interface 09b64ee85ed8c8dd4b8f01dbb6bee60d

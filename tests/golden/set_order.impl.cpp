@@ -22,6 +22,7 @@ SNK_SMALL void Rng::init_(snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"__init__", "set_order.py", 5};
     SNK_FRAME(void);
+    SNK_ENTER();
     x = snakehead::stored<snakehead::Int>(this, seed);
 }
 
@@ -30,6 +31,7 @@ SNK_SMALL snakehead::Int Rng::below(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"below", "set_order.py", 8};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     x = snakehead::small(static_cast<std::int64_t>(x.low_bits() * 1103515245ULL + 12345ULL & 2147483647ULL));
     // L10: return (self.x >> 8) % n
     snakehead::Int mod_1{};
@@ -54,8 +56,9 @@ snakehead::Int digest(snakehead::set<snakehead::Int> s)
 {
     static constexpr snakehead::Function fn_{"digest", "set_order.py", 13};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     std::int64_t h = 7;
-    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::shadow::ErasedWide, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     {
         auto&& snk_held_1 = snakehead::str(repr_text(s)).chars();
@@ -80,7 +83,8 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
 {
     static constexpr snakehead::Function fn_{"run", "set_order.py", 20};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(seed), decltype(span), decltype(steps),
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(seed), decltype(span), decltype(steps),
               snakehead::stack<Rng>, Rng*, snakehead::list<snakehead::set<snakehead::Int>>,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::Int,
@@ -100,6 +104,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
     snakehead::shadow::root<3>(snk_roots_, rng_obj);
     Rng* r = snakehead::init(rng_obj.make(), seed);
     snakehead::shadow::root<4>(snk_roots_, r);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::set<snakehead::Int>> sets{snakehead::set<snakehead::Int>(),
                                                          snakehead::set<snakehead::Int>(),
@@ -147,6 +152,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
     snakehead::shadow::root<6>(snk_roots_, step_from_1);
     snakehead::Int step_to_1 = steps;
     snakehead::shadow::root<7>(snk_roots_, step_to_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     std::int64_t step_a_1 = 0;
     std::int64_t step_b_1 = 0;
     bool step_cut_1 = false;
@@ -315,6 +321,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                         snakehead::shadow::root<25>(snk_roots_, value_1 = tmp_2);
                     }
                     sets.set(i, value_1);
+                    snakehead::shadow::unroot<25>(snk_roots_);
                 }
             }
             // L56: trace = (trace * 1000003 + digest(sets[i])) % 2147483647
@@ -514,6 +521,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                             snakehead::shadow::root<39>(snk_roots_, value_2 = tmp_4);
                         }
                         sets.set(i, value_2);
+                        snakehead::shadow::unroot<39>(snk_roots_);
                     }
                 }
                 // L56: trace = (trace * 1000003 + digest(sets[i])) % 2147483647
@@ -527,6 +535,8 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
             }
         }
     }
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     // L59: print(seed, trace, [len(s) for s in sets])
     snakehead::list<snakehead::Int> snk_h_comp_59_23;
     snakehead::shadow::root<40>(snk_roots_, snk_h_comp_59_23);
@@ -536,9 +546,12 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
         SNK_SAFEPOINT(59);
         snk_h_comp_59_23.append(snakehead::len(snk_h_v_s_59_23));
     }
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print(seed, trace, snk_h_comp_59_23);
     snakehead::shadow::root<0>(snk_roots_, seed);
     snakehead::shadow::root<40>(snk_roots_, snk_h_comp_59_23);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<40>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -547,6 +560,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "set_order.py", 62};
     SNK_FRAME(void);
+    SNK_ENTER();
     for (std::int64_t seed = 1; seed < 5; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(63);

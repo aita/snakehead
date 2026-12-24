@@ -22,6 +22,7 @@ template <class T> bool smaller(T a, T b)
 {
     static constexpr snakehead::Function fn_{"smaller", "claims_generic.py", 7};
     SNK_FRAME(bool);
+    SNK_ENTER();
     return a < b || a == b;
 }
 
@@ -31,6 +32,7 @@ template <class T> double squared(T a)
 {
     static constexpr snakehead::Function fn_{"squared", "claims_generic.py", 12};
     SNK_FRAME(double);
+    SNK_ENTER();
     return a * a;
 }
 
@@ -61,6 +63,7 @@ template <class T> T largest(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"largest", "claims_generic.py", 22};
     SNK_FRAME(T);
+    SNK_ENTER();
     T best = xs[0];
     for (T x : xs) {
         SNK_SAFEPOINT(24);

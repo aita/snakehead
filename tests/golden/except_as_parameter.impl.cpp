@@ -20,8 +20,10 @@ namespace snk::except_as_parameter {
 snakehead::Int parse(snakehead::str e)
 {
     static constexpr snakehead::Function fn_{"parse", "except_as_parameter.py", 5};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int result = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(e), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(e), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, e);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -40,6 +42,7 @@ snakehead::Int parse(snakehead::str e)
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, result = 0);
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
     return result;
@@ -50,8 +53,9 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "except_as_parameter.py", 13};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L14: print(parse("3"), parse("x"))
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int parse_1 = ::snk::except_as_parameter::parse("3");
     snakehead::shadow::root<0>(snk_roots_, parse_1);
     SNK_CHECK(14);

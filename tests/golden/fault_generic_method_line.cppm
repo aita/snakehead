@@ -27,6 +27,7 @@ struct Box : snakehead::Object {
     {
         static constexpr snakehead::Function fn_{"pick", "fault_generic_method_line.py", 9};
         SNK_FRAME(U);
+        SNK_ENTER();
         if (a > limit) {
             // L11: raise ValueError("too big")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("too big"))),

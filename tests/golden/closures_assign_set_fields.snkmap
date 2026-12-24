@@ -6,35 +6,35 @@ file closures_assign_set_fields.cppm closures_assign_set_fields.py
 60 36 def act() -> None:
 file closures_assign_set_fields.impl.cpp closures_assign_set_fields.py
 18 8 def __init__(self, x: int) -> None:
-22 9 self.x = x
-f 19 23 8 __init__
-38 13 def __init__(self) -> None:
-42 14 self.s = {K(1), K(2), K(3)}
-44 15 self.d = {K(1): 1, K(2): 2}
-f 39 46 13 __init__
-61 25 def act() -> None:
-65 26 h.s = {K(70), K(71), K(72), K(73), K(74), K(75), K(76)}
-68 27 G[0] ^= o
-f 62 74 25 act
-83 21 def f(op: int) -> None:
-89 22 h = H()
-93 23 o = {K(3), K(4)}
-95 25 def act() -> None:
-97 29 act()
-100 30 print(op, len(h.s), len(G[0]))
-f 84 104 21 f
-106 36 def act() -> None:
-110 37 h.d = {K(8): 8}
-f 107 112 36 act
-120 33 def j() -> None:
-125 34 h = H()
-129 36 def act() -> None:
-131 39 act()
-134 40 print(len(h.d))
-f 121 136 33 j
-139 4 ACT: list[Callable[[], None]] = []
-146 18 G: list[set[K]] = [{K(1), K(2), K(3)}]
-149 43 f(1)
-151 44 j()
-f 140 153 1 <module>
-156 4 ACT: list[Callable[[], None]] = []
+23 9 self.x = x
+f 19 24 8 __init__
+39 13 def __init__(self) -> None:
+45 14 self.s = {K(1), K(2), K(3)}
+53 15 self.d = {K(1): 1, K(2): 2}
+f 40 59 13 __init__
+74 25 def act() -> None:
+80 26 h.s = {K(70), K(71), K(72), K(73), K(74), K(75), K(76)}
+97 27 G[0] ^= o
+f 75 103 25 act
+112 21 def f(op: int) -> None:
+119 22 h = H()
+124 23 o = {K(3), K(4)}
+129 25 def act() -> None:
+131 29 act()
+135 30 print(op, len(h.s), len(G[0]))
+f 113 141 21 f
+143 36 def act() -> None:
+149 37 h.d = {K(8): 8}
+f 144 153 36 act
+161 33 def j() -> None:
+167 34 h = H()
+171 36 def act() -> None:
+173 39 act()
+177 40 print(len(h.d))
+f 162 180 33 j
+183 4 ACT: list[Callable[[], None]] = []
+191 18 G: list[set[K]] = [{K(1), K(2), K(3)}]
+200 43 f(1)
+202 44 j()
+f 184 204 1 <module>
+207 4 ACT: list[Callable[[], None]] = []

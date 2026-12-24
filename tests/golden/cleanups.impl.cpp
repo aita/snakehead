@@ -22,6 +22,7 @@ void outer(snakehead::list<snakehead::Int> xs, snakehead::Int zero)
 {
     static constexpr snakehead::Function fn_{"outer", "cleanups.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -43,6 +44,7 @@ void inner(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"inner", "cleanups.py", 13};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::try_(
         [&] {
             snakehead::print(xs[5]);
@@ -58,6 +60,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "cleanups.py", 20};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::try_(
         [&] {
             snakehead::print("calm", 7);

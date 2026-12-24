@@ -11,110 +11,110 @@ file assignment_expr_shared.impl.cpp assignment_expr_shared.py
 27 12 self.next = nxt
 f 22 28 10 __init__
 31 15 def twice(self) -> int:
-35 16 return self.v * 2
-f 32 36 15 twice
-70 53 while node is not None and (v := node.v) < 100:
-84 54 yield v
-93 55 node = node.next
-96 56 last = Node(5)
-104 57 items = [Node(i) for i in range(3)]
-124 58 yield sum((last := it).v for it in items)
-154 59 yield last.v if (last := items[0]).v == 0 else 9
-c 55 168 52 chain
-219 23 def make(k: int) -> Node | None:
-223 25 count += 1
-226 26 return Node(k, Node(k * 10)) if k else None
-f 220 237 23 make
-240 29 def use_global(k: int) -> int:
-250 31 if (cur := make(k)) is not None and (n := cur.next) is not None:
-267 32 return cur.v + n.v + cur.twice
-276 33 if (cur := make(k + 1)) is None:
-282 34 return -1
-285 35 return cur.v
-f 241 287 29 use_global
-289 41 def step() -> int:
-297 43 if (seen := make(k)) is None:
-305 44 return 0
-307 45 k -= 1
-309 46 return seen.v + (seen.next.v if seen.next is not None else 0)
-f 290 322 41 step
-331 38 def cells(k: int) -> Callable[[], int]:
-338 39 seen: Node | None = None
-339 41 def step() -> int:
-346 48 print(step(), seen is None, k)
-353 49 return step
-f 332 354 38 cells
-357 62 def deep(n: Node | None) -> int:
-361 63 total = 0
-365 64 if n is not None and n.next is not None:
-367 65 total += n.next.v
-372 66 while (n := n.next) is not None:
-378 67 total += n.v
-381 68 return total
-f 358 382 62 deep
-385 71 def strings(words: list[str]) -> str:
-389 72 out = ""
-394 73 for w in words:
-401 74 out += (t := w + "!") + t
-406 75 if len(out := out + "-") > 12:
-411 76 out = (keep := out)[1:] + keep
-414 77 break
-417 78 return out
-f 386 418 71 strings
-421 81 def big(n: int) -> int:
-425 82 x = 1
-431 83 while (x := x * 7) < 10**30:
-439 84 n -= 1
-441 85 y = x
-443 86 y += (x := y + 1)
-445 87 return y - x + n
-f 422 446 81 big
-449 90 def bounds(xs: list[int]) -> int:
-453 91 t = 0
-454 92 for i in range(len(xs)):
-471 93 t += xs[i]
-474 94 if (i := i + 1) < len(xs):
-476 95 t += xs[i] * 10
-481 96 n = len(xs)
-483 97 j = 0
-485 98 while j < n:
-489 99 t += xs[j] if (n := n - 1) > j else 0
-492 100 j += 1
-499 101 if j < 3 and (j := 7) > 5:
-505 102 try:
-507 103 t += xs[j]
-l 506 508
-510 105 print(e, j)
-l 509 513
-514 102 try:
-517 106 return t
-f 450 518 90 bounds
-521 109 def held() -> None:
-525 110 a = Node(1)
-528 111 print(a.v + (a := Node(2)).v + a.v)
-545 112 nodes = [a, (a := Node(3, Node(4))), a]
-554 113 print([n.v for n in nodes], [n.next is None for n in nodes])
-575 114 xs = [Node(5)]
-580 115 ys = xs + (xs := [Node(6), Node(7)]) + xs
-592 116 print([n.v for n in ys])
-603 117 names = {"a": a}
-606 118 names[str(a.v)] = (a := Node(8))
-614 119 print([(k, n.v) for k, n in names.items()], a.v)
-f 522 632 109 held
-635 122 def main() -> None:
-645 123 held()
-649 124 print(use_global(3), use_global(0), count)
-657 125 s = cells(2)
-661 126 print(s(), s())
-674 127 print(list(chain(Node(1, Node(2, Node(100))))))
-699 128 print(deep(Node(1, Node(2, Node(3, Node(4))))))
-715 129 print(strings(["ab", "cd", "ef"]))
-722 130 print(big(50))
-727 131 print(bounds([1, 2, 3, 4]), bounds([5]))
-f 636 738 122 main
-741 19 cur: Node | None = None
-747 20 count: int = 0
-f 742 748 1 <module>
-751 19 cur: Node | None = None
-770 122 def main() -> None:
-775 135 main()
+36 16 return self.v * 2
+f 32 37 15 twice
+71 53 while node is not None and (v := node.v) < 100:
+85 54 yield v
+94 55 node = node.next
+97 56 last = Node(5)
+105 57 items = [Node(i) for i in range(3)]
+125 58 yield sum((last := it).v for it in items)
+155 59 yield last.v if (last := items[0]).v == 0 else 9
+c 56 169 52 chain
+220 23 def make(k: int) -> Node | None:
+225 25 count += 1
+228 26 return Node(k, Node(k * 10)) if k else None
+f 221 239 23 make
+242 29 def use_global(k: int) -> int:
+253 31 if (cur := make(k)) is not None and (n := cur.next) is not None:
+271 32 return cur.v + n.v + cur.twice
+282 33 if (cur := make(k + 1)) is None:
+288 34 return -1
+291 35 return cur.v
+f 243 293 29 use_global
+295 41 def step() -> int:
+304 43 if (seen := make(k)) is None:
+312 44 return 0
+314 45 k -= 1
+316 46 return seen.v + (seen.next.v if seen.next is not None else 0)
+f 296 329 41 step
+338 38 def cells(k: int) -> Callable[[], int]:
+346 39 seen: Node | None = None
+347 41 def step() -> int:
+354 48 print(step(), seen is None, k)
+363 49 return step
+f 339 364 38 cells
+367 62 def deep(n: Node | None) -> int:
+372 63 total = 0
+376 64 if n is not None and n.next is not None:
+378 65 total += n.next.v
+383 66 while (n := n.next) is not None:
+389 67 total += n.v
+392 68 return total
+f 368 393 62 deep
+396 71 def strings(words: list[str]) -> str:
+401 72 out = ""
+406 73 for w in words:
+413 74 out += (t := w + "!") + t
+419 75 if len(out := out + "-") > 12:
+424 76 out = (keep := out)[1:] + keep
+428 77 break
+431 78 return out
+f 397 432 71 strings
+435 81 def big(n: int) -> int:
+440 82 x = 1
+446 83 while (x := x * 7) < 10**30:
+454 84 n -= 1
+456 85 y = x
+458 86 y += (x := y + 1)
+460 87 return y - x + n
+f 436 461 81 big
+464 90 def bounds(xs: list[int]) -> int:
+469 91 t = 0
+470 92 for i in range(len(xs)):
+487 93 t += xs[i]
+490 94 if (i := i + 1) < len(xs):
+492 95 t += xs[i] * 10
+497 96 n = len(xs)
+499 97 j = 0
+501 98 while j < n:
+505 99 t += xs[j] if (n := n - 1) > j else 0
+508 100 j += 1
+515 101 if j < 3 and (j := 7) > 5:
+521 102 try:
+523 103 t += xs[j]
+l 522 524
+526 105 print(e, j)
+l 525 529
+530 102 try:
+533 106 return t
+f 465 534 90 bounds
+537 109 def held() -> None:
+542 110 a = Node(1)
+545 111 print(a.v + (a := Node(2)).v + a.v)
+562 112 nodes = [a, (a := Node(3, Node(4))), a]
+571 113 print([n.v for n in nodes], [n.next is None for n in nodes])
+595 114 xs = [Node(5)]
+600 115 ys = xs + (xs := [Node(6), Node(7)]) + xs
+614 116 print([n.v for n in ys])
+627 117 names = {"a": a}
+630 118 names[str(a.v)] = (a := Node(8))
+639 119 print([(k, n.v) for k, n in names.items()], a.v)
+f 538 659 109 held
+662 122 def main() -> None:
+673 123 held()
+677 124 print(use_global(3), use_global(0), count)
+685 125 s = cells(2)
+689 126 print(s(), s())
+703 127 print(list(chain(Node(1, Node(2, Node(100))))))
+730 128 print(deep(Node(1, Node(2, Node(3, Node(4))))))
+748 129 print(strings(["ab", "cd", "ef"]))
+755 130 print(big(50))
+760 131 print(bounds([1, 2, 3, 4]), bounds([5]))
+f 663 771 122 main
+774 19 cur: Node | None = None
+780 20 count: int = 0
+f 775 781 1 <module>
+784 19 cur: Node | None = None
+803 122 def main() -> None:
+808 135 main()

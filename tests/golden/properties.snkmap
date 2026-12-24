@@ -7,44 +7,44 @@ file properties.impl.cpp properties.py
 g 30
 g 36
 42 12 def area(self) -> float:
-46 13 return self.w * self.h
-f 43 47 12 area
-50 16 def label(self) -> str:
-54 17 return f"{self.w}x{self.h}"
-f 51 55 16 label
-71 21 def __init__(self, s: float) -> None:
-75 22 super().__init__(s, s)
-f 72 76 21 __init__
-79 25 def label(self) -> str:
-83 26 return "square " + str(self.w)
-f 80 84 25 label
-100 30 def __init__(self) -> None:
-106 31 self.items: list[int] = []
-f 101 109 30 __init__
-112 34 def total(self) -> int:
-116 35 return sum(self.items)
-f 113 117 34 total
-120 38 def first(self) -> int | None:
-124 39 return self.items[0] if self.items else None
-f 121 126 38 first
-129 42 def last(self) -> int:
-133 43 return self.items[-1]
-f 130 134 42 last
-149 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
-166 47 for s in shapes:
-176 48 print(s.label, s.area)
-185 49 print(shapes[0], shapes[0].area * 2)
-191 50 c = Counter()
-199 51 print(c.total, c.first)
-208 52 c.items.append(5)
-209 53 c.items.append(7)
-211 54 print(c.total, c.first, c.last)
-225 55 c2 = Counter()
-232 56 try:
-236 57 print(c2.last)
-l 233 240
-242 59 print("IndexError", e)
-l 241 244
-245 56 try:
-f 150 247 1 <module>
-250 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
+47 13 return self.w * self.h
+f 43 48 12 area
+51 16 def label(self) -> str:
+56 17 return f"{self.w}x{self.h}"
+f 52 57 16 label
+73 21 def __init__(self, s: float) -> None:
+78 22 super().__init__(s, s)
+f 74 79 21 __init__
+82 25 def label(self) -> str:
+87 26 return "square " + str(self.w)
+f 83 88 25 label
+104 30 def __init__(self) -> None:
+111 31 self.items: list[int] = []
+f 105 114 30 __init__
+117 34 def total(self) -> int:
+122 35 return sum(self.items)
+f 118 123 34 total
+126 38 def first(self) -> int | None:
+131 39 return self.items[0] if self.items else None
+f 127 133 38 first
+136 42 def last(self) -> int:
+141 43 return self.items[-1]
+f 137 142 42 last
+157 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
+174 47 for s in shapes:
+184 48 print(s.label, s.area)
+192 49 print(shapes[0], shapes[0].area * 2)
+201 50 c = Counter()
+209 51 print(c.total, c.first)
+219 52 c.items.append(5)
+220 53 c.items.append(7)
+222 54 print(c.total, c.first, c.last)
+237 55 c2 = Counter()
+244 56 try:
+248 57 print(c2.last)
+l 245 252
+254 59 print("IndexError", e)
+l 253 256
+257 56 try:
+f 158 258 1 <module>
+261 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]

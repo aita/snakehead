@@ -33,6 +33,7 @@ snakehead::Int k(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"k", "sort_key_fault.py", 9};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (v == 4) {
         // L11: raise E("x")
         SNK_RAISE(snakehead::exception_with<E>(snakehead::box(snakehead::str("x"))), 11);
@@ -45,6 +46,7 @@ SNK_SMALL snakehead::Int k2(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"k2", "sort_key_fault.py", 15};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L16: return 1 // (v - 4)
     snakehead::Int floordiv_1{};
     SNK_REQUIRE(snakehead::own::floordiv<2>(snakehead::Int(1), v - 4, floordiv_1), 16);
@@ -55,6 +57,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_key_fault.py", 32};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::list<snakehead::Int>{1, 2}[v];
 }
 
@@ -64,10 +67,11 @@ snakehead::str lambda_closure_1::operator()(snakehead::str v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_key_fault.py", 37};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L37: v + str(10 // (len(v) - 2)))
     std::int64_t floordiv64_1{};
     SNK_REQUIRE(snakehead::floordiv64(10, snakehead::len(v).value() - 2, floordiv64_1), 37);
-    SNK_ROOTS(snakehead::ctx(), decltype(v));
+    SNK_ROOTS(depth_.context(), decltype(v));
     snakehead::shadow::root<0>(snk_roots_, v);
     return v + snakehead::to_str(snakehead::Int(floordiv64_1));
 }
@@ -78,6 +82,7 @@ snakehead::Int lambda_closure_2::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_key_fault.py", 44};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return -v;
 }
 
@@ -87,6 +92,7 @@ snakehead::Int lambda_closure_3::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sort_key_fault.py", 46};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return -v;
 }
 
@@ -97,8 +103,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "sort_key_fault.py", 19};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> ys{5, 3, 4};
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, ys);
@@ -114,6 +121,7 @@ void main()
             snakehead::shadow::root<0>(snk_roots_, ys);
             snakehead::shadow::safe_point();
         })));
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_PASS
     snakehead::list<snakehead::Int> zs{5, 3, 4};
     snakehead::shadow::root<1>(snk_roots_, zs);
@@ -144,6 +152,7 @@ void main()
             snakehead::shadow::root<2>(snk_roots_, ws);
             snakehead::shadow::safe_point();
         })));
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_PASS
     snakehead::list<snakehead::str> ss{"abc", "d", "ef", "g"};
     snakehead::shadow::root<3>(snk_roots_, ss);
@@ -159,6 +168,7 @@ void main()
             snakehead::shadow::root<3>(snk_roots_, ss);
             snakehead::shadow::safe_point();
         })));
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -173,6 +183,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::print(tmp_1);
             snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<snakehead::ZeroDivisionError>([&](snakehead::ZeroDivisionError*) {
@@ -196,6 +207,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print("ok", tmp_2);
     snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t n = 0;
     for (std::int64_t i = 0; i < 1000; i++) {
@@ -215,6 +227,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, zs);
     snakehead::shadow::safe_point();
     zs.sort_by(::snk::sort_key_fault::k2, false);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
 }

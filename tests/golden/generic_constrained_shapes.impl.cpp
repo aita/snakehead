@@ -61,7 +61,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generic_constrained_shapes.py", 54};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<Holder<snakehead::str>>, snakehead::stack<Plain>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Holder<snakehead::str>>, snakehead::stack<Plain>,
               snakehead::stack<Plain>, snakehead::stack<Box<snakehead::Int>>,
               snakehead::stack<Box<double>>, Holder<snakehead::str>*, snakehead::Int,
               snakehead::Int, Box<snakehead::Int>*, Box<double>*, snakehead::Int,
@@ -79,6 +80,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, box_obj_1);
     Holder<snakehead::str>* h = snakehead::init(holder_obj.make(), "x");
     snakehead::shadow::root<5>(snk_roots_, h);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: print(h.twice(5), h.twice(1.5))
     snakehead::Int twice_1 = h->twice<snakehead::Int>(5);
@@ -92,6 +94,7 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, pair_1);
     SNK_CHECK(57);
     double pair_2 = h->pair<double, snakehead::Int>(0.5, 3, 4);
+    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(57);
     snakehead::print(pair_1, pair_2);
     snakehead::shadow::root<6>(snk_roots_, pair_1);
@@ -114,6 +117,7 @@ void main()
     snakehead::shadow::safe_point();
     // L60: print(b.bump("a"))
     snakehead::Int bump_1 = b->bump<snakehead::str>("a");
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(60);
     snakehead::print(bump_1);
     snakehead::shadow::safe_point();
@@ -125,6 +129,7 @@ void main()
     double bump_2 = c->bump<snakehead::Int>(7);
     SNK_CHECK(62);
     double bump_3 = c->bump<snakehead::list<double>>(snakehead::list<double>{1.0});
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(62);
     snakehead::print(bump_2, bump_3);
     snakehead::shadow::safe_point();
@@ -141,6 +146,7 @@ void main()
         snakehead::shadow::root<10>(snk_roots_, v);
     }
     snakehead::shadow::root<10>(snk_roots_, v);
+    snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(63);
     double w;
     ::snk::generic_constrained_shapes::doubles<double, snakehead::Int>* doubles_2 = snakehead::make<::snk::generic_constrained_shapes::doubles<double, snakehead::Int>>(1.5,

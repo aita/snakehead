@@ -158,84 +158,84 @@ file collections.impl.cpp ../../stdlib/collections.py
 file std_counter.cppm std_counter.py
 file std_counter.impl.cpp std_counter.py
 25 7 def show(c: Counter[str]) -> None:
-30 8 print(c, len(c), c.total(), list(c))
-l 48 57
-l 58 62
-f 26 72 7 show
-75 11 def main() -> None:
-156 12 c = Counter("abracadabra")
-164 13 show(c)
-166 14 c.update("zzz")
-171 15 c.update({"a": 10})
-175 16 c.update(Counter("q"))
-186 17 show(c)
-188 18 c.subtract("ab")
-193 19 c.subtract({"r": 5})
-197 20 c.subtract(Counter("cc"))
-208 21 show(c)
-211 22 print(c.most_common(), c.most_common(0), c.most_common(-1), c.most_common(100))
-231 23 c["new"] += 1
-236 24 c["new"] += 1
-241 25 c["a"] -= 100
-246 26 del c["b"]
-248 27 del c["nope"]
-250 28 show(c)
-253 29 print("a" in c, "b" in c, c.get("b"), c.get("b", 7), c.pop("new"), bool(c), bool(Counter("")))
-283 30 print(sorted(Counter("hello").elements()), list(Counter({"x": 2, "y": 0, "z": -1}).elements()))
-l 299 308
-l 309 313
-l 335 344
-l 345 349
-355 31 x = Counter(a=3, b=1)
-363 32 y = Counter({"a": 1, "b": 2, "c": -1})
-372 33 print(x + y, x - y, x | y, x & y, y - x)
-400 34 print(x == y, x != y, x <= y, x >= y, x < x + y, x > x - y, Counter(a=1) == Counter(a=1, b=0))
-439 35 z = x.copy()
-442 36 z += y
-445 37 print(z)
-449 38 z -= x
-452 39 print(z)
-456 40 z |= x
-459 41 print(z)
-463 42 z &= y
-466 43 print(z, x, y)
-475 44 print(x == {"a": 3, "b": 1}, {"a": 3} == x, dict(x), sorted(x.items()), sorted(x), max(x.values()))
-l 496 505
-l 506 510
-530 45 for k, n in x.items():
-542 46 print(k, n)
-549 47 for k, n in Counter("the cat the dog the end".split()).most_common(1):
-569 48 print(k, n)
-573 49 ints = collections.Counter([3, 1, 3, 2, 3, 1])
-582 50 print(ints, ints[3], ints[99], sum(ints.values()), list(reversed(ints)))
-l 600 609
-l 610 614
-625 51 pairs = Counter([(1, "a"), (1, "a"), (2, "b")])
-635 52 print(pairs)
-639 53 e: Counter[int] = Counter()
-647 54 for i in range(10):
-653 55 e[i % 3] += 1
-664 56 print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
-703 57 e.clear()
-706 58 print(e, e.setdefault(5, 6), e)
-716 59 try:
-719 60 e.pop(1234)
-l 717 722
-724 62 print("KeyError", err)
-l 723 726
-727 59 try:
-728 63 try:
-735 64 for k2 in e:
-744 65 e[k2 + 1] = 0
-l 738 748
-l 749 753
-754 64 for k2 in e:
-l 729 755
-757 67 print(err2)
-l 756 759
-760 63 try:
-f 76 761 11 main
-764 3 import collections
-769 70 main()
-f 765 772 1 <module>
-775 3 import collections
+31 8 print(c, len(c), c.total(), list(c))
+l 49 58
+l 59 63
+f 26 77 7 show
+80 11 def main() -> None:
+162 12 c = Counter("abracadabra")
+170 13 show(c)
+172 14 c.update("zzz")
+177 15 c.update({"a": 10})
+181 16 c.update(Counter("q"))
+193 17 show(c)
+195 18 c.subtract("ab")
+200 19 c.subtract({"r": 5})
+204 20 c.subtract(Counter("cc"))
+216 21 show(c)
+219 22 print(c.most_common(), c.most_common(0), c.most_common(-1), c.most_common(100))
+242 23 c["new"] += 1
+247 24 c["new"] += 1
+252 25 c["a"] -= 100
+257 26 del c["b"]
+259 27 del c["nope"]
+261 28 show(c)
+264 29 print("a" in c, "b" in c, c.get("b"), c.get("b", 7), c.pop("new"), bool(c), bool(Counter("")))
+296 30 print(sorted(Counter("hello").elements()), list(Counter({"x": 2, "y": 0, "z": -1}).elements()))
+l 313 322
+l 323 327
+l 353 362
+l 363 367
+377 31 x = Counter(a=3, b=1)
+385 32 y = Counter({"a": 1, "b": 2, "c": -1})
+395 33 print(x + y, x - y, x | y, x & y, y - x)
+427 34 print(x == y, x != y, x <= y, x >= y, x < x + y, x > x - y, Counter(a=1) == Counter(a=1, b=0))
+468 35 z = x.copy()
+471 36 z += y
+474 37 print(z)
+478 38 z -= x
+481 39 print(z)
+485 40 z |= x
+488 41 print(z)
+492 42 z &= y
+495 43 print(z, x, y)
+506 44 print(x == {"a": 3, "b": 1}, {"a": 3} == x, dict(x), sorted(x.items()), sorted(x), max(x.values()))
+l 527 536
+l 537 541
+567 45 for k, n in x.items():
+579 46 print(k, n)
+586 47 for k, n in Counter("the cat the dog the end".split()).most_common(1):
+607 48 print(k, n)
+613 49 ints = collections.Counter([3, 1, 3, 2, 3, 1])
+622 50 print(ints, ints[3], ints[99], sum(ints.values()), list(reversed(ints)))
+l 640 649
+l 650 654
+668 51 pairs = Counter([(1, "a"), (1, "a"), (2, "b")])
+678 52 print(pairs)
+683 53 e: Counter[int] = Counter()
+691 54 for i in range(10):
+697 55 e[i % 3] += 1
+708 56 print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
+751 57 e.clear()
+754 58 print(e, e.setdefault(5, 6), e)
+764 59 try:
+767 60 e.pop(1234)
+l 765 770
+772 62 print("KeyError", err)
+l 771 774
+775 59 try:
+776 63 try:
+783 64 for k2 in e:
+792 65 e[k2 + 1] = 0
+l 786 796
+l 797 801
+802 64 for k2 in e:
+l 777 803
+805 67 print(err2)
+l 804 807
+808 63 try:
+f 81 809 11 main
+812 3 import collections
+817 70 main()
+f 813 820 1 <module>
+823 3 import collections

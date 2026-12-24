@@ -20,6 +20,7 @@ SNK_SMALL snakehead::Int k(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"k", "dict_eval_order.py", 3};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("k", n);
     return n;
 }
@@ -29,6 +30,7 @@ SNK_SMALL snakehead::Int v(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"v", "dict_eval_order.py", 6};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("v", n);
     return n;
 }
@@ -42,7 +44,8 @@ void snk_h_top()
     snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_9_4;
     SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::dict<snakehead::Int,
-              snakehead::list<snakehead::Int>>, snakehead::dict<snakehead::str, snakehead::Int>);
+              snakehead::list<snakehead::Int>>, snakehead::Int, snakehead::dict<snakehead::str,
+              snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_9_4);
     for (std::int64_t snk_h_v_i_9_4 = 0; snk_h_v_i_9_4 < 2; ) {
         snakehead::shadow::safe_point();
@@ -51,9 +54,11 @@ void snk_h_top()
         for (; snk_h_v_i_9_4 < snk_h_v_i_9_4_end_1; snk_h_v_i_9_4++) {
             snakehead::shadow::safe_point();
             // L9: {k(i): v(i + 10) for i in range(2)}
-            snakehead::Int snk_u = ::snk::dict_eval_order::k(snakehead::small(snk_h_v_i_9_4));
-            snakehead::Int snk_u_1 = ::snk::dict_eval_order::v(snakehead::small(snk_h_v_i_9_4 + 10));
-            snk_h_comp_9_4.set(snk_u, snk_u_1);
+            snakehead::Int k_1 = ::snk::dict_eval_order::k(snakehead::small(snk_h_v_i_9_4));
+            SNK_CHECK(9);
+            snakehead::Int v_1 = ::snk::dict_eval_order::v(snakehead::small(snk_h_v_i_9_4 + 10));
+            SNK_CHECK(9);
+            snk_h_comp_9_4.set(k_1, v_1);
         }
     }
     ::snk::dict_eval_order::d = snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::Int>>(snk_h_comp_9_4);
@@ -61,51 +66,77 @@ void snk_h_top()
     snakehead::print(::snk::dict_eval_order::d);
     snakehead::shadow::safe_point();
     // L11: e = {k(1): v(2), k(3): v(4)}
-    snakehead::Int snk_u_2 = ::snk::dict_eval_order::k(1);
-    snakehead::Int snk_u_3 = ::snk::dict_eval_order::v(2);
-    snakehead::Int snk_u_4 = ::snk::dict_eval_order::k(3);
-    snakehead::Int snk_u_5 = ::snk::dict_eval_order::v(4);
+    snakehead::Int k_2 = ::snk::dict_eval_order::k(1);
+    SNK_CHECK(11);
+    snakehead::Int v_2 = ::snk::dict_eval_order::v(2);
+    SNK_CHECK(11);
+    snakehead::Int k_3 = ::snk::dict_eval_order::k(3);
+    SNK_CHECK(11);
+    snakehead::Int v_3 = ::snk::dict_eval_order::v(4);
+    SNK_CHECK(11);
     ::snk::dict_eval_order::e = snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::Int>>(snakehead::dict<snakehead::Int,
-                                                                                                          snakehead::Int>{{snk_u_2, snk_u_3}, {snk_u_4, snk_u_5}});
+                                                                                                          snakehead::Int>{{k_2, v_2}, {k_3, v_3}});
     // L12: e[k(5)] = v(6)
-    snakehead::Int snk_u_6 = ::snk::dict_eval_order::v(6);
-    snakehead::Int snk_u_7 = ::snk::dict_eval_order::k(5);
-    ::snk::dict_eval_order::e.set(snk_u_7, snk_u_6);
+    snakehead::Int v_4 = ::snk::dict_eval_order::v(6);
+    SNK_CHECK(12);
+    snakehead::Int k_4 = ::snk::dict_eval_order::k(5);
+    SNK_CHECK(12);
+    ::snk::dict_eval_order::e.set(k_4, v_4);
     ::snk::dict_eval_order::xs = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0,
                                                                                                                            0});
     // L14: xs[k(1)] = v(7)
-    snakehead::Int v_1 = ::snk::dict_eval_order::v(7);
-    snakehead::Int k_1 = ::snk::dict_eval_order::k(1);
-    ::snk::dict_eval_order::xs.set(k_1, v_1);
-    // L15: xs[k(0)] += v(8)
-    snakehead::Int target_1 = ::snk::dict_eval_order::k(0);
-    snakehead::Int old_1 = ::snk::dict_eval_order::xs[target_1];
-    ::snk::dict_eval_order::xs.set(target_1, old_1 + ::snk::dict_eval_order::v(8));
-    // L16: e[k(1)] += v(1)
-    snakehead::Int target_2 = ::snk::dict_eval_order::k(1);
-    snakehead::Int old_2 = ::snk::dict_eval_order::e[target_2];
-    ::snk::dict_eval_order::e.set(target_2, old_2 + ::snk::dict_eval_order::v(1));
-    // L17: print(e, xs, k(1) + v(2), k(1) < v(2), (k(1), v(2)), [k(1), v(2)], max(k(1), v(2)))
-    snakehead::Int k_2 = ::snk::dict_eval_order::k(1);
-    snakehead::shadow::root<1>(snk_roots_, k_2);
-    snakehead::Int v_2 = ::snk::dict_eval_order::v(2);
-    snakehead::shadow::root<2>(snk_roots_, v_2);
-    snakehead::Int k_3 = ::snk::dict_eval_order::k(1);
-    snakehead::shadow::root<3>(snk_roots_, k_3);
-    snakehead::Int v_3 = ::snk::dict_eval_order::v(2);
-    snakehead::shadow::root<4>(snk_roots_, v_3);
-    snakehead::Int k_4 = ::snk::dict_eval_order::k(1);
-    snakehead::Int v_4 = ::snk::dict_eval_order::v(2);
-    std::pair<snakehead::Int, snakehead::Int> snk_u_8 = std::pair<snakehead::Int, snakehead::Int>{k_4,
-                                                                                                  v_4};
+    snakehead::Int v_5 = ::snk::dict_eval_order::v(7);
+    SNK_CHECK(14);
     snakehead::Int k_5 = ::snk::dict_eval_order::k(1);
-    snakehead::Int v_5 = ::snk::dict_eval_order::v(2);
-    snakehead::list<snakehead::Int> snk_u_9 = snakehead::list<snakehead::Int>{k_5, v_5};
-    snakehead::Int snk_u_10 = ::snk::dict_eval_order::k(1);
-    snakehead::Int snk_u_11 = ::snk::dict_eval_order::v(2);
-    snakehead::Int snk_u_12 = snakehead::max_of<snakehead::Int>(snk_u_10, snk_u_11);
-    snakehead::print(::snk::dict_eval_order::e, ::snk::dict_eval_order::xs, k_2 + v_2, k_3 < v_3,
-                     snk_u_8, snk_u_9, snk_u_12);
+    SNK_CHECK(14);
+    ::snk::dict_eval_order::xs.set(k_5, v_5);
+    // L15: xs[k(0)] += v(8)
+    snakehead::Int k_6 = ::snk::dict_eval_order::k(0);
+    SNK_CHECK(15);
+    snakehead::Int target_1 = k_6;
+    snakehead::Int old_1 = ::snk::dict_eval_order::xs[target_1];
+    snakehead::Int v_6 = ::snk::dict_eval_order::v(8);
+    SNK_CHECK(15);
+    ::snk::dict_eval_order::xs.set(target_1, old_1 + v_6);
+    // L16: e[k(1)] += v(1)
+    snakehead::Int k_7 = ::snk::dict_eval_order::k(1);
+    SNK_CHECK(16);
+    snakehead::Int target_2 = k_7;
+    snakehead::Int old_2 = ::snk::dict_eval_order::e[target_2];
+    snakehead::Int v_7 = ::snk::dict_eval_order::v(1);
+    SNK_CHECK(16);
+    ::snk::dict_eval_order::e.set(target_2, old_2 + v_7);
+    // L17: print(e, xs, k(1) + v(2), k(1) < v(2), (k(1), v(2)), [k(1), v(2)], max(k(1), v(2)))
+    snakehead::Int k_8 = ::snk::dict_eval_order::k(1);
+    snakehead::shadow::root<1>(snk_roots_, k_8);
+    SNK_CHECK(17);
+    snakehead::Int v_8 = ::snk::dict_eval_order::v(2);
+    snakehead::shadow::root<2>(snk_roots_, v_8);
+    SNK_CHECK(17);
+    snakehead::Int k_9 = ::snk::dict_eval_order::k(1);
+    snakehead::shadow::root<3>(snk_roots_, k_9);
+    SNK_CHECK(17);
+    snakehead::Int v_9 = ::snk::dict_eval_order::v(2);
+    snakehead::shadow::root<4>(snk_roots_, v_9);
+    SNK_CHECK(17);
+    snakehead::Int k_10 = ::snk::dict_eval_order::k(1);
+    SNK_CHECK(17);
+    snakehead::Int v_10 = ::snk::dict_eval_order::v(2);
+    SNK_CHECK(17);
+    std::pair<snakehead::Int, snakehead::Int> snk_u = std::pair<snakehead::Int, snakehead::Int>{k_10,
+                                                                                                v_10};
+    snakehead::Int k_11 = ::snk::dict_eval_order::k(1);
+    SNK_CHECK(17);
+    snakehead::Int v_11 = ::snk::dict_eval_order::v(2);
+    SNK_CHECK(17);
+    snakehead::list<snakehead::Int> snk_u_1 = snakehead::list<snakehead::Int>{k_11, v_11};
+    snakehead::Int k_12 = ::snk::dict_eval_order::k(1);
+    SNK_CHECK(17);
+    snakehead::Int v_12 = ::snk::dict_eval_order::v(2);
+    SNK_CHECK(17);
+    snakehead::Int snk_u_2 = snakehead::max_of<snakehead::Int>(k_12, v_12);
+    snakehead::print(::snk::dict_eval_order::e, ::snk::dict_eval_order::xs, k_8 + v_8, k_9 < v_9,
+                     snk_u, snk_u_1, snk_u_2);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>> snk_h_comp_18_26;
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_18_26);
@@ -115,12 +146,18 @@ void snk_h_top()
         const std::int64_t snk_h_v_i_18_26_end_1 = snakehead::range_block_end(snk_h_v_i_18_26, 2,
                                                                               1);
         for (; snk_h_v_i_18_26 < snk_h_v_i_18_26_end_1; snk_h_v_i_18_26++) {
-            if (::snk::dict_eval_order::v(snakehead::small(snk_h_v_i_18_26)) >= 0) {
+            // L18: {k(i): [v(i)] for i in range(2) if v(i) >= 0}
+            snakehead::Int v_13 = ::snk::dict_eval_order::v(snakehead::small(snk_h_v_i_18_26));
+            snakehead::shadow::root<6>(snk_roots_, v_13);
+            SNK_CHECK(18);
+            if (v_13 >= 0) {
                 snakehead::shadow::safe_point();
                 // L18: {k(i): [v(i)] for i in range(2) if v(i) >= 0}
-                snakehead::Int snk_u_13 = ::snk::dict_eval_order::k(snakehead::small(snk_h_v_i_18_26));
-                snakehead::list<snakehead::Int> snk_u_14 = snakehead::list<snakehead::Int>{::snk::dict_eval_order::v(snakehead::small(snk_h_v_i_18_26))};
-                snk_h_comp_18_26.set(snk_u_13, snk_u_14);
+                snakehead::Int k_13 = ::snk::dict_eval_order::k(snakehead::small(snk_h_v_i_18_26));
+                SNK_CHECK(18);
+                snakehead::Int v_14 = ::snk::dict_eval_order::v(snakehead::small(snk_h_v_i_18_26));
+                SNK_CHECK(18);
+                snk_h_comp_18_26.set(k_13, snakehead::list<snakehead::Int>{v_14});
             }
         }
     }
@@ -128,7 +165,7 @@ void snk_h_top()
     snakehead::shadow::unroot<5>(snk_roots_);
     // L19: print(f, {str(k(i)): v(i) for i in range(2)})
     snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_19_9;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_19_9);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_19_9);
     for (std::int64_t snk_h_v_i_19_9 = 0; snk_h_v_i_19_9 < 2; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(19);
@@ -136,14 +173,17 @@ void snk_h_top()
         for (; snk_h_v_i_19_9 < snk_h_v_i_19_9_end_1; snk_h_v_i_19_9++) {
             snakehead::shadow::safe_point();
             // L19: {str(k(i)): v(i) for i in range(2)})
-            snakehead::str snk_u_15 = snakehead::to_str(::snk::dict_eval_order::k(snakehead::small(snk_h_v_i_19_9)));
-            snakehead::Int snk_u_16 = ::snk::dict_eval_order::v(snakehead::small(snk_h_v_i_19_9));
-            snk_h_comp_19_9.set(snk_u_15, snk_u_16);
+            snakehead::Int k_14 = ::snk::dict_eval_order::k(snakehead::small(snk_h_v_i_19_9));
+            SNK_CHECK(19);
+            snakehead::str snk_u_3 = snakehead::to_str(k_14);
+            snakehead::Int v_15 = ::snk::dict_eval_order::v(snakehead::small(snk_h_v_i_19_9));
+            SNK_CHECK(19);
+            snk_h_comp_19_9.set(snk_u_3, v_15);
         }
     }
     snakehead::print(::snk::dict_eval_order::f, snk_h_comp_19_9);
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_19_9);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_19_9);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

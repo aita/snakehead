@@ -20,7 +20,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "bytearray_loop_changes.py", 3};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::bytearray, snakehead::list<snakehead::Int>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::bytearray, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
               snakehead::bytearray, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
@@ -54,6 +55,7 @@ void main()
     snakehead::print(seen, a);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, seen);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     for (snakehead::Int x_item_2 : a) {
         snakehead::shadow::root<5>(snk_roots_, x_item_2);
@@ -105,6 +107,8 @@ void main()
     snakehead::shadow::root<6>(snk_roots_, b);
     snakehead::shadow::root<9>(snk_roots_, snk_h_comp_20_13);
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_20_33);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

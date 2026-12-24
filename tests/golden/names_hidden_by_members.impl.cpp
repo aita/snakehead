@@ -68,6 +68,7 @@ SNK_SMALL void A::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "names_hidden_by_members.py", 26};
     SNK_FRAME(void);
+    SNK_ENTER();
     LIMIT = 7;
     NAME = snakehead::stored<snakehead::str>(this, "field");
     RATE = 2.5;
@@ -89,18 +90,44 @@ snakehead::str A::go(Color c, V* v)
 {
     static constexpr snakehead::Function fn_{"go", "names_hidden_by_members.py", 42};
     SNK_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(v), snakehead::stack<V>, snakehead::list<Color>);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(v), snakehead::stack<V>, snakehead::list<Color>,
+              snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::str, snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::stack<V> v_obj;
     snakehead::shadow::root<1>(snk_roots_, v_obj);
     snakehead::list<Color> fs{c, Color::RED};
     snakehead::shadow::root<2>(snk_roots_, fs);
-    return snakehead::format(snakehead::int_text(::snk::names_hidden_by_members::LIMIT + LIMIT),
-                             " ", "mod" + NAME, " ", ::snk::names_hidden_by_members::RATE + RATE,
-                             " ", snakehead::str(repr_text(c)), " ", c, " ",
-                             snakehead::str(enum_name_(c)), " ", enum_value_(c), " ",
-                             v->format_(""), " ", snakehead::str(repr_text(v)), " ", fs, " ",
-                             snakehead::int_text(::snk::names_hidden_by_members::free(1)), " ",
+    // L44: return f"{LIMIT + self.LIMIT} {NAME + self.NAME} {RATE + self.RATE} {c!r} {c} {c.name} {c.value} {v} {v!r} {fs} {free(1)} {v == V(1)} {7.5 % 2.0} {7.5 // 2.0}"
+    snakehead::Int tmp_1 = snakehead::int_text(::snk::names_hidden_by_members::LIMIT + LIMIT);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_2 = "mod" + NAME;
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::safe_point();
+    double tmp_3 = ::snk::names_hidden_by_members::RATE + RATE;
+    snakehead::str tmp_4 = snakehead::str(repr_text(c));
+    snakehead::shadow::root<5>(snk_roots_, tmp_4);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_5 = snakehead::str(enum_name_(c));
+    snakehead::shadow::root<6>(snk_roots_, tmp_5);
+    snakehead::shadow::safe_point();
+    snakehead::Int tmp_6 = enum_value_(c);
+    snakehead::shadow::root<7>(snk_roots_, tmp_6);
+    snakehead::shadow::safe_point();
+    snakehead::str _format_1 = v->format_("");
+    snakehead::shadow::root<8>(snk_roots_, _format_1);
+    snakehead::str tmp_7 = snakehead::str(repr_text(v));
+    snakehead::shadow::root<9>(snk_roots_, tmp_7);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::safe_point();
+    snakehead::Int free_1 = ::snk::names_hidden_by_members::free(1);
+    snakehead::shadow::root<10>(snk_roots_, free_1);
+    SNK_CHECK(44);
+    return snakehead::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4, " ", c, " ", tmp_5, " ",
+                             tmp_6, " ", _format_1, " ", tmp_7, " ", fs, " ",
+                             snakehead::int_text(free_1), " ",
                              v->eq_(snakehead::init_rooted(v_obj.make(), 1)), " ",
                              snakehead::mod(7.5, 2.0), " ", snakehead::floordiv(7.5, 2.0));
 }
@@ -110,6 +137,7 @@ SNK_SMALL snakehead::Int A::total()
 {
     static constexpr snakehead::Function fn_{"total", "names_hidden_by_members.py", 46};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(repr_text_ + to_text_, snk_u_enum_name_), snk_u_enum_value_), str_text),
                                                                                                                                                      free),
             snakehead::line_arg(format)), py_eq), fmod), floor), move);
@@ -120,10 +148,11 @@ snakehead::list<snakehead::Int> A::lam()
 {
     static constexpr snakehead::Function fn_{"lam", "names_hidden_by_members.py", 50};
     SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     // L51: return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
     snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{3, 20, 1};
     snakehead::fn<snakehead::Int(snakehead::Int)> snk_u_1 = lambda_closure_0{};
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
     snakehead::list<snakehead::Int> tmp_1 = snakehead::sorted_by(snk_u, snk_u_1, false);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(51);
@@ -161,6 +190,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "names_hidden_by_members.py", 51};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::abs_int(n - ::snk::names_hidden_by_members::LIMIT);
 }
 
@@ -169,6 +199,7 @@ SNK_SMALL snakehead::Int free(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"free", "names_hidden_by_members.py", 21};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return n + 1;
 }
 
@@ -179,7 +210,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<V>, snakehead::stack<A>, snakehead::stack<A>,
-              snakehead::stack<A>, snakehead::str, snakehead::Int, snakehead::list<snakehead::Int>);
+              snakehead::stack<A>, A*, snakehead::str, A*, snakehead::Int, A*);
     snakehead::stack<V> v_obj;
     snakehead::shadow::root<0>(snk_roots_, v_obj);
     snakehead::stack<A> a_obj;
@@ -189,27 +220,37 @@ void snk_h_top()
     snakehead::stack<A> a_obj_2;
     snakehead::shadow::root<3>(snk_roots_, a_obj_2);
     // L54: print(A().go(Color.RED, V(1)))
-    snakehead::str go_1 = snakehead::init(a_obj.make())->go(Color::RED,
-                                                            snakehead::init_rooted(v_obj.make(), 1));
-    snakehead::shadow::root<4>(snk_roots_, go_1);
+    A* a_1 = snakehead::init(a_obj.make());
+    snakehead::shadow::root<4>(snk_roots_, a_1);
+    SNK_CHECK(54);
+    snakehead::shadow::safe_point();
+    snakehead::str go_1 = a_1->go(Color::RED, snakehead::init_rooted(v_obj.make(), 1));
+    snakehead::shadow::root<5>(snk_roots_, go_1);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
     snakehead::print(go_1);
-    snakehead::shadow::root<4>(snk_roots_, go_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::root<5>(snk_roots_, go_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     // L55: print(A().total(), A().lam())
-    snakehead::Int snk_u = snakehead::init(a_obj_1.make())->total();
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> lam_1 = snakehead::init(a_obj_2.make())->lam();
-    snakehead::shadow::root<6>(snk_roots_, lam_1);
+    A* a_2 = snakehead::init(a_obj_1.make());
+    snakehead::shadow::root<6>(snk_roots_, a_2);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, lam_1);
-    snakehead::shadow::root<6>(snk_roots_, lam_1);
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
+    snakehead::Int total_1 = a_2->total();
+    snakehead::shadow::root<7>(snk_roots_, total_1);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(55);
+    A* a_3 = snakehead::init(a_obj_2.make());
+    snakehead::shadow::root<8>(snk_roots_, a_3);
+    SNK_CHECK(55);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Int> lam_1 = a_3->lam();
+    snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(55);
+    snakehead::print(total_1, lam_1);
+    snakehead::shadow::root<7>(snk_roots_, total_1);
     snakehead::shadow::safe_point();
 }
 

@@ -201,13 +201,15 @@ template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)
 {
     static constexpr snakehead::Function fn_{"describe", "features_structural.py", 32};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L33: return s.name + "=" + str(s.area())
-    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::str tmp_1 = s->name + "=";
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     double area_1 = s->area();
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(33);
     snakehead::str tmp_2 = snakehead::to_str(area_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);

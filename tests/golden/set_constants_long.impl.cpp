@@ -20,7 +20,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "set_constants_long.py", 5};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>);
     snakehead::set<snakehead::Int> s0 = snakehead::set_constant<snakehead::Int>({60687, 80375,
                                                                                  48930, 35013,
                                                                                  18158, 24398,
@@ -39,6 +40,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(s0);
     snakehead::shadow::root<0>(snk_roots_, s0);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::Int> s1 = snakehead::set_constant<snakehead::Int>({14542, 17357,
                                                                                  66357, 77388, 8300,
@@ -57,6 +59,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(s1);
     snakehead::shadow::root<1>(snk_roots_, s1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::Int> s2 = snakehead::set<snakehead::Int>{3077, 31029, 55669, 96499,
                                                                        14686, 78229, 507, 15890,

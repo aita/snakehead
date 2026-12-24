@@ -18,6 +18,7 @@ SNK_SMALL void main()
 {
     static constexpr snakehead::Function fn_{"main", "fault_constrained_generic_line.py", 11};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L12: print(scaled(2, 3), scaled(1.5, 2))
     snakehead::Int scaled_1 = ::snk::fault_constrained_generic_line::scaled<snakehead::Int>(2, 3);
     SNK_CHECK(12);

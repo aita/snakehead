@@ -3,38 +3,38 @@ file generic_optional_param.cppm generic_optional_param.py
 0 46 main()
 17 5 class Box[T]:
 30 6 def __init__(self, v: T) -> None:
-34 7 self.v = v
-f 31 35 6 __init__
-52 10 class Node[T]:
-69 11 def __init__(self, v: T, nxt: "Node[T] | None" = None) -> None:
-73 12 self.v = v
-74 13 self.nxt = nxt
-f 70 75 11 __init__
-78 15 def total(self) -> int:
-82 16 n = 0
-83 17 cur: Node[T] | None = self
-87 18 while cur is not None:
-90 19 n += 1
-91 20 cur = cur.nxt
-93 21 return n
-f 79 94 15 total
-113 24 class Holder[T]:
-126 25 def __init__(self, b: Box[T] | None) -> None:
-130 26 self.b = b
-f 127 131 25 __init__
-150 29 def get[T](b: Box[T] | None, d: T) -> T:
-154 30 if b is None:
-155 31 return d
-157 32 return b.v
-f 151 158 29 get
+35 7 self.v = v
+f 31 36 6 __init__
+53 10 class Node[T]:
+70 11 def __init__(self, v: T, nxt: "Node[T] | None" = None) -> None:
+75 12 self.v = v
+76 13 self.nxt = nxt
+f 71 77 11 __init__
+80 15 def total(self) -> int:
+85 16 n = 0
+86 17 cur: Node[T] | None = self
+90 18 while cur is not None:
+93 19 n += 1
+94 20 cur = cur.nxt
+96 21 return n
+f 81 97 15 total
+116 24 class Holder[T]:
+129 25 def __init__(self, b: Box[T] | None) -> None:
+134 26 self.b = b
+f 130 135 25 __init__
+154 29 def get[T](b: Box[T] | None, d: T) -> T:
+159 30 if b is None:
+160 31 return d
+162 32 return b.v
+f 155 163 29 get
 file generic_optional_param.impl.cpp generic_optional_param.py
 0 46 main()
 17 35 def main() -> None:
-35 36 print(get(Box(3), 0), get(None, "d"), get(Box("x"), "y"))
-39 37 n = Node(1, Node(2, Node(3)))
-44 38 print(n.v, n.total(), n.nxt is None)
-51 39 s = Node("a")
-54 40 print(s.v, s.nxt is None)
-56 41 h = Holder(Box(2.5))
-61 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
-f 18 71 35 main
+39 36 print(get(Box(3), 0), get(None, "d"), get(Box("x"), "y"))
+63 37 n = Node(1, Node(2, Node(3)))
+76 38 print(n.v, n.total(), n.nxt is None)
+84 39 s = Node("a")
+88 40 print(s.v, s.nxt is None)
+92 41 h = Holder(Box(2.5))
+101 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
+f 18 112 35 main

@@ -38,6 +38,7 @@ void leave(std::variant<snakehead::Int, snakehead::str, std::monostate> code)
 {
     static constexpr snakehead::Function fn_{"leave", "system_exit.py", 12};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -56,6 +57,7 @@ snakehead::str classify(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"classify", "system_exit.py", 19};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (n < 0) {
         // L21: sys.exit("negative")
         SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::str("negative"))), 21);
@@ -68,6 +70,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "system_exit.py", 25};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<std::variant<snakehead::Int, snakehead::str, std::monostate>> codes{std::variant<snakehead::Int,
                                                                                         snakehead::str,
                                                                                         std::monostate>{std::in_place_index<0>, 0},
@@ -81,7 +84,7 @@ void main()
                                                                                         snakehead::str,
                                                                                         std::monostate>{std::in_place_index<2>}};
     std::variant<snakehead::Int, snakehead::str, std::monostate> code;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<std::variant<snakehead::Int, snakehead::str,
+    SNK_ROOTS(depth_.context(), snakehead::list<std::variant<snakehead::Int, snakehead::str,
               std::monostate>>, std::variant<snakehead::Int, snakehead::str, std::monostate>,
               std::variant<snakehead::Int, snakehead::str, std::monostate>,
               std::variant<snakehead::Int, snakehead::str, std::monostate>,
@@ -112,9 +115,11 @@ void main()
                 snakehead::print("caught", ::snk::system_exit::union_text_(tmp_1),
                                  snakehead::len(snakehead::exception_args(e)),
                                  snakehead::exception_repr(e));
+                snakehead::shadow::unroot<3>(snk_roots_);
             }));
         SNK_PASS
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -129,6 +134,7 @@ void main()
             SNK_CHECK(35);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_2.index() == 2, snakehead::len(snakehead::exception_args(e)));
+            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -168,6 +174,7 @@ void main()
             SNK_CHECK(46);
             snakehead::shadow::safe_point();
             snakehead::print(::snk::system_exit::union_text_(tmp_3));
+            snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -191,6 +198,8 @@ void main()
             snakehead::print(snk_u, ::snk::system_exit::union_text_(tmp_4),
                              snakehead::exception_str(e));
             snakehead::shadow::root<6>(snk_roots_, snk_u);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -208,6 +217,7 @@ void main()
             SNK_CHECK(54);
             snakehead::shadow::safe_point();
             snakehead::print(::snk::system_exit::union_text_(tmp_5));
+            snakehead::shadow::unroot<8>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -230,12 +240,14 @@ void main()
             SNK_CHECK(59);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, code = tmp_6);
+            snakehead::shadow::unroot<9>(snk_roots_);
             if (code.index() == 1) {
                 snakehead::print((*std::get_if<1>(&code)).upper());
                 snakehead::shadow::root<1>(snk_roots_, code);
                 snakehead::shadow::safe_point();
             }
         }));
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     bool flag = true;
     snakehead::try_(

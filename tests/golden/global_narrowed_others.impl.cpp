@@ -110,6 +110,7 @@ SNK_SMALL void clear()
 {
     static constexpr snakehead::Function fn_{"clear", "global_narrowed_others.py", 23};
     SNK_FRAME(void);
+    SNK_ENTER();
     ::snk::global_narrowed_others::it = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(nullptr);
     ::snk::global_narrowed_others::ex = snakehead::stored_global<snakehead::Exception*>(nullptr);
     ::snk::global_narrowed_others::ty = snakehead::stored_global<const snakehead::Descriptor*>(nullptr);
@@ -124,8 +125,9 @@ snakehead::str go(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"go", "global_narrowed_others.py", 32};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     ::snk::global_narrowed_others::it = snakehead::stored_global<snakehead::Iterator<snakehead::Int>*>(snakehead::make<::snk::global_narrowed_others::count>());
-    SNK_ROOTS(snakehead::ctx(), decltype(k), snakehead::Int, snakehead::Exception*, snakehead::str,
+    SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int, snakehead::Exception*, snakehead::str,
               snakehead::Int, snakehead::str, snakehead::str, snakehead::Int, E*,
               const snakehead::Descriptor*);
     snakehead::shadow::root<0>(snk_roots_, k);
@@ -182,6 +184,7 @@ snakehead::str go(snakehead::Int k)
         snakehead::shadow::root<6>(snk_roots_, snk_h_print_text1_46_8);
         snakehead::shadow::safe_point();
         ::snk::global_narrowed_others::clear();
+        SNK_CHECK(47);
         if (k == 0) {
             // L49: return str(next(it))
             SNK_REQUIRE(snakehead::not_none_ok(::snk::global_narrowed_others::it, nullptr, "Iterator[int]"),
@@ -210,8 +213,13 @@ snakehead::str go(snakehead::Int k)
                 SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a class derived from E that this call does not know (calling a type[E] makes the program's classes known where it is checked)"))),
                           51);
             }
+            snakehead::shadow::unroot<9>(snk_roots_);
             return snakehead::type_attr_name(snakehead::type_of(snk_h_tcall_value_51_24));
         }
+        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<5>(snk_roots_);
+        snakehead::shadow::unroot<6>(snk_roots_);
         if (k == 3) {
             // L53: return str(xs[0])
             SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::xs, nullptr, "list", "list|NoneType"),

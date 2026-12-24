@@ -51,6 +51,7 @@ template <class T> void Box<T>::init_(T item)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_base_members.py", 9};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->item = snakehead::stored<T>(this, item);
     items = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>{item});
 }
@@ -60,6 +61,7 @@ template <class T> snakehead::Int Box<T>::size()
 {
     static constexpr snakehead::Function fn_{"size", "generic_base_members.py", 13};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::len(items);
 }
 
@@ -68,6 +70,7 @@ template <class T> Box<T>* Box<T>::me()
 {
     static constexpr snakehead::Function fn_{"me", "generic_base_members.py", 16};
     SNK_FRAME(Box<T>*);
+    SNK_ENTER();
     return this;
 }
 
@@ -76,6 +79,7 @@ template <class T> Box<T>* Box<T>::when(bool k)
 {
     static constexpr snakehead::Function fn_{"when", "generic_base_members.py", 19};
     SNK_FRAME(Box<T>*);
+    SNK_ENTER();
     return k ? this : nullptr;
 }
 
@@ -163,8 +167,11 @@ template <class U> U Below<U>::get()
 {
     static constexpr snakehead::Function fn_{"get", "generic_base_members.py", 49};
     SNK_FRAME(U);
+    SNK_ENTER();
     // L50: return self.me().item
-    Below<U>* tmp_1 = snakehead::narrow_object<Below<U>, Box<U>>(this->me());
+    Box<U>* me_1 = this->me();
+    SNK_CHECK(50);
+    Below<U>* tmp_1 = snakehead::narrow_object<Below<U>, Box<U>>(me_1);
     SNK_CHECK(50);
     return tmp_1->item;
 }
@@ -174,8 +181,11 @@ template <class U> Below<U>* Below<U>::again()
 {
     static constexpr snakehead::Function fn_{"again", "generic_base_members.py", 52};
     SNK_FRAME(Below<U>*);
+    SNK_ENTER();
     // L53: return self.me()
-    Below<U>* tmp_1 = snakehead::narrow_object<Below<U>, Box<U>>(this->me());
+    Box<U>* me_1 = this->me();
+    SNK_CHECK(53);
+    Below<U>* tmp_1 = snakehead::narrow_object<Below<U>, Box<U>>(me_1);
     SNK_CHECK(53);
     return tmp_1;
 }
@@ -185,6 +195,7 @@ template <class U> void Below<U>::set(U item)
 {
     static constexpr snakehead::Function fn_{"set", "generic_base_members.py", 55};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->item = snakehead::stored<U>(this, item);
 }
 
@@ -231,7 +242,8 @@ template <class A, class B> void Pair<A, B>::init_(A a, B b)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_base_members.py", 64};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(a));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(a));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, a);
     Box<B>::init_(b);
@@ -276,6 +288,7 @@ template <class T> T swap_in(Box<T>* c, T x)
 {
     static constexpr snakehead::Function fn_{"swap_in", "generic_base_members.py", 69};
     SNK_FRAME(T);
+    SNK_ENTER();
     T old = c->item;
     c->item = snakehead::stored<T>(c, x);
     return old;
@@ -286,6 +299,7 @@ template <class T> T first(snakehead::list<Box<T>*> cs)
 {
     static constexpr snakehead::Function fn_{"first", "generic_base_members.py", 75};
     SNK_FRAME(T);
+    SNK_ENTER();
     return cs[0]->item;
 }
 
@@ -294,6 +308,7 @@ template <class T> T value_or(Box<T>* c, T d)
 {
     static constexpr snakehead::Function fn_{"value_or", "generic_base_members.py", 79};
     SNK_FRAME(T);
+    SNK_ENTER();
     return c != nullptr ? c->item : d;
 }
 

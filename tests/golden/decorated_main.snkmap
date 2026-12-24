@@ -8,22 +8,22 @@ file decorated_main.impl.cpp decorated_main.py
 29 11 print("end")
 f 20 31 8 wrapper
 39 7 def show(f: Callable[[], None]) -> Callable[[], None]:
-43 8 def wrapper() -> None:
-44 13 return wrapper
-f 40 45 7 show
-48 16 def first(f: Callable[[], None]) -> Callable[[], None]:
-52 17 print("first")
-53 18 return f
-f 49 54 16 first
-61 21 @first
-66 23 print("main")
-f 62 67 21 main
-70 26 @first
-75 28 print("other")
-f 71 76 26 other
-83 21 @first
-89 26 @first
-90 31 other()
-93 34 main()
-f 84 95 1 <module>
-98 21 @first
+44 8 def wrapper() -> None:
+45 13 return wrapper
+f 40 46 7 show
+49 16 def first(f: Callable[[], None]) -> Callable[[], None]:
+54 17 print("first")
+55 18 return f
+f 50 56 16 first
+63 21 @first
+68 23 print("main")
+f 64 69 21 main
+72 26 @first
+77 28 print("other")
+f 73 78 26 other
+85 21 @first
+96 26 @first
+100 31 other()
+103 34 main()
+f 86 105 1 <module>
+108 21 @first

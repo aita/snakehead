@@ -182,6 +182,7 @@ SNK_SMALL void Shape::init_(snakehead::str tag, std::pair<snakehead::Int, snakeh
 {
     static constexpr snakehead::Function fn_{"__init__", "match_or_nested.py", 97};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->tag = snakehead::stored<snakehead::str>(this, tag);
     this->at = snakehead::stored<std::pair<snakehead::Int, snakehead::Int>>(this, at);
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
@@ -219,6 +220,7 @@ SNK_SMALL bool ints(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 {
     static constexpr snakehead::Function fn_{"ints", "match_or_nested.py", 38};
     SNK_FRAME(bool);
+    SNK_ENTER();
     bool snk_h_matched_39_4 = false;
     bool snk_h_matched_alt_40_13 = false;
     if (t.index() == 2) {
@@ -533,6 +535,7 @@ snakehead::Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::varia
 {
     static constexpr snakehead::Function fn_{"two", "match_or_nested.py", 66};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     bool snk_h_matched_67_4 = false;
     bool snk_h_matched_alt_68_13 = false;
     std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_x_68_13;
@@ -555,7 +558,10 @@ snakehead::Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::varia
     if (snk_h_matched_alt_68_13) {
         std::variant<TFun*, TInt, TList*, TPair*, TStr> x = snk_h_part_capture_x_68_13;
         snk_h_matched_67_4 = true;
-        return ::snk::match_or_nested::ints(x) ? snakehead::Int(1) : snakehead::Int(2);
+        // L69: return 1 if ints(x) else 2
+        bool ints_1 = ::snk::match_or_nested::ints(x);
+        SNK_CHECK(69);
+        return ints_1 ? snakehead::Int(1) : snakehead::Int(2);
     }
     if (!snk_h_matched_67_4) {
         bool snk_h_matched_alt_70_14 = false;
@@ -661,6 +667,7 @@ snakehead::Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 {
     static constexpr snakehead::Function fn_{"captured_last", "match_or_nested.py", 84};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int n = 100;
     bool snk_h_matched_86_4 = false;
     bool snk_h_matched_alt_87_13 = false;
@@ -706,6 +713,7 @@ snakehead::str shapes(Shape* s)
 {
     static constexpr snakehead::Function fn_{"shapes", "match_or_nested.py", 107};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     bool snk_h_matched_108_4 = false;
     bool snk_h_matched_alt_109_13 = false;
     snakehead::Int snk_h_part_capture_y_109_13;
@@ -749,7 +757,7 @@ snakehead::str shapes(Shape* s)
     }
     snakehead::str t;
     snakehead::Int y;
-    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::Int, snakehead::str,
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::Int, snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::Int, snakehead::Int, snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int);
@@ -764,6 +772,7 @@ snakehead::str shapes(Shape* s)
         snk_h_matched_108_4 = true;
         return snakehead::format("any ", y, " ", t);
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     if (!snk_h_matched_108_4) {
         bool snk_h_matched_alt_111_13 = false;
         snakehead::Int snk_h_part_capture_y_111_13;
@@ -802,6 +811,7 @@ snakehead::str shapes(Shape* s)
             snk_h_matched_108_4 = true;
             return snakehead::format("axis ", y, " ", t);
         }
+        snakehead::shadow::unroot<8>(snk_roots_);
         if (!snk_h_matched_108_4) {
             bool snk_h_matched_alt_113_13 = false;
             snakehead::Int snk_h_part_capture_first_113_13;
@@ -865,12 +875,13 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
 {
     static constexpr snakehead::Function fn_{"table", "match_or_nested.py", 120};
     SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
     bool snk_h_matched_122_4 = false;
     bool snk_h_matched_alt_123_13 = false;
     snakehead::Int snk_h_part_capture_x_123_13;
     snakehead::Int snk_h_part_capture_y_123_13;
-    SNK_ROOTS(snakehead::ctx(), decltype(d), snakehead::list<snakehead::Int>, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(d), snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, d);
@@ -959,6 +970,7 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
                         snakehead::shadow::safe_point();
                         snk_h_matched_alt_127_13 = true;
                     }
+                    snakehead::shadow::unroot<7>(snk_roots_);
                 }
                 snakehead::shadow::safe_point();
             }
@@ -1228,8 +1240,8 @@ void main()
               snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>,
               snakehead::list<bool>, std::variant<TFun*, TInt, TList*, TPair*, TStr>,
               std::variant<TFun*, TInt, TList*, TPair*, TStr>, std::variant<TFun*, TInt, TList*,
-              TPair*, TStr>, snakehead::str, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+              TPair*, TStr>, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>, Dot*, Shape*, Shape*, Shape*, Shape*, Shape*,
               snakehead::shadow::ErasedWide, Shape*, snakehead::list<std::variant<TFun*, TInt,
               TList*, TPair*, TStr>>, snakehead::shadow::ErasedWide, std::variant<TFun*, TInt,
               TList*, TPair*, TStr>, snakehead::str, snakehead::str, snakehead::shadow::ErasedWide,
@@ -1317,7 +1329,10 @@ void main()
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_t_171_10);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(171);
-        snk_h_comp_171_10.append(::snk::match_or_nested::ints(snk_h_v_t_171_10));
+        // L171: [ints(t) for t in ts])
+        bool ints_1 = ::snk::match_or_nested::ints(snk_h_v_t_171_10);
+        SNK_CHECK(171);
+        snk_h_comp_171_10.append(ints_1);
     }
     snakehead::print(snk_h_comp_171_10);
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_171_10);
@@ -1332,46 +1347,72 @@ void main()
         SNK_SAFEPOINT(172);
         // L173: print(inner(t), captured_last(t))
         snakehead::str inner_1 = ::snk::match_or_nested::inner(t);
-        snakehead::shadow::root<8>(snk_roots_, inner_1);
         SNK_CHECK(173);
-        snakehead::print(inner_1, ::snk::match_or_nested::captured_last(t));
-        snakehead::shadow::root<8>(snk_roots_, inner_1);
-        snakehead::shadow::unroot<8>(snk_roots_);
+        snakehead::Int captured_last_1 = ::snk::match_or_nested::captured_last(t);
+        SNK_CHECK(173);
+        snakehead::print(inner_1, captured_last_1);
     }
     // L174: print(loop(ts), loop([li, i, s]), loop([i, TFun((), s), s]))
     snakehead::list<snakehead::str> loop_1 = ::snk::match_or_nested::loop(ts);
-    snakehead::shadow::root<9>(snk_roots_, loop_1);
+    snakehead::shadow::root<8>(snk_roots_, loop_1);
     SNK_CHECK(174);
     snakehead::list<snakehead::str> loop_2 = ::snk::match_or_nested::loop(snakehead::list<std::variant<TFun*,
                                                                           TInt, TList*, TPair*,
                                                                           TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
-    snakehead::shadow::root<10>(snk_roots_, loop_2);
+    snakehead::shadow::root<9>(snk_roots_, loop_2);
     SNK_CHECK(174);
     snakehead::list<snakehead::str> loop_3 = ::snk::match_or_nested::loop(snakehead::list<std::variant<TFun*,
                                                                           TInt, TList*, TPair*,
                                                                           TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<TFun>(), snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
-    snakehead::shadow::root<11>(snk_roots_, loop_3);
+    snakehead::shadow::root<10>(snk_roots_, loop_3);
     SNK_CHECK(174);
     snakehead::shadow::safe_point();
     snakehead::print(loop_1, loop_2, loop_3);
-    snakehead::shadow::root<9>(snk_roots_, loop_1);
-    snakehead::shadow::root<10>(snk_roots_, loop_2);
-    snakehead::shadow::root<11>(snk_roots_, loop_3);
+    snakehead::shadow::root<8>(snk_roots_, loop_1);
+    snakehead::shadow::root<9>(snk_roots_, loop_2);
+    snakehead::shadow::root<10>(snk_roots_, loop_3);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::safe_point();
+    // L175: for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
+    //                  Shape("s", (1, 1), [9]), Shape("s", (1, 1), [])]:
+    //           print(shapes(sh))
+    Dot* dot_1 = snakehead::init(snakehead::make<Dot>(), "d", std::pair<snakehead::Int,
+                                 snakehead::Int>{0, 4}, snakehead::list<snakehead::Int>());
+    snakehead::shadow::root<11>(snk_roots_, dot_1);
+    SNK_CHECK(175);
+    snakehead::shadow::safe_point();
+    Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int,
+                                     snakehead::Int>{0, 4},
+                                     snakehead::list<snakehead::Int>{1, 2, 3});
+    snakehead::shadow::root<12>(snk_roots_, shape_1);
+    SNK_CHECK(175);
+    Shape* shape_2 = snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int,
+                                     snakehead::Int>{5, 0}, snakehead::list<snakehead::Int>());
+    snakehead::shadow::root<13>(snk_roots_, shape_2);
+    SNK_CHECK(175);
+    snakehead::shadow::safe_point();
+    Shape* shape_3 = snakehead::init(snakehead::make<Shape>(), "any", std::pair<snakehead::Int,
+                                     snakehead::Int>{1, 2}, snakehead::list<snakehead::Int>());
+    snakehead::shadow::root<14>(snk_roots_, shape_3);
+    SNK_CHECK(175);
+    snakehead::shadow::safe_point();
+    Shape* shape_4 = snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int,
+                                     snakehead::Int>{1, 1}, snakehead::list<snakehead::Int>{9});
+    snakehead::shadow::root<15>(snk_roots_, shape_4);
+    SNK_CHECK(176);
+    Shape* shape_5 = snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int,
+                                     snakehead::Int>{1, 1}, snakehead::list<snakehead::Int>());
+    snakehead::shadow::root<16>(snk_roots_, shape_5);
+    SNK_CHECK(176);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_7 = snakehead::list<Shape*>{snakehead::init(snakehead::make<Dot>(), "d", std::pair<snakehead::Int, snakehead::Int>{0, 4}, snakehead::list<snakehead::Int>()),
-                                                    snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int, snakehead::Int>{0, 4}, snakehead::list<snakehead::Int>{1, 2, 3}),
-                                                    snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int, snakehead::Int>{5, 0}, snakehead::list<snakehead::Int>()),
-                                                    snakehead::init(snakehead::make<Shape>(), "any", std::pair<snakehead::Int, snakehead::Int>{1, 2}, snakehead::list<snakehead::Int>()),
-                                                    snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int, snakehead::Int>{1, 1}, snakehead::list<snakehead::Int>{9}),
-                                                    snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int, snakehead::Int>{1, 1}, snakehead::list<snakehead::Int>())};
-        snakehead::shadow::root<12>(snk_roots_, snk_held_7);
-        snakehead::shadow::safe_point();
+        auto&& snk_held_7 = snakehead::list<Shape*>{dot_1, shape_1, shape_2, shape_3,
+                shape_4, shape_5};
+        snakehead::shadow::root<17>(snk_roots_, snk_held_7);
         for (Shape* sh : snk_held_7) {
-            snakehead::shadow::root<13>(snk_roots_, sh);
+            snakehead::shadow::root<18>(snk_roots_, sh);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(175);
             // L177: print(shapes(sh))
@@ -1394,14 +1435,14 @@ void main()
                                                                           std::variant<TFun*, TInt,
                                                                           TList*, TPair*,
                                                                           TStr>{std::in_place_index<2>, snakehead::init_rooted(snakehead::make<TList>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<TFun>(), snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i})})}};
-    snakehead::shadow::root<14>(snk_roots_, more);
+    snakehead::shadow::root<19>(snk_roots_, more);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_8 = ts + more;
-        snakehead::shadow::root<15>(snk_roots_, snk_held_8);
+        snakehead::shadow::root<20>(snk_roots_, snk_held_8);
         snakehead::shadow::safe_point();
         for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t_item_2 : snk_held_8) {
-            snakehead::shadow::root<16>(snk_roots_, t_item_2);
+            snakehead::shadow::root<21>(snk_roots_, t_item_2);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<6>(snk_roots_, t = t_item_2);
             SNK_SAFEPOINT(180);
@@ -1415,23 +1456,23 @@ void main()
     // L182: print(ends(()), ends((s,)), ends((s, i, li)))
     snakehead::str ends_1 = ::snk::match_or_nested::ends(snakehead::tuple_of<std::variant<TFun*,
                                                          TInt, TList*, TPair*, TStr>>());
-    snakehead::shadow::root<17>(snk_roots_, ends_1);
+    snakehead::shadow::root<22>(snk_roots_, ends_1);
     SNK_CHECK(182);
     snakehead::shadow::safe_point();
     snakehead::str ends_2 = ::snk::match_or_nested::ends(snakehead::tuple_of<std::variant<TFun*,
                                                          TInt, TList*, TPair*,
                                                          TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
-    snakehead::shadow::root<18>(snk_roots_, ends_2);
+    snakehead::shadow::root<23>(snk_roots_, ends_2);
     SNK_CHECK(182);
     snakehead::str ends_3 = ::snk::match_or_nested::ends(snakehead::tuple_of<std::variant<TFun*,
                                                          TInt, TList*, TPair*,
                                                          TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}});
     SNK_CHECK(182);
     snakehead::print(ends_1, ends_2, ends_3);
-    snakehead::shadow::root<17>(snk_roots_, ends_1);
-    snakehead::shadow::root<18>(snk_roots_, ends_2);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::root<22>(snk_roots_, ends_1);
+    snakehead::shadow::root<23>(snk_roots_, ends_2);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_9 = snakehead::list<snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>>{snakehead::dict<snakehead::str,
@@ -1446,9 +1487,9 @@ void main()
                                                                                                               snakehead::list<snakehead::Int>>{{"d", snakehead::list<snakehead::Int>{4, 5, 6}}},
                                                                                                               snakehead::dict<snakehead::str,
                                                                                                               snakehead::list<snakehead::Int>>{{"e", snakehead::list<snakehead::Int>{1}}}};
-        snakehead::shadow::root<19>(snk_roots_, snk_held_9);
+        snakehead::shadow::root<24>(snk_roots_, snk_held_9);
         for (snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> d : snk_held_9) {
-            snakehead::shadow::root<20>(snk_roots_, d);
+            snakehead::shadow::root<25>(snk_roots_, d);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(183);
             // L184: print(table(d))
@@ -1459,23 +1500,23 @@ void main()
     }
     // L185: print([[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
     snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_185_10;
-    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_185_10);
+    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_185_10);
     {
         auto&& snk_held_10 = ts.slice(2, 9);
-        snakehead::shadow::root<22>(snk_roots_, snk_held_10);
+        snakehead::shadow::root<27>(snk_roots_, snk_held_10);
         snakehead::shadow::safe_point();
         for (std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_v_a_185_10 : snk_held_10) {
-            snakehead::shadow::root<23>(snk_roots_, snk_h_v_a_185_10);
+            snakehead::shadow::root<28>(snk_roots_, snk_h_v_a_185_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(185);
             snakehead::list<snakehead::str> snk_h_comp_185_11;
-            snakehead::shadow::root<24>(snk_roots_, snk_h_comp_185_11);
+            snakehead::shadow::root<29>(snk_roots_, snk_h_comp_185_11);
             {
                 auto&& snk_held_11 = ts.slice(2, 9);
-                snakehead::shadow::root<25>(snk_roots_, snk_held_11);
+                snakehead::shadow::root<30>(snk_roots_, snk_held_11);
                 for (std::variant<TFun*, TInt, TList*, TPair*,
                      TStr> snk_h_v_b_185_11 : snk_held_11) {
-                    snakehead::shadow::root<26>(snk_roots_, snk_h_v_b_185_11);
+                    snakehead::shadow::root<31>(snk_roots_, snk_h_v_b_185_11);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(185);
                     // L185: [both(a, b) for b in ts[2:9]] for a in ts[2:9]])
@@ -1486,45 +1527,48 @@ void main()
                 }
             }
             snk_h_comp_185_10.append(snk_h_comp_185_11);
-            snakehead::shadow::unroot<24>(snk_roots_);
+            snakehead::shadow::unroot<29>(snk_roots_);
         }
     }
     snakehead::print(snk_h_comp_185_10);
-    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_185_10);
-    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_185_10);
+    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::safe_point();
     // L186: print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
     snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_186_10;
-    snakehead::shadow::root<27>(snk_roots_, snk_h_comp_186_10);
+    snakehead::shadow::root<32>(snk_roots_, snk_h_comp_186_10);
     {
         auto&& snk_held_12 = ts.slice(0, 8);
-        snakehead::shadow::root<28>(snk_roots_, snk_held_12);
+        snakehead::shadow::root<33>(snk_roots_, snk_held_12);
         snakehead::shadow::safe_point();
         for (std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_v_a_186_10 : snk_held_12) {
-            snakehead::shadow::root<29>(snk_roots_, snk_h_v_a_186_10);
+            snakehead::shadow::root<34>(snk_roots_, snk_h_v_a_186_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(186);
             snakehead::list<snakehead::Int> snk_h_comp_186_11;
-            snakehead::shadow::root<30>(snk_roots_, snk_h_comp_186_11);
+            snakehead::shadow::root<35>(snk_roots_, snk_h_comp_186_11);
             {
                 auto&& snk_held_13 = ts.slice(0, 8);
-                snakehead::shadow::root<31>(snk_roots_, snk_held_13);
+                snakehead::shadow::root<36>(snk_roots_, snk_held_13);
                 for (std::variant<TFun*, TInt, TList*, TPair*,
                      TStr> snk_h_v_b_186_11 : snk_held_13) {
-                    snakehead::shadow::root<32>(snk_roots_, snk_h_v_b_186_11);
+                    snakehead::shadow::root<37>(snk_roots_, snk_h_v_b_186_11);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(186);
-                    snk_h_comp_186_11.append(::snk::match_or_nested::two(snk_h_v_a_186_10,
-                                                                         snk_h_v_b_186_11));
+                    // L186: [two(a, b) for b in ts[:8]] for a in ts[:8]])
+                    snakehead::Int two_1 = ::snk::match_or_nested::two(snk_h_v_a_186_10,
+                                                                       snk_h_v_b_186_11);
+                    SNK_CHECK(186);
+                    snk_h_comp_186_11.append(two_1);
                 }
             }
             snk_h_comp_186_10.append(snk_h_comp_186_11);
-            snakehead::shadow::unroot<30>(snk_roots_);
+            snakehead::shadow::unroot<35>(snk_roots_);
         }
     }
     snakehead::print(snk_h_comp_186_10);
-    snakehead::shadow::root<27>(snk_roots_, snk_h_comp_186_10);
-    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::root<32>(snk_roots_, snk_h_comp_186_10);
+    snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

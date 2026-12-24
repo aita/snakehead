@@ -4,13 +4,13 @@ file control_bytes_in_source.cppm control_bytes_in_source.py
 file control_bytes_in_source.impl.cpp control_bytes_in_source.py
 0 18 main()
 17 6 def main() -> None:
-21 7 xs = [1, 2]
-24 8 print("ab",
-25 9 xs[1], [x * 2 for x in xs])
-39 8 print("ab",
-43 10 s = "qr"
-45 11 print(len(s))
-49 12 print("a1b", [x * 2 for x in xs],
-58 13 xs[1])
-62 14 print(len("a1b"), ord(""), ord(""))
-f 18 69 6 main
+22 7 xs = [1, 2]
+25 8 print("ab",
+26 9 xs[1], [x * 2 for x in xs])
+40 8 print("ab",
+45 10 s = "qr"
+47 11 print(len(s))
+52 12 print("a1b", [x * 2 for x in xs],
+61 13 xs[1])
+67 14 print(len("a1b"), ord(""), ord(""))
+f 18 74 6 main

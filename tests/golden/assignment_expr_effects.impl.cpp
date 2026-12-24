@@ -22,6 +22,7 @@ SNK_SMALL void Later::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_effects.py", 21};
     SNK_FRAME(void);
+    SNK_ENTER();
     n = 2;
 }
 
@@ -30,6 +31,7 @@ snakehead::Int Later::run()
 {
     static constexpr snakehead::Function fn_{"run", "assignment_expr_effects.py", 24};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int n;
     // L25: return self.n + (n := self.n + 1) + n
     snakehead::Int tmp_1 = this->n;
@@ -55,6 +57,7 @@ snakehead::Int low(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"low", "assignment_expr_effects.py", 9};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     std::int64_t y;
     std::int64_t z;
     // L10: if (y := x & 7) > 3 and (z := y & 3) != 0:
@@ -77,6 +80,7 @@ double sm(double x)
 {
     static constexpr snakehead::Function fn_{"sm", "assignment_expr_effects.py", 16};
     SNK_FRAME(double);
+    SNK_ENTER();
     double y;
     // L17: return (y := x * 2.0) + y
     y = x * 2.0;
@@ -87,6 +91,7 @@ snakehead::Int show_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"show", "assignment_expr_effects.py", 29};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L30: return value
     snakehead::Int tmp_1 = snakehead::free_var(value->value, snk_h_bound_value->value, "value");
     SNK_CHECK(30);
@@ -104,10 +109,11 @@ void late()
 {
     static constexpr snakehead::Function fn_{"late", "assignment_expr_effects.py", 28};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Cell<snakehead::Int>* value = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::Cell<bool>* snk_h_bound_value = snakehead::make<snakehead::Cell<bool>>();
     snakehead::fn<snakehead::Int()> show = show_closure_0{value, snk_h_bound_value};
-    SNK_ROOTS(snakehead::ctx(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
+    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*, snakehead::Cell<bool>*,
               snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, value);
     snakehead::shadow::root<1>(snk_roots_, snk_h_bound_value);
@@ -128,16 +134,18 @@ void late()
             snakehead::print(snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     value->value = 3;
     snk_h_bound_value->value = true;
     // L37: print((value := 4), show())
     std::int64_t snk_h_walrus37_11 = 4;
     snk_h_bound_value->value = true;
+    snakehead::shadow::unroot<1>(snk_roots_);
     value->value = snakehead::stored<snakehead::Int>(value, snk_h_walrus37_11);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Int result_2 = show();
     snakehead::shadow::root<4>(snk_roots_, result_2);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_walrus37_11, result_2);
@@ -151,8 +159,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "assignment_expr_effects.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Later>, snakehead::Int, snakehead::Int,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Later>, snakehead::Int, snakehead::Int, Later*);
     snakehead::stack<Later> later_obj;
     snakehead::shadow::root<0>(snk_roots_, later_obj);
     // L40: print(low(6), low(3), sm(1.5), Later().run())
@@ -165,14 +172,16 @@ void snk_h_top()
     SNK_CHECK(40);
     double sm_1 = ::snk::assignment_expr_effects::sm(1.5);
     SNK_CHECK(40);
-    snakehead::Int run_1 = snakehead::init(later_obj.make())->run();
-    snakehead::shadow::root<3>(snk_roots_, run_1);
+    Later* later_1 = snakehead::init(later_obj.make());
+    snakehead::shadow::root<3>(snk_roots_, later_1);
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
+    snakehead::Int run_1 = later_1->run();
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(40);
     snakehead::print(low_1, low_2, sm_1, run_1);
     snakehead::shadow::root<1>(snk_roots_, low_1);
     snakehead::shadow::root<2>(snk_roots_, low_2);
-    snakehead::shadow::root<3>(snk_roots_, run_1);
     snakehead::shadow::safe_point();
     ::snk::assignment_expr_effects::late();
     SNK_CHECK(41);

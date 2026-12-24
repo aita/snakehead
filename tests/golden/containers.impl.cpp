@@ -22,8 +22,9 @@ snakehead::dict<snakehead::str, snakehead::Int> word_counts(snakehead::list<snak
 {
     static constexpr snakehead::Function fn_{"word_counts", "containers.py", 5};
     SNK_FRAME(snakehead::dict<snakehead::str, snakehead::Int>);
+    SNK_ENTER();
     snakehead::dict<snakehead::str, snakehead::Int> counts;
-    SNK_ROOTS(snakehead::ctx(), decltype(words), snakehead::dict<snakehead::str, snakehead::Int>,
+    SNK_ROOTS(depth_.context(), decltype(words), snakehead::dict<snakehead::str, snakehead::Int>,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, words);
     snakehead::shadow::root<1>(snk_roots_, counts);
@@ -48,7 +49,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "containers.py", 15};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::dict<snakehead::str, snakehead::Int>, snakehead::Int,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>, snakehead::Int,
               snakehead::shadow::ErasedWide, std::pair<snakehead::str, snakehead::Int>,
               snakehead::Int, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str,
               snakehead::Int, snakehead::set<snakehead::Int>, snakehead::shadow::ErasedWide,
@@ -148,6 +150,8 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(seen.sorted(), (seen | odd).sorted(), (seen & odd).sorted(),
                      (odd - seen).sorted(), seen.contains(3), snakehead::len(seen));
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::Int> squares = snakehead::dict<snakehead::Int, snakehead::Int>{{1, 1},
                                                                                                               {2, 4},
@@ -164,7 +168,9 @@ void main()
         snakehead::print("empty");
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::print(squares[10]);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -47,6 +47,7 @@ snakehead::str LRU::get(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"get", "std_ordered_dict.py", 38};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L39: if k in self.items:
     //          self.items.move_to_end(k)
     //          return self.items[k]
@@ -60,7 +61,7 @@ snakehead::str LRU::get(snakehead::Int k)
         SNK_CHECK(41);
         return _getitem_1;
     }
-    SNK_ROOTS(snakehead::ctx(), decltype(k), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(k), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::str v = snakehead::format("v", k);
     snakehead::shadow::root<1>(snk_roots_, v);

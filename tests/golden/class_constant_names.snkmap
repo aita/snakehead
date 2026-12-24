@@ -4,37 +4,37 @@ file class_constant_names.cppm class_constant_names.py
 33 12 class B(A):
 45 19 class Box[T]:
 58 20 def __init__(self, v: T) -> None:
-62 21 self.v = v
-f 59 63 20 __init__
-80 24 class IB(Box[int]):
-93 40 class Entry:
-106 45 class Low(Entry):
-115 52 class Tag:
-128 67 class Own:
+63 21 self.v = v
+f 59 64 20 __init__
+81 24 class IB(Box[int]):
+94 40 class Entry:
+107 45 class Low(Entry):
+116 52 class Tag:
+129 67 class Own:
 file class_constant_names.impl.cpp class_constant_names.py
 21 8 def __init__(self) -> None:
-25 9 self.x = 1
-f 22 26 8 __init__
-41 15 def get(self) -> int:
-45 16 return self.x
-f 42 46 15 get
-61 27 def get(self) -> int:
-65 28 return self.v
-f 62 66 27 get
-139 55 def __init__(self) -> None:
-143 56 self.id = type(self).next_id()
-f 140 144 55 __init__
-147 59 def next_id(cls) -> int:
-151 60 Tag.made += 1
-153 61 return Tag.made
-f 148 154 59 next_id
-157 31 b = B()
-175 33 print(b.x, B.x, b.get(), IB(4).v, IB.v, IB(3).get())
-179 34 b.x = 5
-180 36 print(b.x, B.x)
-182 49 print(Low(1, 9).b, Low.b)
-184 53 made = 0
-186 64 print(Tag().id, Tag().id)
-196 71 print(Own.Own)
-f 158 198 1 <module>
-201 31 b = B()
+26 9 self.x = 1
+f 22 27 8 __init__
+42 15 def get(self) -> int:
+47 16 return self.x
+f 43 48 15 get
+63 27 def get(self) -> int:
+68 28 return self.v
+f 64 69 27 get
+142 55 def __init__(self) -> None:
+148 56 self.id = type(self).next_id()
+f 143 151 55 __init__
+154 59 def next_id(cls) -> int:
+159 60 Tag.made += 1
+161 61 return Tag.made
+f 155 162 59 next_id
+165 31 b = B()
+189 33 print(b.x, B.x, b.get(), IB(4).v, IB.v, IB(3).get())
+213 34 b.x = 5
+214 36 print(b.x, B.x)
+216 49 print(Low(1, 9).b, Low.b)
+218 53 made = 0
+220 64 print(Tag().id, Tag().id)
+236 71 print(Own.Own)
+f 166 238 1 <module>
+241 31 b = B()

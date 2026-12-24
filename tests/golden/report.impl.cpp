@@ -23,12 +23,14 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "report.py", 6};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::stack<::snk::totals::Tally>, ::snk::totals::Tally*,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::totals::Tally>, ::snk::totals::Tally*,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str);
     snakehead::stack<::snk::totals::Tally> tally_obj;
     snakehead::shadow::root<0>(snk_roots_, tally_obj);
     ::snk::totals::Tally* t = snakehead::init(tally_obj.make(), "report");
     snakehead::shadow::root<1>(snk_roots_, t);
+    SNK_CHECK(7);
     snakehead::shadow::safe_point();
     // L8: print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
     snakehead::Int add_all_1 = t->add_all(snakehead::list<snakehead::Int>{1, 2, 3});
@@ -50,6 +52,7 @@ void main()
     // L9: print(label(t.name), share(4))
     snakehead::str label_1 = snakehead::str(snakehead::host_call(counter::label, t->name.view()));
     snakehead::shadow::root<5>(snk_roots_, label_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
     std::int64_t share_1 = snakehead::host_call(counter::share, 4);
@@ -57,6 +60,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(label_1, share_1);
     snakehead::shadow::root<5>(snk_roots_, label_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -6,22 +6,22 @@ file decolib.impl.cpp decolib.py
 25 11 return f(f(x))
 f 19 35 10 wrapper
 43 7 def twice(f: Callable[[int], int]) -> Callable[[int], int]:
-47 8 log.append("twice")
-48 10 def wrapper(x: int) -> int:
-49 13 return wrapper
-f 44 50 7 twice
-57 16 @twice
-62 18 return x + 1
-f 58 63 16 inc
-70 4 log: list[str] = []
-78 16 @twice
-f 71 82 1 <module>
-85 4 log: list[str] = []
+48 8 log.append("twice")
+49 10 def wrapper(x: int) -> int:
+50 13 return wrapper
+f 44 51 7 twice
+58 16 @twice
+63 18 return x + 1
+f 59 64 16 inc
+71 4 log: list[str] = []
+79 16 @twice
+f 72 83 1 <module>
+86 4 log: list[str] = []
 file classreg.cppm classreg.py
 21 6 def register[T](cls: type[T]) -> type[T]:
-25 7 names.append(cls.__name__)
-27 8 return cls
-f 22 28 6 register
+26 7 names.append(cls.__name__)
+28 8 return cls
+f 22 29 6 register
 file classreg.impl.cpp classreg.py
 19 3 names: list[str] = []
 f 20 26 1 <module>

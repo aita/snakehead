@@ -104,9 +104,10 @@ template <Sized2_protocol Sized2_extra> snakehead::Int measure(snakehead::list<S
 {
     static constexpr snakehead::Function fn_{"measure", "protocol_two_ways.py", 31};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L32: return sum(x.size() for x in xs) + extra.size()
     snakehead::list<snakehead::Int> snk_h_comp_32_14;
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), decltype(extra), snakehead::list<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(extra), snakehead::list<snakehead::Int>,
               Sized2*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, extra);
@@ -120,9 +121,11 @@ template <Sized2_protocol Sized2_extra> snakehead::Int measure(snakehead::list<S
         SNK_CHECK(32);
         snk_h_comp_32_14.append(size_1);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Int tmp_1 = snakehead::list_sum(snk_h_comp_32_14);
     snakehead::shadow::root<4>(snk_roots_, tmp_1);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_32_14);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int size_2 = extra->size();
     SNK_CHECK(32);
@@ -135,7 +138,8 @@ template <Sized2_protocol Sized2_extra> snakehead::str units(snakehead::list<Siz
 {
     static constexpr snakehead::Function fn_{"units", "protocol_two_ways.py", 35};
     SNK_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), decltype(extra), Sized2*,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(extra), Sized2*,
               snakehead::list<snakehead::str>, Sized2*);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, extra);
@@ -154,6 +158,7 @@ template <Sized2_protocol Sized2_extra> snakehead::str units(snakehead::list<Siz
         SNK_SAFEPOINT(38);
         snk_h_comp_38_20.append(snk_h_v_x_38_20->unit);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     return snakehead::str(" ").join(snk_h_comp_38_20 + snakehead::list<snakehead::str>{extra->unit});
 }
 
@@ -163,6 +168,7 @@ template <Sized2_protocol Sized2_extra> std::pair<snakehead::Int, snakehead::str
 {
     static constexpr snakehead::Function fn_{"first", "protocol_two_ways.py", 41};
     SNK_FRAME(std::pair<snakehead::Int, snakehead::str>);
+    SNK_ENTER();
     // L42: return (xs[0].size(), xs[0].unit)
     snakehead::Int size_1 = xs[0]->size();
     SNK_CHECK(42);
@@ -175,6 +181,7 @@ template <class T, Sized2_protocol Sized2_extra> snakehead::Int larger(snakehead
 {
     static constexpr snakehead::Function fn_{"larger", "protocol_two_ways.py", 45};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L46: return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
     snakehead::Int size_1 = xs[0]->size();
     SNK_CHECK(46);

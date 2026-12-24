@@ -15,37 +15,37 @@ f 49 53 15 __enter__
 61 19 return True
 f 57 62 18 __exit__
 74 23 def __init__(self, v: int) -> None:
-78 24 self.v = v
-f 75 79 23 __init__
-94 27 def assigned_each_pass(words: list[str]) -> None:
-100 28 for w in words:
-104 29 e = ValueError("before " + w)
-106 30 print(e)
-108 31 try:
-112 32 print(int(w))
-l 109 116
-118 34 print("caught", e)
-l 117 119
-120 31 try:
-f 95 122 27 assigned_each_pass
-125 37 def quiet(n: Node | None) -> int:
-134 38 with Quiet():
-140 39 assert n is not None
-l 138 145
-147 38 with Quiet():
-148 40 return n.v
-f 126 149 37 quiet
-152 43 def swallowed(n: Node | None) -> int:
-161 44 if n is None:
-162 45 return -1
-164 46 with Swallow():
-171 47 raise ValueError("lost")
-l 168 173
-175 46 with Swallow():
-176 48 return n.v
-f 153 177 43 swallowed
-180 51 assigned_each_pass(["1", "x"])
-195 52 print(quiet(Node(4)))
-203 53 print(swallowed(Node(5)), swallowed(None))
-f 181 213 1 <module>
-216 51 assigned_each_pass(["1", "x"])
+79 24 self.v = v
+f 75 80 23 __init__
+95 27 def assigned_each_pass(words: list[str]) -> None:
+102 28 for w in words:
+106 29 e = ValueError("before " + w)
+108 30 print(e)
+110 31 try:
+114 32 print(int(w))
+l 111 118
+120 34 print("caught", e)
+l 119 121
+123 31 try:
+f 96 125 27 assigned_each_pass
+128 37 def quiet(n: Node | None) -> int:
+138 38 with Quiet():
+144 39 assert n is not None
+l 142 149
+151 38 with Quiet():
+152 40 return n.v
+f 129 153 37 quiet
+156 43 def swallowed(n: Node | None) -> int:
+166 44 if n is None:
+167 45 return -1
+169 46 with Swallow():
+176 47 raise ValueError("lost")
+l 173 178
+180 46 with Swallow():
+181 48 return n.v
+f 157 182 43 swallowed
+185 51 assigned_each_pass(["1", "x"])
+200 52 print(quiet(Node(4)))
+210 53 print(swallowed(Node(5)), swallowed(None))
+f 186 223 1 <module>
+226 51 assigned_each_pass(["1", "x"])

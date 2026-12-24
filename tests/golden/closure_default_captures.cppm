@@ -149,6 +149,7 @@ template <class T> void Box<T>::init_(T v)
 {
     static constexpr snakehead::Function fn_{"__init__", "closure_default_captures.py", 40};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->v = snakehead::stored<T>(this, v);
 }
 
@@ -157,9 +158,10 @@ template <class T> snakehead::list<T> Box<T>::get(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"get", "closure_default_captures.py", 43};
     SNK_FRAME(snakehead::list<T>);
+    SNK_ENTER();
     snakehead::fn<snakehead::list<T>(snakehead::Int)> rep = rep_closure_5<T>{this, n};
     // L47: return rep() + rep(1)
-    SNK_ROOTS(snakehead::ctx(), snakehead::fn<snakehead::list<T>(snakehead::Int)>,
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::list<T>(snakehead::Int)>,
               snakehead::list<T>, snakehead::list<T>);
     snakehead::shadow::root<0>(snk_roots_, rep);
     snakehead::list<T> result_1 = rep(snakehead::Int(2));
@@ -168,6 +170,7 @@ template <class T> snakehead::list<T> Box<T>::get(snakehead::Int n)
     snakehead::shadow::safe_point();
     snakehead::list<T> result_2 = rep(snakehead::Int(1));
     snakehead::shadow::root<2>(snk_roots_, result_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(47);
     snakehead::shadow::safe_point();
     return result_1 + result_2;
@@ -193,7 +196,8 @@ template <class T> snakehead::list<T> rep_closure_5<T>::operator()(snakehead::In
 {
     static constexpr snakehead::Function fn_{"rep", "closure_default_captures.py", 44};
     SNK_FRAME(snakehead::list<T>);
-    SNK_ROOTS(snakehead::ctx(), decltype(m));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(m));
     snakehead::shadow::root<0>(snk_roots_, m);
     return snakehead::list<T>{self_->v} * (m + n);
 }

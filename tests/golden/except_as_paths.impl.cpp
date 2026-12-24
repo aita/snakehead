@@ -75,6 +75,7 @@ SNK_SMALL void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "except_as_paths.py", 23};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -95,7 +96,8 @@ void assigned_each_pass(snakehead::list<snakehead::str> words)
 {
     static constexpr snakehead::Function fn_{"assigned_each_pass", "except_as_paths.py", 27};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(words), snakehead::str, snakehead::ValueError*);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(words), snakehead::str, snakehead::ValueError*);
     snakehead::shadow::root<0>(snk_roots_, words);
     for (snakehead::str w : words) {
         snakehead::shadow::root<1>(snk_roots_, w);
@@ -117,6 +119,7 @@ void assigned_each_pass(snakehead::list<snakehead::str> words)
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                 snakehead::print("caught", snakehead::exception_str(e));
             }));
+        snakehead::shadow::unroot<2>(snk_roots_);
         snakehead::onward_if_raised();
     }
 }
@@ -126,7 +129,8 @@ snakehead::Int quiet(Node* n)
 {
     static constexpr snakehead::Function fn_{"quiet", "except_as_paths.py", 37};
     SNK_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::stack<Quiet>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::stack<Quiet>,
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::stack<Quiet> quiet_obj;
@@ -153,7 +157,8 @@ snakehead::Int swallowed(Node* n)
 {
     static constexpr snakehead::Function fn_{"swallowed", "except_as_paths.py", 43};
     SNK_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::stack<Swallow>,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::stack<Swallow>,
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::stack<Swallow> swallow_obj;
@@ -182,7 +187,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "except_as_paths.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Node>, snakehead::stack<Node>, snakehead::Int,
+    SNK_ROOTS(depth_.context(), snakehead::stack<Node>, snakehead::stack<Node>, Node*, Node*,
               snakehead::Int);
     snakehead::stack<Node> node_obj;
     snakehead::shadow::root<0>(snk_roots_, node_obj);
@@ -192,23 +197,28 @@ void snk_h_top()
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(quiet(Node(4)))
-    snakehead::Int quiet_1 = ::snk::except_as_paths::quiet(snakehead::init(node_obj.make(), 4));
-    snakehead::shadow::root<2>(snk_roots_, quiet_1);
+    Node* node_1 = snakehead::init(node_obj.make(), 4);
+    snakehead::shadow::root<2>(snk_roots_, node_1);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
+    snakehead::Int quiet_1 = ::snk::except_as_paths::quiet(node_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::print(quiet_1);
-    snakehead::shadow::root<2>(snk_roots_, quiet_1);
     snakehead::shadow::safe_point();
     // L53: print(swallowed(Node(5)), swallowed(None))
-    snakehead::Int swallowed_1 = ::snk::except_as_paths::swallowed(snakehead::init(node_obj_1.make(),
-                                                                                   5));
-    snakehead::shadow::root<3>(snk_roots_, swallowed_1);
+    Node* node_2 = snakehead::init(node_obj_1.make(), 5);
+    snakehead::shadow::root<3>(snk_roots_, node_2);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
+    snakehead::Int swallowed_1 = ::snk::except_as_paths::swallowed(node_2);
+    snakehead::shadow::root<4>(snk_roots_, swallowed_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(53);
     snakehead::Int swallowed_2 = ::snk::except_as_paths::swallowed(nullptr);
     SNK_CHECK(53);
     snakehead::print(swallowed_1, swallowed_2);
-    snakehead::shadow::root<3>(snk_roots_, swallowed_1);
+    snakehead::shadow::root<4>(snk_roots_, swallowed_1);
     snakehead::shadow::safe_point();
 }
 

@@ -4,22 +4,22 @@ file class_constants_body.cppm class_constants_body.py
 35 18 class B(A):
 file class_constants_body.impl.cpp class_constants_body.py
 41 4 class A:
-f 42 46 4 $get0_c
-f 50 54 4 $get0_t
-57 18 class B(A):
-f 58 62 18 $get0_c
-f 66 70 18 $get0_t
-73 7 c = [a, b]
-80 8 d = {"k": c}
-82 9 e = len(c) + a
-85 10 f = f"{a}{c}"
-88 11 h = -a if a > 0 else a
-89 14 u = s * 2
-91 15 v = [x + 1 for x in c]
-105 19 c = A.c + [9]
-107 23 for o in [A(), B()]:
-117 24 print(o.a, o.b, o.c, o.d, o.e, o.f, o.h, o.t, o.s, o.u, o.v)
-127 25 A.c.append(5)
-128 26 print(A.d["k"], B.c, B.d)
-f 74 132 1 <module>
-135 7 c = [a, b]
+f 42 47 4 $get0_c
+f 51 56 4 $get0_t
+59 18 class B(A):
+f 60 65 18 $get0_c
+f 69 74 18 $get0_t
+77 7 c = [a, b]
+84 8 d = {"k": c}
+86 9 e = len(c) + a
+89 10 f = f"{a}{c}"
+92 11 h = -a if a > 0 else a
+93 14 u = s * 2
+95 15 v = [x + 1 for x in c]
+109 19 c = A.c + [9]
+111 23 for o in [A(), B()]:
+121 24 print(o.a, o.b, o.c, o.d, o.e, o.f, o.h, o.t, o.s, o.u, o.v)
+134 25 A.c.append(5)
+135 26 print(A.d["k"], B.c, B.d)
+f 78 139 1 <module>
+142 7 c = [a, b]

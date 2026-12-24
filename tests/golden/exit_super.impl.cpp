@@ -262,7 +262,8 @@ void Closing::close()
 {
     static constexpr snakehead::Function fn_{"close", "exit_super.py", 86};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::ValueError*);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::ValueError*);
     Typed::exit_(nullptr);
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
@@ -270,8 +271,10 @@ void Closing::close()
     snakehead::ValueError* b = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::Int(5)));
     snakehead::shadow::root<0>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    snakehead::Traceback* c = ::snk::exit_super::made("tb");
-    Typed::exit_((static_cast<void>(c) , b));
+    snakehead::Traceback* made_1 = ::snk::exit_super::made("tb");
+    SNK_CHECK(88);
+    Typed::exit_((static_cast<void>(made_1) , b));
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(88);
     snakehead::shadow::safe_point();
 }
@@ -295,6 +298,7 @@ bool ClosingObjects::close()
 {
     static constexpr snakehead::Function fn_{"close", "exit_super.py", 92};
     SNK_FRAME(bool);
+    SNK_ENTER();
     A::exit_(nullptr, nullptr, nullptr);
     SNK_CHECK(93);
     snakehead::shadow::safe_point();
@@ -328,6 +332,7 @@ SNK_SMALL snakehead::Traceback* made(snakehead::str text)
 {
     static constexpr snakehead::Function fn_{"made", "exit_super.py", 78};
     SNK_FRAME(snakehead::Traceback*);
+    SNK_ENTER();
     snakehead::print("made", text);
     return nullptr;
 }
@@ -365,7 +370,8 @@ void g(C* m)
 {
     static constexpr snakehead::Function fn_{"g", "exit_super.py", 106};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(m));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(m));
     snakehead::shadow::root<0>(snk_roots_, m);
     snakehead::try_(
         [&] {

@@ -492,56 +492,56 @@ file special_methods_truth.cppm special_methods_truth.py
 64 53 f: defaultdict[str, float] = defaultdict(float)
 file special_methods_truth.impl.cpp special_methods_truth.py
 23 7 def __init__(self, n: int) -> None:
-27 8 self.n = n
-f 24 28 7 __init__
-31 10 def __len__(self) -> int:
-36 11 return self.n
-f 32 37 10 __len__
-52 15 def __len__(self) -> int:
-57 16 return self.n * 2
-f 53 58 15 __len__
-73 19 def pick(a: A | None) -> int:
-79 20 if not a:
-88 21 return -1
-91 22 return len(a)
-f 74 96 19 pick
-99 25 def loud(a: A) -> A:
-103 26 print("loud")
-104 27 return a
-f 100 105 25 loud
-108 30 def opt(d: deque[int] | None) -> str:
-112 31 return "yes" if d else "no"
-f 109 114 30 opt
-116 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
-f 117 122 49 <lambda>
-126 53 f: defaultdict[str, float] = defaultdict(float)
-f 127 132 53 <lambda>
-137 34 def main() -> None:
-171 35 xs: list[A] = [A(1), B(2), A(0)]
-176 36 print([len(x) for x in xs], [pick(x) for x in xs], pick(None))
-207 37 print(1 if loud(xs[0]) else 2, bool(loud(xs[2])))
-224 38 x = xs[0]
-228 39 if x and len(x) > 0:
-245 40 print("and")
-250 41 while x:
-259 42 x.n -= 1
-262 43 print(opt(None), opt(deque()), opt(deque([1])))
-285 44 d: deque[int] = deque(maxlen=2)
-292 45 for i in range(5):
-298 46 d.append(i)
-300 47 assert len(d) <= 2
-307 48 print(d)
-311 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
-322 50 grid[0, 1] += 2
-330 51 grid[0, 1] -= 1
-339 52 print(grid[0, 1], (0, 1) in grid, (9, 9) in grid)
-348 53 f: defaultdict[str, float] = defaultdict(float)
-358 54 f["a"] += 1.5
-363 55 print(f)
-366 56 c = Counter(len(w) for w in ["a", "bb", "cc"])
-388 57 print(c.most_common(1)[0][0], c)
-f 138 400 34 main
-403 3 from collections import deque, Counter, defaultdict
-408 60 main()
-f 404 411 1 <module>
-414 3 from collections import deque, Counter, defaultdict
+28 8 self.n = n
+f 24 29 7 __init__
+32 10 def __len__(self) -> int:
+37 11 return self.n
+f 33 38 10 __len__
+53 15 def __len__(self) -> int:
+58 16 return self.n * 2
+f 54 59 15 __len__
+74 19 def pick(a: A | None) -> int:
+81 20 if not a:
+90 21 return -1
+93 22 return len(a)
+f 75 98 19 pick
+101 25 def loud(a: A) -> A:
+106 26 print("loud")
+107 27 return a
+f 102 108 25 loud
+111 30 def opt(d: deque[int] | None) -> str:
+116 31 return "yes" if d else "no"
+f 112 118 30 opt
+120 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
+f 121 126 49 <lambda>
+130 53 f: defaultdict[str, float] = defaultdict(float)
+f 131 136 53 <lambda>
+141 34 def main() -> None:
+177 35 xs: list[A] = [A(1), B(2), A(0)]
+186 36 print([len(x) for x in xs], [pick(x) for x in xs], pick(None))
+219 37 print(1 if loud(xs[0]) else 2, bool(loud(xs[2])))
+240 38 x = xs[0]
+245 39 if x and len(x) > 0:
+262 40 print("and")
+267 41 while x:
+276 42 x.n -= 1
+280 43 print(opt(None), opt(deque()), opt(deque([1])))
+310 44 d: deque[int] = deque(maxlen=2)
+317 45 for i in range(5):
+323 46 d.append(i)
+325 47 assert len(d) <= 2
+332 48 print(d)
+337 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
+348 50 grid[0, 1] += 2
+357 51 grid[0, 1] -= 1
+367 52 print(grid[0, 1], (0, 1) in grid, (9, 9) in grid)
+377 53 f: defaultdict[str, float] = defaultdict(float)
+387 54 f["a"] += 1.5
+392 55 print(f)
+396 56 c = Counter(len(w) for w in ["a", "bb", "cc"])
+419 57 print(c.most_common(1)[0][0], c)
+f 142 433 34 main
+436 3 from collections import deque, Counter, defaultdict
+441 60 main()
+f 437 444 1 <module>
+447 3 from collections import deque, Counter, defaultdict

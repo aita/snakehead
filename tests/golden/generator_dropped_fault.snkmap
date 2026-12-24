@@ -29,13 +29,13 @@ c 302 306 27 calm
 324 28 try:
 c 310 346 27 calm
 399 34 def main() -> None:
-403 35 a = calm("first")
-406 36 print(next(a))
-413 37 d = dividing(0)
-415 38 print(next(d))
-422 39 c = calm("between")
-424 40 print(next(c))
-431 41 i = indexing([1, 2])
-434 42 print(next(i))
-441 43 print("main ends")
-f 400 443 34 main
+404 35 a = calm("first")
+407 36 print(next(a))
+414 37 d = dividing(0)
+416 38 print(next(d))
+423 39 c = calm("between")
+425 40 print(next(c))
+432 41 i = indexing([1, 2])
+435 42 print(next(i))
+442 43 print("main ends")
+f 400 444 34 main

@@ -141,6 +141,7 @@ template <class T> snakehead::Int one(T Shape, snakehead::Int Size)
 {
     static constexpr snakehead::Function fn_{"one", "protocol_name_field.py", 31};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L32: return Shape.area() + Size
     snakehead::Int area_1 = Shape->area();
     SNK_CHECK(32);

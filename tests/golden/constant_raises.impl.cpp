@@ -22,8 +22,10 @@ namespace snk::constant_raises {
 void main()
 {
     static constexpr snakehead::Function fn_{"main", "constant_raises.py", 6};
+    SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int x;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::try_(
         [&] {

@@ -63,6 +63,7 @@ SNK_SMALL void Derived::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "shadow_super_init.py", 29};
     SNK_FRAME(void);
+    SNK_ENTER();
     Base::init_(k);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
@@ -101,7 +102,8 @@ SNK_SMALL void Below::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "shadow_super_init.py", 38};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(k));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, k);
     Base::init_(k + 1);
@@ -173,6 +175,7 @@ SNK_SMALL void Placed::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "shadow_super_init.py", 60};
     SNK_FRAME(void);
+    SNK_ENTER();
     Point::init_(x, x + 1);
     snakehead::shadow::safe_point();
 }
@@ -195,8 +198,9 @@ void Checked::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "shadow_super_init.py", 69};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->k = snakehead::stored<snakehead::Int>(this, k);
-    SNK_ROOTS(snakehead::ctx(), decltype(k), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(k), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, k);
     if (k < 0) {
         // L72: raise ValueError(text(k))
@@ -225,6 +229,7 @@ SNK_SMALL void Strict::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "shadow_super_init.py", 76};
     SNK_FRAME(void);
+    SNK_ENTER();
     tag = snakehead::stored<snakehead::Int>(this, k * 3);
     Checked::init_(k);
     SNK_CHECK(78);
@@ -250,6 +255,7 @@ void Base::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "shadow_super_init.py", 21};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->k = snakehead::stored<snakehead::Int>(this, k);
     snakehead::with_(snk_fn_, 23, ::snk::shadow_super_init::quiet, [&](void) {
     });
@@ -263,6 +269,7 @@ void Point::post_init_()
 {
     static constexpr snakehead::Function fn_{"__post_init__", "shadow_super_init.py", 48};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::with_(snk_fn_, 49, ::snk::shadow_super_init::quiet, [&](void) {
     });
     SNK_PASS
@@ -275,7 +282,8 @@ SNK_SMALL snakehead::str text(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"text", "shadow_super_init.py", 64};
     SNK_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(k));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     return snakehead::str(", ").join(snakehead::list<snakehead::str>{snakehead::to_str(k)} * 20);
 }
@@ -285,11 +293,12 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "shadow_super_init.py", 81};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::list<Derived*> made;
     snakehead::list<Below*> below;
     snakehead::list<Point*> points;
     std::int64_t i;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<Derived*>, snakehead::list<Below*>,
+    SNK_ROOTS(depth_.context(), snakehead::list<Derived*>, snakehead::list<Below*>,
               snakehead::list<Point*>, snakehead::list<snakehead::Int>, Derived*,
               snakehead::list<std::pair<snakehead::Int, snakehead::Int>>, Below*,
               snakehead::list<std::pair<snakehead::Int, snakehead::Int>>, Point*,
@@ -336,8 +345,10 @@ void main()
         SNK_SAFEPOINT(90);
         snk_h_comp_90_10.append(snk_h_v_d_90_10->k);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(snk_h_comp_90_10);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_90_10);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     // L91: print([(b.k, b.twice) for b in below])
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_91_10;
@@ -349,8 +360,10 @@ void main()
         snk_h_comp_91_10.append(std::pair<snakehead::Int,
                                 snakehead::Int>{snk_h_v_b_91_10->k, snk_h_v_b_91_10->twice});
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(snk_h_comp_91_10);
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_91_10);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     // L92: print([(p.x, p.y) for p in points])
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_92_10;
@@ -362,8 +375,10 @@ void main()
         snk_h_comp_92_10.append(std::pair<snakehead::Int,
                                 snakehead::Int>{snk_h_v_p_92_10->x, snk_h_v_p_92_10->y});
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(snk_h_comp_92_10);
     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_92_10);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<Strict*> kept;
     snakehead::shadow::root<9>(snk_roots_, kept);
@@ -398,8 +413,10 @@ void main()
         snk_h_comp_99_10.append(std::pair<snakehead::Int,
                                 snakehead::Int>{snk_h_v_s_99_10->k, snk_h_v_s_99_10->tag});
     }
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::print(snk_h_comp_99_10);
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_99_10);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

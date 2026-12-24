@@ -4,24 +4,24 @@ file eq_none_container.cppm eq_none_container.py
 37 19 class H:
 file eq_none_container.impl.cpp eq_none_container.py
 21 10 def __init__(self, v: int) -> None:
-25 11 self.v = v
-f 22 26 10 __init__
-29 13 def __eq__(self, other: Any) -> bool:
-35 14 print("  K.__eq__ of", self.v, "with None:", other is None)
-37 15 return other is None or (isinstance(other, K) and self.v == other.v)
-f 30 49 13 __eq__
-g 70
-88 23 def main() -> None:
-108 24 k = K(1)
-110 25 xs: list[Optional[K]] = [k, None]
-113 26 print(None in xs, xs.count(None), xs.index(None))
-129 27 ys: list[Optional[K]] = [None]
-131 28 ks: list[Optional[K]] = [k]
-134 29 print(k in ys, ys == ks, ks == ys)
-149 30 print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
-163 31 zs: list[Optional[K]] = [K(2), None]
-165 32 zs.remove(None)
-170 33 print(len(zs), zs[0] is None)
-f 89 174 23 main
-177 36 main()
-f 178 185 1 <module>
+26 11 self.v = v
+f 22 27 10 __init__
+30 13 def __eq__(self, other: Any) -> bool:
+36 14 print("  K.__eq__ of", self.v, "with None:", other is None)
+38 15 return other is None or (isinstance(other, K) and self.v == other.v)
+f 31 50 13 __eq__
+g 71
+89 23 def main() -> None:
+110 24 k = K(1)
+113 25 xs: list[Optional[K]] = [k, None]
+116 26 print(None in xs, xs.count(None), xs.index(None))
+133 27 ys: list[Optional[K]] = [None]
+135 28 ks: list[Optional[K]] = [k]
+138 29 print(k in ys, ys == ks, ks == ys)
+155 30 print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
+171 31 zs: list[Optional[K]] = [K(2), None]
+175 32 zs.remove(None)
+180 33 print(len(zs), zs[0] is None)
+f 90 185 23 main
+188 36 main()
+f 189 196 1 <module>

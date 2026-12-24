@@ -3,89 +3,89 @@ file generics.cppm generics.py
 0 91 main()
 25 11 class Unit:
 38 16 def first[T](xs: list[T]) -> T:
-42 17 return xs[0]
-f 39 43 16 first
-46 20 def last[T](xs: list[T]) -> T:
-50 21 return xs[len(xs) - 1]
-f 47 51 20 last
-54 24 def map_list[T, U](xs: list[T], f: Callable[[T], U]) -> list[U]:
-59 25 out: list[U] = []
-64 26 for x in xs:
-69 27 out.append(f(x))
-74 28 return out
-f 56 75 24 map_list
-78 31 def keep[T](xs: list[T], test: Callable[[T], bool]) -> list[T]:
-82 32 out: list[T] = []
-87 33 for x in xs:
-91 34 if test(x):
-93 35 out.append(x)
-98 36 return out
-f 79 99 31 keep
-102 39 def swap[A, B](p: tuple[A, B]) -> tuple[B, A]:
-106 40 a, b = p
-107 41 return (b, a)
-f 103 108 39 swap
-111 44 def get_or[K, V](d: dict[K, V], k: K, default: V) -> V:
-115 45 if k in d:
-116 46 return d[k]
-118 47 return default
-f 112 119 44 get_or
-122 50 def repeat[T](x: T, n: int) -> list[T]:
-126 51 out: list[T] = []
-129 52 for _ in range(n):
-154 53 out.append(x)
-160 52 for _ in range(n):
-164 53 out.append(x)
-168 54 return out
-f 123 169 50 repeat
-172 57 def ends[T](xs: list[T]) -> list[T]:
-177 58 return [first(xs), last(xs)]
-f 173 182 57 ends
-185 61 def reversed_copy[T](xs: list[T]) -> list[T]:
-189 62 out: list[T] = []
-190 63 i = len(xs) - 1
-195 64 while i >= 0:
-198 65 out.append(xs[i])
-199 66 i -= 1
-201 67 return out
-f 186 202 61 reversed_copy
-205 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
-219 74 print(map_list(["ab", "cde"], lambda s: len(s)))
-226 76 alive = keep(units, lambda u: u.hp > 0)
-233 77 print(len(alive), map_list(alive, lambda u: u.name))
-240 85 print(first(map_list(units, lambda u: u.hp)))
-247 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
+43 17 return xs[0]
+f 39 44 16 first
+47 20 def last[T](xs: list[T]) -> T:
+52 21 return xs[len(xs) - 1]
+f 48 53 20 last
+56 24 def map_list[T, U](xs: list[T], f: Callable[[T], U]) -> list[U]:
+62 25 out: list[U] = []
+67 26 for x in xs:
+72 27 out.append(f(x))
+77 28 return out
+f 58 78 24 map_list
+81 31 def keep[T](xs: list[T], test: Callable[[T], bool]) -> list[T]:
+86 32 out: list[T] = []
+91 33 for x in xs:
+97 34 if test(x):
+101 35 out.append(x)
+104 36 return out
+f 82 105 31 keep
+108 39 def swap[A, B](p: tuple[A, B]) -> tuple[B, A]:
+113 40 a, b = p
+114 41 return (b, a)
+f 109 115 39 swap
+118 44 def get_or[K, V](d: dict[K, V], k: K, default: V) -> V:
+123 45 if k in d:
+124 46 return d[k]
+126 47 return default
+f 119 127 44 get_or
+130 50 def repeat[T](x: T, n: int) -> list[T]:
+135 51 out: list[T] = []
+138 52 for _ in range(n):
+163 53 out.append(x)
+169 52 for _ in range(n):
+173 53 out.append(x)
+177 54 return out
+f 131 178 50 repeat
+181 57 def ends[T](xs: list[T]) -> list[T]:
+187 58 return [first(xs), last(xs)]
+f 182 192 57 ends
+195 61 def reversed_copy[T](xs: list[T]) -> list[T]:
+200 62 out: list[T] = []
+201 63 i = len(xs) - 1
+206 64 while i >= 0:
+209 65 out.append(xs[i])
+210 66 i -= 1
+212 67 return out
+f 196 213 61 reversed_copy
+216 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
+230 74 print(map_list(["ab", "cde"], lambda s: len(s)))
+237 76 alive = keep(units, lambda u: u.hp > 0)
+244 77 print(len(alive), map_list(alive, lambda u: u.name))
+251 85 print(first(map_list(units, lambda u: u.hp)))
+258 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
 file generics.impl.cpp generics.py
 0 91 main()
 43 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
-f 44 48 73 <lambda>
-f 53 57 73 <lambda>
-61 74 print(map_list(["ab", "cde"], lambda s: len(s)))
-f 62 66 74 <lambda>
-70 76 alive = keep(units, lambda u: u.hp > 0)
-f 71 75 76 <lambda>
-79 77 print(len(alive), map_list(alive, lambda u: u.name))
-f 80 84 77 <lambda>
-88 85 print(first(map_list(units, lambda u: u.hp)))
-f 89 93 85 <lambda>
-97 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
-f 98 102 87 <lambda>
-107 70 def main() -> None:
-111 71 nums = [3, 1, 4, 1, 5]
-113 72 print(first(nums), last(nums), first(["a", "b"]))
-129 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
-140 74 print(map_list(["ab", "cde"], lambda s: len(s)))
-147 75 units = [Unit("orc", 3), Unit("elf", 0), Unit("imp", 7)]
-152 76 alive = keep(units, lambda u: u.hp > 0)
-155 77 print(len(alive), map_list(alive, lambda u: u.name))
-163 78 s1, n1 = swap((1, "x"))
-167 79 f2, s2 = swap(("y", 2.5))
-171 80 print(s1, n1, f2, s2)
-173 81 ages = {"ann": 31, "bob": 42}
-176 82 print(get_or(ages, "bob", 0), get_or(ages, "cy", -1))
-185 83 print(repeat("ha", 3), repeat(0.5, 2))
-194 84 print(ends(nums), reversed_copy(nums), reversed_copy(["p", "q"]))
-208 85 print(first(map_list(units, lambda u: u.hp)))
-215 86 empty: list[int] = []
-218 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
-f 108 238 70 main
+f 44 49 73 <lambda>
+f 54 59 73 <lambda>
+63 74 print(map_list(["ab", "cde"], lambda s: len(s)))
+f 64 69 74 <lambda>
+73 76 alive = keep(units, lambda u: u.hp > 0)
+f 74 79 76 <lambda>
+83 77 print(len(alive), map_list(alive, lambda u: u.name))
+f 84 89 77 <lambda>
+93 85 print(first(map_list(units, lambda u: u.hp)))
+f 94 99 85 <lambda>
+103 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
+f 104 109 87 <lambda>
+114 70 def main() -> None:
+119 71 nums = [3, 1, 4, 1, 5]
+121 72 print(first(nums), last(nums), first(["a", "b"]))
+137 73 print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
+149 74 print(map_list(["ab", "cde"], lambda s: len(s)))
+156 75 units = [Unit("orc", 3), Unit("elf", 0), Unit("imp", 7)]
+161 76 alive = keep(units, lambda u: u.hp > 0)
+164 77 print(len(alive), map_list(alive, lambda u: u.name))
+172 78 s1, n1 = swap((1, "x"))
+177 79 f2, s2 = swap(("y", 2.5))
+182 80 print(s1, n1, f2, s2)
+184 81 ages = {"ann": 31, "bob": 42}
+187 82 print(get_or(ages, "bob", 0), get_or(ages, "cy", -1))
+196 83 print(repeat("ha", 3), repeat(0.5, 2))
+206 84 print(ends(nums), reversed_copy(nums), reversed_copy(["p", "q"]))
+222 85 print(first(map_list(units, lambda u: u.hp)))
+230 86 empty: list[int] = []
+233 87 print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else last(empty))
+f 115 255 70 main

@@ -153,12 +153,13 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_scope_exit.py", 18};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::generator_scope_exit::gen>();
     snakehead::Int x;
     // L20: for x in g:
     //          break
     snakehead::Iterator<snakehead::Int>* generator_1 = g;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Iterator<snakehead::Int>*);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Iterator<snakehead::Int>*);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(x)) {
@@ -168,6 +169,7 @@ void main()
         break;
     }
     snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::print("after loop");

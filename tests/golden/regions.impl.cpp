@@ -149,7 +149,8 @@ SNK_SMALL void Saved::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "regions.py", 92};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     payloads = snakehead::stored<snakehead::list<Payload*>>(this, snakehead::list<Payload*>());
     snakehead::shadow::safe_point();
@@ -1266,8 +1267,9 @@ SNK_SMALL Saved* new_saved()
 {
     static constexpr snakehead::Function fn_{"new_saved", "regions.py", 96};
     SNK_FRAME(Saved*);
+    SNK_ENTER();
     // L97: return Saved()
-    SNK_ROOTS(snakehead::ctx(), Saved*);
+    SNK_ROOTS(depth_.context(), Saved*);
     Saved* saved_1 = snakehead::init_rooted(snakehead::make<Saved>());
     snakehead::shadow::root<0>(snk_roots_, saved_1);
     SNK_CHECK(97);
@@ -1280,8 +1282,9 @@ snakehead::Int saved_total(Saved* sink)
 {
     static constexpr snakehead::Function fn_{"saved_total", "regions.py", 134};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(snakehead::ctx(), decltype(sink), snakehead::Int, snakehead::shadow::ErasedWide,
+    SNK_ROOTS(depth_.context(), decltype(sink), snakehead::Int, snakehead::shadow::ErasedWide,
               Payload*);
     snakehead::shadow::root<0>(snk_roots_, sink);
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -1307,11 +1310,13 @@ SNK_SMALL Payload* garbage(snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"garbage", "regions.py", 141};
     SNK_FRAME(Payload*);
+    SNK_ENTER();
     // L143: return Payload(seed)
-    SNK_ROOTS(snakehead::ctx(), decltype(seed), Payload*);
+    SNK_ROOTS(depth_.context(), decltype(seed), Payload*);
     snakehead::shadow::root<0>(snk_roots_, seed);
     Payload* payload_1 = snakehead::init_rooted(snakehead::make<Payload>(), seed);
     snakehead::shadow::root<1>(snk_roots_, payload_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(143);
     snakehead::shadow::safe_point();
     return payload_1;
@@ -1323,8 +1328,9 @@ snakehead::Int churn(snakehead::Int r)
 {
     static constexpr snakehead::Function fn_{"churn", "regions.py", 146};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::list<snakehead::str> junk;
-    SNK_ROOTS(snakehead::ctx(), decltype(r), snakehead::list<snakehead::str>, snakehead::Int,
+    SNK_ROOTS(depth_.context(), decltype(r), snakehead::list<snakehead::str>, snakehead::Int,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, r);
     snakehead::shadow::root<1>(snk_roots_, junk);
@@ -1333,6 +1339,7 @@ snakehead::Int churn(snakehead::Int r)
         junk.append(snakehead::format("j", r, "-", k));
         snakehead::shadow::root<0>(snk_roots_, r);
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Int total = 0;
     snakehead::shadow::root<2>(snk_roots_, total);
     for (snakehead::str s : junk) {

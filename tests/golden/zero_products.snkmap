@@ -5,18 +5,18 @@ file zero_products.cppm zero_products.py
 file zero_products.impl.cpp zero_products.py
 0 26 main()
 21 6 def __init__(self, n: int) -> None:
-25 7 self.n = n
-f 22 26 6 __init__
-41 10 def total(xs: list[int]) -> int:
-45 11 t = xs[0] * 0
-49 12 for x in xs:
-53 13 t = t + x
-55 14 return t
-f 42 56 10 total
-59 17 def main() -> None:
-67 18 xs = [3, 4, 5]
-69 19 n = 7
-70 20 c = Counter(9)
-74 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
-78 22 print("ab" * 0 == "", len([1] * 0))
-f 60 81 17 main
+26 7 self.n = n
+f 22 27 6 __init__
+42 10 def total(xs: list[int]) -> int:
+47 11 t = xs[0] * 0
+51 12 for x in xs:
+55 13 t = t + x
+57 14 return t
+f 43 58 10 total
+61 17 def main() -> None:
+70 18 xs = [3, 4, 5]
+72 19 n = 7
+73 20 c = Counter(9)
+78 21 print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
+84 22 print("ab" * 0 == "", len([1] * 0))
+f 62 87 17 main

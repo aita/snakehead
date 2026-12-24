@@ -6,59 +6,59 @@ file with_target_after.cppm with_target_after.py
 85 51 def get() -> int:
 file with_target_after.impl.cpp with_target_after.py
 21 10 def __init__(self) -> None:
-25 11 self.n = 1
-f 22 26 10 __init__
-29 13 def __enter__(self) -> "Res":
-34 14 return self
-f 30 35 13 __enter__
-38 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-f 39 44 16 __exit__
-59 22 def __enter__(self) -> int:
-64 23 return 1
-f 60 65 22 __enter__
-68 25 def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: Any) -> bool:
-73 26 return True
-f 69 74 25 __exit__
-102 58 yield 1
-112 59 with N() as n:
-119 60 raise KeyError("x")
-l 115 123
-125 59 with N() as n:
-130 61 yield n
-c 89 143 57 gen
-182 29 def plain() -> int:
-188 30 with Res() as r:
-194 31 print(1)
-l 191 196
-198 30 with Res() as r:
-199 32 return r.n
-f 183 200 29 plain
-203 35 def swallowed() -> int:
-213 36 with N() as n:
-222 37 raise KeyError("sw")
-l 217 224
-226 36 with N() as n:
-227 38 return n + 10
-f 204 228 35 swallowed
-231 41 def maybe(flag: bool) -> int:
-241 42 with N() as n:
-249 43 if flag:
-251 44 raise KeyError("sw")
-254 45 print("ran", n * 2)
-l 245 256
-258 42 with N() as n:
-259 46 return n + 20
-f 232 260 41 maybe
-262 51 def get() -> int:
-266 52 return r.n * 3
-f 263 267 51 get
-275 49 def shared() -> int:
-284 50 with Res() as r:
-290 51 def get() -> int:
-l 287 291
+26 11 self.n = 1
+f 22 27 10 __init__
+30 13 def __enter__(self) -> "Res":
+35 14 return self
+f 31 36 13 __enter__
+39 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+f 40 45 16 __exit__
+60 22 def __enter__(self) -> int:
+65 23 return 1
+f 61 66 22 __enter__
+69 25 def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: Any) -> bool:
+74 26 return True
+f 70 75 25 __exit__
+103 58 yield 1
+113 59 with N() as n:
+120 60 raise KeyError("x")
+l 116 124
+126 59 with N() as n:
+131 61 yield n
+c 90 144 57 gen
+183 29 def plain() -> int:
+192 30 with Res() as r:
+198 31 print(1)
+l 195 200
+201 30 with Res() as r:
+202 32 return r.n
+f 184 203 29 plain
+206 35 def swallowed() -> int:
+217 36 with N() as n:
+226 37 raise KeyError("sw")
+l 221 228
+230 36 with N() as n:
+231 38 return n + 10
+f 207 232 35 swallowed
+235 41 def maybe(flag: bool) -> int:
+246 42 with N() as n:
+254 43 if flag:
+256 44 raise KeyError("sw")
+259 45 print("ran", n * 2)
+l 250 261
+263 42 with N() as n:
+264 46 return n + 20
+f 236 265 41 maybe
+267 51 def get() -> int:
+272 52 return r.n * 3
+f 268 273 51 get
+281 49 def shared() -> int:
 293 50 with Res() as r:
-294 53 r.n = 5
-296 54 return get() + r.n
-f 276 300 49 shared
-303 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
-f 304 352 1 <module>
+298 51 def get() -> int:
+l 295 299
+300 50 with Res() as r:
+301 53 r.n = 5
+303 54 return get() + r.n
+f 282 309 49 shared
+312 64 print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
+f 313 361 1 <module>

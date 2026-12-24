@@ -43,6 +43,7 @@ SNK_SMALL double Rect::area()
 {
     static constexpr snakehead::Function fn_{"area", "properties.py", 12};
     SNK_FRAME(double);
+    SNK_ENTER();
     return w * h;
 }
 
@@ -51,6 +52,7 @@ snakehead::str Rect::label()
 {
     static constexpr snakehead::Function fn_{"label", "properties.py", 16};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return snakehead::format(w, "x", h);
 }
 
@@ -72,6 +74,7 @@ SNK_SMALL void Square::init_(double s)
 {
     static constexpr snakehead::Function fn_{"__init__", "properties.py", 21};
     SNK_FRAME(void);
+    SNK_ENTER();
     Rect::init_(s, s);
 }
 
@@ -80,6 +83,7 @@ SNK_SMALL snakehead::str Square::label()
 {
     static constexpr snakehead::Function fn_{"label", "properties.py", 25};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     return "square " + snakehead::to_str(w);
 }
 
@@ -101,7 +105,8 @@ SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "properties.py", 30};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>());
@@ -113,6 +118,7 @@ SNK_SMALL snakehead::Int Counter::total()
 {
     static constexpr snakehead::Function fn_{"total", "properties.py", 34};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return snakehead::list_sum(items);
 }
 
@@ -121,6 +127,7 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> Counter::first()
 {
     static constexpr snakehead::Function fn_{"first", "properties.py", 38};
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
+    SNK_ENTER();
     return snakehead::len(items) != 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                      items[0]} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
@@ -130,6 +137,7 @@ SNK_SMALL snakehead::Int Counter::last()
 {
     static constexpr snakehead::Function fn_{"last", "properties.py", 42};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return items[-1];
 }
 
@@ -152,14 +160,14 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     // L46: shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
-    SNK_ROOTS(depth_.context(), Rect*, snakehead::shadow::ErasedWide, Rect*, snakehead::str,
-              Counter*, snakehead::Int, std::variant<snakehead::Int, std::monostate>,
+    SNK_ROOTS(depth_.context(), Rect*, snakehead::shadow::ErasedWide, Rect*, Counter*,
               snakehead::Int, std::variant<snakehead::Int, std::monostate>, snakehead::Int,
-              Counter*);
+              std::variant<snakehead::Int, std::monostate>, snakehead::Int, Counter*);
     Rect* rect_1 = snakehead::init_rooted(snakehead::make<Rect>(), 2.0, 3.0);
     snakehead::shadow::root<0>(snk_roots_, rect_1);
     snakehead::shadow::safe_point();
     Square* square_1 = snakehead::init(snakehead::make<Square>(), 4.0);
+    SNK_CHECK(46);
     ::snk::properties::shapes = snakehead::stored_global<snakehead::list<Rect*>>(snakehead::list<Rect*>{rect_1,
                                                                                                         square_1});
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -174,60 +182,64 @@ void snk_h_top()
             ::snk::properties::snk_h_set_s = true;
             // L48: print(s.label, s.area)
             snakehead::str label_1 = ::snk::properties::s->label();
-            snakehead::shadow::root<3>(snk_roots_, label_1);
             SNK_CHECK(48);
-            snakehead::print(label_1, ::snk::properties::s->area());
-            snakehead::shadow::root<3>(snk_roots_, label_1);
-            snakehead::shadow::unroot<3>(snk_roots_);
+            double area_1 = ::snk::properties::s->area();
+            SNK_CHECK(48);
+            snakehead::print(label_1, area_1);
         }
     }
     // L49: print(shapes[0], shapes[0].area * 2)
     Rect* snk_h_print_arg0_49_0 = ::snk::properties::shapes[0];
-    double snk_h_print_arg1_49_0 = ::snk::properties::shapes[0]->area() * 2.0;
+    // L49: print(shapes[0], shapes[0].area * 2)
+    double area_2 = ::snk::properties::shapes[0]->area();
+    SNK_CHECK(49);
+    double snk_h_print_arg1_49_0 = area_2 * 2.0;
     snakehead::str snk_h_print_text0_49_0 = snk_h_print_arg0_49_0->str_();
     snakehead::print(snk_h_print_text0_49_0, snk_h_print_arg1_49_0);
     snakehead::shadow::safe_point();
     // L50: c = Counter()
     Counter* counter_1 = snakehead::init_rooted(snakehead::make<Counter>());
-    snakehead::shadow::root<4>(snk_roots_, counter_1);
+    snakehead::shadow::root<3>(snk_roots_, counter_1);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     ::snk::properties::c = snakehead::stored_global<Counter*>(counter_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(50);
     // L51: print(c.total, c.first)
-    snakehead::Int snk_u = ::snk::properties::c->total();
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
-    std::variant<snakehead::Int, std::monostate> first_1 = ::snk::properties::c->first();
-    snakehead::shadow::root<6>(snk_roots_, first_1);
+    snakehead::Int total_1 = ::snk::properties::c->total();
+    snakehead::shadow::root<4>(snk_roots_, total_1);
     SNK_CHECK(51);
-    snakehead::print(snk_u, ::snk::properties::union_text_(first_1));
-    snakehead::shadow::root<5>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    std::variant<snakehead::Int, std::monostate> first_1 = ::snk::properties::c->first();
+    snakehead::shadow::root<5>(snk_roots_, first_1);
+    SNK_CHECK(51);
+    snakehead::print(total_1, ::snk::properties::union_text_(first_1));
+    snakehead::shadow::root<4>(snk_roots_, total_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::properties::c->items.append(5);
     ::snk::properties::c->items.append(7);
     // L54: print(c.total, c.first, c.last)
-    snakehead::Int snk_u_1 = ::snk::properties::c->total();
-    snakehead::shadow::root<7>(snk_roots_, snk_u_1);
+    snakehead::Int total_2 = ::snk::properties::c->total();
+    snakehead::shadow::root<6>(snk_roots_, total_2);
+    SNK_CHECK(54);
     std::variant<snakehead::Int, std::monostate> first_2 = ::snk::properties::c->first();
-    snakehead::shadow::root<8>(snk_roots_, first_2);
+    snakehead::shadow::root<7>(snk_roots_, first_2);
     SNK_CHECK(54);
     snakehead::Int last_1 = ::snk::properties::c->last();
-    snakehead::shadow::root<9>(snk_roots_, last_1);
+    snakehead::shadow::root<8>(snk_roots_, last_1);
     SNK_CHECK(54);
-    snakehead::print(snk_u_1, ::snk::properties::union_text_(first_2), last_1);
-    snakehead::shadow::root<9>(snk_roots_, last_1);
-    snakehead::shadow::root<7>(snk_roots_, snk_u_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::print(total_2, ::snk::properties::union_text_(first_2), last_1);
+    snakehead::shadow::root<8>(snk_roots_, last_1);
+    snakehead::shadow::root<6>(snk_roots_, total_2);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     // L55: c2 = Counter()
     Counter* counter_2 = snakehead::init_rooted(snakehead::make<Counter>());
-    snakehead::shadow::root<10>(snk_roots_, counter_2);
+    snakehead::shadow::root<9>(snk_roots_, counter_2);
     SNK_CHECK(55);
     snakehead::shadow::safe_point();
     ::snk::properties::c2 = snakehead::stored_global<Counter*>(counter_2);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(55);
     snakehead::try_(
         [&] {
@@ -242,8 +254,7 @@ void snk_h_top()
             snakehead::print("IndexError", snakehead::exception_str(e));
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // The module's initialisation (properties.py's top): it runs once, at the first import of the module (again after one that raised).

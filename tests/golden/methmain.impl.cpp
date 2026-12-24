@@ -21,7 +21,11 @@ SNK_SMALL snakehead::Int C::_decorated_methmain_1_C_m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"m", "methmain.py", 16};
     SNK_FRAME(snakehead::Int);
-    return ::snk::methlib::C::m(x) + 100;
+    SNK_ENTER();
+    // L18: return super().m(x) + 100
+    snakehead::Int m_1 = ::snk::methlib::C::m(x);
+    SNK_CHECK(18);
+    return m_1 + 100;
 }
 
 // L16: mine def m(self, x: int) -> int:
@@ -29,8 +33,12 @@ SNK_SMALL snakehead::Int C::m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"wrapper", "methmain.py", 16};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::print("main", "m");
-    return _decorated_methmain_1_C_m(x);
+    // L10: return f(*args, **kwargs)
+    snakehead::Int _decorated_methmain_1_C_m_1 = _decorated_methmain_1_C_m(x);
+    SNK_CHECK(10);
+    return _decorated_methmain_1_C_m_1;
 }
 
 void C::trace_fields(snakehead::Tracer& t) const
@@ -55,10 +63,13 @@ void snk_h_top()
     snakehead::stack<C> c_obj_1;
     snakehead::stack<::snk::methlib::C> c_obj_2;
     // L21: print(C().m(1), C().n(1), methlib.C().n(1))
-    snakehead::Int snk_u = c_obj.make()->m(1);
-    snakehead::Int snk_u_1 = c_obj_1.make()->n(1);
-    snakehead::Int snk_u_2 = c_obj_2.make()->n(1);
-    snakehead::print(snk_u, snk_u_1, snk_u_2);
+    snakehead::Int m_1 = c_obj.make()->m(1);
+    SNK_CHECK(21);
+    snakehead::Int n_1 = c_obj_1.make()->n(1);
+    SNK_CHECK(21);
+    snakehead::Int n_2 = c_obj_2.make()->n(1);
+    SNK_CHECK(21);
+    snakehead::print(m_1, n_1, n_2);
 }
 
 // The module's initialisation (methmain.py's top): it runs once, at the first import of the module (again after one that raised).

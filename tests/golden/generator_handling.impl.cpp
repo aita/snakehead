@@ -883,8 +883,9 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "generator_handling.py", 80};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::Int v;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, ::snk::generator_handling::handler*,
+    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::generator_handling::handler*,
               ::snk::generator_handling::named*, ::snk::generator_handling::nested*,
               snakehead::Iterator<snakehead::Int>*, snakehead::Int, snakehead::Int,
               ::snk::generator_handling::in_finally*, ::snk::generator_handling::breaks*);
@@ -903,6 +904,7 @@ void main()
                 snakehead::shadow::root<0>(snk_roots_, v);
             }
             snakehead::shadow::root<0>(snk_roots_, v);
+            snakehead::shadow::unroot<1>(snk_roots_);
             SNK_CHECK(82);
             snakehead::shadow::safe_point();
         },
@@ -924,6 +926,7 @@ void main()
                 snakehead::shadow::root<0>(snk_roots_, v);
             }
             snakehead::shadow::root<0>(snk_roots_, v);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(88);
             snakehead::shadow::safe_point();
         },
@@ -943,6 +946,7 @@ void main()
         snakehead::shadow::root<0>(snk_roots_, v);
     }
     snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(93);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::generator_handling::shows_through>();
@@ -988,6 +992,7 @@ void main()
             snakehead::print("done");
             snakehead::shadow::safe_point();
         })));
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_PASS
     ::snk::generator_handling::in_finally* in_finally_1 = snakehead::make<::snk::generator_handling::in_finally>();
     snakehead::shadow::root<7>(snk_roots_, in_finally_1);
@@ -1009,6 +1014,7 @@ void main()
             snakehead::shadow::root<7>(snk_roots_, in_finally_1);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_PASS
     ::snk::generator_handling::breaks* breaks_1 = snakehead::make<::snk::generator_handling::breaks>();
     snakehead::shadow::root<8>(snk_roots_, breaks_1);

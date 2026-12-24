@@ -43,6 +43,7 @@ SNK_SMALL void Box::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_methods.py", 18};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -139,9 +140,10 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "dict_methods.py", 29};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::dict<snakehead::str, snakehead::Int> counts = snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
                                                                                                              {"b", 2}};
-    SNK_ROOTS(snakehead::ctx(), snakehead::dict<snakehead::str, snakehead::Int>,
+    SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Int>,
               std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::Int,
               std::monostate>, snakehead::dict<snakehead::str, Box*>, Box*,
               snakehead::dict<snakehead::str, snakehead::str>, std::variant<snakehead::str,
@@ -171,16 +173,22 @@ void main()
         snakehead::print("missing");
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<1>(snk_roots_);
     std::variant<snakehead::Int, std::monostate> found = counts.get_or_none("b");
     snakehead::shadow::root<2>(snk_roots_, found);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     if (found.index() != 1) {
         snakehead::print("found", *std::get_if<0>(&found) + 10);
         snakehead::shadow::root<2>(snk_roots_, found);
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
+    // L41: boxes: dict[str, Box] = {"b": Box(3)}
+    Box* box_1 = snakehead::init(snakehead::make<Box>(), 3);
+    SNK_CHECK(41);
     snakehead::dict<snakehead::str, Box*> boxes = snakehead::dict<snakehead::str, Box*>{{"b",
-                                                                                         snakehead::init(snakehead::make<Box>(), 3)}};
+                                                                                         box_1}};
     snakehead::shadow::root<3>(snk_roots_, boxes);
     Box* box = boxes.get_or_none("b");
     snakehead::shadow::root<4>(snk_roots_, box);
@@ -189,7 +197,9 @@ void main()
         snakehead::print(box->n);
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::print(boxes.get_or_none("q") == nullptr);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::str> names = snakehead::dict<snakehead::str, snakehead::str>{{"a",
                                                                                                              "x"}};
@@ -203,6 +213,7 @@ void main()
         snakehead::shadow::safe_point();
     }
     snakehead::print(names.get_or_none("z").index() == 1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, Point> points = snakehead::dict<snakehead::str, Point>{{"p",
                                                                                             Point{1, 2}}};
@@ -215,7 +226,9 @@ void main()
         snakehead::shadow::root<8>(snk_roots_, p);
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::print(points.get_or_none("q").index() == 1);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> lists = snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{{"l",
                                                                                                                                                snakehead::list<snakehead::Int>{1, 2}}};
@@ -228,7 +241,9 @@ void main()
         snakehead::shadow::root<10>(snk_roots_, l);
         snakehead::shadow::safe_point();
     }
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::print(lists.get_or_none("m").index() == 1);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::Int> d = snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
                                                                                                         {"b", 2}};
@@ -246,6 +261,8 @@ void main()
     snakehead::print(d, e);
     snakehead::shadow::root<11>(snk_roots_, d);
     snakehead::shadow::root<12>(snk_roots_, e);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{3, 1, 2, 1};
     snakehead::shadow::root<13>(snk_roots_, xs);
@@ -268,15 +285,19 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, tmp_1.sorted());
     snakehead::shadow::root<15>(snk_roots_, snk_u);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::safe_point();
     // L77: print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
     snakehead::set<snakehead::Int> tmp_2 = snakehead::set_of(s);
     snakehead::shadow::root<17>(snk_roots_, tmp_2);
     snakehead::shadow::root<14>(snk_roots_, s);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_u_1 = tmp_2.sorted();
     snakehead::shadow::root<18>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::frozenset<snakehead::Int> tmp_3 = snakehead::frozenset_of(snakehead::list<snakehead::Int>{5,
                                                                                                          6});
@@ -286,19 +307,25 @@ void main()
     snakehead::set<snakehead::Int> tmp_4 = snakehead::set_of(tmp_3);
     snakehead::shadow::root<20>(snk_roots_, tmp_4);
     snakehead::shadow::root<19>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_u_2 = tmp_4.sorted();
     snakehead::shadow::root<21>(snk_roots_, snk_u_2);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::Int> tmp_5 = snakehead::set_of(snakehead::to_tuple(xs));
     snakehead::shadow::root<22>(snk_roots_, tmp_5);
     snakehead::shadow::root<13>(snk_roots_, xs);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u_1, snk_u_2, tmp_5.sorted());
     snakehead::shadow::root<18>(snk_roots_, snk_u_1);
     snakehead::shadow::root<21>(snk_roots_, snk_u_2);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::safe_point();
     // L78: print(sorted(set(gen(4))))
     snakehead::set<snakehead::Int> snk_h_comp_78_17;
@@ -315,8 +342,10 @@ void main()
         snakehead::shadow::root<24>(snk_roots_, snk_h_elt_78_17);
     }
     snakehead::shadow::root<24>(snk_roots_, snk_h_elt_78_17);
+    snakehead::shadow::unroot<25>(snk_roots_);
     SNK_CHECK(78);
     snakehead::print(snk_h_comp_78_17.sorted());
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::set<snakehead::Int> empty;
     snakehead::shadow::root<26>(snk_roots_, empty);
@@ -324,10 +353,13 @@ void main()
     snakehead::shadow::root<27>(snk_roots_, ed);
     snakehead::print(empty.sorted(), snakehead::len(empty), ed, snakehead::len(ed));
     snakehead::shadow::root<27>(snk_roots_, ed);
+    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::str, snakehead::Int> base = snakehead::dict<snakehead::str, snakehead::Int>{{"a",
                                                                                                             1}};
     snakehead::shadow::root<28>(snk_roots_, base);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::dict<snakehead::str, snakehead::Int> other = base.copy();
     snakehead::shadow::root<29>(snk_roots_, other);
     snakehead::shadow::safe_point();
@@ -335,6 +367,8 @@ void main()
     snakehead::print(base, other);
     snakehead::shadow::root<28>(snk_roots_, base);
     snakehead::shadow::root<29>(snk_roots_, other);
+    snakehead::shadow::unroot<28>(snk_roots_);
+    snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

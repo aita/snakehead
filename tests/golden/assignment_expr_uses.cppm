@@ -177,6 +177,7 @@ template <class T> void Box<T>::init_(T v)
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_uses.py", 37};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->v = snakehead::stored<T>(this, v);
     mode = Mode::A;
 }
@@ -186,14 +187,16 @@ template <class T> T Box<T>::swap(T w)
 {
     static constexpr snakehead::Function fn_{"swap", "assignment_expr_uses.py", 41};
     SNK_FRAME(T);
+    SNK_ENTER();
     T old = v;
     // L43: print(len([old, (old := w), old]))
     T snk_h_held_read43_19 = old;
     old = w;
-    SNK_ROOTS(snakehead::ctx(), T, T);
+    SNK_ROOTS(depth_.context(), T, T);
     snakehead::shadow::root<0>(snk_roots_, old);
     snakehead::shadow::root<1>(snk_roots_, snk_h_held_read43_19);
     snakehead::print(snakehead::len(snakehead::list<T>{snk_h_held_read43_19, old, old}));
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     return old;
 }
@@ -203,6 +206,7 @@ template <class T> snakehead::Int Box<T>::total()
 {
     static constexpr snakehead::Function fn_{"total", "assignment_expr_uses.py", 46};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     std::int64_t n = 1;
     // L48: return n + (n := 5) + n
     std::int64_t snk_h_held_read48_15 = n;
@@ -255,6 +259,7 @@ template <class T> snakehead::list<T> ident(T a, T b)
 {
     static constexpr snakehead::Function fn_{"ident", "assignment_expr_uses.py", 51};
     SNK_FRAME(snakehead::list<T>);
+    SNK_ENTER();
     T c = a;
     // L53: return [c, (c := b), c]
     T snk_h_held_read53_12 = c;

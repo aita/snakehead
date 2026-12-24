@@ -22,9 +22,10 @@ snakehead::Int longest()
 {
     static constexpr snakehead::Function fn_{"longest", "late.py", 8};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L9: return max(len(w) for w in WORDS) + sizes.SIZE
     snakehead::list<snakehead::Int> snk_h_comp_9_14;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
               snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_9_14);
     {
@@ -40,6 +41,7 @@ snakehead::Int longest()
     snakehead::Int tmp_1 = snakehead::list_max(snk_h_comp_9_14);
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_9_14);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(9);
     snakehead::shadow::safe_point();
     return tmp_1 + ::snk::sizes::SIZE;
@@ -50,9 +52,10 @@ SNK_SMALL snakehead::Int count()
 {
     static constexpr snakehead::Function fn_{"count", "late.py", 12};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L13: return len(WORDS) + longest()
     snakehead::Int tmp_1 = snakehead::len(::snk::late::WORDS);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::Int longest_1 = ::snk::late::longest();
     snakehead::shadow::root<1>(snk_roots_, longest_1);

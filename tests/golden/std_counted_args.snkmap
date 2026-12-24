@@ -11,14 +11,14 @@ file functools.cppm ../../stdlib/functools.py
 74 55 raise TypeError("reduce() of empty iterable with no initial value")
 77 56 value = first[0]
 86 57 for element in it:
-91 58 value = function(value, element)
-96 57 for element in it:
-97 59 return value
-105 62 def _take[T](it: Iterable[T]) -> list[T]:
-111 63 for x in it:
-117 64 return [x]
-122 63 for x in it:
-123 65 return []
+92 58 value = function(value, element)
+99 57 for element in it:
+100 59 return value
+108 62 def _take[T](it: Iterable[T]) -> list[T]:
+114 63 for x in it:
+120 64 return [x]
+125 63 for x in it:
+126 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
 62 48 def count(start: int = 0, step: int = 1) -> Iterator[int]:
@@ -82,43 +82,43 @@ file std_counted_args.cppm std_counted_args.py
 file std_counted_args.impl.cpp std_counted_args.py
 0 42 main()
 25 11 def add(a: int, b: int) -> int:
-29 12 return a + b
-f 26 30 11 add
-33 15 def main() -> None:
-38 16 xs = [1, 2, 3]
-49 17 print(reduce(add, xs, initial=5))
-60 18 print(functools.reduce(add, xs, initial=7))
-70 19 empty: list[int] = []
-73 20 print(reduce(add, empty, initial=0))
-84 21 one: list[int] = [0]
-87 22 print(reduce(add, xs, *one))
-99 23 two: list[int] = [1, 2]
-101 24 try:
-105 25 print(reduce(add, xs, *two))
-l 102 116
-118 27 print("TypeError", e)
-l 117 120
-122 24 try:
-123 28 stop: list[int | None] = [2]
-130 29 for x in islice(xs, *stop):
-149 30 print(x)
-l 143 153
-l 154 158
-160 29 for x in islice(xs, *stop):
-161 31 four: list[int | None] = [1, 2, 3, 4]
-170 32 try:
-175 33 for x in islice(xs, *four):
-193 34 print(x)
-l 187 197
-l 198 202
-204 33 for x in islice(xs, *four):
-l 171 205
-207 36 print("TypeError", e)
-l 206 209
-211 32 try:
-214 37 for x in itertools.islice(xs, 1, None):
-232 38 print(x)
-l 226 236
-l 237 241
-242 37 for x in itertools.islice(xs, 1, None):
-f 34 243 15 main
+30 12 return a + b
+f 26 31 11 add
+34 15 def main() -> None:
+39 16 xs = [1, 2, 3]
+50 17 print(reduce(add, xs, initial=5))
+61 18 print(functools.reduce(add, xs, initial=7))
+71 19 empty: list[int] = []
+74 20 print(reduce(add, empty, initial=0))
+85 21 one: list[int] = [0]
+88 22 print(reduce(add, xs, *one))
+100 23 two: list[int] = [1, 2]
+102 24 try:
+106 25 print(reduce(add, xs, *two))
+l 103 117
+119 27 print("TypeError", e)
+l 118 121
+123 24 try:
+124 28 stop: list[int | None] = [2]
+131 29 for x in islice(xs, *stop):
+150 30 print(x)
+l 144 154
+l 155 159
+161 29 for x in islice(xs, *stop):
+162 31 four: list[int | None] = [1, 2, 3, 4]
+171 32 try:
+176 33 for x in islice(xs, *four):
+194 34 print(x)
+l 188 198
+l 199 203
+205 33 for x in islice(xs, *four):
+l 172 206
+208 36 print("TypeError", e)
+l 207 210
+212 32 try:
+215 37 for x in itertools.islice(xs, 1, None):
+233 38 print(x)
+l 227 237
+l 238 242
+243 37 for x in itertools.islice(xs, 1, None):
+f 35 244 15 main

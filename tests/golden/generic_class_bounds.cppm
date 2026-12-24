@@ -77,6 +77,7 @@ template <class S> void Gallery<S>::init_(S first)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 24};
     SNK_FRAME(void);
+    SNK_ENTER();
     items = snakehead::stored<snakehead::list<S>>(this, snakehead::list<S>{first});
 }
 
@@ -85,6 +86,7 @@ template <class S> void Gallery<S>::add(S s)
 {
     static constexpr snakehead::Function fn_{"add", "generic_class_bounds.py", 27};
     SNK_FRAME(void);
+    SNK_ENTER();
     items.append(s);
 }
 
@@ -93,10 +95,14 @@ template <class S> double Gallery<S>::total()
 {
     static constexpr snakehead::Function fn_{"total", "generic_class_bounds.py", 30};
     SNK_FRAME(double);
+    SNK_ENTER();
     double t = 0.0;
     for (S s : items) {
         SNK_SAFEPOINT(32);
-        t += s->area();
+        // L33: t += s.area()
+        double area_1 = s->area();
+        SNK_CHECK(33);
+        t += area_1;
     }
     return t;
 }
@@ -106,9 +112,10 @@ template <class S> snakehead::str Gallery<S>::names()
 {
     static constexpr snakehead::Function fn_{"names", "generic_class_bounds.py", 36};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L37: return ", ".join([s.name for s in self.items])
     snakehead::list<snakehead::str> snk_h_comp_37_25;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::str>, S);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, S);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_37_25);
     for (S snk_h_v_s_37_25 : items) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_v_s_37_25);
@@ -124,13 +131,16 @@ template <class S> S Gallery<S>::biggest()
 {
     static constexpr snakehead::Function fn_{"biggest", "generic_class_bounds.py", 39};
     SNK_FRAME(S);
+    SNK_ENTER();
     S best = items[0];
     for (S s : items) {
         SNK_SAFEPOINT(41);
         // L42: if s.area() > best.area():
         //          best = s
         double area_1 = s->area();
+        SNK_CHECK(42);
         double area_2 = best->area();
+        SNK_CHECK(42);
         if (area_1 > area_2) {
             best = s;
         }
@@ -178,6 +188,7 @@ template <class N> void Tally<N>::init_(N start)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 48};
     SNK_FRAME(void);
+    SNK_ENTER();
     total = snakehead::stored<N>(this, start);
 }
 
@@ -186,6 +197,7 @@ template <class N> void Tally<N>::add(N n)
 {
     static constexpr snakehead::Function fn_{"add", "generic_class_bounds.py", 51};
     SNK_FRAME(void);
+    SNK_ENTER();
     total = snakehead::stored<N>(this, total + n);
 }
 
@@ -194,6 +206,7 @@ template <class N> bool Tally<N>::over(N limit)
 {
     static constexpr snakehead::Function fn_{"over", "generic_class_bounds.py", 54};
     SNK_FRAME(bool);
+    SNK_ENTER();
     return total > limit;
 }
 

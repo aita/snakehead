@@ -3,29 +3,29 @@ file pc.cppm pc/__init__.py
 file pc.impl.cpp pc/__init__.py
 file pc.b.impl.cpp pc/b.py
 20 7 def load() -> int:
-24 8 from pc.a import LIMIT
-40 9 return LIMIT
-f 21 41 7 load
-44 12 def read() -> int:
-49 13 return a.LIMIT
-f 45 56 12 read
-59 2 from pc import a
-67 4 print("b: start")
-69 16 try:
-73 17 print(load())
-l 70 77
-79 19 print("b: ImportError caught")
-l 78 81
-82 16 try:
-83 20 try:
-87 21 print(read())
-l 84 91
-93 23 print("b: AttributeError caught")
-l 92 95
-96 20 try:
-97 24 print("b: end")
-f 60 99 1 <module>
-102 2 from pc import a
+25 8 from pc.a import LIMIT
+41 9 return LIMIT
+f 21 42 7 load
+45 12 def read() -> int:
+51 13 return a.LIMIT
+f 46 58 12 read
+61 2 from pc import a
+69 4 print("b: start")
+71 16 try:
+75 17 print(load())
+l 72 79
+81 19 print("b: ImportError caught")
+l 80 83
+84 16 try:
+85 20 try:
+89 21 print(read())
+l 86 93
+95 23 print("b: AttributeError caught")
+l 94 97
+98 20 try:
+99 24 print("b: end")
+f 62 101 1 <module>
+104 2 from pc import a
 file pc.a.impl.cpp pc/a.py
 21 2 from pc import b
 31 4 LIMIT: int = 7
@@ -37,13 +37,13 @@ file pkgcycle.cppm pkgcycle.py
 file pkgcycle.impl.cpp pkgcycle.py
 0 14 main()
 25 9 def main() -> None:
-31 10 print("main", pc.a.LIMIT, b.load(), b.read())
-f 26 40 9 main
-43 5 import pc.a
-51 6 from pc import b
-f 44 53 1 <module>
-56 5 import pc.a
-70 9 def main() -> None:
-75 14 main()
+32 10 print("main", pc.a.LIMIT, b.load(), b.read())
+f 26 41 9 main
+44 5 import pc.a
+52 6 from pc import b
+f 45 54 1 <module>
+57 5 import pc.a
+71 9 def main() -> None:
+76 14 main()
 file pc.b.cycle_.cppm pc/b.py
 file pc.b.cycle_.cppm pc/a.py

@@ -116,6 +116,7 @@ template <class T> void Box<T>::init_(T x)
 {
     static constexpr snakehead::Function fn_{"__init__", "decorators_methods_classes.py", 18};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->x = snakehead::stored<T>(this, x);
 }
 
@@ -124,6 +125,7 @@ template <class T> T Box<T>::_decorated_decorators_methods_classes_3_Box_get()
 {
     static constexpr snakehead::Function fn_{"get", "decorators_methods_classes.py", 21};
     SNK_FRAME(T);
+    SNK_ENTER();
     return x;
 }
 
@@ -132,8 +134,12 @@ template <class T> T Box<T>::get()
 {
     static constexpr snakehead::Function fn_{"wrapper", "decorators_methods_classes.py", 21};
     SNK_FRAME(T);
+    SNK_ENTER();
     snakehead::print("get");
-    return _decorated_decorators_methods_classes_3_Box_get();
+    // L12: return f(*args, **kwargs)
+    T _decorated_decorators_methods_classes_3_Box_get_1 = _decorated_decorators_methods_classes_3_Box_get();
+    SNK_CHECK(12);
+    return _decorated_decorators_methods_classes_3_Box_get_1;
 }
 
 // L25: @chk def put(self, x: T) -> None:
@@ -141,6 +147,7 @@ template <class T> void Box<T>::_decorated_decorators_methods_classes_3_Box_put(
 {
     static constexpr snakehead::Function fn_{"put", "decorators_methods_classes.py", 25};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->x = snakehead::stored<T>(this, x);
 }
 
@@ -149,8 +156,10 @@ template <class T> void Box<T>::put(T x)
 {
     static constexpr snakehead::Function fn_{"wrapper", "decorators_methods_classes.py", 25};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print("put");
     _decorated_decorators_methods_classes_3_Box_put(x);
+    SNK_CHECK(12);
 }
 
 // L29: @property @chk def val(self) -> T:
@@ -158,6 +167,7 @@ template <class T> T Box<T>::_decorated_decorators_methods_classes_3_Box_val()
 {
     static constexpr snakehead::Function fn_{"val", "decorators_methods_classes.py", 29};
     SNK_FRAME(T);
+    SNK_ENTER();
     return x;
 }
 
@@ -166,8 +176,12 @@ template <class T> T Box<T>::val()
 {
     static constexpr snakehead::Function fn_{"wrapper", "decorators_methods_classes.py", 30};
     SNK_FRAME(T);
+    SNK_ENTER();
     snakehead::print("val");
-    return _decorated_decorators_methods_classes_3_Box_val();
+    // L12: return f(*args, **kwargs)
+    T _decorated_decorators_methods_classes_3_Box_val_1 = _decorated_decorators_methods_classes_3_Box_val();
+    SNK_CHECK(12);
+    return _decorated_decorators_methods_classes_3_Box_val_1;
 }
 
 template <class T> void Box<T>::trace_fields(snakehead::Tracer& t) const

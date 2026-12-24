@@ -219,13 +219,15 @@ template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)
 {
     static constexpr snakehead::Function fn_{"describe", "protocols.py", 76};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L77: return s.name + " " + str(s.area())
-    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::str, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::str tmp_1 = s->name + " ";
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
     double area_1 = s->area();
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(77);
     snakehead::str tmp_2 = snakehead::to_str(area_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
@@ -238,7 +240,8 @@ template <Named_protocol Named_n> snakehead::str label(Named_n n)
 {
     static constexpr snakehead::Function fn_{"label", "protocols.py", 80};
     SNK_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(n));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
     return "<" + n->name + ">";
 }
@@ -248,9 +251,10 @@ template <Shape_protocol Shape_s> Shape* grow(Shape_s s)
 {
     static constexpr snakehead::Function fn_{"grow", "protocols.py", 84};
     SNK_FRAME(Shape*);
+    SNK_ENTER();
     s->scale(2.0);
     SNK_CHECK(85);
-    SNK_ROOTS(snakehead::ctx(), decltype(s));
+    SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     s->name = snakehead::stored<snakehead::str>(s, s->name.upper());
     snakehead::shadow::safe_point();
@@ -265,6 +269,7 @@ template <Shape_protocol Shape_s> double safe_area(Shape_s s)
 {
     static constexpr snakehead::Function fn_{"safe_area", "protocols.py", 97};
     SNK_FRAME(double);
+    SNK_ENTER();
     double result = 0.0;
     snakehead::try_(
         [&] {

@@ -21,6 +21,7 @@ SNK_SMALL void f(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"f", "wrap_i64_big.py", 6};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::print(static_cast<std::int64_t>(n.low_bits()),
                      static_cast<std::int64_t>(n.low_bits()),
                      static_cast<std::uint64_t>(static_cast<std::int64_t>(n.low_bits())),
@@ -33,6 +34,7 @@ SNK_SMALL void g(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"g", "wrap_i64_big.py", 14};
     SNK_FRAME(void);
+    SNK_ENTER();
     std::int64_t a = static_cast<std::int64_t>(n.low_bits());
     std::int64_t b = snakehead::fixed_add<std::int64_t>(a, static_cast<std::int64_t>(1));
     snakehead::print(a, b, snakehead::fixed_mul<std::int64_t>(a, a),
@@ -57,19 +59,23 @@ void snk_h_top()
             SNK_SAFEPOINT(10);
             ::snk::wrap_i64_big::snk_h_set_k = true;
             ::snk::wrap_i64_big::f(::snk::wrap_i64_big::k);
+            SNK_CHECK(11);
         }
     }
     ::snk::wrap_i64_big::g(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                               3, 3,
                                                                                               {7u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()));
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     ::snk::wrap_i64_big::g(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                               3, 3,
                                                                                               {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()));
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     ::snk::wrap_i64_big::g(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                               3, -3,
                                                                                               {1u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()));
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
 }
 

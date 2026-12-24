@@ -24,7 +24,12 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::stack<::snk::EDOM_::Err> err_obj;
-    snakehead::print(::snk::EDOM_::code(), snakehead::init(err_obj.make(), 4)->n);
+    // L5: print(EDOM.code(), EDOM.Err(4).n)
+    snakehead::Int code_1 = ::snk::EDOM_::code();
+    SNK_CHECK(5);
+    ::snk::EDOM_::Err* err_1 = snakehead::init(err_obj.make(), 4);
+    SNK_CHECK(5);
+    snakehead::print(code_1, err_1->n);
 }
 
 // The module's initialisation (macromod.py's top): it runs once, at the first import of the module (again after one that raised).

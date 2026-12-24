@@ -21,7 +21,8 @@ SNK_SMALL void World::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "cyclepkg/world.py", 7};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     units = snakehead::stored<snakehead::list<::snk::cyclepkg::units::Unit*>>(this,
                                                                               snakehead::list<::snk::cyclepkg::units::Unit*>());
@@ -33,6 +34,7 @@ SNK_SMALL void World::add(::snk::cyclepkg::units::Unit* u)
 {
     static constexpr snakehead::Function fn_{"add", "cyclepkg/world.py", 10};
     SNK_FRAME(void);
+    SNK_ENTER();
     units.append(u);
 }
 
@@ -41,9 +43,11 @@ SNK_SMALL ::snk::cyclepkg::units::Unit* World::spawn(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"spawn", "cyclepkg/world.py", 13};
     SNK_FRAME(::snk::cyclepkg::units::Unit*);
+    SNK_ENTER();
     ::snk::cyclepkg::units::Unit* u = snakehead::init(snakehead::make<::snk::cyclepkg::units::Unit>(),
                                                       name);
-    SNK_ROOTS(snakehead::ctx(), ::snk::cyclepkg::units::Unit*);
+    SNK_CHECK(14);
+    SNK_ROOTS(depth_.context(), ::snk::cyclepkg::units::Unit*);
     snakehead::shadow::root<0>(snk_roots_, u);
     u->place(this);
     SNK_CHECK(15);
@@ -56,9 +60,10 @@ snakehead::str World::names()
 {
     static constexpr snakehead::Function fn_{"names", "cyclepkg/world.py", 18};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L19: return ", ".join(u.name for u in self.units)
     snakehead::list<snakehead::str> snk_h_comp_19_24;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::str>, ::snk::cyclepkg::units::Unit*);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, ::snk::cyclepkg::units::Unit*);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_19_24);
     for (::snk::cyclepkg::units::Unit* snk_h_v_u_19_24 : units) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_v_u_19_24);

@@ -4,41 +4,41 @@ file field_aug_stores.cppm field_aug_stores.py
 43 39 def grow() -> None:
 file field_aug_stores.impl.cpp field_aug_stores.py
 23 7 def __init__(self) -> None:
-27 8 self.s = "a"
-30 9 self.b = b"x"
-32 10 self.t: tuple[int, ...] = (1,)
-35 11 self.fs: frozenset[int] = frozenset({1})
-40 12 self.ba = bytearray(b"q")
-43 13 self.l: list[int] = [1]
-f 24 45 7 __init__
-64 39 def grow() -> None:
-68 41 text += "!"
-70 42 data += b"e"
-f 65 72 39 grow
-81 20 def main() -> None:
-95 21 box = Box()
-99 22 ba, l = box.ba, box.l
-103 23 box.s += "b" * 2
-105 24 box.b += b"y"
-108 25 box.t += (2, 3)
-112 26 box.fs |= frozenset({2})
-118 27 box.ba += b"r"
-120 28 box.l += [2]
-122 29 print(box.s, box.b, box.t, sorted(box.fs))
-124 30 print(ba, l)
-126 32 name += "n"
-128 33 parts.append(name)
-129 34 print(name, parts)
-131 35 text = "c"
-132 36 data = bytearray(b"d")
-135 37 alias = data
-137 39 def grow() -> None:
-139 44 grow()
-142 45 grow()
-145 46 print(text, data, alias)
-f 82 148 20 main
-151 16 name = "m"
-157 17 parts: list[str] = []
-159 49 main()
-f 152 161 1 <module>
-164 16 name = "m"
+28 8 self.s = "a"
+31 9 self.b = b"x"
+33 10 self.t: tuple[int, ...] = (1,)
+36 11 self.fs: frozenset[int] = frozenset({1})
+42 12 self.ba = bytearray(b"q")
+45 13 self.l: list[int] = [1]
+f 24 47 7 __init__
+66 39 def grow() -> None:
+71 41 text += "!"
+73 42 data += b"e"
+f 67 75 39 grow
+84 20 def main() -> None:
+99 21 box = Box()
+103 22 ba, l = box.ba, box.l
+107 23 box.s += "b" * 2
+109 24 box.b += b"y"
+112 25 box.t += (2, 3)
+116 26 box.fs |= frozenset({2})
+123 27 box.ba += b"r"
+125 28 box.l += [2]
+127 29 print(box.s, box.b, box.t, sorted(box.fs))
+130 30 print(ba, l)
+132 32 name += "n"
+134 33 parts.append(name)
+135 34 print(name, parts)
+137 35 text = "c"
+138 36 data = bytearray(b"d")
+141 37 alias = data
+143 39 def grow() -> None:
+145 44 grow()
+148 45 grow()
+152 46 print(text, data, alias)
+f 85 158 20 main
+161 16 name = "m"
+167 17 parts: list[str] = []
+169 49 main()
+f 162 171 1 <module>
+174 16 name = "m"

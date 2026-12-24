@@ -5,14 +5,14 @@ file inherited_field_top.cppm inherited_field_top.py
 40 12 class D(C):
 file inherited_field_top.impl.cpp inherited_field_top.py
 20 4 def __init__(self, n: int) -> None:
-24 5 self.n = n
-f 21 25 4 __init__
-52 13 def label(self) -> str:
-56 14 return "d" + str(self.n)
-f 53 57 13 label
-72 17 c = C(5)
-80 18 print(c.n)
-82 19 d = D(7)
-85 20 print(d.n, d.label())
-f 73 92 1 <module>
-95 17 c = C(5)
+25 5 self.n = n
+f 21 26 4 __init__
+53 13 def label(self) -> str:
+58 14 return "d" + str(self.n)
+f 54 59 13 label
+74 17 c = C(5)
+85 18 print(c.n)
+88 19 d = D(7)
+93 20 print(d.n, d.label())
+f 75 100 1 <module>
+103 17 c = C(5)

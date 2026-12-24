@@ -21,6 +21,7 @@ snakehead::Int Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "shapes_a.py", 7};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     return 0;
 }
 
@@ -38,9 +39,11 @@ SNK_SMALL ::snk::shapes_b::Square* make_square(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"make_square", "shapes_a.py", 17};
     SNK_FRAME(::snk::shapes_b::Square*);
+    SNK_ENTER();
     ::snk::shapes_a::count += 1;
     ::snk::shapes_a::count = snakehead::stored_global<snakehead::Int>(::snk::shapes_a::count);
     ::snk::shapes_b::Square* s = snakehead::init(snakehead::make<::snk::shapes_b::Square>(), n);
+    SNK_CHECK(20);
     ::snk::shapes_a::registry.append(s);
     return s;
 }
@@ -50,14 +53,18 @@ SNK_SMALL snakehead::str describe(Shape* s)
 {
     static constexpr snakehead::Function fn_{"describe", "shapes_a.py", 25};
     SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L26: return shapes_b.label(s) + " of area " + str(s.area())
-    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::str label_1 = ::snk::shapes_b::label(s);
     snakehead::shadow::root<1>(snk_roots_, label_1);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
-    return label_1 + " of area " + snakehead::to_str(s->area());
+    snakehead::Int area_1 = s->area();
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(26);
+    return label_1 + " of area " + snakehead::to_str(area_1);
 }
 
 // L29: def total_area() -> int:
@@ -65,8 +72,9 @@ snakehead::Int total_area()
 {
     static constexpr snakehead::Function fn_{"total_area", "shapes_a.py", 29};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int total = 0;
-    SNK_ROOTS(snakehead::ctx(), snakehead::Int, snakehead::shadow::ErasedWide, Shape*);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::shadow::ErasedWide, Shape*);
     snakehead::shadow::root<0>(snk_roots_, total);
     {
         auto&& snk_held_1 = ::snk::shapes_a::registry;
@@ -75,8 +83,10 @@ snakehead::Int total_area()
             snakehead::shadow::root<2>(snk_roots_, s);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
-            snakehead::shadow::root<0>(snk_roots_,
-                                       total = snakehead::own::add<1>(total, s->area()));
+            // L32: total += s.area()
+            snakehead::Int area_1 = s->area();
+            SNK_CHECK(32);
+            snakehead::shadow::root<0>(snk_roots_, total = snakehead::own::add<1>(total, area_1));
         }
     }
     return total;

@@ -2,22 +2,22 @@ snakehead-sourcemap 1
 file tuple_of_ops.cppm tuple_of_ops.py
 file tuple_of_ops.impl.cpp tuple_of_ops.py
 21 5 def collect(*args: int) -> tuple[int, ...]:
-25 6 return args
-f 22 26 5 collect
-29 9 def main() -> None:
-33 10 t: tuple[int, ...] = (1, 2)
-34 11 u = (1, 2, 3)
-45 12 print(t + u, u + t, t * 2, 2 * t, t * 0, t < u, t == u, u == t, u < t, t != u)
-56 13 v = collect(1, 2)
-59 14 w = v
-61 15 v += (3,)
-63 16 print(v, w, collect(1, 2), v == collect(1, 2, 3), v != (1, 2, 3), collect() < (1,), (5,) > collect(4, 9))
-72 17 print(sorted([collect(2), collect(1, 5), collect(1)]), max(collect(1), collect(0, 9)), min([collect(3), collect(2, 1)]))
-90 18 print(collect(1) + collect(2, 3) == (1, 2, 3), t <= (1, 2), t >= (1, 2, 0))
-94 19 r = collect(7)
-96 20 r2 = r
-98 21 r *= 3
-100 22 print(r, r2)
-f 30 104 9 main
-107 25 main()
-f 108 115 1 <module>
+26 6 return args
+f 22 27 5 collect
+30 9 def main() -> None:
+35 10 t: tuple[int, ...] = (1, 2)
+36 11 u = (1, 2, 3)
+52 12 print(t + u, u + t, t * 2, 2 * t, t * 0, t < u, t == u, u == t, u < t, t != u)
+64 13 v = collect(1, 2)
+68 14 w = v
+70 15 v += (3,)
+73 16 print(v, w, collect(1, 2), v == collect(1, 2, 3), v != (1, 2, 3), collect() < (1,), (5,) > collect(4, 9))
+110 17 print(sorted([collect(2), collect(1, 5), collect(1)]), max(collect(1), collect(0, 9)), min([collect(3), collect(2, 1)]))
+158 18 print(collect(1) + collect(2, 3) == (1, 2, 3), t <= (1, 2), t >= (1, 2, 0))
+172 19 r = collect(7)
+175 20 r2 = r
+177 21 r *= 3
+179 22 print(r, r2)
+f 31 185 9 main
+188 25 main()
+f 189 196 1 <module>

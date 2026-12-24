@@ -42,9 +42,9 @@ f 129 144 36 is_even
 158 45 return is_even(n - 1)
 f 148 163 42 is_odd
 166 48 def square(n: int) -> int:
-170 49 return n * n
-f 167 171 48 square
-174 52 def main() -> None:
-181 53 print(fib(20), is_even(10), is_odd(7), square(9))
-193 54 print(build(6).size())
-f 175 201 52 main
+171 49 return n * n
+f 167 172 48 square
+175 52 def main() -> None:
+182 53 print(fib(20), is_even(10), is_odd(7), square(9))
+196 54 print(build(6).size())
+f 176 204 52 main

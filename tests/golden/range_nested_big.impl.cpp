@@ -19,10 +19,11 @@ snakehead::list<snakehead::Int> up(snakehead::Int a, snakehead::Int b, snakehead
 {
     static constexpr snakehead::Function fn_{"up", "range_nested_big.py", 3};
     SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
     snakehead::Int i_from_1 = a;
     snakehead::Int i_to_1 = a + 2;
-    SNK_ROOTS(snakehead::ctx(), decltype(b), decltype(c), snakehead::list<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), decltype(b), decltype(c), snakehead::list<snakehead::Int>,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::RangeLoop<true>,
               snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, b);
@@ -82,6 +83,7 @@ snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehe
 {
     static constexpr snakehead::Function fn_{"down", "range_nested_big.py", 13};
     SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     snakehead::list<snakehead::Int> out_;
     // L15: for i in reversed(range(a, a + 2)):
     //          for j in range(b, b - 3, -1):
@@ -95,7 +97,7 @@ snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b, snakehe
     snakehead::Int i_from_1 = a;
     snakehead::Int i_to_1 = a + 2;
     snakehead::Int i_by_1 = snakehead::Int(1);
-    SNK_ROOTS(snakehead::ctx(), decltype(b), decltype(c), snakehead::list<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), decltype(b), decltype(c), snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<false>,
               snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int,
@@ -278,7 +280,8 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "range_nested_big.py", 27};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>);
     snakehead::list<snakehead::Int> values{0, 5, std::int64_t{9223372036854775806},
@@ -309,12 +312,14 @@ void main()
                 SNK_CHECK(32);
                 snakehead::list<snakehead::Int> snk_u_1 = down_1.slice(0, 4);
                 snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+                snakehead::shadow::unroot<5>(snk_roots_);
                 snakehead::list<snakehead::Int> down_2 = ::snk::range_nested_big::down(a, b, c);
                 SNK_CHECK(32);
                 snakehead::Int snk_u_2 = snakehead::len(down_2);
                 snakehead::print(snk_u, snk_u_1, snk_u_2);
                 snakehead::shadow::root<4>(snk_roots_, snk_u);
                 snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+                snakehead::shadow::unroot<6>(snk_roots_);
             }
         }
     }

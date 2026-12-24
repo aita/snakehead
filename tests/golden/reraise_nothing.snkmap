@@ -2,16 +2,16 @@ snakehead-sourcemap 1
 file reraise_nothing.cppm reraise_nothing.py
 file reraise_nothing.impl.cpp reraise_nothing.py
 19 4 def rethrow() -> None:
-23 5 print("rethrowing")
-25 6 raise
-f 20 27 4 rethrow
-30 9 def main() -> None:
-34 10 try:
-38 11 raise KeyError("done")
-l 35 40
-l 41 42
-43 10 try:
-45 14 rethrow()
-f 31 47 9 main
-50 17 main()
-f 51 58 1 <module>
+24 5 print("rethrowing")
+26 6 raise
+f 20 28 4 rethrow
+31 9 def main() -> None:
+36 10 try:
+40 11 raise KeyError("done")
+l 37 42
+l 43 44
+45 10 try:
+47 14 rethrow()
+f 32 49 9 main
+52 17 main()
+f 53 60 1 <module>

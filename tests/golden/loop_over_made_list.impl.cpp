@@ -21,6 +21,7 @@ SNK_SMALL void Item::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "loop_over_made_list.py", 7};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -41,7 +42,8 @@ SNK_SMALL snakehead::str show(Item* item)
 {
     static constexpr snakehead::Function fn_{"show", "loop_over_made_list.py", 11};
     SNK_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(item));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(item));
     snakehead::shadow::root<0>(snk_roots_, item);
     return snakehead::format("item ", item->n);
 }
@@ -51,11 +53,20 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "loop_over_made_list.py", 15};
     SNK_FRAME(void);
-    snakehead::list<Item*> xs{snakehead::init(snakehead::make<Item>(), 1),
-                              snakehead::init(snakehead::make<Item>(), 2)};
-    snakehead::list<Item*> ys{snakehead::init(snakehead::make<Item>(), 3),
-                              snakehead::init(snakehead::make<Item>(), 4)};
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<Item*>, snakehead::list<Item*>, Item*,
+    SNK_ENTER();
+    // L16: xs = [Item(1), Item(2)]
+    Item* item_1 = snakehead::init(snakehead::make<Item>(), 1);
+    SNK_CHECK(16);
+    Item* item_2 = snakehead::init(snakehead::make<Item>(), 2);
+    SNK_CHECK(16);
+    snakehead::list<Item*> xs{item_1, item_2};
+    // L17: ys = [Item(3), Item(4)]
+    Item* item_3 = snakehead::init(snakehead::make<Item>(), 3);
+    SNK_CHECK(17);
+    Item* item_4 = snakehead::init(snakehead::make<Item>(), 4);
+    SNK_CHECK(17);
+    snakehead::list<Item*> ys{item_3, item_4};
+    SNK_ROOTS(depth_.context(), snakehead::list<Item*>, snakehead::list<Item*>, Item*,
               snakehead::shadow::ErasedWide, Item*, snakehead::shadow::ErasedWide, Item*,
               snakehead::shadow::ErasedWide, Item*, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
@@ -106,6 +117,7 @@ void main()
             snakehead::print(show_3);
         }
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     {
         auto&& snk_held_4 = (snakehead::set<snakehead::str>{"a",
                                                             "b"} | snakehead::set<snakehead::str>{"c"}).sorted();

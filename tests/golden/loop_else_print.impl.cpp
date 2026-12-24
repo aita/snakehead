@@ -23,6 +23,7 @@ snakehead::Int find(snakehead::list<snakehead::Int> xs, snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"find", "loop_else_print.py", 7};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     bool snk_h_broke8_4 = false;
     // L8: for i in range(len(xs)):
     //         if xs[i] == x:
@@ -71,9 +72,10 @@ snakehead::Int first_square_above(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"first_square_above", "loop_else_print.py", 17};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     snakehead::Int k = 0;
     bool snk_h_broke19_4 = false;
-    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, k);
     while (k * k <= n) {
@@ -85,6 +87,7 @@ snakehead::Int first_square_above(snakehead::Int n)
             break;
         }
     }
+    snakehead::shadow::unroot<0>(snk_roots_);
     if (!snk_h_broke19_4) {
         snakehead::print("found without a break");
         snakehead::shadow::safe_point();
@@ -97,6 +100,7 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "loop_else_print.py", 28};
     SNK_FRAME(void);
+    SNK_ENTER();
     // L29: print(find([3, 1, 4], 4), find([3, 1, 4], 9))
     snakehead::Int find_1 = ::snk::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4},
                                                          4);
@@ -104,7 +108,7 @@ void main()
     snakehead::Int find_2 = ::snk::loop_else_print::find(snakehead::list<snakehead::Int>{3, 1, 4},
                                                          9);
     SNK_CHECK(29);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::list<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::list<snakehead::Int>,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::shadow::ErasedWide,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int);
     snakehead::print(find_1, find_2);
@@ -173,6 +177,7 @@ void main()
         snakehead::print(x);
         snakehead::shadow::root<6>(snk_roots_, x);
     }
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print("empty loop: else runs");
     snakehead::shadow::safe_point();
     snakehead::Int n = 0;

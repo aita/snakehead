@@ -71,18 +71,21 @@ template <class T> T first_of(snakehead::list<T> xs, snakehead::fn<bool(T)> test
 {
     static constexpr snakehead::Function fn_{"first_of", "raising_values.py", 47};
     SNK_FRAME(T);
-    SNK_ROOTS(snakehead::ctx(), decltype(xs), decltype(test), T);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(test), T);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, test);
     for (T x : xs) {
         snakehead::shadow::root<2>(snk_roots_, x);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(48);
-        if (test(x)) {
-            snakehead::shadow::root<2>(snk_roots_, x);
+        // L49: if test(x):
+        //          return x
+        bool result_1 = test(x);
+        snakehead::shadow::root<2>(snk_roots_, x);
+        SNK_CHECK(49);
+        if (result_1) {
             return x;
-        } else {
-            snakehead::shadow::root<2>(snk_roots_, x);
         }
     }
     // L51: raise Stop("none matched")

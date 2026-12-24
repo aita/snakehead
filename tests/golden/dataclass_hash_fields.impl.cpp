@@ -143,6 +143,7 @@ void K::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "dataclass_hash_fields.py", 12};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -178,10 +179,11 @@ void main()
 {
     static constexpr snakehead::Function fn_{"main", "dataclass_hash_fields.py", 54};
     SNK_FRAME(void);
+    SNK_ENTER();
     snakehead::dict<P*, snakehead::Int> snk_h_comp_55_8;
-    SNK_ROOTS(snakehead::ctx(), snakehead::dict<P*, snakehead::Int>, snakehead::dict<P*,
-              snakehead::Int>, snakehead::dict<T*, snakehead::Int>, snakehead::dict<T*,
-              snakehead::Int>, snakehead::dict<N*, snakehead::Int>, snakehead::dict<N*,
+    SNK_ROOTS(depth_.context(), snakehead::dict<P*, snakehead::Int>, K*, snakehead::dict<P*,
+              snakehead::Int>, K*, snakehead::dict<T*, snakehead::Int>, K*, snakehead::dict<T*,
+              snakehead::Int>, snakehead::dict<N*, snakehead::Int>, K*, snakehead::dict<N*,
               snakehead::Int>, snakehead::set<S*>, P*, snakehead::set<S*>);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_55_8);
     for (std::int64_t snk_h_v_i_55_8 = 0; snk_h_v_i_55_8 < 10; ) {
@@ -190,68 +192,98 @@ void main()
         const std::int64_t snk_h_v_i_55_8_end_1 = snakehead::range_block_end(snk_h_v_i_55_8, 10, 1);
         for (; snk_h_v_i_55_8 < snk_h_v_i_55_8_end_1; snk_h_v_i_55_8++) {
             snakehead::shadow::safe_point();
-            snk_h_comp_55_8.set(snakehead::init_rooted(snakehead::make<P>(), snakehead::init(snakehead::make<K>(), snakehead::small(snk_h_v_i_55_8)), snakehead::small(snk_h_v_i_55_8), snakehead::to_str(snakehead::Int(snk_h_v_i_55_8)), std::pair<snakehead::Int, snakehead::str>{snk_h_v_i_55_8, "a"}, snk_h_v_i_55_8 > 2),
+            // L55: {P(K(i), i, str(i), (i, "a"), i > 2): i for i in range(10)}
+            K* k_1 = snakehead::init(snakehead::make<K>(), snakehead::small(snk_h_v_i_55_8));
+            snakehead::shadow::root<1>(snk_roots_, k_1);
+            SNK_CHECK(55);
+            snk_h_comp_55_8.set(snakehead::init_rooted(snakehead::make<P>(), k_1, snakehead::small(snk_h_v_i_55_8), snakehead::to_str(snakehead::Int(snk_h_v_i_55_8)), std::pair<snakehead::Int, snakehead::str>{snk_h_v_i_55_8, "a"}, snk_h_v_i_55_8 > 2),
                                 snk_h_v_i_55_8);
+            snakehead::shadow::unroot<1>(snk_roots_);
         }
     }
     snakehead::dict<P*, snakehead::Int> d = snk_h_comp_55_8;
-    snakehead::shadow::root<1>(snk_roots_, d);
+    snakehead::shadow::root<2>(snk_roots_, d);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::print(::snk::dataclass_hash_fields::LOG);
     snakehead::shadow::safe_point();
     ::snk::dataclass_hash_fields::LOG.clear();
     snakehead::shadow::safe_point();
-    snakehead::print(d[snakehead::init_rooted(snakehead::make<P>(), snakehead::init(snakehead::make<K>(), 3), 3, "3", std::pair<snakehead::Int, snakehead::str>{3, "a"}, true)],
+    // L58: print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
+    K* k_2 = snakehead::init(snakehead::make<K>(), 3);
+    snakehead::shadow::root<3>(snk_roots_, k_2);
+    SNK_CHECK(58);
+    snakehead::print(d[snakehead::init_rooted(snakehead::make<P>(), k_2, 3, "3", std::pair<snakehead::Int, snakehead::str>{3, "a"}, true)],
                      ::snk::dataclass_hash_fields::LOG);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::dataclass_hash_fields::LOG.clear();
     snakehead::shadow::safe_point();
     snakehead::dict<T*, snakehead::Int> snk_h_comp_60_8;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_60_8);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_60_8);
     for (std::int64_t snk_h_v_i_60_8 = 0; snk_h_v_i_60_8 < 12; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(60);
         const std::int64_t snk_h_v_i_60_8_end_1 = snakehead::range_block_end(snk_h_v_i_60_8, 12, 1);
         for (; snk_h_v_i_60_8 < snk_h_v_i_60_8_end_1; snk_h_v_i_60_8++) {
             snakehead::shadow::safe_point();
-            snk_h_comp_60_8.set(snakehead::init_rooted(snakehead::make<T>(), snakehead::small(snk_h_v_i_60_8), snakehead::init(snakehead::make<K>(), snakehead::small(snakehead::mod64(snk_h_v_i_60_8, 3)))),
+            // L60: {T(i, K(i % 3)): i for i in range(12)}
+            K* k_3 = snakehead::init(snakehead::make<K>(),
+                                     snakehead::small(snakehead::mod64(snk_h_v_i_60_8, 3)));
+            snakehead::shadow::root<5>(snk_roots_, k_3);
+            SNK_CHECK(60);
+            snk_h_comp_60_8.set(snakehead::init_rooted(snakehead::make<T>(), snakehead::small(snk_h_v_i_60_8), k_3),
                                 snk_h_v_i_60_8);
+            snakehead::shadow::unroot<5>(snk_roots_);
         }
     }
     snakehead::dict<T*, snakehead::Int> t = snk_h_comp_60_8;
-    snakehead::shadow::root<3>(snk_roots_, t);
+    snakehead::shadow::root<6>(snk_roots_, t);
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::print(snakehead::len(t), ::snk::dataclass_hash_fields::LOG);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::dataclass_hash_fields::LOG.clear();
     snakehead::shadow::safe_point();
     snakehead::dict<N*, snakehead::Int> snk_h_comp_63_8;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_63_8);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_63_8);
     for (std::int64_t snk_h_v_i_63_8 = 0; snk_h_v_i_63_8 < 9; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(63);
         const std::int64_t snk_h_v_i_63_8_end_1 = snakehead::range_block_end(snk_h_v_i_63_8, 9, 1);
         for (; snk_h_v_i_63_8 < snk_h_v_i_63_8_end_1; snk_h_v_i_63_8++) {
             snakehead::shadow::safe_point();
-            snk_h_comp_63_8.set(snakehead::init_rooted(snakehead::make<N>(), snakehead::init_rooted(snakehead::make<T>(), snakehead::small(snk_h_v_i_63_8), snakehead::init(snakehead::make<K>(), snakehead::small(snakehead::mod64(snk_h_v_i_63_8, 3))))),
+            // L63: {N(T(i, K(i % 3))): i for i in range(9)}
+            K* k_4 = snakehead::init(snakehead::make<K>(),
+                                     snakehead::small(snakehead::mod64(snk_h_v_i_63_8, 3)));
+            snakehead::shadow::root<8>(snk_roots_, k_4);
+            SNK_CHECK(63);
+            snk_h_comp_63_8.set(snakehead::init_rooted(snakehead::make<N>(), snakehead::init_rooted(snakehead::make<T>(), snakehead::small(snk_h_v_i_63_8), k_4)),
                                 snk_h_v_i_63_8);
+            snakehead::shadow::unroot<8>(snk_roots_);
         }
     }
     snakehead::dict<N*, snakehead::Int> n = snk_h_comp_63_8;
-    snakehead::shadow::root<5>(snk_roots_, n);
+    snakehead::shadow::root<9>(snk_roots_, n);
+    snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::print(snakehead::len(n), ::snk::dataclass_hash_fields::LOG);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::dataclass_hash_fields::LOG.clear();
     snakehead::shadow::safe_point();
     snakehead::set<S*> snk_h_comp_66_8;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_66_8);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_66_8);
     for (P* snk_h_v_p_66_8 : d) {
-        snakehead::shadow::root<7>(snk_roots_, snk_h_v_p_66_8);
+        snakehead::shadow::root<11>(snk_roots_, snk_h_v_p_66_8);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(66);
         snk_h_comp_66_8.add(snakehead::init_rooted(snakehead::make<S>(), snk_h_v_p_66_8));
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::set<S*> s = snk_h_comp_66_8;
-    snakehead::shadow::root<8>(snk_roots_, s);
+    snakehead::shadow::root<12>(snk_roots_, s);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::print(snakehead::len(s), ::snk::dataclass_hash_fields::LOG);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::dataclass_hash_fields::LOG.clear();
     snakehead::shadow::safe_point();

@@ -78,7 +78,8 @@ SNK_SMALL snakehead::str describe(std::variant<Reg, std::monostate> r)
 {
     static constexpr snakehead::Function fn_{"describe", "value_optional_alias.py", 22};
     SNK_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(r));
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(r));
     snakehead::shadow::root<0>(snk_roots_, r);
     return r.index() == 1 ? "none" : snakehead::format("r", (*std::get_if<0>(&r)).num);
 }
@@ -88,7 +89,8 @@ void run()
 {
     static constexpr snakehead::Function fn_{"run", "value_optional_alias.py", 26};
     SNK_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), Mem*, Mem*, snakehead::str, snakehead::str, snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), Mem*, Mem*, snakehead::str, snakehead::str, snakehead::str);
     Mem* m = snakehead::init_rooted(snakehead::make<Mem>(), std::variant<Reg,
                                     std::monostate>{std::in_place_index<1>}, 4);
     snakehead::shadow::root<0>(snk_roots_, m);
@@ -112,12 +114,17 @@ void run()
     SNK_CHECK(30);
     snakehead::str describe_3 = ::snk::value_optional_alias::describe(n->base);
     snakehead::shadow::root<4>(snk_roots_, describe_3);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(30);
     snakehead::print(describe_1, describe_2, describe_3,
                      m->eq_(snakehead::init_rooted(snakehead::make<Mem>(), std::variant<Reg, std::monostate>{std::in_place_index<1>}, 4)));
     snakehead::shadow::root<2>(snk_roots_, describe_1);
     snakehead::shadow::root<3>(snk_roots_, describe_2);
     snakehead::shadow::root<4>(snk_roots_, describe_3);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

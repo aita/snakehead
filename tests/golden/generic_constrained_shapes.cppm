@@ -56,6 +56,7 @@ template <class A> void Holder<A>::init_(A a)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 21};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->a = snakehead::stored<A>(this, a);
 }
 

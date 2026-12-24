@@ -23,6 +23,7 @@ bool bad(bool x)
 {
     static constexpr snakehead::Function fn_{"bad", "assign_reads_first.py", 3};
     SNK_FRAME(bool);
+    SNK_ENTER();
     if (x) {
         // L5: raise ValueError("bad")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad"))),
@@ -36,9 +37,10 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"ops", "assign_reads_first.py", 9};
     SNK_FRAME(void);
+    SNK_ENTER();
     bool a = p;
     a = q && a;
-    SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int, snakehead::list<snakehead::Int>,
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int, snakehead::list<snakehead::Int>,
               std::pair<snakehead::Int, snakehead::Int>, std::variant<snakehead::Int,
               std::monostate>, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, n);
@@ -67,8 +69,7 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
         })));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::print(a);
     snakehead::shadow::safe_point();
     a = p;
@@ -86,8 +87,7 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
         })));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::print(a);
     snakehead::shadow::safe_point();
     a = p;
@@ -138,6 +138,7 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
     snakehead::shadow::safe_point();
     snakehead::print(xs);
     snakehead::shadow::root<2>(snk_roots_, xs);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> u = std::pair<snakehead::Int, snakehead::Int>{1, n};
     snakehead::shadow::root<3>(snk_roots_, u);
@@ -147,16 +148,19 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
     snakehead::shadow::safe_point();
     snakehead::print(u);
     snakehead::shadow::root<3>(snk_roots_, u);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     std::variant<snakehead::Int, std::monostate> o = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                   n};
     snakehead::shadow::root<4>(snk_roots_, o);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::root<4>(snk_roots_, o = o.index() == 1 ? std::variant<snakehead::Int,
                                std::monostate>{std::in_place_index<1>} : std::variant<snakehead::Int,
                                std::monostate>{std::in_place_index<0>, *std::get_if<0>(&o) + 1});
     snakehead::shadow::root<4>(snk_roots_, o);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::assign_reads_first::union_text_(o));
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<bool>{q && a, a};
@@ -174,8 +178,10 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
 void divided(bool p, snakehead::Int zero)
 {
     static constexpr snakehead::Function fn_{"divided", "assign_reads_first.py", 68};
+    SNK_FRAME(void);
+    SNK_ENTER();
     bool q = p;
-    SNK_ROOTS(snakehead::ctx(), decltype(zero));
+    SNK_ROOTS(depth_.context(), decltype(zero));
     snakehead::shadow::root<0>(snk_roots_, zero);
     snakehead::try_(
         [&] {
@@ -213,6 +219,7 @@ void divided(bool p, snakehead::Int zero)
             snakehead::print(snakehead::exception_str(e), p);
             snakehead::shadow::safe_point();
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     snakehead::shadow::safe_point();
 }

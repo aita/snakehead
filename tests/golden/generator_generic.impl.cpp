@@ -32,6 +32,7 @@ SNK_SMALL void Point::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_generic.py", 10};
     SNK_FRAME(void);
+    SNK_ENTER();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -199,8 +200,14 @@ void main()
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(63);
     Point* p = nullptr;
-    ::snk::generator_generic::each<Point*>* each_3 = snakehead::make<::snk::generator_generic::each<Point*>>(snakehead::list<Point*>{snakehead::init(snakehead::make<Point>(), 1),
-                                                                                                                                     snakehead::init(snakehead::make<Point>(), 2)});
+    // L65: for p in each([Point(1), Point(2)]):
+    //          print(p, p.x)
+    Point* point_1 = snakehead::init(snakehead::make<Point>(), 1);
+    SNK_CHECK(65);
+    Point* point_2 = snakehead::init(snakehead::make<Point>(), 2);
+    SNK_CHECK(65);
+    ::snk::generator_generic::each<Point*>* each_3 = snakehead::make<::snk::generator_generic::each<Point*>>(snakehead::list<Point*>{point_1,
+                                                                                                                                     point_2});
     snakehead::shadow::root<5>(snk_roots_, each_3);
     while (each_3->snk_h_next(p)) {
         snakehead::shadow::root<4>(snk_roots_, p);
@@ -281,9 +288,11 @@ void main()
     snakehead::shadow::root<13>(snk_roots_, w);
     // L75: for w in Bag(["p", "q"]).twice(2):
     //          print("bag", w)
-    snakehead::Iterator<snakehead::str>* twice_1 = snakehead::init(snakehead::make<Bag<snakehead::str>>(),
-                                                                   snakehead::list<snakehead::str>{"p", "q"})->twice(2);
+    Bag<snakehead::str>* bag_1 = snakehead::init(snakehead::make<Bag<snakehead::str>>(),
+                                                 snakehead::list<snakehead::str>{"p", "q"});
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(75);
+    snakehead::Iterator<snakehead::str>* twice_1 = bag_1->twice(2);
     SNK_CHECK(75);
     snakehead::Iterator<snakehead::str>* generator_1 = twice_1;
     snakehead::shadow::root<14>(snk_roots_, generator_1);
@@ -310,6 +319,7 @@ void main()
     Bag<snakehead::Int>* bag = snakehead::init(snakehead::make<Bag<snakehead::Int>>(),
                                                snakehead::list<snakehead::Int>{1, 2});
     snakehead::shadow::root<15>(snk_roots_, bag);
+    SNK_CHECK(77);
     snakehead::Iterator<snakehead::Int>* it = bag->each();
     snakehead::shadow::root<16>(snk_roots_, it);
     SNK_CHECK(78);

@@ -7,32 +7,32 @@ file narrowed_none_attribute.cppm narrowed_none_attribute.py
 file narrowed_none_attribute.impl.cpp narrowed_none_attribute.py
 0 42 main()
 30 11 def __init__(self, r: float) -> None:
-34 12 self.r = r
-f 31 35 11 __init__
-52 16 def __init__(self) -> None:
-56 17 self.item: Shape | None = Circle(2.0)
-f 53 57 16 __init__
-60 19 def clear(self) -> None:
-64 20 self.item = None
-f 61 65 19 clear
-80 23 def main() -> None:
-87 24 h = Holder()
-91 25 if isinstance(h.item, Circle):
-93 26 print(h.item.r)
-97 27 h.clear()
-98 28 try:
-102 29 print(h.item.r)
-l 99 106
-108 31 print("AttributeError:", e)
-l 107 110
-111 28 try:
-113 32 h.item = Circle(3.0)
-120 33 if isinstance(h.item, Circle):
-123 34 h.clear()
-124 35 try:
-128 36 h.item.r = 1.0
-l 125 131
-133 38 print("AttributeError:", e)
-l 132 135
+35 12 self.r = r
+f 31 36 11 __init__
+53 16 def __init__(self) -> None:
+59 17 self.item: Shape | None = Circle(2.0)
+f 54 62 16 __init__
+65 19 def clear(self) -> None:
+70 20 self.item = None
+f 66 71 19 clear
+86 23 def main() -> None:
+94 24 h = Holder()
+98 25 if isinstance(h.item, Circle):
+100 26 print(h.item.r)
+104 27 h.clear()
+106 28 try:
+110 29 print(h.item.r)
+l 107 114
+116 31 print("AttributeError:", e)
+l 115 118
+119 28 try:
+122 32 h.item = Circle(3.0)
+131 33 if isinstance(h.item, Circle):
+134 34 h.clear()
 136 35 try:
-f 81 138 23 main
+140 36 h.item.r = 1.0
+l 137 143
+145 38 print("AttributeError:", e)
+l 144 147
+148 35 try:
+f 87 150 23 main

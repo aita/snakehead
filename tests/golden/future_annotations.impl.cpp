@@ -46,12 +46,14 @@ SNK_SMALL void Tree::init_(snakehead::Int root_value)
 {
     static constexpr snakehead::Function fn_{"__init__", "future_annotations.py", 34};
     SNK_FRAME(void);
+    SNK_ENTER();
     count = 1;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(root_value));
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(root_value));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, root_value);
     root = snakehead::init_rooted(snakehead::make<Node>(), root_value, nullptr,
                                   snakehead::list<Node*>());
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     root->tree = this;
 }
@@ -61,6 +63,7 @@ SNK_SMALL void Tree::grew()
 {
     static constexpr snakehead::Function fn_{"grew", "future_annotations.py", 39};
     SNK_FRAME(void);
+    SNK_ENTER();
     count += 1;
 }
 
@@ -210,6 +213,7 @@ Node* Node::add(snakehead::Int value)
         // L22: self.tree.grew()
         SNK_REQUIRE(snakehead::not_none_attr_ok(tree, "grew"), 22);
         snakehead::not_none(tree)->grew();
+        SNK_CHECK(22);
     }
     return child;
 }

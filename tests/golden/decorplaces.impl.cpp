@@ -40,6 +40,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> d(snakehead::fn<snakehead::Int(sna
 {
     static constexpr snakehead::Function fn_{"d", "decorplaces.py", 6};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_ENTER();
     snakehead::fn<snakehead::Int(snakehead::Int)> wrapped = wrapped_closure_0{f};
     return wrapped;
 }
@@ -53,6 +54,7 @@ SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"f", "decorplaces.py", 11};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L13: return placelib.f(x)
     snakehead::Int f_1 = ::snk::placelib::f(x);
     SNK_CHECK(13);
@@ -68,6 +70,7 @@ SNK_SMALL snakehead::Int f(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"wrapped", "decorplaces.py", 11};
     SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L8: return f(x)
     snakehead::Int _decorated_f_1 = ::snk::decorplaces::_decorated_f(x);
     SNK_CHECK(8);

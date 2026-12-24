@@ -22,14 +22,14 @@ g 202
 289 45 resume += 1
 c 261 294 41 counter
 334 48 def main() -> None:
-366 49 w: Words = {"text": "t", "sep": "s", "i": 3, "keys": 4}
-369 50 print(w)
-372 51 v: Words = {"keys": 4, "i": 3, "sep": "s", "text": "t"}
-375 52 print(v, w == v)
-378 53 print(Pair(1, 2) == Pair(1, 3), Pair(1, 2) == Pair(1, 2), Pair(1, 2) < Pair(1, 3))
-382 54 a: Base = Derived(1, 2)
-385 55 b: Base = Derived(1, 3)
-388 56 print(a == b, a == Derived(1, 2))
-391 57 print(Point(1, 2) < Point(1, 3), Point(1, 3) <= Point(1, 2))
-394 58 print(list(counter(3)))
-f 335 411 48 main
+367 49 w: Words = {"text": "t", "sep": "s", "i": 3, "keys": 4}
+370 50 print(w)
+373 51 v: Words = {"keys": 4, "i": 3, "sep": "s", "text": "t"}
+376 52 print(v, w == v)
+381 53 print(Pair(1, 2) == Pair(1, 3), Pair(1, 2) == Pair(1, 2), Pair(1, 2) < Pair(1, 3))
+385 54 a: Base = Derived(1, 2)
+388 55 b: Base = Derived(1, 3)
+391 56 print(a == b, a == Derived(1, 2))
+396 57 print(Point(1, 2) < Point(1, 3), Point(1, 3) <= Point(1, 2))
+399 58 print(list(counter(3)))
+f 335 418 48 main
