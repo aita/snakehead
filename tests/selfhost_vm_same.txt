@@ -510,8 +510,10 @@ locals
 log_bind
 log_claims
 log_colors
+log_dynamic
 log_inject
 log_levels
+log_limits
 log_names
 log_pipe
 log_sinks
