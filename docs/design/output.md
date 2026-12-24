@@ -18,21 +18,22 @@ A unit of the core (`core_output.cpp`, mini-C++): two streams, standard output a
 - **What the core does**: the buffer and the rules of when it is written. **What it asks for** is one upcall, `snk_rt_output(which, bytes, size)`, which says how many bytes went out or which error it met: `write(2)`, `WriteFile`,
   Emscripten's `snakehead_write_bytes`, or the board's or console's own function. It does not see the lock, a sink or a thread.
 - **The layer above** (`text.cpp`) keeps the lock, a host's line sink, and the exceptions.
-- **Sizes**: 8 KB for standard output, 512 bytes on a microcontroller. A text that is larger than the buffer is not copied: the buffer goes out, then the text. (To be measured: 8 KB against CPython's 128 KB.)
+- **Sizes**: of 8, 32 and 128 KB (CPython's) the smallest whose time is within 5% of the best, to a file and to a pipe; 512 bytes on a microcontroller. A text that is larger than the buffer is not copied: the buffer goes out, then the text.
 
 | | Rule | From |
 |---|---|---|
 | Standard output on a terminal | written at each newline | CPython (`create_stdio`: line buffering where `isatty()`) |
 | Otherwise | written when the buffer is full | CPython |
-| Standard error | written at each newline, and after a text without one | CPython has it by line in every case (since 3.9). *After a text without one* is ours: the C library writes standard error at once today |
+| Standard error | written at each newline, and after a text without one | CPython has it by line in every case (since 3.9). *After a text without one* is ours, as today: a progress line written with `end=""` needs it. A row of differences.md |
 | `print(flush=True)`, `sys.stdout.flush()` | written at once | CPython |
 | `PYTHONUNBUFFERED` | not read, as today | |
 | One line | one copy into the buffer under one lock, so the lines of threads stay whole | today's; CPython's `print` writes each piece by itself |
 | A text larger than the buffer | what is there first, then the text itself | CPython (`_bufferedwriter_write` writes full blocks from the caller's memory) |
 | `EINTR` | tried again; a signal's handler runs at the next safe point | CPython (PEP 475) |
 | A short write | the rest is tried again | CPython (`_bufferedwriter_flush_unlocked`) |
-| `EAGAIN` (a descriptor that does not block) | what is left stays in the buffer; when that is full, an error | CPython (`BlockingIOError`) |
+| `EAGAIN` (a descriptor that does not block) | what is left stays in the buffer; when that is full, the text is lost and the error kept, as any other | CPython (`BlockingIOError`) |
 | A thread that waits in a write | is counted as blocked, so that no stop waits for it | CPython releases its global lock there |
+| A thread that waits for the stream's lock | is counted as blocked too: the lock is held while another waits in its write, for as long as a pipe's reader likes | ours |
 | The lock taken twice by one thread (a signal's handler that prints) | cannot happen: no code of the program runs under the lock | PyPy's and CPython's buffers must test for it |
 
 PyPy's sources have not been read for this text yet; its lock and flush rules are compared before the code, and the table then says what came from there.
@@ -42,7 +43,10 @@ PyPy's sources have not been read for this text yet; its lock and flush rules ar
 - At the program's end, after `atexit` functions and before the host gets its result.
 - Before a report on standard error, so that what was printed comes first, as today.
 - Before `_Exit`, a fork, and a child process.
-- In a crash (a signal, a fatal error under the lock): without the lock and without allocating. If the lock is held, by this thread or another, the buffer may be half written: only the part that was complete before is written, which a second counter says.
+- In a crash (a signal, a fatal error under the lock): without the lock and without allocating. The buffer has two counters: `ready`, how many bytes are complete, stored with release after they are copied, and `gone`, how many
+  of them a write has taken, stored before the write begins. The crash's path loads `ready` with acquire and writes what lies between the two, after taking it by an exchange of `gone`. So it never reads a byte that is not written yet. What another thread is
+  writing out at that moment counts as gone: it is not written twice, and is lost only if the process ends before that write is through. The normal path sets both back to 0 only when nothing is left; a crash's path that meets this may write a piece twice or
+  lose one, but reads inside the buffer alone, whose storage never moves.
 - Before a call of a C function (`ffi`), as today: that is one test of an empty buffer.
 
 **C code that prints with its own `printf`** has another buffer. The order between the two holds only where one is flushed first, as with CPython; docs/hosts.md and differences.md say so.
@@ -63,7 +67,7 @@ write function, and a `FILE*` through the same header.
 
 ## Windows
 
-Two behaviours of today's text mode have to stay, and need a test before the change: `\n` is written as `\r\n`, to files and pipes too, and a console shows UTF-8 as its code page says. The layer's write function does the first in pieces through a small
+Two behaviours of today's text mode have to stay, and `tests/output_test.py` holds them before the change: `\n` is written as `\r\n`, to files and pipes too, and a console shows UTF-8 as its code page says. The layer's write function does the first in pieces through a small
 buffer; `WriteConsoleW` is not part of this work.
 
 ## Numbers and texts without `snprintf`
