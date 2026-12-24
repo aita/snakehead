@@ -644,6 +644,8 @@ public:
         auto& sorted = scratch->keys;
         {
             const LockedWrite hold(o_);
+            if (o_->items.size() < 2)   // (nothing to compare; the list may be empty because another thread sorts it)
+                return nullptr;
             snakehead::gc::before_move(o_);
             items.swap(o_->items);
         }
