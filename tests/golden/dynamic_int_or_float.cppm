@@ -105,8 +105,8 @@ void snk_h_start();
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Box_fields_[] = {
-    {"v", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Box*>(o)->v); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Box*>(o)->v = snakehead::stored<std::variant<double, snakehead::Int>>(o, snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(v, "float | int")); }, true},
-    {"w", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Box*>(o)->w); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Box*>(o)->w = snakehead::stored<std::variant<double, snakehead::Int>>(o, snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(v, "float | int")); }, true},
+    {"v", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Box*>(o)->v); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Box*>(o)->v = snakehead::stored<std::variant<double, snakehead::Int>>(o, snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(v, "float | int")); }, true},
+    {"w", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Box*>(o)->w); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Box*>(o)->w = snakehead::stored<std::variant<double, snakehead::Int>>(o, snakehead::dyn::to_union<std::variant<double, snakehead::Int>>(v, "float | int")); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}, {"w", 0, true}};
 inline const snakehead::dyn::DataField snk_dyn_Box_data_[] = {

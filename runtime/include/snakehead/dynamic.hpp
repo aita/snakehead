@@ -308,13 +308,85 @@ T* to_object(const Any& a, bool optional)
 std::string text(const Any& a, bool as_str);
 // a typed list where dynamic code takes an Any (s.split()): a copy into a list[Any], as the VM's
 template <class T>
+Any boxed(const T& x);
+template <class T>
 Any box_copy(const list<T>& xs)
 {
     list<Any> out;
     for (const T& x : xs)
-        out.append(box(x));
+        out.append(boxed(x));
     return box(out);
 }
+// A typed value boxed for dynamic code with what it holds: a list and a tuple are copies, their
+// items boxed the same way; a null list, tuple or dict is None
+template <class T>
+Any boxed(const T& x);
+namespace boxing {
+template <class T>
+struct Boxed {
+    static Any of(const T& x) { return box(x); }
+};
+template <class T>
+struct Boxed<list<T>> {
+    static Any of(const list<T>& xs)
+    {
+        if (xs.object() == nullptr)
+            return Any();
+        if constexpr (std::is_same_v<T, Any>)
+            return box(xs);
+        else {
+            list<Any> out;
+            for (const T& x : xs)
+                out.append(boxed(x));
+            return box(out);
+        }
+    }
+};
+template <class T>
+struct Boxed<tuple_of<T>> {
+    static Any of(const tuple_of<T>& xs)
+    {
+        if (xs.object() == nullptr)
+            return Any();
+        tuple_of<Any> out;
+        for (const T& x : xs)
+            out.append(boxed(x));
+        return box(out);
+    }
+};
+template <class K, class V>
+struct Boxed<dict<K, V>> {
+    static Any of(const dict<K, V>& d) { return d.object() == nullptr ? Any() : box(d); }
+};
+template <class... Ts>
+struct Boxed<std::tuple<Ts...>> {
+    static Any of(const std::tuple<Ts...>& t)
+    {
+        tuple_of<Any> out;
+        std::apply([&](const auto&... xs) { (out.append(boxed(xs)), ...); }, t);
+        return box(out);
+    }
+};
+template <class A, class B>
+struct Boxed<std::pair<A, B>> {
+    static Any of(const std::pair<A, B>& p)
+    {
+        tuple_of<Any> out;
+        out.append(boxed(p.first));
+        out.append(boxed(p.second));
+        return box(out);
+    }
+};
+template <class... Ts>
+struct Boxed<std::variant<Ts...>> {
+    static Any of(const std::variant<Ts...>& v)
+    {
+        return std::visit([](const auto& x) { return boxed(x); }, v);
+    }
+};
+}  // namespace boxing
+template <class T>
+Any boxed(const T& x) { return boxing::Boxed<T>::of(x); }
 // ... a typed list that a field holds
 template <class T>
 Any box_field_list(const list<T>& xs)
@@ -323,7 +395,7 @@ Any box_field_list(const list<T>& xs)
     out->of = shaded(xs.object());
     list<Any> items = list<Any>::of_object(out);
     for (const T& x : xs)
-        items.append(box(x));
+        items.append(boxed(x));
     return Any::of_object(&FieldList::descriptor, out);
 }
 // ... and a list of dynamic code where a list[T] is expected, for a T no function below converts
@@ -469,6 +541,17 @@ list<T> to_list_by(const Any& a, const char* type, F convert)
     if (!any_is_list(a))
         expected(a, type);
     list<T> out;
+    for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
+        out.append(convert(x));
+    return out;
+}
+// a tuple of dynamic code (its *args) where a tuple[T, ...] is expected
+template <class T, class F>
+tuple_of<T> to_tuple_by(const Any& a, const char* type, F convert)
+{
+    if (a.type() != &tuple_type)
+        expected(a, type);
+    tuple_of<T> out;
     for (const Any& x : list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())))
         out.append(convert(x));
     return out;
@@ -685,7 +768,7 @@ struct GenAdapter final : DynIterator {
         if constexpr (std::is_same_v<T, Any>)
             out = v;
         else
-            out = box(v);
+            out = boxed(v);
         return true;
     }
     void trace_fields(Tracer& t) const { t.edge(it); }

@@ -147,7 +147,7 @@ void snk_h_start();
 inline const snakehead::dyn::Field snk_dyn_Rec_fields_[] = {
     {"tag", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Rec*>(o)->tag); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Rec*>(o)->tag = snakehead::stored<snakehead::bytes>(o, snakehead::dyn::to_bytes(v)); }, true},
     {"buf", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Rec*>(o)->buf); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Rec*>(o)->buf = snakehead::stored<snakehead::bytearray>(o, snakehead::dyn::to_bytearray(v)); }},
-    {"opt", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Rec*>(o)->opt); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Rec*>(o)->opt = snakehead::stored<std::variant<snakehead::bytes, std::monostate>>(o, snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(v, "bytes | None")); }, true},
+    {"opt", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Rec*>(o)->opt); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Rec*>(o)->opt = snakehead::stored<std::variant<snakehead::bytes, std::monostate>>(o, snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(v, "bytes | None")); }, true},
     {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Rec*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Rec*>(o)->n = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Rec_init_[] = {{"tag", 0, false}, {"buf", 0, false}, {"opt", 0, true}, {"n", 0, true}};

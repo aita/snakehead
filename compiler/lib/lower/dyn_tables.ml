@@ -15,8 +15,7 @@
    - extras: on the root of a chain of plain classes, the member dyn_attrs_ where an object keeps
      the attributes set after __init__ (`p.y = 5`), as the VM's "<attrs>" field.
 
-   What dynamic code does not pass yet (a parameter of a class type, *args, a generator's
-   result) is a function that raises the runtime's "does not run on the C++ path yet". *)
+   What dynamic code does not pass yet (a typed set or dict, a value struct, an Enum) is a function that raises the runtime's "does not run on the C++ path yet". *)
 
 open Hir
 open Cnames
@@ -30,7 +29,7 @@ let dynamic (c : cls) = Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && not c.
 (* Whether dynamic code may hold objects of [c] and reach them by name: a class of any module of a
    program that has dynamic code *)
 let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.cbuiltin && c.chost = None && not c.value && c.tparams = []
-                        && c.origin = None && c.ckind = CKPlain
+                        && c.origin = None && (c.ckind = CKPlain || c.ckind = CKNamedTuple)
 
 (* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the root
    of a chain of plain classes (no dataclass, no exception), as Vmgen.carries_attrs. *)
