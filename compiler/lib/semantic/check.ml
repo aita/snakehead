@@ -6150,7 +6150,10 @@ and base_method_call fs loc (b : cls) (m : meth) _attr args kws =
     let params = List.map (fun p -> { p with pty = of_self p.pty }) m.msig.params in
     let xs, order = bind_args ~floats:(Stdmods.is_std_module m.mcls.cmod) fs loc params args kws in
     let call t = mk (Call (Super m, self :: xs, 0 :: List.map (fun i -> i + 1) order)) t loc in
-    if mentions_self m.msig.ret then self_result fs loc sc m.mcls m.msig.ret call else call (member_ty b m.msig.ret)
+    if mentions_self m.msig.ret then self_result fs loc sc m.mcls m.msig.ret call
+    else if m.msig.ret = TBool && Dunders.settles m then
+      call_rt (runtime ~allocates:nothing ~level:Pure (CFunc Dunders.undeclined)) TBool loc [ call TBool ]
+    else call (member_ty b m.msig.ret)
 
 (* A call of a method of an object of class [c] (or of a field holding a function) *)
 and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
@@ -9762,7 +9765,10 @@ and check_return fs loc (v : A.expr option) =
          warn_return_any rejects returning it where the result is not Any *)
       if target <> TAny && mypy_reads_as_any v then
         error v.loc "returning getattr()'s result directly: mypy --strict reads it as Any (warn_return_any); assign it to an annotated variable first";
-      Some (expect_ty v.loc ~target x)
+      let x = expect_ty v.loc ~target x in
+      Some (match fctx.meth with
+          | Some { mname = "__eq__" | "__ne__"; _ } when fs.outer = None -> Dunders.answer x
+          | _ -> x)
   in
   one (Return x)
 

@@ -315,14 +315,46 @@ let decline = "snakehead::decline"
 let may_decline_eq (m : meth) =
   (m.mname = "__eq__" || m.mname = "__ne__") && m.mcls.chost = None && not m.mcls.value && declines m
 
+(* `super().__eq__(other)` anywhere but where a __eq__ or a __ne__ returns it: a NotImplemented is False as
+   a value, and its mark is taken away, which the comparison running this would read as its own answer's
+   ([settle], of a method that may decline; [answer], of what such a method returns: as it is) *)
+let undeclined = "snakehead::undeclined"
+let rec settles (m : meth) =
+  may_decline_eq m || match Option.bind m.mcls.base (fun b -> find_method b m.mname) with Some k -> settles k | None -> false
+let rec answer (x : expr) = match x.e with
+  | Call (Builtin { info = { bcall = CFunc f; _ }; _ }, [ y ], _) when f = undeclined -> y
+  | Call ((Builtin { bk = AnyBox; _ } as b), [ y ], order) -> { x with e = Call (b, [ answer y ], order) }
+  | IfExp (c, a, b) -> { x with e = IfExp (c, answer a, answer b) }
+  | And xs -> { x with e = And (last_answer xs) }
+  | Or xs -> { x with e = Or (last_answer xs) }
+  | _ -> x
+and last_answer = function [] -> [] | [ x ] -> [ answer x ] | x :: rest -> x :: last_answer rest
+
+(* Whether a checked __eq__ or __ne__ declines: by its own `return NotImplemented`, or as it returns the
+   answer of one that does (`return super().__eq__(other)`). Read from its body, which a program's HIR
+   read back (--from-hir) has too, and not from its syntax tree. *)
+let body_declines (m : meth) =
+  let rec go seen (m : meth) =
+    (not (List.memq m seen)) && (m.mname = "__eq__" || m.mname = "__ne__") && m.mcls.chost = None && not m.mcls.value
+    && List.exists (exists_stmt (fun (s : stmt) ->
+        let rec given (x : expr) = match[@warning "-4"] x.e with
+          | Call ((Super k | Method k), _, _) -> go (m :: seen) k
+          | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> given y
+          | IfExp (_, a, b) -> given a || given b
+          | And xs | Or xs -> given (List.nth xs (List.length xs - 1))
+          | _ -> false in
+        (match[@warning "-4"] s.s with Return (Some x) -> given x | _ -> false)
+        || List.exists (exists_expr (fun (x : expr) ->
+            match[@warning "-4"] x.e with
+            | Call (Builtin { bk = Dyn "builtin:declined"; _ }, _, _) -> true   (* of dynamic code *)
+            | Call (Builtin { info = { bcall = CFunc f; _ }; _ }, _, _) -> f = decline
+            | _ -> false)) (stmt_exprs s))) m.mbody in
+  go [] m
+
 (* Whether == or != of two objects of class [c] may meet a method that declines: the comparison then reads
-   that mark (snakehead::asked). Read from the checked bodies, which a program read back from JSON
-   has too (it has no syntax tree). *)
+   that mark (snakehead::asked) *)
 let eq_may_decline (c : cls) =
-  let calls (x : expr) = match x.e with Call (Builtin { info = { bcall = CFunc f; _ }; _ }, _, _) -> f = decline | _ -> false in
-  let body (m : meth) = (match plain_method (generic_of m.mcls) m.mname with Some g -> g | None -> m).mbody in
-  c.chost = None && (not c.value)
-  && List.exists (fun (_, m) -> List.exists (exists_expr calls) (block_exprs (body m))) (rop_methods c "__eq__" @ rop_methods c "__ne__")
+  c.chost = None && (not c.value) && List.exists (fun (_, m) -> body_declines m) (rop_methods c "__eq__" @ rop_methods c "__ne__")
 
 (* Whether `a == b` of an [a] and a [b], of types no object has both of, is False as CPython finds it:
    each class's __eq__, its own, inherited or below, answers NotImplemented or False for the other

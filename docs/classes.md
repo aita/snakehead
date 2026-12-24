@@ -267,7 +267,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `object`; `==` only compares the class with itself, so `other` is of the class there,
   `isinstance(other, C)` is true there; an override takes what its base's does, and where it returns
   `NotImplemented` for another of the family the other operand's method is asked, then identity, as in
-  CPython: `Dunders.eq_may_decline`, `snakehead::asked`, `tests/cases/eq_declined.py`) and
+  CPython: `Dunders.eq_may_decline`, `snakehead::asked`, `tests/cases/eq_declined.py`. An override
+  that returns `super().__eq__(other)` returns its `NotImplemented` too; anywhere else that call's
+  answer is a bool, False where CPython has `NotImplemented`, whose truth raises TypeError there:
+  `Dunders.undeclined`, `tests/cases/eq_declined_dropped.py`) and
   `def __hash__(self) -> int`. Without either in a class, its bases and its
   subclasses, its objects are dict keys and set elements by their identity, as in CPython
   (`Types.identity_root`; where only a subclass has one it is an error for now:

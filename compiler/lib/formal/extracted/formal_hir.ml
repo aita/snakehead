@@ -37987,6 +37987,9 @@ let shown x = function
 | TStr -> (FIs (x, VKStr)) :: []
 | TFloat -> (FIs (x, VKFloat)) :: []
 | TClass _ -> (FIsNot (x, VKNone)) :: []
+| TList _ -> (FIs (x, VKRef)) :: []
+| TTuple _ -> (FIs (x, VKTuple)) :: []
+| TDict (_, _) -> (FIs (x, VKRef)) :: []
 | _ -> []
 
 (** val told : int -> ty -> ty -> fact list **)
@@ -40263,6 +40266,9 @@ let rec of_ty = function
 | TOptional c -> POpt c
 | TList a -> PList0 (of_ty a)
 | TTuple ts -> PTuple0 (map of_ty ts)
+| TUnion ts -> (match ts with
+                | [] -> PAny0
+                | _ :: _ -> PFixed (TUnion ts))
 | TDict (a, b) -> PDict0 ((of_ty a), (of_ty b))
 | x -> PFixed x
 
@@ -40313,6 +40319,22 @@ let rec default_ty = function
 | PDict0 (a, b) -> TDict ((default_ty a), (default_ty b))
 | PFixed t0 -> t0
 | _ -> TInt
+
+(** val known_ty : pty -> ty **)
+
+let rec known_ty = function
+| PAny0 -> TUnion []
+| PInt -> TInt
+| PBool -> TBool
+| PNone -> TNone
+| PStr -> TStr
+| PFloat -> TFloat
+| PClass c -> TClass c
+| POpt c -> TOptional c
+| PList0 a -> TList (known_ty a)
+| PTuple0 ps -> TTuple (map known_ty ps)
+| PDict0 (a, b) -> TDict ((known_ty a), (known_ty b))
+| PFixed t0 -> t0
 
 (** val pty_eqb : pty -> pty -> bool **)
 
@@ -41037,6 +41059,9 @@ let passign_narrow g x t0 n0 =
            | PStr -> (FIs (x, VKStr)) :: []
            | PFloat -> (FIs (x, VKFloat)) :: []
            | PClass _ -> (FIsNot (x, VKNone)) :: []
+           | PList0 _ -> (FIs (x, VKRef)) :: []
+           | PTuple0 _ -> (FIs (x, VKTuple)) :: []
+           | PDict0 (_, _) -> (FIs (x, VKRef)) :: []
            | _ -> [])
         | POpt _ ->
           (match t0 with
@@ -41046,6 +41071,9 @@ let passign_narrow g x t0 n0 =
            | PStr -> (FIs (x, VKStr)) :: []
            | PFloat -> (FIs (x, VKFloat)) :: []
            | PClass _ -> (FIsNot (x, VKNone)) :: []
+           | PList0 _ -> (FIs (x, VKRef)) :: []
+           | PTuple0 _ -> (FIs (x, VKTuple)) :: []
+           | PDict0 (_, _) -> (FIs (x, VKRef)) :: []
            | _ -> [])
         | PFixed _ ->
           (match t0 with
@@ -41055,6 +41083,9 @@ let passign_narrow g x t0 n0 =
            | PStr -> (FIs (x, VKStr)) :: []
            | PFloat -> (FIs (x, VKFloat)) :: []
            | PClass _ -> (FIsNot (x, VKNone)) :: []
+           | PList0 _ -> (FIs (x, VKRef)) :: []
+           | PTuple0 _ -> (FIs (x, VKTuple)) :: []
+           | PDict0 (_, _) -> (FIs (x, VKRef)) :: []
            | _ -> [])
         | _ -> [])
      | None ->
@@ -41065,6 +41096,9 @@ let passign_narrow g x t0 n0 =
         | PStr -> (FIs (x, VKStr)) :: []
         | PFloat -> (FIs (x, VKFloat)) :: []
         | PClass _ -> (FIsNot (x, VKNone)) :: []
+        | PList0 _ -> (FIs (x, VKRef)) :: []
+        | PTuple0 _ -> (FIs (x, VKTuple)) :: []
+        | PDict0 (_, _) -> (FIs (x, VKRef)) :: []
         | _ -> []))
     (forget x n0)
 
@@ -41997,13 +42031,27 @@ let cl_of decl pcl fs =
         (seq 0 (length (snd ic)))))
     (index_from 0 pcl)
 
+(** val cl_known :
+    int list list -> ty option list list -> fields_state -> cls list **)
+
+let cl_known decl pcl fs =
+  map (fun ic ->
+    map (fun io ->
+      match snd io with
+      | Some t0 -> t0
+      | None ->
+        known_ty
+          (nth (fst io) (nth (owner decl (fst ic) (fst io)) fs []) PAny0))
+      (index_from 0 (snd ic)))
+    (index_from 0 pcl)
+
 (** val round_cl :
     hierarchy -> int list list -> ty option list list -> event list -> pfunc
     list -> (sig_state * fields_state) -> sig_state * fields_state **)
 
 let round_cl hier decl pcl given pfs = function
 | (st, fs) ->
-  let cl = cl_of decl pcl fs in
+  let cl = cl_known decl pcl fs in
   let evss = map2 (fun pf s -> fn_events hier cl st pf (fst s) (snd s)) pfs st
   in
   let calls = app given (concat (map fst evss)) in

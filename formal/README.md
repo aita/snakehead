@@ -112,8 +112,8 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 703 programs, 11405 functions are typed the same, 5791 of them with something to infer and
-2371 of those with no part typed by the compiler; 107 are not inferred; 171 definitions (331 types) are left to the
+Over 762 programs, 13069 functions are typed the same, 6557 of them with something to infer and
+2562 of those with no part typed by the compiler; 109 are not inferred; 180 definitions (346 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). The
 functions that are typed otherwise are named in the test with why (`NARROWER`, `DISPLAYS`): `typing.cast`, which
@@ -312,8 +312,8 @@ method that names an instance of a larger type (the slice takes every method of 
 called or not, so these would have no end). A union with a parameter in it (`T | None`, a `Callable[[],
 T] | None` field) is a union of an abstract type; where an instance's is another type of the core HIR
 than that one with `T`'s type put in (`T` a class, or a union itself), the function is translated
-once more with the union a parameter of its own, and a member read from it is an opaque part. Of the test programs' 1276 generic functions and methods
-of this kind, 1178 are checked once. (Where the slice leaves out an instance by itself, its signature is
+once more with the union a parameter of its own, and a member read from it is an opaque part. Of the test programs' 1412 generic functions and methods
+of this kind, 1303 are checked once. (Where the slice leaves out an instance by itself, its signature is
 compared with nothing; the report counts those, and names what is beyond the limits of 64 instances and four levels.) The instances' own checks stay: raise sets, frame
 placements and the rest are verified on them.
 
@@ -432,7 +432,7 @@ range: each definition alone, or the counted ones together. Theorem `ranges_soun
 check accepts, no run gives an int local a value outside its range, and each expression has, whenever
 it is computed, a value in its range. Both hold with big integers and without them (`--no-bigint`),
 where an int wraps modulo 2^64 and a result that may leave 64 bits has no range (`op_range_sound`). `compiler/lib/formal/range_bridge.ml` states each function in these terms
-and runs the check: every function of the test programs passes (6455 functions, 61975 expressions; 6416 functions
+and runs the check: every function of the test programs passes (7483 functions, 72533 expressions; 7427 functions
 without big integers, where the literals of one program are errors), and a range narrower by one is refused
 (a control in the tree: one end of one local passes, where the compiler's range is wider than the rules'). The mode was brought to light
 by a review, not by the proof, which first knew ints of any size alone; the check then refused what the compiler said in it. A function with an
@@ -480,10 +480,10 @@ verdict changes, exit 0) and of no effect (the claim is not needed, such as a pa
 
 | the claim made wrong | refused | silent | no effect |
 |---|---|---|---|
-| a class left out of a raise set | 102 | 0 | 9 |
-| another return type | 363 | 0 | 0 |
-| another parameter type | 375 | 0 | 3 |
-| a parameter said to be lent | 174 | 3 | 58 |
+| a class left out of a raise set | 110 | 0 | 9 |
+| another return type | 365 | 0 | 0 |
+| another parameter type | 379 | 0 | 3 |
+| a parameter said to be lent | 174 | 3 | 59 |
 
 On 467 of the 579 programs `tests/cases` had then (a run by hand, cut short by a time limit; not pinned):
 
@@ -571,13 +571,13 @@ reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
-module as plain Python), as `tests/corpus_test.py` does. The corpus (967
-programs) gives: 714 identical to CPython, 31 stopping as their
+module as plain Python), as `tests/corpus_test.py` does. The corpus (1027
+programs) gives: 747 identical to CPython, 31 stopping as their
 `# expect:` line and the compiled program do (some of them replaying a host), 20 rejected by the
-compiler's checker (programs the compiler refuses, exit 1), 22 different, named with why in the test
-(`INTERP_GAPS`: four print a set, which the interpreter keeps in insertion order and the runtime in CPython's
+compiler's checker (programs the compiler refuses, exit 1), 23 different, named with why in the test
+(`INTERP_GAPS`: five print a set, which the interpreter keeps in insertion order and the runtime in CPython's
 table order; the others meet what the runtime has learned since, such as the limit of 4300 digits or an
-`__eq__` that changes the list being searched), 6 that take more than its 60 s, and 174 not run: they
+`__eq__` that changes the list being searched), 6 that take more than its 60 s, and 200 not run: they
 use what the interpreter does not model (dynamic code, type objects as values, reflection of
 properties and containers, a class attribute read through an object, a set or dict of what has the program's
 own `__eq__`, threads, host code beyond the trace), reach a value it cannot use, or are the demos, which are only checked. In a program built with 64-bit ints
@@ -691,12 +691,12 @@ Not modelled: that an int whose range fits a machine word allocates nothing (`Ra
 range, not what the C++ does with it); that a str is an allocation (the check refuses what makes one, no theorem says so); and all that
 comes after the HIR, the C++ and the collector.
 
-How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 686 programs of
-`tests/cases`, 343 have every function in the slice and every raise set and frame placement verified, 326 of
+How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 745 programs of
+`tests/cases`, 370 have every function in the slice and every raise set and frame placement verified, 353 of
 them given the compiler's word for some opaque part and 17 without it. In the
-others the theorems speak of a part of the program, with the rest as opaque parts. Over all 967 test
-programs, 11446 functions are accepted, 6784 of them with opaque parts, and 1109 are outside the slice; 3391
-raise sets are verified and 8055 given the compiler's; 10100 frame placements are verified and 1346 given the
+others the theorems speak of a part of the program, with the rest as opaque parts. Over all 1027 test
+programs, 13249 functions are accepted, 7999 of them with opaque parts, and 1230 are outside the slice; 3763
+raise sets are verified and 9486 given the compiler's; 11638 frame placements are verified and 1611 given the
 compiler's; none of either is not verified. Of the programs about class
 attributes, inherited generic classes and decorators, 502 functions are accepted and 76 left out: mostly a
 decorator's wrapper (27, a closure that captures a function value) and a class whose base is outside the slice.

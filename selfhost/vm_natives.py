@@ -415,6 +415,7 @@ NATIVES_KNOWN = {
     "ue.end": True,
     "ue.reason": True,
     "ue.start": True,
+    "undeclined": True,
     "view.dict": True,
     "view.new": True,
     "vm.collect": True,

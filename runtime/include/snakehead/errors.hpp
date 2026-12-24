@@ -379,6 +379,12 @@ SNAKEHEAD_INLINE bool decline()
     declined = true;
     return false;
 }
+// The answer of such a method where it is not the caller's own: its mark is no longer of use.
+SNAKEHEAD_INLINE bool undeclined(bool answer)
+{
+    declined = false;
+    return answer;
+}
 
 #if defined(SNAKEHEAD_THREADS)
 namespace detail {
