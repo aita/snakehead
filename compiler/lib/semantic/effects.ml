@@ -282,7 +282,7 @@ let runtime_raises (call : bcpp) =
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" -> [ keyboard_interrupt ]
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" -> [ keyboard_interrupt ]
   | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
   | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
   | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
@@ -1054,7 +1054,7 @@ let int_held_or_small bk (c : bcpp) =
     let n = match String.index_opt n '<' with Some i -> String.sub n 0 i | None -> n in
     List.mem n [ "std::get"; "tuple_index"; "free_var"; "overload_member"; "min_of"; "max_of"; "list_min"; "list_max"; "list_min_or"; "list_max_or";
                  "list_min_by"; "list_max_by"; "min_by"; "max_by"; "pop_u64"; "get_u64"; "setdefault_u64";
-                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
+                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "heap::live_bytes"; "heap::used_bytes"; "heap::collections"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
                  "unicode_error_start"; "unicode_error_end"; "traceback_lineno"; "math::frexp_exponent"; "ffi::size_of"; "ffi::size_of_type"; "ffi::offset";
                  "ffi::length"; "ffi::buffer_length"; "ffi::distance";
                  "time::perf_counter_ns"; "time::time_ns" ]
@@ -2046,6 +2046,8 @@ and callee_steps (c : callee) =
   (* these run a key function under a frame of slots, not an unrooted one *)
   | Builtin { info = { bcall = CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by" | "snakehead::min_by" | "snakehead::max_by")
                              | CMethod "sort_by"; _ }; _ } -> true
+  (* the collector's work itself *)
+  | Builtin { info = { bcall = CFunc "snakehead::collect_for"; _ }; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
   let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)
@@ -2256,7 +2258,8 @@ let report (m : module_) =
    and apart from them: a @noalloc function may stop. *)
 (* the runtime's functions that may wait *)
 let waits = function
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::lock_restore" | "snakehead::threading::thread_join" | "snakehead::time::sleep" -> true
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::lock_restore" | "snakehead::threading::thread_join" | "snakehead::time::sleep"
+  | "snakehead::collect_for" -> true
   | _ -> false
 
 let find_stops funcs meths =

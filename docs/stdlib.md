@@ -117,6 +117,16 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   (`src/math.cpp`, `modules.hpp`). The public functions and classes of every standard module
   carry CPython 3.14's docstrings (with a "Snakehead:" line where the module is narrower than
   the text says), so abc, operator, statistics and time carry the notice for those alone.
+- **The collector, for a program that draws frames** (`from snakehead import heap_info, collect_for`; `stdlib/_snakehead_heap.py`,
+  which that import is read as): `collect_for(us)` does nothing under a host that drives the program and returns False,
+  as the host's references are in no root then (the host calls `snakehead_collect_within` between frames). In a
+  stand-alone program it does the collector's work for about `us` microseconds at most, and returns True when no mark or
+  sweep is left under way; so do not loop until it is True in code a host may run. `heap_info()` gives a `HeapInfo`:
+  `live_bytes` (after the last collection), `used_bytes`, `collections`, `last_pause_us`, `longest_pause_us` (since the thread
+  began). A pause is one uninterrupted piece of work, whoever asked for it: a step at a safe point, one the program or
+  the host asked for, a whole collection, or a stop of all threads. Under CPython the byte figures are 0 (it does not
+  say them), the others are its `gc` module's, and `collect_for` returns True. Of a million live objects, 600 frames with
+  50, 200 and 1000 microseconds to give took at most 51, 201 and 1001.
 - **THIRD-PARTY-NOTICES.txt**. A program contains the runtime and the standard modules
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the

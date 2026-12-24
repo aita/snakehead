@@ -562,6 +562,7 @@ void stopping_point(bool rooted) noexcept
         return;
     }
     SNK_TIMED(timed, stopped);
+    const snakehead::detail::PauseTimer pause;
     me->state = State::stopped;
     w.changed.notify_all();
     wait_out(w, hold);

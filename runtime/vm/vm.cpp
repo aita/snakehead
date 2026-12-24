@@ -1986,6 +1986,19 @@ const NativeEntry native_table[] = {
     {"time.perf_counter_ns", NV(x) *r = wI(snakehead::time::perf_counter_ns()); NE},
     {"time.time", NV(x) *r = wf(snakehead::time::time()); NE},
     {"time.time_ns", NV(x) *r = wI(snakehead::time::time_ns()); NE},
+    {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},
+    {"heap.used_bytes", NV(x) *r = wI(snakehead::heap::used_bytes()); NE},
+    {"heap.collections", NV(x) *r = wI(snakehead::heap::collections()); NE},
+    {"heap.last_pause", NV(x) *r = wf(snakehead::heap::last_pause()); NE},
+    {"heap.longest_pause", NV(x) *r = wf(snakehead::heap::longest_pause()); NE},
+    // (what the VM holds is in its registers, which are roots)
+    {"heap.collect_for", NV(x)
+        const Int us = iv(a[0]);
+        if (us > Int(0)) {
+            const snakehead::detail::PauseTimer pause;
+            (void)snakehead::gc::collect_within((us < Int(1000000000) ? us.value() : 1000000000) * 1000);
+        }
+        *r = wi(snakehead::detail::collecting() ? 0 : 1); NE},
     {"time.local_offset", NV(x) *r = wI(snakehead::time::local_offset(iv(a[0]))); NE},
     {"time.local_name", NV(x) *r = of_str(snakehead::time::local_name_of(iv(a[0]))); NE},
     {"time.sleep", NV(x) snakehead::time::sleep_float(a[0].f); *r = wp(nullptr); NE},

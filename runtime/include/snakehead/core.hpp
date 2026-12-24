@@ -1034,6 +1034,28 @@ bool collect_step();
 // is live or was allocated (snakehead::gc::collect_within(): a host that gives too little sees the heap
 // grow); then the closes of the generators it found dropped.
 bool collect_within(std::int64_t ns);
+// The same from the program itself (snakehead.collect_for(us)): true where nothing is left to do.
+// Where a reference may be in no root (under a host's entry, in a method the runtime calls) it does
+// nothing: false.
+SNAKEHEAD_RAISES bool collect_for(Int us);
+namespace detail {
+// Times what the collector does until it ends; one inside another is a part of it. A piece that turns out to
+// have done nothing is dropped.
+class PauseTimer {
+public:
+    PauseTimer() noexcept;
+    SNAKEHEAD_INLINE ~PauseTimer() { end(); }
+    PauseTimer(const PauseTimer&) = delete;
+    PauseTimer& operator=(const PauseTimer&) = delete;
+    void end() noexcept;
+    void drop() noexcept;
+
+private:
+    std::int64_t began_ = -1;   // -1: not timed
+};
+// Whether a mark or a sweep of this thread's heap, or of the shared one, is under way.
+bool collecting() noexcept;
+}  // namespace detail
 
 // A whole collection at once (a mark under way is finished first); false when script code runs.
 // Both close the generators the collector handed over afterwards (close_dropped_generators).
@@ -1478,11 +1500,25 @@ struct MemoryFigures {
     std::uint64_t live_bytes = 0;   // live after the last finished mark
     std::uint64_t in_use = 0;       // live, plus allocated since that mark, plus the spares held
     std::uint64_t limit = 0;        // the host's limit (0: none set)
+    std::uint64_t collections = 0;  // marks finished
+    // One uninterrupted piece of the collector's work on this thread: a step, whoever asked for it (a safe
+    // point of the program, the host), a whole collection where one was asked for, or a stop of all the
+    // threads this one stood in. 0 while there was none.
+    std::int64_t last_pause_ns = 0;
+    std::int64_t longest_pause_ns = 0;   // since the thread began
 };
 using LowMemoryFn = void (*)(const MemoryFigures& figures, void* data);
 
 // The current thread's heap's figures.
 MemoryFigures memory_figures();
+// The same, one by one, as snakehead.heap_info() reads them (stdlib/_snakehead_heap.py); times in microseconds.
+namespace heap {
+Int live_bytes();
+Int used_bytes();
+Int collections();
+double last_pause();
+double longest_pause();
+}  // namespace heap
 // limit 0 or fn null: no warning. fraction is kept in (0, 1]. Set it before script code or jobs
 // run (one setting for the process, not synchronised). The callback runs on the thread that
 // called collect_step(), collect() or check_low_memory(), for that thread's heap; a collection it
