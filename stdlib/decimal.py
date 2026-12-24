@@ -6,9 +6,8 @@ The arithmetic of CPython 3.14's Lib/_pydecimal.py, with the results, flags and 
 CPython's decimal (its C module): the conditions of one operation set their flags together, and the
 first trapped signal in CPython's order is raised, its text naming the trapped conditions.
 
-Snakehead: typed, for typed code. Not there yet: pow() of three arguments (Context.power has it),
-as_tuple, the tuple form of Decimal(), from_float, the logical and next_*
-operations, and most of Context's operation methods. float does not mix into arithmetic (a compile
+Snakehead: typed, for typed code. Not there yet: pow() of three arguments (Context.power has it)
+and Decimal() of a list; from_float() of a subclass gives a Decimal. float does not mix into arithmetic (a compile
 error, as CPython raises TypeError). d == 0 and d == 0.5 are compile errors: a class's == answers
 for its own class only so far (write d == Decimal(0)); in dynamic code d == 0 is False, and a
 context's attributes and signals cannot be set there. An exception class has one base:
@@ -28,12 +27,12 @@ when the operation is done, as libmpdec does.
 
 import math
 from collections.abc import Iterator
-from typing import overload
+from typing import NamedTuple, overload
 
 from snakehead import cpp
 
 __all__ = ["BasicContext", "Clamped", "Context", "Decimal", "DecimalException", "DefaultContext",
-           "DivisionByZero", "ExtendedContext", "FloatOperation", "Inexact", "InvalidOperation",
+           "DecimalTuple", "DivisionByZero", "ExtendedContext", "FloatOperation", "Inexact", "InvalidOperation",
            "MAX_EMAX", "MAX_PREC", "MIN_EMIN", "MIN_ETINY", "Overflow", "ROUND_05UP", "ROUND_CEILING",
            "ROUND_DOWN", "ROUND_FLOOR", "ROUND_HALF_DOWN", "ROUND_HALF_EVEN", "ROUND_HALF_UP",
            "ROUND_UP", "Rounded", "Subnormal", "Underflow", "getcontext", "localcontext", "setcontext",
@@ -59,6 +58,15 @@ _NEEDS_ANY_SIZE = 100000000000000000000
 
 _PyHASH_MODULUS = 2305843009213693951
 _PyHASH_INF = 314159
+
+
+class DecimalTuple(NamedTuple):
+    """What as_tuple() gives: the sign, the coefficient's digits and the exponent ('F', 'n' or 'N'
+    for an infinity, a NaN and a signaling NaN)."""
+
+    sign: int
+    digits: tuple[int, ...]
+    exponent: int | str
 
 
 # -- the signals --------------------------------------------------------------------------------
@@ -391,6 +399,23 @@ def _five(n: int) -> int:
     return result
 
 
+def _from_parts(sign: int, digits: tuple[int, ...], exponent: int | str) -> "Decimal":
+    """Decimal((sign, digits, exponent))"""
+    if sign != 0 and sign != 1:
+        raise ValueError("sign must be an integer with the value 0 or 1")
+    for digit in digits:
+        if not 0 <= digit <= 9:
+            raise ValueError("coefficient must be a tuple of digits")
+    text = "".join([str(digit) for digit in digits]).lstrip("0")
+    if isinstance(exponent, str):
+        if exponent == "F":
+            return _infinity(sign)
+        if exponent != "n" and exponent != "N":
+            raise ValueError("string argument in the third position must be 'F', 'n' or 'N'")
+        return _make(sign, text, 0, exponent)
+    return _make(sign, text or "0", exponent, "")
+
+
 def _operand(other: "Decimal | int") -> "Decimal":
     if isinstance(other, int):
         return _from_int(other)
@@ -661,7 +686,8 @@ class _Spec:
 class Decimal:
     """Floating point class for decimal arithmetic."""
 
-    def __init__(self, value: "str | int | float | Decimal" = "0", context: "Context | None" = None) -> None:
+    def __init__(self, value: "str | int | float | Decimal | DecimalTuple | tuple[int, tuple[int, ...], int | str]" = "0",
+                 context: "Context | None" = None) -> None:
         """Create a decimal point instance.
 
         >>> Decimal('3.14')              # string input
@@ -697,11 +723,39 @@ class Decimal:
             self._int = exact._int
             self._exp = exact._exp
             self._special = exact._special
-        else:
+        elif isinstance(value, Decimal):
             self._sign = value._sign
             self._int = value._int
             self._exp = value._exp
             self._special = value._special
+        else:
+            if isinstance(value, DecimalTuple):
+                parts = _from_parts(value.sign, value.digits, value.exponent)
+            else:
+                parts = _from_parts(value[0], value[1], value[2])
+            self._sign = parts._sign
+            self._int = parts._int
+            self._exp = parts._exp
+            self._special = parts._special
+
+    @classmethod
+    def from_float(cls, f: "int | float") -> "Decimal":
+        """The Decimal of exactly the value of a float or an int."""
+        if isinstance(f, int):
+            return _from_int(f)
+        return _exact_float(f)
+
+    @classmethod
+    def from_number(cls, number: "int | float | Decimal") -> "Decimal":
+        """Decimal(number)"""
+        return Decimal(number)
+
+    def as_tuple(self) -> DecimalTuple:
+        """The sign, the digits and the exponent."""
+        digits = tuple([int(c) for c in self._int])
+        if self._special:
+            return DecimalTuple(self._sign, digits, self._special)
+        return DecimalTuple(self._sign, digits, self._exp)
 
     # -- what a value is -----------------------------------------------------------------------
 
@@ -1080,6 +1134,360 @@ class Decimal:
             answer = self._fix(context) if (c >= 0) == (which > 0) else other._fix(context)
         context._check()
         return answer
+
+    def compare_signal(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+        """compare(), where a NaN of either kind is an invalid operation"""
+        right = _operand(other)
+        if context is None:
+            context = getcontext()
+        nan = self._nans(right, context)
+        if nan is not None:
+            context._signal(_INVALID, "InvalidOperation")
+            context._check()
+            return nan
+        return _from_int(self._cmp(right))
+
+    def compare_total_mag(self, other: "Decimal | int") -> "Decimal":
+        """compare_total() of the two without their signs"""
+        return _from_int(self.copy_abs()._total(_operand(other).copy_abs()))
+
+    def max_mag(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+        return self._extreme_mag(_operand(other), 1, context)
+
+    def min_mag(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+        return self._extreme_mag(_operand(other), -1, context)
+
+    def _extreme_mag(self, other: "Decimal", which: int, context: "Context | None") -> "Decimal":
+        if context is None:
+            context = getcontext()
+        mine = self._isnan()
+        theirs = other._isnan()
+        if mine or theirs:
+            answer = self
+            if theirs == 1 and not mine:
+                answer = self._fix(context)
+            elif mine == 1 and not theirs:
+                answer = other._fix(context)
+            else:
+                nan = self._nans(other, context)
+                answer = nan if nan is not None else self._copy()
+        else:
+            c = self.copy_abs()._cmp(other.copy_abs())
+            if c == 0:
+                c = self._total(other)
+            answer = self._fix(context) if (c >= 0) == (which > 0) else other._fix(context)
+        context._check()
+        return answer
+
+    def fma(self, other: "Decimal | int", third: "Decimal | int",
+            context: "Context | None" = None) -> "Decimal":
+        """self * other + third, the product not rounded"""
+        right = _operand(other)
+        last = _operand(third)
+        if context is None:
+            context = getcontext()
+        # where the product is an invalid operation, the third is not looked at
+        invalid = (self.is_snan() or right.is_snan()
+                   or (self.is_infinite() and right.is_zero()) or (right.is_infinite() and self.is_zero()))
+        ans = self._exact_product(right, context)
+        if not invalid:
+            ans = ans._add(last, context)
+        context._check()
+        return ans
+
+    def _exact_product(self, other: "Decimal", context: "Context") -> "Decimal":
+        sign = self._sign ^ other._sign
+        if self._special or other._special:
+            nan = self._nans(other, context)
+            if nan is not None:
+                return nan
+            if (self._isinfinity() and not other) or (other._isinfinity() and not self):
+                context._signal(_INVALID, "InvalidOperation")
+                return _nan()
+            return _infinity(sign)
+        return _make(sign, _to_str(_to_int(self._int) * _to_int(other._int)), self._exp + other._exp, "")
+
+    # -- the neighbours, classes and logical operations --------------------------------------------
+
+    def is_normal(self, context: "Context | None" = None) -> bool:
+        if self._special or self.is_zero():
+            return False
+        if context is None:
+            context = getcontext()
+        return context.Emin <= self.adjusted()
+
+    def is_subnormal(self, context: "Context | None" = None) -> bool:
+        if self._special or self.is_zero():
+            return False
+        if context is None:
+            context = getcontext()
+        return self.adjusted() < context.Emin
+
+    def number_class(self, context: "Context | None" = None) -> str:
+        if self.is_snan():
+            return "sNaN"
+        if self.is_qnan():
+            return "NaN"
+        sign = "-" if self._sign else "+"
+        if self.is_infinite():
+            return sign + "Infinity"
+        if self.is_zero():
+            return sign + "Zero"
+        if self.is_subnormal(context):
+            return sign + "Subnormal"
+        return sign + "Normal"
+
+    def radix(self) -> "Decimal":
+        return Decimal(10)
+
+    def logb(self, context: "Context | None" = None) -> "Decimal":
+        """the adjusted exponent, as a Decimal"""
+        if context is None:
+            context = getcontext()
+        nan = self._nans(None, context)
+        if nan is not None:
+            ans = nan
+        elif self.is_infinite():
+            ans = _infinity(0)
+        elif self.is_zero():
+            context._signal(_BY_ZERO, "DivisionByZero")
+            ans = _infinity(1)
+        else:
+            ans = _from_int(self.adjusted())._fix(context)
+        context._check()
+        return ans
+
+    def _islogical(self) -> bool:
+        if self._special or self._sign or self._exp:
+            return False
+        for c in self._int:
+            if c != "0" and c != "1":
+                return False
+        return True
+
+    def _logical(self, other: "Decimal", op: str, context: "Context") -> "Decimal":
+        if not self._islogical() or not other._islogical():
+            context._signal(_INVALID, "InvalidOperation")
+            context._check()
+            return _nan()
+        a = self._int[-context.prec:]
+        b = other._int[-context.prec:]
+        width = max(len(a), len(b))
+        a = "0" * (width - len(a)) + a
+        b = "0" * (width - len(b)) + b
+        out: list[str] = []
+        for i in range(width):
+            x = a[i] == "1"
+            y = b[i] == "1"
+            bit = x and y if op == "&" else x or y if op == "|" else x != y
+            out.append("1" if bit else "0")
+        return _make(0, "".join(out).lstrip("0") or "0", 0, "")
+
+    def logical_and(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+        if context is None:
+            context = getcontext()
+        return self._logical(_operand(other), "&", context)
+
+    def logical_or(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+        if context is None:
+            context = getcontext()
+        return self._logical(_operand(other), "|", context)
+
+    def logical_xor(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+        if context is None:
+            context = getcontext()
+        return self._logical(_operand(other), "^", context)
+
+    def logical_invert(self, context: "Context | None" = None) -> "Decimal":
+        if context is None:
+            context = getcontext()
+        return self._logical(_make(0, "1" * context.prec, 0, ""), "^", context)
+
+    def _next(self, rounding: str, context: "Context") -> "Decimal":
+        """next_plus (ROUND_CEILING) or next_minus (ROUND_FLOOR) of a number"""
+        away = 1 if rounding == ROUND_FLOOR else 0  # the sign of the direction
+        if self.is_infinite():
+            if self._sign == away:
+                return self._copy()
+            return _make(self._sign, "9" * context.prec, context.Etop(), "")
+        work = context.copy()
+        work._rounding = rounding
+        work.clear_traps()
+        fixed = self._fix(work)
+        if fixed._cmp(self) != 0:
+            return fixed
+        return self._add(_make(away, "1", work.Etiny() - 1, ""), work)
+
+    def next_plus(self, context: "Context | None" = None) -> "Decimal":
+        """the smallest number of the context above self"""
+        if context is None:
+            context = getcontext()
+        nan = self._nans(None, context)
+        if nan is not None:
+            context._check()
+            return nan
+        return self._next(ROUND_CEILING, context)
+
+    def next_minus(self, context: "Context | None" = None) -> "Decimal":
+        """the largest number of the context below self"""
+        if context is None:
+            context = getcontext()
+        nan = self._nans(None, context)
+        if nan is not None:
+            context._check()
+            return nan
+        return self._next(ROUND_FLOOR, context)
+
+    def next_toward(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+        """the number next to self in the direction of other"""
+        right = _operand(other)
+        if context is None:
+            context = getcontext()
+        nan = self._nans(right, context)
+        if nan is not None:
+            context._check()
+            return nan
+        comparison = self._cmp(right)
+        if comparison == 0:
+            return self.copy_sign(right)
+        ans = self._next(ROUND_CEILING if comparison < 0 else ROUND_FLOOR, context)
+        if ans.is_infinite():
+            context._signal(_OVERFLOW, "Overflow")
+            context._signal(_INEXACT, "Inexact")
+            context._signal(_ROUNDED, "Rounded")
+        elif ans.adjusted() < context.Emin:
+            context._signal(_UNDERFLOW, "Underflow")
+            context._signal(_SUBNORMAL, "Subnormal")
+            context._signal(_INEXACT, "Inexact")
+            context._signal(_ROUNDED, "Rounded")
+            if ans.is_zero():
+                context._signal(_CLAMPED, "Clamped")
+        context._check()
+        return ans
+
+    def remainder_near(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+        """self - other * n, n the integer nearest to self / other"""
+        right = _operand(other)
+        if context is None:
+            context = getcontext()
+        ans = self._remainder_near(right, context)
+        context._check()
+        return ans
+
+    def _remainder_near(self, other: "Decimal", context: "Context") -> "Decimal":
+        nan = self._nans(other, context)
+        if nan is not None:
+            return nan
+        if self.is_infinite():
+            context._signal(_INVALID, "InvalidOperation")
+            return _nan()
+        if other.is_zero():
+            context._signal(_INVALID, "DivisionUndefined" if self.is_zero() else "InvalidOperation")
+            return _nan()
+        if other.is_infinite():
+            return self._fix(context)
+        ideal = min(self._exp, other._exp)
+        if self.is_zero():
+            return _make(self._sign, "0", ideal, "")._fix(context)
+        expdiff = self.adjusted() - other.adjusted()
+        if expdiff >= context.prec + 1:
+            context._signal(_INVALID, "DivisionImpossible")
+            return _nan()
+        if expdiff <= -2:
+            return self._rescale(ideal, context.rounding)._fix(context)
+        a = _to_int(self._int)
+        b = _to_int(other._int)
+        if self._exp >= other._exp:
+            a *= _pow10(self._exp - other._exp)
+        else:
+            b *= _pow10(other._exp - self._exp)
+        q, r = divmod(a, b)
+        if 2 * r + (q & 1) > b:
+            r -= b
+            q += 1
+        if len(_to_str(q)) > context.prec:
+            context._signal(_INVALID, "DivisionImpossible")
+            return _nan()
+        sign = self._sign
+        if r < 0:
+            sign = 1 - sign
+            r = -r
+        return _make(sign, _to_str(r), ideal, "")._fix(context)
+
+    def _shift_count(self, other: "Decimal", context: "Context") -> "int | None":
+        """the places of rotate() and shift(): an integer of at most the precision, None where it is not"""
+        if other._special or other._exp != 0 or other.adjusted() > 18:
+            return None
+        n = int(other)
+        if not -context.prec <= n <= context.prec:
+            return None
+        return n
+
+    def rotate(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+        """the digits of the coefficient, as wide as the precision, rotated (to the left if positive)"""
+        right = _operand(other)
+        if context is None:
+            context = getcontext()
+        nan = self._nans(right, context)
+        if nan is not None:
+            context._check()
+            return nan
+        n = self._shift_count(right, context)
+        if n is None:
+            context._signal(_INVALID, "InvalidOperation")
+            context._check()
+            return _nan()
+        if self.is_infinite():
+            return self._copy()
+        digits = self._int[-context.prec:]
+        if n:
+            digits = "0" * (context.prec - len(digits)) + digits
+            digits = (digits[n:] + digits[:n]).lstrip("0") or "0"
+        else:
+            digits = digits.lstrip("0") or "0"
+        return _make(self._sign, digits, self._exp, "")
+
+    def shift(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+        """the digits of the coefficient shifted (to the left if positive), within the precision"""
+        right = _operand(other)
+        if context is None:
+            context = getcontext()
+        nan = self._nans(right, context)
+        if nan is not None:
+            context._check()
+            return nan
+        n = self._shift_count(right, context)
+        if n is None:
+            context._signal(_INVALID, "InvalidOperation")
+            context._check()
+            return _nan()
+        if self.is_infinite():
+            return self._copy()
+        digits = self._int[-context.prec:]
+        if n < 0:
+            digits = digits[:len(digits) + n] if -n < len(digits) else ""
+        elif digits.lstrip("0"):
+            digits = (digits + "0" * n)[-context.prec:]
+        return _make(self._sign, digits.lstrip("0") or "0", self._exp, "")
+
+    def scaleb(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+        """self * 10**other"""
+        right = _operand(other)
+        if context is None:
+            context = getcontext()
+        nan = self._nans(right, context)
+        if nan is not None:
+            context._check()
+            return nan
+        ans = self._copy()
+        limit = 2 * (context.Emax + context.prec)
+        if right._special or right._exp != 0 or right.adjusted() > 20 or not -limit <= int(right) <= limit:
+            context._signal(_INVALID, "InvalidOperation")
+            ans = _nan()
+        elif not self.is_infinite():
+            ans = _make(self._sign, self._int, self._exp + int(right), "")._fix(context)
+        context._check()
+        return ans
 
     # -- text -------------------------------------------------------------------------------------
 
@@ -2257,7 +2665,7 @@ class Context:
                 f"capitals={self._capitals}, clamp={self._clamp}, flags={_listed(self.flags)}, "
                 f"traps={_listed(self.traps)})")
 
-    def create_decimal(self, num: "str | int | float | Decimal" = "0") -> "Decimal":
+    def create_decimal(self, num: "str | int | float | Decimal | DecimalTuple | tuple[int, tuple[int, ...], int | str]" = "0") -> "Decimal":
         """Creates a new Decimal instance but using self as context."""
         if isinstance(num, str) and (num != num.strip() or "_" in num):
             self._signal(_INVALID, "ConversionSyntax")
@@ -2362,6 +2770,122 @@ class Context:
 
     def to_integral_exact(self, a: "Decimal | int") -> "Decimal":
         return _operand(a).to_integral_exact(context=self)
+
+    def create_decimal_from_float(self, f: "int | float") -> "Decimal":
+        ans = Decimal.from_float(f)._fix(self)
+        self._check()
+        return ans
+
+    def canonical(self, a: "Decimal") -> "Decimal":
+        return a
+
+    def copy_abs(self, a: "Decimal | int") -> "Decimal":
+        return _operand(a).copy_abs()
+
+    def copy_decimal(self, a: "Decimal | int") -> "Decimal":
+        return _operand(a)._copy()
+
+    def copy_negate(self, a: "Decimal | int") -> "Decimal":
+        return _operand(a).copy_negate()
+
+    def copy_sign(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).copy_sign(b)
+
+    def is_canonical(self, a: "Decimal") -> bool:
+        return True
+
+    def is_finite(self, a: "Decimal | int") -> bool:
+        return _operand(a).is_finite()
+
+    def is_infinite(self, a: "Decimal | int") -> bool:
+        return _operand(a).is_infinite()
+
+    def is_nan(self, a: "Decimal | int") -> bool:
+        return _operand(a).is_nan()
+
+    def is_qnan(self, a: "Decimal | int") -> bool:
+        return _operand(a).is_qnan()
+
+    def is_snan(self, a: "Decimal | int") -> bool:
+        return _operand(a).is_snan()
+
+    def is_signed(self, a: "Decimal | int") -> bool:
+        return _operand(a).is_signed()
+
+    def is_zero(self, a: "Decimal | int") -> bool:
+        return _operand(a).is_zero()
+
+    def is_normal(self, a: "Decimal | int") -> bool:
+        return _operand(a).is_normal(self)
+
+    def is_subnormal(self, a: "Decimal | int") -> bool:
+        return _operand(a).is_subnormal(self)
+
+    def number_class(self, a: "Decimal | int") -> str:
+        return _operand(a).number_class(self)
+
+    def radix(self) -> "Decimal":
+        return Decimal(10)
+
+    def same_quantum(self, a: "Decimal | int", b: "Decimal | int") -> bool:
+        return _operand(a).same_quantum(b)
+
+    def compare_signal(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).compare_signal(b, self)
+
+    def compare_total(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).compare_total(b)
+
+    def compare_total_mag(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).compare_total_mag(b)
+
+    def max_mag(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).max_mag(b, self)
+
+    def min_mag(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).min_mag(b, self)
+
+    def fma(self, a: "Decimal | int", b: "Decimal | int", c: "Decimal | int") -> "Decimal":
+        return _operand(a).fma(b, c, self)
+
+    def logb(self, a: "Decimal | int") -> "Decimal":
+        return _operand(a).logb(self)
+
+    def logical_and(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).logical_and(b, self)
+
+    def logical_or(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).logical_or(b, self)
+
+    def logical_xor(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).logical_xor(b, self)
+
+    def logical_invert(self, a: "Decimal | int") -> "Decimal":
+        return _operand(a).logical_invert(self)
+
+    def next_minus(self, a: "Decimal | int") -> "Decimal":
+        return _operand(a).next_minus(self)
+
+    def next_plus(self, a: "Decimal | int") -> "Decimal":
+        return _operand(a).next_plus(self)
+
+    def next_toward(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).next_toward(b, self)
+
+    def remainder_near(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).remainder_near(b, self)
+
+    def rotate(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).rotate(b, self)
+
+    def scaleb(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).scaleb(b, self)
+
+    def shift(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+        return _operand(a).shift(b, self)
+
+    def to_integral(self, a: "Decimal | int") -> "Decimal":
+        return _operand(a).to_integral_value(context=self)
 
     def to_sci_string(self, a: "Decimal | int") -> str:
         return _operand(a)._text(False, self._capitals)

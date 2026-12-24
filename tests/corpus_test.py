@@ -258,6 +258,8 @@ PROGRAMS += [
      "tests/modules/std_decimal_random/std_decimal_random.py", []),
     ("std_decimal_math", "tests/modules/std_decimal_math/std_decimal_math.py",
      "tests/modules/std_decimal_math/std_decimal_math.py", []),
+    ("std_decimal_ops", "tests/modules/std_decimal_ops/std_decimal_ops.py",
+     "tests/modules/std_decimal_ops/std_decimal_ops.py", []),
     ("std_decimal_threads", "tests/modules/std_decimal_threads/std_decimal_threads.py",
      "tests/modules/std_decimal_threads/std_decimal_threads.py", []),
     ("std_statistics_normal", "tests/modules/std_statistics_normal/std_statistics_normal.py",
