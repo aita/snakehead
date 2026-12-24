@@ -1,8 +1,9 @@
-# The kinds of build: native, bytecode, bundle, wasm
+# The kinds of build and their packing
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Proposed**; nothing of it is built.
+A design note for Snakehead 0.3. **Proposed**; nothing of it is built. Two choices, one beside the other:
+**what is inside** (`--kind`, sections 1 to 6) and **how it is packed** (`--pack`: a plain file, `.AppImage`, `.app`; section 7).
 
 ## 1. The option
 
@@ -76,8 +77,76 @@ it. Not planned.
 Every kind has `THIRD-PARTY-NOTICES.txt` beside it: an image holds standard modules' code, the others the runtime too.
 A C library linked in adds its licence. Whoever ships the "one file" ships the text, or shows `third_party_notices()`.
 
-## 7. To decide
+## 7. Packing
 
-- **D1.** The word `kind`, with lists; the slot instead of a trailer. *Recommended: yes.*
+`--pack=file|appimage|app`, `build(pack=...)`, `file` the default, lists as with `--kind`. Only `native` and `bundle` are packed, and
+only for the system their executable is for (read from its header); anything else is an error. `build/pack/` has the results.
+
+**The project file** says once what every packing needs:
+
+```python
+application(name="Star Chart", identifier="org.example.starchart", version="1.2.0",
+            icon="icon.png", terminal=False, data=["images", "levels/first.txt"])
+```
+
+Name, version and identifier are asked for by `app`, the name alone by `appimage`. The icon is one PNG of 512 or 1024 pixels, which an
+`.icns` file and an AppDir take as it is.
+
+**Data files.** Today nothing: Snakehead has neither `__file__` nor `importlib.resources`, and the build copies only ffi's
+libraries, beside the executable. Proposed: `data` is copied with its paths from the project's directory, and `__file__` is
+where the module's source would be beside it, so `Path(__file__).parent / "images"` means the same under CPython and in every form:
+
+| | the data's directory |
+|---|---|
+| file (`native`, `bundle`), `bytecode` | beside the executable, or the `.shbc` |
+| appimage, app | `usr/share/NAME/`; `Contents/Resources/` |
+| wasm | Emscripten's file system (`--preload-file`) |
+
+The program finds it from its own file's place, not from the current directory, which is `/` for an `.app`.
+`importlib.resources.files()` can follow over the same directory. `__file__` needs claude/03-files-os (`pathlib`, `os.path`).
+
+### .AppImage
+
+A file of a small runtime and, behind it, a squashfs of the AppDir: `AppRun` (a link to `usr/bin/app`), `NAME.desktop`
+(`Terminal=` from `terminal`), the icon, the data, and ffi's libraries in `usr/bin`, where the program looks for them. An ffi library's own
+dependencies are not found there today (no `$ORIGIN`, [hosts.md](../hosts.md)); this needs it.
+
+- **The runtime** is AppImage's type2-runtime, 0.9 MB, static. Its release 20251108 is pinned with a SHA-256 for each processor and fetched once,
+  as the C libraries' sources would be (proposed in native-libs.md). It is MIT, but has
+  musl, squashfuse, zstd, zlib and **libfuse (LGPL 2.1)** linked in: an AppImage adds these notices, with the address of the
+  sources. The program is a separate one behind it, not linked with it.
+- **The squashfs**: `mksquashfs`, an error that names the package `squashfs-tools` where it is missing. Not appimagetool, which is one more download
+  for little; a writer of our own could come later, to pack on Windows and macOS.
+- **Without FUSE** (containers): `app.AppImage --appimage-extract-and-run`, or `APPIMAGE_EXTRACT_AND_RUN=1`. The runtime takes
+  `--appimage-...` arguments for itself. (Tried by hand with the pinned runtime and a small program that opens its own file as a bundle does.)
+- **glibc**: a program demands the build machine's, and an AppImage does not change that: the shvm built on Ubuntu 24.04 needs glibc 2.38.
+  `--static-cxx` helps with libstdc++ alone. So the driver prints the version that the executable demands, and the document says to build on
+  the oldest system to be served, in a container. A `bundle` has the better answer: one shvm built once on an old system.
+
+### .app
+
+`Contents/Info.plist` (name, identifier, version, icon, `NSHighResolutionCapable`), `Contents/MacOS/app`, `Contents/Resources`, and
+shared libraries in `Contents/Frameworks` with `@rpath` install names (`install_name_tool`) and the executable's
+`@executable_path/../Frameworks`.
+
+- **A terminal program** has no terminal when Finder starts an `.app`: `terminal=True` with `--pack=app` is an error that says to ship the file.
+- **Signing**: the driver signs ad hoc (`codesign -s -`), libraries first, then the bundle. Another Mac still warns about it. The Developer
+  ID signature and the notarisation are the user's, as commands in usage.md (`codesign --options runtime --timestamp`, `notarytool submit`,
+  `stapler staple`). The compiler never asks for or holds a certificate or a password.
+- **On Linux** the directory can be written, for a `bundle` with a macOS shvm, but there is no `codesign`: it is left unsigned, with the command
+  to run on a Mac. `rcodesign` signs ad hoc on Linux by its documents; not tried, and not proposed as a dependency.
+- **Not tested**: there is no Mac here or in the CI. Tests check the structure and the plist only, and the documents say so.
+
+**Windows' resources** (icon, version) could come from the same data: a `.res` file that the linker takes, for `native`; a bundle needs an
+editor of the executable's resource section. Proposed for later, not built.
+
+## 8. Order, and what to decide
+
+The order: the kinds, then `.AppImage`, which runs here, then `.app`.
+
+- **D1.** The words `kind` and `pack`, with lists; the slot instead of a trailer. *Recommended: yes.*
 - **D2.** The port to Windows (clang first) opens step 3; macOS is written, not tested. *Recommended: yes*, or bundles are Linux's.
 - **D3.** Bundles with a host: each needs a shvm compiled with it. *Recommended: an error first.*
+- **D4.** Data files by `__file__`, `importlib.resources` later. *Recommended: yes.*
+- **D5.** `mksquashfs` as a tool to install, rather than a writer of our own. *Recommended: yes.*
+- **D6.** A terminal program as `.app`: an error, rather than a script that opens Terminal. *Recommended: the error.*
