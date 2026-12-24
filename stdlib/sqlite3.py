@@ -4,14 +4,22 @@
 """DB-API 2.0 interface for SQLite databases.
 
 Snakehead: the C library SQLite itself, which snakehead build links into a program that imports this
-module (docs/design/native-libs.md; runtime/native/sqlite3.cpp calls it). A row is a tuple. Parameters
+module (docs/design/native-libs.md; runtime/native/sqlite3.cpp calls it). Parameters
 are a tuple, a list or a dict of ints, floats, strs, bytes, bytearrays, bools and None. The database is a
-str. Not there: row_factory, text_factory, detect_types, autocommit=, factory= and uri paths of other
+str. Not there: text_factory, detect_types, autocommit=, factory= and uri paths of other
 types; what has SQLite call Python (create_function(), collations, hooks); adapters and converters;
 backup(), blobs, iterdump() and serialize().
 
+A row is an Any, as typeshed has it, so that typed code says first what the row is, then what each column is:
+
+    for row in con.execute("select name, age from people"):
+        if isinstance(row, tuple):   # (with con.row_factory = sqlite3.Row: isinstance(row, sqlite3.Row))
+            name, age = row[0], row[1]
+            if isinstance(name, str) and isinstance(age, int):
+                print(name, age + 1)
+
 The logic, the errors and the docstrings are those of CPython 3.14's Modules/_sqlite (module.c,
-connection.c, cursor.c, statement.c, util.c).
+connection.c, cursor.c, row.c, statement.c, util.c).
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: in
 Python, over functions of the runtime's that make one SQLite call each; the statement cache a dict.
@@ -24,7 +32,7 @@ from snakehead import cpp
 
 __all__ = ["Connection", "Cursor", "DataError", "DatabaseError", "Error", "IntegrityError", "InterfaceError",
            "InternalError", "LEGACY_TRANSACTION_CONTROL", "NotSupportedError", "OperationalError",
-           "ProgrammingError", "SQLITE_ABORT", "SQLITE_ABORT_ROLLBACK", "SQLITE_AUTH",
+           "ProgrammingError", "Row", "SQLITE_ABORT", "SQLITE_ABORT_ROLLBACK", "SQLITE_AUTH",
            "SQLITE_AUTH_USER", "SQLITE_BUSY", "SQLITE_BUSY_RECOVERY", "SQLITE_BUSY_SNAPSHOT",
            "SQLITE_BUSY_TIMEOUT", "SQLITE_CANTOPEN", "SQLITE_CANTOPEN_CONVPATH",
            "SQLITE_CANTOPEN_DIRTYWAL", "SQLITE_CANTOPEN_FULLPATH", "SQLITE_CANTOPEN_ISDIR",
@@ -418,6 +426,46 @@ class _Statement:
         self.readonly: bool = flags & 2 != 0
 
 
+class Row:
+    def __init__(self, cursor: Cursor, data: tuple[Any, ...], /) -> None:
+        self._data: Any = data
+        described: tuple[Any, ...] | None = cursor.description
+        self._names: list[str] = [] if described is None else [str(d[0]) for d in described]
+
+    def keys(self) -> list[str]:
+        """Returns the keys of the row."""
+        return list(self._names)
+
+    def __len__(self) -> int:
+        return len(self._data)
+
+    def __iter__(self) -> Iterator[Any]:
+        for value in self._data:
+            yield value
+
+    def __getitem__(self, key: Any, /) -> Any:
+        if isinstance(key, int):
+            if key >= len(self._data) or key < -len(self._data):
+                raise IndexError("tuple index out of range")
+            return self._data[key]
+        if isinstance(key, str):
+            i = 0
+            for name in self._names:
+                if name == key or (name.isascii() and key.isascii() and name.lower() == key.lower()):
+                    return self._data[i]
+                i += 1
+            raise IndexError("No item with that key" if self._names else f"No item with key {key!r}")
+        raise IndexError("Index must be int or string")
+
+    def __eq__(self, other: object, /) -> bool:
+        if not isinstance(other, Row):
+            return NotImplemented
+        return self._names == other._names and self._data == other._data
+
+    def __hash__(self) -> int:
+        return hash(tuple(self._names)) ^ hash(self._data)
+
+
 class Cursor:
     """SQLite database cursor class."""
 
@@ -428,6 +476,7 @@ class Cursor:
         self.rowcount: int = -1
         self.lastrowid: int | None = None
         self.description: tuple[Any, ...] | None = None
+        self.row_factory: Any = connection.row_factory
         self._statement: _Statement | None = None
         self._closed: bool = False
 
@@ -553,7 +602,7 @@ class Cursor:
         _check(_script(connection._handle, sql_script))
         return self
 
-    def fetchone(self) -> tuple[Any, ...] | None:
+    def fetchone(self) -> Any:
         """Fetches one row from the resultset."""
         self._check()
         statement = self._statement
@@ -572,9 +621,12 @@ class Cursor:
             if statement.is_dml:
                 self.rowcount = _figure(self.connection._handle, _CHANGES)
             self._drop()
-        return row
+        factory = self.row_factory
+        if factory is None:
+            return row
+        return factory(self, row)
 
-    def fetchmany(self, size: int | None = None) -> list[tuple[Any, ...]]:
+    def fetchmany(self, size: int | None = None) -> list[Any]:
         """Fetches several rows from the resultset.
 
           size
@@ -585,33 +637,33 @@ class Cursor:
             raise ValueError("Cannot convert negative int")
         if left > 0xFFFFFFFF:
             raise OverflowError("Python int too large for C uint32_t")
-        rows: list[tuple[Any, ...]] = []
+        rows: list[Any] = []
         while left > 0:
-            row: tuple[Any, ...] | None = self.fetchone()
+            row: Any = self.fetchone()
             if row is None:
                 break
             rows.append(row)
             left -= 1
         return rows
 
-    def fetchall(self) -> list[tuple[Any, ...]]:
+    def fetchall(self) -> list[Any]:
         """Fetches all rows from the resultset."""
-        rows: list[tuple[Any, ...]] = []
+        rows: list[Any] = []
         while True:
-            row: tuple[Any, ...] | None = self.fetchone()
+            row: Any = self.fetchone()
             if row is None:
                 return rows
             rows.append(row)
 
-    def __iter__(self) -> Iterator[tuple[Any, ...]]:
+    def __iter__(self) -> Iterator[Any]:
         while True:
-            row: tuple[Any, ...] | None = self.fetchone()
+            row: Any = self.fetchone()
             if row is None:
                 return
             yield row
 
-    def __next__(self) -> tuple[Any, ...]:
-        row: tuple[Any, ...] | None = self.fetchone()
+    def __next__(self) -> Any:
+        row: Any = self.fetchone()
         if row is None:
             raise StopIteration
         return row
@@ -650,6 +702,7 @@ class Connection:
         self._thread: int = _get_ident()
         self._cache: dict[str, Any] = {}
         self._cache_size: int = cached_statements
+        self.row_factory: Any = None
         if "\0" in database:
             raise ValueError("embedded null byte")
         reply = _open(database, timeout, uri)
