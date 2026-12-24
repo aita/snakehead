@@ -1513,6 +1513,12 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
         return;
     switch (d.tag) {
     case T_OPT: return lend_word(w, im, d.a, out, how);
+    case T_UNION:   // the member it was converted to (union_takes: the first)
+        for (const std::uint32_t m : d.items)
+            if (Word x; im->types[m].tag == T_LIST && any_kind(out) == A_OBJ && list_storage(im, im->types[m].a) == out.p->type
+                        && dyn_to(w, im, m, &x))
+                return lend_word(w, im, m, out, how);
+        return;
     case T_LIST: {
         const std::string type = type_text(im, t);
         const TypeTag e = im->types[d.a].tag;
