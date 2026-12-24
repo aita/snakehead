@@ -373,6 +373,18 @@ struct unbuilt {
 template <class... Ts>
 struct type_args {};
 
+#if defined(SNAKEHEAD_MCU)
+namespace detail {
+// An exception class with no field of its own differs from BaseException by its type alone: all of
+// them are made by one function (errors.cpp), where a make<T>() of each is 150 bytes of code. (The
+// conditional makes BaseException, which is not complete here, wait for T.)
+template <class T>
+concept plain_exception = std::is_base_of_v<BaseException, T> && !has_init<T>
+                          && sizeof(T) == sizeof(std::conditional_t<(sizeof(T) > 0), BaseException, T>);
+SNAKEHEAD_COLD BaseException* make_plain_exception(const GcType* type);
+}  // namespace detail
+#endif
+
 // `T(args...)` on the script heap; for a class with an __init__ (detail::has_init), the object
 // before it runs, which snakehead::init(snakehead::make<T>(), args...) then initialises.
 //
@@ -391,6 +403,10 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
 {
     static_assert(!detail::has_init<T> || sizeof...(Args) == 0,
                   "a class with an __init__ is made in two phases: snakehead::init(snakehead::make<T>(), args...)");
+#if defined(SNAKEHEAD_MCU)
+    if constexpr (sizeof...(Args) == 0 && !std::is_same_v<T, BaseException> && detail::plain_exception<T>)
+        return static_cast<T*>(detail::make_plain_exception(&T::gc_type));
+#endif
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
     void* p = allocate(heap, sizeof(T));
     Object* base = detail::typed_cell<T>(p);
@@ -1217,6 +1233,28 @@ void request_collection() noexcept;
 // call it; a host that runs the collector itself (snakehead::gc::collect_until) calls it when it
 // chooses. After a fatal error none is closed (4.4).
 std::size_t close_dropped_generators();
+
+// Work a finalizer leaves for after the collection: a destructor of ffi.gc's (ffi.cpp), which may wait
+// and, where C calls the program back, allocate and run script code. A finalizer puts it on its
+// thread's list, and the list is run, the last one put there first, outside the collector: what runs
+// no script code after the step of compiled code's safe point that found it; what may, where script code
+// may run: with the dropped generators above, and before a call of a C function in a program that has
+// functions C calls. A thread that ends runs what it has.
+struct Cleanup {
+    Cleanup* next = nullptr;
+    void (*run)(Cleanup* c) = nullptr;   // does the work, and frees c
+    bool calls_script = false;
+};
+namespace detail {
+void defer_cleanup(Cleanup* c) noexcept;       // from a finalizer: no allocation, no lock
+void note_cleanup() noexcept;                  // this thread makes an object that will leave one
+bool cleanups_wait(bool script) noexcept;
+void run_cleanups(bool script);                // those that run no script code, or those that may
+void run_all_cleanups();                       // both, at script depth 0
+void finish_cleanups();                        // a thread's or a job's end: what a collection finds, too
+void hand_over_cleanups() noexcept;            // what is left when a thread is gone: any thread's
+extern void (*end_cleanups)();                 // the program's end: those of objects still reached
+}  // namespace detail
 
 // The close of a generator of another kind than the runtime's (the register VM's, whose
 // objects are no IteratorBase): for objects of `type`, close_dropped_generators and

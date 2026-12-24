@@ -238,6 +238,9 @@ std::atomic<int> output_lost{0};
 
 // A write to a standard stream, [ok] or not: the first error is kept until it is told (a flush, a safe
 // point, the program's end). The stream may be written again after it, as CPython's.
+#if defined(SNAKEHEAD_OUTPUT_CANNOT_FAIL)   // (a board whose writes report no error: runtime/mcu/bare)
+void note_output(std::FILE*, bool) {}
+#else
 void note_output(std::FILE* stream, bool ok)
 {
     if (ok) [[likely]]
@@ -255,6 +258,7 @@ void note_output(std::FILE* stream, bool ok)
         detail::interrupt_state.fetch_or(detail::interrupt_output, std::memory_order_relaxed);
 #endif
 }
+#endif
 
 }  // namespace
 
@@ -271,6 +275,9 @@ int detail::take_output_error(int which)
 int finish_output(int status)
 {
     flush_stream(stdout);
+#if defined(SNAKEHEAD_OUTPUT_CANNOT_FAIL)
+    return status;
+#endif
     static_cast<void>(detail::take_output_error(1));
     const int code = output_lost.load(std::memory_order_relaxed);
     if (code == 0) {

@@ -535,7 +535,6 @@ jobs_generic
 jobs_many
 jobs_ordered
 jobs_snakehead_futures
-journal
 json_scanstring
 jump_cancelled
 key_collects
@@ -564,18 +563,6 @@ lists
 literal_in_comprehension
 literals
 locals
-log_bind
-log_claims
-log_colors
-log_dynamic
-log_file
-log_inject
-log_levels
-log_limits
-log_names
-log_pipe
-log_sinks
-log_values
 long_chain
 long_line_string_brackets
 loop_else_print

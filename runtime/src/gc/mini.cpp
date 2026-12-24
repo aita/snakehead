@@ -236,7 +236,12 @@ struct Arena {
     std::uint32_t dirty_end = UINT32_MAX;
 };
 
-constexpr std::uint32_t max_arenas = 16;
+/* How many arenas there can be: 148 bytes each on a 32-bit machine, so a port that gives none by
+   `more` sets it to what it has. */
+#ifndef SNAKEHEAD_GC_MINI_ARENAS
+#define SNAKEHEAD_GC_MINI_ARENAS 16u
+#endif
+constexpr std::uint32_t max_arenas = SNAKEHEAD_GC_MINI_ARENAS;
 /* The arenas and their span (a quick test of a word the conservative scan reads), in one
    struct the scan leaves out: the span's low end is an arena's first block, which it would pin */
 struct ArenaSet {
@@ -285,7 +290,7 @@ Settings the_settings;
 ClockFn clock_fn = nullptr;
 void *clock_data = nullptr;
 bool collecting = false;
-std::uint64_t live_objects = 0;
+std::uint32_t live_objects = 0;   /* marked by this collection */
 
 alignas(16) std::uint8_t default_arena[SNAKEHEAD_GC_MINI_ARENA];
 #if defined(SNAKEHEAD_GC_MINI_LARGE_ARENA)
@@ -688,6 +693,7 @@ void mark_word(std::uintptr_t p) noexcept
     if (s == A->ngran || btest(A->mark, s))
         return;
     bset(A->mark, s);
+    live_objects += 1;
     if (A->stack_n < mark_stack_cap)
         A->stack[A->stack_n++] = reinterpret_cast<Object *>(gptr(s));
     else
@@ -704,12 +710,13 @@ SNAKEHEAD_GC_INLINE bool mark_reference(std::uintptr_t p) noexcept
         return false;
     const std::uint32_t g = static_cast<std::uint32_t>((p - reinterpret_cast<std::uintptr_t>(a.lo)) / gran);
     const std::uint32_t w = g >> 5, bit = 1u << (g & 31);
-    if ((a.start[w] & a.alloc[w] & bit) == 0)
+    if ((a.alloc[w] & bit) == 0)   /* (set at a block's start alone) */
         return false;
     const std::uint32_t marks = a.mark[w];
     if ((marks & bit) != 0)
         return true;
     a.mark[w] = marks | bit;
+    live_objects += 1;
     if (a.stack_n < mark_stack_cap)
         a.stack[a.stack_n++] = reinterpret_cast<Object *>(a.lo + std::size_t{g} * gran);
     else
@@ -723,7 +730,7 @@ Object *header_of(std::uint32_t s) noexcept
     return reinterpret_cast<Object *>(btest(A->shifted, s) ? cell + header_after_vtable : cell);
 }
 
-void trace_object(Object *o, Tracer &t) noexcept
+SNAKEHEAD_GC_INLINE void trace_object(Object *o, Tracer &t) noexcept
 {
     const Type *ty = o->type;
     if (ty == nullptr)
@@ -742,7 +749,6 @@ void pop_all(Tracer &t) noexcept
 {
     while (A->stack_n > 0) {
         Object *cell = A->stack[--A->stack_n];
-        A->stack[A->stack_n] = nullptr;
         trace_object(header_of(gidx(cell)), t);
     }
 }
@@ -798,10 +804,14 @@ void scan_range(const void *lo, const void *hi) noexcept
     }
     if (e > a)
         scanned += static_cast<std::size_t>(e - a);
+    /* most words are no address of an arena's: told here, without a call. (Read as an aligned word:
+       an ARMv4 or MIPS core has no other load for a memcpy of one than byte by byte.) */
+    using Word [[gnu::may_alias]] = std::uintptr_t;
+    const std::uintptr_t low = arenas_lo, span = arenas_hi - low;
     for (; a + sizeof(void *) <= e; a += sizeof(void *)) {
-        std::uintptr_t w;
-        std::memcpy(&w, reinterpret_cast<const void *>(a), sizeof w);
-        mark_word(w);
+        const std::uintptr_t w = *reinterpret_cast<const Word *>(a);
+        if (w - low < span)
+            mark_word(w);
     }
 }
 
@@ -849,6 +859,63 @@ __attribute__((noinline)) void scan_host_ranges(const void *sp) noexcept
 #endif
 }
 
+/* granules [a, b) of bm set or cleared, a word at a time */
+void set_range(std::uint32_t *bm, std::uint32_t a, std::uint32_t b, bool on) noexcept
+{
+    /* the whole words between at once (a free tail's are most of the arena's) */
+    const std::uint32_t first = (a + 31) >> 5, last = b >> 5;
+    if (last > first + 1) {
+        std::memset(bm + first, on ? 0xff : 0, std::size_t{last - first} * sizeof(std::uint32_t));
+        set_range(bm, a, first << 5, on);
+        a = last << 5;
+    }
+    while (a < b) {
+        const std::uint32_t w = a >> 5, lo = a & 31;
+        const std::uint32_t n = b - a < 32 - lo ? b - a : 32 - lo;
+        const std::uint32_t m = (n == 32 ? ~0u : ((1u << n) - 1u)) << lo;
+        bm[w] = on ? bm[w] | m : bm[w] & ~m;
+        a += n;
+    }
+}
+
+/* The first block at or after g that this collection marked (ngran: none). The marks are read a word at
+   a time, so the dead between two live blocks cost by the memory they lie in, not each. (A pin is a
+   mark at no block's start.) */
+std::uint32_t next_live(std::uint32_t g) noexcept
+{
+    if (g >= A->ngran)
+        return A->ngran;
+    const std::uint32_t *const mark = A->mark;
+    std::uint32_t w = g >> 5;
+    std::uint32_t bits = mark[w] & (0xffffffffu << (g & 31)) & A->start[w] & A->alloc[w];
+    while (bits == 0) {
+        if (++w >= A->words)
+            return A->ngran;
+        bits = mark[w];
+        if (bits != 0)
+            bits &= A->start[w] & A->alloc[w];
+    }
+    return w * 32 + static_cast<std::uint32_t>(__builtin_ctz(bits));
+}
+
+/* The first block at or after g that it did not mark, free or dead (ngran: none), as next_live. */
+std::uint32_t next_dead(std::uint32_t g) noexcept
+{
+    if (g >= A->ngran)
+        return A->ngran;
+    const std::uint32_t *const start = A->start;
+    std::uint32_t w = g >> 5;
+    std::uint32_t bits = start[w] & ~(A->mark[w] & A->alloc[w]) & (0xffffffffu << (g & 31));
+    while (bits == 0) {
+        if (++w >= A->words)
+            return A->ngran;
+        bits = start[w];
+        if (bits != 0)
+            bits &= ~(A->mark[w] & A->alloc[w]);
+    }
+    return w * 32 + static_cast<std::uint32_t>(__builtin_ctz(bits));
+}
+
 /* the current arena swept: its live, free and largest free bytes added to the sums */
 void sweep_arena(std::size_t &live, std::size_t &free_all, std::size_t &largest) noexcept
 {
@@ -856,45 +923,33 @@ void sweep_arena(std::size_t &live, std::size_t &free_all, std::size_t &largest)
         l = nullptr;
     A->large_free = nullptr;
     std::size_t free_b = 0;
-    std::uint32_t g = 0;
-    while (g < A->ngran) {
-        std::uint32_t end = next_start(g + 1);
-        if (btest(A->alloc, g) && btest(A->mark, g)) {
-            bclr(A->mark, g);
-            bclr(A->mark, g + 1);   /* (this collection's pin) */
-            live += std::size_t{end - g} * gran;
-            live_objects += 1;
-            g = end;
-            continue;
-        }
-        /* a run of free and dead blocks becomes one free block */
-        const std::uint32_t first = g;
-        while (g < A->ngran && !(btest(A->alloc, g) && btest(A->mark, g))) {
-            end = next_start(g + 1);
-            bclr(A->alloc, g);
-            bclr(A->shifted, g);
-            if (g + 1 < A->ngran)
-                bclr(A->mark, g + 1);      /* (a dead block's pin) */
-            if (g != first)
-                bclr(A->start, g);
-            g = end;
-        }
+    for (std::uint32_t g = 0;;) {
+        const std::uint32_t first = next_dead(g);
+        if (first == A->ngran)
+            break;
+        /* the free and dead blocks up to the next live one become one free block */
+        g = next_live(first);
+        const std::size_t bytes = std::size_t{g - first} * gran;
+        set_range(A->start, first + 1, g, false);
+        set_range(A->alloc, first, g, false);
+        set_range(A->shifted, first, g, false);
 #if defined(SNAKEHEAD_GC_POISON) || defined(SNAKEHEAD_GC_DEBUG) || defined(SNAKEHEAD_DEBUG)
-        std::memset(gptr(first), 0xdb, std::size_t{g - first} * gran);
+        std::memset(gptr(first), 0xdb, bytes);
 #endif
         free_push(first, g - first);
-        free_b += std::size_t{g - first} * gran;
-        if (std::size_t{g - first} * gran > largest)
-            largest = std::size_t{g - first} * gran;
+        free_b += bytes;
+        if (bytes > largest)
+            largest = bytes;
     }
+    std::memset(A->mark, 0, std::size_t{A->words} * sizeof(std::uint32_t));   /* (and this collection's pins) */
     A->free_bytes = free_b;
     free_all += free_b;
+    live += std::size_t{A->ngran} * gran - free_b;
 }
 
 void sweep() noexcept
 {
     std::size_t live = 0, free_b = 0, largest = 0;
-    live_objects = 0;
     for (std::uint32_t i = 0; i < narenas; i++) {
         InArena in(&arenas[i]);
         sweep_arena(live, free_b, largest);
@@ -919,25 +974,6 @@ void sweep() noexcept
 constexpr std::uint32_t chunk_has_pin = 0x80000000u;
 
 inline bool live_at(std::uint32_t g) noexcept { return btest(A->alloc, g) && btest(A->mark, g); }
-
-/* granules [a, b) of bm set or cleared, a word at a time */
-void set_range(std::uint32_t *bm, std::uint32_t a, std::uint32_t b, bool on) noexcept
-{
-    /* the whole words between at once (a free tail's are most of the arena's) */
-    const std::uint32_t first = (a + 31) >> 5, last = b >> 5;
-    if (last > first + 1) {
-        std::memset(bm + first, on ? 0xff : 0, std::size_t{last - first} * sizeof(std::uint32_t));
-        set_range(bm, a, first << 5, on);
-        a = last << 5;
-    }
-    while (a < b) {
-        const std::uint32_t w = a >> 5, lo = a & 31;
-        const std::uint32_t n = b - a < 32 - lo ? b - a : 32 - lo;
-        const std::uint32_t m = (n == 32 ? ~0u : ((1u << n) - 1u)) << lo;
-        bm[w] = on ? bm[w] | m : bm[w] & ~m;
-        a += n;
-    }
-}
 
 /* the set bits of bm in granules [a, b) */
 std::uint32_t count_bits(const std::uint32_t *bm, std::uint32_t a, std::uint32_t b) noexcept
@@ -1242,6 +1278,7 @@ void mark_and_sweep(const void *sp, bool compacting) noexcept
     for (std::uint32_t i = 0; i < narenas; i++)   /* (a compaction moves blocks into free ones; the sweep makes the free list again) */
         SNAKEHEAD_MINI_UNPOISON(arenas[i].region_lo, static_cast<std::size_t>(arenas[i].region_hi - arenas[i].region_lo));
     scanned = 0;
+    live_objects = 0;
     walks_kept = true;
     /* roots: objects handed over and not taken yet, Roots, root tracers, then RAM */
     for (std::size_t i = 0; i < kept.n; i++) {

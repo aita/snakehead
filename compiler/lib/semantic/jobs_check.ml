@@ -139,6 +139,7 @@ let check_job (site : loc) (root : func) =
     | Builtin { bk = RandomRandom | RandomSeed; _ } -> fail path loc "uses the random module"
     | Builtin { info = { bcall = CFunc n; _ }; _ } when String.length n > 19 && String.sub n 0 19 = "snakehead::random::" ->
       fail path loc "uses the random module"
+    | Builtin { info = { bcall = CFunc n; _ }; _ } when Ffi.programs_destructor n -> fail path loc "calls ffi.gc, whose destructor is a host function"
     | Builtin { bk = JobSubmit; _ } -> fail path loc "submits a job (a job inside a job is not supported yet)"
     | Builtin _ -> ()
   and expr path (x : expr) =

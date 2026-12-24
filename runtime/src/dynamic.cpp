@@ -3,6 +3,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include "snakehead/core/bytes.hpp"
 #include "snakehead/core/message.hpp"
+#include "snakehead/os.hpp"
 #include "snakehead/dynamic.hpp"
 
 #include <deque>
@@ -5592,7 +5593,7 @@ struct EnumTwin {
     std::string name;
     Object* members = nullptr;   // a list[Any]
 };
-std::mutex enum_lock;
+snakehead::os::mutex enum_lock;
 std::deque<EnumTwin> enum_table;
 void trace_enums(Tracer& t, void*) noexcept
 {
@@ -5605,7 +5606,7 @@ void trace_enums(Tracer& t, void*) noexcept
 
 int enum_twin(const char* name)
 {
-    const std::lock_guard<std::mutex> hold(enum_lock);
+    const std::lock_guard<snakehead::os::mutex> hold(enum_lock);
     for (std::size_t i = 0; i < enum_table.size(); i++)
         if (enum_table[i].name == name)
             return static_cast<int>(i);
@@ -5665,7 +5666,18 @@ Any struct_number(const Any& x, std::int64_t kind)
     snakehead::detail::catching_faults(run, nullptr);
     return raised() ? Any() : out;
 }
+#if defined(SNAKEHEAD_MCU)
+// (set by dynamic code's first operation, or a class of its: a static initializer's would link the
+// whole of this file, 77 KB, into every program)
+static void hook_dynamic()
+{
+    set_dynamic_repr(repr_dynamic);
+    snakehead::structs::number_of_object = &struct_number;
+}
+#else
 [[maybe_unused]] const bool struct_numbers = (snakehead::structs::number_of_object = &struct_number) != nullptr;
+static void hook_dynamic() { set_dynamic_repr(repr_dynamic); }
+#endif
 
 bool register_class(const ClassTable* t)
 {
@@ -5683,7 +5695,7 @@ bool register_class(const ClassTable* t)
     }
     class_table_slot(t->type) = t;
     nclass_tables++;
-    set_dynamic_repr(repr_dynamic);   // print() of a list holding its objects
+    hook_dynamic();   // print() of a list holding its objects
     return true;
 }
 
@@ -5761,7 +5773,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
 {
     const Any* x = args.begin();
     const std::size_t n = args.size();
-    set_dynamic_repr(repr_dynamic);   // an exception's args may hold the values made here
+    hook_dynamic();   // an exception's args may hold the values made here
     if (dyn_dict_hook.load(std::memory_order_relaxed) == nullptr) [[unlikely]] {
         dyn_pairs_hook.store(pairs_of, std::memory_order_relaxed);
         dyn_dict_hook.store(str_dict, std::memory_order_relaxed);

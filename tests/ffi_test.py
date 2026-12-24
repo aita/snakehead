@@ -40,6 +40,10 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
   collections as above (handles.py and slices.py with the mini collector too);
 - stale.py, an address that is no live handle's: a RuntimeError, and with collections as above, by either
   collector, the handles that nothing keeps are collected;
+- destructors.py, destructor_calls.py and destructors_threads.py, ffi.gc: a destructor called by ffi.release,
+  a `with`, once the collector finds the cdata, one that calls the program, in several threads: the same as
+  CPython, and with collections as above (the first two with the mini collector too);
+- destructors_end.py, the destructors of what is left at the program's end, the last made first;
 - shared_lists.py, C arrays made of a list that another thread changes: the same as CPython;
 - apart/apart.py, which calls C through another module's functions without hints: the same as
   CPython;
@@ -105,12 +109,14 @@ def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
 
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
-                       "callbacks_build.py", "edges_build.py", "words_build.py", "macros_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "macros", "handles", "handles_threads", "lend", "slices", "lend_threads", "untyped", "apart", "shared_lists")
+                       "callbacks_build.py", "edges_build.py", "words_build.py", "macros_build.py", "destructors_build.py", "destructor_calls_build.py")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "macros", "handles", "handles_threads", "lend", "slices", "lend_threads", "untyped", "apart", "shared_lists",
+            "destructors", "destructor_calls", "destructors_threads")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
-STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "handles", "handles_threads", "lend", "slices", "lend_threads")
+STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "handles", "handles_threads", "lend", "slices", "lend_threads",
+            "destructors", "destructor_calls", "destructors_threads")
 # (and, on every system, with the enums of MSVC's target: ENUMS)
 STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
 
@@ -373,8 +379,8 @@ def main() -> int:
                 r = run([str(args.snakehead), "run", str(src), "--cc", cc, "-o", str(out), *form, "--", *pargs])
             return r
 
-        for program in (*COMPARED, "args", "missing", "overflow", "released", "stale", "drift", "archive"):
-            if program in ("shared_lists", "lend_threads", "handles_threads") and wasm:   # no threads there (SPEC.md 5.3)
+        for program in (*COMPARED, "args", "missing", "overflow", "released", "stale", "destructors_end", "drift", "archive"):
+            if program in ("shared_lists", "lend_threads", "handles_threads", "destructors_threads") and wasm:   # no threads there (SPEC.md 5.3)
                 continue
             if program == "macros" and not wasm and not sys.platform.startswith("linux"):   # (looked up: on ELF alone)
                 continue
@@ -429,7 +435,7 @@ def main() -> int:
                     want = with_enums(program, want, signed=True)
                     row(f"{program} (stress)", cc, s == want, "same, collecting at every safe point" if s == want else "DIFFERENT",
                         f"--- stress: {s}\n{b.stderr}")
-                    if program in ("handles", "slices"):
+                    if program in ("handles", "slices", "destructors", "destructor_calls"):
                         b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-stress-mini", "--gc", "mini", *form], env=env)
                         s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
                         row(f"{program} (stress, mini)", cc, s == want, "same, with the mini collector" if s == want else "DIFFERENT",
@@ -472,6 +478,11 @@ def main() -> int:
                         s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
                         good = str(s.get("stdout")).splitlines() == ["alive", none, none, "collected alive"]
                         row(f"stale ({name})", cc, good, "the dead handles collected" if good else "DIFFERENT", f"--- {s}\n{b.stderr}")
+            elif program == "destructors_end":
+                got = outcome(run_exe(exe, src), program)
+                good = got["status"] == 0 and str(got["stdout"]).splitlines() == [
+                    "closing 2 1", "end 7", "closing 7 1", "closing 4 1", "closing 5 1", "closing 3 1", "closing 1 1"]
+                row(program, cc, good, "each called at the end, the last made first" if good else "DIFFERENT", f"--- compiled\n{got}\n")
             elif program == "missing":
                 got = outcome(run_exe(exe, src), program)
                 good = (got["status"] == 1 and got["stdout"] == "0\n" and got["line"] == 9
