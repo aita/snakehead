@@ -455,7 +455,7 @@ class TypeAnswers:
     def one(self, k: int, s: str, t: Ty) -> None:
         q = self.types
         first = [q.is_reference(t), q.compared_by_eq(t), q.own_eq(t), q.hashable(t), q.ordered(t), q.mentions_any(t)]
-        second = [q.mentions_self(t), q.has_type_var(t), q.any_reads_as(t), q.dyn_boxed(t), q.dyn_tuple_item(t)]
+        second = [q.mentions_self(t), q.has_type_var(t), q.any_reads_as(t), q.unboxable(t) == "", q.dyn_tuple_item(t)]
         third = [q.dyn_reads_as(t), q.dyn_union_member(t), q.immutable(t), q.deep_copied(t)]
         self.out.append(f"{s}: {self.flags(first + second + third)}")
         self.out.append(f"  any {q.unboxable(t)}")
