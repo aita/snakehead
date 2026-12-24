@@ -2844,8 +2844,8 @@ constexpr NativeEntry native_table[] = {
 Native native_named(const std::string& n)
 {
 #if defined(SNAKEHEAD_VM_USES)
-    static constexpr auto linked = only_used<count_used(native_table)>(native_table);
-    for (const auto& e : linked)
+    static constexpr auto used_natives = only_used<count_used(native_table)>(native_table);
+    for (const auto& e : used_natives)
 #else
     for (const auto& e : native_table)
 #endif
