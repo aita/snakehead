@@ -107,14 +107,14 @@ DYNAMIC = "runs a dynamic operation, which may do anything"
 
 # The built-ins and the runtime's functions whose int is no new big one: a container holds it already, or it is always small
 HELD_OR_SMALL = [
-    "len", "ord", "hash", "enum_value", "range_last", "generator_op", "job_op", "any_get", "narrow", "dynamic_to", "dynamic",
+    "len", "ord", "enum_value", "range_last", "generator_op", "job_op", "any_get", "narrow", "dynamic_to", "dynamic",
     "reflect",
 ]  # fmt: skip
 HELD_METHODS = ["find", "rfind", "index", "rindex", "count", "pop", "get", "setdefault"]
 HELD_FUNCTIONS = [
     "std::get", "tuple_index", "free_var", "overload_member", "min_of", "max_of", "list_min", "list_max", "list_min_or",
     "list_max_or", "list_min_by", "list_max_by", "min_by", "max_by", "pop_u64", "get_u64", "setdefault_u64", "Int",
-    "len_result", "id_of", "hash_u64", "hash_i64", "hash_result", "int_bit_length", "int_text", "sys::getrecursionlimit",
+    "len_result", "id_of", "hash_u64", "hash_i64", "int_bit_length", "int_text", "sys::getrecursionlimit",
     "heap::live_bytes", "heap::used_bytes", "heap::collections", "heap::shared_bytes", "heap::shared_collections",
     "enum_bit_count_", "py_index", "py_count", "index_u64", "count_u64", "unicode_error_start", "unicode_error_end",
     "traceback_lineno", "math::frexp_exponent", "ffi::size_of", "ffi::size_of_type", "ffi::offset", "ffi::length",
@@ -252,6 +252,8 @@ def is_int_result(t: Ty) -> bool:
 def held_or_small(b: Builtin) -> bool:
     if b.op in HELD_OR_SMALL:
         return True
+    if b.op == "hash":  # (of a str, a tuple or an object it is of 64 bits: a big int above 62)
+        return isinstance(b.of, (TInt, TFloat, TBool, TFixed))
     if b.op != "runtime":
         return False
     if b.form == "method":

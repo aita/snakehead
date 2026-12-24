@@ -1,6 +1,6 @@
 Named.__init__: noraise; noalloc
 Named.__eq__: noraise; noalloc
-Named.__hash__: noraise; noalloc
+Named.__hash__: noraise; may allocate: line 31 makes an int that has no range (`hash(self.name)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Named.__repr__: noraise; may allocate: line 34 allocates a str
 enums: may raise IndexError, ValueError; may allocate: line 41 allocates a str
 spots: may raise KeyError; may allocate: line 49 allocates a Spot object (it escapes: kept by the KeyError of a missing key at line 49)
