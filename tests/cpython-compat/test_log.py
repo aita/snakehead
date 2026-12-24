@@ -28,7 +28,8 @@ class LogTest(unittest.TestCase):
                     call(**{key: 1})
 
     def test_values_without_an_order_or_with_other_keys(self) -> None:
-        for bad in ({1, 2}, frozenset(), {1: 2}, [{3}], {"a": {None: 1}}):
+        bads: list[object] = [{1, 2}, frozenset(), {1: 2}, [{3}], {"a": {None: 1}}]
+        for bad in bads:
             with self.assertRaises(TypeError):
                 log.info("m", x=bad)
             log.debug("a record that is off converts nothing", x=bad)
