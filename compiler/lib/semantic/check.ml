@@ -1957,6 +1957,9 @@ and attribute_read (b : expr) attr =
   match b.e with
   | NotNone (y, Passed) -> { b with e = NotNone (y, Attr attr) }
   | NarrowedAs (y, d, None, Passed) -> { b with e = NarrowedAs (y, d, None, Attr attr) }
+  (* a module variable that another thread may have set to None since the test *)
+  | Local { vglobal = Some _; vty = TOptional _ as t; _ } when Syntax.Threads.atomic () && (match b.ty with TClass _ -> true | _ -> false) ->
+    { b with e = NotNone ({ b with ty = t }, Attr attr) }
   | _ -> b
 
 (* Whether the function being checked is a generator (its body yields) *)
@@ -2910,6 +2913,8 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
         extra := (name, expect_ty k.value.loc ~target:t (std_arg t k.value)) :: !extra
       | Some name -> (
         let rec find i = function
+          | [] when name = "args" && List.exists (fun p -> p.pname = "_target_name") params ->
+            error k.kloc "Thread's args= is taken where Thread is called by its name (or as threading.Thread): elsewhere give target= a lambda that passes the arguments"
           | [] -> error k.kloc "unexpected keyword argument %s" name
           | p :: rest -> if p.pname = name && p.pkind <> VarArgs && p.pkind <> KwArgs then i else find (i + 1) rest
         in
@@ -3154,6 +3159,15 @@ and ordered_pop (b : expr) attr (args : A.expr list) (kws : A.keyword list) =
 
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
   if dynamic_now () then mark_used_up f args;
+  match f.desc with
+  (* a Thread's target and args= (Syntax.Threads) *)
+  | A.Name n when String.starts_with ~prefix:"$thread_call" n ->
+    (try check_call_ fs ?expected loc f args kws
+     with Syntax.Diag.Error (l, m) when String.starts_with ~prefix:"expected Callable[" m ->
+       error l "%s (the arguments in args= are those of target=, each with its type; for one that is left to its default, target=lambda: f(...))" m)
+  | _ -> check_call_ fs ?expected loc f args kws
+
+and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
   match f.desc with
   | A.Name n when class_name fs n -> cls_call fs loc args kws
   (* a built-in the checker calls itself, whatever the program's names are *)
@@ -5447,9 +5461,9 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
                && (match global_of fs m with Some (GClass c) -> find_method c attr = None && const_owner c attr <> None | _ -> false) ->
     let c = match global_of fs m with Some (GClass c) -> c | _ -> assert false in
     constant_call fs loc (check_attribute fs f.loc base attr) c attr args kws
-  | d when attr = "drop_first" && (match d with A.Name n -> not (Names.is_hidden n) | _ -> true)
+  | d when List.mem attr [ "drop_first"; "to_end" ] && (match d with A.Name n -> not (Names.is_hidden n) | _ -> true)
            && (match (check_expr fs base).ty with TDict _ -> true | _ -> false) ->
-    error loc "dict has no method drop_first"
+    error loc "dict has no method %s" attr
   | A.Attribute ({ desc = A.Name n; _ } as o, name) when List.mem attr [ "cache_info"; "cache_clear" ] && cached_method fs n o name <> None ->
     (* C.m.cache_info(), or self.m.cache_info() *)
     let m = Option.get (cached_method fs n o name) in
@@ -6383,7 +6397,9 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       let pt = pt_of i how in
       (* an open type guides only a lambda (its parameter types); other values give theirs *)
       let x = match (a.desc, how) with
-        | _ when (ctor || method_) && how = `One && Dunders.iterable_param pt <> None && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+        (* (and a standard module's function given a range or a tuple display: random.sample(range(100), 5)) *)
+        | _ when (ctor || method_ || (match a.desc with A.Call ({ desc = A.Name "range"; _ }, _, []) -> builtin_name fs "range" | A.Tuple _ -> true | _ -> false))
+                 && how = `One && Dunders.iterable_param pt <> None && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           let t = Option.get (Dunders.iterable_param pt) in
           iterable_arg fs ~whole:ctor ~open_:(open_ t) t a
         | A.Lambda _, _ -> check_expr fs ~expected:pt a
@@ -6395,10 +6411,18 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
       let x = match (pt, x.ty) with
         | TIter TAny, (TList t | TTupleOf t) when dynamic_now () && how <> `Spread && t <> TAny -> any_items a.loc (to_any a.loc x)
         | TIter TAny, (TTuple _ | TStr) when dynamic_now () && how <> `Spread -> any_items a.loc (to_any a.loc x)
-        | TIter _, (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+        | TOptional (TIter TFloat), TList (TInt | TBool) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+          (* (random.choices' weights given as ints: a copy of them as floats) *)
+          fst (iter_source fs (call_rt (runtime ~allocates:"allocates a list" ~escape:ArgsPrinted (CFunc "snakehead::list_as_floats")) (TList TFloat) x.loc [ x ]))
+        | (TIter _ | TOptional (TIter _)), (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           fst (iter_source fs x)
         | TIter _, TAny when dynamic_now () && how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           any_items a.loc x
+        | _ -> x in
+      (* a Thread's target (stdlib/threading.py's _call1 and the others, Syntax.Threads): what it
+         returns is dropped, as CPython drops it *)
+      let x = match x.ty with
+        | TFunc (ps, _) when i = 0 && home = Some "threading" && String.starts_with ~prefix:"_call" name -> { x with ty = TFunc (ps, TNone) }
         | _ -> x in
       (match how with
        | `Spread -> (
@@ -7018,13 +7042,15 @@ and box fs loc (v : var) =
 (* A body whose loop, with, except and unpacking targets that closures share (in cells) bind
    a hidden local first, assigned into the cell at the top of the block (or right after the
    unpacking): `for i in r: ...` becomes `for i_value in r: i = i_value; ...`, so each closure
-   reads the one cell, as CPython's closures read the one variable. *)
+   reads the one cell, as CPython's closures read the one variable. In a program with threads a
+   module variable's too: each store into one is then an Assign, published and atomic (T7). *)
 and share_targets (body : stmt list) =
+  let shared (v : var) = v.boxed || (v.vglobal <> None && !Syntax.Threads.on) in
   let taken = Hashtbl.create 16 in
   List.iter (fun (v : var) -> Hashtbl.replace taken v.cname_ ()) (Cpp_shape.collect_vars [] body);
   let hidden = Hashtbl.create 4 in
   let rename (v : var) =
-    if not v.boxed then v
+    if not (shared v) then v
     else match Hashtbl.find_opt hidden v.vid with
       | Some h -> h
       | None ->
@@ -7035,7 +7061,7 @@ and share_targets (body : stmt list) =
         Hashtbl.replace hidden v.vid h;
         h in
   let set (v : var) loc = mk_stmt (Assign (v, mk (Local (rename v)) v.vty loc)) loc in
-  let sets vs loc = List.filter_map (fun (v : var) -> if v.boxed then Some (set v loc) else None) vs in
+  let sets vs loc = List.filter_map (fun (v : var) -> if shared v then Some (set v loc) else None) vs in
   let rec block b = List.concat_map stmt b
   and stmt (s : stmt) =
     let re d = { s with s = d } in
@@ -7047,11 +7073,11 @@ and share_targets (body : stmt list) =
     | ForIter (v, x, body) -> [ re (ForIter (rename v, x, sets [ v ] s.sloc @ block body)) ]
     | With (m, Some v, en, ex, body) -> [ re (With (m, Some (rename v), en, ex, sets [ v ] s.sloc @ block body)) ]
     | With (m, None, en, ex, body) -> [ re (With (m, None, en, ex, block body)) ]
-    | Unpack (vs, x) when List.exists (fun (v : var) -> v.boxed) vs -> re (Unpack (List.map rename vs, x)) :: sets vs s.sloc
+    | Unpack (vs, x) when List.exists shared vs -> re (Unpack (List.map rename vs, x)) :: sets vs s.sloc
     | Try (b, hs, o, f) ->
       let hs = List.map (fun h ->
           match h.hvar with
-          | Some v when v.boxed ->
+          | Some v when shared v ->
             (* a bare raise re-raises what the hidden local holds *)
             let rec reraise b = List.map (fun (s : stmt) ->
                 match s.s with
@@ -7068,9 +7094,13 @@ and share_targets (body : stmt list) =
             { h with hvar = Some (rename v); hbody = sets [ v ] h.hloc @ reraise (block h.hbody) }
           | _ -> { h with hbody = block h.hbody }) hs in
       [ re (Try (block b, hs, block o, block f)) ]
+    | Yield (x, Some v) when v.vglobal <> None && shared v -> re (Yield (x, Some (rename v))) :: sets [ v ] s.sloc
+    | YieldFrom (x, Some v) when v.vglobal <> None && shared v -> re (YieldFrom (x, Some (rename v))) :: sets [ v ] s.sloc
+    | Await (x, Some v) when v.vglobal <> None && shared v -> re (Await (x, Some (rename v))) :: sets [ v ] s.sloc
     | _ -> [ s ]
   in
-  if List.exists (fun (v : var) -> v.boxed) (Cpp_shape.collect_vars [] body) then block body else body
+  (* (collect_vars has the function's own variables alone) *)
+  if !Syntax.Threads.on || List.exists shared (Cpp_shape.collect_vars [] body) then block body else body
 
 and dict_lit fs loc ?first kt vt (keys : A.expr list) (vs : A.expr list) =
   let items = List.concat (List.mapi (fun i ((k : A.expr), (v : A.expr)) ->
@@ -11710,7 +11740,7 @@ let import_names menv modname (names : A.alias list) =
          are bound to, GTyping) *)
       let aliased = a.asname <> None && modname <> "concurrent.futures" in
       if not ok || aliased then begin
-        let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
+        let builtin = List.mem (List.hd (String.split_on_char '.' modname)) [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ] in
         if modname = "snakehead" then
           if a.aname = "cpp" then
             error a.alias_loc "from snakehead import cpp: cpp is for a standard module's own code only (a program's host functions come from snakehead.build)"

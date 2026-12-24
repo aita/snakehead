@@ -1,0 +1,16 @@
+snakehead-interface 1
+module threads_dynamic (threads_dynamic.py)
+imports threading
+class Box: heap
+  field value: Any
+  field items: list[Any]
+  field table: dict[str, Any]
+  field name: str
+  def __init__() -> None: may raise RecursionError; may allocate
+def whole(v: Any) -> bool: may raise TypeError, AttributeError, IndexError, RecursionError; noalloc
+def write(b: Box, who: int) -> None: may raise IndexError, RecursionError; may allocate; escapes who
+def read(b: Box, bad: list[str]) -> None: may raise TypeError, AttributeError, IndexError, RecursionError, KeyboardInterrupt; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, TypeError, AttributeError, ValueError, OverflowError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, TypeError, AttributeError, ValueError, OverflowError; may allocate
+cpp-interface 5ac249a2791c617ed53c27a540c1458a

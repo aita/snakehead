@@ -1,0 +1,81 @@
+snakehead-sourcemap 1
+file struct_.cppm ../../stdlib/struct.py
+61 47 class error(Exception):
+70 232 class Struct:
+file struct_.impl.cpp ../../stdlib/struct.py
+61 235 def __init__(self, format: str) -> None:
+64 236 self.format = format
+68 237 self.size = calcsize(format)
+91 94 def _native_long() -> int: ...
+97 98 def _native_pointer() -> int: ...
+104 178 def _item_size(code: str, native: bool) -> int:
+106 180 if code in "xcbB?sp":
+107 181 return 1
+109 182 if code in "hHe":
+110 183 return 2
+112 184 if code in "iIf":
+113 185 return 4
+115 186 if code in "qQd":
+116 187 return 8
+118 188 if code in "lL":
+119 189 return _native_long() if native else 4
+121 190 if native and code in "nNP":
+122 191 return _native_pointer()
+124 192 return 0
+133 195 def calcsize(format: str, /) -> int:
+136 197 native = True
+137 198 i = 0
+138 199 n = len(format)
+139 200 if n and format[0] in "@=<>!":
+140 201 native = format[0] == "@"
+141 202 i = 1
+143 203 size = 0
+151 204 while i < n:
+152 205 c = format[i]
+154 206 i += 1
+155 207 if c in " \t\n\r\f\v":
+156 208 continue
+158 209 count = 1
+160 210 if c in "0123456789":
+162 211 count = ord(c) - ord("0")
+168 212 while i < n and format[i] in "0123456789":
+171 213 count = count * 10 + ord(format[i]) - ord("0")
+178 214 if count > _MAX:
+180 215 raise error("total struct size too long")
+183 216 i += 1
+185 217 if i >= n:
+187 218 raise error("repeat count given without format specifier")
+190 219 c = format[i]
+191 220 i += 1
+193 221 item = _item_size(c, native)
+196 222 if item == 0:
+198 223 raise error("bad char in struct format")
+201 224 if native and item > 1:
+203 225 size = (size + item - 1) // item * item
+209 226 size += count * item
+210 227 if size > _MAX:
+212 228 raise error("total struct size too long")
+216 229 return size
+file std_struct.cppm std_struct.py
+file std_struct.impl.cpp std_struct.py
+18 2 import struct
+29 4 for prefix in ["", "@", "=", "<", ">", "!"]:
+38 5 codes = "xcbB?hHiIlLqQefdsp"
+40 6 if prefix == "" or prefix == "@":
+41 7 codes += "nNP"
+45 8 print(repr(prefix), [struct.calcsize(prefix + c) for c in codes])
+68 9 print([struct.calcsize(prefix + "c" + c) for c in codes])
+87 10 print([struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
+107 12 for f in ["", "<", "3h2x5s", "!hxx 3s", "c0i", "ic", "@ci", "<0s", "12p", " h", "h ", "<10000000d"]:
+119 13 print(repr(f), struct.calcsize(f))
+128 15 for f in ["z", "3", "<n", "2 h", "<<h", "z<", "99999999999999999999B", "9223372036854775807i", "h<"]:
+139 16 try:
+143 17 print(struct.calcsize(f))
+l 140 146
+148 19 print(e)
+l 147 149
+150 16 try:
+154 21 s = struct.Struct("<IHH")
+162 22 print(s.size, s.format)
+f 19 164 1 <module>
+167 2 import struct
