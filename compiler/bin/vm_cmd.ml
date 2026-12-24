@@ -142,6 +142,8 @@ let report_unsupported file (l : Syntax.Ast.loc) msg =
   prerr_endline (Syntax.Diag.format ~file l ("not supported by the VM yet: " ^ msg))
 
 let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
+  if project.Semantic.Project.register <> Semantic.Project.Reg_none then
+    failwith "not supported by the VM yet: register= in snakehead.build (a program's functions and classes by name, for a host)";
   match compile_file ?program ~project file with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
   | image, glue ->

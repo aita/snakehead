@@ -1686,7 +1686,7 @@ let guard_call_line (m : module_) =
 
 (* [entry]: the C++ function the generated main calls (snakehead.build's build(entry=...));
    without it, the module's `main`; with build(main=...) no main is generated. *)
-let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false) (m : module_) : output =
+let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false) ?(registered = false) (m : module_) : output =
   (* B6: with --timings, record the whole-program facts the lowering reads, so that a
      lowering cache's key can include them (Semantic.Facts). *)
   if !Syntax.Timing.enabled then Semantic.Facts.start ();
@@ -1888,7 +1888,8 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let pre = List.map (fun d -> (false, d)) (Reflect_tables.pool_decls ()) @ pre in
   let pieces = if last_class = None then var_pieces @ pieces else pieces in
   let pieces = enum_pieces @ (if pre <> [] then List.map (fun (e, d) -> (e, [ d ])) pre @ [ (fst (List.hd pre), [ C.DBlank ]) ] else []) @ pieces in
-  (* the names of a dynamic module's classes (Dyn_tables), after everything they reach *)
+  (* the names of a dynamic module's classes (Dyn_tables), after everything they reach, and a host's record of the
+     module (Register_cpp) *)
   let pieces =
     let default_of = function
       | None | Some { e = Local { vglobal = None; _ }; _ } -> None
@@ -1896,6 +1897,12 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
       | Some d -> (match lexpr (const_fctx ()) top_sx d with
           | [], e -> Some (Cppgen.Emit.expr e)
           | _ -> None) in   (* (statements before it) *)
+    let pieces =
+      if not registered then pieces
+      else begin
+        let init = if List.exists (function IFunc f -> f.name = init_name | _ -> false) m.items then Some (Semantic.Names.cpp init_name) else None in
+        pieces @ [ (true, C.DBlank :: Register_cpp.module_record ~cpp_name:method_cpp_name ~default_of ~init mod_vars m) ]
+      end in
     match List.concat_map (function
         | IClass c -> Dyn_tables.class_decls ~cpp_name:method_cpp_name ~default_of mod_vars c
         | _ -> []) m.items with

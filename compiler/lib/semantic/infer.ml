@@ -28,6 +28,7 @@ type unit_in = {
   reachable : string list;
   imports : (string * (string * string)) list;  (** a name its imports bind -> (module, name) *)
   root : bool;  (** the program's first module *)
+  registered : string list;  (** its functions and classes a host finds by name (build(register=...)) *)
 }
 
 (* One way to write a function's hints. *)
@@ -939,6 +940,11 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
     let uncalled = List.filter (fun fi -> unannotated fi && reached fi && not (Hashtbl.mem Implicit.called fi.ikey)) fns in
     List.iter (fun fi ->
         (* a module a host drives: its callers are not in the program (R1) *)
+        let public n = List.mem n fi.iu.registered in
+        if not (String.contains fi.ikey '@')
+           && (match fi.icls with None -> public fi.idef.fname | Some c -> public c && (fi.idef.fname = "__init__" || not (W.is_private fi.idef.fname))) then
+          error fi.iu fi.istmt.sloc "%s is never called in the program, and register= in snakehead.build lists it for a host: its callers are not here, so it needs written hints"
+            fi.iqual;
         if fi.iu.root && W.main_guard fi.iu.ast.body = None && fi.icls = None && not (String.contains fi.ikey '@')
            && List.mem fi.idef.fname fi.iu.reachable then
           error fi.iu fi.istmt.sloc "%s is never called in the program, which a host or another program may call: its callers are not here, so it needs written hints"

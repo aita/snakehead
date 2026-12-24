@@ -1536,9 +1536,38 @@ let is_private_in (u : unit_) n =
    class (stdlib/heapq.py) *)
 let objects_variant = Check.objects_variant
 
+(* Whether build(register=...) names the module [u]: one of the program's own *)
+let registered (r : Project.register) (u : unit_) =
+  match r with
+  | Reg_none -> false
+  | Reg_all -> not (Stdmods.in_dir u.path)
+  | Reg_modules names -> List.mem u.pyname names
+
+(* What build(register=...) asks that this program does not have, and a main guard whose call would run in
+   the modules' tops, which a host starts *)
+let check_register (r : Project.register) st (root : unit_) =
+  (match r with
+   | Reg_modules names ->
+     List.iter (fun n ->
+         match List.find_opt (fun (u : unit_) -> u.pyname = n) st.order with
+         | None -> error A.no_loc "snakehead.build: register= names %s, which is no module of the program" n
+         | Some u when Stdmods.in_dir u.path -> error A.no_loc "snakehead.build: register= names %s, a standard module: only the program's own are registered" n
+         | Some _ -> ()) names
+   | Reg_none | Reg_all -> ());
+  if r <> Reg_none then begin
+    Syntax.Diag.file := root.display;
+    let rec guards = function
+      | [] -> ()
+      | (s : A.stmt) :: rest ->
+        if W.main_block s <> None && (W.is_main_guard s = None || List.exists (W.is_module_statement ~first:false) rest || List.exists W.is_module_var rest) then
+          error s.sloc "with register= in snakehead.build a host runs the module's top, and this main guard with it: make it one call of a function, at the end of the module";
+        guards rest in
+    W.with_module_body ~foreign:root.foreign root.ast.body (fun () -> guards root.ast.body)
+  end
+
 (* For each module, the names of it the program reaches: from the first module's main guard,
    or (a module a host drives) its public names. Only these are checked and compiled. *)
-let reach st (root : unit_) =
+let reach ?(register = Project.Reg_none) st (root : unit_) =
   let seen : (string * string, unit) Hashtbl.t = Hashtbl.create 64 in
   let rec visit_stmt (u : unit_) (s : A.stmt) =
     let acc = Hashtbl.create 16 in
@@ -1592,6 +1621,9 @@ let reach st (root : unit_) =
     || (match s.s with A.FunctionDef f -> List.exists uses f.body | A.ClassDef c -> List.exists uses c.cbody | _ -> false) in
   let finds_types = List.exists (fun (u : unit_) -> List.exists uses u.ast.body) st.order in
   if finds_types then List.iter (fun (u : unit_) -> Hashtbl.iter (fun k _ -> visit u k) u.defs) st.order;
+  (* what a host finds by name: the public names of the registered modules *)
+  List.iter (fun (u : unit_) ->
+      if registered register u then Hashtbl.iter (fun k _ -> if not (is_private_in u k) then visit u k) u.defs) st.order;
   (* the functions C calls (snakehead.ffi's extern "Python") *)
   List.iter (fun (d : Ffi.defined) ->
       List.iter (fun (u : unit_) -> if u.cname = d.in_module then visit u d.pyname) st.order) !Ffi.defined;
@@ -2643,7 +2675,8 @@ and load_program_once ~again ~project source : program =
               Hashtbl.replace u.foreign k ()
             | _ -> ())
           | Mod _ -> ()) u.names) st.order;
-  let reached = reach st root in
+  check_register project.register st root;
+  let reached = reach ~register:project.register st root in
   List.iter (fun (u : unit_) ->
       Hashtbl.replace mod_files u.cname u.display;
       Hashtbl.replace Log_calls.places u.cname (u.pyname, u.rel, u.path);
@@ -2735,7 +2768,7 @@ and load_program_once ~again ~project source : program =
     Check.check_type_ids ();
     modules in
   let units = List.map (fun (u : unit_) ->
-      { Infer.py = u.pyname; cname = u.cname; display = u.display; path = u.path; ast = u.ast; reachable = reached u; root = u == root;
+      { Infer.py = u.pyname; cname = u.cname; display = u.display; path = u.path; ast = u.ast; reachable = reached u; root = u == root; registered = (if registered project.register u then List.filter (fun n -> not (is_private_in u n)) (reached u) else []);
         imports = Hashtbl.fold (fun n (t, _) acc -> match t with Def (m, x) -> (n, (m, x)) :: acc | Mod _ -> acc) u.names [] }) st.order in
   let record_path = match !Infer.record_file with
     | Some f -> f

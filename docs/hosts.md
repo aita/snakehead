@@ -287,6 +287,76 @@ inline int run_program(void (*entry)(), int argc, char** argv, const char*) noex
 - A host function reports an error of its own with `snakehead_host_fault("ValueError", text, size)` and returns; the
   script gets the exception at the line of the call.
 
+### A host that finds its script classes by name
+
+An application that loads whatever scripts its user wrote knows none of their classes: a scene file says
+`acts.Juggler`, and the host makes one. `register=` in the project file has the compiler write a record of the
+program's functions and classes, which the host reads (`tests/hosts/troupe` and `tests/hosts/roster` are such hosts):
+
+```python
+# snakehead.build
+build(main="troupe_run.cpp", register=True)
+```
+
+```cpp
+#include "snakehead/program.hpp"
+namespace registry = snakehead::registry;
+
+const registry::Program& p = snakehead::program();
+
+void run()
+{
+    if (!registry::start(p))   // the modules' tops, once: before anything is called by name
+        return;
+    registry::Result r = registry::make(*p.find_class("acts.Juggler"),
+                                        {snakehead::box(snakehead::str("Ann"))},                    // by position
+                                        {{"balls", snakehead::box(snakehead::Int(4))}});            // by name
+    if (!r)
+        return;   // r.outcome.raised is the script's exception, or the TypeError of a wrong call
+    snakehead::Handle<circus::Act*> act(static_cast<circus::Act*>(r.value.object()));
+    snakehead::enter([&] { act.get()->update(0.5); });                    // the host's own virtual method
+    const registry::Result club = registry::make(*p.find_class("acts.Prop"), {snakehead::box(snakehead::str("club"))});
+    r = registry::call_method(p, act.get(), "give", {club.value});        // a method only the script knows
+    r = registry::get(p, act.get(), "balls");
+    registry::set(p, act.get(), "balls", snakehead::box(snakehead::Int(5)));
+    r = registry::call(*p.find_function("troupe.names"));
+}
+```
+
+- **What is listed.** `register=True`: every module of the program; `register=["acts", "kit.tools"]`: those, by their
+  Python names (a name that is no module of the program is an error). Of a module, its public functions and classes:
+  those of its `__all__`, or without one those whose name has no leading underscore. Of a class, its own public
+  fields, methods (`__str__` and the like too) and properties; `call_method`, `get` and `set` look in the classes
+  above it too. The standard library, enums and type aliases are not listed. What is listed is compiled though nothing
+  in the program calls it, so it needs written hints: a function whose types would come from its callers is an error.
+- **To list them**: `p.modules`, in the order they start, each with its `functions` and `classes` in the order of the
+  source; a function's `params` have names, kinds and whether each has a default. A class has its `type` (the
+  descriptor: base class, module, size), `table` (fields, methods and properties by name) and `overrides`: the virtual
+  methods of the host's class that the script's class overrides. An engine asks `c.overrides_method("update")` once
+  and leaves a call out for each class that has none. `p.class_of(object)` is an object's class.
+- **Values cross as `snakehead::Any`**: `snakehead::box(v)` makes one, `unbox_int`, `unbox_str` and the others of
+  `snakehead/any.hpp` read it, `v.object()` is an object's pointer. An argument is converted to the parameter's type,
+  with CPython's `TypeError` where a call does not fit the parameters. A typed list is a copy on the way (`list[int]`
+  from and to a `list[Any]`), so what the function appends to it the host does not see. A frozen dataclass or a
+  `NamedTuple` of values goes in a box: `call_method` and `get` take the `Any` itself. Nothing holds a result: keep an
+  object in a `Handle` across a collection.
+- **What cannot be called by name yet is listed, with the reason** in `refused` (a function's, a class's) or
+  `method_refused`, `field_refused` and `property_refused` (by the member's index): a generic function or class, a
+  coroutine function, more than 16 parameters, a type an `Any` does not carry (`dict[str, int]`, `set[str]`, a
+  function, an enum as a parameter). A call of one is a `TypeError` that says so. `print` of an `Any` that holds a
+  dataclass shows CPython's default text, `<acts.Prop object at 0x...>`: its generated `__repr__` is the typed code's
+  only.
+- **Every call goes through `snakehead::enter`**, so an exception ends in the result, as in the frame loop above, and
+  never jumps over the host's frames. A call from inside a script's call of the host (a `@reenters` function) counts
+  as one of the script's calls.
+- **A main guard's call is not run**; `start` runs the tops alone. A main guard whose body is more than that call is
+  part of the top here, and an error.
+- **A record of another version.** `p.misfit()` is empty, or says why this host cannot read the record: its version,
+  or the size of one of its structs, is not the host's. Ask it first where the program is not built together with the
+  host.
+- The C++ path only: `snakehead vm` refuses `register=`. A program without it is generated as before, and a host that
+  calls `snakehead::program()` does not link then (`snakehead_program`).
+
 ### Building it, and the CPython twin
 
 ```python
@@ -798,6 +868,9 @@ implemented and tested.
   or a parameter keeps its bounds check; docs/design/relations.md, section 3). It is for
   the proofs only and does not make the runtime safe for threads: that takes one thread at a time
   (SPEC.md 9.3 rule 1) in a program that does not import `threading`.
+
+  `build(register=True)`, or a list of modules, writes a record of the program's public functions and classes, which
+  a host finds by name ("A host that finds its script classes by name").
 
   `build(opt=False)` turns off the compiler's rewrites of the checked program, `build(opt=["fuse"])` all
   but those named ([usage.md](usage.md)).

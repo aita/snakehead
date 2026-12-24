@@ -164,6 +164,10 @@ PROGRAMS = [
     ("journal", "tests/hosts/log/run.py", "tests/hosts/log/journal.py", []),
     # the worked example of docs/hosts.md, whose host has main() (tests/hosts/arena)
     ("bounce", "tests/hosts/arena/run.py", "tests/hosts/arena/bounce.py", []),
+    # hosts that find the script's functions and classes by name (build(register=...)): of the whole
+    # program, and of the modules a list names
+    ("troupe", "tests/hosts/troupe/run.py", "tests/hosts/troupe/troupe.py", []),
+    ("roster", "tests/hosts/roster/run.py", "tests/hosts/roster/roster.py", []),
     # the same with lists that other threads change meanwhile
     ("shared_presses", "tests/hosts/controls/shared_presses.py", "tests/hosts/controls/shared_presses.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
@@ -401,10 +405,10 @@ MODULE_HOST_ERROR = "needs its host API as a header (__cpp_header__)"
 # the programs against a host header that includes the runtime's C++ headers (its classes derive
 # snakehead::Object): the module form imports the runtime as a module, so the build falls back to
 # the header form, with a note, and runs them as any other
-RUNTIME_HEADER_HOSTS = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce"}
+RUNTIME_HEADER_HOSTS = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce", "troupe"}
 RUNTIME_HEADER_HOST_NOTE = "so the program is built in the header form"
 # those of them whose host has main() (runner=): in the header form with clang 19 and 20 too
-RUNTIME_HEADER_RUNNERS = {"bounce"}
+RUNTIME_HEADER_RUNNERS = {"bounce", "troupe"}
 
 
 @functools.cache

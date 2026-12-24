@@ -17,6 +17,7 @@
 #include "log.hpp"
 #include "modules.hpp"
 #include "native.hpp"
+#include "program.hpp"
 #include "re.hpp"
 #include "reflect.hpp"
 #include "str.hpp"

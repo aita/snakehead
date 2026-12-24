@@ -580,12 +580,12 @@ let () =
       let g = try Driver.Build.generate ?program ~project ~modules file
         with Driver.Build.Runtime_header_host why ->
           failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
-      let cppms, main_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
+      let cppms, main_cpp, register_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
       (* (for a build of the C++ by other means, runtime/mcu/build.py: what the project file asks for) *)
       if Option.value o.small ~default:project.small then
         Option.iter (fun f -> Out_channel.with_open_gen [ Open_append; Open_binary ] 0o644 f (fun oc ->
             output_string oc "\n// size: small\n")) main_cpp;
-      List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ [ smap ] @ spis)
+      List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ Option.to_list register_cpp @ [ smap ] @ spis)
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
       let t = toolchain ~release:project.release ~small:project.small ~static_cxx:project.static_cxx o ~build_dir in

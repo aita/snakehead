@@ -18,6 +18,7 @@ type generated = {
           form): a module's; an import cycle's header, without a source; a member's forwarding
           header, with the member's source *)
   main_cpp : string option;  (** none when snakehead.build names a hand-written main *)
+  register_cpp : string option;  (** the record of functions and classes for a host (build(register=...)) *)
   smap : string;
   header_dirs : string list;  (** directories of the host headers the modules include *)
   summaries : (string * string) list;  (** each module's interface summary (Summary) *)
@@ -165,6 +166,9 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   if not modules && List.mem (p.name ^ "_main") names then
     failwith (Printf.sprintf "the module %s_main would share its file with the entry point of the program %s in a build \
                               without C++ modules: rename it" p.name p.name);
+  Lowering.Cnames.registers := project.register <> Reg_none;
+  if not modules && project.register <> Reg_none && List.mem (p.name ^ "_register") names then
+    failwith (Printf.sprintf "the module %s_register would share its file with the record of the program %s for a host: rename it" p.name p.name);
   (* the import cycles, each with its unit's name (D4: forwarding modules keep the members') *)
   let cycles = List.map (fun (ms : Hir.module_ list) ->
       let uname = Cppgen.Cycle_unit.unit_name (List.hd ms).mod_name in
@@ -182,7 +186,8 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       let out = Syntax.Timing.phase ~m:m.mod_name "lower" (fun () ->
           Semantic.Settled.during @@ fun () ->
           Lowering.Decls.lower_module ?entry:(if root then project.entry else None) ?runner:project.runner ~program_file:(if project.source_path then file else "")
-            ~hand_written_main:((not root) || project.main <> None) m) in
+            ~hand_written_main:((not root) || project.main <> None)
+            ~registered:(Lowering.Register_cpp.wanted project.register m) m) in
       (* (a module importing itself: no import of its own) *)
       let out = { out with cppm = { out.cppm with imports = List.filter (fun i -> i <> m.mod_name) out.cppm.imports } } in
       let imports = List.filter (fun i -> List.mem i names && i <> m.mod_name) out.cppm.imports in
@@ -311,6 +316,13 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       Option.map (fun f ->
           let f = if modules then f else Cppgen.Split.entry_point f ~header_name:(p.root.mod_name ^ ".hpp") ~closure:(closure p.root.mod_name) in
           fst (Cppgen.Emit.file f)) o.main_cpp) outs in
+  let register_text =
+    if project.register = Reg_none then None
+    else begin
+      let f = Lowering.Register_cpp.program_file ~root:p.root (List.filter (Lowering.Register_cpp.wanted project.register) p.modules) in
+      let f = if modules then f else Cppgen.Split.entry_point f ~header_name:(p.root.mod_name ^ ".hpp") ~closure:(closure p.root.mod_name) in
+      Some (fst (Cppgen.Emit.file f))
+    end in
   (* one source map: a `file` section per generated file; a cycle's unit, of several modules,
      has a section per module *)
   let sections = List.concat_map (fun ((m : Hir.module_), _, files, _, _, _) ->
@@ -348,7 +360,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
                    else match owner n with
                      | Some u -> (n, Cppgen.Cycle_unit.forwarding_header ~member:n ~unit:u ~file:(file_of n), text_of (files_of n) ".cpp")
                      | None -> (n, interface n, text_of (files_of n) ".cpp")) order);
-    main_cpp = main_text; smap;
+    main_cpp = main_text; register_cpp = register_text; smap;
     header_dirs = List.sort_uniq compare header_dirs;
     summaries = List.map (fun ((m : Hir.module_), _, _, _, _, _) -> (m.mod_name, Summary.make ~interface:(interface m.mod_name) m)) outs;
     imports = unit_imports;
@@ -381,6 +393,7 @@ let write_generated ?(summaries = false) ?(prune = false) dir (g : generated) =
     @ List.concat_map (fun (name, h, c) ->
         (name, put (name ^ ".hpp") h) :: (match c with Some c -> [ (name, put (name ^ ".cpp") c) ] | None -> [])) g.headers in
   let main_cpp = Option.map (fun text -> put (g.program ^ "_main.cpp") text) g.main_cpp in
+  let register_cpp = Option.map (fun text -> put (g.program ^ "_register.cpp") text) g.register_cpp in
   write_if_changed (p (g.program ^ ".snkmap")) g.smap;
   let spis =
     if summaries || List.length g.summaries > 1 then
@@ -395,7 +408,7 @@ let write_generated ?(summaries = false) ?(prune = false) dir (g : generated) =
         (String.split_on_char '\n' (Syntax.Parse.read_file record));
     write_if_changed record (String.concat "\n" now ^ "\n")
   end;
-  (module_files, main_cpp, p (g.program ^ ".snkmap"), spis)
+  (module_files, main_cpp, register_cpp, p (g.program ^ ".snkmap"), spis)
 
 (* The runtime directory: --runtime, or found upward from the executable or the
    current directory. *)
@@ -1043,7 +1056,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
       if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then
         failwith "import of threading: the mini collector (--gc mini) has one heap and no threads"
     end;
-    let module_files, main_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
+    let module_files, main_cpp, register_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
     (* the keys and what is up to date: --timings's "plan" *)
     let plan_start = Syntax.Timing.now () in
     (* the C libraries of the standard modules the program imports (Native) *)
@@ -1129,6 +1142,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
      | Some _, _ -> note (o (g.program ^ "_main")) "the entry point"
      | None, Some m -> note (obj_of m) ("the main " ^ m)
      | None, None -> ());
+    if register_cpp <> None then note (o (g.program ^ "_register")) "the record for a host";
     List.iter (fun src -> note (obj_of src) ("the host source " ^ src)) (project.sources @ traces);
     let host_key = Summary.digest (String.concat "\n"
         (List.map file_digest (project.sources @ traces @ Option.to_list project.main) @ List.map dir_digest host_includes)) in
@@ -1304,11 +1318,14 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
       | None, Some m -> compile ~key:(key (m :: root_deps)) ~generated:false ?pch:main_pch ~waits:all_bmis m (obj_of m)
       | None, None -> failwith "no main"
     in
+    let register_objs = List.map (fun f ->
+        compile ~key:(key (Summary.digest (Option.get g.register_cpp) :: root_deps)) ?pch:main_pch ~waits:all_bmis f (o (g.program ^ "_register")))
+        (Option.to_list register_cpp) in
     Syntax.Timing.since "plan" plan_start;
     Syntax.Timing.phase "compile" (fun () -> Jobs.run ?count:jobs ~explain (runtime_jobs @ pch_jobs @ native_jobs @ List.rev !jobs_rev));
     publish_runtime ();
     let compiled = !compiled || runtime_jobs <> [] || native_jobs <> [] in
-    let objs = scripts @ (main_obj :: host_interfaces) @ host_others @ ffi_objs @ native_objs @ runtime_objs in
+    let objs = scripts @ (main_obj :: register_objs) @ host_interfaces @ host_others @ ffi_objs @ native_objs @ runtime_objs in
     Syntax.Timing.phase "link" (fun () ->
         let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t ~libraries ~undefined ~as_needed :: String.concat " " undefined
                                                              :: List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
