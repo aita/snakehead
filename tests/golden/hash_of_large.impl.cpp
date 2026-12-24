@@ -42,7 +42,7 @@ SNK_SMALL bool U::eq_(U* o)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && a == o->a && b == o->b;
+    return a == o->a && b == o->b;
 }
 
 void U::trace_fields(snakehead::Tracer& t) const
@@ -84,7 +84,7 @@ SNK_SMALL bool W::eq_(W* o)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && h == o->h;
+    return h == o->h;
 }
 
 void W::trace_fields(snakehead::Tracer& t) const

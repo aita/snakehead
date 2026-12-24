@@ -130,6 +130,9 @@ STAR_ARGUMENT = "a function called with a * argument: how many arguments a call 
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/heap_figures_threads.py::work": THREAD_TARGETS,
+    "tests/cases/heap_figures.py::Node.__init__:self.next": PARTIAL_TYPES,
+    "tests/cases/heap_figures.py::total": PARTIAL_TYPES,
     "tests/cases/dynamic_typed_place_keeps.py::keep": DYNAMIC_MODULE,
     "tests/cases/star_args_derived.py::chorus": STAR_ARGUMENT,
     "tests/cases/star_args_derived.py::kept": STAR_ARGUMENT,
@@ -137,6 +140,12 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/star_args_derived.py::Zoo.__init__": STAR_ARGUMENT,
     "tests/cases/dict_hash_once.py::main:log": PARTIAL_TYPES,
     "tests/cases/int_constants.py::C.__init__": PLACEHOLDER_USE,
+    "tests/cases/comprehension_none.py::Box.size": PROTOCOL_CONFORMANCE,
+    "tests/cases/comprehension_none.py::make": PARTIAL_TYPES,
+    "tests/cases/comprehension_none.py::count": PARTIAL_TYPES,
+    "tests/cases/comprehension_none.py::twice": FUNCTION_VALUES,
+    "tests/cases/function_values_in_comprehension.py::Task.__init__": INIT_CALLED_LATER,
+    "tests/cases/bound_method_of_field.py::Inner.ask": FUNCTION_VALUES,
     "tests/cases/int_constants.py::obj": NARROWED_UNIONS,
     "tests/cases/dict_hash_once.py::main:none": PARTIAL_TYPES,
     "tests/cases/star_args_order.py::join": STAR_ARGUMENT,
@@ -386,6 +395,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_copy.py::Node.__init__": PARTIAL_TYPES,
     "tests/cases/std_copy.py::Counted.__deepcopy__": "called by copy.deepcopy() alone, by name from dynamic code: no call of it types it",
     "tests/cases/std_graphlib.py::order": INTO_DYNAMIC,
+    "tests/cases/std_csv.py::Out.write": PROTOCOL_CONFORMANCE,
+    "tests/cases/std_ipaddress.py::flags": "called with two classes: inference does not write their union",
     "tests/cases/std_json.py::total": BY_DESIGN_ANY,
     "tests/cases/std_json.py::main:loop": INTO_DYNAMIC,
     "tests/cases/generator_generic.py::each": LINKED_POSITIONS,

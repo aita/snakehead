@@ -165,6 +165,9 @@ let ffi_library_path dir l =
     String.map (fun c -> if c = Char.chr 92 then '/' else c) f
   end
 
+(* Which rewrites of the HIR run (docs/design/hir-opt.md): all, none, or those named *)
+type opt = Opt_all | Opt_none | Opt_only of string list
+
 type t = {
   pfile : string option;
   entry : string option;  (** the C++ function the generated main calls *)
@@ -188,6 +191,7 @@ type t = {
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
   int_size : Syntax.Int_mode.size option;
       (** build(int="big" | "native" | 64 | 32); build(bigint=False) is "native", True "big" *)
+  opt : opt;  (** the rewrites of the HIR (docs/design/hir-opt.md): build(opt=...) *)
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
           runtime's in the THIRD-PARTY-NOTICES.txt it writes beside the program *)
@@ -206,7 +210,7 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; int_size = None; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; int_size = None; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -238,6 +242,12 @@ let read path : t =
                | Some s when s <> size -> error loc "int= and bigint= say different sizes"
                | _ -> p := { !p with int_size = Some size })
             | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
+            | "opt" ->
+              p := { !p with opt = (match v with
+                  | VBool true -> Opt_all
+                  | VBool false -> Opt_none
+                  | VList _ -> Opt_only (strs loc "opt" v)
+                  | _ -> error loc "opt must be True, False or a list of the rewrites' names") }
             | "vm_profile" ->
               let prof = str loc "vm_profile" v in
               if not (List.mem prof [ "desktop"; "mcu"; "mcu-fast" ]) then

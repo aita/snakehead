@@ -177,31 +177,37 @@ template <class T> snakehead::Int Tagged<T>::highest()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L49: return max(i for i in self.bag.each())
-    snakehead::list<snakehead::Int> snk_h_comp_49_18;
+    snakehead::Int snk_h_max_of_comp_49_18 = 0;
+    bool snk_h_seen_of_comp_49_18 = false;
     snakehead::Int snk_h_v_i_49_18;
     ::snk::generator_method_later::Bag_each* Bag_each_1 = snakehead::make<::snk::generator_method_later::Bag_each>(bag);
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int,
-              ::snk::generator_method_later::Bag_each*, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_49_18);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int,
+              ::snk::generator_method_later::Bag_each*);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_max_of_comp_49_18);
     snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_49_18);
     snakehead::shadow::root<2>(snk_roots_, Bag_each_1);
     while (Bag_each_1->snk_h_next(snk_h_v_i_49_18)) {
         snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_49_18);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(49);
-        snk_h_comp_49_18.append(snk_h_v_i_49_18);
+        if (!snk_h_seen_of_comp_49_18) {
+            snakehead::shadow::root<0>(snk_roots_, snk_h_max_of_comp_49_18 = snk_h_v_i_49_18);
+            snk_h_seen_of_comp_49_18 = true;
+        } else if (snk_h_max_of_comp_49_18 < snk_h_v_i_49_18) {
+            snakehead::shadow::root<0>(snk_roots_, snk_h_max_of_comp_49_18 = snk_h_v_i_49_18);
+        }
     }
     snakehead::shadow::root<1>(snk_roots_, snk_h_v_i_49_18);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_1 = snakehead::list_max(snk_h_comp_49_18);
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_comp_49_18);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(49);
-    snakehead::shadow::safe_point();
-    return tmp_1;
+    if (!snk_h_seen_of_comp_49_18) {
+        snakehead::shadow::root<0>(snk_roots_,
+                                   snk_h_max_of_comp_49_18 = snakehead::list_max(snakehead::list<snakehead::Int>()));
+        SNK_CHECK(49);
+        snakehead::shadow::safe_point();
+    }
+    return snk_h_max_of_comp_49_18;
 }
 
 // L52: def main() -> None:

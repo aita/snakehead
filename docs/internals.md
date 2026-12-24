@@ -35,6 +35,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
 | `compiler/lib/hir/` | the checked program (`Hir.program`: its modules, the first last): resolved calls, explicit conversions, statement ids, allocation sites' ids (the escape analysis's keys), the built-ins with their facts, the runtime's constants (`sys.argv`) as `runtime_const`; `Hir.children` and the statement walkers every HIR pass is written over (special cases, then the default over the children) |
 | `compiler/lib/hirjson/` | the checked program as JSON and back (`snakehead hir`, `--from-hir`): `write.ml`, `read.ml` (strict; it restores the checker's tables the analyses and the lowering read), `format.ml` (the version). [design/hir-json.md](design/hir-json.md) specifies the format; a constructor or a field added to `Hir` fails the build of `write.ml` until the format has it |
+| `compiler/lib/opt/` | the rewrites of the HIR between the analyses and the two back ends ([design/hir-opt.md](design/hir-opt.md)): `opt.ml` runs them in their order over every body, then the analyses again where one changed (`Passes.analyse_again`); `rewrite.ml`: what a rewrite is written with (maps, a local's mentions, the report, fresh statement ids); `simplify.ml`, `fuse.ml`, `concat.ml`, `probe.ml`: the rewrites, each with its lemma |
 | `compiler/lib/lower/` | HIR to the C++ tree, one module per concern (below) |
 | `compiler/lib/lower/analysis.ml` | the side-effect levels (`Semantic.Levels`, computed by `Passes.analyse`), stable expressions and where locals are declared (`Semantic.Cpp_shape`), the list indexes proven in range (`prove_indices`, `--checks`) |
 | `compiler/lib/lower/cnames.ml` | C++ names of types, classes, functions and other modules' names; literals; the headers a module needs |
@@ -54,6 +55,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `selfhost/` | `compiler/lib/cpp` ported to Snakehead, a pilot no part of the compiler uses (docs/design/self-hosting.md); its input is what `snakehead cpp --dump-cpp-tree FILE` writes (`compiler/lib/driver/tree_dump.ml`) |
 | `runtime/` | the runtime: headers (`include/snakehead/`), sources (`src/`, with the generated Unicode tables), the C++ module (`modules/`) |
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
+| `tools/number_tables.py` | writes the powers of ten the float conversions use |
 | `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
 | `cpython-compat/snakehead/` | the support package user code and stubs import: `cpp`, `reenters`, `virtual`, `noalloc`, `noraise`, the fixed-width types, `wrap_*`, `Ordered` |
 | `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules) |
@@ -113,6 +115,8 @@ compiles one program, or `snakehead build` one program per run):
 | `Ffi.modules`, `Ffi.imports`, `Ffi.library_of`, `Ffi.web` | the modules the project's cffi build files generate, which of them each module imports, the library keys for the build's target (snakehead.ffi) | one program: `Front.load_program` sets them (`Ffi.web`: `Build.build`, before it) |
 | `Ffi.defined` | the program's functions under `@ffi.def_extern()`, which C calls | one program: `Ffi.reset`; `Cdata_check.callbacks` fills it as each module is loaded |
 | `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type | one program: `Ffi.reset` |
+| `Opt.off` | the rewrites of the HIR left out (`--no-opt`) | the process: the command sets it |
+| `Facts.carried` | the facts a rewrite read, by the body it decided on | one program: `Opt.run` resets it |
 | `Effects.recursive`, `any_generator_raises`, `fn_raises` | the recursive functions, what generators and function values raise | one program: set by `Effects.raises_and_faults` |
 | `Escape.summaries`, `frame_sites`, `heap_reasons`, `reports` | parameter summaries, where each allocation site's object lives | one program: set by `Escape.run` |
 | `Levels.func_levels` | side-effect levels of functions and methods | one program: set by `Levels.compute` |
@@ -160,8 +164,10 @@ python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test
 python tests/corpus_test.py                         # corpus, tests/cases and tests/modules, each toolchain, against CPython
                                                     # (a file whose first line is `# python: >= 3.14` is skipped under an older CPython)
 python tests/corpus_test.py --no-modules            # the same in the header form (hosts given as C++ modules must be rejected)
+python tests/corpus_test.py --release [--debug-checks]  # the optimised build; with the runtime's debug checks, which it leaves out
 python tests/corpus_test.py --assert-ranges         # the same with every range the compiler proved checked where it runs
                                                     # (snakehead build --assert-ranges): the range rules' soundness test
+python tests/corpus_test.py --no-opt                # the same without the rewrites of the HIR (docs/design/hir-opt.md)
 python tests/corpus_test.py --shard K/N             # one of N parts of the list, for several machines or several processes at once
                                                     # (expect_test and infer_roundtrip_test take it too: tests/shard.py)
 python tests/corpus_test.py --poison-freed          # the same with every freed cell filled with a pattern (eager
@@ -190,6 +196,8 @@ python tests/escapes_test.py [--update]             # tests/escapes: where each 
 python tests/escape_forms_test.py [--update] [--build] [--programs]  # an object handed on in every way there is: what is said to live in a frame
                                                     # is held by nothing after its function, as CPython says (tests/escape_oracle.py)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
+python tests/opts_test.py [--update]                # tests/opts: each rewrite of the HIR, and each candidate left and why (--opts);
+                                                    # --no-opt and its other forms; no verdict depends on them
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
 python tests/hir_json_test.py [NAME ...]            # the HIR as JSON: every corpus program written, read back in another process and written
                                                     # again (the same bytes), and its C++ (both forms) and VM image the same from
@@ -210,6 +218,8 @@ python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/lexer_test.py [--compiled] [--stdlib]  # selfhost/lexer.py: its tokens and errors against lexer.ml's
 python tests/syntax_passes_test.py [--compiled]     # selfhost/: the passes over the syntax tree right after the parse, against the OCaml ones
+python tests/checker_parts_test.py [--compiled]     # selfhost/: constant folding and the ranges' operations against the checker's
+python tests/analyses_test.py [--compiled]          # selfhost/: the analyses over the HIR after the checker, against the compiler's
 python tests/selfhost_test.py [--compiled]          # selfhost/: the ports (the C++ printer, the effects pass, a part of the VM's
                                                     # generator) give what the OCaml ones give, byte for byte
 python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]

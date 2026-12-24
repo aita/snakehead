@@ -75,7 +75,10 @@ void snk_h_top()
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(9);
                     // L9: [struct.calcsize(prefix + "c" + c) for c in codes])
-                    snakehead::Int calcsize_2 = ::snk::struct_::calcsize(::snk::std_struct::prefix + "c" + snk_h_v_c_9_10);
+                    snakehead::Int calcsize_2 = ::snk::struct_::calcsize(snakehead::format(::snk::std_struct::prefix,
+                                                                                           "c",
+                                                                                           snk_h_v_c_9_10));
+                    snakehead::shadow::root<8>(snk_roots_, snk_h_v_c_9_10);
                     SNK_CHECK(9);
                     snk_h_comp_9_10.append(calcsize_2);
                 }
@@ -94,7 +97,12 @@ void snk_h_top()
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(10);
                     // L10: [struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
-                    snakehead::Int calcsize_3 = ::snk::struct_::calcsize(::snk::std_struct::prefix + "B3" + snk_h_v_c_10_10 + "0" + snk_h_v_c_10_10);
+                    snakehead::Int calcsize_3 = ::snk::struct_::calcsize(snakehead::format(::snk::std_struct::prefix,
+                                                                                           "B3",
+                                                                                           snk_h_v_c_10_10,
+                                                                                           "0",
+                                                                                           snk_h_v_c_10_10));
+                    snakehead::shadow::root<11>(snk_roots_, snk_h_v_c_10_10);
                     SNK_CHECK(10);
                     snk_h_comp_10_10.append(calcsize_3);
                 }

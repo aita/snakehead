@@ -148,51 +148,64 @@ SNAKEHEAD_INLINE constexpr word from_small(std::int64_t v) { return v * 2; }
 // the value of a small word (C++20 shifts a negative value arithmetically)
 inline constexpr std::int64_t small_value(word w) { return w >> 1; }
 inline constexpr word from_bool(bool b) { return b ? true_word : false_word; }
-// The library's functions the Int's slow paths call (bigint.hpp says what each does). Cold, and never
-// inlined: link-time optimisation put them into the hot code of every loop with an int in it. Not
-// clang's preserve_most, which would spare that code's registers: clang 18 miscompiles it
-// (docs/design/integers.md section 9).
-SNAKEHEAD_COLD word from_i64(std::int64_t v);
-SNAKEHEAD_COLD word from_u64(std::uint64_t v);
-SNAKEHEAD_COLD word from_i128(std::int64_t hi, std::uint64_t lo);   // the two's complement halves
+// The library's functions the Int's slow paths call (bigint.hpp says what each does). The library
+// is the core's (snakehead/core/bigint.hpp); an operation that cannot raise is its call, and one
+// that can turns the status into the exception (bigint.cpp). Neither is ever inlined (SNK_OUT, SNAKEHEAD_COLD):
+// link-time optimisation put them into the hot code of every loop with an int in it. Not clang's preserve_most, which
+// would spare that code's registers: clang 18 miscompiles it (docs/design/integers.md section 9).
+inline word from_i64(std::int64_t v) { return snk_int_from_i64(v); }
+inline word from_u64(std::uint64_t v) { return snk_int_from_u64(v); }
+inline word from_i128(std::int64_t hi, std::uint64_t lo) { return snk_int_from_i128(hi, lo); }   // the two's complement halves
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word from_double(double x);
-SNAKEHEAD_COLD bool to_i64(word w, std::int64_t& out);
-SNAKEHEAD_COLD bool to_u64(word w, std::uint64_t& out);
-SNAKEHEAD_COLD std::uint64_t low_bits(word w);
-SNAKEHEAD_COLD int sign(word w);
-SNAKEHEAD_COLD std::int64_t bit_length(word w);
-SNAKEHEAD_COLD word gcd(word a, word b);   // gcd(|a|, |b|)
-SNAKEHEAD_COLD word add(word a, word b);
-SNAKEHEAD_COLD word sub(word a, word b);
-SNAKEHEAD_COLD word mul(word a, word b);
+inline bool to_i64(word w, std::int64_t& out)
+{
+    const snk_int_i64 r = snk_int_to_i64(w);
+    if (r.fits)
+        out = r.value;
+    return r.fits;
+}
+inline bool to_u64(word w, std::uint64_t& out)
+{
+    const snk_int_u64 r = snk_int_to_u64(w);
+    if (r.fits)
+        out = r.value;
+    return r.fits;
+}
+inline std::uint64_t low_bits(word w) { return snk_int_low_bits(w); }
+inline int sign(word w) { return snk_int_sign(w); }
+inline std::int64_t bit_length(word w) { return snk_int_bit_length(w); }
+inline word gcd(word a, word b) { return snk_int_gcd(a, b); }   // gcd(|a|, |b|)
+inline word add(word a, word b) { return snk_int_add(a, b); }
+inline word sub(word a, word b) { return snk_int_sub(a, b); }
+inline word mul(word a, word b) { return snk_int_mul(a, b); }
 // The same, built in a's cell where a is the caller's to overwrite (eager freeing: an owned
 // operand, docs/design/integers.md section 7), a big int of the current heap with the capacity
 // for the result; otherwise a new one, as add, sub and mul.
-SNAKEHEAD_COLD word add_into(word a, word b);
+inline word add_into(word a, word b) { return snk_int_add_into(a, b); }
+inline word sub_into(word a, word b) { return snk_int_sub_into(a, b); }
+inline word mul_into(word a, word b) { return snk_int_mul_into(a, b); }
+inline word or_into(word a, word b) { return snk_int_or_into(a, b); }
 // A new big int of the current heap with a's value (a big int, maybe of another heap or a
 // constant): jobs' send().
-SNAKEHEAD_COLD word copy(word a);
-SNAKEHEAD_COLD word sub_into(word a, word b);
-SNAKEHEAD_COLD word mul_into(word a, word b);
-SNAKEHEAD_COLD word or_into(word a, word b);
-SNAKEHEAD_COLD word neg(word a);
-SNAKEHEAD_COLD word abs(word a);
-SNAKEHEAD_COLD word invert(word a);
-SNAKEHEAD_COLD word and_(word a, word b);
-SNAKEHEAD_COLD word or_(word a, word b);
-SNAKEHEAD_COLD word xor_(word a, word b);
+inline word copy(word a) { return snk_int_copy(a); }
+inline word neg(word a) { return snk_int_neg(a); }
+inline word abs(word a) { return snk_int_abs(a); }
+inline word invert(word a) { return snk_int_invert(a); }
+inline word and_(word a, word b) { return snk_int_and(a, b); }
+inline word or_(word a, word b) { return snk_int_or(a, b); }
+inline word xor_(word a, word b) { return snk_int_xor(a, b); }
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word floordiv(word a, word b);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word mod(word a, word b);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word divmod(word a, word b, word* rem);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word lshift(word a, word n);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word rshift(word a, word n);
-SNAKEHEAD_COLD word pow(word a, word n);
+inline word pow(word a, word n) { return snk_int_pow(a, n); }
 SNAKEHEAD_RAISES SNAKEHEAD_COLD word pow_mod(word a, word n, word m);
-SNAKEHEAD_COLD int compare(word a, word b);
+inline int compare(word a, word b) { return snk_int_compare(a, b); }
 SNAKEHEAD_COLD int compare_i64(word a, std::int64_t b);
 SNAKEHEAD_COLD int compare_u64(word a, std::uint64_t b);
-SNAKEHEAD_COLD int compare_double(word a, double x);
-SNAKEHEAD_COLD std::int64_t hash(word a);
+inline int compare_double(word a, double x) { return snk_int_compare_double(a, x); }
+inline std::int64_t hash(word a) { return snk_int_hash(a); }
 SNAKEHEAD_RAISES SNAKEHEAD_COLD double to_double(word a);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD double truediv(word a, word b);
 }  // namespace bigint

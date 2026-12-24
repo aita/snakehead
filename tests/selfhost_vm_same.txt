@@ -11,6 +11,7 @@ assign_reads_first
 assign_reads_itself
 assign_targets
 assignment_expr_comprehensions
+assignment_expr_constrained
 assignment_expr_effects
 assignment_expr_idioms
 assignment_expr_narrowing
@@ -29,6 +30,7 @@ big_int_owners
 bigint_exception_args
 bigint_ranges_of_values
 bool_arithmetic
+bound_method_of_field
 builtins_more
 bytearray_alias_grow
 bytearray_loop_changes
@@ -36,6 +38,7 @@ bytearray_repr_quotes
 bytes_basics
 bytes_codec_handlers
 bytes_codec_names
+bytes_literals
 bytes_methods
 c_macro_names
 cachemain
@@ -75,6 +78,7 @@ composed_names
 comprehension_enumerate
 comprehension_in_closure
 comprehension_key_first
+comprehension_none
 comprehensions
 constant_divisions
 constant_raises
@@ -220,6 +224,7 @@ dynamic_type_values
 dynamic_typed_place_keeps
 dyneq
 dynexit
+dynfrozen
 dyntyped
 dyntyped_refusals
 entry
@@ -306,6 +311,7 @@ frame_reuse_shapes
 frames
 from_iterables
 frozenset_keys
+function_values_in_comprehension
 functools_cache
 functools_cache_calls
 functools_cache_depth
@@ -387,6 +393,8 @@ global_narrowed_silent
 global_set_by_call
 globals
 hash_of_large
+hashes
+heap_figures
 hidden_names
 hunt_accepts
 hunted
@@ -428,6 +436,7 @@ int_big_conversions
 int_bits
 int_comparisons
 int_constants
+int_constants_long
 int_divide_big
 int_eager
 int_eager_jobs
@@ -471,6 +480,7 @@ launch
 layout_and_literals
 lazyimport
 libcnames
+lines_of_operations
 list_display_add
 list_display_compare
 list_of_containers
@@ -538,6 +548,7 @@ nonlocal_narrowed_lazily
 notices
 number_space
 number_sweeps
+number_text
 number_text_space
 numbers
 object_annotation
@@ -545,6 +556,12 @@ object_part_after_vtable
 objects
 operator_raises
 operators
+opt_concat
+opt_fuse
+opt_len_conversions
+opt_lines
+opt_probe
+opt_simplify
 optional_equals_none
 optional_scalar_repr
 optional_subclass
@@ -664,6 +681,7 @@ std_colorsys
 std_copy
 std_counted_args
 std_counter
+std_csv
 std_datetime
 std_deepcopy_fields
 std_defaultdict
@@ -676,6 +694,7 @@ std_graphlib
 std_heapq
 std_heapq_max
 std_html
+std_ipaddress
 std_islice_stop_min
 std_itertools
 std_itertools_inline
@@ -700,6 +719,7 @@ std_traceback
 std_traceback_frames
 std_traceback_generators
 std_traceback_text
+std_urllib_parse
 step_without_alloc
 stop_iteration_value
 storage_given_back
@@ -709,6 +729,7 @@ str_index_compare
 str_literal_nul
 str_padding_huge
 str_repr_family
+str_sized
 str_tables
 str_translate_fault
 strings

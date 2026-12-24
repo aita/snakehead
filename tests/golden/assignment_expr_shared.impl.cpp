@@ -122,8 +122,7 @@ bool chain::snk_h_step(snakehead::Int& out)
         }
         items = snk_h_comp_57_12;
         // L58: yield sum((last := it).v for it in items)
-        snk_h_comp_58_13 = snakehead::list<snakehead::Int>();
-        snakehead::shadow::safe_point();
+        snk_h_sum_of_comp_58_13 = 0;
         snk_h_v_it_58_13_seq_1 = items;
         snk_h_v_it_58_13_it_1 = snk_h_v_it_58_13_seq_1.begin();
         snakehead::shadow::safe_point();
@@ -135,13 +134,12 @@ bool chain::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            // L58: ((last := it).v for it in items)
+            // L58: (last := it).v for it in items)
             last = snk_h_v_it_58_13;
-            snk_h_comp_58_13.append(last->v);
+            snk_h_sum_of_comp_58_13 += last->v;
         }
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_, out = snakehead::list_sum(snk_h_comp_58_13));
-        snakehead::shadow::safe_point();
+        snakehead::shadow::root<1>(snk_roots_, out = snk_h_sum_of_comp_58_13);
         state = 2;
         return true;
     case 2:;
@@ -202,7 +200,7 @@ void chain::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->snk_h_comp_57_12);
     snakehead::trace(t, this->items);
     snakehead::trace(t, this->snk_h_v_it_58_13);
-    snakehead::trace(t, this->snk_h_comp_58_13);
+    snakehead::trace(t, this->snk_h_sum_of_comp_58_13);
     snakehead::trace(t, this->and_1);
     snakehead::trace(t, this->node_1);
     snakehead::trace(t, this->node_2);

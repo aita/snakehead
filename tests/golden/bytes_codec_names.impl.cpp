@@ -168,8 +168,7 @@ void main()
         SNK_SAFEPOINT(33);
         ::snk::bytes_codec_names::encode("café", enc, "strict");
         SNK_CHECK(34);
-        ::snk::bytes_codec_names::decode(snakehead::bytes(std::string_view("caf\303\251", 5)), enc,
-                                         "strict");
+        ::snk::bytes_codec_names::decode(snakehead::bytes_literal<"caf\303\251">(), enc, "strict");
         SNK_CHECK(35);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -190,12 +189,10 @@ void main()
     snakehead::shadow::safe_point();
     ::snk::bytes_codec_names::encode("café", "ascii", "bogus");
     SNK_CHECK(39);
-    ::snk::bytes_codec_names::decode(snakehead::bytes(std::string_view("\377", 1)), "utf-8",
-                                     "bogus");
+    ::snk::bytes_codec_names::decode(snakehead::bytes_literal<"\377">(), "utf-8", "bogus");
     SNK_CHECK(40);
     snakehead::shadow::safe_point();
-    ::snk::bytes_codec_names::decode(snakehead::bytes(std::string_view("\377", 1)), "latin-1",
-                                     "bogus");
+    ::snk::bytes_codec_names::decode(snakehead::bytes_literal<"\377">(), "latin-1", "bogus");
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     ::snk::bytes_codec_names::encode("abc", snakehead::str(std::string_view("utf\0008", 5)),
@@ -264,8 +261,7 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, errs);
     SNK_CHECK(52);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_6 = snakehead::bytes(std::string_view("caf\351",
-                                                             4)).decode_named("latin-1", errs);
+    snakehead::str tmp_6 = snakehead::bytes_literal<"caf\351">().decode_named("latin-1", errs);
     snakehead::shadow::root<12>(snk_roots_, tmp_6);
     snakehead::shadow::root<10>(snk_roots_, errs);
     snakehead::shadow::unroot<10>(snk_roots_);

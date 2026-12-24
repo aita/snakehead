@@ -85,7 +85,7 @@ SNK_SMALL bool Hashed::eq_(Hashed* o)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && o->n == n;
+    return o->n == n;
 }
 
 void Hashed::trace_fields(snakehead::Tracer& t) const

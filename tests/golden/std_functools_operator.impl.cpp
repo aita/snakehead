@@ -204,10 +204,10 @@ void main()
                      ::snk::operator_::or_<snakehead::Int>(2, 8),
                      ::snk::operator_::xor_<snakehead::Int>(5, 3));
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::operator_::and_<snakehead::Int>(true ? snakehead::Int(1) : snakehead::Int(0), 1),
-                     ::snk::operator_::and_<snakehead::Int>(1, true ? snakehead::Int(1) : snakehead::Int(0)),
-                     ::snk::operator_::or_<snakehead::Int>(false ? snakehead::Int(1) : snakehead::Int(0), 2),
-                     ::snk::operator_::xor_<snakehead::Int>(true ? snakehead::Int(1) : snakehead::Int(0), 3));
+    snakehead::print(::snk::operator_::and_<snakehead::Int>(1, 1),
+                     ::snk::operator_::and_<snakehead::Int>(1, 1),
+                     ::snk::operator_::or_<snakehead::Int>(0, 2),
+                     ::snk::operator_::xor_<snakehead::Int>(1, 3));
     snakehead::shadow::safe_point();
     // L27: print(reduce(operator.and_, [True, False]), reduce(operator.or_, [True, False]), reduce(operator.xor, [True, True, True]))
     bool reduce_8 = ::snk::functools::reduce<bool>(::snk::operator_::and_<bool>,
@@ -230,7 +230,7 @@ void main()
     snakehead::print(::snk::operator_::add<double>(1.0, 2.0),
                      ::snk::operator_::add<double>(2.5, 1.0),
                      ::snk::operator_::add<snakehead::Int>(1, 2),
-                     ::snk::operator_::add<double>(true ? 1.0 : 0.0, 2.5));
+                     ::snk::operator_::add<double>(1.0, 2.5));
     snakehead::shadow::safe_point();
     bool b = true;
     bool c = false;

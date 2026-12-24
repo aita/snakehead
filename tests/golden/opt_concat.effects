@@ -1,0 +1,16 @@
+said: may raise ValueError; may allocate: line 11 appends to a list, which can allocate
+Name.__str__: noraise; may allocate: line 23 allocates a str
+Name.tag: noraise; may allocate: line 27 allocates a str
+texts: noraise; may allocate: line 31 allocates a str
+order: may raise ValueError; may allocate: line 38 calls said, which appends to a list, which can allocate (line 11)
+changed: noraise; may allocate: line 54 makes a function value, which allocates
+grown: noraise; may allocate: line 66 allocates a list
+long: noraise; may allocate: line 79 allocates a str
+lines: may raise MemoryError, OverflowError; may allocate: line 97 is a generator, whose call allocates its frame
+total: noraise; may allocate: line 106 allocates a str
+past: noraise; may allocate: line 115 calls said, which appends to a list, which can allocate (line 11)
+named: noraise; may allocate: line 132 allocates a str
+main: may raise ValueError, MemoryError, OverflowError; may allocate: line 141 calls texts, which allocates a str (line 31)
+$init: noraise; may allocate: line 7 allocates a list
+$start: may raise ValueError, MemoryError, OverflowError; may allocate: line 139 calls $init, which allocates a list (line 7)
+turn (line 54): noraise; may allocate: line 56 allocates a str

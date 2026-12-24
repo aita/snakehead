@@ -117,6 +117,26 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   (`src/math.cpp`, `modules.hpp`). The public functions and classes of every standard module
   carry CPython 3.14's docstrings (with a "Snakehead:" line where the module is narrower than
   the text says), so abc, operator, statistics and time carry the notice for those alone.
+- **The collector, for a program that draws frames** (`from snakehead import heap_info, collect_for`; `stdlib/_snakehead_heap.py`,
+  which that import is read as): `collect_for(us)` does nothing under a host that drives the program and returns False,
+  as the host's references are in no root then (the host calls `snakehead_collect_within` between frames); a `while` with
+  it in the condition gets a `cpython-may-diff` warning. In a stand-alone program it does the collector's work for about
+  `us` microseconds at most, and returns True when nothing was left to do as it ended. Of a million live objects, 600
+  frames with 50, 200 and 1000 microseconds to give took at most 51, 201 and 1001.
+  - `heap_info()` gives a `HeapInfo` of the calling thread: `live_bytes` (after the last collection), `used_bytes`,
+    `collections`, `last_pause_us`, `longest_pause_us` (since the thread began). A pause is one uninterrupted piece of
+    work, whoever asked for it: a step at a safe point, one the program or the host asked for, a whole collection.
+  - **With several threads**: `shared_bytes` is what their shared heap held after its last cycle and what came to it since (an
+    upper figure, as some of that is dead), `shared_collections` its cycles. What a thread shared of its own objects is
+    in both `live_bytes` and `shared_bytes`: they are not to be added. A pause is also a stop of all threads (one met at
+    the end of a wait too, the wait itself not), and 10 microseconds or more of tracing a shared container that the
+    thread changes while a cycle marks: a store into a list of a million can take tens of milliseconds. Not counted: the
+    wait for a lock, which is mostly for other threads' operations, and making a large structure shared, which is no
+    collection. `collect_for` takes a part of the shared cycle too, and may then take longer than `us`: a stop waits until
+    each thread comes to a safe point, a long C call included, and where the program outran the cycle the stop marks
+    the rest.
+  - Under CPython the byte figures and the shared ones are 0 (it does not say them), the others are its `gc` module's, and
+    `collect_for` returns True.
 - **THIRD-PARTY-NOTICES.txt**. A program contains the runtime and the standard modules
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the
@@ -124,10 +144,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   files (a host's own). `from snakehead import third_party_notices`
   gives a program the same text for a credits screen (compiled: the runtime's part, then what
   each host added with `snakehead::add_third_party_notices`; under CPython: the runtime's part,
-  the copy in the `snakehead` package). The files and `runtime/src/notices.cpp` are generated
-  by the repository's `tools/notices.py` from one manifest, `licenses/notices.toml`, which
-  names every adapted piece with its source and changes; `tests/licenses/test_notices.py`
-  checks that they are current and that every file bearing a notice is listed. Whoever ships
+  the copy in the `snakehead` package). `runtime/THIRD-PARTY-NOTICES.txt` is
+  edited by hand and names every adapted piece with its source and changes; `tools/notices.py` puts it
+  into `runtime/src/notices.cpp` and the package. `tests/notices_test.py` checks that they are current,
+  `tests/spdx_test.py` that the files named and the files' own licence lines agree. Whoever ships
   a program keeps the file with it (the licences ask for the notices in binary
   distributions).
 - **The modules** (`tests/cases/std_*.py` against CPython):
@@ -243,6 +263,15 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `password` and `geturl()`). `tests/cases/std_urllib_parse.py`; 9 of the 77 tests of
     `test_urlparse.py` (most others pass bytes to the parsing functions). On the C++ path dynamic
     code cannot yet read an attribute of a result (`snakehead vm` runs it).
+  - `csv`: `reader` (a generator of lists of str, over any iterable of lines), `writer`,
+    `DictReader` (a function giving a generator), `DictWriter` (a `csv.Error` where CPython would
+    give None, floats or a list of extra fields: `tests/expect/stdlib/csv_*.py`), the `QUOTE_*` constants, named
+    dialects (`excel`, `excel-tab`, `unix`, `register_dialect`) and `field_size_limit`; CPython
+    3.14's `_csv.c` behaviour. `tests/cases/std_csv.py`; 5 of the 128 tests of `test_csv.py` (most
+    others use `Dialect` classes, `Sniffer` or real files).
+  - `ipaddress` (CPython 3.14's, typed): `IPv4Address`, `IPv6Address` and `ip_address`, with
+    the CPython messages and the `is_private`, `is_global` and other properties; no networks or
+    interfaces yet. `tests/cases/std_ipaddress.py`.
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
     `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
     `line`), written in the module after CPython 3.14's `StackSummary.format` and
@@ -495,6 +524,8 @@ module was the root.
 | `posixpath` | `join`, `split`, `splitext`, `splitroot`, `splitdrive`, `basename`, `dirname`, `normpath`, `normcase`, `isabs`, `commonpath`, `commonprefix`, the constants | of str; `commonpath` and `commonprefix` take a list | `bytes` or `os.PathLike` paths (a bytes in a union) | `relpath`, `abspath`, `realpath`, `expanduser`, `expandvars`, and whatever asks a file system (a program has none) |
 | `getopt` | `getopt`, `gnu_getopt`, `GetoptError` | `longopts` is a list; `GetoptError` by that name | an alias of a class in `except` (`error`) | return in order (a leading `-`), `POSIXLY_CORRECT`, translated messages |
 | `urllib.parse` | `quote`, `unquote` and their forms, `urlencode`, `parse_qs`, `parse_qsl`, `urlsplit`, `urlparse`, `urljoin`, `urldefrag`, `urlunsplit`, `urlunparse` | of str; `urlencode` takes a dict with values of one type among str, int, float, bool; a result is a `NamedTuple`, which does not compare equal to a plain tuple | a dict or a list of pairs in one parameter (a union of containers of a type variable) | `urlencode` of a list of pairs and `quote_via`; bytes URLs; the deprecated `split*` functions; `urllib.request` and the others |
+| `csv` | `reader`, `writer`, `DictReader`, `DictWriter`, `register_dialect`, `get_dialect`, `list_dialects`, `field_size_limit`, `Error` | some 1 to 3 times CPython's time (reading quoted fields 2.4x, `writerow` of each row 1.5x to 2.8x); a dialect is a name; `reader` has no `line_num`; a field is a str (no float or None by the quoting); `writer.writerows` takes lists of strs; `DictReader` has no `fieldnames`; a short row without `restval`, a long row (no `restkey`), and reading with `QUOTE_NONNUMERIC`, `QUOTE_STRINGS` or `QUOTE_NOTNULL` are `csv.Error` where CPython gives None, a list or floats; `DictWriter` takes values of one type among str, int, float, bool | `next()` of a class with `__next__`; a method returning a dict iterator beside dynamic code (C++) | `Sniffer`, `Dialect` classes to derive from |
+| `ipaddress` | `IPv4Address`, `IPv6Address`, `ip_address`, `AddressValueError` | no `int()` of an address and no `__format__`; a result of `ip_address` (a union) is narrowed with `isinstance` before `==`, `+`, sorting or keying a dict | `int()` of a class with `__int__`; `==`, operators and dict keys of a union of classes | `IPv4Network`, `IPv6Network`, the interfaces, `ip_network`, `summarize_address_range`, `collapse_addresses` |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |

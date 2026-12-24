@@ -16,6 +16,7 @@
 
 #include "snakehead/builtins.hpp"
 #include "snakehead/modules.hpp"
+#include "snakehead/reflect.hpp"
 #endif
 
 namespace snakehead {
@@ -1147,49 +1148,10 @@ void not_container(const Any& a) { type_error("argument of type " + quoted(a) + 
 
 namespace {
 
-// -- CPython's hashes (Python/pyhash.c, Objects/tupleobject.c), as the VM's --
+// (CPython's hashes: snakehead/core/hash.hpp)
 
-constexpr std::uint64_t HASH_MOD = (1ull << 61) - 1;
-// (what the program sees of a hash is what its sets use too: an object's __hash__ may be another value's)
-std::int64_t hash_fix(std::int64_t h) { return detail::word_bits == 32 ? detail::hash_seen_word(h) : h == -1 ? -2 : h; }
-
-std::int64_t int_hash(std::int64_t v)
-{
-    const std::uint64_t a = v < 0 ? 0 - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v);
-    const auto x = static_cast<std::int64_t>(a % HASH_MOD);
-    return hash_fix(v < 0 ? -x : x);
-}
-
-std::int64_t float_hash(double v)
-{
-    if (detail::word_bits == 32)
-        return std::isnan(v) ? 0 : detail::hash_double_32(v);
-    if (std::isinf(v))
-        return v > 0 ? 314159 : -314159;
-    if (std::isnan(v))
-        return 0;
-    int e;
-    double m = std::frexp(v, &e);
-    std::uint64_t sign = 1;
-    if (m < 0) {
-        sign = ~0ull;
-        m = -m;
-    }
-    std::uint64_t x = 0;
-    while (m != 0.0) {
-        x = ((x << 28) & HASH_MOD) | x >> (61 - 28);
-        m *= 268435456.0;
-        e -= 28;
-        const auto y = static_cast<std::uint64_t>(m);
-        m -= static_cast<double>(y);
-        x += y;
-        if (x >= HASH_MOD)
-            x -= HASH_MOD;
-    }
-    e = e >= 0 ? e % 61 : 61 - 1 - ((-1 - e) % 61);
-    x = ((x << e) & HASH_MOD) | x >> (61 - e);
-    return hash_fix(static_cast<std::int64_t>(x * sign));
-}
+// What the program sees of a hash is what its sets use too: an object's __hash__ may be another value's
+std::int64_t seen(std::int64_t h) { return detail::hash_seen_word(snk_hash_fix(h)); }
 
 // -- the objects --
 
@@ -1989,12 +1951,32 @@ void install_extras(Object* o, Any* slot)
         *slot = made;
 }
 
-// setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them)
-bool object_setattr(const Any& v, std::string_view name, const Any& x)
+// v.name = x of a field: the AttributeError where v's class is a frozen dataclass or a NamedTuple
+void check_settable(const Any& v, std::string_view name)
+{
+    for (const Descriptor* d = v.type(); d != nullptr; d = d->base) {
+        const ClassTable* t = table_of(d);
+        if (t == nullptr || (t->generated & (data_namedtuple | data_frozen)) == 0)
+            continue;
+        if ((t->generated & data_namedtuple) != 0)
+            raise_text<AttributeError>("can't set attribute", 19);
+        else {
+            const std::string text = "cannot assign to field '" + std::string(name) + "'";
+            raise_text<FrozenInstanceError>(text.data(), text.size());
+        }
+        raise_onward();
+    }
+}
+
+// setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them);
+// put: of an object being made, as object.__setattr__ (a frozen one's too)
+bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put = false)
 {
     if (!has_table(v))
         return false;
     if (const Field* f = find_field(v, name)) {
+        if (!put)
+            check_settable(v, name);
         if (f->set == nullptr)
             not_yet("setting the field '" + std::string(name) + "' of a '" + type_name(v) + "'");
         f->set(v.object(), x);
@@ -2019,9 +2001,9 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     case Kind::None: *out = detail::hash_of_none; return true;
     case Kind::Bool: *out = a.bool_value() ? 1 : 0; return true;
     case Kind::Int: *out = hash_int(a.int_value()).value(); return true;
-    case Kind::Float: *out = float_hash(a.float_value()); return true;
+    case Kind::Float: *out = detail::word_bits == 32 && !std::isnan(a.float_value()) ? detail::hash_double_32(a.float_value()) : snk_hash_double(a.float_value()); return true;
     case Kind::Str: *out = detail::hash_seen_word(detail::hash_text(str_of(a))); return true;
-    case Kind::Type: *out = hash_fix(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
+    case Kind::Type: *out = seen(static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(a.type_value()) >> 4)); return true;
     default: break;
     }
     if (is_bytes(a)) {
@@ -2038,30 +2020,23 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             return true;
         }
         [[maybe_unused]] const nested_count depth;
-        constexpr std::uint64_t P1 = 11400714785074694791ull, P2 = 14029467366897019727ull, P5 = 2870177450012600261ull;
-        std::uint64_t acc = P5;
+        std::uint64_t acc = snk_hash_tuple_start;
         const list<Any> items = list_of(a);
         for (const Any& x : items) {
             std::int64_t lane;
             if (!hash_of(x, &lane, bad))
                 return false;
-            acc += static_cast<std::uint64_t>(lane) * P2;
-            acc = (acc << 31) | (acc >> 33);
-            acc *= P1;
+            acc = snk_hash_tuple_add(acc, lane);
         }
-        acc += static_cast<std::uint64_t>(items.size().value()) ^ (P5 ^ 3527539ull);
-        *out = detail::hash_seen_word(acc == ~0ull ? 1546275796 : static_cast<std::int64_t>(acc));
+        *out = detail::hash_seen_word(snk_hash_tuple_end(acc, static_cast<std::uint64_t>(items.size().value())));
         return true;
     }
     if (is_frozenset(a)) {   // CPython's frozenset_hash (builtins.hpp)
         std::uint64_t h = 0;
         for (const SetSlot& e : set_obj(a)->table)
             if (e.state == 1)
-                h ^= detail::shuffle_bits(static_cast<std::uint64_t>(e.hash));
-        h ^= (static_cast<std::uint64_t>(set_obj(a)->used) + 1) * 1927868237ULL;
-        h ^= (h >> 11) ^ (h >> 25);
-        h = h * 69069U + 907133923ULL;
-        *out = detail::hash_seen_word(h == ~0ull ? 590923713 : static_cast<std::int64_t>(h));
+                h = snk_hash_set_add(h, e.hash);
+        *out = detail::hash_seen_word(snk_hash_set_end(h, static_cast<std::uint64_t>(set_obj(a)->used)));
         return true;
     }
     if (is_range(a)) {   // the tuple (length, first, step), None for what an empty or a one-value range has not
@@ -2087,11 +2062,11 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         }
     }
     if (is_bound(a)) {   // by its object and its method
-        *out = hash_fix(snakehead::identity_hash(bound_obj(a)->self.object()) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
+        *out = snk_hash_fix(snakehead::identity_hash(bound_obj(a)->self.object()) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
         return true;
     }
     // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
-    *out = hash_fix(snakehead::identity_hash(identity(a)));
+    *out = snk_hash_fix(snakehead::identity_hash(identity(a)));
     return true;
 }
 
@@ -4509,12 +4484,12 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             });
         attribute_error(x[0], attr);
     }
-    if (name == "setattr") {
+    if (name == "setattr" || name == "__put__") {
         only({});
         arity(3, 3);
         if (x[1].kind() != Kind::Str)
             type_error(std::string("attribute name must be string, not '") + type_name(x[1]) + "'");
-        if (object_setattr(x[0], str_of(x[1]).view(), x[2]))
+        if (object_setattr(x[0], str_of(x[1]).view(), x[2], name == "__put__"))
             return Any();
         if (!has_table(x[0]))
             not_yet(std::string("setattr() of a '") + type_name(x[0]) + "'");
@@ -5197,7 +5172,11 @@ void trace_functions(Tracer& t, void*) noexcept
     for (FuncSlot* s = function_slots.load(std::memory_order_acquire); s != nullptr; s = s->next)
         t.edge(*reinterpret_cast<FuncObj* const*>(&s->value));
 }
+#if defined(SNAKEHEAD_THREADS)
+[[maybe_unused]] const bool functions_rooted = (snakehead::add_module_roots(&trace_functions, nullptr), true);
+#else
 [[maybe_unused]] const bool functions_rooted = (snakehead::add_root_tracer(&trace_functions, nullptr), true);
+#endif
 }  // namespace
 
 // (no collection happens in it: `made` needs no root until the slot is listed)

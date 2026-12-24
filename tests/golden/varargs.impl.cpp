@@ -364,7 +364,7 @@ snakehead::str describe(snakehead::str label, snakehead::tuple_of<double> values
         snk_h_comp_19_35.append(snakehead::format(snakehead::fixed(snk_h_v_v_19_35 * scale, 1)));
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    return label + ": " + sep.join(snk_h_comp_19_35);
+    return snakehead::format(label, ": ", sep.join(snk_h_comp_19_35));
 }
 
 // L22: def show(*args: str) -> None:

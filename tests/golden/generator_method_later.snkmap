@@ -18,7 +18,7 @@ f 138 144 38 __init__
 f 148 171 42 tags
 174 48 def highest(self) -> int:
 180 49 return max(i for i in self.bag.each())
-f 175 205 48 highest
+f 175 211 48 highest
 file generator_method_later.impl.cpp generator_method_later.py
 60 11 for i in range(self.n):
 71 12 yield i

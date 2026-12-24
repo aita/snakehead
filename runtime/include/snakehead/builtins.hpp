@@ -1,16 +1,8 @@
-// SPDX-License-Identifier: MIT AND PSF-2.0
+// SPDX-License-Identifier: MIT
 // Built-in functions of Python's beyond the containers' methods: round, divmod, pow with a
 // modulus, hash (CPython 3.14's values on 64-bit platforms), frozenset, and the iterators of
 // iter(), reversed(), map() and filter().
-//
-// The hashes of tuples and frozensets (detail::tuple_lane, tuple_finish, shuffle_bits and
-// hash_of of a frozenset) are adapted from CPython 3.14's Objects/tupleobject.c (tuple_hash),
-// Include/internal/pycore_tuple.h (its constants) and Objects/setobject.c (_shuffle_bits,
-// frozenset_hash_impl): Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
-// Used under the PSF License Agreement, with the rest of CPython's LICENSE
-// (snakehead/runtime/LICENSE-CPYTHON). Changes: C++ templates over
-// the elements' static types, the 64-bit constants only, and a frozenset's live entries
-// visited directly (no correction for empty and dummy slots).
+// The hashes' values are the core's (snakehead/core/hash.hpp).
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
@@ -57,8 +49,7 @@ namespace detail {
 double round_digits(double x, std::int64_t ndigits);   // an infinity where it is beyond double
 std::int64_t round_int_digits(std::int64_t v, std::int64_t ndigits);   // wrapped modulo 2**64
 bool pow_mod(std::int64_t base, std::int64_t exp, std::int64_t mod, std::int64_t& out);   // false: no inverse
-std::int64_t hash_double(double v);   // not a nan
-int hash_double_32(double v);          // ... on a 32-bit machine (hash_whole_32)
+int hash_double_32(double v);          // a float's hash() on a 32-bit machine (hash_whole_32); not a nan
 }  // namespace detail
 
 // round(x, ndigits) of a float: x correctly rounded to ndigits decimal places (a half to
@@ -159,7 +150,7 @@ inline Int id_number(const snakehead::gc::Object* o)
 // object.__hash__ of an object whose class has no __hash__ (dynamic code, both paths): from its
 // identity, as CPython's is from its id(): of a number (odd), its half, so that consecutive
 // numbers fill a table's slots; of an address (even: an object outside every heap), the address
-// rotated right by 4 bits, as CPython rotates its id. The caller applies hash_fix.
+// rotated right by 4 bits, as CPython rotates its id. The caller applies snk_hash_fix.
 inline std::int64_t identity_hash(const snakehead::gc::Object* o)
 {
     const std::uint64_t n = identity_of(o);
@@ -199,13 +190,6 @@ Int id_of(const set<T>& s)
 // process); of a tuple, CPython's xxHash-based combination; of a frozenset, CPython's
 // shuffled exclusive or. -1 is never a hash: CPython gives -2 instead.
 namespace detail {
-inline std::int64_t hash_int64(std::int64_t x)   // (with no Int made: a host may hash a key)
-{
-    const std::uint64_t m = x < 0 ? 0 - static_cast<std::uint64_t>(x) : static_cast<std::uint64_t>(x);
-    const auto h = static_cast<std::int64_t>(m % ((std::uint64_t(1) << 61) - 1));
-    const std::int64_t r = x < 0 ? -h : h;
-    return r == -1 ? -2 : r;
-}
 // A whole number's hash() with an int of 32 bits: CPython's on a 32-bit machine, modulo 2**31 - 1
 inline Int hash_whole_32(bool negative, std::uint64_t magnitude)
 {
@@ -221,34 +205,32 @@ inline Int hash_int(Int v)
 #endif
     if constexpr (detail::word_bits == 32)
         return detail::hash_whole_32(v.value() < 0, static_cast<std::uint64_t>(v.value() < 0 ? -v.value() : v.value()));
-    return Int(detail::hash_int64(v.value()));
+    return Int(snk_hash_i64(v.value()));
 }
 // hash(x) of a u64: its value modulo 2 ** 61 - 1, above 2**63 - 1 too (never -1)
 inline Int hash_u64(std::uint64_t v)
 {
     if constexpr (detail::word_bits == 32)
         return detail::hash_whole_32(false, v);
-    return Int(static_cast<std::int64_t>(v % ((std::uint64_t(1) << 61) - 1)));
+    return Int(snk_hash_u64(v));
 }
 // ... of an i64 beside an int of 32 bits
 inline Int hash_i64(std::int64_t v)
 {
     if constexpr (detail::word_bits == 32)
         return detail::hash_whole_32(v < 0, v < 0 ? 0 - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v));
-    return Int(detail::hash_int64(v));
+    return Int(snk_hash_i64(v));
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int hash_float(double v)
 {
     expect_clear();
     if (std::isnan(v)) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "cannot hash a nan"), Int{};
-    return detail::word_bits == 32 ? Int(detail::hash_double_32(v)) : Int(detail::hash_double(v));
+    return detail::word_bits == 32 ? Int(detail::hash_double_32(v)) : Int(snk_hash_double(v));
 }
 Int hash_str(const str& s);
 class bytes;
 namespace detail {
-// hash() of a sequence of bytes as CPython's _Py_HashBytes: 0 when empty, SipHash-1-3 otherwise
-std::int64_t hash_byte_string(const unsigned char* data, std::size_t size);
 // hash() of a str and of a bytes, with no Int made (a big one is an object of the heap)
 std::int64_t hash_text(const str& s);
 std::int64_t hash_binary(const bytes& b);
@@ -282,20 +264,8 @@ std::int64_t hash_of(const std::pair<A, B>& p);
 template <class... Ts>
 std::int64_t hash_of(const std::tuple<Ts...>& t);
 
-// CPython's tuplehash (Objects/tupleobject.c): xxHash's round over the elements' hashes
-inline std::uint64_t tuple_lane(std::uint64_t acc, std::int64_t lane)
-{
-    acc += static_cast<std::uint64_t>(lane) * 14029467366897019727ULL;
-    acc = (acc << 31) | (acc >> 33);
-    return acc * 11400714785074694791ULL;
-}
-inline std::int64_t tuple_finish(std::uint64_t acc, std::uint64_t n)
-{
-    acc += n ^ (2870177450012600261ULL ^ 3527539ULL);
-    if (acc == static_cast<std::uint64_t>(-1))
-        return 1546275796;
-    return hash_seen_word(static_cast<std::int64_t>(acc));   // (as the program sees it: a lane of another hash)
-}
+// None's hash as the program sees it (generated code names it)
+inline constexpr std::int64_t hash_of_none = hash_seen_word(snk_hash_none);
 // The __hash__ @dataclass generates: of the fields as a tuple hashes
 template <class T>
 std::int64_t field_hash(const T& v)
@@ -310,26 +280,24 @@ std::int64_t field_hash(const member<T>& v)
 template <class... Ts>
 std::int64_t hash_of_fields(const Ts&... xs)
 {
-    std::uint64_t acc = 2870177450012600261ULL;
-    ((acc = tuple_lane(acc, field_hash(xs))), ...);
-    return tuple_finish(acc, sizeof...(Ts));
+    std::uint64_t acc = snk_hash_tuple_start;
+    ((acc = snk_hash_tuple_add(acc, field_hash(xs))), ...);
+    return snk_hash_tuple_end(acc, sizeof...(Ts));
 }
-inline constexpr std::int64_t hash_of_none = word_bits == 32 ? std::int64_t{static_cast<std::int32_t>(0xFCA86420)} : std::int64_t{0xFCA86420};
-
 template <class A, class B>
 std::int64_t hash_of(const std::pair<A, B>& p)
 {
-    std::uint64_t acc = 2870177450012600261ULL;
-    acc = tuple_lane(acc, element_hash(p.first));
-    acc = tuple_lane(acc, element_hash(p.second));
-    return tuple_finish(acc, 2);
+    std::uint64_t acc = snk_hash_tuple_start;
+    acc = snk_hash_tuple_add(acc, element_hash(p.first));
+    acc = snk_hash_tuple_add(acc, element_hash(p.second));
+    return snk_hash_tuple_end(acc, 2);
 }
 template <class... Ts>
 std::int64_t hash_of(const std::tuple<Ts...>& t)
 {
-    std::uint64_t acc = 2870177450012600261ULL;
-    std::apply([&](const auto&... xs) { ((acc = tuple_lane(acc, element_hash(xs))), ...); }, t);
-    return tuple_finish(acc, sizeof...(Ts));
+    std::uint64_t acc = snk_hash_tuple_start;
+    std::apply([&](const auto&... xs) { ((acc = snk_hash_tuple_add(acc, element_hash(xs))), ...); }, t);
+    return snk_hash_tuple_end(acc, sizeof...(Ts));
 }
 }  // namespace detail
 
@@ -532,20 +500,12 @@ bool key_equal(const frozenset<T>& a, const frozenset<T>& b)
 }
 
 namespace detail {
-// CPython's frozenset_hash (Objects/setobject.c): its entries' hashes shuffled and combined
-// by exclusive or, which no order changes, then mixed with its size.
-inline std::uint64_t shuffle_bits(std::uint64_t h) { return ((h ^ 89869747ULL) ^ (h << 16)) * 3644798167ULL; }
 template <class T>
 std::int64_t hash_of(const frozenset<T>& s)
 {
     std::uint64_t h = 0;
-    s.each([&](const T& item) { h ^= shuffle_bits(static_cast<std::uint64_t>(element_hash(item))); });
-    h ^= (static_cast<std::uint64_t>(s.size().value()) + 1) * 1927868237ULL;
-    h ^= (h >> 11) ^ (h >> 25);
-    h = h * 69069U + 907133923ULL;
-    if (h == static_cast<std::uint64_t>(-1))
-        h = 590923713ULL;
-    return static_cast<std::int64_t>(h);
+    s.each([&](const T& item) { h = snk_hash_set_add(h, element_hash(item)); });
+    return snk_hash_set_end(h, static_cast<std::uint64_t>(s.size().value()));
 }
 
 // hash(x) of an element of a set (SetTable): CPython's of None, a number, a str, a bytes, and a
@@ -566,7 +526,7 @@ std::int64_t element_hash(const T& v)
     else if constexpr (std::is_same_v<T, bytes>)
         return hash_seen_word(hash_binary(v));
     else if constexpr (std::is_same_v<T, std::monostate>)
-        return hash_of_none;
+        return snk_hash_none;
     else if constexpr (requires { tuple_hash(v); })   // a dataclass with a generated __hash__
         return tuple_hash(v);
     else if constexpr (requires { v->hash_(); })

@@ -146,7 +146,21 @@ let candidates st pyname = candidates_in (search_path st) pyname
    whether the program or a standard module imports it; it is ignored, as CPython ignores it.
    Every other standard module stays shadowable, as CPython's sys.path[0] shadows it (a
    random.py), with a warning (shadow_warning). *)
-let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc" ]
+let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "_snakehead_heap" ]
+
+(* The names of the snakehead module that are a standard module's, written in Python: importing them imports
+   that module (rewritten where imports are read). *)
+let heap_names = [ "HeapInfo"; "heap_info"; "collect_for" ]
+let rec heap_imports (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.ImportFrom (Some "snakehead", names, 0) ->
+        let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname heap_names) names in
+        (if rest <> [] || ours = [] then [ { s with s = A.ImportFrom (Some "snakehead", rest, 0) } ] else [])
+        @ (if ours = [] then [] else [ { s with s = A.ImportFrom (Some "_snakehead_heap", ours, 0) } ])
+      | A.FunctionDef f -> [ { s with s = A.FunctionDef { f with body = heap_imports f.body } } ]
+      | A.ClassDef c -> [ { s with s = A.ClassDef { c with cbody = heap_imports c.cbody } } ]
+      | _ -> [ Syntax.Ast_walk.map_blocks heap_imports s ]) body
 
 (* Those that Snakehead does not provide, built in or frozen in every CPython 3.14: `import gc`
    is never the program's gc.py there, so importing one here is an error (require). *)
@@ -649,6 +663,7 @@ and load_unit ?(again = false) st (u : unit_) =
       if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
       let ast = Syntax.Suspend.module_ parsed in
       let ast = { A.body = strip_future ast.body } in
+      let ast = { A.body = heap_imports ast.body } in
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in

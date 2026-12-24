@@ -93,17 +93,15 @@ lists them, before equal strings are merged). The VM adds 318 KB of its own.
 **What was left out.** Before, the same program took 266 KB:
 
 - **`std::to_chars` of floats, 124 KB:** libstdc++'s tables, which the shortest form of a float
-  needs as well as a precision. A microcontroller's build takes the digits from
-  `runtime/src/float_text.hpp`: exact arithmetic on integers of up to 1,280 bits, some 2 KB of code,
-  with no table and no allocation. Its text is `std::to_chars`'s, byte for byte:
-  `tests/runtime/float_text.cpp` compares them, and 135 million texts of random floats had no
-  difference. It is faster on most everyday values (`str(0.1)` 0.8 ms on the GBA against 5.2, `str(1
-  / 3)` 3.2 against 1.9, `f"{x:.2f}"` 0.7 for both) and slower on extreme ones (`str()` of the
-  largest float 24 ms against 2.4, its `.2f` 235 against 16).
+  needs as well as a precision. Every build now takes the digits from the runtime's core
+  (`runtime/src/core_number.cpp`, [c-core.md](c-core.md)): 64-bit integers and 0.8 KB of tables, no
+  allocation. (Before that a microcontroller's build had exact arithmetic of its own on integers of up to
+  1,280 bits, with no table: a program that prints ints and floats was 2.5 KB smaller with it. The core's
+  digits have not been timed on a board.)
 - **newlib's `printf` of floats, 10 KB:** nothing in the runtime uses it.
 - **The Unicode tables, 33 KB:** every program took them for two questions, whether `repr()` escapes a
   character and what digit `int()` reads. Both have tables of their own now, 2 KB
-  (`runtime/src/unicode_data.cpp`); the large ones are linked where a program calls a method that needs
+  (`runtime/src/core_unicode.cpp`); the large ones are linked where a program calls a method that needs
   them, such as `upper()` or `isalpha()`. The VM, whose programs may call any, keeps them.
 - **The source map's reader, 15 KB,** and libstdc++, 4 KB: section 8.
 - **The unwinder, 5 KB:** newlib's `setjmp` names one of its routines, and nothing calls it

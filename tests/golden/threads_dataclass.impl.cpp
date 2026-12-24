@@ -188,7 +188,7 @@ void work(Q* q, Q* r, snakehead::Int k, snakehead::list<snakehead::Int> out_)
                 snakehead::load(q->a).set(snakehead::mod64(i, 3),
                                           snakehead::list<snakehead::Int>{i, i});
                 snakehead::load(q->b).set("k", snakehead::list<snakehead::Int>{i});
-                snakehead::store(q->p,
+                snakehead::store(q, q->p,
                                  snakehead::init_rooted(snakehead::make<P>(), snakehead::small(i), snakehead::small(i), snakehead::list<snakehead::str>{"t"}));
             } else if (k == 1) {
                 snakehead::shadow::safe_point();

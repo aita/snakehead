@@ -41,7 +41,7 @@ SNK_SMALL bool K::eq_(K* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && x == other->x;
+    return x == other->x;
 }
 
 // L12: def __repr__(self) -> str:
@@ -118,7 +118,7 @@ void main()
               std::pair<snakehead::Int, snakehead::str>, snakehead::shadow::ErasedWide,
               std::pair<snakehead::Int, snakehead::str>, snakehead::Int,
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::shadow::ErasedWide,
-              std::pair<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>, snakehead::Int,
+              std::pair<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>,
               snakehead::shadow::ErasedWide, std::pair<snakehead::Int, snakehead::str>,
               snakehead::list<bool>, snakehead::shadow::ErasedWide, std::pair<snakehead::Int,
               snakehead::str>, snakehead::shadow::ErasedWide, std::pair<snakehead::Int,
@@ -224,14 +224,13 @@ void main()
                                         }
                                     }
                                 } else if (how == 4) {
-                                    snakehead::Int snk_h_count51_32 = 0;
-                                    snakehead::shadow::root<14>(snk_roots_, snk_h_count51_32);
+                                    std::int64_t snk_h_count51_32 = 0;
                                     {
                                         auto&& snk_held_5 = d->value;
-                                        snakehead::shadow::root<15>(snk_roots_, snk_held_5);
+                                        snakehead::shadow::root<14>(snk_roots_, snk_held_5);
                                         for (std::pair<snakehead::Int,
                                              snakehead::str> snk_h_counted51_32 : snk_held_5) {
-                                            snakehead::shadow::root<16>(snk_roots_,
+                                            snakehead::shadow::root<15>(snk_roots_,
                                                                         snk_h_counted51_32);
                                             snakehead::shadow::safe_point();
                                             SNK_SAFEPOINT(51);
@@ -241,8 +240,7 @@ void main()
                                             snakehead::Int i = values_2.first;
                                             snakehead::shadow::root<4>(snk_roots_,
                                                                        k = values_2.second);
-                                            snakehead::shadow::root<14>(snk_roots_,
-                                                                        snk_h_count51_32 += 1);
+                                            snk_h_count51_32 += 1;
                                             seen->value += i;
                                             change();
                                             SNK_CHECK(53);
@@ -251,32 +249,32 @@ void main()
                                 } else if (how == 5) {
                                     // L55: print([bool(d.pop(k, 0)) for k in d])
                                     snakehead::list<bool> snk_h_comp_55_26;
-                                    snakehead::shadow::root<17>(snk_roots_, snk_h_comp_55_26);
+                                    snakehead::shadow::root<16>(snk_roots_, snk_h_comp_55_26);
                                     {
                                         auto&& snk_held_6 = d->value;
-                                        snakehead::shadow::root<18>(snk_roots_, snk_held_6);
+                                        snakehead::shadow::root<17>(snk_roots_, snk_held_6);
                                         for (std::pair<snakehead::Int,
                                              snakehead::str> snk_h_v_k_55_26 : snk_held_6) {
-                                            snakehead::shadow::root<19>(snk_roots_,
+                                            snakehead::shadow::root<18>(snk_roots_,
                                                                         snk_h_v_k_55_26);
                                             snakehead::shadow::safe_point();
                                             SNK_SAFEPOINT(55);
                                             snk_h_comp_55_26.append(d->value.pop(snk_h_v_k_55_26,
                                                                                  0) != 0);
-                                            snakehead::shadow::root<19>(snk_roots_,
+                                            snakehead::shadow::root<18>(snk_roots_,
                                                                         snk_h_v_k_55_26);
                                         }
                                     }
                                     snakehead::print(snk_h_comp_55_26);
-                                    snakehead::shadow::root<17>(snk_roots_, snk_h_comp_55_26);
-                                    snakehead::shadow::unroot<17>(snk_roots_);
+                                    snakehead::shadow::root<16>(snk_roots_, snk_h_comp_55_26);
+                                    snakehead::shadow::unroot<16>(snk_roots_);
                                 } else if (how == 6) {
                                     {
                                         auto&& snk_held_7 = d->value;
-                                        snakehead::shadow::root<20>(snk_roots_, snk_held_7);
+                                        snakehead::shadow::root<19>(snk_roots_, snk_held_7);
                                         for (std::pair<snakehead::Int,
                                              snakehead::str> k_item_3 : snk_held_7) {
-                                            snakehead::shadow::root<21>(snk_roots_, k_item_3);
+                                            snakehead::shadow::root<20>(snk_roots_, k_item_3);
                                             snakehead::shadow::safe_point();
                                             snakehead::shadow::root<4>(snk_roots_, k = k_item_3);
                                             SNK_SAFEPOINT(57);
@@ -289,18 +287,18 @@ void main()
                                 } else {
                                     {
                                         auto&& snk_held_8 = d->value;
-                                        snakehead::shadow::root<22>(snk_roots_, snk_held_8);
+                                        snakehead::shadow::root<21>(snk_roots_, snk_held_8);
                                         for (std::pair<snakehead::Int,
                                              snakehead::str> k_item_4 : snk_held_8) {
-                                            snakehead::shadow::root<23>(snk_roots_, k_item_4);
+                                            snakehead::shadow::root<22>(snk_roots_, k_item_4);
                                             snakehead::shadow::safe_point();
                                             snakehead::shadow::root<4>(snk_roots_, k = k_item_4);
                                             SNK_SAFEPOINT(62);
                                             {
                                                 auto&& snk_held_9 = d->value.values();
-                                                snakehead::shadow::root<24>(snk_roots_, snk_held_9);
+                                                snakehead::shadow::root<23>(snk_roots_, snk_held_9);
                                                 for (snakehead::Int v_item_2 : snk_held_9) {
-                                                    snakehead::shadow::root<25>(snk_roots_,
+                                                    snakehead::shadow::root<24>(snk_roots_,
                                                                                 v_item_2);
                                                     snakehead::shadow::root<9>(snk_roots_,
                                                                                v = v_item_2);
@@ -321,18 +319,18 @@ void main()
                         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
                             // L68: print(act, how, seen, e, d)
                             snakehead::Int snk_h_print_arg0_68_16 = act->value;
-                            snakehead::shadow::root<26>(snk_roots_, snk_h_print_arg0_68_16);
+                            snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg0_68_16);
                             snakehead::Int snk_h_print_arg2_68_16 = seen->value;
-                            snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg2_68_16);
+                            snakehead::shadow::root<26>(snk_roots_, snk_h_print_arg2_68_16);
                             snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> snk_h_print_arg4_68_16 = d->value;
-                            snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg4_68_16);
+                            snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg4_68_16);
                             snakehead::str snk_h_print_text3_68_16 = snakehead::exception_str(e);
                             snakehead::print(snk_h_print_arg0_68_16, how, snk_h_print_arg2_68_16,
                                              snk_h_print_text3_68_16, snk_h_print_arg4_68_16);
-                            snakehead::shadow::root<26>(snk_roots_, snk_h_print_arg0_68_16);
-                            snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg2_68_16);
-                            snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg4_68_16);
-                            snakehead::shadow::unroot<28>(snk_roots_);
+                            snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg0_68_16);
+                            snakehead::shadow::root<26>(snk_roots_, snk_h_print_arg2_68_16);
+                            snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg4_68_16);
+                            snakehead::shadow::unroot<27>(snk_roots_);
                         }));
                     snakehead::shadow::unroot<3>(snk_roots_);
                     SNK_PASS
@@ -348,12 +346,12 @@ void main()
     K* k_2 = snakehead::init(snakehead::make<K>(), 2);
     SNK_CHECK(69);
     snakehead::dict<K*, snakehead::Int> o = snakehead::dict<K*, snakehead::Int>{{k_1, 1}, {k_2, 2}};
-    snakehead::shadow::root<29>(snk_roots_, o);
+    snakehead::shadow::root<28>(snk_roots_, o);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             for (K* q : o) {
-                snakehead::shadow::root<30>(snk_roots_, q);
+                snakehead::shadow::root<29>(snk_roots_, q);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(71);
                 // L72: o[K(q.x + 10)] = 1
@@ -364,19 +362,19 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             snakehead::print(snakehead::exception_str(e), o);
-            snakehead::shadow::root<29>(snk_roots_, o);
+            snakehead::shadow::root<28>(snk_roots_, o);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::unroot<28>(snk_roots_);
     SNK_PASS
     snakehead::dict<double, snakehead::Int> f = snakehead::dict<double, snakehead::Int>{{1.5, 1}};
-    snakehead::shadow::root<31>(snk_roots_, f);
+    snakehead::shadow::root<30>(snk_roots_, f);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             {
                 auto&& snk_held_10 = f.keys();
-                snakehead::shadow::root<32>(snk_roots_, snk_held_10);
+                snakehead::shadow::root<31>(snk_roots_, snk_held_10);
                 snakehead::shadow::safe_point();
                 for (double g : snk_held_10) {
                     snakehead::shadow::safe_point();
@@ -387,7 +385,7 @@ void main()
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {
             snakehead::print(snakehead::exception_str(e), f);
-            snakehead::shadow::root<31>(snk_roots_, f);
+            snakehead::shadow::root<30>(snk_roots_, f);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

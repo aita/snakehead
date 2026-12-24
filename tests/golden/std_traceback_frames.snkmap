@@ -13,26 +13,24 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 87 113 text = ""
 90 114 self.line = text
 96 116 def __eq__(self, other: object) -> bool:
-98 119 if not isinstance(other, FrameSummary):
-99 120 return NotImplemented
-101 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-105 123 def __repr__(self) -> str:
-108 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-135 49 def _tb_name(tb: TracebackType, /) -> str:
-142 55 def _tb_filename(tb: TracebackType, /) -> str:
-149 61 def _tb_source(tb: TracebackType, /) -> str:
-171 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-175 143 frames: list[FrameSummary] = []
-182 144 while tb is not None:
-184 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-206 146 tb = tb.tb_next
-210 147 if limit is not None:
-211 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-215 149 return frames
-219 45 _RECURSIVE_CUTOFF = 3
-222 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-223 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-227 45 _RECURSIVE_CUTOFF = 3
+98 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+102 123 def __repr__(self) -> str:
+105 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+132 49 def _tb_name(tb: TracebackType, /) -> str:
+139 55 def _tb_filename(tb: TracebackType, /) -> str:
+146 61 def _tb_source(tb: TracebackType, /) -> str:
+168 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+172 143 frames: list[FrameSummary] = []
+179 144 while tb is not None:
+181 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+203 146 tb = tb.tb_next
+207 147 if limit is not None:
+208 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
+212 149 return frames
+216 45 _RECURSIVE_CUTOFF = 3
+219 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+220 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+224 45 _RECURSIVE_CUTOFF = 3
 file std_traceback_frames.cppm std_traceback_frames.py
 22 21 class Box:
 58 85 f: Callable[[int], int] = lambda x: 10 // x

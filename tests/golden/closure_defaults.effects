@@ -1,5 +1,5 @@
 trace: noraise; noalloc
-computed_defaults: noraise; may allocate: line 15 may make an int outside the small range ([0, 2**63 + 2**61]), a big int, which allocates
+computed_defaults: noraise; may allocate: line 15 makes a function value, which allocates
 defaults_per_def: noraise; may allocate: line 23 allocates a list
 default_read_in_closure: noraise; may allocate: line 32 makes an int that has no range (`base` is a parameter of plain int), which may be a big int, which allocates
 keywords_in_order_written: noraise; may allocate: line 42 makes a function value, which allocates

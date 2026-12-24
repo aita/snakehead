@@ -1,0 +1,1150 @@
+# SPDX-License-Identifier: MIT
+"""Operations on types (compiler/lib/semantic/types.ml, in part): instances of generic classes, unions, how values of a type
+compare and hash, what fits where, Protocols, what an Any holds, and matching types with type parameters to infer. Two
+types are equal (Hir.equal_ty) where the values are: a Literal's are in one order.
+
+What the checker's state is in the OCaml is given here: `bounds`, the type parameters in scope, and `inside`, the class
+whose body is read. An answer that a class declared later may change (the family of a class hashed by its identity) is of
+the classes known: the checker asks again once every module is read."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+
+from hir import (
+    Cls,
+    FieldRec,
+    Meth,
+    Program,
+    TAny,
+    TArray,
+    TBool,
+    TByteArray,
+    TBytes,
+    TClass,
+    TCoro,
+    TDict,
+    TDictView,
+    TEnum,
+    TFixed,
+    TFloat,
+    TFrozenSet,
+    TFunc,
+    TGen,
+    TInt,
+    TIter,
+    TJob,
+    TList,
+    TLiteral,
+    TNone,
+    TOptional,
+    TPlain,
+    TSet,
+    TStr,
+    TTuple,
+    TTupleOf,
+    TType,
+    TUnion,
+    TVar,
+    Ty,
+    find_method,
+    generic_of,
+    subclass,
+)
+from pyast import Loc, SourceError
+from type_names import ty_name
+
+NONE = TNone()
+ANY = TAny()
+
+HASHABLE_KINDS = (
+    "int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object by its __hash__ or its "
+    "identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses"
+)
+
+
+@dataclass(frozen=True)
+class Upper:
+    """T: Shape."""
+
+    ty: Ty
+
+
+@dataclass(frozen=True)
+class OneOf:
+    """T: (int, str)."""
+
+    types: tuple[Ty, ...]
+
+
+@dataclass(frozen=True)
+class Ordered:
+    """T: snakehead.Ordered, the types sorted() orders."""
+
+
+TypeBound = Upper | OneOf | Ordered
+
+
+# -- questions of a class -------------------------------------------------------------------------------------------------
+
+
+def is_instance(c: Cls) -> bool:
+    """An instance of a generic class (not a class's Self)."""
+    return c.origin is not None and not c.is_self
+
+
+def is_kind(c: Cls, kind: str) -> bool:
+    return generic_of(c).kind == kind
+
+
+def writes(c: Cls, name: str) -> bool:
+    """Whether the class's own body has the method."""
+    return any(m.name == name for m in c.methods)
+
+
+def of_program(c: Cls | None) -> Cls | None:
+    """A base that the program wrote."""
+    return None if c is None or c.builtin or c.host else c
+
+
+def generated_eq(c: Cls) -> Cls | None:
+    """The class whose generated __eq__ an object of c has: c, or the nearest class above it that generates one with none
+    written on the way (a dataclass made with eq=False, a plain subclass: it inherits it)."""
+    g = generic_of(c)
+    if writes(g, "__eq__"):
+        return None
+    if g.dataclass and g.deq:
+        return g
+    b = of_program(c.base)
+    return None if b is None else generated_eq(b)
+
+
+def generates_eq(c: Cls) -> bool:
+    """Whether the class itself has the __eq__ @dataclass generates."""
+    g = generic_of(c)
+    return g.dataclass and g.deq and not writes(g, "__eq__")
+
+
+def eq_root(c: Cls) -> Cls:
+    """The topmost class above c (or c) with a generated __eq__: the one whose objects it takes."""
+    best = generic_of(c)
+    k = of_program(best.base)
+    while k is not None:
+        if generates_eq(k):
+            best = k
+        k = of_program(k.base)
+    return best
+
+
+def subtree(c: Cls) -> list[Cls]:
+    """c and the classes below it."""
+    out = [c]
+    for d in generic_of(c).subclasses:
+        out.extend(subtree(d))
+    return out
+
+
+def eq_dispatches(c: Cls) -> bool:
+    """Whether == on a dataclass's static type compares as CPython: no class below it has an __eq__ written there, which the
+    generated one would not dispatch to."""
+    return all(s is generic_of(c) or not writes(s, "__eq__") for s in subtree(c))
+
+
+def hashed_by_fields(c: Cls) -> bool:
+    """An object hashed and compared by its fields, as @dataclass generates both."""
+    written = find_method(c, "__hash__") is not None or find_method(c, "__eq__") is not None
+    return generic_of(c).dhash and not written and not is_kind(c, "named_tuple")
+
+
+def identity_root(c: Cls) -> Cls | None:
+    """Of an object hashed and compared by its identity, as CPython does where no class of it has a __hash__ or an __eq__:
+    the class at the top of its bases, which has the hash of them all."""
+    g = generic_of(c)
+    if g.dataclass or g.value or g.builtin or g.host or g.kind != "plain" or writes(g, "__eq__") or writes(g, "__hash__"):
+        return None
+    return g if g.base is None else identity_root(g.base)
+
+
+def hash_or_eq_below(c: Cls) -> bool:
+    for k in generic_of(c).subclasses:
+        if k.dataclass or hash_or_eq_below(k) or writes(k, "__eq__") or writes(k, "__hash__"):
+            return True
+    return False
+
+
+def is_host_special(m: Meth) -> bool:
+    """A host's operator or conversion, under another name in C++."""
+    return m.host and m.name.startswith("__") and m.cpp.split(":")[-1] != m.name
+
+
+def field_owner(c: Cls, name: str) -> Cls | None:
+    """The class that declares a field of c."""
+    g = generic_of(c)
+    if any(f.name == name for f in g.fields):
+        return g
+    b = of_program(g.base)
+    return None if b is None else field_owner(b, name)
+
+
+def find_field(c: Cls, name: str) -> FieldRec | None:
+    g = generic_of(c)
+    for f in g.fields:
+        if f.name == name:
+            return f
+    return None if g.base is None else find_field(g.base, name)
+
+
+def has_class_value(c: Cls, name: str) -> bool:
+    """Whether the class binds the name of a field of its objects too."""
+    owner = field_owner(c, name)
+    return owner is not None and name in owner.object_values
+
+
+def seen_from(c: Cls, g: Cls) -> Cls:
+    """The class of c's chain that is g or an instance of it: Box[int] for Box, seen from `class IntBox(Box[int])`; g
+    itself where there is none."""
+    k: Cls | None = c
+    while k is not None:
+        if generic_of(k) is generic_of(g):
+            return k
+        k = k.base
+    return generic_of(g)
+
+
+# -- unions -----------------------------------------------------------------------------------------------------------------
+
+
+def at_most_one(p: Callable[[Ty], bool], ts: tuple[Ty, ...]) -> bool:
+    return len([t for t in ts if p(t)]) <= 1
+
+
+def is_plain(p: Program, t: Ty) -> bool:
+    """An int, a str, a bool, None or a plain Enum's member."""
+    match t:
+        case TInt() | TStr() | TBool() | TNone():
+            return True
+        case TEnum(i):
+            return p.enums[i].kind == "enum"
+        case _:
+            return False
+
+
+def literal_key(value: str) -> tuple[int, int, str]:
+    """The order of a Literal's values: ints, strs, bools, Enum members (by position)."""
+    kind, _, text = value.partition(" ")
+    match kind:
+        case "int":
+            return (0, int(text), "")
+        case "str":
+            return (1, 0, text)
+        case "bool":
+            return (2, 1 if text == "True" else 0, "")
+        case _:
+            return (3, int(text), "")
+
+
+def literal_type(base: Ty, values: list[str]) -> Ty:
+    """Literal[...] of these values: each once, in one order."""
+    once: list[str] = []
+    for v in sorted(values, key=literal_key):
+        if len(once) == 0 or once[-1] != v:
+            once.append(v)
+    return TLiteral(base, tuple(once))
+
+
+def container_kind(t: Ty) -> str:
+    match t:
+        case TList():
+            return "list"
+        case TDict():
+            return "dict"
+        case TSet():
+            return "set"
+        case TFrozenSet():
+            return "frozenset"
+        case TTuple():
+            return "tuple"
+        case _:
+            return ""
+
+
+# -- the operations ----------------------------------------------------------------------------------------------------------
+
+
+class Types:
+    """The operations that make instances of generic classes or read the scope."""
+
+    def __init__(self, p: Program) -> None:
+        self.p = p
+        self.bounds: dict[str, TypeBound] = {}
+        self.inside: Cls | None = None
+        self.open_ended = False  # the REPL's program, which has no end: an instance of a generic class is an Any too
+        self.instances = [c for c in p.classes if is_instance(c)]
+        self.selves: dict[int, Cls] = {generic_of(c).index: c for c in p.classes if c.is_self}
+
+    def cls(self, i: int) -> Cls:
+        return self.p.classes[i]
+
+    def bound_of(self, name: str) -> TypeBound | None:
+        """The bound or constraints of a type parameter, when it has some."""
+        return self.bounds[name] if name in self.bounds else None
+
+    # -- instances of generic classes --
+
+    def add(self, c: Cls) -> Cls:
+        self.p.classes.append(c)
+        return c
+
+    def instantiate(self, g: Cls, args: list[Ty]) -> Cls:
+        """The instance of a generic class at type arguments (Box[int]): one record each. Its base is g's, in the
+        instance's arguments (`class Pair[T](Box[list[T]])`: Pair[int]'s is Box[list[int]])."""
+        own: list[Ty] = [TVar(n) for n in g.tparams]
+        if self.inside is g and own == args:
+            return g  # Box[T] in Box itself
+        for i in self.instances:
+            if i.origin is g and i.targs == args:
+                return i
+        base = g.base
+        if base is not None and base.origin is not None:
+            sub = dict(zip(g.tparams, args))
+            base = self.instantiate(base.origin, [self.substituted(t, sub) for t in base.targs])
+        made = replace(g, index=len(self.p.classes), targs=args, origin=g, base=base, fields=[], methods=[], tparams=[])
+        self.instances.append(made)
+        return self.add(made)
+
+    def map_type(self, f: Callable[[Ty], Ty], t: Ty) -> Ty:
+        """The type with f applied to the types directly inside it."""
+        match t:
+            case TClass(i):
+                c = self.cls(i)
+                if c.is_self or c.origin is None:
+                    return t
+                return TClass(self.instantiate(c.origin, [f(u) for u in c.targs]).index)
+            case TList(u):
+                return TList(f(u))
+            case TArray(u):
+                return TArray(f(u))
+            case TTupleOf(u):
+                return TTupleOf(f(u))
+            case TSet(u):
+                return TSet(f(u))
+            case TFrozenSet(u):
+                return TFrozenSet(f(u))
+            case TOptional(u):
+                return TOptional(f(u))
+            case TIter(u):
+                return TIter(f(u))
+            case TCoro(u):
+                return TCoro(f(u))
+            case TJob(u):
+                return TJob(f(u))
+            case TType(u):
+                return TType(f(u))
+            case TGen(y, s, r):
+                return TGen(f(y), f(s), f(r))
+            case TDict(k, v):
+                return TDict(f(k), f(v))
+            case TDictView(w, k, v):
+                return TDictView(w, f(k), f(v))
+            case TTuple(ts):
+                return TTuple(tuple([f(u) for u in ts]))
+            case TUnion(ts):
+                return TUnion(tuple([f(u) for u in ts]))
+            case TFunc(params, r):
+                return TFunc(tuple([f(u) for u in params]), f(r))
+            case _:
+                return t
+
+    def substituted(self, t: Ty, sub: dict[str, Ty]) -> Ty:
+        match t:
+            case TVar(n):
+                return sub.get(n, t)
+            case _:
+                return self.map_type(lambda u: self.substituted(u, sub), t)
+
+    def self_class(self, c: Cls) -> Cls:
+        """typing.Self in c's body: one record, an instance of c deriving from it (so that a Self is a c, and a c is no
+        Self), whose fields and methods are c's."""
+        g = generic_of(c)
+        known = self.selves.get(g.index)
+        if known is not None:
+            return known
+        own: list[Ty] = [TVar(n) for n in g.tparams]
+        made = replace(
+            g, index=len(self.p.classes), targs=own, origin=g, is_self=True, base=g, fields=[], methods=[], tparams=[]
+        )
+        self.selves[g.index] = made
+        return self.add(made)
+
+    def member_type(self, c: Cls, t: Ty) -> Ty:
+        """A type of a generic class's member (a field's, a parameter's) as an instance c has it: its type parameters
+        replaced by the instance's type arguments."""
+        chain: list[Cls] = []  # c itself, and the generic classes it derives from
+        k: Cls | None = c
+        while k is not None:
+            if is_instance(k):
+                chain.append(k)
+            k = k.base
+        if len(chain) == 0 and not self.mentions_self(t):
+            return t
+        sub: dict[str, Ty] = {}
+        for i in chain:
+            for n, a in zip(generic_of(i).tparams, i.targs):
+                if n not in sub:
+                    sub[n] = a
+        return self.as_member(c, chain, sub, t)
+
+    def as_member(self, c: Cls, chain: list[Cls], sub: dict[str, Ty], t: Ty) -> Ty:
+        match t:
+            case TVar(n):
+                return sub.get(n, t)
+            case TClass(i):
+                d = self.cls(i)
+                if d.is_self:
+                    return TClass(c.index)  # the class of the object
+                if len(d.tparams) > 0:
+                    for k in chain:
+                        if generic_of(k) is d:
+                            return TClass(k.index)  # Box[T] in Box's own members
+            case _:
+                pass
+        return self.map_type(lambda u: self.as_member(c, chain, sub, u), t)
+
+    def inside_types(self, t: Ty) -> list[Ty]:
+        match t:
+            case TClass(i):
+                return self.cls(i).targs
+            case TList(u) | TTupleOf(u) | TSet(u) | TFrozenSet(u) | TOptional(u) | TIter(u) | TCoro(u) | TJob(u) | TType(u):
+                return [u]
+            case TGen(y, s, r):
+                return [y, s, r]
+            case TDict(k, v) | TDictView(_, k, v):
+                return [k, v]
+            case TTuple(ts) | TUnion(ts):
+                return list(ts)
+            case TFunc(params, r):
+                return list(params) + [r]
+            case _:
+                return []
+
+    def mentions_self(self, t: Ty) -> bool:
+        match t:
+            case TClass(i) if self.cls(i).is_self:
+                return True
+            case _:
+                return any(self.mentions_self(u) for u in self.inside_types(t))
+
+    def has_type_var(self, t: Ty) -> bool:
+        match t:
+            case TVar():
+                return True
+            case _:
+                return any(self.has_type_var(u) for u in self.inside_types(t))
+
+    def mentions_any(self, t: Ty) -> bool:
+        """A list[Any], a tuple holding one."""
+        match t:
+            case TAny():
+                return True
+            case TTupleOf() | TFrozenSet() | TDictView() | TType():
+                return False
+            case _:
+                return any(self.mentions_any(u) for u in self.inside_types(t))
+
+    # -- unions --
+
+    def is_reference(self, t: Ty) -> bool:
+        """A type whose values are pointers (an object, a generator, a function...): `T | None` of it is a null pointer."""
+        match t:
+            case TClass(i):
+                return not self.cls(i).value
+            case TPlain() | TIter() | TGen() | TCoro() | TJob() | TFunc() | TType():
+                return True
+            case _:
+                return False
+
+    def is_cdata(self, t: Ty) -> bool:
+        match t:
+            case TClass(i):
+                return self.cls(i).host and self.cls(i).cpp.startswith("snakehead::ffi::")
+            case _:
+                return False
+
+    def union(self, at: Loc, members: list[tuple[Loc, Ty]]) -> Ty:
+        """A written union: `T | None` of an object type is a TOptional; any other a TUnion of its members in one order.
+        Members isinstance could not tell apart are rejected."""
+        literals = self.literal_union(members)
+        if literals is not None:
+            return literals
+        flat: list[tuple[Loc, Ty]] = []
+        for l, t in members:
+            match t:
+                case TUnion(us):
+                    flat.extend([(l, u) for u in us])
+                case TOptional(u):
+                    flat.append((l, u))
+                    flat.append((l, NONE))
+                case _:
+                    flat.append((l, t))
+        ts: list[Ty] = []
+        for _, t in flat:
+            if t not in ts:
+                ts.append(t)
+        # Any holds None too: `Any | None` is Any; Any with other members would say nothing more
+        if ANY in ts:
+            if any(t != ANY and t != NONE for t in ts):
+                why = "write Any (it holds any of the members), or the union without Any"
+                raise SourceError(at, "a union with Any is not supported: " + why)
+            return ANY
+        if len(ts) == 1:
+            return ts[0]
+        if len(ts) == 2 and NONE in ts:
+            t = ts[1] if ts[0] == NONE else ts[0]
+            if self.is_reference(t):
+                return TOptional(t)
+            match t:
+                case TVar():
+                    return TUnion((t, NONE))
+                case _:
+                    pass
+        for l, t in flat:
+            match t:
+                case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TNone() | TClass() | TEnum():
+                    pass
+                case _ if container_kind(t) != "":
+                    pass
+                case _:
+                    raise SourceError(l, f"a {ty_name(self.p, t)} in a union is not supported yet")
+        for i, a in enumerate(ts):
+            for j, b in enumerate(ts):
+                if i != j:
+                    self.check_apart(at, a, b)
+        named = [(1 if t == NONE else 0, ty_name(self.p, t), i) for i, t in enumerate(ts)]
+        return TUnion(tuple([ts[x[2]] for x in sorted(named)]))
+
+    def literal_union(self, members: list[tuple[Loc, Ty]]) -> Ty | None:
+        """Literal['a'] | Literal['b'] is Literal['a', 'b']."""
+        values: list[str] = []
+        base: Ty = NONE
+        first = -1
+        n = 0
+        same = True
+        for i, (_, t) in enumerate(members):
+            match t:
+                case TLiteral(b, vs):
+                    if first < 0:
+                        first = i
+                        base = b
+                    same = same and b == base
+                    values.extend(list(vs))
+                    n += 1
+                case _:
+                    pass
+        if n == 0:
+            return None
+        if n < len(members) or not same:
+            what = "a Literal in a union with other types is not supported yet (a union of Literals of one type is)"
+            raise SourceError(members[first][0], what)
+        return literal_type(base, values)
+
+    def check_apart(self, at: Loc, a: Ty, b: Ty) -> None:
+        match a, b:
+            case TClass(i), TClass(j) if subclass(self.cls(i), self.cls(j)):
+                what = f"{self.cls(i).name} derives from {self.cls(j).name}"
+                raise SourceError(at, what + ": isinstance could not tell them apart in a union")
+            case TBool(), TInt():
+                raise SourceError(at, "bool derives from int: isinstance could not tell them apart in a union")
+            case _:
+                pass
+        if self.is_cdata(a) and self.is_cdata(b):
+            what = f"{ty_name(self.p, a)} and {ty_name(self.p, b)} in a union"
+            raise SourceError(at, what + ': isinstance could not tell two cdata apart (a "void *" takes any pointer)')
+        kind = container_kind(a)
+        if kind != "" and kind == container_kind(b):
+            raise SourceError(at, f"two {kind} types in a union: isinstance could not tell them apart")
+
+    # -- comparing and hashing --
+
+    def may_be_object(self, name: str) -> bool:
+        """Whether a type parameter may stand for a class: one without a bound, or bounded by a class."""
+        match self.bound_of(name):
+            case None:
+                return True
+            case Upper(t):
+                return is_class(t)
+            case OneOf(ts):
+                return any(is_class(t) for t in ts)
+            case Ordered():
+                return False
+
+    def compared_by_eq(self, t: Ty) -> bool:
+        """A type whose == CPython takes from an __eq__ (a dataclass's or a class's own), where the generated code would
+        compare objects by identity; and a container, compared item by item."""
+        match t:
+            case TClass(i):
+                c = self.cls(i)
+                return c.dataclass or generated_eq(c) is not None or find_method(c, "__eq__") is not None
+            case TVar(n):
+                return self.may_be_object(n)
+            case TTuple(ts) | TUnion(ts):
+                return any(self.compared_by_eq(u) for u in ts)
+            case TOptional(u):
+                return self.compared_by_eq(u)
+            case TList() | TTupleOf() | TDict() | TSet() | TFrozenSet():
+                return True
+            case _:
+                return False
+
+    def own_eq(self, t: Ty) -> bool:
+        """Whether comparing it may call a class's own __eq__, which may do anything."""
+        match t:
+            case TClass(i):
+                return find_method(self.cls(i), "__eq__") is not None
+            case TVar(n):
+                return self.may_be_object(n)
+            case TTuple() | TUnion() | TOptional() | TList() | TTupleOf() | TSet() | TFrozenSet() | TDict():
+                return any(self.own_eq(u) for u in self.inside_types(t))
+            case _:
+                return False
+
+    def union_eq_ok(self, ts: tuple[Ty, ...]) -> bool:
+        """A union whose members' values never equal across members (1 == 1.0, True == 1, an IntEnum member equals its int,
+        a StrEnum member its str): == compares the member held."""
+        return (
+            at_most_one(self.is_number, ts)
+            and at_most_one(self.is_text, ts)
+            and at_most_one(self.is_tuple, ts)
+            and at_most_one(lambda t: container_kind(t) == "set" or container_kind(t) == "frozenset", ts)
+            and at_most_one(lambda t: t == TBytes() or t == TByteArray(), ts)
+        )
+
+    def is_number(self, t: Ty) -> bool:
+        match t:
+            case TInt() | TFloat() | TBool() | TFixed():
+                return True
+            case TEnum(i):
+                kind = self.p.enums[i].kind
+                return kind == "int_enum" or kind == "int_flag"
+            case _:
+                return False
+
+    def is_text(self, t: Ty) -> bool:
+        match t:
+            case TStr():
+                return True
+            case TEnum(i):
+                return self.p.enums[i].kind == "str_enum"
+            case _:
+                return False
+
+    def is_tuple(self, t: Ty) -> bool:
+        """(A NamedTuple equals the tuple of its fields, and another NamedTuple of equal ones.)"""
+        match t:
+            case TTuple() | TTupleOf():
+                return True
+            case TClass(i):
+                return is_kind(self.cls(i), "named_tuple")
+            case _:
+                return False
+
+    def hashable(self, t: Ty) -> bool:
+        """What can be a dict key or a set element yet: values whose CPython equality is what the runtime compares; a tuple
+        of them too, nested or not; an object by its own __hash__ (and __eq__); a union of members no value of one compares
+        equal to a value of another."""
+        match t:
+            case TInt() | TFloat() | TStr() | TBytes() | TBool() | TEnum() | TFixed():
+                return True
+            case TLiteral(b, _):
+                return self.hashable(b)
+            case TTuple(ts):
+                return all(self.hashable_item(u) for u in ts)
+            case TTupleOf(TFloat() | TFixed("f32")):
+                return False  # (a nan in one: only a fixed tuple's items are looked at)
+            case TTupleOf(u):
+                return self.hashable_item(u)
+            case TFrozenSet():
+                return True  # its elements are hashable already
+            case TClass(i):
+                c = self.cls(i)
+                if is_kind(c, "named_tuple"):  # by its fields, as a tuple
+                    return all(self.hashable_field(self.member_type(c, f.ty)) for f in generic_of(c).fields)
+                return find_method(c, "__hash__") is not None or identity_root(c) is not None or generic_of(c).dhash
+            case TUnion(ts):  # of plain values and of frozen dataclasses, each hashed by its fields
+                return all(self.by_fields(u) or is_plain(self.p, u) for u in ts)
+            case TOptional(u):
+                return self.by_fields(u)
+            case _:
+                return False
+
+    def by_fields(self, t: Ty) -> bool:
+        match t:
+            case TClass(i):
+                return hashed_by_fields(self.cls(i))
+            case _:
+                return False
+
+    def hashable_item(self, t: Ty) -> bool:
+        match t:
+            case TTuple() | TTupleOf() | TUnion() | TOptional():
+                return self.hashable(t)
+            case TInt() | TFloat() | TStr() | TBool() | TEnum() | TFixed():
+                return True
+            case _:
+                return self.by_fields(t)
+
+    def hashable_field(self, t: Ty) -> bool:
+        match t:
+            case TInt() | TStr() | TBool() | TEnum():
+                return True
+            case TLiteral(b, _):
+                return self.hashable_field(b)
+            case _:
+                return False
+
+    def require_hashable(self, what: str, at: Loc, t: Ty) -> None:
+        """The type as a dict key ("key"), a set element ("element") or either (""): an error where it cannot be one yet.
+        (A type parameter can be one in a generic function: it is checked where that is called.)"""
+        self.mark_hashed(at, t)
+        match t:
+            case TVar():
+                return
+            case TClass(i):
+                c = self.cls(i)
+                eq = find_method(c, "__eq__")
+                if eq is not None and is_host_special(eq) and find_method(c, "__hash__") is None:
+                    why = "the host class has an __eq__ and no __hash__"
+                    raise SourceError(at, f"a {c.name} is unhashable (CPython: TypeError: unhashable type: '{c.name}'): {why}")
+            case _:
+                pass
+        if self.hashable(t):
+            return
+        match what:
+            case "key":
+                raise SourceError(at, f"dict keys must be {HASHABLE_KINDS} yet")
+            case "element":
+                raise SourceError(at, f"set elements must be {HASHABLE_KINDS} yet")
+            case _:
+                here = f"(here {ty_name(self.p, t)})"
+                raise SourceError(at, f"dict keys and set elements must be {HASHABLE_KINDS} yet {here}")
+
+    def mark_hashed(self, at: Loc, t: Ty) -> None:
+        """The classes whose hash is generated."""
+        match t:
+            case TClass(i):
+                c = self.cls(i)
+                if find_method(c, "__hash__") is not None:
+                    return
+                if generic_of(c).dhash:
+                    generic_of(c).hashed = True
+                    return
+                root = identity_root(c)
+                if root is None:
+                    return
+                root.hashed = True
+                if hash_or_eq_below(root):
+                    what = f"{c.name} as a dict key or a set element, by its identity, is not supported yet"
+                    why = "where a class of the same family has a __hash__ or an __eq__"
+                    raise SourceError(at, f"{what} {why}: write them in {root.name}")
+            case TTuple(ts) | TUnion(ts):
+                for u in ts:
+                    self.mark_hashed(at, u)
+            case TTupleOf(u) | TOptional(u):
+                self.mark_hashed(at, u)
+            case _:
+                pass
+
+    # -- what fits where --
+
+    def assignable(self, target: Ty, t: Ty) -> bool:
+        """Whether a value of type t may be stored where a target is expected as it is."""
+        if target == t:
+            return True
+        match target, t:
+            case TOptional(), TNone():
+                return True
+            case TOptional(a), TOptional(b):
+                return self.assignable(a, b)  # Sub | None where Base | None
+            case TOptional(a), _:
+                return self.assignable(a, t)
+            case TClass(d), TClass(c):
+                return subclass(self.cls(c), self.cls(d))
+            case TType(TClass(d)), TType(TClass(c)):
+                return subclass(self.cls(c), self.cls(d))
+            case TType(TClass(d)), TType(TVar(n)):
+                match self.bound_of(n):
+                    case Upper(TClass(c)):
+                        return subclass(self.cls(c), self.cls(d))
+                    case _:
+                        return False
+            case TType(TAny()), TType():
+                return True
+            case TIter(a), TGen(y, _, _):
+                return a == y  # a generator is an iterator
+            case TPlain("exception_type"), TType(TClass(c)):
+                # an exception class's type object where a type[BaseException] is expected
+                root = self.cls(c)
+                while root.base is not None:
+                    root = root.base
+                return root.builtin and root.name == "BaseException"
+            case TLiteral(a, values), TLiteral(b, given):
+                return a == b and all(v in values for v in given)
+            case _, TLiteral(b, _):
+                return target == b  # Literal['a'] where a str is expected
+            case _:
+                return False
+
+    def member_of_union(self, target: Ty, t: Ty) -> bool:
+        """Whether a value of type t is stored in the union as it is: a member's value (or a subclass's), or a union of some
+        of the members."""
+        match target, t:
+            case TUnion(ts), TUnion(us):
+                return all(any(self.assignable(m, u) for m in ts) for u in us)
+            case TUnion(ts), _:
+                return any(self.assignable(m, t) for m in ts)
+            case _:
+                return False
+
+    def conform_error(self, c: Cls, proto: Cls) -> str:
+        """Why the class does not conform to the Protocol ("" when it does): every attribute of the Protocol is one of the
+        class's of the same type (mypy's invariance), every method one of the class's taking the same types and giving the
+        same type (or a subclass of a class). Each check that passes makes the class's methods implementations of the
+        Protocol's, which a call through it may run. (The fields of the class are known: the checker finds them first.)"""
+        if c is proto:
+            return ""
+        if c.value:
+            what = "is a value struct (a frozen dataclass or NamedTuple of values), which cannot be used as a Protocol yet"
+            return f"{c.name} {what}"
+        if c.host or c.builtin:
+            return f"{c.name} is a host or built-in class, which cannot be used as a Protocol yet"
+        for f in proto.fields:
+            why = self.field_error(c, proto, f)
+            if why != "":
+                return why
+        for m in proto.methods:
+            why = self.method_error(c, proto, m)
+            if why != "":
+                return why
+        for m in proto.methods:
+            own = find_method(c, m.name)
+            m.is_virtual = True
+            if own is not None and not any(o is own for o in m.overrides):
+                m.overrides.append(own)
+        return ""
+
+    def field_error(self, c: Cls, proto: Cls, f: FieldRec) -> str:
+        own = find_field(c, f.name)
+        if own is None:
+            return f"it has no attribute {f.name}"
+        if has_class_value(c, f.name):
+            return f"its attribute {f.name} is the class's where the object has none, which is not supported yet"
+        t = self.member_type(c, own.ty)
+        if t == f.ty:
+            return ""
+        names = (ty_name(self.p, t), ty_name(self.p, f.ty))
+        return f"its attribute {f.name} is of type {names[0]}, where {proto.name}'s is of type {names[1]}"
+
+    def method_error(self, c: Cls, proto: Cls, m: Meth) -> str:
+        own = find_method(c, m.name)
+        if own is None:
+            return f"it has no method {m.name}"
+        params = [self.member_type(c, q.ty) for q in own.params]
+        result = self.member_type(c, own.result)
+        wanted = [q.ty for q in m.params]
+        if params == wanted and (result == m.result or self.narrower(m.result, result)):
+            return ""
+        mine = self.signature(params, result)
+        return f"its method {m.name} is {mine}, where {proto.name}'s is {self.signature(wanted, m.result)}"
+
+    def narrower(self, wanted: Ty, result: Ty) -> bool:
+        match wanted, result:
+            case TClass(b), TClass(d):
+                return not is_kind(self.cls(b), "protocol") and subclass(self.cls(d), self.cls(b))
+            case _:
+                return False
+
+    def signature(self, params: list[Ty], result: Ty) -> str:
+        return f"({', '.join([ty_name(self.p, t) for t in params])}) -> {ty_name(self.p, result)}"
+
+    def class_of(self, t: Ty) -> Cls | None:
+        """The class a value of the type is, for a conformance check: a class, or a type parameter's class bound."""
+        match t:
+            case TClass(i):
+                return self.cls(i)
+            case TVar(n):
+                match self.bound_of(n):
+                    case Upper(TClass(i)):
+                        return self.cls(i)
+                    case _:
+                        return None
+            case _:
+                return None
+
+    def ordered(self, t: Ty) -> bool:
+        """The types snakehead.Ordered admits: those sorted() orders without a key, as CPython does."""
+        match t:
+            case TInt() | TFloat() | TStr() | TBool() | TFixed():
+                return True
+            case TTuple(ts):
+                return all(u == TInt() or u == TFloat() or u == TStr() or u == TBool() for u in ts)
+            case _:
+                return False
+
+    def satisfies(self, t: Ty, b: TypeBound) -> bool:
+        """Whether a type a call binds a type parameter to meets its bound or constraints: a subclass of a class bound;
+        exactly int, float, str or bool for those (a bool for `T: int` would be a C++ bool where the body computes with
+        ints); one of the constraints. A type parameter of the caller meets them through its own."""
+        match t:
+            case TVar(n):
+                match self.bound_of(n):
+                    case None:
+                        return False
+                    case Upper(u):
+                        return self.satisfies(u, b)
+                    case OneOf(ts):
+                        return all(self.satisfies(u, b) for u in ts)
+                    case Ordered():
+                        return b == Ordered()
+            case _:
+                pass
+        match b:
+            case Ordered():
+                return self.ordered(t)
+            case OneOf(ts):
+                return t in ts
+            case Upper(u):
+                match t, u:
+                    case TClass(i), TClass(j):
+                        d = self.cls(j)
+                        if is_kind(d, "protocol"):
+                            return self.conform_error(self.cls(i), d) == ""
+                        return subclass(self.cls(i), d)
+                    case _:
+                        return t == u
+
+    # -- Any --
+
+    def class_unboxable(self, c: Cls) -> str:
+        if is_kind(c, "protocol"):
+            what = "is a Protocol, whose values are not held as objects of their own class (a stored one is a wrapper)"
+            return f"{c.name} {what}: isinstance() could not give them back"
+        if is_kind(c, "typed_dict"):
+            what = "is a TypedDict: a dict at run time in CPython, where isinstance(x, dict) holds"
+            return f"{c.name} {what}, but an object of its own type here"
+        if c.value:
+            what = "is a value (a frozen dataclass or a NamedTuple whose fields are all values)"
+            return f"{c.name} {what}, a C++ value without a type of its own"
+        if (is_instance(c) or len(c.tparams) > 0) and not self.open_ended:
+            return "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
+        return "a host class's object as Any is not supported yet" if c.host else ""
+
+    def unboxable(self, t: Ty) -> str:
+        """What a box holds: None, a bool, an int, a float, a str, a list[Any], a dict[str, Any], or an object of a
+        (non-generic, script) class. Why a value of another type could not be narrowed back to its type; "": it can."""
+        match t:
+            case TNone() | TBool() | TInt() | TFloat() | TStr() | TAny() | TList(TAny()) | TDict(TStr(), TAny()):
+                return ""
+            case TLiteral(b, _):
+                return self.unboxable(b)
+            case TVar(n) if n in self.p.protocols:
+                return self.class_unboxable(self.p.protocols[n])  # a Protocol parameter
+            case TList():
+                only = "only a list[Any] can be stored as Any (isinstance(x, list) narrows to list[Any])"
+                return only + ": build the list as a list[Any]"
+            case TDict():
+                only = "only a dict[str, Any] can be stored as Any (isinstance(x, dict) narrows to dict[str, Any])"
+                return only + ": build the dict as a dict[str, Any]"
+            case TClass(i) | TOptional(TClass(i)):
+                return self.class_unboxable(self.cls(i))
+            case TType() | TOptional(TType()):
+                return ""  # a type object
+            case TUnion(ts):
+                for u in ts:
+                    why = self.unboxable(u)
+                    if why != "":
+                        return why
+                return ""
+            case _:
+                can = "(None, bool, int, float, str, list[Any], dict[str, Any] and objects of classes can)"
+                return f"a {ty_name(self.p, t)} cannot be stored as Any yet {can}"
+
+    def any_reads_as(self, t: Ty) -> bool:
+        """Whether an Any can be read back as the type with its tag checked, as a narrowed one is."""
+        match t:
+            case TInt() | TFloat() | TBool() | TStr() | TList(TAny()) | TDict(TStr(), TAny()):
+                return True
+            case TClass():
+                return self.unboxable(t) == ""
+            case _:
+                return False
+
+    # -- dynamic code --
+
+    def dyn_boxed(self, t: Ty) -> bool:
+        """What dynamic code holds as an Any: what typed code does, a bytes and a bytearray."""
+        return t == TBytes() or t == TByteArray() or self.unboxable(t) == ""
+
+    def dyn_tuple_item(self, t: Ty) -> bool:
+        """A field of a typed tuple that dynamic code boxes."""
+        match t:
+            case TBytes() | TByteArray() | TTupleOf(TAny()):
+                return True
+            case TTuple(ts):
+                return all(self.dyn_tuple_item(u) for u in ts)
+            case TList(u):
+                return self.dyn_boxed(u)
+            case TOptional(u):
+                return self.dyn_tuple_item(u)
+            case _:
+                return self.unboxable(t) == ""
+
+    def dyn_reads_as(self, t: Ty) -> bool:
+        """Whether an Any of dynamic code is read as the type where one is expected, checked when it runs."""
+        match t:
+            case TAny():
+                return True
+            case TOptional(u):
+                return self.dyn_reads_as(u)
+            case TList(TList() | TDict() | TOptional()):
+                return False
+            case TList(u):
+                return self.dyn_reads_as(u)  # a copy
+            case TFunc(params, r):
+                # a function or an iterator of dynamic code takes and gives Anys, which typed code would read as its own
+                # types' values
+                return all(u == ANY for u in params) and (r == ANY or r == NONE)
+            case TIter(u) | TGen(u, _, _):
+                return u == ANY
+            case TTuple(ts):
+                return all(self.dyn_reads_as(u) for u in ts)  # a copy
+            case TUnion(ts):
+                return all(self.dyn_union_member(u) for u in ts)
+            case _:
+                return self.dyn_union_member(t)
+
+    def dyn_union_member(self, t: Ty) -> bool:
+        """A member of a union an Any is read as: a type its value tells."""
+        match t:
+            case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TNone():
+                return True
+            case TList(TAny()) | TTupleOf(TAny()) | TDict(TStr(), TAny()):
+                return True
+            case TClass():
+                return self.unboxable(t) == ""
+            case _:
+                return False
+
+    def immutable(self, t: Ty) -> bool:
+        """Values that no copy tells apart: a deep copy leaves a field of them as it is."""
+        match t:
+            case (
+                TInt() | TFloat() | TBool() | TStr() | TNone() | TBytes() | TEnum() | TFixed() | TLiteral() | TFunc() | TType()
+            ):
+                return True
+            case TTuple(ts) | TUnion(ts):
+                return all(self.immutable(u) for u in ts)
+            case TTupleOf(u) | TOptional(u) | TFrozenSet(u):
+                return self.immutable(u)
+            case _:
+                return False
+
+    def deep_copied(self, t: Ty) -> bool:
+        """Whether copy.deepcopy copies a field of the type: dynamic code reads it and writes it back."""
+        if self.has_type_var(t) or self.immutable(t):
+            return True
+        match t:
+            case TAny() | TByteArray() | TList(TAny()) | TTupleOf(TAny()) | TDict(TStr(), TAny()):
+                return True
+            case TClass() | TOptional(TClass()):
+                return self.unboxable(t) == ""
+            case TList(TList() | TDict() | TOptional() | TUnion()):
+                return False
+            case TList(u):
+                return self.dyn_reads_as(u) and self.deep_copied(u)
+            case TTuple(ts):
+                return all(self.deep_copied(u) for u in ts)
+            case TUnion():
+                return self.dyn_reads_as(t)
+            case _:
+                return False
+
+
+def is_class(t: Ty) -> bool:
+    match t:
+        case TClass():
+            return True
+        case _:
+            return False
+
+
+class Unifier:
+    """A type with type parameters to infer matched against another: what the parameters are bound to is `bind`'s, and
+    where the two differ otherwise, `leaf`'s. Instances of a generic class match by their type arguments, and the class
+    itself (in its own methods) by its own type parameters."""
+
+    def __init__(
+        self, types: Types, unknown: Callable[[str], bool], bind: Callable[[str, Ty], None], leaf: Callable[[Ty, Ty], None]
+    ) -> None:
+        self.types = types
+        self.unknown = unknown
+        self.bind = bind
+        self.leaf = leaf
+
+    def unify(self, p: Ty, t: Ty) -> None:
+        match p, t:
+            case TVar(n), _ if self.asks(n):
+                bind = self.bind
+                bind(n, t)
+            case (
+                (TList(a), TList(b))
+                | (TTupleOf(a), TTupleOf(b))
+                | (TSet(a), TSet(b))
+                | (TFrozenSet(a), TFrozenSet(b))
+                | (TOptional(a), TOptional(b))
+                | (TIter(a), TIter(b))
+                | (TJob(a), TJob(b))
+                | (TType(a), TType(b))
+            ):
+                self.unify(a, b)
+            case TDict(a, c), TDict(b, d):
+                self.unify(a, b)
+                self.unify(c, d)
+            case TDictView(w, a, c), TDictView(v, b, d) if w == v:
+                self.unify(a, b)
+                self.unify(c, d)
+            case (TTuple(xs), TTuple(ys)) | (TUnion(xs), TUnion(ys)) if len(xs) == len(ys):
+                self.each(list(xs), list(ys))
+            case TFunc(xs, r), TFunc(ys, s) if len(xs) == len(ys):
+                self.each(list(xs), list(ys))
+                self.unify(r, s)
+            case TClass(i), TClass(j):
+                self.classes(self.types.cls(i), self.types.cls(j), p, t)
+            case _:
+                leaf = self.leaf
+                leaf(p, t)
+
+    def asks(self, name: str) -> bool:
+        unknown = self.unknown
+        return unknown(name)
+
+    def each(self, xs: list[Ty], ys: list[Ty]) -> None:
+        for x, y in zip(xs, ys):
+            self.unify(x, y)
+
+    def classes(self, c: Cls, d: Cls, p: Ty, t: Ty) -> None:
+        g = c.origin
+        if g is not None:
+            if generic_of(d) is g and len(c.targs) == len(d.targs):
+                self.each(c.targs, d.targs)
+                return
+            if d is g:
+                own: list[Ty] = [TVar(n) for n in g.tparams]
+                self.each(c.targs, own)
+                return
+            # an object of a class below an instance of it: IntBox(Box[int]) for Box[T]
+            above = seen_from(d, g)
+            if not c.is_self and generic_of(d) is not g and is_instance(above):
+                self.unify(p, TClass(above.index))
+                return
+        leaf = self.leaf
+        leaf(p, t)

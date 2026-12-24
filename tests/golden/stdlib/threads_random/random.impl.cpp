@@ -136,9 +136,9 @@ void Random::init_(std::variant<snakehead::Int, std::monostate> x)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, x);
-    snakehead::store(_state,
+    snakehead::store(this, _state,
                      snakehead::stored<snakehead::list<std::uint32_t>>(this, snakehead::list<std::uint32_t>()));
-    snakehead::store(_index, 625);
+    snakehead::store(this, _index, 625);
     snakehead::store(_gauss_next, std::variant<double, std::monostate>{std::in_place_index<1>});
     _start(x);
     SNK_CHECK(102);
@@ -272,8 +272,8 @@ void Random::_init_by_array(snakehead::list<std::uint32_t> key)
         }
     }
     mt.set(0, static_cast<std::uint32_t>(2147483648));
-    snakehead::store(_state, snakehead::stored<snakehead::list<std::uint32_t>>(this, mt));
-    snakehead::store(_index, 624);
+    snakehead::store(this, _state, snakehead::stored<snakehead::list<std::uint32_t>>(this, mt));
+    snakehead::store(this, _index, 624);
 }
 
 // L147: def _next(self) -> u32:
@@ -293,7 +293,7 @@ std::uint32_t Random::_next()
         i = 0;
     }
     y = mt[i];
-    snakehead::store(_index, snakehead::stored<snakehead::Int>(this, i + 1));
+    snakehead::store(this, _index, snakehead::stored<snakehead::Int>(this, i + 1));
     y = snakehead::fixed_xor<std::uint32_t>(y, snakehead::fixed_rshift<std::uint32_t>(y, 11));
     y = snakehead::fixed_xor<std::uint32_t>(y,
                                             snakehead::fixed_and<std::uint32_t>(snakehead::fixed_lshift<std::uint32_t>(y, 7), static_cast<std::uint32_t>(2636928640)));

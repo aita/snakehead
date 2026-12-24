@@ -25,10 +25,9 @@ double total(snakehead::Any x)
     static constexpr snakehead::Function fn_{"total", "std_json.py", 9};
     SNK_FRAME(double);
     SNK_ENTER_POLL();
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int, snakehead::list<double>,
-              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::list<double>,
-              snakehead::dict<snakehead::str, snakehead::Any>, snakehead::shadow::ErasedWide,
-              snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(x), snakehead::Int, snakehead::list<snakehead::Any>,
+              snakehead::Any, snakehead::dict<snakehead::str, snakehead::Any>,
+              snakehead::shadow::ErasedWide, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, x);
     if (snakehead::any_is_bool(x)) {
         snakehead::shadow::root<0>(snk_roots_, x);
@@ -65,25 +64,35 @@ double total(snakehead::Any x)
     if (snakehead::any_is_list(x)) {
         snakehead::shadow::root<0>(snk_roots_, x);
         // L17: return sum([total(y) for y in x], 0.0)
-        snakehead::list<double> snk_h_comp_17_19;
-        snakehead::shadow::root<2>(snk_roots_, snk_h_comp_17_19);
+        double snk_h_sum_of_comp_17_19 = 0.0;
+        double snk_h_low_of_comp_17_19 = 0.0;
         // L17: [total(y) for y in x], 0.0)
         snakehead::list<snakehead::Any> tmp_3 = snakehead::unbox_list(x, nullptr);
-        snakehead::shadow::root<3>(snk_roots_, tmp_3);
+        snakehead::shadow::root<2>(snk_roots_, tmp_3);
         snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(17);
         snakehead::shadow::safe_point();
         for (snakehead::Any snk_h_v_y_17_19 : tmp_3) {
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_y_17_19);
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_y_17_19);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(17);
-            // L17: [total(y) for y in x], 0.0)
-            double total_1 = ::snk::std_json::total(snk_h_v_y_17_19);
+            double snk_h_item_of_comp_17_19 = ::snk::std_json::total(snk_h_v_y_17_19);
             SNK_CHECK(17);
-            snk_h_comp_17_19.append(total_1);
+            double snk_h_next_of_comp_17_19 = snk_h_sum_of_comp_17_19 + snk_h_item_of_comp_17_19;
+            if (snakehead::abs(snk_h_sum_of_comp_17_19) >= snakehead::abs(snk_h_item_of_comp_17_19)) {
+                snk_h_low_of_comp_17_19 += snk_h_sum_of_comp_17_19 - snk_h_next_of_comp_17_19 +
+                snk_h_item_of_comp_17_19;
+            } else {
+                snk_h_low_of_comp_17_19 += snk_h_item_of_comp_17_19 - snk_h_next_of_comp_17_19 +
+                snk_h_sum_of_comp_17_19;
+            }
+            snk_h_sum_of_comp_17_19 = snk_h_next_of_comp_17_19;
         }
-        snakehead::shadow::unroot<3>(snk_roots_);
-        return snakehead::list_fsum(snk_h_comp_17_19, 0.0);
+        snakehead::shadow::unroot<2>(snk_roots_);
+        if (snk_h_low_of_comp_17_19 != 0.0 && snk_h_low_of_comp_17_19 - snk_h_low_of_comp_17_19 == 0.0) {
+            snk_h_sum_of_comp_17_19 += snk_h_low_of_comp_17_19;
+        }
+        return snk_h_sum_of_comp_17_19;
     } else {
         snakehead::shadow::root<0>(snk_roots_, x);
     }
@@ -91,29 +100,40 @@ double total(snakehead::Any x)
     if (snakehead::any_is_dict(x)) {
         snakehead::shadow::root<0>(snk_roots_, x);
         // L19: return sum([total(y) for y in x.values()], 0.0)
-        snakehead::list<double> snk_h_comp_19_19;
-        snakehead::shadow::root<5>(snk_roots_, snk_h_comp_19_19);
+        double snk_h_sum_of_comp_19_19 = 0.0;
+        double snk_h_low_of_comp_19_19 = 0.0;
         // L19: [total(y) for y in x.values()], 0.0)
         snakehead::dict<snakehead::str, snakehead::Any> tmp_4 = snakehead::unbox_dict(x, nullptr);
-        snakehead::shadow::root<6>(snk_roots_, tmp_4);
+        snakehead::shadow::root<4>(snk_roots_, tmp_4);
         snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(19);
         snakehead::shadow::safe_point();
         {
             auto&& snk_held_15 = tmp_4.values();
-            snakehead::shadow::root<7>(snk_roots_, snk_held_15);
+            snakehead::shadow::root<5>(snk_roots_, snk_held_15);
             snakehead::shadow::safe_point();
             for (snakehead::Any snk_h_v_y_19_19 : snk_held_15) {
-                snakehead::shadow::root<8>(snk_roots_, snk_h_v_y_19_19);
+                snakehead::shadow::root<6>(snk_roots_, snk_h_v_y_19_19);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(19);
-                // L19: [total(y) for y in x.values()], 0.0)
-                double total_2 = ::snk::std_json::total(snk_h_v_y_19_19);
+                double snk_h_item_of_comp_19_19 = ::snk::std_json::total(snk_h_v_y_19_19);
                 SNK_CHECK(19);
-                snk_h_comp_19_19.append(total_2);
+                double snk_h_next_of_comp_19_19 = snk_h_sum_of_comp_19_19 +
+                                                  snk_h_item_of_comp_19_19;
+                if (snakehead::abs(snk_h_sum_of_comp_19_19) >= snakehead::abs(snk_h_item_of_comp_19_19)) {
+                    snk_h_low_of_comp_19_19 += snk_h_sum_of_comp_19_19 - snk_h_next_of_comp_19_19 +
+                    snk_h_item_of_comp_19_19;
+                } else {
+                    snk_h_low_of_comp_19_19 += snk_h_item_of_comp_19_19 - snk_h_next_of_comp_19_19 +
+                    snk_h_sum_of_comp_19_19;
+                }
+                snk_h_sum_of_comp_19_19 = snk_h_next_of_comp_19_19;
             }
         }
-        return snakehead::list_fsum(snk_h_comp_19_19, 0.0);
+        if (snk_h_low_of_comp_19_19 != 0.0 && snk_h_low_of_comp_19_19 - snk_h_low_of_comp_19_19 == 0.0) {
+            snk_h_sum_of_comp_19_19 += snk_h_low_of_comp_19_19;
+        }
+        return snk_h_sum_of_comp_19_19;
     } else {
         snakehead::shadow::root<0>(snk_roots_, x);
     }

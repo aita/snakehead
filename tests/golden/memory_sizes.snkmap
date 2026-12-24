@@ -6,143 +6,143 @@ file memory_sizes.impl.cpp memory_sizes.py
 26 10 def small_repeats() -> int:
 32 12 row = [0.5] * 4
 35 13 return len(row) + len("-" * 3) + len(2 * b"ab")
-f 27 37 10 small_repeats
-40 16 def show(what: str, e: Exception) -> None:
-48 17 print(what, type(e).__name__, repr(str(e)))
-f 41 55 16 show
-58 20 def lists(n: int) -> None:
-66 21 try:
-68 22 print(len([0] * n))
-l 67 70
-73 24 show("[0] * n", e)
-l 71 76
-77 21 try:
-78 25 try:
-80 26 print(len([0, 0] * (2 * n)))
-l 79 82
-85 28 show("[0, 0] * 2n", e)
-l 83 88
-89 25 try:
-90 29 try:
-92 30 print(len(n * [1.5]))
-l 91 94
-97 32 show("n * [1.5]", e)
-l 95 100
-101 29 try:
-102 33 xs = [1, 2, 3]
-104 34 try:
-106 35 xs *= n
-l 105 108
-111 37 show("xs *= n", e)
-l 109 114
-115 34 try:
-116 38 print(xs)
-120 39 words = ["a", "b"]
-122 40 try:
-124 41 print(len(words * 2**61))   # 2**62 elements: 2**65 bytes, wrapping to 0 in 64 bits
-l 123 126
-129 43 show("words * 2**61", e)
-l 127 131
-133 40 try:
-134 44 empty = [5] * 0   # (not `[]`: an empty list needs a hint, and tests/infer_roundtrip strips them)
-137 45 print(len(empty * n), len([7] * -n))
-f 59 142 20 lists
-145 48 def strs(n: int) -> None:   # n bytes of a str: n is above 2**60
-152 49 try:
-154 50 print(len("a" * n))
-l 153 156
-159 52 show("'a' * n", e)
-l 157 162
-163 49 try:
-164 53 try:
-166 54 print(len("abcd" * 2**62))   # 2**64 code points: past CPython's check
-l 165 168
-171 56 show("'abcd' * 2**62", e)
-l 169 174
-175 53 try:
-176 57 try:
-178 58 print(len("abc" * 3074457345618258603))   # just past 2**63 - 1 code points
-l 177 180
-183 60 show("'abc' * (2**63 // 3 + 1)", e)
-l 181 186
-187 57 try:
-188 61 try:
-190 62 print(len("abc" * 3074457345618258602))   # 2**63 - 2: fits the check, too large to allocate
-l 189 192
-195 64 show("'abc' * (2**63 // 3)", e)
-l 193 198
-199 61 try:
-200 65 try:
-202 66 print(len("é" * 2**61))   # 1 byte a code point in CPython: 2**61 bytes
-l 201 204
-207 68 show("'\\u00e9' * 2**61", e)
-l 205 210
-211 65 try:
-212 69 try:
-214 70 print(len("\U0001f600" * 2**59))   # 4 bytes a code point: 2**61 bytes
-l 213 216
-219 72 show("emoji * 2**59", e)
-l 217 222
-223 69 try:
-224 73 s = "xy"
-226 74 try:
-228 75 s *= 2**62
-l 227 230
-233 77 show("s *= 2**62", e)
-l 231 236
-237 74 try:
-238 78 print(s, "" * n == "")
-f 146 243 48 strs
-246 81 def byte_seqs(n: int) -> None:   # n is above 2**60
-254 82 try:
-256 83 print(len(b"a" * n))
-l 255 258
-261 85 show("b'a' * n", e)
-l 259 264
-265 82 try:
-266 86 try:
-268 87 print(len(b"ab" * 2**62))
-l 267 271
-274 89 show("b'ab' * 2**62", e)
-l 272 277
-278 86 try:
-279 90 try:
-281 91 print(len(bytearray(b"ab") * 2**62))
-l 280 284
-287 93 show("bytearray(b'ab') * 2**62", e)
-l 285 290
-291 90 try:
-292 94 ba = bytearray(b"xyz")
-296 95 try:
-298 96 ba *= n
-l 297 300
-303 98 show("ba *= n", e)
-l 301 305
-306 95 try:
-307 99 print(ba, b"" * n == b"")
-311 100 try:
-315 101 print(len(bytes(n)))
-l 312 323
-326 103 show("bytes(n)", e)
-l 324 329
-330 100 try:
-331 104 try:
-335 105 print(len(bytes(9223372036854775807)))
-l 332 342
-345 107 show("bytes(2**63 - 1)", e)
-l 343 348
-349 104 try:
-350 108 try:
-354 109 print(len(bytearray(9223372036854775807)))
-l 351 361
-364 111 show("bytearray(2**63 - 1)", e)
-l 362 367
-368 108 try:
-f 247 369 81 byte_seqs
-372 114 def main() -> None:
-379 115 print(small_repeats())
-386 116 n = 10**18   # 8 * 10**18 bytes as list elements (10**18 bytes of a str is below 2**60)
-387 117 lists(n)
-389 118 strs(2**61)
-391 119 byte_seqs(2**61)
-f 373 393 114 main
+f 27 36 10 small_repeats
+39 16 def show(what: str, e: Exception) -> None:
+47 17 print(what, type(e).__name__, repr(str(e)))
+f 40 54 16 show
+57 20 def lists(n: int) -> None:
+65 21 try:
+67 22 print(len([0] * n))
+l 66 69
+72 24 show("[0] * n", e)
+l 70 75
+76 21 try:
+77 25 try:
+79 26 print(len([0, 0] * (2 * n)))
+l 78 81
+84 28 show("[0, 0] * 2n", e)
+l 82 87
+88 25 try:
+89 29 try:
+91 30 print(len(n * [1.5]))
+l 90 93
+96 32 show("n * [1.5]", e)
+l 94 99
+100 29 try:
+101 33 xs = [1, 2, 3]
+103 34 try:
+105 35 xs *= n
+l 104 107
+110 37 show("xs *= n", e)
+l 108 113
+114 34 try:
+115 38 print(xs)
+119 39 words = ["a", "b"]
+121 40 try:
+123 41 print(len(words * 2**61))   # 2**62 elements: 2**65 bytes, wrapping to 0 in 64 bits
+l 122 125
+128 43 show("words * 2**61", e)
+l 126 130
+132 40 try:
+133 44 empty = [5] * 0   # (not `[]`: an empty list needs a hint, and tests/infer_roundtrip strips them)
+136 45 print(len(empty * n), len([7] * -n))
+f 58 141 20 lists
+144 48 def strs(n: int) -> None:   # n bytes of a str: n is above 2**60
+151 49 try:
+153 50 print(len("a" * n))
+l 152 155
+158 52 show("'a' * n", e)
+l 156 161
+162 49 try:
+163 53 try:
+165 54 print(len("abcd" * 2**62))   # 2**64 code points: past CPython's check
+l 164 167
+170 56 show("'abcd' * 2**62", e)
+l 168 173
+174 53 try:
+175 57 try:
+177 58 print(len("abc" * 3074457345618258603))   # just past 2**63 - 1 code points
+l 176 179
+182 60 show("'abc' * (2**63 // 3 + 1)", e)
+l 180 185
+186 57 try:
+187 61 try:
+189 62 print(len("abc" * 3074457345618258602))   # 2**63 - 2: fits the check, too large to allocate
+l 188 191
+194 64 show("'abc' * (2**63 // 3)", e)
+l 192 197
+198 61 try:
+199 65 try:
+201 66 print(len("é" * 2**61))   # 1 byte a code point in CPython: 2**61 bytes
+l 200 203
+206 68 show("'\\u00e9' * 2**61", e)
+l 204 209
+210 65 try:
+211 69 try:
+213 70 print(len("\U0001f600" * 2**59))   # 4 bytes a code point: 2**61 bytes
+l 212 215
+218 72 show("emoji * 2**59", e)
+l 216 221
+222 69 try:
+223 73 s = "xy"
+225 74 try:
+227 75 s *= 2**62
+l 226 229
+232 77 show("s *= 2**62", e)
+l 230 235
+236 74 try:
+237 78 print(s, "" * n == "")
+f 145 242 48 strs
+245 81 def byte_seqs(n: int) -> None:   # n is above 2**60
+253 82 try:
+255 83 print(len(b"a" * n))
+l 254 257
+260 85 show("b'a' * n", e)
+l 258 263
+264 82 try:
+265 86 try:
+267 87 print(len(b"ab" * 2**62))
+l 266 269
+272 89 show("b'ab' * 2**62", e)
+l 270 275
+276 86 try:
+277 90 try:
+279 91 print(len(bytearray(b"ab") * 2**62))
+l 278 281
+284 93 show("bytearray(b'ab') * 2**62", e)
+l 282 287
+288 90 try:
+289 94 ba = bytearray(b"xyz")
+292 95 try:
+294 96 ba *= n
+l 293 296
+299 98 show("ba *= n", e)
+l 297 301
+302 95 try:
+303 99 print(ba, b"" * n == b"")
+306 100 try:
+310 101 print(len(bytes(n)))
+l 307 318
+321 103 show("bytes(n)", e)
+l 319 324
+325 100 try:
+326 104 try:
+330 105 print(len(bytes(9223372036854775807)))
+l 327 337
+340 107 show("bytes(2**63 - 1)", e)
+l 338 343
+344 104 try:
+345 108 try:
+349 109 print(len(bytearray(9223372036854775807)))
+l 346 356
+359 111 show("bytearray(2**63 - 1)", e)
+l 357 362
+363 108 try:
+f 246 364 81 byte_seqs
+367 114 def main() -> None:
+374 115 print(small_repeats())
+381 116 n = 10**18   # 8 * 10**18 bytes as list elements (10**18 bytes of a str is below 2**60)
+382 117 lists(n)
+384 118 strs(2**61)
+386 119 byte_seqs(2**61)
+f 368 388 114 main
