@@ -176,6 +176,7 @@ struct Work {
 void body()
 {
     snakehead::add_module_roots(&trace_globals, nullptr);
+    snakehead::begin_sharing();   // (its threads are its own, not started by threading)
     numbers = stored_global<list<Int>>(list<Int>());
     texts = stored_global<list<str>>(list<str>());
     counts = stored_global<dict<str, Int>>(dict<str, Int>());

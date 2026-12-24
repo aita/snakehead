@@ -1046,7 +1046,7 @@ bool _usable(snakehead::str directory)
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
-                ::snk::os::write(fd, snakehead::bytes(std::string_view("blat", 4)));
+                ::snk::os::write(fd, snakehead::bytes_literal<"blat">());
                 SNK_CHECK(87);
             },
             snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
@@ -1190,8 +1190,11 @@ snakehead::str mkdtemp(std::variant<snakehead::str, std::monostate> suffix,
         snakehead::str file = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                     snakehead::str>{std::in_place_index<1>, directory},
                                                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, pre + _random_name_1 + suf}});
+                                                    snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, snakehead::format(pre, _random_name_1, suf)}});
         snakehead::shadow::root<7>(snk_roots_, file);
+        snakehead::shadow::root<3>(snk_roots_, pre);
+        snakehead::shadow::root<6>(snk_roots_, _random_name_1);
+        snakehead::shadow::root<4>(snk_roots_, suf);
         snakehead::shadow::unroot<6>(snk_roots_);
         SNK_CHECK(182);
         snakehead::try_(

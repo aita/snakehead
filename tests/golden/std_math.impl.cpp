@@ -315,7 +315,7 @@ void trigonometry()
     snakehead::print(snakehead::math::hypot2(3.0, 4.0),
                      snakehead::math::hypot2(::snk::math::inf, ::snk::math::nan),
                      snakehead::math::hypot3(::snk::math::nan, ::snk::math::inf, 1.0),
-                     snakehead::math::hypot3(true ? 1.0 : 0.0, 2.0, 2.0));
+                     snakehead::math::hypot3(1.0, 2.0, 2.0));
     snakehead::shadow::safe_point();
 }
 
@@ -831,12 +831,10 @@ void arguments()
     double fsum_3 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{1.0, 2.5}));
     SNK_CHECK(84);
     snakehead::shadow::safe_point();
-    double fsum_4 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{true ? 1.0 : 0.0,
-                                                                                   false ? 1.0 : 0.0}));
+    double fsum_4 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{1.0, 0.0}));
     SNK_CHECK(84);
     snakehead::shadow::safe_point();
-    double fsum_5 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{true ? 1.0 : 0.0,
-                                                                                   2.0, 0.5}));
+    double fsum_5 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>{1.0, 2.0, 0.5}));
     SNK_CHECK(84);
     snakehead::shadow::safe_point();
     snakehead::print(dist_2, fsum_3, fsum_4, fsum_5);
@@ -856,7 +854,7 @@ void arguments()
     SNK_CHECK(85);
     snakehead::shadow::safe_point();
     double nextafter_1 = ::snk::math::nextafter(1.0, 2.0, std::variant<snakehead::Int,
-                                                std::monostate>{std::in_place_index<0>, true ? snakehead::Int(1) : snakehead::Int(0)});
+                                                std::monostate>{std::in_place_index<0>, 1});
     SNK_CHECK(85);
     snakehead::print(fsum_6, fsum_7, fsum_8, nextafter_1);
     snakehead::shadow::safe_point();
@@ -878,20 +876,20 @@ void arguments()
     snakehead::shadow::safe_point();
     // L88: print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True), math.factorial(True))
     snakehead::Int floor_1 = ::snk::math::floor(std::variant<double,
-                                                snakehead::Int>{std::in_place_index<1>, true ? snakehead::Int(1) : snakehead::Int(0)});
+                                                snakehead::Int>{std::in_place_index<1>, 1});
     snakehead::shadow::root<3>(snk_roots_, floor_1);
     SNK_CHECK(88);
     snakehead::Int ceil_1 = ::snk::math::ceil(std::variant<double,
-                                              snakehead::Int>{std::in_place_index<1>, false ? snakehead::Int(1) : snakehead::Int(0)});
+                                              snakehead::Int>{std::in_place_index<1>, 0});
     snakehead::shadow::root<4>(snk_roots_, ceil_1);
     SNK_CHECK(88);
     snakehead::Int trunc_1 = ::snk::math::trunc(std::variant<double,
-                                                snakehead::Int>{std::in_place_index<1>, true ? snakehead::Int(1) : snakehead::Int(0)});
+                                                snakehead::Int>{std::in_place_index<1>, 1});
     snakehead::shadow::root<5>(snk_roots_, trunc_1);
     SNK_CHECK(88);
-    double tmp_1 = snakehead::math::sqrt(true ? 1.0 : 0.0);
+    double tmp_1 = snakehead::math::sqrt(1.0);
     SNK_CHECK(88);
-    snakehead::Int factorial_1 = ::snk::math::factorial(true ? snakehead::Int(1) : snakehead::Int(0));
+    snakehead::Int factorial_1 = ::snk::math::factorial(1);
     SNK_CHECK(88);
     snakehead::print(floor_1, ceil_1, trunc_1, tmp_1, factorial_1);
     snakehead::shadow::root<4>(snk_roots_, ceil_1);

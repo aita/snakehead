@@ -988,7 +988,7 @@ SNK_SMALL std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::
 // L65: def __eq__(self, other: object) -> bool:
 bool stat_result::eq_(stat_result* other)
 {
-    return true && snakehead::py_eq(_key(), other->_key());
+    return snakehead::py_eq(_key(), other->_key());
 }
 
 // L68: def __hash__(self) -> int:
@@ -1523,7 +1523,7 @@ void remove(snakehead::str name)
     SNK_ROOTS(snakehead::ctx(), decltype(name), snakehead::bytes, snakehead::ffi::CData*,
               snakehead::ffi::CData*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, name);
-    snakehead::bytes none = snakehead::bytes(std::string_view("", 0));
+    snakehead::bytes none = snakehead::bytes_literal<"">();
     snakehead::shadow::root<1>(snk_roots_, none);
     // L232: r = lib.sys_setenv(encode_path(name), none, 1)
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(name);

@@ -1,0 +1,20 @@
+14: simplify: a constant condition
+18: simplify: a constant condition
+18: simplify: a constant condition
+20: simplify: a constant condition
+22: simplify: a constant condition
+24: simplify: a constant condition
+26: simplify: a constant condition
+28: simplify: a constant condition
+30: simplify: a constant condition
+39: simplify: statements after a jump
+42: simplify: statements after a jump
+49: simplify: statements after a jump
+52: simplify: statements after a jump
+58: simplify: statements after a jump: not rewritten: what it drops holds a yield
+62: simplify: a constant condition
+64: simplify: a constant condition: not rewritten: what it drops holds a yield
+66: simplify: a constant condition: not rewritten: what it drops holds a yield
+76: simplify: statements after a jump: not rewritten: what it drops holds a nested function
+88: simplify: a constant condition
+88: simplify: a constant condition

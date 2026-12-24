@@ -141,7 +141,7 @@ void mixed(snakehead::str mode, snakehead::Int size, snakehead::Int seed)
               ::snk::io::BufferedRandom*, ::snk::io::BufferedRandom*, snakehead::Int,
               snakehead::Int, snakehead::str, snakehead::bytes, snakehead::bytes, snakehead::bytes,
               snakehead::bytes, snakehead::bytes, snakehead::bytes, snakehead::bytes,
-              snakehead::bytearray, snakehead::str, snakehead::Int, snakehead::str,
+              snakehead::bytearray, snakehead::Int, snakehead::Int, snakehead::str,
               snakehead::bytes, snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::bytes, snakehead::Int, snakehead::Int, snakehead::bytes, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, mode);
@@ -345,14 +345,13 @@ void mixed(snakehead::str mode, snakehead::Int size, snakehead::Int seed)
                             SNK_CHECK(53);
                             // L54: got = str(f.readinto(b)) + repr(b)
                             snakehead::Int readinto_1 = f->readinto(b);
+                            snakehead::shadow::root<19>(snk_roots_, readinto_1);
                             SNK_CHECK(54);
-                            snakehead::str tmp_2 = snakehead::to_str(readinto_1);
-                            snakehead::shadow::root<19>(snk_roots_, tmp_2);
                             snakehead::shadow::root<10>(snk_roots_,
-                                                        got = tmp_2 + snakehead::str(repr_text(b)));
+                                                        got = snakehead::format(readinto_1, snakehead::str(repr_text(b))));
                             snakehead::shadow::root<18>(snk_roots_, b);
+                            snakehead::shadow::root<19>(snk_roots_, readinto_1);
                             snakehead::shadow::unroot<18>(snk_roots_);
-                            snakehead::shadow::unroot<19>(snk_roots_);
                         } else if (op == 13) {
                             // L56: got = str(f.truncate() if n == 7 else f.tell())
                             snakehead::Int value_1;
@@ -388,18 +387,17 @@ void mixed(snakehead::str mode, snakehead::Int size, snakehead::Int seed)
                                                                   std::monostate>{std::in_place_index<0>, 3});
                                 snakehead::shadow::root<23>(snk_roots_, read_3);
                                 SNK_CHECK(58);
-                                snakehead::Int write_2 = f->write(snakehead::bytes(std::string_view("--",
-                                                                                                    2)));
+                                snakehead::Int write_2 = f->write(snakehead::bytes_literal<"--">());
                                 SNK_CHECK(58);
-                                snakehead::Int tmp_3 = snakehead::int_text(write_2);
-                                snakehead::shadow::root<24>(snk_roots_, tmp_3);
+                                snakehead::Int tmp_2 = snakehead::int_text(write_2);
+                                snakehead::shadow::root<24>(snk_roots_, tmp_2);
                                 snakehead::bytes read_4 = f->read(std::variant<snakehead::Int,
                                                                   std::monostate>{std::in_place_index<0>, 3});
                                 SNK_CHECK(58);
                                 snakehead::shadow::root<21>(snk_roots_,
-                                                            value_2 = snakehead::format(read_3, " ", tmp_3, " ", read_4));
+                                                            value_2 = snakehead::format(read_3, " ", tmp_2, " ", read_4));
                                 snakehead::shadow::root<23>(snk_roots_, read_3);
-                                snakehead::shadow::root<24>(snk_roots_, tmp_3);
+                                snakehead::shadow::root<24>(snk_roots_, tmp_2);
                                 snakehead::shadow::unroot<23>(snk_roots_);
                             }
                             snakehead::shadow::root<10>(snk_roots_, got = value_2);
@@ -412,16 +410,16 @@ void mixed(snakehead::str mode, snakehead::Int size, snakehead::Int seed)
                     }));
                 SNK_PASS
                 // L61: seen.append(f"{op}:{got}@{f.tell()}")
-                snakehead::Int tmp_4 = snakehead::int_text(op);
-                snakehead::shadow::root<25>(snk_roots_, tmp_4);
+                snakehead::Int tmp_3 = snakehead::int_text(op);
+                snakehead::shadow::root<25>(snk_roots_, tmp_3);
                 snakehead::shadow::root<8>(snk_roots_, op);
                 snakehead::Int tell_2 = f->tell();
                 snakehead::shadow::root<26>(snk_roots_, tell_2);
                 SNK_CHECK(61);
-                seen.append(snakehead::format(tmp_4, ":", got, "@", tell_2));
+                seen.append(snakehead::format(tmp_3, ":", got, "@", tell_2));
                 snakehead::shadow::root<10>(snk_roots_, got);
                 snakehead::shadow::root<26>(snk_roots_, tell_2);
-                snakehead::shadow::root<25>(snk_roots_, tmp_4);
+                snakehead::shadow::root<25>(snk_roots_, tmp_3);
                 snakehead::shadow::unroot<10>(snk_roots_);
             }
         }
@@ -429,13 +427,13 @@ void mixed(snakehead::str mode, snakehead::Int size, snakehead::Int seed)
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_PASS
     // L62: print(mode, size, seed, binascii.crc32("\n".join(seen).encode()), len(content()), content()[:30])
-    snakehead::bytes tmp_5 = snakehead::encode_utf8(snakehead::str("\n").join(seen));
-    snakehead::shadow::root<27>(snk_roots_, tmp_5);
+    snakehead::bytes tmp_4 = snakehead::encode_utf8(snakehead::str("\n").join(seen));
+    snakehead::shadow::root<27>(snk_roots_, tmp_4);
     snakehead::shadow::root<4>(snk_roots_, seen);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
-    snakehead::Int crc32_1 = ::snk::binascii::crc32(tmp_5, 0);
+    snakehead::Int crc32_1 = ::snk::binascii::crc32(tmp_4, 0);
     snakehead::shadow::root<28>(snk_roots_, crc32_1);
     snakehead::shadow::unroot<27>(snk_roots_);
     SNK_CHECK(62);
@@ -599,7 +597,7 @@ void update()
         snakehead::shadow::safe_point();
         g->seek(150000, 0);
         SNK_CHECK(77);
-        g->write(snakehead::bytes(std::string_view("x", 1)) * 140000);
+        g->write(snakehead::bytes_literal<"x">() * 140000);
         SNK_CHECK(78);
         snakehead::shadow::safe_point();
         // L79: print(g.tell(), g.read(3), g.tell())

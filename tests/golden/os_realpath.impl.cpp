@@ -102,7 +102,7 @@ void main()
             ::snk::os::symlink(std::variant<::snk::snakehead_files::PathLike*,
                                snakehead::str>{std::in_place_index<1>, target},
                                std::variant<::snk::snakehead_files::PathLike*,
-                               snakehead::str>{std::in_place_index<1>, ::snk::os_realpath::ROOT + "/" + link},
+                               snakehead::str>{std::in_place_index<1>, snakehead::format(::snk::os_realpath::ROOT, "/", link)},
                                false);
             SNK_CHECK(26);
         }
@@ -141,9 +141,10 @@ void main()
             snakehead::shadow::root<9>(snk_roots_, snk_u);
             snakehead::shadow::root<8>(snk_roots_, p);
             snakehead::str realpath_1 = ::snk::os::path::realpath(std::variant<::snk::snakehead_files::PathLike*,
-                                                                  snakehead::str>{std::in_place_index<1>, ::snk::os_realpath::ROOT + "/" + p},
+                                                                  snakehead::str>{std::in_place_index<1>, snakehead::format(::snk::os_realpath::ROOT, "/", p)},
                                                                   std::variant<::snk::snakehead_osbase::AllowMissing*,
                                                                   bool>{std::in_place_index<1>, false});
+            snakehead::shadow::root<8>(snk_roots_, p);
             SNK_CHECK(30);
             snakehead::str shown_1 = ::snk::os_realpath::shown(realpath_1, base);
             SNK_CHECK(30);
@@ -155,9 +156,10 @@ void main()
                     SNK_FRAME(void);
                     // L32: print("  strict", shown(os.path.realpath(ROOT + "/" + p, strict=True), base))
                     snakehead::str realpath_2 = ::snk::os::path::realpath(std::variant<::snk::snakehead_files::PathLike*,
-                                                                          snakehead::str>{std::in_place_index<1>, ::snk::os_realpath::ROOT + "/" + p},
+                                                                          snakehead::str>{std::in_place_index<1>, snakehead::format(::snk::os_realpath::ROOT, "/", p)},
                                                                           std::variant<::snk::snakehead_osbase::AllowMissing*,
                                                                           bool>{std::in_place_index<1>, true});
+                    snakehead::shadow::root<8>(snk_roots_, p);
                     SNK_CHECK(32);
                     snakehead::str shown_2 = ::snk::os_realpath::shown(realpath_2, base);
                     SNK_CHECK(32);
@@ -181,9 +183,10 @@ void main()
                     SNK_FRAME(void);
                     // L36: print("  missing", shown(os.path.realpath(ROOT + "/" + p, strict=os.path.ALLOW_MISSING), base))
                     snakehead::str realpath_3 = ::snk::os::path::realpath(std::variant<::snk::snakehead_files::PathLike*,
-                                                                          snakehead::str>{std::in_place_index<1>, ::snk::os_realpath::ROOT + "/" + p},
+                                                                          snakehead::str>{std::in_place_index<1>, snakehead::format(::snk::os_realpath::ROOT, "/", p)},
                                                                           std::variant<::snk::snakehead_osbase::AllowMissing*,
                                                                           bool>{std::in_place_index<0>, ::snk::snakehead_osbase::ALLOW_MISSING});
+                    snakehead::shadow::root<8>(snk_roots_, p);
                     SNK_CHECK(36);
                     snakehead::str shown_4 = ::snk::os_realpath::shown(realpath_3, base);
                     SNK_CHECK(36);

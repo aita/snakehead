@@ -37,7 +37,7 @@ SNK_SMALL snakehead::Int W::write(snakehead::str s)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
-    ::snk::os::write(1, snakehead::bytes(std::string_view("", 0)));
+    ::snk::os::write(1, snakehead::bytes_literal<"">());
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
     return snakehead::len(s);

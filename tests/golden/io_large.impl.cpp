@@ -66,8 +66,7 @@ void snk_h_top()
         SNK_FRAME(void);
         snakehead::shadow::root<1>(snk_roots_, w_1);
         ::snk::io_large::w = snakehead::stored_global<::snk::io::BufferedWriter*>(w_1);
-        ::snk::io_large::w->write(snakehead::bytes(std::string_view("0123456789abcdef",
-                                                                    16)) * 40000);
+        ::snk::io_large::w->write(snakehead::bytes_literal<"0123456789abcdef">() * 40000);
         SNK_CHECK(9);
         snakehead::shadow::safe_point();
     });
@@ -163,7 +162,7 @@ void snk_h_top()
         ::snk::io_large::d = snakehead::stored_global<snakehead::bytes>(read_3);
         SNK_CHECK(15);
         snakehead::print(snakehead::len(::snk::io_large::d),
-                         ::snk::io_large::d == snakehead::bytes(std::string_view("0123456789abcdef", 16)) * 40000,
+                         ::snk::io_large::d == snakehead::bytes_literal<"0123456789abcdef">() * 40000,
                          snakehead::hash_bytes(::snk::io_large::d) == snakehead::hash_bytes(snakehead::bytes::of_view(snakehead::bytearray::of_view(::snk::io_large::d))));
         snakehead::shadow::safe_point();
     });

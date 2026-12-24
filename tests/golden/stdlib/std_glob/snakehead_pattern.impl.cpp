@@ -514,7 +514,7 @@ snakehead::str join_translated_parts(snakehead::list<snakehead::str> parts,
     snakehead::shadow::root<0>(snk_roots_, parts);
     snakehead::shadow::root<1>(snk_roots_, star_indices);
     if (snakehead::len(star_indices) == 0) {
-        return "(?s:" + snakehead::str("").join(parts) + ")\\z";
+        return snakehead::format("(?s:", snakehead::str("").join(parts), ")\\z");
     }
     snakehead::Int j = star_indices[0];
     snakehead::shadow::root<2>(snk_roots_, j);
@@ -541,7 +541,7 @@ snakehead::str join_translated_parts(snakehead::list<snakehead::str> parts,
     buffer.append(".*");
     buffer.extend(parts.slice(i, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
     snakehead::shadow::root<4>(snk_roots_, i);
-    return "(?s:" + snakehead::str("").join(buffer) + ")\\z";
+    return snakehead::format("(?s:", snakehead::str("").join(buffer), ")\\z");
 }
 
 // ../../stdlib/snakehead_pattern.py's top, which the initialisation runs.

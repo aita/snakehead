@@ -278,8 +278,7 @@ void directories()
               snakehead::str>, Named*, snakehead::str, std::variant<snakehead::Int, std::monostate>,
               ::snk::os::ScandirIterator*, ::snk::os::ScandirIterator*,
               snakehead::list<::snk::os::DirEntry*>, ::snk::os::DirEntry*,
-              ::snk::os::ScandirIterator_Zusnk_iterate*, snakehead::list<::snk::os::DirEntry*>,
-              ::snk::os::DirEntry*, snakehead::str);
+              ::snk::os::ScandirIterator_Zusnk_iterate*, ::snk::os::DirEntry*, snakehead::str);
     ::snk::os::mkdir(std::variant<::snk::snakehead_files::PathLike*,
                      snakehead::str>{std::in_place_index<1>, ::snk::os_files::ROOT}, 511);
     SNK_CHECK(45);
@@ -529,21 +528,16 @@ void directories()
         snakehead::shadow::unroot<22>(snk_roots_);
         snakehead::shadow::unroot<21>(snk_roots_);
         SNK_CHECK(84);
-        snakehead::list<::snk::os::DirEntry*> tmp_2 = snakehead::sorted_by(snk_h_comp_84_28,
-                                                                           lambda_closure_1{},
-                                                                           false);
-        snakehead::shadow::root<23>(snk_roots_, tmp_2);
-        snakehead::shadow::root<20>(snk_roots_, snk_h_comp_84_28);
-        snakehead::shadow::unroot<20>(snk_roots_);
+        snk_h_comp_84_28.sort_by(lambda_closure_1{}, false);
         SNK_CHECK(84);
         snakehead::shadow::safe_point();
-        for (::snk::os::DirEntry* entry : tmp_2) {
-            snakehead::shadow::root<24>(snk_roots_, entry);
+        for (::snk::os::DirEntry* entry : snk_h_comp_84_28) {
+            snakehead::shadow::root<23>(snk_roots_, entry);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(84);
             // L85: print(entry, name_of(entry), entry.is_dir(), entry.is_file(), entry.is_symlink(), entry.stat().st_size > 0, os.path.basename(entry.path))
             snakehead::str snk_h_print_arg1_85_12 = ::snk::os_files::name_of(entry);
-            snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg1_85_12);
+            snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg1_85_12);
             SNK_CHECK(85);
             bool snk_h_print_arg2_85_12 = entry->is_dir(true);
             SNK_CHECK(85);
@@ -562,8 +556,8 @@ void directories()
             snakehead::print(snk_h_print_text0_85_12, snk_h_print_arg1_85_12,
                              snk_h_print_arg2_85_12, snk_h_print_arg3_85_12, snk_h_print_arg4_85_12,
                              snk_h_print_arg5_85_12, snk_h_print_arg6_85_12);
-            snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg1_85_12);
-            snakehead::shadow::unroot<25>(snk_roots_);
+            snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg1_85_12);
+            snakehead::shadow::unroot<24>(snk_roots_);
         }
     });
     SNK_PASS
@@ -1126,7 +1120,7 @@ void descriptors()
     auto& [r, w] = snk_held_32;
     SNK_CHECK(130);
     // L131: print(os.write(w, b"through"), os.read(r, 4), os.read(r, 100), os.isatty(r))
-    snakehead::Int write_1 = ::snk::os::write(w, snakehead::bytes(std::string_view("through", 7)));
+    snakehead::Int write_1 = ::snk::os::write(w, snakehead::bytes_literal<"through">());
     snakehead::shadow::root<1>(snk_roots_, write_1);
     SNK_CHECK(131);
     snakehead::shadow::safe_point();
@@ -1208,7 +1202,7 @@ void descriptors()
         snakehead::Int fd = f->fileno();
         snakehead::shadow::root<7>(snk_roots_, fd);
         SNK_CHECK(140);
-        ::snk::os::write(fd, snakehead::bytes(std::string_view("0123456789", 10)));
+        ::snk::os::write(fd, snakehead::bytes_literal<"0123456789">());
         SNK_CHECK(141);
         snakehead::shadow::safe_point();
         // L142: print(os.lseek(fd, 0, os.SEEK_CUR), os.lseek(fd, 2, os.SEEK_SET))
@@ -1255,7 +1249,7 @@ void descriptors()
             snakehead::Int fileno_1 = g->fileno();
             SNK_CHECK(146);
             bool snk_u = fileno_1 != fd;
-            snakehead::Int write_2 = g->write(snakehead::bytes(std::string_view("AB", 2)));
+            snakehead::Int write_2 = g->write(snakehead::bytes_literal<"AB">());
             snakehead::shadow::root<12>(snk_roots_, write_2);
             SNK_CHECK(146);
             snakehead::shadow::safe_point();
@@ -1386,10 +1380,6 @@ void environment()
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_k_161_31);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(161);
-        if (!true) {
-            snk_h_comp_161_31 = false;
-            break;
-        }
     }
     snakehead::shadow::root<5>(snk_roots_, snk_h_v_k_161_31);
     snakehead::shadow::unroot<6>(snk_roots_);

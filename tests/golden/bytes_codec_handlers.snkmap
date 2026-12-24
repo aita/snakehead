@@ -26,22 +26,22 @@ f 73 119 14 encoded
 160 25 for errors in ["ignore", "replace", "backslashreplace", "surrogateescape", "surrogatepass", "strict"]:
 171 26 decoded(b, enc, errors)
 183 27 for s in ["caf\xe9", "a" + chr(0xD800) + "b", "caf€", chr(0xDC80) + "x" + chr(0xDCFF) + chr(0xDC41), "long enough to be ascii " + chr(0xDCE9)]:
-213 28 for enc in ["utf-8", "ascii", "latin-1"]:
-221 29 for errors in ["ignore", "replace", "backslashreplace", "surrogateescape", "surrogatepass", "strict"]:
-233 30 encoded(s, enc, errors)
-242 32 bogus = "bog" + "us"
-246 33 print("latin-1 decode", repr(b"\xff".decode("latin-1", bogus)))
-258 35 print(repr("caf\xe9".encode("ascii", "ignore")))
-267 36 print(repr("caf\xe9".encode("ascii", "replace")))
-276 37 print(repr("caf€".encode("latin-1", "backslashreplace")))
-285 38 print(repr(b"a\xffb".decode("utf-8", "ignore")))
-295 39 print(repr(b"a\xffb".decode("utf-8", "replace")))
-305 40 print(repr(b"a\xffb".decode("utf-8", "backslashreplace")))
-315 41 print(repr(b"a\xffb".decode("ascii", "replace")))
-325 42 print(repr(b"abc".decode("ascii", "strict")))
-333 44 for errors in ["ign" + "ore", "repl" + "ace", "backslash" + "replace"]:
-344 45 decoded(b"a\xffb", "utf-8", errors)
-347 46 decoded(b"a\xffb", "ascii", errors)
-350 47 encoded("caf\xe9", "ascii", errors)
-352 48 encoded("caf€", "latin-1", errors)
-f 123 356 21 main
+226 28 for enc in ["utf-8", "ascii", "latin-1"]:
+234 29 for errors in ["ignore", "replace", "backslashreplace", "surrogateescape", "surrogatepass", "strict"]:
+246 30 encoded(s, enc, errors)
+255 32 bogus = "bog" + "us"
+259 33 print("latin-1 decode", repr(b"\xff".decode("latin-1", bogus)))
+270 35 print(repr("caf\xe9".encode("ascii", "ignore")))
+279 36 print(repr("caf\xe9".encode("ascii", "replace")))
+288 37 print(repr("caf€".encode("latin-1", "backslashreplace")))
+297 38 print(repr(b"a\xffb".decode("utf-8", "ignore")))
+306 39 print(repr(b"a\xffb".decode("utf-8", "replace")))
+315 40 print(repr(b"a\xffb".decode("utf-8", "backslashreplace")))
+325 41 print(repr(b"a\xffb".decode("ascii", "replace")))
+334 42 print(repr(b"abc".decode("ascii", "strict")))
+342 44 for errors in ["ign" + "ore", "repl" + "ace", "backslash" + "replace"]:
+353 45 decoded(b"a\xffb", "utf-8", errors)
+356 46 decoded(b"a\xffb", "ascii", errors)
+359 47 encoded("caf\xe9", "ascii", errors)
+361 48 encoded("caf€", "latin-1", errors)
+f 123 365 21 main

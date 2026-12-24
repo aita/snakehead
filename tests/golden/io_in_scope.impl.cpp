@@ -280,18 +280,15 @@ snakehead::Int work()
     static constexpr snakehead::Function fn_{"work", "io_in_scope.py", 13};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::Int total = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, total);
+    std::int64_t total = 0;
     for (std::int64_t i = 0; i < 200; i++) {
         snakehead::shadow::safe_point();
         // L17: total += len(bytes(1_000_000 + i))
         snakehead::bytes tmp_1 = snakehead::bytes::of_count(1000000 + i);
         SNK_CHECK(17);
-        snakehead::shadow::root<0>(snk_roots_,
-                                   total = snakehead::own::add<1>(total, snakehead::len(tmp_1)));
+        total += snakehead::len(tmp_1).value();
     }
-    return total;
+    return snakehead::small(total);
 }
 
 // L21: def new_dir(prefix: str) -> tempfile.TemporaryDirectory[str]:
@@ -499,7 +496,7 @@ void descriptor_()
     snakehead::with_(snk_fn_, 56, tmp_1, [&](::snk::io::TextIOWrapper* db) {
         SNK_FRAME(void);
         snakehead::shadow::root<5>(snk_roots_, db);
-        ::snk::os::write(fd, snakehead::bytes(std::string_view("to the log", 10)));
+        ::snk::os::write(fd, snakehead::bytes_literal<"to the log">());
         SNK_CHECK(57);
         snakehead::shadow::safe_point();
         ::snk::io_in_scope::work();

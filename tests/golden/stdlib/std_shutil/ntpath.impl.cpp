@@ -957,9 +957,9 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
     }
     if (snakehead::len(tail) != 0 && snakehead::len(root) == 0 && snakehead::len(drive) != 0 && !snakehead::text_has(":\\/",
                                                                                                                      drive.code_at(-1))) {
-        return drive + "\\" + tail;
+        return snakehead::format(drive, "\\", tail);
     }
-    return drive + root + tail;
+    return snakehead::format(drive, root, tail);
 }
 
 // L89: def splitroot(p: StrPath) -> tuple[str, str, str]:
@@ -1022,7 +1022,8 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
     while (i > 0 && !snakehead::text_has("\\/", tail.code_at(i - 1))) {
         snakehead::shadow::root<2>(snk_roots_, i -= 1);
     }
-    return {drive + root + tail.slice(0, i).rstrip("\\/"), tail.slice(i, snakehead::len(tail))};
+    return {snakehead::format(drive, root, tail.slice(0, i).rstrip("\\/")),
+            tail.slice(i, snakehead::len(tail))};
 }
 
 // L150: def basename(p: StrPath) -> str:

@@ -64,7 +64,7 @@ def _request_collection() -> None:
     ...
 
 
-@cpp("snakehead::threading::claim", raises=False, allocates=None)
+@cpp("snakehead::threading::claim", raises=False, allocates=None, waits=True)
 def _claim(file: IOBase) -> bool:
     """The file for this thread alone, once no other has it; False where this one has it already."""
     ...
@@ -2390,13 +2390,13 @@ class StringIO(TextIOBase):
 # -- the standard files -----------------------------------------------------------------------
 
 
-@cpp("snakehead::write_output", raises=False, allocates=None)
+@cpp("snakehead::write_output", raises=False, allocates=None, waits=True)
 def _write_output(which: int, data: bytes, /) -> int:
     """Bytes to the output print() writes to (1) or the errors' (2), after what was printed."""
     ...
 
 
-@cpp("snakehead::flush_output", raises=False, allocates=None)
+@cpp("snakehead::flush_output", raises=False, allocates=None, waits=True)
 def _flush_output(which: int, /) -> int: ...
 
 

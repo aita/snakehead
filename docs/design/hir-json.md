@@ -14,6 +14,9 @@ snakehead vm --from-hir app.hir.json -o app.shbc
 snakehead hir --from-hir app.hir.json --analyse # read, analysed again, written again
 ```
 
+The document is of the program as written: the compiler's rewrites ([hir-opt.md](hir-opt.md)) run after
+it, on what `--from-hir` reads as on a program just checked.
+
 Without `-o`, `snakehead hir` writes to the standard output. `--from-hir` takes the project
 (`snakehead.build`) of the program's `source`, or `--project`. `snakehead build` and `run` do not take
 `--from-hir`; build the files `cpp` writes.
@@ -380,6 +383,7 @@ class of the program: `boxed`, its arguments are its `args`, or `leading` (`coun
 | `fails` | bool | it can fail |
 | `allocates` | str? | what it allocates, in words |
 | `effect` | str | `pure`, `ordered` (among themselves: output, the random stream) or `heap` (writes state other code sees, or runs such code) |
+| `waits` | bool | it may wait while other threads run: its callers keep what they hold in a frame |
 | `writes_receiver` | bool | it changes its first argument |
 | `args` | node | what becomes of the arguments: `read`, `stored` (`why`: str) in the first, or `passed` to unknown code |
 

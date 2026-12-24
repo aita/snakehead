@@ -38,19 +38,18 @@ f 25 35 7 leave
 44 12 print(sys.platform in ("linux", "darwin", "win32", "emscripten"), sys.byteorder, sys.maxunicode, sys.getdefaultencoding())
 48 13 print(sys.float_info.epsilon, sys.float_info.max, sys.float_info.min, sys.float_info.dig, sys.float_info.mant_dig)
 54 14 print(sys.float_info)
-56 15 if sys.version_info >= (3, 11):
-57 16 print("new", sys.version_info.major, sys.version_info[1], sys.version_info < (3, 0))
-60 17 if sys.platform == "win32":
-61 18 print("windows"[:0], end="")
-64 19 try:
-67 20 leave(sys.exit)
-l 65 69
-73 22 print("exit", e.code)
-l 70 80
-81 19 try:
-83 23 sys.exit(0)
-f 39 84 11 main
-87 1 """sys: platform, float_info, version_info and exit as a value."""
-94 26 main()
-f 88 96 1 <module>
-99 1 """sys: platform, float_info, version_info and exit as a value."""
+56 16 print("new", sys.version_info.major, sys.version_info[1], sys.version_info < (3, 0))
+58 17 if sys.platform == "win32":
+59 18 print("windows"[:0], end="")
+62 19 try:
+65 20 leave(sys.exit)
+l 63 67
+71 22 print("exit", e.code)
+l 68 78
+79 19 try:
+81 23 sys.exit(0)
+f 39 82 11 main
+85 1 """sys: platform, float_info, version_info and exit as a value."""
+92 26 main()
+f 86 94 1 <module>
+97 1 """sys: platform, float_info, version_info and exit as a value."""

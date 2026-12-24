@@ -114,7 +114,9 @@ snakehead::list<snakehead::str> names(snakehead::Iterator<::snk::pathlib::Path*>
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
-    return snakehead::sorted(snk_h_comp_28_18, false);
+    snk_h_comp_28_18.sort(false);
+    snakehead::shadow::safe_point();
+    return snk_h_comp_28_18;
 }
 
 // L31: def show(p: PurePath) -> None:
@@ -1796,8 +1798,7 @@ void files()
     snakehead::shadow::root<16>(snk_roots_, _truediv_4);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
-    snakehead::Int write_bytes_1 = tmp_3->write_bytes(snakehead::bytes(std::string_view("\000\001",
-                                                                                        2)));
+    snakehead::Int write_bytes_1 = tmp_3->write_bytes(snakehead::bytes_literal<"\000\001">());
     snakehead::shadow::root<18>(snk_roots_, write_bytes_1);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();

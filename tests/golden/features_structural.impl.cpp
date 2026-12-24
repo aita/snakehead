@@ -264,7 +264,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> find(snakehead::Int k, bo
     snakehead::shadow::root<0>(snk_roots_, k);
     if (k > 0) {
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                                            "v" + snakehead::to_str(k)};
+                                                            snakehead::format("v", k)};
     }
     if (missing_ok) {
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};

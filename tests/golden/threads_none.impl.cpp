@@ -25,7 +25,7 @@ SNK_SMALL void Node::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "threads_none.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
 // L10: def twice(self) -> int:

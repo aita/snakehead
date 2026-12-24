@@ -195,7 +195,7 @@ void main()
               snakehead::Int, ::snk::io::BufferedReader*);
     snakehead::stack<Log> log_obj;
     snakehead::shadow::root<0>(snk_roots_, log_obj);
-    ::snk::io_unclosed::kept->write(snakehead::bytes(std::string_view("kept\012", 5)));
+    ::snk::io_unclosed::kept->write(snakehead::bytes_literal<"kept\012">());
     SNK_CHECK(29);
     snakehead::shadow::safe_point();
     ::snk::io_unclosed::kept->flush();
@@ -204,7 +204,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, log);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
-    log->add(snakehead::bytes(std::string_view("log\012", 4)));
+    log->add(snakehead::bytes_literal<"log\012">());
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     log->file->flush();
@@ -246,7 +246,7 @@ void main()
         snakehead::shadow::safe_point();
     });
     SNK_PASS
-    log->add(snakehead::bytes(std::string_view("at the end\012", 11)));
+    log->add(snakehead::bytes_literal<"at the end\012">());
     SNK_CHECK(37);
     snakehead::shadow::safe_point();
     snakehead::try_(

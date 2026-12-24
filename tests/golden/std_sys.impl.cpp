@@ -53,10 +53,8 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(::snk::snakehead_sys::_sys_float_info->str_());
     snakehead::shadow::safe_point();
-    if (true) {
-        snakehead::print("new", 3, 14, false);
-        snakehead::shadow::safe_point();
-    }
+    snakehead::print("new", 3, 14, false);
+    snakehead::shadow::safe_point();
     if (::snk::snakehead_sys::_sys_platform == "win32") {
         snakehead::print_with(" ", "", snakehead::str("windows").slice(0, 0));
         snakehead::shadow::safe_point();

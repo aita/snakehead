@@ -74,7 +74,7 @@ def time_ns() -> int:
     ...
 
 
-@cpp("snakehead::time::sleep", allocates=None)
+@cpp("snakehead::time::sleep", allocates=None, waits=True)
 def sleep(secs: int | float, /) -> None:
     """sleep(seconds)
 

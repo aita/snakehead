@@ -985,8 +985,7 @@ struct BytesIO : BufferedIOBase {
     snakehead::Int _pos{};
 
     // L1421: def __init__(self, initial_bytes: bytes = b"") -> None:
-    SNK_SMALL void init_(snakehead::bytes initial_bytes = snakehead::bytes(std::string_view("",
-                                                                                            0)));
+    SNK_SMALL void init_(snakehead::bytes initial_bytes = snakehead::bytes_literal<"">());
 
     // L1426: def __enter__(self) -> "BytesIO":
     SNK_SMALL BytesIO* enter_();

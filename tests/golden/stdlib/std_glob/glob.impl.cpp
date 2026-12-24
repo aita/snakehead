@@ -839,7 +839,7 @@ snakehead::str translate(snakehead::str pat, bool recursive, bool include_hidden
             results.append(idx < snakehead::small(last_part_idx) ? one_segment : one_last_segment);
         } else if (recursive && part == "**") {
             if (idx < snakehead::small(last_part_idx)) {
-                if (parts[idx + 1] != "**") {
+                if (parts[idx.value() + 1] != "**") {
                     results.append(any_segments);
                 }
             } else {

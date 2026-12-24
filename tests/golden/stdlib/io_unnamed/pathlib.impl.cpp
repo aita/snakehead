@@ -416,9 +416,6 @@ SNK_SMALL snakehead::Int PurePath::hash_()
 SNK_SMALL bool PurePath::eq_(PurePath* other)
 {
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return false;
-    }
     SNK_ROOTS(snakehead::ctx(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
     return _windows == other->_windows && _normcase() == other->_normcase();
@@ -870,8 +867,7 @@ SNK_SMALL bool PurePath::is_absolute()
 snakehead::str PurePath::as_uri()
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), snakehead::str, snakehead::str, snakehead::str, snakehead::str);
     if (!is_absolute()) {
         // L363: raise ValueError("relative paths can't be expressed as file URIs")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("relative paths can't be expressed as file URIs"))),
@@ -881,23 +877,22 @@ snakehead::str PurePath::as_uri()
     snakehead::shadow::root<0>(snk_roots_, path);
     if (snakehead::len(_drv) == 2 && _drv.code_at(1) == U':') {
         // L367: return "file:///" + self._drv + _quoted(path[2:])
-        snakehead::str tmp_1 = "file:///" + _drv;
+        snakehead::str tmp_1 = _drv;
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
         snakehead::str _quoted_1 = ::snk::pathlib::_quoted(path.slice(2, snakehead::len(path)));
-        snakehead::shadow::root<2>(snk_roots_, _quoted_1);
         SNK_CHECK(367);
-        return tmp_1 + _quoted_1;
+        return snakehead::format("file:///", tmp_1, _quoted_1);
     }
     if (snakehead::len(_drv) != 0) {
         // L370: return "file:" + _quoted(path)
         snakehead::str _quoted_2 = ::snk::pathlib::_quoted(path);
-        snakehead::shadow::root<3>(snk_roots_, _quoted_2);
+        snakehead::shadow::root<2>(snk_roots_, _quoted_2);
         SNK_CHECK(370);
         return "file:" + _quoted_2;
     }
     // L372: return "file://" + _quoted(path)
     snakehead::str _quoted_3 = ::snk::pathlib::_quoted(path);
-    snakehead::shadow::root<4>(snk_roots_, _quoted_3);
+    snakehead::shadow::root<3>(snk_roots_, _quoted_3);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(372);
     return "file://" + _quoted_3;
@@ -3388,13 +3383,13 @@ snakehead::str _format(bool windows, snakehead::str drv, snakehead::str root,
     snakehead::shadow::root<4>(snk_roots_, joined);
     snakehead::shadow::root<2>(snk_roots_, tail);
     if (snakehead::len(drv) != 0 || snakehead::len(root) != 0) {
-        return drv + root + joined;
+        return snakehead::format(drv, root, joined);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     if (snakehead::len(tail) != 0 && windows && snakehead::len(std::get<0>(::snk::ntpath::splitdrive(std::variant<::snk::snakehead_files::PathLike*,
                                                                                                      snakehead::str>{std::in_place_index<1>, tail[0]}))) != 0) {
-        return "." + sep + joined;
+        return snakehead::format(".", sep, joined);
     }
     return joined;
 }

@@ -311,6 +311,76 @@ void division()
     expect(bi::compare(lhs, rhs) == 0, "Karatsuba, squaring and the lopsided product agree");
 }
 
+// Operands of hundreds and thousands of digits: Karatsuba's products (balanced, lopsided, of
+// round numbers) and the recursive division, whose scratch is laid out by hand. A product is
+// checked modulo 2**61 - 1, which the hash gives; a quotient and a remainder by q * b + r.
+void large()
+{
+    std::mt19937_64 rng(20261223);
+    // n digits of 30 bits, six characters each in base 32, in runs of the values that make
+    // carries, zeros on top of halves and quotient digits estimated too large
+    const auto patterned = [&](std::size_t n) {
+        static const char* const runs[] = {"000000", "vvvvvv", "g00000", "fvvvvv", "000001"};
+        std::string text;
+        while (text.size() < 6 * n) {
+            const std::uint64_t kind = rng() % 7;
+            const std::size_t length = kind < 5 ? 1 + rng() % (rng() % 4 == 0 ? n : 8) : 1 + rng() % 12;
+            for (std::size_t i = 0; i < length && text.size() < 6 * n; ++i) {
+                if (kind < 5)
+                    text += runs[kind];
+                else
+                    for (int k = 0; k < 6; ++k)
+                        text += "0123456789abcdefghijklmnopqrstuv"[rng() % 32];
+            }
+        }
+        text[0] = '1';   // the size asked for
+        return bi::from_digits(text, 32, rng() % 2 != 0);
+    };
+    constexpr std::uint64_t prime = (std::uint64_t{1} << 61) - 1;
+    const auto residue = [](bi::word w) {   // of |w|
+        return static_cast<std::uint64_t>(bi::hash(bi::abs(w)));
+    };
+    const auto times = [](std::uint64_t x, std::uint64_t y) {
+        std::uint64_t z = 0;
+        for (; y != 0; y >>= 1) {
+            if (y & 1)
+                z = (z + x) % prime;
+            x = (x + x) % prime;
+        }
+        return z;
+    };
+    static const std::size_t sizes[] = {63, 64, 69, 70, 71, 72, 139, 140, 141, 142, 143, 150, 283, 300, 301, 302, 451, 452,
+                                        536, 537, 600, 700, 1100, 1500};
+    constexpr std::size_t count = sizeof sizes / sizeof sizes[0];
+    int bad = 0;
+    for (int i = 0; i < 700; ++i) {
+        const bi::word a = patterned(sizes[rng() % count] + rng() % 3), b = patterned(sizes[rng() % count] + rng() % 3);
+        const bi::word p = bi::mul(a, b), sq = bi::mul(a, a);
+        bad += residue(p) != times(residue(a), residue(b)) || bi::sign(p) != bi::sign(a) * bi::sign(b)
+            || residue(sq) != times(residue(a), residue(a)) || bi::compare(bi::mul_into(bi::copy(a), b), p) != 0;
+        // a quotient of many digits: a product and a part of b more, and any dividend
+        const bi::word n = bi::add(p, bi::floordiv(b, bi::from_small(static_cast<std::int64_t>(2 + rng() % 5))));
+        for (const bi::word x : {n, a, p, sq}) {
+            bi::word r = 0;
+            const bi::word q = bi::divmod(x, b, &r);
+            const bool in_range = bi::sign(r) == 0 || (bi::sign(r) == bi::sign(b) && bi::compare(bi::abs(r), bi::abs(b)) < 0);
+            bad += !in_range || bi::compare(bi::add(bi::mul(q, b), r), x) != 0 || bi::compare(bi::floordiv(x, b), q) != 0
+                || bi::compare(bi::mod(x, b), r) != 0;
+        }
+        // a ^ b = (a | b) - (a & b), a + b = (a | b) + (a & b): two's complements of these sizes
+        const bi::word both = bi::and_(a, b), either = bi::or_(a, b);
+        bad += bi::compare(bi::add(both, either), bi::add(a, b)) != 0 || bi::compare(bi::sub(either, both), bi::xor_(a, b)) != 0;
+        const bi::word k = bi::from_small(static_cast<std::int64_t>(rng() % 5000));
+        bad += bi::compare(bi::rshift(bi::lshift(a, k), k), a) != 0
+            || bi::compare(bi::rshift(a, k), bi::floordiv(a, bi::lshift(bi::from_small(1), k))) != 0;
+        if (i % 20 == 0) {   // gcd(a * g, b * g) is a multiple of g, and divides both
+            const bi::word g = bi::gcd(p, sq);
+            bad += bi::sign(bi::mod(g, a)) != 0 || bi::sign(bi::mod(p, g)) != 0 || bi::sign(bi::mod(sq, g)) != 0;
+        }
+    }
+    expect(bad == 0, "products, divisions and bit operations of large operands, " + std::to_string(bad) + " wrong");
+}
+
 // The words a test keeps, traced as the design's trace of an int is: a big one's Big is marked
 // (word & 3 == 1: the address is word - 1), a small one or a bool is no reference.
 void trace_words(Tracer& t, void* data) noexcept
@@ -349,7 +419,7 @@ void collected()
     snakehead::gc::remove_root_tracer(trace_words, &kept);
 }
 
-// A small value made in a cell of large operands' size does not keep that cell: 200 values of 7
+// A small value made in a cell of large operands' size does not keep that cell: 500 values of 7
 // digits from operands of 3,000 (12 KB each) hold less than 100 KB, whether the operation made its
 // own cell or built in an operand's.
 void exact_cells()
@@ -361,10 +431,16 @@ void exact_cells()
     Outcome o = enter([&] {
         const bi::word low = bi::pow(bi::from_small(2), bi::from_small(200));
         const bi::word big = bi::pow(bi::from_small(2), bi::from_small(90000)), sum = bi::add(big, low);
+        // (negative has every bit from the 90,000th on and the 200th)
+        const bi::word negative = bi::sub(low, big), half = bi::add(bi::pow(bi::from_small(2), bi::from_small(89999)), low);
+        const std::string zeros = std::string(22500, '0') + "1" + std::string(50, '0');
         bool equal = true;
         for (int i = 0; i < 100; ++i) {
             kept.push_back(bi::sub(sum, big));
             kept.push_back(bi::sub_into(bi::copy(sum), big));
+            kept.push_back(bi::xor_(sum, big));
+            kept.push_back(bi::and_(negative, half));
+            kept.push_back(bi::from_digits(zeros, 16, false));
         }
         for (const bi::word w : kept)
             equal = equal && bi::compare(w, low) == 0;
@@ -385,6 +461,7 @@ int main()
         cases();
         words();
         division();
+        large();
     });
     expect(static_cast<bool>(o) && o.raised == nullptr, "the checks ran in one entry and left nothing pending");
     collected();

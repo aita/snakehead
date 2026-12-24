@@ -48,12 +48,12 @@ export namespace snk::base64 {
 // L31: def b64encode(s: bytes, altchars: bytes = b"") -> bytes:
 // Encode the bytes-like object s using Base64 and return a bytes object.
 SNK_SMALL snakehead::bytes b64encode(snakehead::bytes s,
-                                     snakehead::bytes altchars = snakehead::bytes(std::string_view("", 0)));
+                                     snakehead::bytes altchars = snakehead::bytes_literal<"">());
 
 // L40: def b64decode(s: bytes, altchars: bytes = b"", validate: bool = False) -> bytes:
 // Decode the Base64 encoded bytes-like object s.
 SNK_SMALL snakehead::bytes b64decode(snakehead::bytes s,
-                                     snakehead::bytes altchars = snakehead::bytes(std::string_view("", 0)),
+                                     snakehead::bytes altchars = snakehead::bytes_literal<"">(),
                                      bool validate = false);
 
 // L48: def standard_b64encode(s: bytes) -> bytes:
@@ -90,7 +90,7 @@ SNK_SMALL snakehead::bytes b32encode(snakehead::bytes s);
 // L137: def b32decode(s: bytes, casefold: bool = False, map01: bytes = b"") -> bytes:
 // Decode the base32 encoded bytes-like object s.
 SNK_SMALL snakehead::bytes b32decode(snakehead::bytes s, bool casefold = false,
-                                     snakehead::bytes map01 = snakehead::bytes(std::string_view("", 0)));
+                                     snakehead::bytes map01 = snakehead::bytes_literal<"">());
 
 // L142: def b32hexencode(s: bytes) -> bytes:
 // Encode the bytes-like objects using base32hex and return a bytes object.

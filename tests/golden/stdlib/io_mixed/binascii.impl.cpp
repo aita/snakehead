@@ -133,10 +133,8 @@ snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    ::snk::binascii::HEX_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view("0123456789abcdef",
-                                                                                                         16)));
-    ::snk::binascii::BASE64_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes(std::string_view("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",
-                                                                                                            64)));
+    ::snk::binascii::HEX_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789abcdef">());
+    ::snk::binascii::BASE64_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">());
     // L39: _BASE64_VALUES = _values(_BASE64)
     snakehead::list<snakehead::Int> _values_1 = ::snk::binascii::_values(::snk::binascii::BASE64_);
     SNK_CHECK(39);

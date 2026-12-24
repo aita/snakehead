@@ -145,13 +145,15 @@ snakehead::list<snakehead::str> tree(snakehead::str path)
                 SNK_FRAME(void);
                 snakehead::shadow::root<9>(snk_roots_, f);
                 // L25: found.append(p.replace(os.sep, "/") + "=" + f.read())
-                snakehead::str tmp_2 = p.replace(::snk::os::path::sep, "/") + "=";
+                snakehead::str tmp_2 = p.replace(::snk::os::path::sep, "/");
                 snakehead::shadow::root<10>(snk_roots_, tmp_2);
                 snakehead::str read_1 = f->read(std::variant<snakehead::Int,
                                                 std::monostate>{std::in_place_index<0>, -1});
                 snakehead::shadow::root<11>(snk_roots_, read_1);
                 SNK_CHECK(25);
-                found.append(tmp_2 + read_1);
+                found.append(snakehead::format(tmp_2, "=", read_1));
+                snakehead::shadow::root<11>(snk_roots_, read_1);
+                snakehead::shadow::root<10>(snk_roots_, tmp_2);
                 snakehead::shadow::unroot<11>(snk_roots_);
                 snakehead::shadow::unroot<10>(snk_roots_);
             });
@@ -706,11 +708,11 @@ void main()
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::io::BytesIO* one = snakehead::init_rooted(bytesio_obj.make(),
-                                                     snakehead::bytes(std::string_view("bytes", 5)) * 3);
+                                                     snakehead::bytes_literal<"bytes">() * 3);
     snakehead::shadow::root<19>(snk_roots_, one);
     snakehead::shadow::safe_point();
     ::snk::io::BytesIO* two = snakehead::init_rooted(bytesio_obj_1.make(),
-                                                     snakehead::bytes(std::string_view("", 0)));
+                                                     snakehead::bytes_literal<"">());
     snakehead::shadow::root<20>(snk_roots_, two);
     snakehead::shadow::safe_point();
     ::snk::shutil::copyfileobj(std::variant<::snk::io::TextIOBase*,
@@ -766,7 +768,9 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::shadow::root<24>(snk_roots_, name = name_item_1);
             SNK_SAFEPOINT(82);
-            ::snk::std_shutil::write(src + "/" + name, name);
+            ::snk::std_shutil::write(snakehead::format(src, "/", name), name);
+            snakehead::shadow::root<24>(snk_roots_, name);
+            snakehead::shadow::root<23>(snk_roots_, src);
             SNK_CHECK(83);
         }
     }
@@ -1021,7 +1025,9 @@ void main()
                 snakehead::shadow::safe_point();
                 snakehead::shadow::root<24>(snk_roots_, name = name_item_2);
                 SNK_SAFEPOINT(117);
-                ::snk::std_shutil::write(::snk::std_shutil::ROOT + "/fixed/" + name, name);
+                ::snk::std_shutil::write(snakehead::format(::snk::std_shutil::ROOT, "/fixed/", name),
+                                         name);
+                snakehead::shadow::root<24>(snk_roots_, name);
                 SNK_CHECK(118);
             }
         }
@@ -1034,8 +1040,9 @@ void main()
                 snakehead::shadow::root<24>(snk_roots_, name = name_item_3);
                 SNK_SAFEPOINT(119);
                 ::snk::os::chmod(std::variant<::snk::snakehead_files::PathLike*,
-                                 snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/fixed/" + name},
+                                 snakehead::str>{std::in_place_index<1>, snakehead::format(::snk::std_shutil::ROOT, "/fixed/", name)},
                                  320);
+                snakehead::shadow::root<24>(snk_roots_, name);
                 SNK_CHECK(120);
             }
         }
@@ -1106,12 +1113,14 @@ void main()
                     //           os.chmod(ROOT + "/fixed/" + name, 0o700)
                     bool exists_4 = ::snk::posixpath::exists(std::variant<::snk::snakehead_files::PathLike*,
                                                              snakehead::Int,
-                                                             snakehead::str>{std::in_place_index<2>, ::snk::std_shutil::ROOT + "/fixed/" + name});
+                                                             snakehead::str>{std::in_place_index<2>, snakehead::format(::snk::std_shutil::ROOT, "/fixed/", name)});
+                    snakehead::shadow::root<24>(snk_roots_, name);
                     SNK_CHECK(132);
                     if (exists_4) {
                         ::snk::os::chmod(std::variant<::snk::snakehead_files::PathLike*,
-                                         snakehead::str>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/fixed/" + name},
+                                         snakehead::str>{std::in_place_index<1>, snakehead::format(::snk::std_shutil::ROOT, "/fixed/", name)},
                                          448);
+                        snakehead::shadow::root<24>(snk_roots_, name);
                         SNK_CHECK(133);
                     }
                 }
@@ -1165,7 +1174,7 @@ void main()
                                                                                     1,
                                                                                     std::variant<::snk::snakehead_files::PathLike*,
                                                                                     snakehead::str,
-                                                                                    std::monostate>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/none:" + ::snk::std_shutil::ROOT + "/bin"});
+                                                                                    std::monostate>{std::in_place_index<1>, snakehead::format(::snk::std_shutil::ROOT, "/none:", ::snk::std_shutil::ROOT, "/bin")});
         snakehead::shadow::root<53>(snk_roots_, which_1);
         SNK_CHECK(145);
         snakehead::shadow::safe_point();
@@ -1183,7 +1192,7 @@ void main()
                                                                                     1,
                                                                                     std::variant<::snk::snakehead_files::PathLike*,
                                                                                     snakehead::str,
-                                                                                    std::monostate>{std::in_place_index<1>, ::snk::std_shutil::ROOT + "/none:" + ::snk::std_shutil::ROOT + "/bin"});
+                                                                                    std::monostate>{std::in_place_index<1>, snakehead::format(::snk::std_shutil::ROOT, "/none:", ::snk::std_shutil::ROOT, "/bin")});
         snakehead::shadow::root<54>(snk_roots_, which_2);
         SNK_CHECK(147);
         snakehead::shadow::safe_point();

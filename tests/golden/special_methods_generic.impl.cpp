@@ -33,9 +33,6 @@ SNK_SMALL bool P::eq_(P* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     return n == other->n;
 }
 
@@ -160,7 +157,7 @@ void main()
               snakehead::Int, Box<D*>*, snakehead::list<snakehead::Int>, D*,
               snakehead::Iterator<D*>*, Box<snakehead::str>*, Box<snakehead::Int>*,
               Box<snakehead::Int>*, Box<Box<snakehead::Int>*>*, Box<std::pair<snakehead::Int,
-              double>>*, Box<snakehead::Int>*, snakehead::list<snakehead::Int>, snakehead::Int,
+              double>>*, Box<snakehead::Int>*, snakehead::Int, snakehead::Int,
               snakehead::Iterator<snakehead::Int>*, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::Iterator<snakehead::Int>*, Table<snakehead::str,
               snakehead::fn<snakehead::Int(snakehead::Int)>>*,
@@ -343,8 +340,8 @@ void main()
     SNK_CHECK(87);
     // L88: print(ns, sum(ns), list(ns))
     // L88: print(ns, sum(ns), list(ns))
-    snakehead::list<snakehead::Int> snk_h_comp_88_18;
-    snakehead::shadow::root<24>(snk_roots_, snk_h_comp_88_18);
+    snakehead::Int snk_h_sum_of_comp_88_18 = 0;
+    snakehead::shadow::root<24>(snk_roots_, snk_h_sum_of_comp_88_18);
     snakehead::Int snk_h_elt_88_18;
     snakehead::shadow::root<25>(snk_roots_, snk_h_elt_88_18);
     // L88: ns), list(ns))
@@ -359,7 +356,7 @@ void main()
                 snakehead::shadow::root<25>(snk_roots_, snk_h_elt_88_18);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(88);
-                snk_h_comp_88_18.append(snk_h_elt_88_18);
+                snakehead::shadow::root<24>(snk_roots_, snk_h_sum_of_comp_88_18 += snk_h_elt_88_18);
             }
             snakehead::shadow::root<25>(snk_roots_, snk_h_elt_88_18);
         },
@@ -370,11 +367,8 @@ void main()
         }));
     snakehead::shadow::unroot<26>(snk_roots_);
     SNK_CHECK(88);
-    snakehead::Int snk_h_print_arg1_88_4 = snakehead::list_sum(snk_h_comp_88_18);
+    snakehead::Int snk_h_print_arg1_88_4 = snk_h_sum_of_comp_88_18;
     snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg1_88_4);
-    snakehead::shadow::root<24>(snk_roots_, snk_h_comp_88_18);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::safe_point();
     // L88: print(ns, sum(ns), list(ns))
     snakehead::list<snakehead::Int> snk_h_comp_88_28;
     snakehead::shadow::root<28>(snk_roots_, snk_h_comp_88_28);

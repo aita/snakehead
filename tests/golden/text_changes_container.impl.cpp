@@ -194,7 +194,7 @@ bool Item::eq_(Item* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    return true && n == other->n;
+    return n == other->n;
 }
 
 // L48: def key(self) -> int:
@@ -312,9 +312,9 @@ snakehead::str attempt(snakehead::Int k)
               snakehead::Iterator<snakehead::Int>*, snakehead::list<snakehead::Int>, Item*,
               snakehead::fn<bool(Item*)>, snakehead::Iterator<Item*>*,
               snakehead::list<snakehead::str>, Item*, snakehead::dict<snakehead::Int,
-              snakehead::Int>, Item*, Item*, snakehead::str, snakehead::str,
-              snakehead::list<snakehead::Int>, Item*, snakehead::list<std::pair<snakehead::Int,
-              snakehead::Int>>, Item*, snakehead::shadow::ErasedWide, snakehead::str,
+              snakehead::Int>, Item*, Item*, snakehead::str, snakehead::str, snakehead::Int, Item*,
+              snakehead::list<std::pair<snakehead::Int, snakehead::Int>>, Item*,
+              snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::list<std::pair<snakehead::Int, snakehead::Int>>, std::pair<Item*, Item*>,
               snakehead::Iterator<std::pair<Item*, Item*>>*, snakehead::shadow::ErasedWide,
               snakehead::str, snakehead::list<snakehead::Int>, Item*,
@@ -497,18 +497,18 @@ snakehead::str attempt(snakehead::Int k)
     }
     if (k == 16) {
         // L90: return str(sum([x.key() for x in xs]))
-        snakehead::list<snakehead::Int> snk_h_comp_90_23;
-        snakehead::shadow::root<21>(snk_roots_, snk_h_comp_90_23);
+        snakehead::Int snk_h_sum_of_comp_90_23 = 0;
+        snakehead::shadow::root<21>(snk_roots_, snk_h_sum_of_comp_90_23);
         for (Item* snk_h_v_x_90_23 : xs) {
             snakehead::shadow::root<22>(snk_roots_, snk_h_v_x_90_23);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(90);
-            // L90: [x.key() for x in xs]))
+            // L90: x.key() for x in xs]))
             snakehead::Int key_3 = snk_h_v_x_90_23->key();
             SNK_CHECK(90);
-            snk_h_comp_90_23.append(key_3);
+            snakehead::shadow::root<21>(snk_roots_, snk_h_sum_of_comp_90_23 += key_3);
         }
-        return snakehead::to_str(snakehead::list_sum(snk_h_comp_90_23));
+        return snakehead::to_str(snk_h_sum_of_comp_90_23);
     }
     if (k == 17) {
         // L92: return str([(i, x.key()) for i, x in enumerate(xs)]) + str([(a.key(), b.n) for a, b in zip(xs, xs)])

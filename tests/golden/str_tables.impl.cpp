@@ -354,10 +354,9 @@ void percent()
               std::pair<snakehead::Int, double>, std::tuple<snakehead::str, snakehead::str,
               snakehead::str>, std::pair<snakehead::Int, snakehead::str>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, d);
-    snakehead::print(snakehead::format(snakehead::to_str(d["w"]), " x ",
-                                       snakehead::format_float(d["h"], "6.2f")));
+    snakehead::print(snakehead::format(d["w"], " x ", snakehead::format_float(d["h"], "6.2f")));
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::format(snakehead::to_str(d["w"]), "|",
+    snakehead::print(snakehead::format(d["w"], "|",
                                        snakehead::format_str(snakehead::to_str(d["w"]), "<6"),
                                        "|"));
     snakehead::shadow::safe_point();

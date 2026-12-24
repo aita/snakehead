@@ -924,62 +924,62 @@ void stat_result::init_()
     snakehead::Int sys_stat_field_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(0)));
     SNK_CHECK(44);
-    snakehead::store(st_mode, snakehead::stored<snakehead::Int>(this, sys_stat_field_1));
+    snakehead::store(this, st_mode, snakehead::stored<snakehead::Int>(this, sys_stat_field_1));
     // L45: self.st_ino = lib.sys_stat_field(1)
     snakehead::Int sys_stat_field_2 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(1)));
     SNK_CHECK(45);
-    snakehead::store(st_ino, snakehead::stored<snakehead::Int>(this, sys_stat_field_2));
+    snakehead::store(this, st_ino, snakehead::stored<snakehead::Int>(this, sys_stat_field_2));
     // L46: self.st_dev = lib.sys_stat_field(2)
     snakehead::Int sys_stat_field_3 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(2)));
     SNK_CHECK(46);
-    snakehead::store(st_dev, snakehead::stored<snakehead::Int>(this, sys_stat_field_3));
+    snakehead::store(this, st_dev, snakehead::stored<snakehead::Int>(this, sys_stat_field_3));
     // L47: self.st_nlink = lib.sys_stat_field(3)
     snakehead::Int sys_stat_field_4 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(3)));
     SNK_CHECK(47);
-    snakehead::store(st_nlink, snakehead::stored<snakehead::Int>(this, sys_stat_field_4));
+    snakehead::store(this, st_nlink, snakehead::stored<snakehead::Int>(this, sys_stat_field_4));
     // L48: self.st_uid = lib.sys_stat_field(4)
     snakehead::Int sys_stat_field_5 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(4)));
     SNK_CHECK(48);
-    snakehead::store(st_uid, snakehead::stored<snakehead::Int>(this, sys_stat_field_5));
+    snakehead::store(this, st_uid, snakehead::stored<snakehead::Int>(this, sys_stat_field_5));
     // L49: self.st_gid = lib.sys_stat_field(5)
     snakehead::Int sys_stat_field_6 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(5)));
     SNK_CHECK(49);
-    snakehead::store(st_gid, snakehead::stored<snakehead::Int>(this, sys_stat_field_6));
+    snakehead::store(this, st_gid, snakehead::stored<snakehead::Int>(this, sys_stat_field_6));
     // L50: self.st_size = lib.sys_stat_field(6)
     snakehead::Int sys_stat_field_7 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(6)));
     SNK_CHECK(50);
-    snakehead::store(st_size, snakehead::stored<snakehead::Int>(this, sys_stat_field_7));
+    snakehead::store(this, st_size, snakehead::stored<snakehead::Int>(this, sys_stat_field_7));
     // L51: self.st_atime_ns = lib.sys_stat_field(7)
     snakehead::Int sys_stat_field_8 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(7)));
     SNK_CHECK(51);
-    snakehead::store(st_atime_ns, snakehead::stored<snakehead::Int>(this, sys_stat_field_8));
+    snakehead::store(this, st_atime_ns, snakehead::stored<snakehead::Int>(this, sys_stat_field_8));
     // L52: self.st_mtime_ns = lib.sys_stat_field(8)
     snakehead::Int sys_stat_field_9 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                       snakehead::Int(8)));
     SNK_CHECK(52);
-    snakehead::store(st_mtime_ns, snakehead::stored<snakehead::Int>(this, sys_stat_field_9));
+    snakehead::store(this, st_mtime_ns, snakehead::stored<snakehead::Int>(this, sys_stat_field_9));
     // L53: self.st_ctime_ns = lib.sys_stat_field(9)
     snakehead::Int sys_stat_field_10 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                        snakehead::Int(9)));
     SNK_CHECK(53);
-    snakehead::store(st_ctime_ns, snakehead::stored<snakehead::Int>(this, sys_stat_field_10));
+    snakehead::store(this, st_ctime_ns, snakehead::stored<snakehead::Int>(this, sys_stat_field_10));
     // L54: self.st_blksize = lib.sys_stat_field(10)
     snakehead::Int sys_stat_field_11 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                        snakehead::Int(10)));
     SNK_CHECK(54);
-    snakehead::store(st_blksize, snakehead::stored<snakehead::Int>(this, sys_stat_field_11));
+    snakehead::store(this, st_blksize, snakehead::stored<snakehead::Int>(this, sys_stat_field_11));
     // L55: self.st_blocks = lib.sys_stat_field(11)
     snakehead::Int sys_stat_field_12 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_stat_field_,
                                                                                        snakehead::Int(11)));
     SNK_CHECK(55);
-    snakehead::store(st_blocks, snakehead::stored<snakehead::Int>(this, sys_stat_field_12));
+    snakehead::store(this, st_blocks, snakehead::stored<snakehead::Int>(this, sys_stat_field_12));
     // L56: self.st_atime = _seconds(self.st_atime_ns)
     double _seconds_1 = ::snk::snakehead_osbase::_seconds(snakehead::load(st_atime_ns));
     SNK_CHECK(56);
@@ -1006,7 +1006,7 @@ SNK_SMALL std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::
 // L65: def __eq__(self, other: object) -> bool:
 bool stat_result::eq_(stat_result* other)
 {
-    return true && snakehead::py_eq(_key(), other->_key());
+    return snakehead::py_eq(_key(), other->_key());
 }
 
 // L68: def __hash__(self) -> int:
@@ -1149,7 +1149,7 @@ void Environ::init_()
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int, snakehead::Int, snakehead::str,
               snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(_data, snakehead::stored<snakehead::dict<snakehead::str,
+    snakehead::store(this, _data, snakehead::stored<snakehead::dict<snakehead::str,
                      snakehead::str>>(this, snakehead::dict<snakehead::str, snakehead::str>()));
     snakehead::Int i = 0;
     snakehead::shadow::root<1>(snk_roots_, i);
@@ -1567,7 +1567,7 @@ void remove(snakehead::str name)
     SNK_ROOTS(snakehead::ctx(), decltype(name), snakehead::bytes, snakehead::ffi::CData*,
               snakehead::ffi::CData*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, name);
-    snakehead::bytes none = snakehead::bytes(std::string_view("", 0));
+    snakehead::bytes none = snakehead::bytes_literal<"">();
     snakehead::shadow::root<1>(snk_roots_, none);
     // L232: r = lib.sys_setenv(encode_path(name), none, 1)
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(name);

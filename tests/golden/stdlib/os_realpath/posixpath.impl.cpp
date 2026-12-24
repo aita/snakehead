@@ -270,8 +270,10 @@ snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
                                        path = path.slice(0, snakehead::max_of<snakehead::Int>(1, path.rfind("/"))));
             continue;
         }
-        snakehead::str newpath = path == "/" ? path + part : path + "/" + part;
+        snakehead::str newpath = path == "/" ? path + part : snakehead::format(path, "/", part);
         snakehead::shadow::root<10>(snk_roots_, newpath);
+        snakehead::shadow::root<6>(snk_roots_, path);
+        snakehead::shadow::root<9>(snk_roots_, part);
         snakehead::shadow::unroot<9>(snk_roots_);
         snakehead::str target;
         snakehead::shadow::root<11>(snk_roots_, target);

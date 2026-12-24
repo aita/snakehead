@@ -145,40 +145,40 @@ f 33 41 12 label
 f 44 49 26 <lambda>
 54 16 def main() -> None:
 60 17 print(list(itertools.islice([1, 2, 3, 4], 2)))
-l 109 118
-l 119 123
-131 18 print(list(itertools.combinations([1, 2, 3], 2)))
-l 145 154
-l 155 159
-168 19 print(list(itertools.permutations([1, 2, 3], 2)))
-l 183 192
-l 193 197
-206 20 print(list(itertools.batched([1, 2, 3, 4, 5], 2)))
-l 221 230
-l 231 235
-244 21 print(list(islice("abcdef", 1, 5, 2)), list(batched("abcde", 3)))
-l 259 268
-l 269 273
-l 292 301
-l 302 306
-317 22 print(sorted(itertools.permutations([3, 1], 2)), sum(itertools.islice([5, 6, 7], 2)))
-l 332 341
-l 342 346
-l 371 380
-l 381 385
-399 23 print(list(itertools.starmap(add, [(1, 2), (3, 4)])))
-l 408 418
-l 419 423
-431 24 print(list(starmap(label, [(2, "ab"), (0, "x"), (1, "y")])))
-l 440 450
-l 451 455
-464 25 print(list(starmap(add, zip([1, 2, 3], [10, 20, 30]))))
-l 473 483
-l 484 488
-496 26 it = starmap(lambda a, b: a * b, [(2, 3), (4, 5)])
-504 27 print(next(it), next(it), next(it, -1))
-f 55 525 16 main
-528 4 import itertools
-533 30 main()
-f 529 536 1 <module>
-539 4 import itertools
+l 108 117
+l 118 122
+130 18 print(list(itertools.combinations([1, 2, 3], 2)))
+l 144 153
+l 154 158
+167 19 print(list(itertools.permutations([1, 2, 3], 2)))
+l 182 191
+l 192 196
+205 20 print(list(itertools.batched([1, 2, 3, 4, 5], 2)))
+l 220 229
+l 230 234
+243 21 print(list(islice("abcdef", 1, 5, 2)), list(batched("abcde", 3)))
+l 258 267
+l 268 272
+l 291 300
+l 301 305
+316 22 print(sorted(itertools.permutations([3, 1], 2)), sum(itertools.islice([5, 6, 7], 2)))
+l 331 340
+l 341 345
+l 366 375
+l 376 380
+389 23 print(list(itertools.starmap(add, [(1, 2), (3, 4)])))
+l 398 408
+l 409 413
+421 24 print(list(starmap(label, [(2, "ab"), (0, "x"), (1, "y")])))
+l 430 440
+l 441 445
+454 25 print(list(starmap(add, zip([1, 2, 3], [10, 20, 30]))))
+l 463 473
+l 474 478
+486 26 it = starmap(lambda a, b: a * b, [(2, 3), (4, 5)])
+494 27 print(next(it), next(it), next(it, -1))
+f 55 515 16 main
+518 4 import itertools
+523 30 main()
+f 519 526 1 <module>
+529 4 import itertools

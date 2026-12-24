@@ -22,15 +22,15 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::bytes);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::bytes>{snakehead::bytes(std::string_view("'", 1)),
-                                                              snakehead::bytes(std::string_view("\"", 1)),
-                                                              snakehead::bytes(std::string_view("'\"", 2)),
-                                                              snakehead::bytes(std::string_view("it's", 4)),
-                                                              snakehead::bytes(std::string_view("a'b", 3)),
-                                                              snakehead::bytes(std::string_view("a\"b", 3)),
-                                                              snakehead::bytes(std::string_view("a'\"b", 4)),
-                                                              snakehead::bytes(std::string_view("'\\\012\377", 4)),
-                                                              snakehead::bytes(std::string_view("", 0))};
+        auto&& snk_held_1 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"'">(),
+                                                              snakehead::bytes_literal<"\"">(),
+                                                              snakehead::bytes_literal<"'\"">(),
+                                                              snakehead::bytes_literal<"it's">(),
+                                                              snakehead::bytes_literal<"a'b">(),
+                                                              snakehead::bytes_literal<"a\"b">(),
+                                                              snakehead::bytes_literal<"a'\"b">(),
+                                                              snakehead::bytes_literal<"'\\\012\377">(),
+                                                              snakehead::bytes_literal<"">()};
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (snakehead::bytes b_item_1 : snk_held_1) {

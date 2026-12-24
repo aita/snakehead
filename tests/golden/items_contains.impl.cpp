@@ -43,7 +43,7 @@ SNK_SMALL bool K::eq_(K* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::print_with(" ", "; ", "eq", x);
-    return true && x == other->x;
+    return x == other->x;
 }
 
 void K::trace_fields(snakehead::Tracer& t) const

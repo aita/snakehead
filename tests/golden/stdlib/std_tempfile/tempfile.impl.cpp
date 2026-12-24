@@ -928,7 +928,7 @@ SNK_SMALL void Doomed_::spare()
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), snakehead::ffi::CData*, snakehead::ffi::CData*);
-    snakehead::bytes none = snakehead::bytes(std::string_view("", 0));
+    snakehead::bytes none = snakehead::bytes_literal<"">();
     // L232: lib.file_doom(self._record, none, 0)
     snakehead::ffi::CData* a0 = _record;
     snakehead::shadow::root<0>(snk_roots_, a0);
@@ -1468,7 +1468,7 @@ bool _usable(snakehead::str directory)
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
-                ::snk::os::write(fd, snakehead::bytes(std::string_view("blat", 4)));
+                ::snk::os::write(fd, snakehead::bytes_literal<"blat">());
                 SNK_CHECK(87);
             },
             snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
@@ -1649,8 +1649,11 @@ std::pair<snakehead::Int, snakehead::str> mkstemp(std::variant<snakehead::str,
         snakehead::str file = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                     snakehead::str>{std::in_place_index<1>, directory},
                                                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, pre + _random_name_1 + suf}});
+                                                    snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, snakehead::format(pre, _random_name_1, suf)}});
         snakehead::shadow::root<10>(snk_roots_, file);
+        snakehead::shadow::root<4>(snk_roots_, pre);
+        snakehead::shadow::root<9>(snk_roots_, _random_name_1);
+        snakehead::shadow::root<5>(snk_roots_, suf);
         snakehead::shadow::unroot<9>(snk_roots_);
         SNK_CHECK(153);
         snakehead::try_(
@@ -1751,8 +1754,11 @@ snakehead::str mkdtemp(std::variant<snakehead::str, std::monostate> suffix,
         snakehead::str file = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                     snakehead::str>{std::in_place_index<1>, directory},
                                                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, pre + _random_name_1 + suf}});
+                                                    snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, snakehead::format(pre, _random_name_1, suf)}});
         snakehead::shadow::root<7>(snk_roots_, file);
+        snakehead::shadow::root<3>(snk_roots_, pre);
+        snakehead::shadow::root<6>(snk_roots_, _random_name_1);
+        snakehead::shadow::root<4>(snk_roots_, suf);
         snakehead::shadow::unroot<6>(snk_roots_);
         SNK_CHECK(182);
         snakehead::try_(
@@ -1838,8 +1844,11 @@ snakehead::str mktemp(snakehead::str suffix, snakehead::str prefix,
         snakehead::str file = ::snk::os::path::join(std::variant<::snk::snakehead_files::PathLike*,
                                                     snakehead::str>{std::in_place_index<1>, directory},
                                                     snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
-                                                    snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, prefix + _random_name_1 + suffix}});
+                                                    snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, snakehead::format(prefix, _random_name_1, suffix)}});
         snakehead::shadow::root<5>(snk_roots_, file);
+        snakehead::shadow::root<1>(snk_roots_, prefix);
+        snakehead::shadow::root<4>(snk_roots_, _random_name_1);
+        snakehead::shadow::root<0>(snk_roots_, suffix);
         snakehead::shadow::unroot<4>(snk_roots_);
         SNK_CHECK(217);
         // L218: if not os.path.lexists(file):

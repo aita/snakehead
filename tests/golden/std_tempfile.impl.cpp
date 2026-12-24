@@ -290,7 +290,7 @@ void main()
         SNK_CHECK(31);
         snakehead::print(shown_2);
         snakehead::shadow::safe_point();
-        f->write(snakehead::bytes(std::string_view("one\012two\012", 8)));
+        f->write(snakehead::bytes_literal<"one\012two\012">());
         SNK_CHECK(32);
         snakehead::shadow::safe_point();
         f->seek(0, 0);
@@ -644,7 +644,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 68, late, [&](::snk::io::BufferedRandom*) {
         SNK_FRAME(void);
-        late->write(snakehead::bytes(std::string_view("x", 1)));
+        late->write(snakehead::bytes_literal<"x">());
         SNK_CHECK(69);
         snakehead::shadow::safe_point();
         late->close();
@@ -732,7 +732,7 @@ void main()
     snakehead::with_(snk_fn_, 78, tmp_7, [&](::snk::io::BufferedRandom* g) {
         SNK_FRAME(void);
         snakehead::shadow::root<39>(snk_roots_, g);
-        g->write(snakehead::bytes(std::string_view("bytes", 5)));
+        g->write(snakehead::bytes_literal<"bytes">());
         SNK_CHECK(79);
         snakehead::shadow::safe_point();
         g->seek(1, 0);

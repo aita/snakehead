@@ -76,7 +76,7 @@ SNK_SMALL snakehead::str name(snakehead::Int i)
     static constexpr snakehead::Function fn_{"name", "presses.py", 10};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "key" + snakehead::to_str(i);
+    return snakehead::format("key", i);
 }
 
 // L14: def logged(text: str, log: list[str]) -> str:
@@ -184,7 +184,7 @@ snakehead::str forward(controls::Controls* controls, snakehead::tuple_of<snakehe
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
-    return text_1 + text_2 + text_3;
+    return snakehead::format(text_1, text_2, text_3);
 }
 
 // L34: def add_up(*ns: int) -> int:

@@ -650,7 +650,7 @@ void encodings()
             SNK_PASS
         }
     }
-    ::snk::io_text::put(snakehead::bytes(std::string_view("\357\273\277mark\012next", 12)));
+    ::snk::io_text::put(snakehead::bytes_literal<"\357\273\277mark\012next">());
     SNK_CHECK(90);
     snakehead::shadow::safe_point();
     // L91: with open(PATH, encoding="utf-8-sig") as f:
@@ -780,7 +780,7 @@ void encodings()
     SNK_CHECK(97);
     snakehead::print(got_2);
     snakehead::shadow::safe_point();
-    ::snk::io_text::put(snakehead::bytes(std::string_view("ok\012bad \377 here\012", 14)));
+    ::snk::io_text::put(snakehead::bytes_literal<"ok\012bad \377 here\012">());
     SNK_CHECK(98);
     snakehead::shadow::safe_point();
     // L99: with open(PATH) as f:
@@ -1086,7 +1086,7 @@ void encodings()
             SNK_CHECK(125);
         }));
     SNK_PASS
-    ::snk::io_text::put(snakehead::bytes(std::string_view("cut \342\202", 6)));
+    ::snk::io_text::put(snakehead::bytes_literal<"cut \342\202">());
     SNK_CHECK(126);
     snakehead::shadow::safe_point();
     // L127: with open(PATH) as f:
@@ -1157,8 +1157,7 @@ void line_ends()
               ::snk::io::TextIOWrapper*, snakehead::list<snakehead::Int>, snakehead::str,
               ::snk::io::TextIOWrapper_ZuZuiter_Zu*, ::snk::io::TextIOWrapper*,
               ::snk::io::TextIOWrapper*, snakehead::Int, snakehead::str);
-    ::snk::io_text::put(snakehead::bytes(std::string_view("a\015\012b\015c\012d\015\012\015\012e\015",
-                                                          14)));
+    ::snk::io_text::put(snakehead::bytes_literal<"a\015\012b\015c\012d\015\012\015\012e\015">());
     SNK_CHECK(135);
     snakehead::shadow::safe_point();
     std::variant<snakehead::str, std::monostate> newline;
@@ -1328,7 +1327,7 @@ void line_ends()
             SNK_PASS
         }
     }
-    ::snk::io_text::put(snakehead::bytes(std::string_view("one\015\012", 5)));
+    ::snk::io_text::put(snakehead::bytes_literal<"one\015\012">());
     SNK_CHECK(143);
     snakehead::shadow::safe_point();
     // L144: with open(PATH) as f:
@@ -1375,9 +1374,10 @@ void line_ends()
         snakehead::shadow::safe_point();
     });
     SNK_PASS
-    snakehead::str text = snakehead::str("x") * 8191 + "\r\n" + snakehead::str("é") * 4096 + "\r" +
-                          snakehead::str("€") * 2731 + "\n" + snakehead::str("y") *
-    20000;
+    snakehead::str text = snakehead::format(snakehead::str("x") * 8191, "\r\n",
+                                            snakehead::str("é") * 4096, "\r",
+                                            snakehead::str("€") * 2731, "\n",
+                                            snakehead::str("y") * 20000);
     snakehead::shadow::root<24>(snk_roots_, text);
     snakehead::shadow::safe_point();
     {
@@ -1794,7 +1794,7 @@ void positions()
         snakehead::shadow::safe_point();
     });
     SNK_PASS
-    ::snk::io_text::put(snakehead::bytes(std::string_view("a\015\012b\015\012c\012", 8)));
+    ::snk::io_text::put(snakehead::bytes_literal<"a\015\012b\015\012c\012">());
     SNK_CHECK(189);
     snakehead::shadow::safe_point();
     // L190: with open(PATH) as f:
@@ -2378,7 +2378,7 @@ void memory()
         }));
     SNK_PASS
     ::snk::io::BytesIO* b = snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
-                                                   snakehead::bytes(std::string_view("", 0)));
+                                                   snakehead::bytes_literal<"">());
     snakehead::shadow::root<32>(snk_roots_, b);
     snakehead::shadow::safe_point();
     ::snk::io::TextIOWrapper* w = snakehead::init_rooted(textiowrapper_obj.make(), b,
@@ -2414,13 +2414,13 @@ snakehead::Int count(::snk::io::TextIOBase* f)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L237: return sum(len(line) for line in f)
-    snakehead::list<snakehead::Int> snk_h_comp_237_14;
+    snakehead::Int snk_h_sum_of_comp_237_14 = 0;
     snakehead::str snk_h_v_line_237_14;
     // L237: (len(line) for line in f)
-    SNK_ROOTS(depth_.context(), decltype(f), snakehead::list<snakehead::Int>, snakehead::str,
+    SNK_ROOTS(depth_.context(), decltype(f), snakehead::Int, snakehead::str,
               snakehead::Iterator<snakehead::str>*);
     snakehead::shadow::root<0>(snk_roots_, f);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_237_14);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_237_14);
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_line_237_14);
     snakehead::Iterator<snakehead::str>* generator_1 = f->snk_u_ZuZuiter_Zu();
     snakehead::shadow::root<3>(snk_roots_, generator_1);
@@ -2432,7 +2432,8 @@ snakehead::Int count(::snk::io::TextIOBase* f)
                 snakehead::shadow::root<2>(snk_roots_, snk_h_v_line_237_14);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(237);
-                snk_h_comp_237_14.append(snakehead::len(snk_h_v_line_237_14));
+                snakehead::shadow::root<1>(snk_roots_,
+                                           snk_h_sum_of_comp_237_14 += snakehead::len(snk_h_v_line_237_14));
             }
             snakehead::shadow::root<2>(snk_roots_, snk_h_v_line_237_14);
         },
@@ -2441,10 +2442,8 @@ snakehead::Int count(::snk::io::TextIOBase* f)
             snakehead::shadow::root<3>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(237);
-    return snakehead::list_sum(snk_h_comp_237_14);
+    return snk_h_sum_of_comp_237_14;
 }
 
 // L240: def shout(f: IO[str], text: str) -> None:
@@ -2489,7 +2488,7 @@ void main()
     SNK_CHECK(249);
     ::snk::io_text::memory();
     SNK_CHECK(250);
-    ::snk::io_text::put(snakehead::bytes(std::string_view("ab\012cd\012", 6)));
+    ::snk::io_text::put(snakehead::bytes_literal<"ab\012cd\012">());
     SNK_CHECK(251);
     snakehead::shadow::safe_point();
     ::snk::io::TextIOWrapper* f;
@@ -2562,7 +2561,7 @@ void main()
     ::snk::io::TextIOWrapper* _sys_stdout_4 = ::snk::io::_sys_stdout();
     snakehead::shadow::root<7>(snk_roots_, _sys_stdout_4);
     SNK_CHECK(258);
-    _sys_stdout_4->buffer->write(snakehead::bytes(std::string_view(" bytes\012", 7)));
+    _sys_stdout_4->buffer->write(snakehead::bytes_literal<" bytes\012">());
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(258);
     snakehead::shadow::safe_point();
@@ -2612,8 +2611,7 @@ void main()
     out_->write(snakehead::format("to a name", "\n"));
     SNK_CHECK(262);
     snakehead::shadow::safe_point();
-    ::snk::io_text::put(snakehead::bytes(std::string_view("x",
-                                                          1)) * 8191 + snakehead::bytes(std::string_view("\015\012next\015\012last", 12)));
+    ::snk::io_text::put(snakehead::bytes_literal<"x">() * 8191 + snakehead::bytes_literal<"\015\012next\015\012last">());
     SNK_CHECK(263);
     snakehead::shadow::safe_point();
     // L264: with open(PATH, newline="\r\n") as f:
@@ -2661,8 +2659,7 @@ void main()
         snakehead::shadow::safe_point();
     });
     SNK_PASS
-    ::snk::io_text::put(snakehead::bytes(std::string_view("x",
-                                                          1)) * 8190 + snakehead::bytes(std::string_view("\015\015abc\015\012last", 11)));
+    ::snk::io_text::put(snakehead::bytes_literal<"x">() * 8190 + snakehead::bytes_literal<"\015\015abc\015\012last">());
     SNK_CHECK(266);
     snakehead::shadow::safe_point();
     // L267: with open(PATH, newline="\r\n") as f:

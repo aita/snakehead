@@ -1286,7 +1286,7 @@ void remove(snakehead::str name)
     SNK_ROOTS(snakehead::ctx(), decltype(name), snakehead::bytes, snakehead::ffi::CData*,
               snakehead::ffi::CData*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, name);
-    snakehead::bytes none = snakehead::bytes(std::string_view("", 0));
+    snakehead::bytes none = snakehead::bytes_literal<"">();
     snakehead::shadow::root<1>(snk_roots_, none);
     // L232: r = lib.sys_setenv(encode_path(name), none, 1)
     snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(name);

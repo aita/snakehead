@@ -62,7 +62,7 @@ snakehead::Int Grid::total()
             auto& [x, v] = snk_held_2;
             snk_h_count22_24 += 1;
             snakehead::shadow::root<0>(snk_roots_,
-                                       t = snakehead::own::add<3>(t, snakehead::own::mul<1>(x * y, v)));
+                                       t = snakehead::own::add<3>(t, snakehead::own::mul<1>(snakehead::Int::from_i128(snakehead::i128(x.value()) * y.value()), v)));
         }
     }
     return t;
@@ -518,7 +518,7 @@ void main()
               snakehead::str, snakehead::shadow::ErasedWide,
               snakehead::set<std::pair<snakehead::Int, snakehead::Int>>, std::pair<snakehead::Int,
               snakehead::Int>, snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>*,
-              snakehead::list<snakehead::Int>, std::pair<snakehead::Int, snakehead::Int>,
+              snakehead::Int, std::pair<snakehead::Int, snakehead::Int>,
               snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>*,
               snakehead::shadow::ErasedWide, snakehead::Iterator<std::pair<snakehead::str,
               double>>*, std::pair<snakehead::str, double>, std::pair<snakehead::str, double>,
@@ -923,8 +923,8 @@ void main()
     snakehead::shadow::unroot<46>(snk_roots_);
     snakehead::shadow::safe_point();
     // L99: print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
-    snakehead::list<snakehead::Int> snk_h_comp_99_13;
-    snakehead::shadow::root<49>(snk_roots_, snk_h_comp_99_13);
+    snakehead::Int snk_h_sum_of_comp_99_13 = 0;
+    snakehead::shadow::root<49>(snk_roots_, snk_h_sum_of_comp_99_13);
     std::pair<snakehead::Int, snakehead::Int> snk_h_item99_24_99_13;
     snakehead::shadow::root<50>(snk_roots_, snk_h_item99_24_99_13);
     // L99: (a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
@@ -939,15 +939,15 @@ void main()
         auto snk_held_12 = snk_h_item99_24_99_13;
         snakehead::shadow::root<52>(snk_roots_, snk_held_12);
         auto& [snk_h_v_a_99_13, snk_h_v_b_99_13] = snk_held_12;
-        snk_h_comp_99_13.append(snk_h_v_a_99_13 * snk_h_v_b_99_13);
+        snakehead::shadow::root<49>(snk_roots_,
+                                    snk_h_sum_of_comp_99_13 += snk_h_v_a_99_13 * snk_h_v_b_99_13);
     }
     snakehead::shadow::root<50>(snk_roots_, snk_h_item99_24_99_13);
     snakehead::shadow::unroot<51>(snk_roots_);
     snakehead::shadow::unroot<50>(snk_roots_);
     SNK_CHECK(99);
-    snakehead::print(snakehead::list_sum(snk_h_comp_99_13));
-    snakehead::shadow::root<49>(snk_roots_, snk_h_comp_99_13);
-    snakehead::shadow::unroot<49>(snk_roots_);
+    snakehead::print(snk_h_sum_of_comp_99_13);
+    snakehead::shadow::root<49>(snk_roots_, snk_h_sum_of_comp_99_13);
     snakehead::shadow::safe_point();
     snakehead::Iterator<std::pair<snakehead::str, double>>* it = snakehead::zip_iter(snakehead::iter_list(names),
                                                                                      snakehead::iter_list(scores));

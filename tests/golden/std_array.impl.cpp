@@ -233,12 +233,11 @@ void items()
                      snakehead::bytes::of_view(a) == snakehead::array_tobytes(a));
     snakehead::shadow::root<1>(snk_roots_, a);
     snakehead::shadow::safe_point();
-    snakehead::array<snakehead::Int> b = snakehead::array_of_bytes<snakehead::Int, 'H'>(snakehead::bytes(std::string_view("\001\000\002\000",
-                                                                                                                          4)));
+    snakehead::array<snakehead::Int> b = snakehead::array_of_bytes<snakehead::Int, 'H'>(snakehead::bytes_literal<"\001\000\002\000">());
     snakehead::shadow::root<10>(snk_roots_, b);
     SNK_CHECK(49);
     snakehead::shadow::safe_point();
-    snakehead::array_frombytes(b, snakehead::bytes(std::string_view("\377\377", 2)));
+    snakehead::array_frombytes(b, snakehead::bytes_literal<"\377\377">());
     snakehead::shadow::root<10>(snk_roots_, b);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
@@ -357,8 +356,7 @@ void items()
     snakehead::shadow::root<24>(snk_roots_, tmp_8);
     snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::array<snakehead::Int> tmp_9 = snakehead::array_of_bytes<snakehead::Int, 'B'>(snakehead::bytes(std::string_view("ab",
-                                                                                                                              2)));
+    snakehead::array<snakehead::Int> tmp_9 = snakehead::array_of_bytes<snakehead::Int, 'B'>(snakehead::bytes_literal<"ab">());
     snakehead::shadow::root<26>(snk_roots_, tmp_9);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
@@ -772,7 +770,8 @@ void lambda_closure_5::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 130};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::array_append(u, std::int64_t{4294967296});
+    snakehead::array_append(u,
+                            ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()));
     SNK_CHECK(130);
     snakehead::shadow::safe_point();
 }
@@ -937,7 +936,7 @@ void lambda_closure_15::operator()()
     static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 145};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::array_frombytes(a, snakehead::bytes(std::string_view("abc", 3)));
+    snakehead::array_frombytes(a, snakehead::bytes_literal<"abc">());
     SNK_CHECK(145);
     snakehead::shadow::safe_point();
 }
@@ -1044,14 +1043,17 @@ void lambda_closure_20::trace_fields(snakehead::Tracer&) const {}
 
 void lambda_closure_21::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 151};
+    static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 155};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L151: print(arr("i", [2**31])))
+    // L155: print(arr("l", [2**63])))
     SNK_ROOTS(depth_.context(), snakehead::array<snakehead::Int>);
-    snakehead::array<snakehead::Int> tmp_1 = snakehead::array_of_list<snakehead::Int, 'i'>(snakehead::list<snakehead::Int>{std::int64_t{2147483648}});
+    snakehead::array<snakehead::Int> tmp_1 = snakehead::array_of_list<snakehead::Int, 'l'>(snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                                                                                                                              3,
+                                                                                                                                                                                              3,
+                                                                                                                                                                                              {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }())});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(151);
+    SNK_CHECK(155);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
@@ -1063,17 +1065,17 @@ void lambda_closure_21::trace_fields(snakehead::Tracer&) const {}
 
 void lambda_closure_22::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 152};
+    static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 156};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L152: print(arr("l", [2**63])))
+    // L156: print(arr("q", [2**63])))
     SNK_ROOTS(depth_.context(), snakehead::array<snakehead::Int>);
-    snakehead::array<snakehead::Int> tmp_1 = snakehead::array_of_list<snakehead::Int, 'l'>(snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+    snakehead::array<snakehead::Int> tmp_1 = snakehead::array_of_list<snakehead::Int, 'q'>(snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                                                                                                               3,
                                                                                                                                                                                               3,
                                                                                                                                                                                               {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }())});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(152);
+    SNK_CHECK(156);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
@@ -1085,17 +1087,14 @@ void lambda_closure_22::trace_fields(snakehead::Tracer&) const {}
 
 void lambda_closure_23::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 153};
+    static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 157};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L153: print(arr("q", [2**63])))
+    // L157: print(arr("Q", [-1])))
     SNK_ROOTS(depth_.context(), snakehead::array<snakehead::Int>);
-    snakehead::array<snakehead::Int> tmp_1 = snakehead::array_of_list<snakehead::Int, 'q'>(snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                                                                                              3,
-                                                                                                                                                                                              3,
-                                                                                                                                                                                              {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }())});
+    snakehead::array<snakehead::Int> tmp_1 = snakehead::array_of_list<snakehead::Int, 'Q'>(snakehead::list<snakehead::Int>{-1});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(153);
+    SNK_CHECK(157);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
@@ -1107,14 +1106,17 @@ void lambda_closure_23::trace_fields(snakehead::Tracer&) const {}
 
 void lambda_closure_24::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 154};
+    static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 158};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L154: print(arr("Q", [-1])))
+    // L158: print(arr("Q", [2**64])))
     SNK_ROOTS(depth_.context(), snakehead::array<snakehead::Int>);
-    snakehead::array<snakehead::Int> tmp_1 = snakehead::array_of_list<snakehead::Int, 'Q'>(snakehead::list<snakehead::Int>{-1});
+    snakehead::array<snakehead::Int> tmp_1 = snakehead::array_of_list<snakehead::Int, 'Q'>(snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                                                                                                                              3,
+                                                                                                                                                                                              3,
+                                                                                                                                                                                              {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }())});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(154);
+    SNK_CHECK(158);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
@@ -1124,28 +1126,6 @@ void lambda_closure_24::operator()()
 
 void lambda_closure_24::trace_fields(snakehead::Tracer&) const {}
 
-void lambda_closure_25::operator()()
-{
-    static constexpr snakehead::Function fn_{"<lambda>", "std_array.py", 155};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L155: print(arr("Q", [2**64])))
-    SNK_ROOTS(depth_.context(), snakehead::array<snakehead::Int>);
-    snakehead::array<snakehead::Int> tmp_1 = snakehead::array_of_list<snakehead::Int, 'Q'>(snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                                                                                              3,
-                                                                                                                                                                                              3,
-                                                                                                                                                                                              {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }())});
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    SNK_CHECK(155);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_1);
-    snakehead::shadow::root<0>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::safe_point();
-}
-
-void lambda_closure_25::trace_fields(snakehead::Tracer&) const {}
-
 // L112: def errors() -> None:
 void errors()
 {
@@ -1154,7 +1134,7 @@ void errors()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::array<snakehead::Int>, snakehead::array<snakehead::Int>,
               snakehead::array<double>, snakehead::fn<void()>, snakehead::fn<void()>,
-              snakehead::fn<void()>, snakehead::fn<void()>);
+              snakehead::fn<void()>, snakehead::fn<void()>, snakehead::array<snakehead::Int>);
     snakehead::array<snakehead::Int> a = snakehead::array_of_list<snakehead::Int, 'i'>(snakehead::list<snakehead::Int>{1,
                                                                                                                        2,
                                                                                                                        3});
@@ -1226,37 +1206,53 @@ void errors()
     SNK_CHECK(149);
     ::snk::std_array::attempt("make", lambda_closure_20{});
     SNK_CHECK(150);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L152: print(arr("i", [2**31]))
+            snakehead::array<snakehead::Int> tmp_1 = snakehead::array_of_list<snakehead::Int, 'i'>(snakehead::list<snakehead::Int>{std::int64_t{2147483648}});
+            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            SNK_CHECK(152);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::quiet(snakehead::except<snakehead::OverflowError>([&](snakehead::OverflowError*) {
+            snakehead::print("make i");
+            snakehead::shadow::safe_point();
+        })));
+    SNK_PASS
     ::snk::std_array::attempt("make", lambda_closure_21{});
-    SNK_CHECK(151);
-    ::snk::std_array::attempt("make", lambda_closure_22{});
-    SNK_CHECK(152);
-    ::snk::std_array::attempt("make", lambda_closure_23{});
-    SNK_CHECK(153);
-    ::snk::std_array::attempt("make", lambda_closure_24{});
-    SNK_CHECK(154);
-    ::snk::std_array::attempt("make", lambda_closure_25{});
     SNK_CHECK(155);
+    ::snk::std_array::attempt("make", lambda_closure_22{});
+    SNK_CHECK(156);
+    ::snk::std_array::attempt("make", lambda_closure_23{});
+    SNK_CHECK(157);
+    ::snk::std_array::attempt("make", lambda_closure_24{});
+    SNK_CHECK(158);
     snakehead::print(a);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
-// L159: def main() -> None:
+// L162: def main() -> None:
 SNK_SMALL void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_array.py", 159};
+    static constexpr snakehead::Function fn_{"main", "std_array.py", 162};
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::std_array::items();
-    SNK_CHECK(160);
+    SNK_CHECK(163);
     snakehead::shadow::safe_point();
     ::snk::std_array::slices();
-    SNK_CHECK(161);
+    SNK_CHECK(164);
     ::snk::std_array::operators();
-    SNK_CHECK(162);
+    SNK_CHECK(165);
     ::snk::std_array::errors();
-    SNK_CHECK(163);
+    SNK_CHECK(166);
 }
 
 }  // namespace snk::std_array

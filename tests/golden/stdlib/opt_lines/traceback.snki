@@ -1,0 +1,17 @@
+snakehead-interface 1
+module traceback (../../stdlib/traceback.py)
+imports 
+def _tb_name(tb: TracebackType) -> str: may allocate
+def _tb_filename(tb: TracebackType) -> str: may allocate
+def _tb_source(tb: TracebackType) -> str: may allocate
+class FrameSummary: heap
+  field filename: str
+  field lineno: int | None
+  field name: str
+  field line: str | None
+  def __init__(filename: str, lineno: int | None, name: str, line: str | None) -> None: may raise IndexError, ValueError; may allocate; escapes filename, lineno, name
+  def __eq__(other: FrameSummary) -> bool: noalloc
+  def __repr__() -> str: may allocate
+def extract_tb(tb: TracebackType | None, limit: int | None) -> list[FrameSummary]: may raise IndexError, ValueError; may allocate; escapes limit
+def $init() -> None: noalloc
+cpp-interface 39d8bddb81394890944656316fc21251

@@ -413,7 +413,7 @@ void main()
                                                   snakehead::str>>{std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, "b"}});
     snakehead::shadow::root<39>(snk_roots_, join_4);
     SNK_CHECK(43);
-    bool snk_u_9 = join_4 == "a" + ::snk::os::path::sep + "b";
+    bool snk_u_9 = join_4 == snakehead::format("a", ::snk::os::path::sep, "b");
     snakehead::shadow::unroot<39>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::str abspath_1 = ::snk::os::path::abspath(std::variant<::snk::snakehead_files::PathLike*,

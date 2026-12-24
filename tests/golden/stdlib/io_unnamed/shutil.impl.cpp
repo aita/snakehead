@@ -1336,8 +1336,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     snakehead::bytes taken_1 = ::snk::snakehead_files::taken(n);
     snakehead::shadow::root<4>(snk_roots_, taken_1);
     SNK_CHECK(319);
-    snakehead::list<snakehead::bytes> tmp_1 = taken_1.split(snakehead::bytes(std::string_view("\000",
-                                                                                              1)));
+    snakehead::list<snakehead::bytes> tmp_1 = taken_1.split(snakehead::bytes_literal<"\000">());
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(319);
@@ -1350,7 +1349,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
         snakehead::str what = snakehead::chr(note[0]);
         snakehead::shadow::root<7>(snk_roots_, what);
         SNK_CHECK(322);
-        snakehead::Int space = note.find(snakehead::bytes(std::string_view(" ", 1)));
+        snakehead::Int space = note.find(snakehead::bytes_literal<" ">());
         snakehead::shadow::root<8>(snk_roots_, space);
         snakehead::str failed = ::snk::snakehead_files::decode_name(note.slice(space + 1,
                                                                                snakehead::int_constant<std::int64_t{9223372036854775807}>()));

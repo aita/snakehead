@@ -26,16 +26,16 @@ namespace snk::snakehead_sys {
 SNK_SMALL void float_info::init_()
 {
     snakehead::store(max, 1.7976931348623157e308);
-    snakehead::store(max_exp, 1024);
-    snakehead::store(max_10_exp, 308);
+    snakehead::store(this, max_exp, 1024);
+    snakehead::store(this, max_10_exp, 308);
     snakehead::store(min, 2.2250738585072014e-308);
-    snakehead::store(min_exp, snakehead::stored<snakehead::Int>(this, -1021));
-    snakehead::store(min_10_exp, snakehead::stored<snakehead::Int>(this, -307));
-    snakehead::store(dig, 15);
-    snakehead::store(mant_dig, 53);
+    snakehead::store(this, min_exp, snakehead::stored<snakehead::Int>(this, -1021));
+    snakehead::store(this, min_10_exp, snakehead::stored<snakehead::Int>(this, -307));
+    snakehead::store(this, dig, 15);
+    snakehead::store(this, mant_dig, 53);
     snakehead::store(epsilon, 2.220446049250313e-16);
-    snakehead::store(radix, 2);
-    snakehead::store(rounds, 1);
+    snakehead::store(this, radix, 2);
+    snakehead::store(this, rounds, 1);
 }
 
 // L49: def __repr__(self) -> str:

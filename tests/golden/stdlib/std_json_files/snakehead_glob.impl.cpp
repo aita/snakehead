@@ -179,7 +179,7 @@ bool Globber_select::snk_h_step(snakehead::str& out)
         } else if (::snk::snakehead_glob::_special(part)) {
             // L48: yield from self.select(path + part + (self.sep if at < n else ""), parts, at, exists)
             inner_2 = snakehead::make<::snk::snakehead_glob::Globber_select>(self,
-                                                                             path + part + (at < snakehead::small(n) ? self->sep : ""),
+                                                                             snakehead::format(path, part, at < snakehead::small(n) ? self->sep : ""),
                                                                              parts, at, exists);
             snakehead::shadow::safe_point();
         case 3:;
@@ -207,7 +207,7 @@ bool Globber_select::snk_h_step(snakehead::str& out)
             }
             // L53: yield from self.select(path + part + (self.sep if at < n else ""), parts, at, False)
             inner_3 = snakehead::make<::snk::snakehead_glob::Globber_select>(self,
-                                                                             path + part + (at < snakehead::small(n) ? self->sep : ""),
+                                                                             snakehead::format(path, part, at < snakehead::small(n) ? self->sep : ""),
                                                                              parts, at, false);
             snakehead::shadow::safe_point();
         case 4:;
