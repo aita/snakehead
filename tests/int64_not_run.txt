@@ -4,6 +4,7 @@ assignment_expr_shared: ints past 64 bits
 big_int_owners: ints past 64 bits
 bigint_exception_args: ints past 64 bits
 bigint_ranges_of_values: ints past 64 bits
+bytes_words: ints past 64 bits
 dict_pop_none: ints past 64 bits
 display_tables: ints past 64 bits
 dynamic_bytes_errors: indexes past 64 bits

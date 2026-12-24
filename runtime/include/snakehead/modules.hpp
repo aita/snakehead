@@ -494,16 +494,12 @@ SNAKEHEAD_INLINE void store(const Out& out, At at, Int size, bool little, std::u
     put(out, at.value(), raw, n);
 }
 
-// an int already known to fit: its low size bytes (two's complement)
+// an int already known to fit: its low size bytes (two's complement). Allocates nothing, for a 'Q' of 2**63 and
+// more neither (Shadow.no_room says so).
 template <class Out>
 SNAKEHEAD_INLINE void write_int(const Out& out, At at, Int size, bool little, Int value)
 {
-    std::uint64_t bits;
-    if (value < Int(0) || value <= INT64_MAX)
-        bits = static_cast<std::uint64_t>(value.value());
-    else
-        bits = static_cast<std::uint64_t>((value - Int::wrapped(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
-    store(out, at, size, little, bits);
+    store(out, at, size, little, value.low_bits());
 }
 
 template <class Out>
