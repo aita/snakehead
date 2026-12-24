@@ -281,6 +281,8 @@ MATH = {
     "remainder": "ff",
     "pow": "ff",
     "fma": "fff",
+    "hypot2": "ff",
+    "hypot3": "fff",
     "ldexp": "fi",
     "frexp_mantissa": "f",
     "frexp_exponent": "f",

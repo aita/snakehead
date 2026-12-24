@@ -20,6 +20,7 @@
 #include <type_traits>
 #endif
 
+#include "array.hpp"
 #include "bytes.hpp"
 #include "core.hpp"
 #include "list.hpp"
@@ -872,6 +873,8 @@ SNAKEHEAD_RAISES void move_bytes(void* to, const void* from, Int n);
 SNAKEHEAD_INLINE const void* bytes_of(const CData* c) { return c->data; }
 SNAKEHEAD_INLINE const void* bytes_of(const Buffer* b) { return b->data; }
 SNAKEHEAD_INLINE const void* bytes_of(const ByteView& b) { return b.data; }
+template <class T>
+SNAKEHEAD_INLINE const void* bytes_of(const array<T>& a) { return a.data(); }
 template <class A, class B>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE void memmove(const A& to, const B& from, Int n)
 {

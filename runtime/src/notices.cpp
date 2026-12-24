@@ -47,6 +47,11 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/datetime.py: Lib/_pydatetime.py, with the errors and messages of Modules/_datetimemodule.c (its isoformat parser, timedelta's rounding) where the two differ. Changes: typed, without __new__, pickling and __slots__; datetime not derived from date; the operators take one type each; strftime() written here after the C library's; local time from two functions of the runtime.
 - snakehead/stdlib/random.py: Lib/random.py, with getrandbits() and the Mersenne Twister's seeding and step of Modules/_randommodule.c. Changes: typed; the module's functions call a hidden generator object; a generator of one's own keeps its state in a list; choice(), sample() and choices() of a list (sample() of any iterable); no getstate() or SystemRandom.
 - snakehead/stdlib/struct.py: the format layout, checks and messages of Modules/_struct.c. Changes: written in the Snakehead subset; the reads and writes of one item are the runtime's.
+- snakehead/stdlib/colorsys.py: Lib/colorsys.py. Changes: type annotations.
+- snakehead/stdlib/keyword.py: Lib/keyword.py (the lists). Changes: type annotations; iskeyword() and issoftkeyword() as functions.
+- snakehead/stdlib/binascii.py: the behaviour and messages of Modules/binascii.c. Changes: written in the Snakehead subset; hex, base64 and crc32 of bytes only.
+- snakehead/stdlib/base64.py: Lib/base64.py. Changes: type annotations; bytes only; no a85 or z85 and no command line.
+- snakehead/stdlib/posixpath.py: Lib/posixpath.py and Lib/genericpath.py. Changes: type annotations; the functions that read the string alone, of str.
 - snakehead/stdlib/difflib.py: Lib/difflib.py. Changes: dynamic code with typeshed's types on the public signatures; Match as a class; no regular expressions; _mdiff's inner functions at the module's top; no color and no diff_bytes().
 - snakehead/stdlib/fractions.py: Lib/fractions.py. Changes: dynamic code with typeshed's types on the public signatures; strings and format specifications read by hand, with no regular expressions; the operators written out; no complex numbers and no pickling.
 - snakehead/stdlib/calendar.py: Lib/calendar.py. Changes: dynamic code with typeshed's types on the public signatures; weekdays computed without datetime; no locales and no command line.
@@ -77,6 +82,8 @@ What is used, from where, and what was changed:
 - snakehead/runtime/src/core.cpp: Objects/sliceobject.c (PySlice_Unpack, PySlice_AdjustIndices; written by Jim Hugunin and Chris Chase) and Python/bltinmodule.c (cs_to_double). Changes: C++ over 64-bit ints, one function for a slice's first position, step and count; the compensated sum as one loop.
 )notice",
 R"notice(- snakehead/runtime/src/str.cpp: Objects/unicodeobject.c (_PyUnicode_InsertThousandsGrouping, ADJUST_INDICES, handle_capital_sigma, lower_ucs4), Objects/unicodectype.c (the extended case packing), Python/pystrtod.c (the 'g' exponent rule); Copyright (c) Corporation for National Research Initiatives. Changes: C++ over UTF-8 with our own tables; one group size and separator; digits from std::to_chars.
+- snakehead/runtime/include/snakehead/array.hpp: Modules/arraymodule.c (the typecodes' widths and the messages). Changes: C++ over a byte vector; no 'u' and 'w'.
+- snakehead/runtime/src/array.cpp: Modules/arraymodule.c (the typecodes' ranges and the messages). Changes: the checks as one function.
 - snakehead/runtime/src/modules.cpp: Modules/_randommodule.c (random_seed). Changes: seed() of a 64-bit int only.
 
 A. HISTORY OF THE SOFTWARE

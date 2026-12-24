@@ -196,6 +196,8 @@ NATIVES_KNOWN = {
     "math.fabs": True,
     "math.floor": True,
     "math.fma": True,
+    "math.hypot2": True,
+    "math.hypot3": True,
     "math.fmod": True,
     "math.frexp_exponent": True,
     "math.frexp_mantissa": True,

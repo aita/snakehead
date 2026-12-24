@@ -335,6 +335,10 @@ double ulp(double x);
 // CPython's vector_norm (an accurate sum of squares)
 double vector_norm(const snakehead::list<double>& v, double max, bool found_nan);
 
+// hypot() of two and of three coordinates: the same vector_norm, with no list made
+double hypot2(double x, double y);
+double hypot3(double x, double y, double z);
+
 }  // namespace snakehead::math
 
 SNAKEHEAD_EXPORT namespace snakehead::random {
