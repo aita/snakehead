@@ -395,6 +395,38 @@ template <class N> snakehead::fn<void()> _call0(snakehead::fn<void()> function, 
     return run;
 }
 
+// L495: def run() -> None:
+template <class A>
+struct run_closure_1 {
+    snakehead::fn<void(A)> function;
+    A a;
+    void operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+template <class A> void run_closure_1<A>::operator()()
+{
+    SNK_LIB_FRAME(void);
+    SNK_ENTER_POLL();
+    function(a);
+    SNK_CHECK(496);
+    snakehead::shadow::safe_point();
+}
+
+template <class A> void run_closure_1<A>::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->function);
+    snakehead::trace(t, this->a);
+}
+
+// L494: def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+template <class A> snakehead::fn<void()> _call1(snakehead::fn<void(A)> function, A a)
+{
+    snakehead::fn<void()> run = run_closure_1<A>{function, a};
+    return run;
+}
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {

@@ -96,10 +96,8 @@
  * **Macros.** The collector's debug checks are on with SNAKEHEAD_GC_DEBUG; it
  * changes nothing the headers declare, so a library built either way links
  * with code built either way. SNAKEHEAD_DEBUG implies it, in gc.cpp as in the
- * runtime's headers: Snakehead's builds with debug information (the default in
- * both profiles, off with `--no-debug`) have the checks and the poisoning. So a
- * `--release` build poisons too unless it is also given `--no-debug`, the same
- * as it has always had the checks; benchmarks pass both.
+ * runtime's headers: Snakehead's dev builds (unless given `--no-debug`), and its
+ * `--release` builds given `--debug-checks`, have the checks and the poisoning.
  *   - SNAKEHEAD_GC_DEBUG: the debug checks (a heap destroyed while current,
  *     allocating in a finalizer, ...), and the poisoning of freed cells below.
  *     Implied by SNAKEHEAD_DEBUG.

@@ -130,6 +130,9 @@ STAR_ARGUMENT = "a function called with a * argument: how many arguments a call 
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/heap_figures_threads.py::work": THREAD_TARGETS,
+    "tests/cases/heap_figures.py::Node.__init__:self.next": PARTIAL_TYPES,
+    "tests/cases/heap_figures.py::total": PARTIAL_TYPES,
     "tests/cases/dynamic_typed_place_keeps.py::keep": DYNAMIC_MODULE,
     "tests/cases/star_args_derived.py::chorus": STAR_ARGUMENT,
     "tests/cases/star_args_derived.py::kept": STAR_ARGUMENT,

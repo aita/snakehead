@@ -234,7 +234,17 @@ struct NoStep : Frame {
     NoStep(const NoStep&) = delete;
     NoStep& operator=(const NoStep&) = delete;
 
+    // The same before the calling thread waits where others may collect what it holds: whether one does while
+    // it waits is chance.
+    static inline void none_here() noexcept
+    {
+        for (const auto* f = static_cast<const Frame*>(ctx().shadow_frames); f != nullptr; f = f->prev)
+            if (f->trace == &found)
+                waited_under(static_cast<const NoStep*>(f)->name_);
+    }
+
 private:
+    [[noreturn]] static void waited_under(const char* name) noexcept;   // core.cpp
     static inline void found(const Frame* f, Tracer&) noexcept { collected_under(static_cast<const NoStep*>(f)->name_); }
     [[noreturn]] static void collected_under(const char* name) noexcept;   // core.cpp
     const char* name_;

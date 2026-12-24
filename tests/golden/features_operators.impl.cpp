@@ -40,12 +40,13 @@ void arithmetic()
     // L15: print(a + b, a - b, a * b, a / b, a // b, a % b, a ** 2, -a, abs(-a))
     double truediv_1{};
     SNK_REQUIRE(snakehead::truediv(a, b, truediv_1), 15);
-    snakehead::Int floordiv_1{};
-    SNK_REQUIRE(snakehead::floordiv(a, b, floordiv_1), 15);
-    snakehead::Int mod_1{};
-    SNK_REQUIRE(snakehead::mod(a, b, mod_1), 15);
-    snakehead::print(a + b, a - b, a * b, truediv_1, floordiv_1, mod_1, snakehead::ipow(a, 2), -a,
-                     snakehead::abs_int(-a));
+    std::int64_t floordiv64_1{};
+    SNK_REQUIRE(snakehead::floordiv64(a.value(), b.value(), floordiv64_1), 15);
+    std::int64_t mod64_1{};
+    SNK_REQUIRE(snakehead::mod64(a.value(), b.value(), mod64_1), 15);
+    snakehead::print(a.value() + b.value(), a.value() - b.value(), a.value() * b.value(), truediv_1,
+                     floordiv64_1, mod64_1, snakehead::pow64(a.value(), 2), -a.value(),
+                     snakehead::abs_int(-a.value()));
     // L16: print(7 // -2, 7 % -2, -7 // 2, -7 % 2, 7.5 // 2.0, 7.5 % 2.0, 7.5 % -2.0, 2 ** -2, 2.0 ** 0.5)
     double fpow_1{};
     SNK_REQUIRE(snakehead::fpow(2.0, static_cast<double>(-2), fpow_1), 16);
@@ -228,7 +229,7 @@ void builtins()
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();
-    std::pair<snakehead::Int, snakehead::Int> tmp_2 = snakehead::divmod_int(a, -b);
+    std::pair<snakehead::Int, snakehead::Int> tmp_2 = snakehead::divmod_int(a, -b.value());
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     SNK_CHECK(56);
     snakehead::shadow::safe_point();

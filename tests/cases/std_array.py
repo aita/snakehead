@@ -127,7 +127,7 @@ def errors() -> None:
         a[0:1] = arr("h", [1])
 
     attempt("negative", lambda: u.append(-1))
-    attempt("large", lambda: u.append(2**32))
+    attempt("large", lambda: u.append(2**64))   # (between, the message is of the size of C's long)
     attempt("huge", lambda: u.append(2**70))
     attempt("extend", lambda: u.extend([1, 2, -3, 4]))
     print(u)

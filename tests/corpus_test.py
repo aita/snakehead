@@ -161,7 +161,7 @@ PROGRAMS = [
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
     ("driven", "tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py", []),
     # a freed object read through a pointer kept against the collector's contract: a build with
-    # debug information poisons freed cells (tests/hosts/poison:)
+    # the runtime's debug checks poisons freed cells (tests/hosts/poison:)
     ("poison", "tests/hosts/poison/run.py", "tests/hosts/poison/poison.py", []),
     # each exception's traceback entries, read by the driver and compared with CPython's
     # traceback module (tests/hosts/tracebacks)
@@ -652,6 +652,12 @@ MINI_ARENA = 256 << 10
 # Programs that --stress does not run, and why
 STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
+    "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
+}
+
+# Programs that are not run on Windows, and why
+WINDOWS_NOT_RUN = {
+    "dynamic_equal_raises": "CPython ends there without a message, hashing a tuple 80,000 deep: its stack is smaller",
 }
 
 # Programs that --all-threads does not run, and why
@@ -665,6 +671,9 @@ NO_BIGINT_NOT_RUN = {
     "threads_faults": "its errors are those of an index past 64 bits",
     "threads_top_targets": "one of its module variables is an int past 64 bits",
 }
+# The programs whose output is that of the runtime's debug checks: a release build of them is asked to
+# keep those (--debug-checks)
+DEBUG_CHECK_PROGRAMS = {"poison"}
 # Under --gc-mini: the host tests of the precise collector's own contract, not run
 MINI_NOT_RUN = {
     # reads an object through a raw pointer with no root: the mini collector's scan finds the
@@ -716,6 +725,8 @@ def main() -> int:
     ap.add_argument("--store-entry", action="store_true",
                     help="build with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY; clang and GCC)")
     ap.add_argument("--release", action="store_true", help="build in the release profile (snakehead build --release)")
+    ap.add_argument("--debug-checks", action="store_true",
+                    help="with --release: keep the runtime's debug checks (snakehead build --debug-checks)")
     ap.add_argument("--stress", action="store_true",
                     help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=check; clang and GCC)")
     ap.add_argument("--sanitize", choices=["thread", "address"],
@@ -749,7 +760,7 @@ def main() -> int:
         programs = [p for p in programs if uses_threads(p[1]) and (ROOT / p[1]).is_file() and RACY_MARK in (ROOT / p[1]).read_text(encoding="utf-8")]
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
-    form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--assert-ranges"] if args.assert_ranges else [])
+    form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["--assert-ranges"] if args.assert_ranges else [])
             + (["--no-bigint"] if args.no_bigint else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
@@ -796,6 +807,9 @@ def main() -> int:
         if args.all_threads and program in ALL_THREADS_NOT_RUN:
             rows.append(f"| {program} | | not run under --all-threads: {ALL_THREADS_NOT_RUN[program]} | | | |")
             continue
+        if sys.platform == "win32" and program in WINDOWS_NOT_RUN:
+            rows.append(f"| {program} | | not run on Windows: {WINDOWS_NOT_RUN[program]} | | | |")
+            continue
         if args.stress and program in STRESS_NOT_RUN:
             rows.append(f"| {program} | | not run under --stress: {STRESS_NOT_RUN[program]} | | | |")
             continue
@@ -819,15 +833,17 @@ def main() -> int:
                 "gcc " + Path(cc.split("=", 1)[1]).name if cc.startswith("gcc=") else "clang " + Path(cc.split("=", 1)[1]).parts[-4])
             if release and not args.release:
                 label += " release"
+            checks = release and program in DEBUG_CHECK_PROGRAMS and not args.debug_checks
             headers = not args.modules or cc.split("=")[0] == "gcc"
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
                          + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "") + (f"-{args.sanitize}" if args.sanitize else "")
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-grow" if args.gc_mini is not None and args.gc_mini_grow else "")
+                         + ("-checks" if checks or args.debug_checks else "")
                          + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + args.shard.suffix)
             cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
-                   *(["--release"] if release and not args.release else [])]
+                   *(["--release"] if release and not args.release else []), *(["--debug-checks"] if checks else [])]
             cc_env = reserved_env(cc, build_env)
             b = run(cmd, env=cc_env)
             if headers and program in MODULE_HOSTS:
@@ -923,7 +939,7 @@ def main() -> int:
     if args.modules:
         rows.insert(0, "Built with C++20 modules (--modules).\n")
     if args.release:
-        rows.insert(0, "Built in the release profile (--release).\n")
+        rows.insert(0, "Built in the release profile (--release" + (" --debug-checks" if args.debug_checks else "") + ").\n")
     if args.poison_frames:
         rows.insert(0, "Frame objects built in storage of ones (--poison-frames).\n")
     if args.store_entry:

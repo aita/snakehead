@@ -117,6 +117,26 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   (`src/math.cpp`, `modules.hpp`). The public functions and classes of every standard module
   carry CPython 3.14's docstrings (with a "Snakehead:" line where the module is narrower than
   the text says), so abc, operator, statistics and time carry the notice for those alone.
+- **The collector, for a program that draws frames** (`from snakehead import heap_info, collect_for`; `stdlib/_snakehead_heap.py`,
+  which that import is read as): `collect_for(us)` does nothing under a host that drives the program and returns False,
+  as the host's references are in no root then (the host calls `snakehead_collect_within` between frames); a `while` with
+  it in the condition gets a `cpython-may-diff` warning. In a stand-alone program it does the collector's work for about
+  `us` microseconds at most, and returns True when nothing was left to do as it ended. Of a million live objects, 600
+  frames with 50, 200 and 1000 microseconds to give took at most 51, 201 and 1001.
+  - `heap_info()` gives a `HeapInfo` of the calling thread: `live_bytes` (after the last collection), `used_bytes`,
+    `collections`, `last_pause_us`, `longest_pause_us` (since the thread began). A pause is one uninterrupted piece of
+    work, whoever asked for it: a step at a safe point, one the program or the host asked for, a whole collection.
+  - **With several threads**: `shared_bytes` is what their shared heap held after its last cycle and what came to it since (an
+    upper figure, as some of that is dead), `shared_collections` its cycles. What a thread shared of its own objects is
+    in both `live_bytes` and `shared_bytes`: they are not to be added. A pause is also a stop of all threads (one met at
+    the end of a wait too, the wait itself not), and 10 microseconds or more of tracing a shared container that the
+    thread changes while a cycle marks: a store into a list of a million can take tens of milliseconds. Not counted: the
+    wait for a lock, which is mostly for other threads' operations, and making a large structure shared, which is no
+    collection. `collect_for` takes a part of the shared cycle too, and may then take longer than `us`: a stop waits until
+    each thread comes to a safe point, a long C call included, and where the program outran the cycle the stop marks
+    the rest.
+  - Under CPython the byte figures and the shared ones are 0 (it does not say them), the others are its `gc` module's, and
+    `collect_for` returns True.
 - **THIRD-PARTY-NOTICES.txt**. A program contains the runtime and the standard modules
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the

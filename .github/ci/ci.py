@@ -181,6 +181,8 @@ JOBS = [
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release"),
+        # the optimiser with the runtime's debug checks, which a release build leaves out
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", "--debug-checks"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--no-bigint"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_FULL_STOP"),
     ]),

@@ -387,6 +387,7 @@ global_narrowed_silent
 global_set_by_call
 globals
 hash_of_large
+heap_figures
 hidden_names
 hunt_accepts
 hunted
@@ -700,6 +701,7 @@ std_traceback
 std_traceback_frames
 std_traceback_generators
 std_traceback_text
+std_urllib_parse
 step_without_alloc
 stop_iteration_value
 storage_given_back
