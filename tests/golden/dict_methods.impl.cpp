@@ -43,7 +43,7 @@ SNK_SMALL void Box::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_methods.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 

@@ -72,7 +72,7 @@ SNK_SMALL snakehead::Int Grid::area()
 {
     static constexpr snakehead::Function fn_{"area", "two_phase.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return w * h;
 }
 
@@ -135,7 +135,7 @@ SNK_SMALL void Shape::init_(snakehead::str name, snakehead::Int sides)
 {
     static constexpr snakehead::Function fn_{"__init__", "two_phase.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->sides = snakehead::stored<snakehead::Int>(this, sides);
 }

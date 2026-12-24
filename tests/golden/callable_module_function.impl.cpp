@@ -77,7 +77,7 @@ SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "callable_module_function.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 0;
 }
 
@@ -86,7 +86,7 @@ SNK_SMALL bool Counter::bump()
 {
     static constexpr snakehead::Function fn_{"bump", "callable_module_function.py", 37};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n += 1;
     return static_cast<std::int64_t>(n.low_bits() & 1ULL) == 1;
 }
@@ -108,7 +108,7 @@ SNK_SMALL bool yes()
 {
     static constexpr snakehead::Function fn_{"yes", "callable_module_function.py", 7};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -117,7 +117,7 @@ SNK_SMALL bool no()
 {
     static constexpr snakehead::Function fn_{"no", "callable_module_function.py", 11};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 

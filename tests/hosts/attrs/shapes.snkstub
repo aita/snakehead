@@ -16,7 +16,11 @@ stubgen(
         "shapes::Point::level": function(property=True, setter="set_level"),
         "shapes::Point::title": function(property=True, setter="set_title"),
         "shapes::Point::sets": function(property=True),
-        "shapes::Labeled::label": function(property=True, optional=True),
+        # ... and None: a std::optional, or a pointer with optional=True
+        "shapes::Point::limit": function(property=True, setter="set_limit"),
+        "shapes::Point::rank": function(property=True, setter="set_rank"),
+        "shapes::Point::note": function(property=True, setter="set_note"),
+        "shapes::Labeled::label": function(property=True, optional=True, setter="set_label"),
         "shapes::Point::norm2": function(no_override="the host computes it its own way"),
     },
 )

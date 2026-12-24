@@ -21,7 +21,7 @@ SNK_SMALL snakehead::Int shifted()
 {
     static constexpr snakehead::Function fn_{"shifted", "int_constants_long.py", 8};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::lshift(snakehead::Int(1), snakehead::Int(std::int64_t{4611686018427387903}));
 }
 
@@ -30,7 +30,7 @@ SNK_SMALL snakehead::Int raised()
 {
     static constexpr snakehead::Function fn_{"raised", "int_constants_long.py", 12};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<3>(snakehead::ipow(snakehead::Int(3), std::int64_t{4611686018427387903}),
                                   snakehead::ipow(snakehead::Int(-2), std::int64_t{2305843009213693952}));
 }

@@ -30,7 +30,7 @@ CASES = [
     (["build", "app.hir.json", "--from-hir"], "snakehead build: --from-hir reads a program for cpp, vm or hir"),
     # an image does not say its int's size: the VM refuses the one it does not have
     (["vm", "tests/corpus/aobench.py", "--no-bigint"],
-     "snakehead: error: the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) "
+     "snakehead: error: the register VM has Python's int only: --int 64, 32 or native (--no-bigint; build(int=...) in the project file) "
      "is of programs compiled to C++"),
     # the profiles are options of build and run (--release, --dev), not files
     (["run", "tests/corpus/aobench.py", "--release", "--dev", "--cc", "no_such_toolchain"],

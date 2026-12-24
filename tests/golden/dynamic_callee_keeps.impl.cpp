@@ -557,7 +557,7 @@ SNK_SMALL snakehead::Any pick(snakehead::Any v)
 {
     static constexpr snakehead::Function fn_{"pick", "dynamic_callee_keeps.py", 18};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v;
 }
 

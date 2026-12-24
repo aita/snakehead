@@ -40,7 +40,7 @@ SNK_SMALL void Temp::init_(double celsius)
 {
     static constexpr snakehead::Function fn_{"__init__", "dataclass_init_false.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->celsius = celsius;
 }
 
@@ -49,7 +49,7 @@ SNK_SMALL double Temp::fahrenheit()
 {
     static constexpr snakehead::Function fn_{"fahrenheit", "dataclass_init_false.py", 14};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return celsius * 9.0 / 5.0 + 32.0;
 }
 
@@ -103,7 +103,7 @@ SNK_SMALL snakehead::Int Range::size()
 {
     static constexpr snakehead::Function fn_{"size", "dataclass_init_false.py", 29};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return high - low;
 }
 

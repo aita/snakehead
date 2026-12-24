@@ -47,7 +47,7 @@ SNK_SMALL void Loud::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "sorting_objects.py", 25};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -99,7 +99,7 @@ SNK_SMALL void Picky::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "sorting_objects.py", 37};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -301,7 +301,7 @@ void V::init_(snakehead::Int n, snakehead::str tag)
 {
     static constexpr snakehead::Function fn_{"__init__", "sorting_objects.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->tag = snakehead::stored<snakehead::str>(this, tag);
 }
@@ -325,7 +325,7 @@ bool V::snk_u_ZuZult_Zu(V* other)
     static constexpr snakehead::Function fn_{"__lt__", "sorting_objects.py", 18};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::sorting_objects::calls += 1;
     ::snk::sorting_objects::calls = snakehead::stored_global<snakehead::Int>(::snk::sorting_objects::calls);
     return n < other->n;

@@ -342,7 +342,7 @@ template <class T> void Box<T>::init_(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"__init__", "special_methods_generic.py", 25};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<T>>(this, xs);
 }
 
@@ -351,7 +351,7 @@ template <class T> snakehead::Int Box<T>::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "special_methods_generic.py", 28};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(xs);
 }
 
@@ -360,7 +360,7 @@ template <class T> T Box<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"__getitem__", "special_methods_generic.py", 31};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs[i];
 }
 
@@ -369,7 +369,7 @@ template <class T> void Box<T>::snk_u_ZuZusetitem_Zu(snakehead::Int i, T x)
 {
     static constexpr snakehead::Function fn_{"__setitem__", "special_methods_generic.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     xs.set(i, x);
 }
 

@@ -28,7 +28,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "hunt_accepts.py", 12};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -46,7 +46,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "hunt_accepts.py", 17};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 4.0;
 }
 
@@ -68,7 +68,7 @@ SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "hunt_accepts.py", 22};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3.0;
 }
 
@@ -90,7 +90,7 @@ SNK_SMALL snakehead::Int scaled(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"scaled", "hunt_accepts.py", 26};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k * 2;
 }
 
@@ -99,7 +99,7 @@ SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"add", "hunt_accepts.py", 30};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a + b;
 }
 
@@ -109,7 +109,7 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> bump(std::variant<snakehe
 {
     static constexpr snakehead::Function fn_{"bump", "hunt_accepts.py", 38};
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (x.index() == 1) {
         return std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
     }
@@ -162,7 +162,7 @@ snakehead::Int get_closure_3::operator()(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"get", "hunt_accepts.py", 61};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return i;
 }
 
@@ -219,7 +219,7 @@ snakehead::Int lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "hunt_accepts.py", 70};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::module_var(::snk::hunt_accepts::n, ::snk::hunt_accepts::snk_h_set_n,
                                  snakehead::FaultKind::NameError, "name 'n' is not defined") * 10;
 }

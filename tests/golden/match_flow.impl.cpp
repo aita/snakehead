@@ -84,7 +84,7 @@ SNK_SMALL void Machine::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "match_flow.py", 43};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     state_ = State::IDLE;
     steps = 0;
 }
@@ -257,7 +257,7 @@ SNK_SMALL snakehead::Int guard_binds(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"guard_binds", "match_flow.py", 62};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int k = -1;
     k = n;
     if (k > 100) {
@@ -404,7 +404,7 @@ SNK_SMALL snakehead::str level(Level lv)
 {
     static constexpr snakehead::Function fn_{"level", "match_flow.py", 131};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (lv == Level::LOW) {
         return "low";
     } else {

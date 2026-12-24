@@ -26,7 +26,7 @@ SNK_SMALL void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_walks.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->v, snakehead::stored<snakehead::Int>(this, v));
     snakehead::store(this, twice, snakehead::stored<snakehead::Int>(this, 2 * v));
 }
@@ -149,7 +149,7 @@ void Key::init_(snakehead::Int n, snakehead::list<Key*> own)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_walks.py", 77};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
     snakehead::store(this, this->own, snakehead::stored<snakehead::list<Key*>>(this, own));
 }

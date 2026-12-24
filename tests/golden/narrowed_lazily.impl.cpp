@@ -21,7 +21,7 @@ SNK_SMALL void N::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "narrowed_lazily.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -51,7 +51,7 @@ SNK_SMALL void M::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "narrowed_lazily.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -72,7 +72,7 @@ SNK_SMALL void H::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "narrowed_lazily.py", 53};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     c = nullptr;
 }
 

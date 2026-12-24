@@ -148,7 +148,7 @@ SNK_SMALL snakehead::Int one()
 {
     static constexpr snakehead::Function fn_{"one", "std_collections_more.py", 38};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -156,7 +156,7 @@ snakehead::Int lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_collections_more.py", 43};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -166,7 +166,7 @@ snakehead::Int lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_collections_more.py", 46};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -176,7 +176,7 @@ snakehead::Int lambda_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_collections_more.py", 64};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -186,7 +186,7 @@ snakehead::Int lambda_closure_3::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_collections_more.py", 102};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -196,7 +196,7 @@ snakehead::Int lambda_closure_4::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_collections_more.py", 114};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 

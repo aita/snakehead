@@ -28,7 +28,7 @@ SNK_SMALL void Shape::init_(snakehead::Int side)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_cache.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->side, snakehead::stored<snakehead::Int>(this, side));
 }
 
@@ -37,7 +37,7 @@ SNK_SMALL snakehead::Int Shape::_cached_threads_cache_5_Shape_area(snakehead::In
 {
     static constexpr snakehead::Function fn_{"area", "threads_cache.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::mul<1>(snakehead::load(side) * snakehead::load(side), times);
 }
 

@@ -34,7 +34,7 @@ SNK_SMALL void Flag::init_(bool on)
 {
     static constexpr snakehead::Function fn_{"__init__", "special_methods.py", 50};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->on = on;
 }
 
@@ -43,7 +43,7 @@ SNK_SMALL bool Flag::snk_u_ZuZubool_Zu()
 {
     static constexpr snakehead::Function fn_{"__bool__", "special_methods.py", 53};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return on;
 }
 
@@ -88,7 +88,7 @@ SNK_SMALL snakehead::Int Neg::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "special_methods.py", 63};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -1;
 }
 
@@ -191,7 +191,7 @@ void Bag::init_(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"__init__", "special_methods.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
 }
 
@@ -200,7 +200,7 @@ snakehead::Int Bag::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "special_methods.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(xs);
 }
 

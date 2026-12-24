@@ -50,7 +50,7 @@ SNK_SMALL std::uint64_t Board::occupied()
 {
     static constexpr snakehead::Function fn_{"occupied", "fixed_wrap.py", 26};
     SNK_FRAME(std::uint64_t);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::fixed_or<std::uint64_t>(white, black);
 }
 
@@ -106,7 +106,7 @@ SNK_SMALL std::uint64_t north(std::uint64_t bb)
 {
     static constexpr snakehead::Function fn_{"north", "fixed_wrap.py", 35};
     SNK_FRAME(std::uint64_t);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::fixed_lshift<std::uint64_t>(bb, 8);
 }
 

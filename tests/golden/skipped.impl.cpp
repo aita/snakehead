@@ -71,7 +71,7 @@ SNK_SMALL void Own::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "skipped.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0) = 3;
 }
 

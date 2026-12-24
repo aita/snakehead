@@ -154,7 +154,7 @@ SNK_SMALL snakehead::Int _decorated_inc(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"inc", "decorators_expanded.py", 54};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + 1;
 }
 
@@ -185,7 +185,7 @@ SNK_SMALL snakehead::Int _decorated_dec(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"dec", "decorators_expanded.py", 59};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x - 1;
 }
 
@@ -324,7 +324,7 @@ SNK_SMALL snakehead::str _decorated_greet(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"greet", "decorators_expanded.py", 70};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(name));
     snakehead::shadow::root<0>(snk_roots_, name);
     return "hi " + name;

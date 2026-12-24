@@ -279,7 +279,7 @@ snakehead::Int lambda_closure_2::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_wrappers.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k + snakehead::len(names);
 }
 
@@ -407,7 +407,7 @@ snakehead::Int lambda_closure_3::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_wrappers.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k + snakehead::len(names);
 }
 
@@ -513,7 +513,7 @@ SNK_SMALL bool _decorated_even(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"even", "decorators_wrappers.py", 58};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return static_cast<std::int64_t>(x.low_bits() & 1ULL) == 0;
 }
 
@@ -560,7 +560,7 @@ snakehead::Int lambda_closure_5::operator()(snakehead::Int _decorated_k)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_wrappers.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return _decorated_k + snakehead::len(_decorated_names);
 }
 

@@ -22,7 +22,7 @@ SNK_SMALL void Shape::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "any_values.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -31,7 +31,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "any_values.py", 10};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -63,7 +63,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "any_values.py", 19};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -86,7 +86,7 @@ SNK_SMALL void Slot::init_(snakehead::Any value)
 {
     static constexpr snakehead::Function fn_{"__init__", "any_values.py", 24};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->value = snakehead::stored<snakehead::Any>(this, value);
 }
 
@@ -277,7 +277,7 @@ SNK_SMALL snakehead::Any first(snakehead::list<snakehead::Any> xs)
 {
     static constexpr snakehead::Function fn_{"first", "any_values.py", 48};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs[0];
 }
 

@@ -34,7 +34,7 @@ SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "walker.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -43,7 +43,7 @@ snakehead::Int Node::visit(snakehead::Int depth)
 {
     static constexpr snakehead::Function fn_{"visit", "walker.py", 14};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return depth + n;
 }
 
@@ -110,7 +110,7 @@ SNK_SMALL snakehead::Int leaf(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"leaf", "walker.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n + 1;
 }
 

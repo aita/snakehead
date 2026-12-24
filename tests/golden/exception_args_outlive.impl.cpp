@@ -19,7 +19,7 @@ SNK_SMALL void K::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_outlive.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -40,7 +40,7 @@ SNK_SMALL void Own::init_(K* k, snakehead::Int m)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_outlive.py", 12};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->m = snakehead::stored<snakehead::Int>(this, k->n + m);
 }
 

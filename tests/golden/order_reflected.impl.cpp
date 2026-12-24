@@ -22,7 +22,7 @@ SNK_SMALL void Version::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "order_reflected.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -52,7 +52,7 @@ SNK_SMALL bool Version::snk_u_ZuZule_Zu(Version* other)
 {
     static constexpr snakehead::Function fn_{"__le__", "order_reflected.py", 20};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n <= other->n;
 }
 
@@ -61,7 +61,7 @@ SNK_SMALL bool Version::snk_u_ZuZuge_Zu(Version* other)
 {
     static constexpr snakehead::Function fn_{"__ge__", "order_reflected.py", 23};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n > other->n;
 }
 
@@ -96,7 +96,7 @@ SNK_SMALL bool Dev::snk_u_ZuZult_Zu(Version* other)
     static constexpr snakehead::Function fn_{"__lt__", "order_reflected.py", 32};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return !snakehead::is<Dev>(other) || n < static_cast<Dev*>(other)->n;
 }
 
@@ -105,7 +105,7 @@ SNK_SMALL bool Dev::snk_u_ZuZugt_Zu(Version* other)
 {
     static constexpr snakehead::Function fn_{"__gt__", "order_reflected.py", 35};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::is<Dev>(other) && n > static_cast<Dev*>(other)->n;
 }
 
@@ -141,7 +141,7 @@ SNK_SMALL void Alone::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "order_reflected.py", 44};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -151,7 +151,7 @@ SNK_SMALL bool Alone::snk_u_ZuZult_Zu(Alone* other)
     static constexpr snakehead::Function fn_{"__lt__", "order_reflected.py", 47};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n < other->n;
 }
 
@@ -160,7 +160,7 @@ SNK_SMALL bool Alone::snk_u_ZuZugt_Zu(Alone* other)
 {
     static constexpr snakehead::Function fn_{"__gt__", "order_reflected.py", 50};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n > other->n;
 }
 

@@ -37,7 +37,7 @@ SNK_SMALL snakehead::str Cat::sound()
 {
     static constexpr snakehead::Function fn_{"sound", "kinds.py", 18};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "meow";
 }
 

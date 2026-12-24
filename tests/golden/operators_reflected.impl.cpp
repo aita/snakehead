@@ -31,7 +31,7 @@ SNK_SMALL void Delta::init_(snakehead::Int days)
 {
     static constexpr snakehead::Function fn_{"__init__", "operators_reflected.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->days = snakehead::stored<snakehead::Int>(this, days);
 }
 
@@ -234,7 +234,7 @@ SNK_SMALL void Date::init_(snakehead::Int day)
 {
     static constexpr snakehead::Function fn_{"__init__", "operators_reflected.py", 46};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->day = snakehead::stored<snakehead::Int>(this, day);
 }
 
@@ -302,7 +302,7 @@ SNK_SMALL snakehead::Int Scale::snk_u_ZuZurmul_Zu(Date* d)
 {
     static constexpr snakehead::Function fn_{"__rmul__", "operators_reflected.py", 64};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return d->day * 100;
 }
 
@@ -339,7 +339,7 @@ SNK_SMALL Vec Vec::operator*(double k) const
     static constexpr snakehead::Function fn_{"__mul__", "operators_reflected.py", 76};
     SNK_FRAME(Vec);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x * k, y * k};
 }
 
@@ -348,7 +348,7 @@ SNK_SMALL Vec Vec::snk_u_ZuZurmul_Zu(double k) const
 {
     static constexpr snakehead::Function fn_{"__rmul__", "operators_reflected.py", 79};
     SNK_FRAME(Vec);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {k * x, k * y};
 }
 
@@ -357,7 +357,7 @@ SNK_SMALL double Vec::snk_u_ZuZurmatmul_Zu(snakehead::list<snakehead::Int> k) co
 {
     static constexpr snakehead::Function fn_{"__rmatmul__", "operators_reflected.py", 82};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::to_float(k[0]) * x + snakehead::to_float(k[1]) * y;
 }
 

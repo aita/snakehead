@@ -41,7 +41,7 @@ SNK_SMALL void Base::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_protocol.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Base::name, &Base::fields_set_,
                          0) = snakehead::stored<snakehead::str>(this, name);
     snakehead::set_field(this, &Base::size, &Base::fields_set_, 1) = 3;
@@ -92,7 +92,7 @@ SNK_SMALL void Plain::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_protocol.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     name = snakehead::stored<snakehead::str>(this, "plain");
     size = 1;
 }
@@ -126,7 +126,7 @@ void Shown::show()
 {
     static constexpr snakehead::Function fn_{"show", "super_init_skipped_protocol.py", 44};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 void Shown::trace_fields(snakehead::Tracer& t) const

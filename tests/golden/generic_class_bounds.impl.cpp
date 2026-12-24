@@ -21,7 +21,7 @@ SNK_SMALL void Shape::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_class_bounds.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -30,7 +30,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "generic_class_bounds.py", 9};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -63,7 +63,7 @@ SNK_SMALL double Rect::area()
 {
     static constexpr snakehead::Function fn_{"area", "generic_class_bounds.py", 19};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return w * h;
 }
 

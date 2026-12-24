@@ -43,7 +43,7 @@ SNK_SMALL void Holder::init_(std::variant<A*, snakehead::Int, snakehead::str> va
 {
     static constexpr snakehead::Function fn_{"__init__", "type_name_union.py", 50};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->value = snakehead::stored<std::variant<A*, snakehead::Int, snakehead::str>>(this, value);
 }
 

@@ -550,8 +550,8 @@ bool collect_for(Int us)
 {
     expect_clear();
     // (a frame's rest that is spent already gives nothing; more than an hour is an hour)
-    const Int hour{std::int64_t{3'600'000'000}};
-    const std::int64_t ns = us <= Int(0) ? 0 : (us < hour ? us : hour).value() * 1000;
+    constexpr std::int64_t hour = 3'600'000'000;
+    const std::int64_t ns = us <= Int(0) ? 0 : (us < hour ? us.value() : hour) * 1000;
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
     if (depth != ctx().rooted_depth)
         return false;
@@ -819,7 +819,7 @@ bool check_low_memory()
 // builds the runtime checks it here): 2**53 and 2**53 + 1 differ, the int64 limits hold, and
 // an unsigned 64-bit operand above 2**63 - 1 is above every Int. (With big integers the limits
 // are big words, made when the program runs: tests/runtime/int_word.cpp checks the same there.)
-#if !SNAKEHEAD_BIGINT
+#if SNAKEHEAD_INT_BITS == 64
 namespace {
 constexpr std::int64_t two53 = std::int64_t(1) << 53;
 constexpr std::int64_t int64_max = 0x7fffffffffffffffLL;
@@ -987,3 +987,7 @@ extern "C" void snakehead_memory_figures(unsigned long long* live_bytes, unsigne
     *in_use = f.in_use;
     *limit = f.limit;
 }
+
+#ifdef SNAKEHEAD_INT_SIZE_NAME   // the int's size for the linker (int.hpp)
+extern "C" const char SNAKEHEAD_INT_SIZE_NAME = 0;
+#endif

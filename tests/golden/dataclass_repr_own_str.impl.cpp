@@ -31,7 +31,7 @@ SNK_SMALL snakehead::str A::str_()
     static constexpr snakehead::Function fn_{"__str__", "dataclass_repr_own_str.py", 10};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "A!";
 }
 
@@ -65,7 +65,7 @@ SNK_SMALL snakehead::str B::str_()
     static constexpr snakehead::Function fn_{"__str__", "dataclass_repr_own_str.py", 18};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "B!";
 }
 
@@ -99,7 +99,7 @@ SNK_SMALL snakehead::str C::str_()
     static constexpr snakehead::Function fn_{"__str__", "dataclass_repr_own_str.py", 26};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "C!";
 }
 

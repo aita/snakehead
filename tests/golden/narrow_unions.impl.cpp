@@ -23,7 +23,7 @@ snakehead::str Base::name()
 {
     static constexpr snakehead::Function fn_{"name", "narrow_unions.py", 8};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -41,7 +41,7 @@ SNK_SMALL snakehead::str A::name()
 {
     static constexpr snakehead::Function fn_{"name", "narrow_unions.py", 13};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "a";
 }
 
@@ -62,7 +62,7 @@ SNK_SMALL snakehead::str B::name()
 {
     static constexpr snakehead::Function fn_{"name", "narrow_unions.py", 18};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "b";
 }
 

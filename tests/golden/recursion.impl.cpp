@@ -21,7 +21,7 @@ SNK_SMALL void Tree::init_(snakehead::Int depth)
 {
     static constexpr snakehead::Function fn_{"__init__", "recursion.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->depth = snakehead::stored<snakehead::Int>(this, depth);
     left = nullptr;
     right = nullptr;
@@ -167,7 +167,7 @@ SNK_SMALL snakehead::Int square(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"square", "recursion.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * n;
 }
 

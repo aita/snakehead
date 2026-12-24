@@ -43,7 +43,7 @@ SNK_SMALL snakehead::Int one()
 {
     static constexpr snakehead::Function fn_{"one", "global_narrowed_references.py", 8};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -52,7 +52,7 @@ SNK_SMALL void clear(A* a)
 {
     static constexpr snakehead::Function fn_{"clear", "global_narrowed_references.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::global_narrowed_references::snk_h_class_A_f = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(nullptr);
     a->g = snakehead::stored<snakehead::fn<snakehead::Int()>>(a, nullptr);
     ::snk::global_narrowed_references::h = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(nullptr);

@@ -52,7 +52,7 @@ SNK_SMALL A* get(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"get", "eq_with_none.py", 13};
     SNK_FRAME(A*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     return k != 0 ? snakehead::init_rooted(snakehead::make<A>(), 1) : nullptr;
@@ -63,7 +63,7 @@ SNK_SMALL P* getp(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"getp", "eq_with_none.py", 17};
     SNK_FRAME(P*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k != 0 ? snakehead::make<P>() : nullptr;
 }
 
