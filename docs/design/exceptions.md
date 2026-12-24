@@ -1067,6 +1067,8 @@ environment: every function counts, for measuring and bisecting).
   that error.
 - **Unchanged:** which programs are accepted (the raise sets are taken again after
   `Restrictions`), the loops' safe points and polls, `--effects`.
+- **Measured** (aobench 256x256, 2x2; clang 18, Linux; 21 interleaved runs): 1 function counts instead of 15,
+  8.7% fewer instructions (112.3 to 102.5 million at 64x64), and **no change in time** (0.710 and 0.709 s).
 - **What (d) would add:** the functions called from a recursion, or calling one. They pay
   as before.
 
