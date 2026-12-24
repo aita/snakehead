@@ -3570,8 +3570,9 @@ and call_builtin_fn fs loc n args kws =
     | "round" | "divmod" | "pow" | "hex" | "oct" | "bin" | "chr" | "ord" | "getattr" | "hasattr" | "setattr" | "dict"
     | "set" | "hash" | "id" | "map" | "filter" | "object" | "callable" | "frozenset" | "bytes" | "bytearray" | "str"
     (* the standard modules' own: an object like x with the values of its fields, and the names of
-       those whose values a deep copy copies, and a field made another's typed list or that list filled (stdlib/copy.py) *)
-    | "__clone__" | "__fields__" | "__alias__" | "__fill__"
+       those whose values a deep copy copies, a field made another's typed list or that list
+       filled, and setattr() that a frozen dataclass takes too (stdlib/copy.py) *)
+    | "__clone__" | "__fields__" | "__alias__" | "__fill__" | "__put__"
       when dynamic_now () && (Stdmods.in_std_module () || not (String.starts_with ~prefix:"__" n))
            && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
            && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
@@ -9076,6 +9077,10 @@ and check_while fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt lis
       fs.narrowed <- kill_assigned fs saved body;
       (c, b)) in
   join [ !brk; !cont ];
+  (* under a host that drives the program collect_for() gives False each time *)
+  if exists_expr (fun x -> match x.e with Call (Builtin { info = { bcall = CFunc "snakehead::collect_for"; _ }; _ }, _, _) -> true | _ -> false) c then
+    Syntax.Diag.warn Syntax.Diag.May_diff test.loc ~hint:"call it once a frame, or count the turns: for _ in range(100): if collect_for(us): break"
+      "a loop until collect_for() is True never ends under a host that drives the program, where it does nothing and returns False";
   one (While (c, b))
 
 (* A for loop: over a range, an Enum, a generator, a dict's view, or a value of another type *)

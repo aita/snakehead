@@ -53,7 +53,7 @@ SNK_SMALL bool Key::eq_(Key* other)
     snakehead::shadow::root<0>(snk_roots_, other);
     log.append(snakehead::format("e", n));
     snakehead::shadow::safe_point();
-    return true && n == other->n;
+    return n == other->n;
 }
 
 void Key::trace_fields(snakehead::Tracer& t) const

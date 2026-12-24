@@ -1,0 +1,25 @@
+snakehead-interface 1
+module threads_asked_operators (threads_asked_operators.py)
+imports threading
+def grow() -> None: may raise IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+class W: heap
+  field n: int
+  field xs: list[int]
+  field how: str
+  def __init__(n: int, xs: list[int], how: str) -> None: may raise RecursionError; noalloc; escapes n, xs, how
+  def give(how: str) -> None: may raise RecursionError; may allocate
+  def __eq__(other: W) -> bool: may raise RecursionError; may allocate
+  def __hash__() -> int: may raise RecursionError; may allocate
+  def __repr__() -> str: may raise RecursionError; may allocate
+def contains(xs: list[int], ws: list[W], w: W) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes ws, w
+def index(xs: list[int], ws: list[W], w: W) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes ws, w
+def made_a_set(xs: list[int], ws: list[W]) -> int: may raise Exception, IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes ws
+def set_in_place(xs: list[int], s: set[W], t: set[W]) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate; escapes t
+def as_text(xs: list[int], ws: list[W]) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def dict_in_place() -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def dict_in_a_list() -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def list_in_place() -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise RuntimeError, RecursionError, IndexError, KeyboardInterrupt, Exception, ValueError, OverflowError; may allocate
+def $init() -> None: may raise RuntimeError, RecursionError, IndexError, KeyboardInterrupt, Exception, ValueError, OverflowError; may allocate
+def $start() -> None: may raise RuntimeError, RecursionError, IndexError, KeyboardInterrupt, Exception, ValueError, OverflowError; may allocate
+cpp-interface 993990ab4c4467162a436b546039832e

@@ -54,7 +54,7 @@ SNK_SMALL snakehead::str fixed(std::int64_t n, bool b, double x)
     static constexpr snakehead::Function fn_{"fixed", "int_text_noraise.py", 13};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(n, " ", b, " ", x) + snakehead::to_str(snakehead::Int(5));
+    return snakehead::format(n, " ", b, " ", x, 5);
 }
 
 // L17: @noraise

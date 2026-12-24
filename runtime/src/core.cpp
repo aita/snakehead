@@ -128,11 +128,77 @@ void add_root_tracer(RootTracerFn fn, void* data)
 }
 
 #if defined(SNAKEHEAD_THREADS)
-void add_module_roots(RootTracerFn fn, void* data)
+namespace {
+struct ModuleRoots {
+    RootTracerFn fn;
+    void* data;
+    snakehead::gc::Heap* heap;   // whose roots they are until begin_sharing()
+};
+std::vector<ModuleRoots>& module_roots()
+{
+    static std::vector<ModuleRoots> all;
+    return all;
+}
+void add_shared_roots(RootTracerFn fn, void* data)
 {
     const snakehead::gc::Status status = snakehead::gc::add_shared_root_tracer(fn, data);
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+}
+}  // namespace
+
+void add_module_roots(RootTracerFn fn, void* data)
+{
+    if (!detail::one_thread_yet()) {
+        add_shared_roots(fn, data);
+        return;
+    }
+    snakehead::add_root_tracer(fn, data);
+    module_roots().push_back({fn, data, &snakehead::gc::current_heap()});
+}
+
+void detail::begin_sharing()
+{
+    if (!one_thread_yet())
+        return;
+    if (in_poll)
+        fatal(Fatal::host_contract, "begin_sharing() in an interrupt poll's callback: call it, or Handle::share(), before the script runs");
+    const Context* const first = first_entered.load(std::memory_order_acquire);
+    if ((first != nullptr && first != &ctx()) || snakehead::gc::current_heap().state.apart)
+        fatal(Fatal::host_contract, "begin_sharing() on another thread than the one that has run the program, or in a job");
+    for (const ModuleRoots& m : module_roots()) {
+        Tracer t(&snakehead::gc::detail::publish_visit, nullptr);
+        m.fn(t, m.data);
+    }
+    for (const ModuleRoots& m : module_roots()) {
+        add_shared_roots(m.fn, m.data);
+        const snakehead::gc::Heap::Scope in(*m.heap);
+        snakehead::gc::remove_root_tracer(m.fn, m.data);
+    }
+    module_roots().clear();
+    threads_met.store(true, std::memory_order_seq_cst);
+}
+
+#if defined(SNAKEHEAD_SHARE_AT_CALL)
+void detail::share_sometimes()
+{
+    static long left = [] {
+        const char* const at = std::getenv("SNAKEHEAD_SHARE_AT");
+        return at != nullptr ? std::atol(at) : 1;
+    }();
+    if (one_thread_yet() && first_entered.load(std::memory_order_relaxed) == &ctx() && !snakehead::gc::current_heap().state.apart && --left <= 0)
+        begin_sharing();
+}
+#endif
+
+void detail::other_thread_entered(const Context* c)
+{
+    const Context* first = nullptr;
+    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || !one_thread_yet())
+        return;
+    if (snakehead::gc::current_heap().state.apart)   // (a job's: nothing of the program's is shared with it)
+        return;
+    fatal(Fatal::host_contract, "a second thread enters script code: call snakehead::begin_sharing() on the first one before");
 }
 #endif
 
@@ -190,6 +256,13 @@ void detail::new_holder_shared()
     fatal(Fatal::host_contract, "stored_new() into an object that other threads reach: stored() is for that");
 }
 
+#if defined(SNAKEHEAD_GC_STORE_ENTRY) && (defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS))
+void detail::not_shared_after_all()
+{
+    fatal(Fatal::host_contract, "a reference to an object whose header says shared, and which its region took back");
+}
+#endif
+
 void detail::check_store_entry()
 {
 #if defined(SNAKEHEAD_THREADS)
@@ -210,6 +283,13 @@ void shadow::not_quiet(const char* function, int line) noexcept
 {
     static char text[256];
     std::snprintf(text, sizeof text, "%s allocates in the C++ statement before line %d, which is said to allocate nothing (Shadow.no_room, Builtin_facts)", function, line);
+    fatal(Fatal::host_contract, text);
+}
+
+void shadow::NoStep::waited_under(const char* name) noexcept
+{
+    static char text[256];
+    std::snprintf(text, sizeof text, "%s waits, and has no frame because it is said not to (@cpp's waits=, Effects.find_stops)", name);
     fatal(Fatal::host_contract, text);
 }
 
@@ -315,6 +395,55 @@ void report_pauses()
 }
 }  // namespace detail
 #endif
+namespace {
+thread_local std::int64_t last_pause = 0, longest_pause = 0;
+thread_local bool in_pause = false;
+}  // namespace
+
+detail::PauseTimer::PauseTimer() noexcept
+{
+    if (in_pause)
+        return;
+    in_pause = true;
+    began_ = snakehead::gc::now_ns();
+}
+
+void detail::PauseTimer::end() noexcept
+{
+    if (began_ < 0)
+        return;
+    last_pause = snakehead::gc::now_ns() - began_;
+    longest_pause = (std::max)(longest_pause, last_pause);
+    drop();
+}
+
+void detail::PauseTimer::end_of(std::int64_t least) noexcept
+{
+    if (began_ >= 0 && snakehead::gc::now_ns() - began_ < least)
+        drop();
+    else
+        end();
+}
+
+void detail::PauseTimer::drop() noexcept
+{
+    if (began_ < 0)
+        return;
+    began_ = -1;
+    in_pause = false;
+}
+
+bool detail::collecting() noexcept
+{
+    if (snakehead::gc::marking() || snakehead::gc::sweeping())
+        return true;
+#if defined(SNAKEHEAD_THREADS)
+    return snakehead::gc::shared_mark_under_way() || snakehead::gc::shared_sweep_pending();
+#else
+    return false;
+#endif
+}
+
 void shadow::step()
 {
 #if defined(SNAKEHEAD_PAUSE_REPORT)
@@ -344,12 +473,14 @@ void shadow::step()
         return;
     stressed_at = snakehead::gc::allocated_bytes();
     snakehead::gc::set_unrooted_frames(0);
+    const detail::PauseTimer pause;
     const snakehead::gc::Status status = snakehead::gc::collect();
 #else
     if (!snakehead::gc::step_due()) {
         snakehead::gc::decline_step();
         return;
     }
+    const detail::PauseTimer pause;
     snakehead::gc::set_unrooted_frames(0);
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     detail::Timed region(detail::Pause::region);
@@ -376,13 +507,30 @@ void shadow::step()
 #endif
 }
 
-bool collect_step()
+namespace {
+// A call of the collector's by the host, timed: dropped where it had nothing to do. False when script
+// code runs.
+template <class F>
+bool host_step(F&& f)
 {
-    const snakehead::gc::Status status = snakehead::gc::collect_step();
+    detail::PauseTimer pause;
+    const std::uint64_t before = snakehead::gc::stats().collections;
+    const bool under_way = detail::collecting();
+    const snakehead::gc::Status status = f();
+    if (status == snakehead::gc::Status::not_idle || (!under_way && !detail::collecting() && snakehead::gc::stats().collections == before))
+        pause.drop();
     if (status == snakehead::gc::Status::not_idle)
         return false;
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+    return true;
+}
+}  // namespace
+
+bool collect_step()
+{
+    if (!host_step([] { return snakehead::gc::collect_step(); }))
+        return false;
     close_dropped_generators();
     check_low_memory();
     return true;
@@ -390,19 +538,50 @@ bool collect_step()
 
 bool collect_within(std::int64_t ns)
 {
-    const snakehead::gc::Status status = snakehead::gc::collect_within(ns);
-    if (status == snakehead::gc::Status::not_idle)
+    if (!host_step([ns] { return snakehead::gc::collect_within(ns); }))
         return false;
-    if (status != snakehead::gc::Status::ok)
-        gc_failed(status);
     close_dropped_generators();
     check_low_memory();
     return true;
 }
 
+bool collect_for(Int us)
+{
+    expect_clear();
+    // (a frame's rest that is spent already gives nothing; more than an hour is an hour)
+    const Int hour{std::int64_t{3'600'000'000}};
+    const std::int64_t ns = us <= Int(0) ? 0 : (us < hour ? us : hour).value() * 1000;
+    const std::uint32_t depth = snakehead::gc::unrooted_frames();
+    if (depth != ctx().rooted_depth)
+        return false;
+    if (ns > 0) {
+#if defined(SNAKEHEAD_THREADS)
+        const std::int64_t until = snakehead::gc::now_ns() + ns;
+#endif
+        snakehead::gc::set_unrooted_frames(0);
+        (void)host_step([ns] { return snakehead::gc::collect_within(ns); });
+        snakehead::gc::set_unrooted_frames(depth);
+#if defined(SNAKEHEAD_THREADS)
+        if (snakehead::gc::now_ns() < until) {
+            detail::PauseTimer pause;
+            const bool under_way = detail::collecting();
+            threading::shared_step(until);
+            if (!under_way && !detail::collecting())
+                pause.drop();
+        }
+#endif
+    }
+    if (!safepoint()) [[unlikely]]   // (it may take a while: KeyboardInterrupt, as a sleep's)
+        return false;
+    return !detail::collecting();
+}
+
 bool collect()
 {
+    detail::PauseTimer pause;
     const snakehead::gc::Status status = snakehead::gc::collect();
+    if (status == snakehead::gc::Status::not_idle)
+        pause.drop();
     if (status == snakehead::gc::Status::not_idle)
         return false;
     if (status != snakehead::gc::Status::ok)
@@ -415,6 +594,7 @@ bool collect()
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
     shared_boundary(false);
 #endif
+    pause.end();
     close_dropped_generators();
     check_low_memory();
     return true;
@@ -591,8 +771,23 @@ MemoryFigures memory_figures()
     f.live_bytes = st.live_bytes;
     f.in_use = st.live_bytes + snakehead::gc::allocated_since_mark() + st.spare_bytes;
     f.limit = low_memory.limit;
+    f.collections = st.collections;
+#if defined(SNAKEHEAD_THREADS)
+    f.shared_bytes = snakehead::gc::shared_live() + snakehead::gc::shared_since_cycle();
+    f.shared_collections = snakehead::gc::shared_stats().cycles;
+#endif
+    f.last_pause_ns = last_pause;
+    f.longest_pause_ns = longest_pause;
     return f;
 }
+
+Int heap::live_bytes() { return static_cast<std::int64_t>(memory_figures().live_bytes); }
+Int heap::used_bytes() { return static_cast<std::int64_t>(memory_figures().in_use); }
+Int heap::collections() { return static_cast<std::int64_t>(memory_figures().collections); }
+Int heap::shared_bytes() { return static_cast<std::int64_t>(memory_figures().shared_bytes); }
+Int heap::shared_collections() { return static_cast<std::int64_t>(memory_figures().shared_collections); }
+double heap::last_pause() { return static_cast<double>(snakehead::last_pause) / 1000.0; }
+double heap::longest_pause() { return static_cast<double>(snakehead::longest_pause) / 1000.0; }
 
 void set_low_memory(std::uint64_t limit, double fraction, LowMemoryFn fn, void* data)
 {
@@ -769,6 +964,20 @@ extern "C" void snakehead_set_low_memory(unsigned long long limit, double fracti
     c_low_memory = CLowMemory{fn, data};
     snakehead::set_low_memory(limit, fraction, fn != nullptr ? &call_c_low_memory : nullptr, nullptr);
 }
+
+extern "C" void snakehead_heap_info(struct snakehead_heap_info* out)
+{
+    const snakehead::MemoryFigures f = snakehead::memory_figures();
+    out->live_bytes = f.live_bytes;
+    out->used_bytes = f.in_use;
+    out->collections = f.collections;
+    out->shared_bytes = f.shared_bytes;
+    out->shared_collections = f.shared_collections;
+    out->last_pause_ns = f.last_pause_ns;
+    out->longest_pause_ns = f.longest_pause_ns;
+}
+
+extern "C" int snakehead_collect_within(long long ns) { return snakehead::collect_within(ns) ? 1 : 0; }
 
 extern "C" void snakehead_memory_figures(unsigned long long* live_bytes, unsigned long long* in_use, unsigned long long* limit)
 {

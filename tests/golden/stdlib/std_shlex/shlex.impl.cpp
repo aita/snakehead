@@ -2418,7 +2418,7 @@ snakehead::str quote(snakehead::str s)
     if (tmp_6) {
         return s;
     }
-    return "'" + s.replace("'", "'\"'\"'") + "'";
+    return snakehead::format("'", s.replace("'", "'\"'\"'"), "'");
 }
 
 // ../../stdlib/shlex.py's top, which the initialisation runs.

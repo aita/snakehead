@@ -12,45 +12,43 @@ g 22
 33 11 self.v = v
 f 29 34 10 __init__
 37 13 def __eq__(self, other: object) -> bool:
-43 14 if not isinstance(other, Base):
-44 15 return False
-46 16 return self.v == other.v
-f 38 47 13 __eq__
-62 20 def __ne__(self, other: Any) -> bool:
-67 21 print("Sub.__ne__")
-68 22 if isinstance(other, Base):
-70 23 return self.v != other.v
-75 24 return True
-f 63 76 20 __ne__
-g 105
-111 32 def __init__(self, v: int) -> None:
-116 33 self.v = v
-f 112 117 32 __init__
-120 35 def __eq__(self, other: Any) -> bool:
-126 36 if isinstance(other, AnyBase):
-128 37 return self.v == other.v
-133 38 return False
-f 121 134 35 __eq__
-149 42 def __ne__(self, other: object) -> bool:
-154 43 print("Typed.__ne__")
-156 44 return not isinstance(other, AnyBase) or self.v != other.v
-f 150 164 42 __ne__
-180 48 def __ne__(self, other: object) -> bool:
-185 49 print("Deeper.__ne__")
-186 50 return True
-f 181 187 48 __ne__
-203 53 def differ(x: Base, y: Base) -> bool:
-209 54 return x != y
-f 204 213 53 differ
-216 57 def main() -> None:
-237 58 a: Base = Sub(1)
-241 59 b: Base = Base(1)
-245 60 p: Base = Plain(2)
-250 61 print(a != b, a == b, b != p, p != b, b != Base(1))
-287 62 print(differ(a, b), differ(b, b), differ(p, a))
-296 63 xs: list[AnyBase] = [Typed(1), AnyBase(1), Deeper(1)]
-307 64 for x in xs:
-312 65 print(x != AnyBase(1), x != AnyBase(3))
-f 217 332 57 main
-335 68 main()
-f 336 343 1 <module>
+43 16 return self.v == other.v
+f 38 44 13 __eq__
+59 20 def __ne__(self, other: Any) -> bool:
+64 21 print("Sub.__ne__")
+65 22 if isinstance(other, Base):
+67 23 return self.v != other.v
+72 24 return True
+f 60 73 20 __ne__
+g 102
+108 32 def __init__(self, v: int) -> None:
+113 33 self.v = v
+f 109 114 32 __init__
+117 35 def __eq__(self, other: Any) -> bool:
+123 36 if isinstance(other, AnyBase):
+125 37 return self.v == other.v
+130 38 return False
+f 118 131 35 __eq__
+146 42 def __ne__(self, other: object) -> bool:
+151 43 print("Typed.__ne__")
+153 44 return not isinstance(other, AnyBase) or self.v != other.v
+f 147 161 42 __ne__
+177 48 def __ne__(self, other: object) -> bool:
+182 49 print("Deeper.__ne__")
+183 50 return True
+f 178 184 48 __ne__
+200 53 def differ(x: Base, y: Base) -> bool:
+206 54 return x != y
+f 201 210 53 differ
+213 57 def main() -> None:
+234 58 a: Base = Sub(1)
+238 59 b: Base = Base(1)
+242 60 p: Base = Plain(2)
+247 61 print(a != b, a == b, b != p, p != b, b != Base(1))
+284 62 print(differ(a, b), differ(b, b), differ(p, a))
+293 63 xs: list[AnyBase] = [Typed(1), AnyBase(1), Deeper(1)]
+304 64 for x in xs:
+309 65 print(x != AnyBase(1), x != AnyBase(3))
+f 214 329 57 main
+332 68 main()
+f 333 340 1 <module>

@@ -26,22 +26,22 @@ f 59 92 13 encoded
 131 24 for errors in ["ignore", "replace", "backslashreplace", "surrogatepass", "strict"]:
 141 25 decoded(b, enc, errors)
 153 26 for s in ["caf\xe9", "a" + chr(0xD800) + "b", "caf€"]:
-165 27 for enc in ["utf-8", "ascii", "latin-1"]:
-173 28 for errors in ["ignore", "replace", "backslashreplace", "surrogatepass", "strict"]:
-184 29 encoded(s, enc, errors)
-193 31 bogus = "bog" + "us"
-197 32 print("latin-1 decode", repr(b"\xff".decode("latin-1", bogus)))
-209 34 print(repr("caf\xe9".encode("ascii", "ignore")))
-218 35 print(repr("caf\xe9".encode("ascii", "replace")))
-227 36 print(repr("caf€".encode("latin-1", "backslashreplace")))
-236 37 print(repr(b"a\xffb".decode("utf-8", "ignore")))
-246 38 print(repr(b"a\xffb".decode("utf-8", "replace")))
+168 27 for enc in ["utf-8", "ascii", "latin-1"]:
+176 28 for errors in ["ignore", "replace", "backslashreplace", "surrogatepass", "strict"]:
+187 29 encoded(s, enc, errors)
+196 31 bogus = "bog" + "us"
+200 32 print("latin-1 decode", repr(b"\xff".decode("latin-1", bogus)))
+211 34 print(repr("caf\xe9".encode("ascii", "ignore")))
+220 35 print(repr("caf\xe9".encode("ascii", "replace")))
+229 36 print(repr("caf€".encode("latin-1", "backslashreplace")))
+238 37 print(repr(b"a\xffb".decode("utf-8", "ignore")))
+247 38 print(repr(b"a\xffb".decode("utf-8", "replace")))
 256 39 print(repr(b"a\xffb".decode("utf-8", "backslashreplace")))
 266 40 print(repr(b"a\xffb".decode("ascii", "replace")))
-276 41 print(repr(b"abc".decode("ascii", "strict")))
-284 43 for errors in ["ign" + "ore", "repl" + "ace", "backslash" + "replace"]:
-295 44 decoded(b"a\xffb", "utf-8", errors)
-298 45 decoded(b"a\xffb", "ascii", errors)
-301 46 encoded("caf\xe9", "ascii", errors)
-303 47 encoded("caf€", "latin-1", errors)
-f 96 307 20 main
+275 41 print(repr(b"abc".decode("ascii", "strict")))
+283 43 for errors in ["ign" + "ore", "repl" + "ace", "backslash" + "replace"]:
+294 44 decoded(b"a\xffb", "utf-8", errors)
+297 45 decoded(b"a\xffb", "ascii", errors)
+300 46 encoded("caf\xe9", "ascii", errors)
+302 47 encoded("caf€", "latin-1", errors)
+f 96 306 20 main

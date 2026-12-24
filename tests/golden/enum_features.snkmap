@@ -53,10 +53,10 @@ f 407 412 39 Color_count
 f 416 421 43 Color_warm
 424 46 def mix(self, other: "Color") -> str:
 429 47 return self.name + "+" + other.name
-f 425 430 46 Color_mix
-433 54 def __str__(self) -> str:
-438 55 return self.name.lower()
-f 434 439 54 Suit_str_
-442 57 def __repr__(self) -> str:
-447 58 return "Suit(" + self.value + ")"
-f 443 448 57 Suit_repr_
+f 425 431 46 Color_mix
+434 54 def __str__(self) -> str:
+439 55 return self.name.lower()
+f 435 440 54 Suit_str_
+443 57 def __repr__(self) -> str:
+448 58 return "Suit(" + self.value + ")"
+f 444 449 57 Suit_repr_

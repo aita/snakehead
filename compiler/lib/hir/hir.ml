@@ -503,6 +503,8 @@ and builtin_info = {
   bcall : bcpp;  (** how C++ calls it *)
   bfails : bool;  (** its own operation can fail (Effects.builtin_raises: the classes) *)
   balloc : string option;  (** what it allocates, as @noalloc reports it ("allocates a list") *)
+  bwaits : bool;  (** it may wait, in a program with threads: another thread may collect meanwhile what the calling one
+                      holds, whose callers keep it in a frame (Effects.find_stops) *)
   level : level;  (** its side effects, for the evaluation order *)
   writes_receiver : bool;  (** writes its first argument (a container) *)
   args_escape : args_escape;  (** what it does with its arguments (the escape analysis) *)

@@ -1,0 +1,7 @@
+grown: noraise; may allocate: line 7 makes an int that has no range (`y` has no range), which may be a big int, which allocates
+joined: noraise; may allocate: line 14 allocates a str where T is str
+pair: noraise; may allocate: line 19 makes an int that has no range where T is int, which may be a big int, which allocates
+positive: may raise IndexError; may allocate: line 25 makes an int that has no range (`total` has no range), which may be a big int, which allocates
+Box.__init__: noraise; may allocate: line 31 makes an int that has no range (`x` has no range), which may be a big int, which allocates
+Box.bump: noraise; may allocate: line 34 makes an int that has no range where T is int, which may be a big int, which allocates
+main: may raise IndexError; may allocate: line 39 calls grown, which makes an int that has no range (`y` has no range), which may be a big int, which allocates (line 7)

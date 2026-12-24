@@ -289,7 +289,7 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" -> [ keyboard_interrupt ]
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" -> [ keyboard_interrupt ]
   | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
   | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
   | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
@@ -1072,7 +1072,7 @@ let int_held_or_small bk (c : bcpp) =
     let n = match String.index_opt n '<' with Some i -> String.sub n 0 i | None -> n in
     List.mem n [ "std::get"; "tuple_index"; "free_var"; "overload_member"; "min_of"; "max_of"; "list_min"; "list_max"; "list_min_or"; "list_max_or";
                  "list_min_by"; "list_max_by"; "min_by"; "max_by"; "pop_u64"; "get_u64"; "setdefault_u64";
-                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
+                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "heap::live_bytes"; "heap::used_bytes"; "heap::collections"; "heap::shared_bytes"; "heap::shared_collections"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
                  "unicode_error_start"; "unicode_error_end"; "traceback_lineno"; "math::frexp_exponent"; "ffi::size_of"; "ffi::size_of_type"; "ffi::offset";
                  "ffi::length"; "ffi::buffer_length"; "ffi::distance";
                  "time::perf_counter_ns"; "time::time_ns" ]
@@ -2064,6 +2064,8 @@ and callee_steps (c : callee) =
   (* these run a key function under a frame of slots, not an unrooted one *)
   | Builtin { info = { bcall = CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by" | "snakehead::min_by" | "snakehead::max_by")
                              | CMethod "sort_by"; _ }; _ } -> true
+  (* the collector's work itself *)
+  | Builtin { info = { bcall = CFunc "snakehead::collect_for"; _ }; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
   let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)
@@ -2270,16 +2272,14 @@ let report (m : module_) =
    of a function that may allocate, at a loop's interrupt check, or in a wait of the runtime's (a
    Lock's, a join's, a sleep, a job's result). A function that may stop, itself or in a call, keeps
    its references in a frame as one that may allocate does (Lower.Shadow). Not at a function's
-   entry check: the caller's arguments may be in no slot there. Computed beside the @noalloc sites
-   and apart from them: a @noalloc function may stop. *)
-(* the runtime's functions that may wait *)
-let waits = function
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::lock_restore" | "snakehead::threading::thread_join" | "snakehead::time::sleep" -> true
-  | _ -> false
-
+   entry check: the caller's arguments may be in no slot there. An import is such a wait. Computed beside the @noalloc sites
+   and apart from them: a @noalloc function may stop. A function of the runtime's that may wait says so (bwaits:
+   @cpp's waits=True, Builtin_facts); the stress mode ends a program that waits under a function said not to. *)
 let find_stops funcs meths =
   Hashtbl.reset stopping;
   if !Syntax.Threads.on then begin
+    (* an import waits for a thread that is initialising the module (snakehead::threading::Import) *)
+    Hashtbl.iter (fun _ (f : func) -> Hashtbl.replace stopping (func_key f) ()) Context.mod_inits;
     let func (f : func) = (if f.extern = None && f.generator = None then func_steps f else f.unsafe <> None) || Hashtbl.mem stopping (func_key f) in
     let meth (m : meth) = List.exists (fun (m : meth) -> if m.mhost = None then meth_steps m else m.munsafe <> None) (m :: all_overrides m) in
     let expr (x : expr) = match x.e with
@@ -2288,9 +2288,8 @@ let find_stops funcs meths =
         | Func f | Generic (f, _) -> func f
         | Method m | GenericMethod (m, _) | Super m -> meth m
         | Ctor (c, _) -> (match ctor_meth c with Some m -> meth m | None -> false)
-        | Builtin { bk = JobOp ("result" | "shutdown") | JobSubmit | GenOp _; _ } -> true
-        | Builtin { info = { bcall = CFunc n; _ }; _ } -> waits n
-        | Builtin _ -> false)
+        | Builtin { bk = GenOp _; _ } -> true
+        | Builtin b -> b.info.bwaits)
       | CallValue _ | Comp _ -> true
       | Operator (_, _, m, _, _) -> meth m
       | _ -> false in

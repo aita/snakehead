@@ -59,7 +59,7 @@ SNK_SMALL snakehead::str f(snakehead::Any x)
         snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(16);
         snakehead::shadow::safe_point();
-        return "int " + snakehead::to_str(tmp_1 + 1);
+        return snakehead::format("int ", tmp_1 + 1);
     } else {
         snakehead::shadow::root<0>(snk_roots_, x);
     }

@@ -143,26 +143,17 @@ snakehead::Int inner_closure_6::operator()(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     // L33: return f(x) + n + sum([n for n in range(4)])
-    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int result_1 = f(x);
     snakehead::shadow::root<0>(snk_roots_, result_1);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_1 = result_1 + n;
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::list<snakehead::Int> snk_h_comp_33_34;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_33_34);
+    std::int64_t snk_h_sum_of_comp_33_34 = 0;
     for (std::int64_t snk_h_v_n_33_34 = 0; snk_h_v_n_33_34 < 4; snk_h_v_n_33_34++) {
-        snakehead::shadow::safe_point();
-        snk_h_comp_33_34.append(snakehead::small(snk_h_v_n_33_34));
+        snk_h_sum_of_comp_33_34 += snk_h_v_n_33_34;
     }
-    snakehead::Int tmp_2 = snakehead::list_sum(snk_h_comp_33_34);
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_33_34);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
-    return snakehead::own::add<1>(tmp_1, tmp_2);
+    return snakehead::own::add<1>(tmp_1, snakehead::small(snk_h_sum_of_comp_33_34));
 }
 
 void inner_closure_6::trace_fields(snakehead::Tracer& t) const

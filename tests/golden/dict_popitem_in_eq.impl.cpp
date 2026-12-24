@@ -61,9 +61,6 @@ bool K::eq_(K* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return false;
-    }
     SNK_ROOTS(depth_.context(), decltype(other), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, other);
     ::snk::dict_popitem_in_eq::LOG.append(snakehead::format(n, " == ", other->n));

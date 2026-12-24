@@ -393,7 +393,7 @@ SNK_SMALL snakehead::str n5(std::variant<snakehead::Int, snakehead::str, std::mo
                                    std::monostate>{std::in_place_index<0>, snakehead::len(*std::get_if<1>(&x))});
         snakehead::shadow::root<0>(snk_roots_, x);
         snakehead::shadow::safe_point();
-        return y + snakehead::to_str(*std::get_if<0>(&x));
+        return snakehead::format(y, *std::get_if<0>(&x));
     }
     snakehead::shadow::root<0>(snk_roots_, x = std::variant<snakehead::Int, snakehead::str,
                                std::monostate>{std::in_place_index<0>, *std::get_if<0>(&x) + 1});
@@ -574,7 +574,7 @@ SNK_SMALL snakehead::str n10(std::variant<snakehead::Int, snakehead::list<snakeh
     if (v.index() == 0) {
         snakehead::shadow::root<0>(snk_roots_, v = std::variant<snakehead::Int,
                                    snakehead::list<snakehead::Int>,
-                                   snakehead::str>{std::in_place_index<2>, "now " + snakehead::to_str(*std::get_if<0>(&v))});
+                                   snakehead::str>{std::in_place_index<2>, snakehead::format("now ", *std::get_if<0>(&v))});
         snakehead::shadow::root<0>(snk_roots_, v);
         snakehead::shadow::safe_point();
     } else if (v.index() == 2) {

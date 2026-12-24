@@ -392,7 +392,10 @@ void change(snakehead::Any who)
                                                                            "", {tmp_2}));
         snakehead::shadow::root<5>(snk_roots_, tmp_3);
         SNK_CHECK(39);
-        snakehead::shadow::root<2>(snk_roots_, key = snakehead::box("s" + tmp_1 + "-" + tmp_3));
+        snakehead::shadow::root<2>(snk_roots_,
+                                   key = snakehead::box(snakehead::format("s", tmp_1, "-", tmp_3)));
+        snakehead::shadow::root<3>(snk_roots_, tmp_1);
+        snakehead::shadow::root<5>(snk_roots_, tmp_3);
         snakehead::dyn::eval(snakehead::dyn::Op(36), "add",
                              {snakehead::load_global(::snk::threads_dynamic_shared::SEEN), key});
         SNK_CHECK(40);
@@ -602,8 +605,9 @@ void look(snakehead::Any bad)
                                                                                         "", {who}));
                     snakehead::shadow::root<14>(snk_roots_, tmp_10);
                     SNK_CHECK(61);
-                    snakehead::Any snk_u_1 = snakehead::box("s" + tmp_10 + "-1");
+                    snakehead::Any snk_u_1 = snakehead::box(snakehead::format("s", tmp_10, "-1"));
                     snakehead::shadow::root<15>(snk_roots_, snk_u_1);
+                    snakehead::shadow::root<14>(snk_roots_, tmp_10);
                     snakehead::shadow::root<5>(snk_roots_,
                                                v = snakehead::dyn::eval(snakehead::dyn::Op(36), "get", {snakehead::load_global(::snk::threads_dynamic_shared::TABLE), snk_u_1, snakehead::box(snakehead::list<snakehead::Any>{who, snakehead::box(snakehead::Int(0))})}));
                     SNK_CHECK(61);

@@ -60,6 +60,16 @@ As the branch for files and the system has them, unchanged; the stream only give
 - after an error the stream is written again, as CPython's.
 - `SIGPIPE` is ignored in a stand-alone program, so a closed pipe is a `BrokenPipeError`.
 
+## Beside `os` and `io`
+
+- `os.write(1, ...)` and a file opened on descriptor 1 write past the buffer, as in CPython. So the stream writes to descriptor 1 itself, and `sys.stdout.flush()` before them is enough to keep the order.
+- After `os.close(1)` a write or a flush gives `EBADF`, and nothing worse.
+- A program that starts with descriptor 1 or 2 closed has them opened on the null device (`set_stand_alone`), so that no file of the program gets the number. That stays.
+- Files left open are flushed by an `atexit` function, after `finish_output`; one on descriptor 1 writes its bytes there, last.
+- `print()` counts as blocked while it writes, as `write_output` and `flush_output` do already: today a `print()` that waits for a full pipe holds up the other threads' collections.
+
+`tests/io_test.py` holds the closed, full and broken outputs, for compiled programs and the VM.
+
 ## Hosts
 
 `LineSink` takes a `std::FILE*` to say which stream. The new form takes `snakehead::Stream::out` or `err`; the present one stays as an overload in a header, which needs `<cstdio>` only where a host includes it. Traces take a path or a

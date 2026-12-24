@@ -45,7 +45,7 @@ void load(snakehead::str name)
             snakehead::shadow::safe_point();
             if (snakehead::len(snk_h_ftype_attr_11_12) > 4 && snk_h_ftype_attr_11_12.startswith("__") && snk_h_ftype_attr_11_12.endswith("__")) {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             }
             snakehead::shadow::unroot<4>(snk_roots_);
@@ -55,64 +55,64 @@ void load(snakehead::str name)
                                            snk_h_ftype_value_11_12 = &::snk::addons::Plugin::descriptor);
             } else if (snk_h_ftype_name_11_12 == "Settings") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else if (snk_h_ftype_name_11_12 == "__main__.Plugin") {
                 snakehead::shadow::root<2>(snk_roots_,
                                            snk_h_ftype_value_11_12 = &::snk::addons::Plugin::descriptor);
             } else if (snk_h_ftype_name_11_12 == "__main__.Settings") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else if (snk_h_ftype_name_11_12 == "__main__.get_type_hints") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else if (snk_h_ftype_name_11_12 == "__main__.load") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else if (snk_h_ftype_name_11_12 == "__main__.main") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else if (snk_h_ftype_name_11_12 == "__main__.reflect") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else if (snk_h_ftype_name_11_12 == "addons.DEFAULT") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else if (snk_h_ftype_name_11_12 == "addons.Plugin") {
                 snakehead::shadow::root<2>(snk_roots_,
                                            snk_h_ftype_value_11_12 = &::snk::addons::Plugin::descriptor);
             } else if (snk_h_ftype_name_11_12 == "addons.Settings") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else if (snk_h_ftype_name_11_12 == "addons.Upper") {
                 snakehead::shadow::root<2>(snk_roots_,
                                            snk_h_ftype_value_11_12 = &::snk::addons::Upper::descriptor);
             } else if (snk_h_ftype_name_11_12 == "addons.dataclass") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else if (snk_h_ftype_name_11_12 == "get_type_hints") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else if (snk_h_ftype_name_11_12 == "load") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else if (snk_h_ftype_name_11_12 == "main") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else if (snk_h_ftype_name_11_12 == "reflect") {
                 // L11: reflect.find_type(name, Plugin)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'" + snk_h_ftype_name_11_12 + "' is not a class derived from Plugin")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12, "' is not a class derived from Plugin"))),
                           11);
             } else {
                 snakehead::shadow::root<2>(snk_roots_, snk_h_ftype_value_11_12 = nullptr);
@@ -186,11 +186,11 @@ void load(snakehead::str name)
             snakehead::shadow::root<13>(snk_roots_, snk_h_rmeth_name_21_16);
             if (snk_h_rmeth_name_21_16 == "n") {
                 // L21: reflect.method(p, "shout", str, str)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'n' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_21_16)) + "' is not a method")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'n' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_21_16)), "' is not a method"))),
                           21);
             } else if (snk_h_rmeth_name_21_16 == "run") {
                 // L21: reflect.method(p, "shout", str, str)
-                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'run' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_21_16)) + "' is not a (str) -> str")),
+                SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'run' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_21_16)), "' is not a (str) -> str"))),
                           21);
             } else if (snk_h_rmeth_name_21_16 == "shout") {
                 if (snakehead::is<::snk::addons::Upper>(snk_h_rmeth_obj_21_16)) {
@@ -202,12 +202,12 @@ void load(snakehead::str name)
                     snakehead::shadow::safe_point();
                 } else {
                     // L21: reflect.method(p, "shout", str, str)
-                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_21_16)) + "' object has no attribute '" + snk_h_rmeth_name_21_16 + "'")),
+                    SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_21_16)), "' object has no attribute '", snk_h_rmeth_name_21_16, "'"))),
                               21);
                 }
             } else {
                 // L21: reflect.method(p, "shout", str, str)
-                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_21_16)) + "' object has no attribute '" + snk_h_rmeth_name_21_16 + "'")),
+                SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_21_16)), "' object has no attribute '", snk_h_rmeth_name_21_16, "'"))),
                           21);
             }
             snakehead::shadow::unroot<13>(snk_roots_);

@@ -365,8 +365,9 @@ let text_with_nul s =
   need "string_view";
   C.Call (C.Id "std::string_view", [ C.Id (c_string s); C.Id (string_of_int (String.length s)) ])
 
-(* A bytes literal: snakehead::bytes of its bytes with their length (a NUL may be among them),
-   each byte outside printable ASCII an octal escape (no source encoding is assumed). *)
+(* A bytes literal: its one object, in the program's data (snakehead::bytes_literal; a NUL may be among
+   its bytes), each byte outside printable ASCII an octal escape (no source encoding is assumed). The
+   header is for MSVC's module form, which finds std::string_view's operators only where it is. *)
 let bytes_literal s =
   need "string_view";
   let b = Buffer.create (String.length s + 2) in
@@ -379,7 +380,7 @@ let bytes_literal s =
       | c when Char.code c < 0x20 || Char.code c >= 0x7F -> Buffer.add_string b (Printf.sprintf "\\%03o" (Char.code c))
       | c -> Buffer.add_char b c) s;
   Buffer.add_char b '"';
-  C.Call (C.Id "snakehead::bytes", [ C.Call (C.Id "std::string_view", [ C.Id (Buffer.contents b); C.Id (string_of_int (String.length s)) ]) ])
+  C.Call (C.Id (Printf.sprintf "snakehead::bytes_literal<%s>" (Buffer.contents b)), [])
 
 let int_literal n =
   if Int64.compare n 2147483647L <= 0 && Int64.compare n (-2147483647L) >= 0 then Int64.to_string n

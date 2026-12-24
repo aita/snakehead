@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file std_array.cppm std_array.py
-0 167 main()
+0 170 main()
 20 24 class Mesh:
 51 117 def set_far() -> None:
 59 120 def delete_far() -> None:
 67 123 def stepped() -> None:
 75 126 def other_kind() -> None:
 83 129 attempt("negative", lambda: u.append(-1))
-91 130 attempt("large", lambda: u.append(2**32))
+91 130 attempt("large", lambda: u.append(2**64))   # (between, the message is of the size of C's long)
 99 131 attempt("huge", lambda: u.append(2**70))
 107 132 attempt("extend", lambda: u.extend([1, 2, -3, 4]))
 115 134 attempt("get", lambda: print(a[3]))
@@ -23,13 +23,12 @@ file std_array.cppm std_array.py
 193 148 attempt("make", lambda: print(arr("B", [-1])))
 200 149 attempt("make", lambda: print(arr("h", [2**15])))
 207 150 attempt("make", lambda: print(arr("H", [2**16])))
-214 151 attempt("make", lambda: print(arr("i", [2**31])))
-221 152 attempt("make", lambda: print(arr("l", [2**63])))
-228 153 attempt("make", lambda: print(arr("q", [2**63])))
-235 154 attempt("make", lambda: print(arr("Q", [-1])))
-242 155 attempt("make", lambda: print(arr("Q", [2**64])))
+214 155 attempt("make", lambda: print(arr("l", [2**63])))
+221 156 attempt("make", lambda: print(arr("q", [2**63])))
+228 157 attempt("make", lambda: print(arr("Q", [-1])))
+235 158 attempt("make", lambda: print(arr("Q", [2**64])))
 file std_array.impl.cpp std_array.py
-0 167 main()
+0 170 main()
 21 25 def __init__(self) -> None:
 28 26 self.points = arr("f")
 31 27 self.index: arr[int] = arr("I", [0, 1, 2])
@@ -69,161 +68,164 @@ f 109 133 30 attempt
 229 47 a.reverse()
 232 48 print(a.tobytes(), bytes(a) == a.tobytes())
 236 49 b = arr(CODE, b"\x01\x00\x02\x00")
-241 50 b.frombytes(b"\xff\xff")
-245 51 b.fromlist([7])
-249 52 print(list(b), b.itemsize)
-252 53 f = arr("f", [0.1] * 3)
-256 54 fill(f, 1.5)
-258 55 print(list(f), f.typecode)
-262 56 d = arr("d", range(0))
-274 57 print(len(d), bool(d), bool(f), not d)
-278 58 m = Mesh()
-282 59 m.points.append(1.25)
-285 60 m.index.append(7)
-289 61 m.index[0] += 5
-291 62 print(list(m.points), list(m.index), sum(m.index))
-295 63 print([x * 2 for x in m.index], arr("q", (i * i for i in range(4))).tolist())
-325 64 c = a
-327 65 c.append(1)
-332 66 print(a is c, len(a), max(arr("q", [3, 9, 2])), sorted(arr("d", [2.0, 1.0])), tuple(arr("B", b"ab")))
-374 67 n = 0
-376 68 xs = arr("b", [1, 2])
-382 69 for x in xs:
-388 70 if len(xs) < 5:
-390 71 xs.append(x)
-395 72 n += x
-400 73 print(n, xs, array.typecodes)
-f 137 404 38 items
-407 76 def slices() -> None:
-417 77 a = arr("i", [5, 1, 4, 2, 3])
-426 78 print(a, repr(a), arr("f"), arr("d", [1.5, -0.0]), f"{a}")
-448 79 print(a[1:3], a[::-1], a[-2:], a[10:], a[::2])
-483 80 a[1:2] = arr("i", [7, 8, 9])
-495 81 print(a)
-499 82 a[::2] = arr("i", [0, 0, 0, 0])
-512 83 print(a)
-515 84 a[2:6] = a
-519 85 print(a)
-522 86 a[1:4] = arr("i")
-526 87 print(a)
-529 88 del a[0]
-533 89 del a[1:3]
-537 90 print(a, len(a))
-540 91 del a[::-2]
-544 92 print(a)
-f 408 548 76 slices
-551 95 def operators() -> None:
-562 96 a = arr("i", [0, 0])
-568 97 b = a + arr("i", [1])
-576 98 print(b, b * 2, 2 * b, b * -1, b == a, b != a, a < b, a <= a, b > a, a >= b)
-579 99 c = b
-582 100 b += arr("i", [6])
-589 101 b *= 2
-591 102 print(b, c is b)
-595 103 b.byteswap()
-598 104 print(b)
-601 105 b.clear()
-605 106 print(b, a == arr("h", a), not b)
-617 107 print(arr("i", [1, 2, 1]).index(1, 1), arr("i", [1, 2, 1]).index(1, -1), array.array("Q", [2**64 - 1]))
-655 108 nan = arr("d", [float("nan")])
-663 109 print(nan == nan, nan < nan, nan != nan, nan >= nan, arr("d", [1.0]) < arr("d", [1.0, 0.0]))
-f 552 677 95 operators
-679 117 def set_far() -> None:
-684 118 a[100] = 1
-f 680 685 117 set_far
-692 120 def delete_far() -> None:
-697 121 del a[-4]
-f 693 699 120 delete_far
-706 123 def stepped() -> None:
-713 124 a[::2] = arr("i", [1, 2, 3, 4])
-f 707 725 123 stepped
-732 126 def other_kind() -> None:
-739 127 a[0:1] = arr("h", [1])
-f 733 748 126 other_kind
-755 129 attempt("negative", lambda: u.append(-1))
-f 756 763 129 <lambda>
-770 130 attempt("large", lambda: u.append(2**32))
-f 771 778 130 <lambda>
-785 131 attempt("huge", lambda: u.append(2**70))
-f 786 794 131 <lambda>
-801 132 attempt("extend", lambda: u.extend([1, 2, -3, 4]))
-f 802 809 132 <lambda>
-816 134 attempt("get", lambda: print(a[3]))
-f 817 822 134 <lambda>
-829 139 attempt("extend by another", lambda: a.extend(arr("h", [1])))
-f 830 845 139 <lambda>
-852 140 attempt("add another", lambda: print(a + arr("h", [1])))
-f 853 866 140 <lambda>
-873 141 attempt("pop empty", lambda: print(empty.pop()))
-f 874 882 141 <lambda>
-889 142 attempt("pop far", lambda: print(a.pop(7)))
-f 890 898 142 <lambda>
-905 143 attempt("remove", lambda: a.remove(9))
-f 906 912 143 <lambda>
-919 144 attempt("index", lambda: print(a.index(1, 1)))
-f 920 928 144 <lambda>
-935 145 attempt("bytes", lambda: a.frombytes(b"abc"))
-f 936 943 145 <lambda>
-950 146 attempt("make", lambda: print(arr("b", [128])))
-f 951 965 146 <lambda>
-969 147 attempt("make", lambda: print(arr("b", [-40000])))
-f 970 984 147 <lambda>
-988 148 attempt("make", lambda: print(arr("B", [-1])))
-f 989 1003 148 <lambda>
-1007 149 attempt("make", lambda: print(arr("h", [2**15])))
-f 1008 1022 149 <lambda>
-1026 150 attempt("make", lambda: print(arr("H", [2**16])))
-f 1027 1041 150 <lambda>
-1045 151 attempt("make", lambda: print(arr("i", [2**31])))
-f 1046 1060 151 <lambda>
-1064 152 attempt("make", lambda: print(arr("l", [2**63])))
-f 1065 1082 152 <lambda>
-1086 153 attempt("make", lambda: print(arr("q", [2**63])))
-f 1087 1104 153 <lambda>
-1108 154 attempt("make", lambda: print(arr("Q", [-1])))
-f 1109 1123 154 <lambda>
-1127 155 attempt("make", lambda: print(arr("Q", [2**64])))
-f 1128 1145 155 <lambda>
-1150 112 def errors() -> None:
-1158 113 a = arr("i", [1, 2, 3])
-1164 114 u = arr("I")
-1167 115 empty = arr("d")
-1170 117 def set_far() -> None:
-1172 120 def delete_far() -> None:
-1174 123 def stepped() -> None:
-1176 126 def other_kind() -> None:
-1178 129 attempt("negative", lambda: u.append(-1))
-1180 130 attempt("large", lambda: u.append(2**32))
-1182 131 attempt("huge", lambda: u.append(2**70))
-1184 132 attempt("extend", lambda: u.extend([1, 2, -3, 4]))
-1186 133 print(u)
-1190 134 attempt("get", lambda: print(a[3]))
-1192 135 attempt("set", set_far)
-1195 136 attempt("del", delete_far)
-1198 137 attempt("stepped", stepped)
-1201 138 attempt("other kind", other_kind)
-1204 139 attempt("extend by another", lambda: a.extend(arr("h", [1])))
-1206 140 attempt("add another", lambda: print(a + arr("h", [1])))
-1208 141 attempt("pop empty", lambda: print(empty.pop()))
-1211 142 attempt("pop far", lambda: print(a.pop(7)))
-1213 143 attempt("remove", lambda: a.remove(9))
-1215 144 attempt("index", lambda: print(a.index(1, 1)))
-1217 145 attempt("bytes", lambda: a.frombytes(b"abc"))
-1219 146 attempt("make", lambda: print(arr("b", [128])))
-1221 147 attempt("make", lambda: print(arr("b", [-40000])))
-1223 148 attempt("make", lambda: print(arr("B", [-1])))
-1225 149 attempt("make", lambda: print(arr("h", [2**15])))
-1227 150 attempt("make", lambda: print(arr("H", [2**16])))
-1229 151 attempt("make", lambda: print(arr("i", [2**31])))
-1231 152 attempt("make", lambda: print(arr("l", [2**63])))
-1233 153 attempt("make", lambda: print(arr("q", [2**63])))
-1235 154 attempt("make", lambda: print(arr("Q", [-1])))
-1237 155 attempt("make", lambda: print(arr("Q", [2**64])))
-1239 156 print(a)
-f 1151 1243 112 errors
-1246 159 def main() -> None:
-1251 160 items()
-1254 161 slices()
-1256 162 operators()
-1258 163 errors()
-f 1247 1260 159 main
+240 50 b.frombytes(b"\xff\xff")
+244 51 b.fromlist([7])
+248 52 print(list(b), b.itemsize)
+251 53 f = arr("f", [0.1] * 3)
+255 54 fill(f, 1.5)
+257 55 print(list(f), f.typecode)
+261 56 d = arr("d", range(0))
+273 57 print(len(d), bool(d), bool(f), not d)
+277 58 m = Mesh()
+281 59 m.points.append(1.25)
+284 60 m.index.append(7)
+288 61 m.index[0] += 5
+290 62 print(list(m.points), list(m.index), sum(m.index))
+294 63 print([x * 2 for x in m.index], arr("q", (i * i for i in range(4))).tolist())
+324 64 c = a
+326 65 c.append(1)
+331 66 print(a is c, len(a), max(arr("q", [3, 9, 2])), sorted(arr("d", [2.0, 1.0])), tuple(arr("B", b"ab")))
+372 67 n = 0
+374 68 xs = arr("b", [1, 2])
+380 69 for x in xs:
+386 70 if len(xs) < 5:
+388 71 xs.append(x)
+393 72 n += x
+398 73 print(n, xs, array.typecodes)
+f 137 402 38 items
+405 76 def slices() -> None:
+415 77 a = arr("i", [5, 1, 4, 2, 3])
+424 78 print(a, repr(a), arr("f"), arr("d", [1.5, -0.0]), f"{a}")
+446 79 print(a[1:3], a[::-1], a[-2:], a[10:], a[::2])
+481 80 a[1:2] = arr("i", [7, 8, 9])
+493 81 print(a)
+497 82 a[::2] = arr("i", [0, 0, 0, 0])
+510 83 print(a)
+513 84 a[2:6] = a
+517 85 print(a)
+520 86 a[1:4] = arr("i")
+524 87 print(a)
+527 88 del a[0]
+531 89 del a[1:3]
+535 90 print(a, len(a))
+538 91 del a[::-2]
+542 92 print(a)
+f 406 546 76 slices
+549 95 def operators() -> None:
+560 96 a = arr("i", [0, 0])
+566 97 b = a + arr("i", [1])
+574 98 print(b, b * 2, 2 * b, b * -1, b == a, b != a, a < b, a <= a, b > a, a >= b)
+577 99 c = b
+580 100 b += arr("i", [6])
+587 101 b *= 2
+589 102 print(b, c is b)
+593 103 b.byteswap()
+596 104 print(b)
+599 105 b.clear()
+603 106 print(b, a == arr("h", a), not b)
+615 107 print(arr("i", [1, 2, 1]).index(1, 1), arr("i", [1, 2, 1]).index(1, -1), array.array("Q", [2**64 - 1]))
+653 108 nan = arr("d", [float("nan")])
+661 109 print(nan == nan, nan < nan, nan != nan, nan >= nan, arr("d", [1.0]) < arr("d", [1.0, 0.0]))
+f 550 675 95 operators
+677 117 def set_far() -> None:
+682 118 a[100] = 1
+f 678 683 117 set_far
+690 120 def delete_far() -> None:
+695 121 del a[-4]
+f 691 697 120 delete_far
+704 123 def stepped() -> None:
+711 124 a[::2] = arr("i", [1, 2, 3, 4])
+f 705 723 123 stepped
+730 126 def other_kind() -> None:
+737 127 a[0:1] = arr("h", [1])
+f 731 746 126 other_kind
+753 129 attempt("negative", lambda: u.append(-1))
+f 754 761 129 <lambda>
+768 130 attempt("large", lambda: u.append(2**64))   # (between, the message is of the size of C's long)
+f 769 777 130 <lambda>
+784 131 attempt("huge", lambda: u.append(2**70))
+f 785 793 131 <lambda>
+800 132 attempt("extend", lambda: u.extend([1, 2, -3, 4]))
+f 801 808 132 <lambda>
+815 134 attempt("get", lambda: print(a[3]))
+f 816 821 134 <lambda>
+828 139 attempt("extend by another", lambda: a.extend(arr("h", [1])))
+f 829 844 139 <lambda>
+851 140 attempt("add another", lambda: print(a + arr("h", [1])))
+f 852 865 140 <lambda>
+872 141 attempt("pop empty", lambda: print(empty.pop()))
+f 873 881 141 <lambda>
+888 142 attempt("pop far", lambda: print(a.pop(7)))
+f 889 897 142 <lambda>
+904 143 attempt("remove", lambda: a.remove(9))
+f 905 911 143 <lambda>
+918 144 attempt("index", lambda: print(a.index(1, 1)))
+f 919 927 144 <lambda>
+934 145 attempt("bytes", lambda: a.frombytes(b"abc"))
+f 935 942 145 <lambda>
+949 146 attempt("make", lambda: print(arr("b", [128])))
+f 950 964 146 <lambda>
+968 147 attempt("make", lambda: print(arr("b", [-40000])))
+f 969 983 147 <lambda>
+987 148 attempt("make", lambda: print(arr("B", [-1])))
+f 988 1002 148 <lambda>
+1006 149 attempt("make", lambda: print(arr("h", [2**15])))
+f 1007 1021 149 <lambda>
+1025 150 attempt("make", lambda: print(arr("H", [2**16])))
+f 1026 1040 150 <lambda>
+1044 155 attempt("make", lambda: print(arr("l", [2**63])))
+f 1045 1062 155 <lambda>
+1066 156 attempt("make", lambda: print(arr("q", [2**63])))
+f 1067 1084 156 <lambda>
+1088 157 attempt("make", lambda: print(arr("Q", [-1])))
+f 1089 1103 157 <lambda>
+1107 158 attempt("make", lambda: print(arr("Q", [2**64])))
+f 1108 1125 158 <lambda>
+1130 112 def errors() -> None:
+1138 113 a = arr("i", [1, 2, 3])
+1144 114 u = arr("I")
+1147 115 empty = arr("d")
+1150 117 def set_far() -> None:
+1152 120 def delete_far() -> None:
+1154 123 def stepped() -> None:
+1156 126 def other_kind() -> None:
+1158 129 attempt("negative", lambda: u.append(-1))
+1160 130 attempt("large", lambda: u.append(2**64))   # (between, the message is of the size of C's long)
+1162 131 attempt("huge", lambda: u.append(2**70))
+1164 132 attempt("extend", lambda: u.extend([1, 2, -3, 4]))
+1166 133 print(u)
+1170 134 attempt("get", lambda: print(a[3]))
+1172 135 attempt("set", set_far)
+1175 136 attempt("del", delete_far)
+1178 137 attempt("stepped", stepped)
+1181 138 attempt("other kind", other_kind)
+1184 139 attempt("extend by another", lambda: a.extend(arr("h", [1])))
+1186 140 attempt("add another", lambda: print(a + arr("h", [1])))
+1188 141 attempt("pop empty", lambda: print(empty.pop()))
+1191 142 attempt("pop far", lambda: print(a.pop(7)))
+1193 143 attempt("remove", lambda: a.remove(9))
+1195 144 attempt("index", lambda: print(a.index(1, 1)))
+1197 145 attempt("bytes", lambda: a.frombytes(b"abc"))
+1199 146 attempt("make", lambda: print(arr("b", [128])))
+1201 147 attempt("make", lambda: print(arr("b", [-40000])))
+1203 148 attempt("make", lambda: print(arr("B", [-1])))
+1205 149 attempt("make", lambda: print(arr("h", [2**15])))
+1207 150 attempt("make", lambda: print(arr("H", [2**16])))
+1209 151 try:
+1213 152 print(arr("i", [2**31]))
+l 1210 1221
+1223 154 print("make i")   # (its text tells whether a C long has 32 bits, as on WebAssembly)
+l 1222 1225
+1226 151 try:
+1227 155 attempt("make", lambda: print(arr("l", [2**63])))
+1229 156 attempt("make", lambda: print(arr("q", [2**63])))
+1231 157 attempt("make", lambda: print(arr("Q", [-1])))
+1233 158 attempt("make", lambda: print(arr("Q", [2**64])))
+1235 159 print(a)
+f 1131 1239 112 errors
+1242 162 def main() -> None:
+1247 163 items()
+1250 164 slices()
+1252 165 operators()
+1254 166 errors()
+f 1243 1256 162 main

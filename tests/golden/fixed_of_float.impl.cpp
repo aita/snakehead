@@ -165,7 +165,7 @@ snakehead::str failing(double x, snakehead::Int how)
         },
         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
             snakehead::shadow::root<1>(snk_roots_,
-                                       result = snakehead::type_attr_name(snakehead::type_of(e)) + ": " + snakehead::exception_str(e));
+                                       result = snakehead::format(snakehead::type_attr_name(snakehead::type_of(e)), ": ", snakehead::exception_str(e)));
             snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<0>(snk_roots_);

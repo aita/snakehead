@@ -430,19 +430,19 @@ l 2585 2589
 2594 241 print(returns())
 2598 242 for k in range(3):
 2609 243 with tag("loop" + str(k)):
-2613 244 if k == 0:
-2614 245 continue
-2617 246 if k == 2:
-2618 247 break
-2621 248 print("k", k)
-l 2612 2622
-2626 243 with tag("loop" + str(k)):
-2634 249 with tag("last"):
-2640 250 raise ValueError("uncaught")
-l 2637 2642
-2643 249 with tag("last"):
-f 2180 2644 165 main
-2647 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at
-2652 253 main()
-f 2648 2655 1 <module>
-2658 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at
+2614 244 if k == 0:
+2615 245 continue
+2618 246 if k == 2:
+2619 247 break
+2622 248 print("k", k)
+l 2613 2623
+2627 243 with tag("loop" + str(k)):
+2635 249 with tag("last"):
+2641 250 raise ValueError("uncaught")
+l 2638 2643
+2644 249 with tag("last"):
+f 2180 2645 165 main
+2648 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at
+2653 253 main()
+f 2649 2656 1 <module>
+2659 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at

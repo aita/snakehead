@@ -24,7 +24,7 @@ SNK_SMALL void H::init_()
     static constexpr snakehead::Function fn_{"__init__", "threads_or_operand.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(s, snakehead::stored<std::variant<snakehead::str,
+    snakehead::store(this, s, snakehead::stored<std::variant<snakehead::str,
                      std::monostate>>(this, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "abc"}));
 }
 
@@ -54,7 +54,7 @@ void flip(H* h)
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 200000, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            snakehead::store(h->s, snakehead::stored<std::variant<snakehead::str,
+            snakehead::store(h, h->s, snakehead::stored<std::variant<snakehead::str,
                              std::monostate>>(h, snakehead::mod64(i, 2) == 0 ? std::variant<snakehead::str, std::monostate>{std::in_place_index<1>} : std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "abc"}));
         }
     }

@@ -681,7 +681,7 @@ class Effects:
                 return self.err("ValueError", "KeyError")
             case "clear" | "snakehead::list_fsum" | "snakehead::sorted" | "sort" | "snakehead::py_contains" | "snakehead::py_count":
                 return []
-            case "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join":
+            case "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for":
                 return self.err("KeyboardInterrupt")
             case "snakehead::threading::lock_release" | "snakehead::threading::thread_start":
                 return self.err("RuntimeError")
