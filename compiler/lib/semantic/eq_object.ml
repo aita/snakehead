@@ -112,12 +112,18 @@ let expand (menv : Context.menv) classes =
   let rec has (c : cls) = List.memq c !made || List.exists (fun (m : meth) -> m.mname = name) c.methods
                           || (match c.base with Some b -> has (generic_of b) | None -> false) in
   let rec names (c : cls) = c.cname :: (match c.base with Some b -> names (generic_of b) | None -> []) in
+  let asks_above (f : A.funcdef) =
+    List.exists (fun (s : A.stmt) -> List.exists (W.exists_expr (fun (e : A.expr) -> match e.desc with
+        | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__eq__") -> true
+        | _ -> false)) (List.concat_map (fun s -> W.stmt_exprs s @ List.concat_map (List.concat_map W.stmt_exprs) (W.blocks s)) [ s ])) f.body in
   let wants (c : cls) (f : A.funcdef) =
     (match f.fargs.posonlyargs @ f.fargs.args with
      | [ _; { annotation = Some { desc = A.Name "object"; _ }; _ } ] -> true
      | _ -> false)
     && f.fargs.vararg = None && f.fargs.kwonlyargs = [] && f.fargs.kwarg = None
-    && ((match c.base with Some b -> has (generic_of b) | None -> false) || not (own_only (names c) f)) in
+    && ((match c.base with Some b -> has (generic_of b) | None -> false)
+        (* (super().__eq__(other) of a base without one has nothing to call) *)
+        || (not (own_only (names c) f) && not (asks_above f))) in
   (* (a base before what derives from it, wherever each is in the module) *)
   let rec visit seen ((cls : cls), (c : A.classdef), _) =
     if not (List.memq cls !seen) then begin

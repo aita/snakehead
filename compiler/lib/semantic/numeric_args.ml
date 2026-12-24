@@ -58,11 +58,20 @@ let rec class_instances (t : ty) : cls list =
   ignore (Types.map_ty (fun u -> inner := class_instances u @ !inner; u) t);
   match t with TClass c when c.targs <> [] && not c.cself -> c :: !inner | _ -> !inner
 
+(* The types an owner's type parameter [n], left as it is in a body checked once, may be by its list of types *)
+let listed (owner : (string * Syntax.Ast.type_param list) list) n =
+  Option.value ~default:[] (List.find_map (fun (home, tps) ->
+      match List.find_opt (fun (p : Syntax.Ast.type_param) -> p.tname = n) tps, Hashtbl.find_opt Context.pctx.module_globals home with
+      | Some p, Some globals ->
+        (match Types.type_param_bounds { Context.globals } [ p ] with [ (_, Context.TConstraints ts) ] -> Some ts | _ -> None)
+      | _ -> None) owner)
+
 let program (p : program) =
   if !owners <> [] then begin
     let equal a b = List.length a = List.length b && List.for_all2 equal_ty a b in
     let wanted : (owner * ty list) list ref = ref [] and classes : cls list ref = ref [] in
     let class_params = function OMeth m -> (generic_of m.mcls).tparams | OFunc _ -> [] in
+    let within = ref [] in
     let rec body b =
       iter_all (fun (x : expr) ->
           typed x.loc x.ty;
@@ -74,8 +83,11 @@ let program (p : program) =
     (* a class's instance: each of its methods, of its type arguments (one with type parameters of its own where it is called) *)
     and typed loc t =
       List.iter (fun (c : cls) ->
-          if not (List.memq c !classes) && not (List.exists (function TVar _ -> true | t -> has_type_var t) c.targs) then begin
-            classes := c :: !classes;
+          let known = function TVar n -> listed !within n <> [] | t -> not (has_type_var t) in
+          (* (of the type parameters of the body it is in: asked in each such body) *)
+          let open_ = List.exists (function TVar _ -> true | _ -> false) c.targs in
+          if List.for_all known c.targs && (open_ || not (List.memq c !classes)) then begin
+            if not open_ then classes := c :: !classes;
             List.iter (fun (m : meth) -> if m.mast.type_params = [] then given loc (OMeth m) c.targs) (generic_of c).methods;
             Option.iter (fun b -> typed loc (TClass b)) c.base
           end) (class_instances t)
@@ -85,6 +97,13 @@ let program (p : program) =
       | Some (_, names) ->
         let named = List.combine (List.map (fun (t : Syntax.Ast.type_param) -> t.tname) (class_params o @ params o)) tys in
         let tys = List.map (fun n -> List.assoc n named) names in
+        let rec each = function
+          | [] -> [ [] ]
+          | t :: rest ->
+            let ts = match t with TVar n -> (match listed !within n with [] -> [ t ] | ts -> ts) | _ -> [ t ] in
+            let more = each rest in
+            List.concat_map (fun t -> List.map (fun r -> t :: r) more) ts in
+        List.iter (fun tys ->
         if not (List.exists (fun (q, us) -> same q o && equal us tys) !wanted) then begin
           (match List.find_opt (fun (q, us, _) -> same q o && equal us tys) !failed with
            | Some (_, _, (l, why)) ->
@@ -94,16 +113,19 @@ let program (p : program) =
           match o with
           | OFunc f -> List.iter (fun (us, (g : func)) -> if equal us tys then body g.body) f.mono
           | OMeth m -> List.iter (fun (us, (g : meth)) -> if equal us tys then body g.mbody) m.mmono
-        end in
+        end) (each tys) in
     let plain o = not (List.exists (fun (q, _) -> same q o) !owners) in
     List.iter (fun (m : module_) ->
         enter_mod m.mod_name;
         List.iter (function
-            | IFunc f -> if plain (OFunc f) then begin List.iter (fun q -> typed f.floc_ q.pty) f.fsig.params; body f.body end
+            | IFunc f -> within := [ (f.fmod, f.fast.type_params) ]; if plain (OFunc f) then begin List.iter (fun q -> typed f.floc_ q.pty) f.fsig.params; body f.body end
             | IClass c ->
               Option.iter (fun b -> typed c.cloc (TClass b)) c.base;
               List.iter (fun (f : field) -> typed f.floc f.fty) c.fields;
-              List.iter (fun (me : meth) -> if plain (OMeth me) then body me.mbody) c.methods
+              List.iter (fun (me : meth) ->
+                  within := [ (c.cmod, me.mast.type_params); (c.cmod, c.tparams) ];
+                  if plain (OMeth me) then body me.mbody) c.methods;
+              within := []
             | IConst _ | IEnum _ -> ()) m.items;
         Option.iter (fun (f : func) -> body f.body) m.main) p.modules;
     let gone : func list ref = ref [] in

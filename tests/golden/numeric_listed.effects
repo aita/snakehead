@@ -1,0 +1,7 @@
+poly: noraise; may allocate: line 7 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
+Vec.__init__: noraise; noalloc
+Vec.twice: noraise; may allocate: line 15 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+both: noraise; may allocate: line 19 calls poly, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 7)
+made: noraise; may allocate: line 23 allocates a Vec object (its field x is a T)
+$init: noraise; may allocate: line 26 calls both, which calls poly, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 7)
+$start: noraise; may allocate: line 26 calls $init, which calls both, which calls poly, which makes an int that has no range (no rule gives it one), which may be a big int, which allocates (line 7)

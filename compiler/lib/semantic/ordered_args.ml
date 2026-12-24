@@ -35,6 +35,18 @@ let ordered_params o =
       | Some b, Some g when (Types.traits_of g b).ordered -> [ (i, p.tname) ]
       | _ -> []) tps)
 
+(* The classes a type parameter [n] of an owner may be by its own bound or list of types (`T: (V, W)`, `T: Base`), which
+   Ordered admits as it admits them *)
+let classes_of_bound o n =
+  let home, tps = params o in
+  match List.find_opt (fun (p : Syntax.Ast.type_param) -> p.tname = n) tps, Hashtbl.find_opt Context.pctx.module_globals home with
+  | Some p, Some globals ->
+    (match Types.type_param_bounds { Context.globals } [ p ] with
+     | [ (_, Context.TBound (TClass c)) ] -> [ c ]
+     | [ (_, Context.TConstraints ts) ] -> List.filter_map (function TClass c -> Some c | _ -> None) ts
+     | _ -> [])
+  | _ -> []
+
 let py_name m = if String.ends_with ~suffix:"_" m then String.sub m 0 (String.length m - 1) else m   (* (operator_ in C++) *)
 let name_of = function
   | OFunc f -> if Stdmods.is_std_module f.fmod then py_name f.fmod ^ "." ^ f.name else f.name
@@ -197,17 +209,22 @@ let program ~order_check (p : program) =
       end
       else if c.dorder then order_check loc c
       else List.iter (fun op -> Dunders.check_order loc c (TClass c) op ~swapped:true) Syntax.Ast.[ Lt; LtE; Gt; GtE ] in
-    let from loc = List.iter (fun (o, tys) ->
-        List.iter (fun (i, n) -> match List.nth_opt tys i with
-            | Some (TClass c) -> class_given loc o n c; reach o n
+    let from owners loc = List.iter (fun (o, tys) ->
+        List.iter (fun (i, n) ->
+            let give c = class_given loc o n c; reach o n in
+            match List.nth_opt tys i with
+            | Some (TClass c) -> give c
+            | Some (TVar k) -> List.iter give (List.concat_map (fun q -> classes_of_bound q k) owners)
             | _ -> ()) (ordered_params o)) in
-    let body b = iter_all (fun x -> from x.loc (given x)) b in
+    let body owners b = iter_all (fun x -> from owners x.loc (given x)) b in
     List.iter (fun (m : module_) ->
         enter_mod m.mod_name;
         List.iter (function
-            | IFunc f -> body f.body
-            | IClass c -> from c.cloc (above c); List.iter (fun (me : meth) -> body me.mbody) c.methods
+            | IFunc f -> body [ OFunc f ] f.body
+            | IClass c ->
+              from [ OClass c ] c.cloc (above c);
+              List.iter (fun (me : meth) -> body [ OMeth me; OClass c ] me.mbody) c.methods
             | IConst _ | IEnum _ -> ()) m.items;
-        Option.iter (fun (f : func) -> body f.body) m.main) p.modules
+        Option.iter (fun (f : func) -> body [] f.body) m.main) p.modules
   end;
   take_builtin_orders p

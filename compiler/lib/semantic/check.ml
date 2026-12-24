@@ -13015,7 +13015,10 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
               if implicit_meth m && m.mname <> "__init__" && written m.msig.params then
                 ignore (instantiate_method fs0 m.mloc m (List.map (fun p -> p.pty) m.msig.params))
               else if m.mname <> "__init__" && not (implicit_meth m) && made_implicitly cls && cls.ckind <> CKProtocol then
-                m.mbody <- check_method menv cls m) cls.methods) classes;
+                if m.mname <> Eq_object.name then m.mbody <- check_method menv cls m
+                else match Eq_object.checked cls m (fun body -> check_method menv cls { m with mast = { m.mast with body } }) with
+                  | Some b -> m.mbody <- b
+                  | None -> cls.methods <- List.filter (fun o -> o != m) cls.methods) cls.methods) classes;
     mctx.closures <- []
   end;
   (!closures, method_closures)
