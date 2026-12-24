@@ -1,6 +1,6 @@
 # The Snakehead compiler (OCaml)
 
-The compiler of the specification (`SPEC.md`): a typed subset of Python to a header and a source per Python module (or, with `--modules`, one
+The compiler of the specification (`SPEC.md`): Python, with or without type hints, to a header and a source per Python module (or, with `--modules`, one
 C++20 module per module), against the runtime in `runtime/`. Experimental, like the rest of
 this directory.
 

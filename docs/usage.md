@@ -65,8 +65,8 @@ section 7); `--no-eager-free` turns that off. gdb, lldb and Visual Studio show a
 `runtime/debug/` (`source runtime/debug/snakehead_gdb.py`, `command script import
 runtime/debug/snakehead_lldb.py`, `snakehead.natvis`).
 
-`--cc gcc` builds with g++ on PATH (`--cc gcc=PATH` another, as GCC 14 in
-`~/bc314/gcc14` here) into `build/gcc-<major>-linux-dev/`. GCC builds only the header form:
+`--cc gcc` builds with g++ on PATH (`--cc gcc=PATH` another, such as a GCC 14
+beside the system's) into `build/gcc-<major>-linux-dev/`. GCC builds only the header form:
 `--cc gcc` chooses it (Snakehead's module build passes Clang's and MSVC's
 module flags, and GCC 13 crashed on the runtime module). Its flags are clang's (`-std=c++20
 -ffp-contract=off -fno-exceptions -fno-rtti` and the profile's `-O0` or `-O2`, without
@@ -106,8 +106,7 @@ line at a NUL byte.
 
 ### Build profiles
 
-`snakehead build` and `snakehead run` build one of two profiles (decision under
-"Build speed (planned)", step S1). **`dev`**, the default, is the build to edit and test with;
+`snakehead build` and `snakehead run` build one of two profiles. **`dev`**, the default, is the build to edit and test with;
 **`release`** (`--release`, or `build(release=True)` in snakehead.build, which `--dev` overrides) is
 the optimised build, the one to ship and to time:
 
@@ -223,7 +222,7 @@ a hand-written driver as `main`); `tests/hosts/counter` is a program against a h
 A prototype, for microcontrollers first: [design/microcontroller.md](design/microcontroller.md).
 
 - `snakehead vm FILE` compiles FILE to an image for the register VM (FILE.shbc, or `-o PATH`).
-  With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a typed subset;
+  With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a subset;
   anything else is an error saying "not supported by the VM yet".
 - `snakehead repl` is the REPL. Each chunk you type is compiled on the host, with what is defined so
   far as context, and runs on the device, which keeps the definitions and the globals. A chunk is a

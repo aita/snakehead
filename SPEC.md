@@ -2,7 +2,7 @@
 
 **Python at native speed.**
 
-Specification of **Snakehead** (`snakehead` for short), which compiles a typed subset of Python to readable C++20, so that the same `.py` file runs under CPython and builds into a native or WebAssembly program.
+Specification of **Snakehead** (`snakehead` for short), which compiles a subset of Python, with or without type hints, to readable C++20, so that the same `.py` file runs under CPython and builds into a native or WebAssembly program.
 
 **Tagline:** **[Decided]** `Python at native speed.` for now; once `snakehead.ffi` and kernels exist, `Python, all the way down. At native speed.` What works today and what is only planned is listed at the top of `README.md`.
 
@@ -13,7 +13,7 @@ A change to the specification is a pull request that edits this file.
 
 ## 1. Purpose and scope
 
-- **[Decided]** It compiles **typed Python programs**: whole programs, or the hot classes and functions of an application whose host is written in C++ (section 9).
+- **[Decided]** It compiles **Python programs**, typed by their hints, by inference or, where a module allows it, when they run: whole programs, or the hot classes and functions of an application whose host is written in C++ (section 9).
 - **[Decided]** **Snakehead is how Python code runs where CPython is not shipped.** On the web and on mobile platforms the **whole program** is compiled and linked with its C++ host, with no CPython in the product. A program that uses code outside the subset, or third-party Python libraries, runs under CPython only.
 - **[Decided]** The output is **readable C++**: names, structure and order stay close to the `.py`.
 - **[Decided]** The generated code and its runtime **do not depend on CPython**: no `Python.h`, no libpython. CPython runs the compiler's test oracle and stays the development interpreter.
@@ -23,7 +23,7 @@ A change to the specification is a pull request that edits this file.
 
 ```mermaid
 flowchart LR
-    py["program code<br/>(typed Python, .py)"] --> snakehead["snakehead compiler<br/>(OCaml)"]
+    py["program code<br/>(Python, .py)"] --> snakehead["snakehead compiler<br/>(OCaml)"]
     snakehead --> cppm["a header and a source<br/>per Python module"]
     cppm --> cxx["C++ compiler<br/>MSVC / Clang / GCC / Emscripten"]
     rt["runtime<br/>(headers + libsnakehead)"] --> cxx
