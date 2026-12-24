@@ -649,7 +649,7 @@ void main()
                     started->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
                     snakehead::shadow::unroot<9>(snk_roots_);
                     SNK_CHECK(181);
-                    snakehead::list<Node*> xs;
+                    snakehead::list<Node*> xs = snakehead::unset<snakehead::list<Node*>>();
                     snakehead::shadow::root<12>(snk_roots_, xs);
                     if (which == 0) {
                         snakehead::shadow::root<12>(snk_roots_,

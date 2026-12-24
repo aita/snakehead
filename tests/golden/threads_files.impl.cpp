@@ -468,7 +468,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::load_global(::snk::threads_files::RAW)->close();
     SNK_CHECK(72);
-    snakehead::list<snakehead::str> lines;
+    snakehead::list<snakehead::str> lines = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<6>(snk_roots_, lines);
     // L73: with open(os.path.join(ROOT, "shared.txt"), encoding="utf-8") as f:
     //          lines = f.read().splitlines()

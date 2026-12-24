@@ -745,7 +745,7 @@ void main()
     // L32: print([b for b in itertools.batched([1, 2, 3, 4, 5], 2)])
     snakehead::list<snakehead::tuple_of<snakehead::Int>> snk_h_comp_32_10;
     snakehead::shadow::root<47>(snk_roots_, snk_h_comp_32_10);
-    snakehead::tuple_of<snakehead::Int> snk_h_v_b_32_10;
+    snakehead::tuple_of<snakehead::Int> snk_h_v_b_32_10 = snakehead::unset<snakehead::tuple_of<snakehead::Int>>();
     snakehead::shadow::root<48>(snk_roots_, snk_h_v_b_32_10);
     // L32: [b for b in itertools.batched([1, 2, 3, 4, 5], 2)])
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* batched_1 = ::snk::itertools::batched<snakehead::Int>(snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3, 4, 5}),
@@ -929,7 +929,7 @@ void main()
     // L37: print([p for p in permutations([1, 2, 3], 2)])
     snakehead::list<snakehead::tuple_of<snakehead::Int>> snk_h_comp_37_10;
     snakehead::shadow::root<67>(snk_roots_, snk_h_comp_37_10);
-    snakehead::tuple_of<snakehead::Int> snk_h_v_p_37_10;
+    snakehead::tuple_of<snakehead::Int> snk_h_v_p_37_10 = snakehead::unset<snakehead::tuple_of<snakehead::Int>>();
     snakehead::shadow::root<68>(snk_roots_, snk_h_v_p_37_10);
     // L37: [p for p in permutations([1, 2, 3], 2)])
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* permutations_1 = ::snk::itertools::permutations<snakehead::Int>(snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}),
@@ -967,7 +967,7 @@ void main()
     // L38: print([p for p in permutations("abc")])
     snakehead::list<snakehead::tuple_of<snakehead::str>> snk_h_comp_38_10;
     snakehead::shadow::root<71>(snk_roots_, snk_h_comp_38_10);
-    snakehead::tuple_of<snakehead::str> snk_h_v_p_38_10;
+    snakehead::tuple_of<snakehead::str> snk_h_v_p_38_10 = snakehead::unset<snakehead::tuple_of<snakehead::str>>();
     snakehead::shadow::root<72>(snk_roots_, snk_h_v_p_38_10);
     // L38: [p for p in permutations("abc")])
     snakehead::Iterator<snakehead::tuple_of<snakehead::str>>* permutations_2 = ::snk::itertools::permutations<snakehead::str>(snakehead::iter_list(snakehead::str("abc").chars()),
@@ -1005,7 +1005,7 @@ void main()
     // L39: print([p for p in itertools.combinations("abcd", 2)], [p for p in itertools.combinations([1], 2)])
     snakehead::list<snakehead::tuple_of<snakehead::str>> snk_h_comp_39_10;
     snakehead::shadow::root<75>(snk_roots_, snk_h_comp_39_10);
-    snakehead::tuple_of<snakehead::str> snk_h_v_p_39_10;
+    snakehead::tuple_of<snakehead::str> snk_h_v_p_39_10 = snakehead::unset<snakehead::tuple_of<snakehead::str>>();
     snakehead::shadow::root<76>(snk_roots_, snk_h_v_p_39_10);
     // L39: [p for p in itertools.combinations("abcd", 2)], [p for p in itertools.combinations([1], 2)])
     snakehead::Iterator<snakehead::tuple_of<snakehead::str>>* combinations_1 = ::snk::itertools::combinations<snakehead::str>(snakehead::iter_list(snakehead::str("abcd").chars()),
@@ -1037,7 +1037,7 @@ void main()
     SNK_CHECK(39);
     snakehead::list<snakehead::tuple_of<snakehead::Int>> snk_h_comp_39_58;
     snakehead::shadow::root<79>(snk_roots_, snk_h_comp_39_58);
-    snakehead::tuple_of<snakehead::Int> snk_h_v_p_39_58;
+    snakehead::tuple_of<snakehead::Int> snk_h_v_p_39_58 = snakehead::unset<snakehead::tuple_of<snakehead::Int>>();
     snakehead::shadow::root<80>(snk_roots_, snk_h_v_p_39_58);
     // L39: [p for p in itertools.combinations([1], 2)])
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* combinations_2 = ::snk::itertools::combinations<snakehead::Int>(snakehead::iter_list(snakehead::list<snakehead::Int>{1}),
@@ -1076,7 +1076,7 @@ void main()
     // L40: print([p for p in itertools.combinations_with_replacement("abc", 2)])
     snakehead::list<snakehead::tuple_of<snakehead::str>> snk_h_comp_40_10;
     snakehead::shadow::root<83>(snk_roots_, snk_h_comp_40_10);
-    snakehead::tuple_of<snakehead::str> snk_h_v_p_40_10;
+    snakehead::tuple_of<snakehead::str> snk_h_v_p_40_10 = snakehead::unset<snakehead::tuple_of<snakehead::str>>();
     snakehead::shadow::root<84>(snk_roots_, snk_h_v_p_40_10);
     // L40: [p for p in itertools.combinations_with_replacement("abc", 2)])
     snakehead::Iterator<snakehead::tuple_of<snakehead::str>>* combinations_with_replacement_1 = ::snk::itertools::combinations_with_replacement<snakehead::str>(snakehead::iter_list(snakehead::str("abc").chars()),
@@ -1113,7 +1113,7 @@ void main()
     // L41: print([p for p in itertools.product([1, 2], [3, 4])])
     snakehead::list<snakehead::tuple_of<snakehead::Int>> snk_h_comp_41_10;
     snakehead::shadow::root<87>(snk_roots_, snk_h_comp_41_10);
-    snakehead::tuple_of<snakehead::Int> snk_h_v_p_41_10;
+    snakehead::tuple_of<snakehead::Int> snk_h_v_p_41_10 = snakehead::unset<snakehead::tuple_of<snakehead::Int>>();
     snakehead::shadow::root<88>(snk_roots_, snk_h_v_p_41_10);
     // L41: [p for p in itertools.product([1, 2], [3, 4])])
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* product_1 = ::snk::itertools::product<snakehead::Int>(snakehead::tuple_of<snakehead::Iterator<snakehead::Int>*>{snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2}), snakehead::iter_list(snakehead::list<snakehead::Int>{3, 4})},
@@ -1150,7 +1150,7 @@ void main()
     // L42: print([p for p in itertools.product("ab", repeat=2)])
     snakehead::list<snakehead::tuple_of<snakehead::str>> snk_h_comp_42_10;
     snakehead::shadow::root<91>(snk_roots_, snk_h_comp_42_10);
-    snakehead::tuple_of<snakehead::str> snk_h_v_p_42_10;
+    snakehead::tuple_of<snakehead::str> snk_h_v_p_42_10 = snakehead::unset<snakehead::tuple_of<snakehead::str>>();
     snakehead::shadow::root<92>(snk_roots_, snk_h_v_p_42_10);
     // L42: [p for p in itertools.product("ab", repeat=2)])
     snakehead::Iterator<snakehead::tuple_of<snakehead::str>>* product_2 = ::snk::itertools::product<snakehead::str>(snakehead::tuple_of<snakehead::Iterator<snakehead::str>*>{snakehead::iter_list(snakehead::str("ab").chars())},

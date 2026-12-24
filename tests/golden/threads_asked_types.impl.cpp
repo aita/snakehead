@@ -757,7 +757,7 @@ snakehead::list<Item*> found(snakehead::Int which)
     snakehead::Any held = snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->any);
     snakehead::shadow::root<5>(snk_roots_, held);
     // L145: return held.items if isinstance(held, Bag) else []
-    snakehead::list<Item*> value_1;
+    snakehead::list<Item*> value_1 = snakehead::unset<snakehead::list<Item*>>();
     snakehead::shadow::root<6>(snk_roots_, value_1);
     if (snakehead::any_is_object<Bag>(held)) {
         snakehead::shadow::root<5>(snk_roots_, held);

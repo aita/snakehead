@@ -89,7 +89,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     snakehead::shadow::unroot<2>(snk_roots_);
     if (n == 1) {
         // L106: return [min(items)] if items else []
-        snakehead::list<T> value_1;
+        snakehead::list<T> value_1 = snakehead::unset<snakehead::list<T>>();
         snakehead::shadow::root<6>(snk_roots_, value_1);
         if (snakehead::len(items) != 0) {
             T tmp_1 = snakehead::list_min(items);
@@ -267,7 +267,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     snakehead::shadow::unroot<2>(snk_roots_);
     if (n == 1) {
         // L141: return [max(items)] if items else []
-        snakehead::list<T> value_1;
+        snakehead::list<T> value_1 = snakehead::unset<snakehead::list<T>>();
         snakehead::shadow::root<6>(snk_roots_, value_1);
         if (snakehead::len(items) != 0) {
             T tmp_1 = snakehead::list_max(items);

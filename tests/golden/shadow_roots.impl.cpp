@@ -530,7 +530,7 @@ snakehead::Int generators()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int total = 0;
-    snakehead::list<snakehead::str> c;
+    snakehead::list<snakehead::str> c = snakehead::unset<snakehead::list<snakehead::str>>();
     ::snk::shadow_roots::chunks* chunks_1 = snakehead::make<::snk::shadow_roots::chunks>(400);
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::list<snakehead::str>,
               ::snk::shadow_roots::chunks*, std::pair<snakehead::str,
@@ -551,7 +551,7 @@ snakehead::Int generators()
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
-    std::pair<snakehead::str, snakehead::list<snakehead::Int>> snk_h_item79_8;
+    std::pair<snakehead::str, snakehead::list<snakehead::Int>> snk_h_item79_8 = snakehead::unset<std::pair<snakehead::str, snakehead::list<snakehead::Int>>>();
     snakehead::shadow::root<3>(snk_roots_, snk_h_item79_8);
     ::snk::shadow_roots::pairs* pairs_1 = snakehead::make<::snk::shadow_roots::pairs>(300);
     snakehead::shadow::root<4>(snk_roots_, pairs_1);
@@ -590,7 +590,7 @@ snakehead::Int generators()
     // L85: total += sum(len(c) for c in chunks(80))
     snakehead::Int snk_h_sum_of_comp_85_16 = 0;
     snakehead::shadow::root<7>(snk_roots_, snk_h_sum_of_comp_85_16);
-    snakehead::list<snakehead::str> snk_h_v_c_85_16;
+    snakehead::list<snakehead::str> snk_h_v_c_85_16 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<8>(snk_roots_, snk_h_v_c_85_16);
     ::snk::shadow_roots::chunks* chunks_2 = snakehead::make<::snk::shadow_roots::chunks>(80);
     snakehead::shadow::root<9>(snk_roots_, chunks_2);

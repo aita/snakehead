@@ -373,7 +373,7 @@ void main()
     SNK_CHECK(77);
     snakehead::shadow::safe_point();
     snakehead::Executor* pool;
-    snakehead::list<::snk::threading::Thread*> ts;
+    snakehead::list<::snk::threading::Thread*> ts = snakehead::unset<snakehead::list<::snk::threading::Thread*>>();
     snakehead::shadow::root<5>(snk_roots_, ts);
     ::snk::threading::Thread* t;
     snakehead::try_(

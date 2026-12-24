@@ -277,7 +277,7 @@ template <class T> snakehead::list<T> Random::choices(snakehead::list<T> populat
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     // L376: w = None if weights is None else list(weights)
-    std::variant<snakehead::list<double>, std::monostate> value_1;
+    std::variant<snakehead::list<double>, std::monostate> value_1 = snakehead::unset<std::variant<snakehead::list<double>, std::monostate>>();
     SNK_ROOTS(snakehead::ctx(), decltype(population), decltype(weights), decltype(cum_weights),
               decltype(k), std::variant<snakehead::list<double>, std::monostate>,
               snakehead::list<double>, snakehead::Iterator<double>*,
@@ -314,7 +314,7 @@ template <class T> snakehead::list<T> Random::choices(snakehead::list<T> populat
     snakehead::shadow::root<7>(snk_roots_, w);
     snakehead::shadow::unroot<4>(snk_roots_);
     // L377: c = None if cum_weights is None else list(cum_weights)
-    std::variant<snakehead::list<double>, std::monostate> value_2;
+    std::variant<snakehead::list<double>, std::monostate> value_2 = snakehead::unset<std::variant<snakehead::list<double>, std::monostate>>();
     snakehead::shadow::root<8>(snk_roots_, value_2);
     if (cum_weights == nullptr) {
         snakehead::shadow::root<8>(snk_roots_, value_2 = std::variant<snakehead::list<double>,

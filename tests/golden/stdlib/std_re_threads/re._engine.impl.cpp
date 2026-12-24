@@ -189,7 +189,7 @@ Node_* Linker_::one(snakehead::Int i)
         SNK_CHECK(378);
         return set_node_2;
     }
-    snakehead::list<snakehead::Int> words;
+    snakehead::list<snakehead::Int> words = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<5>(snk_roots_, words);
     if (op == ::snk::re::_constants::IN_ || op == ::snk::re::_constants::IN_IGNORE || op == ::snk::re::_constants::IN_UNI_IGNORE || op == ::snk::re::_constants::IN_LOC_IGNORE) {
         snakehead::Int skip = code[i.value() + 1];

@@ -369,7 +369,7 @@ void main()
     }
     snakehead::print(total, total != 0 ? sq : snakehead::Int(0));
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> xs;
+    snakehead::list<snakehead::Int> xs = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<16>(snk_roots_, xs);
     snakehead::str s;
     snakehead::shadow::root<17>(snk_roots_, s);

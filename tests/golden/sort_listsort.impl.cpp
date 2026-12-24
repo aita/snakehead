@@ -319,9 +319,9 @@ void small_cases()
                                                    snakehead::list<double>{5.0, 4.0, nan, 3.0, 2.0, 1.0},
                                                    snakehead::list<double>{1.0, 2.0, 3.0, nan, 0.0, -1.0}};
     snakehead::shadow::root<0>(snk_roots_, cases);
-    snakehead::list<double> xs;
+    snakehead::list<double> xs = snakehead::unset<snakehead::list<double>>();
     snakehead::shadow::root<1>(snk_roots_, xs);
-    snakehead::list<double> zs;
+    snakehead::list<double> zs = snakehead::unset<snakehead::list<double>>();
     snakehead::shadow::root<2>(snk_roots_, zs);
     for (snakehead::list<double> xs_item_1 : cases) {
         snakehead::shadow::root<3>(snk_roots_, xs_item_1);

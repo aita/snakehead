@@ -2156,11 +2156,11 @@ void named(snakehead::list<snakehead::Int> xs)
     snakehead::shadow::root<7>(snk_roots_, snk_h_held_read154_40);
     snakehead::shadow::root<5>(snk_roots_, snk_h_max_of_comp_154_14);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> kept;
+    snakehead::list<snakehead::Int> kept = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<10>(snk_roots_, kept);
-    snakehead::list<snakehead::Int> kept2;
+    snakehead::list<snakehead::Int> kept2 = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<11>(snk_roots_, kept2);
-    snakehead::list<snakehead::Int> kept3;
+    snakehead::list<snakehead::Int> kept3 = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<12>(snk_roots_, kept3);
     // L155: print(len(kept := [x + 1 for x in xs]), kept, sorted(kept2 := [-x for x in xs]), kept2, sum(kept3 := [x for x in xs]), kept3)
     // L155: kept := [x + 1 for x in xs]), kept, sorted(kept2 := [-x for x in xs]), kept2, sum(kept3 := [x for x in xs]), kept3)

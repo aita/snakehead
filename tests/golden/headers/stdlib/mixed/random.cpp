@@ -931,7 +931,7 @@ snakehead::list<snakehead::Int> Random::_weighted(snakehead::Int n,
                                                   std::monostate> cum_weights, snakehead::Int k)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::Int>);
-    snakehead::list<double> cum;
+    snakehead::list<double> cum = snakehead::unset<snakehead::list<double>>();
     double total;
     SNK_ROOTS(snakehead::ctx(), decltype(n), decltype(weights), decltype(cum_weights), decltype(k),
               snakehead::list<double>, snakehead::list<snakehead::Int>, snakehead::Int,

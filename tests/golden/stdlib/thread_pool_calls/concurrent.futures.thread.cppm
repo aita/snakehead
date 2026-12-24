@@ -867,7 +867,7 @@ template <class A, class B, class T> snakehead::Iterator<T>* _map2(ThreadPoolExe
     double end_time = ::snk::concurrent::futures::thread::_end_time(timeout);
     // L343: return _results([_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout, end_time)
     snakehead::list<::snk::concurrent::futures::_base::Future<T>*> snk_h_comp_343_20;
-    std::pair<A, B> snk_h_item343_54_343_20;
+    std::pair<A, B> snk_h_item343_54_343_20 = snakehead::unset<std::pair<A, B>>();
     // L343: [_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout, end_time)
     SNK_ROOTS(snakehead::ctx(), decltype(executor), decltype(fn), decltype(xs), decltype(ys),
               snakehead::list<::snk::concurrent::futures::_base::Future<T>*>, std::pair<A, B>,

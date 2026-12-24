@@ -1307,7 +1307,7 @@ template <class K, class V> void OrderedDict<K, V>::update(snakehead::Iterator<s
     snakehead::shadow::root<2>(snk_roots_, key);
     snakehead::shadow::root<3>(snk_roots_, value);
     if (iterable != nullptr) {
-        std::pair<K, V> snk_h_item654_16;
+        std::pair<K, V> snk_h_item654_16 = snakehead::unset<std::pair<K, V>>();
         snakehead::shadow::root<4>(snk_roots_, snk_h_item654_16);
         // L654: for key, value in iterable:
         //           self[key] = value

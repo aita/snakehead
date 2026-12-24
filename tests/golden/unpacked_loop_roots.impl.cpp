@@ -699,7 +699,7 @@ snakehead::Int enumerated(snakehead::Int rounds)
                                                bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
                 }
             }
-            std::pair<Node*, snakehead::list<snakehead::Int>> snk_h_item69_12;
+            std::pair<Node*, snakehead::list<snakehead::Int>> snk_h_item69_12 = snakehead::unset<std::pair<Node*, snakehead::list<snakehead::Int>>>();
             snakehead::shadow::root<14>(snk_roots_, snk_h_item69_12);
             // L69: for x, y in zip(xs, ys):
             //          was = x.v
@@ -785,7 +785,7 @@ snakehead::Int enumerated(snakehead::Int rounds)
                                                    bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
                     }
                 }
-                std::pair<Node*, snakehead::list<snakehead::Int>> snk_h_item69_12;
+                std::pair<Node*, snakehead::list<snakehead::Int>> snk_h_item69_12 = snakehead::unset<std::pair<Node*, snakehead::list<snakehead::Int>>>();
                 snakehead::shadow::root<14>(snk_roots_, snk_h_item69_12);
                 // L69: for x, y in zip(xs, ys):
                 //          was = x.v

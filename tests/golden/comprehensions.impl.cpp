@@ -670,7 +670,7 @@ void main()
     snakehead::shadow::root<33>(snk_roots_, n);
     snakehead::shadow::safe_point();
     // L62: ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
-    snakehead::list<snakehead::Int> value_1;
+    snakehead::list<snakehead::Int> value_1 = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<34>(snk_roots_, value_1);
     if (n > 2) {
         snakehead::list<snakehead::Int> snk_h_comp_62_9;

@@ -263,7 +263,7 @@ void PlainEncoder::value(snakehead::Any o, snakehead::Int level)
                             snakehead::shadow::root<0>(snk_roots_, o);
                             if (snakehead::any_is_dict(o)) {
                                 snakehead::shadow::root<0>(snk_roots_, o);
-                                snakehead::dict<snakehead::str, snakehead::Any> items;
+                                snakehead::dict<snakehead::str, snakehead::Any> items = snakehead::unset<snakehead::dict<snakehead::str, snakehead::Any>>();
                                 snakehead::shadow::root<6>(snk_roots_, items);
                                 snakehead::try_(
                                     [&] {
