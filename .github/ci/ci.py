@@ -166,6 +166,7 @@ JOBS = [
     corpus("clang-modules", FULL, LLVM, "--cc", "clang", "--modules", machines=3),
     corpus("clang-assert-ranges", FULL, LLVM, "--cc", "clang", "--assert-ranges"),
     Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus")]),
+    Job("vm-asan", FULL, LLVM, [py("tests/vm_test.py", "--sanitize", "address")]),
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
