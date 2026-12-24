@@ -60,6 +60,8 @@ struct Shape : snakehead::Object {
 
     // L11: def area(self) -> float:
     virtual double area() = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Shape, stored as a Shape (type erasure): its functions call the object's
@@ -72,6 +74,8 @@ struct Shape_of final : Shape {
     explicit Shape_of(T obj);
 
     double area() override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

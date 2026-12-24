@@ -16,11 +16,11 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TAny -> Some c
   (* a Protocol's value is a wrapper of the object here (Protocol_cpp), which dynamic code does not know *)
   | TClass k | TOptional (TClass k) when is_protocol k -> None
-  | TInt | TFloat | TBool | TStr | TList TAny | TDict (TStr, TAny) | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList TAny | TDict (TStr, TAny) | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
   | TTuple ts when List.for_all (fun t -> match t with TList TAny -> true | TList _ -> false | t -> box_text t "" <> None) ts ->
     Some ("snakehead::box(" ^ c ^ ")")
   (* a typed list: a copy, as the VM's *)
-  | TList e when (match e with TInt | TFloat | TBool | TStr | TClass _ | TTuple _ -> box_text e "" <> None | _ -> false) ->
+  | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TTuple _ -> box_text e "" <> None | _ -> false) ->
     Some ((if field then "snakehead::dyn::box_field_list(" else "snakehead::dyn::box_copy(") ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] ->
@@ -41,6 +41,8 @@ let rec to_text (t : ty) (v : string) =
   | TFloat -> f "to_float"
   | TBool -> f "to_bool"
   | TStr -> f "to_str"
+  | TBytes -> f "to_bytes"
+  | TByteArray -> f "to_bytearray"
   | TList TAny -> f "to_list"
   | TTupleOf TAny -> f "to_tuple"
   | TList TInt -> f "to_list_int"

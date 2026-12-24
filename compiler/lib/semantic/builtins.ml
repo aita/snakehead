@@ -464,8 +464,10 @@ let get_optional ?(what = "get() with one argument") loc (v : ty) =
   if pointer_reference v then union_ty loc [ (loc, v); (loc, TNone) ]
   else
     match v with
-    | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ ->
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ ->
       union_ty loc [ (loc, v); (loc, TNone) ]
+    (* a union without None (one with it: Check.container_method_call gives None as the default) *)
+    | TUnion ts when not (List.mem TNone ts) -> union_ty loc [ (loc, v); (loc, TNone) ]
     | _ ->
       error loc "%s of a dict whose values are %s is not supported yet: pass a default of the values' type"
         what (ty_name v)

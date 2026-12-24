@@ -306,11 +306,8 @@ SUITES: dict[str, Suite] = {
             "TestDateTimeTZ.test_microsecond_rounding", "TestDateTimeTZ.test_harmless_mixed_comparison", "Oddballs.test_extra_attributes",
         ), "needs a part of unittest or test.support the tests' own does not have"),
         **dict.fromkeys((
-            "TestTZInfo.test_normal", "*.test_isoformat", "*.test_mixed_compare", "*.test_extract", "*.test_combine",
-            "TestTimeTZ.test_hash_edge_cases", "TestTimeTZ.test_more_bool", "TestDateTimeTZ.test_even_more_compare",
-            "TestDateTimeTZ.test_extreme_hashes", "TestDateTimeTZ.test_zones", "TestDateTimeTZ.test_tzinfo_isoformat",
             "TestDateTimeTZ.test_more_astimezone",
-        ), "a tzinfo subclass of dynamic code: datetime's __eq__ and __repr__ call it, which may raise"),
+        ), "a tzinfo subclass of dynamic code whose method gives another type than the base's"),
         **dict.fromkeys((
             "TestTZInfo.test_pickling_base", "TestTZInfo.test_pickling_subclass", "TestTimeZone.test_pickle", "*.test_pickling",
             "*.test_isocalendar_pickling", "*.test_compat_unpickle", "*.test_pickling_subclass_date", "*.test_more_pickling",
@@ -347,6 +344,7 @@ SUITES: dict[str, Suite] = {
             "*.test_computations", "TestDateOnly.test_delta_non_days_ignored", "*.test_extreme_ordinals", "TestDate.test_overflow",
             "TestDate.test_extreme_timedelta", "*.test_fromtimestamp_limits", "TestDateTime.test_overflow", "TestSubclassDateTime.test_overflow",
             "TestDateTimeTZ.test_overflow", "Oddballs.test_date_datetime_comparison",
+            "TestDateTime.test_combine", "TestSubclassDateTime.test_combine",
         ), "d - delta, or a date and a datetime mixed: methods cannot be overloaded yet, and datetime is no date"),
         **dict.fromkeys((
             "TestTimeDelta.test_disallowed_computations", "TestTimeDelta.test_disallowed_special", "TestTimeDelta.test_overflow",

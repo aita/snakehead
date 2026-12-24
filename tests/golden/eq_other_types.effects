@@ -1,0 +1,8 @@
+A.__init__: noraise; noalloc
+A.__eq__: noraise; noalloc
+B.__init__: noraise; noalloc
+B.__eq__: noraise; noalloc
+C.__eq__: noraise; noalloc
+say: noraise; noalloc
+$init: noraise; may allocate: line 43 allocates a A object (it escapes: stored in a module variable at line 43)
+$start: noraise; may allocate: line 43 calls $init, which allocates a A object (it escapes: stored in a module variable at line 43) (line 43)

@@ -93,7 +93,11 @@ void spreads();
 // L116: def errors() -> None:
 void errors();
 
-// L132: def main() -> None:
+// L132: def derived() -> None:
+// A list of a class below the *args's: its items are read, few or many of them.
+void derived();
+
+// L144: def main() -> None:
 SNK_SMALL void main();
 
 }  // namespace snk::presses

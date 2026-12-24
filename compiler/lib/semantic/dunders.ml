@@ -104,6 +104,134 @@ let binop (op : A.binop) =
   | A.BitAnd -> Some "__and__" | A.BitOr -> Some "__or__" | A.BitXor -> Some "__xor__"
   | A.LShift -> Some "__lshift__" | A.RShift -> Some "__rshift__"
 
+(* __radd__ for +: the right operand's method, which CPython calls where the left's class has none
+   or answers NotImplemented *)
+let reflected op = Option.map (fun n -> "__r" ^ String.sub n 2 (String.length n - 2)) (binop op)
+
+let all_binops = [ A.Add; A.Sub; A.Mult; A.Div; A.FloorDiv; A.Mod; A.Pow; A.MatMult; A.BitAnd; A.BitOr; A.BitXor; A.LShift; A.RShift ]
+
+(* The operator whose method [name] is, and whether it is the reflected one *)
+let op_of_method name =
+  List.find_map (fun op ->
+      if binop op = Some name then Some (op, false) else if reflected op = Some name then Some (op, true) else None) all_binops
+
+(* The operator as CPython's TypeErrors name it *)
+let op_text (op : A.binop) =
+  match op with
+  | A.Add -> "+" | A.Sub -> "-" | A.Mult -> "*" | A.Div -> "/" | A.FloorDiv -> "//" | A.Mod -> "%" | A.MatMult -> "@"
+  | A.Pow -> "** or pow()" | A.BitAnd -> "&" | A.BitOr -> "|" | A.BitXor -> "^" | A.LShift -> "<<" | A.RShift -> ">>"
+
+(* CPython's TypeError for the operator or the comparison whose method [name] is, where every method
+   declines: its text before the first operand's class, between the two and after them; and whether
+   [name]'s receiver is the right operand *)
+let declined_text name =
+  match op_of_method name with
+  | None when name = "__divmod__" -> Some ("unsupported operand type(s) for divmod(): '", false)
+  | Some (op, reflected) -> Some (Printf.sprintf "unsupported operand type(s) for %s: '" (op_text op), reflected)
+  | None ->
+    let order = [ ("__lt__", "<"); ("__le__", "<="); ("__gt__", ">"); ("__ge__", ">=") ] in
+    Option.map (fun o -> (Printf.sprintf "'%s' not supported between instances of '" o, false)) (List.assoc_opt name order)
+
+let members = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ]
+
+(* What isinstance() tests of the parameter [other] of [m] tell: of the members [left] of its type,
+   those for which the test holds and the others; None for another test *)
+let operand_test (m : meth) other =
+  let tracked = not (Hashtbl.mem (Syntax.Ast_walk.assigned_names m.mast.body) other) in
+  let names (t : ty) = match t with
+    | TClass c when c.tparams = [] -> List.map (fun (k : cls) -> (generic_of k).cname) (c :: strict_ancestors c)
+    | TInt -> [ "int" ] | TFloat -> [ "float" ] | TStr -> [ "str" ] | TBool -> [ "bool"; "int" ]
+    | _ -> [] in
+  let rec test left (e : A.expr) =
+    match e.desc with
+    | A.Call ({ desc = A.Name "isinstance"; _ }, [ { desc = A.Name x; _ }; t ], []) when x = other && tracked ->
+      let ts = List.filter_map (fun (t : A.expr) -> match t.desc with A.Name n -> Some n | _ -> None) (match t.desc with A.Tuple ts -> ts | _ -> [ t ]) in
+      Some (List.partition (fun m -> List.exists (fun n -> List.mem n ts) (names m)) left)
+    | A.UnaryOp (A.Not, a) -> Option.map (fun (a, b) -> (b, a)) (test left a)
+    | _ -> None in
+  test
+
+(* Whether [m] may return NotImplemented for an operand of its parameter's type: a `return
+   NotImplemented` that isinstance() tests of the parameter do not show to be out of reach
+   (`if isinstance(other, T): return ...` of an `other: T`, then it) *)
+let declines (m : meth) =
+  let test = operand_test m (match m.msig.params with [ p ] -> p.pname | _ -> "") in
+  let leaves (b : A.stmt list) = match List.rev b with { A.s = A.Return _ | A.Raise _; _ } :: _ -> true | _ -> false in
+  let rec block left (b : A.stmt list) =
+    match b with
+    | _ when left = [] -> false
+    | [] -> false
+    | { A.s = A.Return (Some { desc = A.Name "NotImplemented"; _ }); _ } :: _ -> true
+    | { A.s = A.Return _ | A.Raise _; _ } :: _ -> false
+    | ({ A.s = A.FunctionDef _ | A.ClassDef _; _ }) :: rest -> block left rest
+    | { A.s = A.If (c, body, orelse); _ } :: rest -> (
+      match test left c with
+      | Some (yes, no) ->
+        block yes body || block no orelse
+        || block ((if leaves body then [] else yes) @ (if leaves orelse then [] else no)) rest
+      | None -> block left body || block left orelse || block left rest)
+    | s :: rest -> List.exists (block left) (Syntax.Ast_walk.blocks s) || block left rest in
+  block (match m.msig.params with [ p ] -> members p.pty | _ -> [ TNone ]) m.mast.body
+
+(* Whether [m] returns NotImplemented for every operand of type [t], one its parameter does not take;
+   [or_false]: or False *)
+let declines_type ?(or_false = false) (t : ty) (m : meth) =
+  let test = operand_test m (match m.msig.params with [ p ] -> p.pname | _ -> "") in
+  (* `No: another answer on some path; `On: it runs on past its end for some *)
+  let rec block left (b : A.stmt list) =
+    match b with
+    | _ when left = [] -> `Yes
+    | [] -> `On
+    | { A.s = A.Return (Some { desc = A.Name "NotImplemented"; _ }); _ } :: _ -> `Yes
+    | { A.s = A.Return (Some { desc = A.Constant (A.Bool false); _ }); _ } :: _ when or_false -> `Yes
+    (* `return isinstance(other, C) and ...` *)
+    | { A.s = A.Return (Some { desc = A.BoolOp (A.And, c :: _); _ }); _ } :: _
+      when or_false && (match test left c with Some ([], _) -> true | _ -> false) -> `Yes
+    | { A.s = A.If (c, body, orelse); _ } :: rest -> (
+      let yes, no = Option.value (test left c) ~default:(left, left) in
+      match (block yes body, block no orelse) with
+      | `No, _ | _, `No -> `No
+      | `Yes, `Yes -> `Yes
+      | a, b -> block ((if a = `On then yes else []) @ (if b = `On then no else [])) rest)
+    (* (what runs before the answer would run in CPython: nothing that calls) *)
+    | ({ A.s = A.Assign _ | A.AnnAssign _ | A.Expr _ | A.Pass | A.FunctionDef _; _ } as s) :: rest
+      when not (List.exists (Syntax.Ast_walk.exists_expr (fun (e : A.expr) -> match e.desc with A.Call _ | A.Await _ -> true | _ -> false)) (Syntax.Ast_walk.stmt_exprs s)) ->
+      block left rest
+    | _ -> `No in
+  block (members t) m.mast.body = `Yes
+
+(* The classes at or below [c] that define a method [name] of their own *)
+let rec own_below (c : cls) name =
+  let c = generic_of c in
+  (* (one of a wider signature than its base's is under a hidden name: Hir.bridges) *)
+  let is_it (m : meth) =
+    shown_own m.mname = name && not (List.mem_assq m !bridges) in
+  (match List.find_opt is_it c.methods with Some m -> [ (c, m) ] | None -> [])
+  @ List.concat_map (fun k -> own_below k name) c.subclasses
+
+(* The methods [name] an object of a [c] may have: [c]'s, own or inherited, and those of the classes
+   below it *)
+let rop_methods (c : cls) name =
+  (match find (TClass c) name with Some m -> [ (generic_of m.mcls, m) ] | None -> []) @ List.concat_map (fun k -> own_below k name) (generic_of c).subclasses
+
+(* `a op b` where an object of b's static type may be of a class derived from a's: CPython calls
+   that class's __rop__ before a's __op__, where it has another than a's class. Which it is, only
+   the objects say: an error, now or once every module is checked (Closed_world). *)
+let check_reflected_first loc (a : ty) (b : ty) op =
+  match (a, b, reflected op) with
+  | TClass ca, TClass cb, Some rn when not (ca.cbuiltin || cb.cbuiltin) ->
+    let ga = generic_of ca and gb = generic_of cb in
+    if subclass ga gb || subclass gb ga then
+      Closed_world.check (Printf.sprintf "%s:%s:%s:%s" rn ga.cname gb.cname ga.cmod) (fun () ->
+          let own = Option.map (fun (m : meth) -> generic_of m.mcls) (find a rn) in
+          let first = List.find_opt (fun ((k : cls), _) -> k != ga && subclass k ga && Some k <> own) (own_below ga rn) in
+          match first with
+          | Some (k, _) when subclass k gb || subclass gb k ->
+            error loc "%s, a class below %s, defines %s, which CPython calls before %s's %s where the right operand is an object of it: not supported yet"
+              (below_name k ca) ca.cname rn ca.cname (Option.get (binop op))
+          | _ -> ())
+  | _ -> ()
+
 (* __iadd__ for +=, where [t]'s class has it (without it `x += v` is `x = x + v`) *)
 let iop (t : ty) (op : A.binop) =
   match binop op with
@@ -134,6 +262,21 @@ let aug (t : ty) (op : A.binop) =
 
 let order (op : A.cmpop) =
   match op with A.Lt -> "__lt__" | A.LtE -> "__le__" | A.Gt -> "__gt__" | _ -> "__ge__"
+
+(* The order whose method CPython asks the right operand for *)
+let mirrored (op : A.cmpop) = match op with A.Lt -> A.Gt | A.Gt -> A.Lt | A.LtE -> A.GtE | A.GtE -> A.LtE | op -> op
+
+(* Whether `a == b` of an [a] and a [b], of types no object has both of, is False as CPython finds it:
+   each class's __eq__, its own, inherited or below, answers NotImplemented or False for the other
+   (as the one @dataclass makes does, and the one every object has). The class of a __eq__ that may
+   answer otherwise, if there is one. *)
+let eq_other_type (a : ty) (b : ty) =
+  let one (t : ty) (other : ty) = match t with
+    | TClass c ->
+      List.find_map (fun ((k : cls), m) -> if declines_type ~or_false:true other m then None else Some k)
+        (rop_methods c "__eq__" @ rop_methods c "__ne__")
+    | _ -> None in
+  match one a b with Some k -> Some k | None -> one b a
 
 (* A name, or a field path from one: read twice, it runs nothing and gives the same object. *)
 let rec is_path (e : A.expr) = match e.desc with A.Name _ -> true | A.Attribute (b, _) -> is_path b | _ -> false

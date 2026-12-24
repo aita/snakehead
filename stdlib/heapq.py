@@ -2,7 +2,9 @@
 """heapq: heap queue functions on lists, CPython 3.14's algorithm.
 
 The values are compared with < only, as CPython's heapq compares them: the types snakehead.Ordered
-admits (those sorted() orders). Not yet (COMPILER.md, Not yet): key= of merge(), nsmallest()
+admits (those sorted() orders), and, in the five functions of a min-heap, objects whose class defines
+__lt__, for which the compiler calls the functions at the end, `less` being `lambda a, b: a < b`
+(Check.objects_function). Not yet (COMPILER.md, Not yet): key= of merge(), nsmallest()
 and nlargest() (a key of another type than the elements needs generic overloads).
 
 Adapted from CPython 3.14's Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim
@@ -17,7 +19,7 @@ nlargest(): min() or max() for n == 1, sorted() for n at least the length, else 
 (an element not equal to itself, a nan, keyed by a nan); no key=.
 """
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 
 from snakehead import Ordered
 
@@ -389,3 +391,73 @@ def _take[T](it: Iterator[T]) -> list[T]:
     for x in it:
         return [x]
     return []
+
+
+def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
+    heap.append(item)
+    _siftdown_objects(heap, 0, len(heap) - 1, less)
+
+
+def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
+    if len(heap) == 0:
+        raise IndexError("index out of range")  # CPython's _heapq message
+    lastelt = heap.pop()
+    if heap:
+        returnitem = heap[0]
+        heap[0] = lastelt
+        _siftup_objects(heap, 0, less)
+        return returnitem
+    return lastelt
+
+
+def _heapreplace_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
+    if len(heap) == 0:
+        raise IndexError("index out of range")  # CPython's _heapq message
+    returnitem = heap[0]
+    heap[0] = item
+    _siftup_objects(heap, 0, less)
+    return returnitem
+
+
+def _heappushpop_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
+    if heap and less(heap[0], item):
+        returnitem = heap[0]
+        heap[0] = item
+        _siftup_objects(heap, 0, less)
+        return returnitem
+    return item
+
+
+def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
+    n = len(heap)
+    for i in reversed(range(n // 2)):
+        _siftup_objects(heap, i, less)
+
+
+def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
+    newitem = heap[pos]
+    while pos > startpos:
+        parentpos = (pos - 1) >> 1
+        parent = heap[parentpos]
+        if less(newitem, parent):
+            heap[pos] = parent
+            pos = parentpos
+            continue
+        break
+    heap[pos] = newitem
+
+
+def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
+    endpos = len(heap)
+    startpos = pos
+    newitem = heap[pos]
+    childpos = 2 * pos + 1
+    while childpos < endpos:
+        rightpos = childpos + 1
+        if rightpos < endpos and not less(heap[childpos], heap[rightpos]):
+            childpos = rightpos
+        heap[pos] = heap[childpos]
+        pos = childpos
+        childpos = 2 * pos + 1
+    heap[pos] = newitem
+    _siftdown_objects(heap, startpos, pos, less)

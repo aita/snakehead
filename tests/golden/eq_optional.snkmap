@@ -1,0 +1,59 @@
+snakehead-sourcemap 1
+file eq_optional.cppm eq_optional.py
+20 7 class T:
+36 18 class U(T):
+45 23 class V:
+56 30 class Holder:
+file eq_optional.impl.cpp eq_optional.py
+20 8 def __init__(self, n: int = 0) -> None:
+25 9 self.n = n
+f 21 26 8 __init__
+29 11 def __eq__(self, other: object) -> bool:
+35 12 if not isinstance(other, T):
+36 13 return NotImplemented
+38 14 print("eq", self.n)
+39 15 return self.n == other.n
+f 30 40 11 __eq__
+67 26 def __eq__(self, other: object) -> bool:
+73 27 return isinstance(other, V) and self.x % 10 == other.x % 10
+f 68 74 26 __eq__
+85 31 def __init__(self, t: T | None) -> None:
+90 32 self.t = t
+f 86 91 31 __init__
+94 34 def same(self, other: "Holder") -> bool:
+100 35 return self.t == other.t
+f 95 122 34 same
+137 38 def make(n: int) -> T | None:
+144 39 print("make", n)
+147 40 if n < 0:
+148 41 return None
+151 42 return T(n)
+f 138 154 38 make
+157 45 def compare(x: T | None, y: T | None, u: U | None) -> None:
+175 46 print(x == T(), T() == x, x != T(1), x == y, x != y)
+276 47 print(x == u, u == y)
+f 158 331 45 compare
+334 64 def values(a: V | None, b: V | None) -> None:
+340 65 print(a == b, a != b, a == V(12), a == None)
+f 335 409 64 values
+412 50 compare(T(), T(), None)
+466 51 compare(None, T(), None)
+473 52 compare(T(1), None, None)
+479 53 compare(None, None, None)
+482 54 compare(T(1), T(1), None)
+493 55 compare(T(2), None, U(2))
+504 56 print(make(1) == make(1), make(-1) != make(2), make(-1) == make(-1))
+572 58 Holder(None).same(Holder(None)),
+584 59 Holder(T(3)).same(Holder(T(3))),
+602 60 Holder(T(3)).same(Holder(None)),
+617 57 print(
+618 58 Holder(None).same(Holder(None)),
+619 59 Holder(T(3)).same(Holder(T(3))),
+620 60 Holder(T(3)).same(Holder(None)),
+622 68 values(V(2), V(12))
+625 69 values(None, V(2))
+628 70 values(None, None)
+633 71 if make(5) == T(5) and make(-1) == None:
+690 72 print("done")
+f 413 693 1 <module>
+696 50 compare(T(), T(), None)

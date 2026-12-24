@@ -516,6 +516,8 @@ inline void trace(Tracer&, const std::monostate&) {}
 
 // None where C++ needs a type: a generator's send or return type when it is None.
 struct NoneType {
+    constexpr NoneType() = default;
+    SNAKEHEAD_INLINE constexpr NoneType(std::nullptr_t) {}   // (None given to a parameter that takes nothing else)
     friend constexpr bool operator==(NoneType, NoneType) { return true; }
 };
 inline void trace(Tracer&, const NoneType&) {}
@@ -1894,6 +1896,20 @@ SNAKEHEAD_INLINE bool is(const Object* o)
 {
     return o != nullptr && is_subtype(descriptor_of(o), &T::descriptor);
 }
+
+// The object a Protocol's value was made from (its wrapper's, which may hold another's wrapper);
+// an object of a class, itself. Null for null.
+template <class T>
+SNAKEHEAD_INLINE Object* proto_object(T* p)
+{
+    if constexpr (requires { p->snk_object_(); })
+        return p != nullptr ? p->snk_object_() : nullptr;
+    else
+        return p;
+}
+template <class R>   // (a field's reference)
+    requires(!std::is_pointer_v<R>)
+SNAKEHEAD_INLINE Object* proto_object(const R& r) { return proto_object(r.get()); }
 
 // isinstance(o, C) of a generic class C, whose instances (C[int], C[str]) are types of their own
 // with C's id: o's type or one of its ancestors has it. False for null.

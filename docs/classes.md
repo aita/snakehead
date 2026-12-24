@@ -70,6 +70,19 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     code cannot skip the `__init__` (`T* x = snakehead::make<T>();` does not compile). A script
     class deriving from a host class is allocated with the host class's default constructor
     (its `super().__init__()` takes no arguments) and runs its own `__init__` as `init_`.
+- An override may have another signature than its base's, where mypy takes it: a result of a
+  subclass or of one member of the base's union (`-> "B"` under `-> "A"`), parameters of wider types,
+  and more parameters, with defaults. C++ needs one signature for a virtual function, so such an
+  override is two methods (`Decl.make_bridge`, `Hir.bridges`): a bridge of the base's name and
+  signature, which a call through the base's type reaches and no traceback shows, and the method
+  itself under a hidden name, which the bridge calls and every other call names
+  (`Hir.find_method`). A class below overrides the latter, with a bridge of its own where its
+  defaults differ. Not yet: static and class methods, generic classes, signatures that name Self, and
+  an override of an overloaded method. Tests: `tests/cases/override_wider.py`.
+  A method of dynamic code (`# snakehead: dynamic`), whose parameters and result have no hints,
+  overrides a typed one the same way: the bridge boxes the arguments and reads the result as the
+  typed method's (a value of another type is a TypeError there); dynamic code's own calls, found by
+  name, reach the method behind it (`tests/modules/dynoverride`).
 - `super().m(args)` in a method (a generator method too) calls the method `m` the base classes
   give (the nearest above the class), on `self`, as itself: the C++ call names the class that
   defines it (`Entity::update(dt)`, the callee `Hir.Super`), so no override is called, as
@@ -257,7 +270,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   subclasses, its objects are dict keys and set elements by their identity, as in CPython
   (`Types.identity_root`; where only a subclass has one it is an error for now:
   `tests/cases/identity_keys.py`). With `__hash__` objects are dict keys and set elements
-  (`hash_key` and `key_equal` beside the class). Neither may raise.
+  (`hash_key` and `key_equal` beside the class). What they raise goes on from the operation that
+  called them, as from `__repr__` and `__lt__` (`tests/cases/runtime_called_raises.py`).
 - **The special methods operations call** (`semantic/dunders.ml`; `Check.dunder` and the functions
   after it): where the class (or one above it, generic or not) defines the method, the operation
   is a call of it, so its effects, its overrides below and its errors are any call's.
@@ -281,6 +295,37 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     class has it and is `x = x op v` otherwise; where only a class below has it, a compile-time error, as is the
     truth of an object that only a class below decides (its `__bool__`), in whichever module that
     class is (below). `-o`, `+o`, `~o`: `__neg__`, `__pos__`, `__invert__`.
+  - `abs(o)`, `round(o)`, `round(o, n)`, `int(o)`, `float(o)`, `divmod(o, p)`: `__abs__`, `__round__`,
+    `__int__` (else `__index__`), `__float__` (else `__index__`), `__divmod__`
+    (`Check.special_result`; `tests/cases/number_methods.py`). Not yet: `__rdivmod__`, `math.floor()`,
+    `ceil()` and `trunc()` of objects, `hex()` and the like through `__index__`.
+  - `o == v` of a `v` of a type no object of o's class has (an int, a str, an object of an unrelated
+    class): False, and `o != v` True, both evaluated, where each side's `__eq__` begins by answering
+    NotImplemented or False for another type (`Dunders.eq_other_type` reads its isinstance() tests);
+    another `__eq__` there is a compile-time error (`tests/cases/eq_other_types.py`).
+    So is `a == b` of `T | None`s: the objects' `==` where neither is None, else whether both are
+    (`Check.compare_optional`, `tests/cases/eq_optional.py`).
+  - `sorted()`, `list.sort()`, `min()` and `max()` of objects (a list of them, or the arguments of
+    `min(a, b)`) without `key=`: `<` (`>` in `max()`) of two of them, `__lt__` or the order of
+    `@dataclass(order=True)`, made as `lambda a, b: a < b` where the call is (`Check.order_fn`) and
+    called by the runtime's own sort (`snakehead::list::sort_less`, `list_first`; the VM's
+    `sort_less`), in CPython's order. `heapq`'s min-heap and `bisect` have functions of their own for
+    objects, which take that lambda (`Check.objects_function`). A class with `__gt__` alone is
+    ordered through it: `a < b` is `b.__gt__(a)` (`Dunders.mirrored`). Not yet: a set of objects,
+    `heapq.nsmallest`, `nlargest`, `merge` and the max-heap. Tests: `tests/cases/sorting_objects.py`,
+    `std_heapq_objects.py`.
+  - The reflected ones (`__radd__`...): `a op b` calls a's `__op__` where its class has one that takes
+    b, else b's `__rop__` of a, as mypy chooses; a is evaluated first in both, and two objects of one
+    class have `__op__` alone (`Check.reflected_binop`, `Dunders.reflected`). `return NotImplemented` in
+    such a method, or in `__lt__` and the other orders, raises CPython's TypeError, which names the
+    operands' classes (`Check.operator_declined`). Compile-time errors where the objects or their
+    values would decide the method: a class below a's with another `__rop__`, which CPython calls first;
+    an `__op__` that may decline where b's `__rop__` takes a; an `__op__` that does not take b and never
+    declines, which CPython calls first. Tests: `tests/cases/operators_reflected.py`,
+    `tests/rejects/operator_*.py`. Which operands a method declines is read from its isinstance()
+    tests (`Dunders.declines`, `declines_type`). `x op= b` where b's class alone has the method is
+    `x = x op b`, a list's too (`tests/cases/aug_reflected.py`). `__radd__ = __add__` in a class body is a def of the
+    second name with the first's body (`Syntax.Overloads.aliases`; `tests/cases/operators_dates.py`).
   - What an operation does with an object may depend on the classes below its static class, some
     declared in modules checked later (those that import this one). Every such check, of these
     methods and of what `@dataclass` generates (printing, `==`, order, `astuple()`), runs where
@@ -289,9 +334,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     `tests/rejects/modules/below_*.py`). `str(e)` and `repr(e)` of an exception
     ask the object's class where one below the static one has a `__str__` or `__repr__` of its own
     (`snakehead::exception_own_str`, `Effects.exception_texts`; `tests/modules/excshown`).
-  - Not yet: iterator classes (`__next__`), `in` through `__iter__` or `__getitem__`, slices, the
-    reflected operators (`__radd__`), a comparison or an operator returning NotImplemented,
-    `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
+  - Not yet: iterator classes (`__next__`), `in` through `__iter__` or `__getitem__`, slices, an in-place
+    operator returning NotImplemented, `__call__`, `__missing__`, and calling one by name (`o.__len__()`).
   - Tests: `tests/cases/special_methods.py`, `special_methods_generic.py`,
     `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.
 - A frozen dataclass without a `__hash__` of its own is a dict key and a set element by its
@@ -512,7 +556,8 @@ a plain read. No `dynamic_cast` anywhere.
 snakehead::Descriptor*` in C++: an object's descriptor (`snakehead::type_of`, `&snakehead::none_type` for
 None); for another value one known when compiling (`&snakehead::int_type`, `&snakehead::list_type`,
 `&snakehead::StrObject::descriptor`...), so the argument must then be a plain read (a name, a field,
-a literal). It has `__name__`, `__qualname__` (the same: classes do not nest) and `__module__`
+a literal); `type(x).__name__` of a union asks which member it holds (`Check.union_type_name`,
+`tests/cases/type_name_union.py`). It has `__name__`, `__qualname__` (the same: classes do not nest) and `__module__`
 (`snakehead::type_attr_name`, `snakehead::type_attr_module`), prints as CPython prints it (`<class
 'int'>`, `<class '__main__.Shape'>`, `<enum 'Color'>`: `snakehead::type_repr`) in `print`, `str()`,
 `repr()` and f-strings, may be held in a local, and compares with `is`, `==` (the same: no
@@ -553,8 +598,8 @@ pointers first (CPython compares classes), and its `__repr__` names the object's
 name carries). A TypedDict is a dict at run time: `type()` of one is `&snakehead::dict_type`;
 `isinstance` of one or with one, and `hasattr`/`getattr`/`setattr` of one (its keys are no
 attributes), are errors. A Protocol value is stored behind its erased wrapper (`P_of<T>`),
-whose descriptor is the wrapper's, not the object's: `type()` and `isinstance` of a Protocol
-value are errors until the wrapper forwards the object's descriptor, and `hasattr`/`getattr`/
+whose descriptor is the wrapper's, not the object's: `isinstance(x, C)` of a Protocol value asks the object it holds
+(`snakehead::proto_object`), `type()` of one is an error yet, and `hasattr`/`getattr`/
 `setattr` answer only the Protocol's own members.
 
 **Type ids.** Stable across builds and processes (they depend only on the name). Once every

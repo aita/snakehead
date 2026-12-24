@@ -168,6 +168,9 @@ NATIVES = {
     "snakehead::time::time_ns": "time.time_ns",
     "snakehead::time::local_offset": "time.local_offset",
     "snakehead::time::local_name_of": "time.local_name",
+    "snakehead::random::seed": "random.seed",
+    "snakehead::random::random": "random.random",
+    "snakehead::random::word": "random.word",
     "snakehead::time::sleep_float": "time.sleep",
     "snakehead::time::sleep": "time.sleep_any",
     "snakehead::time::sleep_int": "time.sleep_any",
@@ -538,7 +541,7 @@ def any_what(g: Gen, line: int, t: Ty) -> tuple[int, int]:
     match base_ty(t):
         case TClass(i):
             return (1, classref(g, g.program.classes[i]))
-        case TInt() | TFloat() | TBool() | TStr() | TList() | TDict() | TNone():
+        case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TList() | TDict() | TNone():
             return (0, type_index(g, t, line))
         case _:
             raise Unsupported("an Any narrowed to this in the VM", line)
@@ -827,6 +830,14 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
             keyed(g, code, line, "max_by", args, order, d)
         case "sort_by" if b.form == "method":
             keyed(g, code, line, "list.sort_by", args, order, d)
+        case "snakehead::sorted_less":
+            native_call(g, code, line, "sorted_less", args, order, d)
+        case "snakehead::list_min_less":
+            native_call(g, code, line, "min_less", args, order, d)
+        case "snakehead::list_max_less":
+            native_call(g, code, line, "max_less", args, order, d)
+        case "sort_less" if b.form == "method":
+            native_call(g, code, line, "list.sort_less", args, order, d)
         case "snakehead::free_var":
             return False
         case _:

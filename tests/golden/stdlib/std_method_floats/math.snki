@@ -1,0 +1,36 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+const pi: float
+const e: float
+def sqrt(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def exp(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _ln(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def _log2(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log10(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _log_by(x: float, which: int) -> float: may raise ValueError, OverflowError; noalloc
+def _log_int(x: int, which: int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def log(x: float | int, base: float | int | None) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x, base
+def log2(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
+def sin(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def cos(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def acos(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def lgamma(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _floor(x: float) -> int: may raise ValueError, OverflowError; noalloc
+def _ceil(x: float) -> int: may raise ValueError, OverflowError; noalloc
+def floor(x: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes x
+def ceil(x: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes x
+def fabs(x: float) -> float: noalloc
+def _frexp_mantissa(x: float) -> float: noalloc
+def _frexp_exponent(x: float) -> int: noalloc
+def frexp(x: float) -> tuple[float, int]: noalloc
+def _modf_fraction(x: float) -> float: noalloc
+def _modf_integer(x: float) -> float: noalloc
+def modf(x: float) -> tuple[float, float]: noalloc
+def isnan(x: float) -> bool: noalloc
+def isinf(x: float) -> bool: noalloc
+def isfinite(x: float) -> bool: noalloc
+def _bit_length(n: int) -> int: noalloc; escapes n
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface f074f04c5425cac2351088500763c3fa

@@ -7,5 +7,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "presses.py", 1};
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::presses::main, argc, argv, &snk_module_, 141);
+    return snakehead::run_main(snk::presses::main, argc, argv, &snk_module_, 154);
 }

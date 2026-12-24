@@ -1,3 +1,0 @@
-"""The stage host of docs/hosts.md, "Writing a host": its API's stub, and its main in place of the script's."""
-build(runner="stage::run_program")
-stubgen_files("stage.snkstub")

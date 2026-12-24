@@ -21,6 +21,7 @@ assignment_expr_suspend
 assignment_expr_top
 assignment_expr_uses
 attr_narrowing
+aug_reflected
 aug_stores_back
 aug_target_first
 big_displays
@@ -133,6 +134,7 @@ dataclass_repr_inherited
 dataclass_repr_own_str
 dataclass_written_repr
 decided
+declared_types_kept
 decorated
 decorated_main
 decorators_classes
@@ -158,6 +160,7 @@ dict_display_probes
 dict_dunder_calls
 dict_eval_order
 dict_get_tuple
+dict_get_union
 dict_key_changes_table
 dict_key_hashes
 dict_keys_taken
@@ -165,10 +168,14 @@ dict_methods
 dict_pop_none
 dict_pop_none_calls
 dict_popitem_in_eq
+dict_reversed
 dict_union_other_keys
 dict_unpack
 dict_views
 driven
+dynamic_bytes
+dynamic_bytes_basics
+dynamic_bytes_errors
 dynamic_cpp
 dynamic_cpp_classes
 dynamic_cpp_containers
@@ -207,6 +214,7 @@ dynamic_sort_changed
 dynamic_type_values
 dyneq
 dynexit
+dynoverride
 dyntyped
 dyntyped_refusals
 entry
@@ -217,6 +225,8 @@ eq_any_dunder
 eq_changes_container
 eq_none_container
 eq_of_fields
+eq_optional
+eq_other_types
 eq_override
 eq_raises_checked
 eq_reflected
@@ -516,6 +526,7 @@ none_yielded
 nonlocal_narrowed
 nonlocal_narrowed_lazily
 notices
+number_methods
 number_space
 number_sweeps
 number_text_space
@@ -525,13 +536,18 @@ object_part_after_vtable
 objects
 operator_raises
 operators
+operators_dates
+operators_reflected
 optional_equals_none
 optional_scalar_repr
 optional_subclass
+or_and_values
 order
+overload_methods
 overloads
 override_default_dropped
 override_defaults
+override_wider
 parsing
 paths
 pixels
@@ -546,6 +562,7 @@ properties
 property_setters
 protocol_called_early
 protocol_in_union
+protocol_isinstance
 protocol_name_field
 protocol_name_hidden
 protocol_prototype
@@ -592,6 +609,7 @@ reraise_nothing
 reraise_uncaught
 reservednames
 rtti
+runtime_called_raises
 runtime_calls_order
 runtime_calls_ordered
 runtime_hunt
@@ -621,6 +639,7 @@ sort_key_fault
 sort_listsort
 sort_modified_empty
 sorted_set_kinds
+sorting_objects
 special_methods
 special_methods_aug
 special_methods_generic
@@ -646,6 +665,7 @@ std_functools_operator
 std_graphlib
 std_heapq
 std_heapq_max
+std_heapq_objects
 std_html
 std_islice_stop_min
 std_itertools
@@ -716,6 +736,7 @@ two_phase
 type_aliases
 type_checking_annotations
 type_checking_reads
+type_name_union
 type_values
 typechecking
 typed_dicts
@@ -726,6 +747,7 @@ uncaught
 uncaught_nul
 unicode
 unicode_error_attributes
+union_bytes
 union_classes
 union_containers_equal
 union_containers_narrowed
@@ -735,10 +757,12 @@ union_fields
 union_many
 union_nested_fields
 union_operations
+unionalias
 unionmod
 unions
 unpack_changed_twice
 unpack_other_types
+unpack_same_name
 unpacked_in_loops
 unpacked_loop_roots
 value_aug_operator

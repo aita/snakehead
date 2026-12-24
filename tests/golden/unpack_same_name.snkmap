@@ -1,0 +1,52 @@
+snakehead-sourcemap 1
+file unpack_same_name.cppm unpack_same_name.py
+21 5 class Noisy:
+file unpack_same_name.impl.cpp unpack_same_name.py
+22 6 def __init__(self, name: str) -> None:
+27 7 self.name = name
+f 23 28 6 __init__
+43 10 def three(n: int) -> tuple[int, str, float]:
+50 11 print("three", n)
+54 12 return n, str(n), n / 2
+f 44 61 10 three
+64 15 def ints() -> tuple[int, int, int]:
+69 16 return 1, 2, 3
+f 65 70 15 ints
+73 25 def locals_() -> None:
+78 26 a, b, a = ints()
+85 27 print(a, b)
+88 28 a, b, a = b, a, a + 10
+104 29 print(a, b)
+106 30 _, name, _ = three(4)
+110 31 print(name, _)
+112 32 q, q = 7, 8
+115 33 print(q)
+f 74 117 25 locals_
+120 36 def loops() -> None:
+125 37 total = 0
+129 38 for a, _, _ in [ints(), (4, 5, 6)]:
+172 39 total += a + _
+175 40 print(total)
+178 41 for i, (n, _, _) in enumerate([ints(), (4, 5, 6)]):
+213 42 print(i, n, _)
+220 43 print([m for _, m, _ in [ints(), (4, 5, 6)]])
+245 44 print({k: k for _, _, k in [ints(), (4, 5, 6)]})
+270 45 print(sum(m for _, m, _ in [ints()]))
+291 46 for w, w in {"a": "b", "c": "d"}.items():
+301 47 print(w)
+f 121 304 36 loops
+307 50 def nested() -> None:
+312 51 k, (k, m), k = 1, (2, 3), 4
+327 52 print(k, m)
+331 53 o, o = Noisy("one"), Noisy("two")
+338 54 print(o.name)
+f 308 340 50 nested
+343 19 _, x, _ = ints()
+363 20 print(x, _)
+366 21 first, first = "a", "b"
+370 22 print(first)
+372 57 locals_()
+374 58 loops()
+376 59 nested()
+f 344 378 1 <module>
+381 19 _, x, _ = ints()

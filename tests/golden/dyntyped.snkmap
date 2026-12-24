@@ -214,8 +214,8 @@ file dyntyped.cppm dyntyped.py
 56 33 class Box:
 71 41 class Node:
 88 51 class D:
-153 61 class Square:
-168 69 class Holder:
+157 61 class Square:
+172 69 class Holder:
 file dyntyped.impl.cpp dyntyped.py
 23 14 def __init__(self, n: int) -> None:
 28 15 self.n = n

@@ -6,7 +6,7 @@
    (runtime/src/dynamic.cpp).
 
    - fields: its own fields, each read boxed and written from an Any converted to its type;
-   - methods: its own methods, each called with its arguments bound to its parameters by the
+   - methods: its own methods (of a bridge, the method behind it: Hir.bridges), each called with its arguments bound to its parameters by the
      runtime (an omitted one missing(): its default here), converted to their types, and its
      result boxed;
    - class attributes (class C: x = 1): the module variables _dyncls_C__x (Semantic.Dynamic);
@@ -99,7 +99,9 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
                         (not_yet (Printf.sprintf "reading the property '%s' of a '%s'" me.mname c.cname)) in
           Some (Printf.sprintf "    {%s, %s, &snakehead::dyn::property_set}," (c_string me.mname) get)) c.methods in
     let attrs = props @ attrs in
-    let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__" && not (Semantic.Names.is_hidden me.mname) && not (Hir.is_user_property me)) c.methods in
+    let methods = List.filter (fun (me : meth) -> me.mhost = None && me.mmono = [] && me.mname <> "__init__" && not (Hir.is_user_property me)
+                                                && (Hir.shown_own me.mname <> me.mname || not (Semantic.Names.is_hidden me.mname)) && not (Semantic.Decl.is_bridge me)
+                                                && not (me.mast.type_params <> [] && List.exists (fun (o : meth) -> o != me && Hir.shown_own o.mname = me.mname) c.methods)) c.methods in
     (* each method's parameters, by the method's index *)
     let params_name i = Printf.sprintf "%s_params%d_" pre i in
     let param_tables = List.concat (List.mapi (fun i (me : meth) ->
@@ -140,7 +142,7 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
       let fn = match body with
         | Some b -> Printf.sprintf "[](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" b
         | None -> "nullptr" in
-      Printf.sprintf "    {%s, %s, %d, %s}," (c_string me.mname)
+      Printf.sprintf "    {%s, %s, %d, %s}," (c_string (Hir.shown_own me.mname))
         (if ps = [] then "nullptr" else params_name i) (List.length ps) fn in
     let array name ty entries =
       if entries = [] then ([], "nullptr")

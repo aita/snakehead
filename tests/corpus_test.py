@@ -148,8 +148,8 @@ PROGRAMS = [
     ("cells", "tests/hosts/vectors/cells.py", "tests/hosts/vectors/cells.py", []),
     # host functions with *args, keyword-only and `T | list[T]` parameters (tests/hosts/controls)
     ("presses", "tests/hosts/controls/presses.py", "tests/hosts/controls/presses.py", []),
-    # the worked example of docs/hosts.md, whose host has main() (tests/hosts/stage)
-    ("bounce", "tests/hosts/stage/run.py", "tests/hosts/stage/bounce.py", []),
+    # the worked example of docs/hosts.md, whose host has main() (tests/hosts/arena)
+    ("bounce", "tests/hosts/arena/run.py", "tests/hosts/arena/bounce.py", []),
     # the same with lists that other threads change meanwhile
     ("shared_presses", "tests/hosts/controls/shared_presses.py", "tests/hosts/controls/shared_presses.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
@@ -268,6 +268,8 @@ PROGRAMS += [
     ("adl", "tests/modules/adl/main.py", "tests/modules/adl/main.py", []),
     # a union of another module's classes, printed in both modules
     ("unionmod", "tests/modules/unionmod/main.py", "tests/modules/unionmod/main.py", []),
+    ("genericoverloads", "tests/modules/genericoverloads/main.py", "tests/modules/genericoverloads/main.py", []),
+    ("unionalias", "tests/modules/unionalias/main.py", "tests/modules/unionalias/main.py", []),
     # statements at the top: loops, tuple and augmented assignments, if, try, with, and a main
     # guard with more than a call of main
     ("toplevel", "tests/modules/toplevel/toplevel.py", "tests/modules/toplevel/toplevel.py", []),
@@ -276,6 +278,8 @@ PROGRAMS += [
     ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
+    # methods without hints that override a typed module's
+    ("dynoverride", "tests/modules/dynoverride/dynoverride.py", "tests/modules/dynoverride/dynoverride.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
     # names bound by := at a module's top, read and rebound across modules
     ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),
