@@ -1,0 +1,12 @@
+H.__init__: noraise; noalloc
+opt: may raise MemoryError; may allocate: line 16 grows a bytearray, which can allocate
+uni: may raise MemoryError; may allocate: line 23 grows a bytearray, which can allocate
+oset: noraise; may allocate: line 33 allocates a set
+odict: noraise; may allocate: line 42 allocates a dict
+field: may raise TypeError, MemoryError; may allocate: line 48 grows a bytearray, which can allocate
+olist: may raise MemoryError; may allocate: line 60 allocates a list
+anys: may raise TypeError, AttributeError; may allocate: line 66 allocates a list
+rebound: noraise; may allocate: line 76 grows a bytearray, which can allocate
+main: may raise MemoryError, TypeError, IndexError, AttributeError; may allocate: line 83 allocates a bytearray
+$init: may raise MemoryError, TypeError, IndexError, AttributeError; may allocate: line 111 calls main, which allocates a bytearray (line 83)
+$start: may raise MemoryError, TypeError, IndexError, AttributeError; may allocate: line 111 calls $init, which calls main, which allocates a bytearray (line 83)

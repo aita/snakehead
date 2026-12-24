@@ -202,6 +202,7 @@ void main()
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::dict<snakehead::str, snakehead::Int>,
               snakehead::dict<snakehead::str, snakehead::Int>, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::dict<snakehead::str, snakehead::str>, snakehead::shadow::ErasedWide,
               snakehead::str);
@@ -443,32 +444,43 @@ void main()
     snakehead::shadow::root<35>(snk_roots_, e);
     snakehead::shadow::unroot<35>(snk_roots_);
     snakehead::shadow::safe_point();
-    k->tags = snakehead::stored<snakehead::list<snakehead::str>>(k,
-                                                                 snakehead::len(k->tags) != 0 ? k->tags : snakehead::list<snakehead::str>{"t"});
-    k->tags += snakehead::len(k->tags) != 0 ? snakehead::list<snakehead::str>{"u"} : k->tags;
+    // L83: k.tags = k.tags or ["t"]
+    snakehead::list<snakehead::str> snk_h_part_operand_83_13 = k->tags;
+    snakehead::list<snakehead::str> snk_h_part_chosen_83_13 = snakehead::len(snk_h_part_operand_83_13) != 0 ? snk_h_part_operand_83_13 : snakehead::list<snakehead::str>{"t"};
+    k->tags = snakehead::stored<snakehead::list<snakehead::str>>(k, snk_h_part_chosen_83_13);
+    // L84: k.tags += k.tags and ["u"]
+    snakehead::list<snakehead::str> old_1 = k->tags;
+    snakehead::shadow::root<36>(snk_roots_, old_1);
+    snakehead::list<snakehead::str> snk_h_part_operand_84_14 = k->tags;
+    snakehead::list<snakehead::str> snk_h_part_chosen_84_14 = snakehead::len(snk_h_part_operand_84_14) != 0 ? snakehead::list<snakehead::str>{"u"} : snk_h_part_operand_84_14;
+    snakehead::shadow::root<37>(snk_roots_, snk_h_part_chosen_84_14);
+    snakehead::shadow::root<36>(snk_roots_, old_1 += snk_h_part_chosen_84_14);
+    snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::shadow::safe_point();
+    k->tags = old_1;
+    snakehead::shadow::unroot<36>(snk_roots_);
     // L85: print(k.tags, [x or -1 for x in [0, 1, 2]], {n: (n or "none") for n in ["", "z"]})
     snakehead::list<snakehead::str> snk_u_2 = k->tags;
-    snakehead::shadow::root<36>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<38>(snk_roots_, snk_u_2);
     snakehead::list<snakehead::Int> snk_h_comp_85_18;
-    snakehead::shadow::root<37>(snk_roots_, snk_h_comp_85_18);
+    snakehead::shadow::root<39>(snk_roots_, snk_h_comp_85_18);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, 1, 2};
-        snakehead::shadow::root<38>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<40>(snk_roots_, snk_held_1);
         for (snakehead::Int snk_h_v_x_85_18 : snk_held_1) {
-            snakehead::shadow::root<39>(snk_roots_, snk_h_v_x_85_18);
+            snakehead::shadow::root<41>(snk_roots_, snk_h_v_x_85_18);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(85);
             snk_h_comp_85_18.append(snk_h_v_x_85_18 != 0 ? snk_h_v_x_85_18 : snakehead::Int(-1));
         }
     }
     snakehead::dict<snakehead::str, snakehead::str> snk_h_comp_85_48;
-    snakehead::shadow::root<40>(snk_roots_, snk_h_comp_85_48);
+    snakehead::shadow::root<42>(snk_roots_, snk_h_comp_85_48);
     {
         auto&& snk_held_2 = snakehead::list<snakehead::str>{"", "z"};
-        snakehead::shadow::root<41>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<43>(snk_roots_, snk_held_2);
         for (snakehead::str snk_h_v_n_85_48 : snk_held_2) {
-            snakehead::shadow::root<42>(snk_roots_, snk_h_v_n_85_48);
+            snakehead::shadow::root<44>(snk_roots_, snk_h_v_n_85_48);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(85);
             snk_h_comp_85_48.set(snk_h_v_n_85_48,
@@ -476,12 +488,12 @@ void main()
         }
     }
     snakehead::print(snk_u_2, snk_h_comp_85_18, snk_h_comp_85_48);
-    snakehead::shadow::root<37>(snk_roots_, snk_h_comp_85_18);
-    snakehead::shadow::root<40>(snk_roots_, snk_h_comp_85_48);
-    snakehead::shadow::root<36>(snk_roots_, snk_u_2);
-    snakehead::shadow::unroot<37>(snk_roots_);
-    snakehead::shadow::unroot<40>(snk_roots_);
-    snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::shadow::root<39>(snk_roots_, snk_h_comp_85_18);
+    snakehead::shadow::root<42>(snk_roots_, snk_h_comp_85_48);
+    snakehead::shadow::root<38>(snk_roots_, snk_u_2);
+    snakehead::shadow::unroot<39>(snk_roots_);
+    snakehead::shadow::unroot<42>(snk_roots_);
+    snakehead::shadow::unroot<38>(snk_roots_);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Int, snakehead::Int> t = snakehead::len(k->tags) != 0 || snakehead::len(d) != 0 ? std::pair<snakehead::Int, snakehead::Int>{1,
                                                                                                                                                      2} : std::pair<snakehead::Int, snakehead::Int>{3, 4};
