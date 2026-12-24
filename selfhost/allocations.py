@@ -870,7 +870,7 @@ class Allocations:
             case CBuiltin(b):
                 if b.op in ("generator_op", "job_op", "job_submit", "dynamic") or (b.form == "method" and b.cpp == "sort_by"):
                     return True
-                return b.form == "function" and (b.cpp in KEYED or b.cpp == "snakehead::collect_for")
+                return b.form == "function" and (b.cpp in KEYED or b.cpp in ("snakehead::collect_for", "snakehead::heap::collect"))
 
     def virtual_steps(self, m: Meth) -> bool:
         return any(self.meth_steps(o) for o in [m] + all_overrides(m))
