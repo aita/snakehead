@@ -282,12 +282,16 @@ PROGRAMS += [
     # `global` in functions, methods, a generator and a nested function; `from m import x` of a
     # variable m rebinds copies it at import time
     ("globals", "tests/modules/globals/globals.py", "tests/modules/globals/globals.py", []),
+    ("tryimport", "tests/modules/tryimport/tryimport.py", "tests/modules/tryimport/tryimport.py", []),
+    ("defaults", "tests/modules/defaults/defaults.py", "tests/modules/defaults/defaults.py", []),
     ("dyntyped", "tests/modules/dyntyped/dyntyped.py", "tests/modules/dyntyped/dyntyped.py", []),
     # typed functions, methods and generators of every kind of signature called by dynamic code, by name and as values
     ("dynsigs", "tests/modules/dynsigs/dynsigs.py", "tests/modules/dynsigs/dynsigs.py", []),
     ("dyntuple", "tests/modules/dyntuple/dyntuple.py", "tests/modules/dyntuple/dyntuple.py", []),
     # typed NamedTuples of values only, held and read by dynamic code
     ("dynvalues", "tests/modules/dynvalues/dynvalues.py", "tests/modules/dynvalues/dynvalues.py", []),
+    # a class with methods that give iterators of dicts, beside a dynamic module
+    ("dyniters", "tests/modules/dyniters/dyniters.py", "tests/modules/dyniters/dyniters.py", []),
     ("dynfrozen", "tests/modules/dynfrozen/dynfrozen.py", "tests/modules/dynfrozen/dynfrozen.py", []),
     ("dyneq", "tests/modules/dyneq/dyneq.py", "tests/modules/dyneq/dyneq.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),
@@ -460,6 +464,21 @@ def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = No
     # (bytes that are not UTF-8, which a program that reads freed memory may print, show as
     # replacement characters in the comparison instead of stopping the test)
     return subprocess.run(cmd, capture_output=True, text=True, errors="replace", env=env, cwd=cwd)
+
+
+LIMIT = 600   # seconds for one run of a program: past it, it hangs
+
+
+def run_program(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", env=env)
+    try:
+        out, err = p.communicate(timeout=LIMIT)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        out, err = p.communicate()
+        print(f"HANGS: {' '.join(cmd)}: stopped after {LIMIT} s, having printed:\n{out[-2000:]}\n{err[-2000:]}", flush=True)
+        err += f"\nstopped after {LIMIT} s\n"
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)
 
 
 def linked_with_lto(exe: str) -> bool:
@@ -848,7 +867,7 @@ def main() -> int:
                 sys.stderr.write(b.stderr)
                 continue
             if exe.endswith(".js"):   # WebAssembly: node runs it
-                r = run([os.environ.get("EMSDK_NODE") or "node", exe, *pargs], env=run_env)
+                r = run_program([os.environ.get("EMSDK_NODE") or "node", exe, *pargs], env=run_env)
                 if "wasm offset" in r.stderr:
                     # a fault the runtime could not resolve itself (no llvm-symbolizer): `snakehead
                     # run` turns its wasm offset into the Python line
@@ -856,7 +875,7 @@ def main() -> int:
                 if program in KNOWN_WASM_STDERR:
                     r.stderr = r.stderr.replace(*KNOWN_WASM_STDERR[program])
             else:
-                r = run([exe, *pargs], env=run_env)
+                r = run_program([exe, *pargs], env=run_env)
             # the report: only where both run the same file
             compared = py_file == snakehead_file and (has_report(py.stderr) or has_report(r.stderr))
             py_report = normalize(py.stderr, program_dir, cpython=True) if compared else ""

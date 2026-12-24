@@ -228,7 +228,7 @@ l 622 632
 848 70 def _thread_done(thread: Thread) -> bool: ...
 854 74 def _isnan(x: float) -> bool: ...
 860 77 def _check_range(timeout: float) -> None:
-863 78 if _isnan(timeout):  # (not timeout != timeout, which MSVC was seen to take for false)
+863 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
 865 79 raise ValueError("Invalid value NaN (not a number)")
 868 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
 870 81 raise OverflowError("timestamp out of range for platform time_t")

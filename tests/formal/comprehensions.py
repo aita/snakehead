@@ -26,9 +26,19 @@ def late(xs: list[int]) -> int:
     return noisy() + len([x for x in xs if x > 1])
 
 
+def after_tests(xs: list[int], w: int) -> int:  # the ranges of w and n inside the comprehensions
+    n = w - 3
+    if w < 1 or n > 9 or any([x + (w + 1) > 30 for x in xs]):
+        return 0
+    if n > 0 and all([x != n + 1 for x in xs]):
+        return len([w + n for _ in xs] if w > 5 else [n - 1 for _ in xs])
+    return w
+
+
 def main() -> None:
     xs = squares(5)
     print(len(xs), len(evens(xs)), total(xs), late(xs))
+    print(after_tests(xs, 3), after_tests(xs, 7), after_tests([1], 9), after_tests([], 0))
     print(len([w for w in ["a", "bb"] if len(w) > 1]))
 
 

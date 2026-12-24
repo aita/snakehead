@@ -440,6 +440,10 @@ inline snakehead::Int THURSDAY{};
 inline snakehead::Int FRIDAY{};
 inline snakehead::Int SATURDAY{};
 inline snakehead::Int SUNDAY{};
+inline snakehead::Int snk_h_default_format_colwidth{};
+inline snakehead::Int snk_h_default_format_spacing{};
+inline snakehead::Int snk_h_default_formatstring_colwidth{};
+inline snakehead::Int snk_h_default_formatstring_spacing{};
 inline snakehead::Int EPOCH{};
 
 // L216: def iterweekdays(self) -> Iterator[int]:
@@ -901,13 +905,11 @@ export namespace snk::calendar {
 
 // L623: def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
 // Prints multi-column formatting for year calendars
-SNK_SMALL void format(snakehead::Any cols, snakehead::Int colwidth = _colwidth,
-                      snakehead::Int spacing = _spacing);
+SNK_SMALL void format(snakehead::Any cols, snakehead::Int colwidth, snakehead::Int spacing);
 
 // L628: def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
 // Returns a string formatted from n strings, centered within n columns.
-snakehead::str formatstring(snakehead::Any cols, snakehead::Int colwidth = _colwidth,
-                            snakehead::Int spacing = _spacing);
+snakehead::str formatstring(snakehead::Any cols, snakehead::Int colwidth, snakehead::Int spacing);
 
 // L637: def timegm(tuple: Any) -> int:
 snakehead::Int timegm(snakehead::Any tuple);
@@ -950,6 +952,10 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, FRIDAY);
     snakehead::trace(snk_h_tracer, SATURDAY);
     snakehead::trace(snk_h_tracer, SUNDAY);
+    snakehead::trace(snk_h_tracer, snk_h_default_format_colwidth);
+    snakehead::trace(snk_h_tracer, snk_h_default_format_spacing);
+    snakehead::trace(snk_h_tracer, snk_h_default_formatstring_colwidth);
+    snakehead::trace(snk_h_tracer, snk_h_default_formatstring_spacing);
     snakehead::trace(snk_h_tracer, EPOCH);
 }
 

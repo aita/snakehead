@@ -276,8 +276,7 @@ def vmgen_blob() -> str:
 def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool) -> bool:
     """The VM's generator, on the documents effects() wrote."""
     hir = out / "hir"
-    threads = {name for name, path in programs() if corpus_test.uses_threads(path)}   # (the VM runs one thread)
-    threads |= {f"ffi_{p.stem}" for p in (ROOT / "tests" / "ffi").glob("*.py") if corpus_test.uses_threads(f"tests/ffi/{p.name}")}
+    threads = {name for name, path in programs() + FFI if corpus_test.uses_threads(path)}   # (the VM runs one thread)
     docs = sorted(d for d in hir.glob("*.json") if d.stem not in threads)
 
     def write(doc: Path) -> bool:

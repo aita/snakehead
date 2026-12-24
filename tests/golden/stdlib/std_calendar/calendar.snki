@@ -84,4 +84,4 @@ def Calendar_itermonthdays4(self: Calendar, year: int, month: int) -> Iterator[A
 def _genexpr_405_20_gen(_gen_iter: Any, _gen_read_colwidth: Callable[[], Any], _gen_self: Any, theyear: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError; may allocate; escapes _gen_iter, _gen_read_colwidth, _gen_self, theyear
 def _genexpr_409_22_gen(_gen_iter: Any, _gen_read_header: Callable[[], Any]) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError; may allocate; escapes _gen_iter, _gen_read_header
 def $init() -> None: may allocate
-cpp-interface 0b7905cacec81dd3739502cebdc381be
+cpp-interface 93d42fca658b6a834390b80f1b0b2275

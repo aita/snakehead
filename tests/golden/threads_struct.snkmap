@@ -61,7 +61,7 @@ file threading.impl.cpp ../../stdlib/threading.py
 297 70 def _thread_done(thread: Thread) -> bool: ...
 303 74 def _isnan(x: float) -> bool: ...
 309 77 def _check_range(timeout: float) -> None:
-312 78 if _isnan(timeout):  # (not timeout != timeout, which MSVC was seen to take for false)
+312 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
 314 79 raise ValueError("Invalid value NaN (not a number)")
 317 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
 319 81 raise OverflowError("timestamp out of range for platform time_t")

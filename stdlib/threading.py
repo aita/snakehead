@@ -75,7 +75,7 @@ def _isnan(x: float) -> bool: ...
 
 
 def _check_range(timeout: float) -> None:
-    if _isnan(timeout):  # (not timeout != timeout, which MSVC was seen to take for false)
+    if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
         raise ValueError("Invalid value NaN (not a number)")
     if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
         raise OverflowError("timestamp out of range for platform time_t")
