@@ -33,11 +33,24 @@ A list builds several: `--kind=native,bundle`, `kind=["native", "bundle"]`.
 | Files (0.3) | yes | yes | yes | node's; a browser's in memory |
 | What the VM lacks | yes | **error** | **error** | yes |
 | A traceback's lines from | `.snkmap`, a symbolizer | the image; no `<module>` above `main()` | the same | `.snkmap`, a symbolizer |
-| Size | step 4 | 1 to 60 KB | that and shvm's 2.2 MB | step 4 |
-| Speed (one benchmark) | 0.06 s | 0.4 s, CPython's | the same | step 4 |
 
 An **error** is the build's, at the import or call, and fails the whole list: `app.py:1:1: error: import of threading: a
-bundle runs on the register VM, which has one thread, build it with --kind=native`. Start-up is measured in step 4.
+bundle runs on the register VM, which has one thread, build it with --kind=native`.
+
+**Measured** (Linux x86-64, 4 cores of a shared machine, clang 18, Emscripten 7.0.5 with node 22; `native` and `wasm`
+with `--release --no-debug`; the program's file or files; the median of 21 runs of hello and of 5 of the others, the process's start included):
+
+| | native | bytecode | bundle | wasm | CPython 3.14.6 |
+|---|---|---|---|---|---|
+| hello: size | 325 KB | 0.5 KB | 2.25 MB | 345 KB | |
+| aobench: size | 448 KB | 60 KB | 2.31 MB | 456 KB | |
+| hello: start to end | 2.3 ms | 3.1 ms | 4.5 ms | 38 ms | 24 ms |
+| aobench 64 | 74 ms | 904 ms | 963 ms | 147 ms | 3166 ms |
+| nbody 200000 | 27 ms | 328 ms | 356 ms | 93 ms | 1233 ms |
+| bintrees 14 | 107 ms | 497 ms | 513 ms | 265 ms | 993 ms |
+
+`native` here loads the system's C++ library, which the bundle has in it. The three are typed programs: dynamic code on the VM is
+nearer to CPython's speed ([microcontroller.md](microcontroller.md), 9.8). `bytecode` ran on the shvm of the bundle.
 
 ## 3. bytecode
 
