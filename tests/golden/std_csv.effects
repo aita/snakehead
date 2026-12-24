@@ -1,0 +1,43 @@
+[../../stdlib/csv/_core.py]
+Dialect.__init__: noraise; noalloc
+get_dialect: may raise Error, KeyError; noalloc
+_one_char: may raise TypeError; noalloc
+make_dialect: may raise Error, KeyError, TypeError, ValueError; may allocate: line 98 allocates a Dialect object (its field quotechar is a str | None)
+_check_char: may raise ValueError; noalloc
+register_dialect: may raise Error, KeyError, TypeError, ValueError; may allocate: line 114 calls make_dialect, which allocates a Dialect object (its field quotechar is a str | None) (line 98)
+unregister_dialect: may raise Error, IndexError, KeyError, ValueError; noalloc
+list_dialects: noraise; may allocate: line 127 allocates a list
+field_size_limit: may raise IndexError; noalloc
+join_row: may raise IndexError, Error; may allocate: line 144 allocates a list
+$init: noraise; may allocate: line 43 allocates a Dialect object (its field quotechar is a str | None)
+[../../stdlib/csv/_writer.py]
+Writer.__init__: noraise; noalloc
+Writer.writerow: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 25 runs a dynamic operation, which may do anything
+Writer.writerows: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 49 runs a dynamic operation, which may do anything
+writer: may raise Error, KeyError, TypeError, ValueError; may allocate: line 58 calls make_dialect, which allocates a Dialect object (its field quotechar is a str | None) (line 98)
+$init: noraise; may allocate: line 12 calls $init, which allocates a Dialect object (its field quotechar is a str | None) (line 43)
+[../../stdlib/csv/__init__.py]
+SupportsWrite.write: noraise; noalloc
+_Parser.__init__: noraise; may allocate: line 48 allocates a list
+_Parser.reset: noraise; may allocate: line 54 allocates a list
+_Parser._add: may raise IndexError, Error; may allocate: line 62 appends to a list, which can allocate
+_Parser.save: noraise; may allocate: line 66 allocates a str
+_Parser.process: may raise IndexError, Error; may allocate: line 85 calls _Parser.save, which allocates a str (line 66)
+_rows: may raise ValueError, Error, IndexError; may allocate: line 159 is a generator, whose call allocates its frame
+reader: may raise Error, KeyError, TypeError, ValueError; may allocate: line 179 calls make_dialect, which allocates a Dialect object (its field quotechar is a str | None) (line 98)
+DictReader: may raise Error, KeyError, TypeError, ValueError; may allocate: line 189 calls reader, which calls make_dialect, which allocates a Dialect object (its field quotechar is a str | None) (line 98)
+_dict_rows: may raise ValueError, Error, IndexError; may allocate: line 195 is a generator, whose call allocates its frame
+_is_str: noraise; noalloc
+DictWriter.__init__: may raise ValueError, Error, KeyError, TypeError; may allocate: line 219 allocates a list
+DictWriter.writeheader: may raise ValueError, KeyError, IndexError, Error; may allocate: line 230 allocates a dict
+DictWriter.writerow: may raise ValueError, KeyError, IndexError, Error; may allocate: line 237 allocates a list
+DictWriter.writerows: may raise ValueError, KeyError, IndexError, Error; may allocate: line 264 calls DictWriter.writerow, which allocates a list (line 237)
+$init: noraise; may allocate: line 23 calls $init, which allocates a Dialect object (its field quotechar is a str | None) (line 43)
+[std_csv.py]
+Out.__init__: noraise; may allocate: line 7 allocates a list
+Out.write: noraise; may allocate: line 10 appends to a list, which can allocate
+read: may raise Error, KeyError, TypeError, ValueError, IndexError, StopIteration; may allocate: line 19 allocates an iterator
+write: may raise Error, KeyError, TypeError, ValueError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 38 allocates a Out object (it escapes: passed to writer, which keeps it at line 39)
+dicts: may raise Error, KeyError, TypeError, ValueError, IndexError, StopIteration; may allocate: line 64 allocates a list
+$init: may raise Error, KeyError, TypeError, ValueError, IndexError, StopIteration, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 2 calls $init, which calls $init, which allocates a Dialect object (its field quotechar is a str | None) (line 43)
+$start: may raise Error, KeyError, TypeError, ValueError, IndexError, StopIteration, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a Dialect object (its field quotechar is a str | None) (line 43)

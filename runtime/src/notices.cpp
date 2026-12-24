@@ -54,6 +54,9 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/posixpath.py: Lib/posixpath.py and Lib/genericpath.py. Changes: type annotations; the functions that read the string alone, of str.
 - snakehead/stdlib/getopt.py: Lib/getopt.py. Changes: type annotations; no gettext, no environment, no return in order.
 - snakehead/stdlib/urllib/parse.py: Lib/urllib/parse.py. Changes: type annotations; of str; the regular expressions and ipaddress's check of a bracketed host written out; the results as NamedTuple classes.
+- snakehead/stdlib/csv/__init__.py: the behaviour and messages of Modules/_csv.c and Lib/csv.py. Changes: written in the Snakehead subset; named dialects only, no Sniffer.
+- snakehead/stdlib/csv/_core.py: the behaviour and messages of Modules/_csv.c and Lib/csv.py. Changes: written in the Snakehead subset; named dialects only, no Sniffer.
+- snakehead/stdlib/csv/_writer.py: the behaviour and messages of Modules/_csv.c and Lib/csv.py. Changes: written in the Snakehead subset; named dialects only, no Sniffer.
 - snakehead/stdlib/difflib.py: Lib/difflib.py. Changes: dynamic code with typeshed's types on the public signatures; Match as a class; no regular expressions; _mdiff's inner functions at the module's top; no color and no diff_bytes().
 - snakehead/stdlib/fractions.py: Lib/fractions.py. Changes: dynamic code with typeshed's types on the public signatures; strings and format specifications read by hand, with no regular expressions; the operators written out; no complex numbers and no pickling.
 - snakehead/stdlib/calendar.py: Lib/calendar.py. Changes: dynamic code with typeshed's types on the public signatures; weekdays computed without datetime; no locales and no command line.
