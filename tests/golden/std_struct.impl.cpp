@@ -21,6 +21,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "std_struct.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::struct_::snk_h_init();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::str,

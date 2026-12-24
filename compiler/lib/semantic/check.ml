@@ -160,6 +160,26 @@ let enum_named fs (e : A.expr) =
   | A.Name n -> ( match global_of fs n with Some (GEnum en) -> Some en | _ -> None)
   | _ -> None
 
+(* An Enum's class where a built-in or a display takes an iterable (list(Color), sorted(Color),
+   zip(Color, xs), [*Color]): the list of its members, [c for c in Color] *)
+let enum_as_list fs (e : A.expr) =
+  if enum_named fs e = None then e
+  else
+    let v = A.mk (A.Name Hidden.elt) e.loc in
+    { e with desc = A.ListComp (v, [ { A.target = v; iter = e; ifs = [] } ]) }
+
+(* Whether the members of an Enum order as their values do (an IntEnum's, a StrEnum's), by which
+   sorted(), min() and max() of them take the key below *)
+let value_ordered = function
+  | TEnum en -> (en.ekind = EIntEnum || en.ekind = EStrEnum)
+                && not (List.exists (fun (n, _) -> List.mem n [ "__lt__"; "__gt__" ]) en.emethods)
+  | _ -> false
+
+let value_key loc =
+  let x = { A.name = Hidden.key; annotation = None; aloc = loc } in
+  let args = { A.posonlyargs = []; args = [ x ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+  { A.arg = Some "key"; kloc = loc; value = A.mk (A.Lambda (args, A.mk (A.Attribute (A.mk (A.Name Hidden.key) loc, "value")) loc)) loc }
+
 (* -- expressions ------------------------------------------------------------------ *)
 
 (* Every value of a fixed-width type reads as an int or a float (it is one in CPython: i32
@@ -1213,7 +1233,7 @@ and starred_list fs ?expected loc (elts : A.expr list) =
   Hashtbl.replace pctx.stmt_ids init_id loc;
   let rec parts = function
     | [] -> []
-    | ({ A.desc = A.Starred x; _ } : A.expr) :: rest -> (true, x) :: parts rest
+    | ({ A.desc = A.Starred x; _ } : A.expr) :: rest -> (true, enum_as_list fs x) :: parts rest
     | x :: rest ->
       (match parts rest with
        | (false, { A.desc = A.List xs; _ }) :: more -> (false, A.mk (A.List (x :: xs)) x.loc) :: more
@@ -3475,6 +3495,7 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
      Iterable[float] parameter has each item converted as an argument is ([1, 2.5], [True, 2]),
      where checked as a list[float] its ints would be warned about, its bools errors *)
   let std_arg ty (a : A.expr) =
+    let a = match ty with TIter _ when floats -> enum_as_list fs a | _ -> a in
     match (floats, ty, a.desc) with
     | _ when iters <> `No && Dunders.iterable_param ty <> None -> iterable_arg fs ~whole:(iters = `Whole) ?recv (Option.get (Dunders.iterable_param ty)) a
     | true, TIter ((TFloat | TInt) as t), A.List ((_ :: _) as elts)
@@ -3692,6 +3713,7 @@ and class_text fs n =
    for a constructor a generator expression the list of its items. [open_]: t is still to be
    inferred from the argument. *)
 and iterable_arg fs ~whole ?(open_ = false) ?recv t (a : A.expr) =
+  let a = enum_as_list fs a in
   let a = match a.desc with
     | A.Call ({ desc = A.Name "range"; _ }, _, []) when builtin_name fs "range" ->
       let v = A.mk (A.Name Hidden.elt) a.loc in
@@ -4294,6 +4316,10 @@ and soft_number (x : expr) =
 
 (* A call of a builtin function [n] (no local or global hides it): its handler. *)
 and call_builtin_fn fs loc n args kws =
+  let args = match n with
+    | "list" | "tuple" | "set" | "frozenset" | "sorted" | "reversed" | "enumerate" | "zip" | "min" | "max" | "sum" | "any" | "all"
+    | "iter" | "map" | "filter" -> List.map (enum_as_list fs) args
+    | _ -> args in
   let count = List.length args in
   let uses = List.concat (List.mapi (fun k (a : A.expr) ->
       match none_argument n k count with Some text -> [ (a, Raises text) ] | None -> []) args) in
@@ -5415,6 +5441,7 @@ and sorted_of fs loc args kws =
     call_rt (key_runtime "snakehead::sorted_less") (TList t) loc [ x; less; sort_reverse fs loc kws ]
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
     call_rt (runtime ~allocates:(Some "allocates a list") (CFunc "snakehead::sorted")) (TList t) loc [ x; sort_reverse fs loc kws ]
+  | [ { ty = TList t; _ } ] when value_ordered t -> sorted_of fs loc args (value_key loc :: kws)
   | [ x ] -> error loc "sorted() of a %s is not supported yet" (ty_name x.ty)
   | _ -> assert false
 
@@ -5435,6 +5462,7 @@ and builtin_min_max fs loc which args =
     objects_min_max fs loc which first.ty (mk (ListLit xs) (TList first.ty) loc) []
   | [ ({ ty = TList t; _ } as x) ] when sortable t ->
     call_rt (runtime ~allocates:nothing ~fails:true (CFunc ("snakehead::list_" ^ which))) t loc [ x ]
+  | [ { ty = TList t; _ } ] when value_ordered t -> min_max_kws fs loc which args [ value_key loc ]
   | [ x ] -> error loc "%s() of a %s is not supported yet" which (ty_name x.ty)
   | [] -> error loc "%s() needs arguments" which
   | first :: _ when (match first.ty with TList _ | TTupleOf _ -> sortable first.ty | _ -> false) ->
@@ -7771,6 +7799,9 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
   let first, rest = List.partition (fun g -> not (later g)) numbered in
   let checked = List.map (fun (j, (i, (a : A.expr), how)) -> (j, (
       let pt = pt_of i how in
+      let a = match pt with
+        | (TIter _ | TOptional (TIter _)) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home -> enum_as_list fs a
+        | _ -> a in
       (* an open type guides only a lambda (its parameter types); other values give theirs *)
       let x = match (a.desc, how) with
         (* (and a standard module's function given a range or a tuple display: random.sample(range(100), 5)) *)
@@ -12303,6 +12334,7 @@ and no_super_in_genexp (e : A.expr) =
    its list comprehension (genexp_as_list), an iterator (map(), a generator...) as the list
    comprehension taking its elements, anything else as it is. *)
 and as_list_arg fs (e : A.expr) =
+  let e = enum_as_list fs e in
   match e.desc with
   | A.GeneratorExp _ -> genexp_as_list e
   | _ when iterator_arg fs e ->

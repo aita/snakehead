@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """The register VM (runtime/vm, compiler/lib/vm; docs/design/microcontroller.md) against CPython.
 
-    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl]
+    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl] [--sanitize address]
 
 Each program in tests/vm/cases is compiled to bytecode (`snakehead vm FILE --run`) and run on
 shvm; its stdout, its exit status and the last line of its stderr (the exception, when one
@@ -13,7 +13,8 @@ runtime/vm/opcodes.def's, in its order, and that its list of natives is runtime/
 --corpus also runs corpus_test's programs (not its host programs, which have their own list)
 on the VM, each against CPython.
 
-shvm is built first (runtime/vm/build.py) unless --shvm names one.
+shvm is built first (runtime/vm/build.py) unless --shvm names one; with --sanitize address under
+AddressSanitizer, whose report fails a case as any other text of stderr or exit status does.
 """
 from __future__ import annotations
 
@@ -158,6 +159,53 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     print(f"corpus: {compiled} of {total} programs compiled, {same} the same as CPython, "
           f"{len(CORPUS_KNOWN)} known to differ")
     return failures
+
+
+# Calls that raise, each with keyword arguments: what the VM holds of one when it leaves by a jump
+RAISING_PROGRAM = """# snakehead: dynamic
+class A:
+    def method_of_a_long_name(self, a, b, *, c=1):
+        return a
+
+
+def main(n):
+    o = [A()][0]
+    met = 0
+    for i in range(n):
+        for call in (lambda: o.method_of_a_long_name(1, zz=2), lambda: o.method_of_a_long_name(b=1), lambda: o.method_of_a_long_name(1, 2, 3, c=4)):
+            try:
+                call()
+            except TypeError:
+                met += 1
+    print(met)
+
+
+main(COUNT)
+"""
+
+
+def raising_check(snakehead: Path, shvm: Path, out: Path) -> int:
+    """The memory of a program that catches many errors of calls does not grow with their number."""
+    if not hasattr(os, "wait4"):
+        return 0
+    peak = []
+    for count in (60000, 180000):   # (the first enough for the collected heap to be of its size)
+        src = out / f"raising_{count}.py"
+        src.write_text(RAISING_PROGRAM.replace("COUNT", str(count)), encoding="utf-8")
+        image = src.with_suffix(".shbc")
+        subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], check=True, capture_output=True)
+        with subprocess.Popen([str(shvm), str(image)], stdout=subprocess.DEVNULL) as run:
+            _, status, usage = os.wait4(run.pid, 0)
+            run.returncode = os.waitstatus_to_exitcode(status)
+        if run.returncode != 0:
+            print(f"FAIL raising calls: exit status {run.returncode}")
+            return 1
+        peak.append(usage.ru_maxrss >> (20 if sys.platform == "darwin" else 10))
+    if peak[1] > peak[0] + 16:
+        print(f"FAIL raising calls: {peak[0]} MiB for 180000 of them, {peak[1]} MiB for 540000")
+        return 1
+    print("ok   raising calls (their memory is given back)")
+    return 0
 
 
 VERIFY_PROGRAM = """def mix(a: float, b: float) -> float:
@@ -424,6 +472,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--shvm", type=Path)
+    ap.add_argument("--sanitize", choices=["address"], help="build shvm under this sanitizer")
     ap.add_argument("--device", help="the REPL's device command (default: shvm --repl)")
     ap.add_argument("--corpus", action="store_true",
                     help="also run every program of corpus_test the VM compiles, against CPython")
@@ -444,7 +493,8 @@ def main() -> int:
 
     shvm = args.shvm.resolve() if args.shvm else None
     if shvm is None:
-        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"),
+                            *(["-o", str(ROOT / "build" / f"vm-{args.sanitize}"), "--sanitize", args.sanitize] if args.sanitize else [])], capture_output=True, text=True)
         if r.returncode != 0:
             print(r.stdout + r.stderr)
             print("FAIL: shvm does not build")
@@ -511,6 +561,7 @@ def main() -> int:
 
     if not args.repl:
         failures += verify_check(args.snakehead, shvm, out, defs)
+        failures += raising_check(args.snakehead.resolve(), shvm, out)
         failures += twins()
         failures += typed_dict_check(args.snakehead.resolve(), env, out)
 

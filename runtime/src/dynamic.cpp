@@ -1171,6 +1171,16 @@ void property_set(Object*, const Any&) { fatal(Fatal::host_contract, "a property
 void not_callable(const Any& a) { type_error(quoted(a) + " object is not callable"); }
 void not_subscriptable(const Any& a) { type_error(quoted(a) + " object is not subscriptable"); }
 void no_item_assignment(const Any& a) { type_error(quoted(a) + " object does not support item assignment"); }
+void no_slice(const Any& a, SliceUse use, bool keys)
+{
+    if (keys)
+        type_error("a slice of a " + quoted(a) + " object is not supported in dynamic code yet");
+    if (use == SliceUse::Get)
+        not_subscriptable(a);
+    if (use == SliceUse::Set)
+        no_item_assignment(a);
+    type_error(quoted(a) + " object does not support item deletion");
+}
 void not_iterable(const Any& a) { type_error(quoted(a) + " object is not iterable"); }
 void not_container(const Any& a) { type_error("argument of type " + quoted(a) + " is not a container or iterable"); }
 
@@ -1789,14 +1799,25 @@ Any data_tuple(const Any& v, const ClassTable* t, std::uint8_t method)
 
 // v's own method of its class (not one of tuple's, for a NamedTuple)
 bool defines(const Any& v, const char* name) { return has_table(v) && find_member(v, name).method != nullptr; }
+const ClassTable* namedtuple_of(const Descriptor* d)
+{
+    for (; d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_tuple_bit) != 0)
+            return t;
+    return nullptr;
+}
 const ClassTable* namedtuple_table(const Any& a)
 {
     if (nclass_tables == 0 || a.object() == nullptr || (a.kind() != Kind::Class && a.kind() != Kind::Value))
         return nullptr;
-    for (const Descriptor* d = a.type(); d != nullptr; d = d->base)
-        if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_tuple_bit) != 0)
-            return t;
-    return nullptr;
+    return namedtuple_of(a.type());
+}
+Any namedtuple_fields(const ClassTable* t)
+{
+    list<Any> names;
+    for (std::uint16_t i = 0; i < t->ndata; i++)
+        names.append(of_str(str(t->data[i].name)));
+    return tuple_any(names);
 }
 list<Any> namedtuple_items(const Any& a, const ClassTable* t)
 {
@@ -1965,7 +1986,13 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
                         out = t->attrs[i].get(nullptr);
                         return true;
                     }
-        if (builtin_type(type_short_name(v.type_value())) != v.type_value() || !has_builtin_method(type_short_name(v.type_value()), name))
+        const ClassTable* tuple = name == "_fields" || name == "_make" ? namedtuple_of(v.type_value()) : nullptr;
+        if (tuple != nullptr && name == "_fields") {
+            out = namedtuple_fields(tuple);
+            return true;
+        }
+        if (tuple == nullptr
+            && (builtin_type(type_short_name(v.type_value())) != v.type_value() || !has_builtin_method(type_short_name(v.type_value()), name)))
             return false;
         // a built-in type's method (str.upper): called with the value as its first argument
         NativeBound* b = make<NativeBound>();
@@ -2012,10 +2039,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
     }
     const ClassMember c = find_member(v, name);
     if (const ClassTable* t = name == "_fields" ? namedtuple_table(v) : nullptr) {
-        list<Any> names;
-        for (std::uint16_t i = 0; i < t->ndata; i++)
-            names.append(of_str(str(t->data[i].name)));
-        out = tuple_any(names);
+        out = namedtuple_fields(t);
         return true;
     }
     if (c.method != nullptr) {
@@ -2065,6 +2089,12 @@ void raise_frozen(std::string_view name)
     raise_text<FrozenInstanceError>(text.data(), text.size());
 }
 
+void no_new_attribute(std::string_view type, std::string_view name)
+{
+    const std::string text = "'" + std::string(type) + "' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes";
+    raise_text<AttributeError>(text.data(), text.size());
+}
+
 // setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them);
 // put: of an object being made, as object.__setattr__ (a frozen one's too)
 bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put = false)
@@ -2087,8 +2117,19 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
     if (const ClassMember c = find_member(v, name); c.attr != nullptr && c.attr->set == &property_set)
         no_setter(v, name);
     Any* slot = extras_of(v);
-    if (slot == nullptr)
+    if (slot == nullptr) {
+        if (put)
+            return false;
+        if (namedtuple_table(v) != nullptr) {
+            no_new_attribute(type_name(v), name);
+            raise_onward();
+        }
+        if (const ClassTable* t = table_of(v.type()); t != nullptr && (t->generated & data_frozen) != 0) {
+            raise_frozen(name);
+            raise_onward();
+        }
         return false;
+    }
     if (load(*slot).is_none())
         install_extras(v.object(), slot);
     dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(load(*slot).object())).set(str(name), x);
@@ -3519,7 +3560,7 @@ Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
         const Any it = make_iter(v);
         return raised() ? Any() : unpack(it, n, after);
     }
-    if (has_table(v))
+    if (has_table(v) && namedtuple_table(v) == nullptr)
         type_error(std::string("cannot unpack non-iterable ") + type_name(v) + " object");
     if (!known(v) && !is_seq(v) && !is_dict(v) && !is_set(v) && view_kind(v) < 0 && !is_range(v) && !is_iter(v))
         not_yet(std::string("unpacking a '") + type_name(v) + "'");
@@ -4277,6 +4318,19 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
         m.name = str_of(native_bound(f)->name).view();
         if (native_bound(f)->self.kind() == Kind::Type) {   // str.upper(s)
             const Descriptor* t = native_bound(f)->self.type_value();
+            if (const ClassTable* tuple = m.name == "_make" ? namedtuple_of(t) : nullptr; tuple != nullptr) {
+                if (s.npos != 1 || s.nkw != 0)
+                    type_error(type_attr_name(t).text() + "._make() takes 2 positional arguments but " + std::to_string(s.npos + 1) + (s.npos == 0 ? " was" : " were") + " given");
+                const list<Any> items = values_of(args[0]);
+                if (raised())
+                    return Any();
+                const std::int64_t given = items.size().value();
+                if (given != tuple->ndata)
+                    type_error("Expected " + std::to_string(tuple->ndata) + " arguments, got " + std::to_string(given));
+                Spec made;
+                made.npos = static_cast<std::size_t>(given);
+                return call_spec(native_bound(f)->self, made, static_cast<ListObject<Any>*>(items.object())->items.begin(), held);
+            }
             if (m.name == "fromkeys")   // a class method
                 return dict_method(box_adict(ADict()), m.name, args, s.npos);
             if (m.name == "maketrans")   // a static method
@@ -4326,7 +4380,7 @@ bool namedtuple_method(const Any& n, const ClassTable* t, const Spec& s, const A
     }
     if (s.name == "_replace" && t->make != nullptr) {
         if (s.npos != 0)
-            type_error("_replace() takes 1 positional argument but " + std::to_string(s.npos + 1) + " were given");
+            type_error(std::string(type_name(n)) + "._replace() takes 1 positional argument but " + std::to_string(s.npos + 1) + " were given");
         list<Any> items = namedtuple_items(n, t);
         list<Any> unknown;
         for (std::size_t k = 0; k < s.nkw; k++) {
@@ -5592,6 +5646,27 @@ FuncObj* keep_function(FuncSlot& slot, FuncObj* made)
     return made;
 }
 
+// snakehead::structs::number of an object; what its method raises is left pending, as typed code tests it
+Any struct_number(const Any& x, std::int64_t kind)
+{
+    Any out = x;
+    auto run = [&] {
+        if (kind == 3)
+            out = of_str(str(type_name(x)));
+        else if (kind == 2)
+            out = Any::of_bool(truth(x));
+        else if (Any r; kind == 1 && dunder(x, "__float__", nullptr, 0, r)) {
+            if (!raised() && r.kind() != Kind::Float)
+                type_error(std::string(type_name(x)) + ".__float__ returned non-float (type " + type_name(r) + ")");
+            out = r;
+        } else
+            out = indexed(x);
+    };
+    snakehead::detail::catching_faults(run, nullptr);
+    return raised() ? Any() : out;
+}
+[[maybe_unused]] const bool struct_numbers = (snakehead::structs::number_of_object = &struct_number) != nullptr;
+
 bool register_class(const ClassTable* t)
 {
     if ((nclass_tables + 1) * 2 > class_table_slots) {
@@ -5812,9 +5887,9 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return tuple_any(list_of(x[0]).slice(lo, hi, step));
         if (is_range(x[0]))
             return range_slice(range_obj(x[0]), lo, hi, step);
-        if (known(x[0]) || is_dict(x[0]) || is_set(x[0]))
-            not_subscriptable(x[0]);
-        not_yet(std::string("a slice of a '") + type_name(x[0]) + "'");
+        if (!known(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !has_table(x[0]))
+            not_yet(std::string("a slice of a '") + type_name(x[0]) + "'");
+        no_slice(x[0], SliceUse::Get, is_dict(x[0]) || has_method(x[0], "__getitem__"));
     }
     case Op::SetSlice: {
         if (is_bytes_like(x[0])) {
@@ -5822,11 +5897,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             bytes_setslice(x[0], slice_bound(x[1]), slice_bound(x[2]), by, x[4], bytes_host);
             return Any();
         }
-        if (!is_list(x[0])) {
-            if (x[0].kind() == Kind::Str || is_tuple(x[0]))
-                no_item_assignment(x[0]);
-            type_error(quoted(x[0]) + " object does not support slice assignment");
-        }
+        if (!is_list(x[0]))
+            no_slice(x[0], SliceUse::Set, is_dict(x[0]) || has_method(x[0], "__setitem__"));
         if (is_field_list(x[0]))
             refuse_field_list("a slice's assignment");
         const Int step = slice_step(x[3]);
@@ -5841,7 +5913,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return Any();
         }
         if (!is_list(x[0]))
-            type_error(quoted(x[0]) + " object does not support item deletion");
+            no_slice(x[0], SliceUse::Del, is_dict(x[0]) || has_method(x[0], "__delitem__"));
         if (is_field_list(x[0]))
             refuse_field_list("del");
         const Int step = slice_step(x[3]);

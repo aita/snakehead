@@ -205,21 +205,23 @@ inline const snakehead::dyn::Field snk_dyn_JSONEncoder_fields_[] = {
     {"key_separator", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->key_separator; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONEncoder*>(o)->key_separator = snakehead::stored<snakehead::Any>(o, v); }},
     {"_default", [](snakehead::Object* o) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->_default; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<JSONEncoder*>(o)->_default = snakehead::stored<snakehead::Any>(o, v); }},
 };
-inline const snakehead::dyn::Param snk_dyn_JSONEncoder_params0_[] = {{"o", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_JSONEncoder_params2_[] = {{"o", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_JSONEncoder_params0_[] = {{"skipkeys", 2, true}, {"ensure_ascii", 2, true}, {"check_circular", 2, true}, {"allow_nan", 2, true}, {"sort_keys", 2, true}, {"indent", 2, true}, {"separators", 2, true}, {"default", 2, true}};
+inline const snakehead::dyn::Param snk_dyn_JSONEncoder_params1_[] = {{"o", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_JSONEncoder_params3_[] = {{"o", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_JSONEncoder_params4_[] = {{"o", 0, false}, {"_one_shot", 0, true}};
-inline const snakehead::dyn::Param snk_dyn_JSONEncoder_params5_[] = {{"o", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_JSONEncoder_params4_[] = {{"o", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_JSONEncoder_params5_[] = {{"o", 0, false}, {"_one_shot", 0, true}};
+inline const snakehead::dyn::Param snk_dyn_JSONEncoder_params6_[] = {{"o", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_JSONEncoder_methods_[] = {
-    {"default", snk_dyn_JSONEncoder_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->default_(a[0]); }},
+    {"__init__", snk_dyn_JSONEncoder_params0_, 8, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<JSONEncoder*>(o)->init_((snakehead::dyn::missing(a[0]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])), (snakehead::dyn::missing(a[2]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[3])), (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[5]), (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[6]), (snakehead::dyn::missing(a[7]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[7])); return snakehead::Any(); }},
+    {"default", snk_dyn_JSONEncoder_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->default_(a[0]); }},
     {"_indent_text", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->_indent_text(); }},
-    {"_plain", snk_dyn_JSONEncoder_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->_plain(a[0]); }},
-    {"encode", snk_dyn_JSONEncoder_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<JSONEncoder*>(o)->encode(a[0])); }},
-    {"iterencode", snk_dyn_JSONEncoder_params4_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<JSONEncoder*>(o)->iterencode(a[0], (snakehead::dyn::missing(a[1]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[1])))); }},
-    {"_chunks", snk_dyn_JSONEncoder_params5_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->_chunks(a[0]); }},
+    {"_plain", snk_dyn_JSONEncoder_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->_plain(a[0]); }},
+    {"encode", snk_dyn_JSONEncoder_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<JSONEncoder*>(o)->encode(a[0])); }},
+    {"iterencode", snk_dyn_JSONEncoder_params5_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<JSONEncoder*>(o)->iterencode(a[0], (snakehead::dyn::missing(a[1]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[1])))); }},
+    {"_chunks", snk_dyn_JSONEncoder_params6_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<JSONEncoder*>(o)->_chunks(a[0]); }},
 };
 inline const snakehead::dyn::Param snk_dyn_JSONEncoder_init_[] = {{"skipkeys", 2, true}, {"ensure_ascii", 2, true}, {"check_circular", 2, true}, {"allow_nan", 2, true}, {"sort_keys", 2, true}, {"indent", 2, true}, {"separators", 2, true}, {"default", 2, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_JSONEncoder_{&JSONEncoder::descriptor, snk_dyn_JSONEncoder_fields_, 9, snk_dyn_JSONEncoder_methods_, 6, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONEncoder*>(o)->dyn_attrs_; }, snk_dyn_JSONEncoder_init_, 8, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<JSONEncoder>(), (snakehead::dyn::missing(a[0]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])), (snakehead::dyn::missing(a[2]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[3])), (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[5]), (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[6]), (snakehead::dyn::missing(a[7]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[7])))); }, "JSONEncoder.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<JSONEncoder>};
+inline const snakehead::dyn::ClassTable snk_dyn_JSONEncoder_{&JSONEncoder::descriptor, snk_dyn_JSONEncoder_fields_, 9, snk_dyn_JSONEncoder_methods_, 7, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<JSONEncoder*>(o)->dyn_attrs_; }, snk_dyn_JSONEncoder_init_, 8, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<JSONEncoder>(), (snakehead::dyn::missing(a[0]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])), (snakehead::dyn::missing(a[2]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[2])), (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[3])), (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[4])), (snakehead::dyn::missing(a[5]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[5]), (snakehead::dyn::missing(a[6]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[6]), (snakehead::dyn::missing(a[7]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[7])))); }, "JSONEncoder.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<JSONEncoder>};
 inline const bool snk_dyn_JSONEncoder_registered_ = snakehead::dyn::register_class(&snk_dyn_JSONEncoder_);
 
 // the names of class _Writer for dynamic code (snakehead::dyn::ClassTable)
@@ -229,24 +231,26 @@ inline const snakehead::dyn::Field snk_dyn_Writer_p_fields_[] = {
     {"indent", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Writer_*>(o)->indent; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Writer_*>(o)->indent = snakehead::stored<snakehead::Any>(o, v); }},
     {"out", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Writer_*>(o)->out_; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Writer_*>(o)->out_ = snakehead::stored<snakehead::Any>(o, v); }},
 };
-inline const snakehead::dyn::Param snk_dyn_Writer_p_params0_[] = {{"s", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Writer_p_params1_[] = {{"o", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Writer_p_params0_[] = {{"encoder", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Writer_p_params1_[] = {{"s", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Writer_p_params2_[] = {{"o", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Writer_p_params3_[] = {{"markerid", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Writer_p_params4_[] = {{"lst", 0, false}, {"level", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Writer_p_params5_[] = {{"dct", 0, false}, {"level", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Writer_p_params6_[] = {{"o", 0, false}, {"level", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Writer_p_params3_[] = {{"o", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Writer_p_params4_[] = {{"markerid", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Writer_p_params5_[] = {{"lst", 0, false}, {"level", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Writer_p_params6_[] = {{"dct", 0, false}, {"level", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Writer_p_params7_[] = {{"o", 0, false}, {"level", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Writer_p_methods_[] = {
-    {"string", snk_dyn_Writer_p_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Writer_*>(o)->string(a[0]); }},
-    {"floatstr", snk_dyn_Writer_p_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Writer_*>(o)->floatstr(a[0]); }},
-    {"mark", snk_dyn_Writer_p_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Writer_*>(o)->mark(a[0]); }},
-    {"unmark", snk_dyn_Writer_p_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Writer_*>(o)->unmark(a[0]); return snakehead::Any(); }},
-    {"array", snk_dyn_Writer_p_params4_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Writer_*>(o)->array(a[0], a[1]); return snakehead::Any(); }},
-    {"object", snk_dyn_Writer_p_params5_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Writer_*>(o)->object(a[0], a[1]); return snakehead::Any(); }},
-    {"value", snk_dyn_Writer_p_params6_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Writer_*>(o)->value(a[0], a[1]); return snakehead::Any(); }},
+    {"__init__", snk_dyn_Writer_p_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Writer_*>(o)->init_(a[0]); return snakehead::Any(); }},
+    {"string", snk_dyn_Writer_p_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Writer_*>(o)->string(a[0]); }},
+    {"floatstr", snk_dyn_Writer_p_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Writer_*>(o)->floatstr(a[0]); }},
+    {"mark", snk_dyn_Writer_p_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Writer_*>(o)->mark(a[0]); }},
+    {"unmark", snk_dyn_Writer_p_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Writer_*>(o)->unmark(a[0]); return snakehead::Any(); }},
+    {"array", snk_dyn_Writer_p_params5_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Writer_*>(o)->array(a[0], a[1]); return snakehead::Any(); }},
+    {"object", snk_dyn_Writer_p_params6_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Writer_*>(o)->object(a[0], a[1]); return snakehead::Any(); }},
+    {"value", snk_dyn_Writer_p_params7_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Writer_*>(o)->value(a[0], a[1]); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Writer_p_init_[] = {{"encoder", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Writer_p_{&Writer_::descriptor, snk_dyn_Writer_p_fields_, 4, snk_dyn_Writer_p_methods_, 7, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer_*>(o)->dyn_attrs_; }, snk_dyn_Writer_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Writer_>(), a[0]))); }, "_Writer.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Writer_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Writer_p_{&Writer_::descriptor, snk_dyn_Writer_p_fields_, 4, snk_dyn_Writer_p_methods_, 8, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Writer_*>(o)->dyn_attrs_; }, snk_dyn_Writer_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Writer_>(), a[0]))); }, "_Writer.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Writer_>};
 inline const bool snk_dyn_Writer_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Writer_p_);
 
 }  // namespace snk::json::encoder

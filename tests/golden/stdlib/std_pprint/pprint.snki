@@ -48,4 +48,4 @@ class PrettyPrinter: heap
   def _safe_repr(object: Any, context: Any, maxlevels: Any, level: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes object, context, maxlevels, level
 def _recursion(object: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes object
 def $init() -> None: noalloc
-cpp-interface d8158fce6a1554df4b0fa68471ffd08d
+cpp-interface 94fc1dfc8295f7270fb1c53cbbc2ac9e

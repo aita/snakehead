@@ -698,6 +698,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "std_struct_formats.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::struct_::snk_h_init();
     // L8: HEADER = struct.Struct("<4sii")
     SNK_ROOTS(depth_.context(), ::snk::struct_::Struct*, ::snk::struct_::Struct*,
               snakehead::bytearray, snakehead::bytes, snakehead::bytes, snakehead::Int,

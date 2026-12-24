@@ -698,6 +698,11 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   field of self or of a local (`sorted(g)`, `list(self.items)`); an iterator given by another
   expression (a method's result) is taken by `list()`, `tuple()` and `set()` ("Tuples"); for the
   other builtins assign it to a local first.
+  - An Enum's class is the list of its members where one of these takes an iterable (`list(Color)`,
+    `sorted(Color, key=...)`, `zip(Color, xs)`, `enumerate(Color)`, `reversed(Color)`, `[*Color]`,
+    `itertools.chain(Color, xs)`). `sorted()`, `min()` and `max()` of IntEnum or StrEnum members
+    need no key: they go by the values. `xs.extend(Color)`, `xs += Color` and `a, b = Color` are
+    not supported yet: write `list(Color)` in the first two.
   - `iter()` of a list follows CPython's list iterator (it sees appends, and stays at its end
     once it got there); of a str, its code points; of a generator, the generator. `for x in
     iter(xs)` is `for x in xs`.

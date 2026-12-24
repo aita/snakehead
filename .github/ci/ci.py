@@ -182,6 +182,7 @@ JOBS = [
     corpus("clang-no-opt", FULL, LLVM, "--cc", "clang", "--no-opt", machines=3),
     Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus")]),
     Job("vm-corpus-no-opt", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1")]),   # (a machine of its own: one build directory)
+    Job("vm-asan", FULL, LLVM, [py("tests/vm_test.py", "--sanitize", "address")]),
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),

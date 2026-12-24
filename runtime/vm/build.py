@@ -40,7 +40,7 @@ import system  # noqa: E402 (runtime/vm/system.py)
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
     files += [HERE / "vm.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
-    files += list((RUNTIME / "modules").iterdir())
+    files += list((RUNTIME / "src").rglob("*.inc")) + list((RUNTIME / "modules").iterdir())
     return max(f.stat().st_mtime for f in files)
 
 
@@ -48,6 +48,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-o", "--out", default=str(ROOT / "build" / "vm"))
     ap.add_argument("--debug", action="store_true", help="-O0 -g and the runtime's debug checks")
+    ap.add_argument("--sanitize", choices=["address"],
+                    help="AddressSanitizer (Clang): the free blocks of the C heap and of the collector's arenas are poisoned")
     ap.add_argument("--cxx", default=os.environ.get("CXX", "clang++"))
     ap.add_argument("--arena", type=int, default=64 << 20,
                     help="the collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
@@ -70,6 +72,8 @@ def main() -> int:
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
              "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}", "-g"]
     flags += ["-O0", "-DSNAKEHEAD_DEBUG"] if a.debug else ["-O2"]
+    if a.sanitize:
+        flags += [f"-fsanitize={a.sanitize}", "-fno-omit-frame-pointer"]
     if a.gc_measure:
         flags.append("-DSNAKEHEAD_GC_MINI_MEASURE")
     if a.modules:
