@@ -1025,9 +1025,9 @@ namespace {
 void os_error_holds(const char* name, const char* type, const Any& v)
 {
     char text[200];
-    const int size = std::snprintf(text, sizeof text, "OSError.%s holds a %.80s, which %s (typeshed's type) cannot hold here", name,
-                                   type_short_name(v.type()), type);
-    raise_text<TypeError>(text, static_cast<std::size_t>(size));
+    const std::size_t size = detail::message(text, "OSError.", name, " holds a ", detail::Start{type_short_name(v.type()), 80},
+                                             ", which ", type, " (typeshed's type) cannot hold here");
+    raise_text<TypeError>(text, size);
 }
 }  // namespace
 
@@ -1065,9 +1065,8 @@ Int os_error_winerror(const BaseException* e)
     if (const auto dot = name.rfind('.'); dot != std::string_view::npos)
         name.remove_prefix(dot + 1);
     char text[200];
-    const int n = std::snprintf(text, sizeof text, "'%.*s' object has no attribute 'winerror'",
-                                static_cast<int>(std::min<std::size_t>(name.size(), 120)), name.data());
-    raise_text<AttributeError>(text, static_cast<std::size_t>(n));
+    const std::size_t n = detail::message(text, "'", detail::Start{name, 120}, "' object has no attribute 'winerror'");
+    raise_text<AttributeError>(text, n);
 #endif
     return Int(0);
 }

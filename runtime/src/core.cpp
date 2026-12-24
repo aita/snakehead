@@ -299,7 +299,7 @@ void shadow::not_quiet(const char* function, int line) noexcept
 void shadow::NoStep::waited_under(const char* name) noexcept
 {
     static char text[256];
-    std::snprintf(text, sizeof text, "%s waits, and has no frame because it is said not to (@cpp's waits=, Effects.find_stops)", name);
+    detail::message(text, name, " waits, and has no frame because it is said not to (@cpp's waits=, Effects.find_stops)");
     fatal(Fatal::host_contract, text);
 }
 
