@@ -35,7 +35,7 @@ snakehead::Int _hex_digit(snakehead::Int c);
 
 export namespace snk::json::_scan {
 
-// L29: class ScanError(Exception):
+// L30: class ScanError(Exception):
 // The document is not JSON at place pos (a byte's): msg as CPython says it. msg is "" where no
 // value starts at pos (CPython's StopIteration, whose message its caller gives).
 struct ScanError : snakehead::Exception {
@@ -44,13 +44,13 @@ struct ScanError : snakehead::Exception {
     snakehead::str msg{};
     snakehead::Int pos{};
 
-    // L33: def __init__(self, msg: str, pos: int) -> None:
+    // L34: def __init__(self, msg: str, pos: int) -> None:
     SNK_SMALL void init_(snakehead::str msg, snakehead::Int pos);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L49: class Scanner:
+// L50: class Scanner:
 struct Scanner : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -62,60 +62,60 @@ struct Scanner : snakehead::Object {
     snakehead::dict<snakehead::str, snakehead::str> keys{};
     snakehead::Int end{};
 
-    // L50: def __init__(self, text: str, strict: bool) -> None:
+    // L51: def __init__(self, text: str, strict: bool) -> None:
     void init_(snakehead::str text, bool strict);
 
-    // L61: def place(self, pos: int) -> int:
+    // L62: def place(self, pos: int) -> int:
     // The character at byte pos: how many start before it.
     snakehead::Int place(snakehead::Int pos);
 
-    // L71: def byte_at(self, place: int) -> int:
+    // L72: def byte_at(self, place: int) -> int:
     // The byte where character `place` starts.
     snakehead::Int byte_at(snakehead::Int place);
 
-    // L83: def slice(self, start: int, stop: int) -> str:
+    // L84: def slice(self, start: int, stop: int) -> str:
     // The characters of the bytes from start to stop.
     SNK_SMALL snakehead::str slice(snakehead::Int start, snakehead::Int stop);
 
-    // L87: def space(self, pos: int) -> int:
+    // L88: def space(self, pos: int) -> int:
     // The first place from pos on that holds no white space.
     snakehead::Int space(snakehead::Int pos);
 
-    // L97: def value(self, pos: int, missing: str = "") -> Any:
+    // L98: def value(self, pos: int, missing: str = "") -> Any:
     // The value that starts at pos; self.end is then the place after it. missing is the error's
     // message where none starts there.
     snakehead::Any value(snakehead::Int pos, snakehead::str missing = "");
 
-    // L128: def digits(self, pos: int) -> int:
+    // L129: def digits(self, pos: int) -> int:
     snakehead::Int digits(snakehead::Int pos);
 
-    // L134: def number(self, start: int, missing: str) -> Any:
+    // L135: def number(self, start: int, missing: str) -> Any:
     snakehead::Any number(snakehead::Int start, snakehead::str missing);
 
-    // L169: def string(self, pos: int) -> str:
+    // L170: def string(self, pos: int) -> str:
     // The string whose first character is at pos, after its quote.
     snakehead::str string(snakehead::Int pos);
 
-    // L177: def plain(self, pos: int, begin: int) -> int:
+    // L178: def plain(self, pos: int, begin: int) -> int:
     // The first quote or backslash from pos on, in the string whose quote is at begin.
     snakehead::Int plain(snakehead::Int pos, snakehead::Int begin);
 
-    // L190: def escaped(self, start: int, stop: int) -> str:
+    // L191: def escaped(self, start: int, stop: int) -> str:
     // The string from start on, whose first backslash is at stop.
     snakehead::str escaped(snakehead::Int start, snakehead::Int stop);
 
-    // L204: def escape(self, pos: int, begin: int) -> str:
+    // L205: def escape(self, pos: int, begin: int) -> str:
     // What the escape sequence after the backslash before pos is; self.end is after it.
     snakehead::str escape(snakehead::Int pos, snakehead::Int begin);
 
-    // L239: def hex4(self, pos: int) -> int:
+    // L240: def hex4(self, pos: int) -> int:
     // The four hexadecimal digits after the u at pos, which are not the document's end.
     snakehead::Int hex4(snakehead::Int pos);
 
-    // L251: def array(self, pos: int) -> list[Any]:
+    // L252: def array(self, pos: int) -> list[Any]:
     snakehead::list<snakehead::Any> array(snakehead::Int pos);
 
-    // L280: def object(self, pos: int) -> dict[str, Any]:
+    // L281: def object(self, pos: int) -> dict[str, Any]:
     snakehead::dict<snakehead::str, snakehead::Any> object(snakehead::Int pos);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -125,10 +125,10 @@ struct Scanner : snakehead::Object {
 
 namespace snk::json::_scan {
 
-// L26: def _part_of(s: str, a: i64, b: i64, /) -> str:
+// L27: def _part_of(s: str, a: i64, b: i64, /) -> str:
 SNK_SMALL snakehead::str _part_of(snakehead::str s, std::int64_t a, std::int64_t b);
 
-// L39: def _hex_digit(c: int) -> int:
+// L40: def _hex_digit(c: int) -> int:
 SNK_SMALL snakehead::Int _hex_digit(snakehead::Int c);
 
 }  // namespace snk::json::_scan

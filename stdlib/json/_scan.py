@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
+# mypy: disable-error-code="empty-body"
 """json's scanner: a JSON document's text to its value, where no hook is given (json.decoder
 takes CPython's own code for the rest).
 
