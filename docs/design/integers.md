@@ -13,7 +13,8 @@ predates that: `Int` then checked for overflow and faulted.
 A design note; "What C9a, C9c and C9b built" near the end says what of it is implemented. Built:
 I0 (the comparisons of `Int` with a C++ integer, `int.hpp`), I3
 (`compiler/lib/syntax/bigint.ml`, our own module, not zarith: point 12), I1
-(`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`, adapted from CPython's
+(`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`; since [c-core.md](c-core.md) the
+arithmetic is `runtime/src/core_bigint.cpp`; adapted from CPython's
 `longobject.c`), I2 (`compiler/lib/semantic/ranges.ml`, `snakehead check --ranges`), C9a (the
 word, the default), C9c (literals and constants past 64 bits, the debugger views) and C9b
 (machine integers where I2 proves a range, the host boundary, `--assert-ranges`). Built as a
@@ -431,6 +432,10 @@ read exactly that. The code generator reads it too, and may also do what no prog
 (keep the counter of `for i in range(n)` in a machine integer after one test that `n` is
 small, test a tag once for a whole expression): that is not a range, changes no report and
 makes nothing acceptable under `@noalloc`.
+
+Snakehead 0.3 adds relations between values (relations.md): the constant bounds they give an
+operation, an operand or an augmented assignment are intersected with the range these rules give,
+wherever it is computed; and `a, b = x, y` defines each target with its own item's range.
 
 ### 2.1 Bounds
 
@@ -1517,6 +1522,8 @@ literals, constant folding of any size, big constants in the program's data (and
 for reloadable modules), the debugger views. It needs I3; C9a then needs I3 only through I2.
 
 ## Turning big integers off
+
+(Now one choice of `--int`, which also has 32 bits: [int-size.md](int-size.md).)
 
 Decided after this note (SPEC.md 3.3): a build option keeps Snakehead 0.1's `int`, 64 bits that
 wrap, for a program that wants no tag test and no allocation in its integer arithmetic. Its

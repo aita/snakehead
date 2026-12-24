@@ -19,7 +19,7 @@ SNK_SMALL void N::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_typed_place_keeps.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -60,7 +60,7 @@ void Box::post_init_()
 {
     static constexpr snakehead::Function fn_{"__post_init__", "dynamic_typed_place_keeps.py", 25};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::dynamic_typed_place_keeps::KEPT.append(o);
 }
 
@@ -69,7 +69,7 @@ SNK_SMALL snakehead::Int keep(N* o)
 {
     static constexpr snakehead::Function fn_{"keep", "dynamic_typed_place_keeps.py", 16};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::dynamic_typed_place_keeps::KEPT.append(o);
     return 1;
 }

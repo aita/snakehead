@@ -25,8 +25,7 @@ snakehead::list<snakehead::str> order(snakehead::dict<snakehead::str, snakehead:
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(graph), ::snk::graphlib::TopologicalSorter*,
               snakehead::list<snakehead::str>, snakehead::tuple_of<snakehead::Any>,
-              snakehead::list<snakehead::str>, snakehead::Any, snakehead::shadow::ErasedWide,
-              snakehead::str);
+              snakehead::list<snakehead::str>, snakehead::Any, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, graph);
     ::snk::graphlib::TopologicalSorter* ts = snakehead::init_rooted(snakehead::make<::snk::graphlib::TopologicalSorter>(),
                                                                     snakehead::box(graph));
@@ -62,23 +61,20 @@ snakehead::list<snakehead::str> order(snakehead::dict<snakehead::str, snakehead:
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_n_16_27);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(16);
-            // L16: [narrow(str, n) for n in ready]):
+            // L16: narrow(str, n) for n in ready]):
             snakehead::str tmp_1 = snakehead::narrow_any_str(snk_h_v_n_16_27);
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_n_16_27);
             SNK_CHECK(16);
             snk_h_comp_16_27.append(tmp_1);
         }
-        {
-            auto&& snk_held_3 = snakehead::sorted(snk_h_comp_16_27, false);
-            snakehead::shadow::root<6>(snk_roots_, snk_held_3);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_comp_16_27);
-            for (snakehead::str node : snk_held_3) {
-                snakehead::shadow::root<7>(snk_roots_, node);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(16);
-                out_.append(node);
-            }
+        snk_h_comp_16_27.sort(false);
+        for (snakehead::str node : snk_h_comp_16_27) {
+            snakehead::shadow::root<6>(snk_roots_, node);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(16);
+            out_.append(node);
         }
+        snakehead::shadow::unroot<4>(snk_roots_);
         ts->done(ready);
         snakehead::shadow::unroot<3>(snk_roots_);
         SNK_CHECK(18);

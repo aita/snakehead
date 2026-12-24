@@ -15,7 +15,7 @@ SNK_SMALL Vec Vec::operator+(const Vec& o) const
     static constexpr snakehead::Function fn_{"__add__", "geometry/vec.py", 14};
     SNK_FRAME(Vec);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x + o.x, y + o.y};
 }
 
@@ -24,7 +24,7 @@ SNK_SMALL Vec Vec::scaled(double k) const
 {
     static constexpr snakehead::Function fn_{"scaled", "geometry/vec.py", 17};
     SNK_FRAME(Vec);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x * k, y * k};
 }
 
@@ -42,7 +42,7 @@ SNK_SMALL double dot(const Vec& a, const Vec& b)
 {
     static constexpr snakehead::Function fn_{"dot", "geometry/vec.py", 21};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a.x * b.x + a.y * b.y;
 }
 
@@ -51,7 +51,7 @@ SNK_SMALL bool is_zero(const Vec& v)
 {
     static constexpr snakehead::Function fn_{"is_zero", "geometry/vec.py", 25};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::abs(v.x) < EPSILON_ && snakehead::abs(v.y) < EPSILON_;
 }
 

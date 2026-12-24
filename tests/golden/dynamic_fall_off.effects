@@ -1,9 +1,9 @@
 sign: noraise; noalloc
-find: may raise IndexError; noalloc
+find: noraise; noalloc
 tried: noraise; may allocate: line 20 makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Box.__init__: noraise; noalloc
 Box.get: noraise; noalloc
 outer: noraise; may allocate: line 35 makes a function value, which allocates
-$init: may raise IndexError; may allocate: line 42 makes the text it prints, which allocates
-$start: may raise IndexError; may allocate: line 42 calls $init, which makes the text it prints, which allocates (line 42)
+$init: noraise; may allocate: line 42 makes the text it prints, which allocates
+$start: noraise; may allocate: line 42 calls $init, which makes the text it prints, which allocates (line 42)
 inner (line 35): noraise; noalloc

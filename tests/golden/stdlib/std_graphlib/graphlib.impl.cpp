@@ -722,7 +722,7 @@ void TopologicalSorter::done(snakehead::tuple_of<snakehead::Any> nodes)
                     SNK_CHECK(200);
                     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("node ", tmp_6, " was already marked done"))),
                               200);
-                } else if (!false) {
+                } else {
                     // L202: assert False, f"node {node!r}: unknown status {stat}"
                     snakehead::str tmp_7 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
                                                                                       "", {node}));

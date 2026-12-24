@@ -22,7 +22,7 @@ SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "value_operator_keeps.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -52,7 +52,7 @@ snakehead::Int V::operator+(Node* o) const
     static constexpr snakehead::Function fn_{"__add__", "value_operator_keeps.py", 19};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     ::snk::value_operator_keeps::KEPT.append(o);
     return x + o->n;
@@ -64,7 +64,7 @@ Node* V::operator-(Node* o) const
     static constexpr snakehead::Function fn_{"__sub__", "value_operator_keeps.py", 23};
     SNK_FRAME(Node*);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return o;
 }
 
@@ -74,7 +74,7 @@ snakehead::Int V::operator*(Node* o) const
     static constexpr snakehead::Function fn_{"__mul__", "value_operator_keeps.py", 26};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * o->n;
 }
 

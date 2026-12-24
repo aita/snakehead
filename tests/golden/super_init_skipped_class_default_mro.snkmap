@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file super_init_skipped_class_default_mro.cppm super_init_skipped_class_default_mro.py
 0 223 main()
-101 28 class B:
-141 34 class OverrideT(B):
-181 38 class SkipOverride(OverrideT):
-216 44 class NoDefault:
-254 49 class AddT(NoDefault):
-291 53 class SkipAdd(AddT):
-325 59 class Redeclare(B):
-359 63 class SkipRedeclare(Redeclare):
-394 69 class Factory(B):
-428 73 class SkipFactory(Factory):
-463 79 class InitFalse(B):
-500 83 class SkipInitFalse(InitFalse):
-535 89 class Level2(OverrideT):
-578 94 class Level3(Level2):
-618 98 class SkipLevel2(Level2):
-652 103 class SkipLevel3(Level3):
-686 108 class Plain(B):
-708 113 class OverPlain(Plain):
-741 117 class SkipPlain(Plain):
-774 122 class SkipOverPlain(OverPlain):
-809 128 class Slots:
-843 133 class SkipSlots(Slots):
-877 139 class SlotsOverB(B):
-917 143 class SkipSlotsOverB(SlotsOverB):
-952 149 class OverSlots(Slots):
-992 154 class OverSlotsAgain(Slots):
-1030 158 class SkipOverSlots(OverSlots):
-1064 163 class SkipOverSlotsAgain(OverSlotsAgain):
-1109 183 def y_of(h: HasY) -> str:
-1116 184 return h.y
-f 1110 1118 183 y_of
+105 28 class B:
+145 34 class OverrideT(B):
+185 38 class SkipOverride(OverrideT):
+220 44 class NoDefault:
+258 49 class AddT(NoDefault):
+295 53 class SkipAdd(AddT):
+329 59 class Redeclare(B):
+363 63 class SkipRedeclare(Redeclare):
+398 69 class Factory(B):
+432 73 class SkipFactory(Factory):
+467 79 class InitFalse(B):
+504 83 class SkipInitFalse(InitFalse):
+539 89 class Level2(OverrideT):
+582 94 class Level3(Level2):
+622 98 class SkipLevel2(Level2):
+656 103 class SkipLevel3(Level3):
+690 108 class Plain(B):
+712 113 class OverPlain(Plain):
+745 117 class SkipPlain(Plain):
+778 122 class SkipOverPlain(OverPlain):
+813 128 class Slots:
+847 133 class SkipSlots(Slots):
+881 139 class SlotsOverB(B):
+921 143 class SkipSlotsOverB(SlotsOverB):
+956 149 class OverSlots(Slots):
+996 154 class OverSlotsAgain(Slots):
+1034 158 class SkipOverSlots(OverSlots):
+1068 163 class SkipOverSlotsAgain(OverSlotsAgain):
+1113 183 def y_of(h: HasY) -> str:
+1120 184 return h.y
+f 1114 1122 183 y_of
 file super_init_skipped_class_default_mro.impl.cpp super_init_skipped_class_default_mro.py
 0 223 main()
 g 90
@@ -109,14 +109,14 @@ f 940 1032 187 show
 1122 207 sb: B = SkipSlotsOverB()
 1126 208 print("slots over B", hasattr(sb, "y"), hasattr(sb, ["y"][0]), getattr(sb, "y", "?"), shape(sb))
 1147 209 s: Slots = SkipSlots()
-1150 210 print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
-1156 211 o: Slots = SkipOverSlots()
-1161 212 print("over slots", hasattr(o, "y"), hasattr(o, "z"), o.z if hasattr(o, "z") else -1)
-1188 213 g: Slots = SkipOverSlotsAgain()
-1193 214 print("over slots again", hasattr(g, "y"), g.y if hasattr(g, "y") else "-")
-1208 215 r = SkipOverride()
-1211 216 r.x = 1
-1213 217 print(repr(r), names_b(r))
-1224 218 r.y += "!"
-1230 219 print(repr(r), names_b(r))
-f 1036 1241 194 main
+1151 210 print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
+1159 211 o: Slots = SkipOverSlots()
+1164 212 print("over slots", hasattr(o, "y"), hasattr(o, "z"), o.z if hasattr(o, "z") else -1)
+1191 213 g: Slots = SkipOverSlotsAgain()
+1196 214 print("over slots again", hasattr(g, "y"), g.y if hasattr(g, "y") else "-")
+1211 215 r = SkipOverride()
+1214 216 r.x = 1
+1216 217 print(repr(r), names_b(r))
+1227 218 r.y += "!"
+1233 219 print(repr(r), names_b(r))
+f 1036 1244 194 main

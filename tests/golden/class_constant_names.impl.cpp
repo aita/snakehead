@@ -22,7 +22,7 @@ SNK_SMALL void A::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "class_constant_names.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = 1;
 }
 
@@ -43,7 +43,7 @@ SNK_SMALL snakehead::Int B::get()
 {
     static constexpr snakehead::Function fn_{"get", "class_constant_names.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -64,7 +64,7 @@ SNK_SMALL snakehead::Int IB::get()
 {
     static constexpr snakehead::Function fn_{"get", "class_constant_names.py", 27};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v;
 }
 
@@ -155,10 +155,10 @@ snakehead::Int Tag::next_id()
 {
     static constexpr snakehead::Function fn_{"next_id", "class_constant_names.py", 59};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    ::snk::class_constant_names::snk_h_class_Tag_made += 1;
-    ::snk::class_constant_names::snk_h_class_Tag_made = snakehead::stored_global<snakehead::Int>(::snk::class_constant_names::snk_h_class_Tag_made);
-    return ::snk::class_constant_names::snk_h_class_Tag_made;
+    SNK_ENTER_LEAF();
+    ::snk::class_constant_names::snk_h_class_TagZd_made += 1;
+    ::snk::class_constant_names::snk_h_class_TagZd_made = snakehead::stored_global<snakehead::Int>(::snk::class_constant_names::snk_h_class_TagZd_made);
+    return ::snk::class_constant_names::snk_h_class_TagZd_made;
 }
 
 // class_constant_names.py's top, which the initialisation runs.
@@ -215,7 +215,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::init_rooted(low_obj.make(), 1, 9)->b, Low::snk_h_value_b);
     snakehead::shadow::safe_point();
-    ::snk::class_constant_names::snk_h_class_Tag_made = 0;
+    ::snk::class_constant_names::snk_h_class_TagZd_made = 0;
     // L64: print(Tag().id, Tag().id)
     Tag* tag_1 = snakehead::init(tag_obj.make());
     snakehead::shadow::root<10>(snk_roots_, tag_1);

@@ -84,7 +84,7 @@ double fsum(snakehead::Iterator<double>* seq)
     double hi;
     double yr;
     double lo;
-    snakehead::Int n;
+    std::int64_t n;
     // L606: for item in seq:
     //           x = item
     //           xsave = x
@@ -118,12 +118,10 @@ double fsum(snakehead::Iterator<double>* seq)
     //                   n += 1
     //           del partials[n:]
     snakehead::Iterator<double>* generator_1 = seq;
-    SNK_ROOTS(snakehead::ctx(), snakehead::list<double>, snakehead::Int,
-              snakehead::Iterator<double>*, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), snakehead::list<double>, snakehead::Iterator<double>*,
+              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, partials);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<2>(snk_roots_, generator_1);
+    snakehead::shadow::root<1>(snk_roots_, generator_1);
     while (generator_1->next(item)) {
         x = item;
         double xsave = x;
@@ -141,26 +139,26 @@ double fsum(snakehead::Iterator<double>* seq)
         //               i += 1
         //           x = hi
         snakehead::Int j_from_1 = snakehead::Int(0);
-        snakehead::shadow::root<3>(snk_roots_, j_from_1);
+        snakehead::shadow::root<2>(snk_roots_, j_from_1);
         snakehead::Int j_to_1 = partials.size_asked(partials_own_1);
-        snakehead::shadow::root<4>(snk_roots_, j_to_1);
+        snakehead::shadow::root<3>(snk_roots_, j_to_1);
         std::int64_t j_a_1 = 0;
         std::int64_t j_b_1 = 0;
         bool j_cut_1 = false;
         snakehead::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-        snakehead::shadow::root<3>(snk_roots_, j_from_1);
-        snakehead::shadow::root<4>(snk_roots_, j_to_1);
+        snakehead::shadow::root<2>(snk_roots_, j_from_1);
+        snakehead::shadow::root<3>(snk_roots_, j_to_1);
         if (j_cut_1) {
             snakehead::RangeLoop<true> j_range_1 = snakehead::RangeLoop<true>(j_from_1, j_to_1, 1);
-            snakehead::shadow::root<5>(snk_roots_, j_range_1);
-            snakehead::shadow::root<3>(snk_roots_, j_from_1);
-            snakehead::shadow::root<4>(snk_roots_, j_to_1);
+            snakehead::shadow::root<4>(snk_roots_, j_range_1);
+            snakehead::shadow::root<2>(snk_roots_, j_from_1);
+            snakehead::shadow::root<3>(snk_roots_, j_to_1);
             snakehead::Int j_big_1;
-            snakehead::shadow::root<6>(snk_roots_, j_big_1);
+            snakehead::shadow::root<5>(snk_roots_, j_big_1);
             for (; j_range_1.next(j_big_1); ) {
-                snakehead::shadow::root<6>(snk_roots_, j_big_1);
-                snakehead::shadow::root_moved<5>(snk_roots_, j_range_1);
-                y = partials.unchecked_asked(partials_own_1, j_big_1.value());
+                snakehead::shadow::root<5>(snk_roots_, j_big_1);
+                snakehead::shadow::root_moved<4>(snk_roots_, j_range_1);
+                y = partials.unchecked(j_big_1.value());
                 if (snakehead::math::fabs(x) < snakehead::math::fabs(y)) {
                     // L613: x, y = y, x
                     std::pair<double, double> values_2 = std::pair<double, double>{y, x};
@@ -178,7 +176,7 @@ double fsum(snakehead::Iterator<double>* seq)
             }
         } else {
             for (std::int64_t j = j_a_1; j < j_b_1; j++) {
-                y = partials.unchecked_asked(partials_own_1, j);
+                y = partials.unchecked(j);
                 if (snakehead::math::fabs(x) < snakehead::math::fabs(y)) {
                     // L613: x, y = y, x
                     std::pair<double, double> values_1 = std::pair<double, double>{y, x};
@@ -195,7 +193,7 @@ double fsum(snakehead::Iterator<double>* seq)
                 x = hi;
             }
         }
-        snakehead::shadow::root<1>(snk_roots_, n = snakehead::small(i));
+        n = i;
         if (x != 0.0) {
             if (!snakehead::math::isfinite(x)) {
                 if (snakehead::math::isfinite(xsave)) {
@@ -207,21 +205,20 @@ double fsum(snakehead::Iterator<double>* seq)
                     inf_sum += xsave;
                 }
                 special_sum += xsave;
-                snakehead::shadow::root<1>(snk_roots_, n = 0);
+                n = 0;
             } else {
-                if (n < snakehead::len(partials)) {
-                    partials.set(n, x);
+                if (snakehead::small(n) < snakehead::len(partials)) {
+                    partials.set_unchecked(n, x);
                 } else {
                     partials.append(x);
                 }
-                snakehead::shadow::root<1>(snk_roots_, n += 1);
+                n += 1;
             }
         }
         partials.erase_slice(n, nullptr);
-        snakehead::shadow::root<1>(snk_roots_, n);
         SNK_CHECK(637);
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(606);
     if (special_sum != 0.0) {
         if (snakehead::math::isnan(inf_sum)) {
@@ -231,17 +228,17 @@ double fsum(snakehead::Iterator<double>* seq)
         }
         return special_sum;
     }
-    snakehead::shadow::root<1>(snk_roots_, n = snakehead::len(partials));
+    n = snakehead::len(partials).value();
     hi = 0.0;
     if (n > 0) {
-        snakehead::shadow::root<1>(snk_roots_, n -= 1);
-        hi = partials[n];
+        n -= 1;
+        hi = partials.unchecked(n);
         lo = 0.0;
         const bool partials_own_2 = partials.unshared();
         while (n > 0) {
             x = hi;
-            snakehead::shadow::root<1>(snk_roots_, n -= 1);
-            y = partials.at_asked(partials_own_2, n);
+            n -= 1;
+            y = partials.unchecked(n);
             hi = x + y;
             yr = hi - x;
             lo = y - yr;
@@ -249,7 +246,7 @@ double fsum(snakehead::Iterator<double>* seq)
                 break;
             }
         }
-        if (n > 0 && (lo < 0.0 && partials[n - 1] < 0.0 || lo > 0.0 && partials[n - 1] > 0.0)) {
+        if (n > 0 && (lo < 0.0 && partials.unchecked(n - 1) < 0.0 || lo > 0.0 && partials.unchecked(n - 1) > 0.0)) {
             y = lo * 2.0;
             x = hi + y;
             yr = x - hi;

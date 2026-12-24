@@ -103,12 +103,14 @@ void snk_h_start();
 inline const snakehead::dyn::Field snk_dyn_Q_fields_[] = {
     snakehead::dyn::any_field("items", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Q*>(o)->items; }),
 };
-inline const snakehead::dyn::Param snk_dyn_Q_params0_[] = {{"x", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Q_params0_[] = {{"a", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Q_params1_[] = {{"x", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Q_methods_[] = {
-    {"add", snk_dyn_Q_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Q*>(o)->add(a[0]); return snakehead::Any(); }},
+    {"__init__", snk_dyn_Q_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Q*>(o)->init_(a[0]); return snakehead::Any(); }},
+    {"add", snk_dyn_Q_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Q*>(o)->add(a[0]); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1, snk_dyn_Q_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Q>(), a[0]))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Q>};
+inline const snakehead::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1, snk_dyn_Q_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Q>(), a[0]))); }, "Q.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Q>};
 inline const bool snk_dyn_Q_registered_ = snakehead::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_list_of_tuples

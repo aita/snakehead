@@ -23,19 +23,19 @@ struct Canvas : snakehead::Object {
     snakehead::Int w{};
     snakehead::Int h{};
     snakehead::list<snakehead::Int> buf{};
-    snakehead::Any dyn_attrs_{};
 
     // L7: def __init__(self, w=4, h=2):
     SNK_SMALL void init_(snakehead::Int w = 4, snakehead::Int h = 2);
 
     // L12: def clear(self, color):
-    void clear(snakehead::Any color);
+    SNK_SMALL void clear(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> color);
 
     // L16: def row(self, x, n, color):
-    void row(snakehead::Any x, snakehead::Any n, snakehead::Any color);
+    void row(snakehead::Int x, snakehead::Int n, std::tuple<snakehead::Int, snakehead::Int,
+             snakehead::Int> color);
 
     // L23: def col(self, y0, n):
-    snakehead::Any col(snakehead::Any y0, snakehead::Any n);
+    snakehead::list<snakehead::Int> col(snakehead::Int y0, snakehead::Int n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -46,7 +46,6 @@ struct B : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> buf{};
     snakehead::list<double> fs{};
-    snakehead::Any dyn_attrs_{};
 
     // L31: def __init__(self):
     SNK_SMALL void init_();
@@ -54,9 +53,8 @@ struct B : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::Any c{};
-inline Canvas* _dyn_c_61_0{};
-inline bool snk_h_set_Zudyn_c_61_0{};
+inline Canvas* c{};
+inline bool snk_h_set_c{};
 inline B* b{};
 inline snakehead::Int x{};
 inline bool snk_h_set_x{};
@@ -73,7 +71,6 @@ void local(snakehead::Int at, snakehead::Int v);
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, c);
-    snakehead::trace(snk_h_tracer, _dyn_c_61_0);
     snakehead::trace(snk_h_tracer, b);
     snakehead::trace(snk_h_tracer, x);
     snakehead::trace(snk_h_tracer, v);
@@ -85,33 +82,7 @@ void snk_h_top();
 // The module's initialisation (dynamic_typed_list_places.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: """Lists whose element type is written, in dynamic code that slices, stores and tests with values of no known type.""" class Canvas:
+// L61: for c in (Canvas(), None):
 void snk_h_start();
-
-// the names of class Canvas for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Canvas_fields_[] = {
-    {"w", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Canvas*>(o)->w); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Canvas*>(o)->w = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
-    {"h", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Canvas*>(o)->h); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Canvas*>(o)->h = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
-    {"buf", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<Canvas*>(o)->buf, "list[int]"); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Canvas*>(o)->buf = snakehead::stored<snakehead::list<snakehead::Int>>(o, snakehead::dyn::to_list_int(v)); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Canvas*>(o)->buf, set, fill); }},
-};
-inline const snakehead::dyn::Param snk_dyn_Canvas_params0_[] = {{"color", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Canvas_params1_[] = {{"x", 0, false}, {"n", 0, false}, {"color", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Canvas_params2_[] = {{"y0", 0, false}, {"n", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Canvas_methods_[] = {
-    {"clear", snk_dyn_Canvas_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Canvas*>(o)->clear(a[0]); return snakehead::Any(); }},
-    {"row", snk_dyn_Canvas_params1_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Canvas*>(o)->row(a[0], a[1], a[2]); return snakehead::Any(); }},
-    {"col", snk_dyn_Canvas_params2_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Canvas*>(o)->col(a[0], a[1]); }},
-};
-inline const snakehead::dyn::Param snk_dyn_Canvas_init_[] = {{"w", 0, true}, {"h", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Canvas_{&Canvas::descriptor, snk_dyn_Canvas_fields_, 3, snk_dyn_Canvas_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Canvas*>(o)->dyn_attrs_; }, snk_dyn_Canvas_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Canvas>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(4) : snakehead::dyn::to_int(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(2) : snakehead::dyn::to_int(a[1]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Canvas>};
-inline const bool snk_dyn_Canvas_registered_ = snakehead::dyn::register_class(&snk_dyn_Canvas_);
-
-// the names of class B for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_B_fields_[] = {
-    {"buf", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<B*>(o)->buf, "list[int]"); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<B*>(o)->buf = snakehead::stored<snakehead::list<snakehead::Int>>(o, snakehead::dyn::to_list_int(v)); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<B*>(o)->buf, set, fill); }},
-    {"fs", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<B*>(o)->fs, "list[float]"); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<B*>(o)->fs = snakehead::stored<snakehead::list<double>>(o, snakehead::dyn::to_list_float(v)); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<B*>(o)->fs, set, fill); }},
-};
-inline const snakehead::dyn::ClassTable snk_dyn_B_{&B::descriptor, snk_dyn_B_fields_, 2, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<B*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<B>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<B>};
-inline const bool snk_dyn_B_registered_ = snakehead::dyn::register_class(&snk_dyn_B_);
 
 }  // namespace snk::dynamic_typed_list_places

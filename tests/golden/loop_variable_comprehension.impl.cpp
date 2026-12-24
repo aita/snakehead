@@ -22,7 +22,7 @@ SNK_SMALL snakehead::str C::str_()
     static constexpr snakehead::Function fn_{"__str__", "loop_variable_comprehension.py", 5};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "c";
 }
 
@@ -43,7 +43,7 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, C*, C*, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
+              snakehead::list<snakehead::Int>, snakehead::Int);
     {
         auto&& snk_held_1 = snakehead::list<C*>{snakehead::make<C>(), snakehead::make<C>()};
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
@@ -110,17 +110,17 @@ void snk_h_top()
                         snk_h_comp_13_14.append(snakehead::own::add<1>(::snk::loop_variable_comprehension::i + ::snk::loop_variable_comprehension::j,
                                                                        snakehead::small(snk_h_v_k_13_14)));
                     }
-                    snakehead::list<snakehead::Int> snk_h_comp_13_48;
-                    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_13_48);
+                    snakehead::Int snk_h_sum_of_comp_13_48 = 0;
+                    snakehead::shadow::root<8>(snk_roots_, snk_h_sum_of_comp_13_48);
                     for (std::int64_t snk_h_v_ZuZu13_48 = 0; snk_h_v_ZuZu13_48 < 3; snk_h_v_ZuZu13_48++) {
                         snakehead::shadow::safe_point();
-                        snk_h_comp_13_48.append(::snk::loop_variable_comprehension::i * ::snk::loop_variable_comprehension::j);
+                        snakehead::shadow::root<8>(snk_roots_,
+                                                   snk_h_sum_of_comp_13_48 += ::snk::loop_variable_comprehension::i * ::snk::loop_variable_comprehension::j);
                     }
-                    snakehead::print(snk_h_comp_13_14, snakehead::list_sum(snk_h_comp_13_48));
+                    snakehead::print(snk_h_comp_13_14, snk_h_sum_of_comp_13_48);
                     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_13_14);
-                    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_13_48);
+                    snakehead::shadow::root<8>(snk_roots_, snk_h_sum_of_comp_13_48);
                     snakehead::shadow::unroot<7>(snk_roots_);
-                    snakehead::shadow::unroot<8>(snk_roots_);
                 }
             }
         }

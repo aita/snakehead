@@ -22,7 +22,7 @@ SNK_SMALL void Rng::init_(snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"__init__", "set_order.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = snakehead::stored<snakehead::Int>(this, seed);
 }
 
@@ -31,11 +31,11 @@ SNK_SMALL snakehead::Int Rng::below(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"below", "set_order.py", 8};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = snakehead::small(static_cast<std::int64_t>(x.low_bits() * 1103515245ULL + 12345ULL & 2147483647ULL));
     // L10: return (self.x >> 8) % n
     snakehead::Int mod_1{};
-    SNK_REQUIRE(snakehead::own::mod<1>(snakehead::rshift(x, snakehead::Int(8)), n, mod_1), 10);
+    SNK_REQUIRE(snakehead::mod(snakehead::small(snakehead::rshift64(x.value(), 8)), n, mod_1), 10);
     return mod_1;
 }
 
@@ -568,7 +568,7 @@ void main()
         for (; seed < seed_end_1; seed++) {
             snakehead::shadow::safe_point();
             ::snk::set_order::run(snakehead::small(seed),
-                                  snakehead::list<snakehead::Int>{12, 40, 300, 5000}[snakehead::mod64(seed, 4)],
+                                  snakehead::list<snakehead::Int>{12, 40, 300, 5000}.unchecked(snakehead::mod64(seed, 4)),
                                   600);
             SNK_CHECK(64);
         }

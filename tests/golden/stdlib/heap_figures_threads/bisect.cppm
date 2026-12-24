@@ -7,7 +7,8 @@
 // bisect: bisection on sorted lists, CPython 3.14's algorithm.
 //
 // The values are compared with < only, as CPython's bisect compares them: the types snakehead.Ordered
-// admits (those sorted() orders). Not yet (COMPILER.md, Not yet): key= (the value searched for is
+// admits (those sorted() orders), and objects whose class defines __lt__, for which the compiler calls the
+// functions at the end, `less` being `lambda a, b: a < b` (Check.objects_function). Not yet (COMPILER.md, Not yet): key= (the value searched for is
 // of the key's type, not the elements': generic overloads), and sequences other than lists.
 //
 // Adapted from CPython 3.14's Lib/bisect.py (the loops, their order and message) and
@@ -27,7 +28,7 @@ import snakehead;
 
 export namespace snk::bisect {
 
-// L47: def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+// L50: def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
 // Return the index where to insert item x in list a, assuming a is sorted.
 //
 // The return value i is such that all e in a[:i] have e < x, and all e in
@@ -53,9 +54,9 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
     snakehead::shadow::root<2>(snk_roots_, lo);
     snakehead::shadow::root<3>(snk_roots_, hi);
     if (lo < 0) {
-        // L62: raise ValueError("lo must be non-negative")
+        // L65: raise ValueError("lo must be non-negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
-                  62);
+                  65);
     }
     snakehead::Int end = hi.index() == 1 ||
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
@@ -64,7 +65,7 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
         if (a[mid] < x) {
-            snakehead::shadow::root<2>(snk_roots_, lo = mid + 1);
+            snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         } else {
             snakehead::shadow::root<4>(snk_roots_, end = mid);
         }

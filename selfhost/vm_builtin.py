@@ -44,7 +44,6 @@ from vm_code import BIAS, Code
 from vm_dyn import (
     bytes_method,
     bytes_native,
-    raw_native,
     dynamic,
     flag_function,
     flag_members,
@@ -53,6 +52,7 @@ from vm_dyn import (
     job_submit,
     keeps_view,
     live_view,
+    raw_native,
     reflect,
     special,
     view_list,
@@ -178,16 +178,21 @@ NATIVES = {
     "snakehead::time::time_ns": "time.time_ns",
     "snakehead::time::local_offset": "time.local_offset",
     "snakehead::time::local_name_of": "time.local_name",
+    "snakehead::random::seed": "random.seed",
+    "snakehead::random::random": "random.random",
+    "snakehead::random::word": "random.word",
     "snakehead::time::sleep_float": "time.sleep",
-    "snakehead::flush_output": "flush",
+    "snakehead::flush_printed": "flush",
     "snakehead::time::sleep": "time.sleep_any",
     "snakehead::time::sleep_int": "time.sleep_any",
-    "snakehead::time::local_offset": "time.local_offset",
-    "snakehead::time::local_name_of": "time.local_name",
     "snakehead::random::seed": "random.seed",
     "snakehead::random::random": "random.random",
     "snakehead::random::word": "random.word",
     "snakehead::random::entropy": "random.entropy",
+    "snakehead::structs::snapshot": "struct.snapshot",
+    "snakehead::decimal::thread_number": "decimal.thread_number",
+    "snakehead::structs::number": "struct.number",
+    "snakehead::structs::byte_length": "struct.byte_length",
     "snakehead::structs::read_uint": "struct.read_uint",
     "snakehead::structs::read_int": "struct.read_int",
     "snakehead::structs::read_bool": "struct.read_bool",
@@ -202,7 +207,18 @@ NATIVES = {
     "snakehead::structs::native_pointer": "struct.native_pointer",
     "snakehead::math::vector_norm": "math.vector_norm",
     "snakehead::exception_notes": "exc.notes",
+    # the operations of cdata that stdlib/ uses with its own C functions, and the runtime's that it calls
+    "snakehead::ffi::of_bytes": "sys:$of_bytes",
+    "snakehead::ffi::buffer": "sys:$buffer",
+    "snakehead::ffi::buffer_bytes": "sys:$buffer_bytes",
+    "snakehead::ffi::memmove": "sys:$fill",
+    "snakehead::check_signals": "sys:$check_signals",
+    "snakehead::write_output": "sys:$write_output",
+    "snakehead::flush_output": "sys:$flush_output",
+    "snakehead::sys_platform": "sys:$platform",
+    "snakehead::request_collection": "vm.collect",
     "snakehead::exception_add_note": "exc.add_note",
+    "snakehead::int_from_bytes": "int.from_bytes",
     "snakehead::int_to_bytes": "int.to_bytes",
     "snakehead::int_bit_length": "int.bit_length",
     "enum_bit_count_": "bit_count",
@@ -217,6 +233,11 @@ NATIVES = {
     "snakehead::exception_type_name": "exc.type_name",
     "snakehead::exception_report_str": "exc.report_str",
     "snakehead::len_result": "len_result",
+    "snakehead::reflected_first": "reflected_first",
+    "snakehead::decline": "decline",
+    "snakehead::undeclined": "undeclined",
+    "snakehead::put_aside": "put_aside",
+    "snakehead::put_back": "put_back",
     "snakehead::hash_result": "hash_result",
     "snakehead::exception_args": "exc.args",
     "snakehead::to_tuple": "list.copy",
@@ -436,7 +457,17 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
                 case IntLit() if b.name == "i64":
                     into(g, code, args[0], d)  # a literal of 64 bits: itself
                 case Call(
-                    CBuiltin(Builtin("runtime", cpp=("snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits") as name)),
+                    CBuiltin(
+                        Builtin(
+                            "runtime",
+                            cpp=(
+                                "snakehead::floor_bits"
+                                | "snakehead::ceil_bits"
+                                | "snakehead::trunc_bits"
+                                | "snakehead::round_bits"
+                            ) as name,
+                        )
+                    ),
                     [y],
                 ):
                     # the int of a float inside the conversion: whole, then wrapped
@@ -571,7 +602,7 @@ def any_what(g: Gen, line: int, t: Ty) -> tuple[int, int]:
     match base_ty(t):
         case TClass(i):
             return (1, classref(g, g.program.classes[i]))
-        case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TList() | TDict() | TNone():
+        case TInt() | TFloat() | TBool() | TStr() | TBytes() | TByteArray() | TList() | TDict() | TTupleOf() | TNone():
             return (0, type_index(g, t, line))
         case _:
             raise Unsupported("an Any narrowed to this in the VM", line)
@@ -885,6 +916,14 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
             keyed(g, code, line, "max_by", args, order, d)
         case "sort_by" if b.form == "method":
             keyed(g, code, line, "list.sort_by", args, order, d)
+        case "snakehead::sorted_less":
+            native_call(g, code, line, "sorted_less", args, order, d)
+        case "snakehead::list_min_less":
+            native_call(g, code, line, "min_less", args, order, d)
+        case "snakehead::list_max_less":
+            native_call(g, code, line, "max_less", args, order, d)
+        case "sort_less" if b.form == "method":
+            native_call(g, code, line, "list.sort_less", args, order, d)
         case "snakehead::free_var":
             return False
         case _:
@@ -1037,7 +1076,7 @@ def made_by_view(x: Expr) -> bool:
 
 
 def known_native(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
-    if name not in NATIVES_KNOWN:
+    if name not in NATIVES_KNOWN and not name.startswith("sys:"):
         raise Unsupported(f"the built-in {name} in the VM", line)
     native_call(g, code, line, name, args, order, d)
 
@@ -1138,6 +1177,10 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
     match name:
         case "snakehead::Int" | "snakehead::int_text":  # (the VM makes each piece of a print's text in its turn)
             into(g, code, args[0], d)
+        case "snakehead::threading::claim" | "snakehead::threading::claim_now":  # (the VM runs one thread)
+            code.abc(LOADB, d, 1, 0)
+        case "snakehead::threading::unclaim" | "snakehead::threading::unclaim_now":
+            pass
         case "snakehead::abs_int":
             one(g, code, ABSI, args[0], d)
         case "snakehead::type_attr_name":
@@ -1263,6 +1306,8 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
                     bytes_native(g, code, line, "arr." + op, [typecode] + args, [], d)
             elif name.startswith("snakehead::math::") and math_native(name[17:], args):
                 native_call(g, code, line, "math." + name[17:], args, order, d)
+            elif name.startswith("snakehead::re::"):
+                native_call(g, code, line, "re." + name[15:], args, order, d)
             elif name.startswith("snakehead::min_of<"):
                 ordered_call(g, code, line, "min2", x.ty, args, order, d)
             elif name.startswith("snakehead::max_of<"):
@@ -1281,6 +1326,10 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
                 union_member(g, code, line, args[0], x.ty, d)
             elif name.startswith("snakehead::unicode_error_"):
                 known_native(g, code, line, "ue." + name[25:], args, order, d)
+            elif name.startswith("snakehead::os_error_"):
+                known_native(g, code, line, "ose." + name[20:], args, order, d)
+            elif name.startswith("snakehead::ffi::Destructor{&ffi_fn_snakehead_system_"):
+                known_native(g, code, line, "sys:$gc_file", args, order, d)
             elif name.startswith("snakehead::bytes::") or name.startswith("snakehead::bytearray::"):
                 known_native(g, code, line, name[11:].replace("::", "."), args, order, d)
             elif name.startswith("snakehead::") and name.endswith("_u64") and name[11:-4] in U64_METHODS:

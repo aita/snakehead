@@ -77,10 +77,12 @@ let wants_lld t =
   | Gcc _ -> true
   | Msvc _ | Emscripten _ -> false
 
-let opt_flags t =
+(* ([engine]: a standard module that is one, Semantic.Stdmods.engines) *)
+let opt_flags ?(engine = false) t =
   (* /MT: every object names the C runtime it is linked with, C's too *)
   (match t.kind with Msvc _ when t.static_cxx -> [ "/MT" ] | _ -> [])
   @ match (t.kind, t.profile) with
+  | (Clang _ | Gcc _ | Emscripten _), Dev when engine -> [ "-O1" ]
   (* /Ob1: /Od alone ignores __forceinline, and the runtime's checks an error is located by
      (SNAKEHEAD_INLINE) must be inlined into the caller for the error to be reported at its line *)
   | Msvc _, Dev -> [ "/Od"; "/Ob1" ]
@@ -380,15 +382,15 @@ let two_phase t ~interface ~modules = interface && modules && (match t.kind with
    interface unit, whose BMI goes to [bmi]. [modules]: false in the header form (snakehead build
    --no-modules), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
    can include the generated headers instead of importing the modules. *)
-(* --no-bigint (Syntax.Int_mode): every unit, the runtime's included, with SNAKEHEAD_BIGINT 0 *)
+(* --int (Syntax.Int_mode): every unit, the runtime's included, with SNAKEHEAD_INT_BITS *)
 let int_mode_defines d =
-  (if !Syntax.Int_mode.bigint then [] else [ d ^ "SNAKEHEAD_BIGINT=0" ])
+  (if !Syntax.Int_mode.bigint then [] else [ d ^ "SNAKEHEAD_INT_BITS=" ^ string_of_int !Syntax.Int_mode.bits ])
   (* a program that imports threading, and --threads=racy (Syntax.Threads): the same *)
   @ (if !Syntax.Threads.on then [ d ^ "SNAKEHEAD_THREADS" ] else [])
   @ (if !Syntax.Threads.on && !Syntax.Threads.racy then [ d ^ "SNAKEHEAD_THREADS_RACY" ] else [])
 
 let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?bmi_dirs ?(interface = false) ?(modules = true)
-    ?(generated = false) ?pch src obj =
+    ?(generated = false) ?(engine = false) ?pch src obj =
   (* the generated C++ (not the runtime's, not a host's): no warning of a comparison the Python
      wrote whose C++ is a tautology (x == x of an object or an Enum value); before
      SNAKEHEAD_CLANG_FLAGS, which may turn it back on (the corpus test's -Werror). The nesting
@@ -417,7 +419,7 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
     (* -gcodeview: the PDB-style debug information DbgHelp reads on Windows; on Linux it would
        replace DWARF with nothing, and the error report would lose its line *)
     let debug = (if t.debug then ("-g" :: (if Sys.win32 then [ "-gcodeview" ] else [])) @ no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
-    let flags = clang_flags @ opt_flags t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () in
+    let flags = clang_flags @ opt_flags ~engine t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () in
     (* [pch]: the runtime's headers, precompiled (the header form's; Build.runtime_pch) *)
     let pch_args = match pch with Some p -> [ "-include-pch"; p ] | None -> [] in
     if two_phase t ~interface ~modules then
@@ -429,19 +431,19 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
   | Gcc exe ->
     if modules then failwith "GCC builds only the header form (--no-modules)";
     let debug = (if t.debug then "-g" :: gcc_no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
-    [ step exe (clang_flags @ opt_flags t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn an error's wasm offset into a line *)
     let debug = (if t.debug then "-g" :: no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
     (* SNAKEHEAD_CLANG_FLAGS too: em++ is clang (the stress mode's defines, tests/corpus_test.py --stress) *)
-    [ step exe (clang_flags @ opt_flags t @ gen_flags @ emscripten_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
+    [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ emscripten_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
     let debug = (if t.debug then [ "/Zi"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else []) @ check_define "/D" t @ int_mode_defines "/D" in
     let modules =
       if not modules then [ "/DSNAKEHEAD_NO_MODULES" ]
       else List.map (fun d -> "/ifcSearchDir" ^ d) bmi_dirs
            @ (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
-    [ step ~env ~quiet:true cl (msvc_flags @ opt_flags t @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
+    [ step ~env ~quiet:true cl (msvc_flags @ opt_flags ~engine t @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
                                 @ List.map (fun d -> "/D" ^ d) defines
                                 @ dep_args @ [ "/c"; src; "/Fo" ^ obj ]) ]
 
@@ -459,6 +461,9 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
                    @ [ "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
   | Gcc _ | Msvc _ | Emscripten _ -> []
 
+(* (stdlib/snakehead_system_build.py locks a file's buffer in a program with threads) *)
+let threads_define d = if !Syntax.Threads.on then [ d ^ "SNAKEHEAD_THREADS" ] else []
+
 (* The steps that compile a C translation unit [src] (snakehead.ffi's, Semantic.Ffi.c_unit) into
    [obj] as C11, with the profile's optimisation and debug information, [includes] and the
    headers it read written to [deps] (as compile_steps does). *)
@@ -468,11 +473,11 @@ let c_compile_steps t ~includes ~deps src obj =
   | Clang exe | Gcc exe | Emscripten exe ->
     let debug = if t.debug then "-g" :: (if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then [ "-gcodeview" ] else []) else [] in
     let em = match t.kind with Emscripten _ -> emscripten_flags | _ -> [] in
-    [ step exe ([ "-x"; "c"; "-std=c11" ] @ opt_flags t @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
+    [ step exe ([ "-x"; "c"; "-std=c11" ] @ threads_define "-D" @ opt_flags t @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
                 @ [ "-MMD"; "-MF"; deps; "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
     let debug = if t.debug then [ "/Zi"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
-    [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/utf-8"; "/W3" ] @ opt_flags t @ debug
+    [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/utf-8"; "/W3" ] @ threads_define "/D" @ opt_flags t @ debug
                                 @ List.map (fun d -> "/I" ^ d) includes @ [ "/sourceDependencies"; deps; "/c"; src; "/Fo" ^ obj ]) ]
 
 (* What decides how [compile] compiles a unit, besides the unit and the include paths: an
@@ -480,7 +485,7 @@ let c_compile_steps t ~includes ~deps src obj =
    information or not, the debug checks or not, SNAKEHEAD_CLANG_FLAGS) is not reused. *)
 let flags_key t =
   let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
-  String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "checks=" ^ string_of_bool t.checks; "bigint=" ^ string_of_bool !Syntax.Int_mode.bigint;
+  String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "checks=" ^ string_of_bool t.checks; "int=" ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
                        "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.racy then "racy" else "atomic"); profile_name t.profile;
                        "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ extra_clang_flags ())
 
@@ -597,6 +602,9 @@ let archive_symbols path =
 (* Whether this is an ELF system: Unix, not macOS (Mach-O). *)
 let elf = lazy (not Sys.win32 && String.trim (try capture "uname" [ "-s" ] with _ -> "") <> "Darwin")
 
+(* An executable's manifest, which MSVC's linker embeds: written beside it (write_manifest) *)
+let manifest_file exe = Filename.remove_extension exe ^ ".manifest"
+
 (* [t] with the C++ standard library in the program (--static-cxx, build(static_cxx=True)). *)
 let with_static_cxx t =
   (match t.kind with
@@ -619,7 +627,7 @@ let static_cxx_flags t =
    symbol nothing defines is a link error with lld. snakehead.ffi's looked-up functions
    (Ffi.c_unit) are weak references, which GNU ld and lld never resolve from an archive member
    alone. ELF only: Windows' /alternatename pulls the member from a .lib already. *)
-let link_command ?(note = false) t ~libraries ~undefined objs exe =
+let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefined objs exe =
   let debug = if t.debug then [ "-g" ] else [] in
   match t.kind with
   | Clang c | Gcc c ->
@@ -634,20 +642,41 @@ let link_command ?(note = false) t ~libraries ~undefined objs exe =
                             then ", without link-time optimisation" else ""));
         [] in
     let no_tail_merge_lld = if Sys.win32 then "-Wl,/mllvm:-enable-tail-merge=false" else "-Wl,-mllvm,-enable-tail-merge=false" in
-    (* ThinLTO's cache, beside the executable: a link after an edit generates code again only for
-       the modules whose summaries changed, not for the runtime *)
-    let cache = Filename.concat (Filename.dirname exe) "thinlto-cache" in
-    let lto_cache = if Sys.win32 then "-Wl,/lldltocache:" ^ cache else "-Wl,--thinlto-cache-dir=" ^ cache in
-    let lto_args = if lto t then [ "-flto=thin"; "-O2"; lto_cache ] @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
+    (* ThinLTO's cache, in the shared cache ([cache]; beside the executable without one): a link
+       generates code again only for the modules whose bitcode or imports changed, not for the
+       runtime. lld names an entry by everything it is made from, writes it beside and renames it, and
+       prunes the directory itself, at most every 20 minutes: what no link has used for 14 days, then
+       the oldest past 1 GB *)
+    let cache = match cache with Some c -> c | None -> Filename.concat (Filename.dirname exe) "thinlto-cache" in
+    let policy = "prune_interval=20m:prune_after=336h:cache_size_bytes=1g" in
+    let lto_cache =
+      if Sys.win32 then [ "-Wl,/lldltocache:" ^ cache; "-Wl,/lldltocachepolicy:" ^ policy ]
+      else [ "-Wl,--thinlto-cache-dir=" ^ cache; "-Wl,--thinlto-cache-policy=" ^ policy ] in
+    let lto_args = if lto t then [ "-flto=thin"; "-O2" ] @ lto_cache @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
     let pulls =
       if undefined = [] || not (Lazy.force elf) then []
       else
         let defined = List.concat_map archive_symbols (List.filter Sys.file_exists libraries) in
         List.filter_map (fun f -> if List.mem f defined then Some ("-Wl,-u," ^ f) else None) undefined in
+    (* [as_needed]: the shared libraries that snakehead.ffi opens (whether each is a file, which the build
+       copies next to the executable, or a name): the program is linked with one only if a C translation
+       unit refers to a function of it (not weakly, as the slots do). A name the compiler does not find is
+       left out: such a reference is then a link error that names the function. ELF only. *)
+    let shared =
+      if as_needed = [] || not (Lazy.force elf) then []
+      else
+        let one (beside, path) =
+          if beside then [ "-L" ^ Filename.dirname path; "-l:" ^ Filename.basename path ]
+          else
+            let found = String.trim (try capture c [ "-print-file-name=" ^ path ] with _ -> path) in
+            if Filename.is_relative found || not (Sys.file_exists found) then [] else [ found ] in
+        match List.concat_map one as_needed with
+        | [] -> []
+        | ls -> (if List.exists fst as_needed then [ "-Wl,-rpath,$ORIGIN" ] else []) @ ("-Wl,--push-state,--as-needed" :: ls) @ [ "-Wl,--pop-state" ] in
     (* the fault report's DbgHelp calls on Windows: MSVC's headers carry
        #pragma comment(lib, "dbghelp.lib"), which MinGW's GCC does not read *)
     let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp" ] | _ -> [] in
-    (c, None, true, extra_clang_flags () @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ pulls @ extra_link_flags () @ objs @ libraries @ platform_libs @ [ "-o"; exe ])
+    (c, None, true, extra_clang_flags () @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ pulls @ extra_link_flags () @ objs @ libraries @ shared @ platform_libs @ [ "-o"; exe ])
   | Emscripten e ->
     (* release: from -O2 emcc's link optimises the WebAssembly too (Binaryen's wasm-opt), and
        rewrites the DWARF as it goes, losing where inlined functions start and end: a traceback
@@ -659,19 +688,35 @@ let link_command ?(note = false) t ~libraries ~undefined objs exe =
   | Msvc { cl; env } ->
     (* link.exe: incremental in dev, link-time code generation of the /GL objects in release *)
     let link_opts = (match t.profile with Dev -> [ "/INCREMENTAL" ] | Release -> [ "/LTCG" ]) @ (if t.debug then [ "/DEBUG" ] else [])
-                    @ stack_link_flags t in
+                    @ stack_link_flags t
+                    (* the manifest that python.exe has too: paths past 260 characters where the system's setting
+                       allows them (docs/design/files.md, 2) *)
+                    @ [ "/MANIFEST:EMBED"; "/MANIFESTINPUT:" ^ manifest_file exe ] in
     (cl, Some env, false, [ "/nologo" ] @ objs @ libraries @ [ "/Fe" ^ exe; "/link" ] @ link_opts @ extra_link_flags ())
 
-let link t ?(libraries = []) ?(undefined = []) objs exe =
-  let prog, env, loud, args = link_command ~note:true t ~libraries ~undefined objs exe in
+let write_manifest exe =
+  let text = {|<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings xmlns:ws2="http://schemas.microsoft.com/SMI/2016/WindowsSettings">
+      <ws2:longPathAware>true</ws2:longPathAware>
+    </windowsSettings>
+  </application>
+</assembly>
+|} in
+  Out_channel.with_open_bin (manifest_file exe) (fun oc -> Out_channel.output_string oc text)
+
+let link ?cache t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
+  (match t.kind with Msvc _ -> write_manifest exe | _ -> ());
+  let prog, env, loud, args = link_command ~note:true ?cache ~as_needed t ~libraries ~undefined objs exe in
   run_exn ?env ~quiet:(not loud) prog args
 
 (* What decides how [link] links, besides the objects' own keys and the libraries' contents: the
    whole command line (every flag, the libraries as named, the symbols pulled) and the identity
    of the linker driver and the toolchain, so that a changed link flag (here, or a new Snakehead's)
    links again. The objects and the executable stand for themselves, not by path. *)
-let link_flags_key t ~libraries ~undefined =
-  let prog, _, _, args = link_command t ~libraries ~undefined [ "<objects>" ] "<exe>" in
+let link_flags_key ?as_needed t ~libraries ~undefined =
+  let prog, _, _, args = link_command ?as_needed t ~libraries ~undefined [ "<objects>" ] "<exe>" in
   String.concat "\n" [ "link"; t.name; prog; String.concat " " args ]
 
 (* A runtime module whose entities are attached to the global module (snakehead.cppm, with

@@ -38,7 +38,7 @@ const _RAD_TO_DEG: float
 def degrees(x: float) -> float: noalloc
 def radians(x: float) -> float: noalloc
 def hypot(coordinates: tuple[float, ...]) -> float: may allocate
-def dist(p: Iterator[float], q: Iterator[float]) -> float: may raise ValueError, OverflowError, IndexError; may allocate
+def dist(p: Iterator[float], q: Iterator[float]) -> float: may raise ValueError, OverflowError; may allocate
 def _vector_norm(vec: list[float], biggest: float, found_nan: bool) -> float: noalloc
 def erf(x: float) -> float: noalloc
 def erfc(x: float) -> float: noalloc
@@ -69,14 +69,14 @@ def isnan(x: float) -> bool: noalloc
 def isinf(x: float) -> bool: noalloc
 def isfinite(x: float) -> bool: noalloc
 def isclose(a: float, b: float, rel_tol: float, abs_tol: float) -> bool: may raise ValueError; noalloc
-def fsum(seq: Iterator[float]) -> float: may raise ValueError, IndexError, OverflowError; may allocate
+def fsum(seq: Iterator[float]) -> float: may raise ValueError, OverflowError; may allocate
 def factorial(n: int) -> int: may raise ValueError; may allocate
 def _gcd2(a: int, b: int) -> int: may allocate
 def gcd(integers: tuple[int, ...]) -> int: may allocate
 def lcm(integers: tuple[int, ...]) -> int: may raise ZeroDivisionError; may allocate
 def _bit_length(n: int) -> int: noalloc; escapes n
 def isqrt(n: int) -> int: may raise ValueError, ZeroDivisionError; may allocate; escapes n
-def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError, ZeroDivisionError; may allocate; escapes k
+def comb(n: int, k: int) -> int: may raise ValueError, MemoryError, IndexError; may allocate; escapes k
 def perm(n: int, k: int | None) -> int: may raise ValueError; may allocate
 def $init() -> None: may raise ValueError; noalloc
 cpp-interface 0a9e443e8027706845f125615b44ceac

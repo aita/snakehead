@@ -4,69 +4,69 @@ file dynamic_list_of_tuples.cppm dynamic_list_of_tuples.py
 file dynamic_list_of_tuples.impl.cpp dynamic_list_of_tuples.py
 20 60 def __init__(self, a):
 25 61 self.items = [(a, i) for i in range(2)]
-f 21 41 60 __init__
-44 63 def add(self, x):
-52 64 self.items.append((x, x))
-f 45 57 63 add
-73 5 def f(px, py):
-78 6 spots = [(px, py, a) for a in (0, 90)]
-106 7 return spots
-f 74 107 5 f
-110 10 def pairs(xs):
-115 11 return [(i, x) for i, x in enumerate(xs)]
-f 111 155 10 pairs
-158 14 def lit(a):
-164 15 v = [(a, 1), (2, a)]
-172 16 v.append((a, a, a))
-177 17 return v
-f 159 178 14 lit
-181 20 def nested(a):
-186 21 return [((a, 1), "x", [a]) for _ in range(2)]
-f 182 198 20 nested
-201 24 def lists(a):
-206 25 return [[a, i] for i in range(2)]
-f 202 225 24 lists
-228 28 def lol(a):
-233 29 return [[(a, i), (i, a)] for i in range(2)]
-f 229 252 28 lol
-255 32 def tup(a):
-262 33 return ([(a, 1)], a)
-f 256 264 32 tup
-267 36 def keyed(a):
-273 37 return {k: (k, a) for k in range(2)}
-f 268 291 36 keyed
-294 40 def dl(a):
-300 41 return {k: [(k, a)] for k in range(2)}
-f 295 318 40 dl
-321 44 def sets(a):
-327 45 return {(a, k) for k in range(1)}
-f 322 345 44 sets
-348 48 def default():
-353 49 return [("a b".split(), 1) for _ in range(1)]
-f 349 368 48 default
-371 52 def typed(n: int):
-376 53 xs = [i for i in range(n)]
-436 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
-485 55 zs = [(xs, n, None, 1.5, True)]
-490 56 return (ys, zs)
-f 372 500 52 typed
-503 79 def annotated(n: int):
-508 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
-563 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
-615 82 return [ys, n, fs, (ys, fs)]
-f 504 646 79 annotated
-649 0 
-675 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
-734 68 print(r)
-738 69 q = Q(3)
-745 70 q.add("s")
-750 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-781 72 s = f(1, 2)
-788 73 s[0] = (0, 0)
-792 74 s.append(None)
-797 75 for x in s:
-819 76 print(x)
-822 75 for x in s:
-824 85 print(annotated(2))
-f 650 828 1 <module>
-831 0 
+f 21 40 60 __init__
+43 63 def add(self, x):
+51 64 self.items.append((x, x))
+f 44 56 63 add
+72 5 def f(px, py):
+77 6 spots = [(px, py, a) for a in (0, 90)]
+104 7 return spots
+f 73 105 5 f
+108 10 def pairs(xs):
+113 11 return [(i, x) for i, x in enumerate(xs)]
+f 109 152 10 pairs
+155 14 def lit(a):
+161 15 v = [(a, 1), (2, a)]
+169 16 v.append((a, a, a))
+174 17 return v
+f 156 175 14 lit
+178 20 def nested(a):
+183 21 return [((a, 1), "x", [a]) for _ in range(2)]
+f 179 194 20 nested
+197 24 def lists(a):
+202 25 return [[a, i] for i in range(2)]
+f 198 213 24 lists
+216 28 def lol(a):
+221 29 return [[(a, i), (i, a)] for i in range(2)]
+f 217 232 28 lol
+235 32 def tup(a):
+242 33 return ([(a, 1)], a)
+f 236 244 32 tup
+247 36 def keyed(a):
+253 37 return {k: (k, a) for k in range(2)}
+f 248 271 36 keyed
+274 40 def dl(a):
+280 41 return {k: [(k, a)] for k in range(2)}
+f 275 298 40 dl
+301 44 def sets(a):
+307 45 return {(a, k) for k in range(1)}
+f 302 325 44 sets
+328 48 def default():
+333 49 return [("a b".split(), 1) for _ in range(1)]
+f 329 347 48 default
+350 52 def typed(n: int):
+355 53 xs = [i for i in range(n)]
+415 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
+464 55 zs = [(xs, n, None, 1.5, True)]
+469 56 return (ys, zs)
+f 351 479 52 typed
+482 79 def annotated(n: int):
+487 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
+542 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
+594 82 return [ys, n, fs, (ys, fs)]
+f 483 625 79 annotated
+628 0 
+654 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
+713 68 print(r)
+717 69 q = Q(3)
+724 70 q.add("s")
+729 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
+760 72 s = f(1, 2)
+767 73 s[0] = (0, 0)
+771 74 s.append(None)
+776 75 for x in s:
+798 76 print(x)
+801 75 for x in s:
+803 85 print(annotated(2))
+f 629 807 1 <module>
+810 0 

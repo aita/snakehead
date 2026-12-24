@@ -24,7 +24,7 @@ SNK_SMALL void Shape::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "any_structural.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -349,7 +349,7 @@ SNK_SMALL snakehead::str shape_name(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(72);
         snakehead::shadow::safe_point();
-        snakehead::str tmp_2 = snakehead::type_attr_name(snakehead::type_of(tmp_1)) + " ";
+        snakehead::str tmp_2 = snakehead::type_attr_name(snakehead::type_of(tmp_1));
         snakehead::shadow::root<2>(snk_roots_, tmp_2);
         snakehead::shadow::unroot<1>(snk_roots_);
         snakehead::shadow::safe_point();
@@ -358,7 +358,7 @@ SNK_SMALL snakehead::str shape_name(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(72);
         snakehead::shadow::safe_point();
-        return tmp_2 + tmp_3->name;
+        return snakehead::format(tmp_2, " ", tmp_3->name);
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
     }
@@ -445,13 +445,13 @@ void main()
         snakehead::print(classify_1);
     }
     // L95: print(shape_name(things[0]), shape_name(things[1]), shape_name(things[3]))
-    snakehead::str shape_name_1 = ::snk::any_structural::shape_name(things[0]);
+    snakehead::str shape_name_1 = ::snk::any_structural::shape_name(things.unchecked(0));
     snakehead::shadow::root<7>(snk_roots_, shape_name_1);
     SNK_CHECK(95);
-    snakehead::str shape_name_2 = ::snk::any_structural::shape_name(things[1]);
+    snakehead::str shape_name_2 = ::snk::any_structural::shape_name(things.unchecked(1));
     snakehead::shadow::root<8>(snk_roots_, shape_name_2);
     SNK_CHECK(95);
-    snakehead::str shape_name_3 = ::snk::any_structural::shape_name(things[3]);
+    snakehead::str shape_name_3 = ::snk::any_structural::shape_name(things.unchecked(3));
     SNK_CHECK(95);
     snakehead::print(shape_name_1, shape_name_2, shape_name_3);
     snakehead::shadow::root<7>(snk_roots_, shape_name_1);
@@ -462,7 +462,7 @@ void main()
     snakehead::Any keep = snakehead::Any();
     snakehead::shadow::root<9>(snk_roots_, keep);
     snakehead::shadow::safe_point();
-    snakehead::Any first = things[0];
+    snakehead::Any first = things.unchecked(0);
     snakehead::shadow::root<10>(snk_roots_, first);
     snakehead::shadow::unroot<5>(snk_roots_);
     if (snakehead::any_is_object<Polygon>(first)) {

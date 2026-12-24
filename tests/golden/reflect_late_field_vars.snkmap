@@ -10,20 +10,20 @@ file reflect_late_field_vars.impl.cpp reflect_late_field_vars.py
 34 13 self.announce()
 f 29 37 11 __init__
 40 15 def announce(self) -> None:
-46 16 print("ready", hasattr(self, ["ready"][0]))
-f 41 51 15 announce
-68 20 def __init__(self) -> None:
-75 21 super().__init__()
-80 22 self.late = 1
-f 69 81 20 __init__
-84 24 def announce(self) -> None:
-93 25 print("late", hasattr(self, ["late"][0]))
-100 26 for k, v in vars(self).items():
-113 27 print(k)
-f 85 116 24 announce
-133 30 def main() -> None:
-140 31 Base()
-143 32 c = Child()
-149 33 for k, v in vars(c).items():
-164 34 print(k)
-f 134 167 30 main
+48 16 print("ready", hasattr(self, ["ready"][0]))
+f 41 54 15 announce
+71 20 def __init__(self) -> None:
+78 21 super().__init__()
+83 22 self.late = 1
+f 72 84 20 __init__
+87 24 def announce(self) -> None:
+96 25 print("late", hasattr(self, ["late"][0]))
+104 26 for k, v in vars(self).items():
+117 27 print(k)
+f 88 120 24 announce
+137 30 def main() -> None:
+144 31 Base()
+147 32 c = Child()
+153 33 for k, v in vars(c).items():
+168 34 print(k)
+f 138 171 30 main

@@ -38,7 +38,7 @@ SNK_SMALL void Say::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Say::n, &Say::fields_set_,
                          0) = snakehead::stored<snakehead::Int>(this, n);
 }
@@ -87,7 +87,7 @@ SNK_SMALL void Base::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 71};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 5;
 }
 
@@ -226,7 +226,7 @@ SNK_SMALL snakehead::str first(std::variant<Say*, snakehead::Int> v)
         snakehead::shadow::safe_point();
         snakehead::Int m = snakehead::get_field(value_1, &Say::n, &Say::fields_set_, 0, "n");
         snakehead::shadow::unroot<1>(snk_roots_);
-        return "say " + snakehead::to_str(m);
+        return snakehead::format("say ", m);
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
         if (v.index() == 1) {
@@ -251,7 +251,7 @@ SNK_SMALL snakehead::str last(Say* v)
         // L47: m):
         SNK_REQUIRE(snakehead::field_set_ok(v, &Say::fields_set_, 0, "n"), 47);
         snakehead::Int m = snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
-        return "say " + snakehead::to_str(m);
+        return snakehead::format("say ", m);
     }
     return "no case matched";
 }
@@ -276,7 +276,7 @@ SNK_SMALL snakehead::str again(Say* v)
         // L56: m):
         SNK_REQUIRE(snakehead::field_set_ok(v, &Say::fields_set_, 0, "n"), 56);
         snakehead::Int m = snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n");
-        return "say " + snakehead::to_str(m);
+        return snakehead::format("say ", m);
     } else {
         return "a Say all the same";
     }
@@ -305,7 +305,7 @@ SNK_SMALL snakehead::str of_any(snakehead::Any v)
             snakehead::Int m = snakehead::get_field(snk_h_part_object_64_13, &Say::n,
                                                     &Say::fields_set_, 0, "n");
             snk_h_matched_63_4 = true;
-            return "say " + snakehead::to_str(m);
+            return snakehead::format("say ", m);
         }
         snakehead::shadow::unroot<1>(snk_roots_);
     } else {

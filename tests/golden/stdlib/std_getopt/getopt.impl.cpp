@@ -117,11 +117,11 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead:
         }
         if (args[at].startswith("--")) {
             snakehead::shadow::root<5>(snk_roots_,
-                                       at = ::snk::getopt::_do_longs(opts, args[at].slice(2, snakehead::int_constant<std::int64_t{9223372036854775807}>()), names, args, at + 1));
+                                       at = ::snk::getopt::_do_longs(opts, args[at].slice(2, snakehead::int_constant<std::int64_t{9223372036854775807}>()), names, args, snakehead::small(at.value() + 1)));
             SNK_CHECK(63);
         } else {
             snakehead::shadow::root<5>(snk_roots_,
-                                       at = ::snk::getopt::_do_shorts(opts, args[at].slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()), shortopts, args, at + 1));
+                                       at = ::snk::getopt::_do_shorts(opts, args[at].slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()), shortopts, args, snakehead::small(at.value() + 1)));
             SNK_CHECK(65);
         }
     }
@@ -181,17 +181,17 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead:
         snakehead::str arg = args[at];
         snakehead::shadow::root<7>(snk_roots_, arg);
         if (arg == "--") {
-            prog_args.extend(args.slice(at + 1,
+            prog_args.extend(args.slice(at.value() + 1,
                                         snakehead::int_constant<std::int64_t{9223372036854775807}>()));
             break;
         }
         if (arg.slice(0, 2) == "--") {
             snakehead::shadow::root<6>(snk_roots_,
-                                       at = ::snk::getopt::_do_longs(opts, arg.slice(2, snakehead::len(arg)), names, args, at + 1));
+                                       at = ::snk::getopt::_do_longs(opts, arg.slice(2, snakehead::len(arg)), names, args, snakehead::small(at.value() + 1)));
             SNK_CHECK(97);
         } else if (arg.slice(0, 1) == "-" && arg != "-") {
             snakehead::shadow::root<6>(snk_roots_,
-                                       at = ::snk::getopt::_do_shorts(opts, arg.slice(1, snakehead::len(arg)), shortopts, args, at + 1));
+                                       at = ::snk::getopt::_do_shorts(opts, arg.slice(1, snakehead::len(arg)), shortopts, args, snakehead::small(at.value() + 1)));
             SNK_CHECK(99);
         } else if (all_options_first) {
             prog_args.extend(args.slice(at,
@@ -233,7 +233,7 @@ snakehead::Int _do_longs(snakehead::list<std::pair<snakehead::str, snakehead::st
     if (given) {
         // L119: opt, optarg = opt[:i], opt[i + 1:]
         std::pair<snakehead::str, snakehead::str> values_1 = std::pair<snakehead::str, snakehead::str>{opt.slice(0, i),
-                                                                                                       opt.slice(i + 1, snakehead::len(opt))};
+                                                                                                       opt.slice(i.value() + 1, snakehead::len(opt))};
         snakehead::shadow::root<5>(snk_roots_, i);
         snakehead::shadow::root<1>(snk_roots_, opt = values_1.first);
         snakehead::shadow::root<6>(snk_roots_, optarg = values_1.second);
@@ -313,7 +313,7 @@ std::pair<snakehead::Int, snakehead::str> _long_has_args(snakehead::str opt,
                   147);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::str unique_match = possibilities[0];
+    snakehead::str unique_match = possibilities.unchecked(0);
     snakehead::shadow::root<5>(snk_roots_, unique_match);
     snakehead::shadow::unroot<4>(snk_roots_);
     if (unique_match.endswith("=?")) {
@@ -407,7 +407,7 @@ snakehead::Int _short_has_arg(snakehead::str opt, snakehead::str shortopts)
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
             snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
-            if (opt == shortopts[i_big_1] && opt != ":") {
+            if (opt == shortopts.unchecked(i_big_1.value()) && opt != ":") {
                 if (!shortopts.startswith(":", i_big_1.value() + 1)) {
                     return ::snk::getopt::NONE_;
                 }
@@ -419,7 +419,7 @@ snakehead::Int _short_has_arg(snakehead::str opt, snakehead::str shortopts)
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            if (opt == shortopts[i] && opt != ":") {
+            if (opt == shortopts.unchecked(i) && opt != ":") {
                 if (!shortopts.startswith(":", i + 1)) {
                     return ::snk::getopt::NONE_;
                 }

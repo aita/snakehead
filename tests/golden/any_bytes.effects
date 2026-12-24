@@ -1,0 +1,8 @@
+row: noraise; may allocate: line 9 allocates the tuple of *args
+execute: may raise TypeError, AttributeError, IndexError, ValueError; may allocate: line 13 allocates a list
+main: may raise IndexError, TypeError, AttributeError, ValueError, KeyError; may allocate: line 28 calls row, which allocates the tuple of *args (line 9)
+Sq.__repr__: noraise; noalloc
+more: noraise; may allocate: line 71 allocates the tuple of *args
+f: noraise; may allocate: line 84 makes the text it prints, which allocates
+$init: may raise IndexError, TypeError, AttributeError, ValueError, KeyError; may allocate: line 58 calls main, which calls row, which allocates the tuple of *args (line 9)
+$start: may raise IndexError, TypeError, AttributeError, ValueError, KeyError; may allocate: line 58 calls $init, which calls main, which calls row, which allocates the tuple of *args (line 9)

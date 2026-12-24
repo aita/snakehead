@@ -25,6 +25,7 @@ def register_dialect(name: str, dialect: str, delimiter: str | None, quotechar: 
 def unregister_dialect(name: str) -> None: may raise csv._core.Error, IndexError, KeyError, ValueError; noalloc; escapes name
 def list_dialects() -> list[str]: may allocate
 def field_size_limit(new_limit: int | None) -> int: may raise IndexError; noalloc; escapes new_limit
+def join_strs(row: list[str], d: Dialect) -> str: may raise MemoryError, IndexError, csv._core.Error; may allocate
 def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str: may raise IndexError, csv._core.Error; may allocate
 def $init() -> None: may allocate
-cpp-interface 0e709cf495ae54ba5a66468919ebdc92
+cpp-interface 8f914328a45fc2e632bd536756338305

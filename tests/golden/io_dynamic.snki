@@ -1,0 +1,9 @@
+snakehead-interface 1
+module io_dynamic (io_dynamic.py)
+imports io os os.path
+def write(p: str, text: str) -> int: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt; may allocate; escapes p, text
+def read(p: str) -> str: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate; escapes p
+def attempt(p: str, mode: str) -> str: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, BaseException, RecursionError, KeyboardInterrupt; may allocate; escapes p, mode
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate
+cpp-interface 31354adf4262c08f4f68b61439e801df

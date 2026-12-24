@@ -26,9 +26,9 @@ SNK_SMALL void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_walks.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::store(this->v, snakehead::stored<snakehead::Int>(this, v));
-    snakehead::store(twice, snakehead::stored<snakehead::Int>(this, 2 * v));
+    SNK_ENTER_LEAF();
+    snakehead::store(this, this->v, snakehead::stored<snakehead::Int>(this, v));
+    snakehead::store(this, twice, snakehead::stored<snakehead::Int>(this, 2 * v));
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -69,7 +69,7 @@ void Box::init_()
             snk_h_comp_17_30.append(node_1);
         }
     }
-    snakehead::store(xs, snakehead::stored<snakehead::list<Node*>>(this, snk_h_comp_17_30));
+    snakehead::store(this, xs, snakehead::stored<snakehead::list<Node*>>(this, snk_h_comp_17_30));
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::dict<snakehead::Int, Node*> snk_h_comp_18_34;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_18_34);
@@ -87,9 +87,9 @@ void Box::init_()
             snk_h_comp_18_34.set(snk_h_v_i_18_34, node_2);
         }
     }
-    snakehead::store(d, snakehead::stored<snakehead::dict<snakehead::Int,
+    snakehead::store(this, d, snakehead::stored<snakehead::dict<snakehead::Int,
                      Node*>>(this, snk_h_comp_18_34));
-    snakehead::store(made, 0);
+    snakehead::store(this, made, 0);
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -139,7 +139,8 @@ void Held::init_()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(keys, snakehead::stored<snakehead::list<Key*>>(this, snakehead::list<Key*>()));
+    snakehead::store(this, keys,
+                     snakehead::stored<snakehead::list<Key*>>(this, snakehead::list<Key*>()));
     snakehead::shadow::safe_point();
 }
 
@@ -148,9 +149,9 @@ void Key::init_(snakehead::Int n, snakehead::list<Key*> own)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_walks.py", 77};
     SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
-    snakehead::store(this->own, snakehead::stored<snakehead::list<Key*>>(this, own));
+    SNK_ENTER_LEAF();
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, this->own, snakehead::stored<snakehead::list<Key*>>(this, own));
 }
 
 // L81: def __eq__(self, other: object) -> bool:
@@ -161,9 +162,6 @@ bool Key::eq_(Key* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    if (!true) {
-        return false;
-    }
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
     if (snakehead::load(n) == 5 || snakehead::load(other->n) == 5) {
@@ -202,7 +200,7 @@ bool of_list::snk_h_step(Node*& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::store(b->made,
+            snakehead::store(b, b->made,
                              snakehead::stored<snakehead::Int>(b, snakehead::len(snakehead::list<snakehead::Int>{snakehead::load(n->v), 1})));
             // L30: yield n
             snakehead::shadow::root<1>(snk_roots_, out = n);
@@ -290,7 +288,7 @@ bool of_values::snk_h_step(Node*& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::store(b->made,
+            snakehead::store(b, b->made,
                              snakehead::stored<snakehead::Int>(b, snakehead::len(snakehead::list<snakehead::Int>{snakehead::load(n->v), 1})));
             // L36: yield n
             snakehead::shadow::root<1>(snk_roots_, out = n);
@@ -382,7 +380,7 @@ bool of_items::snk_h_step(Node*& out)
             values_1 = snk_h_item40_8;
             k = values_1.first;
             n = values_1.second;
-            snakehead::store(b->made,
+            snakehead::store(b, b->made,
                              snakehead::stored<snakehead::Int>(b, snakehead::len(snakehead::list<snakehead::Int>{k, 1})));
             // L42: yield n
             snakehead::shadow::root<1>(snk_roots_, out = n);
@@ -617,9 +615,9 @@ void shorten()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::list<Key*>);
     while (!snakehead::load_global(::snk::threads_walks::OVER)->is_set()) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(91);
         if (snakehead::load_global(::snk::threads_walks::GIVEN)->is_set()) {
+            snakehead::shadow::safe_point();
             snakehead::list<Key*> xs = snakehead::load(snakehead::load_global(::snk::threads_walks::HELD)->keys);
             snakehead::shadow::root<0>(snk_roots_, xs);
             // L94: for i in range(len(xs) // 2):

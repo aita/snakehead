@@ -21,7 +21,7 @@ SNK_SMALL void Sq::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_name_field.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     size = snakehead::stored<snakehead::Int>(this, n);
 }
@@ -31,7 +31,7 @@ SNK_SMALL snakehead::Int Sq::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocol_name_field.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * n;
 }
 
@@ -53,7 +53,7 @@ SNK_SMALL void Holder::init_(snk_h_type_Shape* s)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_name_field.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     Shape = s;
     Shape_of = 7;
     Size = 1;
@@ -92,25 +92,27 @@ snakehead::Int big(snakehead::list<snk_h_type_Size*> xs)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     // L36: return max(x.size for x in xs)
-    snakehead::list<snakehead::Int> snk_h_comp_36_14;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::Int>, snk_h_type_Size*,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_36_14);
+    snakehead::Int snk_h_max_of_comp_36_14 = 0;
+    bool snk_h_seen_of_comp_36_14 = false;
     for (snk_h_type_Size* snk_h_v_x_36_14 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_36_14);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(36);
-        snk_h_comp_36_14.append(snk_h_v_x_36_14->size);
+        snakehead::Int snk_h_item_of_comp_36_14 = snk_h_v_x_36_14->size;
+        if (!snk_h_seen_of_comp_36_14) {
+            snk_h_max_of_comp_36_14 = snk_h_item_of_comp_36_14;
+            snk_h_seen_of_comp_36_14 = true;
+        } else if (snk_h_max_of_comp_36_14 < snk_h_item_of_comp_36_14) {
+            snk_h_max_of_comp_36_14 = snk_h_item_of_comp_36_14;
+        }
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::Int tmp_1 = snakehead::list_max(snk_h_comp_36_14);
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_36_14);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(36);
-    snakehead::shadow::safe_point();
-    return tmp_1;
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_max_of_comp_36_14);
+    if (!snk_h_seen_of_comp_36_14) {
+        snakehead::shadow::root<0>(snk_roots_,
+                                   snk_h_max_of_comp_36_14 = snakehead::list_max(snakehead::list<snakehead::Int>()));
+        SNK_CHECK(36);
+        snakehead::shadow::safe_point();
+    }
+    return snk_h_max_of_comp_36_14;
 }
 
 // protocol_name_field.py's top, which the initialisation runs.

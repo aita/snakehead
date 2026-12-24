@@ -21,7 +21,7 @@ SNK_SMALL void K::init_(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_item_equality.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Any>(this, x);
 }
 
@@ -118,7 +118,7 @@ SNK_SMALL bool Never::eq_(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_item_equality.py", 21};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -128,7 +128,7 @@ SNK_SMALL snakehead::Int Never::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dynamic_item_equality.py", 24};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -138,7 +138,7 @@ SNK_SMALL bool Never::snk_u_ZuZult_Zu(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__lt__", "dynamic_item_equality.py", 27};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -177,7 +177,7 @@ SNK_SMALL void f()
 {
     static constexpr snakehead::Function fn_{"f", "dynamic_item_equality.py", 36};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L40: def g():
@@ -185,7 +185,7 @@ SNK_SMALL void g()
 {
     static constexpr snakehead::Function fn_{"g", "dynamic_item_equality.py", 40};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L44: def main():

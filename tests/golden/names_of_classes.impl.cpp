@@ -24,7 +24,7 @@ SNK_SMALL void snk_h_type_B::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "names_of_classes.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     v = 1;
 }
 
@@ -180,7 +180,7 @@ SNK_SMALL void snk_h_type_Fib::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "names_of_classes.py", 89};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -189,7 +189,7 @@ SNK_SMALL snakehead::Int snk_h_type_Fib::Fib()
 {
     static constexpr snakehead::Function fn_{"Fib", "names_of_classes.py", 92};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -198,7 +198,7 @@ SNK_SMALL snakehead::str snk_h_type_Fib::int_()
 {
     static constexpr snakehead::Function fn_{"int", "names_of_classes.py", 95};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "int";
 }
 
@@ -221,7 +221,7 @@ SNK_SMALL void snk_h_type_S::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "names_of_classes.py", 103};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     S = 1;
 }
 
@@ -269,7 +269,7 @@ SNK_SMALL snakehead::Int helper(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"helper", "names_of_classes.py", 19};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n + 1;
 }
 
@@ -314,7 +314,7 @@ SNK_SMALL snakehead::Int g()
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::list<snk_h_type_B*> xs{make_1};
-    snk_h_type_B* y = xs[0];
+    snk_h_type_B* y = xs.unchecked(0);
     return y->v + snakehead::small(B);
 }
 

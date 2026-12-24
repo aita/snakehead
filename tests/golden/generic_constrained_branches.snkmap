@@ -1,0 +1,62 @@
+snakehead-sourcemap 1
+file generic_constrained_branches.cppm generic_constrained_branches.py
+27 6 class Text[S: (str, bytes)]:
+48 7 def __init__(self, s: S) -> None:
+53 8 self.s: S = s
+f 49 54 7 __init__
+57 10 def plain(self) -> str:
+64 11 return decoded(self.s)
+f 58 69 10 plain
+72 13 def part(self, a: int) -> S:
+79 14 return cut(self.s, a)
+f 73 84 13 part
+107 23 def ends[S: (str, bytes)](s: S) -> S:
+115 24 return cut(s, 0, 1) + cut(s, len(s) - 1)
+f 108 126 23 ends
+128 23 def ends[S: (str, bytes)](s: S) -> S:
+136 24 return cut(s, 0, 1) + cut(s, len(s) - 1)
+f 129 147 23 ends
+151 27 def cut[S: (str, bytes)](s: S, a: int, b: int = 1000) -> S:
+159 28 return s[a:b]
+f 153 160 27 cut
+162 27 def cut[S: (str, bytes)](s: S, a: int, b: int = 1000) -> S:
+170 28 return s[a:b]
+f 164 171 27 cut
+175 31 def decoded[S: (str, bytes)](s: S) -> str:
+180 33 return s
+f 176 181 31 decoded
+183 31 def decoded[S: (str, bytes)](s: S) -> str:
+190 34 return s.decode("latin-1")
+f 184 191 31 decoded
+195 37 def encoded[S: (str, bytes)](like: S, s: str) -> S:
+200 41 return s
+f 196 201 37 encoded
+203 37 def encoded[S: (str, bytes)](like: S, s: str) -> S:
+211 39 return s.encode("latin-1")
+f 205 216 37 encoded
+220 44 def kind[S: (str, bytes, int)](s: S) -> str:
+227 48 return "str " + s.upper()
+f 221 228 44 kind
+230 44 def kind[S: (str, bytes, int)](s: S) -> str:
+237 46 return "bytes " + s.hex()
+f 231 238 44 kind
+240 44 def kind[S: (str, bytes, int)](s: S) -> str:
+245 49 return "int"
+f 241 246 44 kind
+file generic_constrained_branches.impl.cpp generic_constrained_branches.py
+18 16 def code(self, i: int) -> int:
+23 17 s = self.s
+25 20 return ord(s[i])
+f 19 28 16 code
+31 16 def code(self, i: int) -> int:
+36 17 s = self.s
+37 19 return s[i]
+f 32 38 16 code
+41 52 def main() -> None:
+67 53 print(Text("abc").plain(), Text(b"abc").plain(), Text("abc").part(1), Text(b"abc").part(2))
+109 54 print(Text("abc").code(1), Text(b"abc").code(1))
+129 55 print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
+156 56 print(kind("a"), kind(b"a"))
+f 42 169 52 main
+172 59 main()
+f 173 180 1 <module>

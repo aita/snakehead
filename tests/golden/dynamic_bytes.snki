@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_bytes (dynamic_bytes.py)
-imports copy
+imports copy _dyn_builtins
 class Rec: heap dataclass
   field tag: bytes
   field buf: bytearray
@@ -32,4 +32,4 @@ def parts() -> list[bytes]: may raise ValueError, RecursionError; may allocate
 def run(b: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate; escapes b
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
-cpp-interface 9e30c13d5872c9523d7d5e586b94e143
+cpp-interface cbbe41378775c9be0562e3891ba099b9

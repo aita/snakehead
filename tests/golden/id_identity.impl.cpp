@@ -23,7 +23,7 @@ SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "id_identity.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -148,8 +148,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, d);
     snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{1, 2};
     snakehead::shadow::root<9>(snk_roots_, s);
-    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes(std::string_view("x",
-                                                                                              1)));
+    snakehead::bytearray ba = snakehead::bytearray::of_view(snakehead::bytes_literal<"x">());
     snakehead::shadow::root<10>(snk_roots_, ba);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::id_of(d) == snakehead::id_of(d),

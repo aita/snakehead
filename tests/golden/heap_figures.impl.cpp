@@ -22,7 +22,7 @@ SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "heap_figures.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     next = nullptr;
 }
@@ -124,7 +124,7 @@ SNK_SMALL bool sound(const ::snk::_snakehead_heap::HeapInfo& h)
 {
     static constexpr snakehead::Function fn_{"sound", "heap_figures.py", 32};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0 <= h.live_bytes && h.live_bytes <= h.used_bytes &&
            (0.0 <= h.last_pause_us && h.last_pause_us <= h.longest_pause_us);
 }
@@ -176,68 +176,65 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, before);
     snakehead::print(sound_1, before.collections >= 0);
     snakehead::shadow::safe_point();
-    Node* keep = ::snk::heap_figures::build(20000);
+    Node* keep = ::snk::heap_figures::build(2000);
     snakehead::shadow::root<1>(snk_roots_, keep);
     SNK_CHECK(46);
-    for (std::int64_t frame = 0; frame < 200; ) {
+    for (std::int64_t frame = 0; frame < 20000; frame++) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(47);
-        const std::int64_t frame_end_1 = snakehead::range_block_end(frame, 200, 1);
-        for (; frame < frame_end_1; frame++) {
-            snakehead::shadow::safe_point();
-            ::snk::heap_figures::build(500);
-            SNK_CHECK(48);
-            snakehead::collect_for(200);
-            SNK_CHECK(49);
+        SNK_SAFEPOINT(48);
+        ::snk::heap_figures::build(500);
+        SNK_CHECK(49);
+        snakehead::collect_for(200);
+        SNK_CHECK(50);
+        if (frame >= 200 && ::snk::_snakehead_heap::heap_info().collections > before.collections) {
+            break;
         }
     }
-    for (std::int64_t _ = 0; _ < 100000; _++) {
+    for (std::int64_t _ = 0; _ < 1000; _++) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(50);
-        // L51: if collect_for(1000):
+        // L55: if collect_for(1000):
         //          break
         bool tmp_1 = snakehead::collect_for(1000);
-        SNK_CHECK(51);
+        SNK_CHECK(55);
         if (tmp_1) {
             break;
         }
     }
     ::snk::_snakehead_heap::HeapInfo after = ::snk::_snakehead_heap::heap_info();
     snakehead::shadow::root<2>(snk_roots_, after);
-    // L54: print(sound(after), after.collections > before.collections, total(keep))
+    // L58: print(sound(after), after.collections > before.collections, total(keep))
     bool sound_2 = ::snk::heap_figures::sound(after);
-    SNK_CHECK(54);
+    SNK_CHECK(58);
     snakehead::Int total_1 = ::snk::heap_figures::total(keep);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(54);
+    SNK_CHECK(58);
     snakehead::print(sound_2, after.collections > before.collections, total_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L55: print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))
+    // L59: print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))
     snakehead::Int kept_over_1 = ::snk::heap_figures::kept_over(0);
     snakehead::shadow::root<3>(snk_roots_, kept_over_1);
-    SNK_CHECK(55);
+    SNK_CHECK(59);
     snakehead::Int kept_over_2 = ::snk::heap_figures::kept_over(-5);
     snakehead::shadow::root<4>(snk_roots_, kept_over_2);
-    SNK_CHECK(55);
+    SNK_CHECK(59);
     snakehead::Int kept_over_3 = ::snk::heap_figures::kept_over(100);
     snakehead::shadow::root<5>(snk_roots_, kept_over_3);
-    SNK_CHECK(55);
+    SNK_CHECK(59);
     snakehead::Int kept_over_4 = ::snk::heap_figures::kept_over(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
                                                                                                                                    4,
                                                                                                                                    4,
                                                                                                                                    {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }()));
-    SNK_CHECK(55);
+    SNK_CHECK(59);
     snakehead::print(kept_over_1, kept_over_2, kept_over_3, kept_over_4);
     snakehead::shadow::root<3>(snk_roots_, kept_over_1);
     snakehead::shadow::root<4>(snk_roots_, kept_over_2);
     snakehead::shadow::root<5>(snk_roots_, kept_over_3);
     snakehead::shadow::safe_point();
-    // L56: print(collect_for(0), type(after).__name__, after.collections == after.collections)
-    bool tmp_2 = snakehead::collect_for(0);
-    SNK_CHECK(56);
+    bool ended = snakehead::collect_for(0);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_2,
+    snakehead::print(snakehead::type_attr_name(&snakehead::bool_type),
                      snakehead::type_attr_name(&::snk::_snakehead_heap::HeapInfo::descriptor),
                      after.collections == after.collections);
     snakehead::shadow::unroot<2>(snk_roots_);

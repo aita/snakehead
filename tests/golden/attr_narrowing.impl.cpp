@@ -27,7 +27,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "attr_narrowing.py", 14};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -45,7 +45,7 @@ SNK_SMALL void Circle::init_(double r)
 {
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->r = r;
 }
 
@@ -54,7 +54,7 @@ SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "attr_narrowing.py", 22};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3.0 * r * r;
 }
 
@@ -77,7 +77,7 @@ SNK_SMALL void Leaf::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -98,7 +98,7 @@ SNK_SMALL void Mid::init_(Leaf* leaf)
 {
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 32};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->leaf = leaf;
     tag = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
                                                                           std::variant<snakehead::Int,
@@ -123,7 +123,7 @@ SNK_SMALL void Body::init_(Shape* shape)
 {
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 38};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->shape = shape;
 }
 
@@ -144,7 +144,7 @@ SNK_SMALL void Config::init_(snakehead::str mode, Gear gear)
 {
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 43};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->mode = snakehead::stored<snakehead::str>(this, mode);
     this->gear = gear;
 }
@@ -190,7 +190,7 @@ SNK_SMALL snakehead::Int Top::leaf_value()
 {
     static constexpr snakehead::Function fn_{"leaf_value", "attr_narrowing.py", 55};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (mid->leaf != nullptr) {
         // L57: return self.mid.leaf.v
         SNK_REQUIRE(snakehead::not_none_attr_ok(mid->leaf, "v"), 57);
@@ -204,7 +204,7 @@ SNK_SMALL snakehead::Int Top::leaf_or_zero()
 {
     static constexpr snakehead::Function fn_{"leaf_or_zero", "attr_narrowing.py", 60};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (mid->leaf == nullptr) {
         return 0;
     }
@@ -233,7 +233,7 @@ SNK_SMALL snakehead::Int Top::tag_length()
 {
     static constexpr snakehead::Function fn_{"tag_length", "attr_narrowing.py", 70};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (mid->tag.index() == 1) {
         // L72: return len(self.mid.tag)
         SNK_REQUIRE(snakehead::holds_member<1>(mid->tag, "field 'tag' of 'Mid'", "str", "int|str"),
@@ -338,7 +338,7 @@ SNK_SMALL void Node::init_(snakehead::Int v, Node* next)
 {
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 140};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
     this->next = next;
 }
@@ -361,7 +361,7 @@ SNK_SMALL void Cursor::init_(Node* at)
 {
     static constexpr snakehead::Function fn_{"__init__", "attr_narrowing.py", 146};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->at = at;
 }
 
@@ -397,7 +397,7 @@ SNK_SMALL snakehead::Int walk_speed(snakehead::str m)
 {
     static constexpr snakehead::Function fn_{"walk_speed", "attr_narrowing.py", 101};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(m);
 }
 
@@ -406,7 +406,7 @@ SNK_SMALL snakehead::Int on_land(snakehead::str m)
 {
     static constexpr snakehead::Function fn_{"on_land", "attr_narrowing.py", 105};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::small(snakehead::len(m).value() * 2);
 }
 
@@ -455,7 +455,7 @@ SNK_SMALL snakehead::Int through_union(std::variant<Mid*, snakehead::Int> x)
 {
     static constexpr snakehead::Function fn_{"through_union", "attr_narrowing.py", 123};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (x.index() == 0) {
         if ((*std::get_if<0>(&x))->leaf != nullptr) {
             // L127: return x.leaf.v
@@ -473,7 +473,7 @@ SNK_SMALL snakehead::Int chained(Top* t)
 {
     static constexpr snakehead::Function fn_{"chained", "attr_narrowing.py", 132};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L134: if t.mid.leaf is not None and t.mid.leaf.v > 2:
     //           return t.mid.leaf.v
     bool and_1 = t->mid->leaf != nullptr;
@@ -494,7 +494,7 @@ SNK_SMALL snakehead::Int leaf_else(Top* t)
 {
     static constexpr snakehead::Function fn_{"leaf_else", "attr_narrowing.py", 156};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (t->mid->leaf == nullptr) {
         return -1;
     } else {
@@ -525,7 +525,7 @@ snakehead::str survives_plain_code(Top* t, snakehead::list<snakehead::Int> xs)
     static constexpr snakehead::Function fn_{"survives_plain_code", "attr_narrowing.py", 169};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(t), decltype(xs), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(t), decltype(xs));
     snakehead::shadow::root<0>(snk_roots_, t);
     snakehead::shadow::root<1>(snk_roots_, xs);
     if (t->mode == "walk") {
@@ -536,9 +536,8 @@ snakehead::str survives_plain_code(Top* t, snakehead::list<snakehead::Int> xs)
         snakehead::shadow::safe_point();
         // L175: return land_name(t.mode) + str(n)
         snakehead::str land_name_1 = ::snk::attr_narrowing::land_name(t->mode);
-        snakehead::shadow::root<2>(snk_roots_, land_name_1);
         SNK_CHECK(175);
-        return land_name_1 + snakehead::to_str(snakehead::Int(n));
+        return snakehead::format(land_name_1, n);
     }
     return "-";
 }

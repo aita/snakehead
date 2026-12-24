@@ -23,6 +23,8 @@ struct SupportsClose_ : snakehead::Object {
 
     // L11: def close(self) -> None:
     virtual void close() = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to _SupportsClose, stored as a _SupportsClose (type erasure): its functions call the object's
@@ -35,6 +37,8 @@ struct SupportsClose_of_ final : SupportsClose_ {
     explicit SupportsClose_of_(T obj);
 
     void close() override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -111,7 +115,7 @@ template <class T> void closing<T>::init_(T thing)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_protocol_bound.py", 28};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->thing = snakehead::stored<T>(this, thing);
 }
 
@@ -120,7 +124,7 @@ template <class T> T closing<T>::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "generic_protocol_bound.py", 31};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return thing;
 }
 
@@ -156,7 +160,7 @@ template <class T> T keep(T x)
 {
     static constexpr snakehead::Function fn_{"keep", "generic_protocol_bound.py", 23};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

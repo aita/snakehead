@@ -20,11 +20,17 @@ let cpp_keywords =
     (* functions it calls unqualified (argument-dependent lookup), which a member would hide *)
     "repr_text"; "to_text";
     (* the test macros (snakehead/check.hpp) *)
-    "SNK_FRAME"; "SNK_LIB_FRAME"; "SNK_ENTER"; "SNK_ENTER_POLL"; "SNK_SAFEPOINT"; "SNK_POLL"; "SNK_CHECK"; "SNK_REQUIRE"; "SNK_PASS"; "SNK_RAISE";
+    "SNK_FRAME"; "SNK_LIB_FRAME"; "SNK_ENTER"; "SNK_ENTER_POLL"; "SNK_ENTER_LEAF"; "SNK_SAFEPOINT"; "SNK_POLL"; "SNK_CHECK"; "SNK_REQUIRE"; "SNK_PASS"; "SNK_RAISE";
     (* members every class struct has *)
     "gc_type"; "trace_fields";
     (* a function of the C library the macros below do not cover *)
-    "longjmp" ]
+    "longjmp";
+    (* MSVC's own keywords, which it reads with one underscore too (`_leave` is its `__leave`) *)
+    "_alignof"; "_asm"; "_assume"; "_based"; "_builtin_alignof"; "_cdecl"; "_clrcall"; "_declspec"; "_event"; "_except";
+    "_fastcall"; "_finally"; "_forceinline"; "_hook"; "_identifier"; "_if_exists"; "_if_not_exists"; "_inline"; "_int8";
+    "_int16"; "_int32"; "_int64"; "_interface"; "_leave"; "_multiple_inheritance"; "_noop"; "_pragma"; "_ptr32"; "_ptr64";
+    "_raise"; "_single_inheritance"; "_sptr"; "_stdcall"; "_super"; "_thiscall"; "_try"; "_unaligned"; "_unhook"; "_uptr";
+    "_uuidof"; "_vectorcall"; "_virtual_inheritance"; "_w64" ]
 
 (* The preprocessor macros of the headers the generated code and the runtime include: a
    name of one is escaped as a keyword is, since a macro replaces the identifier wherever it is
@@ -54,8 +60,9 @@ let escape_prefix = "snk_u_"
 
 (* A spelling of [s] without "__" and without a leading underscore, one to one: an underscore that
    follows a letter or digit stays, any other (a leading one, the second and later of a run) is
-   "Zu", and a 'Z' is "ZZ" (`__init__` -> `ZuZuinit_Zu`, `x__y` -> `x_Zuy`). Decoding reads "ZZ" as
-   Z, "Zu" as an underscore and anything else as itself. *)
+   "Zu", a '$' (in the name of a variable the compiler makes beside a function: Dynamic.default_var) is
+   "Zd" and a 'Z' is "ZZ" (`__init__` -> `ZuZuinit_Zu`, `x__y` -> `x_Zuy`). Decoding reads "ZZ" as
+   Z, "Zu" as an underscore, "Zd" as a '$' and anything else as itself. *)
 let spell s =
   let b = Buffer.create (String.length s + 4) in
   String.iteri (fun i c ->
@@ -63,6 +70,7 @@ let spell s =
       | 'Z' -> Buffer.add_string b "ZZ"
       | '_' when i > 0 && s.[i - 1] <> '_' -> Buffer.add_char b '_'
       | '_' -> Buffer.add_string b "Zu"
+      | '$' -> Buffer.add_string b "Zd"
       | c -> Buffer.add_char b c) s;
   Buffer.contents b
 
@@ -77,7 +85,27 @@ let escape name = escape_prefix ^ spell name
    beginning with "snk_" is escaped (cpp below). *)
 let hidden s = "$" ^ s
 
+(* The function a standard module's [f] is called through where dynamic code holds it as a value
+   (Check.called_as_value), and the name CPython shows for it: f's *)
+let value_of ~fmod f = hidden ("called_" ^ f ^ "_of_" ^ fmod)
+let shown name =
+  let prefix = hidden "called_" in
+  let n = String.length prefix in
+  if not (String.starts_with ~prefix name) then name
+  else
+    let rec cut i = if i <= n then String.length name else if String.length name - i >= 4 && String.sub name i 4 = "_of_" then i else cut (i - 1) in
+    String.sub name n (cut (String.length name) - n)
+
 let is_hidden name = name <> "" && name.[0] = '$'
+
+(* A temporary an assignment expression made (Hold, Narrow, Check.check_walrus): of an operand read
+   before it, or of the value it binds *)
+let holds_operand name =
+  List.exists (fun what -> String.starts_with ~prefix:(hidden what) name) [ "held"; "bound_value"; "walrus" ]
+
+(* Whether a function of this name is the compiler's own: not the def of a generic overload, the
+   program's code under a hidden name (Syntax.Overloads.variants) *)
+let is_made name = is_hidden name && not (String.starts_with ~prefix:"$ov" name)
 
 (* A C++ name the compiler composes: [a], an underscore and [b], where a run of underscores at
    the joint (a keyword's int_ and _set_, a class Node_ from _Node and _hooks_) keeps its first
@@ -142,7 +170,7 @@ let cpp name =
     !r in
   if is_hidden name then hidden_prefix ^ spell (String.sub name 1 (len - 1))
   else if a = len then (if len = 1 then name else escape name)
-  else if a >= 2 || b >= 2 || has_double stem || String.starts_with ~prefix:"snk_" name then escape name
+  else if a >= 2 || b >= 2 || has_double stem || String.contains name '$' || String.starts_with ~prefix:"snk_" name then escape name
   else if reserved name then
     if b > 0 || keyword_name stem then escape name
     else stem ^ "_"

@@ -1,0 +1,8 @@
+Noisy.__init__: noraise; noalloc
+three: may raise OverflowError; may allocate: line 12 allocates a str
+ints: noraise; noalloc
+locals_: may raise OverflowError; may allocate: line 28 makes an int that has no range (`a` has no range), which may be a big int, which allocates
+loops: noraise; may allocate: line 38 allocates a list
+nested: noraise; may allocate: line 53 allocates a Noisy object (it escapes: stored in a literal at line 53)
+$init: may raise OverflowError; may allocate: line 57 calls locals_, which makes an int that has no range (`a` has no range), which may be a big int, which allocates (line 28)
+$start: may raise OverflowError; may allocate: line 19 calls $init, which calls locals_, which makes an int that has no range (`a` has no range), which may be a big int, which allocates (line 28)

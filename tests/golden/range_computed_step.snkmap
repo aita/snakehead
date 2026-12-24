@@ -41,41 +41,41 @@ f 350 445 32 order
 448 6 SIZE = 4
 454 7 size = 3
 455 41 for i in range(0, 20, SIZE * 2):
-526 42 print(i)
-532 41 for i in range(0, 20, SIZE * 2):
-541 42 print(i)
-545 43 for a, b, k in [
-583 54 up(a, b, k),
-588 55 down(a, b, k),
-593 56 [i * i for i in range(a, b, k)],
-663 57 sum(i for i in range(a, b, k)),
-731 53 print(
-732 54 up(a, b, k),
-733 55 down(a, b, k),
-743 59 print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
-949 60 order()
-951 61 big = 2**70
-955 62 for i in range(big, big * 3, big):
-1008 63 print(i)
-1014 62 for i in range(big, big * 3, big):
-1023 63 print(i)
-1027 64 for x in range(0, 100, big):
-1081 65 x += 1
-1083 66 print(x)
-1089 64 for x in range(0, 100, big):
-1098 65 x += 1
-1100 66 print(x)
-1104 67 try:
-1107 68 up(1, 2, 0)
-l 1105 1109
-1111 70 print(e)
-l 1110 1113
-1114 67 try:
-1115 71 print("a", 1, flush=True)
-1119 72 print("b", end="", flush=False)
-1121 73 print("c", sep="-", flush=None is None)
-1128 74 verbose = SIZE > 3
-1129 75 print("d", file=sys.stderr, flush=verbose)
-1136 76 print("e", flush=len([1]) == 1)
-f 449 1143 1 <module>
-1146 6 SIZE = 4
+516 42 print(i)
+522 41 for i in range(0, 20, SIZE * 2):
+530 42 print(i)
+534 43 for a, b, k in [
+572 54 up(a, b, k),
+577 55 down(a, b, k),
+582 56 [i * i for i in range(a, b, k)],
+652 57 sum(i for i in range(a, b, k)),
+722 53 print(
+723 54 up(a, b, k),
+724 55 down(a, b, k),
+733 59 print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
+867 60 order()
+869 61 big = 2**70
+873 62 for i in range(big, big * 3, big):
+926 63 print(i)
+932 62 for i in range(big, big * 3, big):
+941 63 print(i)
+945 64 for x in range(0, 100, big):
+999 65 x += 1
+1001 66 print(x)
+1007 64 for x in range(0, 100, big):
+1016 65 x += 1
+1018 66 print(x)
+1022 67 try:
+1025 68 up(1, 2, 0)
+l 1023 1027
+1029 70 print(e)
+l 1028 1031
+1032 67 try:
+1033 71 print("a", 1, flush=True)
+1037 72 print("b", end="", flush=False)
+1039 73 print("c", sep="-", flush=None is None)
+1046 74 verbose = SIZE > 3
+1047 75 print("d", file=sys.stderr, flush=verbose)
+1054 76 print("e", flush=len([1]) == 1)
+f 449 1061 1 <module>
+1064 6 SIZE = 4

@@ -28,7 +28,7 @@ SNK_SMALL void Node::init_(snakehead::Int n)
     static constexpr snakehead::Function fn_{"__init__", "heap_figures_threads.py", 13};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(xs,
+    snakehead::store(this, xs,
                      snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>{n, n + 1}));
 }
 

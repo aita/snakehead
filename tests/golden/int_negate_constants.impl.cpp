@@ -19,7 +19,7 @@ SNK_SMALL snakehead::Int f(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"f", "int_negate_constants.py", 3};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int x = 9 + b;
     if (x <= snakehead::small((b % 5).value() + 10)) {
         snakehead::replace(x,

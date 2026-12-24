@@ -101,6 +101,16 @@ def cmp_op(op: str) -> str:
 def dynamic(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: list[int], d: int) -> None:
     """A dynamic operation (runtime/vm/dynamic.inc): its arguments (Anys) in a window."""
     line = x.line
+    if name == "boxlist":
+        match args[0].ty:
+            case TList(t) if enum_of(g, t) is not None:
+                # a list of an Enum's members, positions there: by its type
+                r = expr(g, code, args[0])
+                code.abc(BOX, d, r, 0)
+                code.word(type_index(g, args[0].ty, line))
+                return
+            case _:
+                pass
     if name == "builtin:dict_of" and len(args) > MAX_DISPLAY:
         long_dict(g, code, line, x.ty, args, d)
         return

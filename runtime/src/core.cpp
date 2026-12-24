@@ -10,6 +10,7 @@
 // (Bound) and the step already checked, one function giving the first, the step and the count;
 // the compensated sum as one loop over a list of doubles.
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/core/message.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/list.hpp"
 #include "snakehead/threads.hpp"
@@ -56,6 +57,8 @@
 #include <ctime>
 #endif
 
+#include "message.hpp"
+
 namespace snakehead {
 
 // the built-in types without a heap class of their own (type(3), type(None)...)
@@ -78,8 +81,7 @@ const Descriptor type_type = builtin_type("type", Kind::Type);
 void detail::descriptor_without_display(const Descriptor* d)
 {
     char text[240];
-    std::snprintf(text, sizeof text, "the descriptor of %s names a base but has no display (write it with snakehead::describe<T, Ancestors...>)",
-                  d->name);
+    detail::message(text, "the descriptor of ", d->name, " names a base but has no display (write it with snakehead::describe<T, Ancestors...>)");
     fatal(Fatal::host_contract, text);
 }
 
@@ -89,8 +91,7 @@ void detail::unseen_type(const snakehead::gc::Type* t)
         fatal(Fatal::host_contract, "script code received an object of a type it cannot see (its snakehead::gc::Type has no "
                                     "extension pointer)");
     char text[240];
-    std::snprintf(text, sizeof text, "the descriptor of %s names another snakehead::gc::Type than its objects have",
-                  static_cast<const Descriptor*>(t->extension)->name);
+    detail::message(text, "the descriptor of ", static_cast<const Descriptor*>(t->extension)->name, " names another snakehead::gc::Type than its objects have");
     fatal(Fatal::host_contract, text);
 }
 
@@ -128,11 +129,77 @@ void add_root_tracer(RootTracerFn fn, void* data)
 }
 
 #if defined(SNAKEHEAD_THREADS)
-void add_module_roots(RootTracerFn fn, void* data)
+namespace {
+struct ModuleRoots {
+    RootTracerFn fn;
+    void* data;
+    snakehead::gc::Heap* heap;   // whose roots they are until begin_sharing()
+};
+std::vector<ModuleRoots>& module_roots()
+{
+    static std::vector<ModuleRoots> all;
+    return all;
+}
+void add_shared_roots(RootTracerFn fn, void* data)
 {
     const snakehead::gc::Status status = snakehead::gc::add_shared_root_tracer(fn, data);
     if (status != snakehead::gc::Status::ok)
         gc_failed(status);
+}
+}  // namespace
+
+void add_module_roots(RootTracerFn fn, void* data)
+{
+    if (!detail::one_thread_yet()) {
+        add_shared_roots(fn, data);
+        return;
+    }
+    snakehead::add_root_tracer(fn, data);
+    module_roots().push_back({fn, data, &snakehead::gc::current_heap()});
+}
+
+void detail::begin_sharing()
+{
+    if (!one_thread_yet())
+        return;
+    if (in_poll)
+        fatal(Fatal::host_contract, "begin_sharing() in an interrupt poll's callback: call it, or Handle::share(), before the script runs");
+    const Context* const first = first_entered.load(std::memory_order_acquire);
+    if ((first != nullptr && first != &ctx()) || snakehead::gc::current_heap().state.apart)
+        fatal(Fatal::host_contract, "begin_sharing() on another thread than the one that has run the program, or in a job");
+    for (const ModuleRoots& m : module_roots()) {
+        Tracer t(&snakehead::gc::detail::publish_visit, nullptr);
+        m.fn(t, m.data);
+    }
+    for (const ModuleRoots& m : module_roots()) {
+        add_shared_roots(m.fn, m.data);
+        const snakehead::gc::Heap::Scope in(*m.heap);
+        snakehead::gc::remove_root_tracer(m.fn, m.data);
+    }
+    module_roots().clear();
+    threads_met.store(true, std::memory_order_seq_cst);
+}
+
+#if defined(SNAKEHEAD_SHARE_AT_CALL)
+void detail::share_sometimes()
+{
+    static long left = [] {
+        const char* const at = std::getenv("SNAKEHEAD_SHARE_AT");
+        return at != nullptr ? std::atol(at) : 1;
+    }();
+    if (one_thread_yet() && first_entered.load(std::memory_order_relaxed) == &ctx() && !snakehead::gc::current_heap().state.apart && --left <= 0)
+        begin_sharing();
+}
+#endif
+
+void detail::other_thread_entered(const Context* c)
+{
+    const Context* first = nullptr;
+    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || !one_thread_yet())
+        return;
+    if (snakehead::gc::current_heap().state.apart)   // (a job's: nothing of the program's is shared with it)
+        return;
+    fatal(Fatal::host_contract, "a second thread enters script code: call snakehead::begin_sharing() on the first one before");
 }
 #endif
 
@@ -158,7 +225,7 @@ const char* name_of(const snakehead::gc::Object* o)
 [[noreturn]] void unshared_below(const snakehead::gc::Object* holder, const snakehead::gc::Object* value)
 {
     static char text[256];
-    std::snprintf(text, sizeof text, "a shared object (%s) refers to an unshared one (%s): a store passed the store entry by", name_of(holder), name_of(value));
+    detail::message(text, "a shared object (", name_of(holder), ") refers to an unshared one (", name_of(value), "): a store passed the store entry by");
     fatal(Fatal::host_contract, text);
 }
 [[maybe_unused]] const bool violation_fault_set = (snakehead::gc::set_violation_fault(&unshared_below), true);
@@ -190,6 +257,13 @@ void detail::new_holder_shared()
     fatal(Fatal::host_contract, "stored_new() into an object that other threads reach: stored() is for that");
 }
 
+#if defined(SNAKEHEAD_GC_STORE_ENTRY) && (defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS))
+void detail::not_shared_after_all()
+{
+    fatal(Fatal::host_contract, "a reference to an object whose header says shared, and which its region took back");
+}
+#endif
+
 void detail::check_store_entry()
 {
 #if defined(SNAKEHEAD_THREADS)
@@ -206,24 +280,33 @@ void detail::check_store_entry()
 }
 #endif
 
+namespace {
+thread_local bool whole_collection_asked = false;
+}
+void request_collection() noexcept
+{
+    whole_collection_asked = true;
+    snakehead::gc::request_mark();   // (the next safe point calls step())
+}
+
 void shadow::not_quiet(const char* function, int line) noexcept
 {
     static char text[256];
-    std::snprintf(text, sizeof text, "%s allocates in the C++ statement before line %d, which is said to allocate nothing (Shadow.no_room, Builtin_facts)", function, line);
+    detail::message(text, function, " allocates in the C++ statement before line ", line, ", which is said to allocate nothing (Shadow.no_room, Builtin_facts)");
     fatal(Fatal::host_contract, text);
 }
 
 void shadow::NoStep::waited_under(const char* name) noexcept
 {
     static char text[256];
-    std::snprintf(text, sizeof text, "%s waits, and has no frame because it is said not to (@cpp's waits=, Effects.find_stops)", name);
+    detail::message(text, name, " waits, and has no frame because it is said not to (@cpp's waits=, Effects.find_stops)");
     fatal(Fatal::host_contract, text);
 }
 
 void shadow::NoStep::collected_under(const char* name) noexcept
 {
     static char text[256];
-    std::snprintf(text, sizeof text, "a collection runs under %s, which has no frame because none can (Effects.func_steps)", name);
+    detail::message(text, "a collection runs under ", name, ", which has no frame because none can (Effects.func_steps)");
     fatal(Fatal::host_contract, text);
 }
 
@@ -403,21 +486,23 @@ void shadow::step()
     const detail::PauseTimer pause;
     const snakehead::gc::Status status = snakehead::gc::collect();
 #else
-    if (!snakehead::gc::step_due()) {
+    const bool whole = whole_collection_asked;
+    if (!whole && !snakehead::gc::step_due()) {
         snakehead::gc::decline_step();
         return;
     }
     const detail::PauseTimer pause;
     snakehead::gc::set_unrooted_frames(0);
+    whole_collection_asked = false;
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     detail::Timed region(detail::Pause::region);
 #endif
 #if defined(SNAKEHEAD_THREADS)
     // (one time for the thread's own heap and the shared one)
     const std::int64_t until = threading::step_until();
-    const snakehead::gc::Status status = snakehead::gc::collect_paced(threading::region_share(until));
+    const snakehead::gc::Status status = whole ? snakehead::gc::collect() : snakehead::gc::collect_paced(threading::region_share(until));
 #else
-    const snakehead::gc::Status status = snakehead::gc::collect_paced(step_ns);
+    const snakehead::gc::Status status = whole ? snakehead::gc::collect() : snakehead::gc::collect_paced(step_ns);
 #endif
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     region.end();
@@ -476,8 +561,8 @@ bool collect_for(Int us)
 {
     expect_clear();
     // (a frame's rest that is spent already gives nothing; more than an hour is an hour)
-    const Int hour{std::int64_t{3'600'000'000}};
-    const std::int64_t ns = us <= Int(0) ? 0 : (us < hour ? us : hour).value() * 1000;
+    constexpr std::int64_t hour = 3'600'000'000;
+    const std::int64_t ns = us <= Int(0) ? 0 : (us < hour ? us.value() : hour) * 1000;
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
     if (depth != ctx().rooted_depth)
         return false;
@@ -745,7 +830,7 @@ bool check_low_memory()
 // builds the runtime checks it here): 2**53 and 2**53 + 1 differ, the int64 limits hold, and
 // an unsigned 64-bit operand above 2**63 - 1 is above every Int. (With big integers the limits
 // are big words, made when the program runs: tests/runtime/int_word.cpp checks the same there.)
-#if !SNAKEHEAD_BIGINT
+#if SNAKEHEAD_INT_BITS == 64
 namespace {
 constexpr std::int64_t two53 = std::int64_t(1) << 53;
 constexpr std::int64_t int64_max = 0x7fffffffffffffffLL;
@@ -913,3 +998,7 @@ extern "C" void snakehead_memory_figures(unsigned long long* live_bytes, unsigne
     *in_use = f.in_use;
     *limit = f.limit;
 }
+
+#ifdef SNAKEHEAD_INT_SIZE_NAME   // the int's size for the linker (int.hpp)
+extern "C" const char SNAKEHEAD_INT_SIZE_NAME = 0;
+#endif

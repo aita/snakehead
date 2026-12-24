@@ -53,7 +53,10 @@ inline const snakehead::dyn::Field snk_dyn_Cell_fields_[] = {
     snakehead::dyn::any_field("a", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Cell*>(o)->a; }),
     snakehead::dyn::any_field("b", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Cell*>(o)->b; }),
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Cell_{&Cell::descriptor, snk_dyn_Cell_fields_, 2, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Cell*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Cell>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Cell>};
+inline const snakehead::dyn::Method snk_dyn_Cell_methods_[] = {
+    {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Cell*>(o)->init_(); return snakehead::Any(); }},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_Cell_{&Cell::descriptor, snk_dyn_Cell_fields_, 2, snk_dyn_Cell_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Cell*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Cell>()))); }, "Cell.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Cell>};
 inline const bool snk_dyn_Cell_registered_ = snakehead::dyn::register_class(&snk_dyn_Cell_);
 
 }  // namespace snk::threads_setattr_names

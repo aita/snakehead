@@ -131,14 +131,17 @@ inline const snakehead::dyn::Field snk_dyn_T_fields_[] = {
     {"fs", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<T*>(o)->fs, "list[float]"); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<T*>(o)->fs = snakehead::stored<snakehead::list<double>>(o, snakehead::dyn::to_list_float(v)); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<T*>(o)->fs, set, fill); }},
     {"ps", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<T*>(o)->ps, "list[tuple[int, str]]"); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<T*>(o)->ps = snakehead::stored<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>(o, snakehead::dyn::to_list_by<std::pair<snakehead::Int, snakehead::str>>(v, "list[tuple[int, str]]", [](const snakehead::Any& x) -> std::pair<snakehead::Int, snakehead::str> { return [](const snakehead::Any& t) { return std::pair<snakehead::Int, snakehead::str>{snakehead::dyn::to_int(snakehead::dyn::item(t, 0)), snakehead::dyn::to_str(snakehead::dyn::item(t, 1))}; }(snakehead::dyn::tuple_sized(x, 2, "tuple[int, str]")); })); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<T*>(o)->ps, set, fill); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 3, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<T>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<T>};
+inline const snakehead::dyn::Method snk_dyn_T_methods_[] = {
+    {"__init__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<T*>(o)->init_(); return snakehead::Any(); }},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 3, snk_dyn_T_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<T>()))); }, "T.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<T>};
 inline const bool snk_dyn_T_registered_ = snakehead::dyn::register_class(&snk_dyn_T_);
 
 // the names of class I for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Method snk_dyn_I_methods_[] = {
     {"__index__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<I*>(o)->snk_u_ZuZuindex_Zu()); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, snk_dyn_I_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<I*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<I>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<I>};
+inline const snakehead::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, snk_dyn_I_methods_, 1, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<I*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<I>())); }, "I", 0, nullptr, 0, &snakehead::dyn::clone_object<I>};
 inline const bool snk_dyn_I_registered_ = snakehead::dyn::register_class(&snk_dyn_I_);
 
 }  // namespace snk::dynamic_typed_list_changes

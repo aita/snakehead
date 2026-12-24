@@ -16,10 +16,10 @@ export namespace snk::dynamic_bytes_basics {
 
 inline snakehead::Any name{};
 inline snakehead::Any ba{};
-inline snakehead::Any e{};
 inline snakehead::Any d{};
 inline snakehead::Any c{};
 inline bool snk_h_set_c{};
+inline snakehead::bytes e{};
 
 // L22: def f(x: bytes) -> int:
 SNK_SMALL snakehead::Int f(snakehead::bytes x);
@@ -32,9 +32,9 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, name);
     snakehead::trace(snk_h_tracer, ba);
-    snakehead::trace(snk_h_tracer, e);
     snakehead::trace(snk_h_tracer, d);
     snakehead::trace(snk_h_tracer, c);
+    snakehead::trace(snk_h_tracer, e);
 }
 
 // dynamic_bytes_basics.py's top, which the initialisation runs.

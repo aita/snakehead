@@ -21,7 +21,7 @@ SNK_SMALL V* V::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit_any.py", 6};
     SNK_FRAME(V*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -100,7 +100,7 @@ SNK_SMALL M* M::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit_any.py", 15};
     SNK_FRAME(M*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -139,7 +139,7 @@ SNK_SMALL T* T::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit_any.py", 24};
     SNK_FRAME(T*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 

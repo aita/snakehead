@@ -23,7 +23,7 @@ void main()
     // L8: print("a\x01b",
     //           xs[1], [x * 2 for x in xs])
     snakehead::Int snk_u =
-            xs[1];
+            xs.unchecked(1);
     snakehead::list<snakehead::Int> snk_h_comp_9_17;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::str,
@@ -58,7 +58,7 @@ void main()
         snk_h_comp_12_19.append(snk_h_v_x_12_19 * 2);
     }
     snakehead::print("a\0011\002b", snk_h_comp_12_19,
-            snakehead::line_arg(xs[1]));
+            snakehead::line_arg(xs.unchecked(1)));
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_12_19);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);

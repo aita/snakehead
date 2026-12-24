@@ -1,0 +1,19 @@
+HasArea.area: noraise; noalloc
+Named.area: noraise; noalloc
+Square.__init__: noraise; may allocate: line 20 allocates a str
+Square.area: noraise; may allocate: line 23 makes an int that has no range (`self.side` is a field of plain int), which may be a big int, which allocates
+Tile.area: noraise; noalloc
+Dot.__init__: noraise; noalloc
+Dot.area: noraise; noalloc
+Box.__init__: noraise; noalloc
+Box.kind: may raise TypeError, AttributeError; may allocate: line 48 allocates a str
+Box.spare_side: may raise TypeError, AttributeError; may allocate: line 53 makes an int that has no range (`self.spare.side` is a field of plain int), which may be a big int, which allocates
+side: noraise; may allocate: line 61 calls Square.area, which makes an int that has no range (`self.side` is a field of plain int), which may be a big int, which allocates (line 23)
+many: noraise; may allocate: line 65 allocates a list
+pattern: noraise; may allocate: line 73 allocates a str
+again: noraise; may allocate: line 80 allocates a HasArea_of object (its field obj is a Named)
+same: noraise; noalloc
+both: noraise; may allocate: line 92 allocates a Dot object (it escapes: passed to HasArea_of(), which keeps it at line 92)
+main: may raise TypeError, AttributeError; may allocate: line 97 allocates a Square object (it escapes: passed to HasArea_of(), which keeps it at line 98)
+$init: may raise TypeError, AttributeError; may allocate: line 113 calls main, which allocates a Square object (it escapes: passed to HasArea_of(), which keeps it at line 98) (line 97)
+$start: may raise TypeError, AttributeError; may allocate: line 113 calls $init, which calls main, which allocates a Square object (it escapes: passed to HasArea_of(), which keeps it at line 98) (line 97)

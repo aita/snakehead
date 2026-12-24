@@ -155,8 +155,6 @@ struct avg_gen final : snakehead::Generator<double, double, snakehead::NoneType>
     double total;
     snakehead::Int n;
     double x;
-    double value_1;
-    double div_1;
 
     explicit avg_gen(double scale);
 

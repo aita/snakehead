@@ -177,6 +177,18 @@ const GcType SortScratch<T, K>::gc_type = heap_type<SortScratch<T, K>>();
 template <class T, class K>
 const Descriptor SortScratch<T, K>::descriptor = runtime_descriptor<SortScratch<T, K>>("sort scratch");
 
+// less(a, b) of a sort, whose merge area is no collector's block: an exception stays pending here
+// (one that would leave by a jump too), and from then on nothing is compared.
+template <class F, class T>
+bool less_or_stop(F& less, const T& a, const T& b)
+{
+    if (raised()) [[unlikely]]
+        return false;
+    bool r = false;
+    try_finally([&] { r = less(a, b); }, [] {});
+    return r && !raised();
+}
+
 // Whether a slot of the shadow stack keeps all that a key function refers to: a closure's struct and a function
 // value are traced, a plain function and a closure without captures refer to nothing. A host's lambda
 // that captures anything is none of these: the frame that calls it counts as unrooted.
@@ -198,7 +210,7 @@ public:
     {
         if constexpr (atomic_operations)
             if (detail::shared_now(o_)) [[unlikely]]
-                return size_shared();
+                return itself().size_shared();
         return Int::of_size(o_->items.size());
     }
     SNAKEHEAD_NOINLINE Int size_shared() const
@@ -259,7 +271,7 @@ public:
     {
         if constexpr (atomic_operations)
             if (!unshared) [[unlikely]]
-                return at_shared(at);
+                return itself().at_shared(at);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         const std::int64_t i = at < 0 ? at + n : at;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
@@ -302,10 +314,7 @@ public:
     {
         std::int64_t n;
         {
-            if (asked.unshared)
-                (void)detail::only_shaded(value);
-            else
-                (void)stored(o_, value);   // (published before the lock is taken)
+            (void)stored(o_, value);   // (published before the lock is taken, and also when asked says that none is needed)
             const Locked hold(o_, asked);
             n = static_cast<std::int64_t>(o_->items.size());
             const std::int64_t i = at < 0 ? at + n : at;
@@ -331,13 +340,13 @@ public:
     SNAKEHEAD_INLINE T unchecked_asked(bool unshared, std::int64_t i) const
     {
         if (!unshared) [[unlikely]]
-            return at_shared(i);
+            return itself().at_shared(i);
         return Slot::get(o_->items[static_cast<std::size_t>(i)]);
     }
     SNAKEHEAD_INLINE Int size_asked(bool unshared) const
     {
         if (!unshared) [[unlikely]]
-            return size_shared();
+            return itself().size_shared();
         return Int::of_size(o_->items.size());
     }
     SNAKEHEAD_INLINE void set_asked(bool unshared, Int index, T value) const { set_element(index.index(), std::move(value), Asked{unshared}); }
@@ -674,6 +683,68 @@ public:
             fault(FaultKind::ValueError, error);
     }
 
+    // xs.sort() of objects ordered by a method of their class (__lt__): less(a, b) runs code of the
+    // program's, which may raise, collect or change the list. As in CPython the list is empty while
+    // it runs, and a list it changed is a ValueError after the sort. The sort moves the elements in
+    // a block of its own beside theirs, which stays as it was: so each is in a root whatever the
+    // sort has moved, and a comparison that raises leaves the list as it was (CPython's is left
+    // partly sorted), its exception pending; no comparison runs after it.
+    template <class F>
+    void sort_less(F less, bool descending = false) const
+    {
+        const Unrooted held;
+        if (const char* error = sort_less_(less, descending)) [[unlikely]]
+            fault(FaultKind::ValueError, error);
+    }
+    template <class F>
+    const char* sort_less_(F& less, bool descending) const
+    {
+        using E = typename Slot::type;
+        auto* scratch = make<detail::SortScratch<T, E>>();
+        auto& items = scratch->items;
+        auto& sorted = scratch->keys;
+        {
+            const LockedWrite hold(o_);
+            if (o_->items.size() < 2)   // (nothing to compare; the list may be empty because another thread sorts it)
+                return nullptr;
+            snakehead::gc::before_move(o_);
+            items.swap(o_->items);
+        }
+        // `block` as the list's elements: whether a comparison changed the list, as in sort_keyed_
+        const auto put_back = [&](auto& block) {
+            (void)stored(o_, static_cast<Object*>(scratch));
+            const LockedPairWrite hold(o_, scratch);
+            const bool modified = o_->items.capacity() != 0;
+            o_->items.swap(block);
+            return modified;
+        };
+        sorted.reserve(items.size());
+        for (const auto& x : items)
+            sorted.push_back(x);
+        bool done = false;
+        try_finally(
+            [&] {
+                if (descending)
+                    std::reverse(sorted.begin(), sorted.end());
+                if (sorted.size() >= 2)
+                    detail::listsort(&*sorted.begin(), static_cast<std::ptrdiff_t>(sorted.size()), [&](const E& a, const E& b) {
+                        return detail::less_or_stop(less, Slot::get(a), Slot::get(b));
+                    });
+                if (raised()) [[unlikely]]
+                    return;
+                if (descending)
+                    std::reverse(sorted.begin(), sorted.end());
+                done = true;
+            },
+            [&] {
+                if (!done)
+                    (void)put_back(items);
+            });
+        if (!done)
+            return nullptr;
+        return put_back(sorted) ? "list modified during sort" : nullptr;
+    }
+
     // Dynamic code's sort: every element taken out of the list, which is left empty and with no block; and
     // the elements of `from` put into it, whether something came into it meanwhile.
     list set_aside() const
@@ -811,6 +882,10 @@ public:
         list out;
         if (count == 0)
             return out;   // (an empty list times 10**18: no loop, as CPython)
+        if (a.o_->items.size() == 1) {   // [x] * n
+            out.o_->items.assign(static_cast<std::size_t>(count), a.o_->items[0]);
+            return out;
+        }
         out.o_->items.reserve(static_cast<std::size_t>(count));
         for (std::int64_t k = 0; k < n; ++k)
             out.o_->items.insert(out.o_->items.end(), a.o_->items.begin(), a.o_->items.end());
@@ -877,7 +952,7 @@ public:
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
             if (!unshared_ && detail::shared_now(o_)) [[unlikely]]
-                return next_shared();
+                return next_apart();
             return next();
         }
         // (a generator's: a collection may come between the test and *it, and the list have let go of
@@ -897,16 +972,28 @@ public:
             ::new (static_cast<void*>(at_)) typename Slot::type(o_->items[i_]);
             return filled_ = true;
         }
-        SNAKEHEAD_NOINLINE bool next_shared()
+        // (a function apart that is given this iterator itself would keep it in memory for the whole loop)
+        SNAKEHEAD_INLINE bool next_apart()
+        {
+            alignas(typename Slot::type) unsigned char now[sizeof(typename Slot::type)];
+            filled_ = next_shared(o_, i_, now);
+            if (filled_)
+                std::memcpy(at_, now, sizeof now);
+            return filled_;
+        }
+        SNAKEHEAD_NOINLINE static bool next_shared(ListObject<T>* o, std::size_t i, unsigned char* now)
         {
             if constexpr (detail::one_word<typename Slot::type>) {
                 std::int64_t n;
-                const Read r = list(o_, detail::Adopt{}).template read_unlocked<true>(static_cast<std::int64_t>(i_), n, at_);
+                const Read r = list(o, detail::Adopt{}).template read_unlocked<true>(static_cast<std::int64_t>(i), n, now);
                 if (r != Read::not_now) [[likely]]
-                    return filled_ = r == Read::found;
+                    return r == Read::found;
             }
-            const LockedRead hold(o_);
-            return next();
+            const LockedRead hold(o);
+            if (i >= o->items.size())
+                return false;
+            ::new (static_cast<void*>(now)) typename Slot::type(o->items[i]);
+            return true;
         }
         ListObject<T>* o_ = nullptr;
         std::size_t i_ = 0;
@@ -967,36 +1054,50 @@ private:
     template <bool Element>
     SNAKEHEAD_INLINE Read read_unlocked(std::int64_t at, std::int64_t& n, void* out) const
     {
-        const std::atomic<detail::LockWord>* const lock = snakehead::gc::lock_byte(o_);
-        if (lock == nullptr || detail::read_with_lock(lock)) [[unlikely]]
+        const std::atomic<detail::LockWord>* const lock = detail::lock_of(o_);
+        if (lock == nullptr) [[unlikely]]
             return Read::not_now;
-        for (int tries = 0; tries < 12; ++tries) {
-            if (tries > 0) [[unlikely]] {
-                detail::read_failed(lock);
-                detail::read_again_after(tries);
-            }
-            const detail::LockWord before = lock->load(std::memory_order_acquire);
-            if ((before & detail::lock_state) != detail::lock_free)
-                continue;
-            if constexpr (!Element) {
-                n = static_cast<std::int64_t>(o_->items.size_now());
-                if (lock->load(std::memory_order_relaxed) != before)
-                    continue;
-            } else {
-                const auto* const data = o_->items.data_now();
-                n = static_cast<std::int64_t>(o_->items.size_now());
-                if (lock->load(std::memory_order_acquire) != before)   // (the two are of one moment: i is inside the block)
-                    continue;
-                const std::int64_t i = at < 0 ? at + n : at;
-                if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-                    return Read::outside;
-                const typename Slot::type v = detail::load_word_after(data[i]);
-                if (lock->load(std::memory_order_relaxed) != before)
-                    continue;
-                ::new (out) typename Slot::type(v);
-            }
-            detail::read_went_well(lock);
+        const Read r = read_once<Element>(*lock, at, n, out);
+        return r != Read::not_now ? r : itself().template read_again<Element>(*lock, at, n, out);
+    }
+    // One such read: not_now, a change was under way or came between.
+    template <bool Element>
+    SNAKEHEAD_INLINE Read read_once(const std::atomic<detail::LockWord>& lock, std::int64_t at, std::int64_t& n, void* out) const
+    {
+        const detail::LockWord before = lock.load(std::memory_order_acquire);
+        if ((before & detail::lock_state) != detail::lock_free) [[unlikely]]
+            return Read::not_now;
+        if constexpr (!Element) {
+            n = static_cast<std::int64_t>(o_->items.size_now());
+            return lock.load(std::memory_order_relaxed) == before ? Read::found : Read::not_now;
+        } else {
+            const auto* const data = o_->items.data_now();
+            n = static_cast<std::int64_t>(o_->items.size_now());
+            if (lock.load(std::memory_order_acquire) != before) [[unlikely]]   // (the two are of one moment: i is inside the block)
+                return Read::not_now;
+            const std::int64_t i = at < 0 ? at + n : at;
+            if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+                return Read::outside;
+            const typename Slot::type v = detail::load_word_after(data[i]);
+            if (lock.load(std::memory_order_relaxed) != before) [[unlikely]]
+                return Read::not_now;
+            ::new (out) typename Slot::type(v);
             return Read::found;
+        }
+    }
+    // The first try failed: more of them, unless this list's reads fail often (read_with_lock).
+    template <bool Element>
+    SNAKEHEAD_NOINLINE Read read_again(const std::atomic<detail::LockWord>& lock, std::int64_t at, std::int64_t& n, void* out) const
+    {
+        if (detail::read_with_lock(&lock))
+            return Read::not_now;
+        for (int tries = 1; tries < 12; ++tries) {
+            detail::read_failed(&lock);
+            detail::read_again_after(tries);
+            if (const Read r = read_once<Element>(lock, at, n, out); r != Read::not_now) {
+                detail::read_went_well(&lock);
+                return r;
+            }
         }
         return Read::not_now;
     }
@@ -1049,6 +1150,8 @@ public:
 
     // Its heap object, and a list of one: how snakehead::Any holds a list[Any].
     ListObject<T>* object() const { return o_; }
+    // (what a function apart is called on: this handle's own address, given away, would keep it in memory)
+    SNAKEHEAD_INLINE list itself() const { return list(o_, detail::Adopt{}); }
     static list of_object(ListObject<T>* o) { return list(o, detail::Adopt{}); }
 
 private:
@@ -1080,6 +1183,59 @@ list<T> sorted_by(const list<T>& xs, F key, bool descending = false)
     list<T> out = xs.copy();
     out.sort_by(key, descending);
     return out;
+}
+
+// sorted(xs) of objects ordered by a method of their class
+template <class T, class F>
+list<T> sorted_less(const list<T>& xs, F less, bool descending = false)
+{
+    list<T> out = xs.copy();
+    out.sort_less(less, descending);
+    return out;
+}
+
+// min(xs) (first(a, b) is a < b) and max(xs) (a > b) of such objects: a later element replaces the
+// best where first(it, best); the exception of one that raises is pending
+template <class T, class F>
+T list_first(const list<T>& given, F first)
+{
+    const list<T> xs = given.stable();
+    const shadow::Kept<list<T>> kept(xs);
+    const Unrooted held;   // (best may be in no root while first runs: it may change the list)
+    T best = xs.unchecked(0);
+    for (std::int64_t i = 1; i < xs.size().value(); ++i) {
+        T x = xs.unchecked(i);
+        const bool replaces = first(x, best);
+        if (raised()) [[unlikely]]
+            return best;
+        if (replaces)
+            best = x;
+    }
+    return best;
+}
+template <class T, class F>
+T list_min_less(const list<T>& xs, F less)
+{
+    if (xs.size().value() == 0) [[unlikely]]
+        fault(FaultKind::ValueError, "min() iterable argument is empty");
+    return list_first(xs, less);
+}
+template <class T, class F>
+T list_max_less(const list<T>& xs, F greater)
+{
+    if (xs.size().value() == 0) [[unlikely]]
+        fault(FaultKind::ValueError, "max() iterable argument is empty");
+    return list_first(xs, greater);
+}
+template <class T, class F>
+T list_min_less(const list<T>& xs, F less, std::type_identity_t<T> fallback)
+{
+    return xs.size().value() == 0 ? fallback : list_first(xs, less);
+}
+template <class T, class F>
+T list_max_less(const list<T>& xs, F greater, std::type_identity_t<T> fallback)
+{
+    return xs.size().value() == 0 ? fallback : list_first(xs, greater);
 }
 
 // min(xs) and max(xs) as CPython's min_max walks them: the first element, replaced by a

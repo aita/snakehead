@@ -14,11 +14,14 @@ printer.
 The effects pass (selfhost/effects.py: which exceptions each function may raise, and whether a call
 of it may fail) is run on every program's HIR as JSON (`snakehead hir`, docs/design/hir-json.md) and
 compared with what the OCaml pass found, which the document holds.
+The document is made with --no-relations: the port has no prover, and the compiler's pass drops an exception that
+relations between values prove away (docs/design/relations.md).
 
 The VM's generator (selfhost/vmgen.py, docs/design/self-hosting-vm.md; all but the host glue is ported)
 makes the images of the same documents: each must be byte for byte the one `snakehead vm --from-hir`
 writes, or the port says what it does not generate yet (tests/selfhost_vm_same.txt has the programs
 whose images are the same: none may be lost), and refuses the programs the compiler refuses.
+The documents are the programs as written: both generate from them without the rewrites of the HIR (--no-opt).
 
     python tests/selfhost_test.py                # the port under CPython
     python tests/selfhost_test.py --compiled     # and compiled by Snakehead (the release profile)
@@ -190,6 +193,9 @@ def no_order(snakehead: Path, ports: dict[str, list[str]], out: Path) -> bool:
 # Programs of snakehead.ffi, whose HIR the effects pass reads as well (C calls some of their functions)
 FFI = [(f"ffi_{p.stem}", f"tests/ffi/{p.name}") for p in sorted((ROOT / "tests" / "ffi").glob("*.py")) if not p.stem.endswith("_build")]
 
+# A program whose claims hold only by what relations prove: none without them
+BY_RELATIONS = {"relations_claims"}
+
 
 def effects(snakehead: Path, ports: dict[str, list[str]], out: Path, corpus: list[tuple[str, str]]) -> bool:
     """The effects pass: each function's and method's raise set, in order, and fail flag."""
@@ -197,11 +203,12 @@ def effects(snakehead: Path, ports: dict[str, list[str]], out: Path, corpus: lis
     d.mkdir()
 
     def write(program: tuple[str, str]) -> str:
-        r = run([str(snakehead), "hir", str(ROOT / program[1]), "-o", str(d / f"{program[0]}.json")])
+        r = run([str(snakehead), "hir", "--no-relations", str(ROOT / program[1]), "-o", str(d / f"{program[0]}.json")])
         return "" if r.returncode == 0 else f"FAIL snakehead hir {program[0]}: {r.stderr.strip()}"
 
+    compared = [p for p in corpus + FFI if p[0] not in BY_RELATIONS]
     with ThreadPoolExecutor(os.cpu_count()) as pool:
-        errors = [e for e in pool.map(write, corpus + FFI) if e]
+        errors = [e for e in pool.map(write, compared) if e]
     print("".join(f"{e}\n" for e in errors), end="")
     listed = d / "list"
     listed.write_text("".join(f"{p}\n" for p in sorted(d.glob("*.json"))), encoding="utf-8")
@@ -217,12 +224,12 @@ def effects(snakehead: Path, ports: dict[str, list[str]], out: Path, corpus: lis
 # or next to be reads one: they are of the C++ back end, the checker, the pages of documentation and
 # the claims' messages, or syntax as written.
 UNREAD = {
-    "classes": {"decorator_locs", "default_format_used", "default_str_used", "doc", "fields_done", "final_names", "host_export", "init_skipped",
-                "no_init", "printed", "self_type", "two_phase"},
-    "fields": {"factory_syntax", "loc", "metadata_syntax", "tags_syntax"},
-    "enums": {"doc", "loc"},
-    "functions": {"allocation", "cpp_name", "decorators", "doc", "noalloc", "noraise"},
-    "methods": {"allocation", "doc", "noalloc"},
+    "classes": {"decorator_locs", "default_format_used", "default_str_used", "doc", "fields_done", "final_names", "host_export",
+                "no_init", "self_type"},
+    "fields": {"factory_syntax", "metadata_syntax", "tags_syntax"},
+    "enums": {"doc"},
+    "functions": {"allocation", "decorators", "doc"},
+    "methods": {"doc"},
     "variables": set(),
     "constants": set(),
 }
@@ -281,7 +288,7 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
 
     def write(doc: Path) -> bool:
         """The compiler's image, if it makes one."""
-        r = run([str(snakehead), "vm", "--from-hir", str(doc), "-o", str(doc.with_suffix(".want"))])
+        r = run([str(snakehead), "vm", "--no-opt", "--from-hir", str(doc), "-o", str(doc.with_suffix(".want"))])
         if r.returncode != 0 and "not supported by the VM yet" not in r.stderr:
             print(f"FAIL snakehead vm {doc.stem}: {r.stderr.strip()}")
         return r.returncode == 0

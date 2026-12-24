@@ -1,0 +1,10 @@
+Draft.__init__: noraise; noalloc
+Draft.__eq__: may raise TypeError; noalloc
+Dropped.__eq__: may raise TypeError; noalloc
+Asking.__eq__: may raise TypeError, AttributeError; noalloc
+Asking.ask: may raise TypeError, AttributeError; noalloc
+Chosen.__eq__: may raise TypeError; noalloc
+Last.__eq__: may raise TypeError; noalloc
+main: may raise TypeError, AttributeError, ValueError; may allocate: line 43 allocates a Dropped object (its field n is a int | None)
+$init: may raise TypeError, AttributeError, ValueError; may allocate: line 54 calls main, which allocates a Dropped object (its field n is a int | None) (line 43)
+$start: may raise TypeError, AttributeError, ValueError; may allocate: line 54 calls $init, which calls main, which allocates a Dropped object (its field n is a int | None) (line 43)

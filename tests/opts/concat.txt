@@ -1,0 +1,9 @@
+17: concat: 2 strs made one
+18: concat: 2 strs made one
+19: concat: 2 strs made one
+20: concat: 2 strs made one
+21: concat: 2 strs made one
+22: concat: 3 strs made one
+23: concat: 3 strs made one
+24: concat: 4 strs made one
+32: concat: 2 strs made one

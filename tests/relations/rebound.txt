@@ -1,0 +1,18 @@
+line 80, in assigned: xs[N]: neither `N >= 0` nor `N < len(xs)` is proven
+line 87, in augmented: xs[N]: neither `N >= 0` nor `N < len(xs)` is proven
+line 94, in unpacked: xs[N]: neither `N >= 0` nor `N < len(xs)` is proven
+line 101, in ranged: xs[N]: neither `N >= 0` nor `N < len(xs)` is proven
+line 108, in listed: xs[N]: neither `N >= 0` nor `N < len(xs)` is proven
+line 115, in iterated: xs[N]: neither `N >= 0` nor `N < len(xs)` is proven
+line 122, in entered: xs[N]: neither `N >= 0` nor `N < len(xs)` is proven
+line 134, in sent: xs[N]: neither `N >= 0` nor `N < len(xs)` is proven (a statement that may have run changes it)
+line 146, in delegated: xs[N]: neither `N >= 0` nor `N < len(xs)` is proven (a statement that may have run changes it)
+9 of 10 list indexes keep their bounds check
+line 153, in untouched: 0 <= N
+    h1: 0 <= N
+    h2: N + 1 <= 0
+    s1 = h1 + h2
+line 153, in untouched: N < len(xs)
+    h1: N + 1 <= len(xs)
+    h2: len(xs) <= N
+    s1 = h1 + h2

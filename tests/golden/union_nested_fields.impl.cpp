@@ -114,7 +114,7 @@ SNK_SMALL void Half::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "union_nested_fields.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -123,7 +123,7 @@ SNK_SMALL snakehead::Int Half::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "union_nested_fields.py", 37};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * 2;
 }
 
@@ -449,7 +449,7 @@ void main()
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_part_union2_result_78_10,
-                     snakehead::Int(snk_h_part_union2_result_78_26) + snk_h_part_union2_result_78_44);
+                     snk_h_part_union2_result_78_26 + snk_h_part_union2_result_78_44);
     snakehead::shadow::root<10>(snk_roots_, snk_h_part_union2_result_78_10);
     snakehead::shadow::safe_point();
     // L79: print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))

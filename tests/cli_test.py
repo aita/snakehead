@@ -31,7 +31,7 @@ CASES = [
     (["build", "app.hir.json", "--from-hir"], "snakehead build: --from-hir reads a program for cpp, vm or hir"),
     # an image does not say its int's size: the VM refuses the one it does not have
     (["vm", "tests/corpus/aobench.py", "--no-bigint"],
-     "snakehead: error: the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) "
+     "snakehead: error: the register VM has Python's int only: --int 64, 32 or native (--no-bigint; build(int=...) in the project file) "
      "is of programs compiled to C++"),
     # the profiles are options of build and run (--release, --dev), not files
     (["run", "tests/corpus/aobench.py", "--release", "--dev", "--cc", "no_such_toolchain"],
@@ -92,6 +92,12 @@ def ast_compare_paths(snakehead: Path) -> int:
         if r.returncode != 0 or "not compared with CPython" in r.stderr:
             print(f"FAIL snakehead check of {name!r}: exit {r.returncode}, stderr: {r.stderr!r}")
             failed += 1
+    # a module the compiler makes (a typed module's Enums, for dynamic code) is in no file to compare
+    program = ROOT / "tests" / "modules" / "enum_dynamic" / "enum_dynamic.py"
+    r = subprocess.run([str(snakehead), "check", str(program)], capture_output=True, text=True, cwd=ROOT, stdin=subprocess.DEVNULL)
+    if r.returncode != 0 or "not compared with CPython" in r.stderr:
+        print(f"FAIL snakehead check of {program.name}: exit {r.returncode}, stderr: {r.stderr!r}")
+        failed += 1
     return failed
 
 

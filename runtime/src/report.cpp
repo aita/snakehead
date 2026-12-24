@@ -2,6 +2,7 @@
 // Snakehead runtime, report: the location of a fault (debug information, the source map), and the
 // report of the fault being unwound or of an uncaught exception. (core.cpp's code, moved here.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/core/message.hpp"
 #include "snakehead/os.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/any.hpp"
@@ -277,6 +278,8 @@ static bool snakehead_wasm_answer(int length, std::string& out)
 }
 #endif
 
+#include "message.hpp"
+
 namespace snakehead {
 
 #if defined(__EMSCRIPTEN__)
@@ -425,11 +428,11 @@ bool cpp_line(void* address, std::string& file, unsigned long& line_number,
     const auto offset = static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(address) -
                                                         reinterpret_cast<std::uintptr_t>(info.dli_fbase) - 1);
     char command[2048];
-    std::snprintf(command, sizeof command,
-                  "for s in llvm-symbolizer llvm-symbolizer-21 llvm-symbolizer-20 llvm-symbolizer-19 "
-                  "llvm-symbolizer-18; do command -v $s >/dev/null && exec $s --obj='%s' 0x%llx; done; "
-                  "exec addr2line -i -e '%s' 0x%llx",
-                  info.dli_fname, offset, info.dli_fname, offset);
+    const detail::Hex at{offset};
+    detail::message(command,
+                    "for s in llvm-symbolizer llvm-symbolizer-21 llvm-symbolizer-20 llvm-symbolizer-19 "
+                    "llvm-symbolizer-18; do command -v $s >/dev/null && exec $s --obj='", info.dli_fname, "' 0x", at, "; done; "
+                    "exec addr2line -i -e '", info.dli_fname, "' 0x", at);
     std::FILE* pipe = popen(command, "r");
     if (pipe == nullptr)
         return false;
@@ -636,7 +639,7 @@ std::string location_lines(void* address)
 {
 #if defined(SNAKEHEAD_MCU)
     char out[64];
-    std::snprintf(out, sizeof out, "  at address %p (no debug information)\n", address);
+    detail::message(out, "  at address 0x", detail::Hex{reinterpret_cast<std::uintptr_t>(address)}, " (no debug information)\n");
     return out;
 #else
     char out[1024];
@@ -644,17 +647,16 @@ std::string location_lines(void* address)
     unsigned long line = 0;
     if (!(address != nullptr && address == past_generated_at && cpp_line(address, file, line, program_line)) &&
         !cpp_line(address, file, line)) {
-        std::snprintf(out, sizeof out, "  at address %p (no debug information)\n", address);
+        detail::message(out, "  at address 0x", detail::Hex{reinterpret_cast<std::uintptr_t>(address)}, " (no debug information)\n");
         return out;
     }
     const char* name = base_name(file);
     const MapFile* in = nullptr;
     if (const MapRecord* best = nearest_record(name, line, &in)) {
-        std::snprintf(out, sizeof out, "  File \"%s\", line %lu\n    %s\n  (generated C++: %s, line %lu)\n",
-                      in->py_name.c_str(), best->py_line, best->text.c_str(), name, line);
+        detail::message(out, "  File \"", in->py_name, "\", line ", best->py_line, "\n    ", best->text, "\n  (generated C++: ", name, ", line ", line, ")\n");
         return out;
     }
-    std::snprintf(out, sizeof out, "  File \"%s\", line %lu (no source map)\n", file.c_str(), line);
+    detail::message(out, "  File \"", file, "\", line ", line, " (no source map)\n");
     return out;
 #endif
 }
@@ -1108,7 +1110,7 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
         std::string list;
         for (const auto& a : addresses) {
             char hex[24];
-            std::snprintf(hex, sizeof hex, " 0x%llx", a.second);
+            detail::message(hex, " 0x", detail::Hex{a.second});
             list += hex;
         }
         const std::string command =
@@ -1158,7 +1160,7 @@ std::vector<std::vector<CppFrame>> symbolize_now(const std::vector<void*>& pcs, 
     std::string list;
     for (void* pc : pcs) {
         char hex[24];
-        std::snprintf(hex, sizeof hex, " 0x%llx", static_cast<unsigned long long>(reinterpret_cast<std::uintptr_t>(pc)));
+        detail::message(hex, " 0x", detail::Hex{reinterpret_cast<std::uintptr_t>(pc)});
         list += hex;
     }
     std::string rows;
@@ -1863,7 +1865,7 @@ std::string fault_report_text()
 
 void fault_report(char* out, std::size_t size)
 {
-    std::snprintf(out, size, "%s", fault_report_text().c_str());
+    detail::message_into(out, size, fault_report_text());
 }
 
 namespace {
@@ -1973,7 +1975,7 @@ int main_status(bool faulted)
         return system_exit_status(uncaught);
     if (faulted || raised()) {
         // CPython's report (4.8); stdout first, as CPython flushes it at exit
-        std::fflush(stdout);
+        flush_stream(stdout);
         const std::string text = faulted ? fault_report_text() : format_exception_text(ctx().raised);
         // the bytes as they are: str(e) may hold a NUL
         std::fwrite(text.data(), 1, text.size(), stderr);
@@ -1996,13 +1998,14 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
 #if defined(SNAKEHEAD_THREADS)
     threading::open_main();
 #endif
+    set_stand_alone();
     catch_sigint();   // Ctrl+C: KeyboardInterrupt at the next safe point (SPEC.md 4.6)
 #if defined(SNAKEHEAD_HOST_TRACE)
     host_trace::in_host() = false;   // the stand-alone program: script code from its start
 #endif
     auto run = [&] { body(); };
     const bool faulted = !detail::enter_as(RecoveryRole::main, run);
-    std::fflush(stdout);
+    flush_stream(stdout);
     // the main guard's frame, outermost (a <module> frame of the module's top inside it, when the
     // exception came from there, stands for it: traceback_frames)
     if (BaseException* e = faulted ? ctx().fault_object : ctx().raised; e != nullptr && top != nullptr) {
@@ -2029,6 +2032,7 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
         std::fflush(stdout);
         std::fputs("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n", stderr);
         std::fflush(stderr);
+        threading::cut_short();
         if (interrupted)
             status = detail::interrupted_exit();
         std::_Exit(status);
@@ -2041,7 +2045,7 @@ int run_main(void (*body)(), int argc, char** argv, const Function* top, std::in
     ctx().raised = nullptr;
     ctx().fault_object = nullptr;
     close_suspended_generators();
-    std::fflush(stdout);
+    status = finish_output(status);
     if (stopped() != Fatal::none)   // a fatal error inside a close: status 1, as every fatal error
         return 1;
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)

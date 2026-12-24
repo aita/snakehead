@@ -83,7 +83,7 @@ snakehead::Int Seq::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "init_dispatch_special.py", 19};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(items);
 }
 
@@ -128,7 +128,7 @@ SNK_SMALL snakehead::Int Longer::snk_u_ZuZulen_Zu()
 {
     static constexpr snakehead::Function fn_{"__len__", "init_dispatch_special.py", 29};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 10;
 }
 

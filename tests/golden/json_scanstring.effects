@@ -1,0 +1,76 @@
+[../../stdlib/json/_scan.py]
+_part_of: noraise; may allocate: line 32 allocates a str
+ScanError.__init__: noraise; may allocate: line 40 allocates the exception's args
+_hex_digit: noraise; noalloc
+Scanner.__init__: may raise UnicodeEncodeError, LookupError, ValueError; may allocate: line 58 allocates a bytes
+Scanner.place: may raise IndexError; may allocate: line 74 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+Scanner.byte_at: may raise IndexError; may allocate: line 87 makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates
+Scanner.slice: noraise; may allocate: line 91 allocates a str
+Scanner.space: may raise IndexError; noalloc
+Scanner.value: may raise ScanError, IndexError, ValueError; may allocate: line 110 calls Scanner.string, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 177)
+Scanner.digits: may raise IndexError; noalloc
+Scanner.number: may raise IndexError, ValueError, ScanError; may allocate: line 153 makes an int that has no range (`pos` has no range), which may be a big int, which allocates
+Scanner.string: may raise IndexError, ScanError, ValueError; may allocate: line 177 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+Scanner.plain: may raise IndexError, ScanError; noalloc
+Scanner.escaped: may raise IndexError, ScanError, ValueError; may allocate: line 198 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
+Scanner.escape: may raise ScanError, IndexError, ValueError; may allocate: line 235 calls Scanner.hex4, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 247)
+Scanner.hex4: may raise ScanError, IndexError; may allocate: line 247 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+Scanner.array: may raise IndexError, ScanError, ValueError; may allocate: line 260 allocates a list
+Scanner.object: may raise IndexError, ScanError, ValueError; may allocate: line 289 allocates a dict
+$init: noraise; noalloc
+[../../stdlib/json/decoder.py]
+JSONDecodeError.__init__: noraise; may allocate: line 41 allocates a str
+_space: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 65 allocates a str
+py_scanstring: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError; may allocate: line 71 runs a dynamic operation, which may do anything
+JSONObject: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 95 runs a dynamic operation, which may do anything
+JSONArray: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 175 runs a dynamic operation, which may do anything
+_number: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 215 runs a dynamic operation, which may do anything
+_scan_once: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 248 runs a dynamic operation, which may do anything
+JSONDecoder.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 350 runs a dynamic operation, which may do anything
+JSONDecoder.decode: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError; may allocate: line 360 runs a dynamic operation, which may do anything
+JSONDecoder.scan_once: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError; may allocate: line 381 runs a dynamic operation, which may do anything
+JSONDecoder.raw_decode: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError; may allocate: line 395 runs a dynamic operation, which may do anything
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError; may allocate: line 51 runs a dynamic operation, which may do anything
+[../../stdlib/json/_encode.py]
+_escape: may raise IndexError; may allocate: line 42 makes an int that has no range (`c` is a parameter of plain int), which may be a big int, which allocates
+_plain: noraise; noalloc
+_plain_ascii: noraise; noalloc
+encode_basestring: may raise TypeError, IndexError; may allocate: line 58 allocates a str
+encode_basestring_ascii: may raise TypeError, IndexError; may allocate: line 65 allocates a str
+float_text: may raise ValueError; may allocate: line 88 allocates a str
+PlainEncoder.__init__: noraise; may allocate: line 102 allocates a list
+PlainEncoder.encode: may raise TypeError, AttributeError, IndexError, ValueError, MemoryError, OverflowError, KeyError, RuntimeError; may allocate: line 106 allocates a list
+PlainEncoder.string: may raise TypeError, IndexError; may allocate: line 116 appends to a list, which can allocate
+PlainEncoder.value: may raise TypeError, AttributeError, IndexError, ValueError, _Other, MemoryError, OverflowError, KeyError, RuntimeError; may allocate: line 125 calls PlainEncoder.string, which appends to a list, which can allocate (line 116)
+PlainEncoder.array: may raise _Other, MemoryError, OverflowError, TypeError, AttributeError, IndexError, ValueError, KeyError, RuntimeError; may allocate: line 150 appends to a list, which can allocate
+PlainEncoder.object: may raise _Other, MemoryError, OverflowError, KeyError, RuntimeError, TypeError, IndexError, AttributeError, ValueError; may allocate: line 175 appends to a list, which can allocate
+$init: noraise; noalloc
+[../../stdlib/json/encoder.py]
+JSONEncoder.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 57 runs a dynamic operation, which may do anything
+JSONEncoder.default: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 135 runs a dynamic operation, which may do anything
+JSONEncoder._indent_text: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 141 runs a dynamic operation, which may do anything
+JSONEncoder._plain: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, MemoryError; may allocate: line 144 runs a dynamic operation, which may do anything
+JSONEncoder.encode: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, MemoryError; may allocate: line 155 runs a dynamic operation, which may do anything
+JSONEncoder.iterencode: noraise; may allocate: line 167 creates a generator, which allocates its frame
+JSONEncoder._chunks: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 182 runs a dynamic operation, which may do anything
+_Writer.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 192 runs a dynamic operation, which may do anything
+_Writer.string: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 197 runs a dynamic operation, which may do anything
+_Writer.floatstr: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 200 runs a dynamic operation, which may do anything
+_Writer.mark: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 203 runs a dynamic operation, which may do anything
+_Writer.unmark: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 213 runs a dynamic operation, which may do anything
+_Writer.array: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, BaseException; may allocate: line 216 runs a dynamic operation, which may do anything
+_Writer.object: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, BaseException; may allocate: line 241 runs a dynamic operation, which may do anything
+_Writer.value: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, BaseException; may allocate: line 296 runs a dynamic operation, which may do anything
+JSONEncoder_iterencode: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 167 is a generator, whose call allocates its frame
+$init: noraise; noalloc
+[../../stdlib/json/__init__.py]
+dump: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 130 runs a dynamic operation, which may do anything
+dumps: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 242 runs a dynamic operation, which may do anything
+load: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 273 makes a function value, which allocates
+loads: may raise JSONDecodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, _Other; may allocate: line 321 runs a dynamic operation, which may do anything
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError; may allocate: line 112 calls $init, which runs a dynamic operation, which may do anything (line 51)
+[json_scanstring.py]
+at: may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, _Other; may allocate: line 10 runs a dynamic operation, which may do anything
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, LookupError; may allocate: line 17 runs a dynamic operation, which may do anything
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError; may allocate: line 4 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 51)
+$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError; may allocate: line 16 calls $init, which calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 51)

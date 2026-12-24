@@ -28,7 +28,7 @@ SNK_SMALL void A::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_override.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -38,10 +38,7 @@ bool A::eq_(A* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_override.py", 8};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
-    if (!true) {
-        return false;
-    }
+    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -74,7 +71,7 @@ bool B::eq_(A* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_override.py", 19};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (!snakehead::is<B>(other)) {
         return false;
     }
@@ -125,7 +122,7 @@ SNK_SMALL bool C::eq_(A* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_override.py", 29};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -147,7 +144,7 @@ bool A2::eq_(A2* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_override.py", 44};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -166,7 +163,7 @@ SNK_SMALL bool B2::eq_(A2* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_override.py", 49};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 

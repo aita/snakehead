@@ -128,6 +128,7 @@ let rec field_type (t : ty) : string * int * bool * string * int =
   | TClass c when is_protocol c || c.chost <> None || is_instance_cls c || c.cbuiltin || Semantic.Reflect_types.is_runtime_class c ->
     ("Class", 0, false, "nullptr", ft_opaque)
   | TClass c -> ("Class", 0, false, "&" ^ desc_owner c ^ "::descriptor", 0)
+  | TMaybe t -> field_type (or_none t)
   | TOptional t -> let k, w, _, c, f = field_type t in (k, w, true, c, f)
   (* (a list's or dict's class: its container's descriptor, which reflect.get_list() and get_dict()
      compare with the one asked for) *)

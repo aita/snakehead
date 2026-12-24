@@ -85,11 +85,11 @@ SNK_SMALL void olist(std::variant<snakehead::list<snakehead::Int>, std::monostat
 // L64: def anys(x: Any) -> None:
 void anys(snakehead::Any x);
 
-// L72: def rebound(y: bytearray | None) -> bytearray | None:
+// L74: def rebound(y: bytearray | None) -> bytearray | None:
 SNK_SMALL std::variant<snakehead::bytearray, std::monostate> rebound(std::variant<snakehead::bytearray,
                                                                      std::monostate> y);
 
-// L80: def main() -> None:
+// L82: def main() -> None:
 void main();
 
 // aug_narrowed_container.py's top, which the initialisation runs.
@@ -98,7 +98,7 @@ void snk_h_top();
 // The module's initialisation (aug_narrowed_container.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L107: main()
+// L111: main()
 void snk_h_start();
 
 }  // namespace snk::aug_narrowed_container

@@ -22,7 +22,7 @@ SNK_SMALL snakehead::Int big(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"big", "fixed_of_big.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                               3, 3,
                                                                               {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) + n;
@@ -33,7 +33,7 @@ SNK_SMALL snakehead::Int low(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"low", "fixed_of_big.py", 10};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                               3, -3,
                                                                               {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()) - n;
@@ -67,7 +67,8 @@ void snk_h_top()
     SNK_CHECK(14);
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, big_1);
     snakehead::shadow::root<1>(snk_roots_, big_2);
     snakehead::shadow::root<2>(snk_roots_, low_2);
@@ -142,13 +143,12 @@ void snk_h_top()
     SNK_REQUIRE(snakehead::fixed_floordiv<std::int64_t>(static_cast<std::int64_t>(5), static_cast<std::int64_t>(big_15.low_bits()), fixed_floordiv_1),
                 17);
     snakehead::Int big_16 = ::snk::fixed_of_big::big(5);
+    snakehead::shadow::root<11>(snk_roots_, big_16);
     SNK_CHECK(17);
-    std::int64_t fixed_mod_1{};
-    SNK_REQUIRE(snakehead::fixed_mod<std::int64_t>(static_cast<std::int64_t>(big_16.low_bits()), static_cast<std::int64_t>(3), fixed_mod_1),
-                17);
     snakehead::print(static_cast<std::int64_t>(fixed_rshift_1),
                      static_cast<std::int64_t>(fixed_rshift_2),
-                     static_cast<std::int64_t>(fixed_lshift_1), fixed_floordiv_1, fixed_mod_1);
+                     static_cast<std::int64_t>(fixed_lshift_1), fixed_floordiv_1,
+                     snakehead::fixed_mod<std::int64_t>(static_cast<std::int64_t>(big_16.low_bits()), static_cast<std::int64_t>(3)));
     snakehead::shadow::safe_point();
     ::snk::fixed_of_big::z = static_cast<std::int64_t>(5);
     // L19: z *= big(5)
@@ -159,25 +159,23 @@ void snk_h_top()
     ::snk::fixed_of_big::xs = snakehead::stored_global<snakehead::list<std::int32_t>>(snakehead::list<std::int32_t>{static_cast<std::int32_t>(5),
                                                                                                                     static_cast<std::int32_t>(6)});
     // L21: xs[0] <<= big(0)
-    std::int32_t old_1 = ::snk::fixed_of_big::xs[0];
     snakehead::Int big_18 = ::snk::fixed_of_big::big(0);
-    snakehead::shadow::root<11>(snk_roots_, big_18);
+    snakehead::shadow::root<12>(snk_roots_, big_18);
     SNK_CHECK(21);
     std::int32_t r_1{};
-    SNK_REQUIRE(snakehead::fixed_lshift<std::int32_t>(old_1, snakehead::Int(big_18).clamped(), r_1),
+    SNK_REQUIRE(snakehead::fixed_lshift<std::int32_t>(::snk::fixed_of_big::xs.unchecked(0), snakehead::Int(big_18).clamped(), r_1),
                 21);
     snakehead::shadow::safe_point();
-    ::snk::fixed_of_big::xs.set(0, r_1);
+    ::snk::fixed_of_big::xs.set_unchecked(0, r_1);
     // L22: xs[1] += big(1)
-    std::int32_t old_2 = ::snk::fixed_of_big::xs[1];
     snakehead::Int big_19 = ::snk::fixed_of_big::big(1);
     SNK_CHECK(22);
-    ::snk::fixed_of_big::xs.set(1,
-                                snakehead::fixed_add<std::int32_t>(old_2, static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(big_19.low_bits())))));
+    ::snk::fixed_of_big::xs.set_unchecked(1,
+                                          snakehead::fixed_add<std::int32_t>(::snk::fixed_of_big::xs.unchecked(1), static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(big_19.low_bits())))));
     ::snk::fixed_of_big::y = static_cast<std::uint8_t>(5);
     // L24: y >>= big(0)
     snakehead::Int big_20 = ::snk::fixed_of_big::big(0);
-    snakehead::shadow::root<12>(snk_roots_, big_20);
+    snakehead::shadow::root<13>(snk_roots_, big_20);
     SNK_CHECK(24);
     std::uint8_t r_2{};
     SNK_REQUIRE(snakehead::fixed_rshift<std::uint8_t>(::snk::fixed_of_big::y, snakehead::Int(big_20).clamped(), r_2),
@@ -193,7 +191,7 @@ void snk_h_top()
             // L27: print(i32(5) << low(0))
             std::int32_t tmp_5 = static_cast<std::int32_t>(5);
             snakehead::Int low_5 = ::snk::fixed_of_big::low(0);
-            snakehead::shadow::root<13>(snk_roots_, low_5);
+            snakehead::shadow::root<14>(snk_roots_, low_5);
             SNK_CHECK(27);
             std::int32_t fixed_lshift_2{};
             SNK_REQUIRE(snakehead::fixed_lshift<std::int32_t>(tmp_5, low_5.clamped(), fixed_lshift_2),

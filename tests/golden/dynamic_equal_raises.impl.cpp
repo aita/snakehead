@@ -24,7 +24,7 @@ SNK_SMALL void E::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_equal_raises.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -46,7 +46,7 @@ SNK_SMALL snakehead::Int E::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dynamic_equal_raises.py", 13};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 

@@ -29,7 +29,8 @@ Class HtmlDiff:
 
 Snakehead: a Match is a class of this module that compares, unpacks and prints as CPython's named
 tuple; sequences are strs, lists and tuples
-(get_close_matches() is of strs); there is no diff_bytes(), and
+(get_close_matches() is of strs); diff_bytes() reads the bytes as latin-1, where CPython reads
+ascii with surrogateescape (the same for unified_diff() and context_diff()); and
 HtmlDiff knows the charsets utf-8, us-ascii and iso-8859-1.
 
 Adapted from CPython 3.14's Lib/difflib.py.
@@ -44,7 +45,7 @@ from typing import Any
 
 __all__ = ['get_close_matches', 'ndiff', 'restore', 'SequenceMatcher',
            'Differ','IS_CHARACTER_JUNK', 'IS_LINE_JUNK', 'context_diff',
-           'unified_diff', 'HtmlDiff', 'Match']
+           'unified_diff', 'diff_bytes', 'HtmlDiff', 'Match']
 
 
 class Match:
@@ -1316,6 +1317,32 @@ def _check_types(a, b, *args):
     for arg in args:
         if not isinstance(arg, str):
             raise TypeError('all arguments must be str, not: %r' % (arg,))
+
+def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
+               fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
+               lineterm: bytes = b'\n') -> Iterator[bytes]:
+    r"""
+    Compare `a` and `b`, two sequences of lines represented as bytes rather
+    than str. This is a wrapper for `dfunc`, which is typically either
+    unified_diff() or context_diff(). Inputs are losslessly converted to
+    strings so that `dfunc` only has to worry about strings, and encoded
+    back to bytes on return. This is necessary to compare files with
+    unknown or inconsistent encoding. All other inputs (except `n`) must be
+    bytes rather than str.
+    """
+    def decode(s):
+        if not isinstance(s, (bytes, bytearray)):
+            msg = ('all arguments must be bytes, not %s (%r)' %
+                   (type(s).__name__, s))
+            raise TypeError(msg)
+        return s.decode('latin-1')
+    a = [decode(x) for x in a]
+    b = [decode(x) for x in b]
+    lines = dfunc(a, b, decode(fromfile), decode(tofile), decode(fromfiledate), decode(tofiledate), n,
+                  decode(lineterm))
+    for line in lines:
+        yield line.encode('latin-1')
+
 
 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
     r"""

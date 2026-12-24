@@ -18,7 +18,7 @@ SNK_SMALL void P::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_properties.py", 3};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -27,7 +27,7 @@ SNK_SMALL snakehead::Int P::double_()
 {
     static constexpr snakehead::Function fn_{"double", "dynamic_properties.py", 7};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2;
 }
 
@@ -70,7 +70,7 @@ SNK_SMALL snakehead::Int Q::triple()
 {
     static constexpr snakehead::Function fn_{"triple", "dynamic_properties.py", 44};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 3;
 }
 

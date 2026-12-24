@@ -12,6 +12,7 @@
 // Also the super().__init__ arguments and initial values the one-phase constructor rejected.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module init_dispatch;
@@ -38,7 +39,7 @@ snakehead::str Base::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "init_dispatch.py", 15};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -59,7 +60,7 @@ SNK_SMALL snakehead::str Derived::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "init_dispatch.py", 20};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "derived";
 }
 
@@ -120,7 +121,7 @@ snakehead::str Widget::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "init_dispatch.py", 40};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "plain";
 }
 
@@ -129,7 +130,7 @@ snakehead::Int Widget::scale()
 {
     static constexpr snakehead::Function fn_{"scale", "init_dispatch.py", 43};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -152,7 +153,7 @@ SNK_SMALL snakehead::str BigWidget::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "init_dispatch.py", 48};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "big";
 }
 
@@ -161,7 +162,7 @@ SNK_SMALL snakehead::Int BigWidget::scale()
 {
     static constexpr snakehead::Function fn_{"scale", "init_dispatch.py", 51};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 10;
 }
 
@@ -190,10 +191,12 @@ SNK_SMALL void Named::init_()
     // L58: self.text = "<" + str(self) + ">"
     snakehead::str _str_1 = str_();
     SNK_CHECK(58);
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, _str_1);
-    text = snakehead::stored<snakehead::str>(this, "<" + _str_1 + ">");
-    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, _str_1);
+    text = snakehead::stored<snakehead::str>(this, snakehead::format("<", _str_1, ">"));
+    snakehead::shadow::root<1>(snk_roots_, _str_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -203,7 +206,7 @@ snakehead::str Named::str_()
     static constexpr snakehead::Function fn_{"__str__", "init_dispatch.py", 60};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "named";
 }
 
@@ -225,7 +228,7 @@ SNK_SMALL snakehead::str Special::str_()
     static constexpr snakehead::Function fn_{"__str__", "init_dispatch.py", 65};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "special";
 }
 
@@ -268,7 +271,7 @@ double Shape::compute()
 {
     static constexpr snakehead::Function fn_{"compute", "init_dispatch.py", 77};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -299,7 +302,7 @@ SNK_SMALL double Square::compute()
 {
     static constexpr snakehead::Function fn_{"compute", "init_dispatch.py", 85};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -322,7 +325,7 @@ SNK_SMALL double Circle::compute()
 {
     static constexpr snakehead::Function fn_{"compute", "init_dispatch.py", 90};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3.0;
 }
 
@@ -361,7 +364,7 @@ snakehead::str Root::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "init_dispatch.py", 99};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "root";
 }
 
@@ -394,7 +397,7 @@ snakehead::str Middle::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "init_dispatch.py", 108};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "middle " + k;
 }
 
@@ -417,7 +420,7 @@ SNK_SMALL snakehead::str Leaf::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "init_dispatch.py", 113};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "leaf " + k;
 }
 
@@ -469,7 +472,7 @@ SNK_SMALL void Counted::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "init_dispatch.py", 128};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -526,19 +529,12 @@ void FromComprehension::init_(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(void);
     SNK_ENTER();
     // L139: super().__init__(len([x for x in xs]))
-    snakehead::list<snakehead::Int> snk_h_comp_139_29;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::list<snakehead::Int>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_139_29);
+    std::int64_t snk_h_len_of_comp_139_29 = 0;
     for (snakehead::Int snk_h_v_x_139_29 : xs) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_139_29);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(139);
-        snk_h_comp_139_29.append(snk_h_v_x_139_29);
+        snk_h_len_of_comp_139_29 += 1;
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    Counted::init_(snakehead::len(snk_h_comp_139_29));
-    snakehead::shadow::unroot<1>(snk_roots_);
+    Counted::init_(snk_h_len_of_comp_139_29);
     SNK_CHECK(139);
     snakehead::shadow::safe_point();
 }
@@ -590,7 +586,7 @@ SNK_SMALL snakehead::Int grow_list(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"grow_list", "init_dispatch.py", 117};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     xs.append(1);
     return snakehead::len(xs);
 }

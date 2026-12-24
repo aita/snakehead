@@ -13,6 +13,12 @@ let descriptor_line (en : enum_) =
   Printf.sprintf "inline constexpr snakehead::Descriptor %s{\"%s\", nullptr, nullptr, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Enum};"
     (Semantic.Names.join (Semantic.Names.cpp en.ename) "type_") en.ename md md en.ename
 
+(* What an Enum with a twin in dynamic code (Semantic.Enum_twins) has beside it *)
+let twin (en : enum_) =
+  if not (Semantic.Enum_twins.has_twin en) then []
+  else [ ""; "// the name dynamic code's members of it are known by (snakehead::dyn::enum_member)";
+         Printf.sprintf "inline constexpr const char* enum_twin_(%s) { return %s; }" (enum_cpp en) (c_string (en.emod ^ "." ^ en.ename)) ]
+
 (* An Enum: a C++ enum class of its members in order, its descriptor, and next to it the helpers
    generated code calls (they take the enum type, so Color{} picks the overload)
    and the ones the runtime finds by argument-dependent lookup: to_text (print,
@@ -104,7 +110,7 @@ let rec lower_enum src (en : enum_) : C.decl list =
     "";
     Printf.sprintf "inline std::uint64_t hash_key(%s c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }" n;
     Printf.sprintf "inline bool key_equal(%s a, %s b) { return a == b; }" n n;
-  ] in
+  ] @ twin en in
   C.DComment (header_comment src ~decorators:[] en.eloc @ doc_comment en.edoc)
   :: List.map (fun l -> if l = "" then C.DBlank else C.DText l) lines
   end

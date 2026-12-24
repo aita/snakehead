@@ -47,7 +47,7 @@ SNK_SMALL void W::init_(snakehead::Any r)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_exit.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->r = snakehead::stored<snakehead::Any>(this, r);
 }
 
@@ -56,7 +56,7 @@ SNK_SMALL W* W::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit.py", 14};
     SNK_FRAME(W*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -139,7 +139,7 @@ SNK_SMALL snakehead::Int Mixed::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit.py", 89};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3;
 }
 
@@ -174,7 +174,7 @@ SNK_SMALL Bools* Bools::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit.py", 99};
     SNK_FRAME(Bools*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -207,7 +207,7 @@ SNK_SMALL Nones* Nones::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit.py", 109};
     SNK_FRAME(Nones*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -252,7 +252,7 @@ SNK_SMALL Keep* Keep::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "dynamic_exit.py", 132};
     SNK_FRAME(Keep*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 

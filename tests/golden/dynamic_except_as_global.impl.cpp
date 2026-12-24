@@ -20,7 +20,7 @@ SNK_SMALL void set_e(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"set_e", "dynamic_except_as_global.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::dynamic_except_as_global::e = snakehead::stored_global<snakehead::Any>(x);
     ::snk::dynamic_except_as_global::snk_h_set_e = true;
 }

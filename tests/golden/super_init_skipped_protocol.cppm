@@ -32,6 +32,8 @@ struct Named : snakehead::Object {
     Named(snakehead::str& name, snakehead::SetBit name_set);
 
     snakehead::SetBit name_set_bit_() const { return name_set_; }
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // Named.name of a T that conforms, with its set bit where T's object may not have set it (item 6)
@@ -53,6 +55,8 @@ struct Named_of final : Named {
     T obj;
 
     explicit Named_of(T obj);
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -94,6 +98,8 @@ struct Labelled : snakehead::Object {
     snakehead::SetBit name_set_bit_() const { return name_set_; }
 
     snakehead::SetBit size_set_bit_() const { return size_set_; }
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // Labelled.name of a T that conforms, with its set bit where T's object may not have set it (item 6)
@@ -126,6 +132,8 @@ struct Labelled_of final : Labelled {
     T obj;
 
     explicit Labelled_of(T obj);
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -263,14 +271,14 @@ template <Labelled_protocol Labelled_x> snakehead::str both(Labelled_x x)
     SNK_REQUIRE(snakehead::proto_ready(Labelled_name_(x), "name"), 66);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::safe_point();
-    snakehead::str tmp_1 = snakehead::proto_get(Labelled_name_(x), "name") + " ";
+    snakehead::str tmp_1 = snakehead::proto_get(Labelled_name_(x), "name");
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, x);
     SNK_REQUIRE(snakehead::proto_ready(Labelled_size_(x), "size"), 66);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::safe_point();
     snakehead::shadow::safe_point();
-    return tmp_1 + snakehead::to_str(snakehead::proto_get(Labelled_size_(x), "size"));
+    return snakehead::format(tmp_1, " ", snakehead::proto_get(Labelled_size_(x), "size"));
 }
 
 // L69: def keep(x: Labelled) -> Named:

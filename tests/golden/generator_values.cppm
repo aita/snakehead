@@ -112,7 +112,6 @@ struct averager final : snakehead::Generator<double, double, snakehead::Int> {
     snakehead::Int n;
     double avg;
     double x;
-    double div_1;
 
     averager();
 

@@ -19,7 +19,7 @@ SNK_SMALL void Box::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_fall_off.py", 26};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -82,7 +82,7 @@ snakehead::Any find(snakehead::list<snakehead::Int> xs, snakehead::Int y)
         snakehead::Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
             SNK_SAFEPOINT(13);
-            if (xs[i_big_1] == y) {
+            if (xs.unchecked(i_big_1.value()) == y) {
                 return snakehead::box(i_big_1);
             }
         }
@@ -91,7 +91,7 @@ snakehead::Any find(snakehead::list<snakehead::Int> xs, snakehead::Int y)
             SNK_SAFEPOINT(13);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
-                if (xs[i] == y) {
+                if (xs.unchecked(i) == y) {
                     return snakehead::box(snakehead::Int(i));
                 }
             }

@@ -4,83 +4,131 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Common operations on Posix pathnames.
+// posixpath: os.path on POSIX.
 //
-// Snakehead: the functions that only read the string, of str paths: join, split, splitext,
-// splitroot, splitdrive, basename, dirname, normpath, normcase, isabs, commonpath and
-// commonprefix, and the constants. A program has no file system of its own, so nothing that
-// asks one is there (exists, getsize, abspath, relpath, realpath, expanduser, ...); bytes and
-// os.PathLike are not taken.
-//
-// Lib/posixpath.py and Lib/genericpath.py of CPython 3.14.
-// Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
-// Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
-// Changes: type annotations; of str.
+// The code and the docstrings are CPython 3.14's Lib/posixpath.py and Lib/genericpath.py. Copyright (c) 2001 Python Software Foundation; All
+// Rights Reserved. Used under the PSF License Agreement, with the rest of CPython's LICENSE
+// (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations;
+// strs alone; expandvars() read by hand, with no regular expression; no home directories of other
+// users (no pwd module).
 module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module posixpath;
 
 import snakehead;
+import snakehead_files;
 
 export namespace snk::posixpath {
 
-// L31: def normcase(s: str) -> str:
+inline snakehead::str curdir{};
+inline snakehead::str pardir{};
+inline snakehead::str extsep{};
+inline snakehead::str sep{};
+inline snakehead::str pathsep{};
+inline snakehead::str defpath{};
+inline std::variant<snakehead::str, std::monostate> altsep = std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::str devnull{};
+
+// L34: def normcase(s: StrPath) -> str:
 // Normalize case of pathname.  Has no effect under Posix
-SNK_SMALL snakehead::str normcase(snakehead::str s);
+SNK_SMALL snakehead::str normcase(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> s);
 
-// L36: def isabs(s: str) -> bool:
+// L39: def isabs(s: StrPath) -> bool:
 // Test whether a path is absolute
-SNK_SMALL bool isabs(snakehead::str s);
+SNK_SMALL bool isabs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> s);
 
-// L41: def join(a: str, /, *p: str) -> str:
+// L44: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
 // ends with a separator.
-snakehead::str join(snakehead::str a, snakehead::tuple_of<snakehead::str> p);
+snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> a,
+                    snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*,
+                    snakehead::str>> p);
 
-// L57: def splitroot(p: str, /) -> tuple[str, str, str]:
-// Split a pathname into drive, root and tail. The drive is always empty on Posix.
-std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(snakehead::str p);
-
-// L67: def splitdrive(p: str) -> tuple[str, str]:
-// Split a pathname into drive and path.  On Posix, the drive is always empty.
-SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(snakehead::str p);
-
-// L72: def split(p: str) -> tuple[str, str]:
+// L61: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
-std::pair<snakehead::str, snakehead::str> split(snakehead::str p);
+std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
+                                                snakehead::str> p);
 
-// L82: def splitext(p: str) -> tuple[str, str]:
+// L72: def splitext(p: StrPath) -> tuple[str, str]:
 // Split the extension from a pathname.
 //
 // Extension is everything from the last dot to the end, ignoring
 // leading dots.  Returns "(root, ext)"; ext may be empty.
-std::pair<snakehead::str, snakehead::str> splitext(snakehead::str p);
+std::pair<snakehead::str, snakehead::str> splitext(std::variant<::snk::snakehead_files::PathLike*,
+                                                   snakehead::str> p);
 
-// L99: def basename(p: str) -> str:
+// L90: def splitdrive(p: StrPath) -> tuple[str, str]:
+// Split a pathname into drive and path. On Posix, drive is always
+// empty.
+SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::snk::snakehead_files::PathLike*,
+                                                               snakehead::str> p);
+
+// L96: def splitroot(p: StrPath) -> tuple[str, str, str]:
+// Split a pathname into drive, root and tail.
+//
+// The tail contains anything after the root.
+std::tuple<snakehead::str, snakehead::str, snakehead::str> splitroot(std::variant<::snk::snakehead_files::PathLike*,
+                                                                     snakehead::str> p);
+
+// L108: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
-SNK_SMALL snakehead::str basename(snakehead::str p);
+SNK_SMALL snakehead::str basename(std::variant<::snk::snakehead_files::PathLike*,
+                                  snakehead::str> p);
 
-// L104: def dirname(p: str) -> str:
+// L114: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-SNK_SMALL snakehead::str dirname(snakehead::str p);
+SNK_SMALL snakehead::str dirname(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p);
 
-// L109: def normpath(path: str) -> str:
+// L186: def normpath(path: StrPath) -> str:
 // Normalize path, eliminating double slashes, etc.
-snakehead::str normpath(snakehead::str path);
+snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path);
 
-// L126: def commonpath(paths: list[str]) -> str:
+}  // namespace snk::posixpath
+
+namespace snk::posixpath {
+
+// L287: def _common(a: list[str], b: list[str]) -> int:
+// How many parts two paths start with in common.
+snakehead::Int _common(snakehead::list<snakehead::str> a, snakehead::list<snakehead::str> b);
+
+}  // namespace snk::posixpath
+
+export namespace snk::posixpath {
+
+// L295: def commonpath(paths: Iterable[str]) -> str:
 // Given a sequence of path names, returns the longest common sub-path.
-snakehead::str commonpath(snakehead::list<snakehead::str> paths);
+snakehead::str commonpath(snakehead::Iterator<snakehead::str>* paths);
 
-// L147: def commonprefix(m: list[str]) -> str:
+// L404: def commonprefix(m: Iterable[str]) -> str:
 // Given a list of pathnames, returns the longest common leading component
-snakehead::str commonprefix(snakehead::list<snakehead::str> m);
+snakehead::str commonprefix(snakehead::Iterator<snakehead::str>* m);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, curdir);
+    snakehead::trace(snk_h_tracer, pardir);
+    snakehead::trace(snk_h_tracer, extsep);
+    snakehead::trace(snk_h_tracer, sep);
+    snakehead::trace(snk_h_tracer, pathsep);
+    snakehead::trace(snk_h_tracer, defpath);
+    snakehead::trace(snk_h_tracer, altsep);
+    snakehead::trace(snk_h_tracer, devnull);
+}
+
+// ../../stdlib/posixpath.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/posixpath.py's top): it runs once, at the first import of the module (again after one that raised).
+void snk_h_init();
 
 }  // namespace snk::posixpath

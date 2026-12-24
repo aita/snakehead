@@ -22,7 +22,7 @@ SNK_SMALL snakehead::str A::name()
 {
     static constexpr snakehead::Function fn_{"name", "protocol_in_union.py", 11};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "a";
 }
 
@@ -40,7 +40,7 @@ SNK_SMALL snakehead::str B::name()
 {
     static constexpr snakehead::Function fn_{"name", "protocol_in_union.py", 16};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "b";
 }
 

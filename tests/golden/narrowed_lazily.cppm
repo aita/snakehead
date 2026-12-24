@@ -63,7 +63,7 @@ struct H : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline N* snk_h_class_C_cur{};
+inline N* snk_h_class_CZd_cur{};
 inline N* g{};
 
 // L17: def lazy() -> int:
@@ -78,7 +78,7 @@ SNK_SMALL snakehead::Int loc(M* x);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_C_cur);
+    snakehead::trace(snk_h_tracer, snk_h_class_CZd_cur);
     snakehead::trace(snk_h_tracer, g);
 }
 

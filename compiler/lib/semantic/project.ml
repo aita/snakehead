@@ -169,6 +169,8 @@ let ffi_library_path dir l =
    build(dynamic=True) and --dynamic, every module of the program; dynamic=["a", "b.c"] and
    --dynamic=a,b.c, those *)
 type dynamic = Marked | Every | Named of string list
+(* Which rewrites of the HIR run (docs/design/hir-opt.md): all, none, or those named *)
+type opt = Opt_all | Opt_none | Opt_only of string list
 
 type t = {
   pfile : string option;
@@ -191,7 +193,12 @@ type t = {
   libraries : string list;  (** more libraries it is linked with: a path, or a name the linker finds *)
   static_cxx : bool;  (** the C++ standard library linked into the program: build(static_cxx=True) *)
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
-  bigint : bool;  (** Python's int of any size, or with build(bigint=False) (--no-bigint) 64 bits that wrap *)
+  int_size : Syntax.Int_mode.size option;
+      (** build(int="big" | "native" | 64 | 32); build(bigint=False) is "native", True "big" *)
+  host_threads : bool;
+      (** build(host_threads=True) (--host-threads): threads of the host's run the program's code,
+          so what is proven of an object holds only of one no other thread can reach (Relations) *)
+  opt : opt;  (** the rewrites of the HIR (docs/design/hir-opt.md): build(opt=...) *)
   dynamic : dynamic;
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
@@ -202,6 +209,9 @@ type t = {
           the one for every other system; an entry is an absolute path or a name the system's
           loader finds (ffi_library_path) *)
   cffi_modules : string list;  (** snakehead.ffi's build files, absolute: cffi_modules(...) *)
+  files : bool option;
+      (** build(files=True | False): whether the program has open() and the modules of the operating
+          system ([has_files]) *)
   vm_profile : string option;
       (** the register VM's options by profile: build(vm_profile="desktop" | "mcu" | "mcu-fast")
           (runtime/vm/profiles.py; shvm's default is desktop) *)
@@ -211,7 +221,7 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; bigint = true; dynamic = Marked; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; int_size = None; host_threads = false; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -229,6 +239,10 @@ let takes_as_dynamic d ~name ~path =
   | Marked -> false
   | Every -> own_module path
   | Named ns -> List.mem name ns
+
+(* Whether the build's program has files: as build(files=) says; else one with a generated main
+   does, and one that runs under a host has the host's (docs/design/files.md) *)
+let has_files (p : t) = Option.value p.files ~default:(p.main = None && p.runner = None)
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -249,12 +263,29 @@ let read path : t =
             | "paths" -> p := { !p with paths = List.map (resolve dir) (strs loc "paths" v) @ Stdmods.search_dirs () }
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
             | "release" -> p := { !p with release = bool_ loc "release" v }
-            | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
-            | "bigint" -> p := { !p with bigint = bool_ loc "bigint" v }
             | "dynamic" ->
               p := { !p with dynamic = (match v with
                   | VList _ | VStr _ -> Named (strs loc "dynamic" v)
                   | _ -> if bool_ loc "dynamic" v then Every else Marked) }
+            | "int" | "bigint" ->
+              let size = match k, v with
+                | "bigint", _ -> if bool_ loc "bigint" v then Syntax.Int_mode.Big else Native
+                | _, VInt (32 | 64 as n) -> Bits n
+                | _, VStr "big" -> Big
+                | _, VStr "native" -> Native
+                | _ -> error loc "int= takes \"big\", \"native\", 64 or 32" in
+              (match !p.int_size with
+               | Some s when s <> size -> error loc "int= and bigint= say different sizes"
+               | _ -> p := { !p with int_size = Some size })
+            | "static_cxx" -> p := { !p with static_cxx = bool_ loc "static_cxx" v }
+            | "files" -> p := { !p with files = Some (bool_ loc "files" v) }
+            | "host_threads" -> p := { !p with host_threads = bool_ loc "host_threads" v }
+            | "opt" ->
+              p := { !p with opt = (match v with
+                  | VBool true -> Opt_all
+                  | VBool false -> Opt_none
+                  | VList _ -> Opt_only (strs loc "opt" v)
+                  | _ -> error loc "opt must be True, False or a list of the rewrites' names") }
             | "vm_profile" ->
               let prof = str loc "vm_profile" v in
               if not (List.mem prof [ "desktop"; "mcu"; "mcu-fast" ]) then

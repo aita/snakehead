@@ -10,46 +10,46 @@ g 45
 60 17 self.celsius = celsius
 f 56 61 16 __init__
 64 19 def describe(self) -> str:
-72 20 return "temp " + str(self.celsius) + " " + self.label
-f 65 77 19 describe
-96 23 def main() -> None:
-112 24 t = Temp(20.0)
-116 25 print(t.celsius, t.label, t.count, t.describe())
-136 26 try:
-140 27 print(t.tags)
-l 137 143
-145 29 print("read:", e)
-l 144 147
-148 26 try:
-150 30 try:
-152 31 print(repr(t))
-l 151 155
-157 33 print("repr:", e)
-l 156 159
-160 30 try:
-162 34 keys: list[str] = []
-170 35 for k, val in vars(t).items():
-187 36 keys.append(k)
-190 37 print(keys)
-194 38 t.label = "z"
-196 39 keys2: list[str] = []
-200 40 for k, val in vars(t).items():
-217 41 keys2.append(k)
-222 42 print(keys2)
-226 43 t.tags = ["a", "b"]
-229 44 print(t.tags, repr(t))
-234 45 v = Temp(20.0)
-238 46 v.label = "z"
-240 47 v.tags = ["a", "b"]
-242 48 print(t == v)
-246 49 u = Temp(1.0)
-250 50 try:
-252 51 print(u == t)
-l 251 255
-257 53 print("eq:", e)
-l 256 259
-260 50 try:
-262 54 u.label = "z"
-264 55 u.tags = ["a", "b"]
-266 56 print(u == t, repr(u))
-f 97 272 23 main
+70 20 return "temp " + str(self.celsius) + " " + self.label
+f 65 76 19 describe
+95 23 def main() -> None:
+111 24 t = Temp(20.0)
+115 25 print(t.celsius, t.label, t.count, t.describe())
+135 26 try:
+139 27 print(t.tags)
+l 136 142
+144 29 print("read:", e)
+l 143 146
+147 26 try:
+149 30 try:
+151 31 print(repr(t))
+l 150 154
+156 33 print("repr:", e)
+l 155 158
+159 30 try:
+161 34 keys: list[str] = []
+169 35 for k, val in vars(t).items():
+186 36 keys.append(k)
+189 37 print(keys)
+193 38 t.label = "z"
+195 39 keys2: list[str] = []
+199 40 for k, val in vars(t).items():
+216 41 keys2.append(k)
+221 42 print(keys2)
+225 43 t.tags = ["a", "b"]
+228 44 print(t.tags, repr(t))
+233 45 v = Temp(20.0)
+237 46 v.label = "z"
+239 47 v.tags = ["a", "b"]
+241 48 print(t == v)
+245 49 u = Temp(1.0)
+249 50 try:
+251 51 print(u == t)
+l 250 254
+256 53 print("eq:", e)
+l 255 258
+259 50 try:
+261 54 u.label = "z"
+263 55 u.tags = ["a", "b"]
+265 56 print(u == t, repr(u))
+f 96 271 23 main

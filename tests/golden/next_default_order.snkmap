@@ -26,33 +26,33 @@ f 127 132 31 <lambda>
 178 30 elif k == 3: print(min(ss))
 184 31 elif k == 4: print(max(xs, key=lambda x: -x))
 190 32 elif k == 5: print(max([x for x in xs if x > 100]))
-207 33 elif k == 6: print(max(xs, default=7))
-212 34 else: print(max(max(xs) for _ in range(1)))
-l 155 228
-230 36 print(k, type(e).__name__, e)
-l 229 232
-233 26 try:
-f 139 236 24 mx
-239 39 def main() -> None:
-244 40 g = gen(1)
-251 41 print(next(g, d(3)), next(g, d(4)), LOG)
-273 42 LOG.clear()
-275 43 try:
-279 44 print(next(gen(1), bad()))
-l 276 292
-294 46 print(e, LOG)
-l 293 296
-297 43 try:
-298 47 LOG.clear()
-300 48 it = iter([1, 2])
-305 49 print(next(it, d(5)), next(it, d(6)), next(it, d(7)), LOG)
-332 50 LOG.clear()
-334 51 m = map(d, [1])
-339 52 print(next(m, d(8)), next(m, d(9)), LOG)
-358 53 mx([], [], [])
-362 54 mx([1, 2], [1.5], ["a"])
-f 240 366 39 main
-369 5 LOG: list[str] = []
-376 57 main()
-f 370 378 1 <module>
-381 5 LOG: list[str] = []
+216 33 elif k == 6: print(max(xs, default=7))
+221 34 else: print(max(max(xs) for _ in range(1)))
+l 155 247
+249 36 print(k, type(e).__name__, e)
+l 248 251
+252 26 try:
+f 139 255 24 mx
+258 39 def main() -> None:
+263 40 g = gen(1)
+270 41 print(next(g, d(3)), next(g, d(4)), LOG)
+292 42 LOG.clear()
+294 43 try:
+298 44 print(next(gen(1), bad()))
+l 295 311
+313 46 print(e, LOG)
+l 312 315
+316 43 try:
+317 47 LOG.clear()
+319 48 it = iter([1, 2])
+324 49 print(next(it, d(5)), next(it, d(6)), next(it, d(7)), LOG)
+351 50 LOG.clear()
+353 51 m = map(d, [1])
+358 52 print(next(m, d(8)), next(m, d(9)), LOG)
+377 53 mx([], [], [])
+381 54 mx([1, 2], [1.5], ["a"])
+f 259 385 39 main
+388 5 LOG: list[str] = []
+395 57 main()
+f 389 397 1 <module>
+400 5 LOG: list[str] = []

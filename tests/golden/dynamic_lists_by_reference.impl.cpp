@@ -24,7 +24,7 @@ SNK_SMALL void C::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_lists_by_reference.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -113,22 +113,20 @@ void Q::init_(snakehead::Int a)
                                                 snakehead::Any>{snakehead::box(a), snakehead::box(snakehead::Int(snk_h_v_i_125_21))}));
         snakehead::shadow::root<1>(snk_roots_, a);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    items = snakehead::stored<snakehead::Any>(this, snakehead::box(snk_h_comp_125_21));
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_125_21);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::safe_point();
+    items = snakehead::stored<snakehead::list<snakehead::Any>>(this, snk_h_comp_125_21);
 }
 
 // L127: def add(self, x):
-SNK_SMALL void Q::add(snakehead::Any x)
+SNK_SMALL void Q::add(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"add", "dynamic_lists_by_reference.py", 127};
     SNK_FRAME(void);
     SNK_ENTER();
-    static constinit const snakehead::dyn::Site site_append_1{"append"};
-    snakehead::dyn::callmethod(site_append_1, items, {x});
-    SNK_CHECK(128);
+    SNK_ROOTS(depth_.context(), decltype(x));
+    snakehead::shadow::root<0>(snk_roots_, x);
+    items.append(snakehead::box(x));
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -294,7 +292,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_lists_by_reference.py", 72};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -v;
 }
 
@@ -853,15 +851,12 @@ void snk_h_top()
     ::snk::dynamic_lists_by_reference::q = snakehead::stored_global<Q*>(q_1);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(135);
-    ::snk::dynamic_lists_by_reference::q->add(snakehead::box(snakehead::Int(7)));
+    ::snk::dynamic_lists_by_reference::q->add(7);
     SNK_CHECK(136);
-    snakehead::shadow::safe_point();
-    snakehead::dyn::setitem(::snk::dynamic_lists_by_reference::q->items,
-                            snakehead::box(snakehead::Int(0)), snakehead::Any());
-    SNK_CHECK(137);
+    ::snk::dynamic_lists_by_reference::q->items.set(0, snakehead::Any());
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dynamic_lists_by_reference::p, ::snk::dynamic_lists_by_reference::n,
-                     ::snk::dynamic_lists_by_reference::q->items);
+                     snakehead::box(::snk::dynamic_lists_by_reference::q->items));
     snakehead::shadow::safe_point();
 }
 

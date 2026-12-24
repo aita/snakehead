@@ -3,6 +3,6 @@ module std_calendar (std_calendar.py)
 imports calendar
 class Marked(calendar.TextCalendar): heap
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, KeyboardInterrupt, MemoryError; may allocate
-def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, KeyboardInterrupt, MemoryError; may allocate
-cpp-interface 4bdb0eeeaed70764e15ca720359e208f
+def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, RecursionError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, RecursionError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, KeyboardInterrupt, MemoryError; may allocate
+cpp-interface b1dce7aad6e7a61eb7c7c8d530ee931f

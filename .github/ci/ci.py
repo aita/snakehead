@@ -99,7 +99,7 @@ def expect(name: str, set: str, tools: Tools, *options: str) -> Job:
 
 FRONT_END = [py(f"tests/{t}.py") for t in (
     "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "cycles_test",
-    "escapes_test", "checks_test", "ranges_test", "golden_test")]
+    "escapes_test", "checks_test", "ranges_test", "relations_test", "opts_test", "golden_test")]
 
 JOBS = [
     # the front end and the generated C++: no program is run
@@ -108,7 +108,10 @@ JOBS = [
         *(py(f"tests/{t}.py") for t in (
             "spdx_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
+        # every check relations removed and every range they cut has its certificate, checked outside the compiler
+        py("tests/certificates.py", "--programs"),
         py("tools/unicode_tables.py", "--check"),
+        py("tools/number_tables.py", "--check"),
     ]),
     Job("front-end-slow", FULL, FRONT, [
         py("tests/parser/diff_test.py", "--stdlib"),
@@ -120,14 +123,15 @@ JOBS = [
         py("tests/cpython_lib_test.py"),
     ]),
     # the parts of the compiler written in Python give what the OCaml ones give
-    Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/syntax_passes_test.py")]),
+    Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
+                                   py("tests/analyses_test.py"), py("tests/checker_replay_test.py")]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
     Job("formal", FULL, FORMAL, [py("tests/formal_test.py", "--corpus", "--hint-free")]),
     Job("proofs", FULL, ROCQ, [py("tests/formal_proofs_test.py")]),
     # Linux, clang 18
     Job("dynamic-tables", FULL, LLVM, [py("tests/dynamic_tables_test.py", sharded=True)]),
-    Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py")]),
+    Job("runtime-clang", FAST, LLVM, [py("tests/runtime_test.py"), py("tests/system_profile_test.py")]),
     Job("runtime-clang-variants", FULL, FFI, [
         py("tests/runtime_test.py", "--sanitize"),
         py("tests/runtime_test.py", "--store-entry"),
@@ -146,6 +150,13 @@ JOBS = [
         py("tests/output_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),
         py("tests/vm_test.py"),
+        py("tests/io_test.py"),
+        py("tests/repl_tty_test.py"),
+    ]),
+    # stdlib/re against CPython's re, compiled and on the register VM
+    Job("re", FAST, LLVM, [
+        py("tests/re_test.py", "--random", "50000"),
+        py("tests/re_test.py", "--vm", "--build", "build/re_test_vm", "--random", "20000", "--seed", "2"),
     ]),
     Job("ffi-linux", FAST, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),
@@ -161,18 +172,28 @@ JOBS = [
     Job("int-fuzz", FULL, LLVM, [
         py("tests/int_fuzz_test.py", "--count", "6", "-j", "2"),
         py("tests/int_fuzz_test.py", "--release", "--count", "6", "--seed", "100", "-j", "2"),
+        py("tests/int_word_fuzz_test.py", "--count", "8", "-j", "2"),
+        py("tests/int_word_fuzz_test.py", "--release", "--count", "4", "--seed", "100", "-j", "2"),
     ]),
     expect("clang", FAST, LLVM),
     expect("clang-stress", FULL, LLVM, "--stress"),
     corpus("clang", FAST, LLVM, "--cc", "clang", machines=3),
     corpus("clang-modules", FULL, LLVM, "--cc", "clang", "--modules", machines=3),
     corpus("clang-assert-ranges", FULL, LLVM, "--cc", "clang", "--assert-ranges"),
+    corpus("clang-assert-wrapping", FULL, LLVM, "--cc", "clang", "--assert-wrapping"),
+    # the program as written, without the rewrites of the HIR (docs/design/hir-opt.md): the other corpus jobs
+    # and the VM's below run it rewritten
+    corpus("clang-no-opt", FULL, LLVM, "--cc", "clang", "--no-opt", machines=3),
     Job("vm-corpus", FULL, LLVM, [py("tests/vm_test.py", "--corpus")]),
+    Job("vm-corpus-no-opt", FULL, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1")]),   # (a machine of its own: one build directory)
+    Job("vm-asan", FULL, LLVM, [py("tests/vm_test.py", "--sanitize", "address")]),
     corpus("clang-poison-freed", FULL, LLVM, "--cc", "clang", "--poison-freed"),
     corpus("clang-store-entry", FULL, LLVM, "--cc", "clang", "--store-entry"),
     corpus("clang-stress", FULL, LLVM, "--cc", "clang", "--stress", machines=4),
     # every program as one that imports threading: a store into a shared object that does not publish is fatal
     corpus("clang-all-threads", FULL, LLVM, "--cc", "clang", "--all-threads", "--stress", machines=4),
+    corpus("clang-one-thread", FULL, LLVM, "--cc", "clang", "--all-threads", "--one-thread", machines=2),
+    corpus("clang-share-at-call", FULL, LLVM, "--cc", "clang", "--all-threads", "--share-at-call", "--stress", machines=4),
     # threads (SPEC.md 5.3), under the sanitizers; --stress: a cycle of the shared heap at every safe point
     Job("threads-clang", FULL, FFI, [
         py("tests/runtime_test.py", "--tsan", "--only", "threads"),
@@ -209,6 +230,7 @@ JOBS = [
         py("tests/runtime_test.py", "--cc", "gcc"),
         py("tests/runtime_test.py", "--cc", "gcc", "--sanitize"),
         py("tests/cache_test.py", "--cc", "gcc"),
+        py("tests/io_test.py", "--cc", "gcc", "--no-vm"),
     ]),
     expect("gcc", FULL, GCC, "--cc", "gcc"),
     corpus("gcc", FULL, GCC, "--cc", "gcc", machines=3),
@@ -219,6 +241,7 @@ JOBS = [
         py("tests/output_test.py", "--cc", "msvc"),
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),
+        py("tests/io_test.py", "--cc", "msvc", "--no-vm"),
     ]),
     Job("modules-msvc", FULL, MSVC, [
         py("tests/cache_test.py", "--cc", "msvc", "--modules"),
@@ -235,6 +258,7 @@ JOBS = [
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", FULL, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),
+        py("tests/system_profile_test.py", "--cc", "emscripten"),
         py("tests/notices_test.py", "--cc", "wasm"),
     ]),
     expect("wasm", FULL, WASM, "--cc", "wasm"),

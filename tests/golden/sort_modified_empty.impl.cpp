@@ -28,7 +28,6 @@ SNK_SMALL snakehead::Int add_pop(snakehead::Int v)
     SNK_ROOTS(depth_.context(), decltype(v));
     snakehead::shadow::root<0>(snk_roots_, v);
     ::snk::sort_modified_empty::xs.pop();
-    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     return v;
 }
@@ -54,7 +53,7 @@ SNK_SMALL snakehead::Int add_keep(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"add_keep", "sort_modified_empty.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (v == 1) {
         ::snk::sort_modified_empty::xs.append(9);
     }

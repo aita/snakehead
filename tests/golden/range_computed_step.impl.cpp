@@ -456,25 +456,21 @@ void snk_h_top()
     std::int64_t snk_h_part_range_stop_41_9 = 20;
     snakehead::Int snk_h_part_range_step_41_9 = ::snk::range_computed_step::SIZE * 2;
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::shadow::ErasedWide, std::tuple<snakehead::Int, snakehead::Int,
-              snakehead::Int>, std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::RangeLoop<true>, snakehead::Int, snakehead::shadow::ErasedWide,
+              std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>, std::tuple<snakehead::Int,
+              snakehead::Int, snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::Int, ::snk::range_computed_step::gen*,
               snakehead::list<std::pair<snakehead::Int, snakehead::Int>>, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int);
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_part_range_step_41_9);
     if (snk_h_part_range_step_41_9 == 0) {
         // L41: for i in range(0, 20, SIZE * 2):
@@ -482,46 +478,40 @@ void snk_h_top()
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("range() arg 3 must not be zero"))),
                   41);
     }
-    // L41: for i in range(0, 20, SIZE * 2):
-    //          print(i)
-    snakehead::Int floordiv_1{};
-    snakehead::shadow::root<1>(snk_roots_, floordiv_1);
-    SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::small(snk_h_part_range_stop_41_9 - snk_h_part_range_start_41_9) + snk_h_part_range_step_41_9, snk_h_part_range_step_41_9 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_41_9, floordiv_1),
-                41);
-    snakehead::shadow::root<1>(snk_roots_, floordiv_1);
-    snakehead::Int snk_h_part_range_count_41_9 = floordiv_1;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_part_range_count_41_9);
+    snakehead::Int snk_h_part_range_count_41_9 = snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::small(snk_h_part_range_stop_41_9 - snk_h_part_range_start_41_9) + snk_h_part_range_step_41_9, snk_h_part_range_step_41_9 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)),
+                                                                             snk_h_part_range_step_41_9);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_part_range_count_41_9);
+    snakehead::shadow::root<0>(snk_roots_, snk_h_part_range_step_41_9);
     // L41: for i in range(0, 20, SIZE * 2):
     //          print(i)
     snakehead::Int snk_h_part_range_at_41_9_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_range_at_41_9_from_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_part_range_at_41_9_from_1);
     snakehead::Int snk_h_part_range_at_41_9_to_1 = snk_h_part_range_count_41_9;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_part_range_at_41_9_to_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_part_range_at_41_9_to_1);
     std::int64_t snk_h_part_range_at_41_9_a_1 = 0;
     std::int64_t snk_h_part_range_at_41_9_b_1 = 0;
     bool snk_h_part_range_at_41_9_cut_1 = false;
     snakehead::range_bounds(snk_h_part_range_at_41_9_from_1, snk_h_part_range_at_41_9_to_1, 1,
                             snk_h_part_range_at_41_9_a_1, snk_h_part_range_at_41_9_b_1, nullptr,
                             &snk_h_part_range_at_41_9_cut_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_part_range_at_41_9_from_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_part_range_at_41_9_to_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_part_range_at_41_9_from_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_part_range_at_41_9_to_1);
     if (snk_h_part_range_at_41_9_cut_1) {
         snakehead::RangeLoop<true> snk_h_part_range_at_41_9_range_1 = snakehead::RangeLoop<true>(snk_h_part_range_at_41_9_from_1,
                                                                                                  snk_h_part_range_at_41_9_to_1,
                                                                                                  1);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_part_range_at_41_9_range_1);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_part_range_at_41_9_from_1);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_part_range_at_41_9_to_1);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_part_range_at_41_9_range_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_part_range_at_41_9_from_1);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_part_range_at_41_9_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int snk_h_part_range_at_41_9_big_1;
-        snakehead::shadow::root<6>(snk_roots_, snk_h_part_range_at_41_9_big_1);
+        snakehead::shadow::root<5>(snk_roots_, snk_h_part_range_at_41_9_big_1);
         for (; snk_h_part_range_at_41_9_range_1.next(snk_h_part_range_at_41_9_big_1); ) {
-            snakehead::shadow::root<6>(snk_roots_, snk_h_part_range_at_41_9_big_1);
-            snakehead::shadow::root_moved<5>(snk_roots_, snk_h_part_range_at_41_9_range_1);
+            snakehead::shadow::root<5>(snk_roots_, snk_h_part_range_at_41_9_big_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_part_range_at_41_9_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(41);
-            ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snakehead::small(snk_h_part_range_start_41_9),
-                                                                                                            snk_h_part_range_at_41_9_big_1 * snk_h_part_range_step_41_9));
+            ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snk_h_part_range_start_41_9 + (snk_h_part_range_at_41_9_big_1 * snk_h_part_range_step_41_9).value());
             ::snk::range_computed_step::snk_h_set_i = true;
             snakehead::print(::snk::range_computed_step::i);
         }
@@ -535,8 +525,7 @@ void snk_h_top()
                                                                                            1);
             for (; snk_h_part_range_at_41_9 < snk_h_part_range_at_41_9_end_1; snk_h_part_range_at_41_9++) {
                 snakehead::shadow::safe_point();
-                ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snakehead::small(snk_h_part_range_start_41_9),
-                                                                                                                snakehead::Int(snk_h_part_range_at_41_9) * snk_h_part_range_step_41_9));
+                ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snk_h_part_range_start_41_9 + (snakehead::small(snk_h_part_range_at_41_9) * snk_h_part_range_step_41_9).value());
                 ::snk::range_computed_step::snk_h_set_i = true;
                 snakehead::print(::snk::range_computed_step::i);
             }
@@ -556,21 +545,21 @@ void snk_h_top()
             };
             return snakehead::of_rows<snakehead::list<std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>>>(snk_rows_);
         }();
-        snakehead::shadow::root<7>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<6>(snk_roots_, snk_held_1);
         for (std::tuple<snakehead::Int, snakehead::Int,
              snakehead::Int> snk_h_item43_4 : snk_held_1) {
-            snakehead::shadow::root<8>(snk_roots_, snk_h_item43_4);
+            snakehead::shadow::root<7>(snk_roots_, snk_h_item43_4);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(43);
             // L43: for a, b, k in [
             std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> values_1 = snk_h_item43_4;
-            snakehead::shadow::root<9>(snk_roots_, values_1);
+            snakehead::shadow::root<8>(snk_roots_, values_1);
             ::snk::range_computed_step::a = snakehead::stored_global<snakehead::Int>(std::get<0>(values_1));
-            snakehead::shadow::root<9>(snk_roots_, values_1);
+            snakehead::shadow::root<8>(snk_roots_, values_1);
             ::snk::range_computed_step::b = snakehead::stored_global<snakehead::Int>(std::get<1>(values_1));
-            snakehead::shadow::root<9>(snk_roots_, values_1);
+            snakehead::shadow::root<8>(snk_roots_, values_1);
             ::snk::range_computed_step::k = snakehead::stored_global<snakehead::Int>(std::get<2>(values_1));
-            snakehead::shadow::root<9>(snk_roots_, values_1);
+            snakehead::shadow::root<8>(snk_roots_, values_1);
             ::snk::range_computed_step::snk_h_set_a = true;
             ::snk::range_computed_step::snk_h_set_b = true;
             ::snk::range_computed_step::snk_h_set_k = true;
@@ -583,39 +572,39 @@ void snk_h_top()
             snakehead::list<snakehead::Int> up_1 = ::snk::range_computed_step::up(::snk::range_computed_step::a,
                                                                                   ::snk::range_computed_step::b,
                                                                                   ::snk::range_computed_step::k);
-            snakehead::shadow::root<10>(snk_roots_, up_1);
+            snakehead::shadow::root<9>(snk_roots_, up_1);
             SNK_CHECK(54);
             snakehead::list<snakehead::Int> down_1 = ::snk::range_computed_step::down(::snk::range_computed_step::a,
                                                                                       ::snk::range_computed_step::b,
                                                                                       ::snk::range_computed_step::k);
-            snakehead::shadow::root<11>(snk_roots_, down_1);
+            snakehead::shadow::root<10>(snk_roots_, down_1);
             SNK_CHECK(55);
             snakehead::list<snakehead::Int> snk_h_comp_56_8;
-            snakehead::shadow::root<12>(snk_roots_, snk_h_comp_56_8);
+            snakehead::shadow::root<11>(snk_roots_, snk_h_comp_56_8);
             snakehead::Int snk_h_part_range_start_56_24 = ::snk::range_computed_step::a;
-            snakehead::shadow::root<13>(snk_roots_, snk_h_part_range_start_56_24);
+            snakehead::shadow::root<12>(snk_roots_, snk_h_part_range_start_56_24);
             snakehead::Int snk_h_part_range_stop_56_24 = ::snk::range_computed_step::b;
-            snakehead::shadow::root<14>(snk_roots_, snk_h_part_range_stop_56_24);
+            snakehead::shadow::root<13>(snk_roots_, snk_h_part_range_stop_56_24);
             snakehead::Int snk_h_part_range_step_56_24 = ::snk::range_computed_step::k;
-            snakehead::shadow::root<15>(snk_roots_, snk_h_part_range_step_56_24);
+            snakehead::shadow::root<14>(snk_roots_, snk_h_part_range_step_56_24);
             if (snk_h_part_range_step_56_24 == 0) {
                 // L56: [i * i for i in range(a, b, k)],
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("range() arg 3 must not be zero"))),
                           56);
             }
             // L56: [i * i for i in range(a, b, k)],
-            snakehead::Int floordiv_2{};
-            snakehead::shadow::root<16>(snk_roots_, floordiv_2);
-            SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::own::add<1>(snk_h_part_range_stop_56_24 - snk_h_part_range_start_56_24, snk_h_part_range_step_56_24), snk_h_part_range_step_56_24 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_56_24, floordiv_2),
+            snakehead::Int floordiv_1{};
+            snakehead::shadow::root<15>(snk_roots_, floordiv_1);
+            SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::own::add<1>(snk_h_part_range_stop_56_24 - snk_h_part_range_start_56_24, snk_h_part_range_step_56_24), snk_h_part_range_step_56_24 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_56_24, floordiv_1),
                         56);
-            snakehead::shadow::root<16>(snk_roots_, floordiv_2);
-            snakehead::Int snk_h_part_range_count_56_24 = floordiv_2;
-            snakehead::shadow::root<17>(snk_roots_, snk_h_part_range_count_56_24);
+            snakehead::shadow::root<15>(snk_roots_, floordiv_1);
+            snakehead::Int snk_h_part_range_count_56_24 = floordiv_1;
+            snakehead::shadow::root<16>(snk_roots_, snk_h_part_range_count_56_24);
             // L56: [i * i for i in range(a, b, k)],
             snakehead::Int snk_h_part_range_at_56_24_56_8_from_1 = snakehead::Int(0);
-            snakehead::shadow::root<18>(snk_roots_, snk_h_part_range_at_56_24_56_8_from_1);
+            snakehead::shadow::root<17>(snk_roots_, snk_h_part_range_at_56_24_56_8_from_1);
             snakehead::Int snk_h_part_range_at_56_24_56_8_to_1 = snk_h_part_range_count_56_24;
-            snakehead::shadow::root<19>(snk_roots_, snk_h_part_range_at_56_24_56_8_to_1);
+            snakehead::shadow::root<18>(snk_roots_, snk_h_part_range_at_56_24_56_8_to_1);
             std::int64_t snk_h_part_range_at_56_24_56_8_a_1 = 0;
             std::int64_t snk_h_part_range_at_56_24_56_8_b_1 = 0;
             bool snk_h_part_range_at_56_24_56_8_cut_1 = false;
@@ -624,20 +613,20 @@ void snk_h_top()
                                     snk_h_part_range_at_56_24_56_8_a_1,
                                     snk_h_part_range_at_56_24_56_8_b_1, nullptr,
                                     &snk_h_part_range_at_56_24_56_8_cut_1);
-            snakehead::shadow::root<18>(snk_roots_, snk_h_part_range_at_56_24_56_8_from_1);
-            snakehead::shadow::root<19>(snk_roots_, snk_h_part_range_at_56_24_56_8_to_1);
+            snakehead::shadow::root<17>(snk_roots_, snk_h_part_range_at_56_24_56_8_from_1);
+            snakehead::shadow::root<18>(snk_roots_, snk_h_part_range_at_56_24_56_8_to_1);
             if (snk_h_part_range_at_56_24_56_8_cut_1) {
                 snakehead::RangeLoop<true> snk_h_part_range_at_56_24_56_8_range_1 = snakehead::RangeLoop<true>(snk_h_part_range_at_56_24_56_8_from_1,
                                                                                                                snk_h_part_range_at_56_24_56_8_to_1,
                                                                                                                1);
-                snakehead::shadow::root<20>(snk_roots_, snk_h_part_range_at_56_24_56_8_range_1);
-                snakehead::shadow::root<18>(snk_roots_, snk_h_part_range_at_56_24_56_8_from_1);
-                snakehead::shadow::root<19>(snk_roots_, snk_h_part_range_at_56_24_56_8_to_1);
+                snakehead::shadow::root<19>(snk_roots_, snk_h_part_range_at_56_24_56_8_range_1);
+                snakehead::shadow::root<17>(snk_roots_, snk_h_part_range_at_56_24_56_8_from_1);
+                snakehead::shadow::root<18>(snk_roots_, snk_h_part_range_at_56_24_56_8_to_1);
                 snakehead::Int snk_h_part_range_at_56_24_56_8_big_1;
-                snakehead::shadow::root<21>(snk_roots_, snk_h_part_range_at_56_24_56_8_big_1);
+                snakehead::shadow::root<20>(snk_roots_, snk_h_part_range_at_56_24_56_8_big_1);
                 for (; snk_h_part_range_at_56_24_56_8_range_1.next(snk_h_part_range_at_56_24_56_8_big_1); ) {
-                    snakehead::shadow::root<21>(snk_roots_, snk_h_part_range_at_56_24_56_8_big_1);
-                    snakehead::shadow::root_moved<20>(snk_roots_,
+                    snakehead::shadow::root<20>(snk_roots_, snk_h_part_range_at_56_24_56_8_big_1);
+                    snakehead::shadow::root_moved<19>(snk_roots_,
                                                       snk_h_part_range_at_56_24_56_8_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(56);
@@ -660,30 +649,30 @@ void snk_h_top()
                     }
                 }
             }
-            snakehead::list<snakehead::Int> snk_h_comp_57_11;
-            snakehead::shadow::root<22>(snk_roots_, snk_h_comp_57_11);
+            snakehead::Int snk_h_sum_of_comp_57_11 = 0;
+            snakehead::shadow::root<21>(snk_roots_, snk_h_sum_of_comp_57_11);
             snakehead::Int snk_h_part_range_start_57_23 = ::snk::range_computed_step::a;
-            snakehead::shadow::root<23>(snk_roots_, snk_h_part_range_start_57_23);
+            snakehead::shadow::root<22>(snk_roots_, snk_h_part_range_start_57_23);
             snakehead::Int snk_h_part_range_stop_57_23 = ::snk::range_computed_step::b;
-            snakehead::shadow::root<24>(snk_roots_, snk_h_part_range_stop_57_23);
+            snakehead::shadow::root<23>(snk_roots_, snk_h_part_range_stop_57_23);
             snakehead::Int snk_h_part_range_step_57_23 = ::snk::range_computed_step::k;
-            snakehead::shadow::root<25>(snk_roots_, snk_h_part_range_step_57_23);
+            snakehead::shadow::root<24>(snk_roots_, snk_h_part_range_step_57_23);
             if (snk_h_part_range_step_57_23 == 0) {
                 // L57: (i for i in range(a, b, k)),
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("range() arg 3 must not be zero"))),
                           57);
             }
-            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
             // L57: (i for i in range(a, b, k)),
-            snakehead::Int floordiv_3{};
-            SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::own::add<1>(snk_h_part_range_stop_57_23 - snk_h_part_range_start_57_23, snk_h_part_range_step_57_23), snk_h_part_range_step_57_23 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_57_23, floordiv_3),
+            snakehead::Int floordiv_2{};
+            SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::own::add<1>(snk_h_part_range_stop_57_23 - snk_h_part_range_start_57_23, snk_h_part_range_step_57_23), snk_h_part_range_step_57_23 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_57_23, floordiv_2),
                         57);
-            snakehead::Int snk_h_part_range_count_57_23 = floordiv_3;
+            snakehead::Int snk_h_part_range_count_57_23 = floordiv_2;
             // L57: (i for i in range(a, b, k)),
             snakehead::Int snk_h_part_range_at_57_23_57_11_from_1 = snakehead::Int(0);
-            snakehead::shadow::root<26>(snk_roots_, snk_h_part_range_at_57_23_57_11_from_1);
+            snakehead::shadow::root<25>(snk_roots_, snk_h_part_range_at_57_23_57_11_from_1);
             snakehead::Int snk_h_part_range_at_57_23_57_11_to_1 = snk_h_part_range_count_57_23;
-            snakehead::shadow::root<27>(snk_roots_, snk_h_part_range_at_57_23_57_11_to_1);
+            snakehead::shadow::root<26>(snk_roots_, snk_h_part_range_at_57_23_57_11_to_1);
             std::int64_t snk_h_part_range_at_57_23_57_11_a_1 = 0;
             std::int64_t snk_h_part_range_at_57_23_57_11_b_1 = 0;
             bool snk_h_part_range_at_57_23_57_11_cut_1 = false;
@@ -692,26 +681,27 @@ void snk_h_top()
                                     snk_h_part_range_at_57_23_57_11_a_1,
                                     snk_h_part_range_at_57_23_57_11_b_1, nullptr,
                                     &snk_h_part_range_at_57_23_57_11_cut_1);
-            snakehead::shadow::root<26>(snk_roots_, snk_h_part_range_at_57_23_57_11_from_1);
-            snakehead::shadow::root<27>(snk_roots_, snk_h_part_range_at_57_23_57_11_to_1);
+            snakehead::shadow::root<25>(snk_roots_, snk_h_part_range_at_57_23_57_11_from_1);
+            snakehead::shadow::root<26>(snk_roots_, snk_h_part_range_at_57_23_57_11_to_1);
             if (snk_h_part_range_at_57_23_57_11_cut_1) {
                 snakehead::RangeLoop<true> snk_h_part_range_at_57_23_57_11_range_1 = snakehead::RangeLoop<true>(snk_h_part_range_at_57_23_57_11_from_1,
                                                                                                                 snk_h_part_range_at_57_23_57_11_to_1,
                                                                                                                 1);
-                snakehead::shadow::root<28>(snk_roots_, snk_h_part_range_at_57_23_57_11_range_1);
-                snakehead::shadow::root<26>(snk_roots_, snk_h_part_range_at_57_23_57_11_from_1);
-                snakehead::shadow::root<27>(snk_roots_, snk_h_part_range_at_57_23_57_11_to_1);
+                snakehead::shadow::root<27>(snk_roots_, snk_h_part_range_at_57_23_57_11_range_1);
+                snakehead::shadow::root<25>(snk_roots_, snk_h_part_range_at_57_23_57_11_from_1);
+                snakehead::shadow::root<26>(snk_roots_, snk_h_part_range_at_57_23_57_11_to_1);
                 snakehead::Int snk_h_part_range_at_57_23_57_11_big_1;
-                snakehead::shadow::root<29>(snk_roots_, snk_h_part_range_at_57_23_57_11_big_1);
+                snakehead::shadow::root<28>(snk_roots_, snk_h_part_range_at_57_23_57_11_big_1);
                 for (; snk_h_part_range_at_57_23_57_11_range_1.next(snk_h_part_range_at_57_23_57_11_big_1); ) {
-                    snakehead::shadow::root<29>(snk_roots_, snk_h_part_range_at_57_23_57_11_big_1);
-                    snakehead::shadow::root_moved<28>(snk_roots_,
+                    snakehead::shadow::root<28>(snk_roots_, snk_h_part_range_at_57_23_57_11_big_1);
+                    snakehead::shadow::root_moved<27>(snk_roots_,
                                                       snk_h_part_range_at_57_23_57_11_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(57);
                     ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snk_h_part_range_start_57_23,
                                                                                                                     snk_h_part_range_at_57_23_57_11_big_1 * snk_h_part_range_step_57_23));
-                    snk_h_comp_57_11.append(::snk::range_computed_step::i);
+                    snakehead::shadow::root<21>(snk_roots_,
+                                                snk_h_sum_of_comp_57_11 += ::snk::range_computed_step::i);
                 }
             } else {
                 for (std::int64_t snk_h_part_range_at_57_23_57_11 = snk_h_part_range_at_57_23_57_11_a_1; snk_h_part_range_at_57_23_57_11 < snk_h_part_range_at_57_23_57_11_b_1; ) {
@@ -724,62 +714,58 @@ void snk_h_top()
                         snakehead::shadow::safe_point();
                         ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snk_h_part_range_start_57_23,
                                                                                                                         snakehead::Int(snk_h_part_range_at_57_23_57_11) * snk_h_part_range_step_57_23));
-                        snk_h_comp_57_11.append(::snk::range_computed_step::i);
+                        snakehead::shadow::root<21>(snk_roots_,
+                                                    snk_h_sum_of_comp_57_11 += ::snk::range_computed_step::i);
                     }
                 }
             }
             snakehead::print(
                     snakehead::line_arg(up_1),
-                    snakehead::line_arg(down_1), snk_h_comp_56_8, snakehead::list_sum(snk_h_comp_57_11));
-            snakehead::shadow::root<12>(snk_roots_, snk_h_comp_56_8);
-            snakehead::shadow::root<22>(snk_roots_, snk_h_comp_57_11);
-            snakehead::shadow::unroot<11>(snk_roots_);
-            snakehead::shadow::unroot<12>(snk_roots_);
-            snakehead::shadow::unroot<22>(snk_roots_);
+                    snakehead::line_arg(down_1), snk_h_comp_56_8, snk_h_sum_of_comp_57_11);
+            snakehead::shadow::root<11>(snk_roots_, snk_h_comp_56_8);
+            snakehead::shadow::root<21>(snk_roots_, snk_h_sum_of_comp_57_11);
             snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
         }
     }
     // L59: print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
     snakehead::list<snakehead::Int> snk_h_comp_59_11;
-    snakehead::shadow::root<30>(snk_roots_, snk_h_comp_59_11);
+    snakehead::shadow::root<29>(snk_roots_, snk_h_comp_59_11);
     snakehead::Int snk_h_elt_59_11;
-    snakehead::shadow::root<31>(snk_roots_, snk_h_elt_59_11);
+    snakehead::shadow::root<30>(snk_roots_, snk_h_elt_59_11);
     ::snk::range_computed_step::gen* gen_1 = snakehead::make<::snk::range_computed_step::gen>(20,
                                                                                               5);
-    snakehead::shadow::root<32>(snk_roots_, gen_1);
+    snakehead::shadow::root<31>(snk_roots_, gen_1);
     while (gen_1->snk_h_next(snk_h_elt_59_11)) {
-        snakehead::shadow::root<31>(snk_roots_, snk_h_elt_59_11);
+        snakehead::shadow::root<30>(snk_roots_, snk_h_elt_59_11);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(59);
         snk_h_comp_59_11.append(snk_h_elt_59_11);
     }
-    snakehead::shadow::root<31>(snk_roots_, snk_h_elt_59_11);
+    snakehead::shadow::root<30>(snk_roots_, snk_h_elt_59_11);
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_59_24;
-    snakehead::shadow::root<33>(snk_roots_, snk_h_comp_59_24);
+    snakehead::shadow::root<32>(snk_roots_, snk_h_comp_59_24);
     std::int64_t snk_h_part_range_start_59_41 = 0;
     std::int64_t snk_h_part_range_stop_59_41 = 4;
     snakehead::Int snk_h_part_range_step_59_41 = ::snk::range_computed_step::size;
-    snakehead::shadow::root<34>(snk_roots_, snk_h_part_range_step_59_41);
+    snakehead::shadow::root<33>(snk_roots_, snk_h_part_range_step_59_41);
     if (snk_h_part_range_step_59_41 == 0) {
         // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("range() arg 3 must not be zero"))),
                   59);
     }
-    // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
-    snakehead::Int floordiv_4{};
-    snakehead::shadow::root<35>(snk_roots_, floordiv_4);
-    SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::small(snk_h_part_range_stop_59_41 - snk_h_part_range_start_59_41) + snk_h_part_range_step_59_41, snk_h_part_range_step_59_41 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_59_41, floordiv_4),
-                59);
-    snakehead::shadow::root<35>(snk_roots_, floordiv_4);
-    snakehead::Int snk_h_part_range_count_59_41 = floordiv_4;
-    snakehead::shadow::root<36>(snk_roots_, snk_h_part_range_count_59_41);
+    snakehead::Int snk_h_part_range_count_59_41 = snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::small(snk_h_part_range_stop_59_41 - snk_h_part_range_start_59_41) + snk_h_part_range_step_59_41, snk_h_part_range_step_59_41 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)),
+                                                                              snk_h_part_range_step_59_41);
+    snakehead::shadow::root<34>(snk_roots_, snk_h_part_range_count_59_41);
+    snakehead::shadow::root<33>(snk_roots_, snk_h_part_range_step_59_41);
     // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
     snakehead::Int snk_h_part_range_at_59_41_59_24_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<37>(snk_roots_, snk_h_part_range_at_59_41_59_24_from_1);
+    snakehead::shadow::root<35>(snk_roots_, snk_h_part_range_at_59_41_59_24_from_1);
     snakehead::Int snk_h_part_range_at_59_41_59_24_to_1 = snk_h_part_range_count_59_41;
-    snakehead::shadow::root<38>(snk_roots_, snk_h_part_range_at_59_41_59_24_to_1);
+    snakehead::shadow::root<36>(snk_roots_, snk_h_part_range_at_59_41_59_24_to_1);
     std::int64_t snk_h_part_range_at_59_41_59_24_a_1 = 0;
     std::int64_t snk_h_part_range_at_59_41_59_24_b_1 = 0;
     bool snk_h_part_range_at_59_41_59_24_cut_1 = false;
@@ -788,72 +774,46 @@ void snk_h_top()
                             snk_h_part_range_at_59_41_59_24_a_1,
                             snk_h_part_range_at_59_41_59_24_b_1, nullptr,
                             &snk_h_part_range_at_59_41_59_24_cut_1);
-    snakehead::shadow::root<37>(snk_roots_, snk_h_part_range_at_59_41_59_24_from_1);
-    snakehead::shadow::root<38>(snk_roots_, snk_h_part_range_at_59_41_59_24_to_1);
+    snakehead::shadow::root<35>(snk_roots_, snk_h_part_range_at_59_41_59_24_from_1);
+    snakehead::shadow::root<36>(snk_roots_, snk_h_part_range_at_59_41_59_24_to_1);
     if (snk_h_part_range_at_59_41_59_24_cut_1) {
         snakehead::RangeLoop<true> snk_h_part_range_at_59_41_59_24_range_1 = snakehead::RangeLoop<true>(snk_h_part_range_at_59_41_59_24_from_1,
                                                                                                         snk_h_part_range_at_59_41_59_24_to_1,
                                                                                                         1);
-        snakehead::shadow::root<39>(snk_roots_, snk_h_part_range_at_59_41_59_24_range_1);
-        snakehead::shadow::root<37>(snk_roots_, snk_h_part_range_at_59_41_59_24_from_1);
-        snakehead::shadow::root<38>(snk_roots_, snk_h_part_range_at_59_41_59_24_to_1);
+        snakehead::shadow::root<37>(snk_roots_, snk_h_part_range_at_59_41_59_24_range_1);
+        snakehead::shadow::root<35>(snk_roots_, snk_h_part_range_at_59_41_59_24_from_1);
+        snakehead::shadow::root<36>(snk_roots_, snk_h_part_range_at_59_41_59_24_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int snk_h_part_range_at_59_41_59_24_big_1;
-        snakehead::shadow::root<40>(snk_roots_, snk_h_part_range_at_59_41_59_24_big_1);
+        snakehead::shadow::root<38>(snk_roots_, snk_h_part_range_at_59_41_59_24_big_1);
         for (; snk_h_part_range_at_59_41_59_24_range_1.next(snk_h_part_range_at_59_41_59_24_big_1); ) {
-            snakehead::shadow::root<40>(snk_roots_, snk_h_part_range_at_59_41_59_24_big_1);
-            snakehead::shadow::root_moved<39>(snk_roots_, snk_h_part_range_at_59_41_59_24_range_1);
+            snakehead::shadow::root<38>(snk_roots_, snk_h_part_range_at_59_41_59_24_big_1);
+            snakehead::shadow::root_moved<37>(snk_roots_, snk_h_part_range_at_59_41_59_24_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(59);
-            ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snakehead::small(snk_h_part_range_start_59_41),
-                                                                                                            snk_h_part_range_at_59_41_59_24_big_1 * snk_h_part_range_step_59_41));
+            ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snk_h_part_range_start_59_41 + (snk_h_part_range_at_59_41_59_24_big_1 * snk_h_part_range_step_59_41).value());
             snakehead::Int snk_h_part_range_start_59_68 = ::snk::range_computed_step::i;
-            snakehead::shadow::root<41>(snk_roots_, snk_h_part_range_start_59_68);
+            snakehead::shadow::root<39>(snk_roots_, snk_h_part_range_start_59_68);
             std::int64_t snk_h_part_range_stop_59_68 = 4;
-            snakehead::Int snk_h_part_range_step_59_68 = ::snk::range_computed_step::i + 1;
-            snakehead::shadow::root<42>(snk_roots_, snk_h_part_range_step_59_68);
+            std::int64_t snk_h_part_range_step_59_68 = ::snk::range_computed_step::i.value() + 1;
             if (snk_h_part_range_step_59_68 == 0) {
                 // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("range() arg 3 must not be zero"))),
                           59);
             }
-            // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
-            snakehead::Int floordiv_5{};
-            SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::own::add<1>(snakehead::small(snk_h_part_range_stop_59_68) - snk_h_part_range_start_59_68, snk_h_part_range_step_59_68), snk_h_part_range_step_59_68 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_59_68, floordiv_5),
-                        59);
-            snakehead::Int snk_h_part_range_count_59_68 = floordiv_5;
-            // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
-            snakehead::Int snk_h_part_range_at_59_68_59_24_from_2 = snakehead::Int(0);
-            snakehead::shadow::root<43>(snk_roots_, snk_h_part_range_at_59_68_59_24_from_2);
-            snakehead::Int snk_h_part_range_at_59_68_59_24_to_2 = snk_h_part_range_count_59_68;
-            snakehead::shadow::root<44>(snk_roots_, snk_h_part_range_at_59_68_59_24_to_2);
-            std::int64_t snk_h_part_range_at_59_68_59_24_a_2 = 0;
-            std::int64_t snk_h_part_range_at_59_68_59_24_b_2 = 0;
-            bool snk_h_part_range_at_59_68_59_24_cut_2 = false;
-            snakehead::range_bounds(snk_h_part_range_at_59_68_59_24_from_2,
-                                    snk_h_part_range_at_59_68_59_24_to_2, 1,
-                                    snk_h_part_range_at_59_68_59_24_a_2,
-                                    snk_h_part_range_at_59_68_59_24_b_2, nullptr,
-                                    &snk_h_part_range_at_59_68_59_24_cut_2);
-            snakehead::shadow::root<43>(snk_roots_, snk_h_part_range_at_59_68_59_24_from_2);
-            snakehead::shadow::root<44>(snk_roots_, snk_h_part_range_at_59_68_59_24_to_2);
-            {
-                snakehead::RangeLoop<true> snk_h_part_range_at_59_68_59_24_range_2 = snakehead::RangeLoop<true>(snk_h_part_range_at_59_68_59_24_from_2,
-                                                                                                                snk_h_part_range_at_59_68_59_24_to_2,
-                                                                                                                1);
-                snakehead::shadow::root<45>(snk_roots_, snk_h_part_range_at_59_68_59_24_range_2);
-                snakehead::shadow::root<43>(snk_roots_, snk_h_part_range_at_59_68_59_24_from_2);
-                snakehead::shadow::root<44>(snk_roots_, snk_h_part_range_at_59_68_59_24_to_2);
-                snakehead::Int snk_h_part_range_at_59_68_59_24_big_2;
-                snakehead::shadow::root<46>(snk_roots_, snk_h_part_range_at_59_68_59_24_big_2);
-                for (; snk_h_part_range_at_59_68_59_24_range_2.next(snk_h_part_range_at_59_68_59_24_big_2); ) {
-                    snakehead::shadow::root<46>(snk_roots_, snk_h_part_range_at_59_68_59_24_big_2);
-                    snakehead::shadow::root_moved<45>(snk_roots_,
-                                                      snk_h_part_range_at_59_68_59_24_range_2);
+            std::int64_t snk_h_part_range_count_59_68 = snakehead::floordiv64(snk_h_part_range_stop_59_68 - snk_h_part_range_start_59_68.value() + snk_h_part_range_step_59_68 - (snk_h_part_range_step_59_68 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)).value(),
+                                                                              snk_h_part_range_step_59_68);
+            for (std::int64_t snk_h_part_range_at_59_68_59_24 = 0; snk_h_part_range_at_59_68_59_24 < snk_h_part_range_count_59_68; ) {
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(59);
+                const std::int64_t snk_h_part_range_at_59_68_59_24_end_2 = snakehead::range_block_end(snk_h_part_range_at_59_68_59_24,
+                                                                                                      snk_h_part_range_count_59_68,
+                                                                                                      1);
+                for (; snk_h_part_range_at_59_68_59_24 < snk_h_part_range_at_59_68_59_24_end_2; snk_h_part_range_at_59_68_59_24++) {
                     snakehead::shadow::safe_point();
-                    SNK_SAFEPOINT(59);
-                    snakehead::Int j = snakehead::own::add<2>(snk_h_part_range_start_59_68,
-                                                              snk_h_part_range_at_59_68_59_24_big_2 * snk_h_part_range_step_59_68);
+                    std::int64_t j = snk_h_part_range_start_59_68.value() +
+                                     snk_h_part_range_at_59_68_59_24 *
+                    snk_h_part_range_step_59_68;
                     snk_h_comp_59_24.append(std::pair<snakehead::Int,
                                             snakehead::Int>{::snk::range_computed_step::i, j});
                 }
@@ -869,82 +829,40 @@ void snk_h_top()
                                                                                                   1);
             for (; snk_h_part_range_at_59_41_59_24 < snk_h_part_range_at_59_41_59_24_end_1; snk_h_part_range_at_59_41_59_24++) {
                 snakehead::shadow::safe_point();
-                ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snakehead::small(snk_h_part_range_start_59_41),
-                                                                                                                snakehead::Int(snk_h_part_range_at_59_41_59_24) * snk_h_part_range_step_59_41));
+                ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snk_h_part_range_start_59_41 + (snakehead::small(snk_h_part_range_at_59_41_59_24) * snk_h_part_range_step_59_41).value());
                 snakehead::Int snk_h_part_range_start_59_68 = ::snk::range_computed_step::i;
-                snakehead::shadow::root<41>(snk_roots_, snk_h_part_range_start_59_68);
+                snakehead::shadow::root<39>(snk_roots_, snk_h_part_range_start_59_68);
                 std::int64_t snk_h_part_range_stop_59_68 = 4;
-                snakehead::Int snk_h_part_range_step_59_68 = ::snk::range_computed_step::i + 1;
-                snakehead::shadow::root<42>(snk_roots_, snk_h_part_range_step_59_68);
+                std::int64_t snk_h_part_range_step_59_68 = ::snk::range_computed_step::i.value() +
+                                                           1;
                 if (snk_h_part_range_step_59_68 == 0) {
                     // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
                     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("range() arg 3 must not be zero"))),
                               59);
                 }
-                // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
-                snakehead::Int floordiv_6{};
-                SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::own::add<1>(snakehead::small(snk_h_part_range_stop_59_68) - snk_h_part_range_start_59_68, snk_h_part_range_step_59_68), snk_h_part_range_step_59_68 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_59_68, floordiv_6),
-                            59);
-                snakehead::Int snk_h_part_range_count_59_68 = floordiv_6;
-                // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
-                snakehead::Int snk_h_part_range_at_59_68_59_24_from_1 = snakehead::Int(0);
-                snakehead::shadow::root<47>(snk_roots_, snk_h_part_range_at_59_68_59_24_from_1);
-                snakehead::Int snk_h_part_range_at_59_68_59_24_to_1 = snk_h_part_range_count_59_68;
-                snakehead::shadow::root<48>(snk_roots_, snk_h_part_range_at_59_68_59_24_to_1);
-                std::int64_t snk_h_part_range_at_59_68_59_24_a_1 = 0;
-                std::int64_t snk_h_part_range_at_59_68_59_24_b_1 = 0;
-                bool snk_h_part_range_at_59_68_59_24_cut_1 = false;
-                snakehead::range_bounds(snk_h_part_range_at_59_68_59_24_from_1,
-                                        snk_h_part_range_at_59_68_59_24_to_1, 1,
-                                        snk_h_part_range_at_59_68_59_24_a_1,
-                                        snk_h_part_range_at_59_68_59_24_b_1, nullptr,
-                                        &snk_h_part_range_at_59_68_59_24_cut_1);
-                snakehead::shadow::root<47>(snk_roots_, snk_h_part_range_at_59_68_59_24_from_1);
-                snakehead::shadow::root<48>(snk_roots_, snk_h_part_range_at_59_68_59_24_to_1);
-                if (snk_h_part_range_at_59_68_59_24_cut_1) {
-                    snakehead::RangeLoop<true> snk_h_part_range_at_59_68_59_24_range_1 = snakehead::RangeLoop<true>(snk_h_part_range_at_59_68_59_24_from_1,
-                                                                                                                    snk_h_part_range_at_59_68_59_24_to_1,
-                                                                                                                    1);
-                    snakehead::shadow::root<49>(snk_roots_,
-                                                snk_h_part_range_at_59_68_59_24_range_1);
-                    snakehead::shadow::root<47>(snk_roots_, snk_h_part_range_at_59_68_59_24_from_1);
-                    snakehead::shadow::root<48>(snk_roots_, snk_h_part_range_at_59_68_59_24_to_1);
-                    snakehead::Int snk_h_part_range_at_59_68_59_24_big_1;
-                    snakehead::shadow::root<50>(snk_roots_, snk_h_part_range_at_59_68_59_24_big_1);
-                    for (; snk_h_part_range_at_59_68_59_24_range_1.next(snk_h_part_range_at_59_68_59_24_big_1); ) {
-                        snakehead::shadow::root<50>(snk_roots_,
-                                                    snk_h_part_range_at_59_68_59_24_big_1);
-                        snakehead::shadow::root_moved<49>(snk_roots_,
-                                                          snk_h_part_range_at_59_68_59_24_range_1);
+                std::int64_t snk_h_part_range_count_59_68 = snakehead::floordiv64(snk_h_part_range_stop_59_68 - snk_h_part_range_start_59_68.value() + snk_h_part_range_step_59_68 - (snk_h_part_range_step_59_68 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)).value(),
+                                                                                  snk_h_part_range_step_59_68);
+                for (std::int64_t snk_h_part_range_at_59_68_59_24 = 0; snk_h_part_range_at_59_68_59_24 < snk_h_part_range_count_59_68; ) {
+                    snakehead::shadow::safe_point();
+                    SNK_SAFEPOINT(59);
+                    const std::int64_t snk_h_part_range_at_59_68_59_24_end_1 = snakehead::range_block_end(snk_h_part_range_at_59_68_59_24,
+                                                                                                          snk_h_part_range_count_59_68,
+                                                                                                          1);
+                    for (; snk_h_part_range_at_59_68_59_24 < snk_h_part_range_at_59_68_59_24_end_1; snk_h_part_range_at_59_68_59_24++) {
                         snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(59);
-                        snakehead::Int j = snakehead::own::add<2>(snk_h_part_range_start_59_68,
-                                                                  snk_h_part_range_at_59_68_59_24_big_1 * snk_h_part_range_step_59_68);
+                        std::int64_t j = snk_h_part_range_start_59_68.value() +
+                                         snk_h_part_range_at_59_68_59_24 *
+                        snk_h_part_range_step_59_68;
                         snk_h_comp_59_24.append(std::pair<snakehead::Int,
                                                 snakehead::Int>{::snk::range_computed_step::i, j});
-                    }
-                } else {
-                    for (std::int64_t snk_h_part_range_at_59_68_59_24 = snk_h_part_range_at_59_68_59_24_a_1; snk_h_part_range_at_59_68_59_24 < snk_h_part_range_at_59_68_59_24_b_1; ) {
-                        snakehead::shadow::safe_point();
-                        SNK_SAFEPOINT(59);
-                        const std::int64_t snk_h_part_range_at_59_68_59_24_end_1 = snakehead::range_block_end(snk_h_part_range_at_59_68_59_24,
-                                                                                                              snk_h_part_range_at_59_68_59_24_b_1,
-                                                                                                              1);
-                        for (; snk_h_part_range_at_59_68_59_24 < snk_h_part_range_at_59_68_59_24_end_1; snk_h_part_range_at_59_68_59_24++) {
-                            snakehead::shadow::safe_point();
-                            snakehead::Int j = snakehead::own::add<2>(snk_h_part_range_start_59_68,
-                                                                      snakehead::Int(snk_h_part_range_at_59_68_59_24) * snk_h_part_range_step_59_68);
-                            snk_h_comp_59_24.append(std::pair<snakehead::Int,
-                                                    snakehead::Int>{::snk::range_computed_step::i, j});
-                        }
                     }
                 }
             }
         }
     }
     snakehead::print(snk_h_comp_59_11, snk_h_comp_59_24);
-    snakehead::shadow::root<30>(snk_roots_, snk_h_comp_59_11);
-    snakehead::shadow::root<33>(snk_roots_, snk_h_comp_59_24);
+    snakehead::shadow::root<29>(snk_roots_, snk_h_comp_59_11);
+    snakehead::shadow::root<32>(snk_roots_, snk_h_comp_59_24);
     snakehead::shadow::safe_point();
     ::snk::range_computed_step::order();
     SNK_CHECK(60);
@@ -953,11 +871,11 @@ void snk_h_top()
                                                                                                                                                   3,
                                                                                                                                                   {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
     snakehead::Int snk_h_part_range_start_62_9 = ::snk::range_computed_step::big;
-    snakehead::shadow::root<51>(snk_roots_, snk_h_part_range_start_62_9);
+    snakehead::shadow::root<40>(snk_roots_, snk_h_part_range_start_62_9);
     snakehead::Int snk_h_part_range_stop_62_9 = ::snk::range_computed_step::big * 3;
-    snakehead::shadow::root<52>(snk_roots_, snk_h_part_range_stop_62_9);
+    snakehead::shadow::root<41>(snk_roots_, snk_h_part_range_stop_62_9);
     snakehead::Int snk_h_part_range_step_62_9 = ::snk::range_computed_step::big;
-    snakehead::shadow::root<53>(snk_roots_, snk_h_part_range_step_62_9);
+    snakehead::shadow::root<42>(snk_roots_, snk_h_part_range_step_62_9);
     if (snk_h_part_range_step_62_9 == 0) {
         // L62: for i in range(big, big * 3, big):
         //          print(i)
@@ -966,40 +884,40 @@ void snk_h_top()
     }
     // L62: for i in range(big, big * 3, big):
     //          print(i)
-    snakehead::Int floordiv_7{};
-    snakehead::shadow::root<54>(snk_roots_, floordiv_7);
-    SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::own::add<1>(snk_h_part_range_stop_62_9 - snk_h_part_range_start_62_9, snk_h_part_range_step_62_9), snk_h_part_range_step_62_9 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_62_9, floordiv_7),
+    snakehead::Int floordiv_3{};
+    snakehead::shadow::root<43>(snk_roots_, floordiv_3);
+    SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::own::add<1>(snk_h_part_range_stop_62_9 - snk_h_part_range_start_62_9, snk_h_part_range_step_62_9), snk_h_part_range_step_62_9 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_62_9, floordiv_3),
                 62);
-    snakehead::shadow::root<54>(snk_roots_, floordiv_7);
-    snakehead::Int snk_h_part_range_count_62_9 = floordiv_7;
-    snakehead::shadow::root<55>(snk_roots_, snk_h_part_range_count_62_9);
+    snakehead::shadow::root<43>(snk_roots_, floordiv_3);
+    snakehead::Int snk_h_part_range_count_62_9 = floordiv_3;
+    snakehead::shadow::root<44>(snk_roots_, snk_h_part_range_count_62_9);
     // L62: for i in range(big, big * 3, big):
     //          print(i)
     snakehead::Int snk_h_part_range_at_62_9_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<56>(snk_roots_, snk_h_part_range_at_62_9_from_1);
+    snakehead::shadow::root<45>(snk_roots_, snk_h_part_range_at_62_9_from_1);
     snakehead::Int snk_h_part_range_at_62_9_to_1 = snk_h_part_range_count_62_9;
-    snakehead::shadow::root<57>(snk_roots_, snk_h_part_range_at_62_9_to_1);
+    snakehead::shadow::root<46>(snk_roots_, snk_h_part_range_at_62_9_to_1);
     std::int64_t snk_h_part_range_at_62_9_a_1 = 0;
     std::int64_t snk_h_part_range_at_62_9_b_1 = 0;
     bool snk_h_part_range_at_62_9_cut_1 = false;
     snakehead::range_bounds(snk_h_part_range_at_62_9_from_1, snk_h_part_range_at_62_9_to_1, 1,
                             snk_h_part_range_at_62_9_a_1, snk_h_part_range_at_62_9_b_1, nullptr,
                             &snk_h_part_range_at_62_9_cut_1);
-    snakehead::shadow::root<56>(snk_roots_, snk_h_part_range_at_62_9_from_1);
-    snakehead::shadow::root<57>(snk_roots_, snk_h_part_range_at_62_9_to_1);
+    snakehead::shadow::root<45>(snk_roots_, snk_h_part_range_at_62_9_from_1);
+    snakehead::shadow::root<46>(snk_roots_, snk_h_part_range_at_62_9_to_1);
     if (snk_h_part_range_at_62_9_cut_1) {
         snakehead::RangeLoop<true> snk_h_part_range_at_62_9_range_1 = snakehead::RangeLoop<true>(snk_h_part_range_at_62_9_from_1,
                                                                                                  snk_h_part_range_at_62_9_to_1,
                                                                                                  1);
-        snakehead::shadow::root<58>(snk_roots_, snk_h_part_range_at_62_9_range_1);
-        snakehead::shadow::root<56>(snk_roots_, snk_h_part_range_at_62_9_from_1);
-        snakehead::shadow::root<57>(snk_roots_, snk_h_part_range_at_62_9_to_1);
+        snakehead::shadow::root<47>(snk_roots_, snk_h_part_range_at_62_9_range_1);
+        snakehead::shadow::root<45>(snk_roots_, snk_h_part_range_at_62_9_from_1);
+        snakehead::shadow::root<46>(snk_roots_, snk_h_part_range_at_62_9_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int snk_h_part_range_at_62_9_big_1;
-        snakehead::shadow::root<59>(snk_roots_, snk_h_part_range_at_62_9_big_1);
+        snakehead::shadow::root<48>(snk_roots_, snk_h_part_range_at_62_9_big_1);
         for (; snk_h_part_range_at_62_9_range_1.next(snk_h_part_range_at_62_9_big_1); ) {
-            snakehead::shadow::root<59>(snk_roots_, snk_h_part_range_at_62_9_big_1);
-            snakehead::shadow::root_moved<58>(snk_roots_, snk_h_part_range_at_62_9_range_1);
+            snakehead::shadow::root<48>(snk_roots_, snk_h_part_range_at_62_9_big_1);
+            snakehead::shadow::root_moved<47>(snk_roots_, snk_h_part_range_at_62_9_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(62);
             ::snk::range_computed_step::i = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snk_h_part_range_start_62_9,
@@ -1027,7 +945,7 @@ void snk_h_top()
     std::int64_t snk_h_part_range_start_64_9 = 0;
     std::int64_t snk_h_part_range_stop_64_9 = 100;
     snakehead::Int snk_h_part_range_step_64_9 = ::snk::range_computed_step::big;
-    snakehead::shadow::root<60>(snk_roots_, snk_h_part_range_step_64_9);
+    snakehead::shadow::root<49>(snk_roots_, snk_h_part_range_step_64_9);
     if (snk_h_part_range_step_64_9 == 0) {
         // L64: for x in range(0, 100, big):
         //          x += 1
@@ -1035,44 +953,44 @@ void snk_h_top()
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("range() arg 3 must not be zero"))),
                   64);
     }
+    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::unroot<32>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    snakehead::shadow::unroot<33>(snk_roots_);
     // L64: for x in range(0, 100, big):
     //          x += 1
     //          print(x)
-    snakehead::Int floordiv_8{};
-    SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::small(snk_h_part_range_stop_64_9 - snk_h_part_range_start_64_9) + snk_h_part_range_step_64_9, snk_h_part_range_step_64_9 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_64_9, floordiv_8),
+    snakehead::Int floordiv_4{};
+    SNK_REQUIRE(snakehead::own::floordiv<1>(snakehead::own::sub<1>(snakehead::small(snk_h_part_range_stop_64_9 - snk_h_part_range_start_64_9) + snk_h_part_range_step_64_9, snk_h_part_range_step_64_9 > 0 ? snakehead::Int(1) : snakehead::Int(0 - 1)), snk_h_part_range_step_64_9, floordiv_4),
                 64);
-    snakehead::Int snk_h_part_range_count_64_9 = floordiv_8;
+    snakehead::Int snk_h_part_range_count_64_9 = floordiv_4;
     // L64: for x in range(0, 100, big):
     //          x += 1
     //          print(x)
     snakehead::Int snk_h_part_range_at_64_9_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<61>(snk_roots_, snk_h_part_range_at_64_9_from_1);
+    snakehead::shadow::root<50>(snk_roots_, snk_h_part_range_at_64_9_from_1);
     snakehead::Int snk_h_part_range_at_64_9_to_1 = snk_h_part_range_count_64_9;
-    snakehead::shadow::root<62>(snk_roots_, snk_h_part_range_at_64_9_to_1);
+    snakehead::shadow::root<51>(snk_roots_, snk_h_part_range_at_64_9_to_1);
     std::int64_t snk_h_part_range_at_64_9_a_1 = 0;
     std::int64_t snk_h_part_range_at_64_9_b_1 = 0;
     bool snk_h_part_range_at_64_9_cut_1 = false;
     snakehead::range_bounds(snk_h_part_range_at_64_9_from_1, snk_h_part_range_at_64_9_to_1, 1,
                             snk_h_part_range_at_64_9_a_1, snk_h_part_range_at_64_9_b_1, nullptr,
                             &snk_h_part_range_at_64_9_cut_1);
-    snakehead::shadow::root<61>(snk_roots_, snk_h_part_range_at_64_9_from_1);
-    snakehead::shadow::root<62>(snk_roots_, snk_h_part_range_at_64_9_to_1);
+    snakehead::shadow::root<50>(snk_roots_, snk_h_part_range_at_64_9_from_1);
+    snakehead::shadow::root<51>(snk_roots_, snk_h_part_range_at_64_9_to_1);
     if (snk_h_part_range_at_64_9_cut_1) {
         snakehead::RangeLoop<true> snk_h_part_range_at_64_9_range_1 = snakehead::RangeLoop<true>(snk_h_part_range_at_64_9_from_1,
                                                                                                  snk_h_part_range_at_64_9_to_1,
                                                                                                  1);
-        snakehead::shadow::root<63>(snk_roots_, snk_h_part_range_at_64_9_range_1);
-        snakehead::shadow::root<61>(snk_roots_, snk_h_part_range_at_64_9_from_1);
-        snakehead::shadow::root<62>(snk_roots_, snk_h_part_range_at_64_9_to_1);
+        snakehead::shadow::root<52>(snk_roots_, snk_h_part_range_at_64_9_range_1);
+        snakehead::shadow::root<50>(snk_roots_, snk_h_part_range_at_64_9_from_1);
+        snakehead::shadow::root<51>(snk_roots_, snk_h_part_range_at_64_9_to_1);
         snakehead::shadow::safe_point();
         snakehead::Int snk_h_part_range_at_64_9_big_1;
-        snakehead::shadow::root<64>(snk_roots_, snk_h_part_range_at_64_9_big_1);
+        snakehead::shadow::root<53>(snk_roots_, snk_h_part_range_at_64_9_big_1);
         for (; snk_h_part_range_at_64_9_range_1.next(snk_h_part_range_at_64_9_big_1); ) {
-            snakehead::shadow::root<64>(snk_roots_, snk_h_part_range_at_64_9_big_1);
-            snakehead::shadow::root_moved<63>(snk_roots_, snk_h_part_range_at_64_9_range_1);
+            snakehead::shadow::root<53>(snk_roots_, snk_h_part_range_at_64_9_big_1);
+            snakehead::shadow::root_moved<52>(snk_roots_, snk_h_part_range_at_64_9_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(64);
             ::snk::range_computed_step::x = snakehead::stored_global<snakehead::Int>(snakehead::own::add<2>(snakehead::small(snk_h_part_range_start_64_9),
@@ -1114,7 +1032,7 @@ void snk_h_top()
     SNK_PASS
     snakehead::print("a", 1);
     snakehead::shadow::safe_point();
-    snakehead::flush_output(false);
+    snakehead::flush_printed(false);
     snakehead::shadow::safe_point();
     snakehead::print_with(" ", "", "b");
     snakehead::shadow::safe_point();
@@ -1122,7 +1040,7 @@ void snk_h_top()
     snakehead::print_with("-", "\n", "c");
     snakehead::shadow::safe_point();
     if (snk_h_part_flush_73_26) {
-        snakehead::flush_output(false);
+        snakehead::flush_printed(false);
         snakehead::shadow::safe_point();
     }
     ::snk::range_computed_step::verbose = ::snk::range_computed_step::SIZE > 3;
@@ -1130,14 +1048,14 @@ void snk_h_top()
     snakehead::print_stderr("d");
     snakehead::shadow::safe_point();
     if (snk_h_part_flush_75_34) {
-        snakehead::flush_output(true);
+        snakehead::flush_printed(true);
         snakehead::shadow::safe_point();
     }
     bool snk_h_part_flush_76_17 = snakehead::len(snakehead::list<snakehead::Int>{1}) == 1;
     snakehead::print("e");
     snakehead::shadow::safe_point();
     if (snk_h_part_flush_76_17) {
-        snakehead::flush_output(false);
+        snakehead::flush_printed(false);
         snakehead::shadow::safe_point();
     }
 }

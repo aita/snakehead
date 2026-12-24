@@ -25,11 +25,8 @@ void refuse(snakehead::Int k)
     static constexpr snakehead::Function fn_{"refuse", "threads_faults.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L10: big = 1 << (70 + k % 2)
-    snakehead::Int lshift_1{};
-    SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), snakehead::small(70 + static_cast<std::int64_t>(k.low_bits() & 1ULL)), lshift_1),
-                10);
-    snakehead::Int big = lshift_1;
+    snakehead::Int big = snakehead::lshift(snakehead::Int(1),
+                                           snakehead::small(70 + static_cast<std::int64_t>(k.low_bits() & 1ULL)));
     SNK_ROOTS(depth_.context(), decltype(k), snakehead::Int, snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, k);
     snakehead::shadow::root<1>(snk_roots_, big);
@@ -237,7 +234,7 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_faults::LIST,
                             snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1, 2, 3}));
     snakehead::store_global(::snk::threads_faults::BYTES,
-                            snakehead::stored_global<snakehead::bytearray>(snakehead::bytearray::of_view(snakehead::bytes(std::string_view("abc", 3)))));
+                            snakehead::stored_global<snakehead::bytearray>(snakehead::bytearray::of_view(snakehead::bytes_literal<"abc">())));
     snakehead::shadow::safe_point();
 }
 

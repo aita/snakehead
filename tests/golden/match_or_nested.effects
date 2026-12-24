@@ -4,9 +4,9 @@ two: noraise; noalloc
 both: noraise; may allocate: line 79 allocates a str
 captured_last: noraise; may allocate: line 90 makes an int that has no range (`n` has no range), which may be a big int, which allocates
 Shape.__init__: noraise; noalloc
-shapes: may raise IndexError; may allocate: line 110 allocates a str
-table: may raise KeyError, IndexError; may allocate: line 121 allocates a list
+shapes: noraise; may allocate: line 110 allocates a str
+table: may raise KeyError; may allocate: line 121 allocates a list
 loop: noraise; may allocate: line 133 allocates a list
-params: may raise IndexError; may allocate: line 147 allocates a list
-ends: may raise IndexError; may allocate: line 160 allocates a str
-main: may raise IndexError, KeyError; may allocate: line 167 allocates a TList object (its field item is a TFun | TInt | TList | TPair | TStr)
+params: noraise; may allocate: line 147 allocates a list
+ends: noraise; may allocate: line 160 allocates a str
+main: may raise KeyError; may allocate: line 167 allocates a TList object (its field item is a TFun | TInt | TList | TPair | TStr)

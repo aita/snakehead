@@ -116,7 +116,7 @@ template <class T> void Box<T>::init_(T x)
 {
     static constexpr snakehead::Function fn_{"__init__", "decorators_methods_classes.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<T>(this, x);
 }
 
@@ -125,7 +125,7 @@ template <class T> T Box<T>::_decorated_decorators_methods_classes_3_Box_get()
 {
     static constexpr snakehead::Function fn_{"get", "decorators_methods_classes.py", 21};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -147,7 +147,7 @@ template <class T> void Box<T>::_decorated_decorators_methods_classes_3_Box_put(
 {
     static constexpr snakehead::Function fn_{"put", "decorators_methods_classes.py", 25};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<T>(this, x);
 }
 
@@ -167,7 +167,7 @@ template <class T> T Box<T>::_decorated_decorators_methods_classes_3_Box_val()
 {
     static constexpr snakehead::Function fn_{"val", "decorators_methods_classes.py", 29};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -240,6 +240,8 @@ struct HasDist : snakehead::Object {
 
     // L66: def dist(self, o: P2, /) -> int:
     virtual snakehead::Int dist(P2* o) = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to HasDist, stored as a HasDist (type erasure): its functions call the object's
@@ -252,6 +254,8 @@ struct HasDist_of final : HasDist {
     explicit HasDist_of(T obj);
 
     snakehead::Int dist(P2* o) override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

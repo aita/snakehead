@@ -38,13 +38,6 @@ snakehead::Any clear(snakehead::Any xs);
 // L18: def bad(x):
 snakehead::Any bad(snakehead::Any x);
 
-// L38: ord
-struct lambda_closure_2 {
-    snakehead::Any operator()(snakehead::Any _value);
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
 // L24: def main():
 void main();
 
@@ -54,7 +47,7 @@ void snk_h_top();
 // The module's initialisation (dynamic_sort_changed.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L41: main()
+// L0: def grow(xs):
 void snk_h_start();
 
 }  // namespace snk::dynamic_sort_changed

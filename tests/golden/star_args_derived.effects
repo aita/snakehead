@@ -4,7 +4,7 @@ Cat.__init__: noraise; noalloc
 Cat.says: noraise; may allocate: line 19 allocates a str
 chorus: noraise; may allocate: line 27 allocates a list
 kept: noraise; noalloc
-another: may raise IndexError; may allocate: line 35 allocates a Cat object (it escapes: stored in a list at line 35)
+another: noraise; may allocate: line 35 allocates a Cat object (it escapes: stored in a list at line 35)
 passed_on: noraise; may allocate: line 40 allocates the tuple of *args
 Zoo.__init__: noraise; may allocate: line 45 allocates a list
 main: may raise IndexError; may allocate: line 49 allocates a Cat object (it escapes: stored in a literal at line 49)

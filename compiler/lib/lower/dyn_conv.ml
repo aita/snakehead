@@ -13,27 +13,46 @@ let or_default ~arg t d x = Printf.sprintf "(snakehead::dyn::missing(%s) ? stati
 let list_text e c =
   Printf.sprintf "snakehead::dyn::box_list%s(%s, %s)" (match e with TOptional _ -> "<true>" | _ -> "") c (c_string (ty_name (TList e)))
 
+(* Whether [t] holds a typed list *)
+let rec has_typed_list (t : ty) =
+  match t with
+  | TList TAny -> false
+  | TList _ -> true
+  | TTuple ts | TUnion ts -> List.exists has_typed_list ts
+  | TTupleOf t | TOptional t -> has_typed_list t
+  | _ -> false
+
 (* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
    yet. [field]: a field, where an object is a snakehead::member. *)
 let rec box_text ?(field = false) (t : ty) (c : string) =
   match t with
   | TAny -> Some c
   (* a Protocol's value is a wrapper of the object here (Protocol_cpp), which dynamic code does not know *)
-  | TClass k | TOptional (TClass k) when is_protocol k -> None
+  | TClass k | TOptional (TClass k) when is_protocol k || is_typeddict k -> None
   | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList TAny | TDict (TStr, TAny) | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
   | TTuple ts when List.for_all (fun t -> match t with TList TAny -> true | TList _ -> false | t -> box_text t "" <> None) ts ->
     Some ("snakehead::box(" ^ c ^ ")")
   (* ... with a typed list in it: that one by reference *)
-  | TTuple ts when List.for_all (fun t -> box_text t "" <> None) ts -> Some ("snakehead::dyn::box_held(" ^ c ^ ")")
+  | TTuple ts when List.for_all (fun t -> box_text t "" <> None) ts -> Some ("snakehead::dyn::boxed(" ^ c ^ ")")
   (* a typed list: the list itself, by reference *)
-  | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TOptional (TClass _) | TTuple _ | TList _ -> box_text e "" <> None | _ -> false) ->
+  | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TOptional (TClass _) | TTuple _ | TList _ | TEnum _ -> box_text e "" <> None | _ -> false) ->
     Some (list_text e c)
+  | TClass k when value_boxes k -> Some ("snakehead::box(" ^ c ^ ")")   (* (in a box, a copy) *)
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] ->
     Some (Printf.sprintf "snakehead::box(static_cast<%s*>(%s))" (cls_cpp k) c)
+  (* tuples of any length: a copy, each part boxed, a list in it by reference; None where it is *)
+  | TList e when parts [ e ] -> Some (list_text e c)
+  | TOptional (TList e) when parts [ e ] -> boxed c
+  | TOptional (TDict (TStr, TAny)) when not field -> boxed c
+  | TTuple ts when not field && parts ts -> boxed c
+  | (TTupleOf e | TOptional (TTupleOf e)) when parts [ e ] && (not field || Semantic.Types.immutable e) -> boxed c
+  | TUnion ts when parts (List.filter (fun t -> t <> TNone) ts) && (not field || List.for_all Semantic.Types.immutable ts) -> boxed c
   (* a generator: an iterator of dynamic code over its values *)
-  | TIter _ when not field -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
+  | TIter e when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
+  | TEnum en when Semantic.Enum_twins.has_twin en -> Some ("snakehead::box(" ^ c ^ ")")
+  | TMaybe t -> box_text ~field (or_none t) c
   | TUnion ts when Semantic.Types.dyn_reads_as t && not (field && List.exists (function TClass _ -> true | _ -> false) ts) ->
     Some ("snakehead::box(" ^ c ^ ")")
   (* a union with a typed list (list[int] | None): the member it holds, a list by reference *)
@@ -45,6 +64,10 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
       Some (Printf.sprintf "[](const auto& snk_u) -> snakehead::Any { return %ssnakehead::Any(); }(%s)" (String.concat "" cases) c)
     else None
   | _ -> None
+
+and boxed c = Some ("snakehead::dyn::boxed(" ^ c ^ ")")
+(* Whether each of these is boxed as a part of another value *)
+and parts ts = List.for_all (function TIter _ | TNone -> false | t -> box_text t "" <> None) ts
 
 (* An Any [v] as a [t], or None *)
 let rec to_text (t : ty) (v : string) =
@@ -64,14 +87,26 @@ let rec to_text (t : ty) (v : string) =
   | TList TBool -> f "to_list_bool"
   | TList TStr -> f "to_list_str"
   | TDict (TStr, TAny) -> f "to_dict"
+  | TEnum en when Semantic.Enum_twins.has_twin en -> Some (Printf.sprintf "snakehead::dyn::to_enum<%s>(%s, %s)" (cty t) v (c_string en.ename))
   | TUnion _ when Semantic.Types.dyn_reads_as t ->
     Some (Printf.sprintf "snakehead::dyn::to_union<%s>(%s, %s)" (cty t) v (c_string (ty_name t)))
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && not (is_protocol k) ->
     Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, %b)" (cls_cpp k) v (match t with TOptional _ -> true | _ -> false))
+  | TClass k when value_boxes k -> Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, false)" (cls_cpp k) v)
   (* a list or a tuple of typed items: a copy, each item converted *)
-  | TList e when Semantic.Types.dyn_reads_as t ->
+  | TList e when to_text e "x" <> None ->
     Option.map (Printf.sprintf "snakehead::dyn::to_list_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
                   (c_string (ty_name t)) (cty e)) (to_text e "x")
+  | TTupleOf e when to_text e "x" <> None ->
+    Option.map (Printf.sprintf "snakehead::dyn::to_tuple_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
+                  (c_string (ty_name t)) (cty e)) (to_text e "x")
+  | TLiteral (b, _) -> to_text b v   (* (CPython does not look at the value either) *)
+  | TOptional ((TList _ | TTupleOf _ | TDict _) as e) ->
+    Option.map (fun x -> Printf.sprintf "[](const snakehead::Any& o) -> %s { return o.is_none() ? %s::of_object(nullptr) : %s; }(%s)" (cty t) (cty e) x v)
+      (to_text e "o")
+  | TUnion [ TNone; e ] | TUnion [ e; TNone ] ->
+    Option.map (fun x -> Printf.sprintf "[](const snakehead::Any& o) -> %s { return o.is_none() ? %s(std::monostate{}) : %s(%s); }(%s)" (cty t) (cty t) (cty t) x v)
+      (to_text e "o")
   | TTuple ts when ts <> [] ->
     let items = List.mapi (fun i t -> to_text t (Printf.sprintf "snakehead::dyn::item(t, %d)" i)) ts in
     if List.mem None items then None

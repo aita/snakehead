@@ -11,27 +11,25 @@ f 32 38 3 __init__
 49 9 return self.h
 f 42 50 7 __hash__
 53 11 def __eq__(self, o: object) -> bool:
-60 12 if isinstance(o, K):
-61 13 LOG.append(self.x * 100 + o.x)
-62 14 return self.x == o.x
-64 15 return False
-f 54 65 11 __eq__
-68 21 def main() -> None:
-80 22 for n in [15, 16, 17, 24, 33]:
-87 23 for m in [2, 3, 4]:
-94 24 for spread in [1, 2, 5]:
-101 25 s = {K(i, i % spread) for i in range(m)}
-163 26 t = {K(i, i % spread) for i in range(1, n)}
-225 27 LOG.clear()
-226 28 s -= t
-227 29 print(len(s), LOG)
-228 30 LOG.clear()
-229 31 s = {K(i, i % spread) for i in range(m)}
-290 32 LOG.clear()
-291 33 t -= s
-293 34 print(len(t), LOG)
-f 69 301 21 main
-304 18 LOG: list[int] = []
-311 37 main()
-f 305 313 1 <module>
-316 18 LOG: list[int] = []
+60 13 LOG.append(self.x * 100 + o.x)
+61 14 return self.x == o.x
+f 54 62 11 __eq__
+65 21 def main() -> None:
+77 22 for n in [15, 16, 17, 24, 33]:
+84 23 for m in [2, 3, 4]:
+91 24 for spread in [1, 2, 5]:
+98 25 s = {K(i, i % spread) for i in range(m)}
+160 26 t = {K(i, i % spread) for i in range(1, n)}
+222 27 LOG.clear()
+223 28 s -= t
+224 29 print(len(s), LOG)
+225 30 LOG.clear()
+226 31 s = {K(i, i % spread) for i in range(m)}
+287 32 LOG.clear()
+288 33 t -= s
+290 34 print(len(t), LOG)
+f 66 298 21 main
+301 18 LOG: list[int] = []
+308 37 main()
+f 302 310 1 <module>
+313 18 LOG: list[int] = []

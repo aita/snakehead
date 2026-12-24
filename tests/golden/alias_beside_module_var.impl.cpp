@@ -39,7 +39,7 @@ SNK_SMALL snakehead::Int count(snakehead::list<std::pair<double, double>> xs)
 {
     static constexpr snakehead::Function fn_{"count", "alias_beside_module_var.py", 20};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(xs);
 }
 

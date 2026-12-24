@@ -63,7 +63,7 @@ void K::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "inplace_stores_back.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -73,7 +73,7 @@ snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "inplace_stores_back.py", 9};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -85,20 +85,14 @@ bool K::eq_(K* o)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(o), snakehead::fn<void()>);
+    SNK_ROOTS(depth_.context(), decltype(o));
     snakehead::shadow::root<0>(snk_roots_, o);
     if (snakehead::len(::snk::inplace_stores_back::ACT) != 0) {
-        // L14: ACT.pop()()
-        snakehead::fn<void()> tmp_1 = ::snk::inplace_stores_back::ACT.pop();
-        snakehead::shadow::root<1>(snk_roots_, tmp_1);
-        SNK_CHECK(14);
-        snakehead::shadow::safe_point();
-        tmp_1();
-        snakehead::shadow::unroot<1>(snk_roots_);
+        ::snk::inplace_stores_back::ACT.pop()();
         SNK_CHECK(14);
         snakehead::shadow::safe_point();
     }
-    return true && x == o->x;
+    return x == o->x;
 }
 
 // L28: def swap() -> None:

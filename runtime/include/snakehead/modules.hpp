@@ -34,7 +34,7 @@ SNAKEHEAD_EXPORT namespace snakehead::math {
 
 // gcd(|a|, |b|) (math.gcd's step): Euclid on machine words while both are small, else
 // bigint::gcd, Lehmer's algorithm as CPython's. With SNAKEHEAD_BIGINT 0 the magnitudes are
-// 64-bit, and a gcd of 2**63 wraps, as abs() of the most negative int does.
+// at most 2**(N - 1), and a gcd of that wraps, as abs() of the most negative int does.
 inline Int gcd2(Int a, Int b)
 {
 #if SNAKEHEAD_BIGINT
@@ -48,7 +48,7 @@ inline Int gcd2(Int a, Int b)
         y = x % y;
         x = t;
     }
-    return Int(static_cast<std::int64_t>(x));
+    return Int::wrapped(static_cast<std::int64_t>(x));
 }
 
 namespace detail {
@@ -67,10 +67,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD inline void domain_error_of(const char* before, 
 // CPython's math_1: [r] = f([x]); a nan from a number is a domain error, an infinity from a
 // finite number an overflow ([can_overflow]) or a domain error (a pole); [message] the domain
 // error's text before the argument, or none ("math domain error")
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE double math_1(double x, double r, bool can_overflow, const char* message = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD inline double math_1_not_finite(double x, double r, bool can_overflow, const char* message)
 {
-    expect_clear();
-    if ((std::isnan(r) && !std::isnan(x)) || (std::isinf(r) && std::isfinite(x))) [[unlikely]] {
+    if ((std::isnan(r) && !std::isnan(x)) || (std::isinf(r) && std::isfinite(x))) {
         if (std::isinf(r) && can_overflow)
             raise_kind(FaultKind::OverflowError, "math range error");
         else if (message)
@@ -80,6 +79,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double math_1(double x, double r, bool can_ove
         return 0.0;
     }
     return r;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double math_1(double x, double r, bool can_overflow, const char* message = nullptr)
+{
+    expect_clear();
+    if (std::fabs(r) <= 1.7976931348623157e308) [[likely]]   // (DBL_MAX: false for an infinity and a nan)
+        return r;
+    return math_1_not_finite(x, r, can_overflow, message);
 }
 
 // CPython's loghelper of a float: a number not above zero (-inf too) is a domain error naming it
@@ -97,7 +103,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double log_of(double x, double r)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int whole(double r)
 {
     expect_clear();
-    if (!(r >= -9223372036854775808.0 && r < 9223372036854775808.0)) [[unlikely]] {
+    if (!snakehead::detail::word_holds(r)) [[unlikely]] {
         if (std::isinf(r))
             return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), Int{};
         if (std::isnan(r))
@@ -105,10 +111,10 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int whole(double r)
 #if SNAKEHEAD_BIGINT
         return Int::of_word(bigint::from_double(r));
 #else
-        fault_overflow();
+        return raise_kind(FaultKind::OverflowError, snakehead::detail::float_past_int), Int{};
 #endif
     }
-    return static_cast<std::int64_t>(r);
+    return Int(static_cast<std::int64_t>(r));
 }
 
 double nextafter_steps(double x, double y, std::uint64_t steps);
@@ -352,10 +358,23 @@ Int entropy();               // a seed no other call of the run has given (seed(
 
 }  // namespace snakehead::random
 
+SNAKEHEAD_EXPORT namespace snakehead::decimal {
+
+Int thread_number();         // a number of the calling thread's own, given to no other (getcontext())
+
+}  // namespace snakehead::decimal
+
 // struct (snakehead/stdlib/struct.py): the typed reads and writes of one item of a format. The
 // offsets are checked before (once for a whole format, by the module), so these check nothing but
 // a float too large for its format.
 SNAKEHEAD_EXPORT namespace snakehead::structs {
+
+// What a format is read from: the bytearray itself, or a copy where another thread may change it,
+// so that the bounds tested once hold for every read (T7), and the items are of one moment.
+template <class Buffer>   // (a bytearray, an array)
+SNAKEHEAD_INLINE Buffer snapshot(const Buffer& b) { return b.stable(); }
+// an array's length in bytes
+SNAKEHEAD_INLINE Int byte_length(ByteView b) { return Int(static_cast<std::int64_t>(b.size)); }
 
 // the size bytes at `at`, least significant first where little
 SNAKEHEAD_INLINE std::uint64_t load(ByteView b, Int at, Int size, bool little)
@@ -376,7 +395,7 @@ SNAKEHEAD_INLINE Int read_uint(ByteView b, Int at, Int size, bool little)
 SNAKEHEAD_INLINE Int read_int(ByteView b, Int at, Int size, bool little)
 {
     const int shift = 64 - 8 * static_cast<int>(size.value());
-    return Int(static_cast<std::int64_t>(load(b, at, size, little) << shift) >> shift);
+    return Int::fit(static_cast<std::int64_t>(load(b, at, size, little) << shift) >> shift);
 }
 
 SNAKEHEAD_INLINE bool read_bool(ByteView b, Int at) { return b.data[at.value()] != 0; }
@@ -425,26 +444,49 @@ SNAKEHEAD_INLINE bytes read_pascal(ByteView b, Int at, Int n)
     return read_bytes(b, at + Int(1), Int(length));
 }
 
-SNAKEHEAD_INLINE void store(const bytearray& out, Int at, Int size, bool little, std::uint64_t v)
+// n bytes to `at` of a bytearray or of an array's own bytes, in one write under its lock. (The place was checked
+// before: only another thread can have made the buffer shorter since.)
+template <class Out>
+SNAKEHEAD_INLINE void put(const Out& out, std::int64_t at, const unsigned char* from, std::int64_t n)
+{
+    if (n == 0)
+        return;
+    bool there = false;
+    {
+        const LockedWrite hold(out.object());
+        auto& items = out.object()->items;
+        there = static_cast<std::uint64_t>(at) + static_cast<std::uint64_t>(n) <= items.size();
+        if (there) [[likely]]
+            std::memcpy(items.begin() + at, from, static_cast<std::size_t>(n));
+    }
+    if (!there) [[unlikely]]
+        fault(FaultKind::IndexError, "the buffer became shorter while it was packed");
+}
+
+template <class Out>
+SNAKEHEAD_INLINE void store(const Out& out, Int at, Int size, bool little, std::uint64_t v)
 {
     const std::int64_t n = size.value();
-    const std::int64_t start = at.value();
+    unsigned char raw[8];
     for (std::int64_t i = 0; i < n; ++i)
-        out.set(Int(start + (little ? i : n - 1 - i)), Int(static_cast<std::int64_t>((v >> (8 * i)) & 255)));
+        raw[little ? i : n - 1 - i] = static_cast<unsigned char>(v >> (8 * i));
+    put(out, at.value(), raw, n);
 }
 
 // an int already known to fit: its low size bytes (two's complement)
-SNAKEHEAD_INLINE void write_int(const bytearray& out, Int at, Int size, bool little, Int value)
+template <class Out>
+SNAKEHEAD_INLINE void write_int(const Out& out, Int at, Int size, bool little, Int value)
 {
     std::uint64_t bits;
-    if (value < Int(0) || value <= Int(INT64_MAX))
+    if (value < Int(0) || value <= INT64_MAX)
         bits = static_cast<std::uint64_t>(value.value());
     else
-        bits = static_cast<std::uint64_t>((value - Int(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
+        bits = static_cast<std::uint64_t>((value - Int::wrapped(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
     store(out, at, size, little, bits);
 }
 
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE void write_float(const bytearray& out, Int at, Int size, bool little, double x)
+template <class Out>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void write_float(const Out& out, Int at, Int size, bool little, double x)
 {
     expect_clear();
     std::uint64_t bits = 0;
@@ -492,13 +534,18 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void write_float(const bytearray& out, Int at,
 }
 
 // at most n bytes of value, the rest of the n zero ('s'; value empty: pad bytes)
-SNAKEHEAD_INLINE void write_bytes(const bytearray& out, Int at, Int n, ByteView value)
+template <class Out>
+SNAKEHEAD_INLINE void write_bytes(const Out& out, Int at, Int n, ByteView value)
 {
-    for (std::int64_t i = 0; i < n.value(); ++i)
-        out.set(at + Int(i), Int(i < static_cast<std::int64_t>(value.size) ? value.data[i] : 0));
+    static constexpr unsigned char zeros[64] = {};
+    const std::int64_t given = std::min(n.value(), static_cast<std::int64_t>(value.size));
+    put(out, at.value(), value.data, given);
+    for (std::int64_t i = given; i < n.value(); i += 64)
+        put(out, at.value() + i, zeros, std::min<std::int64_t>(64, n.value() - i));
 }
 
-SNAKEHEAD_INLINE void write_pascal(const bytearray& out, Int at, Int n, ByteView value)
+template <class Out>
+SNAKEHEAD_INLINE void write_pascal(const Out& out, Int at, Int n, ByteView value)
 {
     if (n == Int(0))
         return;
@@ -506,12 +553,19 @@ SNAKEHEAD_INLINE void write_pascal(const bytearray& out, Int at, Int n, ByteView
     if (length > n.value() - 1)
         length = n.value() - 1;
     write_bytes(out, at + Int(1), n - Int(1), value);
-    out.set(at, Int(length > 255 ? 255 : length));
+    const auto count = static_cast<unsigned char>(length > 255 ? 255 : length);
+    put(out, at.value(), &count, 1);
 }
 
 // the sizes of the native types that differ between platforms ('l', 'L'; 'n', 'N', 'P')
 SNAKEHEAD_INLINE Int native_long() { return Int(static_cast<std::int64_t>(sizeof(long))); }
 SNAKEHEAD_INLINE Int native_pointer() { return Int(static_cast<std::int64_t>(sizeof(void*))); }
+
+// A value of dynamic code as pack() takes it: an object of a program's class as what its __index__() (kind 0),
+// its __float__() or __index__() (1) or bool() of it (2) gives; other values as they are, but for bool(), which
+// is of any; the name of its type (3). In a program without dynamic code no object comes here.
+SNAKEHEAD_RAISES Any number(const Any& value, Int kind);
+extern Any (*number_of_object)(const Any& value, std::int64_t kind);   // (dynamic.cpp's, where the program has dynamic code)
 
 }  // namespace snakehead::structs
 
@@ -538,7 +592,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int local_offset(Int t)
     std::int64_t offset = 0;
     if (!local_offset_of(t.value(), offset)) [[unlikely]]
         return raise_kind(FaultKind::OverflowError, "timestamp out of range for platform time_t"), Int{};
-    return offset;
+    return Int(offset);
 }
 
 // time.sleep(secs) of a float: CPython's errors, in its order: a nan length, a length whose
@@ -587,8 +641,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep(const std::variant<double, Int>& se
 SNAKEHEAD_EXPORT namespace snakehead {
 
 // snakehead.third_party_notices(): the text of THIRD-PARTY-NOTICES.txt, which snakehead build
-// writes beside every program (the runtime's and the standard modules' notices, from
-// licenses/notices.toml; src/notices.cpp is generated), followed by what the program's hosts
+// writes beside every program (the runtime's and the standard modules' notices, which
+// tools/notices.py puts into src/notices.cpp), followed by what the program's hosts
 // added with add_third_party_notices (an engine's own, before main runs), for a credits screen.
 str third_party_notices();
 void add_third_party_notices(const char* text);
@@ -619,7 +673,8 @@ namespace detail {
 SNAKEHEAD_RAISES SNAKEHEAD_COLD inline void raise_int_too_big(const str& s)
 {
     raise_built(FaultKind::ValueError, [&] {
-        std::string message = "int() result does not fit in 64 bits (Snakehead's int is 64-bit, SPEC.md 8.1): ";
+        std::string message = word_bits == 32 ? "int() result does not fit in 32 bits (Snakehead's int is 32-bit here, SPEC.md 8.1): "
+                                             : "int() result does not fit in 64 bits (Snakehead's int is 64-bit, SPEC.md 8.1): ";
         message += repr(s).view();
         return message;
     });
@@ -639,13 +694,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int(const str& s)
         });
         return 0;
     }
-    if (status == 2) [[unlikely]]
+    if (status == 2 || !detail::word_holds(value)) [[unlikely]]
 #if SNAKEHEAD_BIGINT
         return detail::parse_big(s.view(), 10);
 #else
         return detail::raise_int_too_big(s), Int{};
 #endif
-    return value;
+    return Int(value);
 }
 
 // int(s, base): CPython's syntax for a base in 2..36, or 0 with a 0x/0o/0b prefix; ValueError
@@ -665,7 +720,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
         });
         return 0;
     }
-    if (status == 2) [[unlikely]]
+    if (status == 2 || !detail::word_holds(value)) [[unlikely]]
 #if SNAKEHEAD_BIGINT
         return detail::parse_big(s.view(), static_cast<int>(base.value()));
 #else
@@ -673,7 +728,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
 #endif
     if (status == 3) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "int() base must be >= 2 and <= 36, or 0"), Int{};
-    return value;
+    return Int(value);
 }
 
 // int(f) for a float: toward zero; nan is a ValueError and an infinity an OverflowError, as
@@ -682,7 +737,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
 {
     expect_clear();
-    if (!(f >= -9223372036854775808.0 && f < 9223372036854775808.0)) [[unlikely]] {
+    if (!detail::word_holds(f)) [[unlikely]] {
         if (std::isnan(f))
             return raise_kind(FaultKind::ValueError, "cannot convert float NaN to integer"), Int{};
         if (std::isinf(f))
@@ -690,10 +745,10 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
 #if SNAKEHEAD_BIGINT
         return Int::of_word(bigint::from_double(f));
 #else
-        fault_overflow();
+        return raise_kind(FaultKind::OverflowError, snakehead::detail::float_past_int), Int{};
 #endif
     }
-    return static_cast<std::int64_t>(f);
+    return Int(static_cast<std::int64_t>(f));
 }
 
 // The low 64 bits of the int floor(x), ceil(x), trunc(x) or round(x) gives, computed on the float: what
@@ -720,5 +775,19 @@ inline double abs(double x) { return std::fabs(x); }
 // abs(x) for an int (with --no-bigint the most negative int, whose negation does not fit, wraps
 // to itself)
 SNAKEHEAD_INLINE Int abs_int(Int x) { return x.sign() < 0 ? -x : x; }
+
+// sys.platform
+inline str sys_platform()
+{
+#if defined(_WIN32)
+    return str("win32");
+#elif defined(__APPLE__)
+    return str("darwin");
+#elif defined(__EMSCRIPTEN__)
+    return str("emscripten");
+#else
+    return str("linux");
+#endif
+}
 
 }  // namespace snakehead

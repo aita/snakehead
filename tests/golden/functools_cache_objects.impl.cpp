@@ -57,7 +57,7 @@ SNK_SMALL void Q::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "functools_cache_objects.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -77,8 +77,8 @@ SNK_SMALL bool Q::eq_(Q* o)
     static constexpr snakehead::Function fn_{"__eq__", "functools_cache_objects.py", 20};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
-    return true && o->k == k;
+    SNK_ENTER_LEAF();
+    return o->k == k;
 }
 
 // L23: def twice(self) -> int:

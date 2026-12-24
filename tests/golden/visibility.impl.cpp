@@ -22,7 +22,7 @@ SNK_SMALL void Helper_::init_(snakehead::Int base)
 {
     static constexpr snakehead::Function fn_{"__init__", "visibility.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->base = snakehead::stored<snakehead::Int>(this, base);
 }
 
@@ -31,7 +31,7 @@ SNK_SMALL snakehead::Int Helper_::apply(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"apply", "visibility.py", 13};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<2>(base, x * snakehead::Int(SCALE));
 }
 
@@ -52,7 +52,7 @@ SNK_SMALL snakehead::Int _shifted(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"_shifted", "visibility.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + OFFSET_;
 }
 

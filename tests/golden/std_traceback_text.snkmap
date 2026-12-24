@@ -13,106 +13,104 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 88 113 text = ""
 91 114 self.line = text
 97 116 def __eq__(self, other: object) -> bool:
-99 119 if not isinstance(other, FrameSummary):
-100 120 return NotImplemented
-102 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-106 123 def __repr__(self) -> str:
-109 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-136 49 def _tb_name(tb: TracebackType, /) -> str:
-143 55 def _tb_filename(tb: TracebackType, /) -> str:
-150 61 def _tb_source(tb: TracebackType, /) -> str:
-157 67 def _type_name(exc: BaseException, /) -> str:
-164 73 def _safe_str(exc: BaseException, /) -> str:
-186 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-190 143 frames: list[FrameSummary] = []
-197 144 while tb is not None:
-199 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-221 146 tb = tb.tb_next
-225 147 if limit is not None:
-226 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-230 149 return frames
-239 152 def _format_frame(frame: FrameSummary) -> str:
-242 154 row = f'  File "{frame.filename}", line {frame.lineno}, in {frame.name}\n'
-250 155 line = frame.line
-253 156 if line is not None and line.strip() != "":
-255 157 row += f"    {line.strip()}\n"
-262 158 return row
-266 161 def _repeated(count: int) -> str:
-268 162 count -= _RECURSIVE_CUTOFF
-271 163 return f"  [Previous line repeated {count} more time{'s' if count > 1 else ''}]\n"
-278 166 def _format_frames(frames: list[FrameSummary]) -> list[str]:
-280 169 result: list[str] = []
-281 170 last: FrameSummary | None = None
-282 171 count = 0
-288 172 for frame in frames:
-290 173 if last is None or last.filename != frame.filename or last.lineno != frame.lineno or last.name != frame.name:
-291 174 if count > _RECURSIVE_CUTOFF:
-292 175 result.append(_repeated(count))
-294 176 last = frame
-295 177 count = 0
-297 178 count += 1
-298 179 if count > _RECURSIVE_CUTOFF:
-299 180 continue
-301 181 result.append(_format_frame(frame))
-305 182 if count > _RECURSIVE_CUTOFF:
-306 183 result.append(_repeated(count))
-308 184 return result
-317 187 def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
-323 189 return _format_frames(extract_tb(tb, limit))
-334 231 def _exception_only(exc: BaseException | None) -> list[str]:
-337 233 if exc is None:
-338 234 return ["NoneType: None\n"]
-344 235 text = _safe_str(exc)
-347 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
-356 237 try:
-360 238 notes = exc.__notes__
-l 357 364
-366 240 notes = []
-l 365 367
-369 237 try:
-370 241 for note in notes:
-374 242 for part in note.split("\n"):
-379 243 lines.append(part + "\n")
-383 244 return lines
-387 251 def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
-389 252 for s in seen:
-390 253 if s is exc:
-391 254 return True
-394 255 return False
-409 258 def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
-414 270 if exc is None:
-415 271 return ["NoneType: None\n"]
-417 274 seen: list[BaseException] = [exc]
-418 275 links: list[tuple[str, BaseException]] = [("", exc)]
-420 276 e = exc
-431 277 while chain:
-432 278 cause = e.__cause__
-435 279 context = e.__context__
-438 280 if cause is not None and not _seen_in(cause, seen):
-439 281 links.append((_CAUSE, cause))
-441 282 e = cause
-442 283 elif cause is None and context is not None and not e.__suppress_context__ and not _seen_in(context, seen):
-445 284 links.append((_CONTEXT, context))
-447 285 e = context
-450 287 break
-454 288 seen.append(e)
-456 289 out: list[str] = []
-458 290 for k in range(len(links) - 1, -1, -1):
-459 291 exc_k = links[k][1]
-462 292 frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
-469 293 if frames:
-470 294 out.append("Traceback (most recent call last):\n")
-471 295 out.extend(frames)
-477 296 out.extend(_exception_only(exc_k))
-481 297 if k > 0:
-482 298 out.append(links[k][0])   # the sentence between it and the exception it led to
-485 299 return out
-490 302 def format_exc(limit: int | None = None, chain: bool = True) -> str:
-496 304 return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
-506 45 _RECURSIVE_CUTOFF = 3
-509 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-510 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-514 45 _RECURSIVE_CUTOFF = 3
+99 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+103 123 def __repr__(self) -> str:
+106 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+133 49 def _tb_name(tb: TracebackType, /) -> str:
+140 55 def _tb_filename(tb: TracebackType, /) -> str:
+147 61 def _tb_source(tb: TracebackType, /) -> str:
+154 67 def _type_name(exc: BaseException, /) -> str:
+161 73 def _safe_str(exc: BaseException, /) -> str:
+183 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+187 143 frames: list[FrameSummary] = []
+194 144 while tb is not None:
+196 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+218 146 tb = tb.tb_next
+222 147 if limit is not None:
+223 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
+227 149 return frames
+236 152 def _format_frame(frame: FrameSummary) -> str:
+239 154 row = f'  File "{frame.filename}", line {frame.lineno}, in {frame.name}\n'
+247 155 line = frame.line
+250 156 if line is not None and line.strip() != "":
+252 157 row += f"    {line.strip()}\n"
+259 158 return row
+263 161 def _repeated(count: int) -> str:
+265 162 count -= _RECURSIVE_CUTOFF
+268 163 return f"  [Previous line repeated {count} more time{'s' if count > 1 else ''}]\n"
+275 166 def _format_frames(frames: list[FrameSummary]) -> list[str]:
+277 169 result: list[str] = []
+278 170 last: FrameSummary | None = None
+279 171 count = 0
+285 172 for frame in frames:
+287 173 if last is None or last.filename != frame.filename or last.lineno != frame.lineno or last.name != frame.name:
+288 174 if count > _RECURSIVE_CUTOFF:
+289 175 result.append(_repeated(count))
+291 176 last = frame
+292 177 count = 0
+294 178 count += 1
+295 179 if count > _RECURSIVE_CUTOFF:
+296 180 continue
+298 181 result.append(_format_frame(frame))
+302 182 if count > _RECURSIVE_CUTOFF:
+303 183 result.append(_repeated(count))
+305 184 return result
+314 187 def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
+320 189 return _format_frames(extract_tb(tb, limit))
+331 231 def _exception_only(exc: BaseException | None) -> list[str]:
+334 233 if exc is None:
+335 234 return ["NoneType: None\n"]
+341 235 text = _safe_str(exc)
+344 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
+353 237 try:
+357 238 notes = exc.__notes__
+l 354 361
+363 240 notes = []
+l 362 364
+366 237 try:
+367 241 for note in notes:
+371 242 for part in note.split("\n"):
+376 243 lines.append(part + "\n")
+380 244 return lines
+384 251 def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool:
+386 252 for s in seen:
+387 253 if s is exc:
+388 254 return True
+391 255 return False
+406 258 def format_exception(exc: BaseException | None, /, *, limit: int | None = None, chain: bool = True) -> list[str]:
+411 270 if exc is None:
+412 271 return ["NoneType: None\n"]
+414 274 seen: list[BaseException] = [exc]
+415 275 links: list[tuple[str, BaseException]] = [("", exc)]
+417 276 e = exc
+428 277 while chain:
+429 278 cause = e.__cause__
+432 279 context = e.__context__
+435 280 if cause is not None and not _seen_in(cause, seen):
+436 281 links.append((_CAUSE, cause))
+438 282 e = cause
+439 283 elif cause is None and context is not None and not e.__suppress_context__ and not _seen_in(context, seen):
+442 284 links.append((_CONTEXT, context))
+444 285 e = context
+447 287 break
+451 288 seen.append(e)
+453 289 out: list[str] = []
+455 290 for k in range(len(links) - 1, -1, -1):
+456 291 exc_k = links[k][1]
+459 292 frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
+466 293 if frames:
+467 294 out.append("Traceback (most recent call last):\n")
+468 295 out.extend(frames)
+474 296 out.extend(_exception_only(exc_k))
+478 297 if k > 0:
+479 298 out.append(links[k][0])   # the sentence between it and the exception it led to
+482 299 return out
+487 302 def format_exc(limit: int | None = None, chain: bool = True) -> str:
+493 304 return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
+503 45 _RECURSIVE_CUTOFF = 3
+506 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+507 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+511 45 _RECURSIVE_CUTOFF = 3
 file std_traceback_text.cppm std_traceback_text.py
 21 33 class Temp:
 45 46 def inner(x: int) -> int:

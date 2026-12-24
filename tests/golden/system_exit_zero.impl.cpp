@@ -25,7 +25,7 @@ snakehead::Int check(snakehead::list<snakehead::Int> xs)
         // L7: sys.exit()
         SNK_RAISE(snakehead::exception_with<snakehead::SystemExit>(), 7);
     }
-    return xs[0];
+    return xs.unchecked(0);
 }
 
 // system_exit_zero.py's top, which the initialisation runs.

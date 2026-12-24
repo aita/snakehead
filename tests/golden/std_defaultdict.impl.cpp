@@ -26,7 +26,7 @@ SNK_SMALL void P::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "std_defaultdict.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 0;
 }
 
@@ -47,7 +47,7 @@ SNK_SMALL snakehead::Int seven()
 {
     static constexpr snakehead::Function fn_{"seven", "std_defaultdict.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -97,7 +97,7 @@ snakehead::Int lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 23};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -117,7 +117,7 @@ double lambda_closure_3::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 45};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1.5;
 }
 
@@ -127,7 +127,7 @@ snakehead::Int lambda_closure_4::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 47};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -192,7 +192,7 @@ snakehead::Int lambda_closure_8::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 62};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -202,7 +202,7 @@ snakehead::Int lambda_closure_9::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 70};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -212,7 +212,7 @@ snakehead::Int lambda_closure_10::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 71};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -222,7 +222,7 @@ snakehead::str lambda_closure_11::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_defaultdict.py", 81};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "";
 }
 
@@ -442,12 +442,11 @@ void main()
         }));
     snakehead::shadow::unroot<28>(snk_roots_);
     SNK_CHECK(28);
-    snakehead::list<snakehead::Int> snk_h_print_arg3_28_4 = snakehead::sorted(snk_h_comp_28_32,
-                                                                              false);
-    snakehead::shadow::root<29>(snk_roots_, snk_h_print_arg3_28_4);
-    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_28_32);
-    snakehead::shadow::unroot<26>(snk_roots_);
+    snk_h_comp_28_32.sort(false);
     snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Int> snk_h_print_arg3_28_4 = snk_h_comp_28_32;
+    snakehead::shadow::root<29>(snk_roots_, snk_h_print_arg3_28_4);
+    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::dict<snakehead::Int, snakehead::list<snakehead::str>> snk_h_print_arg4_28_4 = g->_as_dict().copy();
     snakehead::shadow::root<30>(snk_roots_, snk_h_print_arg4_28_4);
     snakehead::shadow::safe_point();
