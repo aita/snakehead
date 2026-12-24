@@ -293,6 +293,11 @@ a check without it keeps none of this and takes no longer.
 
 What it does not cover: that the lowering writes `unchecked` only where the goal was proven.
 
+**Until then the proofs do not cover the relations.** `snakehead-formal` does not read these certificates yet, so its
+checks take the program as it is analysed without relations: the raise sets and the ranges they verify are the wider ones, not those a build uses. An index, a division or a range that only relations prove is
+checked by `tests/certificates.py` and `tests/relations_test.py` alone, neither of which is proved. (`interp` and
+`build` run the program with relations.)
+
 ### The certificate's format
 
 One format for each use: an index, a divisor, a kept fact, an edge not reached. It is `Linear.cert`, whose

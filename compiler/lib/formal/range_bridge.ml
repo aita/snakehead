@@ -32,9 +32,13 @@ type st = {
   ids : (int, int) Hashtbl.t;  (** the followed locals' numbers, by vid *)
   mutable ranges : F.range list;  (** theirs, last first *)
   mutable marked : int;
+  mutable temps : int list;  (** the numbers that are no local of the program's (Unpack) *)
   mutable said : F.range list;  (** the marked expressions' ranges, last first *)
   says : bool;  (** mark the expressions *)
 }
+
+(* the program's own locals' ranges, by number; a temporary's as if it had none *)
+let locals st = List.mapi (fun i r -> if List.mem i st.temps then none else r) (List.rev st.ranges)
 
 (* For the check's own control: one of the compiler's ranges, a local's or a marked expression's, by
    its number, taken narrower by one at one end. The check must then refuse the function where the
@@ -233,6 +237,19 @@ let rec stmt st (s : stmt) : F.stm =
   | AugLocal (_, op, e) -> seq (comps [ e ] @ [ aug op e ])
   | AugField (o, _, _, op, e) -> seq (comps [ o; e ] @ [ used o; aug op e ])
   | AugIndex (l, i, op, e) -> seq (comps [ l; i; e ] @ [ used l; used i; aug op e ])
+  | Unpack (vs, { e = TupleLit xs; _ }) when List.length vs = List.length xs ->
+    (* `a, b = x, y`: every item has its value before a target is stored, so an int one goes to its target
+       by a local of its own, whose range is the compiler's of the item *)
+    let items = List.map2 (fun v x ->
+        if followed v && is_int x then begin
+          let t = Hashtbl.length st.ids and r = range (Ranges.of_expr st.found x) in
+          Hashtbl.replace st.ids (-1 - t) t;   (* (no variable's number) *)
+          st.ranges <- r :: st.ranges;
+          st.temps <- t :: st.temps;
+          (F.SAssign (t, exp st x), F.SAssign (id st v, F.EVar t))
+        end
+        else (used x, given st v none)) vs xs in
+    seq (comps xs @ List.map fst items @ List.map snd items)
   | Unpack (vs, e) -> seq (comps [ e ] @ (used e :: anys vs))
   | ExprStmt ({ e = Call (Builtin { bk = AssertFail; _ }, _, _); _ } as e) -> seq (comps [ e ] @ [ used e; F.SExit F.XRaise0 ])
   | ExprStmt e -> seq (comps [ e ] @ [ used e ])
@@ -287,7 +304,7 @@ type verdict =
   | Assigns_inside  (** not checked: it has a `:=` *)
 
 let run found body says =
-  let st = { found; ids = Hashtbl.create 16; ranges = []; marked = 0; said = []; says } in
+  let st = { found; ids = Hashtbl.create 16; ranges = []; temps = []; marked = 0; said = []; says } in
   let s = block st body in
   (st, F.ranges_ok !Syntax.Int_mode.bigint (List.rev st.ranges) s)
 
@@ -297,7 +314,7 @@ let func ~(params : param list) (body : stmt list) =
   if assigns_inside body then Some Assigns_inside else
   let go = run (analysed ~params body) body in
   match go true with
-  | st, true -> if st.marked = 0 then None else Some (Verified (List.length (List.filter (fun (r : F.range) -> r <> none) st.ranges), st.marked))
+  | st, true -> if st.marked = 0 then None else Some (Verified (List.length (List.filter (fun (r : F.range) -> r <> none) (locals st)), st.marked))
   | _ -> Some (if snd (go false) then Narrower else Not_verified)
 
 (* Every function and method of the program with an int in it *)
@@ -344,7 +361,7 @@ let control p : string list =
         fst (List.fold_left (fun (acc, k) (r : F.range) ->
             (List.fold_left (fun (c, m) fin ->
                  if narrower r fin = r then (c, m) else ((if tried (at k) fin then c + 1 else c), m + 1)) acc [ `Lo; `Hi ], k + 1)) ((0, 0), 0) ranges) in
-      Some (count (fun k -> Local_at k) (List.rev st.ranges), count (fun k -> Marked_at k) (List.rev st.said))
+      Some (count (fun k -> Local_at k) (locals st), count (fun k -> Marked_at k) (List.rev st.said))
     end in
   let l = each func p in
   let sum f = List.fold_left (fun (a, b) (_, v) -> let c, d = f v in (a + c, b + d)) (0, 0) l in
