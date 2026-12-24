@@ -133,14 +133,22 @@ def append_pair(b: Any) -> None:
     b.pairs.append((1, 2))
 
 
+def append_nested(b: Any) -> None:
+    b.rows[0].append("s")
+
+
+def append_row(b: Any) -> None:
+    b.rows.append(["s"])
+
+
 def refused(make_box: Any) -> None:
     n = 0
-    for f in (append_str, item_none, items_str, add_float, insert_list, append_pair):
+    for f in (append_str, item_none, items_str, add_float, insert_list, append_pair, append_nested, append_row):
         b = make_box([3, 2])
         try:
             f(b)
         except TypeError as e:
             n += 1
             print(e)
-            print(b.xs, b.pairs)
+            print(b.xs, b.pairs, b.rows)
     print(n)

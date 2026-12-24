@@ -202,6 +202,7 @@ PROGRAMS += [
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
     ("dynshared", "tests/modules/dynshared/dynshared.py", "tests/modules/dynshared/dynshared.py", []),
     ("heldlists", "tests/modules/heldlists/heldlists.py", "tests/modules/heldlists/heldlists.py", []),
+    ("ownlists", "tests/modules/ownlists/ownlists.py", "tests/modules/ownlists/ownlists.py", []),
     ("typesonly", "tests/modules/typesonly/typesonly.py", "tests/modules/typesonly/typesonly.py", []),
     # ints past 64 bits where the runtime reads a machine integer (functions called from a list)
     ("intword", "tests/modules/intword/intword.py", "tests/modules/intword/intword.py", []),
@@ -547,18 +548,22 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "[3, 2] True 2\n"
         "[3, 2, 9] True\n"
         "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
-        "[3, 2] [(0, 0)]\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
         "a list[int] takes no NoneType (typed code holds the list, whose hint gives its items' type)\n"
-        "[3, 2] [(0, 0)]\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
         "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
-        "[3, 2] [(0, 0)]\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
         "a list[int] takes no float (typed code holds the list, whose hint gives its items' type)\n"
-        "[3, 2] [(0, 0)]\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
         "a list[int] takes no list (typed code holds the list, whose hint gives its items' type)\n"
-        "[3, 2] [(0, 0)]\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
         "a change of this list by dynamic code is not supported yet: typed code holds it, and its items are of a type that dynamic code does not make (change it in typed code, or assign a new list)\n"
-        "[3, 2] [(0, 0)]\n"
-        "6\n",
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[list[int]] takes no list (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
+        "8\n",
         "[3, 2, 1] True 3\n"
         "[3, 2, 1] True 3\n"
         "[5, 2] True 2\n"

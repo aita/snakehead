@@ -131,8 +131,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
   is the int, and an int in a `list[float]` the float. A list of tuples takes no new item from
   dynamic code yet, a `TypeError` too.
+  This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
+  generator gives; one in a typed dict (`dict[str, list[int]]`) or given to a callback refuses the change with a
+  `TypeError`.
   Still copied, so that a change of the one does not reach the other, and no error says so: a list of
-  dynamic code passed where a hint says `list[int]`, and a `list[int]` in a tuple that becomes an `Any`.
+  dynamic code given where a hint says `list[int]` (an argument, a field, an item of a `list[list[int]]`), which
+  cannot become one of ints in place.
 - An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
   taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
   where CPython raises `TypeError` (the class has none).

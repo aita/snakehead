@@ -321,6 +321,12 @@ bool item_from(const Any& x, bool& out);
 bool item_from(const Any& x, str& out);
 bool item_from(const Any& x, bytes& out);
 bool item_from(const Any& x, bytearray& out);
+// A value of typed code that something else holds, as an Any: a list in a tuple or in a list by reference too
+template <class T>
+Any box_held(const T& v);
+// ... a list where a list[T] is an item: the same one where it is such a list held by an Any, else a new one
+template <class T>
+bool item_from(const Any& x, list<T>& out);
 template <bool OrNone, class T>
 bool item_as(const Any& x, T& out)
 {
@@ -354,10 +360,16 @@ struct ListOf {
     {
         const std::optional<T> v = at(of).at_now(i);
         if (v)
-            out = box(*v);
+            out = box_held(*v);
         return v.has_value();
     }
-    static Any slice(Object* of, Bound lo, Bound hi, Int step) { return box_copy(at(of).slice(lo, hi, step)); }
+    static Any slice(Object* of, Bound lo, Bound hi, Int step)
+    {
+        list<Any> out;
+        for (const T& x : at(of).slice(lo, hi, step))
+            out.append(box_held(x));
+        return box(out);
+    }
     static bool fits(const Any& x)
     {
         T v{};
@@ -396,6 +408,73 @@ Any box_list(const list<T>& xs, const char* text)
     out->text = text;
     return Any::of_object(&FieldList::descriptor, out);
 }
+// a type as a hint writes it, for a list in another one
+template <class T>
+struct HeldText {
+    static std::string of()
+    {
+        if constexpr (std::is_same_v<T, Int>) return "int";
+        else if constexpr (std::is_same_v<T, double>) return "float";
+        else if constexpr (std::is_same_v<T, bool>) return "bool";
+        else if constexpr (std::is_same_v<T, str>) return "str";
+        else if constexpr (std::is_same_v<T, bytes>) return "bytes";
+        else if constexpr (std::is_same_v<T, bytearray>) return "bytearray";
+        else if constexpr (std::is_pointer_v<T>) return type_short_name(&std::remove_pointer_t<T>::descriptor);
+        else return "Any";
+    }
+};
+template <class T>
+struct HeldText<list<T>> {
+    static std::string of() { return "list[" + HeldText<T>::of() + "]"; }
+};
+template <class... Ts>
+struct HeldText<std::tuple<Ts...>> {
+    static std::string of()
+    {
+        std::string s;
+        ((s += (s.empty() ? "" : ", ") + HeldText<Ts>::of()), ...);
+        return "tuple[" + s + "]";
+    }
+};
+template <class A, class B>
+struct HeldText<std::pair<A, B>> : HeldText<std::tuple<A, B>> {};
+template <class T>
+struct Held {
+    static Any make(const T& v) { return box(v); }
+};
+template <class T>
+    requires (!std::is_same_v<T, Any>)
+struct Held<list<T>> {
+    static Any make(const list<T>& v)
+    {
+        static const std::string text = HeldText<list<T>>::of();
+        return box_list(v, text.c_str());
+    }
+};
+template <class... Ts>
+struct Held<std::tuple<Ts...>> {
+    static Any make(const std::tuple<Ts...>& v)
+    {
+        tuple_of<Any> items;
+        std::apply([&](const auto&... xs) { (items.append(box_held(xs)), ...); }, v);
+        return Any::of_object(&tuple_type, items.object());
+    }
+};
+template <class A, class B>
+struct Held<std::pair<A, B>> {
+    static Any make(const std::pair<A, B>& v)
+    {
+        tuple_of<Any> items;
+        items.append(box_held(v.first));
+        items.append(box_held(v.second));
+        return Any::of_object(&tuple_type, items.object());
+    }
+};
+template <class T>
+Any box_held(const T& v)
+{
+    return Held<T>::make(v);
+}
 // ... and that list again where a list[T] is expected, or null
 template <class T>
 Object* typed_list(const Any& a)
@@ -404,6 +483,36 @@ Object* typed_list(const Any& a)
         return nullptr;
     const auto* f = static_cast<FieldList*>(a.object());
     return f->kind->type == &ListObject<T>::descriptor ? f->of : nullptr;
+}
+template <class T>
+bool item_from(const Any& x, list<T>& out)
+{
+    if constexpr (std::is_same_v<T, Any>) {
+        if (x.type() != &ListObject<Any>::descriptor)
+            return false;
+        out = unbox_list(x);
+        return true;
+    } else {
+        if (!any_is_list(x))
+            return false;
+        if (Object* const same = typed_list<T>(x); same != nullptr) {
+            out = list<T>::of_object(static_cast<ListObject<T>*>(same));
+            return true;
+        }
+        if constexpr (ItemOfAny<T>) {
+            list<T> made;
+            for (const Any& v : x.type() == &FieldList::descriptor ? field_list_items(x) : unbox_list(x)) {
+                T item{};
+                if (!item_as<false>(v, item))
+                    return false;
+                made.append(item);
+            }
+            out = made;
+            return true;
+        } else {
+            return false;
+        }
+    }
 }
 // ... and a list of dynamic code where a list[T] is expected, for a T no function below converts
 template <class T, class F>
@@ -780,7 +889,7 @@ struct GenAdapter final : DynIterator {
         if constexpr (std::is_same_v<T, Any>)
             out = v;
         else
-            out = box(v);
+            out = box_held(v);
         return true;
     }
     void trace_fields(Tracer& t) const { t.edge(it); }

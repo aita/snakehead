@@ -168,6 +168,20 @@ Word box_dynamic(Word v, const Image* im, std::uint32_t t)
     if ((tag == T_DICT || tag == T_LIST || tag == T_OPT || tag == T_TUPLE || tag == T_TUPOF) && v.p != nullptr)
         if (const std::int64_t d = typed_dict_in(im, t); d >= 0)
             throw_text<TypeError>("a " + type_text(im, static_cast<std::uint32_t>(d)) + " read by dynamic code is not supported yet: make it a dict[str, Any]");
+    if (tag == T_TUPLE && v.p != nullptr) {   // (a tuple of its fields, its lists by reference)
+        const std::uint32_t n = static_cast<std::uint32_t>(type.items.size());
+        Object* const o = new_tuple(n, TREF_ANY);
+        for (std::uint32_t i = 0; i < n; i++)
+            fields_of(o)[i] = box_dynamic(fields_of(v.p)[i], im, type.items[i]);
+        return wp(o);
+    }
+    if (tag == T_TUPOF && v.p != nullptr) {
+        const std::int64_t n = list_size(v.p);
+        Object* const o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
+        for (std::int64_t i = 0; i < n; i++)
+            fields_of(o)[i] = box_dynamic(list_get(v.p, i), im, type.a);
+        return wp(o);
+    }
     return tag == T_LIST ? box_field(v, im, t) : box_as(v, im, t);
 }
 
@@ -204,7 +218,10 @@ Word typed_ref_item(Object* o, std::int64_t i)
 {
     const auto* f = static_cast<const FieldListW*>(o);
     const std::uint32_t e = f->im->types[f->t].a;
-    return typed_inside(f->im, e, false) ? box_as(list_get(f->of, i), f->im, e) : any_of_element(f->of, i);
+    switch (f->im->types[e].tag) {
+    case T_LIST: case T_TUPLE: case T_TUPOF: return box_dynamic(list_get(f->of, i), f->im, e);   // (a list in it by reference)
+    default: return typed_inside(f->im, e, false) ? box_as(list_get(f->of, i), f->im, e) : any_of_element(f->of, i);
+    }
 }
 // x as an item of the typed list f, or the TypeError
 Word item_for(const FieldListW* f, Word x)
