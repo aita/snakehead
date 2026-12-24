@@ -1,0 +1,51 @@
+==
+relations: indexes: 6 of 7 proven
+relations: divisors: 3 of 3 proven
+relations: shift counts: 1 of 1 proven
+relations: pop()s: 1 of 1 proven
+relations: bounds: 20 of 20 proven
+aliased:35:13: not proven: index
+== --int 64
+relations: indexes: 6 of 7 proven
+relations: divisors: 3 of 3 proven
+relations: shift counts: 1 of 1 proven
+relations: pop()s: 1 of 1 proven
+aliased:35:13: not proven: index
+== --int 32
+relations: indexes: 5 of 6 proven
+relations: divisors: 3 of 3 proven
+relations: shift counts: 1 of 1 proven
+relations: pop()s: 1 of 1 proven
+aliased:35:13: not proven: index
+== --narrower low
+relations: indexes: 1 of 7 proven
+relations: shift counts: 0 of 1 proven
+relations: pop()s: 0 of 1 proven
+relations: bounds: 3 of 20 proven
+last:7:14: proven: bound 0 to 281474976710656
+last:7:14: proven: bound -1 to 281474976710655
+wrapped:25:24: proven: bound 0 to 281474976710656
+skipping:60:13: proven: index
+== --narrower low --int 64
+relations: indexes: 1 of 7 proven
+relations: shift counts: 0 of 1 proven
+relations: pop()s: 0 of 1 proven
+skipping:60:13: proven: index
+== --narrower low --int 32
+relations: indexes: 1 of 6 proven
+relations: shift counts: 0 of 1 proven
+relations: pop()s: 0 of 1 proven
+skipping:60:13: proven: index
+== --narrower high
+relations: indexes: 0 of 7 proven
+relations: bounds: 0 of 17 proven
+== --narrower high --int 64
+relations: indexes: 0 of 7 proven
+== --narrower high --int 32
+relations: indexes: 0 of 6 proven
+== --extras
+relations: indexes with a check: 0 of 2 proven
+== --extras --int 64
+relations: indexes with a check: 0 of 2 proven
+== --extras --int 32
+relations: indexes with a check: 0 of 3 proven

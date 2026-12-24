@@ -109,7 +109,9 @@ module Oracle = struct
     | Some p -> p
     | None -> let p = find k goal in Hashtbl.replace k.answers goal p; p
 
-  let far = 1 lsl 61
+  (* the bounds asked for in place of a 64-bit type's, which the prover has no number for: one above any sum of a few
+     lengths and far from where its numbers end, then the last it can use *)
+  let far = [ 1 lsl 52; 1 lsl 61 ]
 
   let ask fs (goal : F.lterm option) : F.proof option =
     match goal with
@@ -118,10 +120,11 @@ module Oracle = struct
     | Some g -> (
       match term g with
       | Some g -> answer (known fs) (Some g)
-      | None when Z.gt_big_int g.lconst (z far) ->
+      | None when Z.sign_big_int g.lconst > 0 ->
         (* the bound of a 64-bit type: a nearer one is asked for. Its certificate is one of this goal too, whose
            negation is the less by a constant, and so is each line made of it *)
-        Option.bind (term { g with F.lconst = z far }) (fun near -> Option.map (fun (p : F.proof) -> { p with F.goal }) (answer (known fs) (Some near)))
+        List.find_map (fun far -> Option.bind (term { g with F.lconst = z far }) (fun near ->
+            Option.map (fun (p : F.proof) -> { p with F.goal }) (answer (known fs) (Some near)))) far
       | None -> None)
 
   let seems (s : F.st) (t : L.term) = answer (known s.facts) (Some t) <> None
@@ -402,9 +405,17 @@ type said = { kind : kind; at : loc; text : string }
    proves is one the compiler's limits left out, or a mistake here *)
 let extras = ref false
 
-(* The control: every claim taken narrower by one, which the walk must refuse where the compiler's says no less than
-   what is so *)
-let tighter = ref false
+(* The control: every claim taken narrower by one at one end, and nothing said of the other: the walk must refuse it but
+   where that is so too *)
+type ends = Both | Low_by_one | High_by_one
+
+let ends = ref Both
+
+(* a claim's two ends, each given what it is narrower by *)
+let at_ends (low : int -> F.claim list) (high : int -> F.claim list) = match !ends with
+  | Both -> low 0 @ high 0
+  | Low_by_one -> low 1
+  | High_by_one -> high 1
 
 type env = {
   slots : Oracle.slots;
@@ -520,8 +531,8 @@ let length st = function
 let iop : A.binop -> F.iop option = Range_bridge.iop
 
 let bound_claims st (x : expr) (e : F.rexp) (lo, hi) =
-  let by = if !tighter then 1 else 0 in
-  let cs = (match lo with Some n -> [ F.ClLe (const (n + by), e) ] | None -> []) @ (match hi with Some n -> [ F.ClLe (e, const n) ] | None -> []) in
+  let cs = at_ends (fun by -> match lo with Some n -> [ F.ClLe (const (n + by), e) ] | None -> [])
+      (fun by -> match hi with Some n -> [ F.ClLe (e, const (n - by)) ] | None -> []) in
   let text = (match lo with Some n -> string_of_int n | None -> "") ^ " to " ^ (match hi with Some n -> string_of_int n | None -> "") in
   if cs <> [] then claim ~text st Bound x cs
 
@@ -545,7 +556,7 @@ and operand st op (b : expr) (vb : value) =
   let is k (f : F.rexp -> F.claim) = claim st k b (match vb with Num e -> [ f e ] | _ -> []) in
   if is_num b.ty && Types.const_value b = None then begin
     if divides op && Relations.nonzero b then is Divisor (fun e -> F.ClNonzero e);
-    if shifts op && Relations.nonnegative b then is Count (fun e -> F.ClLe (const 0, e));
+    if shifts op && Relations.nonnegative b then is Count (fun e -> F.ClLe (const (if !ends = Low_by_one then 1 else 0), e));
     match vb with
     | Num e when divides op -> unless st (F.DCmp (F.CNe, e, const 0))
     | Num e when shifts op -> unless st (F.DCmp (F.CLe, const 0, e))
@@ -562,7 +573,8 @@ and indexed st (l : expr) (vl : value) (vi : value) =
   let inside ?(kind = Index) low =
     let cs = match (length st vl, vi) with
       | Some n, Num i ->
-        [ F.ClLe ((if low then F.XUn (F.UNeg, n) else const 0), i); F.ClLe (F.XOp (F.OAdd, i, const (if !tighter then 2 else 1)), n) ]
+        let from = if low then F.XUn (F.UNeg, n) else const 0 in
+        at_ends (fun by -> [ F.ClLe (F.XOp (F.OAdd, from, const by), i) ]) (fun by -> [ F.ClLe (F.XOp (F.OAdd, i, const (1 + by)), n) ])
       | _ -> [] in
     claim st kind l cs in
   (match Relations.index l with Inside -> inside false | Safe -> inside true | Kept _ -> if !extras then inside ~kind:Extra true);
@@ -699,13 +711,18 @@ and call st (x : expr) c (xs : expr list) order : value =
     | Len, _ when Array.length arr = 1 -> (
       match (arr.(0).ty, value 0) with
       | TTuple ts, _ -> Num (const (List.length ts))
-      | _, v -> changes st eff; (match length st v with Some n -> Num n | None -> Num (a_length st)))
+      | _, v ->
+        changes st eff;
+        let n = match length st v with Some n -> n | None -> a_length st in
+        (* one that an int of 32 bits does not hold is an OverflowError (docs/design/int-size.md) *)
+        (if Syntax.Int_mode.narrow () then unless st (F.DCmp (F.CLe, n, F.XConst (Z.big_int_of_int64 (Syntax.Int_mode.max_value ())))));
+        Num n)
     | AssertFail, _ -> emit st (F.TExit F.XRaise0); Other
     | Append, _ -> resize (const 1) (const 1); Other
     | Runtime, ("append" | "insert") when recv -> resize (const 1) (const 1); Other
     | Runtime, "pop" when recv ->
       if Array.length arr = 1 && Relations.nonempty arr.(0) then
-        claim st Filled arr.(0) (match length st (value 0) with Some n -> [ F.ClLe (const (if !tighter then 2 else 1), n) ] | None -> []);
+        claim st Filled arr.(0) (match length st (value 0) with Some n -> [ F.ClLe (const (if !ends = Low_by_one then 2 else 1), n) ] | None -> []);
       resize (const (-1)) (const (-1));
       if arr.(0).ty = TByteArray then bounded st (Some 0) (Some 255) else any ()
     | (DelItem, _ | Runtime, "remove") when recv -> resize (const (-1)) (const (-1)); any ()
@@ -1020,14 +1037,25 @@ let func ~(params : param list) (b : stmt list) : verdict option =
 
 let check (p : program) = Range_bridge.each func p
 
+let one = function Index -> "index" | Divisor -> "divisor" | Count -> "shift count" | Filled -> "pop()" | Bound -> "bound" | Extra -> "index with a check"
+
 let kind_name = function Index -> "indexes" | Divisor -> "divisors" | Count -> "shift counts" | Filled -> "pop()s" | Bound -> "bounds" | Extra -> "indexes with a check"
 
-(* the claims of the program, and how many of them the walk proves; with [all], each it does not *)
-let report ?(all = false) (p : program) : string list =
+(* The claims of the program, and how many of them the walk proves; then each it does not. In the controls, each it does:
+   of an index the compiler left checked ([extras]), or of a claim made narrower ([ends]; a divisor that is not 0 has no end) *)
+let report (p : program) : string list =
   if not !Relations.alone then [ "relations: a program with threads is not checked" ]
   else
     let vs = check p in
+    let control = !extras || !ends <> Both in
+    let of_control (c : said) = if !extras then c.kind = Extra else if !ends = Both then true else match c.kind with
+        | Divisor -> false
+        | Count | Filled -> !ends = Low_by_one
+        | Index | Bound | Extra -> true in
+    let vs = List.map (fun (n, v) -> (n, { v with claims = List.filter (fun (c, _) -> of_control c) v.claims })) vs in
     let count k ok = List.fold_left (fun n (_, v) -> n + List.length (List.filter (fun (c, o) -> c.kind = k && (o || not ok)) v.claims)) 0 vs in
     List.filter_map (fun k -> let n = count k false in if n = 0 then None else Some (Printf.sprintf "relations: %s: %d of %d proven" (kind_name k) (count k true) n)) [ Index; Divisor; Count; Filled; Bound; Extra ]
     @ List.filter_map (fun (n, v) -> if v.walked then None else Some (Printf.sprintf "relations: %s: not walked" n)) vs
-    @ if not all then [] else List.concat_map (fun (n, v) -> List.filter_map (fun (c, o) -> if o <> (c.kind = Extra) then None else Some (Printf.sprintf "%s:%d:%d: %sproven: %s %s" n c.at.line c.at.col (if o then "" else "not ") (kind_name c.kind) c.text)) v.claims) vs
+    @ List.concat_map (fun (n, v) -> List.filter_map (fun (c, o) ->
+        if o <> control then None
+        else Some (Printf.sprintf "%s:%d:%d: %sproven: %s%s" n c.at.line c.at.col (if o then "" else "not ") (one c.kind) (if c.text = "" then "" else " " ^ c.text))) v.claims) vs

@@ -464,9 +464,26 @@ What holds in a loop, and the proofs, are found by an oracle of which the theore
 `compiler/lib/formal/relations_bridge.ml`, by the compiler's own prover): a wrong guess is a claim not proven. The bridge
 gives the walk each place where the compiler leaves a check out by relations between values, and reads nothing of the
 compiler's proofs. Not in it: fields, elements and what a call leaves as it was (every length may change in a call), so a claim that rests on
-those is reported as not proven; and programs with threads, which are reported as not checked. Taken as given: the
-bridge, and that a container has at most 2^48 items. **The bridge is not built in this tree yet**, which has no relations
-between values to check.
+those is reported as not proven; two names of one list whose length changes in a loop; and programs with threads, which are reported as not checked. Taken as given: the
+bridge, that a container has at most 2^48 items, and with `--int 32` that a `len()` past 2^31 - 1 raises.
+
+`snakehead-formal relations FILE` runs it, on the program as the compiler analyses it with relations. What it proves of the test programs
+(a standard module's places count again in each program that imports it):
+
+<!-- relations: written by tests/formal_test.py --corpus --update -->
+| | proven, ints of any size | `--int 64` | `--int 32` |
+|---|---|---|---|
+| an index inside its container | 1727 of 2153 | 1572 of 1999 | 1070 of 1258 |
+| a divisor not 0 | 90 of 93 | 66 of 70 | 53 of 53 |
+| a shift's count not negative | 194 of 196 | 120 of 120 | 41 of 44 |
+| a `pop()` of a list not empty | 72 of 84 | 71 of 83 | 55 of 60 |
+| an int between two bounds | 12157 of 12933 | none claimed | none claimed |
+| programs with threads, not checked | 60 of 1157 | 60 of 1146 | 55 of 1087 |
+<!-- /relations -->
+
+What it does not prove is in `tests/formal/relations_left.txt`, by program and function. A place that is proven and is no longer fails
+the gate, and so does a new one that is not. With each claim taken narrower by one, the walk refuses all of `tests/formal/relations.py` but those that hold so
+too (`relations.claims.txt`). That the C++ is written without the check only where the compiler claims it is not proved: `--assert-ranges` tests it.
 
 Two rules of the lowering are proved as rules. **No output of the compiler is checked against them
 yet**: that it follows them is read from its code.
@@ -504,17 +521,17 @@ must hold, and the interpreter must do what it does with the program as written.
 each rewrite against the verified semantics, not a proof of the rewrite.
 
 `tests/formal_test.py` also runs controls, in which the compiler's word is made wrong and the check must
-fail: each range narrower by one (`snakehead-formal narrow`), a class left out of the raise sets, every
+fail: each range narrower by one (`snakehead-formal narrow`), each claim of the relations likewise (`snakehead-formal relations --narrower`), a class left out of the raise sets, every
 parameter said to be lent, each generator said to yield another type. `snakehead-formal mutate` makes each claim
 about a function wrong by itself. On `tests/formal` (`tests/formal/mutations.txt`), refused, silent (only a
 verdict changes, exit 0) and of no effect (the claim is not needed, such as a parameter with no object):
 
 | the claim made wrong | refused | silent | no effect |
 |---|---|---|---|
-| a class left out of a raise set | 110 | 0 | 9 |
-| another return type | 365 | 0 | 0 |
-| another parameter type | 379 | 0 | 3 |
-| a parameter said to be lent | 174 | 3 | 59 |
+| a class left out of a raise set | 128 | 0 | 9 |
+| another return type | 375 | 0 | 0 |
+| another parameter type | 392 | 0 | 3 |
+| a parameter said to be lent | 174 | 3 | 73 |
 
 On 467 of the 579 programs `tests/cases` had then (a run by hand, cut short by a time limit; not pinned):
 
@@ -722,15 +739,14 @@ Not modelled: that an int whose range fits a machine word allocates nothing (`Ra
 range, not what the C++ does with it); that a str is an allocation (the check refuses what makes one, no theorem says so); and all that
 comes after the HIR, the C++ and the collector.
 
-**Relations between values are not covered** ([docs/design/relations.md](../docs/design/relations.md)). The compiler removes
-checks and narrows ranges by proofs that relate one value to another (`i < len(xs)`), which no theorem here
-is about yet. `snakehead-formal` checks each program as it is analysed without them: what it verifies is the wider
-raise sets and ranges, not those a build uses. In the 1003 programs of the corpus test 1554 checks are removed that way
-(1261 of an index, 125 of a divisor, 129 of a shift's count, 39 of a `pop()`; a standard module's again in each program
-that imports it) and 2343 ranges narrowed. Each has a certificate, which `tests/certificates.py --programs`, a checker
-that shares nothing with the compiler and is not itself proved, checks in CI at every push and counts again: a removal
-without one fails it. What the certificates do not say (that a fact holds where it is used) is tested,
-not proved: `tests/relations_test.py`, and `tests/corpus_test.py --assert-ranges`.
+**Relations between values are covered in part** ([docs/design/relations.md](../docs/design/relations.md)). The compiler removes
+checks and narrows ranges by proofs that relate one value to another (`i < len(xs)`). `snakehead-formal relations` proves most of these places
+again (the table is above, under "The checker and the interpreter on the compiler's HIR"), and `relations_left.txt` lists the others. All other checks (`snakehead-formal check`) take each program
+as it is analysed *without* relations: the raise sets and ranges they verify are the wider ones, not those a build uses.
+For a place the walk does not prove, and for every one of a program with threads, there are only the compiler's certificates, which
+`tests/certificates.py --programs`, a checker that shares nothing with the compiler and is not itself proved, checks in
+CI at every push: a removal without one fails it. What a certificate does not say (that a fact holds where it is used) is then tested,
+not proved: `tests/relations_test.py`, and `tests/corpus_test.py --assert-ranges`. Programs rewritten by `lib/opt` are not walked again.
 
 How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 883 programs of
 `tests/cases`, 411 have every function in the slice and every raise set and frame placement verified, 393 of
