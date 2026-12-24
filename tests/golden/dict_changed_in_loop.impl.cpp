@@ -18,29 +18,18 @@ namespace snk::dict_changed_in_loop {
 // L3: def __init__(self, x: int) -> None:
 SNK_SMALL void K::init_(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dict_changed_in_loop.py", 3};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
 // L6: def __hash__(self) -> int:
 SNK_SMALL snakehead::Int K::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "dict_changed_in_loop.py", 6};
-    SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return x;
 }
 
 // L9: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool K::eq_(K* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "dict_changed_in_loop.py", 9};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return x == other->x;
 }
 
@@ -50,7 +39,7 @@ SNK_SMALL snakehead::str K::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dict_changed_in_loop.py", 12};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     return snakehead::format("K", x);
 }
@@ -340,12 +329,8 @@ void main()
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    // L69: o = {K(1): 1, K(2): 2}
-    K* k_1 = snakehead::init(snakehead::make<K>(), 1);
-    SNK_CHECK(69);
-    K* k_2 = snakehead::init(snakehead::make<K>(), 2);
-    SNK_CHECK(69);
-    snakehead::dict<K*, snakehead::Int> o = snakehead::dict<K*, snakehead::Int>{{k_1, 1}, {k_2, 2}};
+    snakehead::dict<K*, snakehead::Int> o = snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 1), 1},
+                                                                                {snakehead::init(snakehead::make<K>(), 2), 2}};
     snakehead::shadow::root<28>(snk_roots_, o);
     snakehead::try_(
         [&] {
@@ -354,10 +339,7 @@ void main()
                 snakehead::shadow::root<29>(snk_roots_, q);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(71);
-                // L72: o[K(q.x + 10)] = 1
-                K* k_3 = snakehead::init(snakehead::make<K>(), q->x + 10);
-                SNK_CHECK(72);
-                o.set(k_3, 1);
+                o.set(snakehead::init(snakehead::make<K>(), q->x + 10), 1);
             }
         },
         snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError* e) {

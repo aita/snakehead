@@ -21,18 +21,12 @@ namespace snk::creatures {
 // L8: def __init__(self, name: str) -> None:
 SNK_SMALL void Animal::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "creatures.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L11: def sound(self) -> str:
 snakehead::str Animal::sound()
 {
-    static constexpr snakehead::Function fn_{"sound", "creatures.py", 11};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "...";
 }
 
@@ -56,16 +50,12 @@ SNK_SMALL void Dog::init_(snakehead::str name, snakehead::Int tricks)
     SNK_FRAME(void);
     SNK_ENTER();
     Animal::init_(name);
-    SNK_CHECK(17);
     this->tricks = snakehead::stored<snakehead::Int>(this, tricks);
 }
 
 // L20: def sound(self) -> str:
 SNK_SMALL snakehead::str Dog::sound()
 {
-    static constexpr snakehead::Function fn_{"sound", "creatures.py", 20};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "woof";
 }
 
@@ -199,9 +189,6 @@ const snakehead::Descriptor Spot::descriptor{"creatures.Spot", nullptr, nullptr,
 // L46: def tricks_of(a: Animal) -> int:
 SNK_SMALL snakehead::Int tricks_of(Animal* a)
 {
-    static constexpr snakehead::Function fn_{"tricks_of", "creatures.py", 46};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     if (snakehead::is<Dog>(a)) {
         return static_cast<Dog*>(a)->tricks;
     }

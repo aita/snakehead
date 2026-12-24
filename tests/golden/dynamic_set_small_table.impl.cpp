@@ -43,7 +43,7 @@ snakehead::str K::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_set_small_table.py", 7};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L8: return f"K{self.x}"
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
@@ -62,7 +62,7 @@ snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dynamic_set_small_table.py", 10};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::dyn::callmethod(site_append_1, ::snk::dynamic_set_small_table::LOG, {x});
@@ -77,7 +77,7 @@ bool K::eq_(snakehead::Any other)
     static constexpr snakehead::Function fn_{"__eq__", "dynamic_set_small_table.py", 14};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     static constinit const snakehead::dyn::Site site_x_1{"x"};
     static constinit const snakehead::dyn::Site site_append_1{"append"};

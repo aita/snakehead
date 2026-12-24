@@ -27,9 +27,6 @@ const snakehead::Descriptor StockError::descriptor{"inventory.StockError",
 // L30: def __init__(self, kind: Kind, count: int) -> None:
 SNK_SMALL void Stock::init_(Kind kind, snakehead::Int count)
 {
-    static constexpr snakehead::Function fn_{"__init__", "inventory.py", 30};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->kind = kind;
     this->count = snakehead::stored<snakehead::Int>(this, count);
 }

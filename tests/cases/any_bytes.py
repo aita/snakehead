@@ -2,7 +2,7 @@
 # A bytes and a bytearray in an Any of typed code: isinstance(), narrow(), rows of tuple[Any, ...] with None
 from typing import Any
 
-from snakehead import narrow
+from snakehead.types import narrow
 
 
 def row(n: int) -> tuple[Any, ...]:

@@ -2,35 +2,30 @@ snakehead-sourcemap 1
 file snk_u_a_Zub.cppm a__b.py
 file snk_u_a_Zub.impl.cpp a__b.py
 17 1 def twice(x: int) -> int:
-22 2 return x * 2
-f 18 23 1 twice
+19 2 return x * 2
 file Up_.cppm _Up.py
 file Up_.impl.cpp _Up.py
 17 1 def thrice(x: int) -> int:
-22 2 return x * 3
-f 18 23 1 thrice
+19 2 return x * 3
 file default_.cppm default.py
 file default_.impl.cpp default.py
 17 1 def pick() -> str:
-22 2 return "default"
-f 18 23 1 pick
+19 2 return "default"
 file template_.cppm template.py
 file template_.impl.cpp template.py
 17 1 def number() -> int:
-22 2 return 17
-f 18 23 1 number
+19 2 return 17
 file delete_.cppm delete/__init__.py
 file delete_.impl.cpp delete/__init__.py
 file delete_.errno_.cppm delete/errno.py
 file delete_.errno_.impl.cpp delete/errno.py
 17 1 def code() -> int:
-22 2 return 5
-f 18 23 1 code
+19 2 return 5
 file reservednames.cppm reservednames.py
 file reservednames.impl.cpp reservednames.py
 27 4 import a__b
-33 10 print(delete.errno.code())
-37 11 print(default.pick(), template.number())
-43 12 print(a__b.twice(4), _Up.thrice(4))
-f 28 48 1 <module>
-51 4 import a__b
+32 10 print(delete.errno.code())
+33 11 print(default.pick(), template.number())
+34 12 print(a__b.twice(4), _Up.thrice(4))
+f 28 35 1 <module>
+38 4 import a__b

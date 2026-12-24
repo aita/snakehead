@@ -41,18 +41,12 @@ const snakehead::Descriptor Bad::descriptor{"Bad", nullptr, &Bad::gc_type, "__ma
 // L17: def __init__(self):
 SNK_SMALL void Bad2::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_slices_raise.py", 17};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     n = 0;
 }
 
 // L20: def __iter__(self):
 SNK_SMALL Bad2* Bad2::snk_u_ZuZuiter_Zu()
 {
-    static constexpr snakehead::Function fn_{"__iter__", "dynamic_slices_raise.py", 20};
-    SNK_FRAME(Bad2*);
-    SNK_ENTER_LEAF();
     return this;
 }
 

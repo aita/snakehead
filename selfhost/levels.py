@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from callgraph import Worklist, components, func_key, meth_key, nothing
-from effects import KEY_DUNDERS, TEXT_DUNDERS, Effects, chain_dunders, cmp_dunders
+from effects import KEY_DUNDERS, TEXT_DUNDERS, Effects, chain_dunders, compare_dunders
 from hir import (
     Arith,
     Assign,
@@ -67,6 +67,7 @@ from hir import (
     str_method,
     sub_blocks,
 )
+from texts import is_log_call
 from unset import is_self
 
 PURE = 0
@@ -107,7 +108,7 @@ class Levels:
         return [m for c in cs for n in names for m in self.effects.runtime_dunder(c, n)]
 
     def of_value(self, names: list[str], x: Expr) -> list[Meth]:
-        return self.methods_of(names, self.effects.classes_in(x.ty))
+        return self.methods_of(names, self.effects.classes_for(names, x.ty))
 
     def compared(self, names: list[str], x: Expr) -> list[Meth]:
         return self.of_value(names, x) + self.methods_of(["__hash__"], self.effects.hashed_in(x.ty))
@@ -120,7 +121,7 @@ class Levels:
             case Compare("is" | "is_not", _, _):
                 return []
             case Compare(op, a, b):
-                return self.compared(cmp_dunders(op), a) + self.compared(cmp_dunders(op), b)
+                return self.compared(compare_dunders(op, a), a) + self.compared(compare_dunders(op, b), b)
             case Chain(xs, ops):
                 return [m for y in xs for m in self.compared(chain_dunders(ops), y)]
             case Index(Expr(ty=TDict()), k):
@@ -129,6 +130,8 @@ class Levels:
                 return self.methods_of(KEY_DUNDERS, self.effects.hashed_in(a.ty))
             case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
                 return [m for y in xs for m in self.of_value(TEXT_DUNDERS, y)]
+            case Call(CBuiltin(log), xs) if is_log_call(log):
+                return [m for y in xs for m in self.of_value(TEXT_DUNDERS, y)] + self.effects.texts.logged(x)
             case Call(CBuiltin(), xs):  # (its result too: a set it makes)
                 return [m for y in [x] + xs for m in self.of_value(KEY_DUNDERS, y)]
             case _:

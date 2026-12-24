@@ -487,6 +487,8 @@ class Program:
     enums: list[Enum]
     root: int  # the module that runs
     reflects: bool
+    int_bits: int = 64  # the int's word, which wraps where `int_big` is False
+    int_big: bool = True
 
 
 # -- callees ----------------------------------------------------------------------------------
@@ -1156,6 +1158,33 @@ def find_method(c: Cls, name: str) -> Meth | None:
                 return m
         k = None if k.base is None else generic_of(k.base)
     return None
+
+
+ORDER_METHODS = ["__lt__", "__le__", "__gt__", "__ge__"]
+
+
+def ordered_class(p: Program, c: Cls) -> bool:
+    """Whether snakehead.types.Ordered admits the class's objects: one with the four order methods, each of an object
+    of its own class or of one above it, or the order of @dataclass(order=True) or of a NamedTuple."""
+    if c.builtin or c.host or c.kind in ("protocol", "typed_dict") or len(c.targs) > 0 or len(c.tparams) > 0:
+        return False
+    return c.kind == "named_tuple" or c.dorder or all(orders(p, c, n) for n in ORDER_METHODS)
+
+
+def orders(p: Program, c: Cls, name: str) -> bool:
+    m = find_method(c, name)
+    if m is None or m.host or m.result != TBool() or len(m.params) != 1:
+        return False
+    match m.params[0].ty:
+        case TClass(i):
+            return subclass(c, p.classes[i])
+        case _:
+            return False
+
+
+def ordered_classes(p: Program) -> list[Cls]:
+    """Those the program gives a type parameter."""
+    return [c for c in p.type_arguments if ordered_class(p, c)]
 
 
 def shown_own(name: str) -> str:

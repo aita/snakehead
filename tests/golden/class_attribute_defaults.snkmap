@@ -5,53 +5,46 @@ file class_attribute_defaults.cppm class_attribute_defaults.py
 73 32 class Quiet(Base):
 file class_attribute_defaults.impl.cpp class_attribute_defaults.py
 39 26 class Low(Base):
-f 40 45 26 $get0_count
-f 49 54 26 $get0_label
-f 58 63 26 $get0_sides
-79 33 def __init__(self) -> None:
-84 34 self.label = "early"
-86 35 super().__init__()
-f 80 89 33 __init__
-105 12 def __init__(self) -> None:
-111 13 self.count = self.count + 1
-124 14 self.seen = self.label
-f 106 135 12 __init__
-138 16 def rename(self, s: str) -> None:
-143 17 self.label = s
-f 139 145 16 rename
-148 19 def add(self, n: int) -> None:
-154 20 self.count += n
-f 149 166 19 add
-169 22 def show(self) -> str:
-178 23 return f"{type(self).__name__} {self.count} {self.label} {self.scale} {self.sides} {self.owner is None}"
-f 170 245 22 show
-248 5 class Base:
-f 249 254 5 $get0_count
-f 258 263 5 $get0_label
-f 267 272 5 $get0_sides
-275 8 scale: float = 1.5
-289 9 owner: "Base | None" = None
-291 38 a, b, q = Base(), Low(), Quiet()
-320 39 print(a.show(), b.show(), q.show(), q.seen, b.seen)
-335 40 b.rename("B")
-337 41 a.add(5)
-339 42 b.add(7)
-341 43 a.scale = 2.5
-343 44 b.owner = a
-346 45 print(a.show(), b.show(), Base.count, Low.count, Base.label, Low.label)
-357 46 print(Low().show(), type(b).label)
-369 47 b.owner.label = "through"
-394 48 print(
-396 49 a.label,
-407 48 print(
-408 52 getattr(q, "scale"),
-418 48 print(
-420 53 getattr(b, "label", "none"),
-431 48 print(
-438 55 setattr(q, "sides", 9)
-441 56 print(q.sides, Quiet.sides, Quiet().sides)
-476 57 xs = [a, b]
-478 58 xs[1].sides = 77
-481 59 print([x.sides for x in xs])
-f 276 509 1 <module>
-512 8 scale: float = 1.5
+70 33 def __init__(self) -> None:
+75 34 self.label = "early"
+77 35 super().__init__()
+f 71 80 33 __init__
+96 12 def __init__(self) -> None:
+102 13 self.count = self.count + 1
+114 14 self.seen = self.label
+f 97 124 12 __init__
+127 16 def rename(self, s: str) -> None:
+129 17 self.label = s
+134 19 def add(self, n: int) -> None:
+140 20 self.count += n
+f 135 151 19 add
+154 22 def show(self) -> str:
+163 23 return f"{type(self).__name__} {self.count} {self.label} {self.scale} {self.sides} {self.owner is None}"
+f 155 227 22 show
+230 5 class Base:
+248 8 scale: float = 1.5
+263 9 owner: "Base | None" = None
+265 38 a, b, q = Base(), Low(), Quiet()
+294 39 print(a.show(), b.show(), q.show(), q.seen, b.seen)
+309 40 b.rename("B")
+310 41 a.add(5)
+312 42 b.add(7)
+314 43 a.scale = 2.5
+316 44 b.owner = a
+319 45 print(a.show(), b.show(), Base.count, Low.count, Base.label, Low.label)
+330 46 print(Low().show(), type(b).label)
+343 47 b.owner.label = "through"
+368 48 print(
+370 49 a.label,
+380 48 print(
+381 52 getattr(q, "scale"),
+391 48 print(
+393 53 getattr(b, "label", "none"),
+403 48 print(
+410 55 setattr(q, "sides", 9)
+413 56 print(q.sides, Quiet.sides, Quiet().sides)
+446 57 xs = [a, b]
+448 58 xs[1].sides = 77
+451 59 print([x.sides for x in xs])
+f 249 478 1 <module>
+481 8 scale: float = 1.5

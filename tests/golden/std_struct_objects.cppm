@@ -67,7 +67,7 @@ struct Raises : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L63: class Grow:
+// L66: class Grow:
 struct Grow : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -75,10 +75,10 @@ struct Grow : snakehead::Object {
     snakehead::Any grow{};
     snakehead::Any dyn_attrs_{};
 
-    // L64: def __init__(self, b, grow):
+    // L67: def __init__(self, b, grow):
     SNK_SMALL void init_(snakehead::Any b, snakehead::Any grow);
 
-    // L68: def __index__(self):
+    // L71: def __index__(self):
     SNK_SMALL snakehead::Int snk_u_ZuZuindex_Zu();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -88,13 +88,20 @@ struct Grow : snakehead::Object {
 void t(snakehead::Any f, snakehead::tuple_of<snakehead::Any> _dyn_a, snakehead::dict<snakehead::str,
        snakehead::Any> _dyn_k);
 
+// L47: lambda c, v:
+struct lambda_closure_0 {
+    snakehead::Any operator()(snakehead::Any c, snakehead::Any v);
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
 // L38: def main():
 void main();
 
-// L76: def resized():
+// L79: def resized():
 void resized();
 
-// L91: def made_again():
+// L94: def made_again():
 void made_again();
 
 // std_struct_objects.py's top, which the initialisation runs.

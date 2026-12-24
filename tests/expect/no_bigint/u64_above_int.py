@@ -3,7 +3,7 @@
 yet (an int has 64 bits until it has arbitrary precision, specification 3.3), so it is an
 OverflowError fault (documented). Printed, compared or computed with as a u64, the whole range
 works (tests/cases/fixed_wrap.py)."""
-from snakehead import u64
+from snakehead.types import u64
 
 
 def main() -> None:

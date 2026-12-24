@@ -18,6 +18,7 @@ type generated = {
           form): a module's; an import cycle's header, without a source; a member's forwarding
           header, with the member's source *)
   main_cpp : string option;  (** none when snakehead.build names a hand-written main *)
+  register_cpp : string option;  (** the record of functions and classes for a host (build(register=...)) *)
   smap : string;
   header_dirs : string list;  (** directories of the host headers the modules include *)
   summaries : (string * string) list;  (** each module's interface summary (Summary) *)
@@ -38,6 +39,13 @@ type generated = {
       (** with --timings, each module's recorded fact reads by owner: its count and a digest of
           the sorted record (Semantic.Facts, B6); else none *)
 }
+
+let contains text part =
+  let n = String.length part in
+  let rec from i = match String.index_from_opt text i part.[0] with
+    | Some i when i + n <= String.length text -> String.sub text i n = part || from (i + 1)
+    | _ -> false in
+  from 0
 
 let is_module_interface f = Filename.check_suffix f ".cppm" || Filename.check_suffix f ".ixx"
 
@@ -158,6 +166,9 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   if not modules && List.mem (p.name ^ "_main") names then
     failwith (Printf.sprintf "the module %s_main would share its file with the entry point of the program %s in a build \
                               without C++ modules: rename it" p.name p.name);
+  Lowering.Cnames.registers := project.register <> Reg_none;
+  if not modules && project.register <> Reg_none && List.mem (p.name ^ "_register") names then
+    failwith (Printf.sprintf "the module %s_register would share its file with the record of the program %s for a host: rename it" p.name p.name);
   (* the import cycles, each with its unit's name (D4: forwarding modules keep the members') *)
   let cycles = List.map (fun (ms : Hir.module_ list) ->
       let uname = Cppgen.Cycle_unit.unit_name (List.hd ms).mod_name in
@@ -175,7 +186,8 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       let out = Syntax.Timing.phase ~m:m.mod_name "lower" (fun () ->
           Semantic.Settled.during @@ fun () ->
           Lowering.Decls.lower_module ?entry:(if root then project.entry else None) ?runner:project.runner ~program_file:(if project.source_path then file else "")
-            ~hand_written_main:((not root) || project.main <> None) m) in
+            ~hand_written_main:((not root) || project.main <> None)
+            ~registered:(Lowering.Register_cpp.wanted project.register m) m) in
       (* (a module importing itself: no import of its own) *)
       let out = { out with cppm = { out.cppm with imports = List.filter (fun i -> i <> m.mod_name) out.cppm.imports } } in
       let imports = List.filter (fun i -> List.mem i names && i <> m.mod_name) out.cppm.imports in
@@ -304,14 +316,23 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       Option.map (fun f ->
           let f = if modules then f else Cppgen.Split.entry_point f ~header_name:(p.root.mod_name ^ ".hpp") ~closure:(closure p.root.mod_name) in
           fst (Cppgen.Emit.file f)) o.main_cpp) outs in
+  let register_text =
+    if project.register = Reg_none then None
+    else begin
+      let f = Lowering.Register_cpp.program_file ~root:p.root (List.filter (Lowering.Register_cpp.wanted project.register) p.modules) in
+      let f = if modules then f else Cppgen.Split.entry_point f ~header_name:(p.root.mod_name ^ ".hpp") ~closure:(closure p.root.mod_name) in
+      Some (fst (Cppgen.Emit.file f))
+    end in
   (* one source map: a `file` section per generated file; a cycle's unit, of several modules,
      has a section per module *)
   let sections = List.concat_map (fun ((m : Hir.module_), _, files, _, _, _) ->
-      List.map (fun (cpp_name, _, records) -> Lowering.Decls.source_map m ~cpp_name records) files) outs
+      List.map (fun (cpp_name, text, records) -> Lowering.Decls.source_map m ~cpp_name ~thunks:(Lowering.Dyn_conv.thunk_lines text) records) files) outs
     @ List.concat_map (fun (u, ms, text, records) ->
         let ns = Cppgen.Cycle_unit.line_namespaces text in
         let in_ns (m : Hir.module_) (line, _) = line < Array.length ns && ns.(line) = Hir.namespace_of m.mod_name in
-        List.map (fun m -> Lowering.Decls.source_map m ~cpp_name:(u ^ if modules then ".cppm" else ".hpp") (List.filter (in_ns m) records)) ms)
+        let thunks = List.map (fun n -> (n, 0)) (Lowering.Dyn_conv.thunk_lines text) in
+        List.map (fun m -> Lowering.Decls.source_map m ~cpp_name:(u ^ if modules then ".cppm" else ".hpp")
+                     ~thunks:(List.map fst (List.filter (in_ns m) thunks)) (List.filter (in_ns m) records)) ms)
         cycle_units in
   let smap = String.concat "" (List.mapi (fun i s ->
       if i = 0 then s else (match String.index_opt s '\n' with Some k -> String.sub s (k + 1) (String.length s - k - 1) | None -> s)) sections) in
@@ -341,7 +362,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
                    else match owner n with
                      | Some u -> (n, Cppgen.Cycle_unit.forwarding_header ~member:n ~unit:u ~file:(file_of n), text_of (files_of n) ".cpp")
                      | None -> (n, interface n, text_of (files_of n) ".cpp")) order);
-    main_cpp = main_text; smap;
+    main_cpp = main_text; register_cpp = register_text; smap;
     header_dirs = List.sort_uniq compare header_dirs;
     summaries = List.map (fun ((m : Hir.module_), _, _, _, _, _) -> (m.mod_name, Summary.make ~interface:(interface m.mod_name) m)) outs;
     imports = unit_imports;
@@ -374,6 +395,7 @@ let write_generated ?(summaries = false) ?(prune = false) dir (g : generated) =
     @ List.concat_map (fun (name, h, c) ->
         (name, put (name ^ ".hpp") h) :: (match c with Some c -> [ (name, put (name ^ ".cpp") c) ] | None -> [])) g.headers in
   let main_cpp = Option.map (fun text -> put (g.program ^ "_main.cpp") text) g.main_cpp in
+  let register_cpp = Option.map (fun text -> put (g.program ^ "_register.cpp") text) g.register_cpp in
   write_if_changed (p (g.program ^ ".snkmap")) g.smap;
   let spis =
     if summaries || List.length g.summaries > 1 then
@@ -388,7 +410,7 @@ let write_generated ?(summaries = false) ?(prune = false) dir (g : generated) =
         (String.split_on_char '\n' (Syntax.Parse.read_file record));
     write_if_changed record (String.concat "\n" now ^ "\n")
   end;
-  (module_files, main_cpp, p (g.program ^ ".snkmap"), spis)
+  (module_files, main_cpp, register_cpp, p (g.program ^ ".snkmap"), spis)
 
 (* The runtime directory: --runtime, or found upward from the executable or the
    current directory. *)
@@ -660,6 +682,26 @@ let runtime_jobs ?(modules = true) ?runtime_time (t : Toolchain.t) ~runtime ~dir
    Returns it (when one is used), and the job that compiles it into the build directory. *)
 let pch_name = "pch (runtime) snakehead"
 
+(* The time and the size of each header a precompiled header read: clang refuses it once one is another,
+   and the system's headers (a package's update) are in no key. *)
+let headers_text t deps =
+  String.concat "" (List.filter_map (fun f ->
+      match Unix.stat f with
+      | st -> Some (Printf.sprintf "%.6f %d %s\n" st.Unix.st_mtime st.Unix.st_size f)
+      | exception Unix.Unix_error _ -> None) (Toolchain.read_deps ~system:true t deps))
+
+let headers_current file =
+  match Syntax.Parse.read_file file with
+  | exception Sys_error _ -> false
+  | text ->
+    text <> "" && List.for_all (fun l ->
+        l = "" || match String.split_on_char ' ' l with
+        | time :: size :: path ->
+          (match Unix.stat (String.concat " " path) with
+           | st -> Printf.sprintf "%.6f" st.Unix.st_mtime = time && string_of_int st.Unix.st_size = size
+           | exception Unix.Unix_error _ -> false)
+        | _ -> false) (String.split_on_char '\n' text)
+
 let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
   match t.kind with
   | Toolchain.Clang _ ->
@@ -673,10 +715,10 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
        #include \"snakehead/class/class.hpp\"\n" in
     let pch = Filename.concat dir "snakehead-pch.pch" in
     let key = Summary.digest (String.concat "\n"
-        [ "pch 1"; Toolchain.flags_key t; "runtime " ^ norm_path runtime;
+        [ "pch 2"; Toolchain.flags_key t; "runtime " ^ norm_path runtime;
           Printf.sprintf "newest %.6f" newest; "defines " ^ String.concat " " defines;
           "preamble " ^ Summary.digest preamble; "snakehead " ^ digest_file Sys.executable_name ]) in
-    let kf = pch ^ ".key" in
+    let kf = pch ^ ".key" and headers = pch ^ ".headers" in
     let cache = match cache_root () with
       | Some r -> Some (Filename.concat (Filename.concat r "pch") (String.sub key 0 24))
       | None -> None in
@@ -690,17 +732,23 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
     Option.iter mark_used cache;
     let made = Option.value (mtime src) ~default:0.0 in
     let stamp = Printf.sprintf "%s\nheader %.6f" key made in
-    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp in
+    let usable () = Sys.file_exists pch && Sys.file_exists kf && Syntax.Parse.read_file kf = stamp && headers_current headers in
+    (* (the list after what it is of: a build that reads between the two compiles its own) *)
     let publish () =
       match cache with
-      | Some c -> copy_file_atomic pch (Filename.concat c "snakehead-pch.pch"); prune_cache (Filename.dirname c)
+      | Some c ->
+        List.iter (fun f -> copy_file_atomic f (Filename.concat c (Filename.basename f))) [ pch; headers ];
+        prune_cache (Filename.dirname c)
       | None -> () in
     if not (usable ()) then begin
       (match cache with
        | Some c ->
          let cf = Filename.concat c "snakehead-pch.pch" in
-         if (match mtime cf with Some t -> t >= made | None -> false) then begin
+         let ch = Filename.concat c (Filename.basename headers) in
+         if (match mtime cf with Some t -> t >= made | None -> false) && headers_current ch then begin
+           copy_file_atomic ch headers;
            copy_file_atomic cf pch;
+           copy_file_atomic (cf ^ ".read") (pch ^ ".read");
            if Sys.file_exists pch then Toolchain.write_file_atomic kf stamp
          end
        | None -> ());
@@ -714,7 +762,9 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
       (match steps with
        | step :: _ ->
          (Some pch, [ Jobs.job ~label:"compile (runtime) snakehead-pch.hpp" ~provides:[ pch_name ]
-                        ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp; publish ()) step ])
+                        ~on_success:(fun () ->
+                            Toolchain.write_file_atomic headers (headers_text t (pch ^ ".d"));
+                            Toolchain.write_file_atomic kf stamp; publish ()) step ])
        | [] -> (None, []))
   | Toolchain.Gcc _ | Toolchain.Msvc _ | Toolchain.Emscripten _ -> (None, [])
 
@@ -866,10 +916,11 @@ let previous_inputs path =
 
 (* THIRD-PARTY-NOTICES.txt beside the program: the runtime's (runtime/THIRD-PARTY-NOTICES.txt:
    the notices of the runtime and the standard modules, which every
-   program contains), then each of the project's notices(...) files, a host's own.
+   program contains), then those of the C libraries whose code is in the program ([natives]: Native),
+   then each of the project's notices(...) files, a host's own.
    The same text as snakehead.third_party_notices() in the program when each host adds its file
    with add_third_party_notices. Written on every build, so that it is never missing. *)
-let notices_text ~runtime ~(project : Semantic.Project.t) =
+let notices_text ~runtime ~natives ~(project : Semantic.Project.t) =
   (* a file's text with \n line ends, ending in one *)
   let file f =
     let t = String.concat "" (String.split_on_char '\r' (Syntax.Parse.read_file f)) in
@@ -883,10 +934,11 @@ let notices_text ~runtime ~(project : Semantic.Project.t) =
       prerr_endline (Printf.sprintf "%s: warning: no THIRD-PARTY-NOTICES.txt: the program's notices file lacks the runtime's notices" runtime);
       ""
     end in
+  let first = List.fold_left (fun acc l -> acc ^ "\n" ^ Native.notice ~runtime l) first natives in
   List.fold_left (fun acc f -> acc ^ "\n" ^ file f) first project.notices
 
-let write_notices ~runtime ~project dir =
-  write_if_changed (Filename.concat dir "THIRD-PARTY-NOTICES.txt") (notices_text ~runtime ~project)
+let write_notices ~runtime ~natives ~project dir =
+  write_if_changed (Filename.concat dir "THIRD-PARTY-NOTICES.txt") (notices_text ~runtime ~natives ~project)
 
 (* snakehead.ffi's library files on desktop (snakehead.build's ffi_library entries that are
    files, of the generated modules the program imports), copied next to the executable, where the
@@ -905,6 +957,29 @@ let copy_ffi_libraries dir =
         let same = Sys.file_exists dest && In_channel.with_open_bin dest In_channel.input_all = data in
         if not same then Out_channel.with_open_bin dest (fun oc -> Out_channel.output_string oc data)) files
 
+(* The project's data files (application(data=...)) laid in [dir], each with its path from the project
+   file's directory, and the directories of the modules that ask for their __file__, which a path such as
+   `dirname(__file__) + "/../images"` goes through. Copied when changed. *)
+let lay_data ~(project : Semantic.Project.t) dir =
+  let data = match project.application with Some a -> a.data | None -> [] in
+  if data <> [] then begin
+    let from = Filename.dirname (Option.get project.pfile) in
+    let rec lay name =
+      let src = Filename.concat from name and dst = Filename.concat dir name in
+      if Sys.is_directory src then begin
+        Toolchain.mkdir_p dst;
+        Array.iter (fun f -> lay (Filename.concat name f)) (Sys.readdir src)
+      end
+      else begin
+        Toolchain.mkdir_p (Filename.dirname dst);
+        let text = In_channel.with_open_bin src In_channel.input_all in
+        let same = Sys.file_exists dst && In_channel.with_open_bin dst In_channel.input_all = text in
+        if not same then Out_channel.with_open_bin dst (fun oc -> output_string oc text)
+      end in
+    List.iter lay data;
+    List.iter (fun n -> Toolchain.mkdir_p (Filename.dirname (Filename.concat dir n))) !Syntax.Place.named
+  end
+
 (* Build FILE into DIR/<toolchain>/<program>.exe, with the source map beside it:
    the runtime module, the host's module interfaces, the program's modules (each interface
    after the ones it imports, each implementation unit after its interface), the other host
@@ -917,15 +992,15 @@ let copy_ffi_libraries dir =
    away), a define like the project's, so it keys their objects; it builds in its own directory
    (<toolchain>-<profile>-shipping); the generated C++, the analyses and the runtime are those of
    every other kind. *)
-let rec build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?jobs ~build_dir file =
-  try build_form t ~project ?runtime ~explain ~modules ~shipping ?jobs ~build_dir file
+let rec build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?(libs = Native.Auto) ?jobs ~build_dir file =
+  try build_form t ~project ?runtime ~explain ~modules ~shipping ~libs ?jobs ~build_dir file
   with Runtime_header_host why when modules ->
     (* the module form imports the runtime as the module snakehead, whose entities such a header
        would declare again outside it: the program is built in the header form, as --cc gcc's is *)
     prerr_endline ("note: " ^ why ^ ": the module form imports the runtime as a module, so the program is built in the header form");
-    build t ~project ?runtime ~explain ~modules:false ~shipping ?jobs ~build_dir file
+    build t ~project ?runtime ~explain ~modules:false ~shipping ~libs ?jobs ~build_dir file
 
-and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?jobs ~build_dir file =
+and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ~libs ?jobs ~build_dir file =
   if !Syntax.Timing.enabled then Syntax.Timing.reset ();
   reset_file_digests ();
   if shipping && project.main = None && project.runner = None then
@@ -943,7 +1018,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   (* the runtime's newest file: a key of every object, and the runtime's own; it walks three
      trees, so one build reads it once *)
   let runtime_time = runtime_mtime runtime in
-  (* the shipping kind builds in a directory of its own, so that switching kinds throws neither cache away *)
+  (* a shipping build has a directory of its own, so that switching throws neither cache away *)
   let dir = Filename.concat build_dir (Toolchain.dir_name t ^ if shipping then "-shipping" else "") in
   (* snakehead.ffi: a WebAssembly build links the C functions, a desktop build may look them up *)
   Semantic.Ffi.web := (match t.kind with Toolchain.Emscripten _ -> true | Toolchain.Clang _ | Toolchain.Gcc _ | Toolchain.Msvc _ -> false);
@@ -952,6 +1027,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   let _, _, _, _, prog_name, _ = Semantic.Front.root_of file in
   let exe = Filename.concat dir (prog_name ^ Toolchain.exe_ext t) in
   let inputs_file = Filename.concat dir (prog_name ^ ".inputs") in
+  (* the C libraries whose code is in the program, one a line, for its notices *)
+  let natives_file = Filename.concat dir (prog_name ^ ".natives") in
   (* --timings: the previous report goes first, so a build that fails leaves none *)
   if !Syntax.Timing.enabled then (try Sys.remove (Filename.concat dir (prog_name ^ ".timings.json")) with Sys_error _ -> ());
   let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
@@ -967,6 +1044,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   (* the whole build's: these, and what only the link and the generated C++ depend on *)
   let opts = object_opts @
              [ "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
+               "libs " ^ Native.mode_name libs;
                "libraries " ^ String.concat " " project.libraries;
                "link " ^ Toolchain.link_flags_key t ~libraries:project.libraries ~undefined:[];
                "dynamic " ^ Semantic.Project.dynamic_key project.dynamic;
@@ -981,6 +1059,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                "snakehead " ^ file_digest Sys.executable_name;
                (* which runtime, not its newest file alone: another checkout's may be as new to the second *)
                Printf.sprintf "runtime %s newest %.6f" (norm_path runtime) runtime_time;
+               (* (what __file__ is: Syntax.Place) *)
+               "place " ^ (if !Syntax.Place.moved then "moved" else Sys.getcwd ());
                "source " ^ file;
                Opt.key () ] in
   let opts = List.map (fun o -> String.concat "\\n" (String.split_on_char '\n' o)) opts in   (* (link_flags_key's has several) *)
@@ -990,13 +1070,18 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
       | None -> false) in
   let functions = ref [] in
   let facts = ref [] in
+  (* the modules that ask for their __file__, for lay_data when the front end does not run *)
+  let places_file = Filename.concat dir (prog_name ^ ".places") in
+  if unchanged then
+    Syntax.Place.named := (if Sys.file_exists places_file then List.filter (( <> ) "") (String.split_on_char '\n' (Syntax.Parse.read_file places_file)) else []);
   let exe = if unchanged then exe
   else begin
     if Sys.file_exists inputs_file then Sys.remove inputs_file;
     (* a dev build splits them in every toolchain, generic classes' too: MSVC's /Od /Ob1 inlines
        a member defined in its class and writes no inline-frame record for it, so an error in it
        was reported at the line of its call (COMPILER.md "Build profiles") *)
-    let g = generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
+    Syntax.Threads.whole := not (Semantic.Project.has_host project);
+    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
     if !Syntax.Threads.on then begin
       (match t.kind with
        | Toolchain.Emscripten _ ->
@@ -1005,9 +1090,13 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
       if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then
         failwith "import of threading: the mini collector (--gc mini) has one heap and no threads"
     end;
-    let module_files, main_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
+    Toolchain.write_file places_file (String.concat "\n" !Syntax.Place.named);
+    let module_files, main_cpp, register_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
     (* the keys and what is up to date: --timings's "plan" *)
     let plan_start = Syntax.Timing.now () in
+    (* the C libraries of the standard modules the program imports (Native) *)
+    let natives = List.map (Native.find t ~runtime ~mode:libs ~cache:(cache_root ()) ~dir) (Native.needed ()) in
+    write_if_changed natives_file (String.concat "" (List.filter_map (fun (n : Native.found) -> if n.inside then Some (n.lib.name ^ "\n") else None) natives));
     let runtime_objs, runtime_stamps, runtime_jobs, publish_runtime = runtime_jobs ~modules ~runtime_time t ~runtime ~dir in
     (* the header form (the default): the runtime's headers precompiled, once per build *)
     let pch, pch_jobs =
@@ -1031,7 +1120,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     let jobs_rev = ref [] in
     (* [shared]: the object's directory in the shared cache (std_cache_root), which holds [src]'s
        C++ and the headers it includes: taken from there, or put there *)
-    let compile ~key ?(interface = false) ?(generated = true) ?(engine = false) ?bmi_name ?pch ?shared ~waits src obj =
+    let compile ~key ?(interface = false) ?(generated = true) ?(engine = false) ?cflags ?bmi_name ?pch ?shared ~waits src obj =
       all_objs := obj :: !all_objs;
       let has_bmi = interface && modules in
       if not (up_to_date obj key && deps_current obj && bmi_present t ~dir ~interface ~modules src
@@ -1058,7 +1147,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
             (try Toolchain.write_file_atomic (k ^ ".key") "" with Sys_error _ -> ());
             prune_cache (Filename.dirname d)
           | _ -> () in
-        let steps = Toolchain.compile_steps t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?pch ~interface ~modules ~generated ~engine src obj in
+        let steps = Toolchain.compile_steps t ~include_dir ~extra_includes ~defines:project.defines ~deps:(obj ^ ".d") ~bmi:dir ?pch ?cflags ~interface ~modules ~generated ~engine src obj in
         let waits = if modules then waits else (if Option.is_some pch then [ pch_name ] else []) in
         jobs_rev := List.rev_append (unit_jobs ~label:("compile " ^ Filename.basename src) ?bmi_name:(if modules then bmi_name else None)
                                        ~waits ~on_success:(fun () ->
@@ -1088,6 +1177,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
      | Some _, _ -> note (o (g.program ^ "_main")) "the entry point"
      | None, Some m -> note (obj_of m) ("the main " ^ m)
      | None, None -> ());
+    if register_cpp <> None then note (o (g.program ^ "_register")) "the record for a host";
     List.iter (fun src -> note (obj_of src) ("the host source " ^ src)) (project.sources @ traces);
     let host_key = Summary.digest (String.concat "\n"
         (List.map file_digest (project.sources @ traces @ Option.to_list project.main) @ List.map dir_digest host_includes)) in
@@ -1226,11 +1316,27 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                                          ~on_success:(fun () -> write_deps t obj; mark_built obj k) steps) !jobs_rev
         end;
         obj) (Semantic.Ffi.used ()) in
+    (* the bindings of the standard modules' C libraries: units of the runtime's, each compiled for a
+       program that needs it alone, and keyed by the library found too *)
+    let native_objs = List.concat_map (fun (n : Native.found) ->
+        let name = n.lib.name in
+        let src = Filename.concat runtime (if modules then "modules/snakehead_" ^ name ^ ".cpp" else "native/" ^ name ^ ".cpp") in
+        let obj = o ("snakehead_native_" ^ name) in
+        note obj ("the binding of " ^ name);
+        let d = match t.kind with Toolchain.Msvc _ -> "/D" | _ -> "-D" in
+        let cflags = n.cflags @ (if n.inside then [ d ^ "SNAKEHEAD_NATIVE_INSIDE" ] else []) in
+        compile ~key:(key [ "native"; n.identity; String.concat " " cflags; file_digest src; file_digest (Filename.concat runtime ("native/" ^ name ^ ".cpp")) ])
+          ~generated:false ~cflags ?pch ~waits:[ runtime_bmi ] src obj :: n.objects) natives in
+    let native_jobs = List.concat_map (fun (n : Native.found) -> n.jobs) natives in
     (* a WebAssembly build links the libraries of snakehead.ffi statically (their web= entries) *)
-    let libraries = project.libraries @ (if !Semantic.Ffi.web then Semantic.Ffi.files () else []) in
-    (* a program with files (stdlib/'s functions of the system) has node's own file system, which the
+    let libraries = project.libraries @ List.concat_map (fun (n : Native.found) -> n.libs) natives @ (if !Semantic.Ffi.web then Semantic.Ffi.files () else []) in
+    (* the archives found by -l, which another version may replace *)
+    let archives = List.concat_map (fun (n : Native.found) -> n.archives) natives in
+    (* a program with files (stdlib/'s functions of the system, snakehead.log's File) has node's own file system, which the
        C library's calls reach through this; it does not start in a browser (docs/design/files.md) *)
-    let libraries = libraries @ (if !Semantic.Ffi.web && Semantic.Ffi.std_files () <> [] then [ "-sNODERAWFS=1" ] else []) in
+    let logs_to_file = lazy (List.exists (fun (n, t) -> n <> Semantic.Log_calls.log_module && contains t (Semantic.Log_calls.log_module ^ "::File"))
+        (g.cppms @ g.impls @ List.concat_map (fun (n, h, c) -> (n, h) :: Option.to_list (Option.map (fun c -> (n, c)) c)) g.headers)) in
+    let libraries = libraries @ (if !Semantic.Ffi.web && (Semantic.Ffi.std_files () <> [] || Lazy.force logs_to_file) then [ "-sNODERAWFS=1" ] else []) in
     (* the looked-up functions, pulled from a static archive of the project's libraries when one
        defines them (Toolchain.link ~undefined) *)
     let undefined = List.sort_uniq compare (List.concat_map (fun (m : Semantic.Ffi.cmod) ->
@@ -1247,15 +1353,18 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
       | None, Some m -> compile ~key:(key (m :: root_deps)) ~generated:false ?pch:main_pch ~waits:all_bmis m (obj_of m)
       | None, None -> failwith "no main"
     in
+    let register_objs = List.map (fun f ->
+        compile ~key:(key (Summary.digest (Option.get g.register_cpp) :: root_deps)) ?pch:main_pch ~waits:all_bmis f (o (g.program ^ "_register")))
+        (Option.to_list register_cpp) in
     Syntax.Timing.since "plan" plan_start;
-    Syntax.Timing.phase "compile" (fun () -> Jobs.run ?count:jobs ~explain (runtime_jobs @ pch_jobs @ List.rev !jobs_rev));
+    Syntax.Timing.phase "compile" (fun () -> Jobs.run ?count:jobs ~explain (runtime_jobs @ pch_jobs @ native_jobs @ List.rev !jobs_rev));
     publish_runtime ();
-    let compiled = !compiled || runtime_jobs <> [] in
-    let objs = scripts @ (main_obj :: host_interfaces) @ host_others @ ffi_objs @ runtime_objs in
+    let compiled = !compiled || runtime_jobs <> [] || native_jobs <> [] in
+    let objs = scripts @ (main_obj :: register_objs) @ host_interfaces @ host_others @ ffi_objs @ native_objs @ runtime_objs in
     Syntax.Timing.phase "link" (fun () ->
         let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t ~libraries ~undefined ~as_needed :: String.concat " " undefined
                                                              :: List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
-                                                             @ List.map (fun l -> l ^ " " ^ file_digest l) libraries)) in
+                                                             @ List.map (fun l -> l ^ " " ^ file_digest l) (libraries @ archives))) in
         if compiled || not (up_to_date exe link_key) then begin
           if explain then print_endline ("link " ^ Filename.basename exe);
           unmark exe;
@@ -1269,7 +1378,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
         (module_files @ Option.to_list project.pfile @ project.sources @ traces @ Option.to_list project.main
          @ List.concat_map (fun (sp : Semantic.Project.stubspec) -> [ sp.output; sp.spfile ]) project.stubs
          (* the record of written hints: which of them are inferred again *)
-         @ List.filter Sys.file_exists project.libraries
+         @ List.filter Sys.file_exists project.libraries @ archives
          (* snakehead.ffi's build files and library files *)
          @ project.cffi_modules @ Semantic.Ffi.std_files () @ List.filter Sys.file_exists (Semantic.Ffi.files ())
          @ List.concat_map (fun o -> List.map fst (dep_files o)) !all_objs
@@ -1281,7 +1390,11 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     facts := g.facts;
     exe
   end in
-  write_notices ~runtime ~project dir;
+  (* the libraries of every program of this directory: the notices file is one for all of them *)
+  let natives = List.sort_uniq compare (List.concat_map (fun f ->
+      if Filename.check_suffix f ".natives" then Native.words (String.concat " " (String.split_on_char '\n' (Syntax.Parse.read_file (Filename.concat dir f)))) else [])
+      (Array.to_list (Sys.readdir dir))) in
+  write_notices ~runtime ~natives ~project dir;
   copy_ffi_libraries dir;
   if !Syntax.Timing.enabled then
     Timings.report ~dir ~program:prog_name ~unchanged ~functions:!functions ~facts:!facts

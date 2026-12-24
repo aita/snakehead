@@ -22,28 +22,26 @@ f 92 97 20 <lambda>
 f 102 107 25 <lambda>
 f 112 117 25 <lambda>
 121 26 print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda p: p))
-f 122 127 26 <lambda>
-f 132 137 26 <lambda>
-142 17 def main() -> None:
-148 18 x = math.sqrt(2.0) * 1e308 * 10.0
-152 19 ps = [(1.0, 2), (x - x, 1), (0.5, 3), (nan(), 0)]
-165 20 ps.sort(key=lambda p: (p[0], p[1]))
-168 21 print(ps)
-171 22 print(sorted(ps))
-174 23 print(sorted(ps, reverse=True))
-178 24 print(min(ps), max(ps))
-195 25 print(min(ps, key=lambda p: (p[1], p[0])), max(ps, key=lambda p: (p[1], p[0])))
-213 26 print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda p: p))
-239 27 a = Vec(1.0, 2.0)
-241 28 b = Vec(1.0, 3.0)
-244 29 c = Vec(nan(), 1.0)
-248 30 print(a < b, b < a, a <= b, b >= a, a > b)
-254 31 print(c < a, a < c, c <= Vec(nan(), 1.0), c >= Vec(nan(), 0.0), Vec(0.5, nan()) < Vec(0.5, 1.0))
-271 32 xs = [nan(), 1.0]
-276 33 print(xs == [nan(), 1.0], [1.0, 2.0] == [1.0, 2.0], nan() in xs, 1.0 in xs, xs.count(nan()))
-296 34 print((nan(), 1) == (nan(), 1), (1.0, 1) == (1.0, 1))
-f 143 307 17 main
-310 4 import math
-f 311 317 1 <module>
-334 17 def main() -> None:
-339 38 main()
+136 17 def main() -> None:
+142 18 x = math.sqrt(2.0) * 1e308 * 10.0
+146 19 ps = [(1.0, 2), (x - x, 1), (0.5, 3), (nan(), 0)]
+159 20 ps.sort(key=lambda p: (p[0], p[1]))
+162 21 print(ps)
+165 22 print(sorted(ps))
+168 23 print(sorted(ps, reverse=True))
+172 24 print(min(ps), max(ps))
+189 25 print(min(ps, key=lambda p: (p[1], p[0])), max(ps, key=lambda p: (p[1], p[0])))
+207 26 print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda p: p))
+233 27 a = Vec(1.0, 2.0)
+235 28 b = Vec(1.0, 3.0)
+238 29 c = Vec(nan(), 1.0)
+242 30 print(a < b, b < a, a <= b, b >= a, a > b)
+248 31 print(c < a, a < c, c <= Vec(nan(), 1.0), c >= Vec(nan(), 0.0), Vec(0.5, nan()) < Vec(0.5, 1.0))
+265 32 xs = [nan(), 1.0]
+270 33 print(xs == [nan(), 1.0], [1.0, 2.0] == [1.0, 2.0], nan() in xs, 1.0 in xs, xs.count(nan()))
+290 34 print((nan(), 1) == (nan(), 1), (1.0, 1) == (1.0, 1))
+f 137 301 17 main
+304 4 import math
+f 305 311 1 <module>
+328 17 def main() -> None:
+333 38 main()

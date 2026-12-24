@@ -3,14 +3,17 @@
 corpus, the test programs (cases, modules, cycles, expect, escapes, ranges, ffi) and the host tests (specification 8,
 3.1: every program Snakehead accepts passes mypy --strict).
 
-    python tests/mypy_test.py
+    python tests/mypy_test.py [FILE ...]
 
+With files, only the groups that hold one of them (of the corpus and tests/cases, those files alone).
 In a host test directory, script files are checked against the host API stubs
 (`host.pyi` wins over `host.py`, as it does for any mypy user), and each CPython
 twin of a stub (`host.py`) is checked on its own.
 """
 from __future__ import annotations
 
+import argparse
+import contextlib
 import os
 import re
 import shutil
@@ -54,8 +57,11 @@ def system_stub() -> str:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("files", nargs="*", type=Path, help="only what holds these files")
+    given = {f.resolve() for f in ap.parse_args().files}
     groups: list[tuple[str, list[Path], Path, list[Path]]] = [
-        ("cpython-compat/snakehead", [ROOT / "cpython-compat" / "snakehead" / "__init__.py", ROOT / "cpython-compat" / "snakehead" / "reflect.py",
+        ("cpython-compat/snakehead", [ROOT / "cpython-compat" / "snakehead" / "__init__.py", ROOT / "cpython-compat" / "snakehead" / "types.py", ROOT / "cpython-compat" / "snakehead" / "runtime.py", ROOT / "cpython-compat" / "snakehead" / "pragma.py", ROOT / "cpython-compat" / "snakehead" / "reflect.py",
                                       ROOT / "cpython-compat" / "snakehead" / "futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_startup.py"], ROOT, []),
@@ -104,6 +110,9 @@ def main() -> int:
         for t in sorted(twins):
             if t.exists():
                 groups.append((f"{t.relative_to(ROOT).as_posix()} (CPython twin)", [t], d, []))
+    if given:
+        groups = [(name, [f for f in files if f in given] if name in ("corpus", "tests/cases") else files, cwd, path) for name, files, cwd, path in groups
+                  if given & set(files) or (name not in ("corpus", "tests/cases") and cwd != ROOT and any(g.is_relative_to(cwd) for g in given))]
     failed = 0
     with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
         results = list(pool.map(lambda g: mypy(g[1], g[2], g[3]), groups))
@@ -115,7 +124,11 @@ def main() -> int:
     # the standard modules Snakehead ships, as a package of their own: mypy refuses a top-level
     # module named like one of CPython's it needs itself (abc), and from stdlib/ CPython would
     # import them in place of its own; an import of one another is checked against CPython's
-    with tempfile.TemporaryDirectory() as tmp:
+    stdlib = not given or any(g.is_relative_to(ROOT / "stdlib") for g in given)
+    with tempfile.TemporaryDirectory() if stdlib else contextlib.nullcontext("") as tmp:
+        if not stdlib:
+            print(f"{len(groups) - failed} of {len(groups)} groups clean")
+            return 1 if failed else 0
         pkg = Path(tmp) / "snakehead_stdlib"
         shutil.copytree(ROOT / "stdlib", pkg)
         (pkg / "__init__.py").write_text("", encoding="utf-8")
@@ -128,13 +141,29 @@ def main() -> int:
         # (the modules of its own that no CPython has, which the others import by name)
         for p in pkg.glob("snakehead_*.py"):
             shutil.move(p, stubs)
+        # (gzip and its kin, over private names of io and zlib here: each checked against the others, not CPython's)
+        own = Path(tmp) / "own"
+        shutil.copytree(stubs, own)
+        for name in ("io.py", "zlib.py"):
+            shutil.copy(pkg / name, own)
+        for name in ("bz2.py", "gzip.py", "lzma.py", "_bz2.py", "_gzip.py", "_lzma.py", "_zstd.py", "compression"):
+            shutil.move(pkg / name, own)
+            if (pkg / "nofiles" / name).exists():
+                (own / "nofiles").mkdir(exist_ok=True)
+                shutil.move(pkg / "nofiles" / name, own / "nofiles")
+        (own / "nofiles" / "__init__.py").write_text("", encoding="utf-8")
+        ok, out = mypy(sorted(p for p in own.rglob("*.py") if not is_dynamic(p)), own, [own])
+        print(f"{'ok  ' if ok else 'FAIL'} stdlib's files of compressed data")
+        if not ok:
+            failed += 1
+            print("    " + out.replace("\n", "\n    "))
         ok, out = mypy(sorted(stubs.glob("*.py")) + sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
                        Path(tmp), [stubs])
         print(f"{'ok  ' if ok else 'FAIL'} stdlib")
         if not ok:
             failed += 1
             print("    " + out.replace("\n", "\n    "))
-    print(f"{len(groups) + 1 - failed} of {len(groups) + 1} groups clean")
+    print(f"{len(groups) + 2 - failed} of {len(groups) + 2} groups clean")
     return 1 if failed else 0
 
 

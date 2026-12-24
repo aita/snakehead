@@ -186,8 +186,8 @@ value_add_gives_back keeps: N: heap (it escapes: passed to V_value_add_gives_bac
 value_add_gives_back reads: N: heap (it escapes: passed to V_value_add_gives_back_reads.__sub__, which keeps it at line 54)
 value_method keeps: N: heap (it escapes: passed to V_value_method_keeps.m, which keeps it at line 55)
 value_method reads: N: frame
-value_equal keeps: not taken: isinstance() is supported only on an object or a union yet (this is V_value_equal_keeps)
-value_equal reads: not taken: isinstance() is supported only on an object or a union yet (this is V_value_equal_reads)
+value_equal keeps: N: heap (it escapes: passed to V_value_equal_keeps.$eq_object, which keeps it at line 56)
+value_equal reads: N: frame
 sub_reflected_self keeps: not taken: A_sub_reflected_self_keeps.__sub__ may return NotImplemented, and CPython would then call C_sub_reflected_self_keeps.__rsub__: not supported yet
 sub_reflected_self reads: not taken: A_sub_reflected_self_reads.__sub__ may return NotImplemented, and CPython would then call C_sub_reflected_self_reads.__rsub__: not supported yet
 sub_reflected_other keeps: not taken: A_sub_reflected_other_keeps.__sub__ may return NotImplemented, and CPython would then call C_sub_reflected_other_keeps.__rsub__: not supported yet
@@ -481,8 +481,8 @@ heap_less keeps: C_heap_less_keeps: heap (it escapes: passed to _heappush_object
 heap_less keeps: C_heap_less_keeps: heap (it escapes: passed to _heappush_objects, which keeps it at line 55)
 heap_less reads: C_heap_less_reads: heap (it escapes: passed to _heappush_objects, which keeps it at line 54)
 heap_less reads: C_heap_less_reads: heap (it escapes: passed to _heappush_objects, which keeps it at line 55)
-bisect_less keeps: not taken: T would be C_bisect_less_keeps, which does not meet its bound Ordered (the types sorted() orders: int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool)
-bisect_less reads: not taken: T would be C_bisect_less_reads, which does not meet its bound Ordered (the types sorted() orders: int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool)
+bisect_less keeps: not taken: T would be C_bisect_less_keeps, which does not meet its bound Ordered (int, float, str, bool, fixed-width numbers, tuples of int, float, str and bool, and classes with __lt__, __le__, __gt__ and __ge__)
+bisect_less reads: not taken: T would be C_bisect_less_reads, which does not meet its bound Ordered (int, float, str, bool, fixed-width numbers, tuples of int, float, str and bool, and classes with __lt__, __le__, __gt__ and __ge__)
 maximum_greater keeps: C_maximum_greater_keeps: heap (it escapes: stored in a literal at line 53)
 maximum_greater keeps: C_maximum_greater_keeps: heap (it escapes: stored in a literal at line 53)
 maximum_greater reads: C_maximum_greater_reads: heap (it escapes: stored in a literal at line 53)

@@ -49,13 +49,23 @@ l 60 64
 f 23 66 7 show
 69 14 def main():
 75 15 h, two, ten = [math.log, math.log2, math.log10]
+g 89
+90 15 h, two, ten = [math.log, math.log2, math.log10]
+g 94
+95 15 h, two, ten = [math.log, math.log2, math.log10]
+g 99
+100 15 h, two, ten = [math.log, math.log2, math.log10]
 119 16 for args in ((8, 2), (8.0, 2), (8, 2.0), (8.0, 2.0), (1,), (1.0,), (10**400, 10), (True, 3), (3, 9),
 145 18 show(h, *args)
+g 146
+147 18 show(h, *args)
 162 19 show(two, 8)
 166 20 show(two, 8.0)
 169 21 show(ten, 10**30)
 173 22 show(ten, "1")
 178 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+g 191
+192 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
 209 24 a, b = [9, 3.0]
 216 25 print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
 f 70 481 14 main

@@ -41,7 +41,8 @@ from image import NotPorted, Unsupported
 from vm_code import BIAS, Code, HandlerRange
 from vm_expr import any_box, box_reg, compare, expr, full_order, int_expr, into, native, runtime_call, window
 from vm_iter import dict_iterator, dict_walked, item_of, iterator_op
-from vm_natives import DYN2_OPS, NATIVES_KNOWN, OP_CODES
+from vm_native_table import KNOWN
+from vm_natives import DYN2_OPS, OP_CODES
 from vm_ops import BOX, CALL, DLEN, DYN, DYN2, DYNTO, JMP, LOADB, LOADI, LOADK, MOV, NEWLIST
 from vm_types import (
     ANY,
@@ -509,7 +510,7 @@ def raw_native(t: Ty, name: str) -> str:
 
 def bytes_native(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
     """A bytes or bytearray native: the arguments in their order, then a word flagging those omitted (None)."""
-    if name not in NATIVES_KNOWN:
+    if name not in KNOWN:
         raise Unsupported(f"the built-in {name} in the VM", line)
     n = len(args)
     base = code.temps(n + 1, line)

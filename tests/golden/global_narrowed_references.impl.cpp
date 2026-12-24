@@ -41,18 +41,12 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 // L8: def one() -> int:
 SNK_SMALL snakehead::Int one()
 {
-    static constexpr snakehead::Function fn_{"one", "global_narrowed_references.py", 8};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 1;
 }
 
 // L22: def clear(a: A) -> None:
 SNK_SMALL void clear(A* a)
 {
-    static constexpr snakehead::Function fn_{"clear", "global_narrowed_references.py", 22};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::global_narrowed_references::snk_h_class_AZd_f = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(nullptr);
     a->g = snakehead::stored<snakehead::fn<snakehead::Int()>>(a, nullptr);
     ::snk::global_narrowed_references::h = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(nullptr);
@@ -64,20 +58,15 @@ SNK_SMALL snakehead::Int t1(A* a)
     static constexpr snakehead::Function fn_{"t1", "global_narrowed_references.py", 29};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(a));
     snakehead::shadow::root<0>(snk_roots_, a);
     if (::snk::global_narrowed_references::snk_h_class_AZd_f != nullptr) {
         ::snk::global_narrowed_references::clear(a);
-        SNK_CHECK(31);
         // L32: return A.f()
         SNK_REQUIRE(snakehead::not_none_ok(::snk::global_narrowed_references::snk_h_class_AZd_f, nullptr, "function"),
                     32);
         snakehead::shadow::safe_point();
-        snakehead::Int result_1 = snakehead::not_none(::snk::global_narrowed_references::snk_h_class_AZd_f)();
-        snakehead::shadow::root<1>(snk_roots_, result_1);
-        SNK_CHECK(32);
-        snakehead::shadow::safe_point();
-        return result_1;
+        return snakehead::not_none(::snk::global_narrowed_references::snk_h_class_AZd_f)();
     }
     return 0;
 }
@@ -89,25 +78,19 @@ SNK_SMALL snakehead::Int t2(A* a)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int k = 0;
-    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::fn<snakehead::Int()>,
-              snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int, snakehead::fn<snakehead::Int()>);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, k);
     if (a->g != nullptr) {
         ::snk::global_narrowed_references::clear(a);
-        SNK_CHECK(39);
         // L40: g = a.g
         SNK_REQUIRE(snakehead::not_none_ok(a->g, "field 'g' of 'A'", "function"), 40);
         snakehead::shadow::safe_point();
         snakehead::fn<snakehead::Int()> g = snakehead::not_none(a->g);
         snakehead::shadow::root<2>(snk_roots_, g);
-        // L41: k = g()
-        snakehead::Int result_1 = g();
-        snakehead::shadow::root<3>(snk_roots_, result_1);
+        snakehead::shadow::root<1>(snk_roots_, k = g());
         snakehead::shadow::unroot<2>(snk_roots_);
-        SNK_CHECK(41);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<1>(snk_roots_, k = result_1);
     }
     return k;
 }
@@ -119,20 +102,15 @@ SNK_SMALL snakehead::Int t3(A* a)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     ::snk::global_narrowed_references::h = snakehead::stored_global<snakehead::fn<snakehead::Int()>>(::snk::global_narrowed_references::one);
-    SNK_ROOTS(depth_.context(), decltype(a), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(a));
     snakehead::shadow::root<0>(snk_roots_, a);
     if (::snk::global_narrowed_references::h != nullptr) {
         ::snk::global_narrowed_references::clear(a);
-        SNK_CHECK(49);
         // L50: return h()
         SNK_REQUIRE(snakehead::not_none_ok(::snk::global_narrowed_references::h, nullptr, "function"),
                     50);
         snakehead::shadow::safe_point();
-        snakehead::Int result_1 = snakehead::not_none(::snk::global_narrowed_references::h)();
-        snakehead::shadow::root<1>(snk_roots_, result_1);
-        SNK_CHECK(50);
-        snakehead::shadow::safe_point();
-        return result_1;
+        return snakehead::not_none(::snk::global_narrowed_references::h)();
     }
     return 0;
 }

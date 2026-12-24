@@ -44,7 +44,7 @@ SNK_SMALL snakehead::str Tagged::str_()
     static constexpr snakehead::Function fn_{"__str__", "std_traceback.py", 15};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     return snakehead::format("tagged ", n);
 }
@@ -69,9 +69,6 @@ static const bool Tagged_str_registered_ = snakehead::register_exception_str(&Ta
 // L60: def __enter__(self) -> "Watch":
 SNK_SMALL Watch* Watch::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "std_traceback.py", 60};
-    SNK_FRAME(Watch*);
-    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -98,8 +95,8 @@ SNK_SMALL bool Watch::exit_(const snakehead::Descriptor*, snakehead::BaseExcepti
 
 void Watch::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Watch::gc_type{sizeof(Watch), &snakehead::trace_object<Watch>, nullptr,
-                                       false, 0, &Watch::descriptor};
+const snakehead::GcType Watch::gc_type{sizeof(Watch), nullptr, nullptr, false, 0,
+                                       &Watch::descriptor};
 const snakehead::Descriptor Watch::descriptor{"Watch", nullptr, &Watch::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Watch"),
                                               snakehead::Kind::Class, 0,
@@ -243,7 +240,8 @@ void main()
               snakehead::shadow::ErasedWide, Tagged*, snakehead::list<snakehead::Int>,
               snakehead::str, ::snk::traceback::FrameSummary*, snakehead::str,
               ::snk::traceback::FrameSummary*, ::snk::traceback::FrameSummary*,
-              ::snk::traceback::FrameSummary*, snakehead::list<snakehead::str>, Tagged*);
+              ::snk::traceback::FrameSummary*, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>, Tagged*);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -570,21 +568,28 @@ void main()
     snakehead::shadow::root<22>(snk_roots_, framesummary_5);
     SNK_CHECK(113);
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::traceback::format_list(snakehead::list<::snk::traceback::FrameSummary*>{made,
-                                                                                                    framesummary_5}));
+    snakehead::list<snakehead::str> format_list_1 = ::snk::traceback::format_list(snakehead::list<::snk::traceback::FrameSummary*>{made,
+                                                                                                                                   framesummary_5});
     snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::print(format_list_1);
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::traceback::format_list(snakehead::list<::snk::traceback::FrameSummary*>()));
+    // L114: print(traceback.format_list([]))
+    snakehead::list<snakehead::str> format_list_2 = ::snk::traceback::format_list(snakehead::list<::snk::traceback::FrameSummary*>());
+    snakehead::shadow::root<23>(snk_roots_, format_list_2);
+    snakehead::shadow::safe_point();
+    snakehead::print(format_list_2);
+    snakehead::shadow::root<23>(snk_roots_, format_list_2);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::safe_point();
     // L115: print(traceback.format_exception_only(ValueError("plain")))
     snakehead::list<snakehead::str> format_exception_only_1 = ::snk::traceback::format_exception_only(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("plain"))));
-    snakehead::shadow::root<23>(snk_roots_, format_exception_only_1);
+    snakehead::shadow::root<24>(snk_roots_, format_exception_only_1);
     SNK_CHECK(115);
     snakehead::shadow::safe_point();
     snakehead::print(format_exception_only_1);
-    snakehead::shadow::root<23>(snk_roots_, format_exception_only_1);
-    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::root<24>(snk_roots_, format_exception_only_1);
+    snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::safe_point();
     // L116: print(traceback.format_exception_only(None))
     snakehead::list<snakehead::str> format_exception_only_2 = ::snk::traceback::format_exception_only(nullptr);
@@ -596,7 +601,7 @@ void main()
             SNK_FRAME(void);
             // L118: raise Tagged(9)
             Tagged* tagged_2 = snakehead::init_rooted(snakehead::make<Tagged>(), 9);
-            snakehead::shadow::root<24>(snk_roots_, tagged_2);
+            snakehead::shadow::root<25>(snk_roots_, tagged_2);
             SNK_CHECK(118);
             snakehead::shadow::safe_point();
             SNK_RAISE(tagged_2, 118);

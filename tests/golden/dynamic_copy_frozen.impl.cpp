@@ -67,7 +67,7 @@ SNK_SMALL snakehead::str P::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_copy_frozen.py", 9};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L9: NamedTuple):
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int, snakehead::str,
@@ -103,8 +103,9 @@ const snakehead::GcType P::gc_type{sizeof(P), &snakehead::trace_object<P>, nullp
                                    &P::descriptor};
 const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::type_id("__main__", "P"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<P>};
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<P>,
+                                          0, nullptr, nullptr,
+                                          &snakehead::detail::namedtuple_items<P>};
 static const bool P_repr_registered_ = snakehead::register_object_repr(&P::descriptor,
                                                                        [](snakehead::Object* o) -> snakehead::str { return static_cast<P*>(o)->repr_(); });
 
@@ -133,9 +134,6 @@ const snakehead::Descriptor F::descriptor{"F", nullptr, &F::gc_type, "__main__",
 // L24: def __init__(self, v):
 SNK_SMALL void Box::init_(snakehead::Any v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_copy_frozen.py", 24};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Any>(this, v);
     w = snakehead::stored<snakehead::Any>(this, v);
 }
@@ -198,7 +196,7 @@ void main()
               snakehead::Any, snakehead::Any, snakehead::Any, std::pair<snakehead::Any,
               snakehead::Any>, snakehead::str, snakehead::str, snakehead::Any, snakehead::Any, P*,
               P*, snakehead::Any, snakehead::Any, snakehead::Any, std::pair<snakehead::Any,
-              snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, Box*,
+              snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, std::pair<snakehead::Any,
               snakehead::Any>, std::pair<snakehead::Any, snakehead::Any>, std::pair<snakehead::Any,
@@ -349,58 +347,53 @@ void main()
     SNK_CHECK(40);
     snakehead::print(tmp_15, tmp_17, tmp_19, tmp_20, tmp_21);
     snakehead::shadow::safe_point();
-    // L41: e = copy.deepcopy(Box(p))
-    Box* box_1 = snakehead::init(snakehead::make<Box>(), p);
-    snakehead::shadow::root<27>(snk_roots_, box_1);
-    SNK_CHECK(41);
     snakehead::shadow::root<7>(snk_roots_,
-                               e = ::snk::copy::deepcopy(snakehead::box(box_1), snakehead::Any()));
-    snakehead::shadow::root<27>(snk_roots_, box_1);
+                               e = ::snk::copy::deepcopy(snakehead::box(snakehead::init(snakehead::make<Box>(), p)), snakehead::Any()));
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     // L42: print(e.v, e.v is e.w, e.v is p)
     snakehead::Any tmp_22 = snakehead::dyn::getattr(site_v_1, e);
-    snakehead::shadow::root<28>(snk_roots_, tmp_22);
+    snakehead::shadow::root<27>(snk_roots_, tmp_22);
     SNK_CHECK(42);
     snakehead::Any tmp_23 = snakehead::dyn::getattr(site_v_2, e);
-    snakehead::shadow::root<29>(snk_roots_, tmp_23);
+    snakehead::shadow::root<28>(snk_roots_, tmp_23);
     SNK_CHECK(42);
     snakehead::Any tmp_24 = snakehead::dyn::getattr(site_w_1, e);
-    snakehead::shadow::root<30>(snk_roots_, tmp_24);
+    snakehead::shadow::root<29>(snk_roots_, tmp_24);
     SNK_CHECK(42);
     bool tmp_25 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
                                                               {tmp_23, tmp_24}));
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_26 = snakehead::dyn::getattr(site_v_3, e);
-    snakehead::shadow::root<31>(snk_roots_, tmp_26);
+    snakehead::shadow::root<30>(snk_roots_, tmp_26);
     SNK_CHECK(42);
     bool tmp_27 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
                                                               {tmp_26, p}));
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_22, tmp_25, tmp_27);
-    snakehead::shadow::root<28>(snk_roots_, tmp_22);
+    snakehead::shadow::root<27>(snk_roots_, tmp_22);
     snakehead::shadow::safe_point();
     // L43: print(copy.deepcopy([p, (p, 1), {"a": p}]))
     snakehead::Any tmp_28 = snakehead::box(std::pair<snakehead::Any,
                                            snakehead::Any>{p, snakehead::box(snakehead::Int(1))});
-    snakehead::shadow::root<32>(snk_roots_, tmp_28);
+    snakehead::shadow::root<31>(snk_roots_, tmp_28);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_29 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
                                                 {snakehead::box(snakehead::str("a")), p});
-    snakehead::shadow::root<33>(snk_roots_, tmp_29);
+    snakehead::shadow::root<32>(snk_roots_, tmp_29);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::Any x = snakehead::box(snakehead::list<snakehead::Any>{p, tmp_28, tmp_29});
-    snakehead::shadow::root<34>(snk_roots_, x);
+    snakehead::shadow::root<33>(snk_roots_, x);
     snakehead::shadow::safe_point();
     snakehead::Any deepcopy_3 = ::snk::copy::deepcopy(x, snakehead::Any());
-    snakehead::shadow::root<35>(snk_roots_, deepcopy_3);
+    snakehead::shadow::root<34>(snk_roots_, deepcopy_3);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::print(deepcopy_3);
-    snakehead::shadow::root<35>(snk_roots_, deepcopy_3);
+    snakehead::shadow::root<34>(snk_roots_, deepcopy_3);
     snakehead::shadow::safe_point();
     // L44: for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
     //          try:
@@ -409,26 +402,26 @@ void main()
     //              print(type(err).__name__, err)
     std::pair<snakehead::Any, snakehead::Any> tmp_30 = std::pair<snakehead::Any, snakehead::Any>{p,
                                                                                                  snakehead::box(snakehead::str("x"))};
-    snakehead::shadow::root<36>(snk_roots_, tmp_30);
+    snakehead::shadow::root<35>(snk_roots_, tmp_30);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Any, snakehead::Any> tmp_31 = std::pair<snakehead::Any, snakehead::Any>{a,
                                                                                                  snakehead::box(snakehead::str("z"))};
-    snakehead::shadow::root<37>(snk_roots_, tmp_31);
+    snakehead::shadow::root<36>(snk_roots_, tmp_31);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Any, snakehead::Any> tmp_32 = std::pair<snakehead::Any, snakehead::Any>{f,
                                                                                                  snakehead::box(snakehead::str("p"))};
-    snakehead::shadow::root<38>(snk_roots_, tmp_32);
+    snakehead::shadow::root<37>(snk_roots_, tmp_32);
     snakehead::shadow::safe_point();
     std::pair<snakehead::Any, snakehead::Any> tmp_33 = std::pair<snakehead::Any, snakehead::Any>{g,
                                                                                                  snakehead::box(snakehead::str("d"))};
-    snakehead::shadow::root<39>(snk_roots_, tmp_33);
+    snakehead::shadow::root<38>(snk_roots_, tmp_33);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_34 = snakehead::dyn::getattr(site_v_4, e);
-    snakehead::shadow::root<40>(snk_roots_, tmp_34);
+    snakehead::shadow::root<39>(snk_roots_, tmp_34);
     SNK_CHECK(44);
     std::pair<snakehead::Any, snakehead::Any> tmp_35 = std::pair<snakehead::Any, snakehead::Any>{tmp_34,
                                                                                                  snakehead::box(snakehead::str("ys"))};
-    snakehead::shadow::root<41>(snk_roots_, tmp_35);
+    snakehead::shadow::root<40>(snk_roots_, tmp_35);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_9 = snakehead::list<std::pair<snakehead::Any, snakehead::Any>>{tmp_30,
@@ -436,9 +429,9 @@ void main()
                                                                                        tmp_32,
                                                                                        tmp_33,
                                                                                        tmp_35};
-        snakehead::shadow::root<42>(snk_roots_, snk_held_9);
+        snakehead::shadow::root<41>(snk_roots_, snk_held_9);
         for (auto snk_held_8 : snk_held_9) {
-            snakehead::shadow::root<43>(snk_roots_, snk_held_8);
+            snakehead::shadow::root<42>(snk_roots_, snk_held_8);
             snakehead::shadow::safe_point();
             auto& [_dyn_o_44_4, _dyn_n_44_4] = snk_held_8;
             SNK_SAFEPOINT(44);
@@ -454,11 +447,11 @@ void main()
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* err) {
                     // L48: print(type(err).__name__, err)
                     snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(err));
-                    snakehead::shadow::root<44>(snk_roots_, snk_u);
+                    snakehead::shadow::root<43>(snk_roots_, snk_u);
                     snakehead::str snk_u_1 = snakehead::exception_own_str(err);
                     snakehead::print(snk_u, snk_u_1);
-                    snakehead::shadow::root<44>(snk_roots_, snk_u);
-                    snakehead::shadow::unroot<44>(snk_roots_);
+                    snakehead::shadow::root<43>(snk_roots_, snk_u);
+                    snakehead::shadow::unroot<43>(snk_roots_);
                 }));
             SNK_PASS
         }

@@ -1,7 +1,7 @@
 """A host API written by hand (no handmade_setter.cppm exists): a setter of another type."""
 from typing import Final
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __cpp_module__: Final = "handmade_setter"
 

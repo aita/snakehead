@@ -58,14 +58,14 @@ f 55 111 17 churn
 120 27 total = 0
 125 28 for i in range(60):
 131 29 setattr(BOX, number, (1 << 200) + i)
-135 30 setattr(BOX, text, "text-" + str(i))
-140 31 total += churn(400)
-143 32 if BOX.n != (1 << 200) + i or BOX.s != "text-" + str(i):
-147 33 bad += 1
-153 34 print(bad, total > 0, threading.get_ident() > 0)
-f 115 155 25 main
-158 4 import threading
-167 14 BOX = Box()
-174 37 main("n", "s")
-f 159 176 1 <module>
-179 4 import threading
+136 30 setattr(BOX, text, "text-" + str(i))
+141 31 total += churn(400)
+144 32 if BOX.n != (1 << 200) + i or BOX.s != "text-" + str(i):
+148 33 bad += 1
+154 34 print(bad, total > 0, threading.get_ident() > 0)
+f 115 156 25 main
+159 4 import threading
+168 14 BOX = Box()
+175 37 main("n", "s")
+f 160 177 1 <module>
+180 4 import threading

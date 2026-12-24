@@ -99,7 +99,8 @@ let wrapper cname (m : F.cmod) (f : D.fn) : C.decl =
   C.DFunc {
     comment = [ Printf.sprintf "%s.lib.%s (%s): %s" m.mname f.name (if looked_up then "looked up" else "linked") sig_text ];
     ret; name = F.wrapper_cpp m f; params = List.mapi param f.args; qual = " noexcept"; inits = []; fsrc = None; prefix = "";
-    body = missing @ checks @ kept
+    body = (if calls_back then [ C.s (C.ExprS (C.Call (id "snakehead::ffi::before_call", []))) ] else [])
+           @ missing @ checks @ kept
            @ (if not result_record then []
               else [ C.s (C.Decl ("snakehead::ffi::CData* const", "result", C.Eq (id (Printf.sprintf "snakehead::ffi::new_record(%s)" (F.type_cpp f.ret)))));
                      C.s (C.If (id "result == nullptr", [ fail ], []));

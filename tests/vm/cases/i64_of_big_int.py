@@ -1,5 +1,5 @@
 """i64() of an int past 64 bits keeps its low bits, whether a literal or known at run time only."""
-from snakehead import i64
+from snakehead.types import i64
 
 
 def low(n: int) -> int:

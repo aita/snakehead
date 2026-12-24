@@ -1,0 +1,260 @@
+snakehead-interface 1
+module sqlite3 (../../stdlib/sqlite3.py)
+imports 
+def _failure(reply: Any) -> int: may raise Exception; may allocate
+def _message(reply: Any) -> str: may raise Exception; noalloc
+def _number(reply: Any) -> int: may raise Exception; may allocate
+def _made(reply: Any) -> Any: may raise Exception; noalloc; escapes reply
+def _open(path: str, timeout: float, uri: bool) -> Any: may allocate
+def _close(connection: Any) -> None: may raise Exception; noalloc
+def _exec(connection: Any, sql: str) -> Any: may raise Exception; may allocate; escapes connection
+def _script(connection: Any, sql: str) -> Any: may raise Exception; may allocate; escapes connection
+def _prepare(connection: Any, sql: str) -> Any: may raise Exception; may allocate; escapes connection
+def _step(statement: Any) -> int: may raise Exception; may allocate
+def _error(statement: Any) -> Any: may raise Exception; may allocate; escapes statement
+def _reset(statement: Any) -> None: may raise Exception; noalloc
+def _bind(statement: Any, position: int, value: Any) -> int: may raise Exception; may allocate
+def _next(statement: Any) -> Any: may raise Exception; may allocate; escapes statement
+def _status(statement: Any) -> int: may raise Exception; may allocate
+def _data(reply: Any) -> bytes: may raise Exception; noalloc
+def _undecodable(statement: Any) -> str: may raise Exception; may allocate
+def _column_count(statement: Any) -> int: may raise Exception; may allocate
+def _parameter_count(statement: Any) -> int: may raise Exception; may allocate
+def _column_name(statement: Any, i: int) -> str: may raise Exception; may allocate
+def _parameter_name(statement: Any, i: int) -> str: may raise Exception; may allocate
+def _figure(connection: Any, which: int) -> int: may raise Exception; may allocate
+def _limit(connection: Any, category: int, value: int) -> int: may raise Exception; may allocate
+def _interrupt(connection: Any) -> None: may raise Exception; noalloc
+def _hold(connection: Any) -> None: may raise Exception; noalloc
+def _let_go(connection: Any) -> None: may raise Exception; noalloc
+def _tidy() -> bool: noalloc
+def _version() -> str: may allocate
+def _complete(sql: str) -> bool: noalloc
+def _get_ident() -> int: may allocate
+const _CHANGES: int = 0
+const _TOTAL_CHANGES: int = 1
+const _LAST_ROWID: int = 2
+const _NO_TRANSACTION: int = 3
+const SQLITE_ABORT: int = 4
+const SQLITE_AUTH: int = 23
+const SQLITE_BUSY: int = 5
+const SQLITE_CANTOPEN: int = 14
+const SQLITE_CONSTRAINT: int = 19
+const SQLITE_CORRUPT: int = 11
+const SQLITE_DONE: int = 101
+const SQLITE_EMPTY: int = 16
+const SQLITE_ERROR: int = 1
+const SQLITE_FORMAT: int = 24
+const SQLITE_FULL: int = 13
+const SQLITE_INTERNAL: int = 2
+const SQLITE_INTERRUPT: int = 9
+const SQLITE_IOERR: int = 10
+const SQLITE_LOCKED: int = 6
+const SQLITE_MISMATCH: int = 20
+const SQLITE_MISUSE: int = 21
+const SQLITE_NOLFS: int = 22
+const SQLITE_NOMEM: int = 7
+const SQLITE_NOTADB: int = 26
+const SQLITE_NOTFOUND: int = 12
+const SQLITE_OK: int = 0
+const SQLITE_PERM: int = 3
+const SQLITE_PROTOCOL: int = 15
+const SQLITE_RANGE: int = 25
+const SQLITE_READONLY: int = 8
+const SQLITE_ROW: int = 100
+const SQLITE_SCHEMA: int = 17
+const SQLITE_TOOBIG: int = 18
+const SQLITE_NOTICE: int = 27
+const SQLITE_WARNING: int = 28
+const SQLITE_ABORT_ROLLBACK: int = 516
+const SQLITE_BUSY_RECOVERY: int = 261
+const SQLITE_CANTOPEN_FULLPATH: int = 782
+const SQLITE_CANTOPEN_ISDIR: int = 526
+const SQLITE_CANTOPEN_NOTEMPDIR: int = 270
+const SQLITE_CORRUPT_VTAB: int = 267
+const SQLITE_IOERR_ACCESS: int = 3338
+const SQLITE_IOERR_BLOCKED: int = 2826
+const SQLITE_IOERR_CHECKRESERVEDLOCK: int = 3594
+const SQLITE_IOERR_CLOSE: int = 4106
+const SQLITE_IOERR_DELETE: int = 2570
+const SQLITE_IOERR_DELETE_NOENT: int = 5898
+const SQLITE_IOERR_DIR_CLOSE: int = 4362
+const SQLITE_IOERR_DIR_FSYNC: int = 1290
+const SQLITE_IOERR_FSTAT: int = 1802
+const SQLITE_IOERR_FSYNC: int = 1034
+const SQLITE_IOERR_LOCK: int = 3850
+const SQLITE_IOERR_NOMEM: int = 3082
+const SQLITE_IOERR_RDLOCK: int = 2314
+const SQLITE_IOERR_READ: int = 266
+const SQLITE_IOERR_SEEK: int = 5642
+const SQLITE_IOERR_SHMLOCK: int = 5130
+const SQLITE_IOERR_SHMMAP: int = 5386
+const SQLITE_IOERR_SHMOPEN: int = 4618
+const SQLITE_IOERR_SHMSIZE: int = 4874
+const SQLITE_IOERR_SHORT_READ: int = 522
+const SQLITE_IOERR_TRUNCATE: int = 1546
+const SQLITE_IOERR_UNLOCK: int = 2058
+const SQLITE_IOERR_WRITE: int = 778
+const SQLITE_LOCKED_SHAREDCACHE: int = 262
+const SQLITE_READONLY_CANTLOCK: int = 520
+const SQLITE_READONLY_RECOVERY: int = 264
+const SQLITE_CONSTRAINT_CHECK: int = 275
+const SQLITE_CONSTRAINT_COMMITHOOK: int = 531
+const SQLITE_CONSTRAINT_FOREIGNKEY: int = 787
+const SQLITE_CONSTRAINT_FUNCTION: int = 1043
+const SQLITE_CONSTRAINT_NOTNULL: int = 1299
+const SQLITE_CONSTRAINT_PRIMARYKEY: int = 1555
+const SQLITE_CONSTRAINT_TRIGGER: int = 1811
+const SQLITE_CONSTRAINT_UNIQUE: int = 2067
+const SQLITE_CONSTRAINT_VTAB: int = 2323
+const SQLITE_READONLY_ROLLBACK: int = 776
+const SQLITE_IOERR_MMAP: int = 6154
+const SQLITE_NOTICE_RECOVER_ROLLBACK: int = 539
+const SQLITE_NOTICE_RECOVER_WAL: int = 283
+const SQLITE_BUSY_SNAPSHOT: int = 517
+const SQLITE_IOERR_GETTEMPPATH: int = 6410
+const SQLITE_WARNING_AUTOINDEX: int = 284
+const SQLITE_CANTOPEN_CONVPATH: int = 1038
+const SQLITE_IOERR_CONVPATH: int = 6666
+const SQLITE_CONSTRAINT_ROWID: int = 2579
+const SQLITE_READONLY_DBMOVED: int = 1032
+const SQLITE_AUTH_USER: int = 279
+const SQLITE_IOERR_VNODE: int = 6922
+const SQLITE_IOERR_AUTH: int = 7178
+const SQLITE_OK_LOAD_PERMANENTLY: int = 256
+const SQLITE_IOERR_BEGIN_ATOMIC: int = 7434
+const SQLITE_IOERR_COMMIT_ATOMIC: int = 7690
+const SQLITE_IOERR_ROLLBACK_ATOMIC: int = 7946
+const SQLITE_ERROR_MISSING_COLLSEQ: int = 257
+const SQLITE_ERROR_RETRY: int = 513
+const SQLITE_READONLY_CANTINIT: int = 1288
+const SQLITE_READONLY_DIRECTORY: int = 1544
+const SQLITE_CORRUPT_SEQUENCE: int = 523
+const SQLITE_LOCKED_VTAB: int = 518
+const SQLITE_CANTOPEN_DIRTYWAL: int = 1294
+const SQLITE_ERROR_SNAPSHOT: int = 769
+const SQLITE_CANTOPEN_SYMLINK: int = 1550
+const SQLITE_CONSTRAINT_PINNED: int = 2835
+const SQLITE_OK_SYMLINK: int = 512
+const SQLITE_BUSY_TIMEOUT: int = 773
+const SQLITE_CORRUPT_INDEX: int = 779
+const SQLITE_IOERR_DATA: int = 8202
+const SQLITE_IOERR_CORRUPTFS: int = 8458
+const SQLITE_LIMIT_ATTACHED: int = 7
+const SQLITE_LIMIT_COLUMN: int = 2
+const SQLITE_LIMIT_COMPOUND_SELECT: int = 4
+const SQLITE_LIMIT_EXPR_DEPTH: int = 3
+const SQLITE_LIMIT_FUNCTION_ARG: int = 6
+const SQLITE_LIMIT_LENGTH: int = 0
+const SQLITE_LIMIT_LIKE_PATTERN_LENGTH: int = 8
+const SQLITE_LIMIT_SQL_LENGTH: int = 1
+const SQLITE_LIMIT_TRIGGER_DEPTH: int = 10
+const SQLITE_LIMIT_VARIABLE_NUMBER: int = 9
+const SQLITE_LIMIT_VDBE_OP: int = 5
+const SQLITE_LIMIT_WORKER_THREADS: int = 11
+const LEGACY_TRANSACTION_CONTROL: int = -1
+const threadsafety: int = 3
+class Warning(Exception): heap
+class Error(Exception): heap
+  field sqlite_errorcode: int
+  field sqlite_errorname: str
+  def __init__(message: str) -> None: may allocate; escapes message
+class InterfaceError(Error): heap
+class DatabaseError(Error): heap
+class InternalError(DatabaseError): heap
+class OperationalError(DatabaseError): heap
+class ProgrammingError(DatabaseError): heap
+class IntegrityError(DatabaseError): heap
+class DataError(DatabaseError): heap
+class NotSupportedError(DatabaseError): heap
+def _error_of(code: int, message: str) -> Error: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate; escapes message
+def _check(reply: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, MemoryError; may allocate
+def _waits_for_dropped(reply: Any) -> bool: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate
+def _run_sql(connection: Any, sql: str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, MemoryError; may allocate
+class _Statement: heap
+  field sql: str
+  field handle: Any
+  field names: list[str]
+  field is_dml: bool
+  field readonly: bool
+  def __init__(sql: str, handle: Any, flags: int) -> None: may raise Exception; may allocate; escapes sql, handle
+class Row: heap
+  field _data: Any
+  field _names: list[str]
+  def __init__(cursor: Cursor, data: tuple[Any, ...]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate; escapes data
+  def keys() -> list[str]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate
+  def __len__() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate
+  def __iter__() -> Iterator[Any]: may allocate; escapes self
+  def __getitem__(key: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate; escapes key
+  def __eq__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate
+  def __hash__() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate
+class Cursor: heap
+  field connection: Connection
+  field arraysize: int
+  field rowcount: int
+  field lastrowid: int | None
+  field description: tuple[Any, ...] | None
+  field row_factory: Any
+  field _statement: _Statement | None
+  field _closed: bool
+  field _locked: bool
+  def __init__(connection: Connection) -> None: may raise sqlite3.ProgrammingError; may allocate; escapes connection
+  def _check() -> None: may raise sqlite3.ProgrammingError; may allocate
+  def _drop() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError; may allocate
+  def _lock() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception; may allocate
+  def _bind_one(statement: _Statement, position: int, value: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, MemoryError, UnicodeEncodeError; may allocate; escapes position, value
+  def _bind_all(statement: _Statement, parameters: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, MemoryError, UnicodeEncodeError, UnicodeDecodeError, UnboundLocalError, BaseException; may allocate; escapes parameters
+  def _run(sql: str, sets: Any, many: bool) -> None: may raise sqlite3.ProgrammingError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError, BaseException; may allocate; escapes sql, sets
+  def _run_locked(sql: str, sets: Any, many: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError, BaseException; may allocate; escapes sql, sets
+  def execute(sql: str, parameters: Any) -> Cursor: may raise sqlite3.ProgrammingError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError, BaseException; may allocate; escapes self, sql, parameters
+  def executemany(sql: str, seq_of_parameters: Any) -> Cursor: may raise sqlite3.ProgrammingError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError, BaseException; may allocate; escapes self, sql, seq_of_parameters
+  def executescript(sql_script: str) -> Cursor: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, UnicodeEncodeError, Exception, MemoryError, UnicodeDecodeError; may allocate; escapes self, sql_script
+  def _raw() -> tuple[Any, ...] | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError, MemoryError; may allocate
+  def _given(row: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate; escapes self, row
+  def fetchone() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError, MemoryError; may allocate; escapes self
+  def fetchmany(size: int | None) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError, MemoryError; may allocate; escapes self, size
+  def fetchall() -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError, MemoryError; may allocate; escapes self
+  def __iter__() -> Iterator[Any]: may allocate; escapes self
+  def __next__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError, MemoryError; may allocate; escapes self
+  def close() -> None: may raise sqlite3.ProgrammingError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError; may allocate
+  def setinputsizes(sizes: Any) -> None: noalloc
+  def setoutputsize(size: Any, column: Any) -> None: noalloc
+def _level_of(level: str | None) -> str | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate
+class Connection: heap
+  field _level: str | None
+  field _same_thread: bool
+  field _thread: int
+  field _cache: dict[str, Any]
+  field _cache_size: int
+  field row_factory: Any
+  field _handle: Any
+  field _is_open: bool
+  def __init__(database: str, timeout: float, isolation_level: str | None, check_same_thread: bool, cached_statements: int, uri: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, MemoryError; may allocate; escapes check_same_thread, cached_statements
+  def _check_thread() -> None: may raise sqlite3.ProgrammingError; may allocate
+  def _check_open() -> None: may raise sqlite3.ProgrammingError; noalloc
+  def _statement_of(sql: str) -> _Statement: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, UnicodeEncodeError, Exception, MemoryError; may allocate; escapes sql
+  def _give_back(statement: _Statement) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError; may allocate; escapes statement
+  def isolation_level() -> str | None: may raise sqlite3.ProgrammingError; noalloc
+  def $set_isolation_level(level: str | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, MemoryError; may allocate
+  def in_transaction() -> bool: may raise sqlite3.ProgrammingError, Exception; may allocate
+  def total_changes() -> int: may raise sqlite3.ProgrammingError, Exception; may allocate
+  def autocommit() -> int: noalloc
+  def text_factory() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate
+  def cursor() -> Cursor: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate; escapes self
+  def execute(sql: str, parameters: Any) -> Cursor: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError, BaseException; may allocate; escapes self, sql, parameters
+  def executemany(sql: str, parameters: Any) -> Cursor: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError, BaseException; may allocate; escapes self, sql, parameters
+  def executescript(sql_script: str) -> Cursor: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, UnicodeEncodeError, Exception, MemoryError, UnicodeDecodeError; may allocate; escapes self, sql_script
+  def commit() -> None: may raise sqlite3.ProgrammingError, Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, MemoryError; may allocate
+  def rollback() -> None: may raise sqlite3.ProgrammingError, Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, MemoryError; may allocate
+  def close() -> None: may raise sqlite3.ProgrammingError, Exception; may allocate
+  def interrupt() -> None: may raise sqlite3.ProgrammingError, Exception; noalloc
+  def getlimit(category: int) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception; may allocate
+  def setlimit(category: int, limit: int) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception; may allocate; escapes limit
+  def __enter__() -> Connection: may raise sqlite3.ProgrammingError; noalloc; escapes self
+  def __exit__(exc_type: Any, exc_value: Any, exc_tb: Any) -> bool: may raise sqlite3.ProgrammingError, Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, MemoryError, BaseException; may allocate
+def connect(database: str, timeout: float, isolation_level: str | None, check_same_thread: bool, cached_statements: int, uri: bool) -> Connection: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, MemoryError; may allocate; escapes check_same_thread, cached_statements
+def complete_statement(statement: str) -> bool: noalloc
+def Row___iter__(self: Row) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, MemoryError, UnicodeEncodeError, UnicodeDecodeError, UnboundLocalError, BaseException; may allocate; escapes self
+def Cursor___iter__(self: Cursor) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, UnboundLocalError, MemoryError; may allocate; escapes self
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate
+cpp-interface 44a9307d48d65fa02da9b250d74b42eb

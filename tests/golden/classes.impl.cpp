@@ -28,19 +28,12 @@ namespace snk::classes {
 // L20: def __add__(self, o: "P") -> "P":
 SNK_SMALL P P::operator+(const P& o) const
 {
-    static constexpr snakehead::Function fn_{"__add__", "classes.py", 20};
-    SNK_FRAME(P);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return {x + o.x, y + o.y};
 }
 
 // L23: def norm1(self) -> float:
 SNK_SMALL double P::norm1() const
 {
-    static constexpr snakehead::Function fn_{"norm1", "classes.py", 23};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return snakehead::abs(x) + snakehead::abs(y);
 }
 
@@ -196,18 +189,12 @@ const snakehead::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type,
 // L49: def __init__(self, tag: int) -> None:
 SNK_SMALL void Base::init_(snakehead::Int tag)
 {
-    static constexpr snakehead::Function fn_{"__init__", "classes.py", 49};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->tag = snakehead::stored<snakehead::Int>(this, tag);
 }
 
 // L52: def describe(self) -> int:
 SNK_SMALL snakehead::Int Base::describe()
 {
-    static constexpr snakehead::Function fn_{"describe", "classes.py", 52};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return tag * 10;
 }
 
@@ -229,10 +216,7 @@ SNK_SMALL snakehead::Int Derived::twice()
     static constexpr snakehead::Function fn_{"twice", "classes.py", 57};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L58: return self.describe() * 2
-    snakehead::Int describe_1 = describe();
-    SNK_CHECK(58);
-    return describe_1 * 2;
+    return describe() * 2;
 }
 
 void Derived::trace_fields(snakehead::Tracer& t) const
@@ -252,18 +236,12 @@ const snakehead::Descriptor Derived::descriptor{"Derived", &Base::descriptor, &D
 // L62: def __init__(self) -> None:
 SNK_SMALL void Cursor::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "classes.py", 62};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     x = 0;
 }
 
 // L65: def move(self, x: int) -> int:
 SNK_SMALL snakehead::Int Cursor::move(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"move", "classes.py", 65};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     this->x += x;
     return this->x;
 }
@@ -287,7 +265,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Box>, snakehead::stack<Shelf>,
-              snakehead::stack<Derived>, snakehead::stack<Cursor>, P, Box*, Shelf*, Derived*,
+              snakehead::stack<Derived>, snakehead::stack<Cursor>, P, Box*, Shelf*, snakehead::Int,
               Cursor*);
     snakehead::stack<Box> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
@@ -300,10 +278,7 @@ void main()
     P p = P{1.0, -2.0} + P{0.5, 0.5};
     snakehead::shadow::root<4>(snk_roots_, p);
     snakehead::shadow::safe_point();
-    // L72: print(p.x, p.y, p.norm1())
-    double norm1_1 = p.norm1();
-    SNK_CHECK(72);
-    snakehead::print(p.x, p.y, norm1_1);
+    snakehead::print(p.x, p.y, p.norm1());
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     Box* b = snakehead::init_rooted(box_obj.make(), 3);
@@ -332,25 +307,20 @@ void main()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     // L79: print(Derived(4).twice())
-    Derived* derived_1 = snakehead::init(derived_obj.make(), 4);
-    snakehead::shadow::root<7>(snk_roots_, derived_1);
+    snakehead::Int twice_1 = snakehead::init(derived_obj.make(), 4)->twice();
+    snakehead::shadow::root<7>(snk_roots_, twice_1);
     SNK_CHECK(79);
     snakehead::shadow::safe_point();
-    snakehead::Int twice_1 = derived_1->twice();
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(79);
     snakehead::print(twice_1);
+    snakehead::shadow::root<7>(snk_roots_, twice_1);
     snakehead::shadow::safe_point();
     Cursor* c = snakehead::init(cursor_obj.make());
     snakehead::shadow::root<8>(snk_roots_, c);
-    SNK_CHECK(80);
     snakehead::shadow::safe_point();
     c->move(3);
-    SNK_CHECK(81);
     // L82: print(c.move(4))
     snakehead::Int move_1 = c->move(4);
     snakehead::shadow::unroot<8>(snk_roots_);
-    SNK_CHECK(82);
     snakehead::print(move_1);
     snakehead::shadow::safe_point();
 }

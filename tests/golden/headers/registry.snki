@@ -3,8 +3,8 @@ module registry (registry.py)
 imports 
 class Player: heap
   field name: str
-  def __init__(name: str) -> None: may raise RecursionError; may allocate; escapes self, name
-def log(what: str) -> int: may raise RecursionError; may allocate; escapes what
-def bump() -> None: may raise IndexError, RecursionError; may allocate
+  def __init__(name: str) -> None: may allocate; escapes self, name
+def log(what: str) -> int: may allocate; escapes what
+def bump() -> None: may raise IndexError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 cpp-interface 1b800124f986b9bb5fb94463b0f85f4f

@@ -101,9 +101,6 @@ struct Shelf : snakehead::Object {
 // L64: def __init__(self, items: list[T]) -> None:
 template <class T> void Shelf<T>::init_(snakehead::list<T> items)
 {
-    static constexpr snakehead::Function fn_{"__init__", "overload_methods.py", 64};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->items = snakehead::stored<snakehead::list<T>>(this, items);
 }
 
@@ -111,8 +108,6 @@ template <class T> void Shelf<T>::init_(snakehead::list<T> items)
 template <class T> T Shelf<T>::snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, snakehead::str> i)
 {
     static constexpr snakehead::Function fn_{"__getitem__", "overload_methods.py", 71};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     if (i.index() == 0) {
         return items[*std::get_if<0>(&i)];
     }

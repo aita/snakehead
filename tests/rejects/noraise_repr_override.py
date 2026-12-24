@@ -1,5 +1,5 @@
 # error: 17:12: show is claimed @noraise (line 15), but this may raise ValueError
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 class K:

@@ -1,0 +1,13 @@
+snakehead-interface 1
+module threads_limit_lowered (threads_limit_lowered.py)
+imports threading
+class Flag: heap
+  field on: bool
+  def __init__() -> None: noalloc
+def leaf(n: int) -> int: may allocate
+def step(n: int) -> int: may raise RecursionError; may allocate
+def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
+cpp-interface 13168d92be6db36ece28e3f586386814

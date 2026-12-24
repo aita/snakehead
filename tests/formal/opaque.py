@@ -1,5 +1,5 @@
 # Constructs outside the slice taken as opaque: the rest of the function is still checked.
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 class Box:

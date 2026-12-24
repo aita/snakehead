@@ -51,6 +51,7 @@ from hir import (
     find_method,
     generic_of,
     subclass,
+    ordered_class,
 )
 from pyast import Loc, SourceError
 from type_names import ty_name
@@ -80,7 +81,7 @@ class OneOf:
 
 @dataclass(frozen=True)
 class Ordered:
-    """T: snakehead.Ordered, the types sorted() orders."""
+    """T: snakehead.types.Ordered, the types sorted() orders."""
 
 
 TypeBound = Upper | OneOf | Ordered
@@ -677,8 +678,10 @@ class Types:
                 return c.dataclass or generated_eq(c) is not None or find_method(c, "__eq__") is not None
             case TVar(n):
                 return self.may_be_object(n)
-            case TTuple(ts) | TUnion(ts):
+            case TTuple(ts):
                 return any(self.compared_by_eq(u) for u in ts)
+            case TUnion(ts):
+                return not self.members_apart(ts) or any(self.compared_by_eq(u) for u in ts)
             case TOptional(u):
                 return self.compared_by_eq(u)
             case TList() | TTupleOf() | TDict() | TSet() | TFrozenSet():
@@ -699,8 +702,15 @@ class Types:
                 return False
 
     def union_eq_ok(self, ts: tuple[Ty, ...]) -> bool:
-        """A union whose members' values never equal across members (1 == 1.0, True == 1, an IntEnum member equals its int,
-        a StrEnum member its str): == compares the member held."""
+        """A union == compares as CPython does: members apart, or those that the runtime's py_eq compares (a float beside
+        an int or a bool, a bytearray beside bytes)."""
+        number = TInt() in ts or TBool() in ts
+        text = TBytes() in ts
+        return self.members_apart(tuple([t for t in ts if not (t == TFloat() and number or t == TByteArray() and text)]))
+
+    def members_apart(self, ts: tuple[Ty, ...]) -> bool:
+        """Whether no value of one member of a union equals a value of another (1 == 1.0, True == 1, an IntEnum member
+        equals its int, a StrEnum member its str), so that == compares the member held."""
         return (
             at_most_one(self.is_number, ts)
             and at_most_one(self.is_text, ts)
@@ -986,7 +996,8 @@ class Types:
                 return None
 
     def ordered(self, t: Ty) -> bool:
-        """The types snakehead.Ordered admits: those sorted() orders without a key, as CPython does."""
+        """The built-in types snakehead.types.Ordered admits (of the classes, satisfies): those sorted() orders without a
+        key, as CPython does."""
         match t:
             case TInt() | TFloat() | TStr() | TBool() | TFixed():
                 return True
@@ -1014,7 +1025,7 @@ class Types:
                 pass
         match b:
             case Ordered():
-                return self.ordered(t)
+                return self.ordered(t) or (isinstance(t, TClass) and ordered_class(self.p, self.cls(t.cls)))
             case OneOf(ts):
                 return t in ts
             case Upper(u):

@@ -22,9 +22,6 @@ namespace snk::dynamic_lists_by_reference {
 // L8: def __init__(self, n):
 SNK_SMALL void C::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_lists_by_reference.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -34,7 +31,7 @@ SNK_SMALL snakehead::str C::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_lists_by_reference.py", 11};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L12: return "C%r" % self.n
     SNK_ROOTS(depth_.context(), snakehead::Any);
@@ -72,10 +69,8 @@ SNK_SMALL void T::init_()
     fs = snakehead::stored<snakehead::list<double>>(this, snakehead::list<double>{0.5});
     ss = snakehead::stored<snakehead::list<snakehead::str>>(this,
                                                             snakehead::list<snakehead::str>{"a"});
-    // L20: self.cs: list[C] = [C(1)]
-    C* c_1 = snakehead::init(snakehead::make<C>(), 1);
-    SNK_CHECK(20);
-    cs = snakehead::stored<snakehead::list<C*>>(this, snakehead::list<C*>{c_1});
+    cs = snakehead::stored<snakehead::list<C*>>(this,
+                                                snakehead::list<C*>{snakehead::init(snakehead::make<C>(), 1)});
     os = snakehead::stored<snakehead::list<C*>>(this, snakehead::list<C*>{nullptr});
 }
 
@@ -290,9 +285,6 @@ void bad(snakehead::Any f, snakehead::tuple_of<snakehead::Any> _dyn_a)
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_lists_by_reference.py", 72};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return -v;
 }
 
@@ -596,7 +588,6 @@ void main()
     snakehead::shadow::safe_point();
     C* c = snakehead::init(snakehead::make<C>(), 3);
     snakehead::shadow::root<14>(snk_roots_, c);
-    SNK_CHECK(63);
     // L64: all_ways(t.cs, c)
     snakehead::Any tmp_13 = snakehead::dyn::box_list(t->cs, "list[C]");
     snakehead::shadow::root<15>(snk_roots_, tmp_13);

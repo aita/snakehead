@@ -497,7 +497,7 @@ let result_bounds (b : builtin) (args : expr list) : (int * int option) option =
   | CMethod "pop", { ty = TByteArray; _ } :: _ -> Some (0, Some 255)
   | CMethod ("find" | "rfind"), { ty = TStr | TBytes | TByteArray; _ } :: _ -> Some (-1, Some len_max)
   | CMethod ("index" | "rindex" | "count"), { ty = TStr | TBytes | TByteArray | TList _ | TTupleOf _; _ } :: _ -> Some (0, Some (len_max + 1))
-  | CFunc "snakehead::int_bit_length", _ -> Some (0, None)
+  | CFunc ("snakehead::int_bit_length" | "snakehead::int_bit_count"), _ -> Some (0, None)
   | _ -> None
 
 (* the length of [o] at [st], where it has a number *)

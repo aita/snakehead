@@ -1,10 +1,10 @@
 snakehead-interface 1
 module heapq (../../stdlib/heapq.py)
 imports 
-def nsmallest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise ValueError, IndexError, RecursionError; may allocate; escapes n
-def nlargest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise ValueError, IndexError, RecursionError; may allocate; escapes n
-def _sorted_entries[T](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]: may raise IndexError, ValueError, RecursionError; may allocate; escapes values, orders, reverse
+def nsmallest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise ValueError, IndexError; may allocate; escapes n
+def nlargest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise ValueError, IndexError; may allocate; escapes n
+def _sorted_entries[T](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]: may raise IndexError, ValueError; may allocate; escapes values, orders, reverse
 def _merge_before[T](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool: may raise IndexError; noalloc
 def _merge_siftdown[T](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; noalloc
 def _merge_siftup[T](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None: may raise IndexError; may allocate
-cpp-interface 433a00803888a4f3fd52f5df8019f17d
+cpp-interface 0ab62aac8e72ab3e33249d10ad9bab14

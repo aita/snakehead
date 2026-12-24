@@ -589,9 +589,9 @@ void snk_h_top()
                                                                                                       snakehead::str>{std::in_place_index<2>, ::snk::std_ipaddress::text});
                                 snakehead::shadow::root<61>(snk_roots_, ipv6address_5);
                                 SNK_CHECK(35);
-                                snakehead::shadow::root<59>(snk_roots_,
-                                                            value_1 = ipv6address_5->str_());
+                                snakehead::str _str_1 = ipv6address_5->str_();
                                 snakehead::shadow::unroot<61>(snk_roots_);
+                                snakehead::shadow::root<59>(snk_roots_, value_1 = _str_1);
                             }
                             snakehead::print(value_1);
                             snakehead::shadow::root<59>(snk_roots_, value_1);

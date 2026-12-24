@@ -36,9 +36,6 @@ namespace snk::super_init_skipped_pattern {
 // L22: def __init__(self, n: int) -> None:
 SNK_SMALL void Say::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 22};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Say::n, &Say::fields_set_,
                          0) = snakehead::stored<snakehead::Int>(this, n);
 }
@@ -64,7 +61,6 @@ SNK_SMALL void Quiet::init_(snakehead::Int k)
     this->k = snakehead::stored<snakehead::Int>(this, k);
     if (k > 0) {
         Say::init_(k * 10);
-        SNK_CHECK(30);
     }
 }
 
@@ -85,9 +81,6 @@ const snakehead::Descriptor Quiet::descriptor{"Quiet", &Say::descriptor, &Quiet:
 // L71: def __init__(self) -> None:
 SNK_SMALL void Base::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 71};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 5;
 }
 
@@ -112,7 +105,6 @@ SNK_SMALL void Child::init_(snakehead::Int k)
     extra = 2;
     if (k == 1) {
         Base::init_();
-        SNK_CHECK(79);
     }
 }
 
@@ -155,8 +147,8 @@ void Shown::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->ready);
 }
 
-const snakehead::GcType Shown::gc_type{sizeof(Shown), &snakehead::trace_object<Shown>, nullptr,
-                                       false, 0, &Shown::descriptor};
+const snakehead::GcType Shown::gc_type{sizeof(Shown), nullptr, nullptr, false, 0,
+                                       &Shown::descriptor};
 const snakehead::Descriptor Shown::descriptor{"Shown", nullptr, &Shown::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Shown"),
                                               snakehead::Kind::Class, 0,
@@ -339,10 +331,8 @@ void main()
     snakehead::stack<Later> later_obj;
     snakehead::shadow::root<2>(snk_roots_, later_obj);
     // L107: vs: list[Say | int] = [Say(1), Quiet(2), Quiet(0), 7]
-    Say* say_1 = snakehead::init(snakehead::make<Say>(), 1);
-    SNK_CHECK(107);
     std::variant<Say*, snakehead::Int> tmp_1 = std::variant<Say*, snakehead::Int>{std::in_place_index<0>,
-                                                                                  say_1};
+                                                                                  snakehead::init(snakehead::make<Say>(), 1)};
     Quiet* quiet_1 = snakehead::init(snakehead::make<Quiet>(), 2);
     SNK_CHECK(107);
     std::variant<Say*, snakehead::Int> tmp_2 = std::variant<Say*, snakehead::Int>{std::in_place_index<0>,
@@ -365,13 +355,12 @@ void main()
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     // L110: ws: list[Say | None] = [Say(0), Quiet(3), Quiet(0), None]
-    Say* say_2 = snakehead::init(snakehead::make<Say>(), 0);
-    SNK_CHECK(110);
+    Say* say_1 = snakehead::init(snakehead::make<Say>(), 0);
     Quiet* quiet_3 = snakehead::init(snakehead::make<Quiet>(), 3);
     SNK_CHECK(110);
     Quiet* quiet_4 = snakehead::init(snakehead::make<Quiet>(), 0);
     SNK_CHECK(110);
-    snakehead::list<Say*> ws{say_2, quiet_3, quiet_4, nullptr};
+    snakehead::list<Say*> ws{say_1, quiet_3, quiet_4, nullptr};
     snakehead::shadow::root<5>(snk_roots_, ws);
     for (Say* w : ws) {
         snakehead::shadow::root<6>(snk_roots_, w);
@@ -385,12 +374,10 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     // L113: for x in [Say(0), Say(5), Quiet(1), Quiet(0)]:
     //           print(again(x))
-    Say* say_3 = snakehead::init(snakehead::make<Say>(), 0);
-    snakehead::shadow::root<7>(snk_roots_, say_3);
-    SNK_CHECK(113);
-    Say* say_4 = snakehead::init(snakehead::make<Say>(), 5);
-    snakehead::shadow::root<8>(snk_roots_, say_4);
-    SNK_CHECK(113);
+    Say* say_2 = snakehead::init(snakehead::make<Say>(), 0);
+    snakehead::shadow::root<7>(snk_roots_, say_2);
+    Say* say_3 = snakehead::init(snakehead::make<Say>(), 5);
+    snakehead::shadow::root<8>(snk_roots_, say_3);
     Quiet* quiet_5 = snakehead::init(snakehead::make<Quiet>(), 1);
     snakehead::shadow::root<9>(snk_roots_, quiet_5);
     SNK_CHECK(113);
@@ -398,7 +385,7 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, quiet_6);
     SNK_CHECK(113);
     {
-        auto&& snk_held_1 = snakehead::list<Say*>{say_3, say_4, quiet_5, quiet_6};
+        auto&& snk_held_1 = snakehead::list<Say*>{say_2, say_3, quiet_5, quiet_6};
         snakehead::shadow::root<11>(snk_roots_, snk_held_1);
         for (Say* x : snk_held_1) {
             snakehead::shadow::root<12>(snk_roots_, x);
@@ -479,9 +466,7 @@ void main()
     snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(130);
     // L131: anys: list[Any] = [Say(1), Quiet(0), 3]
-    Say* say_5 = snakehead::init(snakehead::make<Say>(), 1);
-    SNK_CHECK(131);
-    snakehead::Any tmp_3 = snakehead::box(say_5);
+    snakehead::Any tmp_3 = snakehead::box(snakehead::init(snakehead::make<Say>(), 1));
     snakehead::shadow::root<20>(snk_roots_, tmp_3);
     snakehead::shadow::safe_point();
     Quiet* quiet_7 = snakehead::init(snakehead::make<Quiet>(), 0);

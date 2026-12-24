@@ -4,6 +4,7 @@ the runtime, the mini collector and runtime/vm, with clang++.
 
     python runtime/vm/build.py [-o DIR] [--debug] [--profile desktop|mcu|mcu-fast] [VM OPTIONS]
         [--host-glue GLUE.cpp [--host-source SRC]... [--include DIR]... [--define D]... [--modules]]
+        [--native NAME [--native-cflag=F]... [--native-link=F]...]...
 
 prints the executable's path. Objects are kept in DIR/obj and rebuilt when their
 source is newer (or a header is: any header change rebuilds everything). DIR/shvm.made has the
@@ -12,6 +13,10 @@ options it was built with.
 With --host-glue, shvm is built with a program's host glue (`snakehead vm` writes it,
 vm_host.hpp) and its hosts' sources; --modules builds the runtime as the C++ module
 snakehead, for hosts given as C++ modules (their interfaces among the sources).
+
+With --native zlib, shvm has the standard module zlib, over the C library (runtime/native/): images of
+programs that import it run. The flags are those the library is compiled and linked with; none given:
+the system's library as the linker finds it. (`snakehead vm --run` gives them.)
 
 The VM's options (--profile, --image, --quicken, --caches, --dispatch) are runtime/vm/profiles.py's;
 the default profile is desktop. A microcontroller's profile built here is a check of its code
@@ -39,9 +44,21 @@ import system  # noqa: E402 (runtime/vm/system.py)
 
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
-    files += [HERE / "vm.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
+    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "vm_host.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
     files += list((RUNTIME / "src").rglob("*.inc")) + list((RUNTIME / "modules").iterdir())
     return max(f.stat().st_mtime for f in files)
+
+
+def alone(out: pathlib.Path) -> object:
+    """Holds DIR for this build until the file is closed: two test suites at once build one VM one after the other."""
+    out.mkdir(parents=True, exist_ok=True)
+    held = open(out / "shvm.lock", "w")
+    try:
+        import fcntl
+    except ImportError:  # Windows
+        return held
+    fcntl.flock(held, fcntl.LOCK_EX)
+    return held
 
 
 def main() -> int:
@@ -51,6 +68,9 @@ def main() -> int:
     ap.add_argument("--sanitize", choices=["address"],
                     help="AddressSanitizer (Clang): the free blocks of the C heap and of the collector's arenas are poisoned")
     ap.add_argument("--cxx", default=os.environ.get("CXX", "clang++"))
+    ap.add_argument("--target", help="build for this system (clang's --target=, x86_64-w64-windows-gnu say), not for this machine's")
+    ap.add_argument("--ship", action="store_true", help="for a program to distribute (snakehead build --kind=bundle): no debug information, "
+                    "no symbols, the C++ library linked in")
     ap.add_argument("--arena", type=int, default=64 << 20,
                     help="the collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
     ap.add_argument("--gc-measure", action="store_true",
@@ -65,13 +85,30 @@ def main() -> int:
     ap.add_argument("--modules", action="store_true", help="the runtime as the C++ module snakehead (hosts that are modules)")
     ap.add_argument("--host-main", help="the host's own driver, with main() (build(main=...)), in place of shvm's; "
                     "the glue then links the program's image in")
+    ap.add_argument("--uses", help="a VM with the instructions and natives of one image only (the header `snakehead vm --uses` "
+                    "writes), as a board's firmware for a program is built: a check of it on this machine, shvm-one")
+    ap.add_argument("--native", action="append", default=[], choices=sorted(profiles.NATIVE), help="a standard module over a C library")
+    ap.add_argument("--native-cflag", action="append", default=[], help="a flag the bindings are compiled with")
+    ap.add_argument("--native-link", action="append", default=[], help="a flag or an object the libraries are linked with")
     profiles.add_arguments(ap, "desktop")
     a = ap.parse_args()
     vm_options = profiles.options(a)
     out = pathlib.Path(a.out)
+    held = alone(out)  # noqa: F841 (closed when this ends)
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
-             "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}", "-g"]
+             "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}"]
+    if not a.ship:
+        flags.append("-g")
     flags += ["-O0", "-DSNAKEHEAD_DEBUG"] if a.debug else ["-O2"]
+    windows = "windows" in a.target if a.target else os.name == "nt"
+    gnu = a.target is not None and a.target.endswith("-gnu")   # (MinGW's libraries, not MSVC's)
+    if a.ship and gnu:
+        print("note: MinGW is not supported for a program to distribute (its C++ library and runtime have licences whose notices "
+              "a bundle does not carry): build shvm on Windows, with MSVC's libraries", file=sys.stderr)
+    target = [f"--target={a.target}"] if a.target else []
+    flags += target
+    if windows and not gnu:
+        flags += [*([] if a.ship else ["-gcodeview"]), "-D_CRT_SECURE_NO_WARNINGS"]
     if a.sanitize:
         flags += [f"-fsanitize={a.sanitize}", "-fno-omit-frame-pointer"]
     if a.gc_measure:
@@ -85,10 +122,10 @@ def main() -> int:
         flags.append("-DSNAKEHEAD_VM_JIT=1")
     headers = newest_header()
     # the objects of each set of flags in their own directory: a changed flag rebuilds them
-    # (with a host glue, the runtime's objects are shared with every such build, in build/vm, and
+    # (with a host glue or a C library, the runtime's objects are shared with every such build, in build/vm, and
     # the hosts' own are this program's, in DIR)
     key = "obj-" + hashlib.sha1(" ".join([a.cxx, *flags]).encode()).hexdigest()[:10]
-    objdir = (ROOT / "build" / "vm" if a.host_glue else out) / key
+    objdir = (ROOT / "build" / "vm" if a.host_glue or a.native and not a.ship else out) / key
     objdir.mkdir(parents=True, exist_ok=True)
     if a.jit:
         # the stencils' bytes: a header in the objects' directory (its time stamp a header's)
@@ -101,6 +138,10 @@ def main() -> int:
             if r.returncode != 0:
                 return 1
     hostdir = out / (key + "-host")
+    # (a binding compiled against another library's header is another object)
+    nativedir = out / (key + "-native-" + hashlib.sha1(" ".join(sorted(set(a.native)) + a.native_cflag + a.native_link).encode()).hexdigest()[:10])
+    if a.native:
+        nativedir.mkdir(parents=True, exist_ok=True)
     hostdir.mkdir(parents=True, exist_ok=True)
     host_flags = [f"-I{HERE}"] + [f"-I{d}" for d in a.include] + [f"-D{d}" for d in a.define]
     if a.modules:
@@ -116,10 +157,16 @@ def main() -> int:
             return obj, ""
         return obj, run([a.cxx, *flags, *extra, "-c", str(src), "-o", str(obj)], src)
 
+    def compile_c(src: pathlib.Path, c_flags: list[str], where: pathlib.Path) -> tuple[pathlib.Path, str]:
+        obj = where / (src.stem + ".o")
+        if obj.exists() and obj.stat().st_mtime > src.stat().st_mtime:
+            return obj, ""
+        return obj, run([a.cxx, *c_flags, "-c", str(src), "-o", str(obj)], src)
+
     # a module interface: its BMI (named as the module, where -fprebuilt-module-path finds it), then
     # its object from the BMI
     def interface(src: pathlib.Path, extra: list[str], where: pathlib.Path, newest: float = 0.0) -> tuple[pathlib.Path, str]:
-        m = re.search(r"^export\s+module\s+([\w.]+)\s*;", src.read_text(), re.M)
+        m = re.search(r"^export\s+module\s+([\w.]+)\s*;", src.read_text(encoding="utf-8"), re.M)
         if m is None:
             return src, f"{src}: no `export module NAME;`"
         pcm = where / (m.group(1) + ".pcm")
@@ -160,14 +207,29 @@ def main() -> int:
         hosts.append(pathlib.Path(a.host_main))
     else:
         sources.append(HERE / "shvm_main.cpp")
+    # what is linked in beside the VM (linked.cpp): a glue's parts are the program's, so its object too
+    linked_flags: list[str] = []
+    if a.profile == "desktop":
+        linked_flags.append("-DSNAKEHEAD_VM_LINKED_SYSTEM")
+    if a.host_glue:
+        glue = pathlib.Path(a.host_glue).read_text(encoding="utf-8")
+        linked_flags.append("-DSNAKEHEAD_VM_LINKED_HOST")
+        if "snakehead_vm_program(std::size_t* size)" in glue:
+            linked_flags.append("-DSNAKEHEAD_VM_LINKED_PROGRAM")
+        if "int snakehead_vm_runner(" in glue:
+            linked_flags.append("-DSNAKEHEAD_VM_LINKED_RUNNER")
     newest_bmi = max([o.stat().st_mtime for o in objects], default=0.0)
     # (the runtime's and the VM's objects with their own flags: shared by every program)
     own = [f"-I{HERE}", f"-fprebuilt-module-path={objdir}"] if a.modules else []
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
         # (vm.cpp first: the longest; with the JIT, built again when its stencils or jit.inc change)
         jit_files = [objdir / "jit_stencils.h", HERE / "jit" / "jit.inc", HERE / "jit" / "abi.hpp"] if a.jit else []
-        vm = ex.submit(compile_one, HERE / "vm.cpp", own + ([f"-I{objdir}"] if a.jit else []),
-                       max([f.stat().st_mtime for f in jit_files] + [objects[0].stat().st_mtime if objects else 0.0]))
+        uses = pathlib.Path(a.uses).resolve() if a.uses else None
+        vm_dir = objdir / ("one-" + hashlib.sha1(uses.read_bytes()).hexdigest()[:10]) if uses else objdir
+        vm_dir.mkdir(exist_ok=True)
+        vm = ex.submit(compile_one, HERE / "vm.cpp",
+                       own + ([f"-I{objdir}"] if a.jit else []) + ([f'-DSNAKEHEAD_VM_USES="{uses}"'] if uses else []),
+                       max([f.stat().st_mtime for f in jit_files] + [objects[0].stat().st_mtime if objects else 0.0]), vm_dir)
         results = list(ex.map(lambda s: compile_one(s, own, objects[0].stat().st_mtime if objects else 0.0), sources))
         results.append(vm.result())
         # (the units that import a host's module, -O0 with clang 18: optimizing, it defines the
@@ -176,6 +238,21 @@ def main() -> int:
         # module's unit only. The hosts' own code, in their modules, keeps the flags.)
         importer = host_flags + (["-O0"] if a.modules and any(s.endswith((".cppm", ".ixx")) for s in a.host_source) else [])
         results += list(ex.map(lambda s: compile_one(s, importer, newest_bmi, hostdir), hosts))
+        glue_time = pathlib.Path(a.host_glue).stat().st_mtime if a.host_glue else 0.0
+        results.append(compile_one(HERE / "linked.cpp", own + linked_flags, max(newest_bmi, glue_time), hostdir))
+        if not a.host_main:
+            # (the slot of a bundle names the C libraries: an object of theirs)
+            named = [f'-DSNAKEHEAD_VM_LIBRARIES="{" ".join(sorted(set(a.native)))}"'] if a.native else []
+            results.append(compile_one(HERE / "attached.cpp", own + named, newest_bmi, nativedir if a.native else objdir))
+        bindings = [p for n in a.native for p in ((RUNTIME / "modules" / f"snakehead_{n}.cpp") if a.modules else (RUNTIME / "native" / f"{n}.cpp"),
+                                                  RUNTIME / "native" / f"{n}_vm.cpp")]
+        kept = [RUNTIME / "native" / profiles.KEPT[n] for n in a.native if n in profiles.KEPT]
+        includes = [f"-I{d}" for k in kept for d in (k, k / "include")]
+        results += list(ex.map(lambda s: compile_one(s, [f"-I{HERE}", *includes, *own, *a.native_cflag], newest_bmi, nativedir), bindings))
+        # (their C: snakehead build gives the objects by --native-link)
+        if not a.native_link:
+            c_flags = [f for f in flags if f != "-std=c++20" and f not in ("-fno-rtti", "-fno-exceptions")] + ["-x", "c", *includes]
+            results += list(ex.map(lambda s: compile_c(s, c_flags, nativedir), [s for k in kept for s in sorted(k.glob("*.c"))]))
     errors = [e for _, e in results if e]
     if errors:
         sys.stderr.write("\n".join(errors))
@@ -184,14 +261,25 @@ def main() -> int:
     if a.profile == "desktop":
         unit = objdir / "system_unit.o"
         if not unit.exists() or unit.stat().st_mtime < c_unit.stat().st_mtime:
-            r = subprocess.run([a.cxx, "-x", "c", "-std=c11", "-O2", "-g", "-c", str(c_unit), "-o", str(unit)])
+            r = subprocess.run([a.cxx, *target, "-x", "c", "-std=c11", "-O2", *([] if a.ship else ["-g"]), "-c", str(c_unit), "-o", str(unit)])
             if r.returncode != 0:
                 return 1
         results.append((unit, ""))
-    exe = out / "shvm"
-    r = subprocess.run([a.cxx, *flags, "-o", str(exe), *[str(o) for o, _ in results], "-lpthread", "-lm"])
+    exe = out / (("shvm-one" if a.uses else "shvm") + (".exe" if windows else ""))
+    # linked beside and renamed: the one there may be running
+    linked = exe.with_name(exe.name + ".new")
+    natives = a.native_link or [f for n in a.native for f in profiles.NATIVE[n]]
+    # (Windows: the stack Linux gives, as compiler/lib/driver/toolchain.ml's executables; MinGW's
+    # libraries linked in, whose C++ one in a DLL would not take the collector's operator new)
+    libraries = (["-static", "-Wl,--stack,8388608", "-ldbghelp", "-lpthread"] if gnu else ["-Wl,/STACK:8388608"]) if windows else ["-lpthread", "-lm"]
+    if a.ship and gnu:
+        libraries.append("-s")
+    elif a.ship and not windows and sys.platform != "darwin":
+        libraries += ["-s", "-static-libstdc++", "-static-libgcc"]
+    r = subprocess.run([a.cxx, *flags, "-o", str(linked), *[str(o) for o, _ in results], *natives, *libraries])
     if r.returncode != 0:
         return 1
+    linked.replace(exe)
     # what it was built with: the compiler's driver runs this script only where that is something else,
     # or a source is newer (compiler/bin/vm_cmd.ml, built)
     (out / "shvm.made").write_text("\n".join([*sys.argv[1:], os.environ.get("CXX", ""), os.environ.get("SNAKEHEAD_SHVM_JIT", "")]) + "\n", newline="\n")

@@ -1,0 +1,55 @@
+total: noraise; may allocate: line 12 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+$ov1_total: noraise; may allocate: line 12 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+$ov2_total: may raise ValueError; may allocate: line 11 resumes a generator, which may do anything
+spread: may raise ValueError; may allocate: line 18 makes an int that has no range (`sum(xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$ov1_spread: may raise ValueError; may allocate: line 18 makes an int that has no range (`sum(xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$ov2_spread: may raise ValueError; may allocate: line 17 allocates a list
+mean: may raise ZeroDivisionError; may allocate: line 22 allocates a list
+$ov1_mean: may raise ZeroDivisionError; may allocate: line 22 allocates a list
+$ov2_mean: may raise ValueError, ZeroDivisionError; may allocate: line 22 allocates a list
+first: noraise; noalloc
+$ov1_first: noraise; noalloc
+$ov2_first: may raise ValueError; may allocate: line 27 resumes a generator, which may do anything
+pairs: may raise ValueError; may allocate: line 33 allocates a list
+$ov1_pairs: may raise ValueError; may allocate: line 33 allocates a list
+$ov2_pairs: may raise ValueError; may allocate: line 33 allocates a list
+$ov3_pairs: may raise ValueError; may allocate: line 33 allocates a list
+$ov4_pairs: may raise ValueError; may allocate: line 33 allocates a list
+$ov5_pairs: may raise ValueError; may allocate: line 33 allocates a list
+$ov6_pairs: may raise ValueError; may allocate: line 33 allocates a list
+$ov7_pairs: may raise ValueError; may allocate: line 33 allocates a list
+$ov8_pairs: may raise ValueError; may allocate: line 33 allocates a list
+middle: may raise IndexError; may allocate: line 37 allocates a list
+$ov1_middle: may raise IndexError; may allocate: line 37 allocates a list
+ends: may raise IndexError; noalloc
+$ov1_ends: may raise IndexError; noalloc
+tail: noraise; noalloc
+$ov1_tail: noraise; noalloc
+swapped: noraise; may allocate: line 51 allocates a list
+price: may raise KeyError; noalloc
+maybe: noraise; may allocate: line 59 makes an int that has no range (`sum(xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$ov1_maybe: noraise; may allocate: line 59 makes an int that has no range (`sum(xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$ov2_maybe: may raise ValueError; may allocate: line 59 allocates a list
+words: noraise; may allocate: line 63 allocates a str
+$ov1_words: noraise; may allocate: line 63 allocates a list
+$ov2_words: may raise ValueError; may allocate: line 63 allocates a list
+doubled: noraise; may allocate: line 66 is a generator, whose call allocates its frame
+$ov1_doubled: noraise; may allocate: line 66 is a generator, whose call allocates its frame
+$ov2_doubled: may raise ValueError; may allocate: line 66 is a generator, whose call allocates its frame
+count: noraise; may allocate: line 72 allocates a list
+$ov1_count: noraise; may allocate: line 72 allocates a list
+$ov2_count: may raise ValueError; may allocate: line 72 allocates a list
+Bag.__init__: noraise; may allocate: line 77 allocates a list
+Bag.add_all: noraise; may allocate: line 80 grows a list, which can allocate
+Bag.$ov1_add_all: noraise; may allocate: line 80 allocates a list
+Bag.$ov2_add_all: may raise ValueError; may allocate: line 80 resumes a generator, which may do anything
+Bag.has_all: noraise; noalloc
+Bag.$ov1_has_all: noraise; noalloc
+Loud.add_all: noraise; may allocate: line 90 calls Bag.add_all, which grows a list, which can allocate (line 80)
+Loud.$ov1_add_all: noraise; may allocate: line 90 calls Bag.$ov1_add_all, which allocates a list (line 80)
+Loud.$ov2_add_all: may raise ValueError; may allocate: line 90 calls Bag.$ov2_add_all, which resumes a generator, which may do anything (line 80)
+numbers: noraise; may allocate: line 93 is a generator, whose call allocates its frame
+$init: may raise ValueError, ZeroDivisionError, IndexError, KeyError; may allocate: line 98 allocates a dict
+$start: may raise ValueError, ZeroDivisionError, IndexError, KeyError; may allocate: line 98 calls $init, which allocates a dict (line 98)
+lambda (line 138): noraise; noalloc
+lambda (line 138): noraise; noalloc

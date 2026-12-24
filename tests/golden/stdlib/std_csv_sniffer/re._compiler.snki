@@ -1,0 +1,50 @@
+snakehead-interface 1
+module re._compiler (../../stdlib/re/_compiler.py)
+imports re._casefix re._constants re._parser
+const CASED: int = 0
+const ASCII_CASE: int = 1
+const UNICODE_CASE: int = 2
+def unicode_tolower(c: int) -> int: may allocate
+def unicode_iscased(c: int) -> bool: noalloc
+def _tolower(mode: int, c: int) -> int: may allocate; escapes c
+def _iscased(mode: int, c: int) -> bool: noalloc
+def _case_mode(flags: int) -> int: noalloc
+def _is_charset_all(charset: list[Item]) -> bool: noalloc
+def _combine_flags(flags: int, add_flags: int, del_flags: int) -> int: may allocate
+def _compile_literal(code: list[int], op: int, av: int, flags: int, mode: int) -> None: may raise KeyError; may allocate; escapes op, av
+def _compile_in(code: list[int], items: list[Item], flags: int, mode: int) -> None: may raise ValueError, MemoryError, KeyError, IndexError, OverflowError, TypeError, AssertionError, re.PatternError; may allocate; escapes items
+def _compile(code: list[int], pattern: SubPattern, flags: int) -> None: may raise KeyError, AssertionError, ValueError, MemoryError, IndexError, OverflowError, TypeError, re.PatternError, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
+def _category_code(ch: int, flags: int) -> int: may allocate; escapes ch
+def _compile_charset(charset: list[Item], flags: int, code: list[int]) -> None: may raise AssertionError, IndexError, re.PatternError; may allocate
+def _put(charmap: bytearray, c: int, mode: int) -> None: may raise IndexError, ValueError, KeyError; noalloc; escapes c
+def _put_range(charmap: bytearray, lo: int, hi: int, mode: int) -> bool: may raise IndexError, ValueError, KeyError; may allocate
+def _range_iscased(mode: int, lo: int, hi: int) -> bool: may allocate
+def _in_map(charmap: bytearray, c: int, mode: int) -> bool: may raise KeyError; noalloc; escapes c
+def _optimize_charset(charset: list[Item], mode: int) -> tuple[list[Item], bool]: may raise ValueError, MemoryError, KeyError, IndexError, OverflowError, TypeError; may allocate; escapes charset
+def _mk_bitmap(bits: bytearray) -> list[int]: may raise IndexError; may allocate
+def _simple(p: SubPattern) -> bool: may raise AssertionError, RecursionError, KeyboardInterrupt; noalloc
+def _generate_overlap_table(prefix: list[int]) -> list[int]: may raise MemoryError, IndexError; may allocate
+class _Prefix: heap
+  field prefix: list[int]
+  field skip: int
+  field got_all: bool
+  def __init__() -> None: may allocate
+def _get_literal_prefix(pattern: SubPattern, flags: int) -> _Prefix: may raise AssertionError, KeyboardInterrupt, RecursionError; may allocate
+def _ignore_mode(flags: int) -> int: noalloc
+def _get_charset_prefix(pattern: SubPattern, flags: int) -> list[Item] | None: may raise AssertionError; may allocate
+def _compile_info(code: list[int], pattern: SubPattern, flags: int) -> None: may raise AssertionError, KeyboardInterrupt, ZeroDivisionError, IndexError, RecursionError, ValueError, MemoryError, KeyError, OverflowError, TypeError, re.PatternError; may allocate
+def make_code(p: SubPattern, flags: int) -> list[int]: may raise AssertionError, KeyboardInterrupt, ZeroDivisionError, IndexError, RecursionError, ValueError, MemoryError, KeyError, OverflowError, TypeError, re.PatternError; may allocate
+def _hex_code(code: list[int]) -> str: may allocate
+class _Dis: heap
+  field code: list[int]
+  field labels: set[int]
+  field level: int
+  field offset_width: int
+  def __init__(code: list[int]) -> None: may allocate; escapes code
+  def line(start: int, text: str, to: int) -> None: may raise MemoryError, OverflowError; may allocate; escapes to
+  def more(text: str) -> None: may raise MemoryError, OverflowError; may allocate
+  def dis(start: int, end: int) -> None: may raise IndexError, MemoryError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes start
+def _count(n: int) -> str: may allocate
+def dis(code: list[int]) -> None: may raise IndexError, MemoryError, OverflowError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes code
+def $init() -> None: may allocate
+cpp-interface e05daa4c17460e092a150caa07fcbdfc

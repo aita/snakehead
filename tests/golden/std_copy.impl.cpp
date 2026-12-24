@@ -26,9 +26,6 @@ namespace snk::std_copy {
 // L15: def __init__(self, name: str, tags: list[str]) -> None:
 SNK_SMALL void Node::init_(snakehead::str name, snakehead::list<snakehead::str> tags)
 {
-    static constexpr snakehead::Function fn_{"__init__", "std_copy.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->tags = snakehead::stored<snakehead::list<snakehead::str>>(this, tags);
     next = nullptr;
@@ -64,7 +61,6 @@ SNK_SMALL void Leaf::init_(snakehead::str name)
     Node::init_(name, snakehead::list<snakehead::str>());
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     weight = 1.5;
 }
@@ -86,9 +82,6 @@ const snakehead::Descriptor Leaf::descriptor{"Leaf", &Node::descriptor, &Leaf::g
 // L30: def __init__(self, n: int) -> None:
 SNK_SMALL void Counted::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "std_copy.py", 30};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -98,10 +91,7 @@ SNK_SMALL Counted* Counted::snk_u_ZuZucopy_Zu()
     static constexpr snakehead::Function fn_{"__copy__", "std_copy.py", 33};
     SNK_FRAME(Counted*);
     SNK_ENTER();
-    // L34: return Counted(self.n + 1)
-    Counted* counted_1 = snakehead::init(snakehead::make<Counted>(), n + 1);
-    SNK_CHECK(34);
-    return counted_1;
+    return snakehead::init(snakehead::make<Counted>(), n + 1);
 }
 
 // L36: def __deepcopy__(self, memo: object) -> "Counted":
@@ -110,10 +100,7 @@ SNK_SMALL Counted* Counted::snk_u_ZuZudeepcopy_Zu(snakehead::Any memo)
     static constexpr snakehead::Function fn_{"__deepcopy__", "std_copy.py", 36};
     SNK_FRAME(Counted*);
     SNK_ENTER();
-    // L37: return Counted(self.n + 100)
-    Counted* counted_1 = snakehead::init(snakehead::make<Counted>(), n + 100);
-    SNK_CHECK(37);
-    return counted_1;
+    return snakehead::init(snakehead::make<Counted>(), n + 100);
 }
 
 void Counted::trace_fields(snakehead::Tracer& t) const
@@ -170,20 +157,18 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     Node* a = snakehead::init(snakehead::make<Node>(), "a", snakehead::list<snakehead::str>{"x"});
-    SNK_CHECK(47);
     Node* b = snakehead::init(snakehead::make<Node>(), "b", snakehead::list<snakehead::str>{"y"});
-    SNK_CHECK(48);
     a->next = b;
     b->next = a;
     // L51: s = copy.copy(a)
     SNK_ROOTS(depth_.context(), Node*, Node*, snakehead::Any, Node*, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::str, snakehead::list<snakehead::str>,
               std::variant<snakehead::str, std::monostate>, snakehead::Any, Node*, Node*, Leaf*,
-              snakehead::Any, Leaf*, Counted*, snakehead::Any, Counted*, snakehead::Int, Counted*,
-              snakehead::Any, Counted*, snakehead::Int, Frozen*, snakehead::Any, Frozen*,
-              snakehead::Any, Frozen*, snakehead::list<snakehead::Int>, snakehead::Any,
-              snakehead::Any, snakehead::list<snakehead::Int>, snakehead::Any, snakehead::Int,
-              snakehead::Any, snakehead::str);
+              snakehead::Any, Leaf*, snakehead::Any, Counted*, snakehead::Int, snakehead::Any,
+              Counted*, snakehead::Int, Frozen*, snakehead::Any, Frozen*, snakehead::Any, Frozen*,
+              snakehead::list<snakehead::Int>, snakehead::Any, snakehead::Any,
+              snakehead::list<snakehead::Int>, snakehead::Any, snakehead::Int, snakehead::Any,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::Any copy_1 = ::snk::copy::copy(snakehead::box(a));
@@ -279,101 +264,93 @@ void main()
                      snakehead::type_attr_name(snakehead::type_of(leaf)));
     snakehead::shadow::safe_point();
     // L64: print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
-    Counted* counted_1 = snakehead::init(snakehead::make<Counted>(), 1);
-    snakehead::shadow::root<15>(snk_roots_, counted_1);
-    SNK_CHECK(64);
-    snakehead::Any copy_2 = ::snk::copy::copy(snakehead::box(counted_1));
-    snakehead::shadow::root<16>(snk_roots_, copy_2);
-    snakehead::shadow::root<15>(snk_roots_, counted_1);
+    snakehead::Any copy_2 = ::snk::copy::copy(snakehead::box(snakehead::init(snakehead::make<Counted>(),
+                                                                             1)));
+    snakehead::shadow::root<15>(snk_roots_, copy_2);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     Counted* tmp_1 = snakehead::dyn::to_object<Counted>(copy_2, false);
-    snakehead::shadow::root<17>(snk_roots_, tmp_1);
-    snakehead::shadow::root<16>(snk_roots_, copy_2);
+    snakehead::shadow::root<16>(snk_roots_, tmp_1);
+    snakehead::shadow::root<15>(snk_roots_, copy_2);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_4 = tmp_1->n;
-    snakehead::shadow::root<18>(snk_roots_, snk_u_4);
-    Counted* counted_2 = snakehead::init(snakehead::make<Counted>(), 1);
-    snakehead::shadow::root<19>(snk_roots_, counted_2);
-    SNK_CHECK(64);
-    snakehead::Any deepcopy_3 = ::snk::copy::deepcopy(snakehead::box(counted_2), snakehead::Any());
-    snakehead::shadow::root<20>(snk_roots_, deepcopy_3);
-    snakehead::shadow::root<19>(snk_roots_, counted_2);
+    snakehead::shadow::root<17>(snk_roots_, snk_u_4);
+    snakehead::Any deepcopy_3 = ::snk::copy::deepcopy(snakehead::box(snakehead::init(snakehead::make<Counted>(), 1)),
+                                                      snakehead::Any());
+    snakehead::shadow::root<18>(snk_roots_, deepcopy_3);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     Counted* tmp_2 = snakehead::dyn::to_object<Counted>(deepcopy_3, false);
-    snakehead::shadow::root<21>(snk_roots_, tmp_2);
-    snakehead::shadow::root<20>(snk_roots_, deepcopy_3);
+    snakehead::shadow::root<19>(snk_roots_, tmp_2);
+    snakehead::shadow::root<18>(snk_roots_, deepcopy_3);
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     snakehead::Int snk_u_5 = tmp_2->n;
-    snakehead::shadow::root<22>(snk_roots_, snk_u_5);
+    snakehead::shadow::root<20>(snk_roots_, snk_u_5);
     snakehead::print(snk_u_4, snk_u_5);
-    snakehead::shadow::root<18>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<22>(snk_roots_, snk_u_5);
+    snakehead::shadow::root<17>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<20>(snk_roots_, snk_u_5);
     snakehead::shadow::safe_point();
     Frozen* f = snakehead::init_rooted(snakehead::make<Frozen>(), 1,
                                        snakehead::list<snakehead::str>{"x"});
-    snakehead::shadow::root<23>(snk_roots_, f);
+    snakehead::shadow::root<21>(snk_roots_, f);
     snakehead::shadow::safe_point();
     // L66: g = copy.deepcopy(f)
     snakehead::Any deepcopy_4 = ::snk::copy::deepcopy(snakehead::box(f), snakehead::Any());
-    snakehead::shadow::root<24>(snk_roots_, deepcopy_4);
-    snakehead::shadow::root<23>(snk_roots_, f);
+    snakehead::shadow::root<22>(snk_roots_, deepcopy_4);
+    snakehead::shadow::root<21>(snk_roots_, f);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
     Frozen* g = snakehead::dyn::to_object<Frozen>(deepcopy_4, false);
-    snakehead::shadow::root<25>(snk_roots_, g);
-    snakehead::shadow::root<24>(snk_roots_, deepcopy_4);
+    snakehead::shadow::root<23>(snk_roots_, g);
+    snakehead::shadow::root<22>(snk_roots_, deepcopy_4);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
     g->names.append("y");
     // L68: print(f, g, f == copy.copy(f))
     snakehead::Any copy_3 = ::snk::copy::copy(snakehead::box(f));
-    snakehead::shadow::root<26>(snk_roots_, copy_3);
-    snakehead::shadow::root<23>(snk_roots_, f);
+    snakehead::shadow::root<24>(snk_roots_, copy_3);
+    snakehead::shadow::root<21>(snk_roots_, f);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
     Frozen* tmp_3 = snakehead::dyn::to_object<Frozen>(copy_3, false);
-    snakehead::shadow::root<27>(snk_roots_, tmp_3);
-    snakehead::shadow::root<26>(snk_roots_, copy_3);
+    snakehead::shadow::root<25>(snk_roots_, tmp_3);
+    snakehead::shadow::root<24>(snk_roots_, copy_3);
     SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::print(f, g, f->eq_(tmp_3));
-    snakehead::shadow::root<23>(snk_roots_, f);
-    snakehead::shadow::root<25>(snk_roots_, g);
-    snakehead::shadow::root<27>(snk_roots_, tmp_3);
+    snakehead::shadow::root<21>(snk_roots_, f);
+    snakehead::shadow::root<23>(snk_roots_, g);
+    snakehead::shadow::root<25>(snk_roots_, tmp_3);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> numbers{3, 1, 2};
-    snakehead::shadow::root<28>(snk_roots_, numbers);
+    snakehead::shadow::root<26>(snk_roots_, numbers);
     // L70: more = copy.copy(numbers)
     snakehead::Any tmp_4 = snakehead::dyn::box_list(numbers, "list[int]");
-    snakehead::shadow::root<29>(snk_roots_, tmp_4);
+    snakehead::shadow::root<27>(snk_roots_, tmp_4);
     SNK_CHECK(70);
     snakehead::shadow::safe_point();
     snakehead::Any copy_4 = ::snk::copy::copy(tmp_4);
-    snakehead::shadow::root<30>(snk_roots_, copy_4);
+    snakehead::shadow::root<28>(snk_roots_, copy_4);
     SNK_CHECK(70);
     snakehead::list<snakehead::Int> more = snakehead::dyn::given<snakehead::dyn::Given::Keep>(copy_4,
                                                                                               [](const snakehead::Any& v) -> snakehead::list<snakehead::Int> { return snakehead::dyn::to_list_int(v); });
-    snakehead::shadow::root<31>(snk_roots_, more);
-    snakehead::shadow::root<30>(snk_roots_, copy_4);
+    snakehead::shadow::root<29>(snk_roots_, more);
+    snakehead::shadow::root<28>(snk_roots_, copy_4);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -381,10 +358,10 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<27>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(70);
     snakehead::shadow::safe_point();
@@ -393,27 +370,27 @@ void main()
     // L72: print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
     snakehead::Any deepcopy_5 = ::snk::copy::deepcopy(snakehead::box(snakehead::Int(4)),
                                                       snakehead::Any());
-    snakehead::shadow::root<32>(snk_roots_, deepcopy_5);
+    snakehead::shadow::root<30>(snk_roots_, deepcopy_5);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_5 = snakehead::dyn::to_int(deepcopy_5);
-    snakehead::shadow::root<33>(snk_roots_, tmp_5);
-    snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::root<31>(snk_roots_, tmp_5);
+    snakehead::shadow::unroot<30>(snk_roots_);
     SNK_CHECK(72);
     snakehead::Any copy_5 = ::snk::copy::copy(snakehead::box(snakehead::str("text")));
-    snakehead::shadow::root<34>(snk_roots_, copy_5);
+    snakehead::shadow::root<32>(snk_roots_, copy_5);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
     snakehead::str tmp_6 = snakehead::dyn::to_str(copy_5);
-    snakehead::shadow::root<35>(snk_roots_, tmp_6);
-    snakehead::shadow::unroot<34>(snk_roots_);
+    snakehead::shadow::root<33>(snk_roots_, tmp_6);
+    snakehead::shadow::unroot<32>(snk_roots_);
     SNK_CHECK(72);
     snakehead::print(numbers, more, tmp_5 + 1, tmp_6.upper());
-    snakehead::shadow::root<31>(snk_roots_, more);
-    snakehead::shadow::root<28>(snk_roots_, numbers);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::root<29>(snk_roots_, more);
+    snakehead::shadow::root<26>(snk_roots_, numbers);
+    snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -686,6 +686,9 @@ let fill_method r (m : meth) o =
       Option.iter (Hashtbl.replace host_setters h.cpp) (get o "setter" (opt (meth r)));
       Option.iter (Hashtbl.replace host_unchecked h.cpp) (get o "unchecked" (opt (meth r))))) j));
   m.mvirtual <- get o "virtual" bool;
+  (* (a host's record of the program tells an abstract class: Dyn_tables; the check of calls was before the JSON) *)
+  if m.mhost = None && List.exists (fun (d : A.expr) -> d.desc = A.Name "abstractmethod") m.mast.decorators then
+    Hashtbl.replace Semantic.Stdmods.abstract (Semantic.Stdmods.abstract_key m.mcls m.mname) ();
   m.moverrides <- get o "overridden_by" (list (meth r));
   m.mmono <- get o "instances" (list (fun j -> obj j (fun o -> (get o "type_args" (list (ty r)), get o "method" (meth r)))));
   m.mraises <- get o "raises" (list (cls r));
@@ -743,7 +746,7 @@ let reset () =
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;
   Hashtbl.reset Semantic.Given.read;
   Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;
-  Semantic.Ffi.reset ();
+  Semantic.Ffi.reset (); Hashtbl.reset Semantic.Stdmods.abstract;
   all_classes := []; attr_checks := []; ne_defaults := []; program_reflects := false; Semantic.Type_args.reset ();
   Semantic.Front.closing := []; Semantic.Front.cycle_rejected := None
 

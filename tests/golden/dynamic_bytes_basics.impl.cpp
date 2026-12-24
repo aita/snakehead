@@ -17,9 +17,6 @@ namespace snk::dynamic_bytes_basics {
 // L22: def f(x: bytes) -> int:
 SNK_SMALL snakehead::Int f(snakehead::bytes x)
 {
-    static constexpr snakehead::Function fn_{"f", "dynamic_bytes_basics.py", 22};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(x);
 }
 
@@ -248,9 +245,8 @@ void snk_h_top()
     snakehead::shadow::root<21>(snk_roots_, tmp_26);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
-    snakehead::Int f_1 = ::snk::dynamic_bytes_basics::f(tmp_26);
-    snakehead::shadow::root<22>(snk_roots_, f_1);
-    SNK_CHECK(30);
+    snakehead::Int snk_u = ::snk::dynamic_bytes_basics::f(tmp_26);
+    snakehead::shadow::root<22>(snk_roots_, snk_u);
     bool tmp_27 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(49),
                                                               "isinstance_builtin",
                                                               {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::str("bytes"))}));
@@ -266,8 +262,8 @@ void snk_h_top()
                                                               {::snk::dynamic_bytes_basics::ba, snakehead::box(snakehead::str("bytearray"))}));
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
-    snakehead::print(f_1, tmp_27, tmp_28, tmp_29);
-    snakehead::shadow::root<22>(snk_roots_, f_1);
+    snakehead::print(snk_u, tmp_27, tmp_28, tmp_29);
+    snakehead::shadow::root<22>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     // L31: g(ba)
     snakehead::bytearray tmp_30 = snakehead::dyn::to_bytearray(::snk::dynamic_bytes_basics::ba);
@@ -320,26 +316,26 @@ void snk_h_top()
     ::snk::dynamic_bytes_basics::e = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"">());
     snakehead::shadow::safe_point();
     // L35: print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
-    snakehead::Int snk_u = snakehead::len(::snk::dynamic_bytes_basics::e);
-    snakehead::shadow::root<29>(snk_roots_, snk_u);
-    bool snk_u_1 = ::snk::dynamic_bytes_basics::e == snakehead::bytes_literal<"">();
+    snakehead::Int snk_u_1 = snakehead::len(::snk::dynamic_bytes_basics::e);
+    snakehead::shadow::root<29>(snk_roots_, snk_u_1);
+    bool snk_u_2 = ::snk::dynamic_bytes_basics::e == snakehead::bytes_literal<"">();
     snakehead::shadow::safe_point();
-    bool snk_u_2 = snakehead::box(::snk::dynamic_bytes_basics::e).is_none();
+    bool snk_u_3 = snakehead::box(::snk::dynamic_bytes_basics::e).is_none();
     snakehead::shadow::safe_point();
-    snakehead::Any snk_u_3 = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(::snk::dynamic_bytes_basics::e),
+    snakehead::Any snk_u_4 = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(::snk::dynamic_bytes_basics::e),
                                                                             snakehead::box(::snk::dynamic_bytes_basics::e)});
-    snakehead::shadow::root<30>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<30>(snk_roots_, snk_u_4);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_39 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
                                                 {snakehead::box(::snk::dynamic_bytes_basics::e), snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<31>(snk_roots_, tmp_39);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
-    snakehead::print(::snk::dynamic_bytes_basics::e, snk_u,
-                     snakehead::len(::snk::dynamic_bytes_basics::e) != 0, snk_u_1, snk_u_2, snk_u_3,
+    snakehead::print(::snk::dynamic_bytes_basics::e, snk_u_1,
+                     snakehead::len(::snk::dynamic_bytes_basics::e) != 0, snk_u_2, snk_u_3, snk_u_4,
                      tmp_39);
-    snakehead::shadow::root<29>(snk_roots_, snk_u);
-    snakehead::shadow::root<30>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<29>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<30>(snk_roots_, snk_u_4);
     snakehead::shadow::root<31>(snk_roots_, tmp_39);
     snakehead::shadow::safe_point();
     // L36: print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name), sorted(name), max(name))

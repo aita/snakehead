@@ -17,9 +17,6 @@ namespace snk::comp_nested {
 // L3: def size(xs: list[int]) -> int:
 SNK_SMALL snakehead::Int size(snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"size", "comp_nested.py", 3};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(xs);
 }
 
@@ -51,7 +48,7 @@ void main()
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::Int);
+              snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_9_8);
     for (std::int64_t snk_h_v_a17_9_8 = 0; snk_h_v_a17_9_8 < 1; ) {
         snakehead::shadow::safe_point();
@@ -524,14 +521,10 @@ void main()
         snakehead::shadow::safe_point();
         snk_h_comp_15_436.append(snakehead::small(snk_h_v_c0_15_436));
     }
-    snakehead::Int size_1 = ::snk::comp_nested::size(snk_h_comp_15_436);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::Int size_2 = ::snk::comp_nested::size(size_1 > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                       3});
-    SNK_CHECK(15);
-    snakehead::Int snk_h_v_c1_15_399_to_1 = size_2;
+    snakehead::Int snk_h_v_c1_15_399_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_436) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
+                                                                                                                                                                                            3});
     snakehead::shadow::root<24>(snk_roots_, snk_h_v_c1_15_399_to_1);
+    snakehead::shadow::unroot<23>(snk_roots_);
     std::int64_t snk_h_v_c1_15_399_a_1 = 0;
     std::int64_t snk_h_v_c1_15_399_b_1 = 0;
     bool snk_h_v_c1_15_399_cut_1 = false;
@@ -571,14 +564,10 @@ void main()
             }
         }
     }
-    snakehead::Int size_3 = ::snk::comp_nested::size(snk_h_comp_15_399);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::Int size_4 = ::snk::comp_nested::size(size_3 > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                       3});
-    SNK_CHECK(15);
-    snakehead::Int snk_h_v_c2_15_362_to_1 = size_4;
+    snakehead::Int snk_h_v_c2_15_362_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_399) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
+                                                                                                                                                                                            3});
     snakehead::shadow::root<27>(snk_roots_, snk_h_v_c2_15_362_to_1);
+    snakehead::shadow::unroot<21>(snk_roots_);
     std::int64_t snk_h_v_c2_15_362_a_1 = 0;
     std::int64_t snk_h_v_c2_15_362_b_1 = 0;
     bool snk_h_v_c2_15_362_cut_1 = false;
@@ -618,14 +607,10 @@ void main()
             }
         }
     }
-    snakehead::Int size_5 = ::snk::comp_nested::size(snk_h_comp_15_362);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::Int size_6 = ::snk::comp_nested::size(size_5 > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                       3});
-    SNK_CHECK(15);
-    snakehead::Int snk_h_v_c3_15_325_to_1 = size_6;
+    snakehead::Int snk_h_v_c3_15_325_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_362) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
+                                                                                                                                                                                            3});
     snakehead::shadow::root<30>(snk_roots_, snk_h_v_c3_15_325_to_1);
+    snakehead::shadow::unroot<19>(snk_roots_);
     std::int64_t snk_h_v_c3_15_325_a_1 = 0;
     std::int64_t snk_h_v_c3_15_325_b_1 = 0;
     bool snk_h_v_c3_15_325_cut_1 = false;
@@ -665,14 +650,10 @@ void main()
             }
         }
     }
-    snakehead::Int size_7 = ::snk::comp_nested::size(snk_h_comp_15_325);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::Int size_8 = ::snk::comp_nested::size(size_7 > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                       3});
-    SNK_CHECK(15);
-    snakehead::Int snk_h_v_c4_15_288_to_1 = size_8;
+    snakehead::Int snk_h_v_c4_15_288_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_325) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
+                                                                                                                                                                                            3});
     snakehead::shadow::root<33>(snk_roots_, snk_h_v_c4_15_288_to_1);
+    snakehead::shadow::unroot<17>(snk_roots_);
     std::int64_t snk_h_v_c4_15_288_a_1 = 0;
     std::int64_t snk_h_v_c4_15_288_b_1 = 0;
     bool snk_h_v_c4_15_288_cut_1 = false;
@@ -712,14 +693,10 @@ void main()
             }
         }
     }
-    snakehead::Int size_9 = ::snk::comp_nested::size(snk_h_comp_15_288);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::Int size_10 = ::snk::comp_nested::size(size_9 > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                        3});
-    SNK_CHECK(15);
-    snakehead::Int snk_h_v_c5_15_251_to_1 = size_10;
+    snakehead::Int snk_h_v_c5_15_251_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_288) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
+                                                                                                                                                                                            3});
     snakehead::shadow::root<36>(snk_roots_, snk_h_v_c5_15_251_to_1);
+    snakehead::shadow::unroot<15>(snk_roots_);
     std::int64_t snk_h_v_c5_15_251_a_1 = 0;
     std::int64_t snk_h_v_c5_15_251_b_1 = 0;
     bool snk_h_v_c5_15_251_cut_1 = false;
@@ -759,14 +736,10 @@ void main()
             }
         }
     }
-    snakehead::Int size_11 = ::snk::comp_nested::size(snk_h_comp_15_251);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::Int size_12 = ::snk::comp_nested::size(size_11 > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                         3});
-    SNK_CHECK(15);
-    snakehead::Int snk_h_v_c6_15_214_to_1 = size_12;
+    snakehead::Int snk_h_v_c6_15_214_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_251) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
+                                                                                                                                                                                            3});
     snakehead::shadow::root<39>(snk_roots_, snk_h_v_c6_15_214_to_1);
+    snakehead::shadow::unroot<13>(snk_roots_);
     std::int64_t snk_h_v_c6_15_214_a_1 = 0;
     std::int64_t snk_h_v_c6_15_214_b_1 = 0;
     bool snk_h_v_c6_15_214_cut_1 = false;
@@ -806,14 +779,10 @@ void main()
             }
         }
     }
-    snakehead::Int size_13 = ::snk::comp_nested::size(snk_h_comp_15_214);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::Int size_14 = ::snk::comp_nested::size(size_13 > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                         3});
-    SNK_CHECK(15);
-    snakehead::Int snk_h_v_c7_15_177_to_1 = size_14;
+    snakehead::Int snk_h_v_c7_15_177_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_214) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
+                                                                                                                                                                                            3});
     snakehead::shadow::root<42>(snk_roots_, snk_h_v_c7_15_177_to_1);
+    snakehead::shadow::unroot<11>(snk_roots_);
     std::int64_t snk_h_v_c7_15_177_a_1 = 0;
     std::int64_t snk_h_v_c7_15_177_b_1 = 0;
     bool snk_h_v_c7_15_177_cut_1 = false;
@@ -853,14 +822,10 @@ void main()
             }
         }
     }
-    snakehead::Int size_15 = ::snk::comp_nested::size(snk_h_comp_15_177);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::Int size_16 = ::snk::comp_nested::size(size_15 > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                         3});
-    SNK_CHECK(15);
-    snakehead::Int snk_h_v_c8_15_140_to_1 = size_16;
+    snakehead::Int snk_h_v_c8_15_140_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_177) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
+                                                                                                                                                                                            3});
     snakehead::shadow::root<45>(snk_roots_, snk_h_v_c8_15_140_to_1);
+    snakehead::shadow::unroot<9>(snk_roots_);
     std::int64_t snk_h_v_c8_15_140_a_1 = 0;
     std::int64_t snk_h_v_c8_15_140_b_1 = 0;
     bool snk_h_v_c8_15_140_cut_1 = false;
@@ -900,14 +865,10 @@ void main()
             }
         }
     }
-    snakehead::Int size_17 = ::snk::comp_nested::size(snk_h_comp_15_140);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::Int size_18 = ::snk::comp_nested::size(size_17 > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                         3});
-    SNK_CHECK(15);
-    snakehead::Int snk_h_v_c9_15_103_to_1 = size_18;
+    snakehead::Int snk_h_v_c9_15_103_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_140) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
+                                                                                                                                                                                            3});
     snakehead::shadow::root<48>(snk_roots_, snk_h_v_c9_15_103_to_1);
+    snakehead::shadow::unroot<7>(snk_roots_);
     std::int64_t snk_h_v_c9_15_103_a_1 = 0;
     std::int64_t snk_h_v_c9_15_103_b_1 = 0;
     bool snk_h_v_c9_15_103_cut_1 = false;
@@ -947,14 +908,10 @@ void main()
             }
         }
     }
-    snakehead::Int size_19 = ::snk::comp_nested::size(snk_h_comp_15_103);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::Int size_20 = ::snk::comp_nested::size(size_19 > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                         3});
-    SNK_CHECK(15);
-    snakehead::Int snk_h_v_c10_15_64_to_1 = size_20;
+    snakehead::Int snk_h_v_c10_15_64_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_103) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
+                                                                                                                                                                                            3});
     snakehead::shadow::root<51>(snk_roots_, snk_h_v_c10_15_64_to_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
     std::int64_t snk_h_v_c10_15_64_a_1 = 0;
     std::int64_t snk_h_v_c10_15_64_b_1 = 0;
     bool snk_h_v_c10_15_64_cut_1 = false;
@@ -994,14 +951,10 @@ void main()
             }
         }
     }
-    snakehead::Int size_21 = ::snk::comp_nested::size(snk_h_comp_15_64);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::Int size_22 = ::snk::comp_nested::size(size_21 > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                         3});
-    SNK_CHECK(15);
-    snakehead::Int snk_h_v_c11_15_25_to_1 = size_22;
+    snakehead::Int snk_h_v_c11_15_25_to_1 = ::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_64) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
+                                                                                                                                                                                           3});
     snakehead::shadow::root<54>(snk_roots_, snk_h_v_c11_15_25_to_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     std::int64_t snk_h_v_c11_15_25_a_1 = 0;
     std::int64_t snk_h_v_c11_15_25_b_1 = 0;
     bool snk_h_v_c11_15_25_cut_1 = false;
@@ -1041,15 +994,9 @@ void main()
             }
         }
     }
-    snakehead::Int size_23 = ::snk::comp_nested::size(snk_h_comp_15_25);
+    snakehead::print(::snk::comp_nested::size(::snk::comp_nested::size(snk_h_comp_15_25) > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
+                                                                                                                                                                    3}));
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(15);
-    snakehead::Int size_24 = ::snk::comp_nested::size(size_23 > 1 ? snakehead::list<snakehead::Int>{1} : snakehead::list<snakehead::Int>{2,
-                                                                                                                                         3});
-    snakehead::shadow::root<57>(snk_roots_, size_24);
-    SNK_CHECK(15);
-    snakehead::print(
-            snakehead::line_arg(size_24));
     snakehead::shadow::safe_point();
 }
 

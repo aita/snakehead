@@ -9,16 +9,15 @@ file alias_beside_module_var.impl.cpp alias_beside_module_var.py
 34 17 return g
 f 24 35 14 grow
 38 20 def count(xs: list[Vec]) -> Score:
-43 21 return len(xs)
-f 39 44 20 count
-47 24 def main() -> None:
-54 25 print(grow((1.0, 2.0)), grow((0.5, 0.5)))
-67 26 print(count(history), history)
-f 48 71 24 main
-74 9 scale = 2.0
-80 10 scale = scale * 1.5
-81 11 history: list[Vec] = []
-f 75 84 1 <module>
-87 9 scale = 2.0
-106 24 def main() -> None:
-111 30 main()
+40 21 return len(xs)
+44 24 def main() -> None:
+51 25 print(grow((1.0, 2.0)), grow((0.5, 0.5)))
+63 26 print(count(history), history)
+f 45 66 24 main
+69 9 scale = 2.0
+75 10 scale = scale * 1.5
+76 11 history: list[Vec] = []
+f 70 79 1 <module>
+82 9 scale = 2.0
+101 24 def main() -> None:
+106 30 main()

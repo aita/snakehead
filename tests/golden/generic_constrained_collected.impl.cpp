@@ -22,9 +22,6 @@ namespace snk::generic_constrained_collected {
 // L6: def __init__(self, text: str, next: "Node | None") -> None:
 SNK_SMALL void Node::init_(snakehead::str text, Node* next)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generic_constrained_collected.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->text = snakehead::stored<snakehead::str>(this, text);
     this->next = next;
 }
@@ -156,12 +153,9 @@ snakehead::Int churn(snakehead::Int n)
             snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(13);
-            // L14: kept.append(Node("n" + str(i), None))
-            Node* node_1 = snakehead::init(snakehead::make<Node>(), snakehead::format("n", i_big_1),
-                                           nullptr);
+            kept.append(snakehead::init(snakehead::make<Node>(), snakehead::format("n", i_big_1),
+                                        nullptr));
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            SNK_CHECK(14);
-            kept.append(node_1);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -171,11 +165,8 @@ snakehead::Int churn(snakehead::Int n)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                // L14: kept.append(Node("n" + str(i), None))
-                Node* node_2 = snakehead::init(snakehead::make<Node>(), snakehead::format("n", i),
-                                               nullptr);
-                SNK_CHECK(14);
-                kept.append(node_2);
+                kept.append(snakehead::init(snakehead::make<Node>(), snakehead::format("n", i),
+                                            nullptr));
             }
         }
     }
@@ -189,35 +180,27 @@ SNK_SMALL void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Joiner<snakehead::str>>,
-              snakehead::stack<Joiner<snakehead::bytes>>, Joiner<snakehead::str>*,
-              Joiner<snakehead::bytes>*, snakehead::Int);
+              snakehead::stack<Joiner<snakehead::bytes>>, snakehead::Int, snakehead::Int);
     snakehead::stack<Joiner<snakehead::str>> joiner_obj;
     snakehead::shadow::root<0>(snk_roots_, joiner_obj);
     snakehead::stack<Joiner<snakehead::bytes>> joiner_obj_1;
     snakehead::shadow::root<1>(snk_roots_, joiner_obj_1);
     // L43: print(Joiner("-").length("abc", 12))
-    Joiner<snakehead::str>* joiner_1 = snakehead::init(joiner_obj.make(), "-");
-    snakehead::shadow::root<2>(snk_roots_, joiner_1);
+    snakehead::Int length_1 = snakehead::init(joiner_obj.make(), "-")->length("abc", 12);
+    snakehead::shadow::root<2>(snk_roots_, length_1);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    snakehead::Int length_1 = joiner_1->length("abc", 12);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(43);
     snakehead::print(length_1);
+    snakehead::shadow::root<2>(snk_roots_, length_1);
     snakehead::shadow::safe_point();
     // L44: print(Joiner(b"-").length(b"abc", 12))
-    Joiner<snakehead::bytes>* joiner_2 = snakehead::init(joiner_obj_1.make(),
-                                                         snakehead::bytes_literal<"-">());
-    snakehead::shadow::root<3>(snk_roots_, joiner_2);
-    SNK_CHECK(44);
-    snakehead::shadow::safe_point();
-    snakehead::Int length_2 = joiner_2->length(snakehead::bytes_literal<"abc">(), 12);
-    snakehead::shadow::root<4>(snk_roots_, length_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::Int length_2 = snakehead::init(joiner_obj_1.make(),
+                                              snakehead::bytes_literal<"-">())->length(snakehead::bytes_literal<"abc">(), 12);
+    snakehead::shadow::root<3>(snk_roots_, length_2);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     snakehead::print(length_2);
-    snakehead::shadow::root<4>(snk_roots_, length_2);
+    snakehead::shadow::root<3>(snk_roots_, length_2);
     snakehead::shadow::safe_point();
 }
 

@@ -19,18 +19,12 @@ namespace snk::dynamic_math_floor {
 // L8: def __init__(self, v):
 SNK_SMALL void Half::init_(double v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_math_floor.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = v;
 }
 
 // L11: def __float__(self):
 SNK_SMALL double Half::snk_u_ZuZufloat_Zu()
 {
-    static constexpr snakehead::Function fn_{"__float__", "dynamic_math_floor.py", 11};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return v;
 }
 
@@ -50,9 +44,6 @@ const snakehead::Descriptor Half::descriptor{"Half", nullptr, &Half::gc_type, "_
 // L16: def __index__(self):
 SNK_SMALL snakehead::Int Index::snk_u_ZuZuindex_Zu()
 {
-    static constexpr snakehead::Function fn_{"__index__", "dynamic_math_floor.py", 16};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -71,27 +62,18 @@ const snakehead::Descriptor Index::descriptor{"Index", nullptr, &Index::gc_type,
 // L21: def __floor__(self):
 SNK_SMALL snakehead::str Own::snk_u_ZuZufloor_Zu()
 {
-    static constexpr snakehead::Function fn_{"__floor__", "dynamic_math_floor.py", 21};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "fl";
 }
 
 // L24: def __ceil__(self):
 SNK_SMALL snakehead::str Own::snk_u_ZuZuceil_Zu()
 {
-    static constexpr snakehead::Function fn_{"__ceil__", "dynamic_math_floor.py", 24};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "ce";
 }
 
 // L27: def __trunc__(self):
 SNK_SMALL snakehead::str Own::snk_u_ZuZutrunc_Zu()
 {
-    static constexpr snakehead::Function fn_{"__trunc__", "dynamic_math_floor.py", 27};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "tr";
 }
 
@@ -272,7 +254,7 @@ void main()
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any,
-              snakehead::Any, Half*, snakehead::shadow::ErasedWide, snakehead::Any,
+              snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any,
               snakehead::shadow::ErasedWide, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::Any tmp_1 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_math_floor::snk_h_called_floor_of_math>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_math_floor::snk_h_called_floor_of_math,
@@ -403,20 +385,13 @@ void main()
             }
         }
     }
-    // L48: for v in (Half(2.5), Index()):
-    //          for f in (fs[0], fs[1], fs[3], fs[4]):
-    //              show(f, v)
-    Half* half_1 = snakehead::init(snakehead::make<Half>(), 2.5);
-    snakehead::shadow::root<28>(snk_roots_, half_1);
-    SNK_CHECK(48);
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Any>{snakehead::box(half_1),
+        auto&& snk_held_2 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::init(snakehead::make<Half>(), 2.5)),
                                                             snakehead::box(snakehead::make<Index>())};
-        snakehead::shadow::root<29>(snk_roots_, snk_held_2);
-        snakehead::shadow::root<28>(snk_roots_, half_1);
+        snakehead::shadow::root<28>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
         for (snakehead::Any _dyn_v_48_4 : snk_held_2) {
-            snakehead::shadow::root<30>(snk_roots_, _dyn_v_48_4);
+            snakehead::shadow::root<29>(snk_roots_, _dyn_v_48_4);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(48);
             snakehead::shadow::root<0>(snk_roots_, v = _dyn_v_48_4);
@@ -425,9 +400,9 @@ void main()
                                                                     fs.unchecked(1),
                                                                     fs.unchecked(3),
                                                                     fs.unchecked(4)};
-                snakehead::shadow::root<31>(snk_roots_, snk_held_3);
+                snakehead::shadow::root<30>(snk_roots_, snk_held_3);
                 for (snakehead::Any f_item_2 : snk_held_3) {
-                    snakehead::shadow::root<32>(snk_roots_, f_item_2);
+                    snakehead::shadow::root<31>(snk_roots_, f_item_2);
                     snakehead::shadow::safe_point();
                     snakehead::shadow::root<8>(snk_roots_, f = f_item_2);
                     SNK_SAFEPOINT(49);

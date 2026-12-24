@@ -76,7 +76,7 @@ SNK_SMALL snakehead::str More::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dataclass_exceptions.py", 19};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     return snakehead::format("<", code, " ", text, ">");
 }

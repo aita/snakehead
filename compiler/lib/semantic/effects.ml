@@ -35,27 +35,131 @@ let is_recursive_meth (m : meth) =
   let r = Hashtbl.mem recursive (meth_key m) in
   Facts.note "recursive" (meth_key m) (fun () -> fact_bool r); r
 
+(* The bytes a value of a type takes in a frame: a word for a number or a reference, the whole of a
+   value struct, a tuple or a union. [largest_value]: the program's largest value struct
+   (raises_and_fails), which a type parameter may stand for. *)
+let largest_value = ref 0
+
+let rec value_bytes = function
+  | TClass c when c.value -> List.fold_left (fun n (f : field) -> n + value_bytes f.fty) 0 (generic_of c).fields
+  | TTuple ts -> List.fold_left (fun n t -> n + value_bytes t) 0 ts
+  | TUnion ts -> List.fold_left (fun n t -> max n (value_bytes t)) 0 ts + 8
+  | TOptional t | TLiteral (t, _) -> value_bytes t
+  | TVar _ -> max 64 !largest_value
+  | TAny | TFunc _ | TTupleOf _ -> 32
+  | _ -> 8
+
+(* What a body's values take at most, one for each expression, as a build without optimisation keeps
+   them. A function that calls nothing leaves the native stack's test to its caller, so its frame
+   must be small beside what that test keeps free (256 KiB: SPEC.md 4.3). *)
+let small_frame = 16 * 1024
+let has_small_frame (params : param list) (body : stmt list) =
+  let n = ref (List.fold_left (fun n (p : param) -> n + value_bytes p.pty) 0 params) in
+  let add t = if !n <= small_frame then n := !n + value_bytes t in
+  let rec e (x : expr) = add x.ty; List.iter e (children x) in
+  let rec st (s : stmt) =
+    (match s.s with Assign (v, _) | AugLocal (v, _, _) -> add v.vty | _ -> ());
+    List.iter e (stmt_exprs s);
+    List.iter (List.iter st) (sub_blocks s) in
+  List.iter st body;
+  !n <= small_frame
+
+(* Whether a body begins no activation, its own aside: it runs nothing but operations on numbers,
+   strings and the fields, elements and lengths of what it holds, each of which the runtime does
+   without calling the program or a host. Such a function counts no depth, as library
+   code does not (SPEC.md 4.3), so a call of it raises no RecursionError. A list of what is known to call nothing, so a new
+   kind of expression or statement is not among them until it is added. No loop: it has a
+   safe point, which a function that counts nothing has not (polls). *)
+let begins_nothing (b : stmt list) =
+  let rec plain = function   (* its comparison, truth and arithmetic call nothing *)
+    | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ | TFixed _ -> true
+    | TLiteral (t, _) -> plain t
+    | _ -> false in
+  let sequence = function TList _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false in
+  let sized = function TDict _ | TSet _ | TFrozenSet _ | TByteArray -> true | t -> sequence t in
+  (* (a host class's attribute may be a function's, and a Protocol's is read through its adapter) *)
+  let own (c : cls) = c.chost = None && (match (generic_of c).ckind with CKPlain | CKNamedTuple -> true | _ -> false) in
+  (* an object made of its arguments alone: no __init__ or __post_init__ of the program's, and no
+     default_factory of a field outside __init__ (one in it is an argument) *)
+  let generated_ctor (c : cls) =
+    ctor_meth c = None
+    && (match init_source c with
+        | `Gen d -> List.for_all (fun (f : field) -> f.fopts.finit || f.fopts.ffactory = None) (generic_of d).dfields
+        | _ -> true) in
+  let all = List.for_all in
+  let rec e (x : expr) = match x.e with
+    | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Self | EnumMember _ -> true
+    | Const { kruntime = None; kty; _ } -> plain kty
+    | Field (o, c, _) -> own c && e o
+    | Arith (_, a, b) -> plain a.ty && plain b.ty && e a && e b
+    | Neg a | ToFloat a | Widen a -> plain a.ty && e a
+    | Not a | IsNone (a, _) | NotNone (a, _) | UnionGet (a, _) | IsInstance (a, _) | InstanceOf (a, _) -> e a
+    | ToUnion (_, a) -> e a
+    | Truth a -> (plain a.ty || sized a.ty) && e a
+    | Compare (_, a, b) -> plain a.ty && plain b.ty && e a && e b
+    | Chain (xs, _) -> all (fun (a : expr) -> plain a.ty && e a) xs
+    | And xs | Or xs | TupleLit xs -> all e xs
+    | IfExp (c, a, b) -> e c && e a && e b
+    | Index (a, i) -> sequence a.ty && e a && e i
+    | Call (Ctor (c, _), xs, _) -> own c && generated_ctor c && all e xs
+    | Call (Builtin { bk = Len; _ }, [ a ], _) -> sized a.ty && e a
+    | Call (Builtin { bk = Abs; _ }, [ a ], _) -> plain a.ty && e a
+    | Call (Builtin { bk = Append; _ }, xs, _) -> all e xs
+    | _ -> false in
+  let list_place (a : expr) i = (match a.ty with TList _ -> true | _ -> false) && e a && e i in
+  let rec st (s : stmt) = match s.s with
+    | Assign (_, a) | ExprStmt a -> e a
+    | SetField (o, c, _, a) -> own c && e o && e a
+    | AugField (o, c, f, _, a) -> own c && plain f.fty && plain a.ty && e o && e a
+    | SetIndex (a, i, v) -> list_place a i && e v
+    | AugIndex (a, i, _, v) -> (match a.ty with TList t -> plain t | _ -> false) && plain v.ty && list_place a i && e v
+    | AugLocal (v, _, a) -> plain v.vty && plain a.ty && e a
+    | If (c, a, b) -> e c && all st a && all st b
+    | Return a -> Option.fold ~none:true ~some:e a
+    | Pass | SuperInit -> true
+    | _ -> false in
+  b <> [] && all st b   (* (none: a method the compiler writes, a default __str__, which runs __repr__) *)
+
+(* The functions and methods that begin no activation, by Hir.func_key and Hir.meth_key: found once,
+   before the raise sets (find_leaves), so that what the callers test and what the entry does agree
+   whatever a later pass makes of the body. *)
+let leaves : (string, unit) Hashtbl.t = Hashtbl.create 64
+
+let find_leaves (p : program) =
+  Hashtbl.reset leaves;
+  largest_value := List.fold_left (fun n c -> if c.value then max n (value_bytes (TClass c)) else n) 0 (program_classes p);
+  (* the copies of a constrained generic share its key: a leaf where each of them is one *)
+  let decide key bodies = if List.for_all (fun (ps, b) -> begins_nothing b && has_small_frame ps b) bodies then Hashtbl.replace leaves key () in
+  let of_func (f : func) = (f.fsig.params, f.body) and of_meth (m : meth) = (m.msig.params, m.mbody) in
+  List.iter (fun (f : func) ->
+      if f.extern = None && f.generator = None then decide (func_key f) (of_func f :: List.map (fun (_, g) -> of_func g) f.mono)) (program_funcs p);
+  List.iter (fun (m : meth) ->
+      if m.mhost = None && not (is_default_text m) then decide (meth_key m) (of_meth m :: List.map (fun (_, g) -> of_meth g) m.mmono)) (program_meths p)
+
 (* Whether a function or method counts its depth (SPEC.md 4.3, C1 part 4): every
    activation of the program's code does, the module's top and each generator's resumption
    included (SNK_ENTER, and snakehead::resume() in a generator's next()), and so every call of
    one can raise RecursionError. Library code counts nothing (a module of stdlib/, the host's
    functions and methods, what the compiler makes, such as $start), but for a function of
-   stdlib/ on a cycle of calls, which counts as before rather than run out of native stack. *)
+   stdlib/ on a cycle of calls, which counts as before rather than run out of native stack; nor
+   does one that begins no other activation (leaves): no recursion passes through it. *)
 let counts_func (f : func) =
   let r =
     f.extern = None
     && (Hashtbl.fold (fun _ (g : func) acc -> acc || g == f) Context.mod_inits false || not (Names.is_made f.name))
-    && ((not (Stdmods.is_std_module f.fmod)) || is_recursive_func f) in
+    && ((not (Stdmods.is_std_module f.fmod)) || is_recursive_func f)
+    && not (Hashtbl.mem leaves (func_key f)) in
   Facts.note "counts" (fact_func_key f) (fun () -> fact_bool r); r
 
 let counts_meth (m : meth) =
-  let r = m.mhost = None && ((not (Stdmods.is_std_module m.mcls.cmod)) || is_recursive_meth m) in
+  let r = m.mhost = None && ((not (Stdmods.is_std_module m.mcls.cmod)) || is_recursive_meth m)
+    && not (Hashtbl.mem leaves (meth_key m)) in
   Facts.note "counts" (meth_key m) (fun () -> fact_bool r); r
 
 (* The loops that poll for an interrupt (SPEC.md 4.6, C8): every loop of a function or
    method that counts its depth (its back edge is a safe point, as the entry of such a function
    is), its comprehensions' included, by Hir statement id. Library code that counts nothing
-   polls nowhere. Such a loop may raise KeyboardInterrupt, whatever the kind of build: the
+   polls nowhere. Such a loop may raise KeyboardInterrupt, in a shipping build too: the
    analyses do not depend on it (4.6); a shipping build only compiles the polls away. Filled
    before the raise sets (mark_polling_loops); the lowering reads it (polls). *)
 let polling_loops : (int, unit) Hashtbl.t = Hashtbl.create 64
@@ -112,100 +216,6 @@ let polls_at_entry_func (f : func) =
 let polls_at_entry_meth (m : meth) =
   let r = counts_meth m && is_recursive_meth m in
   Facts.note "polls-at-entry" (meth_key m) (fun () -> fact_bool r); r
-
-(* The bytes a value of a type takes in a frame: a word for a number or a reference, the whole of a
-   value struct, a tuple or a union. [largest_value]: the program's largest value struct
-   (raises_and_fails), which a type parameter may stand for. *)
-let largest_value = ref 0
-
-let rec value_bytes = function
-  | TClass c when c.value -> List.fold_left (fun n (f : field) -> n + value_bytes f.fty) 0 (generic_of c).fields
-  | TTuple ts -> List.fold_left (fun n t -> n + value_bytes t) 0 ts
-  | TUnion ts -> List.fold_left (fun n t -> max n (value_bytes t)) 0 ts + 8
-  | TOptional t | TLiteral (t, _) -> value_bytes t
-  | TVar _ -> max 64 !largest_value
-  | TAny | TFunc _ | TTupleOf _ -> 32
-  | _ -> 8
-
-(* What a body's values take at most, one for each expression, as a build without optimisation keeps
-   them. A function that calls nothing leaves the native stack's test to its caller, so its frame
-   must be small beside what that test keeps free (256 KiB: SPEC.md 4.3). *)
-let small_frame = 16 * 1024
-let has_small_frame (params : param list) (body : stmt list) =
-  let n = ref (List.fold_left (fun n (p : param) -> n + value_bytes p.pty) 0 params) in
-  let add t = if !n <= small_frame then n := !n + value_bytes t in
-  let rec e (x : expr) = add x.ty; List.iter e (children x) in
-  let rec st (s : stmt) =
-    (match s.s with Assign (v, _) | AugLocal (v, _, _) -> add v.vty | _ -> ());
-    List.iter e (stmt_exprs s);
-    List.iter (List.iter st) (sub_blocks s) in
-  List.iter st body;
-  !n <= small_frame
-
-(* Whether a body begins no activation, its own aside: it runs nothing but operations on numbers,
-   strings and the fields, elements and lengths of what it holds, each of which the runtime does
-   without calling the program or a host. Such a function reads the depth at its entry and
-   writes no count (snakehead::enter_leaf). A list of what is known to call nothing, so a new
-   kind of expression or statement is not among them until it is added. No loop: a safe point
-   is no matter, but the count is nothing beside one. *)
-let begins_nothing (b : stmt list) =
-  let rec plain = function   (* its comparison, truth and arithmetic call nothing *)
-    | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ | TFixed _ -> true
-    | TLiteral (t, _) -> plain t
-    | _ -> false in
-  let sequence = function TList _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false in
-  let sized = function TDict _ | TSet _ | TFrozenSet _ | TByteArray -> true | t -> sequence t in
-  (* (a host class's attribute may be a function's, and a Protocol's is read through its adapter) *)
-  let own (c : cls) = c.chost = None && (match (generic_of c).ckind with CKPlain | CKNamedTuple -> true | _ -> false) in
-  (* an object made of its arguments alone: no __init__ or __post_init__ of the program's, and no
-     default_factory of a field outside __init__ (one in it is an argument) *)
-  let generated_ctor (c : cls) =
-    ctor_meth c = None
-    && (match init_source c with
-        | `Gen d -> List.for_all (fun (f : field) -> f.fopts.finit || f.fopts.ffactory = None) (generic_of d).dfields
-        | _ -> true) in
-  let all = List.for_all in
-  let rec e (x : expr) = match x.e with
-    | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | Local _ | Self | EnumMember _ -> true
-    | Const { kruntime = None; kty; _ } -> plain kty
-    | Field (o, c, _) -> own c && e o
-    | Arith (_, a, b) -> plain a.ty && plain b.ty && e a && e b
-    | Neg a | ToFloat a | Widen a -> plain a.ty && e a
-    | Not a | IsNone (a, _) | NotNone (a, _) | UnionGet (a, _) | IsInstance (a, _) | InstanceOf (a, _) -> e a
-    | ToUnion (_, a) -> e a
-    | Truth a -> (plain a.ty || sized a.ty) && e a
-    | Compare (_, a, b) -> plain a.ty && plain b.ty && e a && e b
-    | Chain (xs, _) -> all (fun (a : expr) -> plain a.ty && e a) xs
-    | And xs | Or xs | TupleLit xs -> all e xs
-    | IfExp (c, a, b) -> e c && e a && e b
-    | Index (a, i) -> sequence a.ty && e a && e i
-    | Call (Ctor (c, _), xs, _) -> own c && generated_ctor c && all e xs
-    | Call (Builtin { bk = Len; _ }, [ a ], _) -> sized a.ty && e a
-    | Call (Builtin { bk = Abs; _ }, [ a ], _) -> plain a.ty && e a
-    | Call (Builtin { bk = Append; _ }, xs, _) -> all e xs
-    | _ -> false in
-  let list_place (a : expr) i = (match a.ty with TList _ -> true | _ -> false) && e a && e i in
-  let rec st (s : stmt) = match s.s with
-    | Assign (_, a) | ExprStmt a -> e a
-    | SetField (o, c, _, a) -> own c && e o && e a
-    | AugField (o, c, f, _, a) -> own c && plain f.fty && plain a.ty && e o && e a
-    | SetIndex (a, i, v) -> list_place a i && e v
-    | AugIndex (a, i, _, v) -> (match a.ty with TList t -> plain t | _ -> false) && plain v.ty && list_place a i && e v
-    | AugLocal (v, _, a) -> plain v.vty && plain a.ty && e a
-    | If (c, a, b) -> e c && all st a && all st b
-    | Return a -> Option.fold ~none:true ~some:e a
-    | Pass | SuperInit -> true
-    | _ -> false in
-  b <> [] && all st b   (* (none: a method the compiler writes, a default __str__, which runs __repr__) *)
-
-(* The entry of a function or method that counts its depth and begins no other activation. *)
-let leaf_func (f : func) =
-  let r = counts_func f && f.generator = None && begins_nothing f.body && has_small_frame f.fsig.params f.body in
-  Facts.note "leaf" (fact_func_key f) (fun () -> fact_bool r); r
-
-let leaf_meth (m : meth) =
-  let r = counts_meth m && not (is_default_text m) && begins_nothing m.mbody && has_small_frame m.msig.params m.mbody in
-  Facts.note "leaf" (meth_key m) (fun () -> fact_bool r); r
 
 (* The classes the claims and the effects report leave out (4.5): those of the depth count and
    the safe points, RecursionError (4.3) and KeyboardInterrupt (4.6). *)
@@ -409,12 +419,12 @@ and runtime_raises_ (call : bcpp) =
   let unicode_decode = find "UnicodeDecodeError" and unicode_encode = find "UnicodeEncodeError" in
   match name with
   | "snakehead::parse_int" | "snakehead::parse_float" | "snakehead::chr" | "snakehead::pow_mod"
-  | "snakehead::str_maketrans" | "snakehead::str_translate" | "index" | "py_index" | "snakehead::py_index"
+  | "snakehead::str_maketrans" | "snakehead::str_translate" | "snakehead::bytes_maketrans" | "translate" | "index" | "py_index" | "snakehead::py_index"
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::list_min_less" | "snakehead::list_max_less"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
-  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" -> [ keyboard_interrupt ]
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" | "snakehead::collect_for" | "snakehead::heap::collect" -> [ keyboard_interrupt ]
   | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
   | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
   | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
@@ -823,6 +833,8 @@ let op_raises (e : expr) =
     | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
     | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray | TArray _ -> [ index_error ]
     | _ -> [ index_error; key_error ])
+  | Local v when Hashtbl.mem Defassign.maybe_unbound (v.vid, e.loc) ->   (* dynamic code's, or a closure's: not assigned yet *)
+    [ (if Hashtbl.find Defassign.maybe_unbound (v.vid, e.loc) then name_error else find "UnboundLocalError") ]
   | UnionCast { e = (Call ((Func _ | Method _ | Super _), _, _) | Operator _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
   | Local _ when optional_global e -> [ type_error ]
@@ -848,7 +860,7 @@ let dunders_raises names (x : expr) =
           let acc = if is_recursive_generated c (generated_dunder_name n) && generates c (generated_dunder_name n)
             then union acc [ Exceptions.recursion_error ] else acc in
           List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc (callee_raises (Method m)) | _ -> acc) acc (runtime_dunder c n))
-        acc names) [] (classes_in x.ty)
+        acc names) [] (classes_for names x.ty)
 
 let text_dunders = [ "__str__"; "__repr__"; "__format__" ]
 let key_dunders = [ "__eq__"; "__hash__" ]
@@ -856,37 +868,14 @@ let key_dunders = [ "__eq__"; "__hash__" ]
 (* What == or != runs on its left operand's objects: __eq__, and for != __ne__ (a default
    __ne__ runs __eq__; a class's own, or a subclass's over the default, its own:). *)
 let cmp_dunders (op : Syntax.Ast.cmpop) = if op = Syntax.Ast.NotEq then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
+(* An order of two values of a type parameter runs the methods of the classes given for it, the left
+   one's or the right one's mirrored *)
+let compare_dunders (op : Syntax.Ast.cmpop) (a : expr) =
+  match (op, a.ty) with
+  | (Lt | Gt), TVar _ -> [ "__lt__"; "__gt__" ]
+  | (LtE | GtE), TVar _ -> [ "__lt__"; "__le__"; "__ge__" ]   (* (__lt__ tells the classes: Runtime_calls.classes_for) *)
+  | _ -> cmp_dunders op
 let chain_dunders ops = if List.mem Syntax.Ast.NotEq ops then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
-
-(* The program's methods that the runtime itself calls to evaluate [x], its parts apart: the
-   __eq__ and __hash__ of the objects it compares, looks up or holds as keys, the text methods of
-   those it formats. *)
-let runtime_methods (x : expr) : meth list =
-  let of_classes names cs =
-    List.concat_map (fun c -> List.concat_map (fun n ->
-        List.filter_map (function Callgraph.V m | Callgraph.M m -> Some m | _ -> None) (runtime_dunder c n)) names) cs in
-  let of_value names (y : expr) = of_classes names (classes_in y.ty) in
-  let compared names (y : expr) = of_value names y @ of_classes [ "__hash__" ] (hashed_in y.ty) in
-  match x.e with
-  | Compare ((Syntax.Ast.In | NotIn), a, b) -> of_value key_dunders a @ compared [ "__eq__" ] b
-  | Compare ((Syntax.Ast.Is | IsNot), _, _) -> []
-  | Compare (op, a, b) -> compared (cmp_dunders op) a @ compared (cmp_dunders op) b
-  | Chain (xs, ops) -> List.concat_map (compared (chain_dunders ops)) xs
-  | Index (({ ty = TDict _; _ }), k) -> of_value key_dunders k
-  | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> of_classes key_dunders (hashed_in a.ty)
-  | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.concat_map (of_value text_dunders) xs
-  | Call (Builtin _, xs, _) -> List.concat_map (of_value key_dunders) (x :: xs)   (* (its result too: a set it makes) *)
-  | Format ps -> List.concat_map (function FValue y | FFixed (y, _) -> of_value text_dunders y | FLit _ -> []) ps
-  | _ -> []
-
-(* What a == b or a != b of objects that calls their methods (Lexpr's branch: a dataclass's
-   generated __eq__, a class's own __eq__ or __ne__) raises of them; it is tested after the call
-   (Lexpr, Cpp_shape.needs_pre). *)
-let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
-  match a.ty with
-  | TClass c when Types.has_gen_eq c || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
-    dunders_raises (cmp_dunders op) a
-  | _ -> []
 
 (* The classes whose objects the args of an exception the program makes may hold (`raise B(e)`,
    ValueError(node)), and the __str__ and __repr__ methods of theirs, which the text of that exception
@@ -901,9 +890,44 @@ let rec holds_any = function
   | TTuple ts | TUnion ts -> List.exists holds_any ts
   | _ -> false
 
+(* What a log call runs for the objects its Anys may hold *)
+let logged_texts (b : builtin) (xs : expr list) =
+  if Builtin_facts.logs b && List.exists (fun (x : expr) -> holds_any x.ty) xs then !held_texts else []
+
+(* The program's methods that the runtime itself calls to evaluate [x], its parts apart: the
+   __eq__ and __hash__ of the objects it compares, looks up or holds as keys, the text methods of
+   those it formats. *)
+let runtime_methods (x : expr) : meth list =
+  let of_classes names cs =
+    List.concat_map (fun c -> List.concat_map (fun n ->
+        List.filter_map (function Callgraph.V m | Callgraph.M m -> Some m | _ -> None) (runtime_dunder c n)) names) cs in
+  let of_value names (y : expr) = of_classes names (classes_for names y.ty) in
+  let compared names (y : expr) = of_value names y @ of_classes [ "__hash__" ] (hashed_in y.ty) in
+  match x.e with
+  | Compare ((Syntax.Ast.In | NotIn), a, b) -> of_value key_dunders a @ compared [ "__eq__" ] b
+  | Compare ((Syntax.Ast.Is | IsNot), _, _) -> []
+  | Compare (op, a, b) -> compared (compare_dunders op a) a @ compared (compare_dunders op b) b
+  | Chain (xs, ops) -> List.concat_map (compared (chain_dunders ops)) xs
+  | Index (({ ty = TDict _; _ }), k) -> of_value key_dunders k
+  | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> of_classes key_dunders (hashed_in a.ty)
+  | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.concat_map (of_value text_dunders) xs @ logged_texts b xs
+  | Call (Builtin _, xs, _) -> List.concat_map (of_value key_dunders) (x :: xs)   (* (its result too: a set it makes) *)
+  | Format ps -> List.concat_map (function FValue y | FFixed (y, _) -> of_value text_dunders y | FLit _ -> []) ps
+  | _ -> []
+
+(* What a == b or a != b of objects that calls their methods (Lexpr's branch: a dataclass's
+   generated __eq__, a class's own __eq__ or __ne__) raises of them; it is tested after the call
+   (Lexpr, Cpp_shape.needs_pre). *)
+let compare_raises (op : Syntax.Ast.cmpop) (a : expr) =
+  match a.ty with
+  | TClass c when Types.has_gen_eq c || find_method c "__eq__" <> None || (op = Syntax.Ast.NotEq && find_method c "__ne__" <> None) ->
+    dunders_raises (cmp_dunders op) a
+  | TVar _ when Types.ordered_classes () <> [] -> dunders_raises (compare_dunders op a) a
+  | _ -> []
+
 let note_held_texts (bodies : stmt list list) =
   let is_exc (c : cls) = subclass c Exceptions.base_exc in
-  let held = ref [] and any = ref false in
+  let held = ref [] and any = ref false and boxed = ref [] and logs = ref false in
   let arg (x : expr) =
     let x = match x.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> y | _ -> x in
     if holds_any x.ty then any := true else List.iter (fun c -> if not (List.memq c !held) then held := c :: !held) (classes_in x.ty) in
@@ -912,11 +936,15 @@ let note_held_texts (bodies : stmt list list) =
     (* a built-in exception, or BaseException.__init__ (its first argument: self) *)
     | Call (Builtin { info = { args_escape = ArgsStored _; _ }; _ }, xs, _), TClass c when is_exc c -> List.iter arg xs
     | Call (Builtin { info = { bcall = CFunc "snakehead::set_exception_args"; _ }; _ }, _ :: xs, _), _ -> List.iter arg xs
+    (* a program that logs: a record's values show an object an Any holds by its class's text (snakehead::log::value) *)
+    | Call (Builtin { bk = AnyBox; _ }, [ y ], _), _ -> boxed := y :: !boxed
+    | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, _, _), _ when String.starts_with ~prefix:"snakehead::log::" n -> logs := true
     | _ -> () in
   let rec block b = List.iter (iter_stmt (fun s ->
       (match s.s with BaseInit (m, xs, _) when is_exc m.mcls -> List.iter arg xs | _ -> ());
       List.iter (iter_expr (fun x -> made x; match x.e with Comp (b, _) -> block b | _ -> ())) (stmt_exprs s))) b in
   List.iter block bodies;
+  if !logs then List.iter arg !boxed;
   held_classes := List.filter (fun (k : cls) -> not k.cbuiltin && (!any || List.exists (subclass k) !held)) !all_classes;
   held_texts := List.concat_map (fun (k : cls) -> List.filter (fun (m : meth) -> m.mname = "__str__" || m.mname = "__repr__") k.methods) !held_classes
 
@@ -948,12 +976,17 @@ let runtime_calls_raises (e : expr) =
     List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs
   | Call (Builtin _, _, _) when exception_texts e <> [] ->
     List.fold_left (fun acc m -> union acc (callee_raises (Method m))) [] (exception_texts e)
+  (* what a log call's texts raise stays in the record, but for what is no Exception (sys.exit()'s): snakehead::report_text *)
+  | Call (Builtin b, xs, _) when Builtin_facts.logs b ->
+    let of_texts = List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs in
+    let all = List.fold_left (fun acc m -> union acc (callee_raises (Method m))) of_texts (logged_texts b xs) in
+    List.filter (fun c -> not (subclass c Exceptions.exc)) all
   | Call (Builtin _, xs, _) ->
     List.fold_left (fun acc (x : expr) ->
         union acc (union (dunders_raises key_dunders x) (match x.ty with TFunc _ -> value_raises x.ty | _ -> []))) [] xs
   | Format ps ->
     List.fold_left (fun acc p -> match p with FValue y | FFixed (y, _) -> union acc (dunders_raises text_dunders y) | FLit _ -> acc) [] ps
-  | Compare (op, a, _) -> dunders_raises (cmp_dunders op) a
+  | Compare (op, a, _) -> dunders_raises (compare_dunders op a) a
   | Chain (xs, ops) -> List.fold_left (fun acc x -> union acc (dunders_raises (chain_dunders ops) x)) [] xs
   | Index (({ ty = TDict _; _ }), k) -> dunders_raises key_dunders k
   | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders_raises key_dunders a
@@ -1074,6 +1107,7 @@ let rec expr_fails (e : expr) = Settled.ask fails_answers e @@ fun () ->
   (* a == b, a != b calling a method that may raise *)
   | Compare (((Syntax.Ast.Eq | NotEq) as op), ({ ty = TClass _; _ } as a), b) -> compare_raises op a <> [] || any [ a; b ]
   | Index (l, _) when index_ok l -> any (children e)
+  | Compare (op, ({ ty = TVar _; _ } as a), b) when compare_raises op a <> [] -> ignore b; true
   | Compare ((Syntax.Ast.Eq | NotEq), ({ ty = TUnion _ | TOptional _; _ } as a), b) -> runtime_calls_raises e <> [] || any [ a; b ]
   | Index _ -> true
   (* int arithmetic wraps (SPEC.md 3.3), as a fixed width does: + - * never fail, a shift only
@@ -1241,7 +1275,8 @@ let is_int_result (t : ty) = match t with TInt | TLiteral (TInt, _) -> true | _ 
 let int_held_or_small bk (c : bcpp) =
   match bk, c with
   (* (RangeLast: where a loop over reversed(range(n)) begins; the ints a loop over a range gives are not counted either way) *)
-  | (Len | Ord | Hash _ | EnumValue | RangeLast | GenOp _ | JobOp _ | AnyGet _ | Narrow _ | DynTo _ | Dyn _ | Reflect _), _ -> true
+  (* (hash() of a str, a tuple or an object is of 64 bits: a big int above 62) *)
+  | (Len | Ord | Hash (TInt | TFloat | TBool | TFixed _) | EnumValue | RangeLast | GenOp _ | JobOp _ | AnyGet _ | Narrow _ | DynTo _ | Dyn _ | Reflect _), _ -> true
   | Runtime, CMethod n ->
     List.mem n [ "find"; "rfind"; "index"; "rindex"; "count"; "pop"; "get"; "setdefault" ]
   | Runtime, CFunc n ->
@@ -1250,7 +1285,7 @@ let int_held_or_small bk (c : bcpp) =
     let n = match String.index_opt n '<' with Some i -> String.sub n 0 i | None -> n in
     List.mem n [ "std::get"; "tuple_index"; "free_var"; "overload_member"; "min_of"; "max_of"; "list_min"; "list_max"; "list_min_or"; "list_max_or";
                  "list_min_by"; "list_max_by"; "min_by"; "max_by"; "pop_u64"; "get_u64"; "setdefault_u64";
-                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_i64"; "hash_result"; "int_bit_length"; "int_text"; "sys::getrecursionlimit"; "heap::live_bytes"; "heap::used_bytes"; "heap::collections"; "heap::shared_bytes"; "heap::shared_collections"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
+                 "Int"; "len_result"; "id_of"; "hash_u64"; "hash_i64"; "int_bit_length"; "int_bit_count"; "int_text"; "sys::getrecursionlimit"; "heap::live_bytes"; "heap::used_bytes"; "heap::collections"; "heap::shared_bytes"; "heap::shared_collections"; "enum_bit_count_"; "py_index"; "py_count"; "index_u64"; "count_u64";
                  "unicode_error_start"; "unicode_error_end"; "traceback_lineno"; "math::frexp_exponent"; "ffi::size_of"; "ffi::size_of_type"; "ffi::offset";
                  "ffi::length"; "ffi::buffer_length"; "ffi::distance";
                  "time::perf_counter_ns"; "time::time_ns" ]
@@ -1346,7 +1381,10 @@ let constrained_site at (t : ty) =
     let cs =
       match List.find_opt (fun (p : Syntax.Ast.type_param) -> p.tname = n) !cur_tparams with
       | Some { tbound = Some { desc = Syntax.Ast.Tuple cs; _ }; _ } ->
-        List.map (fun (c : Syntax.Ast.expr) -> match c.desc with Name ("int" | "float" | "bool" as t) -> t | _ -> "str") cs
+        List.map (fun (c : Syntax.Ast.expr) -> match c.desc with
+            | Name ("int" | "float" | "bool" as t) -> t
+            | Name n when n = Syntax.Read_params.numeric_mark -> "float"
+            | _ -> "str") cs
       | _ -> [] in
     if List.mem "str" cs then Some (site at (Printf.sprintf "allocates a str where %s is str" n))
     else if !Syntax.Int_mode.bigint && (not !for_steps) && List.mem "int" cs then
@@ -1373,10 +1411,10 @@ let dunders_unsafe at names (classes : cls list) =
     classes
 
 let runtime_calls_unsafe (e : expr) : unsafe option =
-  let runs names (x : expr) = dunders_unsafe e.loc names (classes_in x.ty) in
+  let runs names (x : expr) = dunders_unsafe e.loc names (classes_for names x.ty) in
   let hashed (t : ty) = match t with TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> true | _ -> false in
   match e.e with
-  | Compare (op, a, _) -> first (runs (cmp_dunders op) a) (lazy (dunders_unsafe e.loc [ "__hash__" ] (hashed_in a.ty)))
+  | Compare (op, a, _) -> first (runs (compare_dunders op a) a) (lazy (dunders_unsafe e.loc [ "__hash__" ] (hashed_in a.ty)))
   | Chain (xs, ops) -> first_of (fun (x : expr) -> first (runs (chain_dunders ops) x) (lazy (dunders_unsafe e.loc [ "__hash__" ] (hashed_in x.ty)))) xs
   | Index (({ ty = TDict _; _ }), k) -> runs key_dunders k
   | Call (Builtin { bk = Contains _ | Hash _; _ }, xs, _) -> first_of (runs key_dunders) xs
@@ -1603,7 +1641,7 @@ and expr_raise_site want (e : expr) =
             | Call (c, xs, _) when claimed_host c xs <> None ->
               (* the argument that may not fit, asked of the ranges of this function's ints too *)
               let m, xs = Option.get (claimed_host c xs) in
-              let known x = match !cur_ranges with Some r -> Ranges.width (Ranges.of_expr (Lazy.force r) x) <> Ranges.Tagged | None -> false in
+              let known x = match !cur_ranges with Some r -> Ranges.width (Ranges.of_expr (Lazy.force r) x) = Ranges.H64 | None -> false in
               List.find_map (fun ((p : param), x) ->
                   if fits_host ~known x then None
                   else here (Printf.sprintf "gives %s of the host method %s an int that may be past 64 bits, which raises " p.pname (meth_name m)) (host_own_raises m))
@@ -1616,7 +1654,7 @@ and expr_raise_site want (e : expr) =
 (* A call at [at] of [name] ([key]), whose raise set is [rs] and body [body]: where in the body
    the classes of [want] among [rs] come from. Of an int given to a host's method alone ([converted]),
    None where the ranges of [params] and the body show that each fits. *)
-and body_raise_site want at name key params rs body =
+and body_raise_site want at name key ~in_mod params rs body =
   match List.filter (fun c -> List.memq c want) rs with
   | [] -> None
   | cs ->
@@ -1627,7 +1665,10 @@ and body_raise_site want at name key params rs body =
       | None when Hashtbl.mem raise_busy k -> None
       | None ->
         Hashtbl.replace raise_busy k ();
-        let r = with_ranges params body (fun () -> block_raise_site cs body) in
+        (* (its sites quote its own module's source) *)
+        let caller = !cur_mod in
+        cur_mod := in_mod;
+        let r = Fun.protect ~finally:(fun () -> cur_mod := caller) (fun () -> with_ranges params body (fun () -> block_raise_site cs body)) in
         Hashtbl.remove raise_busy k;
         (* (None inside a cycle may be another's still being searched) *)
         if r <> None || Hashtbl.length raise_busy = 0 then Hashtbl.replace raise_sites k r;
@@ -1643,12 +1684,12 @@ and meth_raise_site want at (m : meth) =
     (match List.filter (fun c -> List.memq c want) (host_own_raises m) with
      | [] -> None
      | cs -> Some (site at (Printf.sprintf "calls the host method %s, which may raise %s" (meth_name m) (class_names cs))))
-  | None -> body_raise_site want at (meth_name m) (meth_key m) m.msig.params m.mraises m.mbody
+  | None -> body_raise_site want at (meth_name m) (meth_key m) ~in_mod:m.mcls.cmod m.msig.params m.mraises m.mbody
 
 and callee_raise_site want at (c : callee) =
   match c with
   | Func ({ extern = None; generator = None; _ } as f) | Generic (({ extern = None; generator = None; _ } as f), _) ->
-    body_raise_site want at f.name (func_key f) f.fsig.params f.raises f.body
+    body_raise_site want at f.name (func_key f) ~in_mod:f.fmod f.fsig.params f.raises f.body
   | Func ({ extern = Some _; _ } as f) | Generic (({ extern = Some _; _ } as f), _) -> (
     match List.filter (fun c -> List.memq c want) (callee_raises c) with
     | [] -> None
@@ -1740,11 +1781,11 @@ let direct_generator (g : expr) =
    prints, formats, compares or hashes, and the synthetic nodes above: a call of a function
    value ([value] of its type), a function value passed to a built-in or to the host (which
    may call it), a generator resumed by next() or a loop, a host function that re-enters. *)
-let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) body =
+let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) body =
   let acc = ref [] in
   let add n = acc := n :: !acc in
   let runtime names (x : expr) =
-    List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_in x.ty) in
+    List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_for names x.ty) in
   let text = runtime [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] in
   let callbacks = List.iter (fun (x : expr) -> match x.ty with TFunc _ -> add (value x.ty) | _ -> ()) in
   let rec e (x : expr) =
@@ -1757,12 +1798,15 @@ let calls_of ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) b
      | Call (Super m, _, _) -> add (M m)
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
-     | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter text xs
+      | Call (Builtin b, _, _) when Builtin_facts.logs b && not logged -> ()
+      (* ffi.release: a destructor, which may call the program as any C function *)
+      | Call (Builtin { info = { bcall = CFunc "snakehead::ffi::release"; _ }; _ }, _, _) -> if Ffi.may_call_back () then add (S host_reentry)
+      | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter text xs; List.iter (fun m -> add (V m)) (logged_texts b xs)
      | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter (fun m -> add (V m)) (exception_texts x)
      | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, _, _) -> ()   (* the test of a forward reference: calls nothing *)
      | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> text y | FLit _ -> ()) ps
-     | Compare (op, a, _) -> runtime (cmp_dunders op) a
+     | Compare (op, a, _) -> runtime (compare_dunders op a) a
      | Chain (xs, ops) -> List.iter (runtime (chain_dunders ops)) xs
      | Index (({ ty = TDict _; _ }), k) -> keys k
      | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> keys a
@@ -1806,7 +1850,7 @@ let reads_of body =
   let meth m = acc := runs m @ !acc in
   (* the methods the runtime calls on the objects (runtime_calls_raises) *)
   let dunders names (x : expr) =
-    List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_in x.ty) in
+    List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_for names x.ty) in
   let rec e (x : expr) =
     (match x.e with
      | Call ((Func f | Generic (f, _)), _, _) -> acc := Callgraph.F f :: !acc
@@ -1814,12 +1858,12 @@ let reads_of body =
      | Call (Super m, _, _) -> acc := Callgraph.M m :: !acc
      | Call (Ctor (c, _), _, _) -> Option.iter meth (ctor_meth c)
      | Call (Builtin { bk = GenOp _ | JobOp _; _ }, _, _) | CallValue _ -> shared := true
-     | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.iter (dunders text_dunders) xs
+     | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter (dunders text_dunders) xs; List.iter meth (logged_texts b xs)
      | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter meth (exception_texts x)
      | Call (Builtin _, xs, _) ->
        List.iter (fun (y : expr) -> dunders key_dunders y; match y.ty with TFunc _ -> shared := true | _ -> ()) xs
      | Format ps -> List.iter (function FValue y | FFixed (y, _) -> dunders text_dunders y | FLit _ -> ()) ps
-     | Compare (op, a, _) -> dunders (cmp_dunders op) a
+     | Compare (op, a, _) -> dunders (compare_dunders op a) a
      | Chain (xs, ops) -> List.iter (dunders (chain_dunders ops)) xs
      | Index (({ ty = TDict _; _ }), k) -> dunders key_dunders k
      | Arith (_, ({ ty = TSet _ | TFrozenSet _; _ } as a), _) -> dunders key_dunders a
@@ -1844,7 +1888,7 @@ let reads_of body =
    the recursive ones. *)
 let raises_and_fails (p : program) =
   converting := true;
-  largest_value := List.fold_left (fun n c -> if c.value then max n (value_bytes (TClass c)) else n) 0 (program_classes p);
+  find_leaves p;
   let funcs = program_funcs p and meths = program_meths p in
   Hashtbl.reset overrides_cache;
   Hashtbl.reset generated_nodes;
@@ -2225,7 +2269,8 @@ let check_noraise_texts funcs meths =
           | Some (None, _, path, body) ->
             let types = ref [] in
             let value t = types := t :: !types; Callgraph.S first_value in
-            let callees = List.rev (calls_of ~value (uncaught body)) in
+            (* (what a __repr__ raises in a log call stays in the record) *)
+            let callees = List.rev (calls_of ~logged:false ~value (uncaught body)) in
             let called = List.filter_map (fun (t, n) -> if List.exists (fun u -> ty_match t u) !types then Some n else None)
                 (if !types = [] then [] else Lazy.force values) in
             let generators = if List.mem (Callgraph.S resumed_by_call) callees || List.mem (Callgraph.S resumed_by_loop) callees
@@ -2292,7 +2337,7 @@ and callee_steps (c : callee) =
   | Builtin { info = { bcall = CFunc ("snakehead::sorted_by" | "snakehead::list_min_by" | "snakehead::list_max_by" | "snakehead::min_by" | "snakehead::max_by")
                              | CMethod "sort_by"; _ }; _ } -> true
   (* the collector's work itself *)
-  | Builtin { info = { bcall = CFunc "snakehead::collect_for"; _ }; _ } -> true
+  | Builtin { info = { bcall = CFunc ("snakehead::collect_for" | "snakehead::heap::collect"); _ }; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
   let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)

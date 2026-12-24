@@ -585,6 +585,8 @@ struct Path_walk final : snakehead::Generator<std::tuple<Path*, snakehead::list<
     PurePath* _made_2 = nullptr;
     Path* tmp_2 = nullptr;
     snakehead::Iterator<snakehead::str>* generator_1 = nullptr;
+    snakehead::str value_1;
+    snakehead::str join_1;
 
     Path_walk(Path* self, bool top_down = true,
               snakehead::fn<void(snakehead::OSError*)> on_error = nullptr,

@@ -20,10 +20,7 @@ SNK_SMALL void A::init_(snakehead::Any n)
     SNK_FRAME(void);
     SNK_ENTER();
     this->n = snakehead::stored<snakehead::Any>(this, n);
-    // L15: self.i = pick(1)
-    snakehead::Int pick_1 = ::snk::dynamic_special_results::pick(1);
-    SNK_CHECK(15);
-    i = snakehead::stored<snakehead::Int>(this, pick_1);
+    i = snakehead::stored<snakehead::Int>(this, ::snk::dynamic_special_results::pick(1));
 }
 
 // L17: def __len__(self):
@@ -108,9 +105,6 @@ const snakehead::Descriptor C::descriptor{"C", nullptr, &C::gc_type, "__main__",
 // L8: def pick(x):
 SNK_SMALL snakehead::Int pick(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"pick", "dynamic_special_results.py", 8};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x;
 }
 

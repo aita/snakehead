@@ -1,5 +1,5 @@
 # error: 18:12: same is claimed @noalloc (line 16), but this calls Tag.__eq__, which allocates a str (line 10)
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 class Tag:

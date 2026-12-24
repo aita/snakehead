@@ -4114,6 +4114,9 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
             (canonical_index e);
           F.Local l
         | _ -> assert false)
+      | "snakehead::sys_platform", [] ->
+        (* (the machine this runs on, as a build for it says: modules.hpp) *)
+        str (if Sys.win32 then "win32" else if Sys.file_exists "/System/Library" then "darwin" else "linux")
       | "snakehead::system_exit", [ a ] ->
         (* sys.exit(None) (and sys.exit()): SystemExit(), no args, as CPython's *)
         let a = spill ctx pre a in
@@ -6402,13 +6405,26 @@ and translate_plain env (k : key) : F.func =
 
 (* -- the program ---------------------------------------------------------------------- *)
 
+(* The methods the runtime calls by itself, by the object's class alone *)
+let by_class = [ "__repr__"; "__str__"; "__format__"; "__eq__"; "__ne__"; "__hash__"; "__lt__"; "__bool__"; "__len__" ]
+
+(* Such a method of a class with a constrained type parameter (Numeric's too), of which the compiler has a copy for each
+   combination: an object here does not know its own, so the copies must do the same *)
+let same_copies env (m : meth) =
+  let copies = List.map (fun (ks, _) -> mono_m m ks) m.mmono in
+  match List.sort_uniq Stdlib.compare (List.map (fun n -> translate env (KMeth n)) copies) with
+  | [ _ ] -> List.hd copies
+  | _ -> outside "%s of a constrained type parameter, called by the object's class" m.mname
+
 let meta env (c : cls) : F.cmeta =
   let mro = user_mro c in
   (* the methods along the mro, the class's own last (overriding) *)
   let vt = Hashtbl.create 8 in
   List.iter (fun (k : cls) ->
       List.iter (fun (m : meth) ->
-          if m.mhost = None && m.mname <> "__init__" && not (generated m) && m.mmono = [] && not (constrained_method m) then Hashtbl.replace vt (mname env m.mname) (fidx env (KMeth m))) k.methods;
+          if m.mhost = None && m.mname <> "__init__" && not (generated m) && m.mmono = [] && not (constrained_method m) then Hashtbl.replace vt (mname env m.mname) (fidx env (KMeth m))
+          else if m.mhost = None && m.mmono <> [] && not (generated m) && List.mem m.mname by_class then
+            Hashtbl.replace vt (mname env m.mname) (fidx env (KMeth (same_copies env m)))) k.methods;
       (* a dataclass's generated __repr__ replaces an inherited one *)
       if k.dataclass && k.drepr && not (List.exists (fun (m : meth) -> m.mname = "__repr__") k.methods) then Hashtbl.remove vt 1) (List.rev mro);
   if hierarchy_unset c || nests_itself c then begin

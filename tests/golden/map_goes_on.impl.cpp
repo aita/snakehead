@@ -350,7 +350,6 @@ SNK_SMALL double inv(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"inv", "map_goes_on.py", 69};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L70: return 1 / x
     double truediv_1{};
     SNK_REQUIRE(snakehead::truediv(1, x, truediv_1), 70);
@@ -391,9 +390,6 @@ void run()
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int snk_h_key)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "map_goes_on.py", 83};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snk_h_key;
 }
 

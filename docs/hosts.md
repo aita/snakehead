@@ -287,6 +287,76 @@ inline int run_program(void (*entry)(), int argc, char** argv, const char*) noex
 - A host function reports an error of its own with `snakehead_host_fault("ValueError", text, size)` and returns; the
   script gets the exception at the line of the call.
 
+### A host that finds its script classes by name
+
+An application that loads whatever scripts its user wrote knows none of their classes: a scene file says
+`acts.Juggler`, and the host makes one. `register=` in the project file has the compiler write a record of the
+program's functions and classes, which the host reads (`tests/hosts/troupe` and `tests/hosts/roster` are such hosts):
+
+```python
+# snakehead.build
+build(main="troupe_run.cpp", register=True)
+```
+
+```cpp
+#include "snakehead/program.hpp"
+namespace registry = snakehead::registry;
+
+const registry::Program& p = snakehead::program();
+
+void run()
+{
+    if (!registry::start(p))   // the modules' tops, once: before anything is called by name
+        return;
+    registry::Result r = registry::make(*p.find_class("acts.Juggler"),
+                                        {snakehead::box(snakehead::str("Ann"))},                    // by position
+                                        {{"balls", snakehead::box(snakehead::Int(4))}});            // by name
+    if (!r)
+        return;   // r.outcome.raised is the script's exception, or the TypeError of a wrong call
+    snakehead::Handle<circus::Act*> act(static_cast<circus::Act*>(r.value.object()));
+    snakehead::enter([&] { act.get()->update(0.5); });                    // the host's own virtual method
+    const registry::Result club = registry::make(*p.find_class("acts.Prop"), {snakehead::box(snakehead::str("club"))});
+    r = registry::call_method(p, act.get(), "give", {club.value});        // a method only the script knows
+    r = registry::get(p, act.get(), "balls");
+    registry::set(p, act.get(), "balls", snakehead::box(snakehead::Int(5)));
+    r = registry::call(*p.find_function("troupe.names"));
+}
+```
+
+- **What is listed.** `register=True`: every module of the program; `register=["acts", "kit.tools"]`: those, by their
+  Python names (a name that is no module of the program is an error). Of a module, its public functions and classes:
+  those of its `__all__`, or without one those whose name has no leading underscore. Of a class, its own public
+  fields, methods (`__str__` and the like too) and properties; `call_method`, `get` and `set` look in the classes
+  above it too. The standard library, enums and type aliases are not listed. What is listed is compiled though nothing
+  in the program calls it, so it needs written hints: a function whose types would come from its callers is an error.
+- **To list them**: `p.modules`, in the order they start, each with its `functions` and `classes` in the order of the
+  source; a function's `params` have names, kinds and whether each has a default. A class has its `type` (the
+  descriptor: base class, module, size), `table` (fields, methods and properties by name) and `overrides`: the virtual
+  methods of the host's class that the script's class overrides. An engine asks `c.overrides_method("update")` once
+  and leaves a call out for each class that has none. `p.class_of(object)` is an object's class.
+- **Values cross as `snakehead::Any`**: `snakehead::box(v)` makes one, `unbox_int`, `unbox_str` and the others of
+  `snakehead/any.hpp` read it, `v.object()` is an object's pointer. An argument is converted to the parameter's type,
+  with CPython's `TypeError` where a call does not fit the parameters. A typed list is a copy on the way (`list[int]`
+  from and to a `list[Any]`), so what the function appends to it the host does not see. A frozen dataclass or a
+  `NamedTuple` of values goes in a box: `call_method` and `get` take the `Any` itself. Nothing holds a result: keep an
+  object in a `Handle` across a collection.
+- **What cannot be called by name yet is listed, with the reason** in `refused` (a function's, a class's) or
+  `method_refused`, `field_refused` and `property_refused` (by the member's index): a generic function or class, a
+  coroutine function, more than 16 parameters, a type an `Any` does not carry (`dict[str, int]`, `set[str]`, a
+  function, an enum as a parameter). A call of one is a `TypeError` that says so. `print` of an `Any` that holds a
+  dataclass shows CPython's default text, `<acts.Prop object at 0x...>`: its generated `__repr__` is the typed code's
+  only.
+- **Every call goes through `snakehead::enter`**, so an exception ends in the result, as in the frame loop above, and
+  never jumps over the host's frames. A call from inside a script's call of the host (a `@reenters` function) counts
+  as one of the script's calls.
+- **A main guard's call is not run**; `start` runs the tops alone. A main guard whose body is more than that call is
+  part of the top here, and an error.
+- **A record of another version.** `p.misfit()` is empty, or says why this host cannot read the record: its version,
+  or the size of one of its structs, is not the host's. Ask it first where the program is not built together with the
+  host.
+- The C++ path only: `snakehead vm` refuses `register=`. A program without it is generated as before, and a host that
+  calls `snakehead::program()` does not link then (`snakehead_program`).
+
 ### Building it, and the CPython twin
 
 ```python
@@ -307,6 +377,56 @@ one that is a library links it with `libraries=` (below).
 `from arena import Vec` finds it, so a script can be run and debugged without the C++, and the two outputs
 compared: `tests/hosts/arena/run.py` does that for this example. The twin must raise and round as the C++ does.
 
+### A host's log
+
+A program writes its records with `snakehead.log` (stdlib.md), to stderr where it names no sink. A host takes them into its own log:
+
+```cpp
+void to_log(const snakehead::log::HostRecord& r, void* data)
+{
+    char line[1024];
+    const std::size_t n = snakehead::log::to_json(r, line, sizeof line);   // or to_text(), or r's own fields
+    static_cast<Log*>(data)->append(r.level, std::string_view(line, std::min(n, sizeof line)));
+}
+
+snakehead::log::set_host_sink(&to_log, &host_log);
+snakehead::log::apply(settings.log);                     // "info,app.db=debug": over what the program configures
+snakehead::log::emit(snakehead::log::level_warning, "engine", "slow frame", keys, values);   // the host's own
+```
+
+- **The sink takes the place of `stderr()`**, for every thread and job. A program that names a sink of its own with `configure(sink=)`
+  means it: its records go there.
+- **It runs inside the script's call**, on the thread that logs, with no lock held. It must not run script code, enter the runtime or
+  collect; the record's views are valid during the call only. While it waits (a socket, a full pipe) the other threads' collections wait too,
+  so copy the record to a queue and return.
+- **`SNAKEHEAD_LOG` is not read under a host** (one that has used any of these functions before the first record, or that has no `run_main`). A host
+  that wants it calls `apply(std::getenv("SNAKEHEAD_LOG"))`. `set_level("app.db", 10)` is one entry of `configure(levels=)`, which the
+  program may change.
+- **`emit()`** writes a record of the host's through the program's levels and sinks, so that one file holds both. It may reach a function of
+  the program's, so it is called as script code is: inside a host entry, on the thread that runs script code, and never from a finalizer, a
+  root tracer, the interrupt poll or a signal handler. In the VM such records reach the built-in sinks alone. Its record has no file, line
+  or function.
+- **Run the program's top level first** (`snk::app::snk_h_start()`, inside a host entry), as for any program with module variables: a script's
+  `configure()` and the way to a sink of the program's need it. The levels, the built-in sinks and the host's sink do not.
+- `snakehead/host.h` has the same in C: `snakehead_log_set_sink`, `snakehead_log_set_level`, `snakehead_log_apply`, and
+  `snakehead_log_json` and `snakehead_log_line`, which write a record's line. `tests/hosts/log` uses all of it.
+
+Under CPython the host's twin gives `log.configure(sink=...)` a function of a record.
+
+### What the host prints
+
+What a script prints and what the runtime reports is written by the runtime, from a buffer of its own that is no part of C's
+`stdout` or of `std::cout`. On a terminal each line goes out at once; into a file or a pipe the texts of the two come in the order in which
+the buffers are written, as with CPython and a C extension that calls `printf`. A host that prints beside its scripts has two ways to keep the order:
+
+- print by the runtime: `snakehead::print(...)`, or `snakehead::write_text(snakehead::Stream::out, text)`;
+- flush before the other side writes: `snakehead::flush_stream(snakehead::Stream::out)` before the host prints, and `std::fflush(stdout)` before it calls a script.
+
+The same holds for a C function called by `snakehead.ffi`: `print(..., flush=True)` before the call, and `fflush(stdout)` in C. What is still in the runtime's buffer
+goes out when the process exits, also in a process that is not the runtime's own. A host that ends with `_Exit` flushes first.
+
+A host may take the lines itself: `snakehead::set_stream_sink(sink, data)`, or `set_line_sink`, whose sink gets a `std::FILE*`, `stdout` or `stderr`, for the stream.
+
 ## The host API and the project file
 
 Script code meets the host (an application's C++, or a mock of it) only through the host's API. The rules
@@ -317,8 +437,8 @@ implemented and tested.
   ordinary Python stub (`host.pyi`): functions and classes with Python types, `@cpp("host::emit")`
   for the C++ name and `@reenters` for a host call that can re-enter script code; the module
   says where the C++ comes from with `__cpp_header__` or `__cpp_module__`. Plain values are
-  Python's `int`, `float`, `bool`, `str`; values whose width the C++ fixes are `snakehead.i32`,
-  `snakehead.u8`, `snakehead.f32`... (SPEC.md 3.3).
+  Python's `int`, `float`, `bool`, `str`; values whose width the C++ fixes are `snakehead.types.i32`,
+  `snakehead.types.u8`, `snakehead.types.f32`... (SPEC.md 3.3).
 - **The size of `int`.** A file that includes the runtime's C++ headers and is compiled apart from the program
   takes the program's `SNAKEHEAD_INT_BITS` (0 for an int of any size, 64 or 32) and
   `SNAKEHEAD_NO_MODULES`: with both, one of another size does not link; without the second, nothing notices.
@@ -754,11 +874,17 @@ implemented and tested.
         libraries=["../../build/host_core.a"])   # linked after the objects (MSVC, clang, gcc, em++)
   ```
 
+  `build(libs="system")` is another matter: where the C libraries of standard modules (`zlib`, `sqlite3`) come from
+  (usage.md, "Build profiles").
+
   `build(host_threads=True)` (`--host-threads`) says that threads of the host's run the program's code, so
   the compiler proves nothing of an object another thread may change (an index into a list in a field
   or a parameter keeps its bounds check; docs/design/relations.md, section 3). It is for
   the proofs only and does not make the runtime safe for threads: that takes one thread at a time
   (SPEC.md 9.3 rule 1) in a program that does not import `threading`.
+
+  `build(register=True)`, or a list of modules, writes a record of the program's public functions and classes, which
+  a host finds by name ("A host that finds its script classes by name").
 
   `build(opt=False)` turns off the compiler's rewrites of the checked program, `build(opt=["fuse"])` all
   but those named ([usage.md](usage.md)).
@@ -1065,11 +1191,31 @@ print(lib.tiny_add(1, 2))
     liveness says (`Shadow.frame`). C's memory does not count in the collector's pace, so
     `ffi.new` asks for a mark (`snakehead::gc::request_mark`) once as much was made since the last
     collection as was live after it (4 MiB at least).
-  - *A destructor*: `ffi.gc(p, lib.f)` gives a cdata of its own over the pointer `p`, whose finalizer
-    calls the C function when the collector finds the cdata unreachable, where CPython calls it at the
-    last reference; not at the program's end. `f` takes one pointer and returns nothing or a number.
-    Not supported: `ffi.gc(p, None)`, `size=`, and a function of a module with `extern "Python"`
-    functions (a finalizer cannot run the program's code).
+  - *A destructor*. `ffi.gc(p, lib.f)` gives a cdata of its own over the pointer or array `p`; the C
+    function `f`, which takes one pointer (what it returns is dropped), is called on it once: by `ffi.release(q)` or at the end of `with q:`, or
+    after the cdata was let go of. `ffi.gc(q, None)` takes it away. What `p` was made from (`ffi.new`'s
+    memory) lives until `f` returned. `size=` counts in the collector's pace as `ffi.new`'s memory does.
+    A program that needs the end at a certain place uses `with` or `ffi.release`; for the rest:
+    - *When*. CPython calls it at the last reference, Snakehead after a collection found the cdata
+      unreachable: never inside the collection. The finalizer puts the destructor on a list of its
+      thread's (`snakehead::Cleanup`), so `f` may wait, and no pause contains it. The list is run, the
+      last made of one collection first: at the safe point that took the collector's step; under a host, in
+      `collect_step()`, `collect_within()`, `collect()` and `close_dropped_generators()`; at the end of a thread.
+      In a program with `extern "Python"` functions any C function may call the program, whose code a
+      safe point does not run: there the list is run before the next call of a C function, which the
+      compiler takes to run the program's code anyway, or at the end.
+    - *At the program's end* those left are called, after the generators are closed, the last made first, whether or not
+      something still reaches the cdata: what was made with the help of another object goes before it. (CPython calls
+      them mostly in the order the module's names were bound, and a `def_extern` function no more: it prints that there is none.) None
+      after a fatal error. `snakehead::close_suspended_generators()` does it for a host.
+    - *On which thread*. The one whose heap held the cdata; of one that threads share, the one that
+      sweeps it; of what a thread left when it ended, any. A library that wants an object ended by the thread that made
+      it needs `with` or `ffi.release` there.
+    - *An exception* of a function of the program's that the destructor calls is printed, as any
+      callback's, and goes no further.
+    - *Not collected*: a cdata that what it was made from reaches (`self.p = ffi.gc(ffi.new_handle(self),
+      lib.f)`), as that lives until the destructor was called: at the program's end.
+    - *Not supported*: a function of the program's as the destructor; `ffi.gc` in a job.
   - *A lent bytearray or array*. While a cdata of `ffi.from_buffer(..., b)` (or one made from it) lives, what
     would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
     Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards

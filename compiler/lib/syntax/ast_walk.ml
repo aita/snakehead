@@ -406,7 +406,7 @@ let main_block (s : A.stmt) =
 
 (* A statement of a module's top that runs when the module is initialised and binds no
    definition: an expression, a compound statement, an assignment to anything but a single
-   name (`a, b = ...`, `x += 1`, `TABLE[0] = v`, `obj.f = v`). Not a docstring (the first
+   name (`a, b = ...`, `x += 1`, `TABLE[0] = v`, `obj.f = v`), a del of an item or a slice. Not a docstring (the first
    statement, a string). *)
 let is_module_statement ~first (s : A.stmt) =
   match s.s with
@@ -418,6 +418,7 @@ let is_module_statement ~first (s : A.stmt) =
   | A.Assign _ -> true
   | A.AnnAssign ({ desc = A.Name _; _ }, _, _, _) -> false
   | A.AnnAssign _ -> true
+  | A.Delete ts -> List.for_all (fun (t : A.expr) -> match t.desc with A.Name _ -> false | _ -> true) ts
   | _ -> false
 
 (* The statement the loader leaves where a module's top imports one of the program's modules:

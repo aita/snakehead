@@ -6,19 +6,18 @@ file generator_method_later.cppm generator_method_later.py
 89 10 def each(self) -> Iterator[int]:
 116 15 def pair() -> Iterator[str]:
 137 38 def __init__(self, bag: Bag, tag: T) -> None:
-142 39 self.bag = bag
-143 40 self.tag = tag
-f 138 144 38 __init__
-147 42 def tags(self) -> list[T]:
-152 43 out: list[T] = []
-154 44 for _ in self.bag.each():
-164 45 out.append(self.tag)
-168 44 for _ in self.bag.each():
-170 46 return out
-f 148 171 42 tags
-174 48 def highest(self) -> int:
-180 49 return max(i for i in self.bag.each())
-f 175 211 48 highest
+139 39 self.bag = bag
+140 40 self.tag = tag
+144 42 def tags(self) -> list[T]:
+149 43 out: list[T] = []
+151 44 for _ in self.bag.each():
+161 45 out.append(self.tag)
+165 44 for _ in self.bag.each():
+167 46 return out
+f 145 168 42 tags
+171 48 def highest(self) -> int:
+177 49 return max(i for i in self.bag.each())
+f 172 208 48 highest
 file generator_method_later.impl.cpp generator_method_later.py
 60 11 for i in range(self.n):
 71 12 yield i
@@ -27,32 +26,30 @@ c 48 85 10 Bag_each
 155 17 yield "b"
 c 131 168 15 Bag_pair
 206 7 def __init__(self, n: int) -> None:
-211 8 self.n = n
-f 207 212 7 __init__
-215 10 def each(self) -> Iterator[int]:
-f 216 221 10 each
-224 15 def pair() -> Iterator[str]:
-f 225 230 15 pair
-233 21 def __init__(self, bag: Bag) -> None:
-238 22 self.bag = bag
-f 234 239 21 __init__
-242 24 def total(self) -> int:
-247 25 t = 0
-249 26 for i in self.bag.each():
-259 27 t += i
-263 26 for i in self.bag.each():
-265 28 return t
-f 243 266 24 total
-269 30 def squares(self) -> list[int]:
-274 31 return [i * i for i in self.bag.each() if i % 2 == 1]
-f 270 295 30 squares
-298 33 def names(self) -> str:
-304 34 return "".join(s for s in Bag.pair())
-f 299 324 33 names
-327 52 def main() -> None:
-343 53 user = User(Bag(6))
-352 54 print(user.total(), user.squares(), user.names())
-367 55 print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
-f 328 394 52 main
-397 58 main()
-f 398 405 1 <module>
+208 8 self.n = n
+212 10 def each(self) -> Iterator[int]:
+f 213 218 10 each
+221 15 def pair() -> Iterator[str]:
+f 222 227 15 pair
+230 21 def __init__(self, bag: Bag) -> None:
+232 22 self.bag = bag
+236 24 def total(self) -> int:
+241 25 t = 0
+243 26 for i in self.bag.each():
+253 27 t += i
+257 26 for i in self.bag.each():
+259 28 return t
+f 237 260 24 total
+263 30 def squares(self) -> list[int]:
+268 31 return [i * i for i in self.bag.each() if i % 2 == 1]
+f 264 289 30 squares
+292 33 def names(self) -> str:
+298 34 return "".join(s for s in Bag.pair())
+f 293 318 33 names
+321 52 def main() -> None:
+335 53 user = User(Bag(6))
+339 54 print(user.total(), user.squares(), user.names())
+354 55 print(Tagged(Bag(3), "x").tags(), Tagged(Bag(4), 1.5).highest())
+f 322 371 52 main
+374 58 main()
+f 375 382 1 <module>

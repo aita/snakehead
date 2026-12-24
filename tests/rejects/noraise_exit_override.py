@@ -1,7 +1,7 @@
 # error: 22:5: use is claimed @noraise (line 20), but this may raise ValueError
 from types import TracebackType
 
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 class CM:

@@ -261,7 +261,7 @@ is narrowed), and OSError's `[Errno n]` text.
   and then compiled as the assignment to a T. Rejected: from or to Any, int to float and bool to
   int (CPython keeps the value, which prints otherwise), and a cast to the type x has already
   (mypy --strict's `warn_redundant_casts` rejects it too).
-- *`snakehead.narrow(T, x)`* (`from snakehead import narrow`; the support package's function
+- *`snakehead.types.narrow(T, x)`* (`from snakehead.types import narrow`; the support package's function
   under CPython): `Builtin Narrow T`, lowered by x's type to `narrow_any_int` ... `narrow_any_object<T>`
   (an Any: int, float, bool, str, list, dict or a class), `narrow_object<T, U>` (an object or
   None, T a subclass or a base of its class: `D | None` to `Base` tests None only),
@@ -1403,7 +1403,7 @@ the header and of two lines per function, not of the tests.
     one polls once, at its first step.
 - **The analyses:** `Effects.polling_loops` (the polling loop statements, by id) is filled
   before the raise sets; such a loop may raise `KeyboardInterrupt`, and so does a function
-  whose entry polls (beside `RecursionError`), whatever the kind of build (4.5, 4.6).
+  whose entry polls (beside `RecursionError`), in a shipping build too (4.5, 4.6).
   `@noraise` and `--effects` leave it out as they leave `RecursionError` out (4.5: "judged on
   the shipping build's shape"). The lowering reads `Effects.polls`, so a loop has a safe point
   exactly when its raise set says so.
@@ -1446,12 +1446,12 @@ the header and of two lines per function, not of the tests.
   `KeyboardInterrupt` pending where it returns into the runtime takes the transitional path
   of those methods until Q1 (`onward_if_raised`: it goes on as a fault to the innermost guard,
   skipping the runtime frames' destructors), as any exception they raise does today.
-- **The kinds of build:** the generated C++ is the same; `snakehead build --shipping` (and
+- **Shipping builds:** the generated C++ is the same; `snakehead build --shipping` (and
   `run`; only under a host: `build(main=...)` or `build(runner=...)`; refused on `check` and
   `cpp`) compiles every unit it compiles for the program (its modules, the host's sources and
   main) with `SNAKEHEAD_NO_INTERRUPT_CHECKS`, which turns `SNK_ENTER_POLL` into `SNK_ENTER`
   (the depth alone) and `SNK_POLL()` into `true`, in a build directory of its own
-  (`<toolchain>-<profile>-shipping`). The runtime is the same in every kind (nothing of it
+  (`<toolchain>-<profile>-shipping`). The runtime is the same in both (nothing of it
   reads the macro).
 - **Not built:** `terminate_script()` (4.6, proposed: it needs a fatal stop "by the host",
   which is 4.4 and 4.8's report, track R); a `time.sleep` cut short by Ctrl+C (CPython's sleep

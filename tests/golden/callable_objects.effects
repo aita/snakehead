@@ -1,0 +1,19 @@
+Add.__init__: noraise; noalloc
+Add.__call__: noraise; may allocate: line 10 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Shout.__call__: noraise; may allocate: line 16 allocates a str
+Whisper.__call__: noraise; may allocate: line 21 allocates a str
+Holder.__init__: noraise; noalloc
+apply: noraise; may allocate: line 31 calls a function value, which may do anything
+make: noraise; may allocate: line 36 allocates a Add object (it escapes: returned at line 36)
+either: noraise; may allocate: line 40 calls Add.__call__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 10)
+main: may raise ValueError; may allocate: line 49 allocates a Whisper object (it escapes: kept by a bound method at line 50)
+$init: may raise ValueError; may allocate: line 43 allocates a Add object (it escapes: stored in a module variable at line 43)
+$start: may raise ValueError; may allocate: line 43 calls $init, which allocates a Add object (it escapes: stored in a module variable at line 43) (line 43)
+lambda (line 44): noraise; may allocate: line 44 calls Add.__call__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 10)
+lambda (line 44): noraise; may allocate: line 44 makes a function value, which allocates
+lambda (line 54): noraise; may allocate: line 54 calls Add.__call__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 10)
+lambda (line 54): noraise; may allocate: line 54 makes a function value, which allocates
+lambda (line 55): noraise; noalloc
+lambda (line 59): noraise; may allocate: line 59 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 60): noraise; may allocate: line 60 calls Add.__call__, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 10)
+lambda (line 60): noraise; may allocate: line 60 makes a function value, which allocates

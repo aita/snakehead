@@ -89,9 +89,6 @@ struct Box : snakehead::Object {
 // L29: def __init__(self, x: T) -> None:
 template <class T> void Box<T>::init_(T x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "typing_self_more.py", 29};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<T>(this, x);
     n = 0;
 }
@@ -99,9 +96,6 @@ template <class T> void Box<T>::init_(T x)
 // L33: def put(self, x: T) -> Self:
 template <class T> Box<T>* Box<T>::put(T x)
 {
-    static constexpr snakehead::Function fn_{"put", "typing_self_more.py", 33};
-    SNK_FRAME(Box<T>*);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<T>(this, x);
     n += 1;
     return this;

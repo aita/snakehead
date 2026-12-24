@@ -1,0 +1,42 @@
+snakehead-sourcemap 1
+file ordered_listed.cppm ordered_listed.py
+18 9 class D:
+52 14 class V:
+76 31 class W(V):
+84 36 return sorted(xs)[len(xs) // 2]
+f 92 97 36 <lambda>
+102 35 def middle[T: Ordered](xs: list[T]) -> T:
+110 36 return sorted(xs)[len(xs) // 2]
+f 103 116 35 middle
+119 39 def of_list[T: (int, D, V)](xs: list[T]) -> T:
+126 40 return middle(xs)
+f 120 131 39 of_list
+134 43 def of_bound[T: V](xs: list[T]) -> T:
+141 44 return middle(xs)
+f 135 146 43 of_bound
+file ordered_listed.impl.cpp ordered_listed.py
+g 24
+g 30
+g 36
+g 42
+g 57
+g 72
+g 87
+115 15 def __init__(self, n: int) -> None:
+117 16 self.n = n
+121 18 def __lt__(self, other: "V") -> bool:
+123 19 return self.n < other.n
+127 21 def __le__(self, other: "V") -> bool:
+129 22 return self.n <= other.n
+133 24 def __gt__(self, other: "V") -> bool:
+135 25 return self.n > other.n
+139 27 def __ge__(self, other: "V") -> bool:
+141 28 return self.n >= other.n
+169 47 print(
+197 50 of_list([V(5), V(1), V(3)]).n,
+201 47 print(
+202 50 of_list([V(5), V(1), V(3)]).n,
+203 47 print(
+209 52 print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
+f 170 222 1 <module>
+225 47 print(

@@ -8,7 +8,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 |---|---|
 | `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3); `threads.ml`: the mode of a program that imports `threading`, and its `Thread(...)` calls made typed |
 | `compiler/lib/syntax/walrus.ml` | where an assignment expression may stand: CPython's errors of its scopes, and the places not supported yet |
+| `compiler/lib/syntax/read_params.ml` | parameters of `Iterable`, `Sequence` and `Mapping`: the function written once for each type they may be |
 | `compiler/lib/syntax/decorate.ml` | the program's own decorators, rewritten on the tree: as values, or written into the functions they decorate (types.md, "Decorators") |
+| `compiler/lib/semantic/eq_object.ml` | the `__eq__` of a class for an `other` of any type, which `v == 1` asks |
+| `compiler/lib/semantic/total_ordering.ml` | `functools.total_ordering`: the orders a class lacks, written from one it has as methods of its body |
 | `compiler/lib/syntax/made.ml` | the names of what the compiler puts beside a definition (a default, a decorator's argument, a class's attribute, a cache), made and taken apart: the REPL tells the definitions of one name apart by them |
 | `compiler/lib/syntax/memo.ml` | `functools.cache` and `lru_cache`: the lookup written into the module (types.md, "Decorators") |
 | `compiler/lib/semantic/` | the loader (`front.ml`: modules, imports, reachability), the checker, definite assignment, effects (raises, faults, allocation), escapes, side-effect levels (`levels.ml`), `snakehead.build` (`project.ml`) |
@@ -35,6 +38,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/semantic/class_consts.ml` | the constants of class bodies, rewritten as a module is loaded: a number stays in the class, another value, or one the program assigns, becomes a hidden variable of the module |
 | `compiler/lib/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
 | `compiler/lib/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
+| `compiler/lib/semantic/log_calls.ml` | snakehead.log's calls with `**values`: which they are, the keys and values they refuse, a call's place (its logger's name, file, line and function); `Check.log_call` writes them out (stdlib.md, "The log library") |
 | `compiler/lib/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
 | `compiler/lib/hir/` | the checked program (`Hir.program`: its modules, the first last): resolved calls, explicit conversions, statement ids, allocation sites' ids (the escape analysis's keys), the built-ins with their facts, the runtime's constants (`sys.argv`) as `runtime_const`; `Hir.children` and the statement walkers every HIR pass is written over (special cases, then the default over the children) |
 | `compiler/lib/hirjson/` | the checked program as JSON and back (`snakehead hir`, `--from-hir`): `write.ml`, `read.ml` (strict; it restores the checker's tables the analyses and the lowering read), `format.ml` (the version). [design/hir-json.md](design/hir-json.md) specifies the format; a constructor or a field added to `Hir` fails the build of `write.ml` until the format has it |
@@ -50,18 +54,21 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/lower/lstmt.ml` | statements: assignments, loops, returns, guards for try and with, suspending a generator |
 | `compiler/lib/lower/enum_cpp.ml` | Enums and Flags as C++ text |
 | `compiler/lib/lower/module_order.ml` | the order of a module's definitions in C++, prototypes, forward declarations |
+| `compiler/lib/lower/register_cpp.ml` | a program's functions and classes by name for a host (`build(register=...)`): each module's record and `<program>_register.cpp`, which gathers them, as `snakehead/program.hpp` declares them; the classes' tables are `dyn_tables.ml`'s, those of dynamic code |
 | `compiler/lib/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point |
 | `compiler/lib/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form) |
 | `compiler/lib/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build, running a wasm build |
+| `compiler/lib/driver/native.ml` | the C libraries of standard modules (zlib, SQLite, HACL\*, libbzip2, liblzma, libzstd): the one table, the search for the system's, the sources fetched, checked and compiled (docs/design/native-libs.md) |
 | `compiler/bin/repl.ml`, `compiler/lib/term/` | the REPL's host side ([design/repl.md](design/repl.md)): what was typed as cells, compiled again when a name in them is bound anew; the line editor, its keys, its history file, the columns of characters (`width_data.ml`, written by `tools/unicode_tables.py`) |
 | `compiler/lib/fmt/` | `snakehead fmt`: the layout IR and printer (`doc.ml`), what the formatter reads of the source besides the tree (`src.ml`), literals (`strings.ml`), the AST printer (`pyfmt.ml`), `--diff` (`udiff.ml`) |
 | `bin/` | the `snakehead` command |
 | `selfhost/` | `compiler/lib/cpp` ported to Snakehead, a pilot no part of the compiler uses (docs/design/self-hosting.md); its input is what `snakehead cpp --dump-cpp-tree FILE` writes (`compiler/lib/driver/tree_dump.ml`) |
 | `runtime/` | the runtime: headers (`include/snakehead/`), sources (`src/`, with the generated Unicode tables), the C++ module (`modules/`) |
+| `runtime/native/` | the bindings of the standard modules over C libraries, each compiled only for a program that imports its module; `NAME_vm.cpp` its natives for the VM, `NAME_notice.inc` the library's licence |
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
 | `tools/number_tables.py` | writes the powers of ten the float conversions use |
 | `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
-| `cpython-compat/snakehead/` | the support package user code and stubs import: `cpp`, `reenters`, `virtual`, `noalloc`, `noraise`, the fixed-width types, `wrap_*`, `Ordered` |
+| `cpython-compat/snakehead/` | the support package user code and stubs import: `types.py` (the fixed-width types, `Ordered`, `narrow`), `pragma.py` (`noalloc`, `noraise`, `cpp`, `reenters`, `virtual`...), `runtime.py` (`third_party_notices`), `reflect.py`, `futures.py`; the package itself keeps 0.2's names |
 | `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules); `_dyn_NAME.py`: NAME's generic functions and classes as dynamic code gets them (`compiler/lib/syntax/twins.ml`), `_enum.py` its Enum, `_dyn_builtins.py` the built-in functions as values |
 | `tests/` | the HIR walkers' unit test (`tests/hir`), parser differential test, corpus and feature cases (`tests/cases`) against CPython, rejects, golden C++ of the cases, host API tests, mypy, the support package |
 
@@ -98,6 +105,24 @@ suspending, inside a guard's lambda; which outermost call is a statement of its 
 `Lstmt` and `Genregions`. `tests/rejects_test.py` runs every reject through both `snakehead check`
 and `snakehead cpp`.
 
+## Hooks for stdlib/
+
+A few names in a module of `stdlib/` tell the checker what the language does not have yet. They mean nothing in a
+program's own modules, and each is meant to go when the language has the feature.
+
+| name | what it is |
+|---|---|
+| `_snk_method_NAME(self, ...)` | a module's function, overloaded, that is the method `NAME` of its first parameter's class |
+| `_snk_narrow_NAME` | a property: the narrower type a subclass gives the property `NAME` |
+| `_snk_sort_key` | what `sorted()` and `sort()` compare of a class |
+| `_snk_then_close_NAME` | the method `NAME` of a file nothing names (`open(p).read()`): it closes the file afterwards (`Types.unnamed_file`) |
+| `_snk_new_NAME` | an overloaded function: what a call of the generic class `NAME` means (`Types.maker`) |
+| `_snk_on_this_system()` | raises ImportError on a system that the module does not support yet; an import of the module calls it (`Implicit_import.some_systems`) |
+| `_snk_class_NAME_str`, `_snk_class_NAME_bytes` | the classes that `NAME[str]` and `NAME[bytes]` name (`Types.given_class`); `Hir.given_name` prints them as they are written |
+
+A class with `_snk_new_NAME` cannot be a base class of a program's (`class P(Popen[str])`), a value (`make = Popen`),
+or have other type arguments than those two: each is a compile error that says so (`tests/rejects/std_popen_*.py`).
+
 ## Global state
 
 Every user error prints as `WHERE: error: MESSAGE`: `file:line:col` for a place in a program,
@@ -119,6 +144,7 @@ compiles one program, or `snakehead build` one program per run):
 | `Ffi.modules`, `Ffi.imports`, `Ffi.library_of`, `Ffi.web` | the modules the project's cffi build files generate, which of them each module imports, the library keys for the build's target (snakehead.ffi) | one program: `Front.load_program` sets them (`Ffi.web`: `Build.build`, before it) |
 | `Ffi.defined` | the program's functions under `@ffi.def_extern()`, which C calls | one program: `Ffi.reset`; `Cdata_check.callbacks` fills it as each module is loaded |
 | `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type | one program: `Ffi.reset` |
+| `Log_calls.places`, `scopes` | each module's Python name and file, and the functions of a file by their source ranges, for the place of a log call | one program: `Front.load_program_once` resets both |
 | `Opt.off` | the rewrites of the HIR left out (`--no-opt`) | the process: the command sets it |
 | `Facts.carried` | the facts a rewrite read, by the body it decided on | one program: `Opt.run` resets it |
 | `Effects.recursive`, `any_generator_raises`, `fn_raises` | the recursive functions, what generators and function values raise | one program: set by `Effects.raises_and_faults` |
@@ -161,10 +187,11 @@ python runtime/tests/gc/build.py [--tsan]           # the collector alone; test_
                                                     # random interleavings, and that each barrier left out is found
 python tests/int_size_test.py                       # int of 64 and of 32 bits (--int): each operation around the edges against CPython's
                                                     # result modulo 2**N; corpus_test.py --int 32: the corpus so (int32_not_run.txt: not these)
-python tests/mcu_build_test.py                      # a program built for the GBA, PS1 and qemu-mps2 boards, none run (the test's text
+python tests/mcu_build_test.py                      # a program built for the GBA, PS1 and qemu-mps2 boards, one run in the GBA emulator (the test's text
                                                     # says which packages; a board without its toolchain is skipped)
 python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line
                                                     # (MIT; MIT AND PSF-2.0 for what THIRD-PARTY-NOTICES lists as from CPython)
+python tests/no_stdio_test.py                       # the runtime and the generated C++ use neither <cstdio> nor <iostream>
 python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test inputs (tokens and lines deleted, doubled,
                                                     # swapped, replaced): what CPython's parser rejects is rejected, and
                                                     # what both accept gives the same tree; also a list of known invalid cases
@@ -195,6 +222,7 @@ python tests/int_fuzz_test.py [--release] [--count N] [--seed S]  # int arithmet
 python tests/int_word_fuzz_test.py [--int big|64|32] [--count N] [--seed S]  # the same at the edges of a machine integer, with conversions (docs/design/int-size.md)
 python tests/memory_test.py                         # the peak memory of loops that make and drop 1 MB a step, each way a value is made
 python tests/memory_rounds_test.py                  # the peak memory of programs that make one large object after another
+python bench/log/cost.py [--update]                 # instructions of a log call of each kind, against stored figures; the CI's job "speed" too
 python bench/host_frames/speed.py [--update]        # instructions a frame of loads a host drives, against stored figures and the
                                                     # release's (bench/README.md); the CI's job "speed"
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
@@ -232,7 +260,11 @@ python tests/reuse_test.py                          # inference reusing instance
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found; the shapes of operators and spans
 python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
+python tests/build_kinds_test.py [--kind bundle] [--kind wasm] [--vm-cases] [--pack]  # snakehead build --kind: the same programs in each form against CPython; what a form refuses; then some of the VM's cases, pack_test
+python tests/pack_test.py                           # snakehead build --pack: an .AppImage of each kind, moved and run; what is in it; an .app's files (no Mac runs it); the errors
+python tests/log_env_test.py [--cc gcc] [--no-vm]    # snakehead.log under SNAKEHEAD_LOG, NO_COLOR and a terminal: a built program and the VM against CPython
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
+python tests/native_test.py [--fetch]                # the C libraries of zlib and sqlite3: each --libs mode, none there, a wrong archive, the notices, the VM
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/lexer_test.py [--compiled] [--stdlib]  # selfhost/lexer.py: its tokens and errors against lexer.ml's
 python tests/syntax_passes_test.py [--compiled]     # selfhost/: the passes over the syntax tree right after the parse, against the OCaml ones
@@ -261,6 +293,47 @@ python -m unittest discover -s tests/cpython-compat         # the support packag
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
 ```
 
+## Which tests to run when
+
+All of the above takes hours on one machine, and most of it cannot see most changes. So the tests run in three
+stages:
+
+1. **Before a change is handed on**: the tests it can concern, `python tests/affected.py --run`.
+2. **At each merge**: a short check of the result: `dune build`, `golden_test`, `vm_test`, `rejects_test`,
+   `fmt_test`, `spdx_test` and `mypy_test`.
+3. **For a batch of merges, and before each release**: the CI's full set (below). It alone covers the other
+   toolchains, the module form, the release profile, the sanitizers and the stress modes.
+
+```
+python tests/affected.py                            # the plan: each suite with its reason and time, and what is left to the CI
+python tests/affected.py --list                     # and every program it chose, with why
+python tests/affected.py --run [--minutes N] [-j N] # runs it: 30 minutes at most (0: no limit), two commands at once
+python tests/affected.py --base REF                 # against REF, not where the branch left origin/0.3
+```
+
+It compares the working tree with the base. A suite is chosen by the files it reads (`SUITES` in
+`tests/affected.py`: a new suite is one more entry); a changed file that no rule names is printed as not covered.
+The programs of `corpus_test` and `vm_test` are chosen one by one:
+
+- **A program's own files changed** (its source, the modules it imports, its host, what CPython reads): it is run.
+- **The compiler or `stdlib/` changed**: the compiler of the base and this tree's each generate every program, its C++
+  with the source map and its VM image. A program whose files are the same bytes is the same program for the C++
+  compiler or the VM, and is not run. This is exact for the header form in the dev profile; a change of how the driver
+  calls the C++ compiler does not show in the files, and is left to `cache_test`, `expect_test` and the others chosen
+  for `compiler/lib/driver`.
+- **The runtime changed**: nearly every program includes every header, so the files do not tell. `tests/affected_names.py`
+  cuts the runtime into declarations and follows the names from what changed to what mentions it. The programs run
+  in the order of how near the change they are, with a fixed sample of all of them, as many as fit the time.
+  This is a heuristic, and the output counts the programs it leaves out.
+
+What the time does not allow is printed under "Left to the CI", never dropped in silence. The digests of the
+generated files and the base's compiler are kept in `~/.cache/snakehead/affected`
+(`SNAKEHEAD_AFFECTED_CACHE` names another directory), by the contents of `compiler/` and `stdlib/`: the first run on a
+new base builds its compiler and generates every program, some minutes, and the next ones only what changed.
+
+`corpus_test`, `vm_test` and `golden_test` take `--programs FILE`, the programs to run by name, one a line;
+`mypy_test` and `certificates.py --programs` take files.
+
 ## The CI
 
 `.github/workflows/ci.yml` (GitHub Actions) builds the compiler once per system with OCaml 5.3, runs
@@ -285,6 +358,10 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   does a line of the pushed commit's message, on any branch but `0.2` and `0.3`:
   `CI-Jobs: runtime-* corpus-clang-stress x20`. A repeated job fails if one run fails, and its
   summary says how many did.
+- **The forms to distribute.** `ship-linux`, of the full set, runs `build_kinds_test` and `pack_test` with one
+  shvm. On Windows `build_kinds_test` runs `bytecode` and `bundle` with some of the VM's cases (`--vm-cases`), not the whole `vm_test`.
+- **By hand only.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none
+  run) is in no set: it runs where its name is asked for.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
   machines, and each machine among its processors.
 - **The proofs** (`formal/README.md`): the full set runs the checks extracted from them on every test

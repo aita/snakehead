@@ -49,9 +49,6 @@ const snakehead::Descriptor T::descriptor{"T", nullptr, &T::gc_type, "__main__",
 // L14: def __index__(self):
 SNK_SMALL snakehead::Int I::snk_u_ZuZuindex_Zu()
 {
-    static constexpr snakehead::Function fn_{"__index__", "dynamic_typed_list_changes.py", 14};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 1;
 }
 

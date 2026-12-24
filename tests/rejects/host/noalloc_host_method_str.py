@@ -1,5 +1,5 @@
 # error: 8:12: calls the host method Shelf.label, whose str result is copied into a new str
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 from tables import Shelf
 
 

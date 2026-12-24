@@ -2,7 +2,7 @@
 from collections.abc import Iterator
 from typing import Final
 
-from snakehead import allocates, cpp, noraise, reenters, virtual
+from snakehead.pragma import allocates, cpp, noraise, reenters, virtual
 
 __cpp_header__: Final = "pads.hpp"
 

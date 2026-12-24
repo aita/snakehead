@@ -6,6 +6,16 @@ let usage =
 
   check FILE     run the checks proved sound in Rocq on each function of FILE's program inside the
                  HIR slice, and on its classes; exit 1 where one fails on what the compiler accepted
+  relations FILE which of the places where the compiler leaves a check out by relations between values
+                 (an index, a divisor, a shift's count, pop(), a bound) the walk proved sound proves: the counts,
+                 then each it does not prove
+  relations --narrower low|high FILE
+                 the control of that: each claim narrower by one at that end, and those the walk still proves
+  relations --keep-all FILE
+                 the control of its calls: with every function said to leave each length as it was, nothing is
+                 proven where one may not
+  relations --extras FILE
+                 the indexes the compiler left checked, and those the walk proves
   narrow FILE    the control of the check of the ints' ranges: how many of them it refuses when they
                  are taken narrower by one
   mutate FILE    the control of check: each of the compiler's claims made wrong, one at a time, and how
@@ -51,6 +61,9 @@ let parse_opts args =
     | "--forget-raise" :: x :: rest -> Formal.Bridge.forget_raise := Some x; go rest
     | "--lend-all" :: rest -> Formal.Bridge.lend_all := true; go rest
     | "--wrong-yield" :: rest -> Formal.Bridge.wrong_yield := true; go rest
+    | "--narrower" :: ("low" | "high" as e) :: rest -> Formal.Relations_bridge.(ends := if e = "low" then Low_by_one else High_by_one); go rest
+    | "--keep-all" :: rest -> Formal.Relations_bridge.keep_all := true; go rest
+    | "--extras" :: rest -> Formal.Relations_bridge.extras := true; go rest
     | "--opt" :: rest -> o.opt <- true; go rest
     | "--no-bigint" :: rest -> o.int_size <- Some Syntax.Int_mode.Native; go rest
     | "--int" :: s :: rest when Syntax.Int_mode.size_of_text s <> None -> o.int_size <- Syntax.Int_mode.size_of_text s; go rest
@@ -135,10 +148,12 @@ let () =
     (* (the checks take an int of any number of bits; the interpreter has 64) *)
     if Syntax.Int_mode.narrow () && (cmd = "interp" || cmd = "build") then
       failwith "the interpreter has ints of any size and of 64 bits, not of 32 (--int 32: docs/design/int-size.md)";
-    (* The checks find raise sets and ranges by their own rules, which know no relations between values, and
-       do not read their certificates yet (docs/design/relations.md, section 8): what they are compared
-       with is the program analysed without them. What the relations add is not verified here. *)
-    if cmd <> "interp" && cmd <> "build" then Semantic.Relations.off := true;
+    (* What the raise sets and the ranges owe to relations between values (docs/design/relations.md) is proved by a
+       walk of its own first; what that does not prove is taken as given, and said so. *)
+    let checked () =
+      let p = Semantic.Front.load_program ~project file in
+      Formal.Relations_bridge.prove p;
+      p in
     match cmd with
     | "check" ->
       let p = Semantic.Front.load_program ~project file in
@@ -147,11 +162,13 @@ let () =
         Printf.printf "rewritten: %d place%s\n" n (if n = 1 then "" else "s");
         if n = 0 then exit 0
       end;
+      Formal.Relations_bridge.prove p;
       let lines, ok = Formal.Bridge.report p in
       let ranges, ranges_ok = Formal.Range_bridge.report p in
       report (ranges @ lines, ok && ranges_ok)
-    | "narrow" -> List.iter print_endline (Formal.Range_bridge.control (Semantic.Front.load_program ~project file))
-    | "mutate" -> List.iter print_endline (Formal.Bridge.mutate (Semantic.Front.load_program ~project file))
+    | "relations" -> List.iter print_endline (Formal.Relations_bridge.report (Semantic.Front.load_program ~project file))
+    | "narrow" -> List.iter print_endline (Formal.Range_bridge.control (checked ()))
+    | "mutate" -> List.iter print_endline (Formal.Bridge.mutate (checked ()))
     | "infer" -> report (Formal.Bridge.inference_report (Semantic.Front.load_program ~project file))
     | "types" ->
       let typed, left = Formal.Bridge.verified_inference (Semantic.Front.load_program ~project file) in

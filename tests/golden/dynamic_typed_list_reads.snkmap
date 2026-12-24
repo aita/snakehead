@@ -2,94 +2,98 @@ snakehead-sourcemap 1
 file dynamic_typed_list_reads.cppm dynamic_typed_list_reads.py
 20 6 class C:
 36 14 class T:
+g 83
+g 84
+85 14 class T:
+g 98
+99 14 class T:
 file dynamic_typed_list_reads.impl.cpp dynamic_typed_list_reads.py
 21 7 def __init__(self, n):
-26 8 self.n = n
-f 22 27 7 __init__
-30 10 def __repr__(self):
-37 11 return f"C{self.n}"
-f 31 38 10 __repr__
-56 15 def __init__(self):
-61 16 self.ss: list[str] = ["a", "b"]
-63 17 self.xs: list[int] = [3, 1, 2]
-65 18 self.fs: list[float] = [0.5, 1.5]
-67 19 self.cs: list[C] = [C(1), C(2)]
-f 57 72 15 __init__
-91 22 def use(l, n):
-96 23 a, b = l
-123 24 print(a, b)
-129 25 if l:
-133 26 print("some", l[n], l[-1], l[0:1], l[::-1], l[n:], l[:n])
-180 27 print("%s" % l, "{}".format(l), f"{l!r}", str(l))
-222 29 sum([len(str(x)) for x in l]),
-255 30 list(map(str, l)),
-268 31 list(zip(l, l)),
-276 32 l == l,
-278 33 l != [],
-281 34 l in [l],
-285 28 print(
-286 29 sum([len(str(x)) for x in l]),
-287 30 list(map(str, l)),
-288 31 list(zip(l, l)),
-289 32 l == l,
-290 33 l != [],
-291 34 l in [l],
-301 38 sorted(l, key=str),
-310 39 min(l, key=str),
-319 40 any(l),
-323 41 all(l),
-327 42 tuple(l),
-331 43 {str(x): x for x in l},
-366 37 print(
-367 38 sorted(l, key=str),
-368 39 min(l, key=str),
-369 40 any(l),
-370 41 all(l),
-371 42 tuple(l),
-372 43 {str(x): x for x in l},
-374 45 del l[0]
-378 46 print(l, len(l), bool(l))
-387 47 del l[0:]
-424 48 print(l, len(l), bool(l), not l)
-f 92 436 22 use
-439 51 def nums(l):
-444 52 print(bytes(l), bytearray(l), set(l), sum(l), max(l), min(l), l < [9], l + l, l * 2)
-498 53 x, *rest = l
-514 54 print(x, rest)
-518 55 ys = [0] * 5
-522 56 ys[1:3] = l
-527 57 print(ys, isinstance(l, list), type(l).__name__)
-539 58 l[1:2] = l
-557 59 print(l)
-f 440 561 51 nums
-564 62 def fail(l):
-570 63 raise ValueError(l)
-f 565 571 62 fail
-574 66 t = T()
-590 67 print(",".join(t.ss), "".join(t.ss[1:]), "-".join(t.ss + ["c"]))
-595 68 print("abc".startswith(tuple(t.ss)))
-614 69 nums(t.xs)
-622 70 use(t.ss, 1)
-630 71 use(t.fs, 1)
-638 72 use(t.cs, 1)
-645 73 try:
-647 74 print(t.xs[9])
-l 646 649
-651 76 print(e)
-l 650 653
-654 73 try:
-655 77 try:
-657 78 t.xs[9] = 1
-l 656 658
-660 80 print(e)
-l 659 662
-663 77 try:
-665 81 t.cs.append(C(5))
-671 82 try:
-675 83 fail(t.cs)
-l 672 682
-685 85 print(e, repr(e))
-l 683 697
-698 82 try:
-f 575 699 1 <module>
-702 66 t = T()
+23 8 self.n = n
+27 10 def __repr__(self):
+34 11 return f"C{self.n}"
+f 28 35 10 __repr__
+53 15 def __init__(self):
+58 16 self.ss: list[str] = ["a", "b"]
+60 17 self.xs: list[int] = [3, 1, 2]
+62 18 self.fs: list[float] = [0.5, 1.5]
+63 19 self.cs: list[C] = [C(1), C(2)]
+f 54 65 15 __init__
+84 22 def use(l, n):
+89 23 a, b = l
+116 24 print(a, b)
+122 25 if l:
+126 26 print("some", l[n], l[-1], l[0:1], l[::-1], l[n:], l[:n])
+173 27 print("%s" % l, "{}".format(l), f"{l!r}", str(l))
+215 29 sum([len(str(x)) for x in l]),
+248 30 list(map(str, l)),
+261 31 list(zip(l, l)),
+269 32 l == l,
+271 33 l != [],
+274 34 l in [l],
+278 28 print(
+279 29 sum([len(str(x)) for x in l]),
+280 30 list(map(str, l)),
+281 31 list(zip(l, l)),
+282 32 l == l,
+283 33 l != [],
+284 34 l in [l],
+294 38 sorted(l, key=str),
+303 39 min(l, key=str),
+312 40 any(l),
+316 41 all(l),
+320 42 tuple(l),
+324 43 {str(x): x for x in l},
+359 37 print(
+360 38 sorted(l, key=str),
+361 39 min(l, key=str),
+362 40 any(l),
+363 41 all(l),
+364 42 tuple(l),
+365 43 {str(x): x for x in l},
+367 45 del l[0]
+371 46 print(l, len(l), bool(l))
+380 47 del l[0:]
+417 48 print(l, len(l), bool(l), not l)
+f 85 429 22 use
+432 51 def nums(l):
+437 52 print(bytes(l), bytearray(l), set(l), sum(l), max(l), min(l), l < [9], l + l, l * 2)
+491 53 x, *rest = l
+507 54 print(x, rest)
+511 55 ys = [0] * 5
+515 56 ys[1:3] = l
+520 57 print(ys, isinstance(l, list), type(l).__name__)
+532 58 l[1:2] = l
+550 59 print(l)
+f 433 554 51 nums
+557 62 def fail(l):
+563 63 raise ValueError(l)
+f 558 564 62 fail
+567 66 t = T()
+583 67 print(",".join(t.ss), "".join(t.ss[1:]), "-".join(t.ss + ["c"]))
+588 68 print("abc".startswith(tuple(t.ss)))
+607 69 nums(t.xs)
+615 70 use(t.ss, 1)
+623 71 use(t.fs, 1)
+631 72 use(t.cs, 1)
+638 73 try:
+640 74 print(t.xs[9])
+l 639 642
+644 76 print(e)
+l 643 646
+647 73 try:
+648 77 try:
+650 78 t.xs[9] = 1
+l 649 651
+653 80 print(e)
+l 652 655
+656 77 try:
+657 81 t.cs.append(C(5))
+658 82 try:
+662 83 fail(t.cs)
+l 659 669
+672 85 print(e, repr(e))
+l 670 684
+685 82 try:
+f 568 686 1 <module>
+689 66 t = T()

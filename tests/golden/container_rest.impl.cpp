@@ -318,9 +318,6 @@ SNK_SMALL void empty()
 
 snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "container_rest.py", 121};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 

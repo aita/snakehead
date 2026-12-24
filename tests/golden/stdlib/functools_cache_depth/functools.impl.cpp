@@ -7,10 +7,10 @@
 // functools: reduce.
 //
 // Not yet (COMPILER.md, Not yet): partial (its type is the function's minus the arguments given:
-// ParamSpec), total_ordering (a class decorator), and
-// cmp_to_key (sort keys that are objects with __lt__). reduce() with an initial value of another
+// ParamSpec) and cmp_to_key (sort keys that are objects with __lt__). reduce() with an initial value of another
 // type than the elements needs generic overloads: here the function takes two elements.
-// cache and lru_cache (Syntax.Memo), and @wraps(f) on a nested function (Syntax.Decorate), are the
+// cache and lru_cache (Syntax.Memo), @wraps(f) on a nested function (Syntax.Decorate) and
+// @total_ordering on a class of a module's top (Semantic.Total_ordering) are the
 // compiler's own; CacheInfo is what cache_info() gives (CPython's functools._CacheInfo).
 //
 // reduce() is adapted from CPython 3.14's Lib/functools.py (its docstring from
@@ -55,6 +55,8 @@ const snakehead::Descriptor CacheInfo::descriptor{"functools.CacheInfo", nullptr
                                                   &CacheInfo::gc_type, "functools",
                                                   snakehead::type_id("functools", "CacheInfo"),
                                                   snakehead::Kind::Class, 0,
-                                                  snakehead::object_offset_of<CacheInfo>};
+                                                  snakehead::object_offset_of<CacheInfo>, 0,
+                                                  nullptr, nullptr,
+                                                  &snakehead::detail::namedtuple_items<CacheInfo>};
 
 }  // namespace snk::functools

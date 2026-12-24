@@ -175,9 +175,6 @@ struct Box : snakehead::Object {
 // L37: def __init__(self, v: T) -> None:
 template <class T> void Box<T>::init_(T v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "assignment_expr_uses.py", 37};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<T>(this, v);
     mode = Mode::A;
 }

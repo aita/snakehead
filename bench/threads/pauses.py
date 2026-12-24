@@ -2,7 +2,10 @@
 """How long the collector stops a program's threads (SPEC.md 5.3 T5): `threads` threads share a
 table of `live` objects, replace parts of it without end, and keep a part to themselves.
 
-    python bench/threads/pauses.py THREADS LIVE ROUNDS
+    python bench/threads/pauses.py THREADS LIVE ROUNDS [locked]
+
+locked: each part of the table is changed under a lock of its own, so that no two threads race and the
+program is right under --threads=racy too.
 """
 
 import sys
@@ -23,6 +26,7 @@ class Shard:
         self.nodes: list[Node] = []
         self.by_key: dict[int, Node] = {}
         self.size = size
+        self.lock = Lock()
 
 
 def fill(s: Shard, n: int) -> None:
@@ -30,8 +34,20 @@ def fill(s: Shard, n: int) -> None:
         s.nodes.append(Node(i, s.nodes[i // 2] if i > 0 else None, None))
 
 
+def replace(s: Shard, at: int, i: int) -> Node:
+    old = s.nodes[at]
+    s.nodes[at] = Node(old.key, old.left, Node(i, None, None))
+    s.by_key[at % 1000] = old
+    return old
+
+
 def work(
-    shards: list[Shard], who: int, rounds: int, out: list[int], lock: Lock
+    shards: list[Shard],
+    who: int,
+    rounds: int,
+    out: list[int],
+    lock: Lock,
+    locked: bool,
 ) -> None:
     mine: list[Node] = []
     for i in range(2000):
@@ -42,9 +58,11 @@ def work(
         seed = (seed * 1103515245 + 12345) % 2147483648
         s = shards[seed % len(shards)]
         at = (seed // 64) % s.size
-        old = s.nodes[at]
-        s.nodes[at] = Node(old.key, old.left, Node(i, None, None))
-        s.by_key[at % 1000] = old
+        if locked:
+            with s.lock:
+                old = replace(s, at, i)
+        else:
+            old = replace(s, at, i)
         mine[i % 2000] = Node(i, mine[(i * 7) % 2000], None)
         if i % 2000 == 0:
             mine[1].left = None
@@ -64,8 +82,10 @@ def main() -> None:
         fill(s, s.size)
     out: list[int] = []
     lock = Lock()
+    locked = len(sys.argv) > 4 and sys.argv[4] == "locked"
     ts = [
-        Thread(target=work, args=(shards, i, rounds, out, lock)) for i in range(threads)
+        Thread(target=work, args=(shards, i, rounds, out, lock, locked))
+        for i in range(threads)
     ]
     for t in ts:
         t.start()

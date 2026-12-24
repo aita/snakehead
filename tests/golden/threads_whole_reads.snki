@@ -2,8 +2,8 @@ snakehead-interface 1
 module threads_whole_reads (threads_whole_reads.py)
 imports threading
 def change(done: Event) -> None: may raise KeyboardInterrupt, ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError, RecursionError; may allocate
-def count(items: tuple[int, ...]) -> int: may raise RecursionError; noalloc
-def look(done: Event, torn: list[str]) -> None: may raise RecursionError, MemoryError, ValueError, Exception, KeyboardInterrupt; may allocate
+def count(items: tuple[int, ...]) -> int: noalloc
+def look(done: Event, torn: list[str]) -> None: may raise MemoryError, ValueError, Exception, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, ValueError, Exception, OverflowError, AssertionError, IndexError, KeyError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, ValueError, Exception, OverflowError, AssertionError, IndexError, KeyError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, ValueError, Exception, OverflowError, AssertionError, IndexError, KeyError; may allocate

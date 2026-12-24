@@ -2,6 +2,8 @@ snakehead-sourcemap 1
 file dynamic_typed_list_raises.cppm dynamic_typed_list_raises.py
 19 11 class T:
 37 6 def g():
+g 81
+82 6 def g():
 file dynamic_typed_list_raises.impl.cpp dynamic_typed_list_raises.py
 19 12 def __init__(self):
 24 13 self.xs: list[int] = [1, 2, 3, 4]

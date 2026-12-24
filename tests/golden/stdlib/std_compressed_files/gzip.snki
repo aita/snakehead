@@ -1,0 +1,64 @@
+snakehead-interface 1
+module gzip (../../stdlib/gzip.py)
+imports io os struct_ time zlib errno_ _gzip compression compression._streams snakehead_files os.path
+def _number(data: bytes) -> int: may raise ValueError; may allocate; escapes data
+class _DeflateDecoder(compression._streams.Decoder): heap
+  field _stream: _ZlibDecompressor
+  def __init__() -> None: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate
+  def decompress(data: bytes, max_length: int) -> bytes: may raise OverflowError, EOFError, ValueError, Exception, zlib.error, MemoryError; may allocate; escapes data, max_length
+  def ended() -> bool: noalloc
+  def needs_input() -> bool: noalloc
+  def unused_data() -> bytes: noalloc
+  def another() -> Decoder: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate
+class _GzipReader(compression._streams.DecompressReader): heap
+  field _held: bytes
+  field _from: int
+  field _new_member: bool
+  field _crc: int
+  field _length: int
+  field last_mtime: int | None
+  def __init__(fp: _BinaryBase) -> None: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes fp
+  def _take(n: int) -> bytes: may raise io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, EOFError, KeyboardInterrupt, RecursionError, zlib.error, AttributeError, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate; escapes n
+  def _exactly(n: int) -> bytes: may raise io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, EOFError, KeyboardInterrupt, RecursionError, zlib.error, AttributeError, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate; escapes n
+  def _skip_text() -> None: may raise io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, EOFError, KeyboardInterrupt, RecursionError, zlib.error, AttributeError, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate
+  def _read_header() -> bool: may raise io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, EOFError, KeyboardInterrupt, RecursionError, zlib.error, AttributeError, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate
+  def _read_eof() -> None: may raise io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, EOFError, KeyboardInterrupt, RecursionError, zlib.error, AttributeError, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate
+  def more(size: int) -> bytes: may raise NotImplementedError, io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, EOFError, KeyboardInterrupt, RecursionError, zlib.error, AttributeError, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate; escapes size
+  def rewind() -> None: may raise io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, AttributeError, zlib.error, NotImplementedError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, EOFError, BaseException; may allocate
+class GzipFile(compression._streams.CompressedFile): heap
+  field _name: str
+  field _writes: bool
+  field _crc: int
+  field _waiting: list[bytes]
+  field _waits: int
+  field _deflate: _Compress | None
+  field _gzip: _GzipReader | None
+  classvar _ENOUGH: int = 131072
+  def __init__(filename: PathLike | str | None, mode: str | None, compresslevel: int, fileobj: _BinaryBase | None, mtime: float | None) -> None: may raise ValueError, TypeError, IndexError, OverflowError, Exception, zlib.error, MemoryError, UnicodeEncodeError, LookupError, RuntimeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, NotImplementedError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _lzma.LZMAError, _zstd.ZstdError, struct.error, _gzip.BadGzipFile, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, BaseException; may allocate; escapes filename, compresslevel, fileobj, mtime
+  def __enter__() -> GzipFile: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc; escapes self
+  def __repr__() -> str: may allocate
+  def name() -> str: noalloc
+  def mode() -> str: noalloc
+  def fileobj() -> _BinaryBase | None: noalloc
+  def mtime() -> int | None: may raise AttributeError; noalloc
+  def _write_header(compresslevel: int, mtime: float | None) -> None: may raise ValueError, OverflowError, struct.error, MemoryError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, NotImplementedError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError; may allocate; escapes mtime
+  def _packed(data: bytes) -> bytes: may raise AttributeError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes data
+  def _pack_waiting() -> bytes: may raise AttributeError, Exception, zlib.error, ValueError, MemoryError; may allocate
+  def _rest() -> bytes: may raise AttributeError, Exception, zlib.error, ValueError, MemoryError, OverflowError; may allocate
+  def _check_read(caller: str) -> None: may raise ValueError, OSError; noalloc
+  def write(data: bytes) -> int: may raise ValueError, OSError, io.UnsupportedOperation, NotImplementedError, AttributeError, Exception, MemoryError, TypeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeDecodeError, LookupError, KeyboardInterrupt; may allocate; escapes data
+  def read(size: int | None) -> bytes: may raise ValueError, OSError, io.UnsupportedOperation, NotImplementedError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, ZeroDivisionError, EOFError, KeyboardInterrupt, RecursionError, zlib.error, AttributeError, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate
+  def read1(size: int | None) -> bytes: may raise ValueError, OSError, io.UnsupportedOperation, NotImplementedError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, ZeroDivisionError, EOFError, KeyboardInterrupt, RecursionError, zlib.error, AttributeError, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate; escapes size
+  def peek(n: int) -> bytes: may raise ValueError, OSError, io.UnsupportedOperation, NotImplementedError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, ZeroDivisionError, EOFError, KeyboardInterrupt, RecursionError, zlib.error, AttributeError, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate
+  def flush() -> None: may raise ValueError, AttributeError, Exception, zlib.error, MemoryError, OverflowError, io.UnsupportedOperation, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, NotImplementedError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError; may allocate
+  def $own_5_flush_GzipFile(zlib_mode: int) -> None: may raise ValueError, AttributeError, Exception, zlib.error, MemoryError, OverflowError, io.UnsupportedOperation, IndexError, RuntimeError, TypeError, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, NotImplementedError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError; may allocate; escapes zlib_mode
+  def fileno() -> int: may raise AttributeError, io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt; noalloc
+  def rewind() -> None: may raise OSError, ValueError, AttributeError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, ZeroDivisionError, EOFError, zlib.error, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate
+  def readable() -> bool: noalloc
+  def writable() -> bool: noalloc
+  def seekable() -> bool: noalloc
+  def seek(offset: int, whence: int) -> int: may raise ValueError, AttributeError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, EOFError, zlib.error, KeyError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, UnicodeEncodeError, BaseException; may allocate; escapes offset
+  def $get4__ENOUGH() -> int: noalloc
+def open(filename: PathLike | _BinaryBase | str, mode: str, compresslevel: int, encoding: str | None, errors: str | None, newline: str | None) -> GzipFile | TextIOWrapper: may raise ValueError, TypeError, IndexError, OverflowError, Exception, zlib.error, MemoryError, UnicodeEncodeError, LookupError, RuntimeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, NotImplementedError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _lzma.LZMAError, _zstd.ZstdError, struct.error, _gzip.BadGzipFile, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, BaseException, EOFError; may allocate; escapes filename, compresslevel, encoding, errors, newline
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface 09dc4460a660b736dfea6a73dd759a73

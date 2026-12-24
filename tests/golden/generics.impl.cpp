@@ -42,9 +42,6 @@ const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "_
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 73};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * 10;
 }
 
@@ -62,9 +59,6 @@ void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_2::operator()(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 74};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(s);
 }
 
@@ -72,9 +66,6 @@ void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_3::operator()(Unit* u)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 76};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return u->hp > 0;
 }
 
@@ -82,9 +73,6 @@ void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_4::operator()(Unit* u)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 77};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return u->name;
 }
 
@@ -92,9 +80,6 @@ void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_5::operator()(Unit* u)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 85};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return u->hp;
 }
 
@@ -102,9 +87,6 @@ void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
 
 bool lambda_closure_6::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 87};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return x > 100;
 }
 

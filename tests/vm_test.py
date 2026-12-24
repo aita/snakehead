@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """The register VM (runtime/vm, compiler/lib/vm; docs/design/microcontroller.md) against CPython.
 
-    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl] [--sanitize address]
+    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl] [--sanitize address] [--programs FILE]
 
 Each program in tests/vm/cases is compiled to bytecode (`snakehead vm FILE --run`) and run on
 shvm; its stdout, its exit status and the last line of its stderr (the exception, when one
@@ -12,6 +12,8 @@ device: the QEMU board, for instance). It also checks that the compiler's opcode
 runtime/vm/opcodes.def's, in its order, and that its list of natives is runtime/vm/vm.cpp's.
 --corpus also runs corpus_test's programs (not its host programs, which have their own list)
 on the VM, each against CPython.
+--programs FILE runs the programs FILE names and nothing else, one a line: a case and a host program
+by its path (tests/vm/cases/X.py), a program of corpus_test by its name there.
 
 shvm is built first (runtime/vm/build.py) unless --shvm names one; with --sanitize address under
 AddressSanitizer, whose report fails a case as any other text of stderr or exit status does.
@@ -29,7 +31,9 @@ import tempfile
 import time
 from pathlib import Path
 
+import shard
 from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
+from native_vm import shvm_with
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,11 +50,9 @@ def opcode_lists() -> tuple[list[str], list[str]]:
 
 
 def native_lists() -> tuple[set[str], set[str]]:
-    """The natives of vm.cpp's native_table and of vmgen.ml's natives_known."""
+    """The natives of vm.cpp's native_table and of natives.def (without stdlib/'s own, system.py's)."""
     vm = set(re.findall(r'^    \{"([\w.]+)", NV', (ROOT / "runtime" / "vm" / "vm.cpp").read_text(), re.M))
-    src = (ROOT / "compiler" / "lib" / "vm" / "vmgen.ml").read_text()
-    body = re.search(r"let natives_known =\s*\[(.*?)\]", src, re.S)
-    gen = set(re.findall(r'"([\w.]+)"', body.group(1))) if body else set()
+    gen = set(re.findall(r"^([\w.]+)(?: = |$)", (ROOT / "compiler" / "lib" / "vm" / "natives.def").read_text(), re.M))
     return vm, gen
 
 
@@ -94,6 +96,7 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
 HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares"),
+                ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: register= in snakehead.build"),
                 ("tests/ffi/tiny.py", "not supported by the VM yet: the C function tiny_add_i8 of snakehead.ffi in the VM")]
 
 
@@ -107,7 +110,7 @@ def frames(err: str) -> list[tuple[str, str, str]]:
     return [(Path(f).name, line, function) for f, line, function in re.findall(r'^\s*File "([^"]*)", line (\d+), in (.*)$', err, flags=re.M)]
 
 
-def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
+def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None) -> int:
     """The programs of corpus_test (tests/cases, tests/corpus, the module programs, packages and
     import cycles, the reports, the inferred and the VM's own cases; not the host programs,
     above): each must give CPython's stdout and exit status on the VM,
@@ -120,6 +123,8 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     for name, py_file, build, args in PROGRAMS:
         src = ROOT / build
         wanted = needs_python(py_file)
+        if names is not None and name not in names:
+            continue
         if "/hosts/" in build or (wanted is not None and sys.version_info[:2] < wanted):
             continue
         total += 1
@@ -136,6 +141,11 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
         try:
             vm = subprocess.run([str(shvm), str(image), *args], capture_output=True, text=True, timeout=120,
                                 cwd=src.parent, env=run_env)
+            libraries: list[str] = []   # (the VM names the first that it does not have)
+            while (needs := re.search(r"this image needs the module (\w+)", vm.stdout + vm.stderr)) and needs[1] not in libraries:
+                libraries.append(needs[1])
+                vm = subprocess.run([str(shvm_with(snakehead, *libraries)), str(image), *args], capture_output=True, text=True, timeout=120,
+                                    cwd=src.parent, env=run_env)
             vm_out, vm_rc = vm.stdout, vm.returncode
         except subprocess.TimeoutExpired:
             vm_out, vm_rc = "", "timeout"
@@ -214,6 +224,36 @@ VERIFY_PROGRAM = """def mix(a: float, b: float) -> float:
 
 print(mix(0.5, 0.25))
 """
+
+
+def one_program_check(snakehead: Path, out: Path) -> int:
+    """A VM with the instructions and natives of one program's image (runtime/vm/build.py --uses, as a
+    board's firmware for a program is built) runs that image, and refuses at load, by its name, an
+    instruction or a native of another's."""
+    programs = {"one": "# snakehead: dynamic\nimport math\nx = 2.25\nprint(x * 2.0)\nprint(math.sqrt(x))\ndef f(v, x):\n    v.insert(0, x)\n    return v.pop() + v.copy().pop()\nprint(f([1, 2], 5))\n", "op": "x = 1.5\nprint(x / 2.0)\n",
+                "native": "import math\nx = 2.25\nprint(math.cos(x))\n"}
+    uses = out / "one_uses.hpp"
+    for name, text in programs.items():
+        (out / f"one_{name}.py").write_text(text)
+        cmd = [str(snakehead), "vm", str(out / f"one_{name}.py"), "-o", str(out / f"one_{name}.shbc")]
+        r = subprocess.run(cmd + (["--uses", str(uses)] if name == "one" else []), capture_output=True, text=True)
+        if r.returncode != 0:
+            print(f"FAIL one program: {name} does not compile\n{r.stderr}")
+            return 1
+    r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(ROOT / "build" / "vm"), "--uses", str(uses)],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        print(f"FAIL one program: its VM does not build\n{r.stderr[-3000:]}")
+        return 1
+    shvm = r.stdout.strip().splitlines()[-1]
+    for name, status, said in (("one", 0, "4.5\n1.5\n3\n"), ("op", 3, "the instruction DIVF, which this VM was built without"),
+                               ("native", 3, "unknown native")):
+        vm = subprocess.run([shvm, str(out / f"one_{name}.shbc")], capture_output=True, text=True, timeout=60)
+        if (vm.returncode == 0) != (status == 0) or said not in (vm.stdout if status == 0 else vm.stderr):
+            print(f"FAIL one program: {name}: exit {vm.returncode}, {vm.stdout!r} {vm.stderr[-500:]!r}")
+            return 1
+    print("ok   one program's VM (runs its image, refuses another's instruction and native by name)")
+    return 0
 
 
 def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
@@ -476,8 +516,14 @@ def main() -> int:
     ap.add_argument("--corpus", action="store_true",
                     help="also run every program of corpus_test the VM compiles, against CPython")
     ap.add_argument("--repl", action="store_true", help="the REPL's transcript and sessions only")
+    ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names, one a line")
     args = ap.parse_args()
     require_oracle("tests/vm_test.py")
+    names = set(shard.named(args.programs)) if args.programs else None
+    if names is not None:
+        known = {f"tests/vm/cases/{p.name}" for p in CASES.glob("*.py")} | {prog for _, prog in HOST_PROGRAMS} | {p[0] for p in PROGRAMS}
+        if unknown := names - known:
+            ap.error(f"--programs: no program is named {', '.join(sorted(unknown))}")
 
     failures = 0
     defs, gen = opcode_lists()
@@ -487,7 +533,7 @@ def main() -> int:
         failures += 1
     vm_natives, gen_natives = native_lists()
     if not vm_natives or vm_natives != gen_natives:
-        print(f"FAIL natives: only in vm.cpp {sorted(vm_natives - gen_natives)}, only in vmgen.ml {sorted(gen_natives - vm_natives)}")
+        print(f"FAIL natives: only in vm.cpp {sorted(vm_natives - gen_natives)}, only in natives.def {sorted(gen_natives - vm_natives)}")
         failures += 1
 
     shvm = args.shvm.resolve() if args.shvm else None
@@ -504,6 +550,8 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
 
     for case in [] if args.repl else sorted(CASES.glob("*.py")):
+        if names is not None and f"tests/vm/cases/{case.name}" not in names:
+            continue
         image = out / (case.stem + ".shbc")
         vm = subprocess.run([str(args.snakehead), "vm", str(case), "-o", str(image), "--run"],
                             capture_output=True, text=True, cwd=CASES, env=env, timeout=300)
@@ -528,7 +576,7 @@ def main() -> int:
             print(f"ok   {case.name} ({image.stat().st_size} bytes of image)")
 
     # a host program the VM refuses, with why
-    for prog, why in HOST_REFUSED:
+    for prog, why in HOST_REFUSED if names is None else []:
         src = ROOT / prog
         vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(out / "refused.shbc")], capture_output=True, text=True, cwd=src.parent)
         ok = vm.returncode != 0 and why in vm.stderr
@@ -538,6 +586,8 @@ def main() -> int:
     # host programs: the VM calls their C++ through the glue `snakehead vm` generates and builds
     # into a shvm of their own; CPython runs them with the host's Python twin beside them
     for twin, prog in [] if args.repl else HOST_PROGRAMS:
+        if names is not None and prog not in names:
+            continue
         src = ROOT / prog
         image = out / ("host_" + src.stem + ".shbc")
         vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(image), "--run"],
@@ -555,11 +605,16 @@ def main() -> int:
         else:
             print(f"ok   host {prog}")
 
-    if args.corpus:
-        failures += corpus(args.snakehead, shvm, out)
+    if args.corpus or names is not None:
+        failures += corpus(args.snakehead, shvm, out, names)
+    if names is not None:
+        print("ALL OK" if failures == 0 else f"{failures} FAILED")
+        return 0 if failures == 0 else 1
 
     if not args.repl:
         failures += verify_check(args.snakehead, shvm, out, defs)
+        if not args.device:
+            failures += one_program_check(args.snakehead.resolve(), out)
         failures += raising_check(args.snakehead.resolve(), shvm, out)
         failures += twins()
         failures += typed_dict_check(args.snakehead.resolve(), env, out)

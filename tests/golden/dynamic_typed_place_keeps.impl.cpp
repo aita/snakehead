@@ -17,9 +17,6 @@ namespace snk::dynamic_typed_place_keeps {
 // L9: def __init__(self, n):
 SNK_SMALL void N::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_typed_place_keeps.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -58,18 +55,12 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 // L25: def __post_init__(self):
 void Box::post_init_()
 {
-    static constexpr snakehead::Function fn_{"__post_init__", "dynamic_typed_place_keeps.py", 25};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::dynamic_typed_place_keeps::KEPT.append(o);
 }
 
 // L16: def keep(o: N) -> int:
 SNK_SMALL snakehead::Int keep(N* o)
 {
-    static constexpr snakehead::Function fn_{"keep", "dynamic_typed_place_keeps.py", 16};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     ::snk::dynamic_typed_place_keeps::KEPT.append(o);
     return 1;
 }
@@ -81,14 +72,7 @@ SNK_SMALL snakehead::Int handed(snakehead::Int k)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     N* b = snakehead::init(snakehead::make<N>(), k + 1);
-    SNK_CHECK(30);
-    // L31: return keep(b)
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int keep_1 = ::snk::dynamic_typed_place_keeps::keep(b);
-    snakehead::shadow::root<0>(snk_roots_, keep_1);
-    SNK_CHECK(31);
-    snakehead::shadow::safe_point();
-    return keep_1;
+    return ::snk::dynamic_typed_place_keeps::keep(b);
 }
 
 // L34: def boxed(k):
@@ -97,19 +81,12 @@ SNK_SMALL snakehead::Int boxed(snakehead::Int k)
     static constexpr snakehead::Function fn_{"boxed", "dynamic_typed_place_keeps.py", 34};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Box>, N*, Box*);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Box>, N*);
     snakehead::stack<Box> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
     N* b = snakehead::init(snakehead::make<N>(), k + 20);
     snakehead::shadow::root<1>(snk_roots_, b);
-    SNK_CHECK(35);
-    // L36: return Box(b).o.n
-    Box* box_1 = snakehead::init_rooted(box_obj.make(), b);
-    snakehead::shadow::root<2>(snk_roots_, box_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(36);
-    snakehead::shadow::safe_point();
-    return box_1->o->n;
+    return snakehead::init_rooted(box_obj.make(), b)->o->n;
 }
 
 // L39: def back(k):
@@ -119,7 +96,6 @@ SNK_SMALL N* back(snakehead::Int k)
     SNK_FRAME(N*);
     SNK_ENTER();
     N* b = snakehead::init(snakehead::make<N>(), k + 50);
-    SNK_CHECK(40);
     N* c = b;
     return c;
 }
@@ -133,9 +109,7 @@ SNK_SMALL snakehead::Int fill(snakehead::Int k)
     snakehead::stack<N> n_obj;
     snakehead::stack<N> n_obj_1;
     N* a = snakehead::init(n_obj.make(), k * 7);
-    SNK_CHECK(46);
     N* b = snakehead::init(n_obj_1.make(), k * 11);
-    SNK_CHECK(47);
     return a->n + b->n;
 }
 

@@ -20,6 +20,8 @@ file copy.impl.cpp ../../stdlib/copy.py
 195 94 if isinstance(rv, str):
 197 95 return x
 202 96 return _reconstruct(x, None, *rv)
+g 208
+209 96 return _reconstruct(x, None, *rv)
 228 99 def _reduced(x, how):
 231 100 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
 242 101 reductor = getattr(x, "__reduce_ex__", None)
@@ -64,6 +66,8 @@ file copy.impl.cpp ../../stdlib/copy.py
 727 153 elif isinstance(rv, str):
 729 154 y = x
 733 156 y = _reconstruct(x, memo, *rv)
+g 739
+740 156 y = _reconstruct(x, memo, *rv)
 780 159 if y is not x:
 788 160 memo[d] = y
 790 161 _keep_alive(x, memo) # Make sure x lives at least as long as d
@@ -171,6 +175,8 @@ l 1287 1296
 file std_deepcopy_fields.cppm std_deepcopy_fields.py
 126 20 class P:
 144 24 class Tree:
+g 221
+222 24 class Tree:
 file std_deepcopy_fields.impl.cpp std_deepcopy_fields.py
 g 34
 g 40
@@ -195,22 +201,21 @@ g 40
 107 43 self.d: dict[str, Any] = {"p": 1}
 f 61 111 25 __init__
 143 15 def hello() -> int:
-148 16 return 5
-f 144 149 15 hello
-152 46 def main() -> None:
-162 47 r = Tree("r")
-166 48 k = Tree("k", r)
-170 49 r.kids.append(k)
-171 50 k.o = 4
-175 51 s = copy.deepcopy(r)
-186 52 k.name = "changed"
-187 53 r.ps[0].x = 9
-188 54 r.tp[0].x = 8
-191 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
-234 56 s2 = copy.copy(r)
-245 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
-f 153 251 46 main
-254 3 import copy
-260 60 main()
-f 255 263 1 <module>
-266 3 import copy
+145 16 return 5
+149 46 def main() -> None:
+159 47 r = Tree("r")
+163 48 k = Tree("k", r)
+167 49 r.kids.append(k)
+168 50 k.o = 4
+172 51 s = copy.deepcopy(r)
+183 52 k.name = "changed"
+184 53 r.ps[0].x = 9
+185 54 r.tp[0].x = 8
+188 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
+230 56 s2 = copy.copy(r)
+241 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
+f 150 247 46 main
+250 3 import copy
+256 60 main()
+f 251 259 1 <module>
+262 3 import copy

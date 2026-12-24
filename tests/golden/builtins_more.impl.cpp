@@ -28,8 +28,8 @@ namespace snk::builtins_more {
 
 void Shape::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
+const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
+                                       &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Shape"),
                                               snakehead::Kind::Class, 0,
@@ -40,8 +40,8 @@ void Circle::trace_fields(snakehead::Tracer& t) const
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
+const snakehead::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
+                                        &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
                                                "__main__", snakehead::type_id("__main__", "Circle"),
                                                snakehead::Kind::Class, 0,
@@ -51,9 +51,6 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 // L52: def __init__(self, items: Iterator[int]) -> None:
 SNK_SMALL void Feed::init_(snakehead::Iterator<snakehead::Int>* items)
 {
-    static constexpr snakehead::Function fn_{"__init__", "builtins_more.py", 52};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->items = snakehead::stored<snakehead::Iterator<snakehead::Int>*>(this, items);
 }
 
@@ -245,18 +242,12 @@ SNK_SMALL snakehead::Int noisy(snakehead::Int x)
 // L35: def double(x: int) -> int:
 SNK_SMALL snakehead::Int double_(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"double", "builtins_more.py", 35};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 2 * x;
 }
 
 // L39: def is_even(x: int) -> bool:
 SNK_SMALL bool is_even(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"is_even", "builtins_more.py", 39};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return static_cast<std::int64_t>(x.low_bits() & 1ULL) == 0;
 }
 
@@ -540,7 +531,6 @@ void generator_values()
     Feed* feed = snakehead::init(snakehead::make<Feed>(),
                                  snakehead::make<::snk::builtins_more::numbers>(3));
     snakehead::shadow::root<28>(snk_roots_, feed);
-    SNK_CHECK(66);
     // L67: print(feed.drain(), list(feed.items))
     snakehead::list<snakehead::Int> drain_1 = feed->drain();
     snakehead::shadow::root<29>(snk_roots_, drain_1);
@@ -570,7 +560,6 @@ void generator_values()
     snakehead::shadow::safe_point();
     Feed* other = snakehead::init(snakehead::make<Feed>(),
                                   snakehead::make<::snk::builtins_more::numbers>(2));
-    SNK_CHECK(68);
     // L69: print(list(other.items))
     snakehead::list<snakehead::Int> snk_h_comp_69_15;
     snakehead::shadow::root<33>(snk_roots_, snk_h_comp_69_15);
@@ -1082,9 +1071,6 @@ void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_2::operator()(snakehead::Int a, snakehead::Int b)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 132};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return a * b;
 }
 
@@ -1092,9 +1078,6 @@ void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::str lambda_closure_3::operator()(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 133};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return s;
 }
 
@@ -1134,9 +1117,6 @@ void lambda_closure_6::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_7::operator()(snakehead::str snk_h_key)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "builtins_more.py", 136};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 

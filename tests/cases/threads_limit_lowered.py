@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: MIT
+"""A limit that one thread lowers holds in another for the next call, whatever its depth was."""
+import sys
+from threading import Event, Thread
+
+
+class Flag:
+    def __init__(self) -> None:
+        self.on = False
+
+
+def leaf(n: int) -> int:
+    return n + 1
+
+
+def step(n: int) -> int:
+    return leaf(n) + 1
+
+
+def wait_deep(n: int, deep: Event, told: Flag, out: list[str]) -> None:
+    if n > 0:
+        wait_deep(n - 1, deep, told, out)
+        return
+    out.append(str(step(1)))
+    deep.set()
+    while not told.on:
+        pass
+    # (no other function of the program is called between the flag and this)
+    try:
+        out.append(str(step(2)))
+    except RecursionError as e:
+        out.append(type(e).__name__)
+
+
+def main() -> None:
+    deep, told = Event(), Flag()
+    out: list[str] = []
+    t = Thread(target=wait_deep, args=(400, deep, told, out))
+    t.start()
+    deep.wait()
+    sys.setrecursionlimit(300)
+    told.on = True
+    t.join()
+    print(out, sys.getrecursionlimit())
+
+
+main()

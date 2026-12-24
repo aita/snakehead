@@ -1,0 +1,23 @@
+Num.__init__: noraise; noalloc
+Num.__eq__: may raise TypeError, AttributeError; may allocate: line 10 calls convert, which allocates a Num object (it escapes: returned at line 63) (line 63)
+Num.__hash__: noraise; noalloc
+Num.$eq_object: may raise TypeError, AttributeError; may allocate: line 10 calls convert, which allocates a Num object (it escapes: returned at line 63) (line 63)
+Sub.__eq__: may raise TypeError, AttributeError; may allocate: line 25 calls Num.__eq__, which calls convert, which allocates a Num object (it escapes: returned at line 63) (line 63)
+Sub.$eq_object: may raise TypeError, AttributeError; may allocate: line 25 calls Num.$eq_object, which calls convert, which allocates a Num object (it escapes: returned at line 63) (line 63)
+Text.__init__: noraise; noalloc
+Text.__eq__: noraise; noalloc
+Text.$eq_object: may raise TypeError, AttributeError; may allocate: line 39 allocates a str
+Never.__eq__: noraise; noalloc
+Raises.__eq__: noraise; noalloc
+Raises.$eq_object: may raise ValueError; noalloc
+convert: may raise TypeError, AttributeError; may allocate: line 63 allocates a Num object (it escapes: returned at line 63)
+either: may raise TypeError, AttributeError; may allocate: line 70 calls Num.__eq__, which calls convert, which allocates a Num object (it escapes: returned at line 63) (line 63)
+maybe: may raise TypeError, AttributeError; may allocate: line 74 calls Num.$eq_object, which calls convert, which allocates a Num object (it escapes: returned at line 63) (line 63)
+Counts.__init__: noraise; noalloc
+Counts.__eq__: noraise; may allocate: line 116 makes an int that has no range (`self.asked` is a field of plain int), which may be a big int, which allocates
+Counts.$eq_object: noraise; may allocate: line 116 makes an int that has no range (`self.asked` is a field of plain int), which may be a big int, which allocates
+Always.__eq__: noraise; noalloc
+Always.$eq_object: noraise; noalloc
+same: noraise; noalloc
+$init: may raise TypeError, AttributeError; may allocate: line 77 allocates a Num object (it escapes: stored in a literal at line 77)
+$start: may raise TypeError, AttributeError; may allocate: line 77 calls $init, which allocates a Num object (it escapes: stored in a literal at line 77) (line 77)

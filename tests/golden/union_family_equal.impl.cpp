@@ -21,19 +21,12 @@ namespace snk::union_family_equal {
 // L7: def __init__(self, n: int) -> None:
 SNK_SMALL void Address::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "union_family_equal.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L10: def __eq__(self, other: object) -> bool:
 bool Address::eq_(Address* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "union_family_equal.py", 10};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -43,7 +36,7 @@ snakehead::Int Address::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "union_family_equal.py", 15};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     return snakehead::hash_int(n);
 }
 
@@ -78,7 +71,7 @@ SNK_SMALL bool V6::eq_(Address* other)
     static constexpr snakehead::Function fn_{"__eq__", "union_family_equal.py", 24};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (!snakehead::is<V6>(other)) {
         return false;
     }
@@ -92,7 +85,7 @@ SNK_SMALL snakehead::Int V6::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "union_family_equal.py", 30};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     return snakehead::hash_int(n);
 }
 
@@ -129,23 +122,11 @@ SNK_SMALL std::variant<Named*, V4*, V6*> make(snakehead::Int kind, snakehead::In
     SNK_FRAME(std::variant<Named*, V4*, V6*>);
     SNK_ENTER();
     if (kind == 4) {
-        // L40: return V4(n)
-        V4* v4_1 = snakehead::init(snakehead::make<V4>(), n);
-        SNK_CHECK(40);
-        return std::variant<Named*, V4*, V6*>{std::in_place_index<1>, v4_1};
+        return std::variant<Named*, V4*, V6*>{std::in_place_index<1>,
+                                              snakehead::init(snakehead::make<V4>(), n)};
     }
-    // L41: return V6(n) if kind == 6 else Named(n)
-    std::variant<Named*, V4*, V6*> value_1;
-    if (kind == 6) {
-        V6* v6_1 = snakehead::init(snakehead::make<V6>(), n);
-        SNK_CHECK(41);
-        value_1 = std::variant<Named*, V4*, V6*>{std::in_place_index<2>, v6_1};
-    } else {
-        Named* named_1 = snakehead::init(snakehead::make<Named>(), n);
-        SNK_CHECK(41);
-        value_1 = std::variant<Named*, V4*, V6*>{std::in_place_index<0>, named_1};
-    }
-    return value_1;
+    return kind == 6 ? std::variant<Named*, V4*, V6*>{std::in_place_index<2>,
+                                                      snakehead::init(snakehead::make<V6>(), n)} : std::variant<Named*, V4*, V6*>{std::in_place_index<0>, snakehead::init(snakehead::make<Named>(), n)};
 }
 
 // L44: def maybe(kind: int, n: int) -> V4 | Named | None:
@@ -157,18 +138,8 @@ SNK_SMALL std::variant<Named*, V4*, std::monostate> maybe(snakehead::Int kind, s
     if (kind == 0) {
         return std::variant<Named*, V4*, std::monostate>{std::in_place_index<2>};
     }
-    // L47: return V4(n) if kind == 4 else Named(n)
-    std::variant<Named*, V4*, std::monostate> value_1;
-    if (kind == 4) {
-        V4* v4_1 = snakehead::init(snakehead::make<V4>(), n);
-        SNK_CHECK(47);
-        value_1 = std::variant<Named*, V4*, std::monostate>{std::in_place_index<1>, v4_1};
-    } else {
-        Named* named_1 = snakehead::init(snakehead::make<Named>(), n);
-        SNK_CHECK(47);
-        value_1 = std::variant<Named*, V4*, std::monostate>{std::in_place_index<0>, named_1};
-    }
-    return value_1;
+    return kind == 4 ? std::variant<Named*, V4*, std::monostate>{std::in_place_index<1>,
+                                                                 snakehead::init(snakehead::make<V4>(), n)} : std::variant<Named*, V4*, std::monostate>{std::in_place_index<0>, snakehead::init(snakehead::make<Named>(), n)};
 }
 
 // L50: def main() -> None:
@@ -354,7 +325,6 @@ void main()
     // L54: x == V4(3), Named(3) == x, x == x, x == Address(3))
     Address* snk_h_part_right_54_10 = snakehead::init(v4_obj.make(), 3);
     snakehead::shadow::root<28>(snk_roots_, snk_h_part_right_54_10);
-    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     // L54: x == V4(3), Named(3) == x, x == x, x == Address(3))
     bool eq_3 = snakehead::reflected(snk_h_part_left_54_10, snk_h_part_right_54_10,
@@ -367,7 +337,6 @@ void main()
     bool snk_h_part_left_result_54_10 = snk_h_part_right_result_54_10;
     Address* snk_h_part_left_54_22 = snakehead::init(named_obj.make(), 3);
     snakehead::shadow::root<29>(snk_roots_, snk_h_part_left_54_22);
-    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     // L54: Named(3) == x, x == x, x == Address(3))
     Address* snk_h_part_right_54_22 = x.index() == 0 ? static_cast<Address*>(*std::get_if<0>(&x)) : x.index() == 1 ? static_cast<Address*>(*std::get_if<1>(&x)) : static_cast<Address*>(*std::get_if<2>(&x));
@@ -408,7 +377,6 @@ void main()
     // L54: x == Address(3))
     Address* snk_h_part_right_54_45 = snakehead::init(address_obj.make(), 3);
     snakehead::shadow::root<34>(snk_roots_, snk_h_part_right_54_45);
-    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     // L54: x == Address(3))
     bool eq_6 = snakehead::reflected(snk_h_part_left_54_45, snk_h_part_right_54_45,

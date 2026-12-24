@@ -27,10 +27,6 @@ namespace snk::containers_in_any_dict {
 SNK_SMALL std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate> t(snakehead::Int n,
                                                                                                      snakehead::list<snakehead::Int> xs)
 {
-    static constexpr snakehead::Function fn_{"t", "containers_in_any_dict.py", 12};
-    SNK_FRAME(std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>,
-              std::monostate>);
-    SNK_ENTER_LEAF();
     return n != 0 ? std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate>{std::in_place_index<0>,
                                                                                                              std::pair<snakehead::list<snakehead::Int>,
                                                                                                              snakehead::Int>{xs, n}} : std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate>{std::in_place_index<1>};
@@ -68,7 +64,6 @@ void values()
     snakehead::list<snakehead::Int> xs{1};
     std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate> p = ::snk::containers_in_any_dict::t(1,
                                                                                                                                   xs);
-    SNK_CHECK(28);
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>,
               std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>,
               std::monostate>, snakehead::shadow::ErasedWide, snakehead::dict<E,

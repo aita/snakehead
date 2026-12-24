@@ -9,105 +9,90 @@ file generic_constrained_closure.cppm generic_constrained_closure.py
 87 47 h: Callable[[], T] = lambda: self.x + 1
 101 33 class Box[T: (int, float)]:
 120 34 def __init__(self, x: T) -> None:
-125 35 self.x: T = x
-f 121 126 34 __init__
-142 22 def scaled[T: (int, float)](self, x: T) -> T:
-147 25 f: Callable[[int], int] = lambda v: v * 2
-153 26 return x * 2 + f(1)
-f 143 159 22 scaled
-161 22 def scaled[T: (int, float)](self, x: T) -> T:
-166 25 f: Callable[[int], int] = lambda v: v * 2
-170 26 return x * 2 + f(1)
-f 162 176 22 scaled
-178 28 def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
-183 29 g: Callable[[T], T] = lambda v: v * 3
-184 30 return [g(x) for x in xs]
-f 179 201 28 tripled
-203 28 def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
-208 29 g: Callable[[T], T] = lambda v: v * 3
-209 30 return [g(x) for x in xs]
-f 204 224 28 tripled
-239 11 f: Callable[[T], T] = lambda v: v * 2
+122 35 self.x: T = x
+139 22 def scaled[T: (int, float)](self, x: T) -> T:
+144 25 f: Callable[[int], int] = lambda v: v * 2
+148 26 return x * 2 + f(1)
+f 140 149 22 scaled
+151 22 def scaled[T: (int, float)](self, x: T) -> T:
+156 25 f: Callable[[int], int] = lambda v: v * 2
+159 26 return x * 2 + f(1)
+f 152 160 22 scaled
+162 28 def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
+167 29 g: Callable[[T], T] = lambda v: v * 3
+168 30 return [g(x) for x in xs]
+f 163 182 28 tripled
+184 28 def tripled[T: (int, float)](self, xs: list[T]) -> list[T]:
+189 29 g: Callable[[T], T] = lambda v: v * 3
+190 30 return [g(x) for x in xs]
+f 185 202 28 tripled
+217 11 f: Callable[[T], T] = lambda v: v * 2
+232 10 def doubled[T: (int, float)](xs: list[T]) -> list[T]:
+237 11 f: Callable[[T], T] = lambda v: v * 2
+238 12 return [f(x) for x in xs]
+f 233 252 10 doubled
 254 10 def doubled[T: (int, float)](xs: list[T]) -> list[T]:
 259 11 f: Callable[[T], T] = lambda v: v * 2
 260 12 return [f(x) for x in xs]
-f 255 277 10 doubled
-279 10 def doubled[T: (int, float)](xs: list[T]) -> list[T]:
-284 11 f: Callable[[T], T] = lambda v: v * 2
-285 12 return [f(x) for x in xs]
-f 280 300 10 doubled
-303 16 def by(k: int) -> int:
-318 15 def scaled[T: (int, float)](x: T) -> T:
-323 16 def by(k: int) -> int:
-329 18 return x * by(1)
-f 319 335 15 scaled
-337 15 def scaled[T: (int, float)](x: T) -> T:
-342 16 def by(k: int) -> int:
-346 18 return x * by(1)
-f 338 352 15 scaled
+f 255 272 10 doubled
+275 16 def by(k: int) -> int:
+290 15 def scaled[T: (int, float)](x: T) -> T:
+295 16 def by(k: int) -> int:
+299 18 return x * by(1)
+f 291 300 15 scaled
+302 15 def scaled[T: (int, float)](x: T) -> T:
+307 16 def by(k: int) -> int:
+310 18 return x * by(1)
+f 303 311 15 scaled
 file generic_constrained_closure.impl.cpp generic_constrained_closure.py
 0 66 main()
-58 25 f: Callable[[int], int] = lambda v: v * 2
-f 59 64 25 <lambda>
-f 68 73 25 <lambda>
-76 29 g: Callable[[T], T] = lambda v: v * 3
-f 77 82 29 <lambda>
-f 86 91 29 <lambda>
-94 37 def scaled(self) -> T:
-99 38 f: Callable[[T], T] = lambda v: v * 3
-103 39 return f(self.x)
-f 95 109 37 scaled
-112 37 def scaled(self) -> T:
-117 38 f: Callable[[T], T] = lambda v: v * 3
-121 39 return f(self.x)
-f 113 126 37 scaled
-129 41 def nested(self) -> T:
-134 42 def g(v: T) -> T:
-138 44 return g(self.x)
-f 130 144 41 nested
-147 41 def nested(self) -> T:
-152 42 def g(v: T) -> T:
-156 44 return g(self.x)
-f 148 161 41 nested
-164 46 def from_self(self) -> T:
-169 47 h: Callable[[], T] = lambda: self.x + 1
-173 48 return h()
-f 165 179 46 from_self
-182 46 def from_self(self) -> T:
-187 47 h: Callable[[], T] = lambda: self.x + 1
-191 48 return h()
-f 183 196 46 from_self
-199 38 f: Callable[[T], T] = lambda v: v * 3
-f 200 205 38 <lambda>
-f 209 214 38 <lambda>
-217 42 def g(v: T) -> T:
-222 43 return v * 2
-f 218 223 42 g
-226 42 def g(v: T) -> T:
-231 43 return v * 2
-f 227 232 42 g
-235 47 h: Callable[[], T] = lambda: self.x + 1
-f 236 241 47 <lambda>
-f 245 250 47 <lambda>
-252 11 f: Callable[[T], T] = lambda v: v * 2
-f 253 258 11 <lambda>
-f 263 268 11 <lambda>
-272 16 def by(k: int) -> int:
-277 17 return k * 2
-f 273 278 16 by
-282 16 def by(k: int) -> int:
-287 17 return k * 2
-f 283 288 16 by
-293 51 def main() -> None:
-304 52 print(doubled([1, 2, 3]))
-315 53 print(doubled([0.5, 1.5]))
-321 54 print(scaled(2), scaled(1.5))
-329 55 c = Calc()
-333 56 print(c.scaled(2), c.scaled(1.5))
-342 57 print(c.tripled([1, 2]))
-348 58 print(c.tripled([0.5, 1.0]))
-353 59 b = Box(2)
-357 60 print(b.scaled(), b.nested(), b.from_self())
-370 61 d: Box[float] = Box(1.5)
-374 62 print(d.scaled(), d.nested(), d.from_self())
-f 294 383 51 main
+57 25 f: Callable[[int], int] = lambda v: v * 2
+69 29 g: Callable[[T], T] = lambda v: v * 3
+81 37 def scaled(self) -> T:
+86 38 f: Callable[[T], T] = lambda v: v * 3
+89 39 return f(self.x)
+f 82 90 37 scaled
+93 37 def scaled(self) -> T:
+98 38 f: Callable[[T], T] = lambda v: v * 3
+101 39 return f(self.x)
+f 94 102 37 scaled
+105 41 def nested(self) -> T:
+110 42 def g(v: T) -> T:
+113 44 return g(self.x)
+f 106 114 41 nested
+117 41 def nested(self) -> T:
+122 42 def g(v: T) -> T:
+125 44 return g(self.x)
+f 118 126 41 nested
+129 46 def from_self(self) -> T:
+134 47 h: Callable[[], T] = lambda: self.x + 1
+137 48 return h()
+f 130 138 46 from_self
+141 46 def from_self(self) -> T:
+146 47 h: Callable[[], T] = lambda: self.x + 1
+149 48 return h()
+f 142 150 46 from_self
+153 38 f: Callable[[T], T] = lambda v: v * 3
+165 42 def g(v: T) -> T:
+167 43 return v * 2
+171 42 def g(v: T) -> T:
+173 43 return v * 2
+177 47 h: Callable[[], T] = lambda: self.x + 1
+188 11 f: Callable[[T], T] = lambda v: v * 2
+202 16 def by(k: int) -> int:
+204 17 return k * 2
+209 16 def by(k: int) -> int:
+211 17 return k * 2
+217 51 def main() -> None:
+228 52 print(doubled([1, 2, 3]))
+239 53 print(doubled([0.5, 1.5]))
+245 54 print(scaled(2), scaled(1.5))
+253 55 c = Calc()
+257 56 print(c.scaled(2), c.scaled(1.5))
+266 57 print(c.tripled([1, 2]))
+272 58 print(c.tripled([0.5, 1.0]))
+277 59 b = Box(2)
+280 60 print(b.scaled(), b.nested(), b.from_self())
+293 61 d: Box[float] = Box(1.5)
+296 62 print(d.scaled(), d.nested(), d.from_self())
+f 218 305 51 main

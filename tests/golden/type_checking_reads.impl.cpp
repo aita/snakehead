@@ -31,9 +31,6 @@ void Holder::init_(double pi)
 // L67: def get(self) -> float:
 SNK_SMALL double Holder::get()
 {
-    static constexpr snakehead::Function fn_{"get", "type_checking_reads.py", 67};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return pi;
 }
 
@@ -42,8 +39,8 @@ void Holder::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->pi);
 }
 
-const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr,
-                                        false, 0, &Holder::descriptor};
+const snakehead::GcType Holder::gc_type{sizeof(Holder), nullptr, nullptr, false, 0,
+                                        &Holder::descriptor};
 const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Holder"),
                                                snakehead::Kind::Class, 0,
@@ -131,17 +128,11 @@ double cond(bool b)
 // L74: def scale(pi: float) -> float:
 SNK_SMALL double scale(double pi)
 {
-    static constexpr snakehead::Function fn_{"scale", "type_checking_reads.py", 74};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return pi * 2.0;
 }
 
 double lambda_closure_0::operator()(double pi)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "type_checking_reads.py", 80};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return pi + 1.0;
 }
 
@@ -254,16 +245,9 @@ void snk_h_top()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L71: print(Holder().get())
-    double get_1 = snakehead::init_rooted(holder_obj.make(), 2.0)->get();
-    SNK_CHECK(71);
+    snakehead::print(snakehead::init_rooted(holder_obj.make(), 2.0)->get());
     snakehead::shadow::safe_point();
-    snakehead::print(get_1);
-    snakehead::shadow::safe_point();
-    // L78: print(scale(1.5))
-    double scale_1 = ::snk::type_checking_reads::scale(1.5);
-    SNK_CHECK(78);
-    snakehead::print(scale_1);
+    snakehead::print(::snk::type_checking_reads::scale(1.5));
     snakehead::shadow::safe_point();
     // L79: print([pi * 2.0 for pi in [1.0, 2.0]])
     snakehead::list<double> snk_h_comp_79_6;

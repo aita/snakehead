@@ -8,7 +8,7 @@ import itertools
 from bisect import bisect_left, bisect_right, insort
 from collections.abc import Iterator
 
-from snakehead import i8, i32, i64, u8, u32, u64
+from snakehead.types import i8, i32, i64, u8, u32, u64
 
 from rng import Rng, ascii_of, steps
 

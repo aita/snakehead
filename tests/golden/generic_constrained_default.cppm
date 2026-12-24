@@ -30,9 +30,6 @@ template <class T> T dflt(T a, T b = 0)
 template <class T> T second(T a, std::variant<T, std::monostate> b = std::variant<T,
                             std::monostate>{std::in_place_index<1>})
 {
-    static constexpr snakehead::Function fn_{"second", "generic_constrained_default.py", 7};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return b.index() == 1 ? a : *std::get_if<0>(&b);
 }
 

@@ -26,9 +26,6 @@ namespace snk::generator_dropped {
 // L15: def __init__(self, name: str) -> None:
 SNK_SMALL void Scope::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generator_dropped.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -238,14 +235,7 @@ bool scoped::snk_h_step(snakehead::Int& out)
         snakehead::print("start", name);
         snakehead::shadow::safe_point();
         // L38: with Scope(name):
-        scope_1 = snakehead::init(snakehead::make<Scope>(), name);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 38);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        with_1 = scope_1;
+        with_1 = snakehead::init(snakehead::make<Scope>(), name);
         with_1->enter_();
         snakehead::shadow::safe_point();
         if (snakehead::raised()) {
@@ -308,7 +298,6 @@ void scoped::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->name);
-    snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->with_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);

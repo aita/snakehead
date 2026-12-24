@@ -1,0 +1,85 @@
+snakehead-interface 1
+module _zstd (../../stdlib/_zstd.py)
+imports 
+class ZstdError(Exception): heap
+def _failure(reply: Any) -> int: may raise Exception; may allocate
+def _message(reply: Any) -> str: may raise Exception; noalloc
+def _data(reply: Any) -> bytes: may raise Exception; noalloc
+def _ended(reply: Any) -> bool: may raise Exception; noalloc
+def _left(reply: Any) -> int: may raise Exception; may allocate
+def _made(reply: Any) -> Any: may raise Exception; noalloc; escapes reply
+def _version() -> str: may allocate
+def _version_number() -> int: may allocate
+def _default_level() -> int: may allocate
+def _bound(key: int, compressing: bool, highest: bool) -> Any: may allocate
+def _open_dict(content: bytes) -> Any: may allocate
+def _open(compressing: bool) -> Any: may allocate
+def _set_parameter(stream: Any, key: int, value: int) -> Any: may raise Exception; may allocate; escapes stream
+def _load_dict(stream: Any, dictionary: Any, how: int) -> Any: may raise Exception; may allocate; escapes stream, dictionary
+def _pledge(stream: Any, size: int) -> Any: may raise Exception; may allocate; escapes stream
+def _compress(stream: Any, data: bytes, mode: int) -> Any: may raise Exception; may allocate; escapes stream
+def _decompress(stream: Any, data: bytes, max_length: int) -> Any: may raise Exception; may allocate; escapes stream
+def _train(samples: bytes, sizes: bytes, dict_size: int) -> Any: may allocate
+def _finalize(content: bytes, samples: bytes, sizes: bytes, dict_size: int, level: int) -> Any: may allocate
+def _frame_size(frame: bytes) -> Any: may allocate
+def _frame_info(frame: bytes) -> Any: may allocate
+def _raise(reply: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate
+class FrameInfo: heap
+  field _decompressed_size: int | None
+  field _dictionary_id: int
+  def __init__(decompressed_size: int | None, dictionary_id: int) -> None: noalloc; escapes decompressed_size, dictionary_id
+  def decompressed_size() -> int | None: noalloc
+  def dictionary_id() -> int: noalloc
+  def __repr__() -> str: may allocate
+def get_frame_info(frame_buffer: bytes) -> FrameInfo: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate
+def get_frame_size(frame_buffer: bytes) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate
+class ZstdDict: heap
+  field _dict: Any
+  field dict_content: bytes
+  field dict_id: int
+  def __init__(dict_content: bytes, is_raw: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception; may allocate; escapes dict_content
+  def __len__() -> int: noalloc
+  def __repr__() -> str: may allocate
+  def as_digested_dict() -> tuple[ZstdDict, int]: noalloc; escapes self
+  def as_undigested_dict() -> tuple[ZstdDict, int]: noalloc; escapes self
+  def as_prefix() -> tuple[ZstdDict, int]: noalloc; escapes self
+def _samples(samples: Iterator[bytes], empty: str) -> tuple[bytes, bytes]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, BaseException, UnicodeEncodeError; may allocate; escapes empty
+def train_dict(samples: Iterator[bytes], dict_size: int) -> ZstdDict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, BaseException, UnicodeEncodeError; may allocate
+def finalize_dict(zstd_dict: ZstdDict, samples: Iterator[bytes], dict_size: int, level: int) -> ZstdDict: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, BaseException, UnicodeEncodeError; may allocate; escapes level
+enum CompressionParameter(IntEnum): compression_level = 100, window_log = 101, hash_log = 102, chain_log = 103, search_log = 104, min_match = 105, target_length = 106, strategy = 107, enable_long_distance_matching = 160, ldm_hash_log = 161, ldm_min_match = 162, ldm_bucket_size_log = 163, ldm_hash_rate_log = 164, content_size_flag = 200, checksum_flag = 201, dict_id_flag = 202, nb_workers = 400, job_size = 401, overlap_log = 402
+  method def CompressionParameter_bounds(self: CompressionParameter) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes self
+enum DecompressionParameter(IntEnum): window_log_max = 100
+  method def DecompressionParameter_bounds(self: DecompressionParameter) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes self
+enum Strategy(IntEnum): fast = 1, dfast = 2, greedy = 3, lazy = 4, lazy2 = 5, btlazy2 = 6, btopt = 7, btultra = 8, btultra2 = 9
+def _bounds(parameter: int, compressing: bool) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate
+def _c_int(value: int) -> int: may raise OverflowError; noalloc; escapes value
+def _set_options(stream: Any, options: dict[int, int]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate
+def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes zstd_dict
+class ZstdCompressor: heap
+  field _stream: Any
+  field last_mode: int
+  classvar CONTINUE: int = 0
+  classvar FLUSH_BLOCK: int = 1
+  classvar FLUSH_FRAME: int = 2
+  def __init__(level: int | None, options: dict[int, int] | None, zstd_dict: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes zstd_dict
+  def _run(data: bytes, mode: int) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes mode
+  def compress(data: bytes, mode: int) -> bytes: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes mode
+  def flush(mode: int) -> bytes: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes mode
+  def set_pledged_input_size(size: int | None) -> None: may raise ValueError, Exception, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, MemoryError; may allocate
+  def $get0_CONTINUE() -> int: noalloc
+  def $get0_FLUSH_BLOCK() -> int: noalloc
+  def $get0_FLUSH_FRAME() -> int: noalloc
+class ZstdDecompressor: heap
+  field _stream: Any
+  field _input: bytes
+  field eof: bool
+  field needs_input: bool
+  field unused_data: bytes
+  def __init__(zstd_dict: Any, options: dict[int, int] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes zstd_dict
+  def decompress(data: bytes, max_length: int) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, EOFError, Exception, MemoryError; may allocate; escapes data
+def compress(data: bytes, level: int | None, options: dict[int, int] | None, zstd_dict: Any) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes data, zstd_dict
+def decompress(data: bytes, zstd_dict: Any, options: dict[int, int] | None) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes data, zstd_dict
+def CompressionParameter_bounds(self: CompressionParameter) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes self
+def DecompressionParameter_bounds(self: DecompressionParameter) -> tuple[int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes self
+def $init() -> None: may allocate
+cpp-interface dccd109eea980af263c46375e0f72d35

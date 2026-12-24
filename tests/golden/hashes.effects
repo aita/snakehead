@@ -1,5 +1,5 @@
 numbers: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 6 allocates a list
 texts: may raise MemoryError, OverflowError, UnicodeEncodeError; may allocate: line 22 allocates a list
-groups: may raise ValueError; may allocate: line 30 allocates a list
+groups: may raise ValueError; may allocate: line 29 makes an int that has no range (`hash((1, 2))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 $init: may raise OverflowError, ZeroDivisionError, ValueError, MemoryError, UnicodeEncodeError; may allocate: line 35 calls numbers, which allocates a list (line 6)
 $start: may raise OverflowError, ZeroDivisionError, ValueError, MemoryError, UnicodeEncodeError; may allocate: line 35 calls $init, which calls numbers, which allocates a list (line 6)

@@ -1,5 +1,5 @@
 # error: 9:18: f is claimed @noraise (line 7), but this may raise
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 from _mod import ffi, lib
 

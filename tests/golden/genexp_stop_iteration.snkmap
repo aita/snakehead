@@ -69,23 +69,22 @@ l 436 441
 450 51 return "end"
 f 49 452 18 runs
 456 55 def big(x: int) -> bool:
-461 56 return x > 3
-f 457 462 55 big
-466 60 def none_raised(xs: list[int]) -> int:
-472 61 return next((x for x in xs if big(x)), 0)
-f 467 494 60 none_raised
-497 64 def half(xs: list[float], n: int) -> float:
-503 65 return next((x for x in xs if x > 1), n)
-f 498 523 64 half
-526 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
-549 69 for k in range(17):
-557 70 try:
-561 71 print(k, runs(k))
-l 558 564
-566 73 print(k, "stop")
-l 565 567
-570 75 print(k, "runtime", e, type(e.__cause__).__name__)
-l 568 580
-581 70 try:
-f 527 584 1 <module>
-587 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
+458 56 return x > 3
+463 60 def none_raised(xs: list[int]) -> int:
+469 61 return next((x for x in xs if big(x)), 0)
+f 464 488 60 none_raised
+491 64 def half(xs: list[float], n: int) -> float:
+497 65 return next((x for x in xs if x > 1), n)
+f 492 517 64 half
+520 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
+543 69 for k in range(17):
+551 70 try:
+555 71 print(k, runs(k))
+l 552 558
+560 73 print(k, "stop")
+l 559 561
+564 75 print(k, "runtime", e, type(e.__cause__).__name__)
+l 562 574
+575 70 try:
+f 521 578 1 <module>
+581 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)

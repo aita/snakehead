@@ -124,7 +124,6 @@ snakehead::Any Writer::writerow(snakehead::Any row)
             snakehead::shadow::unroot<11>(snk_roots_);
         }
         snakehead::shadow::root<8>(snk_roots_, _dyn_value_30_12);
-        snakehead::shadow::unroot<8>(snk_roots_);
         snakehead::shadow::unroot<10>(snk_roots_);
         snakehead::shadow::unroot<9>(snk_roots_);
         SNK_CHECK(30);
@@ -247,15 +246,8 @@ snakehead::Any Writer::writerow(snakehead::Any row)
         nulls.append(tmp_18);
     }
     snakehead::shadow::root<16>(snk_roots_, _dyn_value_35_8);
-    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(35);
     // L49: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
     snakehead::Any snk_u_2 = _file;
@@ -341,9 +333,10 @@ const snakehead::Descriptor Writer::descriptor{"csv._writer.Writer", nullptr, &W
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<Writer>};
 
-// L59: def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Writer:
+// L59: def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Writer:
 // Return a writer object that writes rows of data to f.
-SNK_SMALL Writer* writer(snakehead::Any f, snakehead::str dialect, std::variant<snakehead::str,
+SNK_SMALL Writer* writer(snakehead::Any f, std::variant<::snk::csv::_core::Dialect*,
+                         snakehead::str> dialect, std::variant<snakehead::str,
                          std::monostate> delimiter, std::variant<snakehead::str,
                          std::monostate> quotechar, std::variant<snakehead::str,
                          std::monostate> escapechar, std::variant<bool, std::monostate> doublequote,
