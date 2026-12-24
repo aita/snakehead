@@ -62,6 +62,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   CPython prints it as ignored.
 - Threads that share a `BytesIO` or a `StringIO` take turns by a `threading.Lock`, as the GIL hides. Those
   that share a file need none: each line goes to one of them, whole. CPython does not promise that, and may cut a line or give it twice.
+- `readinto()` of a bytearray that another thread makes shorter meanwhile is a `ValueError` there; in CPython the other
+  thread gets a `BufferError`.
+- After a large `read(n)` of a text file opened to read and write, or after a `for` loop over one, a `write()` needs a
+  `seek()` first, as C's files do: without it CPython and Snakehead may write at another place.
 - After a `BufferedReader.read()` of more than its buffer, `read1()` and `peek()` may find another number of bytes.
 - After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
 - `sys.stdout.reconfigure(line_buffering=...)` changes what `sys.stdout.write()` does, not `print()`, which goes past the text layer.

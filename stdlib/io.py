@@ -261,7 +261,7 @@ class _BinaryBase(IOBase):
                 return lines
             lines.append(line)
             n += len(line)
-            if most > 0 and n >= most:
+            if most > 0 and n > most:
                 return lines
 
     def writelines(self, lines: Iterator[bytes], /) -> None:
@@ -605,6 +605,8 @@ class FileIO(RawIOBase):
 
     def _once(self, n: int) -> bytes:
         """The same of a file on a disk, read where the bytes stay."""
+        if n > 262144:
+            n = min(n, max(lib.sys_size_left(self._fd) + 1, 65536))   # (no room for more than there is)
         data = bytes(n)
         r = lib.sys_read_to(self._fd, data, 0, n)
         while r == EINTR:
@@ -1028,6 +1030,10 @@ class BufferedReader(BufferedFile):
         self._enter_open("read")
         try:
             if self._pos >= len(self._data):
+                if self._size % n != 0:   # (one that holds no whole pieces: as read1())
+                    more = self.raw._take(n)
+                    self._took(len(more))
+                    return more
                 self._fill()
             return self._next(n)
         finally:
@@ -1461,6 +1467,15 @@ class BytesIO(BufferedIOBase):
         if self._closed:
             raise ValueError("I/O operation on closed file.")
 
+    def readlines(self, hint: int | None = -1, /) -> list[bytes]:
+        # (CPython's stops where the lines are as long as the hint, the other files' where they are longer)
+        if hint is None or hint <= 0:
+            return super().readlines()
+        if hint > 1:
+            return super().readlines(hint - 1)
+        line = self.readline()
+        return [line] if line else []
+
     def close(self) -> None:
         """Disable all I/O operations."""
         self._closed = True
@@ -1661,7 +1676,7 @@ class TextIOBase(IOBase):
                 return lines
             lines.append(line)
             n += len(line)
-            if most > 0 and n >= most:
+            if most > 0 and n > most:
                 return lines
 
     def writelines(self, lines: Iterator[str], /) -> None:

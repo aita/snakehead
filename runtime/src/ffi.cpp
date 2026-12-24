@@ -671,6 +671,19 @@ void move_bytes(void* to, const void* from, Int n)
         std::memmove(to, from, static_cast<std::size_t>(n.value()));
 }
 
+void move_bytes(const bytearray& to, const void* from, Int n)
+{
+    bool fits = false;
+    if (n.sign() >= 0) {
+        const LockedWrite hold(to.object());
+        fits = n <= Int(static_cast<std::int64_t>(to.object()->items.size()));
+        if (fits && n.sign() > 0)
+            std::memmove(to.object()->items.begin(), from, static_cast<std::size_t>(n.value()));
+    }
+    if (!fits)
+        raise_kind(FaultKind::ValueError, n.sign() < 0 ? "negative size" : "memmove() past the end of a bytearray");
+}
+
 Buffer* buffer(const CData* c, Int size)
 {
     Buffer* b = make<Buffer>();

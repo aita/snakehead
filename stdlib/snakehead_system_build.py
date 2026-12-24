@@ -139,10 +139,54 @@ enum { SYS_READ = 1, SYS_WRITE = 2, SYS_CREATE = 4, SYS_EXCL = 8, SYS_TRUNC = 16
 static SYS_THREAD char *sys_bytes;
 static SYS_THREAD size_t sys_capacity;
 
+#if defined(SNAKEHEAD_THREADS)
+/* A thread's buffer goes with it */
+#if defined(_WIN32)
+static DWORD sys_ends;
+static INIT_ONCE sys_ends_once = INIT_ONCE_STATIC_INIT;
+static void WINAPI sys_thread_end(void *p)
+{
+    (void)p;
+    free(sys_bytes);
+    sys_bytes = NULL;
+}
+static BOOL CALLBACK sys_make_ends(PINIT_ONCE once, void *p, void **q)
+{
+    (void)once, (void)p, (void)q;
+    sys_ends = FlsAlloc(sys_thread_end);
+    return TRUE;
+}
+static void sys_until_end(void)
+{
+    InitOnceExecuteOnce(&sys_ends_once, sys_make_ends, NULL, NULL);
+    FlsSetValue(sys_ends, &sys_ends);
+}
+#else
+static pthread_key_t sys_ends;
+static pthread_once_t sys_ends_once = PTHREAD_ONCE_INIT;
+static void sys_thread_end(void *p)
+{
+    (void)p;
+    free(sys_bytes);
+    sys_bytes = NULL;
+}
+static void sys_make_ends(void) { pthread_key_create(&sys_ends, sys_thread_end); }
+static void sys_until_end(void)
+{
+    pthread_once(&sys_ends_once, sys_make_ends);
+    pthread_setspecific(sys_ends, &sys_ends);
+}
+#endif
+#endif
+
 /* Room for n bytes and a NUL; a large buffer is not kept for small calls */
 static char *sys_room(size_t n)
 {
     if (sys_bytes == NULL || sys_capacity < n + 1 || (sys_capacity > ((size_t)1 << 20) && n < sys_capacity / 4)) {
+#if defined(SNAKEHEAD_THREADS)
+        if (sys_bytes == NULL)
+            sys_until_end();
+#endif
         free(sys_bytes);
         sys_capacity = n + 1 < 4096 ? 4096 : n + 1;
         sys_bytes = (char *)malloc(sys_capacity);
@@ -436,8 +480,8 @@ static int64_t sys_isatty(int64_t fd)
 static int64_t sys_read(int64_t fd, int64_t n, int64_t waits)
 {
     int64_t r = -1;
-    if (n > INT_MAX)
-        n = INT_MAX;
+    if (n > (waits ? 1 << 26 : INT_MAX))   /* (what a pipe or a terminal gives at once is less) */
+        n = waits ? 1 << 26 : INT_MAX;
     if (sys_room((size_t)n) == NULL)
         return -sys_code(ENOMEM);
 #if defined(_WIN32)
@@ -1864,7 +1908,7 @@ static void file_free(sys_file *f)
 
 static int64_t file_buffer(sys_file *f, int64_t size)
 {
-    char *p = (char *)malloc((size_t)size);
+    char *p = (uint64_t)size > SIZE_MAX / 2 ? NULL : (char *)malloc((size_t)size);
     if (p == NULL)
         return -sys_code(ENOMEM);
     file_enter(f);
@@ -1984,11 +2028,14 @@ static int64_t random_fill(sys_file *f)
 /* A seek to a place inside what was read ahead: the new position, or -1 where it is none */
 static int64_t random_near(sys_file *f, int64_t offset, int64_t whence)
 {
-    int64_t here = f->at - (f->raw - f->pos), move;
-    if (whence == 2 || f->at < 0 || f->have <= f->pos || (whence == 0 && offset < 0))
+    int64_t here, move;
+    if (whence == 2 || f->have <= f->pos || (whence == 0 && offset < 0))
         return -1;
     if (offset < -(INT64_C(1) << 62) || offset > INT64_C(1) << 62)
         return -1;
+    if (f->at < 0 && random_move(f, 0, 1) < 0)
+        return -1;
+    here = f->at - (f->raw - f->pos);
     move = whence == 0 ? offset - here : offset;
     if (move < -f->pos || move > f->have - f->pos)
         return -1;

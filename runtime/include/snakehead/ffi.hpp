@@ -977,6 +977,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void memmove(const A& to, const B& from, Int n
 {
     move_bytes(const_cast<void*>(bytes_of(to)), bytes_of(from), n);
 }
+// Into a bytearray, which another thread may have made shorter: under its lock, ValueError past its end
+SNAKEHEAD_RAISES void move_bytes(const bytearray& to, const void* from, Int n);
+template <class B>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void memmove(const bytearray& to, const B& from, Int n)
+{
+    move_bytes(to, bytes_of(from), n);
+}
 
 // ffi.buffer(c, size) (size < 0: the whole of what c points to or is), its bytes and items
 Buffer* buffer(const CData* c, Int size);

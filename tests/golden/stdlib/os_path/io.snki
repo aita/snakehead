@@ -84,8 +84,8 @@ class FileIO(RawIOBase): heap
   def seek(offset: int, whence: int) -> int: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes offset, whence
   def tell() -> int: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate
   def truncate(size: int | None) -> int: may raise ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes size
-  def _take(n: int) -> bytes: may raise ValueError, MemoryError, OverflowError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes n
-  def _once(n: int) -> bytes: may raise ValueError, MemoryError, OverflowError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes n
+  def _take(n: int) -> bytes: may raise Exception, ValueError, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes n
+  def _once(n: int) -> bytes: may raise Exception, ValueError, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes n
   def _take_into(buffer: bytearray) -> int: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError; may allocate
   def _whole(n: int) -> bytes: may raise ValueError, MemoryError, OverflowError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes n
   def read(size: int | None) -> bytes: may raise ValueError, io.UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes size
