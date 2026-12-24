@@ -92,8 +92,7 @@ void Body::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->vel);
 }
 
-const snakehead::GcType Body::gc_type{sizeof(Body), &snakehead::trace_object<Body>, nullptr, false,
-                                      0, &Body::descriptor};
+const snakehead::GcType Body::gc_type{sizeof(Body), nullptr, nullptr, false, 0, &Body::descriptor};
 const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Body"),
                                              snakehead::Kind::Class, 0,

@@ -3,7 +3,7 @@ subclass to a base class, a value to a union or an Optional holding its type; th
 nothing. snakehead.narrow is the checked form: the value as the class, or TypeError."""
 from typing import Any, cast
 
-from snakehead import narrow
+from snakehead.types import narrow
 
 
 class Shape:

@@ -122,11 +122,17 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class Pipes for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_Pipes_{&Pipes::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Pipes>())); }, "Pipes", 0, nullptr, 0, &snakehead::dyn::clone_object<Pipes>};
+inline const snakehead::dyn::Field snk_dyn_Pipes_attrs_[] = {
+    {"doublequote", [](snakehead::Object*) -> snakehead::Any { return snakehead::box(Pipes::snk_h_value_doublequote); }, nullptr},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_Pipes_{&Pipes::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Pipes_attrs_, 1, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Pipes>())); }, "Pipes", 0, nullptr, 0, &snakehead::dyn::clone_object<Pipes>};
 inline const bool snk_dyn_Pipes_registered_ = snakehead::dyn::register_class(&snk_dyn_Pipes_);
 
 // the names of class Semi for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_Semi_{&Semi::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Semi>())); }, "Semi", 0, nullptr, 0, &snakehead::dyn::clone_object<Semi>};
+inline const snakehead::dyn::Field snk_dyn_Semi_attrs_[] = {
+    {"skipinitialspace", [](snakehead::Object*) -> snakehead::Any { return snakehead::box(Semi::snk_h_value_skipinitialspace); }, nullptr},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_Semi_{&Semi::descriptor, nullptr, 0, nullptr, 0, snk_dyn_Semi_attrs_, 1, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Semi>())); }, "Semi", 0, nullptr, 0, &snakehead::dyn::clone_object<Semi>};
 inline const bool snk_dyn_Semi_registered_ = snakehead::dyn::register_class(&snk_dyn_Semi_);
 
 // the names of class Out for dynamic code (snakehead::dyn::ClassTable)

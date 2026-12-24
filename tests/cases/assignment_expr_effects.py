@@ -2,7 +2,7 @@
 """Assignment expressions under @noraise and @noalloc, in a method, and of a name a closure reads
 before it is assigned."""
 
-from snakehead import noalloc, noraise
+from snakehead.pragma import noalloc, noraise
 
 
 @noraise

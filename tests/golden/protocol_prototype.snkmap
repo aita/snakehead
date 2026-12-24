@@ -21,7 +21,7 @@ f 54 59 29 go
 62 32 def label(self) -> str:
 67 33 return "car"
 f 63 68 32 label
-80 36 def main() -> None:
-93 37 t = Trip(Car(), Car())
-98 38 print(t.length, t.text)
-f 81 101 36 main
+79 36 def main() -> None:
+92 37 t = Trip(Car(), Car())
+97 38 print(t.length, t.text)
+f 80 100 36 main

@@ -96,6 +96,28 @@ calls user code, after which T7 already makes it read its state again.
 
 **Generators.** Bound to their thread and never promoted. A dropped one is closed where 0.2 closes it.
 
+**The two ends of a wait, without the lock.** A wait of the runtime makes its thread *blocked*, and each call of C is to
+be one, some of a few nanoseconds. Under the World's lock the two ends took 13 ns alone and 308 ns with a second thread
+doing the same; now 18 ns both (a mutex of a process with one thread is cheaper than an atomic operation), and 1.3 ns
+where threads were never used. The thread's state is an atomic word of its record: running, stopped, blocked (what it
+holds is in roots), unrooted (it is not) or claimed (blocked, and another thread marks its region).
+
+- *Entering:* the state is exchanged for blocked or unrooted; then `stopping` is read. If a stop is under way, the
+  lock is taken and the one who waits is told, or the stop withdrawn.
+- *Leaving:* a compare-exchange from blocked to running; then `stopping` is read. If the exchange failed (claimed) or a
+  stop is under way, the lock is taken, **the state put back to blocked**, and the thread waits until neither is so.
+- *Asking for a stop:* `stopping` is written, then each state read. *Claiming:* a compare-exchange from blocked to
+  claimed, under the lock.
+
+All of these are sequentially consistent. Of a thread that leaves and one that asks, one sees the other: either the asker
+reads running and waits, or it read blocked before the exchange, so that `stopping` was written before that too, and the
+leaver finds it. In between the leaver is running by its state and has touched nothing, so the collection that counted
+it as blocked is right to go on. What the collection or the claim wrote in the region is seen by the leaver through
+`stopping` or the state, which they write last.
+
+`tests/stop_model_test.py` goes through every interleaving of a worker that waits twice, a helper that claims and a
+stopper, and through seven protocols with one line left out, each of which it finds wrong.
+
 ## 4. Where a thread can stop
 
 0.2's safe points are only in functions that may allocate. A long loop that allocates nothing would
@@ -245,7 +267,7 @@ other mark missed is a fatal error.
 - A thread blocked with a large region (a main thread in `join()`) needs its region marked by
   the others, or each cycle ends in a long last stop.
 - T7's rule for a lock (nothing raised, no user code, no safe point under it) is what lets the
-  collector take it. Under `--threads=racy` there is no such point, so the full stop is used.
+  collector take it. Under `--threads=racy` an operation takes it while a cycle marks, for the collector alone (section 12).
 
 **Whether a program starts threads** is one flag for the whole compiler, `Syntax.Threads.on`
 (`compiler/lib/syntax/threads.ml`): the program imports `threading`, in any of its modules. It is
@@ -255,6 +277,13 @@ something of an object by what the code between does (a length, a bound, a field
 when it is on, that holds for an object only while no other thread can reach it. `atomic ()` says
 that it is on and `--threads=racy` was not given, so that single operations are atomic (T7); racy
 turns no proof back on.
+
+**A program that never makes a thread** but imports `threading`, for a `Lock` or by way of a library, is built as under
+`--threads=racy` (`Threads.alone`): it has nobody to race with. `Thread_vars.find_alone` asks the checked program,
+all of it, reached or not. Any of these makes it an ordinary one: a constructor of `Thread` or of a class below it, or such a
+class as a value; reflection or dynamic code; an executor; a host's function or class, or a C library's, which may call back from a thread
+of its own. And only `snakehead build` and `run` of a stand-alone program do it: under a host, and in what `snakehead cpp`
+writes, nothing is left out. A thread started all the same is a fatal error, in every build. `snakehead check --opts` says which it is.
 
 **An object's identity** (`id()`, a dict keyed by objects with no `__hash__`) is its address in a program
 with threads: no table, no lock, and the same through promotion and the end of its thread. This holds
@@ -398,8 +427,123 @@ What this rests on:
 **For a game:** start the threads while loading, before the frames count. The pause then falls there. (After it the costs are
 those of the last form of the table below, for whatever the module variables reach.)
 
-What is left after the first `start()` is a list's shared read of some 35 instructions, and the promotion of what is
-stored into shared objects. `bench/host_frames/speed.py` counts all three cases for each load.
+**What no started thread's code touches stays the main thread's. Built** (`semantic/thread_vars.ml`). After the first
+`start()` the variables that a started thread may come to are shared, and the others are not. The compiler walks the
+whole program from what threads run: the functions given to a `Thread`, `run()` of the classes below it, all that
+they call, and the dunder methods of the classes whose values they may hold. Each module variable met on the way is shared.
+What the walk cannot see through widens it: a function value from elsewhere may be any that the program makes, an `Any`
+may run any dunder method, a Protocol's method is that name in any class, and dynamic code, reflection and the host's API
+may do anything, so that every variable is shared. `snakehead check --opts` says of each variable whether it is
+shared and which function on the walk names it, or what shares them all ("every module variable is shared at the first
+start(): load runs dynamic code").
+
+- *A variable left to the main thread* is a root of its region for good, and a store into it publishes nothing
+  (`stored_own_global`).
+- *What both reach.* An object in such a variable that a shared one refers to as well is published through that one,
+  by the header as every object is. The walk is about variables, not objects.
+- *A host* whose own threads run script code calls `begin_sharing()`, which shares every variable: the walk does not know
+  what a host's thread enters.
+- *Checked.* In a debug build and with a collection at every safe point each access of such a variable by another thread than
+  the first is the fatal error, so a hole in the walk shows as one wherever a test runs the code
+  (`corpus_test --threads`, each configuration). `tests/cases/threads_vars.py` has a case for each rule of
+  the walk; with a rule left out it stops. The rules for a Protocol's method and for `with` were not seen to matter
+  alone: another rule finds the same variables.
+
+With the World of a load in a module variable, one thread having been started and ended, the loads of
+`bench/host_frames` take the instructions of the table's first case again, but for
+`churn` (1.30 for 1.19; why was not looked into).
+
+**The uncontended shared operation. Built.** After the first `start()` a container's operation needs its lock's word, for
+a read without the lock too. The word was in a table of the object's page: some ten instructions to find it, in a
+function apart. A list, a dict, a set and a bytearray now have it in the object, right after the header
+(`ContainerObject`, core.hpp). `gc::Type::own_lock` tells the collector, and `lock_byte()` gives the same word whichever
+way it is asked, so there is still one lock an object. The other objects keep the page's. With that a list's length,
+its element at an index and its iterator's step read in place: the word, the block, the length, the word again, the
+element, the word again. Only a read that meets a change goes to the function apart.
+
+Instructions a frame of `bench/host_frames`, one thread at work after another was started and has ended, the World in a
+module variable that is shared (as if the started thread's code named it: the compiler leaves it to the main thread
+otherwise), against the same load without threads:
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| the lock's word in the page's table | 3.20 | 1.91 | 3.83 | 3.59 | 3.36 |
+| in the container, read in place | 1.79 | 1.54 | 1.76 | 3.44 | 2.20 |
+
+`churn` is promotion: each object it makes goes into a shared list. `bench/host_frames/speed.py` counts the
+loads with nothing shared, before the first `start()` and after it.
+
+- *The order of the read in place, on ARM64 as well.* It is the read of section 10, written out in the caller: the word
+  (acquire), the block and the length (acquire each), the word again (acquire, as the element is read after it), the element
+  (acquire), the word (relaxed: nothing is read after it). Each acquire load comes before all that follow it, and
+  a change stores everything it writes with release after it took the word, so a read that saw any of it
+  sees the word taken or raised. x86-64 orders all of these by itself and would hide a mistake.
+- *A block that a change replaced* may still be in the hands of a read in place, as of one apart: it holds the pointer between two looks
+  at the word, with no safe point between. The collector alone frees blocks, in a sweep that begins at a stop, so not
+  before the read is over (section 10).
+- *Elements of more than one word* (a tuple, a union) are not read in place. They go to the function apart and take the lock, as before.
+- *A dict's and a set's lookup* stays in a function of its own: the probe is long, and may compare strings. It finds the word with
+  no look at the page, and that is all it gains.
+- *The marking* takes the same word: `shared_mark_some()` asks the object's type where its lock is, and
+  `lock_byte()`, for an address inside an object of any type, does too.
+- *The room.* 8 bytes with the alignment, in a program with threads alone. A list and a bytearray have 48 bytes for 40, in the
+  same cell of 48. A dict and a set have 104 for 96, a cell of 112 for 96. A small list made, stored and dropped takes 486
+  instructions (498 before), a dict of one entry 750 (742). The word of the cell in the page's table is there still, unused.
+
+**What an object costs that no other thread reaches. Built.** With all of the above the loads with nothing shared still took 1.18 to
+1.57 times the instructions. Little of it was atomic accesses as such; most was work around them:
+
+- *A change of a list or a bytearray* (`xs[i] = v`, `append`, `pop`, `b[i] = v`) tested at each call for the lock's two ends and for a
+  mark under way, shared or not. Unshared it is now the plain change, in place, after one test, and the shared one is a function apart.
+- *A field read again* right after it was read or stored is not read: the compiler keeps the value (`lower/keep.ml`; the rule
+  is SPEC.md 5.3 T7's), up to a safe point, a call, the read of a reference, or a store into that field of any object. The
+  C++ compiler does so with plain fields and may not with atomic ones.
+- *`b.life -= 1`, then `if b.life <= 0`* is one operation, as in a program without threads (`shadow::update_test_at`).
+- *`len(xs)`* had lost that its answer is a small int, where the shared read's path met the other.
+
+Against the same load without threads, clang 18, `--release --no-debug`, nothing shared; time is the median of four rounds in turn:
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| instructions, before | 1.45 | 1.43 | 1.23 | 1.18 | 1.57 |
+| instructions | 1.31 | 1.33 | 1.12 | 1.01 | 1.28 |
+| time | 1.18 | 1.14 | 1.11 | 1.0 | 1.19 |
+
+**A shared list shows itself empty. Built, for lists and bytearrays** (`HeapVec`, `Hides`). Every operation tests something of the
+container anyway: an index against the length, a loop's step against its end, `append` against the capacity. So where the
+collector promotes a list (`gc::Type::on_share`, called by the thread that promotes it, before the store that lets another reach
+it) the length and the capacity that these tests read become 0, for good. They fail then, and the way for a failed test is
+right of every list, shared or not. An operation of a list that is not shared asks nothing.
+
+- The length is in `behind_` then, which is 0 before, and the capacity in the block's header. `size()` and `capacity()` give the true ones of
+  both kinds, so an operation that knows nothing of this is slower and not wrong. Five read the raw length, `shown_size()`:
+  `len`, `xs[i]`, `xs[i] = v`, `append` and `pop`, and the loop's step.
+- Nobody writes the two after the promotion, so other threads may read them with no order.
+- A list that a cycle gives back to its thread stays hidden until it takes another block.
+- *Not for dicts:* one that no other thread reaches costs 1 to 3% an operation as it is.
+
+**Numbers in the fields of any object.** A small int stored over a small int brings no reference and takes none away, so
+nobody is asked whether the object is shared or a cycle marks (`snakehead::store`, `update_test_at`): both words are looked at and
+one is written, whole. If another thread stored a big int between the look and the store, that store is lost, as either
+of two may be; while a cycle marks it was shaded when it was stored.
+
+**An object that refers to nothing** (floats, bools and enums in its fields) has a type without a trace function
+(`Decls.refers_to_nothing`), and is published with no walk. In `churn`, all of it shared, each frame publishes some 1,900 such.
+
+**A function that calls nothing** no longer looks whether another thread moved the recursion limit (recursion-limit.md).
+
+Instructions a frame against no threads. `+held`: a second thread was given the World and has read it, so that all is shared.
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| nothing shared, before | 1.31 | 1.36 | 1.12 | 1.02 | 1.28 |
+| nothing shared | 1.22 | 1.34 | 0.96 | 1.04 | 1.13 |
+| `+held`, before | 1.73 | 1.55 | 1.98 | 3.39 | 2.33 |
+| `+held` | 1.75 | 1.53 | 2.01 | 2.85 | 1.75 |
+
+What is left with nothing shared: a test of the header at the store of a reference, and fields that the C++ compiler handles in one
+vector operation when they are plain (`x` and `y` in `entities` and `pool`). With all shared: a list's element read without
+the lock takes 18 instructions for 3, and a new object is published when it is stored.
 
 ## 10. Reads without the lock
 
@@ -452,7 +596,7 @@ what other runtimes need epochs or hazard pointers for.
 3. A key that is compared is dereferenced, so the word is looked at once more between loading the key and
    following it. A key whose `__eq__` runs the program's code takes the path there is now.
 4. The mark of the shared heap: a value read without the lock may be overwritten just after. The change
-   shades what it overwrites (`dropping()`) already, so it is found; `shifting()` likewise.
+   shades what it overwrites (`dropping()`) already, so it is found; what moves elements likewise (section 11).
 
 **The memory order**, written out, as x86-64 hides a mistake in it and ARM does not:
 
@@ -525,3 +669,96 @@ runs in turn. The noise with 4 threads and writes is 10 to 20%.
 **Tested**: `tests/cases/threads_reads.py` and `threads_reads_dicts.py`: three threads read at random while one changes the
 containers in each way there is, with every program of the corpus that has threads under ThreadSanitizer and, with a collection at every
 safe point, AddressSanitizer. The first found that `sort(key=)` sorted a block a read could still see.
+
+## 11. A change of a long container while a cycle marks
+
+A shared list of a million elements, changed by one thread while another allocates: single changes took 45 to
+91 ms, and stops 16 to 27, as a stop waits for the thread in the middle of its change. The trace of the list by
+the collector is cut in pieces of 256 references, with the lock let go between them, and was not the cause. The
+changes were: each `del xs[i]` or `xs.pop(i)` shaded everything the list refers to, whole, and did so again
+each time, and an assignment to a slice copied the list three times.
+
+What a change owes the mark is less. The trace goes from the first element up, so at any time those before some place are
+shaded and those after it are not. (A tracer writes the place down as it lets the lock go; the changing thread, which
+holds the lock then, reads it: `shared_mark_reached()`.)
+
+- **Elements move down** (a removal, a shorter slice): the ones that pass over the place would be missed. They are as
+  many as the gap is wide, and are shaded.
+- **Elements move up** (an insertion): traced twice at worst.
+- **Elements go out**: shaded, as another thread may hold one, but only those the trace has not come to. More than 1024 of them
+  (`clear()`, a long slice) go into a list made for them, which is shared as it stands, with no look at what it
+  refers to, since all of that is shared already (`publish_whole()`); the tracers then have it in pieces. `clear()` hands its
+  block over.
+- **The order changes** (`reverse()`, `sort()`, a table made anew without its dead entries): the trace begins again. After four times in one
+  cycle it is finished by the changing thread instead, so that a program that does nothing else still has its cycles end.
+- **The rest** (`sort(key=)`, `xs *= n`, a dict's or a set's `clear()` and `update()`) shades all the object refers to before the first
+  change in a cycle, as every change did before.
+
+The heap of a thread by itself has the same rule for its own marking (docs/memory.md), without the elements that go
+out, which its barrier does not need.
+
+**Tested**: `test_gc_concurrent.cpp` tries 4000 random interleavings of these changes with the pieces of the trace, each
+checked against a full stop's mark, and finds each rule left out (mutants 55 and 56);
+`tests/cases/threads_long_list.py` does the same operations in a program, where leaving out the first rule or the fourth is
+found with a collection at every safe point, and leaving out the third is not.
+
+## 12. Short stops under `--threads=racy`
+
+**Built.** `--threads=racy` had the full stop: 218 to 234 ms with a million nodes, where the default has 0.08 to
+0.12 ms. A program that has a frame to finish every 16.7 ms could not use it. The reason was that racy's containers take no
+lock, so a tracer could look at one in the middle of a change.
+
+**The lock while a cycle marks, and only then.** Whether a shared cycle marks changes in a stop, and no thread stops inside an
+operation. So an operation asks once, at its beginning (`apart_now()`, lock.hpp), and the answer holds to its end:
+
+- *No cycle marks* (nearly always): the operation is the plain change, in place. What is stored is published if the container is shared.
+- *A cycle marks:* an operation that changes a container goes to the function that the default mode has for a shared one
+  (`list::set_shared` and the like). It takes the object's lock, which the tracer holds while it looks, and shades what goes out.
+- *An operation that only reads* takes no lock and asks nothing. The tracer only reads as well.
+- *A field that may refer to an object* (an int too, which may be a big one) is stored through `snakehead::store`, as in the default
+  mode (`Syntax.Threads.marked_stores`), but for a small int over a small one: the store shades the value it overwrites while a cycle marks, and is a release store
+  into a shared object, so that a tracer that finds an object through it finds the object's header written. A field of several words is
+  written under the lock then. A field that is a float or a bool is a plain store always, and each field a plain read.
+
+A program without races stays right: its threads never change a container that another uses, and the tracer, the one party
+that its own locks know nothing of, is kept out by this one.
+
+**What a race can still do.** Nothing here makes a race safe. Two threads that change one list, dict, set or bytearray at the same
+time may lose a change, and also write past the end of its block or into a block that was given up, with a cycle or
+without: that is the container's own memory, and from there any other object's, so the collector may stop with a fatal error or crash
+later. A check in each operation that would exclude it is the default mode's lock. Two threads that store one
+field of one word lose one of the two stores and nothing else. The full stop had the same limits.
+
+**Not enough by themselves:** marking each container by its owner's thread at a safe point (a thread that comes to none for long
+holds the cycle up, and a shared container has no owner to name); a length and a block that are read as one, with old
+blocks kept to the cycle's end (a table made anew in place and elements that move are seen half done).
+
+**What it costs.** Instructions a frame of `bench/host_frames` with nothing shared, against the same load without threads:
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| racy with the full stop | 1.16 | 1.04 | 1.00 | 0.99 | 0.98 |
+| racy | 1.20 | 1.08 | 0.97 | 1.07 | 1.07 |
+| the default | 1.22 | 1.34 | 0.96 | 1.04 | 1.13 |
+
+It is the question before each change of a list, and the store of a reference. A small int over a small int asks nothing here
+either, nor does a bytearray's `b[i] = v`: a cycle has no use for them.
+
+**The pauses.** `bench/threads/pauses.py 3 1000000 3000000 locked` (three threads, a million nodes, each part of the table under a lock of the
+program's), twice, on 4 cores, in ms by the clock:
+
+| | all threads held, longest | a thread stopped, longest | a safe point, p99.9 | longest |
+|---|---|---|---|---|
+| racy with the full stop | 218 to 234 | | | |
+| racy | 0.06 | 0.17 and 0.22 | 0.38 and 0.31 | 1.4 and 1.8 |
+| the default | 0.04 | 0.13 and 0.46 | 0.31 and 0.33 | 3.5 and 1.5 |
+
+Under a C++ host at 60 frames a second, three threads at work on the same table all the while and `collect_within()` of 2 ms after each
+frame (`bench/threads/frames.py`), 600 frames: `frame()` took 3.1 ms in the middle and 6.2 at the longest, 3.4 and 6.7 in the
+default mode; `collect_within()` 0.8 ms at the longest, and 0.3.
+
+**Tested:** `tests/cases/threads_racefree_marks.py` changes each kind of container and of field under the program's own locks
+while cycles mark. `corpus_test --racy` runs it and the other programs without races under ThreadSanitizer and
+AddressSanitizer, with a cycle at every safe point too, where the concurrent mark is compared with a full stop's;
+`--racy --all-threads` runs the programs of one thread as well. With the lock left out the test fails. With the shading of what goes
+out left out it does **not**; the rule is the default mode's code, which `test_gc_concurrent.cpp` tests (mutants).

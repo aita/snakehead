@@ -1,0 +1,6 @@
+snakehead-interface 1
+module operator_ (../../stdlib/operator.py)
+imports 
+def lt[T](a: T, b: T) -> bool: may raise ValueError, RecursionError; noalloc
+def ge[T](a: T, b: T) -> bool: may raise ValueError, RecursionError; noalloc
+cpp-interface ce696a4e828e2c225b6d5381f4db1003

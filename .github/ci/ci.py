@@ -57,7 +57,8 @@ class Tools:
 FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
 FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal and the test programs in OCaml, which the compiler's job builds
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
-DEBUG = Tools(LINUX, ("llvm", "gdb"))
+DEBUG = Tools(LINUX, ("llvm", "gdb", "libs"))       # (libs: the system's zlib, sqlite3..., which native_test takes)
+DOCS = Tools(LINUX, ("docs",))
 SPEED = Tools(LINUX, ("llvm", "valgrind"))
 FFI = Tools(LINUX, ("llvm", "pip"))
 GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld and llvm-symbolizer
@@ -143,14 +144,18 @@ JOBS = [
         py("tests/cache_test.py"),
         py("tests/debug_test.py"),
         py("tests/notices_test.py"),
+        py("tests/native_test.py", "--fetch"),
         py("tests/stubgen_test.py"),
         py("tests/argv_test.py"),
         py("tests/output_test.py"),
+        py("tests/log_env_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),
         py("tests/vm_test.py"),
         py("tests/io_test.py"),
         py("tests/repl_tty_test.py"),
     ]),
+    # the documentation as Sphinx builds it: links, anchors, tables of contents
+    Job("docs", FAST, DOCS, [py("tests/docs_test.py")]),
     # stdlib/re against CPython's re, compiled and on the register VM
     Job("re", FAST, LLVM, [
         py("tests/re_test.py", "--random", "50000"),
@@ -165,7 +170,7 @@ JOBS = [
         py("tests/expect_test.py", "--modules", sharded=True),
     ]),
     # instructions a frame of the loads a host drives, against bench/host_frames/figures.json
-    Job("speed", FULL, SPEED, [py("bench/host_frames/speed.py")]),
+    Job("speed", FULL, SPEED, [py("bench/host_frames/speed.py"), py("bench/log/cost.py")]),
     Job("memory", FULL, LLVM, [py("tests/memory_test.py"), py("tests/memory_rounds_test.py")]),
     Job("int-fuzz", FULL, LLVM, [
         py("tests/int_fuzz_test.py", "--count", "6", "-j", "2"),
@@ -194,6 +199,8 @@ JOBS = [
     corpus("clang-share-at-call", FULL, LLVM, "--cc", "clang", "--all-threads", "--share-at-call", "--stress", machines=4),
     # threads (SPEC.md 5.3), under the sanitizers; --stress: a cycle of the shared heap at every safe point
     Job("threads-clang", FULL, FFI, [
+        py("tests/stop_model_test.py"),
+        py("tests/threads_alone_test.py"),
         py("tests/runtime_test.py", "--tsan", "--only", "threads"),
         py("tests/runtime_test.py", "--sanitize", "--only", "threads"),
         py("runtime/tests/gc/build.py", "--tsan"),
@@ -201,6 +208,8 @@ JOBS = [
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress"),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release"),
         # the optimiser with the runtime's debug checks, which a release build leaves out
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", "--debug-checks"),
@@ -236,6 +245,7 @@ JOBS = [
     Job("front-end-windows", FULL, MSVC, [*FRONT_END, py("tests/fmt_test.py")]),
     Job("build-msvc", FULL, MSVC, [
         py("tests/argv_test.py", "--cc", "msvc"),
+        py("tests/native_test.py", "--cc", "msvc", "--fetch"),
         py("tests/output_test.py", "--cc", "msvc"),
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),

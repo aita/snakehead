@@ -8,7 +8,7 @@ other's too, during the call and after it. The host keeps one past the call in a
 test mode, between these functions. A host method reports a fault as a host function does, and
 a str crosses it as a std::string_view both ways.
 """
-from snakehead import i32, i64
+from snakehead.types import i32, i64
 from tables import (Shelf, bump, drop, longest, lookup, mean, multiples, place, row_count, set_sum, tag, tally,
                     total, untag, watch, watched, watched_total, weigh)
 

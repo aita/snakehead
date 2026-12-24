@@ -38,12 +38,16 @@ from hir import (
     Ty,
     generic_of,
     is_exception_class,
+    CMethod,
+    TVar,
+    find_method,
 )
 from image import NotPorted, Unsupported
 from vm_code import BIAS, Code
 from vm_dyn import (
     bytes_method,
     bytes_native,
+    dyn,
     dynamic,
     flag_function,
     flag_members,
@@ -70,6 +74,7 @@ from vm_expr import (
     is_boxed_type,
     is_tuple_list,
     key_there,
+    narrowed_tuple,
     lappend,
     native,
     read_place,
@@ -79,7 +84,7 @@ from vm_expr import (
 )
 from vm_iter import dict_iterator, dict_walked, item_of, iterator_op, request_iter
 from vm_layout import field_index
-from vm_natives import NATIVES_KNOWN
+from vm_native_table import CALLS, KNOWN
 from vm_ops import (
     ABSF,
     ABSI,
@@ -155,125 +160,8 @@ from vm_types import (
     union_ok,
 )
 
-# The runtime's functions that are one native, called with the arguments
-NATIVES = {
-    "snakehead::format_int": "format_int",
-    "snakehead::format_float": "format_float",
-    "snakehead::format_str": "format_str",
-    "snakehead::format_bool": "format_bool",
-    "snakehead::format_u64": "format_int",
-    "snakehead::percent_spec": "percent_spec",
-    "snakehead::percent_chr": "percent_chr",
-    "snakehead::heap::live_bytes": "heap.live_bytes",
-    "snakehead::heap::used_bytes": "heap.used_bytes",
-    "snakehead::heap::collections": "heap.collections",
-    "snakehead::heap::shared_bytes": "heap.shared_bytes",
-    "snakehead::heap::shared_collections": "heap.shared_collections",
-    "snakehead::heap::last_pause": "heap.last_pause",
-    "snakehead::heap::longest_pause": "heap.longest_pause",
-    "snakehead::collect_for": "heap.collect_for",
-    "snakehead::time::perf_counter": "time.perf_counter",
-    "snakehead::time::perf_counter_ns": "time.perf_counter_ns",
-    "snakehead::time::time": "time.time",
-    "snakehead::time::time_ns": "time.time_ns",
-    "snakehead::time::local_offset": "time.local_offset",
-    "snakehead::time::local_name_of": "time.local_name",
-    "snakehead::random::seed": "random.seed",
-    "snakehead::random::random": "random.random",
-    "snakehead::random::word": "random.word",
-    "snakehead::time::sleep_float": "time.sleep",
-    "snakehead::flush_printed": "flush",
-    "snakehead::time::sleep": "time.sleep_any",
-    "snakehead::time::sleep_int": "time.sleep_any",
-    "snakehead::random::seed": "random.seed",
-    "snakehead::random::random": "random.random",
-    "snakehead::random::word": "random.word",
-    "snakehead::random::entropy": "random.entropy",
-    "snakehead::structs::snapshot": "struct.snapshot",
-    "snakehead::decimal::thread_number": "decimal.thread_number",
-    "snakehead::structs::number": "struct.number",
-    "snakehead::structs::byte_length": "struct.byte_length",
-    "snakehead::structs::read_uint": "struct.read_uint",
-    "snakehead::structs::read_int": "struct.read_int",
-    "snakehead::structs::read_bool": "struct.read_bool",
-    "snakehead::structs::read_float": "struct.read_float",
-    "snakehead::structs::read_bytes": "struct.read_bytes",
-    "snakehead::structs::read_pascal": "struct.read_pascal",
-    "snakehead::structs::write_int": "struct.write_int",
-    "snakehead::structs::write_float": "struct.write_float",
-    "snakehead::structs::write_bytes": "struct.write_bytes",
-    "snakehead::structs::write_pascal": "struct.write_pascal",
-    "snakehead::structs::native_long": "struct.native_long",
-    "snakehead::structs::native_pointer": "struct.native_pointer",
-    "snakehead::math::vector_norm": "math.vector_norm",
-    "snakehead::exception_notes": "exc.notes",
-    # the operations of cdata that stdlib/ uses with its own C functions, and the runtime's that it calls
-    "snakehead::ffi::of_bytes": "sys:$of_bytes",
-    "snakehead::ffi::buffer": "sys:$buffer",
-    "snakehead::ffi::buffer_bytes": "sys:$buffer_bytes",
-    "snakehead::ffi::memmove": "sys:$fill",
-    "snakehead::check_signals": "sys:$check_signals",
-    "snakehead::write_output": "sys:$write_output",
-    "snakehead::flush_output": "sys:$flush_output",
-    "snakehead::sys_platform": "sys:$platform",
-    "snakehead::request_collection": "vm.collect",
-    "snakehead::exception_add_note": "exc.add_note",
-    "snakehead::int_from_bytes": "int.from_bytes",
-    "snakehead::int_to_bytes": "int.to_bytes",
-    "snakehead::int_bit_length": "int.bit_length",
-    "enum_bit_count_": "bit_count",
-    "enum_contains_": "flag.contains",
-    "snakehead::with_traceback": "exc.with_tb",
-    "snakehead::exception_traceback_read": "exc.traceback",
-    "snakehead::traceback_next": "tb.next",
-    "snakehead::traceback_lineno": "tb.lineno",
-    "snakehead::traceback_name": "tb.name",
-    "snakehead::traceback_filename": "tb.filename",
-    "snakehead::traceback_source": "tb.source",
-    "snakehead::exception_type_name": "exc.type_name",
-    "snakehead::exception_report_str": "exc.report_str",
-    "snakehead::len_result": "len_result",
-    "snakehead::reflected_first": "reflected_first",
-    "snakehead::decline": "decline",
-    "snakehead::undeclined": "undeclined",
-    "snakehead::put_aside": "put_aside",
-    "snakehead::put_back": "put_back",
-    "snakehead::hash_result": "hash_result",
-    "snakehead::exception_args": "exc.args",
-    "snakehead::to_tuple": "list.copy",
-    "snakehead::set_exception_args": "exc.setargs",
-    "snakehead::system_exit": "exc.system_exit",
-    "snakehead::with_cause": "exc.with_cause",
-    "snakehead::exception_value": "exc.value",
-    "snakehead::exception_code": "exc.code",
-    "snakehead::exception_cause": "exc.cause",
-    "snakehead::exception_context": "exc.context",
-    "snakehead::exception_suppress_context": "exc.suppress_context",
-    "snakehead::exception_repr": "exc.repr",
-    "snakehead::exception_repr_or_none": "exc.repr_or_none",
-    "snakehead::exception_str_or_none": "exc.str_or_none",
-    "snakehead::handling": "exc.handling",
-    "snakehead::sys::getrecursionlimit": "sys.getrecursionlimit",
-    "snakehead::sys::setrecursionlimit": "sys.setrecursionlimit",
-    "snakehead::list_as_floats": "list.as_floats",
-    "snakehead::list_boxed": "list.boxed_t",
-    "snakehead::type_form": "type.form",
-    "snakehead::type_attr_module": "tdesc.module",
-    "snakehead::type_repr": "tdesc.repr",
-    "snakehead::is_subtype": "tdesc.sub",
-    "snakehead::id_of": "id",
-    "snakehead::bytes": "bytes.new",
-    "snakehead::bytearray": "bytearray.new",
-    "snakehead::encode_utf8": "encode_utf8",
-    "snakehead::encode_ascii": "encode_ascii",
-    "snakehead::encode_latin1": "encode_latin1",
-    "snakehead::encode_named": "encode_named",
-    "snakehead::has_key": "td.has",
-    "snakehead::key_count": "td.count",
-    "snakehead::key_add": "td.add",
-    "snakehead::key_check": "td.check",
-    "snakehead::del_key": "td.del",
-}
+# The standard modules over a C library: Stdmods.native_modules
+NATIVE_MODULES = ["zlib", "sqlite3", "hashlib", "bz2", "lzma", "zstd"]
 
 # The math natives' parameters: f a float, i an int (runtime/include/snakehead/modules.hpp)
 MATH = {
@@ -335,6 +223,16 @@ MATH = {
 def one(g: Gen, code: Code, op: int, a: Expr, d: int) -> None:
     r = expr(g, code, a)
     code.abc(op, d, r, 0)
+
+
+def param_hash(g: Gen, t: Ty | None, x: Expr, line: int) -> Expr | None:
+    """The call of __hash__ of a type parameter's value that is an object here, for hash(x)."""
+    match t, base_ty(x.ty):
+        case TVar(), TClass(i):
+            m = find_method(g.program.classes[i], "__hash__")
+            return None if m is None else Expr(Call(CMethod(m), [x], [0]), INT, line)
+        case _:
+            return None
 
 
 def native_call(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
@@ -550,7 +448,11 @@ def builtin(g: Gen, code: Code, x: Expr, b: Builtin, given: list[Expr], order: l
             code.abc(DYNTO, d, r, 0)
             code.word(type_index(g, b.of, line))
         case "hash" if b.of is not None:
-            hash_of(g, code, line, args[0], b.of, d)
+            hashed = param_hash(g, b.of, args[0], line)
+            if hashed is None:
+                hash_of(g, code, line, args[0], b.of, d)
+            else:
+                native_call(g, code, line, "hash_result", [hashed], [0], d)
         case "reflect":
             reflect(g, code, x, b.name, b.of, args, order, d)
         case "executor_new":
@@ -718,6 +620,10 @@ def print_(g: Gen, code: Code, line: int, b: Builtin, args: list[Expr], d: int) 
 
 
 def len_(g: Gen, code: Code, line: int, a: Expr, d: int) -> None:
+    narrowed = narrowed_tuple(a)
+    if narrowed is not None:
+        into(g, code, dyn("len", INT, line, [narrowed]), d)
+        return
     match base_ty(a.ty):
         case TList() | TTupleOf():
             one(g, code, LLEN, a, d)
@@ -926,6 +832,16 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
             native_call(g, code, line, "list.sort_less", args, order, d)
         case "snakehead::free_var":
             return False
+        case "snakehead::log::emit":
+            log_values(g, code, line, "log.emit", 7, args, d)
+        case "snakehead::log::emit_bound":
+            log_values(g, code, line, "log.emit_bound", 8, args, d)
+        case "snakehead::log::converted":
+            log_values(g, code, line, "log.converted", 1, args, d)
+        case "snakehead::log::same_function":
+            native_call(g, code, line, "log.same_function", args, order, d)
+        case "snakehead::log::set_deliver":
+            native_call(g, code, line, "log.set_deliver", args, order, d)
         case _:
             for a in args:
                 match base_ty(a.ty):
@@ -935,6 +851,20 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
                         pass
             return False
     return True
+
+
+def log_values(g: Gen, code: Code, line: int, name: str, fixed: int, args: list[Expr], d: int) -> None:
+    """A record's values, those after the `fixed` first, each followed by its type's index."""
+    base = code.temps(2 * len(args) - fixed, line)
+    r = base
+    for i, a in enumerate(args):
+        into(g, code, a, r)
+        r += 1
+        if i >= fixed:
+            into(g, code, int_expr(type_index(g, a.ty, a.line), a.line), r)
+            r += 1
+    native(g, code, base, r - base, name)
+    code.move(d, base)
 
 
 def keyed(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
@@ -1076,7 +1006,7 @@ def made_by_view(x: Expr) -> bool:
 
 
 def known_native(g: Gen, code: Code, line: int, name: str, args: list[Expr], order: list[int], d: int) -> None:
-    if name not in NATIVES_KNOWN and not name.startswith("sys:"):
+    if name not in KNOWN and not name.startswith("sys:"):
         raise Unsupported(f"the built-in {name} in the VM", line)
     native_call(g, code, line, name, args, order, d)
 
@@ -1170,11 +1100,17 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
     if name.startswith("snakehead::exception_") and own_text(g, x):
         native_call(g, code, line, "exc.own_str" if "exception_str" in name else "exc.own_repr", args, order, d)
         return
-    known = NATIVES.get(name)
+    known = CALLS.get(name)
     if known is not None:
         native_call(g, code, line, known, args, order, d)
         return
+    for module in NATIVE_MODULES:   # (its natives are in a shvm built with it)
+        if name.startswith(f"snakehead::{module}::"):
+            native_call(g, code, line, module + ":" + name[len(module) + 13:], args, order, d)
+            return
     match name:
+        case "snakehead::id_of" if n == 1 and kind_of(args[0].ty) == KR:
+            native_call(g, code, line, "id", args, order, d)
         case "snakehead::Int" | "snakehead::int_text":  # (the VM makes each piece of a print's text in its turn)
             into(g, code, args[0], d)
         case "snakehead::threading::claim" | "snakehead::threading::claim_now":  # (the VM runs one thread)

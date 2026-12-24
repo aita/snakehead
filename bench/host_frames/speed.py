@@ -16,12 +16,13 @@ release before counted ("release"), both with clang 18 on Linux x86-64; a load o
 than TOLERANCE fails, one under it by as much is worth an --update. The table says how each stands
 against the release: what a change to the figures is judged by.
 
-Each load is counted again in three forms with threads (`lcg+threads`), made from its text here, for what
+Each load is counted again in four forms with threads (`lcg+threads`), made from its text here, for what
 threads cost a program's single-threaded work. They differ by what a second thread could reach:
 
     +threads   it imports threading; its data is reached from no module variable
     +global    a module variable holds the World as well, so all of it is published; no thread is started
     +started   as +global, and a second thread was started and has ended before the first frame
+    +held      the second thread was given the World and has read it, so that all of it is shared
 
 The table's last column gives them against the plain load.
 
@@ -44,7 +45,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 FIGURES = HERE / "figures.json"
 PLAIN = ("lcg", "entities", "tiles", "churn", "pool")
-FORMS = ("threads", "global", "started")
+FORMS = ("threads", "global", "started", "held")
 LOADS = (*PLAIN, *(f"{load}+{form}" for form in FORMS for load in PLAIN))
 SETUP = "def setup() -> World:\n    return "
 FRAMES = (20, 60)
@@ -82,6 +83,9 @@ def sources(load: str) -> tuple[str, Path]:
     if form == "threads":
         head += "UNUSED = threading.Lock()\n\n\n"
         body = f"    return {made}\n"
+    elif form == "held":
+        head += "SEEN: list[int] = []\n\n\ndef look(w: World) -> None:\n    SEEN.append(report(w))\n\n\n"
+        body = f"    w = {made}\n    t = threading.Thread(target=look, args=(w,))\n    t.start()\n    t.join()\n    return w\n"
     else:
         head += "KEPT: World | None = None\n\n\ndef idle() -> None:\n    pass\n\n\n"
         start = "    t = threading.Thread(target=idle)\n    t.start()\n    t.join()\n" if form == "started" else ""

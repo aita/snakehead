@@ -51,12 +51,20 @@ def holds_any(t: Ty) -> bool:
             return False
 
 
+def is_log_call(b: Builtin) -> bool:
+    """A record's values given to the runtime (snakehead.log): what their __repr__ raises stays in the record."""
+    return b.cpp.startswith("snakehead::log::")
+
+
+
 class Texts:
     def __init__(self, p: Program) -> None:
         self.program = p
         self.held: list[Meth] = []  # those of the objects an exception's args may hold (`raise B(e)`)
         self.held_classes: list[Cls] = []  # what the args of the program's exceptions hold
         self.holds_anything = False  # an Any among them
+        self.boxed: list[Expr] = []  # what the program makes Anys of
+        self.logs = False  # it writes log records, which show what an Any holds by its class's text
         self.noted = False  # note_program() ran
 
     def classes_in(self, t: Ty) -> list[Cls]:
@@ -119,7 +127,17 @@ class Texts:
         ]
         return below + [m for m in self.held if not any(m is o for o in below)]
 
+    def logged(self, x: Expr) -> list[Meth]:
+        """What a log call runs for the objects its Anys may hold."""
+        match x.e:
+            case Call(CBuiltin(b), xs) if is_log_call(b) and any(holds_any(y.ty) for y in xs):
+                return self.held
+            case _:
+                return []
+
     def note_held(self) -> None:
+        if self.logs:
+            self.hold(self.boxed)
         self.held = [
             m
             for k in reversed(self.program.declared)
@@ -135,6 +153,10 @@ class Texts:
                 self.note_args(generic_of(c), args)
             case Call(CBuiltin(Builtin(cpp="snakehead::set_exception_args")), args):
                 self.hold(args[1:])
+            case Call(CBuiltin(Builtin("any_box")), [y]):
+                self.boxed.append(y)
+            case Call(CBuiltin(b), _) if is_log_call(b):
+                self.logs = True
             case Call(CBuiltin(Builtin(cpp=name)), args):
                 if name.startswith("snakehead::exception_with<") or name == "snakehead::system_exit":
                     self.hold(args)

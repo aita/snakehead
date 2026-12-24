@@ -1,5 +1,5 @@
 # error: 6:2: @noraise twice
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 @noraise

@@ -1,5 +1,5 @@
 # error: 17:9: Logger.update overrides Node.update, which is claimed @noalloc (line 10), but this appends to a list, which can allocate
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 class Node:

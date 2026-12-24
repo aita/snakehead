@@ -1175,6 +1175,15 @@ void flush_printed(bool err);
 void write_raw(std::FILE* stream, std::string_view data);
 void flush_stream(std::FILE* stream);
 
+namespace detail {
+// Lines of the runtime's own put together before (snakehead.log's), to stderr or stdout in one write: not
+// print()'s, so no line sink gets them. Gives 0, or the errno of what kept them from being written; that is raised
+// nowhere, and of stdout alone the program's end tells it.
+int write_whole(bool err, std::string_view text);
+// Whether the process is a program of its own (run_main; the VM's shvm), whose environment is its user's.
+extern bool stand_alone;
+}  // namespace detail
+
 // The start of a line this thread wrote with print(end=...) and never ended, given to the sink as
 // a line of its own (a job's thread calls it when the job ends).
 void flush_partial_lines();

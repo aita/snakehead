@@ -1047,7 +1047,7 @@ void snk_h_top()
     // L137: print(sum(int(e) for e in walk()), "".join(texts()), objs(), sum(wide()))
     snakehead::Int snk_h_sum_of_comp_137_9 = 0;
     snakehead::shadow::root<14>(snk_roots_, snk_h_sum_of_comp_137_9);
-    E snk_h_v_e_137_9;
+    E snk_h_v_e_137_9{};
     snakehead::shadow::root<15>(snk_roots_, snk_h_v_e_137_9);
     ::snk::enum_many_members::walk* walk_1 = snakehead::make<::snk::enum_many_members::walk>();
     snakehead::shadow::root<16>(snk_roots_, walk_1);

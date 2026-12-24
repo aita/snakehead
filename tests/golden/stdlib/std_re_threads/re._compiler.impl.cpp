@@ -1540,7 +1540,8 @@ Prefix_* _get_literal_prefix(::snk::re::_parser::SubPattern* pattern, snakehead:
         for (::snk::re::_parser::Item* item : snk_held_15) {
             snakehead::shadow::root<5>(snk_roots_, item);
             SNK_SAFEPOINT(531);
-            if (snakehead::load(item->op) == ::snk::re::_constants::LITERAL) {
+            snakehead::kept_t<decltype(item->op)> snk_kept_1 = snakehead::load(item->op);
+            if (snk_kept_1 == ::snk::re::_constants::LITERAL) {
                 snakehead::shadow::safe_point();
                 if (mode != CASED && ::snk::re::_compiler::_iscased(mode,
                                                                     snakehead::load(item->arg))) {
@@ -1548,7 +1549,7 @@ Prefix_* _get_literal_prefix(::snk::re::_parser::SubPattern* pattern, snakehead:
                     break;
                 }
                 snakehead::load(r->prefix).append(snakehead::load(item->arg));
-            } else if (snakehead::load(item->op) == ::snk::re::_constants::SUBPATTERN) {
+            } else if (snk_kept_1 == ::snk::re::_constants::SUBPATTERN) {
                 snakehead::shadow::safe_point();
                 snakehead::Int flags1 = ::snk::re::_compiler::_combine_flags(flags,
                                                                              snakehead::load(item->lo),
@@ -1630,7 +1631,8 @@ std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_ch
     snakehead::Int mode = ::snk::re::_compiler::_ignore_mode(flags);
     snakehead::shadow::root<3>(snk_roots_, mode);
     snakehead::shadow::unroot<1>(snk_roots_);
-    if (snakehead::load(first->op) == ::snk::re::_constants::LITERAL) {
+    snakehead::kept_t<decltype(first->op)> snk_kept_1 = snakehead::load(first->op);
+    if (snk_kept_1 == ::snk::re::_constants::LITERAL) {
         if (mode != CASED && ::snk::re::_compiler::_iscased(mode, snakehead::load(first->arg))) {
             return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{std::in_place_index<1>};
         }
@@ -1638,7 +1640,7 @@ std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_ch
                                                                                         snakehead::list<::snk::re::_parser::Item*>{first}};
     } else {
         ::snk::re::_parser::Item* item;
-        if (snakehead::load(first->op) == ::snk::re::_constants::BRANCH) {
+        if (snk_kept_1 == ::snk::re::_constants::BRANCH) {
             snakehead::list<::snk::re::_parser::Item*> charset;
             // L582: for p in first.get_branches():
             //           if not p.data:
@@ -1664,7 +1666,7 @@ std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_ch
             }
             return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{std::in_place_index<0>,
                                                                                             charset};
-        } else if (snakehead::load(first->op) == ::snk::re::_constants::IN_) {
+        } else if (snk_kept_1 == ::snk::re::_constants::IN_) {
             snakehead::list<::snk::re::_parser::Item*> members = first->get_items();
             snakehead::shadow::root<5>(snk_roots_, members);
             SNK_CHECK(592);
@@ -1673,11 +1675,12 @@ std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_ch
                 for (::snk::re::_parser::Item* item_item_1 : members.each_asked(members_own_1)) {
                     snakehead::shadow::root<6>(snk_roots_, item_item_1);
                     snakehead::shadow::root<4>(snk_roots_, item = item_item_1);
-                    if (snakehead::load(item->op) == ::snk::re::_constants::LITERAL) {
+                    snakehead::kept_t<decltype(item->op)> snk_kept_2 = snakehead::load(item->op);
+                    if (snk_kept_2 == ::snk::re::_constants::LITERAL) {
                         if (::snk::re::_compiler::_iscased(mode, snakehead::load(item->arg))) {
                             return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{std::in_place_index<1>};
                         }
-                    } else if (snakehead::load(item->op) == ::snk::re::_constants::RANGE) {
+                    } else if (snk_kept_2 == ::snk::re::_constants::RANGE) {
                         if (snakehead::load(item->hi) > 65535) {
                             return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{std::in_place_index<1>};
                         }

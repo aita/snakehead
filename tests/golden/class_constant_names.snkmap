@@ -21,20 +21,20 @@ f 43 48 15 get
 63 27 def get(self) -> int:
 68 28 return self.v
 f 64 69 27 get
-142 55 def __init__(self) -> None:
-148 56 self.id = type(self).next_id()
-f 143 151 55 __init__
-154 59 def next_id(cls) -> int:
-159 60 Tag.made += 1
-161 61 return Tag.made
-f 155 162 59 next_id
-165 31 b = B()
-189 33 print(b.x, B.x, b.get(), IB(4).v, IB.v, IB(3).get())
-213 34 b.x = 5
-214 36 print(b.x, B.x)
-216 49 print(Low(1, 9).b, Low.b)
-218 53 made = 0
-220 64 print(Tag().id, Tag().id)
-236 71 print(Own.Own)
-f 166 238 1 <module>
-241 31 b = B()
+141 55 def __init__(self) -> None:
+147 56 self.id = type(self).next_id()
+f 142 150 55 __init__
+153 59 def next_id(cls) -> int:
+158 60 Tag.made += 1
+160 61 return Tag.made
+f 154 161 59 next_id
+164 31 b = B()
+188 33 print(b.x, B.x, b.get(), IB(4).v, IB.v, IB(3).get())
+212 34 b.x = 5
+213 36 print(b.x, B.x)
+215 49 print(Low(1, 9).b, Low.b)
+217 53 made = 0
+219 64 print(Tag().id, Tag().id)
+235 71 print(Own.Own)
+f 165 237 1 <module>
+240 31 b = B()

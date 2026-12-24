@@ -8,43 +8,43 @@ file narrowed_lazily.impl.cpp narrowed_lazily.py
 20 6 def __init__(self, k: int) -> None:
 25 7 self.k = k
 f 21 26 6 __init__
-50 42 def __init__(self, k: int) -> None:
-55 43 self.k = k
-f 51 56 42 __init__
-71 53 def __init__(self) -> None:
-76 54 self.c: M | None = None
-f 72 77 53 __init__
-80 56 def f(self) -> int:
-85 57 if self.c is None:
-87 58 self.c = M(3)
-92 59 return self.c.k
-f 81 94 56 f
-109 17 def lazy() -> int:
-114 18 if C.cur is None:
-116 19 C.cur = N(4)
-122 20 return C.cur.k
-f 110 124 17 lazy
-127 23 def lazy_g() -> int:
-132 25 if g is None:
-134 26 g = N(6)
-140 27 return g.k
-f 128 142 23 lazy_g
-145 46 def loc(x: M | None) -> int:
-151 47 if x is None:
-152 48 x = M(4)
-155 49 return x.k
-f 146 156 46 loc
-159 11 cur: N | None = None
-169 14 g: N | None = None
-171 30 print(lazy(), lazy(), lazy_g())
-184 31 if g is None:
-186 32 g = N(8)
-191 33 if g is not None:
-192 34 print(g.k)
-195 35 C.cur = None
-196 36 if C.cur is None:
-198 37 C.cur = N(9)
-204 38 print(C.cur.k)
-208 62 print(loc(None), H().f())
-f 160 221 1 <module>
-224 11 cur: N | None = None
+49 42 def __init__(self, k: int) -> None:
+54 43 self.k = k
+f 50 55 42 __init__
+70 53 def __init__(self) -> None:
+75 54 self.c: M | None = None
+f 71 76 53 __init__
+79 56 def f(self) -> int:
+84 57 if self.c is None:
+86 58 self.c = M(3)
+91 59 return self.c.k
+f 80 93 56 f
+108 17 def lazy() -> int:
+113 18 if C.cur is None:
+115 19 C.cur = N(4)
+121 20 return C.cur.k
+f 109 123 17 lazy
+126 23 def lazy_g() -> int:
+131 25 if g is None:
+133 26 g = N(6)
+139 27 return g.k
+f 127 141 23 lazy_g
+144 46 def loc(x: M | None) -> int:
+150 47 if x is None:
+151 48 x = M(4)
+154 49 return x.k
+f 145 155 46 loc
+158 11 cur: N | None = None
+168 14 g: N | None = None
+170 30 print(lazy(), lazy(), lazy_g())
+183 31 if g is None:
+185 32 g = N(8)
+190 33 if g is not None:
+191 34 print(g.k)
+194 35 C.cur = None
+195 36 if C.cur is None:
+197 37 C.cur = N(9)
+203 38 print(C.cur.k)
+207 62 print(loc(None), H().f())
+f 159 220 1 <module>
+223 11 cur: N | None = None

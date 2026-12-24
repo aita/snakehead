@@ -19,6 +19,7 @@ CASES = ROOT / "tests" / "warnings"
 
 
 NO_BIGINT_MARK = "warnings_test: no-bigint"
+WASM_MARK = "warnings_test: cc wasm"
 
 
 def check(snakehead: Path, *argv: str) -> subprocess.CompletedProcess[str]:
@@ -37,7 +38,11 @@ def main() -> int:
         total += 1
         rel = case.relative_to(ROOT).as_posix()
         # a case about 64-bit int arithmetic (SPEC.md 3.3 with --no-bigint) says so
-        extra = ["--no-bigint"] if NO_BIGINT_MARK in case.read_text(encoding="utf-8") else []
+        text = case.read_text(encoding="utf-8")
+        extra = ["--no-bigint"] if NO_BIGINT_MARK in text else []
+        # a case about a module that WebAssembly does not have
+        if WASM_MARK in text:
+            extra += ["--cc", "wasm"]
         r = check(args.snakehead, rel, *extra)
         expected_file = case.with_suffix(".expected")
         if args.update:

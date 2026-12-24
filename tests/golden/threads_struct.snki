@@ -6,4 +6,4 @@ def resizer(buf: bytearray) -> None: may raise ValueError, KeyboardInterrupt, Re
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, struct.error, RecursionError; may allocate
 def $init() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
-cpp-interface eccc6e4fd9795522f30b84abf96dfa07
+cpp-interface 79a357ff29fc78272ba12f25f7caab13

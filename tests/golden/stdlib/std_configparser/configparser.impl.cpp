@@ -656,9 +656,8 @@ SNK_SMALL snakehead::str Interpolation::before_write(RawConfigParser* parser,
 
 void Interpolation::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Interpolation::gc_type{sizeof(Interpolation),
-                                               &snakehead::trace_object<Interpolation>, nullptr,
-                                               false, 0, &Interpolation::descriptor};
+const snakehead::GcType Interpolation::gc_type{sizeof(Interpolation), nullptr, nullptr, false, 0,
+                                               &Interpolation::descriptor};
 const snakehead::Descriptor Interpolation::descriptor{"configparser.Interpolation", nullptr,
                                                       &Interpolation::gc_type, "configparser",
                                                       snakehead::type_id("configparser", "Interpolation"),
@@ -670,8 +669,7 @@ void BasicInterpolation::trace_fields(snakehead::Tracer& t) const
     Interpolation::trace_fields(t);
 }
 
-const snakehead::GcType BasicInterpolation::gc_type{sizeof(BasicInterpolation),
-                                                    &snakehead::trace_object<BasicInterpolation>,
+const snakehead::GcType BasicInterpolation::gc_type{sizeof(BasicInterpolation), nullptr,
                                                     Interpolation::gc_type.finalize, false, 0,
                                                     &BasicInterpolation::descriptor};
 const snakehead::Descriptor BasicInterpolation::descriptor{"configparser.BasicInterpolation",
@@ -688,8 +686,7 @@ void ExtendedInterpolation::trace_fields(snakehead::Tracer& t) const
     Interpolation::trace_fields(t);
 }
 
-const snakehead::GcType ExtendedInterpolation::gc_type{sizeof(ExtendedInterpolation),
-                                                       &snakehead::trace_object<ExtendedInterpolation>,
+const snakehead::GcType ExtendedInterpolation::gc_type{sizeof(ExtendedInterpolation), nullptr,
                                                        Interpolation::gc_type.finalize, false, 0,
                                                        &ExtendedInterpolation::descriptor};
 const snakehead::Descriptor ExtendedInterpolation::descriptor{"configparser.ExtendedInterpolation",
@@ -711,9 +708,8 @@ void Unset_::trace_fields(snakehead::Tracer& t) const
     Interpolation::trace_fields(t);
 }
 
-const snakehead::GcType Unset_::gc_type{sizeof(Unset_), &snakehead::trace_object<Unset_>,
-                                        Interpolation::gc_type.finalize, false, 0,
-                                        &Unset_::descriptor};
+const snakehead::GcType Unset_::gc_type{sizeof(Unset_), nullptr, Interpolation::gc_type.finalize,
+                                        false, 0, &Unset_::descriptor};
 const snakehead::Descriptor Unset_::descriptor{"configparser._Unset", &Interpolation::descriptor,
                                                &Unset_::gc_type, "configparser",
                                                snakehead::type_id("configparser", "_Unset"),

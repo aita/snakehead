@@ -43,8 +43,8 @@ void Counter::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->misses);
 }
 
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
+const snakehead::GcType Counter::gc_type{sizeof(Counter), nullptr, nullptr, false, 0,
+                                         &Counter::descriptor};
 const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
                                                 snakehead::type_id("__main__", "Counter"),
                                                 snakehead::Kind::Class, 0,

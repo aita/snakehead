@@ -6,7 +6,7 @@ from threading import Event, Thread
 from typing import Annotated
 
 from _tiny_pointers import ffi, lib
-from snakehead import i32
+from snakehead.types import i32
 
 SHARED = bytearray(4 * 256)
 READY = Event()

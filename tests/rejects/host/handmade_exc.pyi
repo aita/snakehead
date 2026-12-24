@@ -2,7 +2,7 @@
 one deriving from a built-in exception other than Exception, one from the other."""
 from typing import Final
 
-from snakehead import cpp
+from snakehead.pragma import cpp
 
 __cpp_module__: Final = "handmade_exc"
 

@@ -1,0 +1,44 @@
+[../../stdlib/threading.py]
+get_ident: noraise; may allocate: line 34 makes an int that has no range (`def get_ident() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_lock_acquire: noraise; noalloc
+_lock_release: may raise RuntimeError; noalloc
+_lock_locked: noraise; noalloc
+_thread_start: may raise IndexError, ZeroDivisionError, KeyError, ValueError, RuntimeError; may allocate: line 62 allocates a thread
+_thread_join: noraise; noalloc
+_thread_done: noraise; noalloc
+_isnan: noraise; noalloc
+_check_range: may raise ValueError, OverflowError; noalloc
+_check_timeout: may raise ValueError, OverflowError; noalloc
+Lock.__init__: noraise; noalloc
+Lock.acquire: may raise ValueError, OverflowError; noalloc
+Lock.release: may raise RuntimeError; noalloc
+Lock.locked: noraise; noalloc
+Lock.__enter__: noraise; noalloc
+Lock.__exit__: may raise RuntimeError; noalloc
+_newname: may raise RuntimeError; may allocate: line 407 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 432 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
+Thread.start: may raise IndexError, ZeroDivisionError, KeyError, ValueError, RuntimeError; may allocate: line 443 makes a function value, which allocates
+Thread.run: may raise IndexError, ZeroDivisionError, KeyError, ValueError, RuntimeError; may allocate: line 454 calls a function value, which may do anything
+Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 465 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Thread.ident: noraise; noalloc
+Thread.is_alive: noraise; noalloc
+_call2: noraise; may allocate: line 501 makes a function value, which allocates
+$init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
+run (line 501): may raise IndexError, ZeroDivisionError, RuntimeError, KeyError, ValueError; may allocate: line 502 calls a function value, which may do anything
+[threads_racefree_marks.py]
+Node.__init__: noraise; noalloc
+Node.whole: noraise; may allocate: line 19 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+pair: noraise; may allocate: line 23 allocates a Node object (it escapes: returned at line 25)
+Key.__init__: noraise; noalloc
+Key.__eq__: noraise; noalloc
+Key.__hash__: noraise; may allocate: line 36 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Store.__init__: may raise ValueError, MemoryError; may allocate: line 41 allocates a Lock object (it escapes: stored in a field at line 41)
+churn: noraise; may allocate: line 62 calls pair, which allocates a Node object (it escapes: returned at line 25) (line 23)
+counter: noraise; may allocate: line 67 makes an int that has no range (`BIG` is a module variable), which may be a big int, which allocates
+change: may raise IndexError, ZeroDivisionError, KeyError, ValueError; may allocate: line 82 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+work: may raise IndexError, ZeroDivisionError, RuntimeError, KeyError, ValueError; may allocate: line 144 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+main: may raise IndexError, RuntimeError, ZeroDivisionError, KeyError, ValueError, OverflowError; may allocate: line 153 allocates a list
+$init: may raise ValueError, MemoryError, IndexError, RuntimeError, ZeroDivisionError, KeyError, OverflowError; may allocate: line 2 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise ValueError, MemoryError, IndexError, RuntimeError, ZeroDivisionError, KeyError, OverflowError; may allocate: line 2 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+step (line 70): noraise; may allocate: line 72 makes an int that has no range (`big` is shared with a closure that assigns it), which may be a big int, which allocates
+lambda (line 53): noraise; noalloc

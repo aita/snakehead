@@ -27,6 +27,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <algorithm>
+#include <atomic>
 #include <bit>
 #include <cstring>
 #include <map>
@@ -135,10 +136,10 @@ struct ModuleRoots {
     void* data;
     snakehead::gc::Heap* heap;   // whose roots they are until begin_sharing()
 };
-std::vector<ModuleRoots>& module_roots()
+std::vector<ModuleRoots>& module_roots(bool own = false)
 {
-    static std::vector<ModuleRoots> all;
-    return all;
+    static std::vector<ModuleRoots> all[2];
+    return all[own ? 1 : 0];
 }
 void add_shared_roots(RootTracerFn fn, void* data)
 {
@@ -158,26 +159,58 @@ void add_module_roots(RootTracerFn fn, void* data)
     module_roots().push_back({fn, data, &snakehead::gc::current_heap()});
 }
 
-void detail::begin_sharing()
+void add_own_roots(RootTracerFn fn, void* data)
 {
-    if (!one_thread_yet())
+    if (detail::all_shared.load(std::memory_order_relaxed)) {
+        add_shared_roots(fn, data);
         return;
-    if (in_poll)
-        fatal(Fatal::host_contract, "begin_sharing() in an interrupt poll's callback: call it, or Handle::share(), before the script runs");
-    const Context* const first = first_entered.load(std::memory_order_acquire);
-    if ((first != nullptr && first != &ctx()) || snakehead::gc::current_heap().state.apart)
-        fatal(Fatal::host_contract, "begin_sharing() on another thread than the one that has run the program, or in a job");
-    for (const ModuleRoots& m : module_roots()) {
+    }
+    snakehead::add_root_tracer(fn, data);
+    module_roots(true).push_back({fn, data, &snakehead::gc::current_heap()});
+}
+
+namespace {
+// The module variables of one of the lists: published, and roots of the shared heap from now on.
+void share_roots(std::vector<ModuleRoots>& roots)
+{
+    for (const ModuleRoots& m : roots) {
+        const snakehead::gc::Heap::Scope in(*m.heap);   // (whose objects they hold)
         Tracer t(&snakehead::gc::detail::publish_visit, nullptr);
         m.fn(t, m.data);
     }
-    for (const ModuleRoots& m : module_roots()) {
+    for (const ModuleRoots& m : roots) {
         add_shared_roots(m.fn, m.data);
         const snakehead::gc::Heap::Scope in(*m.heap);
         snakehead::gc::remove_root_tracer(m.fn, m.data);
     }
-    module_roots().clear();
+    roots.clear();
+}
+}  // namespace
+
+void detail::begin_sharing(bool all)
+{
+    const bool met = !one_thread_yet();
+    if (met && (!all || all_shared.load(std::memory_order_acquire)))
+        return;
+    if (in_poll)
+        fatal(Fatal::host_contract, "begin_sharing() in an interrupt poll's callback: call it, or Handle::share(), before the script runs");
+    if (snakehead::gc::in_finalizer())   // (at a safe point too)
+        fatal(Fatal::host_contract, "begin_sharing() in a finalizer: call it, or Handle::share(), before the script runs");
+    const Context* const first = first_entered.load(std::memory_order_acquire);
+    if ((first != nullptr && first != &ctx()) || snakehead::gc::current_heap().state.apart)
+        fatal(Fatal::host_contract, "begin_sharing() on another thread than the one that has run the program, or in a job");
+    if (!met)
+        share_roots(module_roots());
+    if (all) {
+        share_roots(module_roots(true));
+        all_shared.store(true, std::memory_order_seq_cst);
+    }
     threads_met.store(true, std::memory_order_seq_cst);
+}
+
+void detail::not_the_main_thread()
+{
+    fatal(Fatal::host_contract, "a started thread touches a module variable that was left to the main thread (the compiler's Thread_vars)");
 }
 
 #if defined(SNAKEHEAD_SHARE_AT_CALL)
@@ -195,7 +228,10 @@ void detail::share_sometimes()
 void detail::other_thread_entered(const Context* c)
 {
     const Context* first = nullptr;
-    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || !one_thread_yet())
+    if (first_entered.compare_exchange_strong(first, c, std::memory_order_seq_cst) || first == c || all_shared.load(std::memory_order_acquire))
+        return;
+    // (a started thread's own entries; and a program that leaves no variable to the main thread)
+    if (!one_thread_yet() && (threading::current() != nullptr || module_roots(true).empty()))
         return;
     if (snakehead::gc::current_heap().state.apart)   // (a job's: nothing of the program's is shared with it)
         return;
@@ -309,6 +345,22 @@ void shadow::NoStep::collected_under(const char* name) noexcept
     detail::message(text, "a collection runs under ", name, ", which has no frame because none can (Effects.func_steps)");
     fatal(Fatal::host_contract, text);
 }
+
+#if defined(SNAKEHEAD_GC_STRESS)
+void detail::unset_member(const char* type) noexcept
+{
+    static char text[512];
+    std::snprintf(text, sizeof text, "a member of a new object has no value after its constructor: %s", type);
+    fatal(Fatal::host_contract, text);
+}
+
+void shadow::unset_local(const char* function, int line) noexcept
+{
+    static char text[256];
+    std::snprintf(text, sizeof text, "a slot of the shadow stack takes a local of %s that has no value yet (line %d of the C++)", function, line);
+    fatal(Fatal::host_contract, text);
+}
+#endif
 
 // A safe point's step (snakehead/gc/shadow.hpp): taken only where every frame under way is
 // rooted. The unrooted frames are set to 0 for it, as the collector refuses otherwise, and put
@@ -454,7 +506,118 @@ bool detail::collecting() noexcept
 #endif
 }
 
+// -- the work finalizers leave (Cleanup) -----------------------------------------------------
+namespace {
+struct Cleanups {
+    Cleanup* plain = nullptr;
+    Cleanup* script = nullptr;
+    bool running = false;   // one is under way: what it leads to waits for its end
+    bool made = false;      // the thread made an object that leaves one (since finish_cleanups)
+};
+thread_local constinit Cleanups cleanups;
+// what threads left that have ended
+constinit std::atomic<Cleanup*> left_cleanups{nullptr};
+
+void take_left_cleanups() noexcept
+{
+    if (left_cleanups.load(std::memory_order_relaxed) == nullptr) [[likely]]
+        return;
+    // (each put in front: the last one left comes out last, as it was made by no order known)
+    for (Cleanup* c = left_cleanups.exchange(nullptr, std::memory_order_acquire); c != nullptr;) {
+        Cleanup* const next = c->next;
+        detail::defer_cleanup(c);
+        c = next;
+    }
+}
+}  // namespace
+
+constinit void (*detail::end_cleanups)() = nullptr;
+
+void detail::note_cleanup() noexcept { cleanups.made = true; }
+
+void detail::defer_cleanup(Cleanup* c) noexcept
+{
+    Cleanup*& list = c->calls_script ? cleanups.script : cleanups.plain;
+    c->next = list;
+    list = c;
+}
+
+bool detail::cleanups_wait(bool script) noexcept
+{
+    return (script ? cleanups.script : cleanups.plain) != nullptr || left_cleanups.load(std::memory_order_relaxed) != nullptr;
+}
+
+void detail::run_cleanups(bool script)
+{
+    if (cleanups.running)
+        return;
+    take_left_cleanups();
+    Cleanup*& list = script ? cleanups.script : cleanups.plain;
+    if (list == nullptr)
+        return;
+    cleanups.running = true;
+    while (list != nullptr) {
+        // (after a fatal error no script code runs: they stay for a host's restart())
+        if (script && stopped() != Fatal::none)
+            break;
+        Cleanup* const c = list;
+        list = c->next;
+        if (!script) {
+            c->run(c);
+            continue;
+        }
+        // (a fatal error stops here, and goes on from the caller)
+        auto work = [c] { c->run(c); };
+        (void)enter(work);
+    }
+    cleanups.running = false;
+}
+
+void detail::run_all_cleanups()
+{
+    run_cleanups(false);
+    run_cleanups(true);
+}
+
+void detail::finish_cleanups()
+{
+    run_all_cleanups();
+    if (!cleanups.made)
+        return;
+    cleanups.made = false;
+    // (bounded: a destructor may make another object that has one)
+    for (int round = 0; round < 8 && stopped() == Fatal::none; ++round) {
+        const snakehead::gc::Status status = snakehead::gc::collect();
+        if (status != snakehead::gc::Status::ok)
+            gc_failed(status);
+        if (cleanups.plain == nullptr && cleanups.script == nullptr)
+            break;
+        run_all_cleanups();
+    }
+}
+
+void detail::hand_over_cleanups() noexcept
+{
+    for (Cleanup** list : {&cleanups.plain, &cleanups.script})
+        while (Cleanup* const c = *list) {
+            *list = c->next;
+            c->next = left_cleanups.load(std::memory_order_relaxed);
+            while (!left_cleanups.compare_exchange_weak(c->next, c, std::memory_order_release, std::memory_order_relaxed)) {
+            }
+        }
+}
+
+static void collector_step();
+
 void shadow::step()
+{
+    collector_step();
+    // (where every frame is rooted: a destructor that waits lets another thread collect)
+    if (detail::cleanups_wait(false) && snakehead::gc::unrooted_frames() == ctx().rooted_depth) [[unlikely]]
+        detail::run_cleanups(false);
+}
+
+static void collector_step()
 {
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     const detail::Timed timed(detail::Pause::step);
@@ -674,7 +837,9 @@ std::size_t close_dropped_generators()
     if (snakehead::gc::unrooted_frames() != 0)
         return 0;
     std::size_t unbounded = ~std::size_t{0};
-    return close_handed_over(unbounded);
+    const std::size_t n = close_handed_over(unbounded);
+    detail::run_all_cleanups();
+    return n;
 }
 
 #if defined(SNAKEHEAD_GC_MINI)
@@ -710,10 +875,21 @@ void detail::close_unreached_generators()
 }
 #endif
 
+static void close_all_suspended();
+
 void close_suspended_generators()
 {
     if (snakehead::gc::unrooted_frames() != 0 || stopped() != Fatal::none)
         return;
+    close_all_suspended();
+    // (the generators first: their cleanups may use what a destructor would take away)
+    detail::run_all_cleanups();
+    if (detail::end_cleanups != nullptr)
+        detail::end_cleanups();
+}
+
+static void close_all_suspended()
+{
     // Bounded: at most twice as many closes as there are generators suspended in a cleanup now
     // (each one, and as many as their cleanups make), as CPython's finalization goes one level
     // past what is left (SPEC.md 8.1 item 1); one made beyond that is not closed.

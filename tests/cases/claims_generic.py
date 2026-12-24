@@ -1,6 +1,6 @@
 """@noalloc on generic functions that allocate for none of the types: comparisons, a float bound's
 arithmetic, a true division."""
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 @noalloc

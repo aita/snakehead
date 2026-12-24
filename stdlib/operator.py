@@ -14,7 +14,7 @@ Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this re
 Changes: none.
 """
 
-from snakehead import Ordered
+from snakehead.types import Ordered
 
 __all__ = [
     "lt", "le", "eq", "ne", "ge", "gt", "add", "sub", "mul", "truediv", "floordiv", "mod", "neg",

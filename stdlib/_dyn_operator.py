@@ -96,6 +96,11 @@ def xor(a, b, /):
     return a ^ b
 
 
+def pow(a, b, /):
+    "Same as a ** b."
+    return a ** b
+
+
 def lshift(a, b, /):
     "Same as a << b."
     return a << b
@@ -107,7 +112,9 @@ def rshift(a, b, /):
 
 
 def concat(a, b, /):
-    "Same as a + b."
+    "Same as a + b, for a and b sequences."
+    if not hasattr(a, "__getitem__"):
+        raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
     return a + b
 
 
@@ -124,6 +131,30 @@ def pos(a, /):
 def invert(a, /):
     "Same as ~a."
     return ~a
+
+
+def inv(a, /):
+    "Same as ~a."
+    return ~a
+
+
+def index(a, /):
+    "Same as a.__index__()"
+    if isinstance(a, int):
+        return +a
+    if not hasattr(a, "__index__"):
+        raise TypeError(f"'{type(a).__name__}' object cannot be interpreted as an integer")
+    return a.__index__()
+
+
+def is_none(a, /):
+    "Same as a is None."
+    return a is None
+
+
+def is_not_none(a, /):
+    "Same as a is not None."
+    return a is not None
 
 
 def not_(a, /):
@@ -176,6 +207,86 @@ def setitem(a, b, c, /):
 def delitem(a, b, /):
     "Same as del a[b]."
     del a[b]
+
+
+def iadd(a, b, /):
+    "Same as a += b."
+    a += b
+    return a
+
+
+def isub(a, b, /):
+    "Same as a -= b."
+    a -= b
+    return a
+
+
+def imul(a, b, /):
+    "Same as a *= b."
+    a *= b
+    return a
+
+
+def itruediv(a, b, /):
+    "Same as a /= b."
+    a /= b
+    return a
+
+
+def ifloordiv(a, b, /):
+    "Same as a //= b."
+    a //= b
+    return a
+
+
+def imod(a, b, /):
+    "Same as a %= b."
+    a %= b
+    return a
+
+
+def ipow(a, b, /):
+    "Same as a **= b."
+    a **= b
+    return a
+
+
+def ilshift(a, b, /):
+    "Same as a <<= b."
+    a <<= b
+    return a
+
+
+def irshift(a, b, /):
+    "Same as a >>= b."
+    a >>= b
+    return a
+
+
+def iand(a, b, /):
+    "Same as a &= b."
+    a &= b
+    return a
+
+
+def ior(a, b, /):
+    "Same as a |= b."
+    a |= b
+    return a
+
+
+def ixor(a, b, /):
+    "Same as a ^= b."
+    a ^= b
+    return a
+
+
+def iconcat(a, b, /):
+    "Same as a += b, for a and b sequences."
+    if not hasattr(a, "__getitem__"):
+        raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
+    a += b
+    return a
 
 
 class itemgetter:

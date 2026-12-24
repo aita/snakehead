@@ -41,8 +41,8 @@ const snakehead::Descriptor Dog::descriptor{"Dog", nullptr, &Dog::gc_type, "__ma
 
 void Values::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Values::gc_type{sizeof(Values), &snakehead::trace_object<Values>, nullptr,
-                                        false, 0, &Values::descriptor};
+const snakehead::GcType Values::gc_type{sizeof(Values), nullptr, nullptr, false, 0,
+                                        &Values::descriptor};
 const snakehead::Descriptor Values::descriptor{"Values", nullptr, &Values::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Values"),
                                                snakehead::Kind::Class, 0,
@@ -71,8 +71,8 @@ void Other::trace_fields(snakehead::Tracer& t) const
     Values::trace_fields(t);
 }
 
-const snakehead::GcType Other::gc_type{sizeof(Other), &snakehead::trace_object<Other>,
-                                       Values::gc_type.finalize, false, 0, &Other::descriptor};
+const snakehead::GcType Other::gc_type{sizeof(Other), nullptr, Values::gc_type.finalize, false, 0,
+                                       &Other::descriptor};
 const snakehead::Descriptor Other::descriptor{"Other", &Values::descriptor, &Other::gc_type,
                                               "__main__", snakehead::type_id("__main__", "Other"),
                                               snakehead::Kind::Class, 0,
@@ -81,8 +81,8 @@ const snakehead::Descriptor Other::descriptor{"Other", &Values::descriptor, &Oth
 
 void Calls::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Calls::gc_type{sizeof(Calls), &snakehead::trace_object<Calls>, nullptr,
-                                       false, 0, &Calls::descriptor};
+const snakehead::GcType Calls::gc_type{sizeof(Calls), nullptr, nullptr, false, 0,
+                                       &Calls::descriptor};
 const snakehead::Descriptor Calls::descriptor{"Calls", nullptr, &Calls::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Calls"),
                                               snakehead::Kind::Class, 0,

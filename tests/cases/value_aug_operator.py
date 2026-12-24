@@ -2,7 +2,7 @@
 64-bit conversion of a literal past 64 bits, which keeps its low bits."""
 from dataclasses import dataclass
 
-from snakehead import i64, u64
+from snakehead.types import i64, u64
 
 
 @dataclass(frozen=True)

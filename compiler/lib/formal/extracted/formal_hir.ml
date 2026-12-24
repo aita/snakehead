@@ -42717,6 +42717,7 @@ type exp =
 | EIf of cnd * exp * exp
 | EFrom of cnd * range
 | ESay of range * exp
+| EMeet of range * exp
 and cnd =
 | CCmp of cmp * exp * exp
 | CAnd of cnd * cnd
@@ -42735,7 +42736,7 @@ type exit =
 type stm =
 | SSkip
 | SAssign of int * exp
-| SAug of int * iop * exp * range
+| SAug of int * iop * exp * range * range * range
 | SAny of int * range
 | SUse of cnd
 | SSeq of stm * stm
@@ -42959,6 +42960,7 @@ let rec locals = function
 | EIf (c, a, b) -> app (clocals c) (app (locals a) (locals b))
 | EFrom (c, _) -> clocals c
 | ESay (_, a) -> locals a
+| EMeet (_, a) -> locals a
 
 (** val clocals : cnd -> int list **)
 
@@ -42976,6 +42978,7 @@ and clocals = function
 let rec local_of = function
 | EVar v -> Some v
 | ESay (_, a) -> local_of a
+| EMeet (_, a) -> local_of a
 | _ -> None
 
 (** val cut_of : cmp -> range -> range **)
@@ -43032,6 +43035,12 @@ let cut f v r =
   in
   if bleb l h then make l h else r
 
+(** val confine : range -> range -> range **)
+
+let confine x r =
+  let l = bmax x.lo r.lo in
+  let h = bmin x.hi r.hi in if bleb l h then make l h else x
+
 (** val rng :
     intsize -> (int -> range) -> fact0 list -> exp -> range option **)
 
@@ -43066,6 +43075,7 @@ let rng size0 r =
     (match rng0 f a with
      | Some x -> if inside_of x r0 then Some x else None
      | None -> None)
+  | EMeet (r0, a) -> option_map (fun x -> confine x r0) (rng0 f a)
   and cfacts0 f = function
   | CCmp (o, a, b) ->
     (match rng0 f a with
@@ -43143,6 +43153,7 @@ let cfacts size0 r =
     (match rng0 f a with
      | Some x -> if inside_of x r0 then Some x else None
      | None -> None)
+  | EMeet (r0, a) -> option_map (fun x -> confine x r0) (rng0 f a)
   and cfacts0 f = function
   | CCmp (o, a, b) ->
     (match rng0 f a with
@@ -43189,7 +43200,7 @@ let cfacts size0 r =
 
 let rec defs = function
 | SAssign (v, _) -> v :: []
-| SAug (v, _, _, _) -> v :: []
+| SAug (v, _, _, _, _, _) -> v :: []
 | SAny (v, _) -> v :: []
 | SSeq (a, b) -> app (defs a) (defs b)
 | SIf (_, a, b) -> app (defs a) (defs b)
@@ -43264,16 +43275,20 @@ let rec walk size0 r f = function
   (match rng size0 r f e with
    | Some r0 -> Some ((drop (v :: []) f), (KDef (v, r0)))
    | None -> None)
-| SAug (v, o, e, says) ->
+| SAug (v, o, e, old0, new0, says) ->
   (match rng size0 r f e with
    | Some re ->
-     let r0 = op_range size0 o (cut f v (r v)) re in
-     if inside_of { lo = (bmax r0.lo (r v).lo); hi = (bmin r0.hi (r v).hi) }
+     let r0 = confine (cut f v (r v)) old0 in
+     let r1 = confine (op_range size0 o r0 re) new0 in
+     if inside_of { lo = (bmax r1.lo (r v).lo); hi = (bmin r1.hi (r v).hi) }
           says
      then Some ((drop (v :: []) f),
             (if (||) (any_size size0) (inside_of (r v) (word size0))
-             then KAug (v, o, re, (binop0 o (cut f v (r v)) re))
-             else KDef (v, r0)))
+             then KAug (v, o, re,
+                    (if any_size size0
+                     then confine (binop0 o r0 re) new0
+                     else binop0 o r0 re))
+             else KDef (v, r1)))
      else None
    | None -> None)
 | SAny (v, r0) -> Some ((drop (v :: []) f), (KDef (v, r0)))
@@ -44088,6 +44103,7 @@ type rstm =
 | TRef of int * source
 | TLen of int * rexp * rexp
 | THavoc
+| TCall of int
 | TClaim of int * claim
 | TSeq of rstm * rstm
 | TIf of rcnd * rstm * rstm
@@ -44685,28 +44701,51 @@ let and_ a b =
   { cints = (app a.cints b.cints); crefs = (app a.crefs b.crefs); clens =
     ((||) a.clens b.clens) }
 
-(** val changed : rstm -> changes **)
+(** val changed : (int -> bool) -> rstm -> changes **)
 
-let rec changed = function
-| TInt0 (i, _) -> { cints = (i :: []); crefs = []; clens = false }
-| TRef (r, _) -> { cints = []; crefs = (r :: []); clens = false }
-| TLen (_, _, _) -> { cints = []; crefs = []; clens = true }
-| THavoc -> { cints = []; crefs = []; clens = true }
-| TSeq (a, b) -> and_ (changed a) (changed b)
-| TIf (c, a, b) -> and_ (cchanged c) (and_ (changed a) (changed b))
-| TLoop (c, a) -> and_ (cchanged c) (changed a)
-| TTry (b, h, o, f) ->
-  and_ (changed b) (and_ (and_ (changed h) (changed o)) (changed f))
-| _ -> none_
+let changed keeps =
+  let rec changed0 = function
+  | TInt0 (i, _) -> { cints = (i :: []); crefs = []; clens = false }
+  | TRef (r, _) -> { cints = []; crefs = (r :: []); clens = false }
+  | TLen (_, _, _) -> { cints = []; crefs = []; clens = true }
+  | THavoc -> { cints = []; crefs = []; clens = true }
+  | TCall f -> { cints = []; crefs = []; clens = (negb (keeps f)) }
+  | TSeq (a, b) -> and_ (changed0 a) (changed0 b)
+  | TIf (c, a, b) -> and_ (cchanged0 c) (and_ (changed0 a) (changed0 b))
+  | TLoop (c, a) -> and_ (cchanged0 c) (changed0 a)
+  | TTry (b, h, o, f) ->
+    and_ (changed0 b) (and_ (and_ (changed0 h) (changed0 o)) (changed0 f))
+  | _ -> none_
+  and cchanged0 = function
+  | DNot c0 -> cchanged0 c0
+  | DAnd (c0, d) -> and_ (cchanged0 c0) (cchanged0 d)
+  | DOr (c0, d) -> and_ (cchanged0 c0) (cchanged0 d)
+  | DDo (s, c0) -> and_ (changed0 s) (cchanged0 c0)
+  | _ -> none_
+  in changed0
 
-(** val cchanged : rcnd -> changes **)
+(** val cchanged : (int -> bool) -> rcnd -> changes **)
 
-and cchanged = function
-| DNot c0 -> cchanged c0
-| DAnd (c0, d) -> and_ (cchanged c0) (cchanged d)
-| DOr (c0, d) -> and_ (cchanged c0) (cchanged d)
-| DDo (s, c0) -> and_ (changed s) (cchanged c0)
-| _ -> none_
+let cchanged keeps =
+  let rec changed0 = function
+  | TInt0 (i, _) -> { cints = (i :: []); crefs = []; clens = false }
+  | TRef (r, _) -> { cints = []; crefs = (r :: []); clens = false }
+  | TLen (_, _, _) -> { cints = []; crefs = []; clens = true }
+  | THavoc -> { cints = []; crefs = []; clens = true }
+  | TCall f -> { cints = []; crefs = []; clens = (negb (keeps f)) }
+  | TSeq (a, b) -> and_ (changed0 a) (changed0 b)
+  | TIf (c, a, b) -> and_ (cchanged0 c) (and_ (changed0 a) (changed0 b))
+  | TLoop (c, a) -> and_ (cchanged0 c) (changed0 a)
+  | TTry (b, h, o, f) ->
+    and_ (changed0 b) (and_ (and_ (changed0 h) (changed0 o)) (changed0 f))
+  | _ -> none_
+  and cchanged0 = function
+  | DNot c0 -> cchanged0 c0
+  | DAnd (c0, d) -> and_ (cchanged0 c0) (cchanged0 d)
+  | DOr (c0, d) -> and_ (cchanged0 c0) (cchanged0 d)
+  | DDo (s, c0) -> and_ (changed0 s) (cchanged0 c0)
+  | _ -> none_
+  in cchanged0
 
 (** val mem0 : int -> int list -> bool **)
 
@@ -44778,9 +44817,10 @@ let through m f =
   breaks0 = (app (on m.breaks0) f.breaks0); conts =
   (app (on m.conts) f.conts); failed = (app m.failed f.failed) }
 
-(** val walk0 : oracle -> int -> st -> rstm -> after_ option **)
+(** val walk0 :
+    (int -> bool) -> oracle -> int -> st -> rstm -> after_ option **)
 
-let walk0 or0 rounds =
+let walk0 keeps or0 rounds =
   let rec walk1 a = function
   | TSkip -> Some { normal = (Some a); breaks0 = []; conts = []; failed = [] }
   | TInt0 (i, e) ->
@@ -44796,6 +44836,9 @@ let walk0 or0 rounds =
   | THavoc ->
     Some { normal = (Some (with_lens a [])); breaks0 = []; conts = [];
       failed = [] }
+  | TCall f ->
+    Some { normal = (Some (if keeps f then a else with_lens a [])); breaks0 =
+      []; conts = []; failed = [] }
   | TClaim (n0, c) ->
     let (a1, b) = sure or0 a c in
     Some { normal = (Some a1); breaks0 = []; conts = []; failed =
@@ -44852,7 +44895,7 @@ let walk0 or0 rounds =
   | TTry (b, h, o, f) ->
     (match walk1 a b with
      | Some rb ->
-       (match walk1 (forget0 a (changed b)) h with
+       (match walk1 (forget0 a (changed keeps b)) h with
         | Some rh ->
           (match from0 rb.normal (fun a1 -> walk1 a1 o) with
            | Some ro ->
@@ -44866,7 +44909,8 @@ let walk0 or0 rounds =
              then Some m
              else (match walk1
                            (forget0 a
-                             (and_ (changed b) (and_ (changed h) (changed o))))
+                             (and_ (changed keeps b)
+                               (and_ (changed keeps h) (changed keeps o))))
                            f with
                    | Some rf -> Some (through m rf)
                    | None -> None)
@@ -44921,11 +44965,70 @@ let walk0 or0 rounds =
      | None -> None)
   in walk1
 
-(** val unproven : oracle -> int -> rstm -> int list option **)
+(** val unproven :
+    (int -> bool) -> oracle -> int -> rstm -> int list option **)
 
-let unproven or0 rounds s =
-  option_map (fun a -> a.failed) (walk0 or0 rounds top0 s)
+let unproven keeps or0 rounds s =
+  option_map (fun a -> a.failed) (walk0 keeps or0 rounds top0 s)
 
 (* kept : logical inductive *)
 (* with constructors : mkkept *)
 
+
+(** val claims0 : rstm -> int list **)
+
+let rec claims0 = function
+| TClaim (n0, _) -> n0 :: []
+| TSeq (a, b) -> app (claims0 a) (claims0 b)
+| TIf (c, a, b) -> app (cclaims c) (app (claims0 a) (claims0 b))
+| TLoop (c, a) -> app (cclaims c) (claims0 a)
+| TTry (b, h, o, f) ->
+  app (claims0 b) (app (app (claims0 h) (claims0 o)) (claims0 f))
+| _ -> []
+
+(** val cclaims : rcnd -> int list **)
+
+and cclaims = function
+| DNot c0 -> cclaims c0
+| DAnd (c0, d) -> app (cclaims c0) (cclaims d)
+| DOr (c0, d) -> app (cclaims c0) (cclaims d)
+| DDo (s, c0) -> app (claims0 s) (cclaims c0)
+| _ -> []
+
+(** val keeps_ : bool list -> int -> bool **)
+
+let keeps_ kept_by f =
+  nth f kept_by false
+
+(** val numbered : int -> 'a1 list -> (int * 'a1) list **)
+
+let rec numbered n0 = function
+| [] -> []
+| x :: r -> (n0, x) :: (numbered (Stdlib.Int.succ n0) r)
+
+(** val closed : rstm list -> bool list -> bool **)
+
+let closed bodies kept_by =
+  forallb (fun p ->
+    (||) (negb (keeps_ kept_by (fst p)))
+      (negb (changed (keeps_ kept_by) (snd p)).clens))
+    (numbered 0 bodies)
+
+(** val left_of :
+    bool list -> (int -> oracle) -> int -> (int * rstm) -> int list **)
+
+let left_of kept_by or0 rounds p =
+  match claims0 (snd p) with
+  | [] -> []
+  | n0 :: l ->
+    (match unproven (keeps_ kept_by) (or0 (fst p)) rounds (snd p) with
+     | Some fl0 -> fl0
+     | None -> n0 :: l)
+
+(** val program_unproven :
+    rstm list -> bool list -> (int -> oracle) -> int -> int list option **)
+
+let program_unproven bodies kept_by or0 rounds =
+  if closed bodies kept_by
+  then Some (flat_map (left_of kept_by or0 rounds) (numbered 0 bodies))
+  else None

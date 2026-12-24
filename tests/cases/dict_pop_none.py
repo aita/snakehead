@@ -2,7 +2,7 @@
 from collections import Counter, OrderedDict, defaultdict
 from enum import Enum
 
-from snakehead import u64
+from snakehead.types import u64
 
 
 class Colour(Enum):

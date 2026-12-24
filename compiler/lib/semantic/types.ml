@@ -63,6 +63,8 @@ let as_seq_keys (x : expr) = as_seq (dict_keys_list x)
 (* The instance of generic class [g] at type arguments [args] (Box[int]): one record each. Its base
    is [g]'s, in the instance's arguments (`class Pair[T](Box[list[T]])`: Pair[int]'s is
    Box[list[int]]). *)
+let as_base = ref false
+
 let rec instantiate (g : cls) (args : ty list) : cls =
   let own = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams in
   if (match fctx.cls with Some c -> c == g | None -> false) && List.length args = List.length own && List.for_all2 equal_ty own args then g   (* Box[T] in Box itself *)
@@ -74,6 +76,19 @@ let rec instantiate (g : cls) (args : ty list) : cls =
       pctx.instances <- i :: pctx.instances;
       Type_args.note args;
       i
+
+(* A generic class NAME of stdlib/ whose instances differ in more than a type argument (subprocess's Popen, whose
+   files are of text or of bytes): the class _snk_class_NAME_str or _snk_class_NAME_bytes of its module, derived from
+   Popen[str] or Popen[bytes], is what those names mean, but as its own base ([as_base]). *)
+and given_class (g : cls) (tys : ty list) =
+  if !as_base || not (Stdmods.is_std_module g.cmod) then None else
+  match tys with
+  | [ (TStr | TBytes) as t ] -> (
+    let n = Printf.sprintf "_snk_class_%s_%s" g.cname (if t = TStr then "str" else "bytes") in
+    match Option.bind (Hashtbl.find_opt pctx.module_globals g.cmod) (fun m -> Hashtbl.find_opt m n) with
+    | Some (GClass c) -> Some c
+    | _ -> None)
+  | _ -> None
 
 and instance_base (g : cls) args =
   let sub = List.combine (List.map (fun (p : A.type_param) -> p.tname) g.tparams) args in
@@ -175,10 +190,10 @@ let rec union_ty loc (members : (A.loc * ty) list) =
   List.iter (fun (l, t) ->
       match t with
       | TVar n when constraints_of n <> None -> ()
-      | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TClass _ | TEnum _ | TFunc _ -> ()
+      | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TTupleOf _ | TClass _ | TEnum _ | TFunc _ -> ()
       | _ -> Syntax.Diag.error l "a %s in a union is not supported yet" (ty_name t)) flat;
   let kind = function
-    | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TFrozenSet _ -> Some "frozenset" | TTuple _ -> Some "tuple" | TFunc _ -> Some "Callable" | _ -> None in
+    | TList _ -> Some "list" | TDict _ -> Some "dict" | TSet _ -> Some "set" | TFrozenSet _ -> Some "frozenset" | TTuple _ | TTupleOf _ -> Some "tuple" | TFunc _ -> Some "Callable" | _ -> None in
   List.iter (fun a ->
       List.iter (fun b ->
           if a != b then begin
@@ -250,6 +265,26 @@ let rec generated_by flag name (c : cls) =
 
 let has_gen_eq (c : cls) = generated_by (fun g -> g.deq) "__eq__" c <> None
 
+(* The members of a union less those whose values may equal another member's and which the
+   runtime's py_eq compares with it (std::variant's == does not): a float beside an int or a bool,
+   a bytearray beside bytes *)
+let less_met ts =
+  List.filter (function
+      | TFloat -> not (List.mem TInt ts || List.mem TBool ts)
+      | TByteArray -> not (List.mem TBytes ts)
+      | _ -> true) ts
+
+(* Whether no value of one member of a union equals a value of another (True == 1, an IntEnum
+   member equals its int, a StrEnum member its str), so that == compares the member held. *)
+let members_apart ts =
+  let one p = List.length (List.filter p ts) <= 1 in
+  one (function TInt | TFloat | TBool | TFixed _ | TEnum { ekind = EIntEnum | EIntFlag; _ } -> true | _ -> false)
+  && one (function TStr | TEnum { ekind = EStrEnum; _ } -> true | _ -> false)
+  (* a NamedTuple equals the tuple of its fields, and another NamedTuple of equal ones *)
+  && one (function TTuple _ | TTupleOf _ -> true | TClass c -> is_namedtuple c | _ -> false)
+  && one (function TSet _ | TFrozenSet _ -> true | _ -> false)
+  && one (function TBytes | TByteArray -> true | _ -> false)
+
 (* A type whose == CPython takes from an __eq__ (a dataclass's or a class's own), where the
    generated code would compare objects by identity: `in`, index(), count() and remove() on a
    list of it call each element's __eq__ in order (snakehead::py_contains). *)
@@ -258,7 +293,7 @@ let rec compared_by_eq = function
   | TVar n -> param_may_be_object n
   | TTuple ts -> List.exists compared_by_eq ts
   | TOptional t | TMaybe t -> compared_by_eq t
-  | TUnion ts -> List.exists compared_by_eq ts
+  | TUnion ts -> not (members_apart ts) || List.exists compared_by_eq ts
   (* a container in a list: compared item by item, which only the runtime's py_eq does *)
   | TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _ -> true
   | _ -> false
@@ -296,16 +331,8 @@ let rec subtree (c : cls) = c :: List.concat_map subtree (generic_of c).subclass
 let dc_eq_dispatches (c : cls) =
   List.for_all (fun (s : cls) -> s == generic_of c || not (List.exists (fun m -> m.mname = "__eq__") s.methods)) (subtree c)
 
-(* A union whose members' values never equal across members (1 == 1.0, True == 1, an IntEnum
-   member equals its int, a StrEnum member its str): == compares the member held. *)
-let union_eq_ok ts =
-  let one p = List.length (List.filter p ts) <= 1 in
-  one (function TInt | TFloat | TBool | TFixed _ | TEnum { ekind = EIntEnum | EIntFlag; _ } -> true | _ -> false)
-  && one (function TStr | TEnum { ekind = EStrEnum; _ } -> true | _ -> false)
-  (* a NamedTuple equals the tuple of its fields, and another NamedTuple of equal ones *)
-  && one (function TTuple _ | TTupleOf _ -> true | TClass c -> is_namedtuple c | _ -> false)
-  && one (function TSet _ | TFrozenSet _ -> true | _ -> false)
-  && one (function TBytes | TByteArray -> true | _ -> false)
+(* A union == compares as CPython does: members apart, or those that py_eq compares *)
+let union_eq_ok ts = members_apart (less_met ts)
 
 (* A union of ints, strs, bools, None and plain Enum members: a std::variant C++'s == compares
    as it is. *)
@@ -420,6 +447,30 @@ let require_hashable ?(decl = false) what loc t =
     | `Elt -> error loc "set elements must be %s yet" hashable_kinds
     | `Either -> error loc "dict keys and set elements must be %s yet (here %s)" hashable_kinds (ty_name t)
 
+(* The bounds that are no type of their own: Ordered and Hashable, and a Protocol of the program that names them
+   among its bases (`class Key(Ordered, Hashable, Protocol)`): its traits, by module and name *)
+type traits = { ordered : bool; hashed : bool; numeric : bool }
+let no_traits = { ordered = false; hashed = false; numeric = false }
+let protocol_traits : (string * string, traits) Hashtbl.t = Hashtbl.create 8
+let traits_of (globals : (string, global) Hashtbl.t) (b : A.expr) =
+  match b.desc with
+  | A.Name n -> (match Hashtbl.find_opt globals n with
+      | Some (GTyping "Ordered") -> { no_traits with ordered = true }
+      | Some (GTyping "Hashable") -> { no_traits with hashed = true }
+      | Some (GTyping "Numeric") -> { no_traits with numeric = true }
+      | Some (GClass c) when is_protocol c -> Option.value (Hashtbl.find_opt protocol_traits (c.cmod, c.cname)) ~default:no_traits
+      | _ -> no_traits)
+  | A.Tuple [ _; { desc = A.Name n; _ } ] when n = Syntax.Read_params.numeric_mark -> { no_traits with numeric = true }
+  | _ -> no_traits
+(* The types of snakehead.types.Numeric, a closed list: those of a body checked once for each. Decimal is one in a
+   program that loads the module decimal (Front has it checked before every module that names Numeric); Fraction once
+   its arithmetic has types here. *)
+let numbers = [ TInt; TFloat; TFixed I8; TFixed I16; TFixed I32; TFixed I64; TFixed U8; TFixed U16; TFixed U32; TFixed U64 ]
+let numeric = ref numbers
+let is_numeric ts = ts == !numeric   (* (the list itself: a program's own list of the same types is not it) *)
+let bound_only loc n =
+  error loc "%s is a bound, not a type of its own: write def f[T: %s](x: T)" n n
+
 (* The generic types an annotation may name, with the form that gives their arguments. *)
 let bare_generics =
   [ ("list", "list[T]"); ("dict", "dict[K, V]"); ("set", "set[T]"); ("tuple", "tuple[A, B]");
@@ -501,9 +552,11 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "Future") ->
     error e.loc "write Future[T], T the type of the job's result (a bare Future has an implicit Any argument, which mypy --strict rejects)"
   | A.Name n when Hashtbl.find_opt menv.globals n = Some (GTyping "InterpreterPoolExecutor") -> TExecutor
+  | A.Name n when traits_of menv.globals e <> no_traits -> bound_only e.loc n
   | A.Name n when (match Hashtbl.find_opt menv.globals n with Some (GTyping _) -> fixed_of_name n <> None | _ -> false) ->
     TFixed (Option.get (fixed_of_name n))
-  | A.Attribute ({ desc = A.Name m; _ }, n) when m = "snakehead" && fixed_of_name n <> None -> TFixed (Option.get (fixed_of_name n))
+  | A.Attribute ({ desc = A.Name "snakehead" | A.Attribute ({ desc = A.Name "snakehead"; _ }, "types"); _ }, n) when fixed_of_name n <> None ->
+    TFixed (Option.get (fixed_of_name n))
   | A.Subscript ({ desc = A.Name n; _ }, args)
     when (match Hashtbl.find_opt menv.globals n with Some (GClass c) -> c.tparams <> [] | _ -> false) ->
     (* an instance of a generic class: Box[int] *)
@@ -525,7 +578,7 @@ let rec ann_ty menv (e : A.expr) : ty =
         | Some b when not (has_type_var t) && not (!satisfies_hook t b) ->
           error a.loc "%s[%s]: %s does not meet the bound or constraints of %s" n (ty_name t) (ty_name t) p.tname
         | _ -> ()) g.tparams (List.combine args tys);
-    TClass (instantiate g tys)
+    (match given_class g tys with Some c -> TClass c | None -> TClass (instantiate g tys))
   | A.Name n -> (
     match Hashtbl.find_opt menv.globals n with
     | Some (GClass c) when c.tparams <> [] ->
@@ -572,6 +625,9 @@ let rec ann_ty menv (e : A.expr) : ty =
     (* a standard module's parameter: an iterator, which a call makes of a list or a str
        (Check.infer_generic), as CPython's C code calls iter() on what it is given *)
     TIter (ann_ty menv t)
+  | A.Subscript ({ desc = A.Name ("Iterable" | "Sequence" | "Mapping" as n); _ }, _) when Hashtbl.find_opt menv.globals n = Some (GTyping n) ->
+    error e.loc "%s is supported as the type of a parameter of a module's function or a method, alone or with None, or as its type parameter's bound: write %s here"
+      n (match n with "Iterable" -> "list[T] or Iterator[T]" | "Sequence" -> "list[T] or tuple[T, ...]" | _ -> "dict[K, V]")
   | A.Subscript ({ desc = A.Name "Generator"; _ }, { desc = A.Tuple [ y; s; r ]; _ }) ->
     TGen (ann_ty menv y, ann_ty menv s, ann_ty menv r)
   | A.Subscript ({ desc = A.Name "Generator"; _ }, _) -> error e.loc "write Generator[Y, S, R] (from collections.abc)"
@@ -705,7 +761,15 @@ and type_param_bounds menv (tps : A.type_param list) =
   List.filter_map (fun (t : A.type_param) ->
       match t.tbound with
       | None -> None
-      | Some { desc = A.Name n; _ } when Hashtbl.find_opt menv.globals n = Some (GTyping "Ordered") -> Some (t.tname, TOrdered)
+      | Some b when traits_of menv.globals b <> no_traits -> (
+          match b.desc with
+          | _ when (traits_of menv.globals b).ordered -> Some (t.tname, TOrdered)
+          | _ when (traits_of menv.globals b).numeric -> Some (t.tname, TConstraints !numeric)
+          (* (what is given for one that is hashed: Passes.hashed_type_args) *)
+          | A.Name n -> (match Hashtbl.find_opt menv.globals n with
+              | Some (GClass p) when p.fields <> [] || p.methods <> [] -> Some (t.tname, TBound (TClass p))
+              | _ -> None)
+          | _ -> None)
       | Some { desc = A.Tuple cs; loc } ->
         if List.length cs < 2 then error loc "a type parameter needs two constraints or more";
         let ts = List.map plain cs in
@@ -750,6 +814,9 @@ let member_of_union ~target (t : ty) =
 
 (* -- Protocols ------------------------------------------------------------------------ *)
 
+(* Whether two default values are the same constant (Decl.const_same) *)
+let same_default : (expr -> expr -> bool) ref = ref (fun _ _ -> false)
+
 (* Why class [c] does not conform to Protocol [p] (None when it does): every attribute of p is
    one of c's of the same type (mypy's invariance), every method of p one of c's taking the same
    types and giving the same type (or a subclass of a class). A class conforms by its members
@@ -779,7 +846,16 @@ let rec conform_error (c : cls) (p : cls) : string option =
         let pps = List.map (fun q -> q.pty) pm.msig.params in
         let ret_ok = equal_ty cr pm.msig.ret
                      || (match (pm.msig.ret, cr) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
-        if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then None
+        (* (a call through p that leaves an argument out gives p's default, where CPython's gives c's) *)
+        let other_default = if List.length cps <> List.length pps then None else
+            List.find_opt (fun ((q : param), (r : param)) -> match q.pdefault, r.pdefault with
+                | Some d, Some e -> not (!same_default d e)
+                | Some _, None -> true
+                | None, _ -> false) (List.combine pm.msig.params cm.msig.params) in
+        if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then
+          Option.map (fun ((q : param), (r : param)) ->
+              if r.pdefault = None then Printf.sprintf "the parameter %s of its method %s has no default value, where %s's %s has one" r.pname pm.mname p.cname q.pname
+              else Printf.sprintf "the default value of %s in its method %s is not %s's, which a call through %s gives" r.pname pm.mname p.cname p.cname) other_default
         else Some (Printf.sprintf "its method %s is %s, where %s's is %s" pm.mname (sig_text cps cr) p.cname (sig_text pps pm.msig.ret)) in
     match List.find_map field_err p.fields with
     | Some e -> Some e
@@ -830,6 +906,20 @@ let ordered = function
   | TTuple ts -> List.for_all (function TInt | TFloat | TStr | TBool -> true | _ -> false) ts
   | _ -> false
 
+(* A class of the program whose objects snakehead.types.Ordered admits: one with the four order methods, each of
+   an object of its own class or of one above it, or the order of @dataclass(order=True) or of a
+   NamedTuple. *)
+let order_methods = [ "__lt__"; "__le__"; "__gt__"; "__ge__" ]
+let ordered_class (c : cls) =
+  not (c.cbuiltin || c.chost <> None || is_protocol c || is_typeddict c) && c.targs = [] && c.tparams = []
+  && (is_namedtuple c || c.dorder
+      || List.for_all (fun n -> match find_method c n with
+          | Some { msig = { params = [ { pty = TClass k; _ } ]; ret = TBool; _ }; mhost = None; _ } -> subclass c k
+          | _ -> false) order_methods)
+
+(* Those the program gives a type parameter *)
+let ordered_classes () = List.filter ordered_class !Type_args.classes
+
 (* Whether a type a call binds a type parameter to meets its bound or constraints: a subclass
    of a class bound; exactly int, float, str or bool for those (a bool for `T: int` would be a
    C++ bool where the body computes with ints); one of the constraints. A type parameter of the
@@ -844,6 +934,7 @@ let rec satisfies (t : ty) (b : tbound) =
     | None -> false)
   | _ -> (
     match (t, b) with
+    | TClass c, TOrdered -> ordered_class c
     | _, TOrdered -> ordered t
     | TClass c, TBound (TClass d) when is_protocol d -> conform_error c d = None
     | TClass c, TBound (TClass d) -> subclass c d
@@ -1220,8 +1311,6 @@ let bool_as_int_hint (target : ty) (t : ty) =
     ": a bool where an int is expected is not supported yet (a compiled int cannot hold a bool, which CPython keeps and prints as True); write int(x), or annotate it bool"
   else ""
 
-(* An object of a class with a __next__ as the iterator compiled code walks: a call of the
-   generator method Syntax.Iterclass gave the class *)
 (* A file open() has just made that the program gives no name: what the expression does with it is
    all that is ever done, so it is closed then, where CPython's last reference goes
    (docs/design/files.md, 4). A method that uses it up has a twin in stdlib/io.py that closes the
@@ -1232,8 +1321,19 @@ let rec unnamed_file (e : expr) =
   | Call (Builtin _, [ x ], _) -> (match e.ty with TClass _ -> unnamed_file x | _ -> false)   (* (open()'s union read as its member) *)
   | _ -> false
 
+(* The overloaded function _snk_new_NAME of stdlib/ that a call of its generic class NAME means, in every
+   other module: its overloads choose the type arguments from the arguments, as typeshed's overloads of
+   __init__ do *)
+let maker (c : cls) =
+  if c.tparams = [] || not (Stdmods.is_std_module c.cmod) || !Hir.cur_mod = c.cmod then None else
+  match Option.bind (Hashtbl.find_opt pctx.module_globals c.cmod) (fun g -> Hashtbl.find_opt g ("_snk_new_" ^ c.cname)) with
+  | Some (GFunc f) -> Some f
+  | _ -> None
+
 let then_close name = "_snk_then_close_" ^ name
 
+(* An object of a class with a __next__ as the iterator compiled code walks: a call of the
+   generator method Syntax.Iterclass gave the class *)
 let iterate_object (e : expr) : expr option =
   match e.ty with
   | TClass c when unnamed_file e && find_method c (then_close "iterate") <> None ->

@@ -1,5 +1,5 @@
 # error: 22:12: seen is claimed @noalloc (line 20), but this calls holds, which calls Key.__eq__, which allocates a str (line 10)
-from snakehead import noalloc
+from snakehead.pragma import noalloc
 
 
 class Key:

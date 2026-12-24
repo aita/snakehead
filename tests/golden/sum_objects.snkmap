@@ -1,0 +1,68 @@
+snakehead-sourcemap 1
+file sum_objects.cppm sum_objects.py
+18 6 class V:
+36 19 class Num:
+55 33 class P:
+70 41 class Strict:
+file sum_objects.impl.cpp sum_objects.py
+19 7 def __init__(self, n: int) -> None:
+24 8 self.n = n
+f 20 25 7 __init__
+28 10 def __add__(self, other: "V") -> "V":
+37 11 print(f"{self.n}+{other.n}", end=" ")
+40 12 return V(self.n + other.n)
+f 29 43 10 __add__
+46 14 def __radd__(self, other: int) -> "V":
+53 15 print(f"{other}+r{self.n}", end=" ")
+57 16 return V(self.n + other)
+f 47 60 14 __radd__
+75 20 def __init__(self, n: int) -> None:
+80 21 self.n = n
+f 76 81 20 __init__
+84 23 def __add__(self, other: "Num | int") -> "Num":
+93 24 if isinstance(other, int):
+95 25 return Num(self.n + other)
+103 26 return Num(self.n + other.n)
+f 85 110 23 __add__
+113 28 def __radd__(self, other: "Num | int") -> "Num":
+120 29 return self + other
+f 114 125 28 __radd__
+g 140
+146 37 def __add__(self, other: "P") -> "P":
+152 38 return P(self.x + other.x, self.y + other.y)
+f 147 153 37 __add__
+165 42 def __add__(self, other: "Strict") -> "Strict":
+172 43 raise ValueError("no sums")
+f 166 174 42 __add__
+186 67 def over(xs: list[V], first: V) -> int:
+191 68 n = 0
+197 69 for _ in range(2):
+204 70 n += sum(xs, first).n
+224 71 return n + sum([sum([v, v], v).n for v in xs])
+f 187 249 67 over
+252 46 vs = [V(1), V(2), V(3)]
+290 47 print(sum(vs, V(10)).n)
+309 48 total = sum(vs)
+336 49 print(total.n if isinstance(total, V) else total)
+339 50 none = sum(vs[:0])
+368 51 print("none", none.n if isinstance(none, V) else none, sum(vs[:0], V(7)).n)
+397 53 sum([Num(x) for x in range(4)], Num(0)).n,
+427 52 print(
+428 53 sum([Num(x) for x in range(4)], Num(0)).n,
+432 54 sum((V(x) for x in range(3)), start=V(0)).n,
+462 52 print(
+463 54 sum((V(x) for x in range(3)), start=V(0)).n,
+465 52 print(
+473 57 sum([P(1.0, 2.0), P(0.5, 0.5)], P(0.0, 0.0)),
+485 58 sum([[1], [2, 3]], []),
+498 59 sum([[0.5]], [1.5]),
+510 56 print(
+518 61 try:
+522 62 sum([Strict()], Strict())
+l 519 536
+538 64 print(e)
+l 537 540
+541 61 try:
+543 74 print(over(vs, V(0)))
+f 253 552 1 <module>
+555 46 vs = [V(1), V(2), V(3)]

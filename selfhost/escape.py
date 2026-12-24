@@ -97,6 +97,8 @@ from hir import (
     stmt_blocks,
     stmt_exprs,
     sub_blocks,
+    ORDER_METHODS,
+    ordered_classes,
 )
 from type_names import ty_name
 from unset import own_init
@@ -412,6 +414,16 @@ class Escape:
             self.meth_keeps(m, 1) for m in self.methods_of(names, y)
         )
 
+    def order_methods(self, x: Expr) -> list[Meth]:
+        """x < y of a type parameter runs an order's method of the class it stands for, on either side."""
+        if not isinstance(x.ty, TVar):
+            return []
+        found = [find_method(c, n) for c in ordered_classes(self.p) for n in ORDER_METHODS]
+        return [m for m in found if m is not None]
+
+    def ordering_keeps(self, x: Expr) -> bool:
+        return any(self.meth_keeps(m, 0) or self.meth_keeps(m, 1) for m in self.order_methods(x))
+
     def searching_keeps(self, x: Expr, others: list[Expr]) -> bool:
         """x in c hashes x and compares it with the elements, either on the left."""
         return any(self.meth_keeps(m, 0) for m in self.methods_of(["__hash__"], x)) or any(
@@ -470,6 +482,8 @@ class Escape:
                 return all_kept("kept by the KeyError of a missing key", line, [k])
             case Compare("eq" | "ne", a, b):
                 return self.compared(a, b, line)
+            case Compare(_, a, b) if self.ordering_keeps(a):
+                return all_kept("compared by an order's method that keeps it", line, [a, b])
             case Chain(xs):
                 return [k for i in range(1, len(xs)) for k in self.compared(xs[i - 1], xs[i], line)]
             case Operator(m, a, b):
@@ -545,6 +559,9 @@ class Escape:
             case Compare("eq" | "ne", a, b):
                 self.add_methods(["__eq__", "__ne__"], a, out)
                 self.add_methods(["__eq__", "__ne__"], b, out)
+            case Compare(_, a, _):
+                for m in self.order_methods(a):
+                    self.add_virtual(m, out)
             case Chain(xs):
                 for y in xs:
                     self.add_methods(["__eq__", "__ne__"], y, out)

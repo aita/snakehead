@@ -1,4 +1,4 @@
-# error: 2:2: @noalloc needs `from snakehead import noalloc`
+# error: 2:2: @noalloc needs `from snakehead.pragma import noalloc`
 @noalloc
 def f(x: int) -> int:
     return x

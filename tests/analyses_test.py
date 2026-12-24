@@ -14,6 +14,7 @@ whose generic calls are changed at random: another generic function, other type 
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import keyword
 import os
@@ -23,6 +24,7 @@ import subprocess
 import sys
 import tempfile
 from collections import Counter
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -74,6 +76,14 @@ def changed(path: Path, count: int) -> list[Path]:
     return out
 
 
+def renumbered(x: Any, ids: Iterator[int]) -> Any:
+    """A copy of a statement with ids of its own, as every statement of a program has."""
+    if isinstance(x, dict):
+        copy = {k: renumbered(v, ids) for k, v in x.items()}
+        return copy | {"id": next(ids)} if "k" in x and "id" in x and "loc" in x else copy
+    return [renumbered(v, ids) for v in x] if isinstance(x, list) else x
+
+
 def moved(path: Path, count: int) -> list[Path]:
     """Documents with some of this one's statements in other blocks too, and expressions in the place of others of their
     type (none with a comprehension: one inside another is walked twice as often)."""
@@ -84,6 +94,7 @@ def moved(path: Path, count: int) -> list[Path]:
     for n in range(count):
         rng = random.Random(f"{path.name} {n}")
         doc = json.loads(text)
+        ids = itertools.count(1_000_000)
         exprs: dict[int, list[Any]] = {}
         blocks: list[list[Any]] = []
         todo = [row["body"] for table in ("functions", "methods") for row in doc[table]]
@@ -102,7 +113,7 @@ def moved(path: Path, count: int) -> list[Path]:
         for _ in range(4):
             into, statement = rng.choice(blocks), json.dumps(rng.choice(rng.choice(blocks)))
             if '"comp"' not in statement and len(statement) < 20_000:
-                into.insert(rng.randrange(len(into) + 1), json.loads(statement))
+                into.insert(rng.randrange(len(into) + 1), renumbered(json.loads(statement), ids))
             same = rng.choice(list(exprs.values()))
             old, new = rng.choice(same), json.dumps(rng.choice(same))
             if '"comp"' not in new and '"comp"' not in json.dumps(old):
@@ -177,7 +188,7 @@ def main() -> int:
 
         def hir(p: Path) -> Path | None:
             to = out / f"{p.parent.name}.{p.stem}.json"
-            r = subprocess.run([str(args.snakehead), "hir", "--no-cpython-may-diff-warnings", str(p), "-o", str(to)], capture_output=True, text=True)
+            r = subprocess.run([str(args.snakehead), "hir", "--no-relations", "--no-cpython-may-diff-warnings", str(p), "-o", str(to)], capture_output=True, text=True)
             return to if r.returncode == 0 else None
 
         with ThreadPoolExecutor(os.cpu_count()) as pool:

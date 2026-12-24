@@ -110,7 +110,7 @@ constexpr std::int64_t J_ATOMIC_GROUP_ = 13;
 constexpr std::int64_t J_ASSERT_ = 14;
 constexpr std::int64_t J_ASSERT_NOT_ = 15;
 
-// L171: class _Node:
+// L172: class _Node:
 struct Node_ : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -130,13 +130,13 @@ struct Node_ : snakehead::Object {
     snakehead::list<snakehead::Int> words{};
     snakehead::list<Node_*> alts{};
 
-    // L172: def __init__(self, op: i64) -> None:
+    // L173: def __init__(self, op: i64) -> None:
     void init_(std::int64_t op);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L331: class _Linker:
+// L332: class _Linker:
 // Links a pattern's code into nodes.
 struct Linker_ : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -146,30 +146,30 @@ struct Linker_ : snakehead::Object {
     snakehead::Int at{};
     bool refers{};
 
-    // L334: def __init__(self, code: list[int], istext: bool) -> None:
+    // L335: def __init__(self, code: list[int], istext: bool) -> None:
     SNK_SMALL void init_(snakehead::list<snakehead::Int> code, bool istext);
 
-    // L340: def set_node(self, words: list[int], fold: int, negated: bool) -> _Node:
+    // L341: def set_node(self, words: list[int], fold: int, negated: bool) -> _Node:
     Node_* set_node(snakehead::list<snakehead::Int> words, snakehead::Int fold, bool negated);
 
-    // L360: def one(self, i: int) -> _Node:
+    // L361: def one(self, i: int) -> _Node:
     // The node of the instruction at i, which matches one character; self.at: after it.
     Node_* one(snakehead::Int i);
 
-    // L408: def block(self, i: int, stop: int, ends: list[_Node]) -> list[_Node]:
+    // L409: def block(self, i: int, stop: int, ends: list[_Node]) -> list[_Node]:
     // Links the code from i to stop, or to a JUMP, after the nodes `ends`, whose next is not
     // set yet; gives the nodes that end it. self.at: where it stopped.
     snakehead::list<Node_*> block(snakehead::Int i, snakehead::Int stop,
                                   snakehead::list<Node_*> ends);
 
-    // L551: def body(self, i: int, stop: int, last: _Node) -> _Node:
+    // L552: def body(self, i: int, stop: int, last: _Node) -> _Node:
     // The first node of the code from i to stop, which goes on at `last`.
     Node_* body(snakehead::Int i, snakehead::Int stop, Node_* last);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L576: class _First:
+// L577: class _First:
 // The bytes a match from a node can start with: those marked, while `known`.
 struct First_ : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -178,10 +178,10 @@ struct First_ : snakehead::Object {
     bool known{};
     snakehead::Int budget{};
 
-    // L579: def __init__(self) -> None:
+    // L580: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L584: def add(self, node: _Node) -> None:
+    // L585: def add(self, node: _Node) -> None:
     void add(Node_* node);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -191,7 +191,7 @@ struct First_ : snakehead::Object {
 
 export namespace snk::re::_engine {
 
-// L635: class Program:
+// L636: class Program:
 // A pattern ready to run.
 struct Program : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -209,7 +209,7 @@ struct Program : snakehead::Object {
     snakehead::member<Node_> set{};
     snakehead::member<Node_> run{};
 
-    // L638: def __init__(self, code: list[int], groups: int, istext: bool) -> None:
+    // L639: def __init__(self, code: list[int], groups: int, istext: bool) -> None:
     void init_(snakehead::list<snakehead::Int> code, snakehead::Int groups, bool istext);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -219,7 +219,7 @@ struct Program : snakehead::Object {
 
 namespace snk::re::_engine {
 
-// L804: class _Repeat:
+// L805: class _Repeat:
 // A repeat that is running (SRE_REPEAT).
 struct Repeat_ : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -229,13 +229,13 @@ struct Repeat_ : snakehead::Object {
     snakehead::member<Repeat_> prev{};
     std::int64_t last_ptr{};
 
-    // L807: def __init__(self, node: _Node, prev: "_Repeat | None") -> None:
+    // L808: def __init__(self, node: _Node, prev: "_Repeat | None") -> None:
     SNK_SMALL void init_(Node_* node, Repeat_* prev);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L814: class _Frame:
+// L815: class _Frame:
 // An instruction that waits, with what it needs to go on.
 struct Frame_ : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -252,7 +252,7 @@ struct Frame_ : snakehead::Object {
     snakehead::member<Frame_> below{};
     snakehead::member<Frame_> above{};
 
-    // L817: def __init__(self, node: _Node) -> None:
+    // L818: def __init__(self, node: _Node) -> None:
     void init_(Node_* node);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -262,7 +262,7 @@ struct Frame_ : snakehead::Object {
 
 export namespace snk::re::_engine {
 
-// L831: class State:
+// L832: class State:
 // A pattern's matching in a text: where it is, the marks, what waits (SRE_STATE).
 struct State : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -283,231 +283,231 @@ struct State : snakehead::Object {
     std::int64_t steps{};
     snakehead::member<Frame_> top{};
 
-    // L834: def __init__(self, program: Program, text: Any, begin: i64, start: i64, end: i64) -> None:
+    // L835: def __init__(self, program: Program, text: Any, begin: i64, start: i64, end: i64) -> None:
     void init_(Program* program, snakehead::Any text, std::int64_t begin, std::int64_t start,
                std::int64_t end);
 
-    // L851: def again(self, text: Any, begin: i64, start: i64, end: i64) -> None:
+    // L852: def again(self, text: Any, begin: i64, start: i64, end: i64) -> None:
     // Ready for another text: as a new one, but for the memory it holds already.
     void again(snakehead::Any text, std::int64_t begin, std::int64_t start, std::int64_t end);
 
-    // L862: def reset(self) -> None:
+    // L863: def reset(self) -> None:
     SNK_SMALL void reset();
 
-    // L868: def advance(self) -> None:
+    // L869: def advance(self) -> None:
     // After a match: the next search starts at its end, and an empty match there is no match
     // again where this one was empty.
     SNK_SMALL void advance();
 
-    // L875: def match(self) -> bool:
+    // L876: def match(self) -> bool:
     SNK_SMALL bool match();
 
-    // L879: def search(self) -> bool:
+    // L880: def search(self) -> bool:
     SNK_SMALL bool search();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L34: def text_of_str(s: str, /) -> Any:
+// L35: def text_of_str(s: str, /) -> Any:
 SNK_SMALL snakehead::Any text_of_str(snakehead::str s);
 
-// L38: def text_of_bytes(s: bytes, /) -> Any:
+// L39: def text_of_bytes(s: bytes, /) -> Any:
 SNK_SMALL snakehead::Any text_of_bytes(snakehead::bytes s);
 
-// L42: def str_start() -> i64:
+// L43: def str_start() -> i64:
 SNK_SMALL std::int64_t str_start();
 
-// L46: def bytes_start() -> i64:
+// L47: def bytes_start() -> i64:
 SNK_SMALL std::int64_t bytes_start();
 
 }  // namespace snk::re::_engine
 
 namespace snk::re::_engine {
 
-// L50: def _load(t: Any, at: i64, /) -> i64:
+// L51: def _load(t: Any, at: i64, /) -> i64:
 SNK_SMALL std::int64_t _load(snakehead::Any t, std::int64_t at);
 
-// L54: def _code_at(t: Any, at: i64, /) -> i64:
+// L55: def _code_at(t: Any, at: i64, /) -> i64:
 SNK_SMALL std::int64_t _code_at(snakehead::Any t, std::int64_t at);
 
-// L58: def _after(t: Any, at: i64, /) -> i64:
+// L59: def _after(t: Any, at: i64, /) -> i64:
 SNK_SMALL std::int64_t _after(snakehead::Any t, std::int64_t at);
 
-// L62: def _before(t: Any, at: i64, /) -> i64:
+// L63: def _before(t: Any, at: i64, /) -> i64:
 SNK_SMALL std::int64_t _before(snakehead::Any t, std::int64_t at);
 
-// L66: def _flag(table: bytes, c: i64, /) -> bool:
+// L67: def _flag(table: bytes, c: i64, /) -> bool:
 SNK_SMALL bool _flag(snakehead::bytes table, std::int64_t c);
 
-// L70: def _span(t: Any, at: i64, end: i64, table: bytes, /) -> i64:
+// L71: def _span(t: Any, at: i64, end: i64, table: bytes, /) -> i64:
 SNK_SMALL std::int64_t _span(snakehead::Any t, std::int64_t at, std::int64_t end,
                              snakehead::bytes table);
 
-// L74: def _skip(t: Any, at: i64, end: i64, table: bytes, /) -> i64:
+// L75: def _skip(t: Any, at: i64, end: i64, table: bytes, /) -> i64:
 SNK_SMALL std::int64_t _skip(snakehead::Any t, std::int64_t at, std::int64_t end,
                              snakehead::bytes table);
 
-// L78: def _find_byte(t: Any, at: i64, end: i64, b: i64, /) -> i64:
+// L79: def _find_byte(t: Any, at: i64, end: i64, b: i64, /) -> i64:
 SNK_SMALL std::int64_t _find_byte(snakehead::Any t, std::int64_t at, std::int64_t end,
                                   std::int64_t b);
 
-// L82: def _rfind_byte(t: Any, start: i64, at: i64, b: i64, /) -> i64:
+// L83: def _rfind_byte(t: Any, start: i64, at: i64, b: i64, /) -> i64:
 SNK_SMALL std::int64_t _rfind_byte(snakehead::Any t, std::int64_t start, std::int64_t at,
                                    std::int64_t b);
 
-// L86: def _has_at(t: Any, at: i64, end: i64, part: bytes, /) -> bool:
+// L87: def _has_at(t: Any, at: i64, end: i64, part: bytes, /) -> bool:
 SNK_SMALL bool _has_at(snakehead::Any t, std::int64_t at, std::int64_t end, snakehead::bytes part);
 
-// L90: def _find_part(t: Any, at: i64, end: i64, part: bytes, /) -> i64:
+// L91: def _find_part(t: Any, at: i64, end: i64, part: bytes, /) -> i64:
 SNK_SMALL std::int64_t _find_part(snakehead::Any t, std::int64_t at, std::int64_t end,
                                   snakehead::bytes part);
 
-// L94: def _same_bytes(t: Any, a: i64, b: i64, n: i64, /) -> bool:
+// L95: def _same_bytes(t: Any, a: i64, b: i64, n: i64, /) -> bool:
 SNK_SMALL bool _same_bytes(snakehead::Any t, std::int64_t a, std::int64_t b, std::int64_t n);
 
-// L98: def _in_category(category: i64, c: i64, /) -> bool:
+// L99: def _in_category(category: i64, c: i64, /) -> bool:
 SNK_SMALL bool _in_category(std::int64_t category, std::int64_t c);
 
-// L102: def _poll() -> None:
+// L103: def _poll() -> None:
 SNK_SMALL void _poll();
 
 }  // namespace snk::re::_engine
 
 export namespace snk::re::_engine {
 
-// L106: def offset_of_index(s: str, index: i64, /) -> i64:
+// L107: def offset_of_index(s: str, index: i64, /) -> i64:
 SNK_SMALL std::int64_t offset_of_index(snakehead::str s, std::int64_t index);
 
-// L110: def index_of_offset(s: str, offset: i64, /) -> i64:
+// L111: def index_of_offset(s: str, offset: i64, /) -> i64:
 SNK_SMALL std::int64_t index_of_offset(snakehead::str s, std::int64_t offset);
 
-// L114: def part_of(s: str, a: i64, b: i64, /) -> str:
+// L115: def part_of(s: str, a: i64, b: i64, /) -> str:
 SNK_SMALL snakehead::str part_of(snakehead::str s, std::int64_t a, std::int64_t b);
 
-// L118: def str_size(s: str, /) -> i64:
+// L119: def str_size(s: str, /) -> i64:
 SNK_SMALL std::int64_t str_size(snakehead::str s);
 
 }  // namespace snk::re::_engine
 
 namespace snk::re::_engine {
 
-// L122: def _lower_unicode(c: i64, /) -> i64:
+// L123: def _lower_unicode(c: i64, /) -> i64:
 SNK_SMALL std::int64_t _lower_unicode(std::int64_t c);
 
-// L126: def _upper_unicode(c: i64, /) -> i64:
+// L127: def _upper_unicode(c: i64, /) -> i64:
 SNK_SMALL std::int64_t _upper_unicode(std::int64_t c);
 
-// L192: def _lower_ascii(c: i64) -> i64:
+// L193: def _lower_ascii(c: i64) -> i64:
 SNK_SMALL std::int64_t _lower_ascii(std::int64_t c);
 
-// L198: def _upper_ascii(c: i64) -> i64:
+// L199: def _upper_ascii(c: i64) -> i64:
 SNK_SMALL std::int64_t _upper_ascii(std::int64_t c);
 
-// L204: def _charset(words: list[int], ch: int) -> bool:
+// L205: def _charset(words: list[int], ch: int) -> bool:
 // Whether the character is a member of the set (sre_lib.h's charset).
 bool _charset(snakehead::list<snakehead::Int> words, snakehead::Int ch);
 
-// L259: def _in_set(node: _Node, c: i64) -> bool:
+// L260: def _in_set(node: _Node, c: i64) -> bool:
 // Whether the character is in the set, folded as the set says (without its table).
 bool _in_set(Node_* node, std::int64_t c);
 
-// L274: def _high_of(words: list[int], fold: int, negated: bool) -> int:
+// L275: def _high_of(words: list[int], fold: int, negated: bool) -> int:
 // What the characters that are not ASCII do in a set.
 snakehead::Int _high_of(snakehead::list<snakehead::Int> words, snakehead::Int fold, bool negated);
 
-// L313: def _utf8(c: int, out: bytearray) -> None:
+// L314: def _utf8(c: int, out: bytearray) -> None:
 // The character as a str holds it (a surrogate in three bytes, as chr() makes one).
 void _utf8(snakehead::Int c, snakehead::bytearray out_);
 
-// L558: def _after_ends(ends: list[_Node], node: _Node) -> list[_Node]:
+// L559: def _after_ends(ends: list[_Node], node: _Node) -> list[_Node]:
 snakehead::list<Node_*> _after_ends(snakehead::list<Node_*> ends, Node_* node);
 
-// L564: def _literal_node(literal: bytearray) -> _Node:
+// L565: def _literal_node(literal: bytearray) -> _Node:
 Node_* _literal_node(snakehead::bytearray literal);
 
-// L694: def _mark_alternatives(start: _Node) -> None:
+// L695: def _mark_alternatives(start: _Node) -> None:
 // Gives each alternative of the branches reached from a node its first bytes, and each
 // REPEAT_ONE those of what follows it.
 void _mark_alternatives(Node_* start);
 
-// L718: def _follows(table: bytes, c: i64, istext: bool) -> bool:
+// L719: def _follows(table: bytes, c: i64, istext: bool) -> bool:
 SNK_SMALL bool _follows(snakehead::bytes table, std::int64_t c, bool istext);
 
-// L723: def _back_to(st: State, node: _Node, floor: i64, ptr: i64) -> i64:
+// L724: def _back_to(st: State, node: _Node, floor: i64, ptr: i64) -> i64:
 // The last place from ptr back to floor at which what follows the REPEAT_ONE may match, or -1
 // where there is none (it needs a character).
 std::int64_t _back_to(State* st, Node_* node, std::int64_t floor, std::int64_t ptr);
 
-// L738: def _run_of(node: _Node, istext: bool) -> _Node | None:
+// L739: def _run_of(node: _Node, istext: bool) -> _Node | None:
 // The repeat a pattern starts with, where nothing it repeats may start what follows it: then
 // a search that fails at a place of a run fails at every later one of it (`(\w+)@`), as the only
 // end that may do is the run's. (Not for a pattern that refers to what a group holds.)
 Node_* _run_of(Node_* node, bool istext);
 
-// L754: def _after_run(st: State, node: _Node, ptr: i64) -> i64:
+// L755: def _after_run(st: State, node: _Node, ptr: i64) -> i64:
 // Where a search goes on that failed at ptr, for a pattern with such a repeat first.
 std::int64_t _after_run(State* st, Node_* node, std::int64_t ptr);
 
-// L768: def _mark_alternative(alt: _Node) -> None:
+// L769: def _mark_alternative(alt: _Node) -> None:
 void _mark_alternative(Node_* alt);
 
-// L883: def _save_marks(st: State, lastmark: i64) -> None:
+// L884: def _save_marks(st: State, lastmark: i64) -> None:
 void _save_marks(State* st, std::int64_t lastmark);
 
-// L888: def _restore_marks(st: State, lastmark: i64) -> None:
+// L889: def _restore_marks(st: State, lastmark: i64) -> None:
 void _restore_marks(State* st, std::int64_t lastmark);
 
-// L895: def _drop_marks(st: State, lastmark: i64) -> None:
+// L896: def _drop_marks(st: State, lastmark: i64) -> None:
 void _drop_marks(State* st, std::int64_t lastmark);
 
-// L900: def _is_word(st: State, at: i64, category: i64) -> bool:
+// L901: def _is_word(st: State, at: i64, category: i64) -> bool:
 SNK_SMALL bool _is_word(State* st, std::int64_t at, std::int64_t category);
 
-// L907: def _at(st: State, ptr: i64, at: i64) -> bool:
+// L908: def _at(st: State, ptr: i64, at: i64) -> bool:
 // Check if the place is at the given position (sre_lib.h's at).
 bool _at(State* st, std::int64_t ptr, std::int64_t at);
 
-// L933: def _one(st: State, node: _Node, ptr: i64) -> i64:
+// L934: def _one(st: State, node: _Node, ptr: i64) -> i64:
 // The place after the character at ptr if the node matches it, else -1; ptr is before the end.
 std::int64_t _one(State* st, Node_* node, std::int64_t ptr);
 
-// L950: def _is_at(st: State, node: _Node, ptr: i64) -> bool:
+// L951: def _is_at(st: State, node: _Node, ptr: i64) -> bool:
 // Whether the node, one character or a text, matches at ptr.
 SNK_SMALL bool _is_at(State* st, Node_* node, std::int64_t ptr);
 
-// L957: def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
+// L958: def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
 // The place after at most so many characters in a row that the node matches.
 std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most);
 
-// L1001: def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64:
+// L1002: def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64:
 // The place n characters after ptr, or -1 where stop comes before it.
 std::int64_t _forward(State* st, std::int64_t ptr, std::int64_t stop, std::int64_t n);
 
-// L1013: def _backward(st: State, ptr: i64, n: i64) -> i64:
+// L1014: def _backward(st: State, ptr: i64, n: i64) -> i64:
 // The place n characters before ptr, or -1 where the text begins after it.
 std::int64_t _backward(State* st, std::int64_t ptr, std::int64_t n);
 
-// L1027: def _same_group(st: State, node: _Node, ptr: i64) -> i64:
+// L1028: def _same_group(st: State, node: _Node, ptr: i64) -> i64:
 // The place after a group's text at ptr, or -1 (GROUPREF).
 std::int64_t _same_group(State* st, Node_* node, std::int64_t ptr);
 
-// L1063: def _stands(st: State, node: _Node, ptr: i64) -> bool:
+// L1064: def _stands(st: State, node: _Node, ptr: i64) -> bool:
 // Whether an assertion about one character or a text (its lo is 1) holds at ptr.
 bool _stands(State* st, Node_* node, std::int64_t ptr);
 
-// L1069: def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
+// L1070: def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
 // A new context's place: what waits while the rest is matched (DO_JUMP).
 SNK_SMALL Frame_* _wait(State* st, std::int64_t jump, Node_* node, std::int64_t ptr, bool toplevel);
 
-// L1087: def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
+// L1088: def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
 // The first alternative from the i-th that the byte at ptr does not rule out, or -1.
 std::int64_t _next_alternative(State* st, Node_* node, std::int64_t i, std::int64_t ptr);
 
-// L1100: def _match(st: State, node: _Node, toplevel: bool) -> bool:
+// L1101: def _match(st: State, node: _Node, toplevel: bool) -> bool:
 // Check if the text matches the pattern from st.ptr on; where it does, st.ptr is its end.
 bool _match(State* st, Node_* node, bool toplevel);
 
-// L1608: def _search(st: State) -> bool:
+// L1609: def _search(st: State) -> bool:
 // Look for the first match from st.start on: where there is one, st.start is its start.
 bool _search(State* st);
 

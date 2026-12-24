@@ -729,8 +729,8 @@ struct _chain_values final : snakehead::Generator<V, snakehead::NoneType, snakeh
     using snakehead::Generator<V, snakehead::NoneType, snakehead::NoneType>::returned;
     ChainMap<K, V>* cm = nullptr;
     snakehead::Iterator<K>* keys = nullptr;
-    K key;
-    V _getitem_1;
+    K key{};
+    V _getitem_1{};
     snakehead::Iterator<K>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -891,8 +891,8 @@ struct _chain_items final : snakehead::Generator<std::pair<K, V>, snakehead::Non
     using snakehead::Generator<std::pair<K, V>, snakehead::NoneType, snakehead::NoneType>::returned;
     ChainMap<K, V>* cm = nullptr;
     snakehead::Iterator<K>* keys = nullptr;
-    K key;
-    V _getitem_1;
+    K key{};
+    V _getitem_1{};
     snakehead::Iterator<K>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

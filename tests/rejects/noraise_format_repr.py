@@ -3,7 +3,7 @@
 # Evil.__repr__ raises reaches show through all three.
 from collections import deque
 
-from snakehead import noraise
+from snakehead.pragma import noraise
 
 
 class Evil:

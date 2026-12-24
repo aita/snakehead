@@ -320,8 +320,8 @@ SNK_SMALL snakehead::str Scale::snk_u_ZuZuradd_Zu(std::variant<Date*, double> d)
 
 void Scale::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Scale::gc_type{sizeof(Scale), &snakehead::trace_object<Scale>, nullptr,
-                                       false, 0, &Scale::descriptor};
+const snakehead::GcType Scale::gc_type{sizeof(Scale), nullptr, nullptr, false, 0,
+                                       &Scale::descriptor};
 const snakehead::Descriptor Scale::descriptor{"Scale", nullptr, &Scale::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Scale"),
                                               snakehead::Kind::Class, 0,

@@ -191,6 +191,85 @@ void a_list()
     }
 }
 
+// Its elements moved while its trace is partway through it, against a vector with the same changes: one taken out,
+// a slice taken out, put in or replaced by a shorter or a longer one, the order turned, sorted.
+void a_list_moved()
+{
+    Handle<list<Node*>> xs{list<Node*>()};
+    std::vector<std::int64_t> model;
+    std::int64_t next = 0;
+    const auto more = [&](std::int64_t n) {
+        list<Node*> out;
+        for (std::int64_t i = 0; i < n; ++i)
+            out.append(node(next++));
+        return out;
+    };
+    int partway = 0;
+    for (int round = 0; round < 60; ++round) {
+        while (model.size() < 20000) {
+            model.push_back(next);
+            xs.get().append(node(next++));
+        }
+        snakehead::gc::request_mark();
+        for (std::int64_t i = random_below(60); i > 0; --i)
+            step();
+        for (int k = 0; k < 30; ++k) {
+            const auto n = static_cast<std::int64_t>(model.size());
+            const std::int64_t at = random_below(n - 300), out = random_below(200), in = random_below(200);
+            const std::size_t place = snakehead::gc::mark_goes_on_from(xs.get().object());
+            partway += place != snakehead::gc::trace_done && place > static_cast<std::size_t>(at);
+            switch (random_below(round % 8 == 7 ? 6 : 4)) {
+            case 0:
+                CHECK(xs.get().pop(Int(at))->value == model[static_cast<std::size_t>(at)]);
+                model.erase(model.begin() + at);
+                break;
+            case 1:
+                xs.get().erase_slice(Int(at), Int(at + out));
+                model.erase(model.begin() + at, model.begin() + at + out);
+                break;
+            case 2: {
+                const std::int64_t first = next;
+                xs.get().set_slice(Int(at), Int(at + out), more(in));
+                model.erase(model.begin() + at, model.begin() + at + out);
+                for (std::int64_t i = 0; i < in; ++i)
+                    model.insert(model.begin() + at + i, first + i);
+                break;
+            }
+            case 3:
+                xs.get().erase_slice(Int(at + 250), Int(at), Int(-3));
+                for (std::int64_t i = at + 250; i > at; i -= 3)
+                    model.erase(model.begin() + i);
+                break;
+            case 4:
+                xs.get().reverse();
+                std::reverse(model.begin(), model.end());
+                break;
+            case 5:
+                xs.get().sort();   // (by the objects' addresses: the order is taken from the list)
+                std::sort(model.begin(), model.end());
+                {
+                    std::vector<std::int64_t> now;
+                    for (Node* x : xs.get())
+                        now.push_back(x->value);
+                    std::vector<std::int64_t> same = now;
+                    std::sort(same.begin(), same.end());
+                    CHECK(same == model);
+                    model = now;
+                }
+                break;
+            }
+            step();
+        }
+        while (snakehead::gc::marking())
+            step();
+        CHECK(snakehead::collect());
+        CHECK(xs.get().size() == static_cast<std::int64_t>(model.size()));
+        for (std::size_t i = 0; i < model.size(); ++i)
+            CHECK(xs.get()[Int(static_cast<std::int64_t>(i))]->value == model[i]);
+    }
+    CHECK(partway > 100);
+}
+
 void ints()
 {
     Handle<list<Int>> xs{list<Int>()};
@@ -309,6 +388,7 @@ int main()
     a_set();
     made_anew_each();
     a_list();
+    a_list_moved();
     ints();
     CHECK(freed > 100000);
     // under a frame that holds references in no root: nothing is done
