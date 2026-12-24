@@ -67,10 +67,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD inline void domain_error_of(const char* before, 
 // CPython's math_1: [r] = f([x]); a nan from a number is a domain error, an infinity from a
 // finite number an overflow ([can_overflow]) or a domain error (a pole); [message] the domain
 // error's text before the argument, or none ("math domain error")
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE double math_1(double x, double r, bool can_overflow, const char* message = nullptr)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD inline double math_1_not_finite(double x, double r, bool can_overflow, const char* message)
 {
-    expect_clear();
-    if ((std::isnan(r) && !std::isnan(x)) || (std::isinf(r) && std::isfinite(x))) [[unlikely]] {
+    if ((std::isnan(r) && !std::isnan(x)) || (std::isinf(r) && std::isfinite(x))) {
         if (std::isinf(r) && can_overflow)
             raise_kind(FaultKind::OverflowError, "math range error");
         else if (message)
@@ -80,6 +79,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double math_1(double x, double r, bool can_ove
         return 0.0;
     }
     return r;
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE double math_1(double x, double r, bool can_overflow, const char* message = nullptr)
+{
+    expect_clear();
+    if (std::fabs(r) <= 1.7976931348623157e308) [[likely]]   // (DBL_MAX: false for an infinity and a nan)
+        return r;
+    return math_1_not_finite(x, r, can_overflow, message);
 }
 
 // CPython's loghelper of a float: a number not above zero (-inf too) is a domain error naming it
