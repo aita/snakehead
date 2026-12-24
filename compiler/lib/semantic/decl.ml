@@ -304,7 +304,21 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
       | _ -> None in
     if empty <> None then { pname = x.name; pty = ty; pdefault = empty; pvar = new_var x.name ty; pkind = kind } else begin
     Option.iter check_default d;
-    let pdefault = Option.map (fun d -> at_def_time (fun () ->
+    let pdefault = Option.map (fun (d : A.expr) -> at_def_time (fun () ->
+        Def_defaults.checking := Some d;
+        Fun.protect ~finally:(fun () -> Def_defaults.checking := None) @@ fun () ->
+        match d.desc with
+        | A.Name n when Def_defaults.is_hidden n ->
+          (* computed where the def runs: the module's variable that holds it *)
+          let v = match Hashtbl.find_opt menv.globals n with
+            | Some (GVar v) -> v
+            | _ ->
+              let v = new_var n ty in
+              v.vglobal <- Some !cur_mod;
+              Hashtbl.replace menv.globals n (GVar v);
+              v in
+          mk (Local v) v.vty d.loc
+        | _ ->
         if Implicit.is_placeholder ty then const menv d
         else match ty with
           | TVar n when (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->

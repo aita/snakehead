@@ -18,6 +18,8 @@
    And an order of objects (`a < b`) that asks which of the two has its method called first
    (Check.object_order_of) asks nothing where no class derives from a's: the classes are all known here.
 
+   And a NotImplemented of a __eq__ keeps to where a comparison reads it ([declining]).
+
    A program with none of these is not walked at all. *)
 
 open Hir
@@ -241,16 +243,68 @@ let once (b : stmt list) =
 
 let body b = once b; block b
 
+(* The mark of a __eq__'s NotImplemented (Dunders.decline) is read by the comparison that called the method:
+   an answer of super().__eq__ that may be one is returned at once or dropped, never a value; a
+   finally clause that runs after it has the mark put aside, whatever it calls or raises; and a with
+   statement, whose __exit__ would run after it, is not left with one. *)
+let declining (me : meth option) (b : stmt list) =
+  let declines_here = match me with Some m -> Dunders.body_declines m | None -> false in
+  let undeclined (x : expr) = match x.e with
+    | Call (Builtin { info = { bcall = CFunc f; _ }; _ }, [ { e = Call (Super k, _, _); _ } as y ], _) when f = Dunders.undeclined && Dunders.body_declines k -> Some (k, y)
+    | _ -> None in
+  let used (x : expr) =
+    match undeclined x with
+    | Some (k, y) ->
+      Syntax.Diag.error y.loc "super().%s() may give NotImplemented, which is supported only where a %s returns it at once: write `return super().%s(other)`, or test here what %s.%s declines"
+        k.mname k.mname k.mname k.mcls.cname k.mname
+    | None -> () in
+  let mark (x : expr) = match[@warning "-4"] x.e with
+    | Call (Builtin { bk = Dyn "builtin:declined"; _ }, _, _) -> true
+    | Call (Builtin { info = { bcall = CFunc f; _ }; _ }, _, _) -> f = Dunders.decline
+    | Call (Super k, _, _) -> Dunders.body_declines k
+    | _ -> false in
+  let answers = List.exists (exists_stmt (fun (s : stmt) -> match s.s with Return (Some x) -> exists_expr mark x | _ -> false)) in
+  let rt name ty loc xs = Builtin_facts.(call_rt (runtime ~allocates:nothing (CFunc name)) ty loc xs) in
+  let rec stmt (s : stmt) =
+    (match s.s with
+     | ExprStmt x when undeclined x <> None -> ()
+     | With (_, _, _, _, b) when declines_here && answers b ->
+       Syntax.Diag.error s.sloc "a NotImplemented returned inside a with statement is not supported yet: its __exit__ runs before the comparison sees it (return it after the with)"
+     | _ -> List.iter (iter_expr used) (stmt_exprs s));
+    List.iter (List.iter (fun s -> ignore (stmt s))) (List.concat_map comp_blocks (stmt_exprs s));
+    match s.s with
+    | Try (b, hs, o, (_ :: _ as f)) when declines_here && (answers b || answers o || List.exists (fun (h : handler) -> answers h.hbody) hs) ->
+      let kept = fresh "declined" TBool s.sloc in
+      (* (in this order: placement goes by the statements' ids) *)
+      let first = mk_stmt (Assign (kept, rt Dunders.put_aside TBool s.sloc [])) s.sloc in
+      let last = mk_stmt (ExprStmt (rt Dunders.put_back TBool s.sloc [ mk (Local kept) TBool s.sloc ])) s.sloc in
+      let f = (first :: block f) @ [ last ] in
+      { s with s = Try (block b, List.map (fun (h : handler) -> { h with hbody = block h.hbody }) hs, block o, f) }
+    | If (c, a, b) -> { s with s = If (c, block a, block b) }
+    | While (c, b) -> { s with s = While (c, block b) }
+    | ForRange (v, a, z, step, b) -> { s with s = ForRange (v, a, z, step, block b) }
+    | ForList (v, x, b) -> { s with s = ForList (v, x, block b) }
+    | ForIter (v, x, b) -> { s with s = ForIter (v, x, block b) }
+    | With (m, v, enter, exit, b) -> { s with s = With (m, v, enter, exit, block b) }
+    | Try (b, hs, o, f) -> { s with s = Try (block b, List.map (fun (h : handler) -> { h with hbody = block h.hbody }) hs, block o, block f) }
+    | _ -> s
+  and block b = List.map stmt b in
+  block b
+
 let program (p : program) =
+  let holds = !Syntax.Ast_walk.any_walrus || whole () and declines = !Dunders.any_decline in
+  let body ?me b =
+    let b = if holds then body b else b in
+    if declines then declining me b else b in
   let seen = ref [] in   (* a function may be found in two of the lists *)
   if !any_spread then Levels.compute p;
-  if !Syntax.Ast_walk.any_walrus || whole () then
+  if holds || declines then
     List.iter (fun (m : module_) ->
         enter_mod m.mod_name;
         let func (f : func) = if not (List.memq f !seen) then (seen := f :: !seen; f.body <- body f.body) in
         List.iter (function
             | IFunc f -> func f
-            | IClass c -> List.iter (fun (me : meth) -> me.mbody <- body me.mbody) c.methods
+            | IClass c -> List.iter (fun (me : meth) -> me.mbody <- body ~me me.mbody) c.methods
             | IConst _ -> ()
             | IEnum en ->
               List.iter (fun (_, f) -> func f) en.emethods;

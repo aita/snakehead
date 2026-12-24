@@ -127,7 +127,21 @@ struct Branch : K {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L82: def main() -> None:
+// L82: class Late(K):
+struct Late : K {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    // L83: def __eq__(self, other: object) -> bool:
+    bool eq_(K* other) override;
+
+    // L90: def checked(self) -> None:
+    void checked();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L98: def main() -> None:
 void main();
 
 // eq_declined_finally.py's top, which the initialisation runs.
@@ -136,7 +150,7 @@ void snk_h_top();
 // The module's initialisation (eq_declined_finally.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L95: main()
+// L113: main()
 void snk_h_start();
 
 }  // namespace snk::eq_declined_finally

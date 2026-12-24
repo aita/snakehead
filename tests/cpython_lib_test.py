@@ -52,7 +52,8 @@ class Suite:
 
 
 # reasons several tests share
-BYTES = "a bytes cannot be an Any yet"
+SLOW = "too slow on the VM"
+BYTES = "needs more of bytes than the module, or dynamic code, takes yet"
 COLLECTIONS = "gives dynamic code an object of collections' generic classes, or a namedtuple (no Any holds one yet)"
 RE = "needs re"
 PICKLE = "uses the pickle protocol"
@@ -347,6 +348,92 @@ SUITES: dict[str, Suite] = {
         "DedentTestCase.test_type_error": "expects a TypeError of a str parameter, which Snakehead says when compiling",
         **{f"IndentTestCase.test_indent_{name}": "a predicate held in an untyped name of dynamic code" for name in (
             "nomargin_all_lines", "no_lines", "all_lines", "empty_lines")}}),
+    "urllib": Suite(["test_urlparse.py"], not_run={
+        **dict.fromkeys([
+            "UrlParseTestCase.test_qsl",
+            "UrlParseTestCase.test_unparse_parse",
+            "UrlParseTestCase.test_RFC2732",
+            "UrlParseTestCase.test_RFC2732_invalid",
+            "UrlParseTestCase.test_urldefrag",
+            "UrlParseTestCase.test_attributes_bad_port",
+            "UrlParseTestCase.test_attributes_bad_scheme",
+            "UrlParseTestCase.test_default_scheme",
+            "UrlParseTestCase.test_result_pairs",
+            "Utility_Tests.test_unwrap",
+        ], "a helper that takes arguments, named as a test"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_qs",
+            "UrlParseTestCase.test_roundtrips",
+            "UrlParseTestCase.test_roundtrips_normalization",
+            "UrlParseTestCase.test_http_roundtrips",
+            "UrlParseTestCase.test_urlsplit_strip_url",
+            "UrlParseTestCase.test_usingsys",
+            "UrlParseTestCase.test_parse_qs_encoding",
+            "UrlParseTestCase.test_parse_qsl_max_num_fields",
+            "UrlParseTestCase.test_parse_qs_separator",
+            "UrlParseTestCase.test_urlencode_sequences",
+            "UrlParseTestCase.test_urlencode_quote_via",
+        ], "dynamic code cannot pass or take a type of the module's typed signature"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_RFC1808",
+            "UrlParseTestCase.test_RFC2396",
+            "UrlParseTestCase.test_RFC3986",
+            "UrlParseTestCase.test_urljoins",
+            "UrlParseTestCase.test_urljoins_relative_base",
+            "UrlParseTestCase.test_urlsplit_scoped_IPv6",
+            "UrlParseTestCase.test_urlsplit_attributes",
+            "UrlParseTestCase.test_urlsplit_remove_unsafe_bytes",
+            "UrlParseTestCase.test_attributes_without_netloc",
+            "UrlParseTestCase.test_noslash",
+            "UrlParseTestCase.test_withoutscheme",
+            "UrlParseTestCase.test_portseparator",
+            "UrlParseTestCase.test_anyscheme",
+            "UrlParseTestCase.test_mixed_types_rejected",
+            "UrlParseTestCase.test_parse_qsl_separator",
+            "UrlParseTestCase.test_parse_qsl_bytes",
+            "UrlParseTestCase.test_parse_qsl_false_value",
+            "UrlParseTestCase.test_parse_qsl_errors",
+        ], "passes bytes to a parsing function, which takes str"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_RFC2368",
+        ], "compares a result with a plain tuple (a NamedTuple is not one here)"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_parse_fragments",
+        ], "the unittest of these tests has no such assertion"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_Quoter_repr",
+            "UrlParseTestCase.test_clear_cache_for_code_coverage",
+            "UrlParseTestCase.test_urllib_parse_getattr_failure",
+            "Utility_Tests.test_splittype",
+            "Utility_Tests.test_splithost",
+            "Utility_Tests.test_splituser",
+            "Utility_Tests.test_splitpasswd",
+            "Utility_Tests.test_splitport",
+            "Utility_Tests.test_splitnport",
+            "Utility_Tests.test_splitquery",
+            "Utility_Tests.test_splittag",
+            "Utility_Tests.test_splitattr",
+            "Utility_Tests.test_splitvalue",
+            "Utility_Tests.test_to_bytes",
+            "DeprecationTest.test_splittype_deprecation",
+            "DeprecationTest.test_splithost_deprecation",
+            "DeprecationTest.test_splituser_deprecation",
+            "DeprecationTest.test_splitpasswd_deprecation",
+            "DeprecationTest.test_splitport_deprecation",
+            "DeprecationTest.test_splitnport_deprecation",
+            "DeprecationTest.test_splitquery_deprecation",
+            "DeprecationTest.test_splittag_deprecation",
+            "DeprecationTest.test_splitattr_deprecation",
+            "DeprecationTest.test_splitvalue_deprecation",
+            "DeprecationTest.test_to_bytes_deprecation",
+        ], "a private or deprecated function the module does not have"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_all",
+        ], "a private function"),
+        **dict.fromkeys([
+            "UrlParseTestCase.test_urlsplit_normalization",
+        ], "needs unicodedata"),
+    }),
     "posixpath": Suite(["test_posixpath.py"], rewrite=of_str),
     "getopt": Suite(["test_getopt.py"], changes=[
         # a program has no environment, and no option string of the module begins with '-'
@@ -364,16 +451,27 @@ SUITES: dict[str, Suite] = {
         "TestMain.*": "needs os and the command line",
         **dict.fromkeys(["LegacyBase64TestCase.test_encode", "LegacyBase64TestCase.test_decode"], "needs io (files)"),
         **{f"BaseXYTestCase.test_{name}": BYTES for name in (
-            "b64decode", "b64decode_altchars", "b64decode_invalid_chars", "b32decode", "b32decode_casefold",
-            "b32decode_map01", "b32decode_error", "b32hexencode", "b32hexdecode", "b32hexdecode_error")},
+            "b64decode_altchars", "b64decode_invalid_chars", "b32decode_casefold", "b32decode_map01", "b32decode_error",
+            "b32hexdecode_error")},
         **{f"BaseXYTestCase.test_{name}": "passes a str where the module takes bytes only" for name in (
             "b64decode_padding_error", "b16decode")},
-        **{f"BaseXYTestCase.test_{name}": "bytes() of a list[Any]" for name in (
-            "b85encode", "b85decode", "b85decode_errors")},
         **{f"BaseXYTestCase.test_{name}": "a85 and z85 are not in the module" for name in (
             "a85encode", "a85decode", "a85_padding", "a85decode_errors", "z85encode", "z85decode",
             "z85decode_errors", "decode_nonascii_str")},
         "BaseXYTestCase.test_ErrorHeritage": "the unittest of these tests has no assertIsSubclass"}),
+    "binascii": Suite(["test_binascii.py"], changes=[
+        (r"(?m)^import array$", ""), (r"(?ms)^class ArrayBinASCIITest.*?(?=^class ChecksumBigBufferTestCase)", ""),
+        (r"self\.type2test\(", "bytes("), (r"(?m)^    type2test = bytes$", ""),
+        (r"\n    rawdata \+= ", " + ")], rewrite=typed_asserts, not_run={
+        **{f"BinASCIITest.test_{name}": RE for name in ("base64_strict_mode", "base64_excess_data", "base64errors")},
+        **{f"BinASCIITest.test_{name}": "uses the module as a value" for name in (
+            "functions", "returned_value", "unicode_a2b")},
+        **{f"BinASCIITest.test_{name}": "needs hypothesis" for name in ("hex_roundtrip", "base64_roundtrip")},
+        "BinASCIITest.test_exceptions": "the unittest of these tests has no assertIsSubclass",
+        "BinASCIITest.test_c_contiguity": "memoryview",
+        "ChecksumBigBufferTestCase.test_big_buffer": "needs gigabytes",
+        **{f"BinASCIITest.test_{name}": "uu, quoted-printable and crc_hqx are not in the module" for name in (
+            "uu", "b2a_roundtrip", "crc_hqx", "qp", "b2a_qp_a2b_qp_round_trip", "empty_string")}}),
     "keyword": Suite(["test_keyword.py"], {
         "Test_iskeyword.test_none_value_is_not_a_keyword": "a call that is an error when compiling (a str is taken)",
         **dict.fromkeys(("Test_iskeyword.test_changing_the_kwlist_does_not_affect_iskeyword",
@@ -402,7 +500,7 @@ SUITES: dict[str, Suite] = {
         ), "a form of the test's own code Snakehead does not take"),
         **dict.fromkeys((
             "MersenneTwister_TestBasicOps.test_getrandbits_2G_bits",
-        ), 'too slow on the VM'),
+        ), SLOW),
         **dict.fromkeys((
             "MersenneTwister_TestBasicOps.test_randbelow_without_getrandbits", "TestDistributions.test_von_mises_range",
             "TestDistributions.test_gammavariate_alpha_between_zero_and_one", "TestModule.testMagicConstants",
@@ -818,7 +916,8 @@ def main() -> int:
             path = lib_file(args.lib, name)
             source = test_source(args.lib, suite, name)
             tree = ast.parse(source)
-            cases = [c for c in cases_of(tree) if args.k in c.name]
+            # (what is too slow is not tried either: the others not run are, as one that passes now is told)
+            cases = [c for c in cases_of(tree) if args.k in c.name and suite.not_run.get(c.name) != SLOW]
             for c in cases:
                 d = WORK / module / path.stem / c.name
                 d.mkdir(parents=True, exist_ok=True)

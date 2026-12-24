@@ -315,9 +315,9 @@ let decline = "snakehead::decline"
 let may_decline_eq (m : meth) =
   (m.mname = "__eq__" || m.mname = "__ne__") && m.mcls.chost = None && not m.mcls.value && declines m
 
-(* `super().__eq__(other)` anywhere but where a __eq__ or a __ne__ returns it: a NotImplemented is False as
-   a value, and its mark is taken away, which the comparison running this would read as its own answer's
-   ([settle], of a method that may decline; [answer], of what such a method returns: as it is) *)
+(* `super().__eq__(other)` anywhere but where a __eq__ or a __ne__ returns it ([answer]: as it is): its mark
+   is taken away, which the comparison running this would read as its own answer's. Only as a
+   statement: Hold refuses a use of the answer, which would be False for a NotImplemented. *)
 let undeclined = "snakehead::undeclined"
 let rec settles (m : meth) =
   may_decline_eq m || match Option.bind m.mcls.base (fun b -> find_method b m.mname) with Some k -> settles k | None -> false
@@ -350,6 +350,22 @@ let body_declines (m : meth) =
             | Call (Builtin { info = { bcall = CFunc f; _ }; _ }, _, _) -> f = decline
             | _ -> false)) (stmt_exprs s))) m.mbody in
   go [] m
+
+(* A finally clause of a method that declined runs with the mark put aside ([put_aside], [put_back]: Hold) *)
+let put_aside = "snakehead::put_aside"
+let put_back = "snakehead::put_back"
+
+(* Whether the program has a method that sets the mark, or a call of undeclined *)
+let any_decline = ref false
+
+(* Whether an order's method may decline an operand of its own class, or gives the answer of super()'s that may *)
+let rec order_declines (m : meth) =
+  List.mem m.mname [ "__lt__"; "__le__"; "__gt__"; "__ge__" ] && m.mcls.chost = None
+  && (declines ~given:(TClass m.mcls) m
+      || (List.exists (Syntax.Ast_walk.exists_expr (fun (e : A.expr) -> match e.desc with
+          | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, _, _); _ }, n) -> n = m.mname
+          | _ -> false)) (List.concat_map Syntax.Ast_walk.stmt_exprs m.mast.body)
+          && match Option.bind m.mcls.base (fun b -> find_method b m.mname) with Some k -> order_declines k | None -> false))
 
 (* Whether == or != of two objects of class [c] may meet a method that declines: the comparison then reads
    that mark (snakehead::asked) *)

@@ -64,7 +64,7 @@ and stmt_level ~init (s : stmt) =
   let e = expr_level and b = body_level ~init in
   match s.s with
   (* xs += ys, xs *= n, d |= e change the container itself, which other names may hold *)
-  | AugLocal (v, _, x) when (match v.vty with TList _ | TDict _ | TSet _ | TByteArray -> true | _ -> false) -> max_level Heap (e x)
+  | AugLocal (v, _, x) when (match v.vty with TList _ | TDict _ | TSet _ | TByteArray | TArray _ -> true | _ -> false) -> max_level Heap (e x)
   (* A write to a module variable some function rebinds changes what a read of it sees, so the
      body is not pure: a call of it can change such a read, which Python's order reads first.
      Only a rebound variable: one assigned at the top alone cannot change after it. *)

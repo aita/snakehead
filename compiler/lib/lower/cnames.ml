@@ -197,11 +197,13 @@ and cty ?(q = "") (t : ty) =
   | TStr -> "snakehead::str"
   | TBytes -> "snakehead::bytes"
   | TByteArray -> "snakehead::bytearray"
+  | TArray t -> "snakehead::array<" ^ cty ~q t ^ ">"
   | TNone -> "void"
   | TList t -> "snakehead::list<" ^ cty ~q t ^ ">"
   | TTupleOf t -> "snakehead::tuple_of<" ^ cty ~q t ^ ">"
   | TTuple [ a; b ] -> need "utility"; "std::pair<" ^ cty ~q a ^ ", " ^ cty ~q b ^ ">"
   | TTuple ts -> need "tuple"; "std::tuple<" ^ String.concat ", " (List.map (cty ~q) ts) ^ ">"
+  | TClass { chost = Some ("snakehead::ffi::StructView" as q); _ } -> q   (* a value (Semantic.Cdata_views) *)
   | TClass { chost = Some q; _ } -> q ^ "*"
   | TClass c when c.cbuiltin -> "snakehead::" ^ c.cname ^ "*"
   | TClass c -> q ^ cls_cpp c ^ if c.value then "" else "*"

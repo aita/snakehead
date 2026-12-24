@@ -198,7 +198,7 @@ let construct (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword lis
     match x.ty with
     | TInt -> rt ~fails:true "::of_count" [ x ]
     | TStr -> error s.loc "string argument without an encoding (CPython raises TypeError): write %s(s, \"utf-8\") or s.encode()" name
-    | ty when is_byte_seq ty -> rt "::of_view" [ x ]
+    | ty when is_byte_seq ty || (match ty with TArray _ -> true | _ -> false) -> rt "::of_view" [ x ]
     | _ -> (
       match int_list x with
       | Some xs -> rt ~fails:true "::of_ints" [ xs ]
@@ -304,7 +304,7 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
         else match int_list x with
           | Some xs -> xs
           | None -> error a.loc "%s takes bytes, a bytearray or a list of ints here, not %s" what (ty_name x.ty) in
-      call_method loc b TNone "extend" ~writes:true ~fails:(not (is_byte_seq x.ty)) ~allocates:(Some "grows a bytearray, which can allocate") [ x ]
+      call_method loc b TNone "extend" ~writes:true ~fails:(Ffi.in_use () || not (is_byte_seq x.ty)) ~allocates:(Some "grows a bytearray, which can allocate") [ x ]
     | _ -> error loc "%s takes exactly one argument" what)
   | "pop", TByteArray -> (
     no_kws ();
@@ -327,7 +327,7 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
   | ("clear" | "reverse"), TByteArray ->
     no_kws ();
     if args <> [] then error loc "%s takes no arguments" what;
-    call_method loc b TNone attr ~allocates:nothing ~writes:true ~fails:false []
+    call_method loc b TNone attr ~allocates:nothing ~writes:true ~fails:(attr = "clear" && Ffi.in_use ()) []
   | "copy", TByteArray ->
     no_kws ();
     if args <> [] then error loc "%s takes no arguments" what;
