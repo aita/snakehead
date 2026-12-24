@@ -4,12 +4,14 @@
 // those of a list, `host_items<X>(xs).span()`: the list's own storage where it holds X as the host
 // takes it (a double, a fixed-width number, an object), otherwise converted into a buffer (a str as its
 // view, an int as host_int converts it), in the frame up to 16 of them. A temporary of the call either
-// way, so the span lives as long as the call. Nothing is made on the script heap.
+// way, so the span lives as long as the call. Nothing is made on the script heap. A list that another
+// thread may change (T7) is never seen in place: its items are taken under its lock.
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <new>
 #include <span>
 #include <string_view>
@@ -81,11 +83,14 @@ private:
 
     void reserve(std::size_t n)
     {
-        if (n > inline_items) {
-            own_ = static_cast<X*>(std::malloc(n * sizeof(X)));
-            if (own_ == nullptr)
+        if (n > room_) {
+            X* const more = static_cast<X*>(std::realloc(own_, n * sizeof(X)));
+            if (more == nullptr)
                 fatal(Fatal::memory, "out of memory for the arguments of a host call");
-            data_ = own_;
+            if (own_ == nullptr && n_ != 0)
+                std::memcpy(static_cast<void*>(more), small_, n_ * sizeof(X));
+            data_ = own_ = more;
+            room_ = n;
         }
     }
     X* buffer() { return own_ != nullptr ? own_ : reinterpret_cast<X*>(small_); }
@@ -96,10 +101,21 @@ private:
     static X value(T v) { return v; }
     template <class T>
         requires(!requires(const T& v) { v.slots(); })   // (a tuple_of too is a list)
-    void add(const T& v) { ::new (static_cast<void*>(buffer() + n_++)) X(value(v)); }
+    void add(const T& v)
+    {
+        if constexpr (atomic_operations)   // (a shared list may have grown since its items were counted)
+            if (n_ == room_) [[unlikely]]
+                reserve(2 * room_);
+        ::new (static_cast<void*>(buffer() + n_++)) X(value(v));
+    }
     template <class T>
     void add(const list<T>& xs)
     {
+        if constexpr (atomic_operations)
+            if (detail::shared_now(xs.object())) [[unlikely]] {
+                xs.each_locked([this](const T& x) { add(x); });
+                return;
+            }
         for (std::int64_t i = 0, n = xs.size().value(); i < n; i++)
             add(xs.unchecked(i));
     }
@@ -115,6 +131,9 @@ private:
     void all(const list<T>& xs)
     {
         if constexpr (std::is_same_v<T, X> && !std::is_same_v<X, bool>) {
+            if constexpr (atomic_operations)
+                if (detail::shared_now(xs.object())) [[unlikely]]
+                    return add(xs);
             data_ = xs.slots();
             n_ = static_cast<std::size_t>(xs.size().value());
         } else {
@@ -125,6 +144,7 @@ private:
 
     alignas(X) unsigned char small_[inline_items * sizeof(X)];
     X* own_ = nullptr;
+    std::size_t room_ = inline_items;
     const X* data_ = reinterpret_cast<const X*>(small_);
     std::size_t n_ = 0;
 };

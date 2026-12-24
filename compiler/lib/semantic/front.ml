@@ -102,7 +102,7 @@ type unit_ = {
 }
 
 (* Modules Snakehead knows itself, and the first parts of their names. *)
-let builtin_modules = [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ]
+let builtin_modules = [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ]
 
 type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
                stubs : Project.stubspec list; units : (string, unit_) Hashtbl.t;
@@ -339,7 +339,18 @@ let no_name loc m x =
     [ ( "traceback",
         [ "format_exception_only"; "format_list"; "format_stack"; "print_tb"; "print_list"; "print_last"; "print_stack";
           "extract_stack"; "walk_stack"; "walk_tb"; "clear_frames"; "TracebackException"; "StackSummary" ] ) ] in
+  (* threading's (SPEC.md 5.3), each with what does its work here *)
+  let threading =
+    [ ("current_thread", "give the thread's function its Thread or a name, or compare get_ident()");
+      ("main_thread", "keep get_ident() of the main thread");
+      ("local", "keep what is a thread's own in an object made by its function");
+      ("Timer", "a Thread that waits on an Event with a timeout (event.wait(interval)) and then calls the function");
+      ("Semaphore", "a Condition and a count"); ("BoundedSemaphore", "a Condition and a count");
+      ("Barrier", "a Condition and a count"); ("excepthook", "catch the exception in the thread's function");
+      ("enumerate", "keep the Threads in a list"); ("active_count", "keep the Threads in a list") ] in
   match List.assoc_opt m not_yet with
+  | _ when m = "threading" && List.mem_assoc x threading ->
+    error loc "threading.%s is not supported by Snakehead yet (SPEC.md 5.3): %s" x (List.assoc x threading)
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
   | _ when Hashtbl.mem Syntax.Decorate.left_out x ->
     error loc "%s of module %s takes a ParamSpec's Callable: it is supported only as a decorator of its own module's functions (docs/design/decorators.md)" x m
@@ -555,6 +566,8 @@ and load_unit ?(again = false) st (u : unit_) =
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
+      (* Thread(target=f, args=(...)) (Syntax.Threads), the same way *)
+      let ast = Syntax.Threads.module_ ast in
       (* the program's own decorators (Syntax.Decorate) *)
       let forced = List.mem u.path !Dynamic.forced in
       let dynamic = Dynamic.is_dynamic_source src || forced in
@@ -918,7 +931,7 @@ and function_import st (u : unit_) fname (s : A.stmt) : (string * entry) list =
     List.concat_map (fun (a : A.alias) ->
         if is_stub st a.aname then error a.alias_loc "import %s inside a function: import a host API at the top of the module" a.aname
         else if is_builtin st a.aname then begin
-          if String.contains a.aname '.' || not (List.mem a.aname [ "random"; "sys" ]) then
+          if String.contains a.aname '.' || a.aname <> "sys" then
             error a.alias_loc "import %s inside a function is not supported: import it at the top of the module" a.aname;
           let local = Option.value a.asname ~default:a.aname in
           let key = Printf.sprintf "%s@%s" local fname in
@@ -2315,6 +2328,9 @@ and load_program_once ~again ~project source : program =
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
   (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
   Syntax.Timing.phase "parse" (fun () -> load st root; settle st);
+  (* a program that imports threading (T7): how its units are lowered and built *)
+  Syntax.Threads.on := Hashtbl.mem st.units "threading";
+  if !Syntax.Threads.on then Hashtbl.iter (fun _ (u : unit_) -> u.ast <- Syntax.Memo.for_threads u.ast) st.units;
   (* a class attribute some module assigns: a variable where the class is (Class_consts) *)
   if Class_consts.found_assigned () then load_program ~again:true ~project source else
   let cycles = cycles st.order in

@@ -621,6 +621,7 @@ shadow_super_init
 shelf
 shift_constants
 skipped
+slice_big
 sort_key_fault
 sort_listsort
 sort_modified_empty
@@ -659,9 +660,11 @@ std_math
 std_math_fma
 std_ordered_dict
 std_pprint
+std_random
 std_shlex
 std_statistics
 std_string
+std_struct
 std_sys_maxsize
 std_textwrap
 std_time

@@ -3,15 +3,16 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). Why this pass:
 [self-hosting.md](self-hosting.md), "The next pass". **Started** (December 2026): the first part is ported, below; the OCaml is the one in use.
 
-`compiler/lib/vm/vmgen.ml` (4,440 lines) makes the image of a checked program (`runtime/vm`). The port reads the
-HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only the REPL uses (`compile_chunk`,
-`late_bind`, `chunk_line`, echo, and the device's names of what was defined twice: `device_name`, `link_ty`, `written_name`) and the host glue (`host_glue.ml`) are left out: no document describes them.
+`compiler/lib/vm/vmgen.ml` (4,565 lines) makes the image of a checked program (`runtime/vm`). The port reads the
+HIR's JSON ([hir-json.md](hir-json.md)) and must write the same bytes. What only the REPL uses (`chunk.ml`,
+`repl_chunk.ml`; in `vmgen.ml` `chunk_line`, `late_bind`, echo and the device's names are asked, and give a whole program nothing)
+and the host glue (`host_glue.ml`) are left out: no document describes them.
 
 ## Where it stands
 
-`selfhost/vmgen.py` makes 752 of the 785 programs' images, each byte for byte the OCaml's, under CPython and
-compiled. Of the other 33 it refuses 28 for a host (the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for
-`reflect.fields()`, whose record classes no document describes, and one as the OCaml does.
+`selfhost/vmgen.py` makes 827 of the 866 documents' images, each byte for byte the OCaml's, under CPython and
+compiled. Of the other 39 it refuses 32 for a host (the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for
+`reflect.fields()`, whose record classes no document describes, and 3 as the OCaml does.
 
 **Hardly an image differed**: an arm not ported raises `NotPorted`, and the tables' indices
 follow the OCaml's order of evaluation (the arguments of a constructor and the items of a list from right to left, `List.map` from

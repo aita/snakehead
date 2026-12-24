@@ -1,0 +1,5 @@
+main: may raise ValueError; may allocate: line 5 may make an int outside the small range ([2**70, 2**70]), a big int, which allocates
+more: may raise ValueError, KeyError; may allocate: line 23 may make an int outside the small range ([2**70, 2**70]), a big int, which allocates
+index: may raise KeyError, ValueError; may allocate: line 64 may make an int outside the small range ([2**70, 2**70]), a big int, which allocates
+$init: may raise ValueError, KeyError; may allocate: line 118 calls main, which may make an int outside the small range ([2**70, 2**70]), a big int, which allocates (line 5)
+$start: may raise ValueError, KeyError; may allocate: line 118 calls $init, which calls main, which may make an int outside the small range ([2**70, 2**70]), a big int, which allocates (line 5)
