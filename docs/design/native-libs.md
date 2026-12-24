@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Decided**, and built for `zlib`, `sqlite3`, `hashlib` and `bz2`. Modules that CPython writes over a C library
+A design note for Snakehead 0.3. **Decided**, and built for `zlib`, `sqlite3`, `hashlib`, `bz2` and `lzma`. Modules that CPython writes over a C library
 (`zlib`, `sqlite3`, ...) use that library here too, and are not ported to Python. A program that imports none
 of them pays nothing: no code, no link flag, nothing to install.
 
@@ -126,6 +126,9 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
    their own: kept in the repository (`runtime/native/hacl`, 0.45 MB), compiled only for a program that imports the
    module, whatever `--libs` says. `hmac` is CPython's Python version over them; `pbkdf2_hmac` is in the binding.
 4. **`compression.zstd`, `bz2`, `lzma`**: the objects and one-shot functions first; their file functions with `gzip`.
+   A filter of `lzma` goes to the binding as eleven numbers: its id, which options are given, the options; the binding
+   fills in the others from the preset. liblzma's sources are compiled for one thread a stream and without the
+   instructions that only some processors have (its CRC of large data is then slower than the system's).
 5. **`decimal`**: over libmpdec; CPython's own Python version is much slower.
 6. **`xml.parsers.expat`, `xml.etree`**: Expat calls handlers, which are Python: the binding gathers the events of a
    piece of input in C's memory and Python goes through them after the call.

@@ -50,7 +50,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point |
 | `compiler/lib/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form) |
 | `compiler/lib/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build, running a wasm build |
-| `compiler/lib/driver/native.ml` | the C libraries of standard modules (zlib, SQLite, HACL\*, libbzip2): the one table, the search for the system's, the sources fetched, checked and compiled (docs/design/native-libs.md) |
+| `compiler/lib/driver/native.ml` | the C libraries of standard modules (zlib, SQLite, HACL\*, libbzip2, liblzma): the one table, the search for the system's, the sources fetched, checked and compiled (docs/design/native-libs.md) |
 | `compiler/lib/fmt/` | `snakehead fmt`: the layout IR and printer (`doc.ml`), what the formatter reads of the source besides the tree (`src.ml`), literals (`strings.ml`), the AST printer (`pyfmt.ml`), `--diff` (`udiff.ml`) |
 | `bin/` | the `snakehead` command |
 | `selfhost/` | `compiler/lib/cpp` ported to Snakehead, a pilot no part of the compiler uses (docs/design/self-hosting.md); its input is what `snakehead cpp --dump-cpp-tree FILE` writes (`compiler/lib/driver/tree_dump.ml`) |

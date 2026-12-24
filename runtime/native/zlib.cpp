@@ -17,6 +17,7 @@
 #include <new>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include <zlib.h>
 
@@ -31,7 +32,6 @@ namespace {
 #include "output.hpp"
 
 using native::Failure;
-using native::Reply;
 using native::Resource;
 
 // A stream of the program's: deflate's or inflate's. The lock: one call of zlib's at a time.
@@ -57,33 +57,20 @@ void release(void* p) noexcept
     delete s;
 }
 
-// What a call gives back, in C++'s memory: no heap object is made or touched under Blocked.
-struct Outcome {
-    Failure failure = Failure::none;
-    std::string message;
-    bool ended = false;
-    std::int64_t left = 0;
-
-    void fail(Failure f, std::string text)
-    {
-        failure = f;
-        message = std::move(text);
-    }
-    // zlib_error(): "Error -3 while decompressing data: incorrect header check"
-    void zlib_error(const z_stream& z, int err, const char* doing)
-    {
-        const char* why = err == Z_VERSION_ERROR ? "library version mismatch" : z.msg;
-        if (why == nullptr)
-            why = err == Z_BUF_ERROR      ? "incomplete or truncated stream"
-                  : err == Z_STREAM_ERROR ? "inconsistent stream state"
-                  : err == Z_DATA_ERROR   ? "invalid input data"
-                                          : nullptr;
-        std::string text = "Error " + std::to_string(err) + " " + doing;
-        if (why != nullptr)
-            text.append(": ").append(std::string_view(why).substr(0, 200));
-        fail(Failure::module_error, std::move(text));
-    }
-};
+// zlib_error(): "Error -3 while decompressing data: incorrect header check"
+void zlib_error(Outcome& o, const z_stream& z, int err, const char* doing)
+{
+    const char* why = err == Z_VERSION_ERROR ? "library version mismatch" : z.msg;
+    if (why == nullptr)
+        why = err == Z_BUF_ERROR      ? "incomplete or truncated stream"
+              : err == Z_STREAM_ERROR ? "inconsistent stream state"
+              : err == Z_DATA_ERROR   ? "invalid input data"
+                                      : nullptr;
+    std::string text = "Error " + std::to_string(err) + " " + doing;
+    if (why != nullptr)
+        text.append(": ").append(std::string_view(why).substr(0, 200));
+    o.fail(Failure::module_error, std::move(text));
+}
 
 // The input, given to zlib in pieces that a uInt counts.
 class Input {
@@ -139,7 +126,7 @@ int run_deflate(z_stream& z, std::string_view data, int flush, Output& out, Outc
             }
             err = ::deflate(&z, mode);
             if (err == Z_STREAM_ERROR) {
-                o.zlib_error(z, err, doing);
+                zlib_error(o, z, err, doing);
                 return err;
             }
         } while (z.avail_out == 0);
@@ -147,27 +134,10 @@ int run_deflate(z_stream& z, std::string_view data, int flush, Output& out, Outc
     return err;
 }
 
-Any reply(Outcome&& o, std::string_view data, Stream* made = nullptr)
+Any reply_with(const Outcome& o, Stream* s)
 {
-    const str message(o.message);
-    const bytes out(o.failure == Failure::none ? data : std::string_view());
-    Resource* resource = nullptr;
-    if (made != nullptr) {
-        resource = make<Resource>();
-        resource->p = made;
-        resource->release = &release;
-        // (zlib.h: the sizes of the two states with the default window)
-        resource->bytes = made->deflating ? 268 * 1024 : 40 * 1024;
-        ffi::detail::outside_taken(resource->bytes);
-    }
-    auto* const r = make<Reply>();
-    r->failure = o.failure;
-    r->ended = o.ended;
-    r->left = o.left;
-    r->message = snakehead::stored_new(r, message);
-    r->data = snakehead::stored_new(r, out);
-    r->made = snakehead::stored_new(r, resource);
-    return Any::of_object(&Reply::descriptor, r);
+    // (zlib.h: the sizes of the two states with the default window)
+    return reply(o, {}, s, &release, s->deflating ? 268 * 1024 : 40 * 1024);
 }
 
 int c_int(Int v) { return static_cast<int>(v.value()); }
@@ -213,15 +183,15 @@ Any compress(const bytes& data, Int level, Int wbits)
         else if (err == Z_STREAM_ERROR)
             o.fail(Failure::module_error, "Bad compression level");
         else if (err != Z_OK)
-            o.zlib_error(z, err, "while compressing data");
+            zlib_error(o, z, err, "while compressing data");
         else {
             (void)run_deflate(z, data.view(), Z_FINISH, out, o, "while compressing data");
             err = deflateEnd(&z);
             if (o.failure == Failure::none && err != Z_OK)
-                o.zlib_error(z, err, "while finishing compression");
+                zlib_error(o, z, err, "while finishing compression");
         }
     }
-    return reply(std::move(o), out.view(z.avail_out));
+    return reply(o, out.view(z.avail_out));
 }
 
 Any decompress(const bytes& data, Int wbits, Int bufsize)
@@ -239,7 +209,7 @@ Any decompress(const bytes& data, Int wbits, Int bufsize)
         if (err == Z_MEM_ERROR)
             o.fail(Failure::memory_error, no_memory_decompressing);
         else if (err != Z_OK)
-            o.zlib_error(z, err, "while preparing to decompress data");
+            zlib_error(o, z, err, "while preparing to decompress data");
         else {
             bool memory = more(out, z, first);
             while (memory) {
@@ -258,13 +228,13 @@ Any decompress(const bytes& data, Int wbits, Int bufsize)
             if (!memory || err == Z_MEM_ERROR)
                 o.fail(Failure::memory_error, no_memory_decompressing);
             else if (err != Z_STREAM_END)
-                o.zlib_error(z, err, "while decompressing data");
+                zlib_error(o, z, err, "while decompressing data");
             err = inflateEnd(&z);
             if (o.failure == Failure::none && err != Z_OK)
-                o.zlib_error(z, err, "while finishing decompression");
+                zlib_error(o, z, err, "while finishing decompression");
         }
     }
-    return reply(std::move(o), out.view(z.avail_out));
+    return reply(o, out.view(z.avail_out));
 }
 
 Any open_deflate(Int level, Int method, Int wbits, Int mem_level, Int strategy, const bytes& zdict)
@@ -273,7 +243,7 @@ Any open_deflate(Int level, Int method, Int wbits, Int mem_level, Int strategy, 
     auto* s = new (std::nothrow) Stream;
     if (s == nullptr) {
         o.fail(Failure::memory_error, "Can't allocate memory for compression object");
-        return reply(std::move(o), {});
+        return reply(o, {});
     }
     s->deflating = true;
     const int err = deflateInit2(&s->z, c_int(level), c_int(method), c_int(wbits), c_int(mem_level), c_int(strategy));
@@ -291,8 +261,8 @@ Any open_deflate(Int level, Int method, Int wbits, Int mem_level, Int strategy, 
     else if (err == Z_STREAM_ERROR)
         o.fail(Failure::value_error, "Invalid initialization option");
     else
-        o.zlib_error(s->z, err, "while creating compression object");
-    return reply(std::move(o), {}, s);
+        zlib_error(o, s->z, err, "while creating compression object");
+    return reply_with(o, s);
 }
 
 Any open_inflate(Int wbits, const bytes& zdict)
@@ -301,7 +271,7 @@ Any open_inflate(Int wbits, const bytes& zdict)
     auto* s = new (std::nothrow) Stream;
     if (s == nullptr) {
         o.fail(Failure::memory_error, "Can't allocate memory for decompression object");
-        return reply(std::move(o), {});
+        return reply(o, {});
     }
     const int err = inflateInit2(&s->z, c_int(wbits));
     if (err == Z_OK) {
@@ -311,7 +281,7 @@ Any open_inflate(Int wbits, const bytes& zdict)
         if (!d.empty() && wbits.value() < 0) {
             const int set = inflateSetDictionary(&s->z, reinterpret_cast<const Bytef*>(d.data()), static_cast<uInt>(d.size()));
             if (set != Z_OK)
-                o.zlib_error(s->z, set, "while setting zdict");
+                zlib_error(o, s->z, set, "while setting zdict");
         }
     }
     else if (err == Z_STREAM_ERROR)
@@ -319,8 +289,8 @@ Any open_inflate(Int wbits, const bytes& zdict)
     else if (err == Z_MEM_ERROR)
         o.fail(Failure::memory_error, "Can't allocate memory for decompression object");
     else
-        o.zlib_error(s->z, err, "while creating decompression object");
-    return reply(std::move(o), {}, s);
+        zlib_error(o, s->z, err, "while creating decompression object");
+    return reply_with(o, s);
 }
 
 Any deflate(const Any& stream, const bytes& data, Int flush)
@@ -345,13 +315,13 @@ Any deflate(const Any& stream, const bytes& data, Int flush)
             if (err == Z_STREAM_END && mode == Z_FINISH) {
                 err = end(s);
                 if (err != Z_OK)
-                    o.zlib_error(s.z, err, "while finishing compression");
+                    zlib_error(o, s.z, err, "while finishing compression");
             }
             else if (err != Z_OK && err != Z_BUF_ERROR)
-                o.zlib_error(s.z, err, doing);
+                zlib_error(o, s.z, err, doing);
         }
     }
-    return reply(std::move(o), out.first(size));
+    return reply(o, out.first(size));
 }
 
 Any inflate(const Any& stream, const bytes& data, const bytes& zdict, Int max_length, bool finish)
@@ -394,7 +364,7 @@ Any inflate(const Any& stream, const bytes& data, const bytes& zdict, Int max_le
                     const int set = inflateSetDictionary(&z, reinterpret_cast<const Bytef*>(d.data()), static_cast<uInt>(d.size()));
                     dictionary = again = set == Z_OK;
                     if (!dictionary)
-                        o.zlib_error(z, set, "while setting zdict");
+                        zlib_error(o, z, set, "while setting zdict");
                 }
             } while (again);
             if (full || !memory || !dictionary || (err != Z_OK && err != Z_BUF_ERROR) || in.last())
@@ -409,13 +379,13 @@ Any inflate(const Any& stream, const bytes& data, const bytes& zdict, Int max_le
             o.ended = err == Z_STREAM_END;
             if (finish) {
                 if (o.ended && (err = end(s)) != Z_OK)
-                    o.zlib_error(z, err, "while finishing decompression");
+                    zlib_error(o, z, err, "while finishing decompression");
             }
             else if (!o.ended && err != Z_OK && err != Z_BUF_ERROR)
-                o.zlib_error(z, err, "while decompressing data");
+                zlib_error(o, z, err, "while decompressing data");
         }
     }
-    return reply(std::move(o), out.first(size));
+    return reply(o, out.first(size));
 }
 
 Any copy(const Any& stream)
@@ -429,7 +399,7 @@ Any copy(const Any& stream)
     auto* to = new (std::nothrow) Stream;
     if (to == nullptr) {
         o.fail(Failure::memory_error, s.deflating ? "Can't allocate memory for compression object" : "Can't allocate memory for decompression object");
-        return reply(std::move(o), {});
+        return reply(o, {});
     }
     to->deflating = s.deflating;
     {
@@ -444,9 +414,9 @@ Any copy(const Any& stream)
         else if (err == Z_MEM_ERROR)
             o.fail(Failure::memory_error, std::string("Can't allocate memory for ") + what);
         else
-            o.zlib_error(s.z, err, s.deflating ? "while copying compression object" : "while copying decompression object");
+            zlib_error(o, s.z, err, s.deflating ? "while copying compression object" : "while copying decompression object");
     }
-    return reply(std::move(o), {}, to);
+    return reply_with(o, to);
 }
 
 Int crc32(const bytes& data, Int value)

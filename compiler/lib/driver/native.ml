@@ -13,6 +13,7 @@ type sources = {
   sha256 : string;
   top : string;  (** the directory in the archive *)
   files : string list;  (** its C files *)
+  includes : string list;  (** the directories of its headers *)
   defines : string list;
 }
 
@@ -38,6 +39,7 @@ let libraries = [
                          "https://zlib.net/fossils/zlib-1.3.2.tar.gz" ];
                 sha256 = "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16"; top = "zlib-1.3.2";
                 files = [ "adler32.c"; "crc32.c"; "deflate.c"; "inffast.c"; "inflate.c"; "inftrees.c"; "trees.c"; "zutil.c" ];
+                includes = [ "" ];
                 defines = [] };
     install = "Debian, Ubuntu: apt install zlib1g-dev; Fedora: dnf install zlib-devel" };
   (* (its sources: the archive CPython's builds take, SQLite's own amalgamation) *)
@@ -48,6 +50,7 @@ let libraries = [
                 urls = [ "https://github.com/python/cpython-source-deps/archive/refs/tags/sqlite-3.53.4.0.tar.gz" ];
                 sha256 = "acc27a72ca7745781bb902269370303e778736a090585cc13acd2ea9ab785666"; top = "cpython-source-deps-sqlite-3.53.4.0";
                 files = [ "sqlite3.c" ];
+                includes = [ "" ];
                 (* CPython's Windows build's; no load_extension *)
                 defines = [ "SQLITE_ENABLE_MATH_FUNCTIONS"; "SQLITE_ENABLE_FTS4"; "SQLITE_ENABLE_FTS5"; "SQLITE_ENABLE_RTREE";
                             "SQLITE_THREADSAFE=1"; "SQLITE_OMIT_LOAD_EXTENSION" ] };
@@ -59,13 +62,52 @@ let libraries = [
                 urls = [ "https://github.com/python/cpython-source-deps/archive/refs/tags/bzip2-1.0.8.tar.gz" ];
                 sha256 = "ab8d1b0cc087c20d4c32c0e4fcf7d0c733a95da12cedc6d63b3f0a9af07427e2"; top = "cpython-source-deps-bzip2-1.0.8";
                 files = [ "blocksort.c"; "bzlib.c"; "compress.c"; "crctable.c"; "decompress.c"; "huffman.c"; "randtable.c" ];
+                includes = [ "" ];
                 defines = [ "_POSIX_C_SOURCE=200809L" ] };
     install = "Debian, Ubuntu: apt install libbz2-dev; Fedora: dnf install bzip2-devel" };
+  (* (its command-line tools and its threads left out, and what only they need. The defines: what its configure
+     finds, for a processor whose lowest byte is first, without the instructions some have) *)
+  { name = "lzma"; modules = [ "lzma" ]; header = "lzma.h";
+    test = "#include <lzma.h>\nint main(void) { return lzma_version_number() == 0; }\n";
+    pkg = "liblzma"; link = "lzma"; windows = "lzma"; port = [];
+    sources = { version = "5.8.5"; archive = "xz-5.8.5.tar.gz";
+                urls = [ "https://github.com/python/cpython-source-deps/archive/refs/tags/xz-5.8.5.tar.gz" ];
+                sha256 = "e8fa0d70a851824e002015729992667313b469a24b4817f5bf900a5970fed901"; top = "cpython-source-deps-xz-5.8.5";
+                files = List.map (fun f -> "src/liblzma/check/" ^ f ^ ".c")
+                              [ "check"; "crc32_fast"; "crc64_fast"; "sha256" ]
+                          @ List.map (fun f -> "src/liblzma/common/" ^ f ^ ".c")
+                              [ "alone_decoder"; "alone_encoder"; "auto_decoder"; "block_decoder"; "block_encoder";
+                                "block_header_decoder"; "block_header_encoder"; "block_util"; "common"; "easy_encoder"; "easy_preset";
+                                "filter_common"; "filter_decoder"; "filter_encoder"; "filter_flags_decoder"; "filter_flags_encoder";
+                                "index"; "index_encoder"; "index_hash"; "stream_decoder"; "stream_encoder"; "stream_flags_common";
+                                "stream_flags_decoder"; "stream_flags_encoder"; "vli_decoder"; "vli_encoder"; "vli_size" ]
+                          @ List.map (fun f -> "src/liblzma/delta/" ^ f ^ ".c")
+                              [ "delta_common"; "delta_decoder"; "delta_encoder" ]
+                          @ List.map (fun f -> "src/liblzma/lz/" ^ f ^ ".c")
+                              [ "lz_decoder"; "lz_encoder"; "lz_encoder_mf" ]
+                          @ List.map (fun f -> "src/liblzma/lzma/" ^ f ^ ".c")
+                              [ "fastpos_table"; "lzma2_decoder"; "lzma2_encoder"; "lzma_decoder"; "lzma_encoder";
+                                "lzma_encoder_optimum_fast"; "lzma_encoder_optimum_normal"; "lzma_encoder_presets" ]
+                          @ List.map (fun f -> "src/liblzma/rangecoder/" ^ f ^ ".c")
+                              [ "price_table" ]
+                          @ List.map (fun f -> "src/liblzma/simple/" ^ f ^ ".c")
+                              [ "arm"; "arm64"; "armthumb"; "ia64"; "powerpc"; "riscv"; "simple_coder"; "simple_decoder";
+                                "simple_encoder"; "sparc"; "x86" ];
+                includes = List.map (fun d -> "src/" ^ d)
+                    [ "liblzma/api"; "common"; "liblzma/common"; "liblzma/check"; "liblzma/lz"; "liblzma/lzma"; "liblzma/rangecoder";
+                      "liblzma/delta"; "liblzma/simple" ];
+                defines = [ "_POSIX_C_SOURCE=200809L"; "HAVE_STDBOOL_H"; "HAVE_STDINT_H"; "HAVE_INTTYPES_H"; "HAVE__BOOL"; "HAVE_VISIBILITY=0"; "TUKLIB_SYMBOL_PREFIX=lzma_";
+                            "LZMA_API_STATIC"; "HAVE_CHECK_CRC32"; "HAVE_CHECK_CRC64"; "HAVE_CHECK_SHA256"; "HAVE_ENCODERS"; "HAVE_DECODERS";
+                            "HAVE_MF_HC3"; "HAVE_MF_HC4"; "HAVE_MF_BT2"; "HAVE_MF_BT3"; "HAVE_MF_BT4" ]
+                          @ List.concat_map (fun f -> [ "HAVE_ENCODER_" ^ f; "HAVE_DECODER_" ^ f ])
+                              [ "LZMA1"; "LZMA2"; "DELTA"; "X86"; "POWERPC"; "IA64"; "ARM"; "ARMTHUMB"; "ARM64"; "RISCV"; "SPARC" ] };
+    install = "Debian, Ubuntu: apt install liblzma-dev; Fedora: dnf install xz-devel" };
   (* (HACL*, as CPython carries it: no system has it, and it has no archive of its own) *)
   { name = "hashlib"; modules = [ "hashlib" ]; header = ""; test = ""; pkg = ""; link = ""; windows = ""; port = [];
     sources = { version = "8ba599b2f6c9"; archive = ""; urls = []; sha256 = ""; top = "hacl";
                 files = [ "Hacl_Hash_Blake2b.c"; "Hacl_Hash_Blake2s.c"; "Hacl_Hash_MD5.c"; "Hacl_Hash_SHA1.c"; "Hacl_Hash_SHA2.c";
                           "Hacl_Hash_SHA3.c"; "Lib_Memzero0.c" ];
+                includes = [ ""; "include" ];
                 defines = [ "_BSD_SOURCE"; "_DEFAULT_SOURCE" ] };
     install = "" } ]
 
@@ -239,7 +281,7 @@ let from_sources (toolchain : Toolchain.t) l ~runtime ~cache ~dir =
   let s = l.sources in
   let root = Filename.concat (Option.value cache ~default:dir) "native" in
   let src = if in_repository l then Filename.concat runtime ("native/" ^ s.top) else unpacked l ~store:root in
-  let includes = src :: (if in_repository l then [ Filename.concat src "include" ] else []) in
+  let includes = List.map (function "" -> src | d -> Filename.concat src d) s.includes in
   let digest = if in_repository l then tree_digest src else s.sha256 in
   let key = String.concat " " ([ l.name; s.version; digest; Toolchain.flags_key toolchain ] @ s.defines) in
   let shared = Filename.concat root (Printf.sprintf "%s-%s-%s" l.name s.version (String.sub (Digest.to_hex (Digest.string key)) 0 16)) in

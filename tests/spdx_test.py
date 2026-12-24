@@ -52,6 +52,7 @@ OTHER = {
     "runtime/native/zlib_notice.inc": "Zlib",
     "runtime/native/sqlite3_notice.inc": "blessing",
     "runtime/native/bz2_notice.inc": "bzip2-1.0.6",
+    "runtime/native/lzma_notice.inc": "0BSD",
 }
 
 LINE = re.compile(r"SPDX-License-Identifier: (.+?)(?: \*\))?$")

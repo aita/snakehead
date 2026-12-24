@@ -491,6 +491,23 @@ SUITES: dict[str, Suite] = {
         "BZ2CompressorTest.testCompress4G": "makes a bytes of 4 GiB", "BZ2DecompressorTest.testDecompress4G": "makes a bytes of 4 GiB",
         "BZ2DecompressorTest.test_refleaks_in___init__": "counts references",
         "BZ2DecompressorTest.test_uninitialized_BZ2Decompressor_crash": "a class made without its __init__()"}),
+    "lzma": Suite(["test_lzma.py"], changes=[
+        (r"(?ms)^from test\.support\.os_helper import \(.*?\)$", ""), (r"(?m)^lzma = import_module\(.*$", "import lzma"),
+        (r"(?m)^from lzma import .*$", "from lzma import LZMACompressor, LZMADecompressor, LZMAError"),
+        (r"(?m)^(from test|import os|from compression|from io).*$", ""), (r"(?m)^    @(bigmemtest|support)\b.*\n", ""),
+        # (the one test of that class that is of no file)
+        (r"(?m)^    def test_issue21872", "class FileTestCase2(unittest.TestCase):\n    def test_issue21872")], not_run={
+        "FileTestCase.*": "LZMAFile (there are no files)", "FileTestCase2.test_issue44439": "LZMAFile (there are no files)",
+        "OpenTestCase.*": "lzma.open() (there are no files)",
+        "CompressorDecompressorTestCase.test_simple_bad_args": "an argument of a wrong type is an error of the compiler's",
+        "CompressDecompressFunctionTestCase.test_bad_args": "an argument of a wrong type is an error of the compiler's",
+        "CompressorDecompressorTestCase.test_compressor_bigmem": "makes a bytes of 4 GiB",
+        "CompressorDecompressorTestCase.test_decompressor_bigmem": "makes a bytes of 4 GiB",
+        "CompressorDecompressorTestCase.test_pickle": PICKLE,
+        "CompressorDecompressorTestCase.test_refleaks_in_decompressor___init__": "counts references",
+        "CompressorDecompressorTestCase.test_uninitialized_LZMADecompressor_crash": "a class made without its __init__()",
+        **{"MiscellaneousTestCase." + n: "private functions of CPython's module" for n in (
+            "test__encode_filter_properties", "test__decode_filter_properties", "test_filter_properties_roundtrip")}}),
     "colorsys": Suite(["test_colorsys.py"]),
     "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
         **{name: "dynamic code cannot pass a list to a typed Iterable[float] parameter" for name in (
@@ -1000,7 +1017,7 @@ DROPPED = {"os", "io", "test", "pickle", "doctest", "copyreg", "locale", "weakre
 
 
 # the modules over a C library, and the one a shvm of their own has (runtime/vm/build.py --native)
-NATIVE = {"bz2": "bz2", "gzip": "zlib", "sqlite3": "sqlite3", "zlib": "zlib"}
+NATIVE = {"bz2": "bz2", "gzip": "zlib", "lzma": "lzma", "sqlite3": "sqlite3", "zlib": "zlib"}
 
 
 def lib_file(lib: Path | None, name: str) -> Path:

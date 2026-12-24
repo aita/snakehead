@@ -17,6 +17,7 @@
 #include <new>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include <bzlib.h>
 
@@ -31,7 +32,6 @@ namespace {
 #include "output.hpp"
 
 using native::Failure;
-using native::Reply;
 using native::Resource;
 
 // A stream of the program's. The lock: one call of libbzip2's at a time.
@@ -52,57 +52,22 @@ void release(void* p) noexcept
     delete s;
 }
 
-// What a call gives back, in C++'s memory: no heap object is made or touched under Blocked.
-struct Outcome {
-    Failure failure = Failure::none;
-    std::string message;
-    bool ended = false;
-    std::int64_t left = 0;
-
-    void fail(Failure f, const char* text)
-    {
-        failure = f;
-        message = text;
-    }
-    // catch_bz2_error(): whether `code` is an error (module_error: the module's OSError)
-    bool failed(int code)
-    {
-        switch (code) {
-        case BZ_OK:
-        case BZ_RUN_OK:
-        case BZ_FLUSH_OK:
-        case BZ_FINISH_OK:
-        case BZ_STREAM_END: return false;
-        case BZ_PARAM_ERROR: fail(Failure::value_error, "Internal error - invalid parameters passed to libbzip2"); break;
-        case BZ_MEM_ERROR: fail(Failure::memory_error, ""); break;
-        case BZ_DATA_ERROR:
-        case BZ_DATA_ERROR_MAGIC: fail(Failure::module_error, "Invalid data stream"); break;
-        default: fail(Failure::module_error, ("Unrecognized error from libbzip2: " + std::to_string(code)).c_str()); break;
-        }
-        return true;
-    }
-};
-
-Any reply(const Outcome& o, std::string_view data, Stream* made = nullptr, std::size_t bytes_held = 0)
+// catch_bz2_error(): whether `code` is an error (module_error: the module's OSError)
+bool failed(Outcome& o, int code)
 {
-    const str message(o.message);
-    const bytes out(o.failure == Failure::none ? data : std::string_view());
-    Resource* resource = nullptr;
-    if (made != nullptr) {
-        resource = make<Resource>();
-        resource->p = made;
-        resource->release = &release;
-        resource->bytes = bytes_held;
-        ffi::detail::outside_taken(bytes_held);
+    switch (code) {
+    case BZ_OK:
+    case BZ_RUN_OK:
+    case BZ_FLUSH_OK:
+    case BZ_FINISH_OK:
+    case BZ_STREAM_END: return false;
+    case BZ_PARAM_ERROR: o.fail(Failure::value_error, "Internal error - invalid parameters passed to libbzip2"); break;
+    case BZ_MEM_ERROR: o.fail(Failure::memory_error, ""); break;
+    case BZ_DATA_ERROR:
+    case BZ_DATA_ERROR_MAGIC: o.fail(Failure::module_error, "Invalid data stream"); break;
+    default: o.fail(Failure::module_error, "Unrecognized error from libbzip2: " + std::to_string(code)); break;
     }
-    auto* const r = make<Reply>();
-    r->failure = o.failure;
-    r->ended = o.ended;
-    r->left = o.left;
-    r->message = snakehead::stored_new(r, message);
-    r->data = snakehead::stored_new(r, out);
-    r->made = snakehead::stored_new(r, resource);
-    return Any::of_object(&Reply::descriptor, r);
+    return true;
 }
 
 // Another block of the output for libbzip2 to write to.
@@ -130,9 +95,9 @@ Any open_compress(Int level)
     }
     s->compressing = true;
     const auto blocks = static_cast<int>(std::clamp<std::int64_t>(level.value(), 1, 9));
-    s->open = !o.failed(BZ2_bzCompressInit(&s->z, blocks, 0, 0));
+    s->open = !failed(o, BZ2_bzCompressInit(&s->z, blocks, 0, 0));
     // (bzip2.1, "MEMORY MANAGEMENT": 400 KB and 8 times the block)
-    return reply(o, {}, s, 400 * 1024 + static_cast<std::size_t>(blocks) * 800 * 1000);
+    return reply(o, {}, s, &release, 400 * 1024 + static_cast<std::size_t>(blocks) * 800 * 1000);
 }
 
 Any open_decompress()
@@ -143,8 +108,8 @@ Any open_decompress()
         o.fail(Failure::memory_error, "");
         return reply(o, {});
     }
-    s->open = !o.failed(BZ2_bzDecompressInit(&s->z, 0, 0));
-    return reply(o, {}, s, 64 * 1024 + 4 * 900 * 1000);   // (100 KB and 4 times the largest block)
+    s->open = !failed(o, BZ2_bzDecompressInit(&s->z, 0, 0));
+    return reply(o, {}, s, &release, 64 * 1024 + 4 * 900 * 1000);   // (100 KB and 4 times the largest block)
 }
 
 Any compress(const Any& stream, const bytes& data, bool finish)
@@ -183,7 +148,7 @@ Any compress(const Any& stream, const bytes& data, bool finish)
                     break;
                 }
                 const int code = BZ2_bzCompress(&z, finish ? BZ_FINISH : BZ_RUN);
-                if (o.failed(code) || (finish && code == BZ_STREAM_END))
+                if (failed(o, code) || (finish && code == BZ_STREAM_END))
                     break;
             }
             size = out.size(z.avail_out);
@@ -221,7 +186,7 @@ Any decompress(const Any& stream, const bytes& data, Int max_length)
                 left -= z.avail_in;
                 const int code = BZ2_bzDecompress(&z);
                 left += z.avail_in;
-                if (o.failed(code)) {
+                if (failed(o, code)) {
                     s.broken = true;
                     break;
                 }

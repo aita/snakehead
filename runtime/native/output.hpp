@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT AND PSF-2.0
-// The output of a compression library's call: included by its binding inside the unnamed namespace, as a
-// binding is a unit of its own (of the module `snakehead` too).
+// What the bindings of the compression libraries share, the output of a call and the call's reply: included by
+// each inside the unnamed namespace, as a binding is a unit of its own (of the module `snakehead` too).
 //
 // The blocks' sizes are those of CPython 3.14's Include/internal/pycore_blocks_output_buffer.h.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
@@ -49,3 +49,40 @@ private:
     char* data_ = nullptr;
     std::size_t all_ = 0, room_ = 0, limit_, steps_ = 0;
 };
+
+// What a call gives back, in C++'s memory: no heap object is made or touched under Blocked.
+struct Outcome {
+    native::Failure failure = native::Failure::none;
+    std::string message;
+    bool ended = false;
+    std::int64_t left = 0;
+
+    void fail(native::Failure f, std::string text)
+    {
+        failure = f;
+        message = std::move(text);
+    }
+};
+
+// `made`: a new stream, which `release` frees, and which takes about `held` bytes of C's heap.
+Any reply(const Outcome& o, std::string_view data, void* made = nullptr, void (*release)(void*) noexcept = nullptr, std::size_t held = 0)
+{
+    const str message(o.message);
+    const bytes out(o.failure == native::Failure::none ? data : std::string_view());
+    native::Resource* resource = nullptr;
+    if (made != nullptr) {
+        resource = make<native::Resource>();
+        resource->p = made;
+        resource->release = release;
+        resource->bytes = held;
+        ffi::detail::outside_taken(held);
+    }
+    auto* const r = make<native::Reply>();
+    r->failure = o.failure;
+    r->ended = o.ended;
+    r->left = o.left;
+    r->message = snakehead::stored_new(r, message);
+    r->data = snakehead::stored_new(r, out);
+    r->made = snakehead::stored_new(r, resource);
+    return Any::of_object(&native::Reply::descriptor, r);
+}

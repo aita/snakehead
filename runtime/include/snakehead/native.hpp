@@ -195,6 +195,28 @@ Any decompress(const Any& stream, const bytes& data, Int max_length);
 
 }  // namespace snakehead::bz2
 
+// lzma (runtime/native/lzma.cpp): filters are bytes, as lzma.py packs them.
+SNAKEHEAD_EXPORT namespace snakehead::lzma {
+
+using native::data;
+using native::ended;
+using native::failure;
+using native::left;
+using native::made;
+using native::message;
+
+// chain: the program gave filters
+Any open_compress(Int format, Int check, Int preset, const bytes& filters, bool chain);
+// memlimit: negative for none
+Any open_decompress(Int format, Int memlimit, const bytes& filters);
+Any compress(const Any& stream, const bytes& data, bool finish);
+// max_length: negative for no limit
+Any decompress(const Any& stream, const bytes& data, Int max_length);
+Int check(const Any& stream);
+bool is_check_supported(Int check);
+
+}  // namespace snakehead::lzma
+
 // hashlib (runtime/native/hashlib.cpp): a hash is a Resource; an algorithm a number, hashlib.py's.
 SNAKEHEAD_EXPORT namespace snakehead::hashlib {
 
