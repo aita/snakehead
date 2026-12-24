@@ -365,12 +365,12 @@ class Shared:
         return files
 
 
-def run(command: list[str], cwd: Path) -> tuple[int, str, str]:
+def run(command: list[str], cwd: Path, *, bounded: bool = True) -> tuple[int, str, str]:
     # (a program may loop for ever, and print or grow as it does: its output goes to a file of bounded size)
-    limits = ["prlimit", "--fsize=8000000", "--as=4000000000"] if which("prlimit") else []
+    limits = ["prlimit", "--fsize=8000000", "--as=4000000000"] if bounded and which("prlimit") else []
     with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as out:
         try:
-            r = subprocess.run([*limits, *command], stdout=out, stderr=subprocess.PIPE, text=True, cwd=cwd, timeout=30)
+            r = subprocess.run([*limits, *command], stdout=out, stderr=subprocess.PIPE, text=True, cwd=cwd, timeout=30 if bounded else 300)
         except subprocess.TimeoutExpired:
             return 124, "", "timeout"
         out.seek(0)
@@ -391,11 +391,11 @@ def one(shvm: Path, seed: int, cpp: bool, keep: Path | None) -> tuple[str, str]:
         if code or len(want) > 100_000 or "RecursionError" in want:
             return "skipped", ""
         state, why = "same", ""
-        for way in ["vm", "run"] if cpp else ["vm"]:
+        for way in ["vm", "build"] if cpp else ["vm"]:
             image = d / "image.shbc"
-            code, got, err = run([str(SNAKEHEAD), way, str(path), "-o", str(image if way == "vm" else d / "build")], d)
-            if way == "vm" and code == 0:
-                code, got, err = run([str(shvm), str(image)], d)
+            code, got, err = run([str(SNAKEHEAD), way, str(path), "-o", str(image if way == "vm" else d / "build")], d, bounded=False)
+            if code == 0:
+                code, got, err = run([str(shvm), str(image)] if way == "vm" else [str(next((d / "build").glob("*/*.exe")))], d)
             if got == want and code == 0:
                 continue
             errors = [x for x in err.splitlines() if "error" in x]

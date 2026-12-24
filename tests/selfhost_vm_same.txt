@@ -622,6 +622,7 @@ shelf
 shift_constants
 skipped
 slice_big
+slices_replaced
 sort_key_fault
 sort_listsort
 sort_modified_empty
@@ -759,6 +760,7 @@ visibility
 vm_dynamic_aliases
 vm_dynamic_assignment_expr
 vm_dynamic_augmented
+vm_dynamic_bare_return
 vm_dynamic_basics
 vm_dynamic_bigint
 vm_dynamic_builtins
@@ -814,6 +816,7 @@ vm_dynamic_same_list
 vm_dynamic_sequences
 vm_dynamic_set_constants
 vm_dynamic_sets
+vm_dynamic_slices
 vm_dynamic_spread
 vm_dynamic_spread_order
 vm_dynamic_star_objects
