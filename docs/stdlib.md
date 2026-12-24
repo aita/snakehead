@@ -368,7 +368,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - `statistics` (a `stdlib/` module; Standard modules): the averages (`mean`, `fmean`,
     `geometric_mean`, `harmonic_mean`, `median`, `median_low`, `median_high`, `mode`,
     `multimode`), the spread (`quantiles`, `variance`, `pvariance`, `stdev`, `pstdev`) and
-    `covariance`, `correlation`, `linear_regression`, of floats; `tests/cases/std_statistics_spread.py`.
+    `covariance`, `correlation`, `linear_regression`, of floats; `tests/modules/std_statistics_spread/`.
   - `textwrap`: CPython 3.14's `wrap`, `fill`, `shorten`, `TextWrapper`, `dedent` and `indent`, the
     words split by hand as its regular expressions split them.
   - `threading`: `Thread` (`target=`, `args=` a tuple written at the call, of up to six, `name=`;

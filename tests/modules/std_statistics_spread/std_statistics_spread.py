@@ -1,4 +1,5 @@
 # statistics: mean, median, variance, the means, covariance, regression and quantiles of floats.
+# (in a directory of its own: CPython's statistics imports numbers, which tests/cases/numbers.py shadows)
 import statistics
 from statistics import StatisticsError, mean, median, stdev, variance
 

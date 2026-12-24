@@ -1,8 +1,0 @@
-snakehead-interface 1
-module std_statistics_spread (std_statistics_spread.py)
-imports statistics
-def spread(d: list[float]) -> None: may raise ValueError, statistics.StatisticsError, IndexError, ZeroDivisionError, OverflowError, MemoryError, RecursionError; may allocate; escapes d
-def errors(d: list[float]) -> None: may raise IndexError, ZeroDivisionError, OverflowError, MemoryError, RecursionError, KeyboardInterrupt; may allocate; escapes d
-def $init() -> None: may raise ValueError, statistics.StatisticsError, IndexError, ZeroDivisionError, OverflowError, MemoryError, RecursionError, KeyboardInterrupt, KeyError; may allocate
-def $start() -> None: may raise ValueError, statistics.StatisticsError, IndexError, ZeroDivisionError, OverflowError, MemoryError, RecursionError, KeyboardInterrupt, KeyError; may allocate
-cpp-interface 2c07a2fc9dab22dae86139568cad5157
