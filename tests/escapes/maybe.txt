@@ -1,0 +1,4 @@
+maybe.py:17:31 Node: heap (it escapes: returned at line 17)
+maybe.py:21:9 Node: heap (it escapes: returned at line 23)
+maybe.py:27:21 Node: heap (it escapes: stored in a list at line 28)
+maybe.py:32:21 Node: frame

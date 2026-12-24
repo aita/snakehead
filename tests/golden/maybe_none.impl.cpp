@@ -210,21 +210,19 @@ SNK_SMALL Node* node(snakehead::Int x)
     static constexpr snakehead::Function fn_{"node", "maybe_none.py", 32};
     SNK_FRAME(Node*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(x), snakehead::stack<Node>, Node*, Node*);
-    snakehead::shadow::root<0>(snk_roots_, x);
-    snakehead::stack<Node> node_obj;
-    snakehead::shadow::root<1>(snk_roots_, node_obj);
     // L33: return None if x < 0 else Node("n" + str(x))
+    SNK_ROOTS(depth_.context(), decltype(x), Node*, Node*);
+    snakehead::shadow::root<0>(snk_roots_, x);
     Node* value_1;
     if (x < 0) {
-        snakehead::shadow::root<2>(snk_roots_, value_1 = nullptr);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = nullptr);
     } else {
-        Node* node_1 = snakehead::init(node_obj.make(), "n" + snakehead::to_str(x));
-        snakehead::shadow::root<3>(snk_roots_, node_1);
+        Node* node_1 = snakehead::init(snakehead::make<Node>(), "n" + snakehead::to_str(x));
+        snakehead::shadow::root<2>(snk_roots_, node_1);
         snakehead::shadow::root<0>(snk_roots_, x);
         SNK_CHECK(33);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<2>(snk_roots_, value_1 = node_1);
+        snakehead::shadow::root<1>(snk_roots_, value_1 = node_1);
     }
     return value_1;
 }

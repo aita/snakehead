@@ -21,7 +21,6 @@ module;
 
 #include <cstdint>
 #include <string_view>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module json._scan;
@@ -97,18 +96,26 @@ struct Scanner : snakehead::Object {
     // The string whose first character is at pos, after its quote.
     snakehead::str string(snakehead::Int pos);
 
-    // L205: def escape(self, pos: int, begin: int) -> str:
+    // L177: def plain(self, pos: int, begin: int) -> int:
+    // The first quote or backslash from pos on, in the string whose quote is at begin.
+    snakehead::Int plain(snakehead::Int pos, snakehead::Int begin);
+
+    // L190: def escaped(self, start: int, stop: int) -> str:
+    // The string from start on, whose first backslash is at stop.
+    snakehead::str escaped(snakehead::Int start, snakehead::Int stop);
+
+    // L204: def escape(self, pos: int, begin: int) -> str:
     // What the escape sequence after the backslash before pos is; self.end is after it.
     snakehead::str escape(snakehead::Int pos, snakehead::Int begin);
 
-    // L240: def hex4(self, pos: int) -> int:
+    // L239: def hex4(self, pos: int) -> int:
     // The four hexadecimal digits after the u at pos, which are not the document's end.
     snakehead::Int hex4(snakehead::Int pos);
 
-    // L252: def array(self, pos: int) -> list[Any]:
+    // L251: def array(self, pos: int) -> list[Any]:
     snakehead::list<snakehead::Any> array(snakehead::Int pos);
 
-    // L281: def object(self, pos: int) -> dict[str, Any]:
+    // L280: def object(self, pos: int) -> dict[str, Any]:
     snakehead::dict<snakehead::str, snakehead::Any> object(snakehead::Int pos);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -156,9 +163,11 @@ inline const snakehead::dyn::Param snk_dyn_Scanner_params5_[] = {{"pos", 0, fals
 inline const snakehead::dyn::Param snk_dyn_Scanner_params6_[] = {{"start", 0, false}, {"missing", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Scanner_params7_[] = {{"pos", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Scanner_params8_[] = {{"pos", 0, false}, {"begin", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params9_[] = {{"pos", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Scanner_params10_[] = {{"pos", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Scanner_params9_[] = {{"start", 0, false}, {"stop", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Scanner_params10_[] = {{"pos", 0, false}, {"begin", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Scanner_params11_[] = {{"pos", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Scanner_params12_[] = {{"pos", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Scanner_params13_[] = {{"pos", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Scanner_methods_[] = {
     {"place", snk_dyn_Scanner_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->place(snakehead::dyn::to_int(a[0]))); }},
     {"byte_at", snk_dyn_Scanner_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->byte_at(snakehead::dyn::to_int(a[0]))); }},
@@ -168,13 +177,15 @@ inline const snakehead::dyn::Method snk_dyn_Scanner_methods_[] = {
     {"digits", snk_dyn_Scanner_params5_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->digits(snakehead::dyn::to_int(a[0]))); }},
     {"number", snk_dyn_Scanner_params6_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Scanner*>(o)->number(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_str(a[1])); }},
     {"string", snk_dyn_Scanner_params7_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->string(snakehead::dyn::to_int(a[0]))); }},
-    {"escape", snk_dyn_Scanner_params8_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->escape(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1]))); }},
-    {"hex4", snk_dyn_Scanner_params9_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->hex4(snakehead::dyn::to_int(a[0]))); }},
-    {"array", snk_dyn_Scanner_params10_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->array(snakehead::dyn::to_int(a[0]))); }},
-    {"object", snk_dyn_Scanner_params11_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->object(snakehead::dyn::to_int(a[0]))); }},
+    {"plain", snk_dyn_Scanner_params8_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->plain(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1]))); }},
+    {"escaped", snk_dyn_Scanner_params9_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->escaped(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1]))); }},
+    {"escape", snk_dyn_Scanner_params10_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->escape(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1]))); }},
+    {"hex4", snk_dyn_Scanner_params11_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->hex4(snakehead::dyn::to_int(a[0]))); }},
+    {"array", snk_dyn_Scanner_params12_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->array(snakehead::dyn::to_int(a[0]))); }},
+    {"object", snk_dyn_Scanner_params13_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Scanner*>(o)->object(snakehead::dyn::to_int(a[0]))); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Scanner_init_[] = {{"text", 0, false}, {"strict", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Scanner_{&Scanner::descriptor, snk_dyn_Scanner_fields_, 7, snk_dyn_Scanner_methods_, 12, nullptr, 0, nullptr, snk_dyn_Scanner_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Scanner>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_bool(a[1])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Scanner>};
+inline const snakehead::dyn::ClassTable snk_dyn_Scanner_{&Scanner::descriptor, snk_dyn_Scanner_fields_, 7, snk_dyn_Scanner_methods_, 14, nullptr, 0, nullptr, snk_dyn_Scanner_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Scanner>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_bool(a[1])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Scanner>};
 inline const bool snk_dyn_Scanner_registered_ = snakehead::dyn::register_class(&snk_dyn_Scanner_);
 
 }  // namespace snk::json::_scan

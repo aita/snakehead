@@ -168,39 +168,38 @@ class Scanner:
 
     def string(self, pos: int) -> str:
         """The string whose first character is at pos, after its quote."""
+        stop = self.plain(pos, pos - 1)
+        if self.data[stop] == 34:
+            self.end = stop + 1
+            return self.slice(pos, stop)
+        return self.escaped(pos, stop)
+
+    def plain(self, pos: int, begin: int) -> int:
+        """The first quote or backslash from pos on, in the string whose quote is at begin."""
         data = self.data
         size = self.size
-        begin = pos - 1
-        chunks: list[str] | None = None   # (made at the first escape: most strings have none)
-        start = pos
-        while True:
-            while pos < size:
-                c = data[pos]
-                if c == 34 or c == 92 or c < 32:
-                    break
-                pos += 1
-            if pos >= size:
-                raise ScanError("Unterminated string starting at", begin)
+        while pos < size:
             c = data[pos]
-            if c == 34:
-                self.end = pos + 1
-                last = self.slice(start, pos)
-                if chunks is None:
-                    return last
-                chunks.append(last)
+            if c == 34 or c == 92:
+                return pos
+            if c < 32 and self.strict:
+                raise ScanError("Invalid control character at", pos)
+            pos += 1
+        raise ScanError("Unterminated string starting at", begin)
+
+    def escaped(self, start: int, stop: int) -> str:
+        """The string from start on, whose first backslash is at stop."""
+        begin = start - 1
+        chunks: list[str] = []
+        while True:
+            if stop > start:
+                chunks.append(self.slice(start, stop))
+            if self.data[stop] == 34:
+                self.end = stop + 1
                 return "".join(chunks)
-            if c != 92:
-                if self.strict:
-                    raise ScanError("Invalid control character at", pos)
-                pos += 1
-                continue
-            if chunks is None:
-                chunks = []
-            if pos > start:
-                chunks.append(self.slice(start, pos))
-            chunks.append(self.escape(pos + 1, begin))
-            pos = self.end
-            start = pos
+            chunks.append(self.escape(stop + 1, begin))
+            start = self.end
+            stop = self.plain(start, begin)
 
     def escape(self, pos: int, begin: int) -> str:
         """What the escape sequence after the backslash before pos is; self.end is after it."""

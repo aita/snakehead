@@ -49,8 +49,8 @@ class Match: heap
   def _whole() -> AnyStr: may allocate
   def _several(groups: tuple[int | str, ...]) -> tuple[AnyStr | Any, ...]: may raise IndexError; may allocate
   def __getitem__(group: int | str) -> AnyStr | Any: may raise IndexError; may allocate; escapes group
-  def groups(default: AnyStr | None) -> tuple[AnyStr | Any, ...]: may raise IndexError; may allocate
-  def groupdict(default: AnyStr | None) -> dict[str, AnyStr | Any]: may raise RuntimeError, IndexError; may allocate
+  def groups(default: AnyStr | None) -> tuple[AnyStr | Any, ...]: may raise IndexError; may allocate; escapes default
+  def groupdict(default: AnyStr | None) -> dict[str, AnyStr | Any]: may raise RuntimeError, IndexError; may allocate; escapes default
   def start(group: int | str) -> int: may raise IndexError; may allocate; escapes group
   def end(group: int | str) -> int: may raise IndexError; may allocate; escapes group
   def span(group: int | str) -> tuple[int, int]: may raise IndexError; may allocate; escapes group
@@ -93,9 +93,9 @@ class Pattern: heap
   def __repr__() -> str: may raise RecursionError, KeyboardInterrupt; may allocate
 def _is_text[AnyStr](s: AnyStr) -> bool: noalloc
 def _state_of[AnyStr](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State: may raise MemoryError; may allocate; escapes program, st, pos, endpos
-def _cut[AnyStr](string: AnyStr, a: i64, b: i64) -> AnyStr: may allocate; escapes string
+def _cut[AnyStr](string: AnyStr, a: i64, b: i64) -> AnyStr: may allocate; escapes string, a, b
 def _marked[AnyStr](string: AnyStr, st: State, i: int) -> AnyStr: may raise IndexError; may allocate; escapes string
-def _place[AnyStr](string: AnyStr, at: i64) -> int: may allocate
+def _place[AnyStr](string: AnyStr, at: i64) -> int: may allocate; escapes at
 def _joined[AnyStr](like: AnyStr, parts: list[AnyStr]) -> AnyStr: may raise IndexError; may allocate; escapes like, parts
 def _decoded[AnyStr](s: AnyStr) -> str: may allocate; escapes s
 def _encoded[AnyStr](like: AnyStr, s: str) -> AnyStr: may raise UnicodeEncodeError; may allocate; escapes s
