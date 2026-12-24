@@ -120,7 +120,9 @@ let late_fields (c : cls) =
 (* The fields of [c]'s own that may be read before they are set, in field order: its late
    fields, or every field when a subclass's __init__ may not call [c]'s (item 6). *)
 let fields (c : cls) =
-  let r = if c.init_skipped then List.map (fun (f : field) -> f.fname) c.fields else late_fields c in
+  (* (at the prompt a class typed later may skip this one's __init__, and an object's layout is what it
+     was when its class was made: each field keeps a record from the start) *)
+  let r = if c.init_skipped || (!Class_consts.open_ended && Hashtbl.mem Types.dynamic_mods c.cmod && not c.dataclass && c.ckind = CKPlain) then List.map (fun (f : field) -> f.fname) c.fields else late_fields c in
   Facts.note "unset-fields" (fact_class c) (fun () -> rlist r); r
 
 (* A dataclass field outside __init__ (init=False) with a constant default, seen from [c]:

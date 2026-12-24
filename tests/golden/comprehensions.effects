@@ -4,5 +4,5 @@ gen: noraise; may allocate: line 28 is a generator, whose call allocates its fra
 Box.__init__: noraise; noalloc
 Box.big: noraise; may allocate: line 39 allocates a list
 Box.count: noraise; may allocate: line 42 allocates a list
-main: may raise ValueError, RuntimeError, IndexError; may allocate: line 46 allocates a list
+main: may raise ValueError, RuntimeError; may allocate: line 46 allocates a list
 lambda (line 79): noraise; may allocate: line 79 allocates a list

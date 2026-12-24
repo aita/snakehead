@@ -65,8 +65,8 @@ section 7); `--no-eager-free` turns that off. gdb, lldb and Visual Studio show a
 `runtime/debug/` (`source runtime/debug/snakehead_gdb.py`, `command script import
 runtime/debug/snakehead_lldb.py`, `snakehead.natvis`).
 
-`--cc gcc` builds with g++ on PATH (`--cc gcc=PATH` another, as GCC 14 in
-`~/bc314/gcc14` here) into `build/gcc-<major>-linux-dev/`. GCC builds only the header form:
+`--cc gcc` builds with g++ on PATH (`--cc gcc=PATH` another, such as a GCC 14
+beside the system's) into `build/gcc-<major>-linux-dev/`. GCC builds only the header form:
 `--cc gcc` chooses it (Snakehead's module build passes Clang's and MSVC's
 module flags, and GCC 13 crashed on the runtime module). Its flags are clang's (`-std=c++20
 -ffp-contract=off -fno-exceptions -fno-rtti` and the profile's `-O0` or `-O2`, without
@@ -106,14 +106,13 @@ line at a NUL byte.
 
 ### Build profiles
 
-`snakehead build` and `snakehead run` build one of two profiles (decision under
-"Build speed (planned)", step S1). **`dev`**, the default, is the build to edit and test with;
+`snakehead build` and `snakehead run` build one of two profiles. **`dev`**, the default, is the build to edit and test with;
 **`release`** (`--release`, or `build(release=True)` in snakehead.build, which `--dev` overrides) is
 the optimised build, the one to ship and to time:
 
 | toolchain | dev | release |
 |---|---|---|
-| clang (Linux) | `-O0`; linked by ld.lld (`-fuse-ld=lld`) when found | `-O2 -flto=thin`, linked by lld with ThinLTO (`-O2`, a ThinLTO cache beside the executable) |
+| clang (Linux) | `-O0` (a standard module that is an engine `-O1`: stdlib.md); linked by ld.lld (`-fuse-ld=lld`) when found | `-O2 -flto=thin`, linked by lld with ThinLTO (`-O2`, a ThinLTO cache beside the executable) |
 | clang (Windows) | `-O0`; linked by link.exe, incremental (`-Wl,/INCREMENTAL`) | as on Linux, with lld-link |
 | clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O2` without link-time optimisation, with a note |
 | MSVC | `/Od /Ob1`; `link.exe /INCREMENTAL` | `/O2 /GL`; `link.exe /LTCG` |
@@ -207,8 +206,8 @@ the optimised build, the one to ship and to time:
   (`-Wl,-mllvm,...`, or `/mllvm:` for lld-link; clang's driver does not pass `-mllvm` on to
   lld-link). `tests/corpus_test.py --release` checks the fault lines of every program in the
   release profile, as the plain run checks them in dev, until a traceback's frames come from
-  constants the compiler writes (P1). The ThinLTO cache (`thinlto-cache/` beside the
-  executable) keeps a link after a body edit from generating the runtime's code again.
+  constants the compiler writes (P1). The ThinLTO cache (in the shared cache,
+  [build.md](build.md)) keeps a link from generating again the code of what did not change, the runtime's most of all.
 - **Each profile builds in its own directory**, `<toolchain>-dev` or `<toolchain>-release` under
   `-o` (`build/clang-18-dev`, `build/msvc-release`), with its own runtime objects and cache, so
   switching profiles throws neither cache away. The profile, its optimisation flags, whether the
@@ -230,7 +229,7 @@ a hand-written driver as `main`); `tests/hosts/counter` is a program against a h
 A prototype, for microcontrollers first: [design/microcontroller.md](design/microcontroller.md).
 
 - `snakehead vm FILE` compiles FILE to an image for the register VM (FILE.shbc, or `-o PATH`).
-  With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a typed subset;
+  With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a subset;
   anything else is an error saying "not supported by the VM yet".
 - `snakehead repl` is the REPL. Each chunk you type is compiled on the host, with what is defined so
   far as context, and runs on the device, which keeps the definitions and the globals. A chunk is a
@@ -239,7 +238,17 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   default. `--device CMD` names another: any command that speaks the protocol on its stdin and
   stdout, such as a board's serial line. A name typed again (`def f` a second time) means the new
   definition in the functions typed before too, as in CPython; what differs from CPython's prompt is
-  in [differences.md](differences.md), "The REPL".
+  in [differences.md](differences.md), "The REPL". `_` is the last value shown; Ctrl-C stops what
+  runs; `exit()`, `quit()` and Ctrl-D leave, `sys.exit(n)` with the status n. An `import` finds the
+  modules of the current directory; `%reload mod` loads one again after its file changed.
+- `snakehead repl FILE ARGS` runs the program and then prompts, with its names, as `python -i` does.
+- In a terminal the REPL's prompt is an editor with the keys of CPython's (Emacs's): a block is edited
+  as a whole, Up and Down go through its lines and then through the history, Ctrl-R searches it, a
+  pasted block stays as it is, empty lines too, and shows its last statement's value. Tab completes
+  names, a value's attributes, modules after `import`; a second Tab lists the choices. The history is
+  in `$XDG_STATE_HOME/snakehead/repl_history` (`~/.local/state/...` without it, `%LOCALAPPDATA%` on
+  Windows); `SNAKEHEAD_HISTORY` names another file, or none when it is empty. `TERM=dumb` turns the
+  editor off.
 - `shvm` is found through `SNAKEHEAD_SHVM`; otherwise `runtime/vm/build.py` builds it into
   `build/vm/shvm`. The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and

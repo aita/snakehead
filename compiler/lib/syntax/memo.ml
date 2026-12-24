@@ -183,7 +183,7 @@ let expand ?(on_self = false) (k : kind) (f : A.funcdef) ~(def : A.stmt) ~impl ~
 (* The name $cached_ and the others are given for the method [m] of the class [c], and the
    method's def's own. (The class's length: class A's B_c and class A_B's c are two; the file: a
    subclass of the same name is in another.) *)
-let method_key c m = Printf.sprintf "method_%d_%s_%s" (String.length c) c m
+let method_key c m = Made.path [ c; m ]
 let method_impl file c m =
   Printf.sprintf "_cached_%s_%d_%s_%s" (Filename.remove_extension (Filename.basename file)) (String.length c) c m
 

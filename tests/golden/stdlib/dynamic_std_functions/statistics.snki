@@ -1,0 +1,20 @@
+snakehead-interface 1
+module statistics (../../stdlib/statistics.py)
+imports math
+class StatisticsError(ValueError): heap
+def fmean(data: Iterator[float], weights: list[float] | None) -> float: may raise ValueError, statistics.StatisticsError, ZeroDivisionError, TypeError, AttributeError, IndexError, KeyError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes weights
+def _floats(data: Iterator[float]) -> list[float]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, statistics.StatisticsError, KeyboardInterrupt; may allocate
+class _Sum: heap
+  field total: int
+  field exponent: int
+  field special: float
+  field nonfinite: bool
+  def __init__() -> None: noalloc
+  def add(x: float) -> None: may raise ValueError, OverflowError; may allocate; escapes x
+  def add_product(x: float, y: float) -> None: may raise ValueError, OverflowError; may allocate
+  def add_scaled(value: int, exponent: int) -> None: may raise ValueError; may allocate; escapes value, exponent
+  def over(count: int) -> float: may raise ZeroDivisionError, OverflowError, ValueError; may allocate
+def _ratio(numerator: int, exponent: int, denominator: int) -> float: may raise OverflowError, ZeroDivisionError, ValueError; may allocate
+def _dot(x: list[float], y: list[float]) -> float: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 3f8e93236e5bafebc30f75df3de67564

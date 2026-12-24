@@ -472,7 +472,7 @@ snakehead::Int inner_closure_11::operator()(snakehead::Int y)
     // L33: return f(y) * n
     snakehead::Int _decorated_a_1 = ::snk::decorators_closures::_decorated_a(y);
     SNK_CHECK(33);
-    return _decorated_a_1 * ::snk::decorators_closures::_decorated_a_n;
+    return _decorated_a_1 * ::snk::decorators_closures::snk_u_Zudecorated_aZd_n;
 }
 
 void inner_closure_11::trace_fields(snakehead::Tracer&) const {}
@@ -482,7 +482,7 @@ snakehead::Int lambda_closure_12::operator()(snakehead::Int q)
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_closures.py", 35};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return q + ::snk::decorators_closures::_decorated_a_n;
+    return q + ::snk::decorators_closures::snk_u_Zudecorated_aZd_n;
 }
 
 void lambda_closure_12::trace_fields(snakehead::Tracer&) const {}
@@ -538,7 +538,7 @@ snakehead::Int inner_closure_13::operator()(snakehead::Int y)
     // L33: return f(y) * n
     snakehead::Int _decorated_b_1 = ::snk::decorators_closures::_decorated_b(y);
     SNK_CHECK(33);
-    return _decorated_b_1 * ::snk::decorators_closures::_decorated_b_n;
+    return _decorated_b_1 * ::snk::decorators_closures::snk_u_Zudecorated_bZd_n;
 }
 
 void inner_closure_13::trace_fields(snakehead::Tracer&) const {}
@@ -548,7 +548,7 @@ snakehead::Int lambda_closure_14::operator()(snakehead::Int q)
     static constexpr snakehead::Function fn_{"<lambda>", "decorators_closures.py", 35};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return q + ::snk::decorators_closures::_decorated_b_n;
+    return q + ::snk::decorators_closures::snk_u_Zudecorated_bZd_n;
 }
 
 void lambda_closure_14::trace_fields(snakehead::Tracer&) const {}
@@ -695,8 +695,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "decorators_closures.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::decorators_closures::_decorated_a_n = 1;
-    ::snk::decorators_closures::_decorated_b_n = 100;
+    ::snk::decorators_closures::snk_u_Zudecorated_aZd_n = 1;
+    ::snk::decorators_closures::snk_u_Zudecorated_bZd_n = 100;
     // L98: print(one(5), two("ab"), one(6))
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str, snakehead::Int, snakehead::Int,
               snakehead::Int);

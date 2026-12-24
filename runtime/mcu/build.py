@@ -85,7 +85,7 @@ def bare_setup(board: str, arena: int | None, measure: bool, stats: bool, vm: bo
         # (-fconserve-stack: no function takes in others whose frames make its own much larger. Without it a
         # message's buffer of 200 bytes, on a path never taken, was in each frame of a recursion.)
         "cflags": arch + ["-Os", "-g", "-ffunction-sections", "-fdata-sections", "-fconserve-stack"] + inc + defines,
-        "cxxflags": ["-DSNAKEHEAD_MCU", "-Dthread_local=", "-fno-threadsafe-statics"],
+        "cxxflags": ["-DSNAKEHEAD_MCU", "-Dthread_local=", "-fno-threadsafe-statics"] + ([] if libstdcxx else ["-DSNAKEHEAD_OUTPUT_CANNOT_FAIL"]),
         "c_sources": sources + [bare / "syscalls.c", bare / "atomic.c"] + ([] if libstdcxx else [bare / "stdio.c"]),
         # the GBA's collector in the fast RAM (32 bits wide, no wait states), as ARM code: link.ld
         # places its object there by its name

@@ -21,6 +21,7 @@ stubgen(
         "shapes::Point::rank": function(property=True, setter="set_rank"),
         "shapes::Point::note": function(property=True, setter="set_note"),
         "shapes::Labeled::label": function(property=True, optional=True, setter="set_label"),
+        "shapes::Counter::plus": function(noraise=True),
         "shapes::Point::norm2": function(no_override="the host computes it its own way"),
     },
 )

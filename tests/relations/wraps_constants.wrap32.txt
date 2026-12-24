@@ -1,0 +1,4 @@
+line 17, in at: xs[65536 * 65536 + 1]: neither `65536 * 65536 + 1 >= 0` nor `65536 * 65536 + 1 < len(xs)` is proven
+line 23, in neg: xs[Z - 1 - 2147483645]: neither `Z - 1 - 2147483645 >= 0` nor `Z - 1 - 2147483645 < len(xs)` is proven
+line 31, in step: xs[i]: `i >= 0` is not proven
+3 of 3 list indexes keep their bounds check

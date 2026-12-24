@@ -358,12 +358,32 @@ let rec residual_done fx (c : C.expr) =
 let u64_key (l : expr) (i : expr) =
   match (l.ty, i.e) with TDict _, Widen ({ ty = TFixed k; _ } as m) when i.ty = TInt && past_int k -> Some m | _ -> None
 
-(* xs[i] proven in range (Analysis.prove_indices: range() counters, length aliases). *)
+(* xs[i] proven in range (Semantic.Relations) *)
 let unchecked_index (l : expr) (_ : expr) = An.unchecked l
+
+(* With --assert-ranges, each answer of Semantic.Relations is checked where it is used (int.hpp,
+   proven_at and the others): an index proven to be inside, or not to raise; a container proven not
+   to be empty; a divisor not 0; a count not negative. *)
+let asserted () = !Syntax.Int_mode.assert_ranges
+let proven_call f args (l : loc) = C.Call (C.Id ("snakehead::" ^ f), args @ [ C.Id (string_of_int l.line) ])
+
+let proven_operand (op : Syntax.Ast.binop) (b : expr) c =
+  if not (asserted ()) || Semantic.Types.const_value b <> None then c
+  else match op with
+    | Div | FloorDiv | Mod when Semantic.Relations.nonzero b -> proven_call "proven_nonzero" [ c ] b.loc
+    | LShift | RShift when Semantic.Relations.nonnegative b -> proven_call "proven_count" [ c ] b.loc
+    | _ -> c
 
 (* xs.unchecked(i) takes a std::int64_t: a snakehead::Int index (i + 1) gives its value. *)
 let unchecked_arg (ci : C.expr) k = if k = KInt then C.Call (C.Dot (ci, "value"), []) else ci
-let unchecked_at (cl : C.expr) (ci : C.expr) k = C.Call (C.Dot (cl, "unchecked"), [ unchecked_arg ci k ])
+let unchecked_at (l : expr) (cl : C.expr) (ci : C.expr) k =
+  if asserted () then proven_call "proven_at" [ cl; ci ] l.loc else C.Call (C.Dot (cl, "unchecked"), [ unchecked_arg ci k ])
+
+(* xs[i] of a list, a str or bytes *)
+let index_at (l : expr) (i : expr) (cl : C.expr) (ci : C.expr) k =
+  if unchecked_index l i then unchecked_at l cl ci k
+  else if asserted () && Semantic.Relations.index l = Semantic.Relations.Safe then proven_call "proven_wrap" [ cl; ci ] l.loc
+  else C.Index (cl, ci)
 
 (* The local that says whether no other thread reaches the list l here, asked once before the
    loop around (Analysis.find_asks: a program with threads). *)
@@ -417,7 +437,8 @@ let field_holder (objh : expr) (co : C.expr) (target : C.expr) =
 let set_at (cl : C.expr) (ci : C.expr) (cv : C.expr) = C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; cv ]))
 let set_asked_at own (cl : C.expr) (ci : C.expr) (cv : C.expr) =
   C.ExprS (C.Call (C.Dot (cl, "set_asked"), [ C.Id own; ci; cv ]))
-let set_unchecked_at (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
+let set_unchecked_at (l : expr) (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
+  if asserted () then C.ExprS (proven_call "proven_set" [ cl; ci; cv ] l.loc) else
   C.ExprS (C.Call (C.Dot (cl, "set_unchecked"), [ unchecked_arg ci k; cv ]))
 
 (* A temporary's name for a call's value. *)
@@ -665,11 +686,15 @@ let any_form prefix (t : ty) =
   | TFloat -> prefix ^ "_float"
   | TBool -> prefix ^ "_bool"
   | TStr -> prefix ^ "_str"
+  | TBytes -> prefix ^ "_bytes"
+  | TByteArray -> prefix ^ "_bytearray"
   | TList _ -> prefix ^ "_list"
   | TDict _ -> prefix ^ "_dict"
+  | TTupleOf _ -> prefix ^ "_tuple"
   | TClass _ ->
     let p = cty t in
-    prefix ^ "_object<" ^ String.sub p 0 (String.length p - 1) ^ ">"   (* the class, not its pointer *)
+    let is_pointer = String.ends_with ~suffix:"*" p in
+    prefix ^ "_object<" ^ (if is_pointer then String.sub p 0 (String.length p - 1) else p) ^ ">"   (* the class, not its pointer *)
   | _ -> internal "an Any narrowed to a %s (Types.unboxable rejects it)" (ty_name t)
 
 (* The texts of SPEC.md 4.3 rows 10 to 12 (a narrowed value holding another type where it is
@@ -685,6 +710,7 @@ let rec py_type_name (t : ty) =
   | TTuple _ | TTupleOf _ -> "tuple"
   | TFixed k -> if fixed_is_float k then "float" else "int"   (* what CPython holds *)
   | TLiteral (b, _) -> py_type_name b
+  | TMaybe t -> py_type_name (or_none t)
   | TFunc _ -> "function"
   | TClass c -> c.cname
   | TOptional t -> py_type_name t ^ " | NoneType"
@@ -739,7 +765,7 @@ let box_value (x : expr) ((c : C.expr), k) =
       | Local v when Hashtbl.mem def_closures v.vid -> { x with e = Closure (Hashtbl.find def_closures v.vid) }
       | _ -> x in
     let name, params = match x.e with
-      | FuncRef f -> (f.name, Some f.fsig.params)
+      | FuncRef f -> ((if f.fmod = built_ins_module then "<built-in>" else "") ^ Semantic.Names.shown (func_shown f), Some f.fsig.params)
       | Closure f ->
         let own = if f.name = "lambda" then "<lambda>" else f.name in
         ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
@@ -755,12 +781,15 @@ let box_value (x : expr) ((c : C.expr), k) =
         Some (Printf.sprintf "snakehead::dyn::FunctionTag<&%s>" (Cppgen.Emit.expr c))
       | _ -> None in
     C.Id (Dyn_conv.function_text ?tag ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
+  | TIter t when Dyn_conv.box_text x.ty "" = None ->
+    failwith (Printf.sprintf "line %d: a generator of %s in dynamic code does not compile to C++ yet (snakehead vm runs it)" x.loc.line (ty_name t))
   | TIter _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
     C.Call (C.Id "std::visit", [ C.Id "[](const auto& v) { return snakehead::box(v); }"; c ])
   (* a list of tuples of dynamic code: a copy, each tuple one of Anys, as the VM's *)
-  | TList (TTuple _) -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
+  | TList (TTuple _ | TEnum _) -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
+  | TTuple _ when Dyn_conv.has_typed_list x.ty -> C.Call (C.Id "snakehead::dyn::boxed", [ c ])
   | _ -> C.Call (C.Id "snakehead::box", [ c ])
 
 (* s[i] of a str, lowered to [c], as the code point it is (snakehead::str::code_at): where it is
@@ -796,6 +825,8 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
     let elt = match e.ty with TSet t -> cty t | _ -> assert false in
     C.Call (C.Id (f ^ "<" ^ elt ^ ">"), [ C.Braced (None, cargs) ])
   | CFunc n, _ -> C.Call (C.Id n, cargs)
+  | CMethod "pop", _ when asserted () && (match args with [ l ] -> Semantic.Relations.nonempty l | _ -> false) ->
+    C.Call (C.Dot (proven_call "proven_filled" cargs e.loc, "pop"), [])
   | CMethod n, _ -> C.Call (C.Dot (List.hd cargs, n), List.tl cargs)
   (* a union printed: its text is chosen by the member it holds *)
   | CForm, Print (stderr, sep_end) ->
@@ -853,6 +884,13 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CForm, (EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _) -> assert false   (* lowered by lexpr_k *)
   (* Any (snakehead::Any, runtime/include/snakehead/any.hpp): a value boxed, tested and read back *)
   | CForm, AnyBox -> box_value (List.hd args) (List.hd kargs)
+  (* (in a program with Enums of dynamic code: an IntEnum's member is an int, a StrEnum's a str) *)
+  | CForm, AnyIs ((TInt | TStr) as t) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
+    C.Call (C.Id (if t = TInt then "snakehead::dyn::is_int" else "snakehead::dyn::is_str"), cargs)
+  | CForm, AnyGet ((TInt | TStr) as t) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
+    C.Call (C.Id (if t = TInt then "snakehead::dyn::to_int" else "snakehead::dyn::to_str"), cargs)
+  | CForm, AnyIs (TEnum _ as t) -> C.Call (C.Id ("snakehead::dyn::is_enum<" ^ cty t ^ ">"), cargs)
+  | CForm, AnyGet (TEnum en as t) -> C.Call (C.Id ("snakehead::dyn::to_enum<" ^ cty t ^ ">"), cargs @ [ C.Id (c_string en.ename) ])
   | CForm, AnyIs t -> C.Call (C.Id (any_form "snakehead::any_is" t), cargs)
   | CForm, AnyGet t -> C.Call (C.Id (any_form "snakehead::unbox" t), cargs @ (match args with [ x ] -> [ field_where x ] | _ -> []))
   (* snakehead.narrow(T, x) (runtime/include/snakehead/any.hpp): by what x is *)
@@ -931,8 +969,15 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
        let items = List.mapi (fun i _ -> Printf.sprintf "snakehead::dyn::item(t, %d)" i) ts in
        C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& t) { return %s{%s}; }" (cty e.ty) (String.concat ", " items)), [ call ])
      | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line op (ty_name t)))
-  | CForm, DynTo ((TUnion _ | TClass _ | TOptional (TClass _) | TList (TClass _ | TTuple _) | TTuple _) as t) when Dyn_conv.to_text t "" <> None ->
-    (match cargs with [ c ] -> C.Id (Option.get (Dyn_conv.to_text t (Cppgen.Emit.expr c))) | _ -> assert false)
+  | CForm, DynTo ((TUnion _ | TClass _ | TOptional (TClass _) | TEnum _ | TList (TClass _ | TTuple _ | TEnum _) | TTuple _) as t) when Dyn_conv.to_text t "" <> None ->
+    (* (a call, its argument a tree: in a text it would keep the name a temporary has before the last ones are given) *)
+    let mark = "\001" in
+    let text = Option.get (Dyn_conv.to_text t mark) in
+    let at = String.index text '\001' in
+    if at > 1 && text.[at - 1] = '(' && not (String.contains_from text (at + 1) '\001') && not (String.starts_with ~prefix:"[" text) then
+      let rest = String.sub text (at + 1) (String.length text - at - 2) in   (* ", more" of f(x, more) *)
+      C.Call (C.Id (String.sub text 0 (at - 1)), cargs @ (if rest = "" then [] else [ C.Id (String.sub rest 2 (String.length rest - 2)) ]))
+    else C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& v) -> %s { return %s; }" (cty t) (Option.get (Dyn_conv.to_text t "v"))), cargs)
   | CForm, DynTo t ->
     let f = match t with
       | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str" | TBytes -> "to_bytes" | TByteArray -> "to_bytearray"
@@ -1241,6 +1286,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Dot (c, "index"), []), C.Id (string_of_int k)), KNone)
   | Widen ({ ty = TLiteral _; _ } as x) -> lexpr_k fx sx x   (* a Literal is held as its type *)
+  | Widen x when (match (x.ty, e.ty) with TMaybe _, _ | _, TMaybe _ -> true | _ -> false) -> lexpr_k fx sx x   (* held alike *)
   | Widen ({ ty = TInt; e = Widen _; _ } as x) -> lexpr_k fx sx x   (* int(x) of an i32: read once *)
   | Widen x -> (
     let pre, c = lexpr fx sx x in
@@ -1261,6 +1307,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let (ca, _), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     (* a shift count of any size: past 64 bits it is past every width *)
     let cb = if kb = KInt then C.Call (C.Dot (cb, "clamped"), []) else cb in
+    let cb = proven_operand op b cb in
     let k = match e.ty with TFixed k -> k | _ -> assert false in
     (pre, fixed_arith k op ca cb, KNone)
   | Arith (Syntax.Ast.Add, a, b) when (match e.ty with TTuple _ -> true | _ -> false) ->
@@ -1288,6 +1335,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Arith (op, a, b) -> (
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let (ca, ka), (cb, kb) = match xs with [ x; y ] -> (x, y) | _ -> assert false in
+    let cb = proven_operand op b cb in
     if e.ty = TInt then begin
       match Semantic.Check.const_value e with
       | Some v when ((not (mentions_const e)) && not (fits_int e)) || op = FloorDiv || op = Mod || op = LShift || op = RShift || op = Pow
@@ -1633,6 +1681,11 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
         C.Call (C.Id ("static_cast<" ^ cty e.ty ^ ">"), [ c ])
       | _ -> c in
     let ca = as_pointer a ca and cb = as_pointer b cb in
+    (* a lambda or a def beside another, or None: each a function value (a C++ type of its own otherwise) *)
+    let as_fn (x : expr) c = match x.e, e.ty with
+      | (Closure _ | FuncRef _ | GenericRef _ | BoundMethod _), (TFunc _ | TOptional (TFunc _)) -> C.Call (C.Id (cty e.ty), [ c ])
+      | _ -> c in
+    let ca = as_fn a ca and cb = as_fn b cb in
     if pa = [] && pb = [] then (pc, C.Cond (cc, ca, cb), int_k e)
     else begin
       let t = fresh_temp fx "value" in
@@ -1648,8 +1701,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
     let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
     let cl = as_str_object l cl in
-    (pre, (if unchecked_index l i then unchecked_at cl ci ki
-           else match asked fx l with Some own -> asked_at l own cl ci ki | None -> C.Index (cl, ci)), int_k e)
+    (pre, (match asked fx l with
+         | Some own when not (unchecked_index l i) -> asked_at l own cl ci ki
+         | _ -> index_at l i cl ci ki), int_k e)
   | ListLit _ when Semantic.Cpp_shape.is_table e -> ([], table fx sx e, KNone)
   | ListLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
@@ -1858,8 +1912,10 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let ok = match use with
       | Attr a -> C.Call (C.Id "snakehead::not_none_attr_ok", [ c; C.Id (c_string a) ])
       | AttrStore a -> C.Call (C.Id "snakehead::not_none_store_ok", [ c; C.Id (c_string a) ])
-      | Passed -> C.Call (C.Id "snakehead::not_none_ok", [ c; field_where x; narrow_expected e.ty ]) in
-    (test pre ok, C.Call (C.Id "snakehead::not_none", [ c ]), KNone)
+      | Passed -> C.Call (C.Id "snakehead::not_none_ok", [ c; field_where x; narrow_expected e.ty ])
+      | KeyOf -> C.Call (C.Id "snakehead::not_none_key", [ c ])
+      | Raises text -> C.Call (C.Id "snakehead::not_none_or", [ c; C.Id (c_string text) ]) in
+    (test pre ok, C.Call (C.Id "snakehead::not_none", [ c ]), int_k e)
   | NarrowedAs (x, k, attr, use) ->
     let pre, c = operand x in
     let from = match x.ty with (TClass b | TOptional (TClass b)) when not (is_protocol b) -> desc_owner b | _ -> "snakehead::Object" in
@@ -1871,7 +1927,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
         let none_attr = match use with
           | Attr a -> [ C.Id (c_string a); C.Id "false" ]
           | AttrStore a -> [ C.Id (c_string a); C.Id "true" ]
-          | Passed -> [] in
+          | Passed | KeyOf | Raises _ -> [] in
         C.Call (C.Id ("snakehead::narrowed_ok" ^ targs), [ object_; field_where x ] @ none_attr)
       | Some a -> C.Call (C.Id ("snakehead::attr_ok" ^ targs), [ object_; C.Id (c_string a) ]) in
     (test pre ok, C.Call (C.Id ("snakehead::narrowed_cast" ^ targs), [ object_ ]), KNone)
@@ -2099,13 +2155,13 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       let nested = function
         | TUnion [ TVar v; TNone ] -> (
           match List.assoc_opt v binds with
-          | Some b when (match b with TUnion _ | TOptional _ -> true | b -> Semantic.Types.is_reference b) ->
+          | Some b when (match b with TUnion _ | TOptional _ -> true | b -> is_reference b) ->
             Some ("std::variant<" ^ cty b ^ ", std::monostate>")
           | _ -> None)
         | _ -> None in
       let cargs = if List.length f.fsig.params <> List.length cargs then cargs
         else List.map2 (fun (p : param) c ->
-            match nested p.pty with
+            match nested (base_ty p.pty) with
             | Some t -> C.Call (C.Id ("snakehead::nest_union<" ^ t ^ ">"), [ c ])
             | None -> c) f.fsig.params cargs in
       let call = C.Call (mark (C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">")), cargs) in

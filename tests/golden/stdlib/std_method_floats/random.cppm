@@ -225,7 +225,7 @@ template <class T> void Random::shuffle(snakehead::list<T> x)
         auto snk_held_4 = std::pair<T, T>{x[j], x[i]};
         snakehead::shadow::root<1>(snk_roots_, snk_held_4);
         auto& [snk_h_unpacked365_12_0, snk_h_unpacked365_18_1] = snk_held_4;
-        x.set(i, snk_h_unpacked365_12_0);
+        x.set_unchecked(i, snk_h_unpacked365_12_0);
         x.set(j, snk_h_unpacked365_18_1);
     }
 }

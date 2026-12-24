@@ -33,6 +33,9 @@ void open_main();
 // Its end: waits for every thread to end, as CPython's threading._shutdown does. False: Ctrl+C cut
 // the wait short, and threads are running yet.
 bool wait_all();
+// Then, before the program ends under those threads: what C code asked for (snakehead_when_cut_short:
+// the open files' unwritten bytes, stdlib/snakehead_system_build.py)
+void cut_short() noexcept;
 
 // -- the stop --
 
@@ -206,6 +209,48 @@ private:
 // A number of the calling thread's own, never 0 (threading.get_ident()).
 Int get_ident();
 
+// What an operation of a file that reads holds (stdlib/io.py): the fields _held (a lock's state) and
+// _holder (the thread that has it). claim: waits for it, a try first; false on the thread that has it
+// already, whose signal handler uses the file again.
+template <class F>
+bool claim(const F& file)
+{
+    auto* const f = object_of(file);
+    Int own = get_ident();
+    const std::int64_t me = word_of(own).load(std::memory_order_relaxed);
+    if (!detail::acquire(word_of(f->_held), false, 0.0, false)) [[unlikely]] {
+        if (word_of(f->_holder).load(std::memory_order_relaxed) == me)
+            return false;
+        const WaitedOn<std::remove_pointer_t<decltype(f)>> kept(f);
+        (void)detail::acquire(word_of(f->_held), true, -1.0, false);
+    }
+    word_of(f->_holder).store(me, std::memory_order_relaxed);
+    return true;
+}
+template <class F>
+void unclaim(const F& file)
+{
+    auto* const f = object_of(file);
+    Int none = 0;
+    word_of(f->_holder).store(word_of(none).load(std::memory_order_relaxed), std::memory_order_relaxed);
+    detail::release(word_of(f->_held));
+}
+// The same for a few statements that raise and wait for nothing (no handler runs in them, so the
+// thread is not noted): claim_now is false at once where another thread has the file.
+template <class F>
+SNAKEHEAD_INLINE bool claim_now(const F& file)
+{
+    Int is_free = 0, is_held = 1;
+    std::int64_t was = word_of(is_free).load(std::memory_order_relaxed);
+    return word_of(object_of(file)->_held).compare_exchange_strong(was, word_of(is_held).load(std::memory_order_relaxed),
+                                                                   std::memory_order_acquire, std::memory_order_relaxed);
+}
+template <class F>
+SNAKEHEAD_INLINE void unclaim_now(const F& file)
+{
+    detail::release(word_of(object_of(file)->_held));
+}
+
 #else   // a program without threads
 
 struct Blocked {
@@ -214,6 +259,14 @@ struct Blocked {
 struct Aside {
     inline Aside() noexcept {}
 };
+template <class F>
+SNAKEHEAD_INLINE bool claim(const F&) { return true; }
+template <class F>
+SNAKEHEAD_INLINE void unclaim(const F&) {}
+template <class F>
+SNAKEHEAD_INLINE bool claim_now(const F&) { return true; }
+template <class F>
+SNAKEHEAD_INLINE void unclaim_now(const F&) {}
 
 #endif
 

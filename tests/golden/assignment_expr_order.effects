@@ -1,10 +1,10 @@
 g: noraise; may allocate: line 11 allocates a str
-local: may raise IndexError; may allocate: line 16 makes an int that has no range (`x` has no rule that gives it a range), which may be a big int, which allocates
+local: noraise; may allocate: line 16 makes an int that has no range (`x` has no rule that gives it a range), which may be a big int, which allocates
 global_: noraise; may allocate: line 56 makes an int that has no range (`gx` has no rule that gives it a range), which may be a big int, which allocates
 cell: noraise; may allocate: line 69 makes a function value, which allocates
 gen: noraise; may allocate: line 85 is a generator, whose call allocates its frame
-main: may raise IndexError; may allocate: line 98 calls local, which makes an int that has no range (`x` has no rule that gives it a range), which may be a big int, which allocates (line 16)
+main: noraise; may allocate: line 98 calls local, which makes an int that has no range (`x` has no rule that gives it a range), which may be a big int, which allocates (line 16)
 $init: noraise; noalloc
-$start: may raise IndexError; may allocate: line 107 calls main, which calls local, which makes an int that has no range (`x` has no rule that gives it a range), which may be a big int, which allocates (line 16)
+$start: noraise; may allocate: line 107 calls main, which calls local, which makes an int that has no range (`x` has no rule that gives it a range), which may be a big int, which allocates (line 16)
 inner (line 69): noraise; may allocate: line 71 makes an int that has no range (`x` has no rule that gives it a range), which may be a big int, which allocates
 lambda (line 102): noraise; may allocate: line 102 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates

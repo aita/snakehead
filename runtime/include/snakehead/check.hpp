@@ -30,9 +30,10 @@
 // On a function the inliner must take whatever its size: a generator's next without the running
 // link (snk_h_next), called by a loop over the generator call and by its next(), so that the loop
 // keeps its shape. Clang only: GCC warns on a function not also inline (which a generated
-// function called from another module cannot be), and MSVC's __forceinline is inline.
+// function called from another module cannot be), and MSVC's __forceinline is inline. The GNU
+// spelling, not [[gnu::always_inline]]: it may stand after the word inline as well.
 #if defined(__clang__)
-#define SNK_ALWAYS_INLINE [[gnu::always_inline]]
+#define SNK_ALWAYS_INLINE __attribute__((always_inline))
 #else
 #define SNK_ALWAYS_INLINE
 #endif
@@ -43,7 +44,7 @@
 // traceback is read from the engine's stack of functions: in a release build it lost the callers
 // inlined. clang only, as SNK_ALWAYS_INLINE.
 #if defined(__clang__) && defined(__OPTIMIZE__) && !defined(__OPTIMIZE_SIZE__) && !defined(__wasm__)
-#define SNK_SMALL [[gnu::always_inline]]
+#define SNK_SMALL __attribute__((always_inline))
 #else
 #define SNK_SMALL
 #endif

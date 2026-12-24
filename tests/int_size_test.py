@@ -226,6 +226,30 @@ main()
 '''
 LIMITS_WANT = ["past"] * 4 + ["-106481481 days, 0:00:00.000001"]
 
+# a divisor that is a constant the int's bits wrap to 0 (2**64, 2**32): an error where it is, not one the compiler
+# takes for a number other than 0
+WRAPPED_DIVISOR = '''def mod(x: int) -> int:
+    y = x % 2**64
+    print("not reached")
+    return y
+
+
+def quotient(x: float) -> float:
+    return x / float(2**64)
+
+
+def main() -> None:
+    for k in range(3):
+        try:
+            print(mod(5) if k == 0 else 5 // 2**64 if k == 1 else quotient(2.0))
+        except ZeroDivisionError as e:
+            print(e)
+
+
+main()
+'''
+WRAPPED_NORAISE = "from snakehead import noraise\n\n\n@noraise\ndef f(x: int) -> int:\n    return x % 2**64\n\n\nprint(f(5))\n"
+
 # a host's std::optional<std::int64_t> that an int of 32 bits does not hold: an error, not its low bits
 HOST = {
     "wide.hpp": """#pragma once
@@ -322,6 +346,13 @@ def main() -> int:
                     oracle = subprocess.run([sys.executable, str(f)], capture_output=True, text=True, check=True, encoding="utf-8",
                                             env={**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONIOENCODING": "utf-8"})
                     check(f"{f.stem}_{bits}", text, oracle.stdout.splitlines(), "--int", str(bits))
+            check(f"wrapped_divisor_{bits}", WRAPPED_DIVISOR.replace("64", str(bits)), ["division by zero"] * 3, "--int", str(bits))
+            src = Path(tmp) / "wrapped_noraise.py"
+            src.write_text(WRAPPED_NORAISE.replace("64", str(bits)), encoding="utf-8")
+            r = subprocess.run([a.snakehead, "check", str(src), "--int", str(bits), "--no-ast-compare"], capture_output=True, text=True)
+            if r.returncode == 0 or "claimed @noraise" not in r.stderr or "ZeroDivisionError" not in r.stderr:
+                failed += 1
+                print(f"FAIL wrapped_noraise_{bits}: not refused:\n{r.stderr}")
         if 64 in (a.size or [64]):
             check("limits", LIMITS, LIMITS_WANT, "--int", "64")
             check("rationals", RATIONALS, ["past"] * 6 + ["1/2"], "--int", "64")

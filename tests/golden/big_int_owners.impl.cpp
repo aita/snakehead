@@ -144,7 +144,8 @@ snakehead::fn<snakehead::Int()> shared(snakehead::Int n)
                                                                                            {818867937u, 1018807436u, 497762464u, 725217435u, 986429656u, 488285985u, 133770234u, 660956243u, 230338422u, 550439799u, 633450164u, 327204375u, 426637047u, 277709246u, 768753092u, 533112831u, 630816075u, 329292111u, 710995631u, 10995984u, 403197227u, 340538988u, 541612222u, 94571589u, 85681297u, 102990772u}}; return snakehead::bigint::constant_int(k); }()) + n;
     snakehead::shadow::root<8>(snk_roots_, y);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::print(keep[0] % 1000003, keep[1] % 1000003, x % 1000003, y % 1000003);
+    snakehead::print(keep.unchecked(0) % 1000003, keep.unchecked(1) % 1000003, x % 1000003,
+                     y % 1000003);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     return get;

@@ -736,7 +736,7 @@ void main()
     snakehead::shadow::root<38>(snk_roots_, ms);
     snakehead::shadow::unroot<32>(snk_roots_);
     // L74: print(ms[0]())
-    snakehead::Int result_5 = ms[0]();
+    snakehead::Int result_5 = ms.unchecked(0)();
     snakehead::shadow::root<39>(snk_roots_, result_5);
     snakehead::shadow::unroot<38>(snk_roots_);
     SNK_CHECK(74);

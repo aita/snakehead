@@ -250,7 +250,7 @@ void main()
     SNK_CHECK(53);
     cats.append(cat_2);
     snakehead::print(snakehead::len(held), snakehead::len(cats),
-                     snakehead::same_object(held[0], cats[0]));
+                     snakehead::same_object(held[0], cats.unchecked(0)));
     snakehead::shadow::safe_point();
     // L55: print(chorus(*cats, another(cats, "Pip")))   # Pip once: the list was read before
     snakehead::tuple_of<Animal*> snk_h_held55_18_1 = snakehead::tuple_of<Animal*>::of(snakehead::spread(cats));

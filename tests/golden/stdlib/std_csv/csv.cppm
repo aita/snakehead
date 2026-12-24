@@ -755,16 +755,18 @@ inline const snakehead::dyn::Field snk_dyn_Parser_p_fields_[] = {
     {"size", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Parser_*>(o)->size); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Parser_*>(o)->size = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
     {"state", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Parser_*>(o)->state_); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Parser_*>(o)->state_ = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
 };
-inline const snakehead::dyn::Param snk_dyn_Parser_p_params1_[] = {{"c", 0, false}};
-inline const snakehead::dyn::Param snk_dyn_Parser_p_params3_[] = {{"c", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Parser_p_params0_[] = {{"dialect", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Parser_p_params2_[] = {{"c", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_Parser_p_params4_[] = {{"c", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Parser_p_methods_[] = {
+    {"__init__", snk_dyn_Parser_p_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Parser_*>(o)->init_(snakehead::dyn::to_object<::snk::csv::_core::Dialect>(a[0], false)); return snakehead::Any(); }},
     {"reset", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Parser_*>(o)->reset(); return snakehead::Any(); }},
-    {"_add", snk_dyn_Parser_p_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Parser_*>(o)->_add(snakehead::dyn::to_str(a[0])); return snakehead::Any(); }},
+    {"_add", snk_dyn_Parser_p_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Parser_*>(o)->_add(snakehead::dyn::to_str(a[0])); return snakehead::Any(); }},
     {"save", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Parser_*>(o)->save(); return snakehead::Any(); }},
-    {"process", snk_dyn_Parser_p_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Parser_*>(o)->process(snakehead::dyn::to_str(a[0])); return snakehead::Any(); }},
+    {"process", snk_dyn_Parser_p_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Parser_*>(o)->process(snakehead::dyn::to_str(a[0])); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Parser_p_init_[] = {{"dialect", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Parser_p_{&Parser_::descriptor, snk_dyn_Parser_p_fields_, 5, snk_dyn_Parser_p_methods_, 4, nullptr, 0, nullptr, snk_dyn_Parser_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Parser_>(), snakehead::dyn::to_object<::snk::csv::_core::Dialect>(a[0], false)))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Parser_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Parser_p_{&Parser_::descriptor, snk_dyn_Parser_p_fields_, 5, snk_dyn_Parser_p_methods_, 5, nullptr, 0, nullptr, snk_dyn_Parser_p_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Parser_>(), snakehead::dyn::to_object<::snk::csv::_core::Dialect>(a[0], false)))); }, "_Parser.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Parser_>};
 inline const bool snk_dyn_Parser_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Parser_p_);
 
 // the names of class DictWriter for dynamic code (snakehead::dyn::ClassTable)
@@ -775,13 +777,15 @@ inline const snakehead::dyn::Field snk_dyn_DictWriter_fields_[] = {
     {"_file", [](snakehead::Object*) -> snakehead::Any { snakehead::dyn::not_supported("reading the attribute '_file' of a 'DictWriter'"); }, nullptr},
     {"_dialect", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<::snk::csv::_core::Dialect*>(static_cast<DictWriter*>(o)->_dialect)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<DictWriter*>(o)->_dialect = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(v, false); }},
 };
-inline const snakehead::dyn::Param snk_dyn_DictWriter_params1_[] = {{"rowdicts", 0, false}};
+inline const snakehead::dyn::Param snk_dyn_DictWriter_params0_[] = {{"f", 0, false}, {"fieldnames", 0, false}, {"restval", 0, true}, {"extrasaction", 0, true}, {"dialect", 0, true}, {"delimiter", 2, true}, {"quotechar", 2, true}, {"escapechar", 2, true}, {"doublequote", 2, true}, {"skipinitialspace", 2, true}, {"lineterminator", 2, true}, {"quoting", 2, true}, {"strict", 2, true}};
+inline const snakehead::dyn::Param snk_dyn_DictWriter_params2_[] = {{"rowdicts", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_DictWriter_methods_[] = {
+    {"__init__", snk_dyn_DictWriter_params0_, 13, nullptr},
     {"writeheader", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<DictWriter*>(o)->writeheader()); }},
-    {"writerows", snk_dyn_DictWriter_params1_, 1, nullptr},
+    {"writerows", snk_dyn_DictWriter_params2_, 1, nullptr},
 };
 inline const snakehead::dyn::Param snk_dyn_DictWriter_init_[] = {{"f", 0, false}, {"fieldnames", 0, false}, {"restval", 0, true}, {"extrasaction", 0, true}, {"dialect", 0, true}, {"delimiter", 2, true}, {"quotechar", 2, true}, {"escapechar", 2, true}, {"doublequote", 2, true}, {"skipinitialspace", 2, true}, {"lineterminator", 2, true}, {"quoting", 2, true}, {"strict", 2, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_DictWriter_{&DictWriter::descriptor, snk_dyn_DictWriter_fields_, 5, snk_dyn_DictWriter_methods_, 2, nullptr, 0, nullptr, snk_dyn_DictWriter_init_, 13, nullptr, 0, nullptr, 0, &snakehead::dyn::clone_object<DictWriter>};
+inline const snakehead::dyn::ClassTable snk_dyn_DictWriter_{&DictWriter::descriptor, snk_dyn_DictWriter_fields_, 5, snk_dyn_DictWriter_methods_, 3, nullptr, 0, nullptr, snk_dyn_DictWriter_init_, 13, nullptr, "DictWriter.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<DictWriter>};
 inline const bool snk_dyn_DictWriter_registered_ = snakehead::dyn::register_class(&snk_dyn_DictWriter_);
 
 }  // namespace snk::csv

@@ -1725,6 +1725,47 @@ SNAKEHEAD_INLINE std::int64_t proven(Int v, std::int64_t lo, std::int64_t hi, in
     return v.value();
 }
 
+// The same for what relations between values proved (docs/design/relations.md): an index inside
+// its container from the start (proven_at) or from either end (proven_wrap), a container that is
+// not empty, a divisor that is not 0, a shift's count that is not negative. `xs` is a list, a str,
+// a bytes or a bytearray.
+template <class C>
+SNAKEHEAD_INLINE auto proven_at(const C& xs, Int i, int line)
+{
+    return xs.unchecked(proven(i, 0, xs.size().value() - 1, line));
+}
+template <class C>
+SNAKEHEAD_INLINE auto proven_wrap(const C& xs, Int i, int line)
+{
+    const std::int64_t n = xs.size().value();
+    return xs[Int(proven(i, -n, n - 1, line))];
+}
+template <class C, class T>
+SNAKEHEAD_INLINE void proven_set(const C& xs, Int i, T value, int line)
+{
+    xs.set_unchecked(proven(i, 0, xs.size().value() - 1, line), std::move(value));
+}
+template <class C>
+SNAKEHEAD_INLINE const C& proven_filled(const C& xs, int line)
+{
+    proven(xs.size(), 1, std::int64_t{1} << 62, line);
+    return xs;
+}
+template <class T>
+SNAKEHEAD_INLINE T proven_nonzero(T v, int line)
+{
+    if (v == T(0)) [[unlikely]]
+        detail::range_unsound(Int(0), 1, 1, line);
+    return v;
+}
+template <class T>
+SNAKEHEAD_INLINE T proven_count(T v, int line)
+{
+    if (v < T(0)) [[unlikely]]
+        detail::range_unsound(Int(-1), 0, std::int64_t{1} << 62, line);
+    return v;
+}
+
 }  // namespace snakehead
 
 // The int's size for the linker: a name that says it, which the runtime defines (core.cpp) and each object of

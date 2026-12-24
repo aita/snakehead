@@ -11,6 +11,8 @@
 #if defined(__GLIBC__)
 // (its functions under names of their own, beside the C library's)
 #define fflush own_fflush
+#define ferror own_ferror
+#define clearerr own_clearerr
 #define fwrite own_fwrite
 #define fputs own_fputs
 #define fputc own_fputc
@@ -29,6 +31,8 @@ namespace own {
 #include "../../runtime/mcu/bare/stdio.c"
 }
 #undef fflush
+#undef ferror
+#undef clearerr
 #undef fwrite
 #undef fputs
 #undef fputc

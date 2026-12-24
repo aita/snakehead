@@ -1,0 +1,8 @@
+snakehead-interface 1
+module std_sys (std_sys.py)
+imports snakehead_sys
+def leave(how: Callable[[int | str | None], None]) -> None: may raise SystemExit, RecursionError; may allocate
+def main() -> None: may raise RecursionError, TypeError, SystemExit; may allocate
+def $init() -> None: may raise RecursionError, TypeError, SystemExit; may allocate
+def $start() -> None: may raise RecursionError, TypeError, SystemExit; may allocate
+cpp-interface 70f93bd513591288ce54a87f85a1e3f3

@@ -57,11 +57,11 @@ snakehead::list<snakehead::Int> _values(snakehead::bytes alphabet)
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
             snakehead::shadow::root<4>(snk_roots_, i_range_1);
-            table.set(alphabet[i_big_1], i_big_1);
+            table.set_unchecked(alphabet.unchecked(i_big_1.value()).value(), i_big_1);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            table.set(alphabet[i], snakehead::small(i));
+            table.set_unchecked(alphabet.unchecked(i).value(), snakehead::small(i));
         }
     }
     return table;
@@ -94,33 +94,33 @@ snakehead::bytes a2b_qp(snakehead::bytes data, bool header)
     SNK_ROOTS(snakehead::ctx(), decltype(data));
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::bytearray out_ = snakehead::bytearray();
-    snakehead::Int at = 0;
+    std::int64_t at = 0;
     std::int64_t n = snakehead::len(data).value();
-    while (at < snakehead::small(n)) {
-        snakehead::Int c = data[at];
+    while (at < n) {
+        snakehead::Int c = data.unchecked(at);
         if (c == 61) {
             at += 1;
-            if (at >= snakehead::small(n)) {
+            if (at >= n) {
                 break;
             }
-            c = data[at];
+            c = data.unchecked(at);
             if (c == 10 || c == 13) {
                 if (c != 10) {
-                    while (at < snakehead::small(n) && data[at] != 10) {
+                    while (at < n && data.unchecked(at) != 10) {
                         at += 1;
                     }
                 }
-                if (at < snakehead::small(n)) {
+                if (at < n) {
                     at += 1;
                 }
             } else if (c == 61) {
                 out_.append(61);
                 SNK_CHECK(213);
                 at += 1;
-            } else if (at + 1 < snakehead::small(n) && ::snk::binascii::_hex_value(c) >= 0 &&
-            ::snk::binascii::_hex_value(data[at + 1]) >= 0) {
+            } else if (at + 1 < n && ::snk::binascii::_hex_value(c) >= 0 &&
+            ::snk::binascii::_hex_value(data.unchecked(at + 1)) >= 0) {
                 out_.append(snakehead::own::or_<1>(snakehead::lshift(::snk::binascii::_hex_value(c), snakehead::Int(4)),
-                                                   ::snk::binascii::_hex_value(data[at + 1])));
+                                                   ::snk::binascii::_hex_value(data.unchecked(at + 1))));
                 SNK_CHECK(216);
                 at += 2;
             } else {
@@ -167,10 +167,12 @@ bool _must_quote(snakehead::bytes data, snakehead::Int at, snakehead::Int linele
     snakehead::Int c = data[at];
     std::int64_t n = snakehead::len(data).value();
     return c > 126 || c == 61 || header && c == 95 || c == 46 && linelen == 0 &&
-           (at + 1 == snakehead::small(n) ||
-            data[at + 1] == 10 || data[at + 1] == 13 || data[at + 1] == 0) || !istext && (c == 13 ||
-            c == 10) || (c == 9 ||
-            c == 32) && at + 1 == snakehead::small(n) || c < 33 && c != 13 && c != 10 && (quotetabs || c != 9 && c != 32);
+           (at.value() + 1 == n ||
+            data[at.value() + 1] == 10 || data[at.value() + 1] == 13 ||
+            data[at.value() + 1] == 0) || !istext && (c == 13 || c == 10) || (c == 9 ||
+            c == 32) && at.value() + 1 == n || c < 33 && c != 13 && c != 10 && (quotetabs ||
+            c != 9 &&
+            c != 32);
 }
 
 // L252: def _quoted(out: bytearray, c: int) -> None:
@@ -210,19 +212,18 @@ snakehead::bytes b2a_qp(snakehead::bytes data, bool quotetabs, bool istext, bool
     SNK_LIB_FRAME(snakehead::bytes);
     std::int64_t n = snakehead::len(data).value();
     SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::bytearray, snakehead::Int,
-              snakehead::Int, snakehead::Int);
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::Int first = data.find(snakehead::bytes_literal<"\012">());
-    bool crlf = first > 0 && data[first - 1] == 13;
+    bool crlf = first > 0 && data[first.value() - 1] == 13;
     snakehead::bytearray out_ = snakehead::bytearray();
     snakehead::shadow::root<1>(snk_roots_, out_);
-    snakehead::Int at = 0;
-    snakehead::shadow::root<2>(snk_roots_, at);
+    std::int64_t at = 0;
     snakehead::Int linelen = 0;
-    snakehead::shadow::root<3>(snk_roots_, linelen);
-    while (at < snakehead::small(n)) {
-        snakehead::Int c = data[at];
-        snakehead::shadow::root<4>(snk_roots_, c);
+    snakehead::shadow::root<2>(snk_roots_, linelen);
+    while (at < n) {
+        snakehead::Int c = data.unchecked(at);
+        snakehead::shadow::root<3>(snk_roots_, c);
         // L276: if _must_quote(data, at, linelen, quotetabs, istext, header):
         //           if linelen + 3 >= _MAXLINE:
         //               _soft_break(out, crlf)
@@ -247,25 +248,23 @@ snakehead::bytes b2a_qp(snakehead::bytes data, bool quotetabs, bool istext, bool
         //           linelen += 1
         //           out.append(95 if header and c == 32 else c)
         //           at += 1
-        bool _must_quote_1 = ::snk::binascii::_must_quote(data, at, linelen, quotetabs, istext,
-                                                          header);
+        bool _must_quote_1 = ::snk::binascii::_must_quote(data, snakehead::small(at), linelen,
+                                                          quotetabs, istext, header);
         SNK_CHECK(276);
         if (_must_quote_1) {
             if (linelen + 3 >= MAXLINE_) {
                 ::snk::binascii::_soft_break(out_, crlf);
                 SNK_CHECK(278);
-                snakehead::shadow::root<3>(snk_roots_, linelen = 0);
+                snakehead::shadow::root<2>(snk_roots_, linelen = 0);
             }
             ::snk::binascii::_quoted(out_, c);
             SNK_CHECK(280);
-            snakehead::shadow::root<2>(snk_roots_, at += 1);
-            snakehead::shadow::root<3>(snk_roots_, linelen += 3);
-        } else if (istext &&
-        (c == 10 || at + 1 < snakehead::small(n) && c == 13 && data[at + 1] == 10)) {
-            snakehead::shadow::root<3>(snk_roots_, linelen = 0);
+            at += 1;
+            snakehead::shadow::root<2>(snk_roots_, linelen += 3);
+        } else if (istext && (c == 10 || at + 1 < n && c == 13 && data.unchecked(at + 1) == 10)) {
+            snakehead::shadow::root<2>(snk_roots_, linelen = 0);
             if (snakehead::len(out_) != 0 && (out_[-1] == 32 || out_[-1] == 9)) {
                 snakehead::Int last = out_.pop();
-                SNK_CHECK(287);
                 ::snk::binascii::_quoted(out_, last);
                 SNK_CHECK(288);
             }
@@ -275,18 +274,17 @@ snakehead::bytes b2a_qp(snakehead::bytes data, bool quotetabs, bool istext, bool
             }
             out_.append(10);
             SNK_CHECK(291);
-            snakehead::shadow::root<2>(snk_roots_,
-                                       at += c == 13 ? snakehead::Int(2) : snakehead::Int(1));
+            at += (c == 13 ? snakehead::Int(2) : snakehead::Int(1)).value();
         } else {
-            if (at + 1 != snakehead::small(n) && data[at + 1] != 10 && linelen + 1 >= MAXLINE_) {
+            if (at + 1 != n && data.unchecked(at + 1) != 10 && linelen + 1 >= MAXLINE_) {
                 ::snk::binascii::_soft_break(out_, crlf);
                 SNK_CHECK(295);
-                snakehead::shadow::root<3>(snk_roots_, linelen = 0);
+                snakehead::shadow::root<2>(snk_roots_, linelen = 0);
             }
-            snakehead::shadow::root<3>(snk_roots_, linelen += 1);
+            snakehead::shadow::root<2>(snk_roots_, linelen += 1);
             out_.append(header && c == 32 ? snakehead::Int(95) : c);
             SNK_CHECK(298);
-            snakehead::shadow::root<2>(snk_roots_, at += 1);
+            at += 1;
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -296,15 +294,10 @@ snakehead::bytes b2a_qp(snakehead::bytes data, bool quotetabs, bool istext, bool
 // ../../stdlib/binascii.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);
     ::snk::binascii::HEX_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789abcdef">());
     ::snk::binascii::HEX_UPPER_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789ABCDEF">());
     ::snk::binascii::BASE64_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">());
-    // L42: _BASE64_VALUES = _values(_BASE64)
-    snakehead::list<snakehead::Int> _values_1 = ::snk::binascii::_values(::snk::binascii::BASE64_);
-    SNK_CHECK(42);
-    ::snk::binascii::BASE64_VALUES_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(_values_1);
-    SNK_CHECK(42);
+    ::snk::binascii::BASE64_VALUES_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::binascii::_values(::snk::binascii::BASE64_));
     ::snk::binascii::CRC_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::binascii::_crc_table());
 }
 

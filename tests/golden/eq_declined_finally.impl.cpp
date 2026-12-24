@@ -485,15 +485,16 @@ void main()
     snakehead::list<K*> a{l_1, l_2};
     snakehead::shadow::root<2>(snk_roots_, a);
     // L100: print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
-    bool eq_1 = snakehead::asked<false>(a[0], a[1],
+    bool eq_1 = snakehead::asked<false>(a.unchecked(0), a.unchecked(1),
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
-    bool ne_1 = snakehead::asked<true>(a[0], a[1],
+    bool ne_1 = snakehead::asked<true>(a.unchecked(0), a.unchecked(1),
                                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
-    snakehead::print(eq_1, ne_1, snakehead::py_contains(snakehead::list<K*>{a[1]}, a[0]));
+    snakehead::print(eq_1, ne_1,
+                     snakehead::py_contains(snakehead::list<K*>{a.unchecked(1)}, a.unchecked(0)));
     snakehead::shadow::safe_point();
     // L101: t: list[K] = [Tried(None), Tried(None), Tried(1)]
     Tried* tried_1 = snakehead::init_rooted(snakehead::make<Tried>(), std::variant<snakehead::Int,
@@ -514,19 +515,19 @@ void main()
     snakehead::list<K*> t{tried_1, tried_2, tried_3};
     snakehead::shadow::root<6>(snk_roots_, t);
     // L102: print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
-    bool eq_2 = snakehead::asked<false>(t[0], t[0],
+    bool eq_2 = snakehead::asked<false>(t.unchecked(0), t.unchecked(0),
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(102);
     snakehead::shadow::safe_point();
-    bool eq_3 = snakehead::asked<false>(t[0], t[1],
+    bool eq_3 = snakehead::asked<false>(t.unchecked(0), t.unchecked(1),
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(102);
     snakehead::shadow::safe_point();
-    bool eq_4 = snakehead::asked<false>(t[2], t[2],
+    bool eq_4 = snakehead::asked<false>(t.unchecked(2), t.unchecked(2),
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(102);
     snakehead::shadow::safe_point();
-    bool ne_2 = snakehead::asked<true>(t[0], t[0],
+    bool ne_2 = snakehead::asked<true>(t.unchecked(0), t.unchecked(0),
                                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
     SNK_CHECK(102);
     snakehead::shadow::safe_point();
@@ -546,7 +547,7 @@ void main()
     snakehead::list<K*> u{told_1, told_2};
     snakehead::shadow::root<9>(snk_roots_, u);
     // L104: print(u[0] == u[0], u[0] == u[1], u[0] in u)
-    bool eq_5 = snakehead::asked<false>(u[0], u[0],
+    bool eq_5 = snakehead::asked<false>(u.unchecked(0), u.unchecked(0),
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
@@ -573,11 +574,11 @@ void main()
     snakehead::list<K*> c{caught_1, caught_2};
     snakehead::shadow::root<12>(snk_roots_, c);
     // L106: print(c[0] == c[1], c[0] != c[1])
-    bool eq_7 = snakehead::asked<false>(c[0], c[1],
+    bool eq_7 = snakehead::asked<false>(c.unchecked(0), c.unchecked(1),
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(106);
     snakehead::shadow::safe_point();
-    bool ne_3 = snakehead::asked<true>(c[0], c[1],
+    bool ne_3 = snakehead::asked<true>(c.unchecked(0), c.unchecked(1),
                                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
     SNK_CHECK(106);
     snakehead::shadow::safe_point();
@@ -597,7 +598,7 @@ void main()
     snakehead::list<K*> f{late_1, late_2};
     snakehead::shadow::root<15>(snk_roots_, f);
     // L108: print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
-    bool eq_8 = snakehead::asked<false>(f[0], f[0],
+    bool eq_8 = snakehead::asked<false>(f.unchecked(0), f.unchecked(0),
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(108);
     snakehead::shadow::safe_point();
@@ -605,7 +606,7 @@ void main()
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(108);
     snakehead::shadow::safe_point();
-    bool ne_4 = snakehead::asked<true>(f[1], f[1],
+    bool ne_4 = snakehead::asked<true>(f[1], f.unchecked(1),
                                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
     SNK_CHECK(108);
     snakehead::shadow::safe_point();
@@ -633,19 +634,19 @@ void main()
     snakehead::list<K*> b{branch_1, branch_2, k_1};
     snakehead::shadow::root<19>(snk_roots_, b);
     // L110: print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
-    bool eq_10 = snakehead::asked<false>(b[0], b[1],
+    bool eq_10 = snakehead::asked<false>(b.unchecked(0), b.unchecked(1),
                                          [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(110);
     snakehead::shadow::safe_point();
-    bool eq_11 = snakehead::asked<false>(b[1], b[0],
+    bool eq_11 = snakehead::asked<false>(b.unchecked(1), b.unchecked(0),
                                          [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(110);
     snakehead::shadow::safe_point();
-    bool eq_12 = snakehead::asked<false>(b[0], b[2],
+    bool eq_12 = snakehead::asked<false>(b.unchecked(0), b.unchecked(2),
                                          [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
     SNK_CHECK(110);
     snakehead::shadow::safe_point();
-    bool ne_5 = snakehead::asked<true>(b[0], b[1],
+    bool ne_5 = snakehead::asked<true>(b.unchecked(0), b.unchecked(1),
                                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);

@@ -314,7 +314,7 @@ SNK_SMALL snakehead::Int g()
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::list<snk_h_type_B*> xs{make_1};
-    snk_h_type_B* y = xs[0];
+    snk_h_type_B* y = xs.unchecked(0);
     return y->v + snakehead::small(B);
 }
 

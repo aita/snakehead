@@ -30,8 +30,8 @@ line 46, in unbounded: n & 0xFF: [0, 255]; 64 bits
 line 47, in unbounded: u += 2: [2, 510]; 64 bits
 line 48, in unbounded: s + t + u: none; `s` has no range
 line 48, in unbounded: s + t: none; `s` has no range
-line 52, in mutual: local a: none; `a, b = b, a + b` on line 55 has none: `a` is a target of an unpacking
-line 53, in mutual: local b: none; `a, b = b, a + b` on line 55 has none: `b` is a target of an unpacking
+line 52, in mutual: local a: none; `a, b = b, a + b` on line 55 has none: `b` has no range
+line 53, in mutual: local b: none; `a, b = b, a + b` on line 55 depends on itself through `=`
 line 54, in mutual: local _: [0, 9]; 64 bits
 line 55, in mutual: a + b: none; `a` has no range
 line 56, in mutual: local p: [0, 15]; 64 bits
@@ -60,13 +60,14 @@ line 80, in shrinking: k //= 3: [0, 3633]; 64 bits
 line 81, in shrinking: k >>= i % 4: [0, 10900]; 64 bits
 line 81, in shrinking: i % 4: [0, 3]; 64 bits
 line 82, in shrinking: k %= 97: [0, 96]; 64 bits
-line 83, in shrinking: local m: none; `m //= n` on line 84 depends on itself, and only += and -= are counted (rule 3; //= and >>= only toward 0)
-line 84, in shrinking: m //= n: none; `m` has no range
-line 85, in shrinking: local j: none; `j <<= 1` on line 86 depends on itself, and only += and -= are counted (rule 3; //= and >>= only toward 0)
-line 86, in shrinking: j <<= 1: none; `j` has no range
-line 87, in shrinking: h + k + m + j: none; `m` has no range
-line 87, in shrinking: h + k + m: none; `m` has no range
+line 83, in shrinking: local m: [-50, 50]; 64 bits
+line 84, in shrinking: m //= n: [-50, 50]; 64 bits
+line 85, in shrinking: local j: [7, 14]; 64 bits
+line 86, in shrinking: j <<= 1: [14, 14]; 64 bits
+line 87, in shrinking: h + k + m + j: [957, 313594367778085678780]; 128 bits
+line 87, in shrinking: h + k + m: [950, 313594367778085678766]; 128 bits
 line 87, in shrinking: h + k: [1000, 313594367778085678716]; 128 bits
+line 87, in shrinking: h + k + m + j: converted to a plain int, which may allocate: [957, 313594367778085678780] is not inside the small range
 line 91, in main: hulls(1): none; `hulls(1)` is a call's result of plain int
 line 91, in main: counted([1, 2]): none; `counted([1, 2])` is a call's result of plain int
 line 91, in main: reset_in_loop(): none; `reset_in_loop()` is a call's result of plain int

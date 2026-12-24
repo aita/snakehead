@@ -89,7 +89,7 @@ snakehead::Int churn(snakehead::Int n)
                                                snakehead::to_str(i_big_1 + 2)};
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
             snakehead::shadow::root<0>(snk_roots_,
-                                       total = snakehead::own::add<1>(total, snakehead::Int(snakehead::len(xs[1]).value() + snakehead::own::mod<1>(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()) + i_big_1, snakehead::Int(3)).value())));
+                                       total = snakehead::own::add<1>(total, snakehead::Int(snakehead::len(xs.unchecked(1)).value() + snakehead::own::mod<1>(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()) + i_big_1, snakehead::Int(3)).value())));
         }
         snakehead::shadow::safe_point();
     } else {
@@ -103,7 +103,7 @@ snakehead::Int churn(snakehead::Int n)
                                                    snakehead::to_str(snakehead::Int(i) + 1),
                                                    snakehead::to_str(snakehead::Int(i) + 2)};
                 snakehead::shadow::root<0>(snk_roots_,
-                                           total = snakehead::own::add<1>(total, snakehead::Int(snakehead::len(xs[1]).value() + snakehead::own::mod<1>(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()) + i, snakehead::Int(3)).value())));
+                                           total = snakehead::own::add<1>(total, snakehead::Int(snakehead::len(xs.unchecked(1)).value() + snakehead::own::mod<1>(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1u}}; return snakehead::bigint::constant_int(k); }()) + i, snakehead::Int(3)).value())));
             }
         }
     }

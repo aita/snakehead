@@ -129,7 +129,7 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> Counter::first()
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
     SNK_ENTER_LEAF();
     return snakehead::len(items) != 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                                                     items[0]} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+                                                                                     items.unchecked(0)} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
 
 // L42: def last(self) -> int:
@@ -189,9 +189,9 @@ void snk_h_top()
         }
     }
     // L49: print(shapes[0], shapes[0].area * 2)
-    Rect* snk_h_print_arg0_49_0 = ::snk::properties::shapes[0];
+    Rect* snk_h_print_arg0_49_0 = ::snk::properties::shapes.unchecked(0);
     // L49: print(shapes[0], shapes[0].area * 2)
-    double area_2 = ::snk::properties::shapes[0]->area();
+    double area_2 = ::snk::properties::shapes.unchecked(0)->area();
     SNK_CHECK(49);
     double snk_h_print_arg1_49_0 = area_2 * 2.0;
     snakehead::str snk_h_print_text0_49_0 = snk_h_print_arg0_49_0->str_();

@@ -408,18 +408,18 @@ snakehead::str command(snakehead::list<snakehead::str> words)
     snakehead::shadow::root<0>(snk_roots_, words);
     if (snakehead::len(words) == 0) {
         return "nothing";
-    } else if (snakehead::len(words) == 2 && words[0] == "go") {
-        snakehead::str direction = words[1];
+    } else if (snakehead::len(words) == 2 && words.unchecked(0) == "go") {
+        snakehead::str direction = words.unchecked(1);
         snakehead::shadow::root<1>(snk_roots_, direction);
         return "going " + direction;
-    } else if (snakehead::len(words) == 3 && words[0] == "take" && words[1] == "the" ||
-    snakehead::len(words) == 2 &&
-    words[0] == "take") {
-        snakehead::str item = snakehead::len(words) == 3 && words[0] == "take" &&
-                              words[1] == "the" ? words[2] : words[1];
+    } else if (snakehead::len(words) == 3 && words.unchecked(0) == "take" &&
+    words.unchecked(1) == "the" || snakehead::len(words) == 2 &&
+    words.unchecked(0) == "take") {
+        snakehead::str item = snakehead::len(words) == 3 && words.unchecked(0) == "take" &&
+                              words.unchecked(1) == "the" ? words.unchecked(2) : words[1];
         snakehead::shadow::root<2>(snk_roots_, item);
         return "taking " + item;
-    } else if (snakehead::len(words) >= 1 && words[0] == "drop") {
+    } else if (snakehead::len(words) >= 1 && words.unchecked(0) == "drop") {
         snakehead::list<snakehead::str> items = words.slice(1,
                                                             snakehead::int_constant<std::int64_t{9223372036854775807}>());
         snakehead::shadow::root<3>(snk_roots_, items);
@@ -427,7 +427,7 @@ snakehead::str command(snakehead::list<snakehead::str> words)
         return "dropping " + snakehead::str(", ").join(items);
     } else {
         if (snakehead::len(words) >= 2) {
-            snakehead::str first = words[0];
+            snakehead::str first = words.unchecked(0);
             snakehead::shadow::root<4>(snk_roots_, first);
             snakehead::list<snakehead::str> middle = words.slice(1, -1);
             snakehead::shadow::root<5>(snk_roots_, middle);
@@ -445,7 +445,7 @@ snakehead::str command(snakehead::list<snakehead::str> words)
         }
         if (!snk_h_matched_135_4) {
             if (snakehead::len(words) == 1) {
-                snakehead::str only = words[0];
+                snakehead::str only = words.unchecked(0);
                 snakehead::shadow::root<7>(snk_roots_, only);
                 return "just " + only;
             } else {
@@ -508,7 +508,7 @@ snakehead::str nested(snakehead::list<Point*> points)
     SNK_ROOTS(depth_.context(), decltype(points), Point*, snakehead::list<Point*>, Point*);
     snakehead::shadow::root<0>(snk_roots_, points);
     if (snakehead::len(points) >= 1) {
-        Point* snk_h_part_item_166_14 = points[0];
+        Point* snk_h_part_item_166_14 = points.unchecked(0);
         snakehead::shadow::root<1>(snk_roots_, snk_h_part_item_166_14);
         if (snk_h_part_item_166_14->x == 0 && snk_h_part_item_166_14->y == 0) {
             snakehead::list<Point*> rest = points.slice(1,
@@ -522,8 +522,8 @@ snakehead::str nested(snakehead::list<Point*> points)
     }
     if (!snk_h_matched_165_4) {
         if (snakehead::len(points) == 2) {
-            Point* snk_h_part_item_168_14 = points[0];
-            Point* snk_h_part_item_168_26 = points[1];
+            Point* snk_h_part_item_168_14 = points.unchecked(0);
+            Point* snk_h_part_item_168_26 = points.unchecked(1);
             snakehead::Int x = snk_h_part_item_168_14->x;
             snakehead::Int x2 = snk_h_part_item_168_26->x;
             if (x == x2) {
@@ -533,7 +533,7 @@ snakehead::str nested(snakehead::list<Point*> points)
         }
         if (!snk_h_matched_165_4) {
             if (snakehead::len(points) >= 1) {
-                Point* p = points[0];
+                Point* p = points.unchecked(0);
                 snakehead::shadow::root<3>(snk_roots_, p);
                 return snakehead::format("starts at ", p->x, " ", p->y);
             } else {

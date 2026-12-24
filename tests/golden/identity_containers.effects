@@ -1,6 +1,6 @@
 grown: noraise; may allocate: line 15 allocates a list
 pick: noraise; noalloc
 named: noraise; noalloc
-main: may raise IndexError; may allocate: line 28 allocates a list
+main: noraise; may allocate: line 28 allocates a list
 $init: noraise; may allocate: line 5 allocates a list
-$start: may raise IndexError; may allocate: line 27 calls $init, which allocates a list (line 5)
+$start: noraise; may allocate: line 27 calls $init, which allocates a list (line 5)

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """The register VM (runtime/vm, compiler/lib/vm; docs/design/microcontroller.md) against CPython.
 
-    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus]
+    python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl] [--sanitize address]
 
 Each program in tests/vm/cases is compiled to bytecode (`snakehead vm FILE --run`) and run on
 shvm; its stdout, its exit status and the last line of its stderr (the exception, when one
@@ -13,15 +13,20 @@ runtime/vm/opcodes.def's, in its order, and that its list of natives is runtime/
 --corpus also runs corpus_test's programs (not its host programs, which have their own list)
 on the VM, each against CPython.
 
-shvm is built first (runtime/vm/build.py) unless --shvm names one.
+shvm is built first (runtime/vm/build.py) unless --shvm names one; with --sanitize address under
+AddressSanitizer, whose report fails a case as any other text of stderr or exit status does.
 """
 from __future__ import annotations
 
 import argparse
+import ast
 import os
 import re
+import statistics
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 from corpus_test import KNOWN_STDOUT, PROGRAMS, SEARCH_PATHS, needs_python, program_env, python_command
@@ -59,6 +64,7 @@ def last_line(text: str) -> str:
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
     "recursion_limit_deep",   # sys.setrecursionlimit() past 1000: the VM has 1001 frames (SPEC.md 8.1 item 3)
+    "dynlists_tuples",        # a list that a tuple holds is a copy to dynamic code, whose changes are lost
 }
 
 
@@ -74,6 +80,7 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/controls/presses.py",) * 2,
                  ("tests/hosts/arena/run.py", "tests/hosts/arena/bounce.py"),
                  ("tests/hosts/attrs/points.py",) * 2, ("tests/hosts/attrs/optionals.py",) * 2, ("tests/hosts/attrs/nullable.py",) * 2,
+                 ("tests/hosts/attrs/claimed_ints.py",) * 2,
                  ("tests/hosts/attrs/attrs.py",) * 2,
                  ("tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py"),
                  ("tests/hosts/tasks/run.py", "tests/hosts/tasks/tasks.py"),
@@ -154,6 +161,53 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
     return failures
 
 
+# Calls that raise, each with keyword arguments: what the VM holds of one when it leaves by a jump
+RAISING_PROGRAM = """# snakehead: dynamic
+class A:
+    def method_of_a_long_name(self, a, b, *, c=1):
+        return a
+
+
+def main(n):
+    o = [A()][0]
+    met = 0
+    for i in range(n):
+        for call in (lambda: o.method_of_a_long_name(1, zz=2), lambda: o.method_of_a_long_name(b=1), lambda: o.method_of_a_long_name(1, 2, 3, c=4)):
+            try:
+                call()
+            except TypeError:
+                met += 1
+    print(met)
+
+
+main(COUNT)
+"""
+
+
+def raising_check(snakehead: Path, shvm: Path, out: Path) -> int:
+    """The memory of a program that catches many errors of calls does not grow with their number."""
+    if not hasattr(os, "wait4"):
+        return 0
+    peak = []
+    for count in (60000, 180000):   # (the first enough for the collected heap to be of its size)
+        src = out / f"raising_{count}.py"
+        src.write_text(RAISING_PROGRAM.replace("COUNT", str(count)), encoding="utf-8")
+        image = src.with_suffix(".shbc")
+        subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], check=True, capture_output=True)
+        with subprocess.Popen([str(shvm), str(image)], stdout=subprocess.DEVNULL) as run:
+            _, status, usage = os.wait4(run.pid, 0)
+            run.returncode = os.waitstatus_to_exitcode(status)
+        if run.returncode != 0:
+            print(f"FAIL raising calls: exit status {run.returncode}")
+            return 1
+        peak.append(usage.ru_maxrss >> (20 if sys.platform == "darwin" else 10))
+    if peak[1] > peak[0] + 16:
+        print(f"FAIL raising calls: {peak[0]} MiB for 180000 of them, {peak[1]} MiB for 540000")
+        return 1
+    print("ok   raising calls (their memory is given back)")
+    return 0
+
+
 VERIFY_PROGRAM = """def mix(a: float, b: float) -> float:
     s = a + b
     return s
@@ -167,7 +221,7 @@ def one_program_check(snakehead: Path, out: Path) -> int:
     """A VM with the instructions and natives of one program's image (runtime/vm/build.py --uses, as a
     board's firmware for a program is built) runs that image, and refuses at load, by its name, an
     instruction or a native of another's."""
-    programs = {"one": "import math\nx = 2.25\nprint(x * 2.0)\nprint(math.sqrt(x))\n", "op": "x = 1.5\nprint(x / 2.0)\n",
+    programs = {"one": "# snakehead: dynamic\nimport math\nx = 2.25\nprint(x * 2.0)\nprint(math.sqrt(x))\ndef f(v, x):\n    v.insert(0, x)\n    return v.pop() + v.copy().pop()\nprint(f([1, 2], 5))\n", "op": "x = 1.5\nprint(x / 2.0)\n",
                 "native": "import math\nx = 2.25\nprint(math.cos(x))\n"}
     uses = out / "one_uses.hpp"
     for name, text in programs.items():
@@ -183,7 +237,7 @@ def one_program_check(snakehead: Path, out: Path) -> int:
         print(f"FAIL one program: its VM does not build\n{r.stderr[-3000:]}")
         return 1
     shvm = r.stdout.strip().splitlines()[-1]
-    for name, status, said in (("one", 0, "4.5\n1.5\n"), ("op", 3, "the instruction DIVF, which this VM was built without"),
+    for name, status, said in (("one", 0, "4.5\n1.5\n3\n"), ("op", 3, "the instruction DIVF, which this VM was built without"),
                                ("native", 3, "unknown native")):
         vm = subprocess.run([shvm, str(out / f"one_{name}.shbc")], capture_output=True, text=True, timeout=60)
         if (vm.returncode == 0) != (status == 0) or said not in (vm.stdout if status == 0 else vm.stderr):
@@ -291,22 +345,168 @@ def repl_sessions(cmd: list[str], env: dict[str, str], out: Path) -> int:
         py = subprocess.run([sys.executable, "-i", "-q", "-I"], input=text, capture_output=True, text=True, cwd=out, timeout=60)
         printed, errors = prompt_output(vm)
         printed = printed[1:]   # (its first line says what it is)
-        if vm.returncode != 0 or (printed, errors) != prompt_output(py):
+        if vm.returncode != py.returncode or (printed, errors) != prompt_output(py):
             failures += 1
-            print(f"FAIL repl session: {name} (exit {vm.returncode})")
+            print(f"FAIL repl session: {name} (exit {vm.returncode}, CPython {py.returncode})")
             print(f"  got     {printed} {errors}\n  CPython {' '.join(map(str, prompt_output(py)))}")
     if failures == 0:
         print(f"ok   repl sessions ({len(sessions)}, as CPython's prompt)")
     return failures
 
 
+# what is typed after each program of tests/vm/repl_files has run (`snakehead repl FILE a b`), as after
+# `python -i FILE a b`
+AFTER_FILES = {
+    "dynamic.py": "x, y, z\nf(1)\narea(2)\nA().m()\ndef math(): return 1\n\nx = \"s\"\nx, f(2)\n",
+    "typed.py": "add(P(1), P(5))\nitems\nLIMIT\nitems.append(P(9))\nitems\nP(3) == P(3)\nnorm((3.0, 4.0))\nmath.floor(2.5)\n"
+                "def twice(p): return add(p, p)\n\ntwice(items[0])\n",
+    "raises.py": "x\nf(1)\n",
+    "enums.py": "c, c is Color.RED, seen[Color.RED]\nd = darker(c)\nd, d is Color.BLUE, d.other() is c\nlv = Level.HIGH\nlv + 1, lv == 5\n"
+                "import shades\nshades.Color.RED is c, isinstance(d, shades.Color), [x.name for x in Color]\n"
+                "def f(v):\n    match v:\n        case Color.RED: return 'r'\n        case Level.HIGH: return 'h'\n        case _: return '?'\n\n"
+                "f(c), f(lv), f(5), f(d), f(darker(d).other())\ndef g(v: Color): return v.other()\n\ng(c) is d\n",
+    "exits.py": "x\n",
+}
+
+
+def repl_files(cmd: list[str], env: dict[str, str]) -> int:
+    failures = 0
+    where = ROOT / "tests" / "vm" / "repl_files"
+    for name, text in AFTER_FILES.items():
+        vm = subprocess.run([*cmd, name, "a", "b"], input=text, capture_output=True, text=True, cwd=where, env=env, timeout=600)
+        py = subprocess.run([sys.executable, "-q", "-i", name, "a", "b"], input=text, capture_output=True, text=True, cwd=where, timeout=60)
+        got, want = prompt_output(vm), prompt_output(py)
+        # (CPython reports the SystemExit it goes on after)
+        want = (want[0], [l for l in want[1] if not l.startswith("SystemExit")])
+        if vm.returncode != py.returncode or got != want:
+            failures += 1
+            print(f"FAIL repl {name}: exit {vm.returncode}\n  got     {got}\n  CPython {want}\n{vm.stderr[-1000:]}")
+    if failures == 0:
+        print(f"ok   repl after a program ({len(AFTER_FILES)})")
+    return failures
+
+
+def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
+    """%reload: a module of the session's directory changed while the session runs."""
+    first = "k = 1\ndef f(n):\n    return n + k\nclass P:\n    def __init__(self): self.a = 1\n    def get(self): return self.a\n"
+    second = ("k = 100\ndef f(n, extra=5):\n    return n + k + extra\nclass P:\n    def __init__(self):\n        self.z = 'z'\n"
+              "        self.a = 2\n    def get(self): return [self.a, self.z]\n")
+    # (what is typed, and the lines it must print; a dict: files written before it)
+    steps: list[dict[str, str] | tuple[str, list[str]]] = [
+        {"m1.py": first, "m2.py": "import m1\ndef g(n):\n    return m1.f(n) * 10\n"},
+        ("import m1, m2\nfrom m1 import f\np = m1.P()\ndef h(n): return m1.f(n) + f(n)\n\nclass Q(m1.P): pass\n\n"
+         "def mk(): return m1.P().get()\n\nq = Q()\nh(1), m2.g(1), q.get(), mk()\n", ["(4, 20, 1, 1)"]),
+        {"m1.py": second},
+        # (the file is read by %reload alone)
+        ("h(1), m2.g(1), mk()\n%reload m1\nh(1), m2.g(1), p.get(), mk(), q.get(), m1.k\nQ\n",
+         ["(4, 20, 1)", "Q is of a class of m1 as it was before: it is not defined any more",
+          "(212, 1060, 1, [2, 'z'], 1, 100)", "NameError: name 'Q' is not defined"]),
+        {"m1.py": "def f(n:\n"},
+        ("%reload m1\nh(1)\n", ["m1.py:1:9: error: invalid syntax (or syntax outside the subset)", "212"]),
+        {"m1.py": "k = 7\ndef f(n): return k\n1 // 0\n"},
+        ("%reload m1\nh(1), m1.k\n", ["ZeroDivisionError: division by zero", "(212, 100)"]),
+        {"m1.py": "k = 7\ndef f(n): return k\n"},
+        ("import importlib\nimportlib.reload(m1)\nh(1), m1.k, m2.g(0)\n", ["(14, 7, 70)"]),
+        ("%reload json\n", ["%reload: json is a standard module"]),
+        {"m3.py": "from enum import Enum\nclass E(Enum):\n    A = 1\ndef same(e: E) -> bool: return e == E.A\n"},
+        ("import m3\ne = m3.E.A\nm3.same(e), m3.E.A is e\n%reload m3\nm3.same(m3.E.A), m3.E.A is e, m3.E(1) is m3.E.A\n", ["(True, True)", "(True, False, True)"]),
+    ]
+    with tempfile.TemporaryDirectory() as d:
+        p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=d, env=env)
+        assert p.stdin is not None and p.stdout is not None
+        got, want = [], []
+        for n, step in enumerate(steps):
+            if isinstance(step, dict):
+                for name, text in step.items():
+                    (Path(d) / name).write_text(text)
+                continue
+            want += step[1]
+            p.stdin.write(f"{step[0]}print('step', {n})\n")
+            p.stdin.flush()
+            for line in p.stdout:
+                line = re.sub(r"^(>>> |\.\.\. )+", "", line).rstrip()
+                if line == f"step {n}":
+                    break
+                got.append(line)
+        p.stdin.close()
+        p.wait(timeout=60)
+    got = [l.replace(str(Path(d).resolve()) + os.sep, "").replace(d + os.sep, "") for l in got[1:] if l and not l.startswith((" ", "Traceback "))]
+    if got != want:
+        print(f"FAIL repl %reload:\n  got  {got}\n  want {want}")
+        return 1
+    print("ok   repl %reload")
+    return 0
+
+
+def twins() -> int:
+    """The names dynamic code has of a standard module in another form (compiler/lib/syntax/twins.ml):
+    each defined in stdlib/_dyn_MODULE.py, and all it defines listed."""
+    table = (ROOT / "compiler" / "lib" / "syntax" / "twins.ml").read_text(encoding="utf-8")
+    listed = {m.group(1): set(re.findall(r'"(\w+)"', m.group(2))) for m in re.finditer(r'\("(\w+)", \[(.*?)\]\)', table, re.S)}
+    bad = 0
+    for name, names in listed.items():
+        tree = ast.parse((ROOT / "stdlib" / f"_dyn_{name}.py").read_text(encoding="utf-8"))
+        defined = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and not n.name.startswith("_")}
+        defined -= {"CacheInfo", "DictBase"}   # (functools._CacheInfo; the base the runtime knows)
+        if defined != names:
+            print(f"FAIL twins: {name}: {sorted(defined ^ names)}")
+            bad += 1
+    if listed and not bad:
+        print(f"ok   twins ({len(listed)} modules)")
+    return bad or int(not listed)
+
+
+def repl_speed(cmd: list[str], env: dict[str, str], out: Path) -> int:
+    """The time to the first prompt and that of a line, at the start and after 200 chunks: printed, and an
+    error where a line after them takes much longer than one before (docs/design/repl.md, 8), whatever
+    the machine. The session is a module's import, functions, variables and classes."""
+    begun = time.perf_counter()
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, cwd=out, env=env)
+    assert p.stdin is not None and p.stdout is not None
+
+    def line(text: str, last: str) -> float:
+        """The seconds until `last` is printed for what is typed."""
+        assert p.stdin is not None and p.stdout is not None
+        at = time.perf_counter()
+        p.stdin.write(text)
+        p.stdin.flush()
+        for got in p.stdout:
+            if got.rstrip().endswith(last):
+                return time.perf_counter() - at
+        raise AssertionError(f"the REPL ended: {text!r}")
+
+    line("print('ready')\n", "ready")
+    start = time.perf_counter() - begun
+    line("import json\ndef twice(a): return a * 2\n\nprint('defined')\n", "defined")
+    lines = {"1 + 1\n": "2", "twice(21)\n": "42", "json.dumps([1])\n": "'[1]'"}
+
+    def times() -> list[float]:
+        for text, last in lines.items():
+            line(text, last)
+        return [statistics.median(line(text, last) for _ in range(15)) for text, last in lines.items()]
+
+    before = times()
+    for i in range(50):
+        line(f"def f{i}(a, b):\n    c = a + b\n    return c * {i}\n\nv{i} = f{i}(1, 2)\nclass C{i}:\n    def m(self): return {i}\n\n"
+             f"o{i} = C{i}()\nprint('chunk', {i})\n", f"chunk {i}")
+    after = times()
+    p.stdin.close()
+    p.wait(timeout=60)
+    shown = ", ".join(f"{text.strip()} {1000 * a:.1f} and {1000 * b:.1f}" for text, a, b in zip(lines, before, after))
+    slow = any(b > 3 * a + 0.005 for a, b in zip(before, after))
+    print(f"{'FAIL' if slow else 'ok  '} repl speed: {1000 * start:.0f} ms to the first line's answer; ms a line at the start and after 200 chunks: {shown}")
+    return 1 if slow else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--shvm", type=Path)
+    ap.add_argument("--sanitize", choices=["address"], help="build shvm under this sanitizer")
     ap.add_argument("--device", help="the REPL's device command (default: shvm --repl)")
     ap.add_argument("--corpus", action="store_true",
                     help="also run every program of corpus_test the VM compiles, against CPython")
+    ap.add_argument("--repl", action="store_true", help="the REPL's transcript and sessions only")
     args = ap.parse_args()
     require_oracle("tests/vm_test.py")
 
@@ -323,7 +523,8 @@ def main() -> int:
 
     shvm = args.shvm.resolve() if args.shvm else None
     if shvm is None:
-        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"),
+                            *(["-o", str(ROOT / "build" / f"vm-{args.sanitize}"), "--sanitize", args.sanitize] if args.sanitize else [])], capture_output=True, text=True)
         if r.returncode != 0:
             print(r.stdout + r.stderr)
             print("FAIL: shvm does not build")
@@ -333,7 +534,7 @@ def main() -> int:
     out = ROOT / "build" / "vm_tests"
     out.mkdir(parents=True, exist_ok=True)
 
-    for case in sorted(CASES.glob("*.py")):
+    for case in [] if args.repl else sorted(CASES.glob("*.py")):
         image = out / (case.stem + ".shbc")
         vm = subprocess.run([str(args.snakehead), "vm", str(case), "-o", str(image), "--run"],
                             capture_output=True, text=True, cwd=CASES, env=env, timeout=300)
@@ -367,7 +568,7 @@ def main() -> int:
 
     # host programs: the VM calls their C++ through the glue `snakehead vm` generates and builds
     # into a shvm of their own; CPython runs them with the host's Python twin beside them
-    for twin, prog in HOST_PROGRAMS:
+    for twin, prog in [] if args.repl else HOST_PROGRAMS:
         src = ROOT / prog
         image = out / ("host_" + src.stem + ".shbc")
         vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(image), "--run"],
@@ -388,13 +589,16 @@ def main() -> int:
     if args.corpus:
         failures += corpus(args.snakehead, shvm, out)
 
-    failures += verify_check(args.snakehead, shvm, out, defs)
-    if not args.device:
-        failures += one_program_check(args.snakehead.resolve(), out)
-    failures += typed_dict_check(args.snakehead.resolve(), env, out)
+    if not args.repl:
+        failures += verify_check(args.snakehead, shvm, out, defs)
+        if not args.device:
+            failures += one_program_check(args.snakehead.resolve(), out)
+        failures += raising_check(args.snakehead.resolve(), shvm, out)
+        failures += twins()
+        failures += typed_dict_check(args.snakehead.resolve(), env, out)
 
-    # the tethered REPL
-    cmd = [str(args.snakehead), "repl"] + (["--device", args.device] if args.device else [])
+    # the REPL
+    cmd = [str(args.snakehead.resolve()), "repl"] + (["--device", args.device] if args.device else [])
     transcript = (ROOT / "tests" / "vm" / "repl.txt").read_text()
     r = subprocess.run(cmd, input=transcript, capture_output=True, text=True, cwd=out, env=env, timeout=600)
     got = (r.stdout + r.stderr).replace("\r\n", "\n")
@@ -412,6 +616,10 @@ def main() -> int:
         print(f"ok   repl ({len(want_lines)} lines)")
 
     failures += repl_sessions(cmd, env, out)
+    if not args.device:   # (a board has no file's arguments, and one session)
+        failures += repl_files(cmd, env)
+        failures += repl_reload(cmd, env)
+        failures += repl_speed(cmd, env, out)
 
     print("ALL OK" if failures == 0 else f"{failures} FAILED")
     return 0 if failures == 0 else 1

@@ -6,7 +6,8 @@ the runtime, the mini collector and runtime/vm, with clang++.
         [--host-glue GLUE.cpp [--host-source SRC]... [--include DIR]... [--define D]... [--modules]]
 
 prints the executable's path. Objects are kept in DIR/obj and rebuilt when their
-source is newer (or a header is: any header change rebuilds everything).
+source is newer (or a header is: any header change rebuilds everything). DIR/shvm.made has the
+options it was built with.
 
 With --host-glue, shvm is built with a program's host glue (`snakehead vm` writes it,
 vm_host.hpp) and its hosts' sources; --modules builds the runtime as the C++ module
@@ -33,12 +34,13 @@ ROOT = RUNTIME.parent
 
 sys.path.insert(0, str(HERE))
 import profiles  # noqa: E402 (runtime/vm/profiles.py)
+import system  # noqa: E402 (runtime/vm/system.py)
 
 
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
     files += [HERE / "vm.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
-    files += list((RUNTIME / "modules").iterdir())
+    files += list((RUNTIME / "src").rglob("*.inc")) + list((RUNTIME / "modules").iterdir())
     return max(f.stat().st_mtime for f in files)
 
 
@@ -46,6 +48,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-o", "--out", default=str(ROOT / "build" / "vm"))
     ap.add_argument("--debug", action="store_true", help="-O0 -g and the runtime's debug checks")
+    ap.add_argument("--sanitize", choices=["address"],
+                    help="AddressSanitizer (Clang): the free blocks of the C heap and of the collector's arenas are poisoned")
     ap.add_argument("--cxx", default=os.environ.get("CXX", "clang++"))
     ap.add_argument("--arena", type=int, default=64 << 20,
                     help="the collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
@@ -70,6 +74,8 @@ def main() -> int:
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
              "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}", "-g"]
     flags += ["-O0", "-DSNAKEHEAD_DEBUG"] if a.debug else ["-O2"]
+    if a.sanitize:
+        flags += [f"-fsanitize={a.sanitize}", "-fno-omit-frame-pointer"]
     if a.gc_measure:
         flags.append("-DSNAKEHEAD_GC_MINI_MEASURE")
     if a.modules:
@@ -145,6 +151,10 @@ def main() -> int:
     else:
         sources = sorted((RUNTIME / "src").glob("*.cpp"))
     sources += [RUNTIME / "src" / "gc" / "mini.cpp"]
+    if a.profile == "desktop":
+        # the functions of the system that stdlib/ calls: their C unit, and the VM's natives for them
+        c_unit, natives = system.write(objdir)
+        sources.append(natives)
     hosts = [pathlib.Path(s) for s in a.host_source if not s.endswith((".cppm", ".ixx"))]
     if a.host_glue:
         hosts.append(pathlib.Path(a.host_glue))
@@ -177,10 +187,20 @@ def main() -> int:
         sys.stderr.write("\n".join(errors))
         return 1
     results = [(o, "") for o in objects] + results
+    if a.profile == "desktop":
+        unit = objdir / "system_unit.o"
+        if not unit.exists() or unit.stat().st_mtime < c_unit.stat().st_mtime:
+            r = subprocess.run([a.cxx, "-x", "c", "-std=c11", "-O2", "-g", "-c", str(c_unit), "-o", str(unit)])
+            if r.returncode != 0:
+                return 1
+        results.append((unit, ""))
     exe = out / ("shvm-one" if a.uses else "shvm")
     r = subprocess.run([a.cxx, *flags, "-o", str(exe), *[str(o) for o, _ in results], "-lpthread", "-lm"])
     if r.returncode != 0:
         return 1
+    # what it was built with: the compiler's driver runs this script only where that is something else,
+    # or a source is newer (compiler/bin/vm_cmd.ml, built)
+    (out / "shvm.made").write_text("\n".join([*sys.argv[1:], os.environ.get("CXX", ""), os.environ.get("SNAKEHEAD_SHVM_JIT", "")]) + "\n", newline="\n")
     print(exe)
     return 0
 

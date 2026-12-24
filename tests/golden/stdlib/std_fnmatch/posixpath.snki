@@ -1,0 +1,6 @@
+snakehead-interface 1
+module posixpath (../../stdlib/posixpath.py)
+imports errno_ snakehead_files snakehead_osbase
+def normcase(s: PathLike | str) -> str: noalloc; escapes s
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+cpp-interface b6f06d6ce29deaa697626633cc54a55e

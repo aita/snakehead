@@ -64,7 +64,7 @@ void snk_h_top()
                                                                                            snakehead::bytes_literal<"then">(),
                                                                                            snakehead::bytes_literal<"now">(),
                                                                                            3,
-                                                                                           snakehead::bytes_literal<"\012">());
+                                                                                           ::snk::difflib::snk_h_default_diff_bytesZd_lineterm);
     snakehead::shadow::root<1>(snk_roots_, diff_bytes_1);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -102,10 +102,10 @@ void snk_h_top()
     ::snk::difflib::diff_bytes* diff_bytes_2 = snakehead::make<::snk::difflib::diff_bytes>(dfunc_1,
                                                                                            ::snk::std_difflib_bytes::A,
                                                                                            ::snk::std_difflib_bytes::B,
-                                                                                           snakehead::bytes_literal<"">(),
-                                                                                           snakehead::bytes_literal<"">(),
-                                                                                           snakehead::bytes_literal<"">(),
-                                                                                           snakehead::bytes_literal<"">(),
+                                                                                           ::snk::difflib::snk_h_default_diff_bytesZd_fromfile,
+                                                                                           ::snk::difflib::snk_h_default_diff_bytesZd_tofile,
+                                                                                           ::snk::difflib::snk_h_default_diff_bytesZd_fromfiledate,
+                                                                                           ::snk::difflib::snk_h_default_diff_bytesZd_tofiledate,
                                                                                            3,
                                                                                            snakehead::bytes_literal<"">());
     snakehead::shadow::root<3>(snk_roots_, diff_bytes_2);

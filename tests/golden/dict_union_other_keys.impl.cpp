@@ -83,15 +83,15 @@ void main()
     snakehead::list<snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>> xs{d};
     snakehead::shadow::root<7>(snk_roots_, xs);
     // L10: xs[0] |= {(7, "q"): 7}
-    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> old_1 = xs[0];
+    snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int> old_1 = xs.unchecked(0);
     snakehead::shadow::root<8>(snk_roots_, old_1);
     snakehead::shadow::root<8>(snk_roots_, old_1 |= snakehead::dict<std::pair<snakehead::Int,
                                snakehead::str>,
                                snakehead::Int>{{std::pair<snakehead::Int, snakehead::str>{7, "q"}, 7}});
     snakehead::shadow::safe_point();
-    xs.set(0, old_1);
+    xs.set_unchecked(0, old_1);
     snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::print(d, snakehead::len(xs[0]));
+    snakehead::print(d, snakehead::len(xs.unchecked(0)));
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);

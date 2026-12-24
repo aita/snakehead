@@ -35,10 +35,8 @@ void snk_h_top()
               std::pair<bool, snakehead::bytes>, snakehead::shadow::ErasedWide, snakehead::bytes,
               snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::bytes);
     ::snk::base64::snk_h_init();
-    SNK_CHECK(2);
     snakehead::shadow::safe_point();
     ::snk::binascii::snk_h_init();
-    SNK_CHECK(3);
     // L5: samples = [b"", b"f", b"fo", b"foo", b"foob", b"fooba", b"foobar", bytes(range(256)), b"\xff" * 7, b"\0" * 9]
     snakehead::bytes tmp_1 = snakehead::bytes_literal<"">();
     snakehead::shadow::root<0>(snk_roots_, tmp_1);

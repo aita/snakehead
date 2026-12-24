@@ -22,6 +22,8 @@
 #undef putc
 #undef putchar
 #undef fflush
+#undef ferror
+#undef clearerr
 
 const char __sf[3 * sizeof(FILE)] __attribute__((aligned(8))) = {0};
 
@@ -29,6 +31,9 @@ const char __sf[3 * sizeof(FILE)] __attribute__((aligned(8))) = {0};
 void (*__stdio_exit_handler)(void) = NULL;
 
 int fflush(FILE *f) { return (void)f, 0; }
+/* (a write to a board's output does not fail) */
+int ferror(FILE *f) { return (void)f, 0; }
+void clearerr(FILE *f) { (void)f; }
 
 size_t fwrite(const void *p, size_t size, size_t n, FILE *f)
 {

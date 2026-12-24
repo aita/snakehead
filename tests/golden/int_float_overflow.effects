@@ -14,9 +14,9 @@ outer: may raise OverflowError; may allocate: line 72 calls zero, which allocate
 main: may raise ValueError, OverflowError; may allocate: line 79 allocates a C object (it escapes: passed to withs, which keeps it at line 86)
 f: may raise OverflowError; noalloc
 g: may raise OverflowError; noalloc
-h: may raise OverflowError, IndexError; may allocate: line 125 appends to a list, which can allocate
+h: may raise OverflowError; may allocate: line 125 appends to a list, which can allocate
 k: noraise; noalloc
-more: may raise IndexError; may allocate: line 140 allocates a list
-$init: may raise ValueError, OverflowError, IndexError; may allocate: line 109 calls main, which allocates a C object (it escapes: passed to withs, which keeps it at line 86) (line 79)
-$start: may raise ValueError, OverflowError, IndexError; may allocate: line 4 calls $init, which calls main, which allocates a C object (it escapes: passed to withs, which keeps it at line 86) (line 79)
+more: noraise; may allocate: line 140 allocates a list
+$init: may raise ValueError, OverflowError; may allocate: line 109 calls main, which allocates a C object (it escapes: passed to withs, which keeps it at line 86) (line 79)
+$start: may raise ValueError, OverflowError; may allocate: line 4 calls $init, which calls main, which allocates a C object (it escapes: passed to withs, which keeps it at line 86) (line 79)
 lambda (line 102): may raise OverflowError; noalloc

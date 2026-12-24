@@ -1,24 +1,24 @@
 snakehead-sourcemap 1
 file bytearray_loop_changes.cppm bytearray_loop_changes.py
 file bytearray_loop_changes.impl.cpp bytearray_loop_changes.py
-19 3 def main() -> None:
-29 4 a = bytearray(b"abcdef")
-32 5 seen: list[int] = []
-36 6 for x in a:
-44 7 seen.append(x)
-45 8 if x % 2 == 0 and len(a) < 12:
-46 9 a.append(x + 1)
-48 10 elif x == 99:
-49 11 a.pop()
-54 12 print(seen, a)
-59 13 for x in a:
-64 14 a.clear()
-65 15 print(x)
-68 16 b = bytearray(b"xyz")
-71 17 for x in b:
-79 18 b = bytearray(b"other")
-81 19 print(x, end=" ")
-86 20 print(b, [y + 1 for y in b], [y for y in b if y > 110])
-f 20 111 3 main
-114 23 main()
-f 115 122 1 <module>
+18 3 def main() -> None:
+28 4 a = bytearray(b"abcdef")
+31 5 seen: list[int] = []
+35 6 for x in a:
+43 7 seen.append(x)
+44 8 if x % 2 == 0 and len(a) < 12:
+45 9 a.append(x + 1)
+47 10 elif x == 99:
+48 11 a.pop()
+52 12 print(seen, a)
+57 13 for x in a:
+62 14 a.clear()
+63 15 print(x)
+66 16 b = bytearray(b"xyz")
+69 17 for x in b:
+77 18 b = bytearray(b"other")
+79 19 print(x, end=" ")
+84 20 print(b, [y + 1 for y in b], [y for y in b if y > 110])
+f 19 109 3 main
+112 23 main()
+f 113 120 1 <module>

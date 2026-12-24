@@ -351,7 +351,7 @@ snakehead::str shows(snakehead::Int n)
     snakehead::list<snakehead::Int> zs = snk_h_comp_83_9;
     snakehead::shadow::root<7>(snk_roots_, zs);
     snakehead::shadow::unroot<6>(snk_roots_);
-    xs.set(1, snakehead::int_constant<std::int64_t{9223372036854775803}>());
+    xs.set_unchecked(1, snakehead::int_constant<std::int64_t{9223372036854775803}>());
     xs.insert(0, snakehead::int_constant<MID>());
     snakehead::shadow::safe_point();
     xs.set_slice(0, 1,
@@ -517,7 +517,7 @@ SNK_SMALL bool held(C* c, snakehead::list<snakehead::Int> xs)
     xs.set(0,
            ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
     xs.set(1, snakehead::int_constant<std::int64_t{-4611686018427387905}>());
-    return c->n < TOP || xs[1] < LOW;
+    return c->n < TOP || xs.unchecked(1) < LOW;
 }
 
 // L127: def main() -> None:

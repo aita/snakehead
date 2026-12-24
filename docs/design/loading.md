@@ -145,6 +145,9 @@ no cost: **the core's functions take the context as a parameter and never call b
 3. **C**, after 0.3, as decided (threads change the per-thread state).
 4. **D**: not planned.
 
+A, B and C come in 0.4 (decided, 2026-12-24), together with tests that run on the VM and call the
+program's release build ([SPEC.md](../../SPEC.md), section 10): the record of what the VM may call is the same as C's.
+
 ## 8. Decided
 
 1. A C library at run time is spelled as cffi's `set_source(name, None)` and `ffi.dlopen` (0.3).

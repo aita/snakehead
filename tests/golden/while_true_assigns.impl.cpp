@@ -53,7 +53,6 @@ std::variant<snakehead::Int, std::monostate> first_big(snakehead::list<snakehead
             return std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
         }
         x = xs.pop();
-        SNK_CHECK(17);
         if (x > 5) {
             word = "big";
             break;

@@ -323,6 +323,7 @@ void Writer::writerows(snakehead::list<snakehead::list<snakehead::str>> rows)
         ::snk::csv::_core::Dialect* tmp_2 = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(dialect,
                                                                                                   false);
         snakehead::shadow::root<7>(snk_roots_, tmp_2);
+        snakehead::shadow::root<3>(snk_roots_, dialect);
         SNK_CHECK(56);
         snakehead::str join_strs_1 = ::snk::csv::_core::join_strs(tmp_1, tmp_2);
         snakehead::shadow::root<8>(snk_roots_, join_strs_1);

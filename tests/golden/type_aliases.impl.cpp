@@ -73,7 +73,7 @@ SNK_SMALL Ship* first(snakehead::list<Ship*> ships)
     if (snakehead::len(ships) == 0) {
         return nullptr;
     }
-    return ships[0];
+    return ships.unchecked(0);
 }
 
 // L46: def describe(s: MaybeShip) -> str:

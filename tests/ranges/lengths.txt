@@ -14,31 +14,36 @@ line 16, in pairs: len(xs): [0, 2**48]; 64 bits
 line 17, in pairs: local j: [1, 2**48 - 1]; 64 bits
 line 17, in pairs: i + 1: [1, 2**48]; 64 bits
 line 17, in pairs: len(xs): [0, 2**48]; 64 bits
-line 18, in pairs: i * 2 + j: [1, 844424930131965]; 64 bits
-line 18, in pairs: i * 2: [0, 2**49 - 2]; 64 bits
-line 23, in named: local n: none (at least 0); `n -= 1` on line 28 is in a loop without a bound (a while, or a for over a generator)
+line 18, in pairs: i * 2 + j: [1, 844424930131963]; 64 bits
+line 18, in pairs: i * 2: [0, 2**49 - 4]; 64 bits
+line 18, in pairs: i: [0, 2**48 - 2]; 64 bits (by a fact)
+line 23, in named: local n: [0, 2**48]; 64 bits
 line 23, in named: len(xs): [0, 2**48]; 64 bits
-line 25, in named: local i: none (at least 0); `for i in range(0, n, 2)` on line 25 has none: `n` has no range
-line 26, in named: i * 4: none (at least 0); `n` has no range
-line 28, in named: n -= 1: none (at least 0); `n` has no range
-line 29, in named: n * 12: none (at least 0); `n` has no range
+line 25, in named: local i: [0, 2**48 - 1]; 64 bits
+line 26, in named: i * 4: [0, 2**50 - 8]; 64 bits
+line 26, in named: i: [0, 2**48 - 2]; 64 bits (by a fact)
+line 28, in named: n -= 1: [0, 2**48 - 1]; 64 bits
+line 29, in named: n * 12: [0, 3377699720527860]; 64 bits
+line 29, in named: n: [0, 2**48 - 1]; 64 bits (by a fact)
 line 30, in named: n * 16: [0, 0]; 64 bits
-line 30, in named: n: [0, 0]; tagged (by a fact)
+line 30, in named: n: [0, 0]; 64 bits (by a fact)
 line 36, in strs: local t: none; `t ^= i * 31` on line 38 depends on itself, and only += and -= are counted (rule 3; //= and >>= only toward 0)
 line 37, in strs: local i: [0, 2**48]; tagged
 line 37, in strs: len(s): [0, 2**48]; 64 bits
 line 38, in strs: t ^= i * 31: none; `t` has no range
-line 38, in strs: i * 31: [0, 2**53 - 2**48]; 64 bits
+line 38, in strs: i * 31: [0, 8725724278030305]; 64 bits
+line 38, in strs: i: [0, 2**48 - 1]; tagged (by a fact)
 line 39, in strs: local $count39_16: [0, 2**48]; 64 bits (rule 3)
 line 39, in strs: local $counted39_16: none; `for i, c in enumerate(b)` on line 39 has none: `$counted39_16` is an element of plain int
 line 39, in strs: local c: none; `the expression on line 39` on line 39 has none: `$counted39_16` is an element of plain int
 line 39, in strs: the expression on line 39: [1, 2**48]; 64 bits
 line 40, in strs: t ^= i * 31 + c: none; `t` has no range
-line 40, in strs: i * 31 + c: none; `$counted39_16` is an element of plain int
+line 40, in strs: i * 31 + c: [0, 8725724278030591]; 64 bits
 line 40, in strs: i * 31: [0, 2**53 - 2**48]; 64 bits
-line 48, in swapped: local n: none; `n, m = m, n` on line 51 has none: `n` is a target of an unpacking
+line 40, in strs: c: [0, 255]; tagged (by a fact)
+line 48, in swapped: local n: none; `n, m = m, n` on line 51 has none: `m` has no range
 line 48, in swapped: len(b): [0, 2**48]; 64 bits
-line 49, in swapped: local m: none; `n, m = m, n` on line 51 has none: `m` is a target of an unpacking
+line 49, in swapped: local m: none; `n, m = m, n` on line 51 has none: `n` has no range
 line 50, in swapped: local i: [0, 1]; 64 bits
 line 52, in swapped: local j: [5, 5]; tagged
 line 52, in swapped: local k: [0, 2**48]; tagged

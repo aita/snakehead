@@ -115,6 +115,12 @@ def ast_compare_paths(snakehead: Path) -> int:
         if r.returncode != 0 or "not compared with CPython" in r.stderr:
             print(f"FAIL snakehead check of {name!r}: exit {r.returncode}, stderr: {r.stderr!r}")
             failed += 1
+    # a module the compiler makes (a typed module's Enums, for dynamic code) is in no file to compare
+    program = ROOT / "tests" / "modules" / "enum_dynamic" / "enum_dynamic.py"
+    r = subprocess.run([str(snakehead), "check", str(program)], capture_output=True, text=True, cwd=ROOT, stdin=subprocess.DEVNULL)
+    if r.returncode != 0 or "not compared with CPython" in r.stderr:
+        print(f"FAIL snakehead check of {program.name}: exit {r.returncode}, stderr: {r.stderr!r}")
+        failed += 1
     return failed
 
 

@@ -84,7 +84,7 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class Thing for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Thing*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Thing>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Thing>};
+inline const snakehead::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Thing*>(o)->dyn_attrs_; }, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<Thing>())); }, "Thing", 0, nullptr, 0, &snakehead::dyn::clone_object<Thing>};
 inline const bool snk_dyn_Thing_registered_ = snakehead::dyn::register_class(&snk_dyn_Thing_);
 
 }  // namespace snk::threads_dynamic_shared

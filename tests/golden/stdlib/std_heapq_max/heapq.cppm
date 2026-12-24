@@ -47,8 +47,6 @@ template <class T> void heappush_max(snakehead::list<T> heap, T item)
 {
     SNK_LIB_FRAME(void);
     heap.append(item);
-    SNK_ROOTS(snakehead::ctx(), decltype(heap));
-    snakehead::shadow::root<0>(snk_roots_, heap);
     ::snk::heapq::_siftdown_max<T>(heap, 0, snakehead::small(snakehead::len(heap).value() - 1));
     SNK_CHECK(239);
 }
@@ -67,11 +65,10 @@ template <class T> T heappop_max(snakehead::list<T> heap)
     }
     T lastelt = heap.pop();
     snakehead::shadow::root<1>(snk_roots_, lastelt);
-    SNK_CHECK(246);
     if (snakehead::len(heap) != 0) {
-        T returnitem = heap[0];
+        T returnitem = heap.unchecked(0);
         snakehead::shadow::root<2>(snk_roots_, returnitem);
-        heap.set(0, lastelt);
+        heap.set_unchecked(0, lastelt);
         ::snk::heapq::_siftup_max<T>(heap, 0);
         SNK_CHECK(250);
         return returnitem;
@@ -92,9 +89,9 @@ template <class T> T heapreplace_max(snakehead::list<T> heap, T item)
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
                   258);
     }
-    T returnitem = heap[0];
+    T returnitem = heap.unchecked(0);
     snakehead::shadow::root<2>(snk_roots_, returnitem);
-    heap.set(0, item);
+    heap.set_unchecked(0, item);
     snakehead::shadow::unroot<1>(snk_roots_);
     ::snk::heapq::_siftup_max<T>(heap, 0);
     SNK_CHECK(261);
@@ -112,10 +109,10 @@ template <class T> T heappushpop_max(snakehead::list<T> heap, T item)
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(item), T);
     snakehead::shadow::root<0>(snk_roots_, heap);
     snakehead::shadow::root<1>(snk_roots_, item);
-    if (snakehead::len(heap) != 0 && item < heap[0]) {
+    if (snakehead::len(heap) != 0 && item < heap.unchecked(0)) {
         T returnitem = heap[0];
         snakehead::shadow::root<2>(snk_roots_, returnitem);
-        heap.set(0, item);
+        heap.set_unchecked(0, item);
         ::snk::heapq::_siftup_max<T>(heap, 0);
         SNK_CHECK(274);
         return returnitem;
@@ -160,11 +157,11 @@ template <class T> void _siftdown_max(snakehead::list<T> heap, snakehead::Int st
 {
     T newitem = heap[pos];
     while (pos > startpos) {
-        snakehead::Int parentpos = snakehead::rshift(pos - 1, snakehead::Int(1));
+        std::int64_t parentpos = snakehead::rshift64(pos.value() - 1, 1);
         T parent = heap[parentpos];
         if (parent < newitem) {
             heap.set(pos, parent);
-            pos = parentpos;
+            pos = snakehead::small(parentpos);
             continue;
         }
         break;
@@ -179,7 +176,7 @@ template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
     std::int64_t endpos = snakehead::len(heap).value();
     snakehead::Int startpos = pos;
     T newitem = heap[pos];
-    snakehead::Int childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
+    snakehead::Int childpos = snakehead::small(2 * pos.value() + 1);
     while (childpos < snakehead::small(endpos)) {
         snakehead::Int rightpos = childpos + 1;
         if (rightpos < snakehead::small(endpos) && !(heap[rightpos] < heap[childpos])) {
@@ -187,12 +184,9 @@ template <class T> void _siftup_max(snakehead::list<T> heap, snakehead::Int pos)
         }
         heap.set(pos, heap[childpos]);
         pos = childpos;
-        childpos = snakehead::own::add<1>(2 * pos, snakehead::Int(1));
+        childpos = snakehead::small(2 * pos.value() + 1);
     }
     heap.set(pos, newitem);
-    SNK_ROOTS(snakehead::ctx(), decltype(pos), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, pos);
-    snakehead::shadow::root<1>(snk_roots_, childpos);
     ::snk::heapq::_siftdown_max<T>(heap, startpos, pos);
     SNK_CHECK(344);
 }
