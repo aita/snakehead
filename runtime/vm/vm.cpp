@@ -662,6 +662,7 @@ struct VClass {
     bool dataclass_eq = false;     // the generated __eq__: eq_fields compared
     bool dataclass_order = false;  // the generated __lt__ and the rest: eq_fields as tuples
     bool namedtuple = false;       // a NamedTuple (or below one): dynamic code takes it as the tuple of eq_fields
+    std::string new_name;          // ... its "N.__new__", as CPython's errors name what makes it
     bool dataclass_hash = false;   // the generated __hash__ (eq and frozen): eq_fields' as a tuple's
     std::vector<std::uint32_t> repr_fields, eq_fields;   // indices of fields
     // reflection (docs/design/microcontroller.md, 9.12): closed (an absent name is CPython's
@@ -4914,6 +4915,12 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             if (f->name.size() > link.size() + 1 && f->name.compare(0, link.size(), link) == 0 && f->name[link.size()] == '.'
                 && f->name.find_first_of(".@", link.size() + 1) == std::string::npos)
                 c->methods.emplace_back(f->name.substr(link.size() + 1), f);
+        if (VClass* bc = c->namedtuple ? find_named(linker.classes, base) : nullptr; c->namedtuple && (bc == nullptr || !bc->namedtuple)) {
+            c->new_name = std::string(c->name) + ".__new__";
+            for (Func* f : im->funcs)
+                if (find_method(c, "__init__") == f)
+                    f->qualname = c->new_name;
+        }
         // the base: a built-in exception class, or a script class loaded before
         const Descriptor* base_desc = nullptr;
         bool host_base = false;

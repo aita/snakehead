@@ -192,7 +192,7 @@ inline const snakehead::dyn::Param snk_dyn_P_init_[] = {{"x", 0, true}};
 inline const snakehead::dyn::DataField snk_dyn_P_data_[] = {
     {"x", 7},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1, nullptr, 0, nullptr, 0, nullptr, snk_dyn_P_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<P>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(1) : snakehead::dyn::to_int(a[0]))))); }, 3, snk_dyn_P_data_, 1, &snakehead::dyn::clone_object<P>};
+inline const snakehead::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1, nullptr, 0, nullptr, 0, nullptr, snk_dyn_P_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<P>(), (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(1) : snakehead::dyn::to_int(a[0]))))); }, "P.__init__", 3, snk_dyn_P_data_, 1, &snakehead::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = snakehead::dyn::register_class(&snk_dyn_P_);
 
 // the names of class Tree for dynamic code (snakehead::dyn::ClassTable)
@@ -217,7 +217,7 @@ inline const snakehead::dyn::Field snk_dyn_Tree_fields_[] = {
     {"d", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Tree*>(o)->d); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Tree*>(o)->d = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Any>>(o, snakehead::dyn::to_dict(v)); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Tree_init_[] = {{"name", 0, false}, {"up", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Tree_{&Tree::descriptor, snk_dyn_Tree_fields_, 18, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Tree_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Tree>(), snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<Tree*>(nullptr) : snakehead::dyn::to_object<Tree>(a[1], true))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Tree>};
+inline const snakehead::dyn::ClassTable snk_dyn_Tree_{&Tree::descriptor, snk_dyn_Tree_fields_, 18, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Tree_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Tree>(), snakehead::dyn::to_str(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<Tree*>(nullptr) : snakehead::dyn::to_object<Tree>(a[1], true))))); }, "Tree.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Tree>};
 inline const bool snk_dyn_Tree_registered_ = snakehead::dyn::register_class(&snk_dyn_Tree_);
 
 }  // namespace snk::std_deepcopy_fields

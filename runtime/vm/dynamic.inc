@@ -1464,14 +1464,7 @@ std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args,
         out[varkw] = wp(rest.object());
         set[varkw] = true;
     }
-    if (npos > npositional) {
-        // a method's self counted, as CPython counts it
-        const std::uint32_t all = npositional + skip, req = nrequired + skip, given = npos + skip;
-        const std::string takes = req == all ? std::to_string(all) : "from " + std::to_string(req) + " to " + std::to_string(all);
-        throw_text<TypeError>(shown + "() takes " + takes + " positional argument" + (all == 1 ? "" : "s") + " but "
-                              + std::to_string(given) + (given == 1 ? " was" : " were") + " given");
-    }
-    for (std::uint32_t i = 0; i < npos; i++) {
+    for (std::uint32_t i = 0; i < std::min(npos, npositional); i++) {
         out[i] = args[i];
         set[i] = true;
     }
@@ -1483,23 +1476,45 @@ std::vector<Word> bind_args(const Func* f, std::uint32_t skip, const Word* args,
             dict_a(out[varkw]).set(AnyKey{of_str(str(kws[k]))}, named[k]);
             continue;
         }
-        if (i == np)
-            throw_text<TypeError>(shown + "() got an unexpected keyword argument '" + std::string(kws[k]) + "'");
+        if (i == np) {
+            auto text = [&] {
+                std::string by_position;
+                std::vector<std::string_view> names;
+                for (std::uint32_t j = 0; j < np; j++)
+                    if (const Func::Param* p = param(j); p != nullptr && (p->kind == 0 || p->kind == 2))
+                        names.push_back(p->name);
+                    else if (p != nullptr && p->kind == 1 && std::find(kws.begin(), kws.end(), p->name) != kws.end())
+                        by_position += (by_position.empty() ? "" : ", ") + std::string(p->name);
+                return by_position.empty() ? snakehead::dyn::unexpected_keyword_text(shown, kws[k], names)
+                                           : snakehead::dyn::positional_only_text(shown, by_position);
+            };
+            throw_text<TypeError>(text());
+        }
         if (set[i])
             throw_text<TypeError>(shown + "() got multiple values for argument '" + std::string(kws[k]) + "'");
         out[i] = named[k];
         set[i] = true;
     }
+    if (npos > npositional) {   // (after the keywords' errors, as CPython looks; a method's self counted)
+        std::size_t kwonly = 0;
+        for (std::uint32_t i = 0; i < np; i++)
+            if (set[i] && param(i) != nullptr && param(i)->kind == 2)
+                kwonly++;
+        throw_text<TypeError>(snakehead::dyn::too_many_text(shown, nrequired + skip, npositional + skip, npos + skip, kwonly));
+    }
+    // (CPython names the missing positional ones first; the keyword-only ones only when none is)
     std::vector<std::string> missing;
-    bool kwonly_missing = false;
+    bool kwonly_missing = true;
     for (std::uint32_t i = 0; i < np; i++) {
         if (set[i])
             continue;
         const Func::Param* p = param(i);
         switch (p == nullptr ? 0 : p->dflt) {
         case 0:
-            if (p != nullptr && p->kind == 2)
-                kwonly_missing = true;
+            if (p == nullptr || p->kind != 2)
+                kwonly_missing = false;
+            else if (!missing.empty() && !kwonly_missing)
+                break;
             missing.push_back(p != nullptr ? "'" + std::string(p->name) + "'" : "?");
             break;
         case 1: out[i] = wp(nullptr); break;
@@ -2548,6 +2563,10 @@ bool try_getattr(Word v, std::string_view name, Word* out)
             *out = *slot;
             return true;
         }
+        if (c->namedtuple && snakehead::dyn::is_namedtuple_method(name)) {
+            *out = new_native_bound(v, name);
+            return true;
+        }
         return exception_attr(v, name, out);
     }
     if (exception_attr(v, name, out) || function_attr(v, name, out))
@@ -2595,6 +2614,8 @@ Word dyn_getattr(Word v, std::string_view name)
         }
         if (Word* slot = class_attr(c, name))
             return *slot;
+        if (c->namedtuple && snakehead::dyn::is_namedtuple_method(name))
+            return new_native_bound(v, name);
     }
     if (is_range(v) && (name == "start" || name == "stop" || name == "step")) {
         const auto* r = static_cast<const DynIter*>(v.p);

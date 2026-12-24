@@ -240,7 +240,7 @@ inline const snakehead::dyn::Method snk_dyn_Lock_methods_[] = {
     {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Lock*>(o)->enter_()); }},
     {"__exit__", snk_dyn_Lock_params4_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { snakehead::detail::run_exit(static_cast<Lock*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any(); }},
 };
-inline const snakehead::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, snk_dyn_Lock_fields_, 1, snk_dyn_Lock_methods_, 5, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Lock>()))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Lock>};
+inline const snakehead::dyn::ClassTable snk_dyn_Lock_{&Lock::descriptor, snk_dyn_Lock_fields_, 1, snk_dyn_Lock_methods_, 5, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Lock>()))); }, "Lock.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Lock>};
 inline const bool snk_dyn_Lock_registered_ = snakehead::dyn::register_class(&snk_dyn_Lock_);
 
 // the names of class Thread for dynamic code (snakehead::dyn::ClassTable)
@@ -262,7 +262,7 @@ inline const snakehead::dyn::Field snk_dyn_Thread_attrs_[] = {
     {"ident", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Thread*>(o)->ident()); }, &snakehead::dyn::property_set},
 };
 inline const snakehead::dyn::Param snk_dyn_Thread_init_[] = {{"target", 2, true}, {"name", 2, true}, {"_target_name", 2, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Thread_{&Thread::descriptor, snk_dyn_Thread_fields_, 5, snk_dyn_Thread_methods_, 4, snk_dyn_Thread_attrs_, 1, nullptr, snk_dyn_Thread_init_, 3, nullptr, 0, nullptr, 0, &snakehead::dyn::clone_object<Thread>};
+inline const snakehead::dyn::ClassTable snk_dyn_Thread_{&Thread::descriptor, snk_dyn_Thread_fields_, 5, snk_dyn_Thread_methods_, 4, snk_dyn_Thread_attrs_, 1, nullptr, snk_dyn_Thread_init_, 3, nullptr, "Thread.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Thread>};
 inline const bool snk_dyn_Thread_registered_ = snakehead::dyn::register_class(&snk_dyn_Thread_);
 
 }  // namespace snk::threading

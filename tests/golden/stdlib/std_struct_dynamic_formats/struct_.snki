@@ -51,4 +51,4 @@ class Struct: heap
   def iter_unpack(buffer: bytearray | bytes) -> Iterator[tuple[Any, ...]]: may raise UnicodeEncodeError, struct.error, IndexError, TypeError, ZeroDivisionError; may allocate; escapes buffer
   def pack(values: tuple[Any, ...]) -> bytes: may raise UnicodeEncodeError, struct.error, IndexError, TypeError, ZeroDivisionError, ValueError, MemoryError, AttributeError, OverflowError, Exception; may allocate
   def pack_into(buffer: bytearray, offset: int, values: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, struct.error, IndexError, TypeError, ZeroDivisionError, AttributeError, OverflowError, Exception, ValueError; may allocate; escapes offset
-cpp-interface dc84e11a1841ef8e55d929a841d761be
+cpp-interface 9c99549035156eebea0325be666a961c

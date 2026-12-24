@@ -1657,13 +1657,7 @@ void bind_args(const std::string& shown, const Param* params, std::uint16_t npar
             set[i] = true;
             varkw = i;
         }
-    if (npos_taken > npositional) {
-        const std::size_t hi = npositional + self, lo = nrequired + self, given = npos + self;
-        const std::string takes = lo == hi ? std::to_string(hi) : "from " + std::to_string(lo) + " to " + std::to_string(hi);
-        type_error(shown + "() takes " + takes + " positional argument" + (lo == hi && hi == 1 ? "" : "s") + " but "
-                   + std::to_string(given) + (given == 1 ? " was" : " were") + " given");
-    }
-    for (std::size_t i = 0; i < npos_taken; i++) {
+    for (std::size_t i = 0; i < std::min(npos_taken, npositional); i++) {
         bound[i] = args[i];
         set[i] = true;
     }
@@ -1675,12 +1669,30 @@ void bind_args(const std::string& shown, const Param* params, std::uint16_t npar
             dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(bound[varkw].object())).set(str(kw[k]), args[npos + k]);
             continue;
         }
-        if (i == nparams)
-            type_error(shown + "() got an unexpected keyword argument '" + std::string(kw[k]) + "'");
+        if (i == nparams) {
+            auto text = [&] {
+                std::string by_position;
+                std::vector<std::string_view> names;
+                for (std::uint16_t p = 0; p < nparams; p++)
+                    if (params[p].kind == 0 || params[p].kind == 2)
+                        names.push_back(params[p].name);
+                    else if (params[p].kind == 1 && std::find(kw, kw + nkw, params[p].name) != kw + nkw)
+                        by_position += (by_position.empty() ? "" : ", ") + std::string(params[p].name);
+                return by_position.empty() ? unexpected_keyword_text(shown, kw[k], names) : positional_only_text(shown, by_position);
+            };
+            type_error(text());
+        }
         if (set[i])
             type_error(shown + "() got multiple values for argument '" + std::string(kw[k]) + "'");
         bound[i] = args[npos + k];
         set[i] = true;
+    }
+    if (npos_taken > npositional) {   // (after the keywords' errors, as CPython looks)
+        std::size_t kwonly = 0;
+        for (std::uint16_t i = 0; i < nparams; i++)
+            if (params[i].kind == 2 && set[i])
+                kwonly++;
+        type_error(too_many_text(shown, nrequired + self, npositional + self, npos + self, kwonly));
     }
     // CPython names the missing positional ones first; the keyword-only ones only when none is
     bool positional_missing = false;
@@ -2008,6 +2020,13 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
                 out = r;
         };
         detail::catching_faults(get, nullptr);
+        return true;
+    }
+    if (namedtuple_table(v) != nullptr && is_namedtuple_method(name)) {
+        NativeBound* b = make<NativeBound>();
+        b->self = stored_new(b, v);
+        b->name = stored_new(b, of_str(str(name)));
+        out = Any::of_object(&NativeBound::descriptor, b);
         return true;
     }
     return exception && exception_attr(v.object(), name, out);
@@ -4177,9 +4196,11 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
             b.name = of;
             return builtin(b, args, s.npos + s.nkw);
         }
-        const std::string shown = type_attr_name(f.type_value()).text();
         if (t == nullptr || t->make == nullptr)
-            not_yet("making a '" + shown + "' from its type object");
+            not_yet("making a '" + type_attr_name(f.type_value()).text() + "' from its type object");
+        const std::string shown = t->init_name;
+        if (s.npos + s.nkw != 0 && t->ninit == 0 && !shown.ends_with("__"))
+            type_error(shown + "() takes no arguments");
         Any bound[max_params];
         bind_args(shown, t->init_params, t->ninit, 1, args, s.npos, s.kw.data(), s.nkw, bound);
         return t->make(bound);
@@ -5072,6 +5093,69 @@ std::string text(const Any& a, bool as_str)
     std::string out;
     repr_into(out, a);
     return out;
+}
+
+namespace {
+// how far two names are, as CPython weighs it for its suggestions: 2 a letter, 1 a change of case
+std::size_t name_distance(std::string_view a, std::string_view b)
+{
+    auto cost = [](char x, char y) -> std::size_t {
+        auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c + 32) : c; };
+        return x == y ? 0 : lower(x) == lower(y) ? 1 : 2;
+    };
+    std::vector<std::size_t> row(b.size() + 1);
+    for (std::size_t j = 0; j <= b.size(); j++)
+        row[j] = 2 * j;
+    for (std::size_t i = 0; i < a.size(); i++) {
+        std::size_t left_up = row[0];
+        row[0] = 2 * (i + 1);
+        for (std::size_t j = 0; j < b.size(); j++) {
+            const std::size_t up = row[j + 1];
+            row[j + 1] = std::min({left_up + cost(a[i], b[j]), up + 2, row[j] + 2});
+            left_up = up;
+        }
+    }
+    return row[b.size()];
+}
+}  // namespace
+
+// CPython's message for a keyword argument no parameter takes; names: those that some take
+std::string unexpected_keyword_text(std::string_view shown, std::string_view given, const std::vector<std::string_view>& names)
+{
+    std::string out = std::string(shown) + "() got an unexpected keyword argument '" + std::string(given) + "'";
+    std::string_view nearest;
+    std::size_t least = std::string_view::npos;
+    for (const std::string_view n : names) {
+        const std::size_t d = given.size() > 40 || n.size() > 40 ? std::string_view::npos : name_distance(given, n);
+        if (d <= (given.size() + n.size() + 3) / 3 && d < least) {
+            least = d;
+            nearest = n;
+        }
+    }
+    return least == std::string_view::npos ? out : out + ". Did you mean '" + std::string(nearest) + "'?";
+}
+
+// ... and for positional-only parameters given by keyword ("a, b")
+std::string positional_only_text(std::string_view shown, const std::string& names)
+{
+    return std::string(shown) + "() got some positional-only arguments passed as keyword arguments: '" + names + "'";
+}
+
+// CPython's message for a call with too many positional arguments: `given` of the `lo` to `hi`
+// its parameters take, and the keyword-only ones given
+std::string too_many_text(std::string_view shown, std::size_t lo, std::size_t hi, std::size_t given, std::size_t kwonly)
+{
+    std::string out = std::string(shown) + "() takes " + (lo == hi ? "" : "from " + std::to_string(lo) + " to ") + std::to_string(hi)
+                      + " positional argument" + (lo == hi && hi == 1 ? "" : "s") + " but " + std::to_string(given);
+    if (kwonly != 0)
+        out += std::string(" positional argument") + (given == 1 ? "" : "s") + " (and " + std::to_string(kwonly) + " keyword-only argument"
+               + (kwonly == 1 ? "" : "s") + ")";
+    return out + (given == 1 && kwonly == 0 ? " was given" : " were given");
+}
+
+bool is_namedtuple_method(std::string_view name)
+{
+    return name == "_replace" || name == "_asdict" || name == "index" || name == "count";
 }
 
 bool has_builtin_method(std::string_view type, std::string_view name)

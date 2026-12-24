@@ -638,6 +638,7 @@ struct ClassTable {
     const Param* init_params = nullptr;
     std::uint16_t ninit = 0;
     Any (*make)(const Any* args) = nullptr;
+    const char* init_name = "";   // as CPython's errors name it (A.__init__ of the class A it is of)
     // the methods @dataclass generates for it (DataMethod's), which the runtime runs over these
     // fields, its bases' among them
     std::uint8_t generated = 0;
@@ -841,6 +842,10 @@ struct PlainObject final : Object {
 // method, or one of the dunder methods dynamic code calls by name: so that `add = xs.append` is a
 // bound method and hasattr(d, "keys") is true
 bool has_builtin_method(std::string_view type, std::string_view name);
+bool is_namedtuple_method(std::string_view name);   // what a NamedTuple has besides its class's own
+std::string unexpected_keyword_text(std::string_view shown, std::string_view given, const std::vector<std::string_view>& names);
+std::string positional_only_text(std::string_view shown, const std::string& names);
+std::string too_many_text(std::string_view shown, std::size_t lo, std::size_t hi, std::size_t given, std::size_t kwonly);
 // The operation a dunder method of a built-in type is (xs.__len__()), its operands the object and
 // the arguments; false for another name
 bool dunder_operation(std::string_view name, std::size_t nargs, Op& op);

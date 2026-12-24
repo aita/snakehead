@@ -77,12 +77,12 @@ inline const snakehead::dyn::Field snk_dyn_C_attrs_[] = {
     {"g", [](snakehead::Object* o) -> snakehead::Any { return static_cast<C*>(o)->g(); }, &snakehead::dyn::property_set},
 };
 inline const snakehead::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1, nullptr, 0, snk_dyn_C_attrs_, 2, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<C>(), a[0]))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<C>};
+inline const snakehead::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1, nullptr, 0, snk_dyn_C_attrs_, 2, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<C>(), a[0]))); }, "C.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<C>};
 inline const bool snk_dyn_C_registered_ = snakehead::dyn::register_class(&snk_dyn_C_);
 
 // the names of class D for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Param snk_dyn_D_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, snk_dyn_D_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<D>(), a[0]))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<D>};
+inline const snakehead::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, snk_dyn_D_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<D>(), a[0]))); }, "C.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<D>};
 inline const bool snk_dyn_D_registered_ = snakehead::dyn::register_class(&snk_dyn_D_);
 
 }  // namespace snk::dynamic_property_called

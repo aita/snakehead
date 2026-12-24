@@ -146,6 +146,13 @@ let ctor_params c =
     | `None -> [] in
   if List.for_all (fun (k : cls) -> k.origin = None) (c :: strict_ancestors c) && not (List.exists (fun p -> mentions_self p.pty) params) then params else List.map (fun p -> { p with pty = member_ty c p.pty }) params
 
+(* ... and its name in CPython's errors, before its "()": a NamedTuple's is its __new__ *)
+let ctor_shown c =
+  match init_source c with
+  | `Own m -> m.mcls.cname ^ ".__init__"
+  | `Gen d -> d.cname ^ if is_namedtuple d then ".__new__" else ".__init__"
+  | `None -> c.cname
+
 (* Whether [e] is `type(self)` *)
 let type_self (e : A.expr) = match e.desc with
   | A.Call ({ desc = A.Name "type"; _ }, [ { desc = A.Name "self"; _ } ], []) -> true
@@ -1759,30 +1766,31 @@ let bind_shape (params : param list) npos kws =
   let elt (p : param) = match p.pty with TTupleOf t -> { p with pty = t } | _ -> p in
   let given = List.filteri (fun i _ -> i < npos) positional in
   let n = List.length positional in
-  if npos > n && vararg = None then begin
+  let rec keywords acc = function
+    | [] -> Ok (List.rev acc)
+    | k :: rest -> (
+      match List.find_opt (fun p -> p.pname = k && (p.pkind = Positional || p.pkind = KwOnly)) params with
+      | None -> Error (Printf.sprintf " got an unexpected keyword argument '%s'" k)
+      | Some p when List.memq p given -> Error (Printf.sprintf " got multiple values for argument '%s'" k)
+      | Some p -> keywords (p :: acc) rest) in
+  match keywords [] kws with
+  | Error e -> Error e
+  | Ok byname when npos > n && vararg = None ->   (* (after the keywords' errors, as CPython looks) *)
     let required = List.length (List.filter (fun p -> p.pdefault = None) positional) in
     let takes = if required < n then Printf.sprintf "from %d to %d" (required + 1) (n + 1) else string_of_int (n + 1) in
-    Error (Printf.sprintf " takes %s positional argument%s but %d were given" takes (if n = 0 then "" else "s") (npos + 1))
-  end
-  else
-    let rec keywords acc = function
-      | [] -> Ok (List.rev acc)
-      | k :: rest -> (
-        match List.find_opt (fun p -> p.pname = k && (p.pkind = Positional || p.pkind = KwOnly)) params with
-        | None -> Error (Printf.sprintf " got an unexpected keyword argument '%s'" k)
-        | Some p when List.memq p given -> Error (Printf.sprintf " got multiple values for argument '%s'" k)
-        | Some p -> keywords (p :: acc) rest) in
-    match keywords [] kws with
-    | Error e -> Error e
-    | Ok byname -> (
-      let missing kind = List.filter (fun p -> kind p.pkind && p.pdefault = None && not (List.memq p given) && not (List.memq p byname)) params in
-      let tail kind ps = let full = missing_message "" kind (quoted ps) in String.sub full 2 (String.length full - 2) in
-      match (missing (fun k -> k = Positional || k = PosOnly), missing (fun k -> k = KwOnly)) with
-      | (_ :: _ as ps), _ -> Error (tail "positional" ps)
-      | [], (_ :: _ as ps) -> Error (tail "keyword-only" ps)
-      | [], [] ->
-        let extra = List.init (max 0 (npos - n)) (fun _ -> elt (Option.get vararg)) in
-        Ok (given @ extra @ byname))
+    let kwonly = match List.length (List.filter (fun p -> p.pkind = KwOnly) byname) with
+      | 0 -> ""
+      | k -> Printf.sprintf " positional arguments (and %d keyword-only argument%s)" k (if k = 1 then "" else "s") in
+    Error (Printf.sprintf " takes %s positional argument%s but %d%s were given" takes (if n = 0 then "" else "s") (npos + 1) kwonly)
+  | Ok byname -> (
+    let missing kind = List.filter (fun p -> kind p.pkind && p.pdefault = None && not (List.memq p given) && not (List.memq p byname)) params in
+    let tail kind ps = let full = missing_message "" kind (quoted ps) in String.sub full 2 (String.length full - 2) in
+    match (missing (fun k -> k = Positional || k = PosOnly), missing (fun k -> k = KwOnly)) with
+    | (_ :: _ as ps), _ -> Error (tail "positional" ps)
+    | [], (_ :: _ as ps) -> Error (tail "keyword-only" ps)
+    | [], [] ->
+      let extra = List.init (max 0 (npos - n)) (fun _ -> elt (Option.get vararg)) in
+      Ok (given @ extra @ byname))
 
 (* A class whose `cls(...)` is C(...) itself: nothing derives from it. *)
 let makes_itself (c : cls) = c.value || Hashtbl.mem final_classes (Stdmods.abstract_key (generic_of c) "")
@@ -1798,8 +1806,7 @@ let bind_ctor (cls : cls) npos kws =
     | Ok ps -> Ok ps
     | Error msg -> Error (match init_source cls with
         | `None -> cls.cname ^ "() takes no arguments"
-        | `Own m -> m.mcls.cname ^ ".__init__()" ^ msg
-        | `Gen d -> d.cname ^ ".__init__()" ^ msg)
+        | `Own _ | `Gen _ -> ctor_shown cls ^ "()" ^ msg)
 
 (* The types a value of type [t] may be of, a union's members *)
 let members_of = function TUnion ts -> ts | TOptional t -> [ t; TNone ] | t -> [ t ]

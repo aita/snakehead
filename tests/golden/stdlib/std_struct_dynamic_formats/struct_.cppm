@@ -349,7 +349,7 @@ void pack_into(std::variant<snakehead::bytes, snakehead::str> format, snakehead:
                snakehead::Int offset, snakehead::tuple_of<snakehead::Any> values);
 
 // the names of class error for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_error_{&error::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<error>())); }, 0, nullptr, 0, &snakehead::dyn::clone_object<error>};
+inline const snakehead::dyn::ClassTable snk_dyn_error_{&error::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<error>())); }, "error", 0, nullptr, 0, &snakehead::dyn::clone_object<error>};
 inline const bool snk_dyn_error_registered_ = snakehead::dyn::register_class(&snk_dyn_error_);
 
 // the names of class Struct for dynamic code (snakehead::dyn::ClassTable)
@@ -371,7 +371,7 @@ inline const snakehead::dyn::Method snk_dyn_Struct_methods_[] = {
     {"pack_into", snk_dyn_Struct_params5_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Struct*>(o)->pack_into(snakehead::dyn::to_bytearray(a[0]), snakehead::dyn::to_int(a[1]), snakehead::dyn::to_tuple(a[2])); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Struct_init_[] = {{"format", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Struct_{&Struct::descriptor, snk_dyn_Struct_fields_, 2, snk_dyn_Struct_methods_, 6, nullptr, 0, nullptr, snk_dyn_Struct_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Struct>(), snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(a[0], "bytes | str")))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Struct>};
+inline const snakehead::dyn::ClassTable snk_dyn_Struct_{&Struct::descriptor, snk_dyn_Struct_fields_, 2, snk_dyn_Struct_methods_, 6, nullptr, 0, nullptr, snk_dyn_Struct_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Struct>(), snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str>>(a[0], "bytes | str")))); }, "Struct.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Struct>};
 inline const bool snk_dyn_Struct_registered_ = snakehead::dyn::register_class(&snk_dyn_Struct_);
 
 }  // namespace snk::struct_
