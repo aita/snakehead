@@ -171,32 +171,34 @@ milliseconds:
 
 | live objects | GBA, 208 KiB arena | GBA, 64 KiB | PlayStation, 1 MiB | PlayStation, 128 KiB |
 |---|---|---|---|---|
-| none | 5.1 | 4.1 | 8.0 | 5.3 |
-| 100 | 9.2 | 8.2 | 10.4 | 7.7 |
-| 500 | 21.6 | 20.6 | 18.1 | 15.4 |
-| 1000 | 37.1 | 36.1 | 27.7 | 25.6 |
-| 4000 | 129.8 | does not fit | 85.1 | 83.0 |
+| none | 3.0 | 1.6 | 5.3 | 1.9 |
+| 100 | 4.7 | 3.3 | 6.3 | 2.8 |
+| 500 | 11.3 | 10.0 | 9.7 | 6.2 |
+| 1000 | 19.5 | 18.1 | 13.9 | 10.4 |
+| 4000 | 68.7 | does not fit | 39.0 | 35.7 |
 
-**Only when little is live:** some 400 small objects on the GBA and 550 on the PlayStation fill a
-whole frame, with nothing left for the program. 31 µs an object on the GBA is 520 cycles, 19 µs on
-the PlayStation 660.
+**When some hundreds are live:** 800 small objects on the GBA and 1,300 on the PlayStation fill a
+whole frame, with nothing left for the program. An object is 16 µs on the GBA, 275 cycles, and 8 on
+the PlayStation.
 
-In a game the garbage counts as well, and so the arena's size: a larger one collects less often
-and longer. The GBA game (`games/gba/shooter.py`: 24 invaders, an object for each shot and spark,
+The garbage does not count: the sweep reads the marks a word of the bitmap at a time, 256 bytes of the
+arena, and makes what lies between two live objects one free block. (It visited each dead block before:
+19.7 of the shooter's 25.6 ms.) What is left without a live object is the arena's
+size, for the bitmaps, and the roots: 5 KB of data and stack are 1.3 ms on the GBA. The GBA game (`games/gba/shooter.py`: 24 invaders, an object for each shot and spark,
 1,800 frames) and the PlayStation's demo (`games/ps1/spinner.py`: 28 shaded triangles a frame, 48
-new points a frame and more, 900 frames):
+new points a frame and more, 900 frames), with the program at `-O2`:
 
 | | arena | work, of a frame | collections | longest | frames late |
 |---|---|---|---|---|---|
-| shooter | 208 KiB | 11% | 2 | 25.1 ms | 2 |
-| shooter | 64 KiB | 11% | 7 | 11.3 ms | 0 |
-| shooter | 32 KiB | 11% | 14 | 8.6 ms | 0 |
-| spinner | 1 MiB | 57% | 8 | 59.6 ms | 8 |
-| spinner | 256 KiB | 58% | 33 | 20.1 ms | 33 |
-| spinner | 64 KiB | 63% | 137 | 10.2 ms | 137 |
+| shooter | 208 KiB | 9% | 2 | 5.7 ms | 0 |
+| shooter | 64 KiB | 9% | 7 | 4.1 ms | 0 |
+| shooter | 32 KiB | 9% | 14 | 3.7 ms | 0 |
+| spinner | 1 MiB | 43% | 6 | 6.4 ms | 0 |
+| spinner | 256 KiB | 44% | 26 | 3.5 ms | 0 |
+| spinner | 64 KiB | 45% | 106 | 3.0 ms | 0 |
 
-So a small game with a small arena runs at 60 frames a second and drops none. A program that fills
-half a frame and allocates in each one drops a frame at every collection, whatever the arena. One
+So both run at 60 frames a second and drop none. A program that keeps a thousand objects, or fills
+most of a frame, still drops one at a collection; one
 that knows its quiet moments can choose them (`console.collect()`).
 
 ## 6. An int of 32 bits
@@ -253,11 +255,9 @@ program that multiplies would allocate where it does not today. `i32` in a hot l
 
 ## 7. What the runtime needs
 
-**A mark in steps,** if a collection has to fit beside a program that fills half a frame. It would
-need a write barrier, which the mini collector does not have. The mark's cost has no one cause
-left: its loop is in the GBA's fast RAM, and what an object takes is spread over its trace
-function (in the cartridge), the bitmaps' words (in the slow RAM) and the sweep. A game's pause is
-longer than its few live objects explain: probably the sweep of the dead ones.
+**A mark in steps,** if a program keeps thousands of objects. It would need a write barrier, which the mini
+collector does not have. What an object takes is its trace function (in the cartridge), its bits in the
+bitmaps (in the slow RAM) and the call between the two.
 
 Python's exceptions are no difficulty: they are jumps of the runtime's own, and work on both.
 
