@@ -5410,6 +5410,7 @@ and constant_text (x : expr) : string option =
   match x.e with
   | Str s | Bytes s -> Some s
   | Const k -> constant_text k.kvalue
+  | ToUnion (_, x) -> constant_text x   (* (an argument of Struct(): a str or bytes) *)
   | Arith (A.Add, a, b) -> joined (constant_text a) (constant_text b)
   | Local v -> Option.bind (only_value v) (fun (m, e) -> written_text m e)
   | _ -> None

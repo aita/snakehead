@@ -408,7 +408,8 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L7: REC = struct.Struct("<4H")
     ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                              "<4H");
+                                                              std::variant<snakehead::bytes,
+                                                              snakehead::str>{std::in_place_index<1>, "<4H"});
     snakehead::shadow::root<0>(snk_roots_, struct_1);
     SNK_CHECK(7);
     snakehead::shadow::safe_point();

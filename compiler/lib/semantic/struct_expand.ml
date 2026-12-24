@@ -23,6 +23,7 @@ exception Bad of string
 (* The layout of [format], or Bad with CPython's message. A size that is the target's (a C long's, a
    pointer's, in native mode) is none this compiler knows for every target. *)
 let layout (format : string) : layout =
+  if String.contains format '\000' then raise (Bad "embedded null character");
   let n = String.length format in
   let native, little, start =
     if n = 0 then (true, true, 0)

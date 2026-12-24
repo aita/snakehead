@@ -9,6 +9,7 @@ module;
 #include <string_view>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module std_struct_formats;
@@ -710,7 +711,8 @@ void snk_h_top()
               snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>*,
               snakehead::Iterator<std::pair<snakehead::Int, snakehead::Int>>*);
     ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                              "<4sii");
+                                                              std::variant<snakehead::bytes,
+                                                              snakehead::str>{std::in_place_index<1>, "<4sii"});
     snakehead::shadow::root<0>(snk_roots_, struct_1);
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
@@ -725,7 +727,8 @@ void snk_h_top()
     SNK_CHECK(57);
     // L58: PAIR = Struct(FMT)
     ::snk::struct_::Struct* struct_2 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                              ::snk::std_struct_formats::FMT);
+                                                              std::variant<snakehead::bytes,
+                                                              snakehead::str>{std::in_place_index<1>, ::snk::std_struct_formats::FMT});
     snakehead::shadow::root<1>(snk_roots_, struct_2);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();

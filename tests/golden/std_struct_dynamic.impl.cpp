@@ -52,7 +52,8 @@ void t0()
         [&] {
             SNK_FRAME(void);
             // L11: b = struct.pack('b', 0)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("b",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "b"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(0))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(11);
@@ -74,7 +75,9 @@ void t0()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(13);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("b", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "b"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(13);
             snakehead::print(snakehead::box(unpack_1));
@@ -82,7 +85,8 @@ void t0()
             snakehead::shadow::safe_point();
             // L14: s = struct.Struct('b')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "b");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "b"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(14);
             snakehead::shadow::safe_point();
@@ -103,7 +107,8 @@ void t0()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(15);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("b");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "b"});
             SNK_CHECK(15);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -137,7 +142,8 @@ void t0()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(20);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("b", tmp_6, 0,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "b"}, tmp_6, 0,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(0))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(20);
@@ -166,7 +172,8 @@ void t0()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(25);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("b",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "b"},
                                                                                             tmp_8,
                                                                                             0);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -220,7 +227,8 @@ void t0()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(29);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("b",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "b"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(29);
@@ -289,7 +297,8 @@ void t1()
         [&] {
             SNK_FRAME(void);
             // L37: b = struct.pack('<l3s 1cs', 2147483647, b'', b"a", b'XE')
-            snakehead::bytes pack_1 = ::snk::struct_::pack("<l3s 1cs",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "<l3s 1cs"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(2147483647)), snakehead::box(snakehead::bytes(std::string_view("", 0))), snakehead::box(snakehead::bytes(std::string_view("a", 1))), snakehead::box(snakehead::bytes(std::string_view("XE", 2)))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(37);
@@ -311,7 +320,8 @@ void t1()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(39);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("<l3s 1cs",
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "<l3s 1cs"},
                                                                                   tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(39);
@@ -320,7 +330,8 @@ void t1()
             snakehead::shadow::safe_point();
             // L40: s = struct.Struct('<l3s 1cs')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "<l3s 1cs");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "<l3s 1cs"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(40);
             snakehead::shadow::safe_point();
@@ -341,7 +352,8 @@ void t1()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(41);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("<l3s 1cs");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "<l3s 1cs"});
             SNK_CHECK(41);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -375,7 +387,9 @@ void t1()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(46);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("<l3s 1cs", tmp_6, -1,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "<l3s 1cs"}, tmp_6,
+                                      -1,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(2147483647)), snakehead::box(snakehead::bytes(std::string_view("", 0))), snakehead::box(snakehead::bytes(std::string_view("a", 1))), snakehead::box(snakehead::bytes(std::string_view("XE", 2)))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(46);
@@ -404,7 +418,8 @@ void t1()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(51);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("<l3s 1cs",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "<l3s 1cs"},
                                                                                             tmp_8,
                                                                                             -1);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -458,7 +473,8 @@ void t1()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(55);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("<l3s 1cs",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "<l3s 1cs"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(55);
@@ -527,7 +543,8 @@ void t2()
         [&] {
             SNK_FRAME(void);
             // L63: b = struct.pack('<1lqs0Q', -42889869, 0, b'U\x89\xf5\x9e\x9b\xd0')
-            snakehead::bytes pack_1 = ::snk::struct_::pack("<1lqs0Q",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "<1lqs0Q"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(-42889869)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::bytes(std::string_view("U\211\365\236\233\320", 6)))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(63);
@@ -549,7 +566,9 @@ void t2()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(65);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("<1lqs0Q", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "<1lqs0Q"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(65);
             snakehead::print(snakehead::box(unpack_1));
@@ -557,7 +576,8 @@ void t2()
             snakehead::shadow::safe_point();
             // L66: s = struct.Struct('<1lqs0Q')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "<1lqs0Q");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "<1lqs0Q"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(66);
             snakehead::shadow::safe_point();
@@ -578,7 +598,8 @@ void t2()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(67);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("<1lqs0Q");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "<1lqs0Q"});
             SNK_CHECK(67);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -612,7 +633,9 @@ void t2()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(72);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("<1lqs0Q", tmp_6, -14,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "<1lqs0Q"}, tmp_6,
+                                      -14,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(-42889869)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::bytes(std::string_view("U\211\365\236\233\320", 6)))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(72);
@@ -641,7 +664,8 @@ void t2()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(77);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("<1lqs0Q",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "<1lqs0Q"},
                                                                                             tmp_8,
                                                                                             -14);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -695,7 +719,8 @@ void t2()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(81);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("<1lqs0Q",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "<1lqs0Q"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(81);
@@ -764,7 +789,8 @@ void t3()
         [&] {
             SNK_FRAME(void);
             // L89: b = struct.pack('<0q1b 1xBc', 127, 1, b"a")
-            snakehead::bytes pack_1 = ::snk::struct_::pack("<0q1b 1xBc",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "<0q1b 1xBc"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(127)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::bytes(std::string_view("a", 1)))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(89);
@@ -786,7 +812,8 @@ void t3()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(91);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("<0q1b 1xBc",
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "<0q1b 1xBc"},
                                                                                   tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(91);
@@ -795,7 +822,8 @@ void t3()
             snakehead::shadow::safe_point();
             // L92: s = struct.Struct('<0q1b 1xBc')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "<0q1b 1xBc");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "<0q1b 1xBc"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(92);
             snakehead::shadow::safe_point();
@@ -816,7 +844,8 @@ void t3()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(93);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("<0q1b 1xBc");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "<0q1b 1xBc"});
             SNK_CHECK(93);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -850,7 +879,9 @@ void t3()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(98);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("<0q1b 1xBc", tmp_6, 0,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "<0q1b 1xBc"}, tmp_6,
+                                      0,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(127)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::bytes(std::string_view("a", 1)))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(98);
@@ -879,7 +910,8 @@ void t3()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(103);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("<0q1b 1xBc",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "<0q1b 1xBc"},
                                                                                             tmp_8,
                                                                                             0);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -933,7 +965,8 @@ void t3()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(107);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("<0q1b 1xBc",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "<0q1b 1xBc"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(107);
@@ -1002,7 +1035,8 @@ void t4()
         [&] {
             SNK_FRAME(void);
             // L115: b = struct.pack('= 0e B', 255)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("= 0e B",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "= 0e B"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(255))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(115);
@@ -1024,7 +1058,9 @@ void t4()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(117);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("= 0e B", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "= 0e B"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(117);
             snakehead::print(snakehead::box(unpack_1));
@@ -1032,7 +1068,8 @@ void t4()
             snakehead::shadow::safe_point();
             // L118: s = struct.Struct('= 0e B')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "= 0e B");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "= 0e B"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(118);
             snakehead::shadow::safe_point();
@@ -1053,7 +1090,8 @@ void t4()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(119);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("= 0e B");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "= 0e B"});
             SNK_CHECK(119);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -1087,7 +1125,8 @@ void t4()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(124);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("= 0e B", tmp_6, 3,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "= 0e B"}, tmp_6, 3,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(255))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(124);
@@ -1116,7 +1155,8 @@ void t4()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(129);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("= 0e B",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "= 0e B"},
                                                                                             tmp_8,
                                                                                             3);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -1170,7 +1210,8 @@ void t4()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(133);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("= 0e B",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "= 0e B"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(133);
@@ -1239,7 +1280,8 @@ void t5()
         [&] {
             SNK_FRAME(void);
             // L141: b = struct.pack('> 3Q', 669044901161695951, 0, 16639335038755257970)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("> 3Q",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "> 3Q"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(std::int64_t{669044901161695951})), snakehead::box(snakehead::Int(0)), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {196591218u, 464202812u, 14u}}; return snakehead::bigint::constant_int(k); }()))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(141);
@@ -1261,7 +1303,9 @@ void t5()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(143);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("> 3Q", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "> 3Q"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(143);
             snakehead::print(snakehead::box(unpack_1));
@@ -1269,7 +1313,8 @@ void t5()
             snakehead::shadow::safe_point();
             // L144: s = struct.Struct('> 3Q')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "> 3Q");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "> 3Q"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(144);
             snakehead::shadow::safe_point();
@@ -1290,7 +1335,8 @@ void t5()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(145);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("> 3Q");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "> 3Q"});
             SNK_CHECK(145);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -1324,7 +1370,8 @@ void t5()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(150);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("> 3Q", tmp_6, 3,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "> 3Q"}, tmp_6, 3,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(std::int64_t{669044901161695951})), snakehead::box(snakehead::Int(0)), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {196591218u, 464202812u, 14u}}; return snakehead::bigint::constant_int(k); }()))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(150);
@@ -1353,7 +1400,8 @@ void t5()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(155);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("> 3Q",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "> 3Q"},
                                                                                             tmp_8,
                                                                                             3);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -1407,7 +1455,8 @@ void t5()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(159);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("> 3Q",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "> 3Q"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(159);
@@ -1476,7 +1525,8 @@ void t6()
         [&] {
             SNK_FRAME(void);
             // L167: b = struct.pack('@ 1f', 65504.0)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("@ 1f",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "@ 1f"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(65504.0)});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(167);
@@ -1498,7 +1548,9 @@ void t6()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(169);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("@ 1f", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "@ 1f"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(169);
             snakehead::print(snakehead::box(unpack_1));
@@ -1506,7 +1558,8 @@ void t6()
             snakehead::shadow::safe_point();
             // L170: s = struct.Struct('@ 1f')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "@ 1f");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "@ 1f"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(170);
             snakehead::shadow::safe_point();
@@ -1527,7 +1580,8 @@ void t6()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(171);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("@ 1f");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "@ 1f"});
             SNK_CHECK(171);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -1561,7 +1615,8 @@ void t6()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(176);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("@ 1f", tmp_6, 40,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "@ 1f"}, tmp_6, 40,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(65504.0)});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(176);
@@ -1590,7 +1645,8 @@ void t6()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(181);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("@ 1f",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "@ 1f"},
                                                                                             tmp_8,
                                                                                             40);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -1644,7 +1700,8 @@ void t6()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(185);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("@ 1f",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "@ 1f"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(185);
@@ -1713,7 +1770,8 @@ void t7()
         [&] {
             SNK_FRAME(void);
             // L193: b = struct.pack('>1?i 0d', True, 2147483647)
-            snakehead::bytes pack_1 = ::snk::struct_::pack(">1?i 0d",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, ">1?i 0d"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(true), snakehead::box(snakehead::Int(2147483647))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(193);
@@ -1735,7 +1793,9 @@ void t7()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(195);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(">1?i 0d", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, ">1?i 0d"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(195);
             snakehead::print(snakehead::box(unpack_1));
@@ -1743,7 +1803,8 @@ void t7()
             snakehead::shadow::safe_point();
             // L196: s = struct.Struct('>1?i 0d')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      ">1?i 0d");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, ">1?i 0d"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(196);
             snakehead::shadow::safe_point();
@@ -1764,7 +1825,8 @@ void t7()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(197);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(">1?i 0d");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, ">1?i 0d"});
             SNK_CHECK(197);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -1798,7 +1860,8 @@ void t7()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(202);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into(">1?i 0d", tmp_6, 3,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, ">1?i 0d"}, tmp_6, 3,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(true), snakehead::box(snakehead::Int(2147483647))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(202);
@@ -1827,7 +1890,8 @@ void t7()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(207);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(">1?i 0d",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, ">1?i 0d"},
                                                                                             tmp_8,
                                                                                             3);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -1881,7 +1945,8 @@ void t7()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(211);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(">1?i 0d",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, ">1?i 0d"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(211);
@@ -1950,7 +2015,8 @@ void t8()
         [&] {
             SNK_FRAME(void);
             // L219: b = struct.pack('<0le', 70000.0)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("<0le",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "<0le"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(70000.0)});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(219);
@@ -1972,7 +2038,9 @@ void t8()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(221);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("<0le", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "<0le"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(221);
             snakehead::print(snakehead::box(unpack_1));
@@ -1980,7 +2048,8 @@ void t8()
             snakehead::shadow::safe_point();
             // L222: s = struct.Struct('<0le')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "<0le");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "<0le"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(222);
             snakehead::shadow::safe_point();
@@ -2001,7 +2070,8 @@ void t8()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(223);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("<0le");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "<0le"});
             SNK_CHECK(223);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -2035,7 +2105,8 @@ void t8()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(228);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("<0le", tmp_6, -2,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "<0le"}, tmp_6, -2,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(70000.0)});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(228);
@@ -2064,7 +2135,8 @@ void t8()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(233);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("<0le",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "<0le"},
                                                                                             tmp_8,
                                                                                             -2);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -2118,7 +2190,8 @@ void t8()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(237);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("<0le",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "<0le"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(237);
@@ -2187,7 +2260,8 @@ void t9()
         [&] {
             SNK_FRAME(void);
             // L245: b = struct.pack('=3i?h b', -1695548676, -1180591620717411303424, 8, False, -3, 94)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("=3i?h b",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "=3i?h b"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(-1695548676)), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())), snakehead::box(snakehead::Int(8)), snakehead::box(false), snakehead::box(snakehead::Int(-3)), snakehead::box(snakehead::Int(94))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(245);
@@ -2209,7 +2283,9 @@ void t9()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(247);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("=3i?h b", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "=3i?h b"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(247);
             snakehead::print(snakehead::box(unpack_1));
@@ -2217,7 +2293,8 @@ void t9()
             snakehead::shadow::safe_point();
             // L248: s = struct.Struct('=3i?h b')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "=3i?h b");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "=3i?h b"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(248);
             snakehead::shadow::safe_point();
@@ -2238,7 +2315,8 @@ void t9()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(249);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("=3i?h b");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "=3i?h b"});
             SNK_CHECK(249);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -2272,7 +2350,8 @@ void t9()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(254);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("=3i?h b", tmp_6, 0,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "=3i?h b"}, tmp_6, 0,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(-1695548676)), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())), snakehead::box(snakehead::Int(8)), snakehead::box(false), snakehead::box(snakehead::Int(-3)), snakehead::box(snakehead::Int(94))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(254);
@@ -2301,7 +2380,8 @@ void t9()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(259);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("=3i?h b",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "=3i?h b"},
                                                                                             tmp_8,
                                                                                             0);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -2355,7 +2435,8 @@ void t9()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(263);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("=3i?h b",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "=3i?h b"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(263);
@@ -2424,7 +2505,8 @@ void t10()
         [&] {
             SNK_FRAME(void);
             // L271: b = struct.pack('<h p3B q d', -32768, b'\xf8\xedj', 0, 0, 1, -9223372036854775808, 1e-7)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("<h p3B q d",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "<h p3B q d"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(-32768)), snakehead::box(snakehead::bytes(std::string_view("\370\355j", 3))), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int((-std::int64_t{9223372036854775807} - 1))), snakehead::box(1e-7)});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(271);
@@ -2446,7 +2528,8 @@ void t10()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(273);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("<h p3B q d",
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "<h p3B q d"},
                                                                                   tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(273);
@@ -2455,7 +2538,8 @@ void t10()
             snakehead::shadow::safe_point();
             // L274: s = struct.Struct('<h p3B q d')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "<h p3B q d");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "<h p3B q d"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(274);
             snakehead::shadow::safe_point();
@@ -2476,7 +2560,8 @@ void t10()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(275);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("<h p3B q d");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "<h p3B q d"});
             SNK_CHECK(275);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -2510,7 +2595,9 @@ void t10()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(280);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("<h p3B q d", tmp_6, 40,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "<h p3B q d"}, tmp_6,
+                                      40,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(-32768)), snakehead::box(snakehead::bytes(std::string_view("\370\355j", 3))), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int((-std::int64_t{9223372036854775807} - 1))), snakehead::box(1e-7)});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(280);
@@ -2539,7 +2626,8 @@ void t10()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(285);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("<h p3B q d",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "<h p3B q d"},
                                                                                             tmp_8,
                                                                                             40);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -2593,7 +2681,8 @@ void t10()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(289);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("<h p3B q d",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "<h p3B q d"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(289);
@@ -2662,7 +2751,8 @@ void t11()
         [&] {
             SNK_FRAME(void);
             // L297: b = struct.pack('!3xB', 1)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("!3xB",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "!3xB"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(1))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(297);
@@ -2684,7 +2774,9 @@ void t11()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(299);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("!3xB", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "!3xB"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(299);
             snakehead::print(snakehead::box(unpack_1));
@@ -2692,7 +2784,8 @@ void t11()
             snakehead::shadow::safe_point();
             // L300: s = struct.Struct('!3xB')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "!3xB");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "!3xB"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(300);
             snakehead::shadow::safe_point();
@@ -2713,7 +2806,8 @@ void t11()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(301);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("!3xB");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "!3xB"});
             SNK_CHECK(301);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -2747,7 +2841,8 @@ void t11()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(306);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("!3xB", tmp_6, 3,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "!3xB"}, tmp_6, 3,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(1))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(306);
@@ -2776,7 +2871,8 @@ void t11()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(311);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("!3xB",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "!3xB"},
                                                                                             tmp_8,
                                                                                             3);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -2830,7 +2926,8 @@ void t11()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(315);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("!3xB",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "!3xB"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(315);
@@ -2899,7 +2996,8 @@ void t12()
         [&] {
             SNK_FRAME(void);
             // L323: b = struct.pack('=1l2d2I3p', 0, -2.25, 65504.0, 0, 1, b'\x92')
-            snakehead::bytes pack_1 = ::snk::struct_::pack("=1l2d2I3p",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "=1l2d2I3p"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(0)), snakehead::box(-2.25), snakehead::box(65504.0), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::bytes(std::string_view("\222", 1)))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(323);
@@ -2921,7 +3019,8 @@ void t12()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(325);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("=1l2d2I3p",
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "=1l2d2I3p"},
                                                                                   tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(325);
@@ -2930,7 +3029,8 @@ void t12()
             snakehead::shadow::safe_point();
             // L326: s = struct.Struct('=1l2d2I3p')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "=1l2d2I3p");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "=1l2d2I3p"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(326);
             snakehead::shadow::safe_point();
@@ -2951,7 +3051,8 @@ void t12()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(327);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("=1l2d2I3p");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "=1l2d2I3p"});
             SNK_CHECK(327);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -2985,7 +3086,9 @@ void t12()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(332);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("=1l2d2I3p", tmp_6, 1,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "=1l2d2I3p"}, tmp_6,
+                                      1,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(0)), snakehead::box(-2.25), snakehead::box(65504.0), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::bytes(std::string_view("\222", 1)))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(332);
@@ -3014,7 +3117,8 @@ void t12()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(337);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("=1l2d2I3p",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "=1l2d2I3p"},
                                                                                             tmp_8,
                                                                                             1);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -3068,7 +3172,8 @@ void t12()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(341);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("=1l2d2I3p",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "=1l2d2I3p"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(341);
@@ -3137,7 +3242,8 @@ void t13()
         [&] {
             SNK_FRAME(void);
             // L349: b = struct.pack('>B l2h2e', 1, 3, -9120, 0, -0.0, 0.1)
-            snakehead::bytes pack_1 = ::snk::struct_::pack(">B l2h2e",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, ">B l2h2e"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::Int(-9120)), snakehead::box(snakehead::Int(0)), snakehead::box(-0.0), snakehead::box(0.1)});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(349);
@@ -3159,7 +3265,8 @@ void t13()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(351);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(">B l2h2e",
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, ">B l2h2e"},
                                                                                   tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(351);
@@ -3168,7 +3275,8 @@ void t13()
             snakehead::shadow::safe_point();
             // L352: s = struct.Struct('>B l2h2e')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      ">B l2h2e");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, ">B l2h2e"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(352);
             snakehead::shadow::safe_point();
@@ -3189,7 +3297,8 @@ void t13()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(353);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(">B l2h2e");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, ">B l2h2e"});
             SNK_CHECK(353);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -3223,7 +3332,9 @@ void t13()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(358);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into(">B l2h2e", tmp_6, 40,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, ">B l2h2e"}, tmp_6,
+                                      40,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(3)), snakehead::box(snakehead::Int(-9120)), snakehead::box(snakehead::Int(0)), snakehead::box(-0.0), snakehead::box(0.1)});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(358);
@@ -3252,7 +3363,8 @@ void t13()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(363);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(">B l2h2e",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, ">B l2h2e"},
                                                                                             tmp_8,
                                                                                             40);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -3306,7 +3418,8 @@ void t13()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(367);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(">B l2h2e",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, ">B l2h2e"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(367);
@@ -3375,7 +3488,8 @@ void t14()
         [&] {
             SNK_FRAME(void);
             // L375: b = struct.pack('=0f1b3e1Qx', -128, -0.0, 3, -0.0, 18446744073709551615)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("=0f1b3e1Qx",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "=0f1b3e1Qx"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(-128)), snakehead::box(-0.0), snakehead::box(snakehead::Int(3)), snakehead::box(-0.0), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }()))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(375);
@@ -3397,7 +3511,8 @@ void t14()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(377);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("=0f1b3e1Qx",
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "=0f1b3e1Qx"},
                                                                                   tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(377);
@@ -3406,7 +3521,8 @@ void t14()
             snakehead::shadow::safe_point();
             // L378: s = struct.Struct('=0f1b3e1Qx')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "=0f1b3e1Qx");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "=0f1b3e1Qx"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(378);
             snakehead::shadow::safe_point();
@@ -3427,7 +3543,8 @@ void t14()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(379);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("=0f1b3e1Qx");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "=0f1b3e1Qx"});
             SNK_CHECK(379);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -3461,7 +3578,9 @@ void t14()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(384);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("=0f1b3e1Qx", tmp_6, -17,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "=0f1b3e1Qx"}, tmp_6,
+                                      -17,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(-128)), snakehead::box(-0.0), snakehead::box(snakehead::Int(3)), snakehead::box(-0.0), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }()))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(384);
@@ -3490,7 +3609,8 @@ void t14()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(389);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("=0f1b3e1Qx",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "=0f1b3e1Qx"},
                                                                                             tmp_8,
                                                                                             -17);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -3544,7 +3664,8 @@ void t14()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(393);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("=0f1b3e1Qx",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "=0f1b3e1Qx"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(393);
@@ -3623,7 +3744,8 @@ void t15()
             double tmp_3 = snakehead::parse_float("inf");
             SNK_CHECK(401);
             snakehead::shadow::safe_point();
-            snakehead::bytes pack_1 = ::snk::struct_::pack("<?2d2h b3p",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "<?2d2h b3p"},
                                                            snakehead::tuple_of<snakehead::Any>{tmp_1, tmp_2, snakehead::box(tmp_3), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(-29160)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::bytes(std::string_view("E\033", 2)))});
             snakehead::shadow::root<6>(snk_roots_, pack_1);
             SNK_CHECK(401);
@@ -3645,7 +3767,8 @@ void t15()
             snakehead::shadow::root<8>(snk_roots_, tmp_5);
             SNK_CHECK(403);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("<?2d2h b3p",
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "<?2d2h b3p"},
                                                                                   tmp_5);
             snakehead::shadow::root<9>(snk_roots_, unpack_1);
             SNK_CHECK(403);
@@ -3654,7 +3777,8 @@ void t15()
             snakehead::shadow::safe_point();
             // L404: s = struct.Struct('<?2d2h b3p')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "<?2d2h b3p");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "<?2d2h b3p"});
             snakehead::shadow::root<10>(snk_roots_, struct_1);
             SNK_CHECK(404);
             snakehead::shadow::safe_point();
@@ -3677,7 +3801,8 @@ void t15()
             snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(405);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("<?2d2h b3p");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "<?2d2h b3p"});
             SNK_CHECK(405);
             snakehead::print(tmp_6, tmp_7, calcsize_1);
             snakehead::shadow::root<11>(snk_roots_, tmp_6);
@@ -3720,7 +3845,9 @@ void t15()
             double tmp_12 = snakehead::parse_float("inf");
             SNK_CHECK(410);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("<?2d2h b3p", tmp_9, 3,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "<?2d2h b3p"}, tmp_9,
+                                      3,
                                       snakehead::tuple_of<snakehead::Any>{tmp_10, tmp_11, snakehead::box(tmp_12), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(-29160)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::bytes(std::string_view("E\033", 2)))});
             snakehead::shadow::unroot<15>(snk_roots_);
             snakehead::shadow::unroot<16>(snk_roots_);
@@ -3751,7 +3878,8 @@ void t15()
             snakehead::shadow::root<18>(snk_roots_, tmp_14);
             SNK_CHECK(415);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("<?2d2h b3p",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "<?2d2h b3p"},
                                                                                             tmp_14,
                                                                                             3);
             snakehead::shadow::root<19>(snk_roots_, unpack_from_1);
@@ -3805,7 +3933,8 @@ void t15()
             snakehead::shadow::unroot<24>(snk_roots_);
             SNK_CHECK(419);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("<?2d2h b3p",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "<?2d2h b3p"},
                                                                                                                   tmp_19);
             snakehead::shadow::unroot<25>(snk_roots_);
             SNK_CHECK(419);
@@ -3874,7 +4003,8 @@ void t16()
         [&] {
             SNK_FRAME(void);
             // L427: b = struct.pack('< I2Lq3Q', 8, 0, 0, 9223372036854775807, 1, 18446744073709551615, 1)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("< I2Lq3Q",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "< I2Lq3Q"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(8)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(std::int64_t{9223372036854775807})), snakehead::box(snakehead::Int(1)), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }())), snakehead::box(snakehead::Int(1))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(427);
@@ -3896,7 +4026,8 @@ void t16()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(429);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("< I2Lq3Q",
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "< I2Lq3Q"},
                                                                                   tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(429);
@@ -3905,7 +4036,8 @@ void t16()
             snakehead::shadow::safe_point();
             // L430: s = struct.Struct('< I2Lq3Q')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "< I2Lq3Q");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "< I2Lq3Q"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(430);
             snakehead::shadow::safe_point();
@@ -3926,7 +4058,8 @@ void t16()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(431);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("< I2Lq3Q");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "< I2Lq3Q"});
             SNK_CHECK(431);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -3960,7 +4093,9 @@ void t16()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(436);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("< I2Lq3Q", tmp_6, -1,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "< I2Lq3Q"}, tmp_6,
+                                      -1,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(8)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(std::int64_t{9223372036854775807})), snakehead::box(snakehead::Int(1)), snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}}; return snakehead::bigint::constant_int(k); }())), snakehead::box(snakehead::Int(1))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(436);
@@ -3989,7 +4124,8 @@ void t16()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(441);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("< I2Lq3Q",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "< I2Lq3Q"},
                                                                                             tmp_8,
                                                                                             -1);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -4043,7 +4179,8 @@ void t16()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(445);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("< I2Lq3Q",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "< I2Lq3Q"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(445);
@@ -4112,7 +4249,8 @@ void t17()
         [&] {
             SNK_FRAME(void);
             // L453: b = struct.pack('<2I0s i 2e', 4294967295, 8, b'\xcc\xaf\x8f', 3, 0.1, 65504.0)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("<2I0s i 2e",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "<2I0s i 2e"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(std::int64_t{4294967295})), snakehead::box(snakehead::Int(8)), snakehead::box(snakehead::bytes(std::string_view("\314\257\217", 3))), snakehead::box(snakehead::Int(3)), snakehead::box(0.1), snakehead::box(65504.0)});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(453);
@@ -4134,7 +4272,8 @@ void t17()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(455);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("<2I0s i 2e",
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "<2I0s i 2e"},
                                                                                   tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(455);
@@ -4143,7 +4282,8 @@ void t17()
             snakehead::shadow::safe_point();
             // L456: s = struct.Struct('<2I0s i 2e')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "<2I0s i 2e");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "<2I0s i 2e"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(456);
             snakehead::shadow::safe_point();
@@ -4164,7 +4304,8 @@ void t17()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(457);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("<2I0s i 2e");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "<2I0s i 2e"});
             SNK_CHECK(457);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -4198,7 +4339,9 @@ void t17()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(462);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("<2I0s i 2e", tmp_6, 1,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "<2I0s i 2e"}, tmp_6,
+                                      1,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::Int(std::int64_t{4294967295})), snakehead::box(snakehead::Int(8)), snakehead::box(snakehead::bytes(std::string_view("\314\257\217", 3))), snakehead::box(snakehead::Int(3)), snakehead::box(0.1), snakehead::box(65504.0)});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(462);
@@ -4227,7 +4370,8 @@ void t17()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(467);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("<2I0s i 2e",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "<2I0s i 2e"},
                                                                                             tmp_8,
                                                                                             1);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -4281,7 +4425,8 @@ void t17()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(471);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("<2I0s i 2e",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "<2I0s i 2e"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(471);
@@ -4350,7 +4495,8 @@ void t18()
         [&] {
             SNK_FRAME(void);
             // L479: b = struct.pack('=p2qh ?', b'\xdf\x04\xa4y\xc7', 0, 0, 0, False)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("=p2qh ?",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "=p2qh ?"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::bytes(std::string_view("\337\004\244y\307", 5))), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(false)});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(479);
@@ -4372,7 +4518,9 @@ void t18()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(481);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("=p2qh ?", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "=p2qh ?"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(481);
             snakehead::print(snakehead::box(unpack_1));
@@ -4380,7 +4528,8 @@ void t18()
             snakehead::shadow::safe_point();
             // L482: s = struct.Struct('=p2qh ?')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "=p2qh ?");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "=p2qh ?"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(482);
             snakehead::shadow::safe_point();
@@ -4401,7 +4550,8 @@ void t18()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(483);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("=p2qh ?");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "=p2qh ?"});
             SNK_CHECK(483);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -4435,7 +4585,8 @@ void t18()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(488);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("=p2qh ?", tmp_6, 1,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "=p2qh ?"}, tmp_6, 1,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::bytes(std::string_view("\337\004\244y\307", 5))), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0)), snakehead::box(false)});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(488);
@@ -4464,7 +4615,8 @@ void t18()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(493);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("=p2qh ?",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "=p2qh ?"},
                                                                                             tmp_8,
                                                                                             1);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -4518,7 +4670,8 @@ void t18()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(497);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("=p2qh ?",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "=p2qh ?"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(497);
@@ -4587,7 +4740,8 @@ void t19()
         [&] {
             SNK_FRAME(void);
             // L505: b = struct.pack('@0ef', -2.25)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("@0ef",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "@0ef"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(-2.25)});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(505);
@@ -4609,7 +4763,9 @@ void t19()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(507);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("@0ef", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "@0ef"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(507);
             snakehead::print(snakehead::box(unpack_1));
@@ -4617,7 +4773,8 @@ void t19()
             snakehead::shadow::safe_point();
             // L508: s = struct.Struct('@0ef')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "@0ef");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "@0ef"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(508);
             snakehead::shadow::safe_point();
@@ -4638,7 +4795,8 @@ void t19()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(509);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("@0ef");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "@0ef"});
             SNK_CHECK(509);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -4672,7 +4830,8 @@ void t19()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(514);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("@0ef", tmp_6, 1,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "@0ef"}, tmp_6, 1,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(-2.25)});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(514);
@@ -4701,7 +4860,8 @@ void t19()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(519);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("@0ef",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "@0ef"},
                                                                                             tmp_8,
                                                                                             1);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -4755,7 +4915,8 @@ void t19()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(523);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("@0ef",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "@0ef"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(523);
@@ -4824,7 +4985,8 @@ void t20()
         [&] {
             SNK_FRAME(void);
             // L531: b = struct.pack('<?BQ', False, 162, 3124932874111753020)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("<?BQ",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "<?BQ"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(false), snakehead::box(snakehead::Int(162)), snakehead::box(snakehead::Int(std::int64_t{3124932874111753020}))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(531);
@@ -4846,7 +5008,9 @@ void t20()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(533);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("<?BQ", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "<?BQ"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(533);
             snakehead::print(snakehead::box(unpack_1));
@@ -4854,7 +5018,8 @@ void t20()
             snakehead::shadow::safe_point();
             // L534: s = struct.Struct('<?BQ')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "<?BQ");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "<?BQ"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(534);
             snakehead::shadow::safe_point();
@@ -4875,7 +5040,8 @@ void t20()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(535);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("<?BQ");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "<?BQ"});
             SNK_CHECK(535);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -4909,7 +5075,8 @@ void t20()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(540);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("<?BQ", tmp_6, 100,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "<?BQ"}, tmp_6, 100,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(false), snakehead::box(snakehead::Int(162)), snakehead::box(snakehead::Int(std::int64_t{3124932874111753020}))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(540);
@@ -4938,7 +5105,8 @@ void t20()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(545);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("<?BQ",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "<?BQ"},
                                                                                             tmp_8,
                                                                                             100);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -4992,7 +5160,8 @@ void t20()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(549);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("<?BQ",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "<?BQ"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(549);
@@ -5061,7 +5230,8 @@ void t21()
         [&] {
             SNK_FRAME(void);
             // L557: b = struct.pack('?h1si', True, 0, b'\xee\x19\xf3{!\xf6', -2017032393)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("?h1si",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "?h1si"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(true), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::bytes(std::string_view("\356\031\363{!\366", 6))), snakehead::box(snakehead::Int(-2017032393))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(557);
@@ -5083,7 +5253,9 @@ void t21()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(559);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("?h1si", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "?h1si"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(559);
             snakehead::print(snakehead::box(unpack_1));
@@ -5091,7 +5263,8 @@ void t21()
             snakehead::shadow::safe_point();
             // L560: s = struct.Struct('?h1si')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "?h1si");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "?h1si"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(560);
             snakehead::shadow::safe_point();
@@ -5112,7 +5285,8 @@ void t21()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(561);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("?h1si");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "?h1si"});
             SNK_CHECK(561);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -5146,7 +5320,8 @@ void t21()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(566);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("?h1si", tmp_6, 0,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "?h1si"}, tmp_6, 0,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(true), snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::bytes(std::string_view("\356\031\363{!\366", 6))), snakehead::box(snakehead::Int(-2017032393))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(566);
@@ -5175,7 +5350,8 @@ void t21()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(571);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("?h1si",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "?h1si"},
                                                                                             tmp_8,
                                                                                             0);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -5229,7 +5405,8 @@ void t21()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(575);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("?h1si",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "?h1si"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(575);
@@ -5298,7 +5475,8 @@ void t22()
         [&] {
             SNK_FRAME(void);
             // L583: b = struct.pack('@1x0fexe', -0.0, 1e-7)
-            snakehead::bytes pack_1 = ::snk::struct_::pack("@1x0fexe",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, "@1x0fexe"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(-0.0), snakehead::box(1e-7)});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(583);
@@ -5320,7 +5498,8 @@ void t22()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(585);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack("@1x0fexe",
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, "@1x0fexe"},
                                                                                   tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(585);
@@ -5329,7 +5508,8 @@ void t22()
             snakehead::shadow::safe_point();
             // L586: s = struct.Struct('@1x0fexe')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      "@1x0fexe");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, "@1x0fexe"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(586);
             snakehead::shadow::safe_point();
@@ -5350,7 +5530,8 @@ void t22()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(587);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize("@1x0fexe");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, "@1x0fexe"});
             SNK_CHECK(587);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -5384,7 +5565,9 @@ void t22()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(592);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into("@1x0fexe", tmp_6, 40,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, "@1x0fexe"}, tmp_6,
+                                      40,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(-0.0), snakehead::box(1e-7)});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(592);
@@ -5413,7 +5596,8 @@ void t22()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(597);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from("@1x0fexe",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, "@1x0fexe"},
                                                                                             tmp_8,
                                                                                             40);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -5467,7 +5651,8 @@ void t22()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(601);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack("@1x0fexe",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, "@1x0fexe"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(601);
@@ -5536,7 +5721,8 @@ void t23()
         [&] {
             SNK_FRAME(void);
             // L609: b = struct.pack('>0?B', 1180591620717411303424)
-            snakehead::bytes pack_1 = ::snk::struct_::pack(">0?B",
+            snakehead::bytes pack_1 = ::snk::struct_::pack(std::variant<snakehead::bytes,
+                                                           snakehead::str>{std::in_place_index<1>, ">0?B"},
                                                            snakehead::tuple_of<snakehead::Any>{snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()))});
             snakehead::shadow::root<4>(snk_roots_, pack_1);
             SNK_CHECK(609);
@@ -5558,7 +5744,9 @@ void t23()
             snakehead::shadow::root<6>(snk_roots_, tmp_2);
             SNK_CHECK(611);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(">0?B", tmp_2);
+            snakehead::tuple_of<snakehead::Any> unpack_1 = ::snk::struct_::unpack(std::variant<snakehead::bytes,
+                                                                                  snakehead::str>{std::in_place_index<1>, ">0?B"},
+                                                                                  tmp_2);
             snakehead::shadow::root<7>(snk_roots_, unpack_1);
             SNK_CHECK(611);
             snakehead::print(snakehead::box(unpack_1));
@@ -5566,7 +5754,8 @@ void t23()
             snakehead::shadow::safe_point();
             // L612: s = struct.Struct('>0?B')
             ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                                      ">0?B");
+                                                                      std::variant<snakehead::bytes,
+                                                                      snakehead::str>{std::in_place_index<1>, ">0?B"});
             snakehead::shadow::root<8>(snk_roots_, struct_1);
             SNK_CHECK(612);
             snakehead::shadow::safe_point();
@@ -5587,7 +5776,8 @@ void t23()
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(613);
             snakehead::shadow::safe_point();
-            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(">0?B");
+            snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, ">0?B"});
             SNK_CHECK(613);
             snakehead::print(tmp_3, tmp_4, calcsize_1);
             snakehead::shadow::root<9>(snk_roots_, tmp_3);
@@ -5621,7 +5811,8 @@ void t23()
             snakehead::shadow::root<2>(snk_roots_, buf);
             SNK_CHECK(618);
             snakehead::shadow::safe_point();
-            ::snk::struct_::pack_into(">0?B", tmp_6, -1,
+            ::snk::struct_::pack_into(std::variant<snakehead::bytes,
+                                      snakehead::str>{std::in_place_index<1>, ">0?B"}, tmp_6, -1,
                                       snakehead::tuple_of<snakehead::Any>{snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()))});
             snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(618);
@@ -5650,7 +5841,8 @@ void t23()
             snakehead::shadow::root<14>(snk_roots_, tmp_8);
             SNK_CHECK(623);
             snakehead::shadow::safe_point();
-            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(">0?B",
+            snakehead::tuple_of<snakehead::Any> unpack_from_1 = ::snk::struct_::unpack_from(std::variant<snakehead::bytes,
+                                                                                            snakehead::str>{std::in_place_index<1>, ">0?B"},
                                                                                             tmp_8,
                                                                                             -1);
             snakehead::shadow::root<15>(snk_roots_, unpack_from_1);
@@ -5704,7 +5896,8 @@ void t23()
             snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(627);
             snakehead::shadow::safe_point();
-            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(">0?B",
+            snakehead::Iterator<snakehead::tuple_of<snakehead::Any>>* iter_unpack_1 = ::snk::struct_::iter_unpack(std::variant<snakehead::bytes,
+                                                                                                                  snakehead::str>{std::in_place_index<1>, ">0?B"},
                                                                                                                   tmp_13);
             snakehead::shadow::unroot<21>(snk_roots_);
             SNK_CHECK(627);

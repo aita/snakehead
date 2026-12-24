@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 module std_struct;
@@ -54,7 +55,8 @@ void snk_h_top()
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(8);
                     // L8: [struct.calcsize(prefix + c) for c in codes])
-                    snakehead::Int calcsize_1 = ::snk::struct_::calcsize(::snk::std_struct::prefix + snk_h_v_c_8_24);
+                    snakehead::Int calcsize_1 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                         snakehead::str>{std::in_place_index<1>, ::snk::std_struct::prefix + snk_h_v_c_8_24});
                     SNK_CHECK(8);
                     snk_h_comp_8_24.append(calcsize_1);
                 }
@@ -75,7 +77,8 @@ void snk_h_top()
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(9);
                     // L9: [struct.calcsize(prefix + "c" + c) for c in codes])
-                    snakehead::Int calcsize_2 = ::snk::struct_::calcsize(::snk::std_struct::prefix + "c" + snk_h_v_c_9_10);
+                    snakehead::Int calcsize_2 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                         snakehead::str>{std::in_place_index<1>, ::snk::std_struct::prefix + "c" + snk_h_v_c_9_10});
                     SNK_CHECK(9);
                     snk_h_comp_9_10.append(calcsize_2);
                 }
@@ -94,7 +97,8 @@ void snk_h_top()
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(10);
                     // L10: [struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
-                    snakehead::Int calcsize_3 = ::snk::struct_::calcsize(::snk::std_struct::prefix + "B3" + snk_h_v_c_10_10 + "0" + snk_h_v_c_10_10);
+                    snakehead::Int calcsize_3 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                         snakehead::str>{std::in_place_index<1>, ::snk::std_struct::prefix + "B3" + snk_h_v_c_10_10 + "0" + snk_h_v_c_10_10});
                     SNK_CHECK(10);
                     snk_h_comp_10_10.append(calcsize_3);
                 }
@@ -118,7 +122,8 @@ void snk_h_top()
             // L13: print(repr(f), struct.calcsize(f))
             snakehead::str snk_u_1 = snakehead::repr(::snk::std_struct::f);
             snakehead::shadow::root<14>(snk_roots_, snk_u_1);
-            snakehead::Int calcsize_4 = ::snk::struct_::calcsize(::snk::std_struct::f);
+            snakehead::Int calcsize_4 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                 snakehead::str>{std::in_place_index<1>, ::snk::std_struct::f});
             SNK_CHECK(13);
             snakehead::print(snk_u_1, calcsize_4);
             snakehead::shadow::root<14>(snk_roots_, snk_u_1);
@@ -140,7 +145,8 @@ void snk_h_top()
                 [&] {
                     SNK_FRAME(void);
                     // L17: print(struct.calcsize(f))
-                    snakehead::Int calcsize_5 = ::snk::struct_::calcsize(::snk::std_struct::f);
+                    snakehead::Int calcsize_5 = ::snk::struct_::calcsize(std::variant<snakehead::bytes,
+                                                                         snakehead::str>{std::in_place_index<1>, ::snk::std_struct::f});
                     SNK_CHECK(17);
                     snakehead::print(calcsize_5);
                 },
@@ -152,7 +158,8 @@ void snk_h_top()
     }
     // L21: s = struct.Struct("<IHH")
     ::snk::struct_::Struct* struct_1 = snakehead::init_rooted(snakehead::make<::snk::struct_::Struct>(),
-                                                              "<IHH");
+                                                              std::variant<snakehead::bytes,
+                                                              snakehead::str>{std::in_place_index<1>, "<IHH"});
     snakehead::shadow::root<17>(snk_roots_, struct_1);
     SNK_CHECK(21);
     snakehead::shadow::safe_point();

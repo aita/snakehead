@@ -674,7 +674,9 @@ std_shlex
 std_statistics
 std_string
 std_struct
+std_struct_bytes_format
 std_struct_dynamic
+std_struct_dynamic_formats
 std_struct_formats
 std_struct_layouts
 std_sys_maxsize
