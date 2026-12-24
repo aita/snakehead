@@ -43,6 +43,9 @@ OWN = {
                 ["a b", "", "\xe9t\xe9", "\u65e5\u672c", "--repl", "-c", "*"]),
     "raises.py": ("def inner(n: int) -> int:\n    return 10 // n\n\n\ndef outer(n: int) -> int:\n    return inner(n) + 1\n\n\n"
                   'print("before")\nprint(outer(0))\n', []),
+    "files.py": ('import os\n\nwith open("files.tmp", "w", encoding="utf-8") as f:\n    f.write("written\\n")\n'
+                 'with open("files.tmp", encoding="utf-8") as g:\n    print(g.read(), end="")\nos.remove("files.tmp")\n'
+                 'print(os.path.exists("files.tmp"))\nopen("files.tmp")\n', []),
     "message.py": ('import sys\n\nprint("out")\nsys.exit("to stderr")\n', []),
 }
 ODD_DIRECTORY = "a dir \xe9 \u65e5"

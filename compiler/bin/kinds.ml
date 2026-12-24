@@ -104,7 +104,8 @@ let image ~kind ~(project : Semantic.Project.t) file =
   let p = Semantic.Front.load_program ~project file in
   if !Syntax.Threads.on then
     refuse ~file ~kind "threading" (Printf.sprintf "%s runs on the register VM, which has one thread");
-  (match Semantic.Ffi.used () with
+  (* (the standard library's own functions of the system are natives of the VM: runtime/vm/system.py) *)
+  (match List.filter (fun (m : Semantic.Ffi.cmod) -> Semantic.Stdmods.build_file m.mname = None) (Semantic.Ffi.used ()) with
    | m :: _ -> refuse ~file ~kind m.mname (Printf.sprintf "%s runs on the register VM, which has no snakehead.ffi")
    | [] -> ());
   let why n = Printf.sprintf "%s runs on a VM without the program's host" n in
