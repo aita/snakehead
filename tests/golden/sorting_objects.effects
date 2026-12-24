@@ -1,0 +1,36 @@
+V.__init__: noraise; noalloc
+V.__repr__: noraise; may allocate: line 16 allocates a str
+V.__lt__: noraise; may allocate: line 20 makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates
+Loud.__init__: noraise; noalloc
+Loud.__repr__: noraise; may allocate: line 29 allocates a str
+Loud.__lt__: noraise; may allocate: line 32 calls Loud.__str__, which allocates a str (line 24)
+Picky.__init__: noraise; noalloc
+Picky.__gt__: may raise ValueError; noalloc
+fresh: noraise; may allocate: line 59 allocates a list
+$init: may raise ValueError; may allocate: line 62 allocates a V object (it escapes: stored in a literal at line 62)
+$start: may raise ValueError; may allocate: line 7 calls $init, which allocates a V object (it escapes: stored in a literal at line 62) (line 62)
+lambda (line 63): noraise; may allocate: line 63 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
+lambda (line 63): noraise; may allocate: line 63 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
+lambda (line 64): noraise; may allocate: line 64 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
+lambda (line 65): noraise; may allocate: line 65 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
+lambda (line 65): noraise; may allocate: line 65 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
+lambda (line 66): noraise; may allocate: line 66 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
+lambda (line 68): noraise; may allocate: line 68 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
+lambda (line 68): noraise; may allocate: line 68 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
+lambda (line 71): noraise; may allocate: line 71 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
+lambda (line 74): noraise; may allocate: line 74 calls Loud.__lt__, which calls Loud.__str__, which allocates a str (line 24)
+lambda (line 74): noraise; may allocate: line 74 calls Loud.__lt__, which calls Loud.__str__, which allocates a str (line 24)
+lambda (line 74): noraise; may allocate: line 74 calls Loud.__lt__, which calls Loud.__str__, which allocates a str (line 24)
+lambda (line 77): may raise ValueError; noalloc
+lambda (line 77): may raise ValueError; noalloc
+lambda (line 77): may raise ValueError; noalloc
+lambda (line 79): may raise ValueError; noalloc
+lambda (line 83): may raise ValueError; noalloc
+lambda (line 87): noraise; may allocate: line 87 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
+lambda (line 90): noraise; may allocate: line 90 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
+lambda (line 90): noraise; may allocate: line 90 calls V.__lt__, which makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates (line 20)
+lambda (line 92): noraise; noalloc
+lambda (line 92): noraise; noalloc
+lambda (line 92): noraise; noalloc
+lambda (line 94): noraise; noalloc
+lambda (line 95): noraise; noalloc

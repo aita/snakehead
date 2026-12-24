@@ -669,8 +669,10 @@ reads as a type by its spelling, names the type `T` in annotations, as mypy read
 (`Decl.type_alias`): a subscript of a typing form (`Vec = tuple[float, float]`,
 `Mode = Literal["a", "b"]`, `MaybeShip = Optional[Ship]`) or of a generic class of the module, a
 union of such types, None and names of the builtin types and of the module's classes and
-aliases, or one such name alone (`Target = Ship`). Anything else is a module variable; to make
-an alias of a class another module defines, annotate it with `TypeAlias`. An alias is not a
+aliases, or one such name alone (`Target = Ship`). A union may name other modules' classes and
+aliases too (`P = Dot | shapes.Circle`: `Front.imported_aliases`, `tests/modules/unionalias`).
+Anything else is a module variable; to make an alias of a class another module defines, alone,
+annotate it with `TypeAlias`. An alias is not a
 value: `Target()` is a compile-time error (call the class itself). Another module imports one
 as any name (`from shapes import Vec`). The statement `type Name = T` (Python 3.12) is not
 parsed yet.
@@ -988,7 +990,10 @@ Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder 
 methods with defaults, properties; a value struct (a frozen dataclass or NamedTuple of
 values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
 Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
-object `isinstance(x, C)` of the union would not see). `isinstance(x,
+object `isinstance(x, C)` of the union would not see). `isinstance(s, C)` of a value held as a
+Protocol asks the object the wrapper holds (`snk_object_()`, `snakehead::proto_object`) and narrows
+to C, as a class pattern does; a parameter the body asks so keeps the Protocol type, a wrapper
+(`Decl.protocol_params`; `tests/cases/protocol_isinstance.py`). `isinstance(x,
 P)` and `@runtime_checkable` are rejected: conformance is static. A closed-world runtime check
 (the classes that conform to P, which `conform_error` decides, as a membership on
 `snakehead::Descriptor`) is the hook the RTTI work can fill.
@@ -1135,5 +1140,19 @@ smaller union, each given the function's name and the types' names. An implement
 another member than its overload says is a TypeError, which CPython would not notice (SPEC.md 4.3
 row 12): `pick() returned str, but the overload chosen for this call gives int`.
 
-Not yet: overloaded methods, generic overloads, an overloaded function as a value, an argument
+A method's overloads (a special one's too: `date - date` and `date - timedelta`) are taken out of
+the class body before the checker (`Syntax.Overloads`) and checked where the method is declared
+(`Decl.declare_method_overloads`); a call by name, through `super()` or of an operator picks one the
+same way (`Check.overload_pick`), and the method called is the object's own class's
+(`tests/cases/overload_methods.py`).
+
+Overloads of which one is generic (`def choice[T](seq: list[T]) -> T` beside `def choice(seq: str) -> str`),
+a function's or a method's, are a def each (`Syntax.Overloads.variants`): the overload's signature
+and the implementation's body, in which `isinstance()` and `is None` of a parameter the body does not
+assign are known from the overload's types, so that the code they rule out is left out (a type variable in
+the implementation's union, `str | list[T]`, needs no form of its own). A call takes the first def that
+takes its arguments (`Check.variant_call`); a traceback shows the name as it is written. The parameters
+of each overload are named as the implementation's, all of them (`tests/modules/genericoverloads`).
+
+Not yet: overloads of `__init__`, of static and class methods and properties, an overloaded function as a value, an argument
 that needs the type expected to be checked (a lambda, an empty literal).

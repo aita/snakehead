@@ -157,16 +157,17 @@ let native i (c : call) =
      let args, kargs = read_params b c.cloc 0 params in
      let cargs = Lowering.Lexpr.host_args params args kargs in
      result ~n:(List.length params) ~sig_types:(param_types params) b (TClass c)
-       (Cppgen.Emit.expr (C.Call (C.Id ("snakehead::make<" ^ host_name c ^ ">"), cargs)))
+       (Cppgen.Emit.expr (Lowering.Lexpr.host_make c (host_name c) cargs))
    | Get (c, f) ->
      result ~n:1 b f.fty (Printf.sprintf "snakehead::vm::host::pointer_from_word<%s*>(a[0])->%s" (host_name c) (Semantic.Names.cpp f.fname))
    | Exc _ | Desc _ | Sub _ -> ()
    | Var (q, _) -> Printf.bprintf b "    *r = snakehead::vm::host::to_word(%s);\n" q
-   | NewSub (_, _, link, params) ->
+   | NewSub (_, h, link, params) ->
      let args, kargs = read_params b Syntax.Ast.no_loc 0 params in
      let cargs = Lowering.Lexpr.host_args params args kargs in
-     Printf.bprintf b "    auto* const o = %s;\n" (Cppgen.Emit.expr (C.Call (C.Id ("snakehead::make<" ^ sub_cpp link ^ ">"), cargs)));
-     Printf.bprintf b "    snakehead::vm::adopt(o, %S);\n" link;
+     Printf.bprintf b "    auto* const o = %s;\n" (Cppgen.Emit.expr (Lowering.Lexpr.host_make h (sub_cpp link) cargs));
+     (* (no object where an argument did not convert) *)
+     Printf.bprintf b "    if (o)\n        snakehead::vm::adopt(o, %S);\n" link;
      Buffer.add_string b "    *r = snakehead::vm::host::to_word(o);\n"
    | Ready c ->
      Printf.bprintf b "    *r = snakehead::vm::host::to_word(snakehead::vm::host::pointer_from_word<%s*>(a[0])->ready());\n" (host_name c)

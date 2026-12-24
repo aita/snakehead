@@ -153,6 +153,7 @@ let natives_known =
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
     "str.expandtabs"; "str.rsplit"; "math.floor"; "math.gcd2"; "heap.live_bytes"; "heap.used_bytes"; "heap.collections"; "heap.shared_bytes"; "heap.shared_collections"; "heap.last_pause"; "heap.longest_pause"; "heap.collect_for"; "math.ceil"; "math.trunc";
     "list.sort_t"; "sorted_t"; "min_t"; "max_t"; "sorted_by_t"; "list.sort_by_t"; "min_by_t"; "max_by_t";
+    "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "list.sort_less"; "sorted_less"; "min_less"; "max_less";
     "enum.name_t"; "enum.value_t"; "enum.of_t"; "enum.named_t"; "enum.all_t"; "narrowed"; "object.format";
     "math.exp"; "math.exp2"; "math.expm1"; "math.log"; "math.log2"; "math.log10"; "math.log1p"; "math.sin"; "math.cos"; "math.tan"; "math.asin"; "math.acos"; "math.atan"; "math.sinh"; "math.cosh"; "math.tanh"; "math.asinh"; "math.acosh"; "math.atanh"; "math.cbrt"; "math.gamma"; "math.lgamma"; "math.fmod"; "math.remainder"; "math.pow"; "str.isdecimal"; "str.isnumeric"; "str.isalnum"; "str.istitle"; "str.isprintable"; "str.isidentifier"; "str.isascii"; "str.casefold"
   ]
@@ -2554,6 +2555,12 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
         | CFunc "snakehead::list_min_by" -> "min_by"
         | CFunc "snakehead::list_max_by" -> "max_by"
         | _ -> "list.sort_by") ^ key_suffix)
+  | Runtime when (match b.info.bcall with CFunc ("snakehead::sorted_less" | "snakehead::list_min_less" | "snakehead::list_max_less") | CMethod "sort_less" -> true | _ -> false) ->
+    native_call (match b.info.bcall with
+        | CFunc "snakehead::sorted_less" -> "sorted_less"
+        | CFunc "snakehead::list_min_less" -> "min_less"
+        | CFunc "snakehead::list_max_less" -> "max_less"
+        | _ -> "list.sort_less")
   | Runtime when b.info.bcall <> CFunc "snakehead::free_var" && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
     unsupported loc "a built-in taking a function (key=...) in the VM"
   | Runtime -> (
@@ -2793,6 +2800,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::id_of" when List.length args = 1 && kind_of (arg 0).ty = KR -> native_call "id"
     | CFunc "snakehead::unreachable" -> ()
     | CFunc "snakehead::hash_u64" -> hash_of fc loc (arg 0) TInt d
+    | CFunc "snakehead::reflected_first" -> native_call "reflected_first"
+    | CFunc "snakehead::decline" -> native_call "decline"
+    | CFunc "snakehead::undeclined" -> native_call "undeclined"
+    | CFunc "snakehead::put_aside" -> native_call "put_aside"
+    | CFunc "snakehead::put_back" -> native_call "put_back"
     | CFunc "snakehead::len_result" -> native_call "len_result"   (* a __len__'s, not negative *)
     | CFunc "snakehead::hash_result" -> native_call "hash_result"   (* a __hash__'s -1 made -2 *)
     (* a u64 in a container's operations: an int, compared by its value *)
@@ -3902,7 +3914,7 @@ let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_sel
 let qualnames : (func * string) list ref = ref []
 
 (* (no file: a method the compiler made, whose frame no traceback shows) *)
-let meth_file (m : meth) file = if Semantic.Decl.trampoline_of_name m.mname then "" else file
+let meth_file (m : meth) file = if Semantic.Decl.hidden_frame m then "" else file
 
 let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>"
@@ -4492,7 +4504,7 @@ let emit_class (c : cls) =
   List.iter (fun (i, k) -> u32 b i; u32 b k) defaults;
   let names = vtable_names c in
   u32 b (List.length names);
-  List.iter (fun n -> match find_method c n with Some m -> str b (mlink c m) | None -> str b "") names;
+  List.iter (fun n -> match plain_method c n with Some m -> str b (mlink c m) | None -> str b "") names;
   str b (match find_method c "__repr__" with Some m -> mlink c m | None -> "");
   str b (match find_method c "__str__" with Some m -> mlink c m | None -> "");
   !img.classes <- (class_link c, base_link, b) :: !img.classes;

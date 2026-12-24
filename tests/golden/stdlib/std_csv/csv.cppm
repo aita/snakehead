@@ -73,6 +73,8 @@ struct SupportsWrite : snakehead::Object {
 
     // L34: def write(self, s: str, /) -> int:
     virtual snakehead::Int write(snakehead::str s) = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to SupportsWrite, stored as a SupportsWrite (type erasure): its functions call the object's
@@ -85,6 +87,8 @@ struct SupportsWrite_of final : SupportsWrite {
     explicit SupportsWrite_of(T obj);
 
     snakehead::Int write(snakehead::str s) override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

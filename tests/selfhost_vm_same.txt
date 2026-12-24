@@ -24,6 +24,7 @@ assignment_expr_top
 assignment_expr_uses
 attr_narrowing
 aug_narrowed_container
+aug_reflected
 aug_stores_back
 aug_target_first
 big_displays
@@ -169,6 +170,7 @@ dict_dunder_calls
 dict_entries_move
 dict_eval_order
 dict_get_tuple
+dict_get_union
 dict_hash_once
 dict_key_changes_table
 dict_key_hashes
@@ -177,6 +179,7 @@ dict_methods
 dict_pop_none
 dict_pop_none_calls
 dict_popitem_in_eq
+dict_reversed
 dict_union_other_keys
 dict_unpack
 dict_views
@@ -225,6 +228,7 @@ dynamic_namedtuple
 dynamic_namedtuple_eq
 dynamic_namedtuple_values
 dynamic_object_identity
+dynamic_operator_order
 dynamic_properties
 dynamic_property_called
 dynamic_repr_cycles
@@ -241,6 +245,7 @@ dynfrozen
 dyniters
 dynlists
 dynlists_tuples
+dynoverride
 dynsigs
 dyntuple
 dyntyped
@@ -258,8 +263,14 @@ enumerate_zip
 enums
 eq_any_dunder
 eq_changes_container
+eq_declined
+eq_declined_dropped
+eq_declined_finally
+eq_declined_super
 eq_none_container
 eq_of_fields
+eq_optional
+eq_other_types
 eq_override
 eq_raises_checked
 eq_reflected
@@ -289,6 +300,7 @@ exit_arguments
 exit_literal
 exit_object_parameters
 exit_returns_int
+exit_star_args
 exit_super
 expandtabs_overflow
 factory_inherited
@@ -401,6 +413,7 @@ generic_partial_constrained
 generic_protocol_bound
 generic_union_none_param
 genericbase
+genericoverloads
 generics
 genexp_stop_consumer
 genexp_stop_iteration
@@ -420,6 +433,7 @@ globals
 hash_of_large
 hashes
 heap_figures
+heapq_raising
 hidden_names
 hunt_accepts
 hunted
@@ -568,10 +582,12 @@ next_default_order
 next_genexp
 next_genexp_order
 none_again_attribute
+none_in_displays
 none_yielded
 nonlocal_narrowed
 nonlocal_narrowed_lazily
 notices
+number_methods
 number_space
 number_sweeps
 number_text
@@ -582,6 +598,8 @@ object_part_after_vtable
 objects
 operator_raises
 operators
+operators_dates
+operators_reflected
 opt_concat
 opt_fuse
 opt_len_conversions
@@ -594,9 +612,13 @@ optional_subclass
 or_and_values
 or_operand_read_once
 order
+order_reflected
+overload_methods
+overload_shadowed
 overloads
 override_default_dropped
 override_defaults
+override_wider
 parsing
 paths
 pixels
@@ -611,6 +633,7 @@ properties
 property_setters
 protocol_called_early
 protocol_in_union
+protocol_isinstance
 protocol_name_field
 protocol_name_hidden
 protocol_prototype
@@ -658,6 +681,7 @@ reraise_nothing
 reraise_uncaught
 reservednames
 rtti
+runtime_called_raises
 runtime_calls_order
 runtime_calls_ordered
 runtime_hunt
@@ -687,6 +711,7 @@ sort_key_fault
 sort_listsort
 sort_modified_empty
 sorted_set_kinds
+sorting_objects
 special_methods
 special_methods_aug
 special_methods_generic
@@ -701,6 +726,7 @@ std_base64
 std_binascii
 std_bisect
 std_calendar
+std_calendar_dates
 std_collections
 std_collections_more
 std_colorsys
@@ -713,12 +739,14 @@ std_deepcopy_fields
 std_defaultdict
 std_deque
 std_difflib
+std_difflib_bytes
 std_fnmatch
 std_functools_operator
 std_getopt
 std_graphlib
 std_heapq
 std_heapq_max
+std_heapq_objects
 std_html
 std_ipaddress
 std_islice_stop_min
@@ -728,9 +756,11 @@ std_json
 std_keyword
 std_math
 std_math_fma
+std_method_floats
 std_ordered_dict
 std_posixpath
 std_pprint
+std_quopri
 std_random
 std_shlex
 std_statistics
@@ -802,6 +832,7 @@ two_phase
 type_aliases
 type_checking_annotations
 type_checking_reads
+type_name_union
 type_values
 typechecking
 typed_dicts
@@ -822,15 +853,19 @@ union_fields
 union_many
 union_nested_fields
 union_operations
+unionalias
 unionmod
 unions
 unpack_changed_twice
+unpack_counted
 unpack_other_types
+unpack_same_name
 unpack_wide_values
 unpacked_in_loops
 unpacked_loop_roots
 value_aug_operator
 value_operator_keeps
+value_operators
 value_optional_alias
 value_optional_fields
 varargs
@@ -882,6 +917,7 @@ vm_dynamic_frozen
 vm_dynamic_frozenset
 vm_dynamic_function_identity
 vm_dynamic_generators
+vm_dynamic_generic_methods
 vm_dynamic_hash_first
 vm_dynamic_huge_ints
 vm_dynamic_index_loops

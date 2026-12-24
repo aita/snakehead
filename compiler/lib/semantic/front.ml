@@ -726,6 +726,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
+      let ast = Syntax.Overloads.module_ ~md:u.cname ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
       let ast =
@@ -735,7 +736,10 @@ and load_unit ?(again = false) st (u : unit_) =
           Dynamic.module_ ~known:(if forced then !Dynamic.known else [])
             (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.unpacked ast))
         end
-        else Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
+        else
+          (* __exit__(self, *exc: object) (Syntax.Exit_args) *)
+          let ast = Syntax.Exit_args.module_ ast in
+          Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;
@@ -995,6 +999,7 @@ and load_unit ?(again = false) st (u : unit_) =
       else
         let scope = match s.s with A.FunctionDef _ -> W.def_time s.sloc | _ -> s.sloc in
         in_scope scope (fun () -> rewrite_stmt st u env ~fn_env:env s)) u.ast.body };
+  u.ast <- { body = imported_aliases st u u.ast.body };
   (* the definitions as rewritten: what the program reaches is found from them *)
   List.iter (fun (s : A.stmt) -> match W.def_name s with
       | Some n when Hashtbl.mem u.defs n -> Hashtbl.replace u.defs n s
@@ -1008,6 +1013,30 @@ and load_unit ?(again = false) st (u : unit_) =
     st.order <- st.order @ [ u ]
   end;
   if not (Hashtbl.mem st.incomplete u.pyname) then Hashtbl.remove st.provisional u.pyname
+
+(* `P = D | other.C`, a union with a class (or an alias) of another module, which its spelling alone
+   does not show (it may be `other.FLAG`): written `P: TypeAlias = ...` for all that read the module,
+   the annotation without a place (Decl.declare_aliases asks no import for it) *)
+and imported_aliases st (u : unit_) (body : A.stmt list) =
+  let imported n = match Hashtbl.find_opt u.names n with
+    | Some (Def (m, x), _) -> (
+      match Hashtbl.find_opt st.units m with
+      | Some v -> (match Hashtbl.find_opt v.defs x with
+          | Some ({ s = A.ClassDef _; _ }) -> true
+          | Some d -> W.type_alias v.ast.body d <> None
+          | None -> false)
+      | None -> false)
+    | _ -> false in
+  let rec go before = function
+    | [] -> List.rev before
+    | (s : A.stmt) :: rest ->
+      let s = match s.s with
+        | A.Assign ([ ({ desc = A.Name _; _ } as t) ], ({ desc = A.BinOp (_, A.BitOr, _); _ } as v))
+          when (let whole = List.rev_append before (s :: rest) in W.type_alias whole s = None && W.type_alias ~imported whole s <> None) ->
+          { s with s = A.AnnAssign (t, A.mk (A.Name "TypeAlias") A.no_loc, Some v, true) }
+        | _ -> s in
+      go (s :: before) rest in
+  go [] body
 
 (* The names a module statement of the top binds (a for loop's target, a with's `as`, a tuple
    assignment's names), not defined otherwise: each is a module variable, its definition the
@@ -1449,6 +1478,10 @@ let cycles (order : unit_ list) : unit_ list list =
 let is_private_in (u : unit_) n =
   match all_names u.ast.body with Some names -> not (List.mem n names) | None -> W.is_private n
 
+(* The function of bisect or heapq that the function [n] is for objects ordered by a method of their
+   class (stdlib/heapq.py) *)
+let objects_variant = Check.objects_variant
+
 (* For each module, the names of it the program reaches: from the first module's main guard,
    or (a module a host drives) its public names. Only these are checked and compiled. *)
 let reach st (root : unit_) =
@@ -1466,6 +1499,7 @@ let reach st (root : unit_) =
     if Hashtbl.mem u.defs n && not (Hashtbl.mem seen (u.pyname, n)) then begin
       Hashtbl.replace seen (u.pyname, n) ();
       List.iter (visit u) (Syntax.Memo.parts n);
+      List.iter (visit u) (Syntax.Overloads.parts n);
       let acc = Hashtbl.create 16 in
       let d = Hashtbl.find u.defs n in
       (* a module variable: every top-level assignment of it *)
@@ -1514,6 +1548,17 @@ let reach st (root : unit_) =
               else if (W.is_module_statement ~first:(i = 0) s && W.is_main_guard s = None)
                    && (W.main_block s = None || u == root) then
                 visit_stmt u s) u.ast.body)) st.order;
+  (* bisect's and heapq's functions for objects (Check.objects_function), where the program has a class
+     whose objects are ordered *)
+  let ordered (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef { fname = "__lt__" | "__gt__"; _ } -> true | _ -> false) c.cbody
+      || List.exists (fun (d : A.expr) -> match d.desc with A.Call (_, _, kws) -> List.exists (fun (k : A.keyword) -> k.arg = Some "order") kws | _ -> false) c.cdecorators
+    | _ -> false in
+  if List.exists (fun (u : unit_) -> List.exists ordered u.ast.body) st.order then
+    List.iter (fun (u : unit_) ->
+        if List.mem u.pyname [ "bisect"; "heapq" ] then
+          List.iter (fun n -> if Hashtbl.mem seen (u.pyname, n) then visit u (objects_variant n)) (List.of_seq (Hashtbl.to_seq_keys u.defs))) st.order;
   fun (u : unit_) -> List.sort compare (Hashtbl.fold (fun (m, n) () acc -> if m = u.pyname then n :: acc else acc) seen [])
 
 (* -- reads of a module still initialising (PR 4b, 4c) ------------------------- *)
@@ -2554,7 +2599,7 @@ and load_program_once ~again ~project source : program =
       Context.pctx.instances <- []; Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
-      Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
+      Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hir.bridges := []; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
       Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
       all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Closed_world.reset (); Hashtbl.reset exception_sites

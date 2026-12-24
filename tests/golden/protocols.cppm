@@ -32,6 +32,8 @@ struct Shape : snakehead::Object {
 
     // L16: def scale(self, k: float) -> None:
     virtual void scale(double k) = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Shape, stored as a Shape (type erasure): its functions call the object's
@@ -46,6 +48,8 @@ struct Shape_of final : Shape {
     double area() override;
 
     void scale(double k) override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -87,6 +91,8 @@ struct Named : snakehead::Object {
 
     // (the attributes: references to the object's own fields)
     explicit Named(snakehead::str& name);
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -97,6 +103,8 @@ struct Named_of final : Named {
     T obj;
 
     explicit Named_of(T obj);
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

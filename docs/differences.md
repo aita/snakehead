@@ -47,8 +47,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `any()` and `all()` of a generator expression whose element is an `and`, an `or` or a comparison: they call the
   `__bool__` of the element's value outside the generator, and a StopIteration from that call goes on
   as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
-- `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits) prints nothing; CPython
-  has written `a ` by then.
+- `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits, a `__str__` or
+  `__repr__` that raises) prints nothing; CPython has written `a ` by then.
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
   RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
   its stack does, several times deeper (`tests/cases/exception_text_deep.py`).
@@ -142,6 +142,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - What typed code gives dynamic code as a `list[int] | None`, and each list an `Iterator[list[str]]` gives it, is such a
   copy too, without an error where it is changed. A list within a list or a tuple (`list[list[int]]`,
   `tuple[list[int], int]`) is a `TypeError` on the C++ path; the VM gives a copy of the one a tuple holds.
+- `xs.sort()` whose elements' `__lt__` raises leaves the list as it was; CPython leaves it partly sorted.
+- `__radd__ = __add__` in a class body: a traceback names the method `__radd__` where CPython's says
+  `__add__`, the function's own name.
+- `a += b` whose class's `__add__` returns NotImplemented (it has no `__iadd__`) raises the TypeError of
+  `a + b`, "unsupported operand type(s) for +: ...", where CPython's names `+=`.
 - An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
   taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
   where CPython raises `TypeError` (the class has none).

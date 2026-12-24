@@ -1571,9 +1571,9 @@ bool dunder(Word self, const char* name, Word* rest, std::uint32_t n, Word* out)
     args[0] = self;
     for (std::uint32_t i = 0; i < n; i++)
         args[1 + i] = rest[i];
-    snakehead::dyn::declined = false;
+    snakehead::Asking asking;
     *out = dyn_call(f, args, n + 1, 1);
-    return !snakehead::dyn::said_no(is_typebox(*out) ? to_any(*out) : snakehead::Any());
+    return !snakehead::dyn::said_no(asking, is_typebox(*out) ? to_any(*out) : snakehead::Any());
 }
 
 // whether w is an object whose class has an __eq__ of an Any
@@ -1642,8 +1642,28 @@ const char* binary_dunder(DOp op, bool reflected)
     static const char* const names[] = {"add", "sub", "mul", "matmul", "truediv", "floordiv", "mod", "pow",
                                         "lshift", "rshift", "and", "or", "xor"};
     static char buf[24];
-    std::snprintf(buf, sizeof buf, "__%s%s__", reflected ? "r" : "", names[static_cast<int>(op)]);
+    snk_message name = snk_message_on(buf, sizeof buf);
+    for (const std::string_view part : {"__", reflected ? "r" : "", names[static_cast<int>(op)], "__"})
+        snk_message_text(&name, part.data(), part.size());
     return buf;
+}
+
+// a op b by a dunder method of either operand's class (a.__add__(b), then b.__radd__(a)); two objects of
+// one class have a's asked alone, and b's goes first where its class derives from a's and has another
+// __radd__ than a's (CPython's binary_op1 and slot functions)
+bool binary_dunder_call(DOp op, Word a, Word b, Word* out)
+{
+    const VClass *ca = script_class(a), *cb = script_class(b);
+    bool b_first = false;
+    if (ca != nullptr && cb != nullptr && ca != cb) {
+        const char* const reflected = binary_dunder(op, true);
+        const Func* theirs = find_method(cb, reflected);
+        b_first = theirs != nullptr && theirs != find_method(ca, reflected) && is_instance(b.p, ca->descp);
+    }
+    if (b_first && dunder(b, binary_dunder(op, true), &a, 1, out))
+        return true;
+    return dunder(a, binary_dunder(op, false), &b, 1, out)
+           || (!b_first && (ca == nullptr || ca != cb) && dunder(b, binary_dunder(op, true), &a, 1, out));
 }
 
 // a list[Any] of the values (a typed list's boxed)
@@ -1834,7 +1854,7 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
     if (snakehead::dyn::binary(op, x, y, r, inplace))
         return from_any(r);
     Word out;
-    if (dunder(a, binary_dunder(op, false), &b, 1, &out) || dunder(b, binary_dunder(op, true), &a, 1, &out))
+    if (binary_dunder_call(op, a, b, &out))
         return out;
     a = as_tuple_w(a), b = as_tuple_w(b);
     if (op == DOp::Or && is_dict_w(a) && is_dict_w(b)) {   // dict_or: a copy, updated

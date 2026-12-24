@@ -1,0 +1,33 @@
+snakehead-interface 1
+module bases (bases.py)
+imports 
+class Bad(Exception): heap
+class Item: heap
+  field n: int
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __repr__() -> str: may raise RecursionError; may allocate
+class Base: heap
+  def ident(x: Item) -> Item: virtual; may raise RecursionError; noalloc; escapes x; overridden in dynoverride.A, dynoverride.C
+  def count(n: int, step: int) -> int: virtual; may raise RecursionError; may allocate; overridden in dynoverride.A
+  def name(x: Item | None) -> str: virtual; may raise RecursionError; noalloc; overridden in dynoverride.A, dynoverride.C
+  def note(text: str) -> None: virtual; may raise RecursionError; noalloc; overridden in dynoverride.A
+  def maybe(x: float) -> int | None: virtual; may raise RecursionError; noalloc; overridden in dynoverride.A
+  def size() -> int: virtual; may raise RecursionError; noalloc; overridden in dynoverride.A
+def run(b: Base) -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate; escapes b
+def named(b: Base) -> str: may raise RecursionError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate
+class T: heap
+  def off() -> int | None: virtual; may raise RecursionError; noalloc; overridden in bases.U, dynoverride.X
+  def f(n: int) -> Any: may raise RecursionError; noalloc; escapes n
+  def pair(n: int) -> tuple[int, str]: virtual; may raise RecursionError; noalloc; escapes n; overridden in dynoverride.X
+  def names() -> list[str]: virtual; may raise RecursionError; may allocate; overridden in dynoverride.X
+class U(T): heap
+  def off() -> int | None: may raise RecursionError, TypeError; noalloc
+  def $own_3_off_U(k: int) -> int: virtual; may raise RecursionError; noalloc; escapes k; overridden in dynoverride.V
+  def __eq__(o: U) -> bool: virtual; may raise RecursionError; noalloc; overridden in dynoverride.V
+  def __hash__() -> int: virtual; may raise RecursionError; noalloc; overridden in dynoverride.V
+  def __repr__() -> str: virtual; may raise RecursionError; noalloc; overridden in dynoverride.V
+  def __lt__(o: U) -> bool: virtual; may raise RecursionError, TypeError; noalloc; overridden in dynoverride.V
+  def __add__(n: int) -> int: virtual; may raise RecursionError, TypeError; may allocate; overridden in dynoverride.V
+def show(t: T) -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate
+def same(a: U, b: U) -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes a, b
+cpp-interface f195607728e00cf7c92e87871a4b11a4

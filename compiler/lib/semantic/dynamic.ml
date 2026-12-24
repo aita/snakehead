@@ -713,6 +713,16 @@ let enums (body : A.stmt list) =
   end
 
 let class_attrs (body : A.stmt list) =
+  let bound_before n (s : A.stmt) =
+    let rec to_s = function x :: rest when x != s -> x :: to_s rest | _ -> [] in
+    let rec binds (x : A.stmt) =
+      Ast_walk.def_name x = Some n
+      || (match x.s with
+          | A.FunctionDef _ | A.ClassDef _ -> false
+          | A.Import names | A.ImportFrom (_, names, _) ->
+            List.exists (fun (a : A.alias) -> a.aname = "*" || Option.value a.asname ~default:a.aname = n) names
+          | _ -> List.exists (List.exists binds) (Ast_walk.blocks x)) in
+    List.exists binds (to_s body) in
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.ClassDef c when not (is_enum c) ->
@@ -729,7 +739,14 @@ let class_attrs (body : A.stmt list) =
           let cbody = if rest = [] then [ { A.s = A.Pass; sloc = s.sloc } ] else rest in
           (* a value may read the attributes before it (b = a) *)
           let seen = ref [] in
+          (* the class's own name in a value (outside a function in it, which runs later) *)
+          let rec own (e : A.expr) = match e.desc with
+            | A.Lambda _ | A.GeneratorExp _ -> false
+            | A.Name x -> x = c.cname && not (List.mem x !seen)
+            | _ -> List.exists own (Ast_walk.children e) in
           let attrs = List.map (fun (n, v, sloc) ->
+              if own v && not (bound_before c.cname s) then
+                Syntax.Diag.error sloc "%s is bound only when its class statement ends: CPython raises NameError here (set %s.%s after the class)" c.cname c.cname n;
               let v = Ctxmgr.map_expr (fun (e : A.expr) -> match e.desc with
                   | A.Name x when List.mem x !seen -> { e with desc = A.Name (class_attr_global c.cname x) }
                   | _ -> e) v in
@@ -1030,6 +1047,8 @@ let ops =
 (* an Any where an int or a float is expected (Check.overload_by_kind) *)
 let to_int_name = "<int>"
 let to_float_name = "<float>"
+(* an Any's items, as a list of Anys, of floats, ... (Decl.dynamic_instances) *)
+let items_names = [ (Hir.TAny, "<items>"); (TFloat, "<items float>"); (TInt, "<items int>"); (TStr, "<items str>") ]
 
 let inplace_name op = "<i" ^ op ^ ">"
 let inplace_op n =
