@@ -132,6 +132,10 @@ let running = ref false
 let fresh_only = ref false
 let step : key list ref = ref []
 
+(* For [why]: the error that names are added for, told with the first of them, and those added *)
+let because = ref ""
+let put_now : key list ref = ref []
+
 (* The names that a name's value goes to as it is (flow, below) *)
 let goes_to : (key -> key list) ref = ref (fun _ -> [])
 
@@ -139,13 +143,20 @@ let goes_to : (key -> key list) ref = ref (fun _ -> [])
    or some were new in this load *)
 let add ks =
   let fresh = List.sort_uniq compare (List.filter (fun k -> not (Hashtbl.mem names k)) ks) in
-  if why && fresh <> [] then prerr_endline ("  Anys: " ^ String.concat ", " (List.map text fresh));
   let rec put k =
     if not (Hashtbl.mem names k) then begin
+      if why then put_now := k :: !put_now;
       Hashtbl.replace names k (); Hashtbl.replace added k ();
       List.iter put (!goes_to k)
     end in
+  let put_now_before = !put_now in
   List.iter put fresh;
+  if why && !put_now != put_now_before then begin
+    if !because <> "" then prerr_endline !because;
+    because := "";
+    prerr_endline ("  Anys: " ^ String.concat ", " (List.rev_map text !put_now));
+    put_now := []
+  end;
   step := ks;
   if !fresh_only then fresh <> [] else List.exists (Hashtbl.mem added) ks
 
@@ -415,7 +426,9 @@ and widen_at (file, (l : A.loc), (msg : string)) =
 (* The function at [l] of [file], that no call the checker sees reaches: what calls it gives it anything *)
 let unseen file (l : A.loc) =
   match List.find_opt (fun fn -> at fn.sloc = at l && (match Hashtbl.find_opt trees fn.path with Some (d, _) -> d = file | None -> false)) (functions ()) with
-  | Some fn -> ignore (add (params fn @ result fn)); true
+  | Some fn ->
+    if why then because := Printf.sprintf "%s:%d:%d: Anys, for: %s is called by nothing seen" file l.line (l.col + 1) fn.f.fname;
+    ignore (add (params fn @ result fn)); because := ""; true
   | None -> false
 
 (* The names a scope may leave unbound where its functions read them, or an except clause unbinds although
@@ -472,7 +485,8 @@ let in_run ~again file (l : A.loc) msg =
   if caused msg then None else begin
     let blamed = !suspect in
     running := true; fresh_only := again; step := [];
-    let any = Fun.protect ~finally:(fun () -> running := false; fresh_only := false) (fun () -> widen (file, l, msg, blamed)) in
+    if why then because := Printf.sprintf "%s:%d:%d: Anys, for: %s" file (A.written l).line ((A.written l).col + 1) msg;
+    let any = Fun.protect ~finally:(fun () -> running := false; fresh_only := false; because := "") (fun () -> widen (file, l, msg, blamed)) in
     if not any then None else begin
       suspect := None;
       let fns = Hashtbl.fold (fun path (d, (m : A.module_)) acc ->
