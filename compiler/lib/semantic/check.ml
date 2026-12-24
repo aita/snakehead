@@ -1356,6 +1356,9 @@ and check_name fs loc n =
           template_instance loc ~fkey:(f.fmod ^ "." ^ f.name) ~name:f.name ~menv:(module_menv fs f.fmod) ~mod_name:f.fmod ~self_cls:None
             ~in_init:false ~body:f.fast.body ~params:f.fsig.params ~is_gen:(f.generator <> None) tys in
         mk (FuncRef f) (function_value (f.fmod ^ "." ^ f.name) f.name call) loc
+      | Some (GFunc f) when dynamic_now () && Stdmods.is_std_module f.fmod && f.fmod <> !cur_mod && called_as_value fs loc n f <> None ->
+        let w = Option.get (called_as_value fs loc n f) in
+        mk (FuncRef w) (TFunc (List.map (fun p -> p.pty) w.fsig.params, w.fsig.ret)) loc
       | Some (GFunc f) when f.fast.type_params <> [] ->
         error loc "the generic function %s needs a function type here: assign it where one is annotated (f: Callable[[int], int] = %s)" n n
       | Some (GFunc f) when Hashtbl.mem overloads (func_key f) && f.fmod = "math" && List.mem f.name [ "log2"; "log10" ] ->
@@ -10450,6 +10453,43 @@ and nested_def fs loc (f : A.funcdef) =
     fs.local_funcs <- (var.vid, params) :: fs.local_funcs
   end;
   List.rev !defaults_first @ one (Assign (var, mk (Closure fn) var.vty loc))
+
+(* The standard module's function [f], named [n] here, as a value of dynamic code, where a call of the
+   value could not convert what a call by name does (an iterable of any kind for an Iterable[T], the
+   types of a generic or an overloaded one from the arguments): a function of this module, one for
+   each [f], whose parameters are Anys and whose body is the call by name. None where a plain
+   value does, or that call is refused. *)
+and called_as_value fs loc n (f : func) =
+  let params = f.fsig.params in
+  let needed = f.fast.type_params <> [] || Hashtbl.mem overloads (func_key f) || List.exists (fun p -> Dunders.iterable_param p.pty <> None) params in
+  let name = Names.value_of ~fmod:f.fmod f.name in
+  match List.find_opt (fun (g : func) -> g.name = name) mctx.lifted with
+  | Some g -> Some g
+  | None when not needed || f.generator <> None || List.exists (fun p -> p.pkind = VarArgs || p.pkind = KwArgs) params -> None
+  | None ->
+    let saved = (mctx.closures, pctx.instances, !Syntax.Diag.warnings) in
+    let g = fs.menv.globals in
+    let hidden = Hidden.part "value" loc in
+    (try
+       let params = List.map (fun p -> { p with pty = TAny; pvar = new_var p.pname TAny; pdefault = Option.map (fun d -> to_any loc d) p.pdefault }) params in
+       let inner = make_scope ~function_scope:true fs.menv ~self_cls:None ~ret:TAny ~in_init:false ~gen_elt:None params [] in
+       Hashtbl.replace g hidden (Hashtbl.find g n);
+       let args, kws = List.partition (fun p -> p.pkind <> KwOnly) params in
+       let read p = a_name p.pname loc in
+       let body = with_body_context fs.menv [] (fun () ->
+           let x = call_global inner loc hidden (List.map read args)
+               (List.map (fun p -> { A.arg = Some p.pname; value = read p; kloc = loc }) kws) in
+           if x.ty = TNone then [ mk_stmt (ExprStmt x) loc; mk_stmt (Return (Some (mk None_ TAny loc))) loc ]
+           else [ mk_stmt (Return (Some (to_any loc x))) loc ]) in
+       Hashtbl.remove g hidden;
+       let w = make_func ~body ~fmod:!cur_mod ~name ~fsig:{ params; ret = TAny } ~floc:loc { f.fast with fname = name; type_params = []; body = [] } in
+       mctx.lifted <- mctx.lifted @ [ w ];
+       Some w
+     with Syntax.Diag.Error _ ->
+       Hashtbl.remove g hidden;
+       let closures, instances, warnings = saved in
+       mctx.closures <- closures; pctx.instances <- instances; Syntax.Diag.warnings := warnings;
+       None)
 
 (* A generator (or async function) nested in a function: a module generator taking what it
    captures as its first parameters (named after the function it is in and itself), and a

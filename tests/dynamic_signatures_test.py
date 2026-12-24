@@ -2,7 +2,7 @@
 """Every signature a typed module exports, called from dynamic code (`# snakehead: dynamic`): for each
 type below, a function that takes it, gives it, takes it as *args, after *, with a default..., a
 method, a property, a field, a generator and a module variable, called by name and as a value
-(`[m.f][0](x)`). Each is a program of its own, run by CPython, on the register VM (--shvm) and as C++:
+(`[m.f][0](x)`); and a standard module's functions of an Iterable[T] parameter, given each kind of iterable. Each is a program of its own, run by CPython, on the register VM (--shvm) and as C++:
 
 - the same output as CPython's;
 - or refused with a message: by the checker (or the lowering, for what only the VM runs), or by a
@@ -11,7 +11,7 @@ method, a property, a field, a generator and a module variable, called by name a
 
     python tests/dynamic_signatures_test.py [--cc clang|gcc] [--shvm EXE] [-j N] [--shard K/N] [--sample] [-k FORM]
 
-About 930 programs: 10 minutes on 4 cores. --sample: a fixed seventh of them, about a minute, in which every
+About 970 programs: 10 minutes on 4 cores. --sample: a fixed seventh of them, about a minute, in which every
 form and every type is met.
 """
 from __future__ import annotations
@@ -238,6 +238,17 @@ def variable(t: str, v: str) -> tuple[str, list[str], str]:
     return f"V: {t} = {v}\n", ["m.V"], ""
 
 
+# A standard module's functions of an Iterable parameter, by name and as values, given what CPython
+# takes there, and what it refuses
+ITERABLE = ["math.fsum", "statistics.fmean"]
+GIVEN = ["[1.0, 2.0]", "[3, 1]", "[1, 2.5, True]", "(1, 2.5)", "{1: 2}", "{4}", "frozenset({4})", "range(4)", "(x for x in [1, 2])",
+         "iter([2.5])", "[True]", "map(int, ['3'])", "{1: 2}.values()", "[2, 1][:1]", "b'ab'", "bytearray(b'a')", "['a']", "'ab'", "3", "None"]
+
+
+def iterable(function: str, given: str) -> tuple[str, list[str], str]:
+    return "", [], f"tried(lambda: {function}({given})), tried(lambda: [{function}][0]({given})), list(map({function}, [[1], [2, 3.5]]))"
+
+
 FORMS: list[Form] = [give, take, through, through_value, default, star, star_value, star_through, keyword_only,
                      method, method_value, attribute, assigned, generator, variable]
 
@@ -267,12 +278,13 @@ def judge(what: str, r: subprocess.CompletedProcess[str], want: str) -> str:
 def check(args: argparse.Namespace, work: Path, form: Form, t: str, v: str) -> tuple[str, str]:
     """(ok, refused or FAIL, the details)"""
     body, values, plain = form(t, v)
-    d = work / f"{form.__name__}_{TYPES.index((t, v))}"
+    d = work / (f"iterable_{t}_{GIVEN.index(v)}" if form is iterable else f"{form.__name__}_{TYPES.index((t, v))}")
     d.mkdir()
     (d / "m.py").write_text(MODULE + body, encoding="utf-8")
     shown = {"Callable": "{}(4)", "Iterator": "list({})"}.get(t.split("[")[0], "[{}][0]")
     lines = [f"    print({shown.format(in_dynamic(x))})" for x in values] + ([f"    print({in_dynamic(plain)})"] if plain else [])
-    (d / "a.py").write_text("# snakehead: dynamic\nimport m\n\n\ndef main():\n" + "\n".join(lines) + "\n\n\nmain()\n", encoding="utf-8")
+    head = "import math\nimport statistics\n\n\ndef tried(f):\n    try:\n        return f()\n    except TypeError:\n        return 'TypeError'\n" if form is iterable else "import m\n"
+    (d / "a.py").write_text("# snakehead: dynamic\n" + head + "\n\ndef main():\n" + "\n".join(lines) + "\n\n\nmain()\n", encoding="utf-8")
     want = run([sys.executable, "-B", "a.py"], d)
     if want.returncode != 0:
         return "FAIL", "CPython: " + want.stderr[-500:]
@@ -309,6 +321,8 @@ def main() -> int:
     if args.sample:   # (7 has no factor of the number of types, so each type is met with other forms)
         assert len(TYPES) % 7 != 0
         cases = cases[::7]
+    if not args.k or args.k in "iterable":
+        cases += [(iterable, f, given) for f in ITERABLE for given in GIVEN]
     cases = args.shard.of(cases)
     counts = {"ok": 0, "refused": 0, "FAIL": 0}
     with tempfile.TemporaryDirectory(prefix="snakehead-signatures-") as tmp, concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:

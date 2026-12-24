@@ -1,0 +1,15 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def sqrt(x: float) -> float: may raise ValueError, OverflowError; noalloc
+def _floor(x: float) -> int: may raise ValueError, OverflowError; noalloc
+def floor(x: float | int) -> int: may raise ValueError, OverflowError; noalloc; escapes x
+def fabs(x: float) -> float: noalloc
+def isnan(x: float) -> bool: noalloc
+def isinf(x: float) -> bool: noalloc
+def isfinite(x: float) -> bool: noalloc
+def fsum(seq: Iterator[float]) -> float: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, statistics.StatisticsError, KeyboardInterrupt; may allocate
+def _gcd2(a: int, b: int) -> int: noalloc
+def gcd(integers: tuple[int, ...]) -> int: noalloc
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface ca30027ee30e384a159f3e58a335d40e

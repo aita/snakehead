@@ -77,6 +77,17 @@ let escape name = escape_prefix ^ spell name
    beginning with "snk_" is escaped (cpp below). *)
 let hidden s = "$" ^ s
 
+(* The function a standard module's [f] is called through where dynamic code holds it as a value
+   (Check.called_as_value), and the name CPython shows for it: f's *)
+let value_of ~fmod f = hidden ("called_" ^ f ^ "_of_" ^ fmod)
+let shown name =
+  let prefix = hidden "called_" in
+  let n = String.length prefix in
+  if not (String.starts_with ~prefix name) then name
+  else
+    let rec cut i = if i <= n then String.length name else if String.length name - i >= 4 && String.sub name i 4 = "_of_" then i else cut (i - 1) in
+    String.sub name n (cut (String.length name) - n)
+
 let is_hidden name = name <> "" && name.[0] = '$'
 
 (* A C++ name the compiler composes: [a], an underscore and [b], where a run of underscores at

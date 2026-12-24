@@ -1,0 +1,7 @@
+snakehead-interface 1
+module statistics (../../stdlib/statistics.py)
+imports math
+class StatisticsError(ValueError): heap
+def fmean(data: Iterator[float]) -> float: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, statistics.StatisticsError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 04bf392d76fd69058e7c8614ee9f1543

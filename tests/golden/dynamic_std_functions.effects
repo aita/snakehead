@@ -1,0 +1,25 @@
+[../../stdlib/math.py]
+sqrt: may raise ValueError, OverflowError; noalloc
+_floor: may raise ValueError, OverflowError; noalloc
+floor: may raise ValueError, OverflowError; noalloc
+fabs: noraise; noalloc
+isnan: noraise; noalloc
+isinf: noraise; noalloc
+isfinite: noraise; noalloc
+fsum: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 603 allocates a list
+_gcd2: noraise; noalloc
+gcd: noraise; noalloc
+$init: may raise ValueError; noalloc
+[../../stdlib/statistics.py]
+fmean: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 157 allocates a list
+$init: may raise ValueError; noalloc
+[dynamic_std_functions.py]
+apply: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, TypeError, ValueError, StatisticsError; may allocate: line 12 runs a dynamic operation, which may do anything
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 18 runs a dynamic operation, which may do anything
+$called_fsum_of_math: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 18 runs a dynamic operation, which may do anything
+$called_fmean_of_statistics: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 18 runs a dynamic operation, which may do anything
+$called_floor_of_math: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 18 runs a dynamic operation, which may do anything
+_genexpr_22_17_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 22 is a generator, whose call allocates its frame
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 31 calls main, which runs a dynamic operation, which may do anything (line 18)
+$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, StatisticsError; may allocate: line 5 calls $init, which calls main, which runs a dynamic operation, which may do anything (line 18)
+_genexpr_22_17 (line 22): noraise; may allocate: line 22 creates a generator, which allocates its frame

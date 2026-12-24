@@ -4714,8 +4714,11 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         f->image = im;
         f->name = r.ztext();
         f->shown = r.ztext();
-        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_");
+        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_") || f->shown.starts_with("$called_");
         f->qualname = r.ztext();
+        // (a standard module's function as a value, called through one the compiler made: its own name)
+        if (constexpr std::string_view made = "$called_"; f->qualname.starts_with(made))
+            f->shown = f->qualname = f->qualname.substr(made.size(), f->qualname.rfind("_of_") - made.size());
         f->file = r.ztext();
         const std::uint32_t defline = r.u32();
         f->nparams = r.u16();

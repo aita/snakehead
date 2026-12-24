@@ -212,6 +212,7 @@ dynamic_set_changed_by_eq
 dynamic_set_small_table
 dynamic_set_strs
 dynamic_sort_changed
+dynamic_std_functions
 dynamic_type_values
 dyneq
 dynexit

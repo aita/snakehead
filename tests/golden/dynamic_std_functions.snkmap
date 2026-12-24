@@ -1,0 +1,140 @@
+snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+46 54 def sqrt(x: float, /) -> float:
+62 380 def _floor(x: float, /) -> int: ...
+79 399 def floor(x: int | float, /) -> int:
+82 404 if isinstance(x, int):
+83 405 return x
+86 406 return _floor(x)
+93 438 def fabs(x: float, /) -> float:
+100 552 def isnan(x: float, /) -> bool:
+107 558 def isinf(x: float, /) -> bool:
+114 564 def isfinite(x: float, /) -> bool:
+123 598 def fsum(seq: Iterable[float], /) -> float:
+126 603 partials: list[float] = []
+127 604 special_sum = 0.0
+128 605 inf_sum = 0.0
+168 606 for item in seq:
+176 607 x = item
+177 608 xsave = x
+178 609 i = 0
+190 610 for j in range(len(partials)):
+210 611 y = partials[j]
+211 612 if fabs(x) < fabs(y):
+213 613 x, y = y, x
+217 614 hi = x + y
+218 615 yr = hi - x
+219 616 lo = y - yr
+220 617 if lo != 0.0:
+221 618 partials[i] = lo
+222 619 i += 1
+224 620 x = hi
+228 611 y = partials[j]
+229 612 if fabs(x) < fabs(y):
+231 613 x, y = y, x
+235 614 hi = x + y
+236 615 yr = hi - x
+237 616 lo = y - yr
+238 617 if lo != 0.0:
+239 618 partials[i] = lo
+240 619 i += 1
+242 620 x = hi
+245 621 n = i
+246 622 if x != 0.0:
+247 623 if not isfinite(x):
+248 625 if isfinite(xsave):
+250 626 raise OverflowError("intermediate overflow in fsum")
+253 627 if isinf(xsave):
+254 628 inf_sum += xsave
+256 629 special_sum += xsave
+257 630 n = 0
+259 632 if n < len(partials):
+260 633 partials[n] = x
+262 635 partials.append(x)
+264 636 n += 1
+267 637 del partials[n:]
+272 606 for item in seq:
+273 638 if special_sum != 0.0:
+274 639 if isnan(inf_sum):
+276 640 raise ValueError("-inf + inf in fsum")
+279 641 return special_sum
+281 642 n = len(partials)
+282 643 hi = 0.0
+283 644 if n > 0:
+284 645 n -= 1
+285 646 hi = partials[n]
+286 647 lo = 0.0
+287 649 while n > 0:
+288 650 x = hi
+289 651 n -= 1
+290 652 y = partials[n]
+291 653 hi = x + y
+292 654 yr = hi - x
+293 655 lo = y - yr
+294 656 if lo != 0.0:
+295 657 break
+298 659 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+299 660 y = lo * 2.0
+300 661 x = hi + y
+301 662 yr = x - hi
+302 663 if y == yr:
+303 664 hi = x
+307 665 return hi
+315 682 def _gcd2(a: int, b: int, /) -> int: ...
+326 685 def gcd(*integers: int) -> int:
+328 688 g = 0
+329 689 for a in integers:
+330 690 g = _gcd2(g, a)
+332 691 return g
+336 46 inf: Final = float("inf")
+345 47 nan: Final = float("nan")
+352 46 inf: Final = float("inf")
+file statistics.cppm ../../stdlib/statistics.py
+34 27 class StatisticsError(ValueError):
+file statistics.impl.cpp ../../stdlib/statistics.py
+60 146 def fmean(data: Iterable[float]) -> float:
+63 157 values: list[float] = []
+67 158 for x in data:
+74 159 values.append(x)
+77 158 for x in data:
+78 160 n = len(values)
+79 161 if n == 0:
+81 162 raise StatisticsError("fmean requires at least one data point")
+86 163 return math.fsum(values) / n
+95 19 import math
+file dynamic_std_functions.cppm dynamic_std_functions.py
+23 22 apply(fs[0], (x for x in [1, 2]))
+file dynamic_std_functions.impl.cpp dynamic_std_functions.py
+29 22 apply(fs[0], (x for x in [1, 2]))
+c 23 52 22 _genexpr_22_17_gen
+c 56 94 22 _genexpr_22_17_gen
+154 10 def apply(f, *a, **k):
+174 11 try:
+178 12 print(f(*a, **k))
+l 175 197
+201 14 print(type(e).__name__, "real" in str(e) or e)
+l 198 222
+223 11 try:
+f 156 224 10 apply
+226 22 apply(fs[0], (x for x in [1, 2]))
+f 227 232 22 _genexpr_22_17
+237 17 def main():
+254 18 fs = [math.fsum, fmean, math.floor, math.gcd, math.sqrt]
+294 19 for a in ([1.0, 2.0], [3, 1], (1, 2.5), {1: 2}, {4}, range(4), [True], 3, None):
+335 20 apply(fs[0], a)
+343 21 apply(fs[1], a)
+355 22 apply(fs[0], (x for x in [1, 2]))
+384 23 apply(fs[1], iter([2.5]))
+401 24 apply(fs[1], data=[4])
+412 25 apply(fs[1])
+422 26 apply(fs[2], 2.5)
+433 27 print(fs[3](4, 6), fs[4](4), fs[0] is math.fsum, fs[0] == math.fsum, {statistics.fmean: 1}[fs[1]])
+496 28 print(list(map(math.floor, [1.5, 2.5])), list(map(math.fsum, [[1], [2, 3]])), fs[1].__name__)
+f 238 575 17 main
+582 18 fs = [math.fsum, fmean, math.floor, math.gcd, math.sqrt]
+638 5 import math
+645 6 import statistics
+647 31 main()
+f 639 650 1 <module>
+653 5 import math
