@@ -1,0 +1,20 @@
+snakehead-interface 1
+module dynamic_namedtuple_values (dynamic_namedtuple_values.py)
+imports _dyn_collections
+class P(_dyn_collections.NamedTupleBase): heap
+  field a: Any
+  field b: Any
+  def __init__(a: int, b: Any) -> None: may raise RecursionError; noalloc; escapes a, b
+class Q: heap dataclass
+  field k: int
+  field items: Any
+  dataclass eq order repr; init(k: int, items: Any = factory List(elts=[]))
+  def __iadd__(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, o
+  def __contains__(x: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+  def __getitem__(i: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes i
+  def __len__() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def tryit(f: Any, _dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes f, _dyn_a, _dyn_k
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+cpp-interface ef4d4eb61c1a5788a61605242d02a8ab

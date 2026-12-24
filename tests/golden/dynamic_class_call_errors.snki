@@ -1,0 +1,34 @@
+snakehead-interface 1
+module dynamic_class_call_errors (dynamic_class_call_errors.py)
+imports _dyn_collections
+class A: heap
+  field x: Any
+  def __init__(x: Any, k: Any) -> None: may raise RecursionError; noalloc; escapes x
+class B(A): heap
+class C(B): heap
+  field y: Any
+  def __init__(x: Any, y: Any) -> None: may raise RecursionError; noalloc; escapes x, y
+class D(C): heap
+class E: heap
+class F(E): heap
+  def m() -> Any: may raise RecursionError; noalloc
+class G: heap dataclass
+  field a: int
+  field b: int
+  dataclass eq repr; init(a: int, b: int = 2)
+class H(G): heap dataclass
+  field c: int
+  dataclass eq repr; init(a: int, b: int = 2, c: int = 3)
+class I(H): heap
+class N(_dyn_collections.NamedTupleBase): heap
+  field a: Any
+  field b: Any
+  def __init__(a: int, b: Any) -> None: may raise RecursionError; noalloc; escapes a, b
+class X(ValueError): heap
+  field b: Any
+  def __init__(a: Any, b: Any) -> None: may raise RecursionError; may allocate; escapes a, b
+class Y(X): heap
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, X, Y, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, X, Y, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, X, Y, KeyboardInterrupt; may allocate
+cpp-interface f5ed685a2e61a86f733439a654c630a7

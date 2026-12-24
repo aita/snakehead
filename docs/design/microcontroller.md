@@ -1186,6 +1186,12 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   word whose type says which of the two it is (type tag 20; image version 24), so that an Any is
   checked where one is expected; both may be members of a union (`bytes | None`, what
   `dict[bytes, bytes].get(k)` gives).
+- **A NamedTuple** is a tuple too, on both engines: `==`, order and hash with plain tuples (a dict key
+  equal to one), `isinstance(n, tuple)`, items, slices, `len`, loops, unpacking, `+`, `*`, `in`,
+  `index` and `count`, `_fields`, `_asdict()` and `_replace()`, and where typed code takes a tuple
+  (the image says which class is one: version 26). Not yet: `_make`, `N._fields` of the class, and a
+  NamedTuple whose fields are all values in a typed module (a C++ value without a type of its own).
+- **A frozen dataclass**'s fields are not set: CPython's FrozenInstanceError.
 - **Typed classes reached from dynamic code on the C++ path**: a program with dynamic code gives
   every plain class a table of its names, not dynamic modules' classes alone.
 - **`Base.m(self, ...)`** in a method, as `super().m(...)`.
@@ -1201,8 +1207,8 @@ dict views (`dict_keys(['a'])`, live `len` and `in`); and `UnboundLocalError`.
   A typed list in a field reads as a copy (`snakehead::FieldList`, the VM's `FieldListW`) with the
   list it is of, by which `is` and `id()` compare and a change is refused; two more built-ins keep
   two fields that hold one list so: `__alias__(y, f, z, g)` gives y's field f the list of z's g,
-  and `__fill__(y, f, items)` appends to the list y's f holds (made first: its items may refer to it);
-  `__store__(y, f, v)` is setattr() of a frozen object too, as CPython's copy fills its `__dict__`.
+  and `__fill__(y, f, items)` appends to the list y's f holds (made first: its items may refer to it).
+  `__put__(y, f, x)` is `setattr` for the copy being made, whose class may be frozen.
   A view that shares the field's list instead is a proposal. Reading through one is close: the VM's
   operations already read lists of every storage. Writing needs the type of the element, which a
   list of references does not carry (a `list[str]` and a `list[Node]` are stored alike), so the view

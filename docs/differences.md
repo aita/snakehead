@@ -105,6 +105,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   another number of times than CPython before it raises "list modified during sort".
 - `{**d, ...}` in typed code copies `d` before it is merged in: a key's `__eq__` that changes the size of `d`
   during the merge is not the "dict mutated during update" it is in CPython.
+- In dynamic code, the TypeError of a static method given too many arguments counts one more than CPython's
+  on both sides ("takes 2 positional arguments but 3 were given"), as if it had a `self`.
 - CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
   object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
 - On the VM, an iterator of `map()` or `filter()` of typed code whose function raised StopIteration is over: a later

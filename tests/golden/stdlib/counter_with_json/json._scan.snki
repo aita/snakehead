@@ -28,4 +28,4 @@ class Scanner: heap
   def item(pos: int) -> Any: may raise IndexError, UnicodeDecodeError, LookupError, ValueError, RecursionError, KeyboardInterrupt, json._scan.ScanError; may allocate; escapes pos
   def array(pos: int) -> list[Any]: may raise IndexError, ValueError, RecursionError, KeyboardInterrupt, json._scan.ScanError, UnicodeDecodeError, LookupError; may allocate; escapes pos
   def object(pos: int) -> dict[str, Any]: may raise IndexError, json._scan.ScanError, UnicodeDecodeError, LookupError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes pos
-cpp-interface 828ee994855b86db0e9b65a6f1da90fa
+cpp-interface 51bf62cb554a794f5b104d3b82ffef44

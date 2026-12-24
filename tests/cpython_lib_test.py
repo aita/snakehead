@@ -330,11 +330,8 @@ SUITES: dict[str, Suite] = {
     "html": Suite(["test_html.py"]),
     "colorsys": Suite(["test_colorsys.py"]),
     "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
-        **{name: "dynamic code cannot pass a list to a typed Iterable[float] parameter" for name in (
-            "TestFMean.test_error_cases", "TestFMean.test_special_values", "TestFMean.test_weights",
-            "TestGeometricMean.test_big_and_small", "TestGeometricMean.test_error_cases",
-            "TestGeometricMean.test_special_values", "TestGeometricMean.test_mixed_int_and_float",
-            "TestQuantiles.test_equal_inputs", "TestQuantiles.test_error_cases")},
+        **{name: "dynamic code cannot pass an Any to a typed parameter of list[float] | None (weights)" for name in (
+            "TestFMean.test_error_cases", "TestFMean.test_special_values", "TestFMean.test_weights")},
         **{name: "Decimal or Fraction data" for name in (
             "TestFMean.test_basics", "TestGeometricMean.test_various_input_types",
             "TestLinearRegression.test_float_output")},
@@ -394,9 +391,6 @@ SUITES: dict[str, Suite] = {
             "UrlParseTestCase.test_parse_qsl_false_value",
             "UrlParseTestCase.test_parse_qsl_errors",
         ], "passes bytes to a parsing function, which takes str"),
-        **dict.fromkeys([
-            "UrlParseTestCase.test_RFC2368",
-        ], "compares a result with a plain tuple (a NamedTuple is not one here)"),
         **dict.fromkeys([
             "UrlParseTestCase.test_parse_fragments",
         ], "the unittest of these tests has no such assertion"),
@@ -766,9 +760,6 @@ SUITES: dict[str, Suite] = {
             "*.test_strptime", "*.test_strptime_single_digit", "*.test_strptime_leap_year", "*.test_valuerror_messages",
             "*.test_fromisoformat_fails_datetime_valueerror", "*.test_fromisoformat_fails_surrogate", "*.test_strptime_tz", "*.test_strptime_errors",
         ), "needs strptime() or re"),
-        **dict.fromkeys((
-            "*.test_isocalendar", "*.test_iso_long_years", "*.test_fromisocalendar",
-        ), "IsoCalendarDate is a NamedTuple, which dynamic code does not read as a tuple"),
         **dict.fromkeys((
             "*.test_timetuple", "*.test_more_timetuple", "TestDateTimeTZ.test_tzinfo_timetuple", "TestDateTimeTZ.test_utctimetuple",
         ), "needs timetuple() (there is no struct_time)"),

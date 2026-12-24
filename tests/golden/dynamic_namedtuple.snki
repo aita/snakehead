@@ -1,0 +1,23 @@
+snakehead-interface 1
+module dynamic_namedtuple (dynamic_namedtuple.py)
+imports _dyn_collections
+class F: heap dataclass frozen
+  field a: Any
+  field b: Any
+  dataclass eq hash repr; init(a: Any, b: Any = call(0))
+class M(_dyn_collections.NamedTupleBase): heap
+  field x: Any
+  field y: Any
+  def __init__(x: Any, y: Any) -> None: may raise RecursionError; noalloc; escapes x, y
+  def total() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def __str__() -> str: may raise RecursionError; noalloc
+class Q(_dyn_collections.NamedTupleBase): heap
+  field k: Any
+  def __init__(k: Any) -> None: may raise RecursionError; noalloc; escapes k
+  def __eq__(other: Any) -> bool: may raise RecursionError; noalloc
+  def __hash__() -> int: may raise RecursionError; noalloc
+def t(f: Any) -> None: may raise RecursionError; may allocate; escapes f
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+cpp-interface b8f66aeb4de040de55644514db57f541

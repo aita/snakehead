@@ -102,11 +102,11 @@ file copy.impl.cpp ../../stdlib/copy.py
 1214 203 key = ("field", id(held))
 1221 204 first = memo.get(key)
 1224 205 if first is None:
-1225 206 __store__(y, name, [])
+1225 206 __put__(y, name, [])
 1228 207 memo[key] = (y, name)
 1232 208 __fill__(y, name, [_deepcopy(value, memo) for value in held])
 1266 210 __alias__(y, name, first[0], first[1])
-1284 212 __store__(y, name, _deepcopy(held, memo))
+1284 212 __put__(y, name, _deepcopy(held, memo))
 1295 197 for name in __fields__(y):
 1296 213 return y
 1308 216 def _keep_alive(x, memo):
@@ -133,11 +133,11 @@ l 1328 1338
 1541 251 slotstate = None
 1544 252 if state is not None:
 1549 253 for key, value in state.items():
-1574 254 __store__(y, key, value)
+1574 254 __put__(y, key, value)
 1582 253 for key, value in state.items():
 1585 255 if slotstate is not None:
 1590 256 for key, value in slotstate.items():
-1615 257 __store__(y, key, value)
+1615 257 __put__(y, key, value)
 1623 256 for key, value in slotstate.items():
 1630 259 if listiter is not None:
 1638 260 if deep:

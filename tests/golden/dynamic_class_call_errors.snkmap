@@ -1,0 +1,123 @@
+snakehead-sourcemap 1
+file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
+32 570 class NamedTupleBase:
+file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
+29 577 def _values(self):
+34 578 return tuple([getattr(self, name) for name in self._fields])
+83 580 def __len__(self):
+89 581 return len(self._fields)
+100 583 def __iter__(self):
+106 584 return iter(self._values())
+115 586 def __getitem__(self, i):
+122 587 return self._values()[i]
+131 589 def __contains__(self, value):
+138 590 return value in self._values()
+148 592 def __repr__(self):
+159 593 return type(self).__name__ + "(" + ", ".join([f"{name}={getattr(self, name)!r}" for name in self._fields]) + ")"
+214 595 def __hash__(self):
+223 596 return hash(self._values())
+242 598 def __eq__(self, other):
+253 599 if not isinstance(other, tuple):
+260 600 return NotImplemented
+267 601 return self._values() == tuple(other)
+285 603 def __lt__(self, other):
+295 604 if not isinstance(other, tuple):
+301 605 return NotImplemented
+307 606 return self._values() < tuple(other)
+320 608 def __le__(self, other):
+328 609 if not isinstance(other, tuple):
+334 610 return NotImplemented
+340 611 return self._values() <= tuple(other)
+353 613 def __gt__(self, other):
+361 614 if not isinstance(other, tuple):
+367 615 return NotImplemented
+373 616 return self._values() > tuple(other)
+386 618 def __ge__(self, other):
+394 619 if not isinstance(other, tuple):
+400 620 return NotImplemented
+406 621 return self._values() >= tuple(other)
+419 623 def __add__(self, other):
+429 624 if not isinstance(other, tuple):
+435 625 return NotImplemented
+440 626 return self._values() + tuple(other)
+452 628 def __radd__(self, other):
+460 629 if not isinstance(other, tuple):
+466 630 return NotImplemented
+471 631 return tuple(other) + self._values()
+483 633 def __mul__(self, n):
+492 634 return self._values() * n
+501 636 def __rmul__(self, n):
+508 637 return self._values() * n
+517 639 def index(self, value, *where):
+530 640 return self._values().index(value, *where)
+546 642 def count(self, value):
+553 643 return self._values().count(value)
+563 646 def _make(cls, iterable):
+570 647 "Make a new object from a sequence or iterable"
+573 648 made = cls
+575 649 return made(*iterable)
+588 651 def _asdict(self):
+592 653 return {name: getattr(self, name) for name in self._fields}
+633 655 def _replace(self, /, **kwds):
+646 656 "Return a new object replacing specified fields with new values"
+655 657 values = self._asdict()
+663 658 for name in kwds:
+675 659 if name not in values:
+680 660 raise TypeError(f"Got unexpected field names: {[k for k in kwds if k not in values]!r}")
+719 661 values[name] = kwds[name]
+727 658 for name in kwds:
+728 662 cls = type(self)
+730 663 return cls(**values)
+742 665 def __copy__(self):
+744 666 return self
+764 0 
+767 575 _fields = ()
+771 0 
+file dynamic_class_call_errors.cppm dynamic_class_call_errors.py
+20 9 class A:
+33 14 class B(A):
+41 18 class C(B):
+53 24 class D(C):
+61 28 class E:
+70 32 class F(E):
+82 38 class G:
+96 44 class H(G):
+108 48 class I(H):
+116 52 class N(NamedTuple):
+129 57 class X(ValueError):
+141 63 class Y(X):
+file dynamic_class_call_errors.impl.cpp dynamic_class_call_errors.py
+20 10 def __init__(self, x, *, k=1):
+25 11 self.x = x
+f 21 26 10 __init__
+54 19 def __init__(self, x, y=2):
+59 20 super().__init__(x)
+61 21 self.y = y
+f 55 62 19 __init__
+102 33 def m(self):
+107 34 return 1
+f 103 108 33 m
+176 52 class N(NamedTuple):
+f 177 183 52 __init__
+203 58 def __init__(self, a, b):
+211 59 super().__init__(a)
+213 60 self.b = b
+f 204 214 58 __init__
+243 67 def main():
+253 68 for c in [A, B, C, D, E, F, G, H, I, N, X, Y]:
+285 69 for args in ((), (1,), (1, 2, 3, 4, 5)):
+301 70 for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
+330 71 try:
+334 72 c(*args, **kw)
+346 73 print(c.__name__, args, kw, "ok")
+l 331 354
+358 75 print(c.__name__, args, kw, e)
+l 355 368
+369 71 try:
+f 244 376 67 main
+379 0 
+389 25 z = 1
+391 52 class N(NamedTuple):
+394 78 main()
+f 380 396 1 <module>
+399 0 

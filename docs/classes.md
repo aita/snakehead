@@ -61,7 +61,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     other faults keep the general rule (an operand that can fault is ordered against operands
     with effects, not against other faults), so of two other faults in one expression either
     may be the one reported.
-  - Value structs (frozen dataclasses of value fields, value NamedTuples) are aggregates built
+  - Value structs (frozen dataclasses of value fields, value NamedTuples; a NamedTuple is a heap
+    object in a program with dynamic code, which holds and reads it as a tuple) are aggregates built
     with braces: no class derives from one, it has no virtual methods, and `__post_init__` in a
     frozen dataclass is not supported yet (it would run as an `init_` of its own then). Host
     code making an object of a script class makes it in two phases too

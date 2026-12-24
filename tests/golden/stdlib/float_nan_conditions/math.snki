@@ -1,0 +1,8 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def isnan(x: float) -> bool: noalloc
+def isinf(x: float) -> bool: noalloc
+def isfinite(x: float) -> bool: noalloc
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 4163103d37516a5d2d3044e87f0e173d
