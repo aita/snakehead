@@ -2,18 +2,16 @@ snakehead-sourcemap 1
 file hashable_listed.cppm hashable_listed.py
 21 2 class Box[T]:
 40 3 def __init__(self, x: T) -> None:
-45 4 self.x = x
-f 41 46 3 __init__
-49 6 def __hash__(self) -> int:
-56 7 return hash(self.x)
-f 50 59 6 __hash__
-62 9 def code(self) -> int:
-68 10 return hash(self.x)
-f 63 71 9 code
-90 13 class Two[A: (str, bytes)]:
-107 14 def __init__(self, x: A) -> None:
-112 15 self.x: A = x
-f 108 113 14 __init__
+42 4 self.x = x
+46 6 def __hash__(self) -> int:
+53 7 return hash(self.x)
+f 47 56 6 __hash__
+59 9 def code(self) -> int:
+65 10 return hash(self.x)
+f 60 68 9 code
+87 13 class Two[A: (str, bytes)]:
+104 14 def __init__(self, x: A) -> None:
+106 15 self.x: A = x
 file hashable_listed.impl.cpp hashable_listed.py
 21 17 def __hash__(self) -> int:
 27 18 return hash(self.x) ^ 1
@@ -28,7 +26,7 @@ f 42 47 20 code
 55 21 return hash(self.x)
 f 51 56 20 code
 59 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))
-93 25 print(hash(Two("a")) == hash("a") ^ 1, Two(b"a").code() == hash(b"a"))
-105 26 print(hash(Two(b"a")) == hash(b"a") ^ 1)
-f 60 111 1 <module>
-114 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))
+85 25 print(hash(Two("a")) == hash("a") ^ 1, Two(b"a").code() == hash(b"a"))
+93 26 print(hash(Two(b"a")) == hash(b"a") ^ 1)
+f 60 97 1 <module>
+100 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))

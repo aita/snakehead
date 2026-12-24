@@ -29,16 +29,13 @@ SNK_SMALL std::int32_t Quiet::enter_()
 SNK_SMALL bool Quiet::exit_(const snakehead::Descriptor*, snakehead::BaseException* value,
                             snakehead::Traceback* tb)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "snakehead_types.py", 16};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return value != nullptr && tb != nullptr;
 }
 
 void Quiet::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), &snakehead::trace_object<Quiet>, nullptr,
-                                       false, 0, &Quiet::descriptor};
+const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
+                                       &Quiet::descriptor};
 const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Quiet"),
                                               snakehead::Kind::Class, 0,
@@ -47,18 +44,12 @@ const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type,
 // L28: def same(x: i32) -> i32:
 SNK_SMALL std::int32_t same(std::int32_t x)
 {
-    static constexpr snakehead::Function fn_{"same", "snakehead_types.py", 28};
-    SNK_FRAME(std::int32_t);
-    SNK_ENTER_LEAF();
     return x;
 }
 
 // L32: def pick(n: int) -> int | str:
 SNK_SMALL std::variant<snakehead::Int, snakehead::str> pick(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"pick", "snakehead_types.py", 32};
-    SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
-    SNK_ENTER_LEAF();
     return n != 0 ? std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                                                                  "text"} : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 4};
 }
@@ -89,10 +80,7 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, largest_2);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L38: print(same(wrap_i32(2**31)), i32(5) + 1, u8(255) + 1)
-    std::int32_t same_1 = ::snk::snakehead_types::same(static_cast<std::int32_t>(-2147483648));
-    SNK_CHECK(38);
-    snakehead::print(static_cast<std::int64_t>(same_1),
+    snakehead::print(static_cast<std::int64_t>(::snk::snakehead_types::same(static_cast<std::int32_t>(-2147483648))),
                      static_cast<std::int64_t>(snakehead::fixed_add<std::int32_t>(static_cast<std::int32_t>(5), static_cast<std::int32_t>(1))),
                      static_cast<std::int64_t>(snakehead::fixed_add<std::uint8_t>(static_cast<std::uint8_t>(255), static_cast<std::uint8_t>(1))));
     snakehead::shadow::safe_point();
@@ -113,15 +101,11 @@ void main()
     // L42: print(len(third_party_notices()) > 0, narrow(str, pick(1)), narrow(int, pick(0)))
     bool snk_u = snakehead::len(snakehead::third_party_notices()) > 0;
     snakehead::shadow::safe_point();
-    std::variant<snakehead::Int, snakehead::str> pick_1 = ::snk::snakehead_types::pick(1);
-    SNK_CHECK(42);
-    snakehead::str tmp_1 = snakehead::narrow_member<1>(pick_1);
+    snakehead::str tmp_1 = snakehead::narrow_member<1>(::snk::snakehead_types::pick(1));
     snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
-    std::variant<snakehead::Int, snakehead::str> pick_2 = ::snk::snakehead_types::pick(0);
-    SNK_CHECK(42);
-    snakehead::Int tmp_2 = snakehead::narrow_member<0>(pick_2);
+    snakehead::Int tmp_2 = snakehead::narrow_member<0>(::snk::snakehead_types::pick(0));
     snakehead::shadow::root<5>(snk_roots_, tmp_2);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();

@@ -98,10 +98,7 @@ template <> inline snakehead::Int K::go<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"go", "numeric_called_early.py", 6};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L7: return self.go2(x) + 1
-    snakehead::Int go2_1 = go2<snakehead::Int>(x);
-    SNK_CHECK(7);
-    return go2_1 + 1;
+    return go2<snakehead::Int>(x) + 1;
 }
 // L6: def go[T: Numeric](self, x: T) -> T:
 template <> inline double K::go<double>(double x)
@@ -109,25 +106,16 @@ template <> inline double K::go<double>(double x)
     static constexpr snakehead::Function fn_{"go", "numeric_called_early.py", 6};
     SNK_FRAME(double);
     SNK_ENTER();
-    // L7: return self.go2(x) + 1
-    double go2_1 = go2<double>(x);
-    SNK_CHECK(7);
-    return go2_1 + 1.0;
+    return go2<double>(x) + 1.0;
 }
 // L9: def go2[T: Numeric](self, x: T) -> T:
 template <> inline snakehead::Int K::go2<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"go2", "numeric_called_early.py", 9};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * 2;
 }
 // L9: def go2[T: Numeric](self, x: T) -> T:
 template <> inline double K::go2<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"go2", "numeric_called_early.py", 9};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x * 2.0;
 }
 // L12: def lo[T: (int, float)](self, x: T) -> T:
@@ -136,10 +124,7 @@ template <> inline snakehead::Int K::lo<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"lo", "numeric_called_early.py", 12};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L13: return self.lo2(x) + 1
-    snakehead::Int lo2_1 = lo2<snakehead::Int>(x);
-    SNK_CHECK(13);
-    return lo2_1 + 1;
+    return lo2<snakehead::Int>(x) + 1;
 }
 // L12: def lo[T: (int, float)](self, x: T) -> T:
 template <> inline double K::lo<double>(double x)
@@ -147,34 +132,22 @@ template <> inline double K::lo<double>(double x)
     static constexpr snakehead::Function fn_{"lo", "numeric_called_early.py", 12};
     SNK_FRAME(double);
     SNK_ENTER();
-    // L13: return self.lo2(x) + 1
-    double lo2_1 = lo2<double>(x);
-    SNK_CHECK(13);
-    return lo2_1 + 1.0;
+    return lo2<double>(x) + 1.0;
 }
 // L15: def lo2[T: (int, float)](self, x: T) -> T:
 template <> inline snakehead::Int K::lo2<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"lo2", "numeric_called_early.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * 2;
 }
 // L15: def lo2[T: (int, float)](self, x: T) -> T:
 template <> inline double K::lo2<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"lo2", "numeric_called_early.py", 15};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x * 2.0;
 }
 
 // L22: def after[T: Numeric](self, x: T) -> T:
 template <> inline double K::after<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"after", "numeric_called_early.py", 22};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x - 1.0;
 }
 // L27: def go3[T: Numeric](self, x: T) -> T:
@@ -183,17 +156,11 @@ template <> inline snakehead::Int Later::go3<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"go3", "numeric_called_early.py", 27};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L28: return self.go4(x) * 2
-    snakehead::Int go4_1 = go4<snakehead::Int>(x);
-    SNK_CHECK(28);
-    return go4_1 * 2;
+    return go4<snakehead::Int>(x) * 2;
 }
 // L30: def go4[T: Numeric](self, x: T) -> T:
 template <> inline snakehead::Int Later::go4<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"go4", "numeric_called_early.py", 30};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x + 1;
 }
 // L38: def __init__(self, x: T) -> None:
@@ -216,10 +183,7 @@ template <> inline snakehead::Int f<snakehead::Int>(snakehead::Int x)
     static constexpr snakehead::Function fn_{"f", "numeric_called_early.py", 48};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L49: return g(x) + 1
-    snakehead::Int g_1 = ::snk::numeric_called_early::g<snakehead::Int>(x);
-    SNK_CHECK(49);
-    return g_1 + 1;
+    return ::snk::numeric_called_early::g<snakehead::Int>(x) + 1;
 }
 
 template <> inline double f<double>(double x)
@@ -227,27 +191,18 @@ template <> inline double f<double>(double x)
     static constexpr snakehead::Function fn_{"f", "numeric_called_early.py", 48};
     SNK_FRAME(double);
     SNK_ENTER();
-    // L49: return g(x) + 1
-    double g_1 = ::snk::numeric_called_early::g<double>(x);
-    SNK_CHECK(49);
-    return g_1 + 1.0;
+    return ::snk::numeric_called_early::g<double>(x) + 1.0;
 }
 
 template <class T> T g(T x);
 
 template <> inline snakehead::Int g<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"g", "numeric_called_early.py", 52};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * 3;
 }
 
 template <> inline double g<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"g", "numeric_called_early.py", 52};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x * 3.0;
 }
 

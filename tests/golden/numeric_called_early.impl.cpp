@@ -17,8 +17,7 @@ namespace snk::numeric_called_early {
 
 void K::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType K::gc_type{sizeof(K), &snakehead::trace_object<K>, nullptr, false, 0,
-                                   &K::descriptor};
+const snakehead::GcType K::gc_type{sizeof(K), nullptr, nullptr, false, 0, &K::descriptor};
 const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
                                           snakehead::type_id("__main__", "K"),
                                           snakehead::Kind::Class, 0,
@@ -26,8 +25,8 @@ const snakehead::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
 
 void Later::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Later::gc_type{sizeof(Later), &snakehead::trace_object<Later>, nullptr,
-                                       false, 0, &Later::descriptor};
+const snakehead::GcType Later::gc_type{sizeof(Later), nullptr, nullptr, false, 0,
+                                       &Later::descriptor};
 const snakehead::Descriptor Later::descriptor{"Later", nullptr, &Later::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Later"),
                                               snakehead::Kind::Class, 0,
@@ -41,7 +40,6 @@ double K::plain()
     SNK_ENTER();
     // L20: return self.after(2.0) + self.go(1) + later.go3(4)
     double after_1 = after<double>(2.0);
-    SNK_CHECK(20);
     snakehead::Int go_1 = go<snakehead::Int>(1);
     SNK_CHECK(20);
     snakehead::Int go3_1 = ::snk::numeric_called_early::later->go3<snakehead::Int>(4);
@@ -52,18 +50,12 @@ double K::plain()
 // L38: def __init__(self, x: T) -> None:
 template <> void V<snakehead::Int>::init_(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "numeric_called_early.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
 // L38: def __init__(self, x: T) -> None:
 template <> void V<double>::init_(double x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "numeric_called_early.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<double>(this, x);
 }
 
@@ -73,10 +65,7 @@ template <> snakehead::Int V<snakehead::Int>::a()
     static constexpr snakehead::Function fn_{"a", "numeric_called_early.py", 41};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L42: return self.b() + 1
-    snakehead::Int b_1 = b();
-    SNK_CHECK(42);
-    return b_1 + 1;
+    return b() + 1;
 }
 
 // L41: def a(self) -> T:
@@ -85,27 +74,18 @@ template <> double V<double>::a()
     static constexpr snakehead::Function fn_{"a", "numeric_called_early.py", 41};
     SNK_FRAME(double);
     SNK_ENTER();
-    // L42: return self.b() + 1
-    double b_1 = b();
-    SNK_CHECK(42);
-    return b_1 + 1.0;
+    return b() + 1.0;
 }
 
 // L44: def b(self) -> T:
 template <> snakehead::Int V<snakehead::Int>::b()
 {
-    static constexpr snakehead::Function fn_{"b", "numeric_called_early.py", 44};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * 2;
 }
 
 // L44: def b(self) -> T:
 template <> double V<double>::b()
 {
-    static constexpr snakehead::Function fn_{"b", "numeric_called_early.py", 44};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x * 2.0;
 }
 
@@ -116,7 +96,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<V<snakehead::Int>>, snakehead::stack<V<double>>,
-              snakehead::Int, snakehead::Int, V<snakehead::Int>*, snakehead::Int, V<double>*);
+              snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::stack<V<snakehead::Int>> v_obj;
     snakehead::shadow::root<0>(snk_roots_, v_obj);
     snakehead::stack<V<double>> v_obj_1;
@@ -136,27 +116,19 @@ void snk_h_top()
     SNK_CHECK(57);
     double lo_2 = ::snk::numeric_called_early::k->lo<double>(2.5);
     SNK_CHECK(57);
-    V<snakehead::Int>* v_1 = snakehead::init(v_obj.make(), 3);
-    snakehead::shadow::root<4>(snk_roots_, v_1);
+    snakehead::Int a_1 = snakehead::init(v_obj.make(), 3)->a();
+    snakehead::shadow::root<4>(snk_roots_, a_1);
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
-    snakehead::Int a_1 = v_1->a();
-    snakehead::shadow::root<5>(snk_roots_, a_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(57);
-    V<double>* v_2 = snakehead::init(v_obj_1.make(), 1.5);
-    snakehead::shadow::root<6>(snk_roots_, v_2);
+    double a_2 = snakehead::init(v_obj_1.make(), 1.5)->a();
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
-    double a_2 = v_2->a();
-    snakehead::shadow::unroot<6>(snk_roots_);
-    SNK_CHECK(57);
     snakehead::Int f_1 = ::snk::numeric_called_early::f<snakehead::Int>(1);
     SNK_CHECK(57);
     double f_2 = ::snk::numeric_called_early::f<double>(0.5);
     SNK_CHECK(57);
     snakehead::print(plain_1, go_1, go_2, lo_1, lo_2, a_1, a_2, f_1, f_2);
-    snakehead::shadow::root<5>(snk_roots_, a_1);
+    snakehead::shadow::root<4>(snk_roots_, a_1);
     snakehead::shadow::root<2>(snk_roots_, go_1);
     snakehead::shadow::root<3>(snk_roots_, lo_1);
     snakehead::shadow::safe_point();

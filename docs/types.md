@@ -213,7 +213,10 @@ order, with the order Python evaluates them in.
   value yet (a `Callable[[...], R]` takes every parameter by position): call it, or wrap it in
   a lambda. A lambda takes plain parameters only. A host function's `*args` is a `std::span<const T>` in
   its C++ (hosts.md); one with `/` or `**kwargs` is left out with why.
-- `**kwargs` and `f(**d)` are out (SPEC.md 3.4).
+- `**kwargs` and `f(**d)` are out (SPEC.md 3.4); the calls of `snakehead.log` that take `**values` are the compiler's own (stdlib.md, "The
+  log library").
+- `xs.append` of a list is a function value (`Callable[[T], None]`), as a bound method of a class of the program is: the list is read
+  where it is written. A list's other methods are not yet: write a lambda.
 - An override's defaults: a call that leaves an argument out takes the
   default of the receiver's class. Where the methods of an override family (the top method and
   every override below it, in one module) disagree on a default, another value or none, each
@@ -304,7 +307,7 @@ module is parsed, into one of two forms with the same behaviour:
   value (positional arguments only, as mypy says of a `Callable`).
 - **Expanded**, a function at the module's top whose decorators all only wrap: each is a function
   of the same module that defines one function and returns it (one level more for a decorator
-  with arguments, which must be constants), and the wrapper assigns nothing of the decorator's,
+  with arguments, which must be constants), and the wrapper
   has the parameters and the result its annotation gives, and binds none of the names written in
   (the function's, the arguments') again in a nested function, a lambda, a comprehension or an
   `except`. The arguments are module variables of the parameters' own types, so a test of one is
@@ -314,15 +317,17 @@ module is parsed, into one of two forms with the same behaviour:
 
 A `ParamSpec` decorator (`def d[**P, R](f: Callable[P, R]) -> Callable[P, R]`, `*args: P.args, **kwargs:
 P.kwargs` passed on as `f(*args, **kwargs)`) has the expanded form only: the wrapper takes the
-decorated function's own parameters, names and defaults. One that does more than wrap (a counter,
-a cache), uses `args` alone, or is imported is a compile-time error that says so. On a function that returns
+decorated function's own parameters, names and defaults. It may keep something for each function it
+decorates (a counter, a lock, the last result): before the wrapper it sets variables (`n = 0`, `seen: list[R] =
+[]`) or calls something (`names.append(f.__name__)`), without a lambda or a comprehension there. Each application
+runs those statements after the function's def, with a module variable for each of the decorator's, which the wrapper reads and
+assigns (`nonlocal`). An exception there shows the decorator's line in a traceback, and not the frame
+of its body; and a test of such a variable (`if last is None`) holds until the next call, as with any module variable,
+where mypy keeps it. One that does more (a loop or a branch before the wrapper), uses `args` alone (a cache keyed by the
+arguments: `functools.cache`), or is imported is a compile-time error that says so. On a function that returns
 None, so is one whose variable for the result is bound to something else too (an `except ... as`, a
 nested function's parameter), or read by a
 nested function whose def comes before the call.
-
-A wrapper written into several functions is as many copies of its code, whose places in the file are
-told apart (`Ast.copied`): the compiler knows a closure, or a local whose type its first use gives,
-by its place. Messages and comments give the place as written.
 
 A wrapper written into several functions is as many copies of its code, whose places in the file are
 told apart (`Ast.copied`): the compiler knows a closure, or a local whose type its first use gives,
@@ -344,12 +349,13 @@ expected by `T`'s bound); a decorator with arguments writes `type[Base]`, since 
 infer.
 
 **A method** of a class at the module's top takes the decorators that have the expanded form
-(`ParamSpec` ones, and `Callable[[C, int], int]` ones, whose first parameter is `self`). The def is a
+(`ParamSpec` ones, and `Callable[[C, int], int]` ones, whose first parameter is `self`), what they keep being one
+for all the objects of the class, as in CPython. The def is a
 method of its own, `_decorated_<file>_C_m`, and `m` the wrapper, which calls it as `self._decorated_...(x)`:
 the name is the class's own, so an override of `m`, decorated or not, and `super().m(x)` run what CPython
 runs. `@property` and `@abstractmethod` go above such decorators, `@override` and `@final` anywhere.
 The application is checked after the class, of a lambda that calls the method
-(`Decorate.decorated_method`). Rejected, each by name: a decorator that keeps something (its value would
+(`Decorate.decorated_method`). Rejected, each by name: one that does more than set variables and wrap (its value would
 be a class attribute that binds), one of another module, `@staticmethod` and `@classmethod` with a
 decorator, `__init__`, generic, generator and async methods, classes inside functions.
 
@@ -640,8 +646,11 @@ instead, converted at the call ("The host API and the project file").
   and a bytearray) is rejected.
 - `r.line` of a union whose members all have the attribute, a field or a property (of those a test
   left, where it is narrowed): read of the member it holds, one `isinstance` test after another;
-  its type is the attributes', or their union where they differ. A store (`r.line = 1`) and a
-  method call want a narrowed `r`, and so does a union with a member that has none.
+  its type is the attributes', or their union where they differ. A method call (`r.close()`), of
+  classes and built-in types alike, a store (`r.line = 1`) and `r.line += 1` are of the member held
+  too (`Check.of_each_member`, `union_store`; `tests/cases/union_methods.py`): the arguments are
+  checked against each member's method and evaluated once. A union with a member that has none, None
+  among them, wants a narrowed `r`.
 - A list display added to a list, `xs + [x]` and `xs += [x]`, is a list of its type, as mypy types
   it from the context: `[A(1)]` beside a `list[A | B]`, `[]` beside any.
 - A tuple display where a tuple is expected gives each item its own type there: None and a
@@ -664,6 +673,10 @@ instead, converted at the call ("The host API and the project file").
   `tests/cases/eq_asked.py`, `eq_asked_more.py`, `tests/rejects/union_eq_own_eq.py`.
 - Objects of a union are compared at once where the members are all classes below one with an `__eq__` (or None): they are compared as
   objects of that class (`Types.union_family`, tests/cases/union_family_equal.py).
+  An int or a bool equals a float member of the same value, and bytes a bytearray's
+  (`tests/cases/union_equal_numbers.py`); so do they in a list's `in`, `index()`, `count()` and
+  `remove()`. A union of an int and an IntEnum, a str and a StrEnum, a set and a frozenset, or a
+  tuple and a NamedTuple is refused in all of these.
 - A local narrowed to some of its members converts to the union of those where it is expected
   (`snakehead::union_cast`): `x: int | str | None`, after `if x is not None:`, passed as an
   `int | str`. A field so narrowed is checked again there: another member by then is a TypeError
@@ -742,6 +755,10 @@ same tree as CPython's `ast`).
   items, in order); `|` alternatives (names bound in them take the value of the first alternative
   that matched); `as`.
 - A sequence pattern over a `tuple[T, ...]` tests its length as a list's; `*rest` is a list.
+- A sequence pattern over an `object` or an `Any` of typed code matches a list or a tuple (a NamedTuple
+  is one), its items as a `list[Any]`; a mapping pattern a dict, as a `dict[str, Any]`. A program with a
+  module of its own of dynamic code, whose deque or range CPython matches too, is refused one
+  (`tests/cases/match_object_sequences.py`).
 - Alternatives that take parts out, captures in them or not (`case TList(TInt()) | TFun(_, TInt())`),
   are tried in turn: a flag (`_matched_alt_37_13`) is set by the first that matches, each later one
   is inside `if (!_matched_alt)`, and what a name binds is held in a hidden local

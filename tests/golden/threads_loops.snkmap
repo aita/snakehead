@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 47 92 class Lock:
-86 414 class Thread:
-188 495 def run() -> None:
-200 496 function(a)
-211 494 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-213 495 def run() -> None:
-214 497 return run
-218 501 def run() -> None:
-231 502 function(a, b)
-243 500 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-246 501 def run() -> None:
-247 503 return run
+86 577 class Thread:
+188 658 def run() -> None:
+200 659 function(a)
+211 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+213 658 def run() -> None:
+214 660 return run
+218 664 def run() -> None:
+231 665 function(a, b)
+243 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+246 664 def run() -> None:
+247 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -26,32 +26,32 @@ file threading.impl.cpp ../../stdlib/threading.py
 80 120 return _lock_acquire(self, True, -1.0)
 86 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
 89 123 _lock_release(self)
-112 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-116 430 self._target = target
-118 432 self.name = _newname(_target_name) if name is None or name == "" else name
-136 433 self._ident: int = 0  # set before the thread runs
-137 434 self._started: int = 0
-138 435 self._done: int = 0
-146 437 def start(self) -> None:
-151 443 _thread_start(self, self.name, self.run)
-162 445 def run(self) -> None:
-166 452 target = self._target
-169 453 if target is not None:
-170 454 target()
-182 456 def join(self, timeout: float | None = None) -> None:
-187 463 if self._started == 0:
-189 464 raise RuntimeError("cannot join thread before it is started")
-192 465 if self._ident == get_ident():
-194 466 raise RuntimeError("cannot join current thread")
-197 467 if timeout is None:
-198 468 _thread_join(self, -1.0)
-201 470 _check_range(timeout)
-203 471 _thread_join(self, max(timeout, 0.0))
-211 474 def ident(self) -> int | None:
-213 476 ident = self._ident
-214 477 return ident if ident != 0 else None
-220 479 def is_alive(self) -> bool:
-222 481 return self._started != 0 and not _thread_done(self)
+112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+116 593 self._target = target
+118 595 self.name = _newname(_target_name) if name is None or name == "" else name
+136 596 self._ident: int = 0  # set before the thread runs
+137 597 self._started: int = 0
+138 598 self._done: int = 0
+146 600 def start(self) -> None:
+151 606 _thread_start(self, self.name, self.run)
+162 608 def run(self) -> None:
+166 615 target = self._target
+169 616 if target is not None:
+170 617 target()
+182 619 def join(self, timeout: float | None = None) -> None:
+187 626 if self._started == 0:
+189 627 raise RuntimeError("cannot join thread before it is started")
+192 628 if self._ident == get_ident():
+194 629 raise RuntimeError("cannot join current thread")
+197 630 if timeout is None:
+198 631 _thread_join(self, -1.0)
+201 633 _check_range(timeout)
+203 634 _thread_join(self, max(timeout, 0.0))
+211 637 def ident(self) -> int | None:
+213 639 ident = self._ident
+214 640 return ident if ident != 0 else None
+220 642 def is_alive(self) -> bool:
+222 644 return self._started != 0 and not _thread_done(self)
 245 34 def get_ident() -> int:
 255 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 265 49 def _lock_release(lock: Lock) -> None: ...
@@ -71,15 +71,15 @@ file threading.impl.cpp ../../stdlib/threading.py
 332 87 raise ValueError("can't specify a timeout for a non-blocking call")
 335 88 if timeout < 0 and timeout != -1.0:
 337 89 raise ValueError("timeout value must be a non-negative number")
-343 404 def _newname(target: str) -> str:
-350 406 with _counter_lock:
-354 407 _counter += 1
-356 408 n = _counter
+343 567 def _newname(target: str) -> str:
+350 569 with _counter_lock:
+354 570 _counter += 1
+356 571 n = _counter
 l 353 358
-360 406 with _counter_lock:
-361 409 if target != "":
-362 410 return f"Thread-{n} ({target})"
-365 411 return f"Thread-{n}"
+360 569 with _counter_lock:
+361 572 if target != "":
+362 573 return f"Thread-{n} ({target})"
+365 574 return f"Thread-{n}"
 373 30 TIMEOUT_MAX: float = 9223372036.0
 376 400 _counter_lock = Lock()
 378 401 _counter: int = 0
@@ -101,134 +101,133 @@ f 25 38 8 __init__
 67 17 self.inside = 0
 f 55 68 14 __init__
 71 19 def __enter__(self) -> int:
-76 20 self.inside += 1
-78 21 return self.n
-f 72 79 19 __enter__
-82 23 def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
-88 24 self.inside -= 1
-90 25 assert self.word == f"g{self.n}"
-f 83 97 23 __exit__
-114 33 def __init__(self) -> None:
-122 34 self.xs = items(0)
-129 35 self.a = items(1)
-133 36 self.cm = Gate(0)
-138 37 self.stop = False
-139 38 self.lock = Lock()
-f 115 140 33 __init__
-159 28 def items(k: int) -> list[Item]:
-164 29 return [Item(i + k) for i in range(4)]
-f 160 183 28 items
-186 45 def churn(k: int) -> int:
-191 46 kept: list[str] = []
-192 47 for i in range(k):
-221 48 kept.append(f"{i}")
-223 49 if len(kept) > 20:
-224 50 kept.clear()
-231 47 for i in range(k):
-235 48 kept.append(f"{i}")
-236 49 if len(kept) > 20:
-237 50 kept.clear()
-242 51 return len(kept)
-f 187 243 45 churn
-246 54 def check(x: Item) -> int:
-253 55 assert x.word == f"w{x.n}"
-260 56 return 1
-f 247 261 54 check
-264 59 def replaces(rounds: int) -> None:
-276 61 for i in range(rounds):
-299 62 with s.lock:
-305 63 s.xs = items(i)
-310 64 s.a = items(i + 1)
-315 65 s.cm = Gate(i)
-319 66 gx = items(i + 2)
-l 302 324
-326 62 with s.lock:
-327 67 churn(5)
-334 61 for i in range(rounds):
-338 62 with s.lock:
-344 63 s.xs = items(i)
-349 64 s.a = items(i + 1)
-354 65 s.cm = Gate(i)
-359 66 gx = items(i + 2)
-l 341 364
-366 62 with s.lock:
-367 67 churn(5)
-f 265 372 59 replaces
-375 70 def reads(rounds: int, out: list[int]) -> None:
-380 71 n = 0
-398 72 for i in range(rounds):
-429 73 even = i % 2 == 0
-431 74 for x in s.xs if even else gx:
-440 75 n += check(x)
-443 76 churn(3)
-447 77 for x in s.a if even else s.a + s.a:
-456 78 n += check(x) * (2 if even else 1)
-460 79 churn(3)
-464 80 for x in gx:
-473 81 n += check(x)
-478 82 for k, x in enumerate(s.xs):
-494 83 n += check(x) + k * 0
-501 84 with s.cm:
-506 85 churn(3)
-l 504 508
-510 84 with s.cm:
-511 86 with s.cm as got:
-517 87 n += 1 if got >= 0 else 0
-519 88 churn(3)
-l 514 521
-523 86 with s.cm as got:
-529 72 for i in range(rounds):
-533 73 even = i % 2 == 0
-535 74 for x in s.xs if even else gx:
-544 75 n += check(x)
-547 76 churn(3)
-551 77 for x in s.a if even else s.a + s.a:
-560 78 n += check(x) * (2 if even else 1)
-564 79 churn(3)
-568 80 for x in gx:
-577 81 n += check(x)
-582 82 for k, x in enumerate(s.xs):
-598 83 n += check(x) + k * 0
-605 84 with s.cm:
-610 85 churn(3)
-l 608 612
-614 84 with s.cm:
-615 86 with s.cm as got:
-621 87 n += 1 if got >= 0 else 0
-623 88 churn(3)
-l 618 625
-627 86 with s.cm as got:
-631 89 with s.lock:
-635 90 out.append(n)
-l 634 636
-639 89 with s.lock:
-f 376 640 70 reads
-643 93 def own() -> int:
-648 94 n = 0
-652 95 for x in s.a:
-659 96 s.a = []
-661 97 churn(30)
-664 98 n += check(x)
-669 99 with s.cm:
-675 100 s.cm = Gate(9)
-681 101 churn(30)
-l 672 683
-685 99 with s.cm:
-686 102 return n
-f 644 687 93 own
-690 105 def main() -> None:
-695 106 out: list[int] = []
-697 107 ts = [Thread(target=reads, args=(150, out)) for _ in range(3)] + [Thread(target=replaces, args=(400,))]
-737 108 for t in ts:
-742 109 t.start()
-745 110 for t in ts:
-750 111 t.join()
-756 112 print(out, own(), s.cm.n, s.cm.inside)
-f 691 764 105 main
-767 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
-776 41 gx: list[Item] = items(0)
-782 42 s = State()
-f 768 788 1 <module>
-791 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
-807 105 def main() -> None:
-812 116 main()
+73 20 self.inside += 1
+75 21 return self.n
+79 23 def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+85 24 self.inside -= 1
+87 25 assert self.word == f"g{self.n}"
+f 80 94 23 __exit__
+111 33 def __init__(self) -> None:
+119 34 self.xs = items(0)
+126 35 self.a = items(1)
+130 36 self.cm = Gate(0)
+135 37 self.stop = False
+136 38 self.lock = Lock()
+f 112 137 33 __init__
+156 28 def items(k: int) -> list[Item]:
+161 29 return [Item(i + k) for i in range(4)]
+f 157 180 28 items
+183 45 def churn(k: int) -> int:
+188 46 kept: list[str] = []
+189 47 for i in range(k):
+218 48 kept.append(f"{i}")
+220 49 if len(kept) > 20:
+221 50 kept.clear()
+228 47 for i in range(k):
+232 48 kept.append(f"{i}")
+233 49 if len(kept) > 20:
+234 50 kept.clear()
+239 51 return len(kept)
+f 184 240 45 churn
+243 54 def check(x: Item) -> int:
+250 55 assert x.word == f"w{x.n}"
+257 56 return 1
+f 244 258 54 check
+261 59 def replaces(rounds: int) -> None:
+273 61 for i in range(rounds):
+296 62 with s.lock:
+302 63 s.xs = items(i)
+307 64 s.a = items(i + 1)
+312 65 s.cm = Gate(i)
+316 66 gx = items(i + 2)
+l 299 321
+323 62 with s.lock:
+324 67 churn(5)
+331 61 for i in range(rounds):
+335 62 with s.lock:
+341 63 s.xs = items(i)
+346 64 s.a = items(i + 1)
+351 65 s.cm = Gate(i)
+356 66 gx = items(i + 2)
+l 338 361
+363 62 with s.lock:
+364 67 churn(5)
+f 262 369 59 replaces
+372 70 def reads(rounds: int, out: list[int]) -> None:
+377 71 n = 0
+395 72 for i in range(rounds):
+426 73 even = i % 2 == 0
+428 74 for x in s.xs if even else gx:
+437 75 n += check(x)
+440 76 churn(3)
+444 77 for x in s.a if even else s.a + s.a:
+453 78 n += check(x) * (2 if even else 1)
+457 79 churn(3)
+461 80 for x in gx:
+470 81 n += check(x)
+475 82 for k, x in enumerate(s.xs):
+491 83 n += check(x) + k * 0
+498 84 with s.cm:
+503 85 churn(3)
+l 501 505
+507 84 with s.cm:
+508 86 with s.cm as got:
+514 87 n += 1 if got >= 0 else 0
+516 88 churn(3)
+l 511 518
+520 86 with s.cm as got:
+526 72 for i in range(rounds):
+530 73 even = i % 2 == 0
+532 74 for x in s.xs if even else gx:
+541 75 n += check(x)
+544 76 churn(3)
+548 77 for x in s.a if even else s.a + s.a:
+557 78 n += check(x) * (2 if even else 1)
+561 79 churn(3)
+565 80 for x in gx:
+574 81 n += check(x)
+579 82 for k, x in enumerate(s.xs):
+595 83 n += check(x) + k * 0
+602 84 with s.cm:
+607 85 churn(3)
+l 605 609
+611 84 with s.cm:
+612 86 with s.cm as got:
+618 87 n += 1 if got >= 0 else 0
+620 88 churn(3)
+l 615 622
+624 86 with s.cm as got:
+628 89 with s.lock:
+632 90 out.append(n)
+l 631 633
+636 89 with s.lock:
+f 373 637 70 reads
+640 93 def own() -> int:
+645 94 n = 0
+649 95 for x in s.a:
+656 96 s.a = []
+658 97 churn(30)
+661 98 n += check(x)
+666 99 with s.cm:
+672 100 s.cm = Gate(9)
+678 101 churn(30)
+l 669 680
+682 99 with s.cm:
+683 102 return n
+f 641 684 93 own
+687 105 def main() -> None:
+692 106 out: list[int] = []
+694 107 ts = [Thread(target=reads, args=(150, out)) for _ in range(3)] + [Thread(target=replaces, args=(400,))]
+744 108 for t in ts:
+749 109 t.start()
+752 110 for t in ts:
+757 111 t.join()
+763 112 print(out, own(), s.cm.n, s.cm.inside)
+f 688 771 105 main
+774 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
+783 41 gx: list[Item] = items(0)
+789 42 s = State()
+f 775 795 1 <module>
+798 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
+814 105 def main() -> None:
+819 116 main()

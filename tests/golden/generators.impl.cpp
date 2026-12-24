@@ -48,9 +48,6 @@ const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::desc
 // L16: def __init__(self, name: str) -> None:
 SNK_SMALL void Scope::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "generators.py", 16};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -1224,7 +1221,8 @@ bool scoped::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"scoped", "generators.py", 129};
     const int snk_h_resume = state;
     state = snakehead::running_state;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out), Scope*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out), snakehead::shadow::ErasedWide,
+              Scope*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
@@ -1241,20 +1239,15 @@ bool scoped::snk_h_step(snakehead::Int& out)
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            // L131: with Scope("step") as sc:
-            //           v = i * 3
-            //           print("in", sc.name, v)
-            scope_1 = snakehead::init(snakehead::make<Scope>(), "step");
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 131);
-                state = -1;
-                return snakehead::raised_out(this);
+            {
+                auto&& snk_held_1 = snakehead::init(snakehead::make<Scope>(), "step");
+                snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+                snakehead::with_(snk_held_1, [&](Scope* sc) {
+                    snakehead::shadow::root<3>(snk_roots_, sc);
+                    v = i * 3;
+                    snakehead::print("in", sc->name, v);
+                });
             }
-            snakehead::with_(scope_1, [&](Scope* sc) {
-                snakehead::shadow::root<2>(snk_roots_, sc);
-                v = i * 3;
-                snakehead::print("in", sc->name, v);
-            });
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -1310,7 +1303,6 @@ void scoped::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->i_from_1);
     snakehead::trace(t, this->i_to_1);
     snakehead::trace(t, this->i_range_1);
-    snakehead::trace(t, this->scope_1);
 }
 
 const snakehead::GcType scoped::gc_type{sizeof(scoped), &snakehead::trace_object<scoped>, nullptr,

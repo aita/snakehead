@@ -20,9 +20,6 @@ namespace snk::narrowed_by_assignment_tests {
 // L6: def __init__(self, v: int) -> None:
 SNK_SMALL void P::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "narrowed_by_assignment_tests.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -41,18 +38,12 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 // L11: def __init__(self, v: int) -> None:
 SNK_SMALL void T::init_(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"__init__", "narrowed_by_assignment_tests.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 // L14: def __bool__(self) -> bool:
 SNK_SMALL bool T::snk_u_ZuZubool_Zu()
 {
-    static constexpr snakehead::Function fn_{"__bool__", "narrowed_by_assignment_tests.py", 14};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return v > 0;
 }
 
@@ -76,7 +67,6 @@ SNK_SMALL snakehead::Int truth(P* p)
     SNK_ENTER();
     snakehead::stack<P> p_obj;
     p = snakehead::init(p_obj.make(), 1);
-    SNK_CHECK(19);
     if (p != nullptr) {
         return p->v;
     }
@@ -91,26 +81,15 @@ SNK_SMALL snakehead::Int truth2(T* p)
     SNK_ENTER();
     snakehead::stack<T> t_obj;
     p = snakehead::init(t_obj.make(), 0);
-    SNK_CHECK(26);
-    // L27: if p:
-    //          return p.v
-    bool _bool_1 = p->snk_u_ZuZubool_Zu();
-    SNK_CHECK(27);
-    if (_bool_1) {
+    if (p->snk_u_ZuZubool_Zu()) {
         return p->v;
     }
-    // L29: return 5 if not p else 6
-    bool _bool_2 = p->snk_u_ZuZubool_Zu();
-    SNK_CHECK(29);
-    return !_bool_2 ? snakehead::Int(5) : snakehead::Int(6);
+    return !p->snk_u_ZuZubool_Zu() ? snakehead::Int(5) : snakehead::Int(6);
 }
 
 // L32: def inst(v: int | str) -> int:
 SNK_SMALL snakehead::Int inst(std::variant<snakehead::Int, snakehead::str> v)
 {
-    static constexpr snakehead::Function fn_{"inst", "narrowed_by_assignment_tests.py", 32};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};
     if (v.index() == 1) {
         return snakehead::len(*std::get_if<1>(&v));
@@ -121,9 +100,6 @@ SNK_SMALL snakehead::Int inst(std::variant<snakehead::Int, snakehead::str> v)
 // L39: def inst2(v: int | str | float) -> int:
 SNK_SMALL snakehead::Int inst2(std::variant<double, snakehead::Int, snakehead::str> v)
 {
-    static constexpr snakehead::Function fn_{"inst2", "narrowed_by_assignment_tests.py", 39};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     v = std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<1>, 5};
     if (v.index() == 2 || v.index() == 0) {
         return 1;
@@ -134,9 +110,6 @@ SNK_SMALL snakehead::Int inst2(std::variant<double, snakehead::Int, snakehead::s
 // L46: def mat(v: int | str | None) -> int:
 SNK_SMALL snakehead::Int mat(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
 {
-    static constexpr snakehead::Function fn_{"mat", "narrowed_by_assignment_tests.py", 46};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>, "abc"};
     if (v.index() == 0) {
         return 1;
@@ -156,7 +129,6 @@ SNK_SMALL snakehead::Int eq(std::variant<snakehead::Int, snakehead::str> v, P* p
     snakehead::stack<P> p_obj;
     v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};
     p = snakehead::init(p_obj.make(), 3);
-    SNK_CHECK(59);
     P* q = p;
     std::variant<snakehead::Int, std::monostate> a = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                                   3};
@@ -173,7 +145,7 @@ snakehead::Int tr(P* x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(x), snakehead::stack<P>, snakehead::stack<P>,
-              snakehead::Int, P*);
+              snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::stack<P> p_obj;
     snakehead::shadow::root<1>(snk_roots_, p_obj);
@@ -182,7 +154,6 @@ snakehead::Int tr(P* x)
     snakehead::Int result = 0;
     snakehead::shadow::root<3>(snk_roots_, result);
     snakehead::shadow::root<0>(snk_roots_, x = snakehead::init(p_obj.make(), 1));
-    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -200,18 +171,14 @@ snakehead::Int tr(P* x)
             snakehead::shadow::root<3>(snk_roots_, result = x->v);
         })),
         snakehead::finally([&] {
-            SNK_FRAME(void);
-            // L77: x = P(4)
-            P* p_1 = snakehead::init(p_obj_1.make(), 4);
-            snakehead::shadow::root<4>(snk_roots_, p_1);
-            SNK_CHECK(77);
+            snakehead::shadow::root<0>(snk_roots_, x = snakehead::init(p_obj_1.make(), 4));
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<0>(snk_roots_, x = p_1);
-            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::print(x->v);
             snakehead::shadow::safe_point();
         }));
-    SNK_PASS
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     return result;
 }
 
@@ -278,9 +245,6 @@ SNK_SMALL snakehead::Int lam()
 // L116: def k(v: int | str | None) -> int:
 SNK_SMALL snakehead::Int k(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
 {
-    static constexpr snakehead::Function fn_{"k", "narrowed_by_assignment_tests.py", 116};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 5};
     if (v.index() == 0) {
         return *std::get_if<0>(&v);
@@ -291,9 +255,6 @@ SNK_SMALL snakehead::Int k(std::variant<snakehead::Int, snakehead::str, std::mon
 // L123: def m(v: int | None) -> int:
 SNK_SMALL snakehead::Int m(std::variant<snakehead::Int, std::monostate> v)
 {
-    static constexpr snakehead::Function fn_{"m", "narrowed_by_assignment_tests.py", 123};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5};
     if (v.index() != 1) {
         return *std::get_if<0>(&v);
@@ -342,17 +303,14 @@ void snk_h_top()
     SNK_CHECK(104);
     snakehead::Int truth2_1 = ::snk::narrowed_by_assignment_tests::truth2(nullptr);
     SNK_CHECK(105);
-    snakehead::Int inst_1 = ::snk::narrowed_by_assignment_tests::inst(std::variant<snakehead::Int,
-                                                                      snakehead::str>{std::in_place_index<1>, "a"});
-    SNK_CHECK(106);
-    snakehead::Int inst2_1 = ::snk::narrowed_by_assignment_tests::inst2(std::variant<double,
+    snakehead::Int snk_u = ::snk::narrowed_by_assignment_tests::inst(std::variant<snakehead::Int,
+                                                                     snakehead::str>{std::in_place_index<1>, "a"});
+    snakehead::Int snk_u_1 = ::snk::narrowed_by_assignment_tests::inst2(std::variant<double,
                                                                         snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<2>, "a"});
-    SNK_CHECK(107);
-    snakehead::Int mat_1 = ::snk::narrowed_by_assignment_tests::mat(std::variant<snakehead::Int,
-                                                                    snakehead::str,
-                                                                    std::monostate>{std::in_place_index<2>});
-    SNK_CHECK(108);
+    snakehead::Int snk_u_2 = ::snk::narrowed_by_assignment_tests::mat(std::variant<snakehead::Int,
+                                                                      snakehead::str,
+                                                                      std::monostate>{std::in_place_index<2>});
     snakehead::Int eq_1 = ::snk::narrowed_by_assignment_tests::eq(std::variant<snakehead::Int,
                                                                   snakehead::str>{std::in_place_index<1>, "a"},
                                                                   nullptr);
@@ -361,9 +319,9 @@ void snk_h_top()
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, truth_1);
     snakehead::shadow::root<1>(snk_roots_, truth2_1);
-    snakehead::shadow::root<2>(snk_roots_, inst_1);
-    snakehead::shadow::root<3>(snk_roots_, inst2_1);
-    snakehead::shadow::root<4>(snk_roots_, mat_1);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
     snakehead::shadow::root<5>(snk_roots_, eq_1);
     snakehead::Int tr_1 = ::snk::narrowed_by_assignment_tests::tr(nullptr);
     snakehead::shadow::root<6>(snk_roots_, tr_1);
@@ -377,27 +335,25 @@ void snk_h_top()
     SNK_CHECK(112);
     snakehead::print(
             snakehead::line_arg(truth_1),
-            snakehead::line_arg(truth2_1),
-            snakehead::line_arg(inst_1),
-            snakehead::line_arg(inst2_1),
-            snakehead::line_arg(mat_1),
+            snakehead::line_arg(truth2_1), snk_u, snk_u_1, snk_u_2,
             snakehead::line_arg(eq_1),
             snakehead::line_arg(tr_1),
             snakehead::line_arg(loop_1),
             snakehead::line_arg(lam_1));
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     // L141: print(k(1), m(2), n(3))
-    snakehead::Int k_1 = ::snk::narrowed_by_assignment_tests::k(std::variant<snakehead::Int,
-                                                                snakehead::str,
-                                                                std::monostate>{std::in_place_index<0>, 1});
-    SNK_CHECK(141);
-    snakehead::Int m_1 = ::snk::narrowed_by_assignment_tests::m(std::variant<snakehead::Int,
-                                                                std::monostate>{std::in_place_index<0>, 2});
-    SNK_CHECK(141);
+    snakehead::Int snk_u_3 = ::snk::narrowed_by_assignment_tests::k(std::variant<snakehead::Int,
+                                                                    snakehead::str,
+                                                                    std::monostate>{std::in_place_index<0>, 1});
+    snakehead::Int snk_u_4 = ::snk::narrowed_by_assignment_tests::m(std::variant<snakehead::Int,
+                                                                    std::monostate>{std::in_place_index<0>, 2});
     snakehead::Int n_1 = ::snk::narrowed_by_assignment_tests::n(std::variant<snakehead::Int,
                                                                 std::monostate>{std::in_place_index<0>, 3});
     SNK_CHECK(141);
-    snakehead::print(k_1, m_1, n_1);
+    snakehead::print(snk_u_3, snk_u_4, n_1);
     snakehead::shadow::safe_point();
 }
 

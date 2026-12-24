@@ -15,55 +15,54 @@ f 53 60 26 member
 file generic_key_raises.impl.cpp generic_key_raises.py
 0 68 main()
 21 6 def __init__(self, n: int) -> None:
-26 7 self.n = n
-f 22 27 6 __init__
-30 9 def __hash__(self) -> int:
-36 10 if self.n == 4:
-38 11 raise KeyError("four")
-41 12 return 1
-f 31 42 9 __hash__
-45 14 def __eq__(self, o: object) -> bool:
-51 15 if self.n == 3:
-53 16 raise OverflowError("three")
-56 17 return isinstance(o, Key) and self.n == o.n
-f 46 57 14 __eq__
-73 32 def quiet(k: Key) -> bool:
-78 34 r = False
-81 35 try:
-85 36 r = holds({Key(3): 1}, k)
-l 82 91
-93 38 print("value")
-l 92 95
-97 35 try:
-98 39 print("done")
-100 40 return r
-f 74 101 32 quiet
-104 43 def main() -> None:
-120 44 for n in (1, 4):
-128 45 try:
-132 46 print(quiet(Key(n)))
-l 129 137
-139 48 print("passed on", e)
-l 138 140
-141 45 try:
-145 49 d = {Key(3): 1}
-150 50 s = {Key(1), Key(2)}
-156 51 for n in (1, 3, 4):
-164 52 try:
-168 53 print(holds(d, Key(n)))
-l 165 173
-175 55 print("overflow", e)
-l 174 176
-178 57 print("key", e)
-l 177 179
-180 52 try:
-181 58 try:
-185 59 print(member(s, Key(n)))
-l 182 190
-192 61 print("key", e)
-l 191 193
-195 63 print("overflow", e)
-l 194 196
-197 58 try:
-203 64 print(holds({"a": 1}, "a"))
-f 105 208 43 main
+23 7 self.n = n
+27 9 def __hash__(self) -> int:
+33 10 if self.n == 4:
+35 11 raise KeyError("four")
+38 12 return 1
+f 28 39 9 __hash__
+42 14 def __eq__(self, o: object) -> bool:
+48 15 if self.n == 3:
+50 16 raise OverflowError("three")
+53 17 return isinstance(o, Key) and self.n == o.n
+f 43 54 14 __eq__
+70 32 def quiet(k: Key) -> bool:
+75 34 r = False
+78 35 try:
+82 36 r = holds({Key(3): 1}, k)
+l 79 87
+89 38 print("value")
+l 88 91
+93 35 try:
+94 39 print("done")
+96 40 return r
+f 71 97 32 quiet
+100 43 def main() -> None:
+116 44 for n in (1, 4):
+124 45 try:
+128 46 print(quiet(Key(n)))
+l 125 132
+134 48 print("passed on", e)
+l 133 135
+136 45 try:
+139 49 d = {Key(3): 1}
+142 50 s = {Key(1), Key(2)}
+145 51 for n in (1, 3, 4):
+153 52 try:
+157 53 print(holds(d, Key(n)))
+l 154 161
+163 55 print("overflow", e)
+l 162 164
+166 57 print("key", e)
+l 165 167
+168 52 try:
+169 58 try:
+173 59 print(member(s, Key(n)))
+l 170 177
+179 61 print("key", e)
+l 178 180
+182 63 print("overflow", e)
+l 181 183
+184 58 try:
+190 64 print(holds({"a": 1}, "a"))
+f 101 195 43 main

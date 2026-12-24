@@ -647,6 +647,28 @@ def main() -> int:
             failed += 1
             print(f"FAIL {what}: compiled {sorted(compiled)}, output {got!r}")
         rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+    # a header of the system's written again, as a system update does: the precompiled header that read it is
+    # made again, in a build directory that had one and from the shared cache for a new one
+    if headers and sys.platform == "linux" and args.cc.split("=")[0] == "clang":
+        found = [f for f in (Path("/usr/include/bits/types.h"), *Path("/usr/include").glob("*/bits/types.h")) if f.is_file()]
+        header = work / "system_headers" / "bits" / "types.h"
+        header.parent.mkdir(parents=True)
+        header.write_bytes(found[0].read_bytes())
+        flags = (env.get("SNAKEHEAD_CLANG_FLAGS", "") + f" -isystem{work / 'system_headers'}").strip()
+        updated_env = {**env, "SNAKEHEAD_CACHE_DIR": str(work / "updated_cache"), "SNAKEHEAD_CLANG_FLAGS": flags}
+        for what, where, text, update, again in [
+                ("a first build", "updated", "a", False, True), ("no update", "updated", "b", False, False),
+                ("a system update", "updated", "c", True, True), ("a new directory after it", "updated_2", "d", False, False)]:
+            if update:
+                header.write_bytes(header.read_bytes() + b"/* updated */\n")
+            one.write_text(f"print('{text}')\n", encoding="utf-8")
+            r = subprocess.run([str(args.snakehead), "run", str(one), "--cc", args.cc, "-o", str(work / where), "--explain", *form],
+                               capture_output=True, text=True, env=updated_env)
+            made = "snakehead-pch.hpp" in r.stdout
+            if r.returncode != 0 or r.stdout.splitlines()[-1:] != [text] or made != again:
+                failed += 1
+                print(f"FAIL system headers: {what}: exit status {r.returncode}, precompiled header made: {made}\n{r.stdout[-300:]}{r.stderr[-600:]}")
+            rows.append(f"| system headers: {what} | {'the precompiled header' if made else ''} | | |")
     # one build directory used with two runtimes (two checkouts): the second's is compiled, though the
     # first's objects are newer than any of its files (they would go into the shared cache as its own)
     second = work / "second_runtime"

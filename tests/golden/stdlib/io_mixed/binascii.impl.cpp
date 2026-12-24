@@ -135,8 +135,12 @@ void snk_h_top()
     ::snk::binascii::HEX_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789abcdef">());
     ::snk::binascii::HEX_UPPER_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789ABCDEF">());
     ::snk::binascii::BASE64_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">());
-    ::snk::binascii::BASE64_VALUES_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::binascii::_values(::snk::binascii::BASE64_));
-    ::snk::binascii::CRC_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::binascii::_crc_table());
+    // L42: _BASE64_VALUES = _values(_BASE64)
+    snakehead::list<snakehead::Int> _values_1 = ::snk::binascii::_values(::snk::binascii::BASE64_);
+    ::snk::binascii::BASE64_VALUES_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(_values_1);
+    // L183: _CRC = _crc_table()
+    snakehead::list<snakehead::Int> _crc_table_1 = ::snk::binascii::_crc_table();
+    ::snk::binascii::CRC_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(_crc_table_1);
 }
 
 // The module's initialisation (../../stdlib/binascii.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -11,138 +11,132 @@ file ordered_sorting.cppm ordered_sorting.py
 149 73 self.xs: list[T] = []
 f 143 151 72 __init__
 154 75 def add(self, x: T) -> None:
-159 76 self.xs.append(x)
-f 155 160 75 add
-163 78 def take(self) -> list[T]:
-169 79 self.xs.sort()
-177 80 return self.xs
-f 164 178 78 take
-181 82 def top(self) -> T:
-187 83 return max(self.xs)
-f 182 195 82 top
-214 88 return min(self.xs)
-223 86 class SubBag[T: Ordered](Bag[T]):
-235 87 def low(self) -> T:
-241 88 return min(self.xs)
-f 236 249 87 low
-279 79 self.xs.sort()
-f 280 288 79 <lambda>
-290 83 return max(self.xs)
-f 291 299 83 <lambda>
-301 88 return min(self.xs)
-f 302 310 88 <lambda>
-313 44 return sorted(xs)[len(xs) // 2]
-f 321 329 44 <lambda>
-334 43 def middle[T: Ordered](xs: list[T]) -> T:
-342 44 return sorted(xs)[len(xs) // 2]
-f 335 348 43 middle
-351 47 def outer[T: Ordered](xs: list[T]) -> T:
-358 48 return middle(xs)
-f 352 363 47 outer
-366 52 return min(xs), max(xs)
-f 374 382 52 <lambda>
-f 395 403 52 <lambda>
-408 51 def ends[T: Ordered](xs: list[T]) -> tuple[T, T]:
-416 52 return min(xs), max(xs)
-f 409 428 51 ends
-431 56 return max(a, b)
-f 439 447 56 <lambda>
-452 55 def larger[T: Ordered](a: T, b: T) -> T:
-458 56 return max(a, b)
-f 453 466 55 larger
-469 60 return min(xs, default=other)
-f 477 485 60 <lambda>
-490 59 def least[T: Ordered](xs: list[T], other: T) -> T:
-497 60 return min(xs, default=other)
-f 491 502 59 least
-505 64 xs.sort(reverse=True)
-f 513 521 64 <lambda>
-526 63 def down[T: Ordered](xs: list[T]) -> None:
-533 64 xs.sort(reverse=True)
-f 527 537 63 down
-540 67 def only_ints[T: Ordered](xs: list[T]) -> list[T]:
-545 68 return sorted(xs, reverse=True)
-f 541 546 67 only_ints
+156 76 self.xs.append(x)
+160 78 def take(self) -> list[T]:
+166 79 self.xs.sort()
+174 80 return self.xs
+f 161 175 78 take
+178 82 def top(self) -> T:
+184 83 return max(self.xs)
+f 179 192 82 top
+211 88 return min(self.xs)
+220 86 class SubBag[T: Ordered](Bag[T]):
+232 87 def low(self) -> T:
+238 88 return min(self.xs)
+f 233 246 87 low
+276 79 self.xs.sort()
+f 277 285 79 <lambda>
+287 83 return max(self.xs)
+f 288 296 83 <lambda>
+298 88 return min(self.xs)
+f 299 307 88 <lambda>
+310 44 return sorted(xs)[len(xs) // 2]
+f 318 326 44 <lambda>
+331 43 def middle[T: Ordered](xs: list[T]) -> T:
+339 44 return sorted(xs)[len(xs) // 2]
+f 332 345 43 middle
+348 47 def outer[T: Ordered](xs: list[T]) -> T:
+355 48 return middle(xs)
+f 349 360 47 outer
+363 52 return min(xs), max(xs)
+f 371 379 52 <lambda>
+f 392 400 52 <lambda>
+405 51 def ends[T: Ordered](xs: list[T]) -> tuple[T, T]:
+413 52 return min(xs), max(xs)
+f 406 425 51 ends
+428 56 return max(a, b)
+f 436 444 56 <lambda>
+449 55 def larger[T: Ordered](a: T, b: T) -> T:
+455 56 return max(a, b)
+f 450 463 55 larger
+466 60 return min(xs, default=other)
+f 474 482 60 <lambda>
+487 59 def least[T: Ordered](xs: list[T], other: T) -> T:
+494 60 return min(xs, default=other)
+f 488 499 59 least
+502 64 xs.sort(reverse=True)
+f 510 518 64 <lambda>
+523 63 def down[T: Ordered](xs: list[T]) -> None:
+530 64 xs.sort(reverse=True)
+f 524 534 63 down
+537 67 def only_ints[T: Ordered](xs: list[T]) -> list[T]:
+542 68 return sorted(xs, reverse=True)
+f 538 543 67 only_ints
 file ordered_sorting.impl.cpp ordered_sorting.py
 18 9 def __init__(self, n: int, tag: str = "") -> None:
-23 10 self.n = n
-24 11 self.tag = tag
-f 19 25 9 __init__
-28 13 def __lt__(self, other: "V") -> bool:
-34 14 return self.n < other.n
-f 29 35 13 __lt__
-38 16 def __le__(self, other: "V") -> bool:
-43 17 return self.n <= other.n
-f 39 44 16 __le__
-47 19 def __gt__(self, other: "V") -> bool:
-52 20 return self.n > other.n
-f 48 53 19 __gt__
-56 22 def __ge__(self, other: "V") -> bool:
-61 23 return self.n >= other.n
-f 57 62 22 __ge__
-78 27 def __gt__(self, other: V) -> bool:
-83 28 print("Loud.gt", self.tag, other.tag)
-84 29 return self.n > other.n
-f 79 85 27 __gt__
-101 33 def __lt__(self, other: V) -> bool:
-108 34 raise ValueError(f"bad {self.n}")
-f 102 110 33 __lt__
-g 133
-g 139
-g 145
-g 151
-g 166
-g 181
-g 196
-224 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]
-261 93 outer([3, 1, 2]),
-267 94 outer(vs).tag,
-269 92 print(
-270 94 outer(vs).tag,
-272 95 outer(["b", "a"]),
-276 96 outer([D(1, "x"), D(0, "y"), D(1, "a")]),
-282 92 print(
-283 96 outer([D(1, "x"), D(0, "y"), D(1, "a")]),
-285 92 print(
-286 93 outer([3, 1, 2]),
-287 95 outer(["b", "a"]),
-293 98 lo, hi = ends(vs)
-305 99 print(
-306 100 lo.tag,
-308 99 print(
-309 101 hi.tag,
-311 102 ends([2.5, 1.5]),
-315 103 larger(V(1, "p"), V(1, "q")).tag,
-321 99 print(
-322 103 larger(V(1, "p"), V(1, "q")).tag,
-324 104 larger(4, 5),
-327 105 larger("a", "b"),
-330 99 print(
-331 102 ends([2.5, 1.5]),
-332 104 larger(4, 5),
-333 105 larger("a", "b"),
-344 107 print(least(vs[:0], V(9, "dflt")).tag, least([1, 0], 7), least(vs, vs[0]).tag)
-367 108 down(vs)
-370 109 print([v.tag for v in vs], only_ints([1, 3, 2]), only_ints([(1, "a"), (2, "b")]))
-396 110 ns = [1, 5, 3]
-399 111 down(ns)
-401 112 print(ns)
-404 113 b = SubBag[V]()
-411 114 for v in vs:
-420 115 b.add(v)
-425 116 print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
-451 117 try:
-455 118 middle([V(1), Bad(2), Bad(3)])
-l 452 469
-471 120 print("ValueError", e)
-l 470 473
-474 117 try:
-475 121 try:
-478 122 empty: list[V] = []
-481 123 ends(empty)
-l 476 483
-485 125 print("ValueError", e)
-l 484 487
-488 121 try:
-f 225 489 1 <module>
-492 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]
+20 10 self.n = n
+21 11 self.tag = tag
+25 13 def __lt__(self, other: "V") -> bool:
+27 14 return self.n < other.n
+31 16 def __le__(self, other: "V") -> bool:
+33 17 return self.n <= other.n
+37 19 def __gt__(self, other: "V") -> bool:
+39 20 return self.n > other.n
+43 22 def __ge__(self, other: "V") -> bool:
+45 23 return self.n >= other.n
+62 27 def __gt__(self, other: V) -> bool:
+67 28 print("Loud.gt", self.tag, other.tag)
+68 29 return self.n > other.n
+f 63 69 27 __gt__
+85 33 def __lt__(self, other: V) -> bool:
+92 34 raise ValueError(f"bad {self.n}")
+f 86 94 33 __lt__
+g 117
+g 123
+g 129
+g 135
+g 150
+g 165
+g 180
+208 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]
+231 93 outer([3, 1, 2]),
+237 94 outer(vs).tag,
+239 92 print(
+240 94 outer(vs).tag,
+242 95 outer(["b", "a"]),
+246 96 outer([D(1, "x"), D(0, "y"), D(1, "a")]),
+252 92 print(
+253 96 outer([D(1, "x"), D(0, "y"), D(1, "a")]),
+255 92 print(
+256 93 outer([3, 1, 2]),
+257 95 outer(["b", "a"]),
+263 98 lo, hi = ends(vs)
+275 99 print(
+276 100 lo.tag,
+278 99 print(
+279 101 hi.tag,
+281 102 ends([2.5, 1.5]),
+285 103 larger(V(1, "p"), V(1, "q")).tag,
+288 99 print(
+289 103 larger(V(1, "p"), V(1, "q")).tag,
+291 104 larger(4, 5),
+294 105 larger("a", "b"),
+297 99 print(
+298 102 ends([2.5, 1.5]),
+299 104 larger(4, 5),
+300 105 larger("a", "b"),
+311 107 print(least(vs[:0], V(9, "dflt")).tag, least([1, 0], 7), least(vs, vs[0]).tag)
+332 108 down(vs)
+335 109 print([v.tag for v in vs], only_ints([1, 3, 2]), only_ints([(1, "a"), (2, "b")]))
+361 110 ns = [1, 5, 3]
+364 111 down(ns)
+366 112 print(ns)
+369 113 b = SubBag[V]()
+376 114 for v in vs:
+385 115 b.add(v)
+389 116 print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
+415 117 try:
+418 118 middle([V(1), Bad(2), Bad(3)])
+l 416 422
+424 120 print("ValueError", e)
+l 423 426
+427 117 try:
+428 121 try:
+431 122 empty: list[V] = []
+434 123 ends(empty)
+l 429 436
+438 125 print("ValueError", e)
+l 437 440
+441 121 try:
+f 209 442 1 <module>
+445 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]

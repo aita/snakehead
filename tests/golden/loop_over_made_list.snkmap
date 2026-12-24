@@ -5,20 +5,19 @@ file loop_over_made_list.cppm loop_over_made_list.py
 file loop_over_made_list.impl.cpp loop_over_made_list.py
 0 29 main()
 20 7 def __init__(self, n: int) -> None:
-25 8 self.n = n
-f 21 26 7 __init__
-41 11 def show(item: Item) -> str:
-48 12 return f"item {item.n}"
-f 42 49 11 show
-52 15 def main() -> None:
-58 16 xs = [Item(1), Item(2)]
-64 17 ys = [Item(3), Item(4)]
-75 18 for item in xs + ys:
-85 19 print(show(item))
-90 20 for item in xs * 2:
-100 21 print(show(item))
-105 22 for item in xs if len(ys) > 5 else ys + xs:
-115 23 print(show(item))
-121 24 for name in sorted({"a", "b"} | {"c"}):
-130 25 print(name + "!")
-f 53 133 15 main
+22 8 self.n = n
+38 11 def show(item: Item) -> str:
+45 12 return f"item {item.n}"
+f 39 46 11 show
+49 15 def main() -> None:
+54 16 xs = [Item(1), Item(2)]
+56 17 ys = [Item(3), Item(4)]
+64 18 for item in xs + ys:
+74 19 print(show(item))
+79 20 for item in xs * 2:
+89 21 print(show(item))
+94 22 for item in xs if len(ys) > 5 else ys + xs:
+104 23 print(show(item))
+110 24 for name in sorted({"a", "b"} | {"c"}):
+119 25 print(name + "!")
+f 50 122 15 main

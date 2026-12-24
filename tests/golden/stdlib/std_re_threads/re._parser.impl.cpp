@@ -739,7 +739,8 @@ bool Item::same(Item* o)
               snakehead::list<SubPattern*>, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, o);
-    if (snakehead::load(op) == ::snk::re::_constants::BRANCH) {
+    snakehead::kept_t<decltype(op)> snk_kept_1 = snakehead::load(op);
+    if (snk_kept_1 == ::snk::re::_constants::BRANCH) {
         snakehead::list<SubPattern*> mine = get_branches();
         snakehead::shadow::root<1>(snk_roots_, mine);
         SNK_CHECK(149);
@@ -795,7 +796,7 @@ bool Item::same(Item* o)
         snakehead::shadow::unroot<2>(snk_roots_);
         return true;
     }
-    if (snakehead::load(op) == ::snk::re::_constants::IN_) {
+    if (snk_kept_1 == ::snk::re::_constants::IN_) {
         // L158: return same_items(self.get_items(), o.get_items())
         snakehead::list<Item*> get_items_1 = get_items();
         SNK_CHECK(158);
@@ -1683,7 +1684,8 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
         }
         Item* item = snakehead::load(p->data)[0];
         snakehead::shadow::root<9>(snk_roots_, item);
-        if (snakehead::load(item->op) == ::snk::re::_constants::LITERAL) {
+        snakehead::kept_t<decltype(item->op)> snk_kept_1 = snakehead::load(item->op);
+        if (snk_kept_1 == ::snk::re::_constants::LITERAL) {
             snakehead::shadow::safe_point();
             charset.append(item);
         } else {
@@ -1691,7 +1693,7 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
             //           charset.extend(item.get_items())
             //       else:
             //           break
-            bool and_1 = snakehead::load(item->op) == ::snk::re::_constants::IN_;
+            bool and_1 = snk_kept_1 == ::snk::re::_constants::IN_;
             if (and_1) {
                 snakehead::list<Item*> get_items_1 = item->get_items();
                 SNK_CHECK(603);
@@ -1715,10 +1717,11 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
         // L610: subpattern.data.append(Item(IN, items=_uniq(charset)))
         snakehead::list<Item*> snk_u = snakehead::load(subpattern->data);
         snakehead::shadow::root<10>(snk_roots_, snk_u);
+        snakehead::list<Item*> _uniq_1 = ::snk::re::_parser::_uniq(charset);
         Item* snk_u_1 = snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::IN_, 0, 0,
                                         0, std::variant<snakehead::list<Item*>,
-                                        std::monostate>{std::in_place_index<0>, ::snk::re::_parser::_uniq(charset)},
-                                        nullptr, nullptr, std::variant<snakehead::list<SubPattern*>,
+                                        std::monostate>{std::in_place_index<0>, _uniq_1}, nullptr,
+                                        nullptr, std::variant<snakehead::list<SubPattern*>,
                                         std::monostate>{std::in_place_index<1>},
                                         std::variant<snakehead::list<snakehead::Int>,
                                         std::monostate>{std::in_place_index<1>});

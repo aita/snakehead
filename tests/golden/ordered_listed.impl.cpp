@@ -114,46 +114,30 @@ const snakehead::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
 // L15: def __init__(self, n: int) -> None:
 SNK_SMALL void V::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "ordered_listed.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L18: def __lt__(self, other: "V") -> bool:
 SNK_SMALL bool V::snk_u_ZuZult_Zu(V* other)
 {
-    static constexpr snakehead::Function fn_{"__lt__", "ordered_listed.py", 18};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n < other->n;
 }
 
 // L21: def __le__(self, other: "V") -> bool:
 SNK_SMALL bool V::snk_u_ZuZule_Zu(V* other)
 {
-    static constexpr snakehead::Function fn_{"__le__", "ordered_listed.py", 21};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n <= other->n;
 }
 
 // L24: def __gt__(self, other: "V") -> bool:
 SNK_SMALL bool V::snk_u_ZuZugt_Zu(V* other)
 {
-    static constexpr snakehead::Function fn_{"__gt__", "ordered_listed.py", 24};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n > other->n;
 }
 
 // L27: def __ge__(self, other: "V") -> bool:
 SNK_SMALL bool V::snk_u_ZuZuge_Zu(V* other)
 {
-    static constexpr snakehead::Function fn_{"__ge__", "ordered_listed.py", 27};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n >= other->n;
 }
 
@@ -192,7 +176,7 @@ void snk_h_top()
     //          of_list([D(2, "x"), D(1, "z"), D(1, "a")]),
     //          of_list([V(5), V(1), V(3)]).n,
     //      )
-    SNK_ROOTS(depth_.context(), snakehead::Int, D*, V*, V*, V*, W*, W*, W*, snakehead::Int, V*, V*);
+    SNK_ROOTS(depth_.context(), snakehead::Int, D*, snakehead::Int);
     snakehead::Int snk_h_print_arg0_47_0 = ::snk::ordered_listed::of_list<snakehead::Int>(snakehead::list<snakehead::Int>{3,
                                                                                                                           1,
                                                                                                                           2});
@@ -210,19 +194,9 @@ void snk_h_top()
     //          of_list([D(2, "x"), D(1, "z"), D(1, "a")]),
     //          of_list([V(5), V(1), V(3)]).n,
     //      )
-    V* v_1 = snakehead::init(snakehead::make<V>(), 5);
-    snakehead::shadow::root<2>(snk_roots_, v_1);
-    SNK_CHECK(50);
-    V* v_2 = snakehead::init(snakehead::make<V>(), 1);
-    snakehead::shadow::root<3>(snk_roots_, v_2);
-    SNK_CHECK(50);
-    V* v_3 = snakehead::init(snakehead::make<V>(), 3);
-    snakehead::shadow::root<4>(snk_roots_, v_3);
-    SNK_CHECK(50);
-    V* of_list_1 = ::snk::ordered_listed::of_list<V*>(snakehead::list<V*>{v_1, v_2, v_3});
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    V* of_list_1 = ::snk::ordered_listed::of_list<V*>(snakehead::list<V*>{snakehead::init(snakehead::make<V>(), 5),
+                                                                          snakehead::init(snakehead::make<V>(), 1),
+                                                                          snakehead::init(snakehead::make<V>(), 3)});
     SNK_CHECK(50);
     snakehead::Int snk_h_print_arg2_47_0 =
             of_list_1->n;
@@ -232,35 +206,18 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, snk_h_print_arg0_47_0);
     snakehead::shadow::safe_point();
     // L52: print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
-    W* w_1 = snakehead::init(snakehead::make<W>(), 5);
-    snakehead::shadow::root<5>(snk_roots_, w_1);
-    SNK_CHECK(52);
-    W* w_2 = snakehead::init(snakehead::make<W>(), 1);
-    snakehead::shadow::root<6>(snk_roots_, w_2);
-    SNK_CHECK(52);
-    W* w_3 = snakehead::init(snakehead::make<W>(), 3);
-    snakehead::shadow::root<7>(snk_roots_, w_3);
-    SNK_CHECK(52);
-    W* of_bound_1 = ::snk::ordered_listed::of_bound<W*>(snakehead::list<W*>{w_1, w_2, w_3});
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    W* of_bound_1 = ::snk::ordered_listed::of_bound<W*>(snakehead::list<W*>{snakehead::init(snakehead::make<W>(), 5),
+                                                                            snakehead::init(snakehead::make<W>(), 1),
+                                                                            snakehead::init(snakehead::make<W>(), 3)});
     SNK_CHECK(52);
     snakehead::Int snk_u = of_bound_1->n;
-    snakehead::shadow::root<8>(snk_roots_, snk_u);
-    V* v_4 = snakehead::init(snakehead::make<V>(), 9);
-    snakehead::shadow::root<9>(snk_roots_, v_4);
-    SNK_CHECK(52);
-    V* v_5 = snakehead::init(snakehead::make<V>(), 2);
-    snakehead::shadow::root<10>(snk_roots_, v_5);
-    SNK_CHECK(52);
-    V* of_bound_2 = ::snk::ordered_listed::of_bound<V*>(snakehead::list<V*>{v_4, v_5});
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
+    V* of_bound_2 = ::snk::ordered_listed::of_bound<V*>(snakehead::list<V*>{snakehead::init(snakehead::make<V>(), 9),
+                                                                            snakehead::init(snakehead::make<V>(), 2)});
     SNK_CHECK(52);
     snakehead::Int snk_u_1 = of_bound_2->n;
     snakehead::print(snk_u, snk_u_1);
-    snakehead::shadow::root<8>(snk_roots_, snk_u);
+    snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
 }
 

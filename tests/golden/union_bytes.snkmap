@@ -3,42 +3,41 @@ file union_bytes.cppm union_bytes.py
 49 17 class H:
 file union_bytes.impl.cpp union_bytes.py
 21 18 def __init__(self) -> None:
-26 19 self.data: bytes | None = None
-29 20 self.buf: bytearray | int = 3
-f 22 32 18 __init__
-35 22 def put(self, b: bytes) -> None:
-40 23 self.data = b
-46 24 self.buf = bytearray(b)
-f 36 52 22 put
-68 3 def show(x: bytes | None) -> str:
-73 4 if x is None:
-74 5 return "none"
-78 6 return f"{x!r} {len(x)} {x[0]}"
-f 69 80 3 show
-83 9 def many(x: bytes | str | int | None) -> str:
-91 10 if isinstance(x, bytes):
-93 11 return "b" + x.decode()
-100 12 if isinstance(x, str):
-101 13 return "s" + x
-103 14 return str(x)
-f 85 104 9 many
-107 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}
-119 28 print(d.get(b"a"), d.get(b"z"), d.get(b"e"))
-123 29 v = d.get(b"a")
-125 30 if v is not None:
-126 31 print(v[0], len(v))
-131 32 print(d.get(b"q", b"dflt"), show(d.get(b"a")), show(d.get(b"zz")))
-149 33 print(many(b"q"), many("q"), many(1), many(None), many(d.pop(b"a", None)), len(d))
-191 34 h = H()
-195 35 print(h.data, h.buf)
-198 36 h.put(b"xy")
-201 37 print(h.data, h.buf, h.data == b"xy", h.data is None)
-206 38 xs: list[bytes | None] = [b"1", None, b""]
-210 39 print(xs, [repr(x) if x is not None else "-" for x in xs])
-227 40 e: dict[int, bytearray] = {1: bytearray(b"z")}
-230 41 w = e.get(1)
-232 42 if w is not None:
-233 43 w.append(33)
-237 44 print(e, e.get(2), d.get(b"e") == b"", d.get(b"n") == None)
-f 108 242 1 <module>
-245 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}
+23 19 self.data: bytes | None = None
+26 20 self.buf: bytearray | int = 3
+32 22 def put(self, b: bytes) -> None:
+37 23 self.data = b
+43 24 self.buf = bytearray(b)
+f 33 49 22 put
+65 3 def show(x: bytes | None) -> str:
+70 4 if x is None:
+71 5 return "none"
+75 6 return f"{x!r} {len(x)} {x[0]}"
+f 66 77 3 show
+80 9 def many(x: bytes | str | int | None) -> str:
+88 10 if isinstance(x, bytes):
+90 11 return "b" + x.decode()
+97 12 if isinstance(x, str):
+98 13 return "s" + x
+100 14 return str(x)
+f 82 101 9 many
+104 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}
+116 28 print(d.get(b"a"), d.get(b"z"), d.get(b"e"))
+120 29 v = d.get(b"a")
+122 30 if v is not None:
+123 31 print(v[0], len(v))
+128 32 print(d.get(b"q", b"dflt"), show(d.get(b"a")), show(d.get(b"zz")))
+146 33 print(many(b"q"), many("q"), many(1), many(None), many(d.pop(b"a", None)), len(d))
+187 34 h = H()
+188 35 print(h.data, h.buf)
+191 36 h.put(b"xy")
+194 37 print(h.data, h.buf, h.data == b"xy", h.data is None)
+199 38 xs: list[bytes | None] = [b"1", None, b""]
+203 39 print(xs, [repr(x) if x is not None else "-" for x in xs])
+220 40 e: dict[int, bytearray] = {1: bytearray(b"z")}
+223 41 w = e.get(1)
+225 42 if w is not None:
+226 43 w.append(33)
+230 44 print(e, e.get(2), d.get(b"e") == b"", d.get(b"n") == None)
+f 105 235 1 <module>
+238 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}

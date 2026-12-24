@@ -17,20 +17,12 @@ namespace snk::dynamic_exception_in_args {
 // L3: def __str__(self):
 SNK_SMALL snakehead::str L::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "dynamic_exception_in_args.py", 3};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "loud";
 }
 
 // L6: def __repr__(self):
 SNK_SMALL snakehead::str L::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "dynamic_exception_in_args.py", 6};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "L!";
 }
 
@@ -136,11 +128,9 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_arg2_21_0 = snakehead::exception_with<L>(snakehead::box(snakehead::str("c")))->repr_();
     snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_21_0);
-    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_21_0 = snk_h_print_arg0_21_0->str_();
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(21);
     snakehead::print(snk_h_print_text0_21_0, snk_h_print_arg1_21_0, snk_h_print_arg2_21_0);
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_21_0);
     snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_21_0);

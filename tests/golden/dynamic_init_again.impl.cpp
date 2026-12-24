@@ -16,9 +16,6 @@ namespace snk::dynamic_init_again {
 // L5: def __init__(self, x, y=2):
 SNK_SMALL void A::init_(snakehead::Any x, snakehead::Any y)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_init_again.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Any>(this, x);
     this->y = snakehead::stored<snakehead::Any>(this, y);
 }

@@ -19,18 +19,12 @@ namespace snk::int_constants_long {
 // L8: def shifted() -> int:
 SNK_SMALL snakehead::Int shifted()
 {
-    static constexpr snakehead::Function fn_{"shifted", "int_constants_long.py", 8};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::lshift(snakehead::Int(1), snakehead::Int(std::int64_t{4611686018427387903}));
 }
 
 // L12: def raised() -> int:
 SNK_SMALL snakehead::Int raised()
 {
-    static constexpr snakehead::Function fn_{"raised", "int_constants_long.py", 12};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::own::add<3>(snakehead::ipow(snakehead::Int(3), std::int64_t{4611686018427387903}),
                                   snakehead::ipow(snakehead::Int(-2), std::int64_t{2305843009213693952}));
 }
@@ -42,12 +36,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     if (snakehead::len(snakehead::sys::argv) > 5) {
-        // L18: print(shifted(), raised())
-        snakehead::Int shifted_1 = ::snk::int_constants_long::shifted();
-        SNK_CHECK(18);
-        snakehead::Int raised_1 = ::snk::int_constants_long::raised();
-        SNK_CHECK(18);
-        snakehead::print(shifted_1, raised_1);
+        snakehead::print(::snk::int_constants_long::shifted(), ::snk::int_constants_long::raised());
     }
     snakehead::print(0, -1, 1, -1);
 }

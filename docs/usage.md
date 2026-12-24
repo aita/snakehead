@@ -15,6 +15,7 @@ snakehead cpp app.py -o out --modules         # the module form: app.cppm, app.i
 snakehead hir app.py -o app.hir.json          # the checked program as JSON, for other tools (docs/design/hir-json.md)
 snakehead cpp --from-hir app.hir.json -o out  # the C++ from that JSON
 snakehead build app.py --cc msvc              # build/msvc-dev/app.exe (clang++ by default)
+snakehead build app.py --kind=native,bytecode  # and build/bytecode/app.shbc, for the register VM (below)
 snakehead build app.py --release              # build/clang-18-release/app.exe: optimised (below)
 snakehead stubgen tests/hosts/reentry/host.snkstub         # host.pyi from host.cppm
 snakehead build tests/hosts/reentry/reentry.py              # as tests/hosts/reentry/snakehead.build says
@@ -69,7 +70,7 @@ runtime/debug/snakehead_lldb.py`, `snakehead.natvis`).
 beside the system's) into `build/gcc-<major>-linux-dev/`. GCC builds only the header form:
 `--cc gcc` chooses it (Snakehead's module build passes Clang's and MSVC's
 module flags, and GCC 13 crashed on the runtime module). Its flags are clang's (`-std=c++20
--ffp-contract=off -fno-exceptions -fno-rtti` and the profile's `-O0` or `-O2`, without
+-ffp-contract=off -fno-exceptions -fno-rtti` and the profile's `-O0` or `-O3`, without
 link-time optimisation); with debug information it adds
 `-fno-tree-tail-merge -fno-crossjumping`, GCC's tail merging, which as clang's would merge the
 fault calls of several lines into one call and report them all at one line (clang's
@@ -104,6 +105,100 @@ source map, a line is left as the runtime wrote it. Under
 node the runtime writes its output with `fs.writeSync`: Emscripten's own stdout would end a
 line at a NUL byte.
 
+### Kinds of build
+
+`snakehead build --kind=KIND` (and `run`), or `build(kind="KIND")` in `snakehead.build`, says what the program is
+built into; the command line replaces the project's. Why, and what is planned, is in
+[design/build-kinds.md](design/build-kinds.md).
+
+| kind | what it is | where |
+|---|---|---|
+| `native` (the default) | an executable compiled from the C++ | `build/<toolchain>-<profile>/` |
+| `bytecode` | an image for the register VM, run by `shvm app.shbc` of the same image version | `build/bytecode/app.shbc` |
+| `bundle` | one executable file: the register VM, `shvm`, with the image attached | `build/bundle-<system>/app` (`.exe` for Windows) |
+| `wasm` | WebAssembly compiled from the C++; the same as `--cc wasm` | `build/wasm-<profile>/` |
+
+`build` takes several at once, and prints a path for each: `--kind=native,bytecode`, or `kind=["native", "bytecode"]`.
+
+- **What the register VM does not have** (`threading`, `snakehead.ffi`, a host, a construct it does not support yet)
+  is an error of the build with `bytecode` or `bundle`, before any kind of the list writes a file:
+  `app.py:1:1: error: import of threading: bytecode runs on the register VM, which has one thread, build it with --kind=native`.
+- **`--cc`** names `native`'s compiler. It is an error where no `native` is built, and so are the options of compiled C++
+  (`--release`, `--gc`, `--threads=racy`...) where no kind compiles any; in the project file they are for the kinds they concern.
+- **A bundle needs no C++ compiler where there is a shvm**, and it is for the system its shvm is for:
+  `snakehead build app.py --kind=bundle --shvm shvm.exe` on Linux makes `build/bundle-windows-x86_64/app.exe`. Without `--shvm`
+  (or `SNAKEHEAD_SHVM`) the build makes one for this system, once, and keeps it in the cache; `python runtime/vm/build.py --ship -o DIR`
+  makes one to give to `--shvm` (for Windows, there and with MSVC's libraries: MinGW is not supported for a program to distribute). It must run the images of this Snakehead (`shvm --version` names their version).
+- **Standard modules over a C library** (`zlib`, `sqlite3`, `hashlib`...): the build makes a shvm that has them, with the library linked in,
+  as in what `--pack` packs (`--libs=` says otherwise), and its licence in the notices. A shvm given with `--shvm` must have them
+  (`runtime/vm/build.py --ship --native zlib`), or the build refuses it. So must the shvm that runs a `.shbc`.
+- A bundle takes every argument as the program's, and checks its image at each start: a file that was cut, stripped (`strip`
+  drops the image) or changed says that it is damaged and ends with status 2.
+- **A bundle for macOS has not been run on a Mac**, nor has shvm been built there. The build signs it ad hoc with `codesign`;
+  made on another system it is not signed, and the build says the command to run on a Mac.
+- Every kind has `THIRD-PARTY-NOTICES.txt` beside it ([stdlib.md](stdlib.md)): keep it with the program.
+
+### Packing a program
+
+`snakehead build --pack=PACK`, or `build(pack="PACK")`, packs the executable of `native` or `bundle`: `file` (the default) is
+the executable as it is, `appimage` an `.AppImage` for Linux, `app` an `.app` for macOS, both in `build/pack/<kind>/`. Several with commas or in a list, as with `--kind`.
+What a program says of itself is in the project file (all of it optional for `appimage`):
+
+```python
+application(name="Star Chart", identifier="org.example.starchart", version="1.2.0",
+            icon="icon.png",       # a PNG of 512 x 512 or 1024 x 1024 pixels
+            terminal=False)        # True: a desktop starts it in a terminal
+```
+
+**`.AppImage`** (Linux, x86-64 and AArch64): one file that runs where it is put, `Star_Chart-1.2.0-x86_64.AppImage`.
+
+- **To make one**: `mksquashfs` (the package `squashfs-tools`), and once the network: the build fetches AppImage's runtime
+  (type2-runtime, release 20251108), checks its SHA-256 and keeps it in the cache. `SNAKEHEAD_APPIMAGE_RUNTIME=FILE` names that file on
+  a machine without a network.
+- **To run one**: nothing but FUSE; without it (in a container) `app.AppImage --appimage-extract-and-run`, or
+  `APPIMAGE_EXTRACT_AND_RUN=1`. Arguments that begin with `--appimage-` are the runtime's.
+- **glibc**: an AppImage does not carry it. The program needs that of the machine it, or its shvm, was built on, or a later one; the build
+  prints which. To serve older systems, build on the oldest of them, in a container say.
+- **The C++ library** is linked in, in a `native` program as with `--static-cxx`; a `bundle` always has it.
+- **Libraries of `snakehead.ffi`** that are files are in it. Another library that one of them needs is not found there.
+  A shared library file of `build(libraries=...)` is an error, in an `.app` too: link the static one. One that the linker found by
+  its name must be where the program runs, and the build names it.
+- **Licences: whoever distributes the AppImage passes on `THIRD-PARTY-NOTICES.txt`**, which is beside it and inside it
+  (`usr/share/doc/`). AppImage's runtime is a program of its own at the front of the file, and has libfuse linked in, under the
+  LGPL 2.1: the notices have that licence's text and say where the sources of the runtime and of libfuse are.
+
+**`.app`** (macOS): the directory `Star Chart.app`. **No Mac has run one**: there is none where Snakehead is developed or in its CI, and
+the tests check only its files and its `Info.plist`. A native build on macOS is as untested.
+
+- It needs `name`, `identifier` and `version` (one to three numbers with dots) of `application(...)`; the icon becomes an `.icns` file.
+- `terminal=True` is an error: a program that the Finder starts has no terminal. Ship the executable itself.
+- The libraries of `snakehead.ffi` that are files are beside the executable, in `Contents/MacOS`. A `native` program's reports have no Python lines.
+- **Signing.** On a Mac the build signs it ad hoc, without a certificate, which an arm64 Mac needs to start it at all; another
+  Mac still warns of an unknown developer. On another system (a `bundle` with a macOS `shvm`) it is left unsigned, and the build prints
+  the command to run on a Mac. The build never asks for a certificate or a password. With a Developer ID of your own, sign the
+  libraries first in the same way, then:
+
+```bash
+codesign --force --options runtime --timestamp --sign "Developer ID Application: NAME (TEAM)" "Star Chart.app"
+ditto -c -k --keepParent "Star Chart.app" chart.zip
+xcrun notarytool submit chart.zip --keychain-profile PROFILE --wait
+xcrun stapler staple "Star Chart.app"
+```
+
+**Data files.** `application(data=["images", "levels/first.txt"])` names files and directories, from the project file's
+directory. The program finds them as under CPython, `Path(__file__).parent / "images"`, by what `__file__` is:
+
+- `snakehead run` and a dev build of `native` or `wasm`: the source's own path, absolute, as CPython gives it. Nothing is
+  copied, and such a build is not one to move.
+- A build to be moved (`--release`, `bytecode`, `bundle`, and what is packed): the place where the source would be beside the data,
+  which the build lays beside the executable (or the `.shbc`, or the `.js`), in an `.AppImage`'s `usr/share/<program>` or in an `.app`'s
+  `Contents/Resources`. The program finds it from its own file, wherever that was moved. Ship the data with it: without
+  it, opening a file is a FileNotFoundError that names the place. An executable in a `bin/` looks in `../share/<program>` first, where
+  there is one, as an installed program does.
+- The path on the build machine is not in what is built to be moved, but for a `native` build's debug information: `--no-debug` leaves
+  that out.
+- `wasm` in a browser: `__file__` is in the root of Emscripten's own file system, and the build puts no data there.
+
 ### Build profiles
 
 `snakehead build` and `snakehead run` build one of two profiles. **`dev`**, the default, is the build to edit and test with;
@@ -112,13 +207,20 @@ the optimised build, the one to ship and to time:
 
 | toolchain | dev | release |
 |---|---|---|
-| clang (Linux) | `-O0` (a standard module that is an engine `-O1`: stdlib.md); linked by ld.lld (`-fuse-ld=lld`) when found | `-O2 -flto=thin`, linked by lld with ThinLTO (`-O2`, a ThinLTO cache beside the executable) |
+| clang (Linux) | `-O0` (a standard module that is an engine `-O1`: stdlib.md); linked by ld.lld (`-fuse-ld=lld`) when found | `-O3 -flto=thin`, linked by lld with ThinLTO (`-O3`, a ThinLTO cache beside the executable) |
 | clang (Windows) | `-O0`; linked by link.exe, incremental (`-Wl,/INCREMENTAL`) | as on Linux, with lld-link |
-| clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O2` without link-time optimisation, with a note |
+| clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O3` without link-time optimisation, with a note |
 | MSVC | `/Od /Ob1`; `link.exe /INCREMENTAL` | `/O2 /GL`; `link.exe /LTCG` |
-| GCC | `-O0`; lld when found | `-O2`; lld when found (no link-time optimisation) |
+| GCC | `-O0`; lld when found | `-O3`; lld when found (no link-time optimisation) |
 | Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--no-debug` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
 
+- **`--size=small`** (or `build(size="small")` in snakehead.build, which `--size=normal` overrides) is a
+  release build for size before speed: `-Oz` with clang and Emscripten, `-Os` with GCC, `/O1` with
+  MSVC, in a directory of its own (`<toolchain>-release-small`). The program does the same, its error
+  texts and tracebacks included. On x86-64 Linux `print("hi")`, stripped, is 228 KB instead of 279; aobench
+  takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. For
+  the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
+  so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
 - **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
   (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang; `-Wl,--stack,8388608` with MinGW's GCC),
   Linux's default, instead of the linkers' 1 MiB: 4.3's depth limit of 1000 activations
@@ -129,6 +231,10 @@ the optimised build, the one to ship and to time:
   linked without them is linked again.
 - `--static-cxx` (or `build(static_cxx=True)` in snakehead.build) links the C++ standard library
   into the program, in both profiles: "A program without libstdc++.so" in [build.md](build.md).
+- **`-O3` and not `-O2`** with clang and GCC, for what it inlines: a function called in one or two places goes into
+  the loop that calls it. It takes 10% of the instructions of `tests/corpus/aobench.py` and 15% of the load churn of
+  `bench/host_frames` away, nothing of most programs', for 7 to 10% more code (GCC: 12%) and a build that takes as long
+  for a small program and a quarter longer for one of 7,000 lines. Emscripten keeps `-O2`, as its code is downloaded.
 - **Debug information is a separate choice**, `--no-debug`, in both profiles: `-g` (and on Windows
   `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a traceback its line numbers, in the
   release profile as in dev; it costs no instruction a program runs, but the size of the executable.
@@ -153,9 +259,17 @@ the optimised build, the one to ship and to time:
 - `--gc mini` builds with the mini conservative collector, the microcontroller's, instead of the
   precise one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md).
+- `--libs=auto|system|static|source` (or `build(libs="source")` in snakehead.build) says where the C
+  library of a standard module comes from, in a program that imports one (`zlib`, `sqlite3`, `bz2`, `lzma`, `compression.zstd`): `auto`, the
+  default, takes the system's (Debian and Ubuntu: `zlib1g-dev`, `libsqlite3-dev`, `libbz2-dev`, `liblzma-dev`, `libzstd-dev`) where a small test program links with it, else
+  sources of a pinned version, which it fetches (with one line that says so), checks by their SHA-256,
+  compiles and keeps in the cache; `system` takes only the system's; `static` the system's static one,
+  else the sources; `source` always the sources. `SNAKEHEAD_NATIVE_SOURCES=DIR` names a directory that
+  has the archives: nothing is fetched then. With `--cc wasm` zlib is Emscripten's port, SQLite the pinned sources. `snakehead vm --run` takes
+  the option too. [design/native-libs.md](design/native-libs.md).
 - `--threads=racy` builds a program that imports `threading` without the lock and the atomic
   reads of its shared objects (SPEC.md 5.3 T2): for a program that synchronises its shared use
-  itself. A data race in it may corrupt memory. `--threads=atomic` is the default (T7). Other
+  itself. A data race in it may corrupt memory. The collector's stops are as short as the default's. `--threads=atomic` is the default (T7). Other
   programs are the same in both.
 - **The runtime's fault checks stay inlined at `-O0`**: they are `SNAKEHEAD_INLINE`, which clang
   honours without optimisation; MSVC's `/Od` alone ignores `__forceinline`, so dev adds `/Ob1`
@@ -243,7 +357,8 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   Windows); `SNAKEHEAD_HISTORY` names another file, or none when it is empty. `TERM=dumb` turns the
   editor off.
 - `shvm` is found through `SNAKEHEAD_SHVM`; otherwise `runtime/vm/build.py` builds it into
-  `build/vm/shvm`. The VM's options (where the image lives, quickening, caches) have profiles
+  `build/vm/shvm` (`shvm.exe` on Windows, with clang++; for a program that imports `zlib` or `sqlite3` with the C library, into
+  `build/vm-native-zlib`; a shvm without it refuses such an image). The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and
   [build.md](build.md), "The register VM's options".
 - On QEMU's Cortex-M3 under FreeRTOS:

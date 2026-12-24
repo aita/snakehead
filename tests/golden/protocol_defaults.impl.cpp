@@ -20,18 +20,12 @@ namespace snk::protocol_defaults {
 // L12: def go(self, x: int, y: int = 5) -> int:
 snakehead::Int A::go(snakehead::Int x, snakehead::Int y)
 {
-    static constexpr snakehead::Function fn_{"go", "protocol_defaults.py", 12};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x - y;
 }
 
 // L15: def named(self, a: int, b: int = 1, *, c: int = 2) -> int:
 SNK_SMALL snakehead::Int A::named(snakehead::Int a, snakehead::Int b, snakehead::Int c)
 {
-    static constexpr snakehead::Function fn_{"named", "protocol_defaults.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::own::add<3>(snakehead::own::add<2>(a, 10 * b), 100 * c);
 }
 
@@ -49,17 +43,12 @@ snakehead::Int A::snk_h_dflt_go(snakehead::Int snk_h_mask, snakehead::Int x, sna
     if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 2ULL) != 0) {
         y = 5;
     }
-    // L12: def go(self, x: int, y: int = 5) -> int:
-    //          return x - y
-    snakehead::Int go_1 = go(x, y);
-    SNK_CHECK(12);
-    return go_1;
+    return go(x, y);
 }
 
 void A::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
-                                   &A::descriptor};
+const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
 const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::type_id("__main__", "A"),
                                           snakehead::Kind::Class, 0,
@@ -68,9 +57,6 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 // L20: def go(self, x: int, y: int = 7) -> int:
 SNK_SMALL snakehead::Int C::go(snakehead::Int x, snakehead::Int y)
 {
-    static constexpr snakehead::Function fn_{"go", "protocol_defaults.py", 20};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::own::sub<2>(x, 2 * y);
 }
 
@@ -88,11 +74,7 @@ snakehead::Int C::snk_h_dflt_go(snakehead::Int snk_h_mask, snakehead::Int x, sna
     if (static_cast<std::int64_t>(snk_h_mask.low_bits() & 2ULL) != 0) {
         y = 7;
     }
-    // L20: def go(self, x: int, y: int = 7) -> int:
-    //          return x - 2 * y
-    snakehead::Int go_1 = go(x, y);
-    SNK_CHECK(20);
-    return go_1;
+    return go(x, y);
 }
 
 void C::trace_fields(snakehead::Tracer& t) const
@@ -100,8 +82,8 @@ void C::trace_fields(snakehead::Tracer& t) const
     A::trace_fields(t);
 }
 
-const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, A::gc_type.finalize,
-                                   false, 0, &C::descriptor};
+const snakehead::GcType C::gc_type{sizeof(C), nullptr, A::gc_type.finalize, false, 0,
+                                   &C::descriptor};
 const snakehead::Descriptor C::descriptor{"C", &A::descriptor, &C::gc_type, "__main__",
                                           snakehead::type_id("__main__", "C"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<C>,

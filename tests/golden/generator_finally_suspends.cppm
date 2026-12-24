@@ -204,7 +204,6 @@ struct with_error final : snakehead::Generator<snakehead::Int, snakehead::NoneTy
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::list<snakehead::Int> xs;
-    Scope* scope_1 = nullptr;
     Scope* with_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

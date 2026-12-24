@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+from pathlib import Path
 from typing import NamedTuple, TypeVar
 
 T = TypeVar("T")
@@ -37,6 +38,11 @@ def parse(text: str) -> Shard:
     if not (slash and k.isdecimal() and n.isdecimal() and 1 <= int(k) <= int(n)):
         raise argparse.ArgumentTypeError(f"{text!r} is not K/N with K from 1 to N")
     return Shard(int(k), int(n))
+
+
+def named(file: Path) -> list[str]:
+    """The names a --programs FILE lists, one a line."""
+    return [line for line in file.read_text(encoding="utf-8").splitlines() if line]
 
 
 def add_option(ap: argparse.ArgumentParser) -> None:

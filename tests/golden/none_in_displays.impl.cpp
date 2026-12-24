@@ -24,9 +24,6 @@ namespace snk::none_in_displays {
 // L6: def __init__(self, n: int) -> None:
 SNK_SMALL void Shape::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "none_in_displays.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -71,9 +68,6 @@ const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Ci
 // L18: def area(s: Shape | None) -> int:
 SNK_SMALL snakehead::Int area(Shape* s)
 {
-    static constexpr snakehead::Function fn_{"area", "none_in_displays.py", 18};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return s == nullptr ? snakehead::Int(0) : s->n * s->n;
 }
 
@@ -234,16 +228,12 @@ void main()
     }
     snakehead::print(gaps, snk_h_len_of_comp_40_20);
     snakehead::shadow::safe_point();
-    // L41: shapes = [("s", Square(2)), ("none", None), ("c", Circle(3))]
-    Shape* square_1 = snakehead::init(snakehead::make<Square>(), 2);
-    SNK_CHECK(41);
-    std::pair<snakehead::str, Shape*> tmp_1 = std::pair<snakehead::str, Shape*>{"s", square_1};
-    std::pair<snakehead::str, Shape*> tmp_2 = std::pair<snakehead::str, Shape*>{"none", nullptr};
-    Shape* circle_1 = snakehead::init(snakehead::make<Circle>(), 3);
-    SNK_CHECK(41);
-    snakehead::list<std::pair<snakehead::str, Shape*>> shapes{tmp_1, tmp_2,
+    snakehead::list<std::pair<snakehead::str, Shape*>> shapes{std::pair<snakehead::str,
+                                                              Shape*>{"s", snakehead::init(snakehead::make<Square>(), 2)},
                                                               std::pair<snakehead::str,
-                                                              Shape*>{"c", circle_1}};
+                                                              Shape*>{"none", nullptr},
+                                                              std::pair<snakehead::str,
+                                                              Shape*>{"c", snakehead::init(snakehead::make<Circle>(), 3)}};
     snakehead::shadow::root<9>(snk_roots_, shapes);
     // L42: print([(name, area(s)) for name, s in shapes])
     snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_h_comp_42_10;
@@ -253,11 +243,8 @@ void main()
         snakehead::shadow::safe_point();
         auto& [snk_h_v_name_42_10, snk_h_v_s_42_10] = snk_held_4;
         SNK_SAFEPOINT(42);
-        // L42: [(name, area(s)) for name, s in shapes])
-        snakehead::Int area_1 = ::snk::none_in_displays::area(snk_h_v_s_42_10);
-        SNK_CHECK(42);
         snk_h_comp_42_10.append(std::pair<snakehead::str,
-                                snakehead::Int>{snk_h_v_name_42_10, area_1});
+                                snakehead::Int>{snk_h_v_name_42_10, ::snk::none_in_displays::area(snk_h_v_s_42_10)});
     }
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::print(snk_h_comp_42_10);

@@ -74,4 +74,4 @@ def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]: may all
 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]: may allocate; escapes function, a
 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]: may allocate; escapes function, a, b
 def $init() -> None: may allocate
-cpp-interface 6ddec71ef387e89e6e860a09e1dfb9ea
+cpp-interface 9a73e34d8aff8400e998b636d8f7ca57

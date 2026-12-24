@@ -102,6 +102,24 @@
   "status": 0,
   "stdout": "5 7 0\n123456 4611686018427387904\n1.4142135623730951 4.0\n1024.0 1.4142135623730951\n-3.0 3.0\n1.4142135381698608\n42 6.48074069840786\n1001000\n"
  },
+ "destructor_calls": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "closing one\nclosing two\n212101 [1, 2] {5: 'five'}\nbefore\nafter [1, 2, 3]\nleft the body [1, 2, 3, 4]\n[1, 2, 3, 4] {5: 'five'}\n50 True 0\n"
+ },
+ "destructors": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "1 []\n1 [1]\ntaken away []\nplain only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release() []\nplain Can remove destructor only on a object previously returned by ffi.gc() []\nplain only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release() []\nTrue True\nderived only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release() []\nderived Can remove destructor only on a object previously returned by ffi.gc() []\nderived only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release() []\ncast only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release() []\ncast Can remove destructor only on a object previously returned by ffi.gc() []\ncast only 'cdata' object from ffi.new(), ffi.gc(), ffi.from_buffer() or ffi.new_allocator()() can be used with the 'with' keyword or ffi.release() []\nowned released [3]\nowned none []\nowned in 3 []\nowned left []\nin 10 []\nafter 10 [10]\nagain []\n23\nleft [12, 11]\nloop [20, 21]\n13\nnew []\n3 9 True\nkinds [30, 31, 1000, -1, 7, -2]\nnested [1000]\nnested [33]\nb'b' b'abcd'\nbytearray(b'axcd') [1000]\ndropped 100 True 0\nend\n"
+ },
+ "destructors_threads": {
+  "error": "",
+  "line": 0,
+  "status": 0,
+  "stdout": "[1000, 1000, 1000, 1000] 4001 104000\n40000\n4002\n4005 144000\n"
+ },
  "edges": {
   "error": "",
   "line": 0,

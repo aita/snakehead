@@ -32,37 +32,24 @@ bool P::eq_(const P& snk_h_other) const
 // L12: def __lt__(self, o: "P") -> bool:
 SNK_SMALL bool P::snk_u_ZuZult_Zu(const P& o) const
 {
-    static constexpr snakehead::Function fn_{"__lt__", "ordered_value_classes.py", 12};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n > o.n;
 }
 
 // L15: def __le__(self, o: "P") -> bool:
 SNK_SMALL bool P::snk_u_ZuZule_Zu(const P& o) const
 {
-    static constexpr snakehead::Function fn_{"__le__", "ordered_value_classes.py", 15};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n >= o.n;
 }
 
 // L18: def __gt__(self, o: "P") -> bool:
 SNK_SMALL bool P::snk_u_ZuZugt_Zu(const P& o) const
 {
-    static constexpr snakehead::Function fn_{"__gt__", "ordered_value_classes.py", 18};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n < o.n;
 }
 
 // L21: def __ge__(self, o: "P") -> bool:
 SNK_SMALL bool P::snk_u_ZuZuge_Zu(const P& o) const
 {
-    static constexpr snakehead::Function fn_{"__ge__", "ordered_value_classes.py", 21};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n <= o.n;
 }
 
@@ -89,10 +76,6 @@ bool Q::eq_(const Q& snk_h_other) const
 // L30: def __lt__(self, o: "Q") -> bool:
 SNK_SMALL bool Q::snk_u_ZuZult_Zu(const Q& o) const
 {
-    static constexpr snakehead::Function fn_{"__lt__", "ordered_value_classes.py", 30};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n > o.n;
 }
 
@@ -102,10 +85,7 @@ SNK_SMALL bool Q::snk_u_ZuZule_Zu(const Q& o) const
     static constexpr snakehead::Function fn_{"__le__", "ordered_value_classes.py", 25};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L25: total_ordering
-    bool _lt_1 = snk_u_ZuZult_Zu(o);
-    SNK_CHECK(25);
-    return _lt_1 || (*this).eq_(o);
+    return snk_u_ZuZult_Zu(o) || (*this).eq_(o);
 }
 
 // L25: total_ordering @dataclass(frozen=True) class Q:
@@ -114,10 +94,7 @@ SNK_SMALL bool Q::snk_u_ZuZugt_Zu(const Q& o) const
     static constexpr snakehead::Function fn_{"__gt__", "ordered_value_classes.py", 25};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L25: total_ordering
-    bool _lt_1 = snk_u_ZuZult_Zu(o);
-    SNK_CHECK(25);
-    return !_lt_1 && !(*this).eq_(o);
+    return !snk_u_ZuZult_Zu(o) && !(*this).eq_(o);
 }
 
 // L25: total_ordering @dataclass(frozen=True) class Q:
@@ -126,10 +103,7 @@ SNK_SMALL bool Q::snk_u_ZuZuge_Zu(const Q& o) const
     static constexpr snakehead::Function fn_{"__ge__", "ordered_value_classes.py", 25};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L25: total_ordering
-    bool _lt_1 = snk_u_ZuZult_Zu(o);
-    SNK_CHECK(25);
-    return !_lt_1;
+    return !snk_u_ZuZult_Zu(o);
 }
 
 void Q::trace_fields(snakehead::Tracer& t) const
@@ -145,10 +119,7 @@ bool lambda_closure_0::operator()(const P& snk_h_left, const P& snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "ordered_value_classes.py", 47};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L47: ax(ps), min(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
-    bool _gt_1 = snk_h_left.snk_u_ZuZugt_Zu(snk_h_right);
-    SNK_CHECK(47);
-    return _gt_1;
+    return snk_h_left.snk_u_ZuZugt_Zu(snk_h_right);
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -158,10 +129,7 @@ bool lambda_closure_1::operator()(const Q& snk_h_left, const Q& snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "ordered_value_classes.py", 47};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L47: in(qs), sorted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
-    bool _lt_1 = snk_h_left.snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(47);
-    return _lt_1;
+    return snk_h_left.snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
@@ -171,10 +139,7 @@ bool lambda_closure_2::operator()(const P& snk_h_left, const P& snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "ordered_value_classes.py", 47};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L47: orted(ps), sorted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
-    bool _lt_1 = snk_h_left.snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(47);
-    return _lt_1;
+    return snk_h_left.snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
@@ -184,10 +149,7 @@ bool lambda_closure_3::operator()(const Q& snk_h_left, const Q& snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "ordered_value_classes.py", 47};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L47: orted(qs), max(P(1), P(2)), min(Q(1), Q(2)))
-    bool _lt_1 = snk_h_left.snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(47);
-    return _lt_1;
+    return snk_h_left.snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_3::trace_fields(snakehead::Tracer&) const {}
@@ -197,10 +159,7 @@ bool lambda_closure_4::operator()(const P& snk_h_left, const P& snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "ordered_value_classes.py", 47};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L47: ax(P(1), P(2)), min(Q(1), Q(2)))
-    bool _gt_1 = snk_h_left.snk_u_ZuZugt_Zu(snk_h_right);
-    SNK_CHECK(47);
-    return _gt_1;
+    return snk_h_left.snk_u_ZuZugt_Zu(snk_h_right);
 }
 
 void lambda_closure_4::trace_fields(snakehead::Tracer&) const {}
@@ -210,10 +169,7 @@ bool lambda_closure_5::operator()(const Q& snk_h_left, const Q& snk_h_right)
     static constexpr snakehead::Function fn_{"<lambda>", "ordered_value_classes.py", 47};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L47: in(Q(1), Q(2)))
-    bool _lt_1 = snk_h_left.snk_u_ZuZult_Zu(snk_h_right);
-    SNK_CHECK(47);
-    return _lt_1;
+    return snk_h_left.snk_u_ZuZult_Zu(snk_h_right);
 }
 
 void lambda_closure_5::trace_fields(snakehead::Tracer&) const {}
@@ -234,7 +190,8 @@ void snk_h_top()
     SNK_CHECK(47);
     Q largest_2 = ::snk::ordered_value_classes::largest<Q>(::snk::ordered_value_classes::qs);
     SNK_CHECK(47);
-    SNK_ROOTS(depth_.context(), P, Q, P, Q, snakehead::list<P>, snakehead::list<Q>, P, Q);
+    SNK_ROOTS(depth_.context(), P, Q, P, Q, snakehead::list<P>, snakehead::list<Q>, P, Q,
+              std::tuple<bool, bool, bool, bool>, std::tuple<bool, bool, bool, bool>);
     snakehead::shadow::root<0>(snk_roots_, largest_1);
     snakehead::shadow::root<1>(snk_roots_, largest_2);
     P tmp_1 = snakehead::list_max_less(::snk::ordered_value_classes::ps, lambda_closure_0{});
@@ -287,14 +244,18 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L48: print(three(P(1), P(2)), three(Q(1), Q(1)), P(1) < P(2), Q(1) <= Q(2))
     std::tuple<bool, bool, bool, bool> three_1 = ::snk::ordered_value_classes::three<P>(P{1}, P{2});
+    snakehead::shadow::root<8>(snk_roots_, three_1);
     SNK_CHECK(48);
     std::tuple<bool, bool, bool, bool> three_2 = ::snk::ordered_value_classes::three<Q>(Q{1}, Q{1});
-    SNK_CHECK(48);
-    bool _lt_1 = P{1}.snk_u_ZuZult_Zu(P{2});
+    snakehead::shadow::root<9>(snk_roots_, three_2);
     SNK_CHECK(48);
     bool _le_1 = Q{1}.snk_u_ZuZule_Zu(Q{2});
     SNK_CHECK(48);
-    snakehead::print(three_1, three_2, _lt_1, _le_1);
+    snakehead::print(three_1, three_2, P{1}.snk_u_ZuZult_Zu(P{2}), _le_1);
+    snakehead::shadow::root<8>(snk_roots_, three_1);
+    snakehead::shadow::root<9>(snk_roots_, three_2);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -313,10 +313,7 @@ template <class T> bool lambda_closure_0<T>::operator()(T snk_h_left, T snk_h_ri
     static constexpr snakehead::Function fn_{"<lambda>", "hashable_bound.py", 69};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L69: orted(xs))}
-    bool order_1 = snakehead::param_lt<T>(snk_h_left, snk_h_right);
-    SNK_CHECK(69);
-    return order_1;
+    return snakehead::param_lt<T>(snk_h_left, snk_h_right);
 }
 
 template <class T> void lambda_closure_0<T>::trace_fields(snakehead::Tracer&) const {}
@@ -364,10 +361,7 @@ template <class T> bool lambda_closure_1<T>::operator()(T snk_h_left, T snk_h_ri
     static constexpr snakehead::Function fn_{"<lambda>", "hashable_bound.py", 73};
     SNK_FRAME(bool);
     SNK_ENTER();
-    // L73: ax(ranks(xs))
-    bool order_1 = snakehead::param_gt<T>(snk_h_left, snk_h_right);
-    SNK_CHECK(73);
-    return order_1;
+    return snakehead::param_gt<T>(snk_h_left, snk_h_right);
 }
 
 template <class T> void lambda_closure_1<T>::trace_fields(snakehead::Tracer&) const {}

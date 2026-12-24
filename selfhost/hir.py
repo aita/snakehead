@@ -486,6 +486,8 @@ class Program:
     enums: list[Enum]
     root: int  # the module that runs
     reflects: bool
+    int_bits: int = 64  # the int's word, which wraps where `int_big` is False
+    int_big: bool = True
 
 
 # -- callees ----------------------------------------------------------------------------------

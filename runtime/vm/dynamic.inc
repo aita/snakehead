@@ -2886,8 +2886,15 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
             record_set(v.p, static_cast<std::uint32_t>(i));
             return;
         }
-        if (is_property(c, name))
-            snakehead::dyn::no_setter(to_any(v), name);
+        if (is_property(c, name)) {
+            // (its setter: a hidden method, Hir.setter_prefix)
+            const Func* f = find_method(c, "$set_" + std::string(name));
+            if (f == nullptr)
+                snakehead::dyn::no_setter(to_any(v), name);
+            Word a[2] = {v, f->ptypes[1] == 0 ? x : dyn_convert(x, f->image, f->ptypes[1] - 1, nullptr)};
+            (void)call_function(f, a, 2);
+            return;
+        }
         if (const int a = field_of(c, "<attrs>"); a >= 0) {   // a new attribute (CPython's instance dict)
             if (fields_of(v.p)[a].p == nullptr) {
                 dict<str, Word> d;
@@ -2907,13 +2914,8 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
     snakehead::dyn::attribute_error(to_any(v), name);
 }
 
-Image::Native find_native(std::string_view qualified)
-{
-    for (const NativeEntry& e : native_table)
-        if (qualified == e.name)
-            return e.fn;
-    return nullptr;
-}
+// (own_natives, vm.cpp, names those asked for here: a VM for one program keeps them)
+Image::Native find_native(std::string_view qualified) { return native_named(std::string(qualified)); }
 
 // a bool as the int it is
 Word raw_int(Word w) { return any_kind(w) == A_BOOL ? box_int(w.u == anyw::true_ ? 1 : 0) : w; }
@@ -4932,9 +4934,9 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return wp(nullptr);
     }
     if (name == "answer") {   // what the prompt asked, apart from what the program writes: "\x1e" "A", the text, "\x1e" "Z"
-        std::fputs("\x1e" "A", stdout);
-        snakehead::write_text(stdout, as_str_text(x[0]));
-        std::fputs("\x1e" "Z", stdout);
+        snakehead::detail::write_mark("\x1e" "A");
+        snakehead::write_text(Stream::out, as_str_text(x[0]));
+        snakehead::detail::write_mark("\x1e" "Z");
         return wp(nullptr);
     }
     if (name == "peek") {   // x.name, where reading it runs no code of the program's: not a property

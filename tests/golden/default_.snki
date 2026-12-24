@@ -1,5 +1,5 @@
 snakehead-interface 1
 module default_ (default.py)
 imports 
-def pick() -> str: may raise RecursionError; noalloc
+def pick() -> str: noalloc
 cpp-interface 375abf5f069693539c9a3a87b2c59226

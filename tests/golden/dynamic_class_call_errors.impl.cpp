@@ -18,9 +18,6 @@ namespace snk::dynamic_class_call_errors {
 // L10: def __init__(self, x, *, k=1):
 SNK_SMALL void A::init_(snakehead::Any x, snakehead::Any k)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_class_call_errors.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Any>(this, x);
 }
 
@@ -56,7 +53,6 @@ SNK_SMALL void C::init_(snakehead::Any x, snakehead::Any y)
     SNK_FRAME(void);
     SNK_ENTER();
     A::init_(x, snakehead::box(snakehead::Int(1)));
-    SNK_CHECK(20);
     this->y = snakehead::stored<snakehead::Any>(this, y);
 }
 
@@ -220,7 +216,7 @@ SNK_SMALL snakehead::str N::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "dynamic_class_call_errors.py", 52};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L52: NamedTuple):
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::Int, snakehead::str);
@@ -249,8 +245,9 @@ const snakehead::GcType N::gc_type{sizeof(N), &snakehead::trace_object<N>, nullp
                                    &N::descriptor};
 const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
                                           snakehead::type_id("__main__", "N"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<N>};
+                                          snakehead::Kind::Class, 0, snakehead::object_offset_of<N>,
+                                          0, nullptr, nullptr,
+                                          &snakehead::detail::namedtuple_items<N>};
 static const bool N_repr_registered_ = snakehead::register_object_repr(&N::descriptor,
                                                                        [](snakehead::Object* o) -> snakehead::str { return static_cast<N*>(o)->repr_(); });
 

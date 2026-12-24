@@ -218,7 +218,7 @@ const _LF: int = 1
 const _CR: int = 2
 const _CRLF: int = 4
 def _line_ends(text: str) -> int: may allocate
-def _shown_line_ends(seen: int) -> str | None: may raise TypeError, IndexError; may allocate
+def _shown_line_ends(seen: int) -> str | None: may raise TypeError; may allocate
 def _check_newline(newline: str | None) -> None: may raise ValueError; noalloc
 class TextIOWrapper(TextIOBase): heap
   field buffer: BufferedIOBase
@@ -248,7 +248,7 @@ class TextIOWrapper(TextIOBase): heap
   def _own_repr() -> str: may allocate
   def encoding() -> str: noalloc
   def errors() -> str | None: noalloc
-  def newlines() -> str | None: may raise TypeError, IndexError; may allocate
+  def newlines() -> str | None: may raise TypeError; may allocate
   def closed() -> bool: may raise RecursionError, KeyboardInterrupt; noalloc
   def name() -> str: may raise TypeError, AttributeError; noalloc
   def reconfigure(line_buffering: bool | None, write_through: bool | None) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes line_buffering, write_through
@@ -264,7 +264,7 @@ class TextIOWrapper(TextIOBase): heap
   def _start_reading() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation; noalloc
   def read(size: int | None) -> str: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError; may allocate; escapes size
   def _some(size: int | None) -> str: may raise io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError; may allocate
-  def _line_end(start: int) -> int: may allocate; escapes start
+  def _line_end(start: int) -> int: noalloc; escapes start
   def readline(size: int) -> str: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate
   def _line(size: int) -> str: may raise io.UnsupportedOperation, ValueError, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate
   def __iter__() -> Iterator[str]: may allocate; escapes self
@@ -280,6 +280,7 @@ class TextIOWrapper(TextIOBase): heap
   def _snk_iterate() -> Iterator[str]: may allocate; escapes self
 def _write_output(which: int, data: bytes) -> int: may allocate
 def _flush_output(which: int) -> int: may allocate
+def _output_lines(which: int, on: bool) -> None: noalloc
 class _Standard(BufferedIOBase): heap
   field _which: int
   def __init__(which: int) -> None: noalloc; escapes which
@@ -309,4 +310,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface a181e4f458ec1ba6ec84f3a80b4d009e
+cpp-interface d2524436b74457efe39386c08a5bd74f

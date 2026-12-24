@@ -20,9 +20,6 @@ namespace snk::cyclepkg::units {
 // L7: def __init__(self, name: str) -> None:
 SNK_SMALL void Unit::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "cyclepkg/units.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -36,7 +33,6 @@ SNK_SMALL void Unit::place(::snk::cyclepkg::world::World* w)
     snakehead::shadow::root<0>(snk_roots_, w);
     w->add(this);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(11);
     snakehead::shadow::safe_point();
 }
 

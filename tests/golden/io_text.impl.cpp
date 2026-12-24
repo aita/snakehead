@@ -1764,7 +1764,8 @@ void positions()
         snakehead::str _next_1 = f->snk_u_ZuZunext_Zu();
         snakehead::shadow::root<23>(snk_roots_, _next_1);
         SNK_CHECK(188);
-        snakehead::str tmp_3 = snakehead::next_or(f->_snk_iterate(), "none");
+        snakehead::Iterator<snakehead::str>* _snk_iterate_1 = f->_snk_iterate();
+        snakehead::str tmp_3 = snakehead::next_or(_snk_iterate_1, "none");
         snakehead::shadow::root<24>(snk_roots_, tmp_3);
         SNK_CHECK(188);
         snakehead::shadow::safe_point();
@@ -1776,7 +1777,8 @@ void positions()
                                                                    std::monostate>{std::in_place_index<0>, -1});
         snakehead::shadow::root<26>(snk_roots_, readlines_2);
         SNK_CHECK(188);
-        snakehead::str tmp_4 = snakehead::next_or(f->_snk_iterate(), "none");
+        snakehead::Iterator<snakehead::str>* _snk_iterate_2 = f->_snk_iterate();
+        snakehead::str tmp_4 = snakehead::next_or(_snk_iterate_2, "none");
         snakehead::shadow::root<27>(snk_roots_, tmp_4);
         SNK_CHECK(188);
         snakehead::shadow::safe_point();
@@ -2237,7 +2239,8 @@ void memory()
     snakehead::str snk_h_v_x_209_58;
     snakehead::shadow::root<22>(snk_roots_, snk_h_v_x_209_58);
     // L209: [x for x in t], repr(t.read()))
-    snakehead::Iterator<snakehead::str>* generator_1 = t->snk_u_ZuZuiter_Zu();
+    snakehead::Iterator<snakehead::str>* _iter_1 = t->snk_u_ZuZuiter_Zu();
+    snakehead::Iterator<snakehead::str>* generator_1 = _iter_1;
     snakehead::shadow::root<23>(snk_roots_, generator_1);
     snakehead::try_(
         [&] {
@@ -2418,13 +2421,16 @@ snakehead::Int count(::snk::io::TextIOBase* f)
     snakehead::str snk_h_v_line_237_14;
     // L237: (len(line) for line in f)
     SNK_ROOTS(depth_.context(), decltype(f), snakehead::Int, snakehead::str,
-              snakehead::Iterator<snakehead::str>*);
+              snakehead::Iterator<snakehead::str>*, snakehead::Iterator<snakehead::str>*);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::shadow::root<1>(snk_roots_, snk_h_sum_of_comp_237_14);
     snakehead::shadow::root<2>(snk_roots_, snk_h_v_line_237_14);
-    snakehead::Iterator<snakehead::str>* generator_1 = f->snk_u_ZuZuiter_Zu();
-    snakehead::shadow::root<3>(snk_roots_, generator_1);
+    snakehead::Iterator<snakehead::str>* _iter_1 = f->snk_u_ZuZuiter_Zu();
+    snakehead::shadow::root<3>(snk_roots_, _iter_1);
     snakehead::shadow::safe_point();
+    snakehead::Iterator<snakehead::str>* generator_1 = _iter_1;
+    snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -2439,7 +2445,7 @@ snakehead::Int count(::snk::io::TextIOBase* f)
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
-            snakehead::shadow::root<3>(snk_roots_, generator_1);
+            snakehead::shadow::root<4>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
     SNK_CHECK(237);

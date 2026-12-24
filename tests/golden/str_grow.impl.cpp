@@ -22,9 +22,6 @@ namespace snk::str_grow {
 // L9: def __init__(self, text: str) -> None:
 SNK_SMALL void Box::init_(snakehead::str text)
 {
-    static constexpr snakehead::Function fn_{"__init__", "str_grow.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->text = snakehead::stored<snakehead::str>(this, text);
 }
 
@@ -43,9 +40,6 @@ const snakehead::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__ma
 // L16: def keep(s: str) -> str:
 SNK_SMALL snakehead::str keep(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"keep", "str_grow.py", 16};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     ::snk::str_grow::kept.append(s);
     return s;
 }
@@ -137,7 +131,6 @@ void aliases()
     snakehead::shadow::safe_point();
     Box* box = snakehead::init(box_obj.make(), snakehead::own::share(k, k_room));
     snakehead::shadow::root<7>(snk_roots_, box);
-    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<6>(snk_roots_, k = snakehead::own::append(k, k_room, "z"));
     snakehead::shadow::root<6>(snk_roots_, k);
@@ -206,14 +199,12 @@ void calls()
             snakehead::shadow::safe_point();
             // L70: s += keep(s)
             snakehead::str keep_1 = ::snk::str_grow::keep(snakehead::own::share(s, s_room));
-            SNK_CHECK(70);
             snakehead::shadow::root<0>(snk_roots_, s = snakehead::own::append(s, s_room, keep_1));
             snakehead::shadow::root<0>(snk_roots_, s);
             s_room = 0;
             // L71: s = keep(s) + s
             snakehead::str keep_2 = ::snk::str_grow::keep(snakehead::own::share(s, s_room));
             snakehead::shadow::root<1>(snk_roots_, keep_2);
-            SNK_CHECK(71);
             snakehead::shadow::root<0>(snk_roots_, s = keep_2 + s);
             snakehead::shadow::unroot<1>(snk_roots_);
         }
@@ -522,9 +513,6 @@ void loops()
 
 snakehead::str lambda_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "str_grow.py", 134};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return s->value;
 }
 
@@ -535,9 +523,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
 
 snakehead::str lambda_closure_1::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "str_grow.py", 139};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return fixed->value;
 }
 
@@ -567,15 +552,14 @@ void closures()
     s->value = snakehead::stored<snakehead::str>(s, s->value + "e");
     snakehead::shadow::safe_point();
     // L136: print(early(), s)
-    snakehead::str result_1 = early();
-    snakehead::shadow::root<3>(snk_roots_, result_1);
+    snakehead::str snk_u = early();
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(136);
     snakehead::shadow::safe_point();
-    snakehead::print(result_1, s->value);
-    snakehead::shadow::root<3>(snk_roots_, result_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::print(snk_u, s->value);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     fixed->value = snakehead::stored<snakehead::str>(fixed, "g");
     fixed->value = snakehead::stored<snakehead::str>(fixed, fixed->value + "h");
@@ -583,12 +567,12 @@ void closures()
     snakehead::fn<snakehead::str()> later = lambda_closure_1{fixed};
     snakehead::shadow::root<4>(snk_roots_, later);
     // L140: print(later() + "i", fixed)
-    snakehead::str result_2 = later();
-    snakehead::shadow::root<5>(snk_roots_, result_2);
+    snakehead::str snk_u_1 = later() + "i";
+    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(140);
     snakehead::shadow::safe_point();
-    snakehead::print(result_2 + "i", fixed->value);
+    snakehead::print(snk_u_1, fixed->value);
+    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();

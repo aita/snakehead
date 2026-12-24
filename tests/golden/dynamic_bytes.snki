@@ -13,7 +13,7 @@ class Free: heap
   def __init__(data: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes data
 class Ix: heap
   field i: Any
-  def __init__(i: Any) -> None: may raise RecursionError; noalloc; escapes i
+  def __init__(i: Any) -> None: noalloc; escapes i
   def __index__() -> int: may raise TypeError, RecursionError; noalloc
 def tr(f: Any, _dyn_a: tuple[Any, ...]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes f, _dyn_a
 def seti(b: Any, i: Any, x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes b, i, x

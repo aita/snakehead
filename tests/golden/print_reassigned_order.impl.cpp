@@ -21,9 +21,6 @@ namespace snk::print_reassigned_order {
 // L8: def __init__(self, n: int) -> None:
 SNK_SMALL void P::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "print_reassigned_order.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -33,7 +30,7 @@ SNK_SMALL snakehead::str P::str_()
     static constexpr snakehead::Function fn_{"__str__", "print_reassigned_order.py", 11};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     return snakehead::format("P", n);
 }
@@ -56,11 +53,8 @@ SNK_SMALL P* bump()
     static constexpr snakehead::Function fn_{"bump", "print_reassigned_order.py", 19};
     SNK_FRAME(P*);
     SNK_ENTER();
-    // L21: p = P(p.n + 1)
-    P* p_1 = snakehead::init(snakehead::make<P>(), ::snk::print_reassigned_order::p->n + 1);
-    SNK_CHECK(21);
-    ::snk::print_reassigned_order::p = snakehead::stored_global<P*>(p_1);
-    SNK_CHECK(21);
+    ::snk::print_reassigned_order::p = snakehead::stored_global<P*>(snakehead::init(snakehead::make<P>(),
+                                                                                    ::snk::print_reassigned_order::p->n + 1));
     ::snk::print_reassigned_order::n = snakehead::stored_global<snakehead::Int>(::snk::print_reassigned_order::n + 1);
     return ::snk::print_reassigned_order::p;
 }
@@ -153,11 +147,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "print_reassigned_order.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L15: p = P(1)
-    P* p_1 = snakehead::init(snakehead::make<P>(), 1);
-    SNK_CHECK(15);
-    ::snk::print_reassigned_order::p = snakehead::stored_global<P*>(p_1);
-    SNK_CHECK(15);
+    ::snk::print_reassigned_order::p = snakehead::stored_global<P*>(snakehead::init(snakehead::make<P>(),
+                                                                                    1));
     ::snk::print_reassigned_order::n = 1;
 }
 

@@ -551,19 +551,21 @@ void reading(snakehead::str path)
         snakehead::bytes _next_1 = f->snk_u_ZuZunext_Zu();
         snakehead::shadow::root<26>(snk_roots_, _next_1);
         SNK_CHECK(75);
-        snakehead::Iterator<snakehead::bytes>* snk_u_1 = f->_snk_iterate();
-        snakehead::shadow::root<27>(snk_roots_, snk_u_1);
-        snakehead::bytes tmp_2 = snakehead::next_or(snk_u_1, snakehead::bytes_literal<"none">());
+        snakehead::Iterator<snakehead::bytes>* _snk_iterate_1 = f->_snk_iterate();
+        snakehead::shadow::root<27>(snk_roots_, _snk_iterate_1);
+        snakehead::bytes tmp_2 = snakehead::next_or(_snk_iterate_1,
+                                                    snakehead::bytes_literal<"none">());
         snakehead::shadow::root<28>(snk_roots_, tmp_2);
-        snakehead::shadow::root<27>(snk_roots_, snk_u_1);
+        snakehead::shadow::root<27>(snk_roots_, _snk_iterate_1);
         snakehead::shadow::unroot<27>(snk_roots_);
         SNK_CHECK(75);
         snakehead::shadow::safe_point();
-        snakehead::Iterator<snakehead::bytes>* snk_u_2 = f->_snk_iterate();
-        snakehead::shadow::root<29>(snk_roots_, snk_u_2);
-        snakehead::bytes tmp_3 = snakehead::next_or(snk_u_2, snakehead::bytes_literal<"none">());
+        snakehead::Iterator<snakehead::bytes>* _snk_iterate_2 = f->_snk_iterate();
+        snakehead::shadow::root<29>(snk_roots_, _snk_iterate_2);
+        snakehead::bytes tmp_3 = snakehead::next_or(_snk_iterate_2,
+                                                    snakehead::bytes_literal<"none">());
         snakehead::shadow::root<30>(snk_roots_, tmp_3);
-        snakehead::shadow::root<29>(snk_roots_, snk_u_2);
+        snakehead::shadow::root<29>(snk_roots_, _snk_iterate_2);
         snakehead::shadow::unroot<29>(snk_roots_);
         SNK_CHECK(75);
         snakehead::shadow::safe_point();
@@ -1614,7 +1616,8 @@ void memory()
     snakehead::bytes snk_h_v_x_169_10;
     snakehead::shadow::root<16>(snk_roots_, snk_h_v_x_169_10);
     // L169: [x for x in b], b.readable(), b.writable(), b.seekable(), b.isatty(), b.closed)
-    snakehead::Iterator<snakehead::bytes>* generator_1 = b->snk_u_ZuZuiter_Zu();
+    snakehead::Iterator<snakehead::bytes>* _iter_1 = b->snk_u_ZuZuiter_Zu();
+    snakehead::Iterator<snakehead::bytes>* generator_1 = _iter_1;
     snakehead::shadow::root<17>(snk_roots_, generator_1);
     snakehead::try_(
         [&] {
@@ -1721,13 +1724,16 @@ snakehead::Int total(::snk::io::BufferedIOBase* f)
     // L189: for line in f:
     //           n += len(line)
     SNK_ROOTS(depth_.context(), decltype(f), snakehead::Int, snakehead::bytes,
-              snakehead::Iterator<snakehead::bytes>*);
+              snakehead::Iterator<snakehead::bytes>*, snakehead::Iterator<snakehead::bytes>*);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<2>(snk_roots_, line);
-    snakehead::Iterator<snakehead::bytes>* generator_1 = f->snk_u_ZuZuiter_Zu();
-    snakehead::shadow::root<3>(snk_roots_, generator_1);
+    snakehead::Iterator<snakehead::bytes>* _iter_1 = f->snk_u_ZuZuiter_Zu();
+    snakehead::shadow::root<3>(snk_roots_, _iter_1);
     snakehead::shadow::safe_point();
+    snakehead::Iterator<snakehead::bytes>* generator_1 = _iter_1;
+    snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -1742,7 +1748,7 @@ snakehead::Int total(::snk::io::BufferedIOBase* f)
         },
         snakehead::finally([&] {
             snakehead::close_generator(generator_1);
-            snakehead::shadow::root<3>(snk_roots_, generator_1);
+            snakehead::shadow::root<4>(snk_roots_, generator_1);
             snakehead::shadow::safe_point();
         }));
     SNK_CHECK(189);

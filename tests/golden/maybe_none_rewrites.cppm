@@ -99,9 +99,6 @@ void tried(snakehead::Int k, snakehead::Int x);
 // L68: def first[S](x: S | None, y: S) -> S:
 template <class S> S first(std::variant<S, std::monostate> x, S y)
 {
-    static constexpr snakehead::Function fn_{"first", "maybe_none_rewrites.py", 68};
-    SNK_FRAME(S);
-    SNK_ENTER_LEAF();
     return x.index() == 1 ? y : *std::get_if<0>(&x);
 }
 

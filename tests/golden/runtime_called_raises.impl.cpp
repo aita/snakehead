@@ -38,9 +38,6 @@ snakehead::str K::str_()
 // L13: def __init__(self, n: int, bad: bool = False) -> None:
 SNK_SMALL void K::init_(snakehead::Int n, bool bad)
 {
-    static constexpr snakehead::Function fn_{"__init__", "runtime_called_raises.py", 13};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->bad = bad;
 }
@@ -51,7 +48,7 @@ bool K::eq_(K* o)
     static constexpr snakehead::Function fn_{"__eq__", "runtime_called_raises.py", 17};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (bad || o->bad) {
         // L20: raise Bad(f"eq {self.n} {o.n}")
         SNK_RAISE(snakehead::exception_with<Bad>(snakehead::box(snakehead::format("eq ", n, " ", o->n))),
@@ -66,7 +63,7 @@ snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "runtime_called_raises.py", 24};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (n < 0) {
         // L26: raise Bad(f"hash {self.n}")
         SNK_RAISE(snakehead::exception_with<Bad>(snakehead::box(snakehead::format("hash ", n))),
@@ -81,7 +78,7 @@ snakehead::str K::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "runtime_called_raises.py", 29};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -99,7 +96,7 @@ bool K::snk_u_ZuZult_Zu(K* o)
     static constexpr snakehead::Function fn_{"__lt__", "runtime_called_raises.py", 34};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (bad || o->bad) {
         // L36: raise Bad(f"lt {self.n}")
         SNK_RAISE(snakehead::exception_with<Bad>(snakehead::box(snakehead::format("lt ", n))), 36);
@@ -132,7 +129,7 @@ V V::operator+(const V& o) const
     static constexpr snakehead::Function fn_{"__add__", "runtime_called_raises.py", 44};
     SNK_FRAME(V);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (o.x < 0) {
         // L46: raise Bad(f"add {o.x}")
         SNK_RAISE(snakehead::exception_with<Bad>(snakehead::box(snakehead::format("add ", o.x))),
@@ -285,13 +282,10 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, d_obj_2);
     K* a = snakehead::init(snakehead::make<K>(), 1, false);
     snakehead::shadow::root<3>(snk_roots_, a);
-    SNK_CHECK(75);
     K* b = snakehead::init(snakehead::make<K>(), 2, true);
     snakehead::shadow::root<4>(snk_roots_, b);
-    SNK_CHECK(76);
     K* c = snakehead::init(snakehead::make<K>(), -3, false);
     snakehead::shadow::root<5>(snk_roots_, c);
-    SNK_CHECK(77);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -322,9 +316,8 @@ void main()
         [&] {
             SNK_FRAME(void);
             // L84: print(has([a, K(5)], b))
-            K* k_1 = snakehead::init(snakehead::make<K>(), 5, false);
-            SNK_CHECK(84);
-            bool has_1 = ::snk::runtime_called_raises::has(snakehead::list<K*>{a, k_1}, b);
+            bool has_1 = ::snk::runtime_called_raises::has(snakehead::list<K*>{a, snakehead::init(snakehead::make<K>(), 5, false)},
+                                                           b);
             SNK_CHECK(84);
             snakehead::print(has_1);
             snakehead::shadow::safe_point();
@@ -496,10 +489,7 @@ void main()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L134: ks = [K(3), b, a]
-    K* k_2 = snakehead::init(snakehead::make<K>(), 3, false);
-    SNK_CHECK(134);
-    snakehead::list<K*> ks{k_2, b, a};
+    snakehead::list<K*> ks{snakehead::init(snakehead::make<K>(), 3, false), b, a};
     snakehead::shadow::root<13>(snk_roots_, ks);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::try_(
@@ -581,11 +571,7 @@ void main()
             bool continuing = false;
             snakehead::try_(
                 [&] {
-                    SNK_FRAME(void);
-                    // L153: d[K(i, i == 1)] = i
-                    K* k_3 = snakehead::init(snakehead::make<K>(), snakehead::small(i), i == 1);
-                    SNK_CHECK(153);
-                    d.set(k_3, i);
+                    d.set(snakehead::init(snakehead::make<K>(), snakehead::small(i), i == 1), i);
                 },
                 snakehead::except<Bad>([&](Bad* e) {
                     snakehead::print(i, snakehead::exception_str(e));

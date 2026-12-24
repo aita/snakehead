@@ -1,0 +1,31 @@
+_decorated_add: noraise; may allocate: line 76 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+add: noraise; may allocate: line 16 makes an int that has no range (`_decorated_add$_n` is a module variable), which may be a big int, which allocates
+_decorated_shout: noraise; may allocate: line 82 allocates a str
+_decorated_shout$_2: noraise; may allocate: line 16 makes an int that has no range (`_decorated_shout$_n` is a module variable), which may be a big int, which allocates
+shout: noraise; may allocate: line 29 calls _decorated_shout$_2, which makes an int that has no range (`_decorated_shout$_n` is a module variable), which may be a big int, which allocates (line 16)
+_decorated_compute: noraise; may allocate: line 88 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+compute: may raise TypeError; may allocate: line 40 calls _decorated_compute, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 88)
+_decorated_half: noraise; noalloc
+half: noraise; may allocate: line 57 makes a function value, which allocates
+_decorated_name: may raise MemoryError, OverflowError; may allocate: line 99 allocates a str
+_decorated_name$_2: may raise MemoryError, OverflowError; may allocate: line 16 makes an int that has no range (`_decorated_name$_n` is a module variable), which may be a big int, which allocates
+name: may raise MemoryError, OverflowError; may allocate: line 57 makes a function value, which allocates
+_decorated_nothing: noraise; may allocate: line 105 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+nothing: noraise; may allocate: line 16 makes an int that has no range (`_decorated_nothing$_n` is a module variable), which may be a big int, which allocates
+twice_at_most: noraise; may allocate: line 111 makes a function value, which allocates
+Shape.__init__: noraise; noalloc
+Shape._decorated_decorators_paramspec_state_5_Shape_area: noraise; may allocate: line 127 makes an int that has no range (`self.side` is a field of plain int), which may be a big int, which allocates
+Shape.area: noraise; may allocate: line 16 makes an int that has no range (`_decorated_Shape$_area$_n` is a module variable), which may be a big int, which allocates
+Shape._decorated_decorators_paramspec_state_5_Shape_label: noraise; may allocate: line 132 allocates a str
+Shape.label: may raise TypeError; may allocate: line 40 calls Shape._decorated_decorators_paramspec_state_5_Shape_label, which allocates a str (line 132)
+Shape._decorated_decorators_paramspec_state_5_Shape_scale: noraise; may allocate: line 136 makes an int that has no range (`self.side` is a field of plain int), which may be a big int, which allocates
+Shape.scale: noraise; may allocate: line 115 makes an int that has no range (`_decorated_Shape$_scale$_left` is a module variable), which may be a big int, which allocates
+Cube._decorated_decorators_paramspec_state_4_Cube_area: noraise; may allocate: line 143 calls Shape.area, which makes an int that has no range (`_decorated_Shape$_area$_n` is a module variable), which may be a big int, which allocates (line 16)
+Cube.area: noraise; may allocate: line 16 makes an int that has no range (`_decorated_Cube$_area$_n` is a module variable), which may be a big int, which allocates
+main: may raise TypeError, MemoryError, OverflowError; may allocate: line 147 makes the text it prints, which allocates
+$init: may raise TypeError, MemoryError, OverflowError; may allocate: line 7 allocates a list
+$start: may raise TypeError, MemoryError, OverflowError; may allocate: line 5 calls $init, which allocates a list (line 7)
+lambda (line 134): noraise; may allocate: line 134 calls Shape._decorated_decorators_paramspec_state_5_Shape_scale, which makes an int that has no range (`self.side` is a field of plain int), which may be a big int, which allocates (line 136)
+note (line 57): noraise; may allocate: line 59 makes an int that has no range (`_decorated_half$_room` is a module variable), which may be a big int, which allocates
+note (line 57): noraise; may allocate: line 59 makes an int that has no range (`_decorated_name$_room` is a module variable), which may be a big int, which allocates
+wrapper (line 111): noraise; may allocate: line 115 makes an int that has no range (`left` is shared with a closure that assigns it), which may be a big int, which allocates

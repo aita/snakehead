@@ -18,12 +18,7 @@ import snakehead;
 namespace snk::key_raises {
 
 // L56: def __enter__(self) -> None:
-SNK_SMALL void Quiet::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "key_raises.py", 56};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Quiet::enter_() {}
 
 // L59: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
@@ -40,8 +35,8 @@ SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 
 void Quiet::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), &snakehead::trace_object<Quiet>, nullptr,
-                                       false, 0, &Quiet::descriptor};
+const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
+                                       &Quiet::descriptor};
 const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Quiet"),
                                               snakehead::Kind::Class, 0,
@@ -103,9 +98,6 @@ SNK_SMALL snakehead::Int deep_key(snakehead::Int n)
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "key_raises.py", 47};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return -n;
 }
 

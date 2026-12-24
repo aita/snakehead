@@ -673,6 +673,8 @@ class FileIO(RawIOBase):
         self._check_closed()
         if not self._flags & _READ:
             raise UnsupportedOperation("File not open for reading")
+        if self._waits != 0:
+            return self._all_that_comes()
         left = lib.sys_size_left(self._fd)
         first = self._whole(left) if left >= 262144 and self._waits == 0 else self._take(left + 1)
         if not first:
@@ -687,6 +689,21 @@ class FileIO(RawIOBase):
             parts.append(more)
             n = min(2 * n, 1 << 26)
         return b"".join(parts)
+
+    def _all_that_comes(self) -> bytes:
+        """What a pipe gives until its end, gathered in C's buffer."""
+        n = 0
+        while True:
+            r = lib.sys_read_on(self._fd, n, self._waits)
+            if r > 0:
+                n += r
+            elif r == 0:
+                check_signals()
+                return ffi.buffer(lib.sys_data(), n)[:] if n > 0 else b""
+            elif r == EINTR:
+                check_signals()
+            else:
+                raise os_error(r)
 
     def readinto(self, buffer: bytearray, /) -> int:
         """Same as RawIOBase.readinto()."""
@@ -1915,6 +1932,9 @@ class TextIOWrapper(TextIOBase):
         self.flush()
         if line_buffering is not None:
             self.line_buffering = line_buffering
+            buffer = self.buffer
+            if isinstance(buffer, _Standard):   # (print() writes to it past this text layer)
+                _output_lines(buffer._which, line_buffering)
         if write_through is not None:
             self.write_through = write_through
 
@@ -2461,6 +2481,12 @@ def _write_output(which: int, data: bytes, /) -> int:
 
 @cpp("snakehead::flush_output", raises=False, allocates=None, waits=True)
 def _flush_output(which: int, /) -> int: ...
+
+
+@cpp("snakehead::output_lines", raises=False, allocates=None, waits=True)
+def _output_lines(which: int, on: bool, /) -> None:
+    """Whether what is printed goes out at the end of each line."""
+    ...
 
 
 class _Standard(BufferedIOBase):

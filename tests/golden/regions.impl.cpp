@@ -100,9 +100,6 @@ const snakehead::Descriptor Boom::descriptor{"Boom", &snakehead::Exception::desc
 // L33: def __init__(self, payload: Payload) -> None:
 SNK_SMALL void Scope::init_(Payload* payload)
 {
-    static constexpr snakehead::Function fn_{"__init__", "regions.py", 33};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->payload = payload;
 }
 
@@ -420,14 +417,7 @@ bool scoped::snk_h_step(snakehead::Int& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        scope_1 = snakehead::init(snakehead::make<Scope>(), payload_1);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 61);
-            snakehead::shadow::safe_point();
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        with_1 = scope_1;
+        with_1 = snakehead::init(snakehead::make<Scope>(), payload_1);
         with_1->enter_();
         snakehead::shadow::safe_point();
         if (snakehead::raised()) {
@@ -501,7 +491,6 @@ void scoped::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->seed);
     snakehead::trace(t, this->k);
     snakehead::trace(t, this->payload_1);
-    snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->with_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -847,13 +836,7 @@ bool dropped::body_1(snakehead::Int& out)
     switch (tstate_1) {
     case 0:
         // L106: with Scope(p):
-        scope_1 = snakehead::init(snakehead::make<Scope>(), p);
-        if (snakehead::raised()) {
-            snakehead::tb_here(&fn_, 106);
-            tstate_1 = 0;
-            return false;
-        }
-        with_2 = scope_1;
+        with_2 = snakehead::init(snakehead::make<Scope>(), p);
         with_2->enter_();
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 106);
@@ -997,7 +980,6 @@ void dropped::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->p);
     snakehead::trace(t, this->k);
     snakehead::trace(t, this->payload_1);
-    snakehead::trace(t, this->scope_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->held_1);

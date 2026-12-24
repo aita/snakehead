@@ -61,7 +61,6 @@ void Seq::init_()
     SNK_CHECK(12);
     // L14: self.n = len(self)
     snakehead::Int _len_1 = snk_u_ZuZulen_Zu();
-    SNK_CHECK(14);
     snakehead::Int tmp_1 = snakehead::len_result(_len_1);
     snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(14);
@@ -81,9 +80,6 @@ snakehead::Iterator<snakehead::Int>* Seq::snk_u_ZuZuiter_Zu()
 // L19: def __len__(self) -> int:
 snakehead::Int Seq::snk_u_ZuZulen_Zu()
 {
-    static constexpr snakehead::Function fn_{"__len__", "init_dispatch_special.py", 19};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(items);
 }
 
@@ -126,9 +122,6 @@ const snakehead::Descriptor Other::descriptor{"Other", &Seq::descriptor, &Other:
 // L29: def __len__(self) -> int:
 SNK_SMALL snakehead::Int Longer::snk_u_ZuZulen_Zu()
 {
-    static constexpr snakehead::Function fn_{"__len__", "init_dispatch_special.py", 29};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 10;
 }
 

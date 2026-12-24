@@ -27,6 +27,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
   (docs/design/integers.md section 9).
 
+- `snakehead.log` under CPython is its twin, which writes the same lines but for times, thread numbers and, in an exception's
+  `frames`, what SPEC.md 8.1 item 4 allows. Its keys and values are checked when compiling, where the twin raises ValueError or
+  TypeError at the call (stdlib.md, "The log library").
+
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython
@@ -54,6 +58,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   then another reader may see it short of its last bytes, and an error of that last write is lost
   (CPython prints it as ignored). Opening many files asks for a collection, so that a loop that
   drops them does not run out of descriptors (`tests/cases/io_unclosed.py`).
+  A file of `gzip`, `bz2`, `lzma` or `compression.zstd` open for writing and never closed is not finished at all: the end
+  of its stream is missing. Use `with`.
+- **An object of C with a destructor** (`ffi.gc`) that the program lets go of is ended after the collection
+  that finds it, or at the program's end, the last made first, where CPython's cffi ends it as its last
+  reference goes; `with` and `ffi.release()` end it at once on both sides
+  ([hosts.md](hosts.md); `tests/ffi/destructors_end.py`).
 - `open()` and `TextIOWrapper` take utf-8 where no encoding is given, on every system: CPython 3.14
   under `-X utf8`. Without it CPython takes the locale's, the ANSI code page on Windows.
 - `os.stat()`'s result, `os.get_terminal_size()`'s and `sys.float_info` are read by their fields; they
@@ -74,8 +84,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - After a large `read(n)` of a text file opened to read and write, or after a `for` loop over one, a `write()` needs a
   `seek()` first, as C's files do: without it CPython and Snakehead may write at another place.
 - After a `BufferedReader.read()` of more than its buffer, `read1()` and `peek()` may find another number of bytes.
+- `Popen.communicate()` gives an empty str or bytes for an output that is no pipe, where CPython gives None (typeshed's type
+  says a str or bytes); `CompletedProcess.stdout` and `.stderr` raise TypeError then.
+- `TimeoutExpired` shows a whole number of seconds without a fraction (`after 2 seconds`), also where a float was given.
 - After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
-- `sys.stdout.reconfigure(line_buffering=...)` changes what `sys.stdout.write()` does, not `print()`, which goes past the text layer.
+- What is written to `sys.stderr` goes out at once, also `print("...", end="", file=sys.stderr)`, whatever `reconfigure()` says; CPython
+  keeps a text without a newline until one comes, a flush or the program's end.
+- A Ctrl+C that ends a `print()` which waits for its reader is raised at the next safe point, as an error of the output is; what is
+  printed until there, and what waited, is not written.
 - An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
   call), not inside `print()`; one that the program's end finds gives CPython's line and status 120.
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
@@ -106,6 +122,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A dict whose value's (or key's) `__repr__` adds or removes a key of it while it is printed raises
   RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
   `dict.__repr__` goes on over the changed table.
+- `__file__` of a build to be moved (`--release`, `--kind=bytecode`, `--kind=bundle`, `--pack`) is where the source would be beside
+  the files laid with the program, not where it was compiled ([usage.md](usage.md), "Packing a program"). Another
+  module's (`m.__file__`) is not supported.
+- On the register VM (`snakehead vm`, `--kind=bytecode`) a program that ends in `if __name__ == "__main__": main()` starts at
+  `main`, so an uncaught exception's report has no line of `<module>` above it (`tests/build_kinds_test.py`).
 - `str(e)` and `repr(e)` of an exception show an object in its args by its class's `__str__` or
   `__repr__`, except a generic class's, and a dataclass's generated `__repr__` where a field has no text
   or leads back to the dataclass, or where the object is in a list or a dict: these show the
@@ -193,6 +214,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   a field of its object, a list of dynamic code passed as a `list[int]`. No error says so, but for a
   typed list read from an object's field, whose change through the copy is a `TypeError`. A
   `list[Any]` is not copied.
+- A dict that dynamic code made is a copy too where typed code reads it as a `dict[str, Any]`, a dict nested in
+  one it was given among them (`s = make()["s"]`, then `isinstance(s, dict)`): each read of `s` makes one, so
+  `s["n"] = 3` is lost, without an error. Change it in dynamic code, or build a `dict[str, Any]` of your own
+  and store it. One with a key that is no str is a `TypeError` there.
 - What typed code gives dynamic code as a `list[int] | None`, and each list an `Iterator[list[str]]` gives it, is such a
   copy too, without an error where it is changed. A list within a list or a tuple (`list[list[int]]`,
   `tuple[list[int], int]`) is a `TypeError` on the C++ path; the VM gives a copy of the one a tuple holds.
@@ -213,6 +238,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **`print()` takes the text of every argument before it writes any**; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints, or
   raises: then the arguments before it are not written.
+- **A `sqlite3` cursor dropped in the middle of its rows** (`con.execute("select v from t").fetchone()`) holds its
+  lock on the database until a collection finds it, where CPython's count of references ends it at once. A call in this
+  program that such a lock stops (`drop table`, `vacuum`, a write or a commit of another connection) makes a collection
+  and is tried again, so it goes through; another *process* waits until this one collects or closes the
+  connection. `Cursor.close()`, or reading the rows to the end, lets it go at once. On the register VM and in a build with
+  `--gc mini`, whose collector scans the stack, a leftover word there may keep one for longer.
 
 - `decimal`'s exceptions have one base each (multiple inheritance is not supported):
   `DivisionByZero` is a `ZeroDivisionError` and no `DecimalException`, `Overflow` an `Inexact` and
@@ -354,6 +385,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - In dynamic code (`# snakehead: dynamic`), a `with` on an object of unknown type, or on a class whose
   `__exit__` takes `*args`, gives `__exit__` None for the traceback. There `snakehead vm` raises
   TypeError where the `__exit__` hints its first parameter as a class (`type[BaseException] | None`).
+- In dynamic code, compiled to C++, a call with keyword arguments that fails in the runtime
+  (`sorted(5, reverse=True)`) loses about 30 bytes each time: a loop that catches the error grows by them.
 - `repr()` of an exception class made by `@dataclass` is refused; where only the object tells the
   class (`except Exception as e: print(repr(e))`) it is shown as `Ex(1)`, where CPython shows
   `Ex(code=1)`. One with a `__repr__` of its own is shown by it.
@@ -419,6 +452,12 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
       (`Front.decided_imports`), and m's own ImportError while it runs is not caught. One
       that is not there takes the except clause, with a warning (CPython may have it installed);
       a module CPython has and Snakehead does not is an error there too, not a missing one;
+    - a module that some systems do not have yet: `subprocess`, on Windows and WebAssembly. A program that imports it
+      is checked and built on every system; there the import raises `ImportError` ("subprocess is not supported on
+      Windows yet") when it runs, at the module's top or in a function, as CPython's does for a module its platform
+      is without. `try: import subprocess` with an `except ImportError` takes the other way at run time, in a function too;
+      an import that no such clause is around is warned of when the program is built for such a system
+      (`Implicit_import.on_some_systems`, `tests/cases/some_systems.py`, `tests/warnings/some_systems.py`);
     - `from m import *` inside a function (Python rejects it too).
   - Checking only the modules an edit
   concerns: the C++ build is incremental, but the front end checks the whole program on any
@@ -477,12 +516,12 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   when a function starts, is not one of the generator's fields yet); generic methods and host
   classes' methods as values.
 - Decorators beyond the supported part (types.md, "Decorators"): on a method, one
-  that does more than wrap, and on static and class methods and `__init__`; a `ParamSpec` decorator
-  that does more than wrap, or of another module; a class decorator that may give another class.
+  that does more than set variables and wrap, and on static and class methods and `__init__`; a `ParamSpec`
+  decorator that does more than that, or of another module; a class decorator that may give another class.
 - match statements beyond the supported part: `__match_args__` written in a class (only
   dataclasses and NamedTuples have one), value patterns of an `Any`, mapping patterns of
-  anything but a dict, and sequence patterns of anything but a list or a tuple (as CPython
-  never matches a str).
+  anything but a dict, and sequence patterns of anything but a list or a tuple, held as an `object`
+  or not (as CPython never matches a str).
 - Unions beyond the supported part: `isinstance` on a value that is not a union, operations
   other than `==` and `!=` on a union before narrowing (CPython raises TypeError for most of
   them across members), `!=` on a union with a member whose class has an `__ne__` of its own, narrowing an

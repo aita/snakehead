@@ -3,34 +3,32 @@ file jobs_generic.cppm jobs_generic.py
 0 43 main()
 21 8 class Holder[T]:
 37 9 def __init__(self, f: F[T]) -> None:
-42 10 self.f = f
-f 38 43 9 __init__
-46 12 def get(self) -> T:
-53 13 return self.f.result()
-f 47 58 12 get
-77 16 def gather[T](fs: list[F[T]]) -> list[T]:
-82 17 return [f.result() for f in fs]
-f 78 96 16 gather
-99 20 def one[T](f: F[T]) -> T:
-107 21 return f.result()
-f 100 113 20 one
+39 10 self.f = f
+43 12 def get(self) -> T:
+50 13 return self.f.result()
+f 44 55 12 get
+74 16 def gather[T](fs: list[F[T]]) -> list[T]:
+79 17 return [f.result() for f in fs]
+f 75 93 16 gather
+96 20 def one[T](f: F[T]) -> T:
+104 21 return f.result()
+f 97 110 20 one
 file jobs_generic.impl.cpp jobs_generic.py
 0 43 main()
 22 24 def sq(n: int) -> int:
-27 25 return n * n
-f 23 28 24 sq
-31 28 def label(n: int) -> str:
-36 29 return "n" + str(n)
-f 32 37 28 label
-40 32 def main() -> None:
-51 33 with IPE(2) as ex:
-61 34 h = Holder(ex.submit(sq, 3))
-73 35 print(h.get())
-80 36 print(gather([ex.submit(sq, 1), ex.submit(sq, 2)]))
-102 37 print(one(ex.submit(label, 4)))
-115 38 hs = [Holder(ex.submit(label, i)) for i in range(3)]
-148 39 print([x.get() for x in hs])
-l 56 164
-166 33 with IPE(2) as ex:
-l 165 167
-f 41 169 32 main
+24 25 return n * n
+28 28 def label(n: int) -> str:
+33 29 return "n" + str(n)
+f 29 34 28 label
+37 32 def main() -> None:
+48 33 with IPE(2) as ex:
+58 34 h = Holder(ex.submit(sq, 3))
+69 35 print(h.get())
+76 36 print(gather([ex.submit(sq, 1), ex.submit(sq, 2)]))
+98 37 print(one(ex.submit(label, 4)))
+111 38 hs = [Holder(ex.submit(label, i)) for i in range(3)]
+142 39 print([x.get() for x in hs])
+l 53 158
+160 33 with IPE(2) as ex:
+l 159 161
+f 38 163 32 main

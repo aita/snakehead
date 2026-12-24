@@ -21,9 +21,6 @@ namespace snk::threads_match_field {
 // L9: def __init__(self, n: int) -> None:
 SNK_SMALL void A::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_match_field.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
@@ -42,9 +39,6 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 // L14: def __init__(self, s: str) -> None:
 SNK_SMALL void B::init_(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_match_field.py", 14};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->s, snakehead::stored<snakehead::str>(this, s));
 }
 
@@ -63,9 +57,6 @@ const snakehead::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
 // L19: def __init__(self, e: A | B) -> None:
 SNK_SMALL void X::init_(std::variant<A*, B*> e)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_match_field.py", 19};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->e, snakehead::stored<std::variant<A*, B*>>(this, e));
 }
 
@@ -84,9 +75,6 @@ const snakehead::Descriptor X::descriptor{"X", nullptr, &X::gc_type, "__main__",
 // L24: def __init__(self, x: X) -> None:
 SNK_SMALL void Y::init_(X* x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_match_field.py", 24};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->x, x);
 }
 
@@ -97,38 +85,29 @@ SNK_SMALL snakehead::str Y::go()
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     std::variant<A*, B*> snk_h_subject_28_8 = snakehead::load(snakehead::load(x)->e);
-    SNK_ROOTS(depth_.context(), std::variant<A*, B*>, std::variant<A*, B*>, B*, std::variant<A*,
-              B*>, A*);
+    SNK_ROOTS(depth_.context(), std::variant<A*, B*>, std::variant<A*, B*>, std::variant<A*, B*>);
     snakehead::shadow::root<0>(snk_roots_, snk_h_subject_28_8);
     if (snk_h_subject_28_8.index() == 0) {
         // L30: self.x.e = B("from " + str(self.x.e.n))
         std::variant<A*, B*> value_1 = snakehead::load(snakehead::load(x)->e);
         snakehead::shadow::root<1>(snk_roots_, value_1);
         SNK_REQUIRE(snakehead::holds_member<0>(value_1, "field 'e' of 'X'", "A", "A|B"), 30);
-        B* b_1 = snakehead::init(snakehead::make<B>(),
-                                 snakehead::format("from ", snakehead::load((*std::get_if<0>(&value_1))->n)));
-        snakehead::shadow::root<2>(snk_roots_, b_1);
+        snakehead::store(snakehead::load(x)->e, snakehead::stored<std::variant<A*,
+                         B*>>(snakehead::load(x), std::variant<A*, B*>{std::in_place_index<1>, snakehead::init(snakehead::make<B>(), snakehead::format("from ", snakehead::load((*std::get_if<0>(&value_1))->n)))}));
         snakehead::shadow::root<1>(snk_roots_, value_1);
         snakehead::shadow::unroot<1>(snk_roots_);
-        SNK_CHECK(30);
         snakehead::shadow::safe_point();
-        snakehead::store(snakehead::load(x)->e, snakehead::stored<std::variant<A*,
-                         B*>>(snakehead::load(x), std::variant<A*, B*>{std::in_place_index<1>, b_1}));
         return "A";
     } else {
         // L33: self.x.e = A(len(self.x.e.s))
         std::variant<A*, B*> value_2 = snakehead::load(snakehead::load(x)->e);
-        snakehead::shadow::root<3>(snk_roots_, value_2);
+        snakehead::shadow::root<2>(snk_roots_, value_2);
         SNK_REQUIRE(snakehead::holds_member<1>(value_2, "field 'e' of 'X'", "B", "A|B"), 33);
-        A* a_1 = snakehead::init(snakehead::make<A>(),
-                                 snakehead::len(snakehead::load((*std::get_if<1>(&value_2))->s)));
-        snakehead::shadow::root<4>(snk_roots_, a_1);
-        snakehead::shadow::root<3>(snk_roots_, value_2);
-        snakehead::shadow::unroot<3>(snk_roots_);
-        SNK_CHECK(33);
-        snakehead::shadow::safe_point();
         snakehead::store(snakehead::load(x)->e, snakehead::stored<std::variant<A*,
-                         B*>>(snakehead::load(x), std::variant<A*, B*>{std::in_place_index<0>, a_1}));
+                         B*>>(snakehead::load(x), std::variant<A*, B*>{std::in_place_index<0>, snakehead::init(snakehead::make<A>(), snakehead::len(snakehead::load((*std::get_if<1>(&value_2))->s)))}));
+        snakehead::shadow::root<2>(snk_roots_, value_2);
+        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::shadow::safe_point();
         return "B";
     }
 }
@@ -171,17 +150,11 @@ void main()
     static constexpr snakehead::Function fn_{"main", "threads_match_field.py", 44};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L45: y = Y(X(A(5)))
-    A* a_1 = snakehead::init(snakehead::make<A>(), 5);
-    SNK_CHECK(45);
-    X* x_1 = snakehead::init(snakehead::make<X>(), std::variant<A*,
-                             B*>{std::in_place_index<0>, a_1});
-    SNK_CHECK(45);
-    Y* y = snakehead::init(snakehead::make<Y>(), x_1);
-    SNK_CHECK(45);
+    Y* y = snakehead::init(snakehead::make<Y>(),
+                           snakehead::init(snakehead::make<X>(), std::variant<A*, B*>{std::in_place_index<0>, snakehead::init(snakehead::make<A>(), 5)}));
     // L46: print(y.go(), y.go())
-    SNK_ROOTS(depth_.context(), Y*, snakehead::str, ::snk::threading::Thread*, std::variant<A*, B*>,
-              snakehead::str);
+    SNK_ROOTS(depth_.context(), Y*, snakehead::str, snakehead::fn<void()>,
+              ::snk::threading::Thread*, std::variant<A*, B*>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, y);
     snakehead::str go_1 = y->go();
     snakehead::shadow::root<1>(snk_roots_, go_1);
@@ -194,32 +167,36 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::load_global(::snk::threads_match_field::SHARED).append(y);
+    // L48: t = Thread(target=run)
+    snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(::snk::threads_match_field::run,
+                                                                    false);
+    snakehead::shadow::root<2>(snk_roots_, _call0_1);
     ::snk::threading::Thread* t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                         ::snk::threading::_call0<bool>(::snk::threads_match_field::run, false),
-                                                         std::variant<snakehead::str,
+                                                         _call0_1, std::variant<snakehead::str,
                                                          std::monostate>{std::in_place_index<1>},
                                                          "run");
-    snakehead::shadow::root<2>(snk_roots_, t);
+    snakehead::shadow::root<3>(snk_roots_, t);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
     t->start();
     SNK_CHECK(49);
     t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(50);
     std::variant<A*, B*> e = snakehead::load(snakehead::load(y->x)->e);
-    snakehead::shadow::root<3>(snk_roots_, e);
+    snakehead::shadow::root<4>(snk_roots_, e);
     // L52: print(y.go(), str(e.n) if isinstance(e, A) else e.s)
     snakehead::str go_3 = y->go();
-    snakehead::shadow::root<4>(snk_roots_, go_3);
+    snakehead::shadow::root<5>(snk_roots_, go_3);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(52);
     snakehead::print(go_3,
                      e.index() == 0 ? snakehead::to_str(snakehead::load((*std::get_if<0>(&e))->n)) : snakehead::load((*std::get_if<1>(&e))->s));
-    snakehead::shadow::root<3>(snk_roots_, e);
-    snakehead::shadow::root<4>(snk_roots_, go_3);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<4>(snk_roots_, e);
+    snakehead::shadow::root<5>(snk_roots_, go_3);
     snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

@@ -19,16 +19,12 @@ namespace snk::decorators_classes {
 // L9: def hi(self) -> str:
 snakehead::str Base::hi()
 {
-    static constexpr snakehead::Function fn_{"hi", "decorators_classes.py", 9};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "base";
 }
 
 void Base::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
+const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Base"),
                                              snakehead::Kind::Class, 0,
@@ -37,9 +33,6 @@ const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "_
 // L40: def hi(self) -> str:
 SNK_SMALL snakehead::str A::hi()
 {
-    static constexpr snakehead::Function fn_{"hi", "decorators_classes.py", 40};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "a";
 }
 
@@ -48,8 +41,8 @@ void A::trace_fields(snakehead::Tracer& t) const
     Base::trace_fields(t);
 }
 
-const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, Base::gc_type.finalize,
-                                   false, 0, &A::descriptor};
+const snakehead::GcType A::gc_type{sizeof(A), nullptr, Base::gc_type.finalize, false, 0,
+                                   &A::descriptor};
 const snakehead::Descriptor A::descriptor{"A", &Base::descriptor, &A::gc_type, "__main__",
                                           snakehead::type_id("__main__", "A"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<A>,
@@ -60,8 +53,8 @@ void B::trace_fields(snakehead::Tracer& t) const
     Base::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, Base::gc_type.finalize,
-                                   false, 0, &B::descriptor};
+const snakehead::GcType B::gc_type{sizeof(B), nullptr, Base::gc_type.finalize, false, 0,
+                                   &B::descriptor};
 const snakehead::Descriptor B::descriptor{"B", &Base::descriptor, &B::gc_type, "__main__",
                                           snakehead::type_id("__main__", "B"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<B>,
@@ -102,8 +95,8 @@ void Q::trace_fields(snakehead::Tracer& t) const
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>, Base::gc_type.finalize,
-                                   false, 0, &Q::descriptor};
+const snakehead::GcType Q::gc_type{sizeof(Q), nullptr, Base::gc_type.finalize, false, 0,
+                                   &Q::descriptor};
 const snakehead::Descriptor Q::descriptor{"Q", &Base::descriptor, &Q::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Q"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<Q>,
@@ -242,7 +235,6 @@ void snk_h_top()
             snakehead::shadow::unroot<14>(snk_roots_);
             snakehead::str hi_1 = snk_h_tcall_value_66_25->hi();
             snakehead::shadow::unroot<13>(snk_roots_);
-            SNK_CHECK(66);
             snk_h_comp_66_24.append(hi_1);
         }
     }
@@ -257,7 +249,6 @@ void snk_h_top()
     // L67: print(A().hi(), P(2), P().x)
     snakehead::str snk_h_print_arg0_67_0 = a_obj_1.make()->hi();
     snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg0_67_0);
-    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     P* snk_h_print_arg1_67_0 = snakehead::init_rooted(p_obj.make(), 2);
     snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg1_67_0);

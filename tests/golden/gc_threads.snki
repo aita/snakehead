@@ -1,0 +1,11 @@
+snakehead-interface 1
+module gc_threads (gc_threads.py)
+imports threading gc _snakehead_heap
+class Node: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+def work() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError; may allocate
+cpp-interface 05f3a228e0a262577065b53e4ea92f4c

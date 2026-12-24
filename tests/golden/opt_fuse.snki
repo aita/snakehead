@@ -8,7 +8,7 @@ def big(n: int) -> None: may raise KeyboardInterrupt, ValueError, RecursionError
 def kept(n: int) -> None: may raise KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
 def floats(xs: list[float]) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
 def strs(xs: list[str]) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
-def later() -> int: may raise RecursionError; may allocate
+def later() -> int: may allocate
 def effects() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError; may allocate
 def empty(xs: list[int]) -> None: may raise KeyboardInterrupt, OverflowError, RecursionError; may allocate
 class Row: heap dataclass

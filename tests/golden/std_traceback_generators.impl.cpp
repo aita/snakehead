@@ -20,9 +20,6 @@ namespace snk::std_traceback_generators {
 // L27: def __enter__(self) -> "Guard":
 SNK_SMALL Guard* Guard::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "std_traceback_generators.py", 27};
-    SNK_FRAME(Guard*);
-    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -49,8 +46,8 @@ SNK_SMALL bool Guard::exit_(const snakehead::Descriptor*, snakehead::BaseExcepti
 
 void Guard::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Guard::gc_type{sizeof(Guard), &snakehead::trace_object<Guard>, nullptr,
-                                       false, 0, &Guard::descriptor};
+const snakehead::GcType Guard::gc_type{sizeof(Guard), nullptr, nullptr, false, 0,
+                                       &Guard::descriptor};
 const snakehead::Descriptor Guard::descriptor{"Guard", nullptr, &Guard::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Guard"),
                                               snakehead::Kind::Class, 0,
@@ -70,17 +67,14 @@ BadEnter* BadEnter::enter_()
 // L38: def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
 SNK_SMALL bool BadEnter::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "std_traceback_generators.py", 38};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return false;
     return false;
 }
 
 void BadEnter::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType BadEnter::gc_type{sizeof(BadEnter), &snakehead::trace_object<BadEnter>,
-                                          nullptr, false, 0, &BadEnter::descriptor};
+const snakehead::GcType BadEnter::gc_type{sizeof(BadEnter), nullptr, nullptr, false, 0,
+                                          &BadEnter::descriptor};
 const snakehead::Descriptor BadEnter::descriptor{"BadEnter", nullptr, &BadEnter::gc_type,
                                                  "__main__",
                                                  snakehead::type_id("__main__", "BadEnter"),

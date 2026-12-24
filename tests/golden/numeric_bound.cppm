@@ -33,27 +33,18 @@ inline Sums* s{};
 // L46: def add[T: Numeric](self, a: T, b: T) -> T:
 template <> inline snakehead::Int Sums::add<snakehead::Int>(snakehead::Int a, snakehead::Int b)
 {
-    static constexpr snakehead::Function fn_{"add", "numeric_bound.py", 46};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     calls += 1;
     return a + b;
 }
 // L46: def add[T: Numeric](self, a: T, b: T) -> T:
 template <> inline double Sums::add<double>(double a, double b)
 {
-    static constexpr snakehead::Function fn_{"add", "numeric_bound.py", 46};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     calls += 1;
     return a + b;
 }
 // L46: def add[T: Numeric](self, a: T, b: T) -> T:
 template <> inline std::int32_t Sums::add<std::int32_t>(std::int32_t a, std::int32_t b)
 {
-    static constexpr snakehead::Function fn_{"add", "numeric_bound.py", 46};
-    SNK_FRAME(std::int32_t);
-    SNK_ENTER_LEAF();
     calls += 1;
     return snakehead::fixed_add<std::int32_t>(a, b);
 }
@@ -64,7 +55,7 @@ template <> inline snakehead::Int poly<snakehead::Int>(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"poly", "numeric_bound.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     return snakehead::own::add<1>(snakehead::own::add<3>(x * x, 2 * x), snakehead::Int(1));
 }
 
@@ -72,7 +63,7 @@ template <> inline double poly<double>(double x)
 {
     static constexpr snakehead::Function fn_{"poly", "numeric_bound.py", 6};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     return x * x + 2.0 * x + 1.0;
 }
 
@@ -254,17 +245,11 @@ template <class T> T clamp(T x, T lo, T hi);
 template <> inline snakehead::Int clamp<snakehead::Int>(snakehead::Int x, snakehead::Int lo,
                                                         snakehead::Int hi)
 {
-    static constexpr snakehead::Function fn_{"clamp", "numeric_bound.py", 21};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x < lo ? lo : x > hi ? hi : x;
 }
 
 template <> inline double clamp<double>(double x, double lo, double hi)
 {
-    static constexpr snakehead::Function fn_{"clamp", "numeric_bound.py", 21};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return x < lo ? lo : x > hi ? hi : x;
 }
 
@@ -272,25 +257,16 @@ template <class T> snakehead::Int sign(T x);
 
 template <> inline snakehead::Int sign<snakehead::Int>(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"sign", "numeric_bound.py", 25};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x < 0 ? snakehead::Int(-1) : x > 0 ? snakehead::Int(1) : snakehead::Int(0);
 }
 
 template <> inline snakehead::Int sign<double>(double x)
 {
-    static constexpr snakehead::Function fn_{"sign", "numeric_bound.py", 25};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x < 0 ? snakehead::Int(-1) : x > 0 ? snakehead::Int(1) : snakehead::Int(0);
 }
 
 template <> inline snakehead::Int sign<std::uint64_t>(std::uint64_t x)
 {
-    static constexpr snakehead::Function fn_{"sign", "numeric_bound.py", 25};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::cmp_lt(x,
                              0) ? snakehead::Int(-1) : snakehead::cmp_gt(x, 0) ? snakehead::Int(1) : snakehead::Int(0);
 }
@@ -301,7 +277,7 @@ template <> inline snakehead::Int flip<snakehead::Int>(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"flip", "numeric_bound.py", 29};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     snakehead::Int y = -x;
     return 10 - y;
 }
@@ -310,7 +286,7 @@ template <> inline double flip<double>(double x)
 {
     static constexpr snakehead::Function fn_{"flip", "numeric_bound.py", 29};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     double y = -x;
     return 10.0 - y;
 }

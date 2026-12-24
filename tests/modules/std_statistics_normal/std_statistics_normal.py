@@ -14,6 +14,7 @@ def show() -> None:
     print(iq + n, iq - n)
     print(NormalDist(2.4, 1.6).overlap(NormalDist(3.2, 2.0)), n.overlap(n))
     print(iq == NormalDist(100.0, 15.0), iq != n, hash(iq) == hash(NormalDist(100.0, 15.0)), len({iq, NormalDist(100.0, 15.0)}))
+    print(5.0 + iq, 200.0 - iq, 2.0 * iq, -2.0 * iq, iq - 3.5, 0.5 + iq)
     print(NormalDist(), NormalDist(5.0).stdev)
     print(iq.samples(3, seed=42))
     print(len(iq.samples(4)))

@@ -40,8 +40,7 @@ const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
 
 void P::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType P::gc_type{sizeof(P), &snakehead::trace_object<P>, nullptr, false, 0,
-                                   &P::descriptor};
+const snakehead::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
 const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::type_id("__main__", "P"),
                                           snakehead::Kind::Class, 0,
@@ -50,10 +49,7 @@ const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 // L13: def get(k: int) -> A | None:
 SNK_SMALL A* get(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"get", "eq_with_none.py", 13};
-    SNK_FRAME(A*);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(k));
+    SNK_ROOTS(snakehead::ctx(), decltype(k));
     snakehead::shadow::root<0>(snk_roots_, k);
     return k != 0 ? snakehead::init_rooted(snakehead::make<A>(), 1) : nullptr;
 }
@@ -61,9 +57,6 @@ SNK_SMALL A* get(snakehead::Int k)
 // L17: def getp(k: int) -> P | None:
 SNK_SMALL P* getp(snakehead::Int k)
 {
-    static constexpr snakehead::Function fn_{"getp", "eq_with_none.py", 17};
-    SNK_FRAME(P*);
-    SNK_ENTER_LEAF();
     return k != 0 ? snakehead::make<P>() : nullptr;
 }
 
@@ -91,10 +84,8 @@ void main()
             snakehead::shadow::safe_point();
             A* o = ::snk::eq_with_none::get(snakehead::small(k));
             snakehead::shadow::root<3>(snk_roots_, o);
-            SNK_CHECK(25);
             P* q = ::snk::eq_with_none::getp(snakehead::small(k));
             snakehead::shadow::root<4>(snk_roots_, q);
-            SNK_CHECK(26);
             snakehead::print(snakehead::py_eq(a, o), snakehead::py_eq(o, a), o == nullptr,
                              o != nullptr, o == nullptr, !snakehead::py_eq(a, o),
                              snakehead::py_eq(o, o));

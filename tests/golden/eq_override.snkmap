@@ -8,42 +8,36 @@ file eq_override.cppm eq_override.py
 file eq_override.impl.cpp eq_override.py
 g 21
 27 5 def __init__(self, n: int) -> None:
-32 6 self.n = n
-f 28 33 5 __init__
-36 8 def __eq__(self, other: object) -> bool:
-42 11 return self.n == other.n
-f 37 43 8 __eq__
-58 15 def __init__(self, n: int, m: int) -> None:
-63 16 super().__init__(n)
-65 17 self.m = m
-f 59 66 15 __init__
-69 19 def __eq__(self, other: object) -> bool:
-75 20 if not isinstance(other, B):
-76 21 return False
-78 22 return self.n == other.n and self.m == other.m
-f 70 79 19 __eq__
-82 24 def __ne__(self, other: object) -> bool:
-88 25 return not isinstance(other, B) or self.m != other.m or self.n != other.n
-f 83 104 24 __ne__
-120 29 def __eq__(self, other: object) -> bool:
-126 30 return True
-f 121 127 29 __eq__
-142 44 def __eq__(self, other: object) -> bool:
-148 45 return True
-f 143 149 44 __eq__
-161 49 def __eq__(self, other: object) -> bool:
-167 50 return False
-f 162 168 49 __eq__
-184 33 def run() -> None:
-202 34 a = A(1)
-205 35 b = B(1, 2)
-209 36 print(a == A(1), a == b, b == a, b == B(1, 2), b == B(1, 3), b != B(1, 3))
-261 37 c = C(0, 0)
-265 38 print(c == a, a == c, b == c, c != b)
-287 39 xs: list[A] = [a, b, c]
-290 40 print([x == A(1) for x in xs])
-f 185 320 33 run
-323 53 run()
-342 54 print(A2() == B2(), B2() == B2())
-f 324 351 1 <module>
-354 53 run()
+29 6 self.n = n
+33 8 def __eq__(self, other: object) -> bool:
+35 11 return self.n == other.n
+51 15 def __init__(self, n: int, m: int) -> None:
+56 16 super().__init__(n)
+57 17 self.m = m
+f 52 58 15 __init__
+61 19 def __eq__(self, other: object) -> bool:
+63 20 if not isinstance(other, B):
+64 21 return False
+66 22 return self.n == other.n and self.m == other.m
+70 24 def __ne__(self, other: object) -> bool:
+76 25 return not isinstance(other, B) or self.m != other.m or self.n != other.n
+f 71 92 24 __ne__
+108 29 def __eq__(self, other: object) -> bool:
+110 30 return True
+126 44 def __eq__(self, other: object) -> bool:
+128 45 return True
+140 49 def __eq__(self, other: object) -> bool:
+142 50 return False
+159 33 def run() -> None:
+177 34 a = A(1)
+179 35 b = B(1, 2)
+183 36 print(a == A(1), a == b, b == a, b == B(1, 2), b == B(1, 3), b != B(1, 3))
+225 37 c = C(0, 0)
+229 38 print(c == a, a == c, b == c, c != b)
+248 39 xs: list[A] = [a, b, c]
+251 40 print([x == A(1) for x in xs])
+f 160 273 33 run
+276 53 run()
+295 54 print(A2() == B2(), B2() == B2())
+f 277 300 1 <module>
+303 53 run()

@@ -121,10 +121,16 @@ def sum_(iterable, /, start=0):
     return sum(iterable, start)
 
 
-def bind_(name, names, kinds, given, defaults, args, kwds):
+def bind_(name, names, kinds, given, defaults, args, keywords, module):
     """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
     letter each (p before a /, n, * for *args, k after a *, K for **kwargs), `given` 1 where it has
-    a default."""
+    a default; `keywords` a dict for each keyword and each **kwds, in their order."""
+    kwds = {}
+    for part in keywords:
+        for key in part:
+            if key in kwds:
+                raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+            kwds[key] = part[key]
     values = list(defaults)
     have = [c == "1" for c in given]
     positional = [i for i, c in enumerate(kinds) if c in "pn"]

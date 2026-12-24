@@ -133,9 +133,6 @@ SNK_SMALL snakehead::str pick(snakehead::Int x);
 // L53: def same[T](x: T) -> T:
 template <class T> T same(T x)
 {
-    static constexpr snakehead::Function fn_{"same", "maybe_none.py", 53};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return x;
 }
 

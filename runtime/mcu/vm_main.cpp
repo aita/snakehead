@@ -34,15 +34,14 @@ void body()
 #if defined(SNAKEHEAD_VM_PROGRAM)
     snakehead::vm::Image* im = nullptr;
     if (const char* err = snakehead::vm::load(snakehead_vm_image, snakehead_vm_image_size, &im)) {
-        std::fprintf(stderr, "vm: %s\n", err);
+        snakehead::write_line(snakehead::Stream::err, std::string("vm: ") + err);
         status = 3;
         return;
     }
     status = snakehead::vm::run(im);
     return;
 #endif
-    std::printf("snakehead vm: %u registers\n", static_cast<unsigned>(snakehead::vm::register_slots()));
-    std::fflush(stdout);
+    snakehead::write_line(snakehead::Stream::out, "snakehead vm: " + std::to_string(snakehead::vm::register_slots()) + " registers");
     snakehead::vm::repl(read_serial, nullptr);
 }
 

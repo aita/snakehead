@@ -151,7 +151,9 @@ and `run` build a header and a source per module unless it is given. Three chang
   `SNAKEHEAD_NO_MODULES`, the project's, shipping's), is loaded by every unit instead. The PCH
   is built with exactly the flags and include directories of the units, so the preprocessed
   state matches; the generated headers still include those headers, and `#pragma once` in the
-  PCH turns the includes into no-ops.
+  PCH turns the includes into no-ops. `snakehead-pch.pch.read` beside it has the size and the
+  time of each header it read, the system's too: clang refuses it once one has changed, after a system
+  update for instance, so it is then made again.
 - **Interfaces import only what their declarations name** (the module form, `--modules`): every
   name from another module is written fully qualified (`Cnames.qualify`), so an import whose
   namespace an interface's text does not name is one only its bodies use, and it is left to the
@@ -475,7 +477,8 @@ by default: [design/jit.md](design/jit.md).
 
 With a PROGRAM, `runtime/mcu/build.py --vm` links the program's image into the firmware as a
 constant (in flash), and the VM runs it: in place with `--image flash`, from a copy in RAM with
-`--image ram`.
+`--image ram`. The firmware has only the instructions and natives that image uses, as
+`snakehead vm --uses HEADER` lists them; `--whole-vm` keeps them all.
 
 In a project file, `build(vm_profile="mcu", vm_options=["caches=on"])` chooses them for
 `snakehead vm --run` and `snakehead repl` (each option NAME=VALUE: `image`, `quicken`, `caches`,

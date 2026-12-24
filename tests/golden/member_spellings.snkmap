@@ -10,44 +10,36 @@ file member_spellings.impl.cpp member_spellings.py
 0 64 run()
 g 23
 29 11 def __init__(self) -> None:
-34 12 self.gc_type = 4
-35 13 self.trace_fields = 5
-36 14 self.init_ = 6
-37 15 self.descriptor = 7
-f 30 38 11 __init__
-41 17 def __repr__(self) -> str:
-47 18 return "W()"
-f 42 48 17 __repr__
-51 20 def repr_(self) -> str:
-56 21 return "own repr_"
-f 52 57 20 repr_
-60 23 def str_(self) -> str:
-65 24 return "own str_"
-f 61 66 23 str_
-90 28 def __init__(self) -> None:
-95 29 self.n = 3
-f 91 96 28 __init__
-99 31 def make(self) -> Callable[[], int]:
-104 32 self_ = 10
-105 34 def f() -> int:
-106 36 return f
-f 100 107 31 make
-122 40 def init_(self) -> str:
-127 41 return "own init_"
-f 123 128 40 init_
-g 148
-g 155
-163 50 def format_(self) -> str:
-168 51 return "own format_"
-f 164 169 50 format_
-186 34 def f() -> int:
-191 35 return self.n + self_
-f 187 192 34 f
-195 54 def run() -> None:
-211 55 w = W()
-215 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
-218 57 print(repr(w), str(w), w.repr_(), w.str_())
-234 58 print(NoInit().init_(), K().make()())
-255 59 p = P(1, 2)
-259 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
-f 196 269 54 run
+31 12 self.gc_type = 4
+32 13 self.trace_fields = 5
+33 14 self.init_ = 6
+34 15 self.descriptor = 7
+38 17 def __repr__(self) -> str:
+40 18 return "W()"
+44 20 def repr_(self) -> str:
+46 21 return "own repr_"
+50 23 def str_(self) -> str:
+52 24 return "own str_"
+77 28 def __init__(self) -> None:
+79 29 self.n = 3
+83 31 def make(self) -> Callable[[], int]:
+88 32 self_ = 10
+89 34 def f() -> int:
+90 36 return f
+f 84 91 31 make
+106 40 def init_(self) -> str:
+108 41 return "own init_"
+g 129
+g 136
+144 50 def format_(self) -> str:
+146 51 return "own format_"
+164 34 def f() -> int:
+166 35 return self.n + self_
+170 54 def run() -> None:
+186 55 w = W()
+189 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
+191 57 print(repr(w), str(w), w.repr_(), w.str_())
+196 58 print(NoInit().init_(), K().make()())
+211 59 p = P(1, 2)
+214 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
+f 171 219 54 run

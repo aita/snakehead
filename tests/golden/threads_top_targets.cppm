@@ -50,8 +50,8 @@ snakehead::Int churn(snakehead::Int n);
 // L30: def seen() -> str:
 SNK_SMALL snakehead::str seen();
 
-// The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+// Those that only the main thread touches.
+inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, KINDS);
     snakehead::trace(snk_h_tracer, snk_h_class_NodeZd_next);

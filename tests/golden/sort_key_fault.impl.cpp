@@ -46,7 +46,6 @@ SNK_SMALL snakehead::Int k2(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"k2", "sort_key_fault.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     // L16: return 1 // (v - 4)
     snakehead::Int floordiv_1{};
     SNK_REQUIRE(snakehead::own::floordiv<2>(snakehead::Int(1), v - 4, floordiv_1), 16);
@@ -78,9 +77,6 @@ void lambda_closure_1::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_2::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "sort_key_fault.py", 44};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return -v;
 }
 
@@ -88,9 +84,6 @@ void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Int lambda_closure_3::operator()(snakehead::Int v)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "sort_key_fault.py", 46};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return -v;
 }
 

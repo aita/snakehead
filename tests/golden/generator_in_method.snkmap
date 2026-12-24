@@ -9,33 +9,32 @@ file generator_in_method.cppm generator_in_method.py
 file generator_in_method.impl.cpp generator_in_method.py
 0 29 main()
 27 7 def __init__(self, n: int) -> None:
-32 8 self.n = n
-f 28 33 7 __init__
-36 10 def items(self) -> list[int]:
-41 11 def g() -> Iterator[int]:
-42 13 return [x for x in g()]
-l 60 69
-l 70 74
-f 37 77 10 items
-80 15 def below(self) -> list[int]:
-85 16 def g(start: int) -> Iterator[int]:
-88 20 return [x for x in g(0)] + [x for x in g(1)]
-l 106 115
-l 116 120
-l 137 146
-l 147 151
-f 81 155 15 below
-170 11 def g() -> Iterator[int]:
-f 171 176 11 g
-179 16 def g(start: int) -> Iterator[int]:
-f 180 185 16 g
-208 12 yield 1
-c 195 221 11 g_gen
-274 17 for i in range(start, self.n, 2):
-285 18 yield i
-296 19 self.n += 1
-c 262 300 16 g_gen2
-348 23 def main() -> None:
-353 24 b = Box(5)
-358 25 print(b.items(), b.below(), b.n)
-f 349 369 23 main
+29 8 self.n = n
+33 10 def items(self) -> list[int]:
+38 11 def g() -> Iterator[int]:
+39 13 return [x for x in g()]
+l 57 66
+l 67 71
+f 34 74 10 items
+77 15 def below(self) -> list[int]:
+82 16 def g(start: int) -> Iterator[int]:
+85 20 return [x for x in g(0)] + [x for x in g(1)]
+l 103 112
+l 113 117
+l 134 143
+l 144 148
+f 78 152 15 below
+167 11 def g() -> Iterator[int]:
+f 168 173 11 g
+176 16 def g(start: int) -> Iterator[int]:
+f 177 182 16 g
+205 12 yield 1
+c 192 218 11 g_gen
+271 17 for i in range(start, self.n, 2):
+282 18 yield i
+293 19 self.n += 1
+c 259 297 16 g_gen2
+345 23 def main() -> None:
+350 24 b = Box(5)
+354 25 print(b.items(), b.below(), b.n)
+f 346 365 23 main

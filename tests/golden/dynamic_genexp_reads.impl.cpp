@@ -28,9 +28,6 @@ void lambda_closure_45::trace_fields(snakehead::Tracer& t) const
 // L108: def __init__(self, n):
 SNK_SMALL void C::init_(snakehead::Any n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "dynamic_genexp_reads.py", 108};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Any>(this, n);
 }
 
@@ -124,9 +121,6 @@ snakehead::Iterator<snakehead::Any>* _genexpr_112_12_closure_44::operator()(snak
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
 snakehead::Any lambda_closure_45::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 112};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return k->value;
 }
 
@@ -143,9 +137,6 @@ void _genexpr_148_8_closure_37::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_38::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 148};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -169,9 +160,6 @@ void _genexpr_151_8_closure_39::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_40::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 151};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -3971,9 +3959,6 @@ void _genexpr_14_8_closure_1::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_2::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 14};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4070,9 +4055,6 @@ void _genexpr_22_8_closure_3::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_4::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 22};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4205,9 +4187,6 @@ void _genexpr_31_8_closure_5::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_6::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 31};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return a->value;
 }
 
@@ -4310,9 +4289,6 @@ void _genexpr_44_8_closure_8::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_9::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 44};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4336,9 +4312,6 @@ void _genexpr_46_8_closure_10::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_11::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 46};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4510,9 +4483,6 @@ void _genexpr_54_18_closure_12::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_13::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 54};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return i->value;
 }
 
@@ -4523,9 +4493,6 @@ void lambda_closure_13::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Any lambda_closure_14::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 54};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return k->value;
 }
 
@@ -4675,9 +4642,6 @@ void _genexpr_61_8_closure_15::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_16::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 61};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return lo->value;
 }
 
@@ -4688,9 +4652,6 @@ void lambda_closure_16::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Any lambda_closure_17::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 61};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return m->value;
 }
 
@@ -4797,9 +4758,6 @@ void clauses()
 
 snakehead::Any lambda_closure_18::operator()(snakehead::Any n)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 70};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -4844,9 +4802,6 @@ void _genexpr_69_8_closure_20::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_21::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 69};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4868,9 +4823,6 @@ void _genexpr_73_8_closure_22::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_23::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 73};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4892,9 +4844,6 @@ void _genexpr_74_8_closure_24::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_25::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 74};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -5062,9 +5011,6 @@ void _genexpr_81_8_closure_26::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_27::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 81};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -5153,7 +5099,6 @@ snakehead::Any lambda_closure_29::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 87};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     // L87: (x + late for x in [1])
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "free",
                                                 {late->value, snakehead::box(snakehead::str("late"))});
@@ -5243,9 +5188,6 @@ void _genexpr_94_8_closure_30::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_31::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 94};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return a->value;
 }
 
@@ -5256,9 +5198,6 @@ void lambda_closure_31::trace_fields(snakehead::Tracer& t) const
 
 snakehead::Any lambda_closure_32::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 94};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return b->value;
 }
 
@@ -5584,9 +5523,6 @@ void _genexpr_120_8_closure_34::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_35::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 120};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -5750,9 +5686,6 @@ void _genexpr_163_13_closure_42::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_43::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 163};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -5912,7 +5845,7 @@ void snk_h_top()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any)>,
               snakehead::Any, snakehead::Iterator<snakehead::Any>*, snakehead::Any, snakehead::Any,
-              C*, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any);
     ::snk::dynamic_genexp_reads::n = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
@@ -5975,60 +5908,56 @@ void snk_h_top()
     ::snk::dynamic_genexp_reads::used_at_once();
     SNK_CHECK(140);
     // L141: print(C(1).go(2))
-    C* c_1 = snakehead::init(snakehead::make<C>(), snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::root<5>(snk_roots_, c_1);
-    SNK_CHECK(141);
-    snakehead::shadow::safe_point();
-    snakehead::Any go_1 = c_1->go(snakehead::box(snakehead::Int(2)));
-    snakehead::shadow::root<6>(snk_roots_, go_1);
+    snakehead::Any go_1 = snakehead::init(snakehead::make<C>(),
+                                          snakehead::box(snakehead::Int(1)))->go(snakehead::box(snakehead::Int(2)));
+    snakehead::shadow::root<5>(snk_roots_, go_1);
     SNK_CHECK(141);
     snakehead::shadow::safe_point();
     snakehead::print(go_1);
-    snakehead::shadow::root<6>(snk_roots_, go_1);
+    snakehead::shadow::root<5>(snk_roots_, go_1);
     snakehead::shadow::safe_point();
     ::snk::dynamic_genexp_reads::exhausted();
     SNK_CHECK(142);
     // L143: print(list(made(1)), list(made(2)))
     snakehead::Any made_1 = ::snk::dynamic_genexp_reads::made(snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::root<7>(snk_roots_, made_1);
+    snakehead::shadow::root<6>(snk_roots_, made_1);
     SNK_CHECK(143);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list", {made_1});
-    snakehead::shadow::root<8>(snk_roots_, tmp_3);
+    snakehead::shadow::root<7>(snk_roots_, tmp_3);
     SNK_CHECK(143);
     snakehead::shadow::safe_point();
     snakehead::Any made_2 = ::snk::dynamic_genexp_reads::made(snakehead::box(snakehead::Int(2)));
-    snakehead::shadow::root<9>(snk_roots_, made_2);
+    snakehead::shadow::root<8>(snk_roots_, made_2);
     SNK_CHECK(143);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_4 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list", {made_2});
-    snakehead::shadow::root<10>(snk_roots_, tmp_4);
+    snakehead::shadow::root<9>(snk_roots_, tmp_4);
     SNK_CHECK(143);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_3, tmp_4);
-    snakehead::shadow::root<8>(snk_roots_, tmp_3);
-    snakehead::shadow::root<10>(snk_roots_, tmp_4);
+    snakehead::shadow::root<7>(snk_roots_, tmp_3);
+    snakehead::shadow::root<9>(snk_roots_, tmp_4);
     snakehead::shadow::safe_point();
     // L168: print(list(generator(1)))
     snakehead::Any tmp_5 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list",
                                                 {snakehead::dyn::from_iterator(snakehead::make<::snk::dynamic_genexp_reads::generator>(snakehead::box(snakehead::Int(1))))});
-    snakehead::shadow::root<11>(snk_roots_, tmp_5);
+    snakehead::shadow::root<10>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(168);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_5);
-    snakehead::shadow::root<11>(snk_roots_, tmp_5);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<10>(snk_roots_, tmp_5);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     ::snk::dynamic_genexp_reads::handler();
     SNK_CHECK(169);

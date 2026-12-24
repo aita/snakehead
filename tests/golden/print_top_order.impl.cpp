@@ -19,8 +19,7 @@ namespace snk::print_top_order {
 
 void P::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType P::gc_type{sizeof(P), &snakehead::trace_object<P>, nullptr, false, 0,
-                                   &P::descriptor};
+const snakehead::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
 const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
                                           snakehead::type_id("__main__", "P"),
                                           snakehead::Kind::Class, 0,
@@ -60,8 +59,7 @@ const snakehead::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
 
 void Q::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Q::gc_type{sizeof(Q), &snakehead::trace_object<Q>, nullptr, false, 0,
-                                   &Q::descriptor};
+const snakehead::GcType Q::gc_type{sizeof(Q), nullptr, nullptr, false, 0, &Q::descriptor};
 const snakehead::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
                                           snakehead::type_id("__main__", "Q"),
                                           snakehead::Kind::Class, 0,
@@ -73,7 +71,7 @@ snakehead::str P::str_()
     static constexpr snakehead::Function fn_{"__str__", "print_top_order.py", 8};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     return snakehead::format("P", ::snk::print_top_order::n);
 }
@@ -81,21 +79,14 @@ snakehead::str P::str_()
 // L24: def v(self) -> int:
 snakehead::Int Q::v()
 {
-    static constexpr snakehead::Function fn_{"v", "print_top_order.py", 24};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     ::snk::print_top_order::d = snakehead::stored_global<D*>(snakehead::init_rooted(snakehead::make<D>(),
                                                                                     5, 6));
-    snakehead::shadow::safe_point();
     return 9;
 }
 
 // L30: def side() -> str:
 SNK_SMALL snakehead::str side()
 {
-    static constexpr snakehead::Function fn_{"side", "print_top_order.py", 30};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     ::snk::print_top_order::n += 1;
     ::snk::print_top_order::n = snakehead::stored_global<snakehead::Int>(::snk::print_top_order::n);
     return "-";
@@ -140,7 +131,6 @@ void snk_h_top()
     snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg1_37_0);
     snakehead::str snk_h_print_sep_37_0 = ::snk::print_top_order::side();
     snakehead::shadow::root<9>(snk_roots_, snk_h_print_sep_37_0);
-    SNK_CHECK(37);
     snakehead::str snk_h_print_text0_37_0 = snk_h_print_arg0_37_0->str_();
     snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(37);
@@ -158,7 +148,6 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_sep_38_0 = ::snk::print_top_order::side();
     snakehead::shadow::root<12>(snk_roots_, snk_h_print_sep_38_0);
-    SNK_CHECK(38);
     snakehead::str snk_h_print_text1_38_0 = snk_h_print_arg1_38_0->str_();
     snakehead::shadow::unroot<11>(snk_roots_);
     SNK_CHECK(38);
@@ -175,7 +164,6 @@ void snk_h_top()
     // L39: replace(d, a=q.v), d)
     snakehead::Int v_1 = ::snk::print_top_order::q->v();
     snakehead::shadow::root<14>(snk_roots_, v_1);
-    SNK_CHECK(39);
     D* snk_h_part_replaced_result_39_6 = snakehead::init_rooted(d_obj.make(), v_1,
                                                                 snk_h_part_replaced_39_6->b);
     snakehead::shadow::root<15>(snk_roots_, snk_h_part_replaced_result_39_6);
@@ -200,7 +188,6 @@ void snk_h_top()
         snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg2_42_4);
         snakehead::str snk_h_print_arg3_42_4 = ::snk::print_top_order::side();
         snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg3_42_4);
-        SNK_CHECK(42);
         P* snk_h_print_arg4_42_4 = p_obj_3.make();
         snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg4_42_4);
         snakehead::shadow::safe_point();
@@ -238,7 +225,6 @@ void snk_h_top()
             snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg2_44_4);
             snakehead::str snk_h_print_arg3_44_4 = ::snk::print_top_order::side();
             snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg3_44_4);
-            SNK_CHECK(44);
             snakehead::str snk_h_print_text0_44_4 = snk_h_print_arg0_44_4->str_();
             snakehead::shadow::unroot<22>(snk_roots_);
             SNK_CHECK(44);
@@ -258,7 +244,6 @@ void snk_h_top()
     snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg1_45_0);
     snakehead::str snk_h_print_arg2_45_0 = ::snk::print_top_order::side();
     snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg2_45_0);
-    SNK_CHECK(45);
     snakehead::str snk_h_print_text0_45_0 = snk_h_print_arg0_45_0->str_();
     snakehead::shadow::unroot<26>(snk_roots_);
     SNK_CHECK(45);

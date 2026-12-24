@@ -372,7 +372,7 @@ snakehead::str Entity::str_()
     static constexpr snakehead::Function fn_{"__str__", "super_calls.py", 24};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     return snakehead::format("<", name, ">");
 }
@@ -420,7 +420,7 @@ snakehead::str Mover::str_()
     static constexpr snakehead::Function fn_{"__str__", "super_calls.py", 41};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     // L42: return "mover " + super().__str__()
     SNK_ROOTS(depth_.context(), snakehead::str);

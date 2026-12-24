@@ -36,9 +36,6 @@ struct Holder : snakehead::Object {
 // L9: def __init__(self, f: F[T]) -> None:
 template <class T> void Holder<T>::init_(snakehead::Future<T>* f)
 {
-    static constexpr snakehead::Function fn_{"__init__", "jobs_generic.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->f = snakehead::stored<snakehead::Future<T>*>(this, f);
 }
 

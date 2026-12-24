@@ -40,6 +40,8 @@ int_to_bytes: ints past 64 bits
 intword: indexes past 64 bits
 key_collects: ints past 64 bits
 lines_of_operations: an int of 5,000 digits
+log_limits: ints past 64 bits
+log_values: ints past 64 bits
 long_chain: ints past 64 bits
 math_log_bigint: ints past 64 bits
 neg_of_big_part: ints past 64 bits
@@ -80,6 +82,7 @@ str_padding_huge: ints past 64 bits
 tally: a host is given an int past 64 bits
 threads_faults: its errors are those of an index past 64 bits
 threads_first_start: ints past 64 bits
+threads_kept_values: one of its fields holds ints past 64 bits
 threads_top_targets: one of its module variables is an int past 64 bits
 value_aug_operator: a literal past 64 bits
 vm_dynamic_bigint: ints past 64 bits

@@ -6,35 +6,34 @@ file jobs_snakehead_futures.cppm jobs_snakehead_futures.py
 file jobs_snakehead_futures.impl.cpp jobs_snakehead_futures.py
 0 45 main()
 22 11 def __init__(self, name: str, total: int) -> None:
-27 12 self.name = name
-28 13 self.total = total
-f 23 29 11 __init__
-57 20 def tally(name: str, n: int) -> Tally:
-66 21 if n < 0:
-68 22 raise Refused(name)
-71 23 return Tally(name, sum(range(n)))
-f 58 122 20 tally
-125 26 def show(f: Future[Tally]) -> None:
-132 27 try:
-135 28 t = f.result()
-139 29 print(t.name, t.total)
-l 133 142
-144 31 print("refused", e)
-l 143 146
-147 27 try:
-f 126 148 26 show
-151 34 def main() -> None:
-160 35 with InterpreterPoolExecutor(2) as ex:
-169 36 jobs = [ex.submit(tally, f"n{k}", k * 100) for k in range(-1, 3)]
-186 37 for f in jobs:
-190 38 show(f)
-l 165 194
-196 35 with InterpreterPoolExecutor(2) as ex:
-l 195 197
-199 39 with Pool() as pool:
-208 40 g: StandardFuture[Tally] = pool.submit(tally, "last", 7)
-216 41 show(g)
-l 204 218
-220 39 with Pool() as pool:
-l 219 221
-f 152 223 34 main
+24 12 self.name = name
+25 13 self.total = total
+54 20 def tally(name: str, n: int) -> Tally:
+63 21 if n < 0:
+65 22 raise Refused(name)
+68 23 return Tally(name, sum(range(n)))
+f 55 117 20 tally
+120 26 def show(f: Future[Tally]) -> None:
+127 27 try:
+130 28 t = f.result()
+134 29 print(t.name, t.total)
+l 128 137
+139 31 print("refused", e)
+l 138 141
+142 27 try:
+f 121 143 26 show
+146 34 def main() -> None:
+155 35 with InterpreterPoolExecutor(2) as ex:
+164 36 jobs = [ex.submit(tally, f"n{k}", k * 100) for k in range(-1, 3)]
+181 37 for f in jobs:
+185 38 show(f)
+l 160 189
+191 35 with InterpreterPoolExecutor(2) as ex:
+l 190 192
+194 39 with Pool() as pool:
+203 40 g: StandardFuture[Tally] = pool.submit(tally, "last", 7)
+211 41 show(g)
+l 199 213
+215 39 with Pool() as pool:
+l 214 216
+f 147 218 34 main

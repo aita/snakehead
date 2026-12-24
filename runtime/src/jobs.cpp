@@ -60,6 +60,7 @@
 #endif
 
 #include "snakehead/jobs.hpp"
+#include "snakehead/log.hpp"
 #include "snakehead/threads.hpp"
 #endif
 
@@ -104,6 +105,8 @@ RunEnd run_job_here(JobState* s, bool own_thread)
     RunEnd end;
     {
         snakehead::gc::Heap::Scope in_job(s->heap);
+        const snakehead::log::InJob records;
+        const JobCollections collections;
         s->shadow_base = ctx().shadow_frames;
         if (snakehead::gc::add_root_tracer(&trace_job_roots, s) != snakehead::gc::Status::ok) [[unlikely]] {
             detail::fatal_report(Fatal::memory, "no memory for a job heap's root record");
@@ -141,6 +144,8 @@ RunEnd run_job_here(JobState* s, bool own_thread)
             snakehead::gc::remove_root_tracer(&trace_job_roots, s);
         }
     }
+    // what the job let go of (a file): its destructor, before the job counts as done
+    detail::run_cleanups(false);
     if (end.stop != Fatal::none) {
         // the job's waiter, if it gets to result() (after restart()), sees a RuntimeError
         s->faulted = true;
@@ -323,6 +328,7 @@ void worker(Pool* p)
         hold.unlock();
         run_job_here(s, true);
         release_job(s);
+        snakehead::detail::run_cleanups(false);   // (of a heap nobody took)
         hold.lock();
         if (--p->unfinished == 0)
             p->drained.notify_all();

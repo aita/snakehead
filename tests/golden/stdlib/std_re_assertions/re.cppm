@@ -513,7 +513,7 @@ struct Pattern_finditer final : snakehead::Generator<Match<AnyStr>*, snakehead::
     using snakehead::Generator<Match<AnyStr>*, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<Match<AnyStr>*, snakehead::NoneType, snakehead::NoneType>::returned;
     Pattern<AnyStr>* self = nullptr;
-    AnyStr string;
+    AnyStr string{};
     snakehead::Int pos;
     snakehead::Int endpos;
     ::snk::re::_engine::State* st = nullptr;
@@ -1740,20 +1740,38 @@ template <class AnyStr> snakehead::str Pattern<AnyStr>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL();
+    SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
     snakehead::Int flags = this->flags;
     if (_istext && static_cast<std::int64_t>(flags.low_bits() & 292ULL) == 32) {
         flags = flags & snakehead::Int(32 ^ -1);
     }
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, flags);
     snakehead::str text = snakehead::str(repr_text(pattern)).slice(0, 200);
     snakehead::shadow::root<2>(snk_roots_, text);
     snakehead::shadow::safe_point();
-    return flags != 0 ? snakehead::format("re.compile(", text, ", ", ::snk::re::_flags_text(flags),
-                                          ")") : snakehead::format("re.compile(", text, ")");
+    // L584: return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
+    snakehead::str value_1;
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    if (flags != 0) {
+        snakehead::str _flags_text_1 = ::snk::re::_flags_text(flags);
+        snakehead::shadow::root<4>(snk_roots_, _flags_text_1);
+        snakehead::shadow::root<3>(snk_roots_,
+                                   value_1 = snakehead::format("re.compile(", text, ", ", _flags_text_1, ")"));
+        snakehead::shadow::root<4>(snk_roots_, _flags_text_1);
+        snakehead::shadow::root<2>(snk_roots_, text);
+        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::safe_point();
+    } else {
+        snakehead::shadow::root<3>(snk_roots_,
+                                   value_1 = snakehead::format("re.compile(", text, ")"));
+        snakehead::shadow::root<2>(snk_roots_, text);
+        snakehead::shadow::safe_point();
+    }
+    return value_1;
 }
 
 }  // namespace snk::re

@@ -3,12 +3,12 @@ module override_wider (override_wider.py)
 imports abc
 class Shape(abc.ABC): heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
+  def __init__(n: int) -> None: noalloc; escapes n
   def grown(k: int) -> Shape: virtual; may raise NotImplementedError, RecursionError; noalloc; overridden in override_wider.Square
-  def parent() -> Shape | None: virtual; may raise RecursionError; noalloc; overridden in override_wider.Square
+  def parent() -> Shape | None: virtual; noalloc; overridden in override_wider.Square
   def __add__(k: int) -> Shape: virtual; may raise NotImplementedError, RecursionError; may allocate; overridden in override_wider.Square
   def label(sep: str) -> str: virtual; may raise RecursionError; may allocate; overridden in override_wider.Square
-  def find(k: int) -> int | str | None: virtual; may raise RecursionError; noalloc; escapes k; overridden in override_wider.Square
+  def find(k: int) -> int | str | None: virtual; noalloc; escapes k; overridden in override_wider.Square
   def note(x: Square) -> None: virtual; may raise RecursionError; noalloc; overridden in override_wider.Square
   def $dflt_label($mask: int, sep: str) -> str: virtual; may raise RecursionError; may allocate; overridden in override_wider.Square
 class Square(Shape): heap
@@ -21,16 +21,16 @@ class Square(Shape): heap
   def label(sep: str) -> str: virtual; may raise RecursionError; may allocate; overridden in override_wider.Tile
   def $own_5_label_Square(sep: str, end: str) -> str: virtual; may raise RecursionError; may allocate; overridden in override_wider.Tile
   def find(k: int) -> int | str | None: may raise RecursionError; may allocate
-  def $own_4_find_Square(k: int) -> int: virtual; may raise RecursionError; may allocate; overridden in override_wider.Tile
+  def $own_4_find_Square(k: int) -> int: virtual; may allocate; overridden in override_wider.Tile
   def note(x: Square) -> None: may raise RecursionError; may allocate
   def $own_4_note_Square(x: Shape, loud: bool) -> None: may raise RecursionError; may allocate
-  def side() -> int: may raise RecursionError; noalloc
+  def side() -> int: noalloc
   def $dflt_label($mask: int, sep: str) -> str: virtual; may raise RecursionError; may allocate; overridden in override_wider.Tile
   def $dflt_own_5_label_Square($mask: int, sep: str, end: str) -> str: virtual; may raise RecursionError; may allocate; overridden in override_wider.Tile
 class Tile(Square): heap
   def $own_5_grown_Square(k: int, twice: bool) -> Square: virtual; may raise RecursionError; may allocate; overridden in override_wider.Mosaic
   def $own_4_find_Square(k: int) -> int: may raise RecursionError; may allocate
-  def $own_4_find_Tile(k: int, more: int) -> int: may raise RecursionError; may allocate
+  def $own_4_find_Tile(k: int, more: int) -> int: may allocate
   def label(sep: str) -> str: may raise RecursionError; may allocate
   def $own_5_label_Square(sep: str, end: str) -> str: may raise RecursionError; may allocate
   def $dflt_label($mask: int, sep: str) -> str: may raise RecursionError; may allocate
@@ -42,6 +42,6 @@ class Mosaic(Tile): heap
   def $own_7___add___Mosaic(k: int) -> Mosaic: may raise RecursionError; may allocate
 def through_shape(s: Shape) -> None: may raise NotImplementedError, RecursionError; may allocate
 def through_square(s: Square) -> None: may raise RecursionError; may allocate
-def $init() -> None: may raise RecursionError, NotImplementedError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise RecursionError, NotImplementedError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise NotImplementedError, RecursionError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise NotImplementedError, RecursionError, KeyboardInterrupt; may allocate
 cpp-interface dc8884dc543b0594b494316304e420c3

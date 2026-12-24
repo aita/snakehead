@@ -7,7 +7,7 @@ def lazy_area(w: float, h: float) -> float: may raise RecursionError; noalloc
 def lazy_root(x: float) -> float: may raise ValueError, OverflowError, RecursionError; noalloc
 def lazy_module(n: int) -> int: may raise RecursionError; may allocate
 def nested(n: int) -> int: may raise RecursionError; may allocate; escapes n
-def main() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, KeyError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, OverflowError, KeyError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
 def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, KeyError; may allocate
 cpp-interface fcac26da1e677478faebcdb7afe5caea

@@ -32,12 +32,7 @@ const snakehead::Descriptor Stop::descriptor{"Stop", &snakehead::Exception::desc
                                              snakehead::Exception>};
 
 // L73: def __enter__(self) -> None:
-SNK_SMALL void Swallow::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "jump_cancelled.py", 73};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Swallow::enter_() {}
 
 // L76: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
 SNK_SMALL bool Swallow::exit_(snakehead::BaseException* exc)
@@ -51,8 +46,8 @@ SNK_SMALL bool Swallow::exit_(snakehead::BaseException* exc)
 
 void Swallow::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Swallow::gc_type{sizeof(Swallow), &snakehead::trace_object<Swallow>,
-                                         nullptr, false, 0, &Swallow::descriptor};
+const snakehead::GcType Swallow::gc_type{sizeof(Swallow), nullptr, nullptr, false, 0,
+                                         &Swallow::descriptor};
 const snakehead::Descriptor Swallow::descriptor{"Swallow", nullptr, &Swallow::gc_type, "__main__",
                                                 snakehead::type_id("__main__", "Swallow"),
                                                 snakehead::Kind::Class, 0,
@@ -515,11 +510,6 @@ bool gen_with::snk_h_step(snakehead::Int& out)
             // L109: with Swallow():
             with_1 = snakehead::make<Swallow>();
             with_1->enter_();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 109);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                        [&] { with_1->exit_(nullptr); })) {
@@ -705,11 +695,6 @@ bool gen_with_continue::snk_h_step(snakehead::Int& out)
             // L122: with Swallow():
             with_1 = snakehead::make<Swallow>();
             with_1->enter_();
-            if (snakehead::raised()) {
-                snakehead::tb_here(&fn_, 122);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
                                        [&] { with_1->exit_(nullptr); })) {

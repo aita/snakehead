@@ -607,19 +607,19 @@ void First_::add(Node_* node)
     snakehead::shadow::root<1>(snk_roots_, node);
     while (snakehead::load(known)) {
         SNK_SAFEPOINT(586);
-        snakehead::store(this, budget,
-                         snakehead::stored<snakehead::Int>(this, snakehead::load(budget) - 1));
-        snakehead::shadow::safe_point_big(snakehead::load(budget));
+        snakehead::kept_t<decltype(budget)> snk_kept_1 = snakehead::load(budget) - 1;
+        snakehead::store(this, budget, snakehead::stored<snakehead::Int>(this, snk_kept_1));
+        snakehead::shadow::safe_point_kept(snk_kept_1, budget);
         std::int64_t op = snakehead::load(node->op);
-        if (snakehead::load(budget) < 0) {
+        if (snk_kept_1 < 0) {
             snakehead::store(known, false);
         } else if (op == BYTE_ || op == snk_u_ZuTEXT) {
             snakehead::load(this->table).set(snakehead::load(node->arg), 1);
             return;
         } else if (op == SET_) {
-            snakehead::store(this, budget,
-                             snakehead::stored<snakehead::Int>(this, snakehead::load(budget) - 12));
-            snakehead::shadow::safe_point_big(snakehead::load(budget));
+            snakehead::kept_t<decltype(budget)> snk_kept_2 = snakehead::load(budget) - 12;
+            snakehead::store(this, budget, snakehead::stored<snakehead::Int>(this, snk_kept_2));
+            snakehead::shadow::safe_point_kept(snk_kept_2, budget);
             snakehead::bytes table = snakehead::load(node->high) == HIGH_NONE_ ? snakehead::load(node->table) : snakehead::load(node->wide);
             for (std::int64_t c = 0; c < 256; c++) {
                 if (table[c] != 0) {
@@ -960,8 +960,9 @@ SNK_SMALL void State::reset()
 // again where this one was empty.
 SNK_SMALL void State::advance()
 {
-    snakehead::store(must_advance, snakehead::load(ptr) == snakehead::load(start));
-    snakehead::store(start, snakehead::load(ptr));
+    snakehead::kept_t<decltype(ptr)> snk_kept_1 = snakehead::load(ptr);
+    snakehead::store(must_advance, snk_kept_1 == snakehead::load(start));
+    snakehead::store(start, snk_kept_1);
     reset();
 }
 
@@ -1279,14 +1280,15 @@ bool _in_set(Node_* node, std::int64_t c)
     bool r;
     SNK_ROOTS(snakehead::ctx(), decltype(node));
     snakehead::shadow::root<0>(snk_roots_, node);
-    if (snakehead::load(node->fold) == FOLD_NONE_) {
+    snakehead::kept_t<decltype(node->fold)> snk_kept_1 = snakehead::load(node->fold);
+    if (snk_kept_1 == FOLD_NONE_) {
         r = ::snk::re::_engine::_charset(snakehead::load(node->words), c);
         SNK_CHECK(263);
-    } else if (snakehead::load(node->fold) == FOLD_ASCII_) {
+    } else if (snk_kept_1 == FOLD_ASCII_) {
         r = ::snk::re::_engine::_charset(snakehead::load(node->words),
                                          ::snk::re::_engine::_lower_ascii(c));
         SNK_CHECK(265);
-    } else if (snakehead::load(node->fold) == FOLD_UNICODE_) {
+    } else if (snk_kept_1 == FOLD_UNICODE_) {
         r = ::snk::re::_engine::_charset(snakehead::load(node->words),
                                          snakehead::re::lower_char(c));
         SNK_CHECK(267);
@@ -1620,7 +1622,8 @@ void _mark_alternative(Node_* alt)
     while (snakehead::load(node->op) == MARK_) {
         snakehead::shadow::root<2>(snk_roots_, node = snakehead::load(node->nxt));
     }
-    if (snakehead::load(node->op) == BYTE_ || snakehead::load(node->op) == snk_u_ZuTEXT) {
+    snakehead::kept_t<decltype(node->op)> snk_kept_1 = snakehead::load(node->op);
+    if (snk_kept_1 == BYTE_ || snk_kept_1 == snk_u_ZuTEXT) {
         snakehead::store(alt->arg, snakehead::load(node->arg));
         return;
     }
@@ -1818,11 +1821,12 @@ std::int64_t _one(State* st, Node_* node, std::int64_t ptr)
     snakehead::shadow::root<0>(snk_roots_, st);
     snakehead::shadow::root<1>(snk_roots_, node);
     std::int64_t c = snakehead::re::load(snakehead::load(st->text), ptr);
-    if (snakehead::load(node->op) == BYTE_) {
+    snakehead::kept_t<decltype(node->op)> snk_kept_1 = snakehead::load(node->op);
+    if (snk_kept_1 == BYTE_) {
         return c == snakehead::load(node->arg) ? snakehead::fixed_add<std::int64_t>(ptr,
                                                                                     static_cast<std::int64_t>(1)) : static_cast<std::int64_t>(-1);
     }
-    if (snakehead::load(node->op) == SET_) {
+    if (snk_kept_1 == SET_) {
         if (snakehead::re::flag(snakehead::load(node->table), c)) {
             return snakehead::fixed_add<std::int64_t>(ptr, static_cast<std::int64_t>(1));
         }
@@ -1881,7 +1885,8 @@ std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most)
     snakehead::shadow::root<0>(snk_roots_, st);
     snakehead::shadow::root<1>(snk_roots_, node);
     snakehead::shadow::root<2>(snk_roots_, text);
-    if (snakehead::load(node->op) == BYTE_) {
+    snakehead::kept_t<decltype(node->op)> snk_kept_1 = snakehead::load(node->op);
+    if (snk_kept_1 == BYTE_) {
         if (most < snakehead::fixed_sub<std::int64_t>(end, ptr)) {
             end = snakehead::fixed_add<std::int64_t>(ptr, most);
         }
@@ -1893,7 +1898,7 @@ std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most)
         snakehead::shadow::root<2>(snk_roots_, text);
         return ptr;
     }
-    if (snakehead::load(node->op) == SET_) {
+    if (snk_kept_1 == SET_) {
         if (most >= snakehead::fixed_sub<std::int64_t>(end, ptr)) {
             snakehead::bytes table = snakehead::load(node->high) == HIGH_ALL_ ? snakehead::load(node->wide) : snakehead::load(node->table);
             snakehead::shadow::root<3>(snk_roots_, table);
@@ -2018,8 +2023,9 @@ std::int64_t _backward(State* st, std::int64_t ptr, std::int64_t n)
 // The place after a group's text at ptr, or -1 (GROUPREF).
 std::int64_t _same_group(State* st, Node_* node, std::int64_t ptr)
 {
-    std::int64_t group = snakehead::load(node->arg);
-    if (snakehead::load(node->arg) >= snakehead::load(st->lastmark)) {
+    snakehead::kept_t<decltype(node->arg)> snk_kept_1 = snakehead::load(node->arg);
+    std::int64_t group = snk_kept_1;
+    if (snk_kept_1 >= snakehead::load(st->lastmark)) {
         return static_cast<std::int64_t>(-1);
     }
     std::int64_t p = snakehead::load(st->marks)[group];
@@ -2253,12 +2259,13 @@ bool _match(State* st, Node_* node, bool toplevel)
                                 ptr == snakehead::load(st->start))) {
                             ret = true;
                         } else {
-                            if (snakehead::load(node->arg) >= 0) {
+                            snakehead::kept_t<decltype(node->arg)> snk_kept_1 = snakehead::load(node->arg);
+                            if (snk_kept_1 >= 0) {
                                 ptr = snakehead::re::rfind_byte(text, floor,
                                                                 ptr < end ? ptr : snakehead::fixed_sub<std::int64_t>(end, static_cast<std::int64_t>(1)),
                                                                 snakehead::load(node->arg));
                                 snakehead::shadow::root<2>(snk_roots_, text);
-                            } else if (snakehead::load(node->arg) == -2) {
+                            } else if (snk_kept_1 == -2) {
                                 ptr = ::snk::re::_engine::_back_to(st, node, floor, ptr);
                             }
                             if (ptr >= floor) {
@@ -2589,11 +2596,11 @@ bool _match(State* st, Node_* node, bool toplevel)
                     ptr = snakehead::load(snakehead::load(st->program)->istext) ? snakehead::re::before(text,
                                                                                                         ptr) : snakehead::fixed_sub<std::int64_t>(ptr, static_cast<std::int64_t>(1));
                     snakehead::shadow::root<2>(snk_roots_, text);
-                    if (snakehead::load(node->arg) >= 0) {
-                        ptr = snakehead::re::rfind_byte(text, floor, ptr,
-                                                        snakehead::load(node->arg));
+                    snakehead::kept_t<decltype(node->arg)> snk_kept_2 = snakehead::load(node->arg);
+                    if (snk_kept_2 >= 0) {
+                        ptr = snakehead::re::rfind_byte(text, floor, ptr, snk_kept_2);
                         snakehead::shadow::root<2>(snk_roots_, text);
-                    } else if (snakehead::load(node->arg) == -2) {
+                    } else if (snk_kept_2 == -2) {
                         ptr = ::snk::re::_engine::_back_to(st, node, floor, ptr);
                     }
                     if (ptr >= floor) {
@@ -2728,9 +2735,10 @@ bool _match(State* st, Node_* node, bool toplevel)
                             snakehead::store(st, st->repeat, snakehead::load(rep->prev));
                             continue;
                         }
-                        snakehead::store(f->count,
-                                         snakehead::fixed_add<std::int64_t>(snakehead::load(f->count), static_cast<std::int64_t>(1)));
-                        if (snakehead::load(f->count) < snakehead::load(node->lo)) {
+                        snakehead::kept_t<decltype(f->count)> snk_kept_3 = snakehead::fixed_add<std::int64_t>(snakehead::load(f->count),
+                                                                                                              static_cast<std::int64_t>(1));
+                        snakehead::store(f->count, snk_kept_3);
+                        if (snk_kept_3 < snakehead::load(node->lo)) {
                             snakehead::store(st, st->top, f);
                             toplevel = false;
                             snakehead::shadow::root<1>(snk_roots_,
@@ -2872,7 +2880,9 @@ bool _search(State* st)
     }
     if (kind == SEARCH_FIRST_ || kind == SEARCH_SET_) {
         snakehead::store(st->must_advance, false);
-        bool asserts = (snakehead::load(node->op) == ASSERT_ || snakehead::load(node->op) == ASSERT_NOT_) && snakehead::load(node->lo) == 1;
+        snakehead::kept_t<decltype(node->op)> snk_kept_1 = snakehead::load(node->op);
+        bool asserts = (snk_kept_1 == ASSERT_ || snk_kept_1 == ASSERT_NOT_) &&
+                       snakehead::load(node->lo) == 1;
         while (true) {
             ptr = snakehead::re::skip(text, ptr, end, snakehead::load(program->first));
             snakehead::shadow::root<2>(snk_roots_, text);

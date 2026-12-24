@@ -1,0 +1,29 @@
+snakehead-interface 1
+module snakehead_osbase (../../stdlib/snakehead_osbase.py)
+imports snakehead_files
+class AllowMissing: heap
+  def __repr__() -> str: noalloc
+class Environ: heap
+  field _data: dict[str, str]
+  def __init__() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+  def _key(key: str) -> str: may allocate; escapes key
+  def __getitem__(key: str) -> str: may raise KeyError; may allocate; escapes key
+  def __setitem__(key: str, value: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes key, value
+  def __delitem__(key: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate; escapes key
+  def __contains__(key: str) -> bool: may allocate; escapes key
+  def __len__() -> int: noalloc
+  def __iter__() -> Iterator[str]: may allocate; escapes self
+  def __repr__() -> str: may allocate
+  def get(key: str, default: str | None) -> str | None: may allocate; escapes key, default
+  def keys() -> list[str]: may allocate
+  def values() -> list[str]: may allocate
+  def items() -> list[tuple[str, str]]: may allocate
+  def copy() -> dict[str, str]: may allocate
+  def setdefault(key: str, value: str) -> str: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate; escapes key, value
+  def pop(key: str, default: str | None) -> str | None: may raise KeyError, Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes key, default
+  def update(other: dict[str, str]) -> None: may raise RuntimeError, ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate
+def put(name: str, value: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes name, value
+def remove(name: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes name
+def Environ___iter__(self: Environ) -> Iterator[str]: generator; may allocate; escapes self
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface 12b84448f3a1551e7c7a99f8e978bc8b

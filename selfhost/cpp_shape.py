@@ -22,6 +22,7 @@ from hir import (
     CBuiltin,
     CCtor,
     CFunc,
+    CGeneric,
     CGenericMethod,
     Chain,
     Closure,
@@ -401,8 +402,18 @@ class Shape:
         return self.pres[id(x)]
 
     def call(self, x: Expr, c: Callee, args: list[Expr], order: list[int]) -> bool:
-        raises = x.ty != TNone() and not self.effects.cannot_raise(c, args) and len(self.effects.callee_raises(c)) > 0
-        return self.args(c, args, order) or raises
+        raises = not self.effects.cannot_raise(c, args) and len(self.effects.callee_raises(c)) > 0
+        return self.args(c, args, order) or (x.ty != TNone() and (self.acts(c) or raises))
+
+    def acts(self, c: Callee) -> bool:
+        """Whether a call of a function of the program's changes something: a statement of its own, for Python's order."""
+        match c:
+            case CFunc(f) | CGeneric(f):
+                return not f.host and not f.generator and self.levels.callee(c) == HEAP
+            case CMethod(m) | CGenericMethod(m) | CSuper(m):
+                return not m.host and self.levels.callee(c) == HEAP
+            case _:
+                return False
 
     def asks_pre(self, x: Expr) -> bool:
         if isinstance(x.e, Comp):
@@ -439,6 +450,8 @@ class Shape:
                 return self.needs_pre(a)
             case CallValue(f, _):
                 return len(self.effects.value_raises(f.ty)) > 0 or self.seq(children(x))
+            case Call(CCtor(_, leading), args) if any(held_twice(y) for y in args[:leading]):
+                return True  # an exception's leading arguments, each read twice
             case Call(c, args, order):
                 return self.call(x, c, args, order)
             case Arith():
@@ -470,6 +483,25 @@ class Shape:
                 return not is_table(x) and self.args(c, args, order)
             case _:
                 return self.needs_pre(x)
+
+
+def held_twice(x: Expr) -> bool:
+    """Whether an argument read twice is held in a temporary: all but a literal and a constant."""
+    match x.e:
+        case StrLit(_, data, is_bytes):
+            return is_bytes or 0 in data
+        case ConstRef(c):
+            match c.value.e:
+                case StrLit(_, data, False):
+                    return 0 in data
+                case _:
+                    return False
+        case IntLit() | FloatLit():
+            return False
+        case Leaf(kind):
+            return kind == "type_ref"
+        case _:
+            return True
 
 
 def of_value(c: Callee) -> bool:

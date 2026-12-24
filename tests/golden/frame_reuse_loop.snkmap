@@ -8,95 +8,91 @@ file frame_reuse_loop.cppm frame_reuse_loop.py
 89 82 class Even:
 file frame_reuse_loop.impl.cpp frame_reuse_loop.py
 23 9 def __init__(self, n: int, name: str) -> None:
-28 10 self.name = name
-29 11 self.n = n
-f 24 30 9 __init__
-66 25 def __init__(self, other: "Peek | None", k: int) -> None:
-71 26 self.k = k
-72 27 self.seen = 0
-74 28 self.seen = self.look(other)
-f 67 77 25 __init__
-80 30 def look(self, other: "Peek | None") -> int:
-85 31 return -1 if other is None else other.k
-f 81 86 30 look
-102 35 def __init__(self, k: int) -> None:
-107 36 self.k = k
-f 103 108 35 __init__
-123 40 def __init__(self, prev: "Sub | None", k: int) -> None:
-128 41 super().__init__(k)
-130 42 self.last = prev.k if prev is not None else 0
-f 124 131 40 __init__
-148 83 def __init__(self, n: int) -> None:
-153 84 self.n = n
-154 85 if n % 2 == 1:
-156 86 raise ValueError("odd")
-f 149 159 83 __init__
-174 20 def larger(a: Acc | None, k: int) -> int:
-179 21 return k if a is None else a.n + k
-f 175 180 20 larger
-183 45 def plain() -> None:
-196 46 a = Acc(1, "a")
-201 47 for i in range(4):
-207 48 a = Acc(a.n * 2 + i, a.name + str(i))
-210 49 print(a.n, a.name)
-214 50 b = Acc(1, "b")
-218 51 for i in range(4):
-225 52 b = Acc(larger(b, i), b.name)
-230 53 print(b.n, b.name)
-234 54 d = D(1, "d")
-237 55 for i in range(4):
-243 56 d = D(d.n + i, d.name)
-245 57 print(d.n, d.name)
-f 184 248 45 plain
-251 60 def fresh() -> None:
-262 61 p = Peek(None, -1)
-266 62 i = 0
-268 63 while i < 4:
-271 64 p = Peek(p, i)
-273 65 print(p.k, p.seen)
-274 66 i += 1
-277 67 s = Sub(None, 9)
-281 68 for j in range(1, 4):
-287 69 s = Sub(s, j)
-290 70 print(s.k, s.last)
-f 252 293 60 fresh
-296 73 def swap() -> None:
-305 74 p = Peek(None, -1)
-307 75 q = Peek(None, -2)
-309 76 for i in range(3):
-313 77 p = Peek(q, i)
-315 78 q = Peek(p, i + 10)
-317 79 print(p.seen, q.seen)
-f 297 320 73 swap
-323 89 def raised() -> None:
-332 90 e = Even(0)
-336 91 for i in [2, 3, 4, 5]:
-343 92 try:
-347 93 e = Even(i)
-l 344 350
-352 95 print("kept", e.n)
-l 351 353
-354 92 try:
-357 96 print(e.n)
-f 324 360 89 raised
-363 99 def fresh_each() -> None:
-371 100 total = 0
-373 101 for i in range(3):
-379 102 a = Acc(i, "t")   # nothing reads the one before: in the frame
-381 103 total += a.n
-384 104 print(total)
-f 364 387 99 fresh_each
-390 107 def cond() -> None:
-398 108 p = Peek(None, -1)
-402 109 for i in range(4):
-408 110 p = Peek(p if i % 2 == 0 else None, i)
-411 111 print(p.seen)
-f 391 414 107 cond
-417 114 plain()
-425 115 fresh()
-427 116 swap()
-429 117 raised()
-431 118 fresh_each()
-433 119 cond()
-f 418 435 1 <module>
-438 114 plain()
+25 10 self.name = name
+26 11 self.n = n
+63 25 def __init__(self, other: "Peek | None", k: int) -> None:
+68 26 self.k = k
+69 27 self.seen = 0
+70 28 self.seen = self.look(other)
+f 64 71 25 __init__
+74 30 def look(self, other: "Peek | None") -> int:
+76 31 return -1 if other is None else other.k
+93 35 def __init__(self, k: int) -> None:
+95 36 self.k = k
+111 40 def __init__(self, prev: "Sub | None", k: int) -> None:
+116 41 super().__init__(k)
+117 42 self.last = prev.k if prev is not None else 0
+f 112 118 40 __init__
+135 83 def __init__(self, n: int) -> None:
+140 84 self.n = n
+141 85 if n % 2 == 1:
+143 86 raise ValueError("odd")
+f 136 146 83 __init__
+161 20 def larger(a: Acc | None, k: int) -> int:
+163 21 return k if a is None else a.n + k
+167 45 def plain() -> None:
+180 46 a = Acc(1, "a")
+184 47 for i in range(4):
+190 48 a = Acc(a.n * 2 + i, a.name + str(i))
+192 49 print(a.n, a.name)
+196 50 b = Acc(1, "b")
+199 51 for i in range(4):
+205 52 b = Acc(larger(b, i), b.name)
+207 53 print(b.n, b.name)
+211 54 d = D(1, "d")
+214 55 for i in range(4):
+220 56 d = D(d.n + i, d.name)
+222 57 print(d.n, d.name)
+f 168 225 45 plain
+228 60 def fresh() -> None:
+239 61 p = Peek(None, -1)
+243 62 i = 0
+245 63 while i < 4:
+248 64 p = Peek(p, i)
+250 65 print(p.k, p.seen)
+251 66 i += 1
+254 67 s = Sub(None, 9)
+258 68 for j in range(1, 4):
+264 69 s = Sub(s, j)
+267 70 print(s.k, s.last)
+f 229 270 60 fresh
+273 73 def swap() -> None:
+282 74 p = Peek(None, -1)
+284 75 q = Peek(None, -2)
+286 76 for i in range(3):
+290 77 p = Peek(q, i)
+292 78 q = Peek(p, i + 10)
+294 79 print(p.seen, q.seen)
+f 274 297 73 swap
+300 89 def raised() -> None:
+309 90 e = Even(0)
+313 91 for i in [2, 3, 4, 5]:
+320 92 try:
+324 93 e = Even(i)
+l 321 327
+329 95 print("kept", e.n)
+l 328 330
+331 92 try:
+334 96 print(e.n)
+f 301 337 89 raised
+340 99 def fresh_each() -> None:
+348 100 total = 0
+350 101 for i in range(3):
+356 102 a = Acc(i, "t")   # nothing reads the one before: in the frame
+357 103 total += a.n
+360 104 print(total)
+f 341 363 99 fresh_each
+366 107 def cond() -> None:
+374 108 p = Peek(None, -1)
+378 109 for i in range(4):
+384 110 p = Peek(p if i % 2 == 0 else None, i)
+387 111 print(p.seen)
+f 367 390 107 cond
+393 114 plain()
+401 115 fresh()
+403 116 swap()
+405 117 raised()
+407 118 fresh_each()
+409 119 cond()
+f 394 411 1 <module>
+414 114 plain()

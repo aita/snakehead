@@ -13,47 +13,43 @@ file closure_defaults.impl.cpp closure_defaults.py
 27 9 return n
 f 22 28 7 trace
 30 15 def g(k: int, m: int = n * 10) -> int:
-35 16 return k + m
-f 31 36 15 g
-41 12 def computed_defaults(xs: list[int]) -> int:
-46 13 n = len(xs)
-47 15 def g(k: int, m: int = n * 10) -> int:
-49 18 n = 100   # the default was computed already
-54 19 return g(1) + g(2, 3)
-f 42 64 12 computed_defaults
-66 25 def scaled(x: int, by: int = i + 1) -> int:
-71 26 return x * by
-f 67 72 25 scaled
-77 22 def defaults_per_def() -> list[int]:
-82 23 out: list[int] = []
-86 24 for i in range(3):
-92 25 def scaled(x: int, by: int = i + 1) -> int:
-97 27 out.append(scaled(10))
-103 28 return out
-f 78 104 22 defaults_per_def
-106 32 def add(k: int, extra: int = base * 2) -> int:
-111 33 return k + extra
-f 107 112 32 add
-116 35 def later() -> int:
-123 36 return add(1)
-f 117 128 35 later
-137 31 def default_read_in_closure(base: int) -> Callable[[], int]:
-142 32 def add(k: int, extra: int = base * 2) -> int:
-144 35 def later() -> int:
-145 38 return later
-f 138 146 31 default_read_in_closure
-148 42 def three(a: int, b: int, c: int = 0) -> int:
-153 43 return a * 100 + b * 10 + c
-f 149 154 42 three
-159 41 def keywords_in_order_written() -> int:
-165 42 def three(a: int, b: int, c: int = 0) -> int:
-168 45 x = three(c=trace("c", 3), a=trace("a", 1), b=trace("b", 2))
-185 46 y = three(b=trace("b", 5), a=trace("a", 4))
-199 47 return x + y
-f 160 200 41 keywords_in_order_written
-203 50 def main() -> None:
-210 51 print(computed_defaults([1, 2, 3]))
-220 52 print(defaults_per_def())
-225 53 print(default_read_in_closure(7)())
-237 54 print(keywords_in_order_written())
-f 204 241 50 main
+32 16 return k + m
+38 12 def computed_defaults(xs: list[int]) -> int:
+43 13 n = len(xs)
+44 15 def g(k: int, m: int = n * 10) -> int:
+46 18 n = 100   # the default was computed already
+51 19 return g(1) + g(2, 3)
+f 39 59 12 computed_defaults
+61 25 def scaled(x: int, by: int = i + 1) -> int:
+63 26 return x * by
+69 22 def defaults_per_def() -> list[int]:
+74 23 out: list[int] = []
+78 24 for i in range(3):
+84 25 def scaled(x: int, by: int = i + 1) -> int:
+88 27 out.append(scaled(10))
+92 28 return out
+f 70 93 22 defaults_per_def
+95 32 def add(k: int, extra: int = base * 2) -> int:
+97 33 return k + extra
+102 35 def later() -> int:
+107 36 return add(1)
+f 103 108 35 later
+117 31 def default_read_in_closure(base: int) -> Callable[[], int]:
+122 32 def add(k: int, extra: int = base * 2) -> int:
+124 35 def later() -> int:
+125 38 return later
+f 118 126 31 default_read_in_closure
+128 42 def three(a: int, b: int, c: int = 0) -> int:
+130 43 return a * 100 + b * 10 + c
+136 41 def keywords_in_order_written() -> int:
+142 42 def three(a: int, b: int, c: int = 0) -> int:
+145 45 x = three(c=trace("c", 3), a=trace("a", 1), b=trace("b", 2))
+159 46 y = three(b=trace("b", 5), a=trace("a", 4))
+171 47 return x + y
+f 137 172 41 keywords_in_order_written
+175 50 def main() -> None:
+182 51 print(computed_defaults([1, 2, 3]))
+192 52 print(defaults_per_def())
+197 53 print(default_read_in_closure(7)())
+209 54 print(keywords_in_order_written())
+f 176 213 50 main

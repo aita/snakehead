@@ -21,9 +21,6 @@ namespace snk::ordered_objects {
 // L14: def __init__(self, n: int, name: str = "") -> None:
 SNK_SMALL void Version::init_(snakehead::Int n, snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "ordered_objects.py", 14};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
@@ -31,47 +28,30 @@ SNK_SMALL void Version::init_(snakehead::Int n, snakehead::str name)
 // L18: def __lt__(self, other: "Version") -> bool:
 bool Version::snk_u_ZuZult_Zu(Version* other)
 {
-    static constexpr snakehead::Function fn_{"__lt__", "ordered_objects.py", 18};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n < other->n;
 }
 
 // L21: def __le__(self, other: "Version") -> bool:
 SNK_SMALL bool Version::snk_u_ZuZule_Zu(Version* other)
 {
-    static constexpr snakehead::Function fn_{"__le__", "ordered_objects.py", 21};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n <= other->n;
 }
 
 // L24: def __gt__(self, other: "Version") -> bool:
 bool Version::snk_u_ZuZugt_Zu(Version* other)
 {
-    static constexpr snakehead::Function fn_{"__gt__", "ordered_objects.py", 24};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n > other->n;
 }
 
 // L27: def __ge__(self, other: "Version") -> bool:
 SNK_SMALL bool Version::snk_u_ZuZuge_Zu(Version* other)
 {
-    static constexpr snakehead::Function fn_{"__ge__", "ordered_objects.py", 27};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return n >= other->n;
 }
 
 // L30: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Version::eq_(Version* other)
 {
-    static constexpr snakehead::Function fn_{"__eq__", "ordered_objects.py", 30};
-    SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -94,7 +74,7 @@ SNK_SMALL bool Beta::snk_u_ZuZult_Zu(Version* other)
     static constexpr snakehead::Function fn_{"__lt__", "ordered_objects.py", 35};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::print_with(" ", " ", "Beta.lt");
     return n <= other->n;
 }
@@ -125,9 +105,6 @@ const snakehead::Descriptor Beta::descriptor{"Beta", &Version::descriptor, &Beta
 // L45: def __init__(self, n: int) -> None:
 SNK_SMALL void Strict::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "ordered_objects.py", 45};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -150,7 +127,7 @@ SNK_SMALL bool Strict::snk_u_ZuZult_Zu(Strict* other)
     static constexpr snakehead::Function fn_{"__lt__", "ordered_objects.py", 52};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     check(other);
     SNK_CHECK(53);
     return n < other->n;
@@ -422,15 +399,12 @@ void main()
               snakehead::stack<Version>, snakehead::stack<Version>, snakehead::stack<Version>,
               snakehead::stack<Range<snakehead::Int>>, snakehead::stack<Version>,
               snakehead::stack<Range<Version*>>, snakehead::stack<Card>,
-              snakehead::stack<Range<Card*>>, snakehead::Int, Version*, Version*, Card*,
-              snakehead::Int, snakehead::Int, Card*, Version*, Version*, std::pair<bool, bool>,
-              Version*, Version*, std::pair<bool, bool>, std::pair<bool, bool>, snakehead::str,
-              Sorted<Version*>*, snakehead::shadow::ErasedWide, snakehead::Int,
+              snakehead::stack<Range<Card*>>, snakehead::Int, Card*, snakehead::Int, snakehead::Int,
+              Card*, std::pair<bool, bool>, std::pair<bool, bool>, std::pair<bool, bool>,
+              snakehead::str, Sorted<Version*>*, snakehead::shadow::ErasedWide, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, Version*, Version*,
-              Version*, Version*, Version*, Version*, Range<snakehead::Int>*, Version*, Version*,
-              Range<Version*>*, Range<Version*>*, Version*, Range<Card*>*,
-              snakehead::list<Version*>, snakehead::Int, snakehead::list<Strict*>, Strict*, Strict*,
-              snakehead::shadow::ErasedWide, snakehead::list<Strict*>, Strict*);
+              snakehead::list<Version*>, snakehead::Int, snakehead::shadow::ErasedWide,
+              snakehead::list<Strict*>, Strict*);
     snakehead::stack<Version> version_obj;
     snakehead::shadow::root<0>(snk_roots_, version_obj);
     snakehead::stack<Version> version_obj_1;
@@ -477,28 +451,14 @@ void main()
     snakehead::print(largest_1, largest_2, largest_3);
     snakehead::shadow::safe_point();
     // L135: print(largest([Version(1), Version(5), Version(3)]).n, smallest([Version(4), Version(2)]).n)
-    Version* version_1 = snakehead::init(snakehead::make<Version>(), 1, "");
-    SNK_CHECK(135);
-    Version* version_2 = snakehead::init(snakehead::make<Version>(), 5, "");
-    SNK_CHECK(135);
-    Version* version_3 = snakehead::init(snakehead::make<Version>(), 3, "");
-    SNK_CHECK(135);
-    Version* largest_4 = ::snk::ordered_objects::largest<Version*>(snakehead::list<Version*>{version_1,
-                                                                                             version_2,
-                                                                                             version_3});
+    Version* largest_4 = ::snk::ordered_objects::largest<Version*>(snakehead::list<Version*>{snakehead::init(snakehead::make<Version>(), 1, ""),
+                                                                                             snakehead::init(snakehead::make<Version>(), 5, ""),
+                                                                                             snakehead::init(snakehead::make<Version>(), 3, "")});
     SNK_CHECK(135);
     snakehead::Int snk_u = largest_4->n;
     snakehead::shadow::root<16>(snk_roots_, snk_u);
-    Version* version_4 = snakehead::init(snakehead::make<Version>(), 4, "");
-    snakehead::shadow::root<17>(snk_roots_, version_4);
-    SNK_CHECK(135);
-    Version* version_5 = snakehead::init(snakehead::make<Version>(), 2, "");
-    snakehead::shadow::root<18>(snk_roots_, version_5);
-    SNK_CHECK(135);
-    Version* smallest_1 = ::snk::ordered_objects::smallest<Version*>(snakehead::list<Version*>{version_4,
-                                                                                               version_5});
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
+    Version* smallest_1 = ::snk::ordered_objects::smallest<Version*>(snakehead::list<Version*>{snakehead::init(snakehead::make<Version>(), 4, ""),
+                                                                                               snakehead::init(snakehead::make<Version>(), 2, "")});
     SNK_CHECK(135);
     snakehead::Int snk_u_1 = smallest_1->n;
     snakehead::print(snk_u, snk_u_1);
@@ -507,269 +467,173 @@ void main()
     // L136: print(largest([Card(2, "h"), Card(2, "s")]), largest([Point(1, 2), Point(1, 9)]))
     Card* snk_h_print_arg0_136_4 = ::snk::ordered_objects::largest<Card*>(snakehead::list<Card*>{snakehead::init_rooted(snakehead::make<Card>(), 2, "h"),
                                                                                                  snakehead::init_rooted(snakehead::make<Card>(), 2, "s")});
-    snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg0_136_4);
+    snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg0_136_4);
     SNK_CHECK(136);
     snakehead::shadow::safe_point();
     Point snk_h_print_arg1_136_4 = ::snk::ordered_objects::largest<Point>(snakehead::list<Point>{Point{1, 2},
                                                                                                  Point{1, 9}});
     SNK_CHECK(136);
     snakehead::str snk_h_print_text0_136_4 = snk_h_print_arg0_136_4->str_();
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::print(snk_h_print_text0_136_4, snk_h_print_arg1_136_4);
     snakehead::shadow::safe_point();
     // L137: print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"), Card(2, "a"), Card(3, "a")))
-    Version* version_6 = snakehead::init(snakehead::make<Version>(), 7, "");
-    SNK_CHECK(137);
-    Version* version_7 = snakehead::init(snakehead::make<Version>(), 1, "");
-    SNK_CHECK(137);
-    Version* version_8 = snakehead::init(snakehead::make<Version>(), 5, "");
-    SNK_CHECK(137);
-    Version* clamp_1 = ::snk::ordered_objects::clamp<Version*>(version_6, version_7, version_8);
+    Version* clamp_1 = ::snk::ordered_objects::clamp<Version*>(snakehead::init(snakehead::make<Version>(), 7, ""),
+                                                               snakehead::init(snakehead::make<Version>(), 1, ""),
+                                                               snakehead::init(snakehead::make<Version>(), 5, ""));
     SNK_CHECK(137);
     snakehead::Int snk_u_2 = clamp_1->n;
-    snakehead::shadow::root<20>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<18>(snk_roots_, snk_u_2);
     snakehead::Int clamp_2 = ::snk::ordered_objects::clamp<snakehead::Int>(3, 1, 5);
-    snakehead::shadow::root<21>(snk_roots_, clamp_2);
+    snakehead::shadow::root<19>(snk_roots_, clamp_2);
     SNK_CHECK(137);
     Card* clamp_3 = ::snk::ordered_objects::clamp<Card*>(snakehead::init_rooted(snakehead::make<Card>(), 1, "a"),
                                                          snakehead::init_rooted(snakehead::make<Card>(), 2, "a"),
                                                          snakehead::init_rooted(snakehead::make<Card>(), 3, "a"));
-    snakehead::shadow::root<22>(snk_roots_, clamp_3);
+    snakehead::shadow::root<20>(snk_roots_, clamp_3);
     SNK_CHECK(137);
     snakehead::shadow::safe_point();
     snakehead::str snk_u_3 = clamp_3->str_();
-    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::print(snk_u_2, clamp_2, snk_u_3);
-    snakehead::shadow::root<21>(snk_roots_, clamp_2);
-    snakehead::shadow::root<20>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<19>(snk_roots_, clamp_2);
+    snakehead::shadow::root<18>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     // L138: print(same(Version(1), Version(1)), same(Version(1), Version(2)), same(Card(1, "a"), Card(1, "a")), same(Point(1, 2), Point(1, 2)))
-    Version* version_9 = snakehead::init(version_obj.make(), 1, "");
-    snakehead::shadow::root<23>(snk_roots_, version_9);
+    std::pair<bool, bool> same_1 = ::snk::ordered_objects::same<Version*>(snakehead::init(version_obj.make(), 1, ""),
+                                                                          snakehead::init(version_obj_1.make(), 1, ""));
+    snakehead::shadow::root<21>(snk_roots_, same_1);
     SNK_CHECK(138);
     snakehead::shadow::safe_point();
-    Version* version_10 = snakehead::init(version_obj_1.make(), 1, "");
-    snakehead::shadow::root<24>(snk_roots_, version_10);
+    std::pair<bool, bool> same_2 = ::snk::ordered_objects::same<Version*>(snakehead::init(version_obj_2.make(), 1, ""),
+                                                                          snakehead::init(version_obj_3.make(), 2, ""));
+    snakehead::shadow::root<22>(snk_roots_, same_2);
     SNK_CHECK(138);
     snakehead::shadow::safe_point();
-    std::pair<bool, bool> same_1 = ::snk::ordered_objects::same<Version*>(version_9, version_10);
-    snakehead::shadow::root<25>(snk_roots_, same_1);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    SNK_CHECK(138);
-    Version* version_11 = snakehead::init(version_obj_2.make(), 1, "");
-    snakehead::shadow::root<26>(snk_roots_, version_11);
-    SNK_CHECK(138);
-    snakehead::shadow::safe_point();
-    Version* version_12 = snakehead::init(version_obj_3.make(), 2, "");
-    snakehead::shadow::root<27>(snk_roots_, version_12);
-    SNK_CHECK(138);
-    snakehead::shadow::safe_point();
-    std::pair<bool, bool> same_2 = ::snk::ordered_objects::same<Version*>(version_11, version_12);
-    snakehead::shadow::root<28>(snk_roots_, same_2);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<27>(snk_roots_);
-    SNK_CHECK(138);
     std::pair<bool, bool> same_3 = ::snk::ordered_objects::same<Card*>(snakehead::init_rooted(card_obj.make(), 1, "a"),
                                                                        snakehead::init_rooted(card_obj_1.make(), 1, "a"));
-    snakehead::shadow::root<29>(snk_roots_, same_3);
+    snakehead::shadow::root<23>(snk_roots_, same_3);
     SNK_CHECK(138);
     snakehead::shadow::safe_point();
     std::pair<bool, bool> same_4 = ::snk::ordered_objects::same<Point>(Point{1, 2}, Point{1, 2});
     SNK_CHECK(138);
     snakehead::print(same_1, same_2, same_3, same_4);
-    snakehead::shadow::root<25>(snk_roots_, same_1);
-    snakehead::shadow::root<28>(snk_roots_, same_2);
-    snakehead::shadow::root<29>(snk_roots_, same_3);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::root<21>(snk_roots_, same_1);
+    snakehead::shadow::root<22>(snk_roots_, same_2);
+    snakehead::shadow::root<23>(snk_roots_, same_3);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L139: mixed: list[Version] = [Version(2, "v"), Beta(2, "b"), Version(1, "w")]
-    Version* version_13 = snakehead::init(snakehead::make<Version>(), 2, "v");
-    SNK_CHECK(139);
-    Beta* beta_1 = snakehead::init(snakehead::make<Beta>(), 2, "b");
-    SNK_CHECK(139);
-    Version* version_14 = snakehead::init(snakehead::make<Version>(), 1, "w");
-    SNK_CHECK(139);
-    snakehead::list<Version*> mixed{version_13, beta_1, version_14};
+    snakehead::list<Version*> mixed{snakehead::init(snakehead::make<Version>(), 2, "v"),
+                                    snakehead::init(snakehead::make<Beta>(), 2, "b"),
+                                    snakehead::init(snakehead::make<Version>(), 1, "w")};
     // L140: print(largest(mixed).name, smallest(mixed).name)
     Version* largest_5 = ::snk::ordered_objects::largest<Version*>(mixed);
     SNK_CHECK(140);
     snakehead::str snk_u_4 = largest_5->name;
-    snakehead::shadow::root<30>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<24>(snk_roots_, snk_u_4);
     Version* smallest_2 = ::snk::ordered_objects::smallest<Version*>(mixed);
     SNK_CHECK(140);
     snakehead::str snk_u_5 = smallest_2->name;
     snakehead::print(snk_u_4, snk_u_5);
-    snakehead::shadow::root<30>(snk_roots_, snk_u_4);
-    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::root<24>(snk_roots_, snk_u_4);
+    snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::safe_point();
     Sorted<Version*>* s = snakehead::init_rooted(sorted_obj.make());
-    snakehead::shadow::root<31>(snk_roots_, s);
+    snakehead::shadow::root<25>(snk_roots_, s);
     SNK_CHECK(141);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_2 = snakehead::list<snakehead::Int>{3, 1, 2};
-        snakehead::shadow::root<32>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<26>(snk_roots_, snk_held_2);
         for (snakehead::Int n : snk_held_2) {
-            snakehead::shadow::root<33>(snk_roots_, n);
+            snakehead::shadow::root<27>(snk_roots_, n);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(142);
-            // L143: s.add(Version(n))
-            Version* version_15 = snakehead::init(snakehead::make<Version>(), n, "");
-            SNK_CHECK(143);
-            s->add(version_15);
+            s->add(snakehead::init(snakehead::make<Version>(), n, ""));
             SNK_CHECK(143);
         }
     }
     // L144: print([v.n for v in s.items], s.top().n)
     snakehead::list<snakehead::Int> snk_h_comp_144_10;
-    snakehead::shadow::root<34>(snk_roots_, snk_h_comp_144_10);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_comp_144_10);
     {
         auto&& snk_held_3 = s->items;
-        snakehead::shadow::root<35>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<29>(snk_roots_, snk_held_3);
         for (Version* snk_h_v_v_144_10 : snk_held_3) {
-            snakehead::shadow::root<36>(snk_roots_, snk_h_v_v_144_10);
+            snakehead::shadow::root<30>(snk_roots_, snk_h_v_v_144_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(144);
             snk_h_comp_144_10.append(snk_h_v_v_144_10->n);
         }
     }
     Version* top_1 = s->top();
-    snakehead::shadow::root<37>(snk_roots_, top_1);
+    snakehead::shadow::root<31>(snk_roots_, top_1);
     SNK_CHECK(144);
     snakehead::print(snk_h_comp_144_10, top_1->n);
-    snakehead::shadow::root<34>(snk_roots_, snk_h_comp_144_10);
-    snakehead::shadow::unroot<34>(snk_roots_);
-    snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_comp_144_10);
+    snakehead::shadow::unroot<28>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::safe_point();
     // L145: print(operator.lt(Version(1), Version(2)), operator.ge(Version(1), Version(2)))
-    Version* version_16 = snakehead::init(version_obj_4.make(), 1, "");
-    snakehead::shadow::root<38>(snk_roots_, version_16);
+    bool lt_1 = ::snk::operator_::lt<Version*>(snakehead::init(version_obj_4.make(), 1, ""),
+                                               snakehead::init(version_obj_5.make(), 2, ""));
     SNK_CHECK(145);
     snakehead::shadow::safe_point();
-    Version* version_17 = snakehead::init(version_obj_5.make(), 2, "");
-    snakehead::shadow::root<39>(snk_roots_, version_17);
+    bool ge_1 = ::snk::operator_::ge<Version*>(snakehead::init(version_obj_6.make(), 1, ""),
+                                               snakehead::init(version_obj_7.make(), 2, ""));
     SNK_CHECK(145);
     snakehead::shadow::safe_point();
-    bool lt_1 = ::snk::operator_::lt<Version*>(version_16, version_17);
-    snakehead::shadow::unroot<38>(snk_roots_);
-    snakehead::shadow::unroot<39>(snk_roots_);
-    SNK_CHECK(145);
-    Version* version_18 = snakehead::init(version_obj_6.make(), 1, "");
-    snakehead::shadow::root<40>(snk_roots_, version_18);
-    SNK_CHECK(145);
-    snakehead::shadow::safe_point();
-    Version* version_19 = snakehead::init(version_obj_7.make(), 2, "");
-    snakehead::shadow::root<41>(snk_roots_, version_19);
-    SNK_CHECK(145);
-    snakehead::shadow::safe_point();
-    bool ge_1 = ::snk::operator_::ge<Version*>(version_18, version_19);
-    snakehead::shadow::unroot<40>(snk_roots_);
-    snakehead::shadow::unroot<41>(snk_roots_);
-    SNK_CHECK(145);
     snakehead::print(lt_1, ge_1);
     snakehead::shadow::safe_point();
     // L146: print(Range(1, 5).has(5), Range(Version(1), Version(5)).has(Version(3)), Range(Card(1, "a"), Card(1, "c")).has(Card(1, "b")))
-    Range<snakehead::Int>* range_1 = snakehead::init(range_obj.make(), 1, 5);
-    snakehead::shadow::root<42>(snk_roots_, range_1);
+    bool has_1 = snakehead::init(range_obj.make(), 1, 5)->has(5);
     SNK_CHECK(146);
     snakehead::shadow::safe_point();
-    bool has_1 = range_1->has(5);
-    snakehead::shadow::unroot<42>(snk_roots_);
-    SNK_CHECK(146);
-    Version* version_20 = snakehead::init(snakehead::make<Version>(), 1, "");
-    snakehead::shadow::root<43>(snk_roots_, version_20);
-    SNK_CHECK(146);
-    Version* version_21 = snakehead::init(snakehead::make<Version>(), 5, "");
-    snakehead::shadow::root<44>(snk_roots_, version_21);
-    SNK_CHECK(146);
-    Range<Version*>* range_2 = snakehead::init(range_obj_1.make(), version_20, version_21);
-    snakehead::shadow::root<45>(snk_roots_, range_2);
-    snakehead::shadow::unroot<43>(snk_roots_);
-    snakehead::shadow::unroot<44>(snk_roots_);
+    bool has_2 = snakehead::init(range_obj_1.make(),
+                                 snakehead::init(snakehead::make<Version>(), 1, ""),
+                                 snakehead::init(snakehead::make<Version>(), 5, ""))->has(snakehead::init(version_obj_8.make(), 3, ""));
     SNK_CHECK(146);
     snakehead::shadow::safe_point();
-    Range<Version*>* self_1 = range_2;
-    snakehead::shadow::root<46>(snk_roots_, self_1);
-    snakehead::shadow::unroot<45>(snk_roots_);
-    Version* version_22 = snakehead::init(version_obj_8.make(), 3, "");
-    snakehead::shadow::root<47>(snk_roots_, version_22);
-    SNK_CHECK(146);
-    snakehead::shadow::safe_point();
-    bool has_2 = self_1->has(version_22);
-    snakehead::shadow::unroot<46>(snk_roots_);
-    snakehead::shadow::unroot<47>(snk_roots_);
-    SNK_CHECK(146);
-    Range<Card*>* range_3 = snakehead::init(range_obj_2.make(),
-                                            snakehead::init_rooted(snakehead::make<Card>(), 1, "a"),
-                                            snakehead::init_rooted(snakehead::make<Card>(), 1, "c"));
-    snakehead::shadow::root<48>(snk_roots_, range_3);
-    SNK_CHECK(146);
-    snakehead::shadow::safe_point();
-    bool has_3 = range_3->has(snakehead::init_rooted(card_obj_2.make(), 1, "b"));
-    snakehead::shadow::unroot<48>(snk_roots_);
+    bool has_3 = snakehead::init(range_obj_2.make(),
+                                 snakehead::init_rooted(snakehead::make<Card>(), 1, "a"),
+                                 snakehead::init_rooted(snakehead::make<Card>(), 1, "c"))->has(snakehead::init_rooted(card_obj_2.make(), 1, "b"));
     SNK_CHECK(146);
     snakehead::shadow::safe_point();
     snakehead::print(has_1, has_2, has_3);
     snakehead::shadow::safe_point();
-    // L147: vs = [Version(1), Version(3), Version(5)]
-    Version* version_23 = snakehead::init(snakehead::make<Version>(), 1, "");
-    SNK_CHECK(147);
-    Version* version_24 = snakehead::init(snakehead::make<Version>(), 3, "");
-    SNK_CHECK(147);
-    Version* version_25 = snakehead::init(snakehead::make<Version>(), 5, "");
-    SNK_CHECK(147);
-    snakehead::list<Version*> vs{version_23, version_24, version_25};
-    snakehead::shadow::root<49>(snk_roots_, vs);
+    snakehead::list<Version*> vs{snakehead::init(snakehead::make<Version>(), 1, ""),
+                                 snakehead::init(snakehead::make<Version>(), 3, ""),
+                                 snakehead::init(snakehead::make<Version>(), 5, "")};
+    snakehead::shadow::root<32>(snk_roots_, vs);
     // L148: print(bisect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
-    Version* version_26 = snakehead::init(snakehead::make<Version>(), 3, "");
-    SNK_CHECK(148);
-    snakehead::Int _bisect_left_objects_1 = ::snk::bisect::_bisect_left_objects<Version*>(vs,
-                                                                                          version_26,
-                                                                                          0,
+    Version* x = snakehead::init(snakehead::make<Version>(), 3, "");
+    snakehead::fn<bool(Version*, Version*)> less = lambda_closure_1{};
+    snakehead::Int _bisect_left_objects_1 = ::snk::bisect::_bisect_left_objects<Version*>(vs, x, 0,
                                                                                           std::variant<snakehead::Int,
                                                                                           std::monostate>{std::in_place_index<1>},
-                                                                                          lambda_closure_1{});
-    snakehead::shadow::root<50>(snk_roots_, _bisect_left_objects_1);
+                                                                                          less);
+    snakehead::shadow::root<33>(snk_roots_, _bisect_left_objects_1);
     SNK_CHECK(148);
-    Version* version_27 = snakehead::init(snakehead::make<Version>(), 3, "");
-    SNK_CHECK(148);
-    snakehead::Int _bisect_right_objects_1 = ::snk::bisect::_bisect_right_objects<Version*>(vs,
-                                                                                            version_27,
+    Version* x_1 = snakehead::init(snakehead::make<Version>(), 3, "");
+    snakehead::fn<bool(Version*, Version*)> less_1 = lambda_closure_2{};
+    snakehead::Int _bisect_right_objects_1 = ::snk::bisect::_bisect_right_objects<Version*>(vs, x_1,
                                                                                             0,
                                                                                             std::variant<snakehead::Int,
                                                                                             std::monostate>{std::in_place_index<1>},
-                                                                                            lambda_closure_2{});
-    snakehead::shadow::unroot<49>(snk_roots_);
+                                                                                            less_1);
+    snakehead::shadow::unroot<32>(snk_roots_);
     SNK_CHECK(148);
     snakehead::print(_bisect_left_objects_1, _bisect_right_objects_1);
-    snakehead::shadow::root<50>(snk_roots_, _bisect_left_objects_1);
+    snakehead::shadow::root<33>(snk_roots_, _bisect_left_objects_1);
     snakehead::shadow::safe_point();
-    // L149: for xs in [[Strict(1), Strict(2)], [Strict(1), Strict(-2)]]:
-    //           try:
-    //               print(largest(xs).n)
-    //           except ValueError as e:
-    //               print("raised", e)
-    Strict* strict_1 = snakehead::init(snakehead::make<Strict>(), 1);
-    SNK_CHECK(149);
-    Strict* strict_2 = snakehead::init(snakehead::make<Strict>(), 2);
-    SNK_CHECK(149);
-    snakehead::list<Strict*> tmp_1 = snakehead::list<Strict*>{strict_1, strict_2};
-    snakehead::shadow::root<51>(snk_roots_, tmp_1);
-    Strict* strict_3 = snakehead::init(snakehead::make<Strict>(), 1);
-    snakehead::shadow::root<52>(snk_roots_, strict_3);
-    SNK_CHECK(149);
-    Strict* strict_4 = snakehead::init(snakehead::make<Strict>(), -2);
-    snakehead::shadow::root<53>(snk_roots_, strict_4);
-    SNK_CHECK(149);
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::list<Strict*>>{tmp_1,
-                                                                      snakehead::list<Strict*>{strict_3, strict_4}};
-        snakehead::shadow::root<54>(snk_roots_, snk_held_4);
+        auto&& snk_held_4 = snakehead::list<snakehead::list<Strict*>>{snakehead::list<Strict*>{snakehead::init(snakehead::make<Strict>(), 1), snakehead::init(snakehead::make<Strict>(), 2)},
+                                                                      snakehead::list<Strict*>{snakehead::init(snakehead::make<Strict>(), 1), snakehead::init(snakehead::make<Strict>(), -2)}};
+        snakehead::shadow::root<34>(snk_roots_, snk_held_4);
         for (snakehead::list<Strict*> xs : snk_held_4) {
-            snakehead::shadow::root<55>(snk_roots_, xs);
+            snakehead::shadow::root<35>(snk_roots_, xs);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(149);
             snakehead::try_(
@@ -777,10 +641,10 @@ void main()
                     SNK_FRAME(void);
                     // L151: print(largest(xs).n)
                     Strict* largest_6 = ::snk::ordered_objects::largest<Strict*>(xs);
-                    snakehead::shadow::root<56>(snk_roots_, largest_6);
+                    snakehead::shadow::root<36>(snk_roots_, largest_6);
                     SNK_CHECK(151);
                     snakehead::print(largest_6->n);
-                    snakehead::shadow::unroot<56>(snk_roots_);
+                    snakehead::shadow::unroot<36>(snk_roots_);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
                     snakehead::print("raised", snakehead::exception_str(e));

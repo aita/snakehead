@@ -24,19 +24,12 @@ namespace snk::claims {
 // L18: def __add__(self, other: "Vec") -> "Vec":
 SNK_SMALL Vec Vec::operator+(const Vec& other) const
 {
-    static constexpr snakehead::Function fn_{"__add__", "claims.py", 18};
-    SNK_FRAME(Vec);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return {x + other.x, y + other.y};
 }
 
 // L21: def scaled(self, k: float) -> "Vec":
 SNK_SMALL Vec Vec::scaled(double k) const
 {
-    static constexpr snakehead::Function fn_{"scaled", "claims.py", 21};
-    SNK_FRAME(Vec);
-    SNK_ENTER_LEAF();
     return {x * k, y * k};
 }
 
@@ -52,9 +45,6 @@ const snakehead::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
 // L26: def __init__(self, pos: Vec, vel: Vec) -> None:
 SNK_SMALL void Body::init_(const Vec& pos, const Vec& vel)
 {
-    static constexpr snakehead::Function fn_{"__init__", "claims.py", 26};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->pos = pos;
     this->vel = vel;
     steps = 0;
@@ -68,11 +58,7 @@ void Body::step(double dt)
     static constexpr snakehead::Function fn_{"step", "claims.py", 33};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L34: self.pos = self.pos + self.vel.scaled(dt)
-    Vec tmp_1 = pos;
-    Vec scaled_1 = vel.scaled(dt);
-    SNK_CHECK(34);
-    pos = tmp_1 + scaled_1;
+    pos = pos + vel.scaled(dt);
     snakehead::Int n = steps;
     if (0 <= n && n < 1000000) {
         steps = snakehead::small(n.value() + 1);
@@ -82,18 +68,12 @@ void Body::step(double dt)
 // L40: def speed(self) -> float:
 SNK_SMALL double Body::speed()
 {
-    static constexpr snakehead::Function fn_{"speed", "claims.py", 40};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return snakehead::abs(vel.x) + snakehead::abs(vel.y);
 }
 
 // L43: def label(self) -> str:
 snakehead::str Body::label()
 {
-    static constexpr snakehead::Function fn_{"label", "claims.py", 43};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "body";
 }
 
@@ -114,9 +94,6 @@ const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "_
 // L50: def label(self) -> str:
 SNK_SMALL snakehead::str Rock::label()
 {
-    static constexpr snakehead::Function fn_{"label", "claims.py", 50};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "rock";
 }
 
@@ -138,9 +115,6 @@ const snakehead::Descriptor Rock::descriptor{"Rock", &Body::descriptor, &Rock::g
 // L56: def clamp(v: float, lo: float, hi: float) -> float:
 SNK_SMALL double clamp(double v, double lo, double hi)
 {
-    static constexpr snakehead::Function fn_{"clamp", "claims.py", 56};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     if (v < lo) {
         return lo;
     }
@@ -290,7 +264,6 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, rock_obj);
     Body* b = snakehead::init(body_obj.make(), Vec{0.0, 0.0}, Vec{1.5, -0.5});
     snakehead::shadow::root<2>(snk_roots_, b);
-    SNK_CHECK(109);
     snakehead::shadow::safe_point();
     for (std::int64_t _ = 0; _ < 4; ) {
         SNK_SAFEPOINT(110);
@@ -302,14 +275,8 @@ void main()
     }
     snakehead::print(b->pos.x, b->pos.y, b->steps);
     snakehead::shadow::safe_point();
-    // L113: print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
-    double clamp_1 = ::snk::claims::clamp(3.5, 0.0, 1.0);
-    SNK_CHECK(113);
-    double clamp_2 = ::snk::claims::clamp(-2.0, 0.0, 1.0);
-    SNK_CHECK(113);
-    double clamp_3 = ::snk::claims::clamp(0.25, 0.0, 1.0);
-    SNK_CHECK(113);
-    snakehead::print(clamp_1, clamp_2, clamp_3);
+    snakehead::print(::snk::claims::clamp(3.5, 0.0, 1.0), ::snk::claims::clamp(-2.0, 0.0, 1.0),
+                     ::snk::claims::clamp(0.25, 0.0, 1.0));
     snakehead::shadow::safe_point();
     // L114: print(fib(20))
     snakehead::Int fib_1 = ::snk::claims::fib(20);
@@ -341,18 +308,14 @@ void main()
     snakehead::shadow::safe_point();
     Rock* r = snakehead::init(rock_obj.make(), Vec{1.0, 1.0}, Vec{-2.0, 0.5});
     snakehead::shadow::root<4>(snk_roots_, r);
-    SNK_CHECK(118);
     snakehead::shadow::safe_point();
     // L119: print(r.label(), r.speed(), b.label())
-    snakehead::str label_1 = r->label();
-    SNK_CHECK(119);
-    double speed_1 = r->speed();
+    snakehead::str snk_u = r->label();
+    double snk_u_1 = r->speed();
     snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(119);
-    snakehead::str label_2 = b->label();
+    snakehead::str label_1 = b->label();
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(119);
-    snakehead::print(label_1, speed_1, label_2);
+    snakehead::print(snk_u, snk_u_1, label_1);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::shadow::root<5>(snk_roots_, xs);

@@ -11,7 +11,7 @@ class Shelf: heap
   def __init__() -> None: may raise RecursionError; may allocate
 def sorts(xs: list[Item], rounds: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def reads(xs: list[Item], rounds: int, lock: Lock, out: list[int]) -> None: may raise KeyboardInterrupt, MemoryError, OverflowError, RuntimeError, RecursionError; may allocate
-def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int: may raise RecursionError; may allocate; escapes xs
+def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int: may allocate; escapes xs
 def churn(rounds: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def own(shelf: Shelf, rounds: int) -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate; escapes shelf
 def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, MemoryError, OverflowError, ValueError, IndexError; may allocate

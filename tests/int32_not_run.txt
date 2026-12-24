@@ -56,8 +56,21 @@ int_text_pieces: an int of 5,000 digits
 int_to_bytes: ints past 32 bits
 int_wide_products: a literal past 32 bits
 intword: ints past 32 bits
+journal: snakehead.log keeps times in nanoseconds, past 32 bits
 key_collects: ints past 32 bits
 lines_of_operations: an int of 5,000 digits
+log_bind: snakehead.log keeps times in nanoseconds, past 32 bits
+log_claims: snakehead.log keeps times in nanoseconds, past 32 bits
+log_colors: snakehead.log keeps times in nanoseconds, past 32 bits
+log_dynamic: snakehead.log keeps times in nanoseconds, past 32 bits
+log_file: snakehead.log keeps times in nanoseconds, past 32 bits
+log_inject: snakehead.log keeps times in nanoseconds, past 32 bits
+log_levels: snakehead.log keeps times in nanoseconds, past 32 bits
+log_limits: snakehead.log keeps times in nanoseconds, past 32 bits
+log_names: snakehead.log keeps times in nanoseconds, past 32 bits
+log_pipe: snakehead.log keeps times in nanoseconds, past 32 bits
+log_sinks: snakehead.log keeps times in nanoseconds, past 32 bits
+log_values: snakehead.log keeps times in nanoseconds, past 32 bits
 long_chain: ints past 32 bits
 masked_shift: a literal past 32 bits
 math_log_bigint: ints past 32 bits
@@ -122,6 +135,9 @@ str_sized: a literal past 32 bits
 tally: a host is given an int past 64 bits
 threads_faults: ints past 32 bits
 threads_first_start: ints past 32 bits
+threads_kept_values: one of its fields holds ints past 64 bits
+threads_log: snakehead.log keeps times in nanoseconds, past 32 bits
+threads_log_file: snakehead.log keeps times in nanoseconds, past 32 bits
 threads_reads: a literal past 32 bits
 threads_reads_dicts: a literal past 32 bits
 threads_top_targets: ints past 32 bits

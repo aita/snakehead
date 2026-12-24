@@ -37,7 +37,8 @@ struct Traceback : Object {
     const Function* function = nullptr;
     std::int32_t line = 0;
     // a native entry (function null): the return addresses of the frames one jump left,
-    // innermost first, stored after the object (report.cpp, native_leg)
+    // innermost first, stored after the object (report.cpp, native_leg); `line` 1: the first of
+    // the program is of a call that its entry refused
     std::uint32_t native = 0;
     inline void* const* pcs() const { return reinterpret_cast<void* const*>(this + 1); }
     inline void** pcs() { return reinterpret_cast<void**>(this + 1); }
@@ -221,10 +222,17 @@ void fill_unicode_error(UnicodeError* e);
 // e.add_note(text)
 void add_note(BaseException* e, const char* text, std::size_t size);
 
+#if defined(SNAKEHEAD_MCU)
+void link_key_text();   // (any.hpp, link_argument_texts)
+#endif
 // A new exception of a built-in class made from a message (args as set_text_args).
 template <class E>
 E* exception_of(const char* text, std::size_t size)
 {
+#if defined(SNAKEHEAD_MCU)
+    if constexpr (std::is_base_of_v<KeyError, E>)
+        link_key_text();
+#endif
     E* e = make<E>();
     set_text_args(e, text, size);
     return e;
