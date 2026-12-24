@@ -1088,6 +1088,9 @@ let declare_method_overloads menv ~const (m : meth) (f : A.funcdef) (stubs : A.s
    generator function Class_method (self first), which the method calls: that function's
    class, statement, definition and name come back. *)
 let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
+  (* (a tuple's order is C++'s: nothing would ask the method) *)
+  if is_namedtuple cls && List.mem f.fname Types.order_methods then
+    error s.sloc "a NamedTuple's own %s is not supported yet: it is ordered as the tuple it is" f.fname;
   if cls.ckind = CKProtocol then begin
     (* a Protocol's method: a signature, its body `...` (or a docstring) *)
     if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" && f.fname <> "__fspath__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
