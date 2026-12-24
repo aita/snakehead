@@ -1,0 +1,108 @@
+snakehead-sourcemap 1
+file posixpath.cppm ../../stdlib/posixpath.py
+file posixpath.impl.cpp ../../stdlib/posixpath.py
+34 31 def normcase(s: str) -> str:
+36 33 return s
+41 36 def isabs(s: str) -> bool:
+43 38 return s.startswith("/")
+51 41 def join(a: str, /, *p: str) -> str:
+54 46 path = a
+59 47 for b in p:
+61 48 if b.startswith("/") or not path:
+62 49 path = b
+64 50 elif path.endswith("/"):
+65 51 path += b
+70 53 path += "/" + b
+76 54 return path
+81 57 def splitroot(p: str, /) -> tuple[str, str, str]:
+85 59 if not p.startswith("/"):
+86 60 return "", "", p
+88 62 if not p.startswith("//") or p.startswith("///"):
+89 63 return "", "/", p[1:]
+91 64 return "", "//", p[2:]
+96 67 def splitdrive(p: str) -> tuple[str, str]:
+98 69 return "", p
+104 72 def split(p: str) -> tuple[str, str]:
+108 75 i = p.rfind("/") + 1
+110 76 head, tail = p[:i], p[i:]
+116 77 if head and head != "/" * len(head):
+117 78 head = head.rstrip("/")
+120 79 return head, tail
+128 82 def splitext(p: str) -> tuple[str, str]:
+132 87 sep_index = p.rfind("/")
+134 88 dot_index = p.rfind(".")
+136 89 if dot_index > sep_index:
+137 91 filename_index = sep_index + 1
+139 92 while filename_index < dot_index:
+140 93 if p[filename_index:filename_index + 1] != ".":
+142 94 return p[:dot_index], p[dot_index:]
+146 95 filename_index += 1
+149 96 return p, ""
+154 99 def basename(p: str) -> str:
+158 101 return p[p.rfind("/") + 1:]
+163 104 def dirname(p: str) -> str:
+167 106 return split(p)[0]
+174 109 def normpath(path: str) -> str:
+177 111 if not path:
+178 112 return "."
+183 113 initial_slashes = splitroot(path)[1]
+185 114 new_comps: list[str] = []
+194 115 for comp in path.split("/"):
+200 116 if not comp or comp == ".":
+201 117 continue
+203 118 if comp != ".." or (not initial_slashes and not new_comps) or (new_comps and new_comps[-1] == ".."):
+204 119 new_comps.append(comp)
+205 120 elif new_comps:
+206 121 new_comps.pop()
+211 122 out = initial_slashes + "/".join(new_comps)
+213 123 return out if out else "."
+218 126 def commonpath(paths: list[str]) -> str:
+226 128 if not paths:
+228 129 raise ValueError("commonpath() arg is an empty sequence")
+231 130 absolute = paths[0].startswith("/")
+232 131 split_paths: list[list[str]] = []
+234 132 for path in paths:
+236 133 if path.startswith("/") != absolute:
+238 134 raise ValueError("Can't mix absolute and relative paths")
+242 135 split_paths.append([c for c in path.split("/") if c and c != "."])
+256 136 s1 = min(split_paths)
+260 137 s2 = max(split_paths)
+265 138 common = s1
+267 139 for i, c in enumerate(s1):
+275 140 if c != s2[i]:
+276 141 common = s1[:i]
+277 142 break
+282 143 prefix = "/" if absolute else ""
+284 144 return prefix + "/".join(common)
+289 147 def commonprefix(m: list[str]) -> str:
+292 149 if not m:
+293 150 return ""
+298 151 s1 = min(m)
+302 152 s2 = max(m)
+307 153 for i, c in enumerate(s1):
+318 154 if c != s2[i]:
+319 155 return s1[:i]
+323 156 return s1
+file std_posixpath.cppm std_posixpath.py
+file std_posixpath.impl.cpp std_posixpath.py
+19 2 import posixpath
+24 5 PATHS = ["", "/", "//", "///", "a", "a/", "/a", "//a", "///a", "a/b", "a//b", "/a/b/", "a/b.c", "a/.b",
+61 8 for p in PATHS:
+71 9 print(repr(p), posixpath.split(p), posixpath.splitext(p), posixpath.splitroot(p), posixpath.splitdrive(p))
+85 10 print(repr(basename(p)), repr(posixpath.dirname(p)), repr(posixpath.normpath(p)), posixpath.isabs(p),
+106 12 for p in PATHS[:12]:
+116 13 for q in ["", "x", "/x", "x/"]:
+125 14 print(repr(join(p, q)), repr(posixpath.join(p, q, "y")), repr(join(q, p)), repr(join(p)))
+133 15 for paths in [["/usr/lib", "/usr/local/lib"], ["a/b", "a/b/c"], ["a", "b"], ["/a", "/a/"], ["./a/b", "a/c"],
+150 17 print(repr(posixpath.commonpath(paths)), repr(posixpath.commonprefix(paths)))
+162 18 for bad in [["/a", "a"], []]:
+173 19 try:
+177 20 print(posixpath.commonpath(bad))
+l 174 180
+182 22 print(e)
+l 181 183
+184 19 try:
+188 23 print(repr(posixpath.commonprefix([])))
+196 24 print(posixpath.sep, posixpath.curdir, posixpath.pardir, posixpath.extsep, posixpath.pathsep,
+f 20 198 1 <module>
+201 2 import posixpath

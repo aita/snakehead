@@ -135,6 +135,38 @@ def typed_asserts(text: str) -> str:
     return ast.unparse(ast.fix_missing_locations(_Typed().visit(ast.parse(text))))
 
 
+def of_str(text: str) -> str:
+    """test_posixpath's tests of the functions that read the string alone, without their statements
+    of bytes (Snakehead's takes str only); the rest of the file asks an operating system."""
+    tree = ast.parse(text)
+    kept = {"test_join", "test_split", "splitextTest", "test_splitext", "test_splitroot", "test_isabs",
+            "test_basename", "test_dirname", "test_normpath", "test_commonpath"}
+    (tests,) = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "PosixPathTest"]
+    tests.body = [n for n in tests.body if not isinstance(n, ast.FunctionDef) or n.name in kept]
+
+    def takes_bytes(node: ast.stmt) -> bool:
+        source = ast.unparse(node)
+        return any(isinstance(n, ast.Constant) and isinstance(n.value, bytes) for n in ast.walk(node)) or \
+            any(word in source for word in ("bytes(", ".encode(", "fsencode", "TypeError", "iter(", "None)"))
+
+    def strip(body: list[ast.stmt]) -> list[ast.stmt]:
+        out: list[ast.stmt] = []
+        for n in body:
+            if isinstance(n, (ast.FunctionDef, ast.For, ast.With)):
+                n.body = strip(n.body) or [ast.Pass()]
+                out.append(n)
+            elif not takes_bytes(n):
+                out.append(n)
+        return out
+
+    for f in tests.body:
+        if isinstance(f, ast.FunctionDef):
+            f.body = strip(f.body)
+    head: list[ast.stmt] = [ast.parse(line).body[0] for line in ("import unittest", "import posixpath")]
+    main = ast.parse('if __name__ == "__main__":\n    unittest.main()').body
+    return ast.unparse(ast.Module([*head, tests, *main], []))
+
+
 def inlined(text: str) -> str:
     """Each class with a mixin of the file (a base that is no TestCase) among two bases given the
     mixin's methods itself: one base a class."""
@@ -285,6 +317,7 @@ SUITES: dict[str, Suite] = {
     }),
     "html": Suite(["test_html.py"]),
     "colorsys": Suite(["test_colorsys.py"]),
+    "posixpath": Suite(["test_posixpath.py"], rewrite=of_str),
     "base64": Suite(["test_base64.py"], changes=[
         (r"(?m)^from array import array$", "")], rewrite=typed_asserts, not_run={
         "LazyImportTest.*": "uses CPython's own test helpers",
