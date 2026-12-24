@@ -4600,7 +4600,7 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_ENUM: { const EnumBox* e = enum_box(w); return (e != nullptr && e->im == im && e->t == what) || enum_twin_position(w, im, what) >= 0; }
     case T_TUPOF:
         if (im->types[im->types[what].a].tag == T_ANY)   // tuple[Any, ...]: any tuple
-            return k == A_OBJ && is_tuple_object(w.p);
+            return (k == A_OBJ && is_tuple_object(w.p)) || is_namedtuple_w(w);
         [[fallthrough]];
     case T_TUPLE: { Word x; return dyn_to(w, im, what, &x, true); }
     case T_KIND:
