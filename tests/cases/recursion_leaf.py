@@ -90,7 +90,7 @@ def fall(n: int, p: Point, x: Large) -> float:
 def wide(k: int) -> int:
     """It calls nothing, but a build without optimisation keeps some hundred bytes for each operator, most of what
     is free where a RecursionError is caught at the end of the native stack: it tests the stack itself too."""
-    return (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+    total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
             + k ** k // k + k ** k // k + k ** k // k + k ** k // k
             + k ** k // k + k ** k // k + k ** k // k + k ** k // k
             + k ** k // k + k ** k // k + k ** k // k + k ** k // k
@@ -146,6 +146,7 @@ def wide(k: int) -> int:
             + k ** k // k + k ** k // k + k ** k // k + k ** k // k
             + k ** k // k + k ** k // k + k ** k // k + k ** k // k
             + k ** k // k + k ** k // k + k ** k // k + k ** k // k)
+    return total
 
 
 def ended(n: int) -> int:
