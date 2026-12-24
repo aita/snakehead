@@ -152,7 +152,8 @@ VALUE_ERROR = frozenset(
         "snakehead::str_translate", "index", "py_index", "snakehead::py_index", "snakehead::py_remove", "split", "slice",
         "set_slice", "erase_slice", "append", "insert", "snakehead::list_min", "snakehead::list_max", "snakehead::list_min_by",
         "snakehead::list_max_by", "snakehead::min_by", "snakehead::max_by", "rsplit", "partition", "rpartition", "rindex",
-        "snakehead::sorted_by", "sort_by", "snakehead::frozenset_of", "snakehead::hash_float", "snakehead::hash_tuple",
+        "snakehead::sorted_by", "sort_by", "snakehead::sorted_less", "sort_less", "snakehead::list_min_less",
+        "snakehead::list_max_less", "snakehead::frozenset_of", "snakehead::hash_float", "snakehead::hash_tuple",
         "snakehead::hash_frozenset",
     ]
 )  # fmt: skip
@@ -552,7 +553,7 @@ class Effects:
         return self.library.get(module, False)
 
     def counts_func(self, f: Func) -> bool:
-        if f.host or (f.name.startswith("$") and f.index not in self.inits):
+        if f.host or (f.name.startswith("$") and not f.name.startswith("$ov") and f.index not in self.inits):
             return False
         return not self.is_library(f.module) or func_key(f) in self.recursive
 
@@ -924,7 +925,7 @@ class Effects:
                         return self.err("IndexError")
                     case _:
                         return self.err("IndexError", "KeyError")
-            case UnionCast(Expr(e=Call(CFunc(), _))):
+            case UnionCast(Expr(e=Call(CFunc() | CMethod() | CSuper(), _) | Operator())):
                 return self.err("TypeError")
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
                 return self.err("TypeError")
@@ -1081,7 +1082,7 @@ class Effects:
                 return len(self.runtime_calls_raise(x)) > 0 or self.any_fails(children(x))
             case Index() | CallValue() | NotNone() | NarrowedAs():
                 return True
-            case UnionCast(Expr(e=Call(CFunc(), _))):
+            case UnionCast(Expr(e=Call(CFunc() | CMethod() | CSuper(), _) | Operator())):
                 return True
             case (UnionGet(y) | UnionCast(y)) if may_change(y):
                 return True
@@ -1756,8 +1757,8 @@ def fits_host(x: Expr) -> bool:
             return fits_host(k.value)
         case Neg(Expr(e=IntLit(n))):
             return FOLDING.ints.fits(n) and n != -(2**63)
-        case Widen(Expr(ty=TFixed(k))):
-            return k != "u64"
+        case Widen(Expr(ty=TFixed(name))):
+            return name != "u64"
         case Test("to_union", y):
             return fits_host(y)
         case Items(xs, True, spread):

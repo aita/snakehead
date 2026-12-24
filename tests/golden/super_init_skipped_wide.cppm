@@ -40,6 +40,8 @@ struct HasF100 : snakehead::Object {
     HasF100(snakehead::Int& f100, snakehead::SetBit f100_set);
 
     snakehead::SetBit f100_set_bit_() const { return f100_set_; }
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // HasF100.f100 of a T that conforms, with its set bit where T's object may not have set it (item 6)
@@ -61,6 +63,8 @@ struct HasF100_of final : HasF100 {
     T obj;
 
     explicit HasF100_of(T obj);
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

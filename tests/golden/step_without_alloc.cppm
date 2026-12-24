@@ -117,6 +117,8 @@ struct Goes : snakehead::Object {
 
     // L83: def go(self) -> int:
     virtual snakehead::Int go() = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Goes, stored as a Goes (type erasure): its functions call the object's
@@ -129,6 +131,8 @@ struct Goes_of final : Goes {
     explicit Goes_of(T obj);
 
     snakehead::Int go() override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

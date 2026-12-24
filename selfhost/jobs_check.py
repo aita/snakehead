@@ -2,7 +2,7 @@
 """What a job may reach (compiler/lib/semantic/jobs_check.ml; SPEC.md 5.3 J1, J2): a function given to
 InterpreterPoolExecutor.submit() runs on another thread, on a heap of its own, so it and every function and method it may
 call must not touch what the caller's thread owns: module variables, constants of a mutable type, the host API in any
-form, the random module's one stream, another job's submission.
+form, the random module's one stream, another job's submission; and it makes no thread.
 
 The walk follows calls, constructors, methods with their overrides, and the function values the code makes. The runtime
 calls some methods itself (__eq__ and __hash__ for a dict, __repr__ for print...), so every dunder method of a class whose
@@ -186,6 +186,8 @@ class Job:
             case CCtor(k, _):
                 if k.host:
                     self.fail(path, at, f"makes an object of the host class {k.name}")
+                if is_thread(k):
+                    self.fail(path, at, "makes a Thread (a job starts no threads)")
                 self.cls(path, at, k)
                 init = ctor_meth(k)
                 if init is not None:
@@ -349,6 +351,16 @@ class Job:
 
 def check_job(p: Program, line: int, root: Func) -> None:
     Job(p, line, root).func([], root)
+
+
+def is_thread(c: Cls) -> bool:
+    """threading.Thread, or a class derived from it."""
+    k: Cls | None = c
+    while k is not None:
+        if k.name == "Thread" and k.module == "threading":
+            return True
+        k = k.base
+    return False
 
 
 def submissions(p: Program, x: Expr) -> None:

@@ -101,16 +101,16 @@ file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py
 90 58 return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(), _shared_collections(),
 106 63 def collect_for(us: int) -> bool:
 file bisect.cppm ../../stdlib/bisect.py
-43 47 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-55 61 if lo < 0:
-57 62 raise ValueError("lo must be non-negative")
-60 63 end = len(a) if hi is None or hi == -1 else hi
-64 64 while lo < end:
-65 65 mid = (lo + end) // 2
-66 66 if a[mid] < x:
-67 67 lo = mid + 1
-69 69 end = mid
-72 70 return lo
+44 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+56 64 if lo < 0:
+58 65 raise ValueError("lo must be non-negative")
+61 66 end = len(a) if hi is None or hi == -1 else hi
+65 67 while lo < end:
+66 68 mid = (lo + end) // 2
+67 69 if a[mid] < x:
+68 70 lo = mid + 1
+70 72 end = mid
+73 73 return lo
 file bisect.impl.cpp ../../stdlib/bisect.py
 file heap_figures_threads.cppm heap_figures_threads.py
 0 57 main()

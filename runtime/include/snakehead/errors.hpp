@@ -371,6 +371,29 @@ inline constinit thread_local Context context = {
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
+// `return NotImplemented` of a method whose result is a bool (__eq__, __lt__): false, and this mark, which
+// the comparison clears before it calls the method and reads after it (Asking).
+inline constinit thread_local bool declined = false;
+SNAKEHEAD_INLINE bool decline()
+{
+    declined = true;
+    return false;
+}
+// The answer of such a method where it is not the caller's own: its mark is no longer of use.
+SNAKEHEAD_INLINE bool undeclined(bool answer)
+{
+    declined = false;
+    return answer;
+}
+// Around a finally clause that runs after a method declined (Hold.declining): the mark put aside, then back.
+SNAKEHEAD_INLINE bool put_aside()
+{
+    const bool kept = declined;
+    declined = false;
+    return kept;
+}
+SNAKEHEAD_INLINE bool put_back(bool kept) { return declined = kept; }
+
 #if defined(SNAKEHEAD_THREADS)
 namespace detail {
 // The Context whose references the root tracers of the main thread's heap trace, while another
@@ -771,6 +794,25 @@ void fault_report(char* out, std::size_t size);
 // see it: a fatal error (COMPILER.md "Exceptions", question 5, "a raise where nothing can test").
 SNAKEHEAD_NOINLINE void raise(BaseException* e);
 inline bool raised() { return ctx().raised != nullptr; }
+
+// One comparison's calls of methods that may decline: no() after each says whether it did (not where it
+// raised). The mark is then as it was.
+class Asking {
+public:
+    SNAKEHEAD_INLINE Asking() : outer_(declined) { declined = false; }
+    SNAKEHEAD_INLINE ~Asking() { declined = outer_; }
+    Asking(const Asking&) = delete;
+    Asking& operator=(const Asking&) = delete;
+    SNAKEHEAD_INLINE bool no()
+    {
+        const bool said = declined;
+        declined = false;
+        return said && !raised();
+    }
+
+private:
+    const bool outer_;
+};
 // The safety net after a try, with or generator loop that the compiler found lets no exception
 // out (Effects): a fault that the statement turned into the pending exception and that no clause
 // caught, which happens only when Effects' tables miss a class a runtime function faults with, goes
@@ -863,7 +905,7 @@ private:
 // Until Q1 the runtime calls some of the program's methods without a test after them:
 // a class's __eq__, __hash__, __repr__, __str__, __format__, __lt__ and arithmetic operators (dict
 // keys, printing, comparing containers). An exception pending where such a method returns (a
-// RecursionError from SNK_ENTER, or a raise of a built-in class) goes on as the fault it would
+// RecursionError from SNK_ENTER, or a raise) goes on as the fault it would
 // be, past the runtime's frames to the innermost guard, as an error of a runtime operation does
 // (transitional: the jump skips the destructors of those frames' locals, a std::string of a
 // container's repr, until Q1 makes those loops test). Such a method declares

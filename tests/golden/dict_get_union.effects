@@ -1,0 +1,5 @@
+P.__init__: noraise; noalloc
+show: noraise; may allocate: line 17 allocates a str
+main: noraise; may allocate: line 26 allocates a P object (it escapes: passed to a built-in at line 26)
+$init: noraise; may allocate: line 47 calls main, which allocates a P object (it escapes: passed to a built-in at line 26) (line 26)
+$start: noraise; may allocate: line 47 calls $init, which calls main, which allocates a P object (it escapes: passed to a built-in at line 26) (line 26)

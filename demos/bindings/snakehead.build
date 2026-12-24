@@ -1,0 +1,5 @@
+"""Two libraries of the system's, each bound by a cffi build file."""
+
+cffi_modules("zlib_build.py", "sqlite_build.py")
+ffi_library("z", linux="libz.so.1")
+ffi_library("sqlite3", linux="libsqlite3.so.0")

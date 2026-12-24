@@ -716,15 +716,13 @@ const Descriptor* builtin_type(std::string_view name);
 const Descriptor* type_of_value(const Any& a);
 // NotImplemented: a type object of its own, which the operators' dispatch looks for in what a
 // dunder method gives. A method whose result is typed bool (__eq__, __lt__) gives false and sets
-// `declined`, which the dispatch clears before a call and reads after it.
+// `declined` (errors.hpp), which the dispatch clears before a call and reads after it.
 extern const Descriptor not_implemented;
-extern thread_local bool declined;
+using snakehead::declined;
 // Whether a dunder method's result says that it does not take these operands
-inline bool said_no(const Any& result)
+inline bool said_no(Asking& asking, const Any& result)
 {
-    const bool no = declined || (result.kind() == Kind::Type && result.type_value() == &not_implemented);
-    declined = false;
-    return no;
+    return asking.no() || (result.kind() == Kind::Type && result.type_value() == &not_implemented);
 }
 // pow(b, e, m) of ints, as CPython's: the inverse for a negative e
 Any pow_mod(const Any& b, const Any& e, const Any& m);

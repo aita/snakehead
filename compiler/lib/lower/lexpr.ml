@@ -775,7 +775,9 @@ let builtin_call (e : expr) (b : builtin) (args : expr list) (cargs : C.expr lis
   | CFunc n, _ when String.starts_with ~prefix:"snakehead::overload_" n ->
     (* an overloaded function's result as its chosen overload gives it (SPEC.md 4.3 row 12): the
        function's name and the types, for the TypeError's text *)
-    let fname = match args with { e = Call (Func fn, _, _); _ } :: _ -> fn.name | _ -> internal "%s of no call" n in
+    let fname = match args with { e = Call (Func fn, _, _); _ } :: _ -> fn.name
+      | { e = (Call ((Method m | Super m), _, _) | Operator (_, _, m, _, _)); _ } :: _ -> m.mcls.cname ^ "." ^ m.mname
+      | _ -> internal "%s of no call" n in
     let names = if n = "snakehead::overload_not_none" then [] else [ union_names first_ty ] in
     C.Call (C.Id n, cargs @ [ C.Id (c_string fname); narrow_expected e.ty ] @ names)
   (* a dynamic loop's iterator is its own (made for the loop): nothing to borrow *)
@@ -1081,7 +1083,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let d = Option.get (narrowed_class v.vty e.ty) in
     let c = if v.boxed then loaded (C.Arrow (C.Id v.cname_, "value"))
       else if v.vglobal <> None then loaded_global (C.Id (var_id v)) else C.Id (var_id v) in
-    ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ c ]), KNone)
+    ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ object_of v.vty c ]), KNone)
   | Local v when v.boxed -> ([], loaded (C.Arrow (C.Id v.cname_, "value")), int_k e)   (* in its cell *)
   | Local v when Semantic.Effects.optional_global e ->
     ([], C.Call (C.Id "snakehead::still_object", [ loaded_global (C.Id (var_id v)); C.Id (c_string v.vname) ]), KNone)
@@ -1108,6 +1110,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     | t -> (pre, C.Id (type_desc t), KNone))   (* known when compiling (the checker reads no effect away) *)
   | InstanceOf (x, k) ->
     let pre, c = lexpr fx sx x in
+    let c = object_of x.ty c in
     if k.tparams <> [] then
       (* a generic class: an object of any instance of it, which share its type id *)
       let id = Printf.sprintf "snakehead::type_id(\"%s\", \"%s\")" (Hir.py_module_of k) k.cname in
@@ -1440,17 +1443,19 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
           | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } when b.ty <> TAny -> box_value b (cb, kb)
           | _ -> cb in
         C.Call ((if c.value then C.Dot (ca, name) else C.Arrow (ca, name)), [ arg ]) in
-      let ne = match find_method c "__ne__" with Some m -> Some m | None -> find_ne_default c in
+      let ne = match plain_method c "__ne__" with Some m -> Some m | None -> find_ne_default c in
       match (op, ne) with
       | NotEq, Some ne -> call "ne_" (Some ne)
       | _ ->
-        let eq = call "eq_" (find_method c "__eq__") in
+        let eq = call "eq_" (plain_method c "__eq__") in
         if op = NotEq then C.Un ("!", eq) else eq in
     let r =
-      if (if op = NotEq then reflects_ne c else reflects_eq c) then
+      let declines = eq_declines c in
+      if declines || (if op = NotEq then reflects_ne c else reflects_eq c) then
         (* (the lambda's parameters in the compiler's own prefix: no program's name meets them) *)
         let body = Cppgen.Emit.expr (compare (C.Id "snk_l") (C.Id "snk_r")) in
-        C.Call (C.Id "snakehead::reflected", [ ca; cb; C.Id (Printf.sprintf "[](auto* snk_l, auto* snk_r) { return %s; }" body) ])
+        let by = if not declines then "snakehead::reflected" else if op = NotEq then "snakehead::asked<true>" else "snakehead::asked<false>" in
+        C.Call (C.Id by, [ ca; cb; C.Id (Printf.sprintf "[](auto* snk_l, auto* snk_r) { return %s; }" body) ])
       else compare ca cb in
     if Semantic.Effects.compare_raises op a <> [] then begin
       let t = fresh_temp fx (if op = NotEq then "ne" else "eq") in
@@ -1850,7 +1855,8 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     (test pre ok, C.Call (C.Id "snakehead::not_none", [ c ]), KNone)
   | NarrowedAs (x, k, attr, use) ->
     let pre, c = operand x in
-    let from = match x.ty with TClass b | TOptional (TClass b) -> desc_owner b | _ -> "snakehead::Object" in
+    let from = match x.ty with (TClass b | TOptional (TClass b)) when not (is_protocol b) -> desc_owner b | _ -> "snakehead::Object" in
+    let object_ = object_of x.ty c in
     let targs = Printf.sprintf "<%s, %s>" (desc_owner k) from in
     let ok = match attr with
       | None ->
@@ -1859,9 +1865,9 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
           | Attr a -> [ C.Id (c_string a); C.Id "false" ]
           | AttrStore a -> [ C.Id (c_string a); C.Id "true" ]
           | Passed -> [] in
-        C.Call (C.Id ("snakehead::narrowed_ok" ^ targs), [ c; field_where x ] @ none_attr)
-      | Some a -> C.Call (C.Id ("snakehead::attr_ok" ^ targs), [ c; C.Id (c_string a) ]) in
-    (test pre ok, C.Call (C.Id ("snakehead::narrowed_cast" ^ targs), [ c ]), KNone)
+        C.Call (C.Id ("snakehead::narrowed_ok" ^ targs), [ object_; field_where x ] @ none_attr)
+      | Some a -> C.Call (C.Id ("snakehead::attr_ok" ^ targs), [ object_; C.Id (c_string a) ]) in
+    (test pre ok, C.Call (C.Id ("snakehead::narrowed_cast" ^ targs), [ object_ ]), KNone)
   | Field (obj, _, f) ->
     (* a field that may be unset: CPython's AttributeError *)
     let pre, o = operand obj in

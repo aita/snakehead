@@ -3,11 +3,16 @@
 // at their edges, the UTF-8 scan, and the statuses with what is written beside them. str's and
 // bytes' methods against CPython are the corpus's. Built and run by tests/runtime_test.py; exits 0
 // when every check holds.
+#include "snakehead/core/message.hpp"
 #include "snakehead/core/bytes.hpp"
 #include "snakehead/core/text.hpp"
 #include "snakehead/core/unicode.hpp"
 #include "snakehead/low.hpp"
+#include "snakehead/str.hpp"
+#include "../../runtime/src/message.hpp"
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <functional>
@@ -213,6 +218,80 @@ void scans()
     expect(snk_unicode_flags(0xFFFFFFFFu) == 0 && (snk_unicode_flags('A') & SNK_UNICODE_UPPER) != 0, "records of any value");
 }
 
+void messages()
+{
+    char ours[64], theirs[64];
+    for (const std::int64_t v : {std::int64_t{0}, std::int64_t{-1}, std::int64_t{42}, INT64_MIN, INT64_MAX, std::int64_t{0xD800}}) {
+        for (const int digits : {1, 2, 4, 8, 16}) {
+            snk_message m = snk_message_on(ours, sizeof ours);
+            snk_message_text(&m, "v ", 2);
+            snk_message_signed(&m, v);
+            snk_message_text(&m, "/", 1);
+            snk_message_unsigned(&m, static_cast<std::uint64_t>(v));
+            snk_message_text(&m, "/", 1);
+            snk_message_hex(&m, static_cast<std::uint64_t>(v) & 0xFFFF, digits);
+            const int n = std::snprintf(theirs, sizeof theirs, "v %lld/%llu/%0*llx", static_cast<long long>(v), static_cast<unsigned long long>(v), digits,
+                                        static_cast<unsigned long long>(v) & 0xFFFF);
+            expect(m.size == static_cast<std::size_t>(n) && std::string_view(ours) == theirs, "a message is snprintf's");
+        }
+    }
+    // every size of the array: whole characters, a NUL, and nothing after what did not fit
+    const std::string_view text = "a\u00e9\u6f22\U0001f600z";
+    for (std::size_t room = 0; room < 20; ++room) {
+        std::string there(24, '#');
+        snk_message m = snk_message_on(there.data(), room);
+        snk_message_text(&m, text.data(), text.size());
+        snk_message_text(&m, "!", 1);
+        const std::string whole = std::string(text) + "!";
+        std::size_t n = room == 0 ? 0 : (std::min)(whole.size(), room - 1);
+        while (n > 0 && n < whole.size() && snk_utf8_is_continuation(whole[n]))
+            --n;
+        const bool ended = room == 0 || there[n] == '\0';
+        expect(m.size == n && there.compare(0, n, whole, 0, n) == 0 && ended && there.find_first_not_of('#', room) == std::string::npos,
+               "a message is cut between characters, inside its array");
+    }
+    // bytes that are no UTF-8 are cut where the room ends; a character is still whole
+    const std::string stray(30, '\x83');
+    for (std::size_t room = 1; room < 20; ++room) {
+        char there[24];
+        snk_message m = snk_message_on(there, room);
+        snk_message_text(&m, stray.data(), stray.size());
+        expect(m.size == room - 1 && std::string_view(there) == stray.substr(0, room - 1), "stray bytes fill the array");
+    }
+    expect(snk_message_cut("ab\x83\x83\x83\x83z", 5) == 5 && snk_message_cut("ab\x83\x83\x83\x83z", 6) == 6 && snk_message_cut("\x83\x83", 1) == 1
+               && snk_message_cut("a\U0001f600", 4) == 1 && snk_message_cut("a\U0001f600", 1) == 1 && snk_message_cut("ab", 0) == 0,
+           "where a cut text ends");
+}
+
+// the parts of a message (runtime/src/message.hpp)
+namespace detail = snakehead::detail;
+template <class T>
+concept Writable = requires(snk_message& m, const T& v) { detail::put(m, v); };
+static_assert(Writable<int> && Writable<std::uint64_t> && Writable<char> && Writable<const char*> && Writable<std::string> && Writable<std::string_view>
+              && Writable<char[4]> && Writable<detail::Hex> && Writable<detail::Start>);
+static_assert(!Writable<bool> && !Writable<double> && !Writable<float> && !Writable<std::byte> && !Writable<snk_status> && !Writable<const void*>);
+
+void message_parts()
+{
+    char out[64];
+    const auto is = [&](std::size_t n, std::string_view wanted) { return std::string_view(out, n) == wanted && out[n] == '\0'; };
+    const char* const none = nullptr;
+    expect(is(detail::message(out, "n ", 7, ' ', std::int8_t{-8}, ' ', std::uint8_t{200}, ' ', INT64_MIN, ' ', UINT64_MAX), "n 7 -8 200 -9223372036854775808 18446744073709551615"),
+           "a message's numbers");
+    expect(is(detail::message(out, none, std::string("s"), std::string_view("v")), "(null)sv"), "a message's texts");
+    expect(is(detail::message(out, detail::Hex{0}, ' ', detail::Hex{0xAB, 4}, ' ', detail::Hex{UINT64_MAX, 2}), "0 00ab ffffffffffffffff"), "a message's hexadecimal");
+    expect(is(detail::message(out, detail::Start{"abc", 3}, '|', detail::Start{"abc", 2}, '|', detail::Start{"abc", 0}, '|', detail::Start{"", 0}, '|',
+                              detail::Start{"a\u6f22b", 3}, '|', detail::Start{"a\u6f22b", 4}, '|', detail::Start{"\x83\x83\x83\x83\x83\x83", 5}),
+              "abc|ab|||a|a\u6f22|\x83\x83\x83\x83\x83"),
+           "a message's first characters");
+#if defined(_WIN32)   // (as CPython's %p there: all the digits, upper case)
+    const std::string address = sizeof(void*) == 8 ? "0x000000000000ABCD" : "0x0000ABCD";
+#else
+    const std::string address = "0xabcd";
+#endif
+    expect(detail::address_text(snakehead::low::pointer(0xABCD)) == address, "an address");
+}
+
 void statuses()
 {
     const auto parse = [](std::string_view t, int base, std::int64_t& v) {
@@ -312,6 +391,8 @@ int main()
     in_pieces();
     searches();
     long_searches();
+    messages();
+    message_parts();
     scans();
     statuses();
     places();
