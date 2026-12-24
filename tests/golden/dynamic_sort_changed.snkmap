@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-21 87 def ord_(c, /):
-27 88 return ord(c)
+21 91 def ord_(c, /):
+27 92 return ord(c)
 file dynamic_sort_changed.cppm dynamic_sort_changed.py
 17 4 def key(x):
 28 12 def key(x):

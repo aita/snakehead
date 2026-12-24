@@ -17,15 +17,15 @@ import snakehead;
 
 namespace snk::_dyn_builtins {
 
-// L87: def ord_(c, /):
+// L91: def ord_(c, /):
 SNK_SMALL snakehead::Any ord_(snakehead::Any c)
 {
     SNK_LIB_FRAME(snakehead::Any);
-    // L88: return ord(c)
+    // L92: return ord(c)
     SNK_ROOTS(snakehead::ctx(), decltype(c));
     snakehead::shadow::root<0>(snk_roots_, c);
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "ord", {c});
-    SNK_CHECK(88);
+    SNK_CHECK(92);
     return tmp_1;
 }
 

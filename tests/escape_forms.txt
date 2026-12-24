@@ -627,14 +627,22 @@ add_in_place_self keeps (dynamic): C_add_in_place_self_keeps: heap (it escapes: 
 add_in_place_self keeps (dynamic): C_add_in_place_self_keeps: heap (it escapes: passed to a built-in at line 49)
 add_in_place_self reads (dynamic): C_add_in_place_self_reads: heap (it escapes: passed to a built-in at line 48)
 add_in_place_self reads (dynamic): C_add_in_place_self_reads: heap (it escapes: passed to a built-in at line 49)
-value_add keeps (dynamic): not taken: V_value_add_keeps where Any is expected: V_value_add_keeps is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own
-value_add reads (dynamic): not taken: V_value_add_reads where Any is expected: V_value_add_reads is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own
-value_add_gives_back keeps (dynamic): not taken: V_value_add_gives_back_keeps where Any is expected: V_value_add_gives_back_keeps is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own
-value_add_gives_back reads (dynamic): not taken: V_value_add_gives_back_reads where Any is expected: V_value_add_gives_back_reads is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own
+value_add keeps (dynamic): N: heap (it escapes: passed to a built-in at line 49)
+value_add keeps (dynamic): V_value_add_keeps: heap (it escapes: passed to a built-in at line 49)
+value_add reads (dynamic): N: heap (it escapes: passed to a built-in at line 49)
+value_add reads (dynamic): V_value_add_reads: heap (it escapes: passed to a built-in at line 49)
+value_add_gives_back keeps (dynamic): N: heap (it escapes: passed to a built-in at line 48)
+value_add_gives_back keeps (dynamic): V_value_add_gives_back_keeps: heap (it escapes: passed to a built-in at line 48)
+value_add_gives_back reads (dynamic): N: heap (it escapes: passed to a built-in at line 48)
+value_add_gives_back reads (dynamic): V_value_add_gives_back_reads: heap (it escapes: passed to a built-in at line 48)
 value_method keeps (dynamic): N: heap (it escapes: passed to V_value_method_keeps.m, which keeps it at line 49)
+value_method keeps (dynamic): V_value_method_keeps: frame
 value_method reads (dynamic): N: heap (it escapes: passed to V_value_method_reads.m, which keeps it at line 49)
-value_equal keeps (dynamic): not taken: V_value_equal_keeps where Any is expected: V_value_equal_keeps is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own
-value_equal reads (dynamic): not taken: V_value_equal_reads where Any is expected: V_value_equal_reads is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own
+value_method reads (dynamic): V_value_method_reads: frame
+value_equal keeps (dynamic): N: heap (it escapes: passed to a built-in at line 50)
+value_equal keeps (dynamic): V_value_equal_keeps: heap (it escapes: passed to a built-in at line 50)
+value_equal reads (dynamic): N: heap (it escapes: passed to a built-in at line 50)
+value_equal reads (dynamic): V_value_equal_reads: heap (it escapes: passed to a built-in at line 50)
 negate keeps (dynamic): C_negate_keeps: heap (it escapes: passed to a built-in at line 48)
 negate keeps (dynamic): C_negate_keeps: heap (it escapes: passed to a built-in at line 49)
 negate reads (dynamic): C_negate_reads: heap (it escapes: passed to a built-in at line 48)
@@ -998,8 +1006,10 @@ returned does (dynamic): N: heap (it escapes: returned at line 42)
 returned_in_list does (dynamic): N: heap (it escapes: stored in a literal at line 42)
 returned_in_tuple does (dynamic): N: heap (it escapes: stored in a literal at line 42)
 returned_in_try does (dynamic): N: heap (it escapes: returned at line 42)
-raised keeps (dynamic): not taken: a call that can raise and returns nothing must be a statement
-raised reads (dynamic): not taken: a call that can raise and returns nothing must be a statement
+raised keeps (dynamic): N: heap (it escapes: passed to E_raised_keeps(), which keeps it at line 47)
+raised keeps (dynamic): E_raised_keeps: heap (an exception)
+raised reads (dynamic): N: heap (it escapes: passed to E_raised_reads(), which keeps it at line 47)
+raised reads (dynamic): E_raised_reads: heap (an exception)
 yielded keeps (dynamic): N: heap (in a generator)
 yielded reads (dynamic): N: heap (in a generator)
 yielded_from keeps (dynamic): N: heap (it escapes: passed to g_yielded_from_keeps, which keeps it at line 47)

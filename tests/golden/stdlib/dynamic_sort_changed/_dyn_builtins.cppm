@@ -17,7 +17,7 @@ import snakehead;
 
 export namespace snk::_dyn_builtins {
 
-// L87: def ord_(c, /):
+// L91: def ord_(c, /):
 SNK_SMALL snakehead::Any ord_(snakehead::Any c);
 
 }  // namespace snk::_dyn_builtins

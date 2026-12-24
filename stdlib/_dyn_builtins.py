@@ -77,7 +77,11 @@ def min_(*args, **kwds):
 
 
 def next_(iterator, /, *default):
-    return next(iterator, *default)
+    if len(default) == 0:
+        return next(iterator)
+    if len(default) == 1:
+        return next(iterator, default[0])
+    raise TypeError(f"next expected at most 2 arguments, got {len(default) + 1}")
 
 
 def oct_(number, /):

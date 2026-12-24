@@ -1549,3 +1549,10 @@ g(), h()
 def g(): return 7
 
 g(), h()
+
+=== next as a value
+f = next
+it = iter([1])
+f(it), f(it, 5)
+f(it)
+f(it, 1, 2)
