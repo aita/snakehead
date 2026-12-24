@@ -3225,11 +3225,15 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         }
     }
     if (const VClass* c = script_class(v)) {
-        if (const Func* f = find_method(c, name))
+        const Func* f = find_method(c, name);
+        const bool property = f != nullptr && is_property(c, name);
+        if (f != nullptr && !property)
             return dyn_call(f, args, n, 1, kws);
         Word fn = wp(nullptr);
         const int i = field_of(c, name);
-        if (Word w; i >= 0 && read_field(v.p, static_cast<std::uint32_t>(i), &w))   // a field holding a function
+        if (property)   // o.p(x): what the getter gives, called
+            fn = dyn_getattr(v, name);
+        else if (Word w; i >= 0 && read_field(v.p, static_cast<std::uint32_t>(i), &w))   // a field holding a function
             fn = box_dynamic(w, c->image, c->field_types[static_cast<std::size_t>(i)]);
         else if (Word* x = extra_attr(c, v.p, name))
             fn = *x;

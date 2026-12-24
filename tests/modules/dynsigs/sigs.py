@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # The signatures dynsigs.py calls from dynamic code
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Literal, NamedTuple
 
 
@@ -23,6 +23,16 @@ class C:
     @property
     def rows(self) -> list[list[int]]:
         return [[self.n], []]
+
+
+def add(x: int) -> int:
+    return x + 1
+
+
+class Calls:
+    @property
+    def f(self) -> Callable[[int], int]:
+        return add
 
 
 def join(first: str, *rest: str) -> str:
