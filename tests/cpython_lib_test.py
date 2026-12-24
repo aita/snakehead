@@ -53,7 +53,7 @@ class Suite:
 
 # reasons several tests share
 SLOW = "too slow on the VM"
-BYTES = "a bytes cannot be an Any yet"
+BYTES = "needs more of bytes than the module, or dynamic code, takes yet"
 COLLECTIONS = "gives dynamic code an object of collections' generic classes, or a namedtuple (no Any holds one yet)"
 RE = "needs re"
 PICKLE = "uses the pickle protocol"

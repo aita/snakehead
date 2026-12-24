@@ -31,6 +31,8 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
 - edges.py, two generated modules (one calls the other's callback), a literal C writes to, p[i] op=
   v whose v assigns p or i, casts, constants and slices past 64 bits: the same as CPython, and with
   collections as above;
+- lend.py, ffi.from_buffer (a bytearray's bytes in place, not resizable meanwhile) and ffi.new of a
+  list of a fixed width: the same as CPython, and with collections as above;
 - words.py, intptr_t, uintptr_t, intmax_t and uintmax_t alone: the same as CPython;
 - shared_lists.py, C arrays made of a list that another thread changes: the same as CPython;
 - apart/apart.py, which calls C through another module's functions without hints: the same as
@@ -98,11 +100,11 @@ def with_32_bits(program: str, want: dict[str, object]) -> dict[str, object]:
 # the build files CPython builds with cffi, and the programs whose whole outcome is compared
 CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py",
                        "callbacks_build.py", "edges_build.py", "words_build.py")
-COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "untyped", "apart", "shared_lists")
+COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "lend", "lend_threads", "untyped", "apart", "shared_lists")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors",)
 # those run again with a collection at every safe point: what the collector frees under C
-STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges")
+STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "lend", "lend_threads")
 # (and, on every system, with the enums of MSVC's target: ENUMS)
 STRESS = "-DSNAKEHEAD_GC_STRESS -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
 
@@ -237,7 +239,8 @@ def build_cpython_modules() -> str | None:
 
 
 def cpython_env() -> dict[str, str]:
-    env = {**os.environ, "PYTHONPATH": str(CPYTHON)}
+    # (the compatibility package, for a program that uses the fixed-width types)
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(CPYTHON), str(ROOT / "cpython-compat")])}
     if sys.platform != "win32":
         env["LD_LIBRARY_PATH"] = str(CPYTHON) + os.pathsep + env.get("LD_LIBRARY_PATH", "")
         env["DYLD_LIBRARY_PATH"] = str(CPYTHON)
@@ -364,7 +367,7 @@ def main() -> int:
                 r = run([str(args.snakehead), "run", str(src), "--cc", cc, "-o", str(out), *form, "--", *pargs])
             return r
 
-        for program in (*COMPARED, "args", "missing", "overflow", "drift", "archive"):
+        for program in (*COMPARED, "args", "missing", "overflow", "released", "drift", "archive"):
             if program == "shared_lists" and wasm:   # no threads there (SPEC.md 5.3)
                 continue
             if program == "archive" and wasm:
@@ -430,6 +433,13 @@ def main() -> int:
                 got = outcome(run_exe(exe, src), program)
                 good = got["status"] == 0 and got["stdout"] == "0\n42\n"
                 row(program, cc, good, "linked from the static archive" if good else "DIFFERENT", f"--- compiled\n{got}\n")
+            elif program == "released":
+                got = outcome(run_exe(exe, src), program)
+                gone = "cdata used after ffi.release() of the buffer it is in"
+                good = got["status"] == 0 and str(got["stdout"]).splitlines()[-8:] == [
+                    gone, gone, *(f"{what} RuntimeError {gone}" for what in ("kept", "kept =", "p", "p[1]")),
+                    "ps IndexError index too large for cdata 'tiny_rgb[]' (expected 0 < 0)", "bytearray(b'')"]
+                row(program, cc, good, "refused, what was made from the buffer too" if good else "DIFFERENT", f"--- compiled\n{got}\n")
             elif program == "missing":
                 got = outcome(run_exe(exe, src), program)
                 good = (got["status"] == 1 and got["stdout"] == "0\n" and got["line"] == 9

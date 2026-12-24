@@ -830,7 +830,7 @@ IndexError: list index out of range
 6. **Addresses in text.**
 7. **The point where `KeyboardInterrupt` is delivered** (4.6), and that a shipping build under a host never gets one.
 8. **Compile-time diagnostics** (what CPython prints when a program starts): printed when the program is built. What CPython 3.14 reports as a `SyntaxWarning` is a compile error instead (7.1).
-9. **`ImportError` at run time:** modules are linked when the program is built, and a missing one is a build error.
+9. **`ImportError` at run time:** modules are linked when the program is built, and a missing one is a build error, but in a `try` with an `except ImportError` at a module's top, which is decided when the program is built.
 10. **The fatal stops of 4.3** ("a value the subset cannot represent"); 4.3's table names them (outcome (d)): only rows 17 and 18, until their step of 3.6.
 11. **`math` results** across platforms by an ulp (libm, 3.3), and on every platform for `gamma` and `lgamma` (by design: the platform's libm, not CPython's own `m_tgamma` and `m_lgamma`), and **`hash()` of a str** (open in 3.4). With big integers off (`--no-bigint`), `math`'s int functions (`factorial`, `comb`, `perm`, `gcd`, `lcm`) give 64-bit results: past that, they give CPython's value wrapped modulo `2**64` (item 20) where CPython gives a larger int (`comb` takes the primes of `k!` out of its factors before multiplying, so it divides nothing that wrapped; `lcm` is exact for two arguments, and with more a later step divides a wrapped value); with big integers on (the default) they give CPython's exact value.
 
@@ -883,7 +883,7 @@ What the compiler says of each item above:
 | 6. Addresses in text | not warned: CPython's addresses change from run to run too, so a program cannot depend on them |
 | 7. Where `KeyboardInterrupt` is delivered | not visible: every loop's back edge (a range loop's once per block of steps) and the entry of every function on a cycle of calls is a safe point (4.6), so no loop or recursion lacks one; where in the loop's body CPython would have stopped cannot be seen |
 | 8. Compile-time diagnostics | these warnings themselves |
-| 9. `ImportError` at run time | not a warning: a build error |
+| 9. `ImportError` at run time | not a warning: a build error. In a `try` with an `except ImportError` at a module's top, **may**, at the import: a module that is not there, whose except clause is taken; one that CPython has and Snakehead does not is an error |
 | 10. The fatal stops of 4.3 | not a warning: rows 17 and 18 are compile errors where the name is static; a computed name is not visible |
 | 11. `math` across platforms; `hash()` of a str, and the order a set of strs prints in | **may**: `math.sin`/`math.cos` once per module (the other functions are correctly rounded, or not built yet); `hash()` of a str (or a tuple or frozenset holding one, or a plain Enum) once per build; a set of strs printed (in the order of `PYTHONHASHSEED=0`) once per build |
 | 12. `id()` of a value struct | not visible: `id()` is built for values with an identity of their own (objects, lists, dicts, sets, bytearrays), as `is` compares them; of a value struct, and of the other values that are no heap object (ints, floats, strs, tuples), it is not supported yet (rejected), so nothing differs yet |
