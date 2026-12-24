@@ -298,8 +298,8 @@ C is neither running compiled code nor blocked, and holds a stop up until it ret
 
 ## 9. What T7 costs, and what lowers it
 
-What importing `threading` costs one thread is in docs/memory.md ("The pauses of threads"): 3% to 42%, and 160%
-for nbody. `--threads=racy` is the bound of what can be won: 9% there, 8% for the containers.
+What threads cost one thread now is in docs/memory.md ("The pauses of threads"). When this section was begun importing
+`threading` cost 3% to 42%, and 160% for nbody; `--threads=racy` was the bound of what could be won: 9% there, 8% for the containers.
 Almost all of the difference is the test for a shared object at each operation of a container, and what
 the C++ compiler can no longer do around it; the atomic load of a field costs nothing that was
 measured.

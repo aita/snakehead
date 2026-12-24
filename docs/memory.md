@@ -272,6 +272,17 @@ range of three runs (two of `region.py`):
 | `region`, 1, 10 million | 0.14 | 0.16 | 0.5–1.4 | 0.41–0.47 | | |
 | `pauses`, 8 on the 4 cores, 1 million | 2.4 | 3.8 | 6.2 | 0.49 | 0.69 | 0.01 |
 
+The same program with each part of the table under a lock of its own (`locked`), 1 million nodes, two runs each, by the clock:
+
+| | threads | a safe point, p99 | p99.9 | a thread stopped, longest | all stopped, longest |
+|---|---|---|---|---|---|
+| default | 1 | 0.16 | 0.21–0.23 | | 0.05 |
+| default | 3 | 0.21–0.23 | 0.56–0.59 | 0.13–0.29 | 0.04–0.05 |
+| default | 4 | 0.23–0.24 | 0.59–0.75 | 0.19–0.58 | 0.05 |
+| racy | 1 | 0.15–0.16 | 0.33–0.62 | | 0.04–0.06 |
+| racy | 3 | 0.20–0.21 | 0.36–0.46 | 0.14 | 0.04–0.06 |
+| racy | 4 | 0.21–0.24 | 0.59–0.72 | 0.16–0.20 | 0.04–0.05 |
+
 The full stop takes 218 to 234 ms with 1 million nodes. `--threads=racy` marks beside the threads too, with stops as
 short (design/threads-gc.md section 12). Not measured: 8 threads on 8 cores.
 
@@ -306,25 +317,25 @@ A loop that allocates nothing stops at its interrupt check: with one thread in a
 longest of 184 stops took 0.14 and 0.16 ms. The check's cost is below what can be measured: nbody's
 inner loop without its safe points takes the same time.
 
-**What importing `threading` costs a program of one thread** (nine runs, the least; `--release
---no-debug`; `containers` is a loop over a list, a dict and their operations; the outputs are the same;
-the same programs without the import are as fast as before, within 6%):
+**What threads cost the work of one thread** (clang 18, Linux, 4 cores; the least of several runs, which move by several per cent). A
+stand-alone program that imports `threading` and makes no `Thread` is built as one of one thread. Here a thread that
+does nothing was started and ended first, and shares nothing (`--release --no-debug`):
 
 | program | default (T7) | `--threads=racy` |
 |---|---|---|
-| nbody | +160% | +9% |
-| aobench | +30% | +21% |
-| containers | +42% | +8% |
-| words | +9% | −15% |
-| interp | +3% | −8% |
-| bintrees | +21% | +17% |
+| nbody, 3 million steps | +6% | +1% |
+| aobench, 256 by 2 | +35 to +41% | +14 to +16% |
+| bintrees, 16 | +11% | +13% |
 
-(The figures move by several per cent from run to run.) Where nbody's goes, by hand-edited C++
-(`-O2`, no link-time optimisation, 0.37 s): the fields read and stored as plain words, 0.37 s, nothing gained;
-the two list reads `bodies[i]` without the test for a shared list, 0.21 s. The test itself is a
-load of a table and a comparison (`gc/shared.hpp`, `nothing_shared`). What costs is that behind it is a call,
-for which the C++ compiler keeps the loop's sums in memory instead of registers, and that nothing
-is moved out of the loop across it. docs/design/threads-gc.md, section 9, says what could be done.
+The five loads of `bench/host_frames`, time of a frame against the same load without threads, in the default mode:
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| `+started`: another thread was started and has ended | 1.03 | 1.10 | 1.02 | 0.92 | 1.10 |
+| `+held`: a second thread was given all the data and has read it | 1.53 | 1.16 | 3.77 | 3.78 | 1.97 |
+
+So data that no other thread reaches costs little, and what a container's operation costs is the lock and the atomic accesses
+of a shared one. Counted in instructions: docs/design/threads-gc.md, section 9.
 
 #### A shadow stack, measured
 
