@@ -108,7 +108,7 @@ def noraise(f: T) -> T:
 
 
 def third_party_notices() -> str:
-    """The third-party notices of Snakehead's runtime and standard modules (licenses/notices.toml).
+    """The third-party notices of Snakehead's runtime and standard modules.
 
     A compiled program returns its whole THIRD-PARTY-NOTICES.txt, with what its hosts added."""
     return (Path(__file__).with_name("THIRD-PARTY-NOTICES.txt")).read_text(encoding="utf-8")

@@ -5,7 +5,7 @@
 runtime/THIRD-PARTY-NOTICES.txt, then the project file's notices(...) files. Each toolchain
 given builds tests/cases/notices.py twice, alone and in a project with a notices(...) file, and
 the file beside the executable must be the runtime's, then the runtime's followed by the
-project's.
+project's. The copies of the runtime's text must be current (tools/notices.py --check).
 
     python tests/notices_test.py [--cc clang] [--cc wasm] [--snakehead PATH]
 
@@ -88,6 +88,9 @@ def main() -> int:
     ap.add_argument("--cc", action="append", help="a toolchain to build with (default: clang)")
     args = ap.parse_args()
     fails = too_long()
+    current = subprocess.run([sys.executable, str(ROOT / "tools" / "notices.py"), "--check"], capture_output=True, text=True)
+    if current.returncode != 0:
+        fails.append((current.stdout + current.stderr).strip())
     checked = 0
     for cc in args.cc or ["clang"]:
         if cc == "wasm" and shutil.which("emcc") is None:

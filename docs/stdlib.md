@@ -124,10 +124,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   files (a host's own). `from snakehead import third_party_notices`
   gives a program the same text for a credits screen (compiled: the runtime's part, then what
   each host added with `snakehead::add_third_party_notices`; under CPython: the runtime's part,
-  the copy in the `snakehead` package). The files and `runtime/src/notices.cpp` are generated
-  by the repository's `tools/notices.py` from one manifest, `licenses/notices.toml`, which
-  names every adapted piece with its source and changes; `tests/licenses/test_notices.py`
-  checks that they are current and that every file bearing a notice is listed. Whoever ships
+  the copy in the `snakehead` package). `runtime/THIRD-PARTY-NOTICES.txt` is
+  edited by hand and names every adapted piece with its source and changes; `tools/notices.py` puts it
+  into `runtime/src/notices.cpp` and the package. `tests/notices_test.py` checks that they are current,
+  `tests/spdx_test.py` that the files named and the files' own licence lines agree. Whoever ships
   a program keeps the file with it (the licences ask for the notices in binary
   distributions).
 - **The modules** (`tests/cases/std_*.py` against CPython):
