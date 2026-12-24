@@ -2686,8 +2686,8 @@ list<Any> values_of(const Any& v)
 {
     list<Any> out;
     if (is_seq(v)) {
-        for (const Any& x : list_of(v))
-            out.append(x);
+        const list<Any> items = list_of(v);
+        out = list<Any>::repeated(items, 1, static_cast<std::uint64_t>(items.size().value()));
     } else if (v.kind() == Kind::Str) {
         const str s = str_of(v);
         const std::int64_t n = s.size().value();
@@ -3952,12 +3952,8 @@ Any arithmetic(Op o, const Any& a, const Any& b, bool in)
         const std::int64_t given = index_sized(k, false), times = items.size() == 0 ? 0 : given;
         if (times > 0 && items.size().value() > INT64_MAX / static_cast<std::int64_t>(sizeof(Any)) / times)
             fault(FaultKind::MemoryError, "");
-        list<Any> out;
-        if (times > 0)   // (all of it asked for at once: what memory does not hold is a MemoryError now)
-            static_cast<ListObject<Any>*>(out.object())->items.reserve(static_cast<std::size_t>(items.size().value() * times));
-        for (std::int64_t t = 0; t < times; t++)
-            for (const Any& v : items)
-                out.append(v);
+        // (all of it asked for at once: what memory does not hold is a MemoryError now)
+        const list<Any> out = times > 0 ? list<Any>::repeated(items, times, static_cast<std::uint64_t>(items.size().value() * times)) : list<Any>();
         return is_list(l) ? list_any(out) : tuple_any(out);
     }
     binary_error(o, a, b, in);
@@ -5441,7 +5437,11 @@ Any call(Any f, std::initializer_list<Any> args)
     return settled(call_spec(f, spec, args.begin(), false));
 }
 
-Any getitem(Any a, Any key)
+Int int_other(Any a) { return as_int(run(Op::Int, "", {a})); }
+double float_other(Any a) { return as_float(run(Op::Float, "", {a})); }
+Any neg_other(Any a) { return run(Op::Neg, "", {a}); }
+
+Any getitem_other(Any a, Any key)
 {
     if ((a.type() == list_desc() || a.type() == &tuple_type) && is_index(key)) {
         const auto& items = items_in(a)->items;
@@ -5459,7 +5459,7 @@ Any getitem(Any a, Any key)
     return run(Op::GetItem, "", {a, key});
 }
 
-void setitem(Any a, Any key, Any v)
+void setitem_other(Any a, Any key, Any v)
 {
     if (a.type() == list_desc() && is_index(key)) {
         const list<Any> l = list_of(a);

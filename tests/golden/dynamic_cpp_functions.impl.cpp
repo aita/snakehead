@@ -279,11 +279,9 @@ snakehead::Any lambda_closure_2::operator()(snakehead::Any v)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L48: -v}
-    SNK_ROOTS(depth_.context(), decltype(v), snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, v);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(23), "", {v});
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_ROOTS(depth_.context(), snakehead::Any);
+    snakehead::Any tmp_1 = snakehead::dyn::neg(v);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(48);
     snakehead::shadow::safe_point();
     return tmp_1;

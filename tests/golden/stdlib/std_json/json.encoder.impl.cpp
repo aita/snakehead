@@ -129,11 +129,7 @@ SNK_SMALL snakehead::Any Writer_::floatstr(snakehead::Any o)
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_allow_nan_1{"allow_nan"};
     // L200: return float_text(float(o), bool(self.encoder.allow_nan))
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, o);
-    double tmp_1 = snakehead::dyn::as_float(snakehead::dyn::run(snakehead::dyn::Op(32), "", {o}));
-    snakehead::shadow::unroot<1>(snk_roots_);
+    double tmp_1 = snakehead::dyn::number_of(o);
     SNK_CHECK(200);
     snakehead::Any tmp_2 = snakehead::dyn::getattr(site_allow_nan_1, encoder);
     SNK_CHECK(200);

@@ -116,14 +116,13 @@ SNK_SMALL snakehead::Any Money::snk_u_ZuZuneg_Zu()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L27: return Money(-self.cents, self.cur)
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Any);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(23), "", {cents});
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_ROOTS(depth_.context(), snakehead::Any);
+    snakehead::Any tmp_1 = snakehead::dyn::neg(cents);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     Money* money_1 = snakehead::init(snakehead::make<Money>(), tmp_1, cur);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(27);
     return snakehead::box(money_1);
 }
@@ -287,60 +286,51 @@ snakehead::Any Money::scaled(snakehead::Any k, snakehead::Any rounding)
     snakehead::Any v = snakehead::dyn::unbound();
     SNK_CHECK(45);
     // L45: v = self.cents * k * self.rate
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(k), decltype(rounding), snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Int, snakehead::Any,
-              snakehead::Int, snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(rounding), snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Int, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::root<2>(snk_roots_, rounding);
-    snakehead::shadow::root<3>(snk_roots_, v);
+    snakehead::shadow::root<1>(snk_roots_, rounding);
+    snakehead::shadow::root<2>(snk_roots_, v);
     snakehead::Any tmp_1 = snakehead::dyn::mul(cents, k);
-    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::dyn::getattr(site_rate_1, snakehead::box(this));
-    snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::root<4>(snk_roots_, tmp_2);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<3>(snk_roots_, v = snakehead::dyn::mul(tmp_1, tmp_2));
+    snakehead::shadow::root<2>(snk_roots_, v = snakehead::dyn::mul(tmp_1, tmp_2));
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(45);
     // L46: return Money(int(v) if rounding == "down" else int(v + 0.5), self.cur)
     bool tmp_3 = snakehead::dyn::eq(rounding, snakehead::box(snakehead::str("down")));
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(46);
     snakehead::shadow::safe_point();
     snakehead::Int value_1;
-    snakehead::shadow::root<6>(snk_roots_, value_1);
+    snakehead::shadow::root<5>(snk_roots_, value_1);
     if (tmp_3) {
-        snakehead::Int tmp_4 = snakehead::dyn::as_int(snakehead::dyn::run(snakehead::dyn::Op(31),
-                                                                          "", {v}));
-        snakehead::shadow::root<7>(snk_roots_, tmp_4);
+        snakehead::Int tmp_4 = snakehead::dyn::whole_of(v);
         SNK_CHECK(46);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<6>(snk_roots_, value_1 = tmp_4);
+        snakehead::shadow::root<5>(snk_roots_, value_1 = tmp_4);
     } else {
         snakehead::Any tmp_5 = snakehead::dyn::add(v, snakehead::box(0.5));
-        snakehead::shadow::root<8>(snk_roots_, tmp_5);
+        snakehead::shadow::root<6>(snk_roots_, tmp_5);
         SNK_CHECK(46);
         snakehead::shadow::safe_point();
-        snakehead::Int tmp_6 = snakehead::dyn::as_int(snakehead::dyn::run(snakehead::dyn::Op(31),
-                                                                          "", {tmp_5}));
-        snakehead::shadow::root<9>(snk_roots_, tmp_6);
-        snakehead::shadow::unroot<8>(snk_roots_);
+        snakehead::Int tmp_6 = snakehead::dyn::whole_of(tmp_5);
+        snakehead::shadow::unroot<6>(snk_roots_);
         SNK_CHECK(46);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<6>(snk_roots_, value_1 = tmp_6);
+        snakehead::shadow::root<5>(snk_roots_, value_1 = tmp_6);
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::Any cents_1 = snakehead::box(value_1);
-    snakehead::shadow::root<10>(snk_roots_, cents_1);
-    snakehead::shadow::root<6>(snk_roots_, value_1);
+    snakehead::shadow::root<7>(snk_roots_, cents_1);
+    snakehead::shadow::root<5>(snk_roots_, value_1);
     snakehead::shadow::safe_point();
     Money* money_1 = snakehead::init(snakehead::make<Money>(), cents_1, cur);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(46);
     return snakehead::box(money_1);
 }
@@ -726,10 +716,9 @@ void money()
     snakehead::Any tmp_4 = snakehead::dyn::sub(b, a);
     snakehead::shadow::root<8>(snk_roots_, tmp_4);
     SNK_CHECK(111);
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(23), "", {a});
+    snakehead::Any tmp_5 = snakehead::dyn::neg(a);
     snakehead::shadow::root<9>(snk_roots_, tmp_5);
     SNK_CHECK(111);
-    snakehead::shadow::safe_point();
     snakehead::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
     snakehead::shadow::root<6>(snk_roots_, tmp_2);

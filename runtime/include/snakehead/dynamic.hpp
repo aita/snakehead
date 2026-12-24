@@ -852,8 +852,61 @@ Any callmethod(const Site& s, Any o, std::initializer_list<Any> args);
 // f(args...), all of them by position
 Any call(Any f, std::initializer_list<Any> args);
 
-Any getitem(Any a, Any key);
-void setitem(Any a, Any key, Any v);
+Any neg_other(Any a);
+inline Any neg(Any a)
+{
+    if (a.type() == &float_type)
+        return Any::of_float(-a.float_value());
+    if (two_small(a, a))
+        return Any::of_int(Int(-a.int_value().value()));   // (its magnitude fits 63 bits)
+    return neg_other(a);
+}
+
+// int(a) and float(a)
+Int int_other(Any a);
+double float_other(Any a);
+inline Int whole_of(Any a)
+{
+    if (a.type() == &float_type) {
+        const double x = a.float_value();
+        if (x > -4e18 && x < 4e18) [[likely]]
+            return Int(static_cast<std::int64_t>(x));
+    }
+    else if (a.type() == &int_type)
+        return a.int_value();
+    return int_other(a);
+}
+inline double number_of(Any a) { return a.type() == &float_type ? a.float_value() : float_other(a); }
+
+// The place in a list of an index at or after its start: null where it is not a list, or not such an index
+inline Any* item_of(const Any& a, const Any& key)
+{
+    if (a.type() == &ListObject<Any>::descriptor && two_small(key, key)) [[likely]] {
+        auto& items = static_cast<ListObject<Any>*>(a.object_unchecked())->items;
+        const std::int64_t i = key.int_value().value();
+        if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]
+            return &items[static_cast<std::size_t>(i)];
+    }
+    return nullptr;
+}
+Any getitem_other(Any a, Any key);
+inline Any getitem(Any a, Any key)
+{
+    if (const Any* const p = item_of(a, key)) [[likely]]
+        return *p;
+    return getitem_other(a, key);
+}
+void setitem_other(Any a, Any key, Any v);
+inline void setitem(Any a, Any key, Any v)
+{
+    if (v.type() == &int_type || v.type() == &float_type) {   // (no object of the heap goes in but a big int)
+        if (Any* const p = item_of(a, key); p != nullptr && (v.type() == &float_type || two_small(v, v))) [[likely]] {
+            *p = v;
+            return;
+        }
+    }
+    setitem_other(a, key, v);
+}
 Int len(Any a);
 // a, b = v: the n values of v, in a tuple or the list they are in (as_pair and item read them at once)
 Any unpacked(Any v, std::int64_t n);

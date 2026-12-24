@@ -295,6 +295,9 @@ let dyn_operation ?(site = fun _ -> None) ~line (spec : string) (xs : C.expr lis
     (f "arith" (number () :: xs), TAny)
   | ("eq" | "ne" | "lt" | "le" | "gt" | "ge" | "truth"), _, _ -> (f op xs, TBool)
   | "len", _, _ -> (f "len" xs, TInt)
+  | "neg", _, _ -> (f "neg" xs, TAny)
+  | "int", "", [ _ ] -> (f "whole_of" xs, TInt)
+  | "float", "", [ _ ] -> (f "number_of" xs, TFloat)
   | "getitem", _, _ -> (f "getitem" xs, TAny)
   | "setitem", _, _ -> (f "setitem" xs, TNone)
   | "getattr", _, _ -> at_site "getattr" xs

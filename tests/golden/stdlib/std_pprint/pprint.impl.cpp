@@ -258,15 +258,13 @@ void PrettyPrinter::init_(snakehead::Any indent, snakehead::Any width, std::vari
     snakehead::shadow::root<2>(snk_roots_, width);
     snakehead::shadow::root<3>(snk_roots_, depth);
     snakehead::shadow::root<4>(snk_roots_, stream);
-    snakehead::Int tmp_1 = snakehead::dyn::as_int(snakehead::dyn::run(snakehead::dyn::Op(31), "",
-                                                                      {indent}));
+    snakehead::Int tmp_1 = snakehead::dyn::whole_of(indent);
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
     SNK_CHECK(174);
     snakehead::shadow::root<1>(snk_roots_, indent = snakehead::box(tmp_1));
     snakehead::shadow::root<5>(snk_roots_, tmp_1);
     // L175: width = int(width)
-    snakehead::Int tmp_2 = snakehead::dyn::as_int(snakehead::dyn::run(snakehead::dyn::Op(31), "",
-                                                                      {width}));
+    snakehead::Int tmp_2 = snakehead::dyn::whole_of(width);
     snakehead::shadow::root<6>(snk_roots_, tmp_2);
     SNK_CHECK(175);
     snakehead::shadow::root<2>(snk_roots_, width = snakehead::box(tmp_2));
