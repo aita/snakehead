@@ -16,7 +16,9 @@ import snakehead;
 
 export namespace snk::recursion_leaf {
 
+struct Point;
 snakehead::Int inner(snakehead::Int n);
+Point* pair(snakehead::Int n);
 
 // L21: @dataclass
 // L22: class Point:
@@ -47,8 +49,57 @@ struct Point : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L41: @dataclass
-// L42: class Made:
+// L37: @dataclass(frozen=True)
+// L38: class Row:
+struct Row {
+    static const snakehead::Descriptor descriptor;
+    double a;
+    double b;
+    double c;
+    double d;
+    double e;
+    double f;
+    double g;
+    double h;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L49: @dataclass(frozen=True)
+// L50: class Block:
+struct Block {
+    static const snakehead::Descriptor descriptor;
+    Row a;
+    Row b;
+    Row c;
+    Row d;
+    Row e;
+    Row f;
+    Row g;
+    Row h;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L61: @dataclass(frozen=True)
+// L62: class Large:
+// 4 KiB held by value.
+struct Large {
+    static const snakehead::Descriptor descriptor;
+    Block a;
+    Block b;
+    Block c;
+    Block d;
+    Block e;
+    Block f;
+    Block g;
+    Block h;
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L103: @dataclass
+// L104: class Made:
 struct Made : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -67,23 +118,23 @@ struct Made : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L55: class Text:
+// L117: class Text:
 struct Text : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L56: def __str__(self) -> str:
+    // L118: def __str__(self) -> str:
     SNK_SMALL snakehead::str str_();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L60: class Shown(Text):
+// L122: class Shown(Text):
 struct Shown : Text {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L61: def __repr__(self) -> str:
+    // L123: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -98,34 +149,45 @@ SNK_SMALL snakehead::Int inner(snakehead::Int n);
 // L17: def caller(n: int) -> int:
 SNK_SMALL snakehead::Int caller(snakehead::Int n);
 
-// L37: def fresh() -> list[int]:
+// L74: def turned(x: Large) -> Large:
+// It calls nothing, but a frame that holds this many copies tests the stack itself.
+SNK_SMALL Large turned(const Large& x);
+
+// L80: def fall(n: int, p: Point, x: Large) -> float:
+// Down to the limit, or to the end of the native stack, with such calls at each depth.
+double fall(snakehead::Int n, Point* p, const Large& x);
+
+// L90: def bottom() -> str:
+snakehead::str bottom();
+
+// L99: def fresh() -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> fresh();
 
-// L47: def pair(n: int) -> Point:
+// L109: def pair(n: int) -> Point:
 SNK_SMALL Point* pair(snakehead::Int n);
 
-// L51: def made(n: int) -> Made:
+// L113: def made(n: int) -> Made:
 SNK_SMALL Made* made(snakehead::Int n);
 
-// L81: lambda v:
+// L143: lambda v:
 struct lambda_closure_0 {
     snakehead::Int operator()(snakehead::Int v);
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L65: def deepest(kind: int, p: Point, depth: int) -> int:
+// L127: def deepest(kind: int, p: Point, depth: int) -> int:
 // The depth at which a call of this kind raises, counted by the recursion.
 snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth);
 
-// L91: def many_leaves(n: int) -> int:
+// L153: def many_leaves(n: int) -> int:
 snakehead::Int many_leaves(snakehead::Int n);
 
-// L98: def at_the_limit(depth: int, p: Point) -> str:
+// L160: def at_the_limit(depth: int, p: Point) -> str:
 // Out of room by one: the error's own text, and an index error of a leaf before it.
 snakehead::str at_the_limit(snakehead::Int depth, Point* p);
 
-// L106: def main() -> None:
+// L168: def main() -> None:
 void main();
 
 }  // namespace snk::recursion_leaf

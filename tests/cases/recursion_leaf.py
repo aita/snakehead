@@ -34,6 +34,68 @@ class Point:
         return isinstance(other, Point) and self.x == other.x
 
 
+@dataclass(frozen=True)
+class Row:
+    a: float
+    b: float
+    c: float
+    d: float
+    e: float
+    f: float
+    g: float
+    h: float
+
+
+@dataclass(frozen=True)
+class Block:
+    a: Row
+    b: Row
+    c: Row
+    d: Row
+    e: Row
+    f: Row
+    g: Row
+    h: Row
+
+
+@dataclass(frozen=True)
+class Large:
+    """4 KiB held by value."""
+    a: Block
+    b: Block
+    c: Block
+    d: Block
+    e: Block
+    f: Block
+    g: Block
+    h: Block
+
+
+def turned(x: Large) -> Large:
+    """It calls nothing, but a frame that holds this many copies tests the stack itself."""
+    y = Large(x.b, x.a, x.d, x.c, x.f, x.e, x.h, x.g)
+    return Large(y.h, y.g, y.f, y.e, y.d, y.c, y.b, y.a)
+
+
+def fall(n: int, p: Point, x: Large) -> float:
+    """Down to the limit, or to the end of the native stack, with such calls at each depth."""
+    if n < 0:
+        return 0.0
+    n = leaf(n) // 2 + 1
+    s = pair(n).total() + p.total()
+    t = turned(x).a.a.a
+    return fall(n, p, x) + s + t
+
+
+def bottom() -> str:
+    r = Row(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
+    b = Block(r, r, r, r, r, r, r, r)
+    try:
+        return str(fall(0, Point(1, 2), Large(b, b, b, b, b, b, b, b)))
+    except RecursionError as e:
+        return type(e).__name__
+
+
 def fresh() -> list[int]:
     return [inner(1)]
 
@@ -121,7 +183,9 @@ def main() -> None:
     sys.setrecursionlimit(200)
     print(deepest(0, p, 0) - deepest(1, p, 0), base - deepest(0, p, 0))
     sys.setrecursionlimit(1000)
-    print(deepest(0, p, 0) == base)
+    print(deepest(0, p, 0) == base, bottom())
+    sys.setrecursionlimit(100_000)
+    print(bottom())
 
 
 if __name__ == "__main__":

@@ -113,6 +113,35 @@ let polls_at_entry_meth (m : meth) =
   let r = counts_meth m && is_recursive_meth m in
   Facts.note "polls-at-entry" (meth_key m) (fun () -> fact_bool r); r
 
+(* The bytes a value of a type takes in a frame: a word for a number or a reference, the whole of a
+   value struct, a tuple or a union. [largest_value]: the program's largest value struct
+   (raises_and_fails), which a type parameter may stand for. *)
+let largest_value = ref 0
+
+let rec value_bytes = function
+  | TClass c when c.value -> List.fold_left (fun n (f : field) -> n + value_bytes f.fty) 0 (generic_of c).fields
+  | TTuple ts -> List.fold_left (fun n t -> n + value_bytes t) 0 ts
+  | TUnion ts -> List.fold_left (fun n t -> max n (value_bytes t)) 0 ts + 8
+  | TOptional t | TLiteral (t, _) -> value_bytes t
+  | TVar _ -> max 64 !largest_value
+  | TAny | TFunc _ | TTupleOf _ -> 32
+  | _ -> 8
+
+(* What a body's values take at most, one for each expression, as a build without optimisation keeps
+   them. A function that calls nothing leaves the native stack's test to its caller, so its frame
+   must be small beside what that test keeps free (256 KiB: SPEC.md 4.3). *)
+let small_frame = 16 * 1024
+let has_small_frame (params : param list) (body : stmt list) =
+  let n = ref (List.fold_left (fun n (p : param) -> n + value_bytes p.pty) 0 params) in
+  let add t = if !n <= small_frame then n := !n + value_bytes t in
+  let rec e (x : expr) = add x.ty; List.iter e (children x) in
+  let rec st (s : stmt) =
+    (match s.s with Assign (v, _) | AugLocal (v, _, _) -> add v.vty | _ -> ());
+    List.iter e (stmt_exprs s);
+    List.iter (List.iter st) (sub_blocks s) in
+  List.iter st body;
+  !n <= small_frame
+
 (* Whether a body begins no activation, its own aside: it runs nothing but operations on numbers,
    strings and the fields, elements and lengths of what it holds, each of which the runtime does
    without calling the program or a host. Such a function reads the depth at its entry and
@@ -171,11 +200,11 @@ let begins_nothing (b : stmt list) =
 
 (* The entry of a function or method that counts its depth and begins no other activation. *)
 let leaf_func (f : func) =
-  let r = counts_func f && f.generator = None && begins_nothing f.body in
+  let r = counts_func f && f.generator = None && begins_nothing f.body && has_small_frame f.fsig.params f.body in
   Facts.note "leaf" (fact_func_key f) (fun () -> fact_bool r); r
 
 let leaf_meth (m : meth) =
-  let r = counts_meth m && not (is_default_text m) && begins_nothing m.mbody in
+  let r = counts_meth m && not (is_default_text m) && begins_nothing m.mbody && has_small_frame m.msig.params m.mbody in
   Facts.note "leaf" (meth_key m) (fun () -> fact_bool r); r
 
 (* The classes the claims and the effects report leave out (4.5): those of the depth count and
@@ -1683,6 +1712,7 @@ let reads_of body =
    them, by class), which are recursive, and which classes are made in two phases. Before the escape analysis, which reads
    the recursive ones. *)
 let raises_and_fails (p : program) =
+  largest_value := List.fold_left (fun n c -> if c.value then max n (value_bytes (TClass c)) else n) 0 (program_classes p);
   let funcs = program_funcs p and meths = program_meths p in
   Hashtbl.reset overrides_cache;
   Hashtbl.reset generated_nodes;
