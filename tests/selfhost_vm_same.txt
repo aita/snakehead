@@ -168,6 +168,7 @@ decorplaces
 deep
 default_values_computed
 defaults
+del_module_top
 dict_changed_in_eq
 dict_changed_in_loop
 dict_comp_order

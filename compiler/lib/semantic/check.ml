@@ -9152,6 +9152,10 @@ and check_block_ fs (body : A.stmt list) =
   | [] -> []
   (* `if isinstance(x, str): return ...` in the body for T = str: what follows never runs *)
   | ({ s = A.If (test, b, _); _ } as s) :: _ :: _ when static_test fs test = Some true && exits ~is_exit:(is_sys_exit fs) b -> check_stmt_flagged fs s
+  (* `del a[0], b[1:]` (or with parentheses): each in turn *)
+  | ({ s = A.Delete ((_ :: _ :: _ | [ { desc = A.Tuple _; _ } ]) as ts); _ } as s) :: rest ->
+    let rec flat (t : A.expr) = match t.desc with A.Tuple ts | A.List ts -> List.concat_map flat ts | _ -> [ t ] in
+    check_block_ fs (List.map (fun t -> { s with s = A.Delete [ t ] }) (List.concat_map flat ts) @ rest)
   | s :: rest -> let first = check_stmt_flagged fs s in first @ check_block_ fs rest
 
 (* What `isinstance(x, str)` (a str, a bytes or a bytearray, or a tuple of them) is of a local of one
