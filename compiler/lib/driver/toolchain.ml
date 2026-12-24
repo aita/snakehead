@@ -47,8 +47,9 @@ type kind = Clang of string | Gcc of string | Msvc of { cl : string; env : strin
 
 (* [lld]: the lld that clang or GCC links with through -fuse-ld=lld (ld.lld, or lld-link with
    clang on Windows); None: the platform's linker. Always None for MSVC (link.exe) and
-   Emscripten (whose wasm-ld is lld already). *)
-type t = { kind : kind; name : string; debug : bool; profile : profile; lld : string option }
+   Emscripten (whose wasm-ld is lld already).
+   [static_cxx]: the C++ standard library is linked into the program (--static-cxx). *)
+type t = { kind : kind; name : string; debug : bool; profile : profile; lld : string option; static_cxx : bool }
 
 (* The build directory of this toolchain and profile (under -o): the two profiles keep separate
    caches, so switching between them throws neither away. *)
@@ -69,7 +70,9 @@ let wants_lld t =
   | Msvc _ | Emscripten _ -> false
 
 let opt_flags t =
-  match (t.kind, t.profile) with
+  (* /MT: every object names the C runtime it is linked with, C's too *)
+  (match t.kind with Msvc _ when t.static_cxx -> [ "/MT" ] | _ -> [])
+  @ match (t.kind, t.profile) with
   (* /Ob1: /Od alone ignores __forceinline, and the runtime's checks an error is located by
      (SNAKEHEAD_INLINE) must be inlined into the caller for the error to be reported at its line *)
   | Msvc _, Dev -> [ "/Od"; "/Ob1" ]
@@ -253,7 +256,7 @@ let clang ?(exe = "clang++") ?(profile = Dev) ~debug () =
   (* the build directory's name: Windows and Linux (WSL) may share a checkout, and the runtime
      module built by one clang 18 is no use to the other *)
   { kind = Clang exe; name = "clang-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; profile;
-    lld = find_lld ~windows_clang:true exe }
+    lld = find_lld ~windows_clang:true exe; static_cxx = false }
 
 (* g++ on PATH, or another (--cc gcc=PATH). Its version is the last word of the first line of
    `g++ --version` ("g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"). *)
@@ -269,7 +272,7 @@ let gcc ?(exe = "g++") ?(profile = Dev) ~debug () =
   let last = match List.rev (String.split_on_char ' ' first) with w :: _ -> w | [] -> "" in
   let major = match String.split_on_char '.' last with m :: _ when m <> "" && String.for_all (fun c -> c >= '0' && c <= '9') m -> m | _ -> "x" in
   { kind = Gcc exe; name = "gcc-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; profile;
-    lld = find_lld ~windows_clang:false exe }
+    lld = find_lld ~windows_clang:false exe; static_cxx = false }
 
 (* em++ on PATH (after emsdk_env.sh), or in $EMSDK *)
 let emscripten ?(profile = Dev) ~debug () =
@@ -282,7 +285,7 @@ let emscripten ?(profile = Dev) ~debug () =
       (* Windows: emsdk's launcher, em++.exe *)
       | Some d when Sys.win32 && Sys.file_exists (Filename.concat d "upstream/emscripten/em++.exe") -> Filename.concat d "upstream/emscripten/em++.exe"
       | _ -> failwith "em++ not found: source emsdk_env.sh first") in
-  { kind = Emscripten exe; name = "wasm"; debug; profile; lld = None }
+  { kind = Emscripten exe; name = "wasm"; debug; profile; lld = None; static_cxx = false }
 
 let vcvars () =
   let pf = try Sys.getenv "ProgramFiles(x86)" with Not_found -> "C:\\Program Files (x86)" in
@@ -327,7 +330,7 @@ let msvc ~build_dir ?(profile = Dev) ~debug () =
       | Some k when String.uppercase_ascii (String.sub l 0 k) = "PATH" -> String.sub l (k + 1) (String.length l - k - 1)
       | _ -> acc) "" env in
   match find_on_path path "cl.exe" with
-  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; profile; lld = None }
+  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; profile; lld = None; static_cxx = false }
   | None -> failwith "cl.exe not found after vcvars64.bat"
 
 (* -- compiling and linking -------------------------------------------------------- *)
@@ -586,6 +589,23 @@ let archive_symbols path =
 (* Whether this is an ELF system: Unix, not macOS (Mach-O). *)
 let elf = lazy (not Sys.win32 && String.trim (try capture "uname" [ "-s" ] with _ -> "") <> "Darwin")
 
+(* [t] with the C++ standard library in the program (--static-cxx, build(static_cxx=True)). *)
+let with_static_cxx t =
+  (match t.kind with
+   | (Clang _ | Gcc _) when not Sys.win32 && not (Lazy.force elf) ->
+     failwith "--static-cxx (build(static_cxx=True) in the project file): macOS has no static C++ standard library to link: \
+               its libc++ is a part of the system, on every Mac a program runs on"
+   | _ -> ());
+  { t with static_cxx = true }
+
+(* The link's flags for it: libstdc++ (libc++ with -stdlib=libc++) and the compiler's support
+   library. Clang on Windows links the static C runtime by default, em++ has no other. *)
+let static_cxx_flags t =
+  match t.kind with
+  | (Clang _ | Gcc _) when t.static_cxx && not (Sys.win32 && (match t.kind with Clang _ -> true | _ -> false)) ->
+    [ "-static-libstdc++"; "-static-libgcc" ]
+  | _ -> []
+
 (* [undefined]: symbols the link pulls from the static archives among [libraries] (-u), as if an
    object referenced them strongly: each one an archive defines (archive_symbols), since -u of a
    symbol nothing defines is a link error with lld. snakehead.ffi's looked-up functions
@@ -619,7 +639,7 @@ let link_command ?(note = false) t ~libraries ~undefined objs exe =
     (* the fault report's DbgHelp calls on Windows: MSVC's headers carry
        #pragma comment(lib, "dbghelp.lib"), which MinGW's GCC does not read *)
     let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp" ] | _ -> [] in
-    (c, None, true, extra_clang_flags () @ debug @ linker @ stack_link_flags t @ lto_args @ pulls @ extra_link_flags () @ objs @ libraries @ platform_libs @ [ "-o"; exe ])
+    (c, None, true, extra_clang_flags () @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ pulls @ extra_link_flags () @ objs @ libraries @ platform_libs @ [ "-o"; exe ])
   | Emscripten e ->
     (* release: from -O2 emcc's link optimises the WebAssembly too (Binaryen's wasm-opt), and
        rewrites the DWARF as it goes, losing where inlined functions start and end: a traceback

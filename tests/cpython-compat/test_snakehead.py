@@ -148,15 +148,15 @@ class Futures(unittest.TestCase):
                 "import concurrent.futures as c; print(c.InterpreterPoolExecutor.__module__); "
                 "[sys.modules.pop(k) for k in list(sys.modules) if k.startswith('concurrent')]; "
                 "import concurrent.futures as d; print(d is not c, d.InterpreterPoolExecutor.__module__)")
-        self.assertEqual(self.run_python(code), ["_snakehead_futures", "True", "_snakehead_futures"])
+        self.assertEqual(self.run_python(code), ["snakehead._futures", "True", "snakehead._futures"])
 
     def test_concurrent_futures_loaded_before_sitecustomize(self) -> None:
         # a .pth file imports it before sitecustomize runs (here: -S, then sitecustomize by hand):
         # the class is put in place at its first read, and nothing more is loaded until then
         code = ("import sys, concurrent.futures as c; import sitecustomize; "
-                "print('_snakehead_futures' in sys.modules, c.InterpreterPoolExecutor.__module__, "
+                "print('snakehead._futures' in sys.modules, c.InterpreterPoolExecutor.__module__, "
                 "c.ThreadPoolExecutor.__name__)")
-        self.assertEqual(self.run_python(code, "-S"), ["False", "_snakehead_futures", "ThreadPoolExecutor"])
+        self.assertEqual(self.run_python(code, "-S"), ["False", "snakehead._futures", "ThreadPoolExecutor"])
 
     def test_a_program_named_like_the_support_package_or_concurrent(self) -> None:
         # a program's own snakehead.py, snakehead/ or concurrent/ does not break the import
@@ -165,7 +165,7 @@ class Futures(unittest.TestCase):
             (d / "snakehead.py").write_text("VALUE = 42\n", encoding="utf-8")
             code = ("from concurrent.futures import ThreadPoolExecutor, InterpreterPoolExecutor as I; "
                     "print(I.__module__)")
-            self.assertEqual(self.run_python(code, cwd=d), ["_snakehead_futures"])
+            self.assertEqual(self.run_python(code, cwd=d), ["snakehead._futures"])
             (d / "snakehead.py").unlink()
             (d / "concurrent").mkdir()
             (d / "concurrent" / "__init__.py").write_text("", encoding="utf-8")

@@ -819,7 +819,12 @@ print(lib.tiny_add(1, 2))
   not read). Anything else is a compile error. `include_dirs` are read against the build
   file's directory; under CPython cffi reads them against the directory it is run from, so a
   build file is run from its own directory (`python tiny_build.py`, as cffi's documentation
-  does). `library_dirs` are CPython's linker's; the compiler finds a library by its key. A
+  does). `library_dirs` are CPython's linker's; the compiler finds a library by its key. For
+  a shared library outside the system's folders CPython also needs to be told where it is when
+  the program runs (else `LD_LIBRARY_PATH`): `runtime_library_dirs=["/opt/tiny/lib"]`, or
+  `extra_link_args=["-Wl,-rpath,/opt/tiny/lib"]` (`$ORIGIN` for the extension's own folder).
+  Both are accepted and not read here, where `ffi_library` says where the library is; any
+  other `extra_link_args` is an error. A
   `cdef(open(...).read())` file, `sources=`, `define_macros=` and the other options of
   `set_source` are errors that say they come later.
 - **The cdef** (`compiler/lib/semantic/cdef.ml`): cffi's grammar without a C compiler or a
@@ -953,9 +958,15 @@ print(lib.tiny_add(1, 2))
     `ffi.new("T[n]", init)`, `ffi.new("T[]", n or init)` (an initializer is a value, a list or a
     tuple, a `bytes` for the char types), `ffi.NULL`, `ffi.string(p[, maxlen])`,
     `ffi.cast("T", x)`, `ffi.addressof(x, "member", i...)`, `ffi.offsetof("T", "member")`,
+    `ffi.from_buffer("T[]", b)` of a bytearray or an `array.array` (its own bytes, not copied) and `ffi.release(p)`,
     `ffi.memmove(to, from, n)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
     `[a:b]` (both also assigned), `len()` and `bytes()`; `p[i]`, `p[i] = v` and `p[i] op= v`;
     `p.name` of a struct or a pointer to one, read and written the same way;
+    `p[i].name` of an array of structs reads and writes the member in place, and so does `o = p[i]`,
+    then `o.name` (`for o in ps` too), where the function only uses `o`'s members: no cdata is made
+    (`Semantic.Cdata_views`: the local holds the address and the cdata it came from, which keeps the
+    memory alive), so a loop that fills a C buffer costs what one over a `float *` does, and `@noalloc`
+    code may do it. Passed on, returned, stored, printed or shared with a closure, `o` is a cdata;
     `p + n`, `p - n`, `p - q`; `==`, `!=` and the order comparisons, of the addresses; a pointer
     as a condition (not null); `len(a)`, `for x in a` and `list(a)` of an array; `int()` and
     `float()` of a cast number.
@@ -1005,10 +1016,17 @@ print(lib.tiny_add(1, 2))
     liveness says (`Shadow.frame`). C's memory does not count in the collector's pace, so
     `ffi.new` asks for a mark (`snakehead::gc::request_mark`) once as much was made since the last
     collection as was live after it (4 MiB at least).
+  - *A lent bytearray or array*. While a cdata of `ffi.from_buffer(..., b)` (or one made from it) lives, what
+    would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
+    Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards
+    calls `ffi.release(p)`. A released cdata's items raise IndexError, and what was made from it
+    (`p[i]`, `p + n`) RuntimeError (cffi reads the memory still).
+    A list of a fixed width (`list[u32]`) initializes an array of that C type in one copy.
   - *A `bytes` argument* passes the address of the bytes object's own bytes (a literal's, of a
     constant of the program, which a pointer C gives back may point into for good, as under
     CPython). The collector does
-    not move objects, so nothing else is needed. **A moving collector** would need: the bytes
+    not move objects, so nothing else is needed; the mini collector, which does, pins what a cdata
+    with an owner points into. **Another moving collector** would need: the bytes
     pinned (or copied outside the heap) while the call runs, and for as long as a cdata made from
     it lives (`ffi.string(lib.f(b"..."))` reads through a pointer C derived from it, as long as
     the caller's bytes live); CData, CMemory and Buffer themselves may move, since `data` points
@@ -1016,7 +1034,7 @@ print(lib.tiny_add(1, 2))
     only its fields.
   - *Differences from CPython*: a list is not taken where a pointer argument is (cffi makes a
     temporary array: write `ffi.new("int[]", xs)`); slices of a cdata, `ffi.typeof`, `ffi.gc`,
-    `ffi.from_buffer`, `ffi.new_handle` and a function pointer called from Python are errors that
+    `ffi.from_buffer` of anything but a bytearray or an `array.array`, `ffi.new_handle` and a function pointer called from Python are errors that
     say so.
     C that writes through a literal's `char *` changes what the program passes for that literal
     from then on, as under CPython, but not the literal elsewhere (`print(b"hello")`).
@@ -1050,11 +1068,16 @@ print(lib.tiny_add(1, 2))
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
 - **Planned** (order): global variables,
-  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, `ffi.from_buffer`, slices of a cdata, calls of a
+  `ffi.errno`, `ffi.new_handle`, `ffi.gc`, slices of a cdata, calls of a
   function pointer; how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs
   (step 4); the sandboxed VM rejecting `snakehead.ffi` (open point 4).
+- **PyPy**: the tests' programs were run once with PyPy 7.3.15 (Python 3.9) and its cffi: the build
+  files, the values and the order of evaluation agree. Several errors have other words there
+  (`does not fit 'int8_t'` for `'8-bit int'`), and PyPy lets a bytearray that `ffi.from_buffer` lends
+  be resized, where CPython and Snakehead raise BufferError: a program that must run there too
+  does not rely on the error. CPython is the reference.
 - **Tests**: `tests/ffi_test.py` builds `tests/ffi/tiny.c` as a shared library (and, for
   `--cc wasm`, a static one), builds CPython's modules with the real cffi when it is installed
   (otherwise it compares with `tests/ffi/expected.json`, which `--update-expected` writes from

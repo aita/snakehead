@@ -58,7 +58,7 @@ inline std::int64_t range_at(std::int64_t start, std::int64_t step, std::uint64_
 {
     return static_cast<std::int64_t>(static_cast<std::uint64_t>(start) + i * static_cast<std::uint64_t>(step));
 }
-inline Int range_size(std::uint64_t n) { return Int(static_cast<std::int64_t>(n >> 1)) * Int(2) + Int(static_cast<std::int64_t>(n & 1)); }
+inline Int range_size(std::uint64_t n) { return detail::word_bits == 32 ? Int::from_u64(n) : Int(static_cast<std::int64_t>(n >> 1)) * Int(2) + Int(static_cast<std::int64_t>(n & 1)); }
 // range(start, stop, step)[lo:hi:by] of n values (by is not 0): its start, stop and step in out, as
 // CPython computes them (PySlice_AdjustIndices); false where one is past 64 bits
 inline bool range_slice_of(std::int64_t start, std::int64_t step, std::uint64_t n, const Bound& lo, const Bound& hi, Int by, std::int64_t (&out)[3])

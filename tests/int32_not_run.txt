@@ -70,6 +70,7 @@ presses: a sum past 32 bits
 privateconst: ints past 32 bits
 raising_operand_order: ints past 32 bits
 raising_operations: ints past 32 bits
+range_computed_step: ints past 32 bits
 range_counter_division: ints past 32 bits
 range_limits: a range() step past 32 bits
 range_nested_big: ints past 32 bits
@@ -85,6 +86,7 @@ shift_constants: ints past 32 bits
 slice_big: ints past 32 bits
 sort_listsort: a literal past 32 bits
 star_args_order: ints past 32 bits
+std_array: ints past 32 bits
 std_base64: binascii, which base64 uses, computes past 32 bits
 std_binascii: binascii computes past 32 bits
 std_datetime: datetime computes past 32 bits

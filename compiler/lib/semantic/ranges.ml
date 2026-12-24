@@ -780,7 +780,7 @@ and walk_stmt_ st facts (s : stmt) : fact list =
       | TTuple (t :: ts) when List.for_all (equal_ty t) ts -> (Some t, true)
       | TDict (k, _) -> (Some k, true)
       | TDictView (w, k, vt) -> (Some (dview_elt w k vt), true)
-      | TStr | TBytes | TByteArray | TTuple _ -> (None, true)
+      | TStr | TBytes | TByteArray | TArray _ | TTuple _ -> (None, true)
       | _ -> (None, false)
     in
     (match Option.bind elt type_range with
