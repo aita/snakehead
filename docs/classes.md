@@ -332,7 +332,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     values would decide the method: a class below a's with another `__rop__`, which CPython calls first;
     an `__op__` that may decline where b's `__rop__` takes a; an `__op__` that does not take b and never
     declines, which CPython calls first; `super().__lt__(other)`, or another order's, that may decline
-    (`Dunders.order_declines`). Tests: `tests/cases/operators_reflected.py`,
+    (`Dunders.order_declines`). The message differs from CPython's in two cases: `a >= b` answered by b's
+    `__le__`, which declines, names `<=` (the others alike), and a str or another sequence on the left of a
+    `__radd__` or `__rmul__` whose parameter is a union gets the general one. Tests: `tests/cases/operators_reflected.py`,
     `tests/rejects/operator_*.py`, `order_declined_super.py`. Which operands a method declines is read from its isinstance()
     tests (`Dunders.declines`, `declines_type`). `x op= b` where b's class alone has the method is
     `x = x op b`, a list's too (`tests/cases/aug_reflected.py`). `__radd__ = __add__` in a class body is a def of the

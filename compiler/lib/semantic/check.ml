@@ -622,7 +622,16 @@ and operator_declined fs loc (m : meth) (before, reflected) =
   fs.narrowed <- kept;
   let l, r = if reflected then (theirs, mine) else (mine, theirs) in
   let part s = str s and var n = A.mk (A.FormattedValue (a_name n loc, -1, None)) loc in
-  let text = A.mk (A.JoinedStr [ part before; var l; part "' and '"; var r; part "'" ]) loc in
+  (* a sequence on the left: the message of its own + and *, which CPython asks last *)
+  let sequence = match other.vty with
+    | TStr -> Some "str" | TList _ -> Some "list" | TTuple _ | TTupleOf _ -> Some "tuple" | TBytes -> Some "bytes" | TByteArray -> Some "bytearray"
+    | _ -> None in
+  let parts = match (m.mname, sequence) with
+    | "__radd__", Some (("bytes" | "bytearray") as t) -> [ part "can't concat "; var mine; part (" to " ^ t) ]
+    | "__radd__", Some t -> [ part (Printf.sprintf "can only concatenate %s (not \"" t); var mine; part (Printf.sprintf "\") to %s" t) ]
+    | "__rmul__", Some _ -> [ part "can't multiply sequence by non-int of type '"; var mine; part "'" ]
+    | _ -> [ part before; var l; part "' and '"; var r; part "'" ] in
+  let text = A.mk (A.JoinedStr parts) loc in
   first @ second @ check_stmt fs { A.s = A.Raise (Some (a_call (Hidden.builtin "TypeError") [ text ] loc), None); sloc = loc }
 
 (* a op b: Flag values combine; other operands as check_binop has them *)
@@ -2117,6 +2126,10 @@ and bind_first ?(always = false) fs name loc (x : expr) (k : expr -> expr) =
     let first = mk_stmt (Assign (v, x)) x.loc in
     let r = k (mk (Local v) x.ty x.loc) in
     let res = new_var (Hidden.part (name ^ "_result") loc) r.ty in
+    if r.ty = TNone then begin   (* (a call of a function without a result is a statement) *)
+      let ran = mk_stmt (ExprStmt r) loc in
+      mk (Comp ([ first; ran; mk_stmt (Assign (res, mk None_ TNone loc)) loc ], res)) TNone loc
+    end else
     let second = mk_stmt (Assign (res, r)) loc in
     mk (Comp ([ first; second ], res)) r.ty loc
 
@@ -6253,7 +6266,8 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
     method_overload_call fs loc c m (Option.get (method_overloads c m)) pos named (fun xs order ->
         mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)))
   | Some m ->
-    if String.length attr > 4 && String.sub attr 0 2 = "__" then
+    if String.length attr > 4 && String.sub attr 0 2 = "__"
+       && not (match fctx.meth with Some t -> trampoline_of_name t.mname | None -> false) then   (* (the compiler's own call) *)
       error loc "calling %s directly is not supported" attr;
     (* a generic class's method on an instance: in its type arguments *)
     let params = List.map (fun p -> { p with pty = member_ty c p.pty }) m.msig.params in
@@ -6391,7 +6405,15 @@ and special_result fs loc (x : expr) names (args : expr list) (ret : ty option) 
         let xs = List.mapi (fun i (a : expr) -> expect_ty a.loc ~target:(member_ty c (List.nth ps i).pty) a) args in
         if m.mast.type_params <> [] || implicit_meth m then
           dunder_of fs loc x c n (List.map (fun (a : expr) -> (a.loc, a)) args) ~order:(List.init (1 + given) Fun.id)
-        else self_result fs loc c m.mcls m.msig.ret (fun t -> mk (Call (Method m, x :: xs @ rest, List.init (1 + List.length ps) Fun.id)) t loc) in
+        else
+          let left_out = List.mapi (fun i _ -> i >= given) ps in
+          (* (a default an override gives otherwise: as object_method_call) *)
+          match trampoline_of m with
+          | Some w when List.exists2 (fun l v -> l && v) left_out (varying_defaults m) ->
+            let mask = List.fold_left (fun acc (i, l) -> if l then acc lor (1 lsl i) else acc) 0 (List.mapi (fun i l -> (i, l)) left_out) in
+            self_result fs loc c m.mcls m.msig.ret (fun t ->
+                mk (Call (Method w, x :: mk (Int (Int64.of_int mask)) TInt loc :: xs @ rest, List.init (2 + List.length ps) Fun.id)) t loc)
+          | _ -> self_result fs loc c m.mcls m.msig.ret (fun t -> mk (Call (Method m, x :: xs @ rest, List.init (1 + List.length ps) Fun.id)) t loc) in
     (match ret with
      | Some t when not (equal_ty r.ty t) -> error loc "%s of %s must be annotated -> %s" n c.cname (ty_name t)
      | _ -> ());
@@ -6761,11 +6783,14 @@ and home_env fs home =
 
 (* The function of bisect or heapq that takes `less`, where [fn] is called on a list of objects
    ordered by a method of their class, which its T: Ordered does not admit: _heappush_objects *)
+and objects_path (e : A.expr) = match e.desc with
+  | A.Name _ -> true
+  | A.Attribute (b, _) -> objects_path b
+  | A.Subscript (b, i) -> objects_path b && (objects_path i || Dunders.is_constant i)
+  | _ -> false
 and objects_function fs (fn : func) (args : A.expr list) =
-  let rec path (e : A.expr) = match e.desc with
-    | A.Name _ -> true | A.Attribute (b, _) -> path b | A.Subscript (b, i) -> path b && (path i || Dunders.is_constant i) | _ -> false in
   match args with
-  | a :: _ when (fn.fmod = "bisect" || fn.fmod = "heapq") && !cur_mod <> fn.fmod && path a -> (
+  | a :: _ when (fn.fmod = "bisect" || fn.fmod = "heapq") && !cur_mod <> fn.fmod && objects_path a -> (
     match (Option.bind (Hashtbl.find_opt pctx.module_globals fn.fmod) (fun g -> Hashtbl.find_opt g (objects_variant fn.name)), (check_expr fs a).ty) with
     | Some (GFunc by), TList t when object_order t -> Some by
     | _ -> None)
@@ -6774,6 +6799,16 @@ and objects_function fs (fn : func) (args : A.expr list) =
 (* A call of a generic function: its type parameters are inferred from the arguments, in
    order, so that a lambda argument knows its parameter types from earlier arguments. *)
 and generic_call fs loc (fn : func) (args : A.expr list) kws =
+  match args with
+  | ({ desc = A.Call _ | A.Subscript _ | A.Attribute _; _ } as a) :: rest
+    when (fn.fmod = "bisect" || fn.fmod = "heapq") && !cur_mod <> fn.fmod && not (objects_path a)
+         && Option.bind (Hashtbl.find_opt pctx.module_globals fn.fmod) (fun g -> Hashtbl.find_opt g (objects_variant fn.name)) <> None ->
+    (* the list first, once, then by its name *)
+    bind_first ~always:true fs "heap" loc (check_expr fs a) (fun x ->
+        match x.e with
+        | Local v -> Hashtbl.replace fs.local_names v.vname (); generic_call fs loc fn (a_name v.vname a.loc :: rest) kws
+        | _ -> assert false)
+  | _ ->
   match objects_function fs fn args with
   | Some by ->
     let less = { A.arg = Some "less"; value = order_lambda loc A.Lt; kloc = loc } in
