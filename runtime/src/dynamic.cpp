@@ -1785,7 +1785,7 @@ Any data_tuple(const Any& v, const ClassTable* t, std::uint8_t method)
 bool defines(const Any& v, const char* name) { return has_table(v) && find_member(v, name).method != nullptr; }
 const ClassTable* namedtuple_table(const Any& a)
 {
-    if (nclass_tables == 0 || a.object() == nullptr || a.kind() != Kind::Class)
+    if (nclass_tables == 0 || a.object() == nullptr || (a.kind() != Kind::Class && a.kind() != Kind::Value))
         return nullptr;
     for (const Descriptor* d = a.type(); d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_tuple_bit) != 0)

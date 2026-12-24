@@ -107,6 +107,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   during the merge is not the "dict mutated during update" it is in CPython.
 - In dynamic code, the TypeError of a static method given too many arguments counts one more than CPython's
   on both sides ("takes 2 positional arguments but 3 were given"), as if it had a `self`.
+- On the C++ path, a frozen dataclass or NamedTuple of a typed module whose fields are all values (ints, floats, bools)
+  is held by value: each time it goes into an `Any` of dynamic code it is an object of its own, so `is` and `id()`
+  tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
 - CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
   object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
 - On the VM, an iterator of `map()` or `filter()` of typed code whose function raised StopIteration is over: a later

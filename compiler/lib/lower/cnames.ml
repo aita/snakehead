@@ -21,6 +21,9 @@ let eq_other (k : cls) o =
    Snakehead asks so at run time (snakehead::reflected_first: one descriptor compare) for
    objects of a class with subclasses whose __eq__ (or __ne__) is the program's own; elsewhere
    the left operand's is called, with nothing to ask. *)
+(* Whether values of [c], a value class, go into an Any, in a snakehead::ValueBox *)
+let value_boxes (c : cls) = c.value && Semantic.Types.unboxable (TClass c) = None
+
 let reflecting (c : cls) = (not c.value) && c.chost = None && (generic_of c).subclasses <> []
 
 let own_method (c : cls) name = match find_method c name with Some m -> m.mcls.chost = None | None -> false

@@ -28,7 +28,7 @@ let dynamic (c : cls) = Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && not c.
 
 (* Whether dynamic code may hold objects of [c] and reach them by name: a class of any module of a
    program that has dynamic code *)
-let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.cbuiltin && c.chost = None && not c.value && c.tparams = []
+let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.cbuiltin && c.chost = None && (not c.value || value_boxes c) && c.tparams = []
                         && c.origin = None && (c.ckind = CKPlain || c.ckind = CKNamedTuple)
 
 (* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the root
@@ -43,9 +43,10 @@ let not_yet what =
 
 let immutable = Semantic.Types.immutable
 
-let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string) =
-  (* with threads, one atomic read and store, as the program's own (Lexpr.loaded) *)
-  let atomic = Syntax.Threads.atomic_fields () in
+let field_entry ~cn ~(self_of : string) ?(boxed = false) (name : string) (t : ty) (read : string) =
+  (* with threads, one atomic read and store, as the program's own (Lexpr.loaded); not of a value in
+     its box, which no thread changes *)
+  let atomic = Syntax.Threads.atomic_fields () && not boxed in
   let global = if self_of = "" then "_global" else "" in
   let loaded = if atomic then Printf.sprintf "snakehead::load%s(%s)" global read else read in
   let get = match box_text ~field:true t loaded with
@@ -81,9 +82,9 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
     (* (a class _X is X_ in C++: no two underscores in a row, which C++ reserves) *)
     (* (nor in front of a class _x's name) *)
     let pre = (if String.starts_with ~prefix:"_" id then "snk_dynp" else "snk_dyn_") ^ id ^ (if String.ends_with ~suffix:"_" id then "p" else "") in
-    let cast = Printf.sprintf "static_cast<%s*>(o)" cn in
+    let cast = if c.value then Printf.sprintf "snakehead::boxed_value<%s>(o)" cn else Printf.sprintf "static_cast<%s*>(o)" cn in
     let fields = List.map (fun (f : field) ->
-        field_entry ~cn:c.cname ~self_of:"o" f.fname f.fty (cast ^ "->" ^ Semantic.Names.cpp f.fname)) c.fields in
+        field_entry ~cn:c.cname ~self_of:"o" ~boxed:c.value f.fname f.fty (cast ^ "->" ^ Semantic.Names.cpp f.fname)) c.fields in
     let prefix = "_dyncls_" ^ c.cname ^ "__" in
     let attrs = List.filter_map (fun (v : var) ->
         if String.starts_with ~prefix v.vname && String.length v.vname > String.length prefix then
@@ -173,17 +174,22 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> strin
             match p.pdefault with
             | None -> Some x
             | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of (ctor_default p))) cparams in
-    let makes = not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && not (List.mem None cargs) in
+    let makes = (not c.value || value_boxes c) && not c.cbuiltin && c.chost = None && c.tparams = [] && not (List.mem None cargs) in
     let make =
       if not makes then "nullptr"
       else
         let xs = String.concat ", " (List.filter_map Fun.id cargs) in
         let made =
-          if init_two_phase c then Printf.sprintf "snakehead::init(snakehead::make<%s>()%s)" cn (if xs = "" then "" else ", " ^ xs)
+          if c.value then
+            (* (its members by name: __init__ may take them in another order, or leave some out) *)
+            let given = List.combine (List.map (fun (p : param) -> p.pname) cparams) (List.filter_map Fun.id cargs) in
+            Printf.sprintf "%s{%s}" cn (String.concat ", " (List.filter_map (fun (f : field) ->
+                Option.map (fun x -> Printf.sprintf ".%s = %s" (Semantic.Names.cpp f.fname) x) (List.assoc_opt f.fname given)) c.fields))
+          else if init_two_phase c then Printf.sprintf "snakehead::init(snakehead::make<%s>()%s)" cn (if xs = "" then "" else ", " ^ xs)
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
-        Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(%s)); }" made in
+        Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(%s); }" (if c.value then made else "static_cast<const snakehead::Object*>(" ^ made ^ ")") in
     let clone =
-      if (c.ckind = CKPlain || is_namedtuple c) && not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && c.origin = None
+      if (c.ckind = CKPlain || is_namedtuple c) && (not c.value || value_boxes c) && not c.cbuiltin && c.chost = None && c.tparams = [] && c.origin = None
       then Printf.sprintf "&snakehead::dyn::clone_object<%s>" cn else "nullptr" in
     let data = if c.dataclass then dc_fields c else [] in
     let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in

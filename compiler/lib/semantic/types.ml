@@ -815,6 +815,11 @@ let rec mentions_any = function
   | TClass c -> List.exists mentions_any c.targs
   | _ -> false
 
+(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
+   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
+   each use a dynamic operation (Dyn) that only the register VM runs. *)
+let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
 (* What a box holds: None, a bool, an int, a float, a str, a list[Any], a dict[str, Any], or an
    object of a (non-generic, script) class, which keeps its own type (its descriptor). (In the
    REPL a generic class's instance too: a variable there is an Any, whose methods the VM finds by
@@ -822,12 +827,14 @@ let rec mentions_any = function
    another type could not be narrowed back to its type ([None]: boxable; [Some why]: not). A
    Literal's value is boxed as its type's (an int, a str, a bool). *)
 let rec unboxable (t : ty) =
+  (* a value class of a program with dynamic code: its values go into an Any in a box, a copy *)
+  let boxed_value (c : cls) = Hashtbl.length dynamic_mods > 0 && c.tparams = [] && c.targs = [] && not c.cbuiltin && c.chost = None in
   let class_problem (c : cls) =
     if is_protocol c then
       Some (c.cname ^ " is a Protocol, whose values are not held as objects of their own class (a stored one is a wrapper): isinstance() could not give them back")
     else if is_typeddict c then
       Some (c.cname ^ " is a TypedDict: a dict at run time in CPython, where isinstance(x, dict) holds, but an object of its own type here")
-    else if c.value then
+    else if c.value && not (boxed_value c) then
       Some (c.cname ^ " is a value (a frozen dataclass or a NamedTuple whose fields are all values), a C++ value without a type of its own")
     else if (is_instance_cls c || c.tparams <> []) && not !Class_consts.open_ended then Some "an instance of a generic class could not be narrowed back (isinstance names no type arguments)"
     else if c.chost <> None then Some "a host class's object as Any is not supported yet"
@@ -853,11 +860,6 @@ let any_reads_as (t : ty) =
   | _ -> false
 
 (* -- dynamic code (docs/design/microcontroller.md, 9.8) ----------------------------------- *)
-
-(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
-   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
-   each use a dynamic operation (Dyn) that only the register VM runs. *)
-let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 (* An __exit__ of dynamic code's: its parameters Anys, not (exc_type, exc, tb) as the C++'s with
    passes them *)
@@ -904,7 +906,13 @@ let to_any loc (e : expr) =
   | _, t -> (
     match unboxable t with
     | Some why -> error loc "%s where Any is expected: %s" (ty_name t) why
-    | None -> Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ])
+    | None -> (
+      let x = Builtin_facts.call_ AnyBox TAny e.loc [ e ] [ 0 ] in
+      match (t, x.e) with
+      | TClass c, Call (Builtin b, xs, order) when c.value ->
+        let info = { b.info with balloc = Some (Printf.sprintf "puts a %s into a box, which allocates" c.cname) } in
+        { x with e = Call (Builtin { b with info }, xs, order) }
+      | _ -> x))
 
 (* A dynamic operation on [args] (each boxed), of result type [ty]. *)
 let dyn op ty loc (args : expr list) =

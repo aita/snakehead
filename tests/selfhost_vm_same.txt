@@ -235,6 +235,7 @@ dynsigs
 dyntuple
 dyntyped
 dyntyped_refusals
+dynvalueclasses
 dynvalues
 entry
 enum_features

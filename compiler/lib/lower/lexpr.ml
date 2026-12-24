@@ -648,7 +648,8 @@ let any_form prefix (t : ty) =
   | TDict _ -> prefix ^ "_dict"
   | TClass _ ->
     let p = cty t in
-    prefix ^ "_object<" ^ String.sub p 0 (String.length p - 1) ^ ">"   (* the class, not its pointer *)
+    let is_pointer = String.ends_with ~suffix:"*" p in
+    prefix ^ "_object<" ^ (if is_pointer then String.sub p 0 (String.length p - 1) else p) ^ ">"   (* the class, not its pointer *)
   | _ -> internal "an Any narrowed to a %s (Types.unboxable rejects it)" (ty_name t)
 
 (* The texts of SPEC.md 4.3 rows 10 to 12 (a narrowed value holding another type where it is

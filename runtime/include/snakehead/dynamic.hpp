@@ -249,7 +249,13 @@ template <class T>
 struct AnyTo {   // an object of class T'
     using C = std::remove_pointer_t<T>;
     static inline bool fits(const Any& a) { return any_is_object<C>(a); }
-    static inline T get(const Any& a) { return static_cast<T>(a.object()); }
+    static inline T get(const Any& a)
+    {
+        if constexpr (BoxedValue<C>)
+            return *boxed_value<C>(a.object());
+        else
+            return static_cast<T>(a.object());
+    }
 };
 #define SNK_ANY_TO(T, FITS, GET)                                                                                       \
     template <>                                                                                                        \
@@ -298,13 +304,17 @@ V to_union(const Any& a, const char* type)
     }
 }
 template <class T>
-T* to_object(const Any& a, bool optional)
+auto to_object(const Any& a, [[maybe_unused]] bool optional) -> std::conditional_t<BoxedValue<T>, T, T*>
 {
-    if (optional && a.is_none())
-        return nullptr;
+    if constexpr (!BoxedValue<T>)
+        if (optional && a.is_none())
+            return nullptr;
     if (!any_is_object<T>(a))
         expected(a, type_short_name(&T::descriptor));
-    return static_cast<T*>(a.object());
+    if constexpr (BoxedValue<T>)
+        return *boxed_value<T>(a.object());
+    else
+        return static_cast<T*>(a.object());
 }
 // str(a) and repr(a)
 std::string text(const Any& a, bool as_str);
@@ -650,15 +660,16 @@ struct ClassTable {
 template <class T>
 Any clone_object(const Object* o)
 {
-    const T& from = *static_cast<const T*>(o);
-    if constexpr (!std::is_copy_constructible_v<T> || std::is_abstract_v<T>)
+    if constexpr (BoxedValue<T>)
+        return box(static_cast<const ValueBox<T>*>(o)->value);
+    else if constexpr (!std::is_copy_constructible_v<T> || std::is_abstract_v<T>)
         return Any();
     else if constexpr (snakehead::detail::has_init<T>) {
         T* made = make<T>().object;
-        *made = from;
+        *made = *static_cast<const T*>(o);
         return box(static_cast<const Object*>(made));
     } else
-        return box(static_cast<const Object*>(make<T>(from)));
+        return box(static_cast<const Object*>(make<T>(*static_cast<const T*>(o))));
 }
 
 // Files a class's table (the value is for a static initialiser).
