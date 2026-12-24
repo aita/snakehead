@@ -146,9 +146,11 @@ void RLock::release()
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot release un-acquired lock"))),
                   156);
     }
-    snakehead::store(this, _count,
-                     snakehead::stored<snakehead::Int>(this, snakehead::load(_count) - 1));
-    if (snakehead::load(_count) == 0) {
+    const bool snk_test_1 = snakehead::shadow::update_test_at<true, snakehead::shadow::Cmp::Eq, false>(this,
+                                                                                                       _count,
+                                                                                                       1,
+                                                                                                       0);
+    if (snk_test_1) {
         snakehead::store(this, _owner, 0);
         snakehead::threading::lock_release(snakehead::load(_block));
         SNK_CHECK(160);
@@ -197,12 +199,13 @@ SNK_SMALL void RLock::_acquire_restore(snakehead::Int count, snakehead::Int owne
 snakehead::Int RLock::_release_save()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    if (snakehead::load(_count) == 0) {
+    snakehead::kept_t<decltype(_count)> snk_kept_1 = snakehead::load(_count);
+    if (snk_kept_1 == 0) {
         // L181: raise RuntimeError("cannot release un-acquired lock")
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot release un-acquired lock"))),
                   181);
     }
-    snakehead::Int count = snakehead::load(_count);
+    snakehead::Int count = snk_kept_1;
     snakehead::store(this, _count, 0);
     snakehead::store(this, _owner, 0);
     snakehead::threading::lock_release(snakehead::load(_block));
@@ -688,11 +691,12 @@ void Barrier::_enter()
         snakehead::load(_cond)->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
         SNK_CHECK(472);
     }
-    if (snakehead::load(_state) < 0) {
+    snakehead::kept_t<decltype(_state)> snk_kept_1 = snakehead::load(_state);
+    if (snk_kept_1 < 0) {
         // L475: raise BrokenBarrierError
         SNK_RAISE(snakehead::make<BrokenBarrierError>(), 475);
     }
-    if (!(snakehead::load(_state) == 0)) {
+    if (!(snk_kept_1 == 0)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(476);
     }
@@ -752,11 +756,12 @@ void Barrier::_wait(std::variant<double, std::monostate> timeout)
         // L499: raise BrokenBarrierError
         SNK_RAISE(snakehead::make<BrokenBarrierError>(), 499);
     }
-    if (snakehead::load(_state) < 0) {
+    snakehead::kept_t<decltype(_state)> snk_kept_1 = snakehead::load(_state);
+    if (snk_kept_1 < 0) {
         // L501: raise BrokenBarrierError
         SNK_RAISE(snakehead::make<BrokenBarrierError>(), 501);
     }
-    if (!(snakehead::load(_state) == 1)) {
+    if (!(snk_kept_1 == 1)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(502);
     }
@@ -769,7 +774,8 @@ SNK_SMALL void Barrier::_exit()
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     if (snakehead::load(_count) == 0) {
-        if (snakehead::load(_state) == -1 || snakehead::load(_state) == 1) {
+        snakehead::kept_t<decltype(_state)> snk_kept_1 = snakehead::load(_state);
+        if (snk_kept_1 == -1 || snk_kept_1 == 1) {
             snakehead::store(this, _state, 0);
             snakehead::load(_cond)->notify_all();
             SNK_CHECK(511);

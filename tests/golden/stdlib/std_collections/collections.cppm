@@ -2099,7 +2099,8 @@ template <class T> snakehead::Iterator<T>* deque<T>::_iter_of(deque<T>* other)
         SNK_CHECK(159);
         snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::iter_list(_items_1));
     } else {
-        snakehead::shadow::root<2>(snk_roots_, value_1 = other->snk_u_ZuZuiter_Zu());
+        snakehead::Iterator<T>* _iter_1 = other->snk_u_ZuZuiter_Zu();
+        snakehead::shadow::root<2>(snk_roots_, value_1 = _iter_1);
     }
     return value_1;
 }
@@ -2250,7 +2251,7 @@ template <class T> snakehead::str deque<T>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL();
+    SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
     snakehead::str result = {};
     if (_in_repr) {
@@ -2771,7 +2772,7 @@ template <class T> bool deque<T>::eq_(deque<T>* other)
 {
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL();
+    SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
     // L353: return self._items() == other._items()
     SNK_ROOTS(depth_.context(), decltype(other), snakehead::list<T>);
@@ -3401,7 +3402,8 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
         K snk_h_elt_743_44{};
         snakehead::shadow::root<2>(snk_roots_, snk_h_elt_743_44);
         // L743: self) == list(other)
-        snakehead::Iterator<K>* generator_1 = snk_u_ZuZuiter_Zu();
+        snakehead::Iterator<K>* _iter_1 = snk_u_ZuZuiter_Zu();
+        snakehead::Iterator<K>* generator_1 = _iter_1;
         snakehead::shadow::root<3>(snk_roots_, generator_1);
         snakehead::try_(
             [&] {
@@ -3423,7 +3425,8 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
         K snk_h_elt_743_58{};
         snakehead::shadow::root<5>(snk_roots_, snk_h_elt_743_58);
         // L743: other)
-        snakehead::Iterator<K>* generator_2 = other->snk_u_ZuZuiter_Zu();
+        snakehead::Iterator<K>* _iter_2 = other->snk_u_ZuZuiter_Zu();
+        snakehead::Iterator<K>* generator_2 = _iter_2;
         snakehead::shadow::root<6>(snk_roots_, generator_2);
         snakehead::try_(
             [&] {
@@ -3751,7 +3754,7 @@ template <class K> snakehead::str Counter<K>::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL();
+    SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::dict<K, snakehead::Int>,
               snakehead::list<std::pair<K, snakehead::Int>>, snakehead::shadow::ErasedWide,
@@ -3786,7 +3789,7 @@ template <class K> bool Counter<K>::eq_(Counter<K>* other)
 {
     SNK_LIB_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL();
+    SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
     // L872: return self <= other and other <= self
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));

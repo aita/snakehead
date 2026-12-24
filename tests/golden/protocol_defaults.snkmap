@@ -10,18 +10,15 @@ f 118 130 24 run
 f 134 142 28 bound
 file protocol_defaults.impl.cpp protocol_defaults.py
 21 12 def go(self, x: int, y: int = 5) -> int:
-26 13 return x - y
-f 22 27 12 go
-30 15 def named(self, a: int, b: int = 1, *, c: int = 2) -> int:
-35 16 return a + 10 * b + 100 * c
-f 31 36 15 named
-39 12 def go(self, x: int, y: int = 5) -> int:
-69 20 def go(self, x: int, y: int = 7) -> int:
-74 21 return x - 2 * y
-f 70 75 20 go
-78 20 def go(self, x: int, y: int = 7) -> int:
-111 32 ac: A = C()
-127 33 xs: list[Pr] = [ac, A()]
-130 34 print(run(ac), run(A()), bound(ac), bound(A()), [x.go(3, 1) for x in xs], ac.go(1), A().go(1))
-f 112 177 1 <module>
-180 32 ac: A = C()
+23 13 return x - y
+27 15 def named(self, a: int, b: int = 1, *, c: int = 2) -> int:
+29 16 return a + 10 * b + 100 * c
+33 12 def go(self, x: int, y: int = 5) -> int:
+58 20 def go(self, x: int, y: int = 7) -> int:
+60 21 return x - 2 * y
+64 20 def go(self, x: int, y: int = 7) -> int:
+93 32 ac: A = C()
+109 33 xs: list[Pr] = [ac, A()]
+112 34 print(run(ac), run(A()), bound(ac), bound(A()), [x.go(3, 1) for x in xs], ac.go(1), A().go(1))
+f 94 159 1 <module>
+162 32 ac: A = C()

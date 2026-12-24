@@ -216,7 +216,6 @@ template <class K, class V> bool defaultdict<K, V>::snk_u_ZuZucontains_Zu(K key)
 // L401: def __getitem__(self, key: K, /) -> V:
 template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 {
-    SNK_LIB_FRAME(V);
     snakehead::fn<V()> factory = default_factory;
     SNK_ROOTS(snakehead::ctx(), decltype(key), snakehead::fn<V()>);
     snakehead::shadow::root<0>(snk_roots_, key);
@@ -227,10 +226,7 @@ template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
     } else {
         snakehead::shadow::root<0>(snk_roots_, key);
     }
-    // L405: value = factory()
-    V result_1 = factory();
-    SNK_CHECK(405);
-    V value = result_1;
+    V value = factory();
     _d.set(key, value);
     return value;
 }
@@ -2060,7 +2056,8 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
         K snk_h_elt_743_44{};
         snakehead::shadow::root<2>(snk_roots_, snk_h_elt_743_44);
         // L743: self) == list(other)
-        snakehead::Iterator<K>* generator_1 = snk_u_ZuZuiter_Zu();
+        snakehead::Iterator<K>* _iter_1 = snk_u_ZuZuiter_Zu();
+        snakehead::Iterator<K>* generator_1 = _iter_1;
         snakehead::shadow::root<3>(snk_roots_, generator_1);
         snakehead::try_(
             [&] {
@@ -2082,7 +2079,8 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
         K snk_h_elt_743_58{};
         snakehead::shadow::root<5>(snk_roots_, snk_h_elt_743_58);
         // L743: other)
-        snakehead::Iterator<K>* generator_2 = other->snk_u_ZuZuiter_Zu();
+        snakehead::Iterator<K>* _iter_2 = other->snk_u_ZuZuiter_Zu();
+        snakehead::Iterator<K>* generator_2 = _iter_2;
         snakehead::shadow::root<6>(snk_roots_, generator_2);
         snakehead::try_(
             [&] {

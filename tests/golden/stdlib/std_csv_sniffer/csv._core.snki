@@ -48,12 +48,12 @@ class unix_dialect(Dialect): heap
 def _settings(delimiter: str, quotechar: str | None, escapechar: str | None, doublequote: bool, skipinitialspace: bool, lineterminator: str, quoting: int, strict: bool) -> Dialect: may allocate; escapes delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
 def get_dialect(name: str) -> Dialect: may raise csv._core.Error, KeyError; noalloc; escapes name
 def _one_char(name: str, c: str, nullable: str) -> str: may raise TypeError; noalloc; escapes c
-def make_dialect(dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Dialect: may raise csv._core.Error, KeyError, AttributeError, RecursionError, TypeError, ValueError; may allocate; escapes dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
+def make_dialect(dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Dialect: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
 def _check_char(name: str, c: str, terminator: str, allow_space: bool) -> None: may raise ValueError; noalloc
-def register_dialect(name: str, dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> None: may raise csv._core.Error, KeyError, AttributeError, RecursionError, TypeError, ValueError; may allocate; escapes name, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
+def register_dialect(name: str, dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> None: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes name, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
 def list_dialects() -> list[str]: may allocate
 def field_size_limit(new_limit: int | None) -> int: may raise IndexError; noalloc; escapes new_limit
-def join_strs(row: list[str], d: Dialect) -> str: may raise AttributeError, RecursionError, MemoryError, IndexError, csv._core.Error; may allocate
-def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str: may raise AttributeError, RecursionError, IndexError, csv._core.Error; may allocate
+def join_strs(row: list[str], d: Dialect) -> str: may raise AttributeError, MemoryError, IndexError, csv._core.Error; may allocate
+def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str: may raise AttributeError, IndexError, csv._core.Error; may allocate
 def $init() -> None: may allocate
-cpp-interface 3541f4cd8aa9d3e942185424110f24e6
+cpp-interface b358bf1124433c7b62f4076ec7c9779c

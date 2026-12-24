@@ -176,6 +176,17 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(sna
                                                                              const snakehead::ffi::CData* a1,
                                                                              snakehead::Int a2) noexcept;
 
+// snakehead_system.lib.sys_pread (linked): sys_pread(int64_t, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(snakehead::Int a0,
+                                                                          snakehead::Int a1,
+                                                                          snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.sys_pwrite (linked): sys_pwrite(int64_t, const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(snakehead::Int a0,
+                                                                           const snakehead::ffi::CData* a1,
+                                                                           snakehead::Int a2,
+                                                                           snakehead::Int a3) noexcept;
+
 // snakehead_system.lib.sys_fsync (linked): sys_fsync(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fsync_(snakehead::Int a0) noexcept;
 

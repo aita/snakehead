@@ -177,7 +177,8 @@ snakehead::bytes GzipReader_::_exactly(snakehead::Int n)
         SNK_CHECK(83);
         if (snakehead::len(more) == 0) {
             // L85: raise end_of_file()
-            SNK_RAISE(::snk::compression::_streams::end_of_file(), 85);
+            snakehead::EOFError* end_of_file_1 = ::snk::compression::_streams::end_of_file();
+            SNK_RAISE(end_of_file_1, 85);
         }
         snakehead::shadow::root<1>(snk_roots_, data += more);
         snakehead::shadow::unroot<2>(snk_roots_);
@@ -398,7 +399,8 @@ snakehead::bytes GzipReader_::more(snakehead::Int size)
         }
         if (snakehead::len(raw) == 0) {
             // L166: raise end_of_file()
-            SNK_RAISE(::snk::compression::_streams::end_of_file(), 166);
+            snakehead::EOFError* end_of_file_1 = ::snk::compression::_streams::end_of_file();
+            SNK_RAISE(end_of_file_1, 166);
         }
         snakehead::shadow::unroot<4>(snk_roots_);
     }

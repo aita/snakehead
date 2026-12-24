@@ -54,28 +54,25 @@ file snakehead_types.impl.cpp snakehead_types.py
 25 14 return i32(7)
 f 21 26 13 __enter__
 29 16 def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> bool:
-35 17 return value is not None and tb is not None
-f 31 36 16 __exit__
-48 28 def same(x: i32) -> i32:
-53 29 return x
-f 49 54 28 same
-57 32 def pick(n: int) -> int | str:
-62 33 return "text" if n else 4
-f 58 64 32 pick
-67 36 def main() -> None:
-78 37 print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
-93 38 print(same(wrap_i32(2**31)), i32(5) + 1, u8(255) + 1)
-99 39 with Quiet() as n:
-105 40 print(n)
-108 41 raise ValueError("kept")
-l 103 110
-112 39 with Quiet() as n:
-114 42 print(len(third_party_notices()) > 0, narrow(str, pick(1)), narrow(int, pick(0)))
-133 43 heap = [i32(3), i32(1)]
-135 44 heapq.heapify(heap)
-138 45 print(heapq.heappop(heap))
-f 68 143 36 main
-146 4 import heapq
-151 48 main()
-f 147 154 1 <module>
-157 4 import heapq
+32 17 return value is not None and tb is not None
+45 28 def same(x: i32) -> i32:
+47 29 return x
+51 32 def pick(n: int) -> int | str:
+53 33 return "text" if n else 4
+58 36 def main() -> None:
+69 37 print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
+83 38 print(same(wrap_i32(2**31)), i32(5) + 1, u8(255) + 1)
+87 39 with Quiet() as n:
+93 40 print(n)
+96 41 raise ValueError("kept")
+l 91 98
+100 39 with Quiet() as n:
+102 42 print(len(third_party_notices()) > 0, narrow(str, pick(1)), narrow(int, pick(0)))
+117 43 heap = [i32(3), i32(1)]
+119 44 heapq.heapify(heap)
+122 45 print(heapq.heappop(heap))
+f 59 127 36 main
+130 4 import heapq
+135 48 main()
+f 131 138 1 <module>
+141 4 import heapq

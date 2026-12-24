@@ -7,4 +7,4 @@ def open(path: PathLike | str, flags: int, mode: int) -> int: may raise Exceptio
 def write(fd: int, data: bytes) -> int: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes fd
 def pipe() -> tuple[int, int]: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 94b9e4d68d747c0a7cc4afc85581164c
+cpp-interface 13434cb648f71c7461cb8eac062534ba

@@ -3,7 +3,7 @@ module dyn_operator (dyn_operator.py)
 imports functools _dyn_functools operator_ _dyn_operator _dyn_builtins
 class V: heap
   field x: Any
-  def __init__(x: Any) -> None: may raise RecursionError; noalloc; escapes x
+  def __init__(x: Any) -> None: noalloc; escapes x
   def __add__(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
   def __iadd__(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, o
   def __abs__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate

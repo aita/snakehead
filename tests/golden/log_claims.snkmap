@@ -212,62 +212,61 @@ file log_claims.cppm log_claims.py
 file log_claims.impl.cpp log_claims.py
 0 68 main()
 22 11 def __init__(self, name: str) -> None:
-27 12 self.name = name
-28 13 self.shown = 0
-f 23 29 11 __init__
-32 15 def __repr__(self) -> str:
-39 16 self.shown += 1
-40 17 log.info("shown", name=self.name)
-67 18 return f"Node({self.name}, {self.shown})"
-f 33 68 15 __repr__
-93 35 log.info("before")
-107 36 yield 1
-117 37 yield 2
-c 89 129 33 walk
-135 39 log.info("closed")
-c 133 147 33 walk
-164 34 try:
-c 151 186 33 walk
-241 22 def quiet(n: int) -> None:
-250 23 log.info("cannot raise", n=n)
-272 24 log.bind(a=1).warning("nor here", ns=[n, n])
-f 242 301 22 quiet
-304 27 def job(n: int) -> int:
-313 28 log.info("in a job", n=n)
-335 29 log.logger("job").info("another name", n=[n])
-363 30 return n + 1
-f 305 364 27 job
-367 42 def main() -> None:
-386 43 log.configure(sink=log.Text(sys.stdout, time=False))
-401 44 quiet(1)
-403 45 n = Node("n")
-406 46 log.info("one", n=n)
-428 48 log.info("two", shown=n.shown, a=n, b=[n])
-455 49 print(n.shown)
-457 50 with InterpreterPoolExecutor(max_workers=1) as ex:
-468 51 futures = [ex.submit(job, i) for i in range(2)]
-l 464 483
-485 50 with InterpreterPoolExecutor(max_workers=1) as ex:
-l 484 486
-492 52 print([f.result() for f in futures])
-510 53 for i in walk():
-519 54 log.info("walking", i=i)
-538 55 break
-l 513 542
-l 543 547
-549 53 for i in walk():
-550 56 total = 0
-551 57 for i in range(20000):
-558 59 log.debug("off", i=i, xs=[i])
-579 60 with log.capture() as cap:
-586 61 if i % 100 == 0:
-587 62 log.info("on", i=i, xs=[str(i)] * 3, d={"k": [i, str(i)]})
-l 582 621
-623 60 with log.capture() as cap:
-624 63 total += len(cap.records)
-628 64 print(total)
-f 368 630 42 main
-633 7 from snakehead import log, noraise
-f 634 641 1 <module>
-658 42 def main() -> None:
-663 68 main()
+24 12 self.name = name
+25 13 self.shown = 0
+29 15 def __repr__(self) -> str:
+36 16 self.shown += 1
+37 17 log.info("shown", name=self.name)
+64 18 return f"Node({self.name}, {self.shown})"
+f 30 65 15 __repr__
+90 35 log.info("before")
+104 36 yield 1
+114 37 yield 2
+c 86 126 33 walk
+132 39 log.info("closed")
+c 130 144 33 walk
+161 34 try:
+c 148 183 33 walk
+238 22 def quiet(n: int) -> None:
+247 23 log.info("cannot raise", n=n)
+269 24 log.bind(a=1).warning("nor here", ns=[n, n])
+f 239 298 22 quiet
+301 27 def job(n: int) -> int:
+310 28 log.info("in a job", n=n)
+332 29 log.logger("job").info("another name", n=[n])
+360 30 return n + 1
+f 302 361 27 job
+364 42 def main() -> None:
+383 43 log.configure(sink=log.Text(sys.stdout, time=False))
+398 44 quiet(1)
+400 45 n = Node("n")
+402 46 log.info("one", n=n)
+424 48 log.info("two", shown=n.shown, a=n, b=[n])
+451 49 print(n.shown)
+453 50 with InterpreterPoolExecutor(max_workers=1) as ex:
+464 51 futures = [ex.submit(job, i) for i in range(2)]
+l 460 479
+481 50 with InterpreterPoolExecutor(max_workers=1) as ex:
+l 480 482
+488 52 print([f.result() for f in futures])
+506 53 for i in walk():
+515 54 log.info("walking", i=i)
+534 55 break
+l 509 538
+l 539 543
+545 53 for i in walk():
+546 56 total = 0
+547 57 for i in range(20000):
+554 59 log.debug("off", i=i, xs=[i])
+575 60 with log.capture() as cap:
+582 61 if i % 100 == 0:
+583 62 log.info("on", i=i, xs=[str(i)] * 3, d={"k": [i, str(i)]})
+l 578 617
+619 60 with log.capture() as cap:
+620 63 total += len(cap.records)
+624 64 print(total)
+f 365 626 42 main
+629 7 from snakehead import log, noraise
+f 630 637 1 <module>
+654 42 def main() -> None:
+659 68 main()

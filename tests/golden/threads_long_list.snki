@@ -4,7 +4,7 @@ imports threading
 class Node: heap
   field n: int
   field other: Node | None
-  def __init__(n: int, other: Node | None) -> None: may raise RecursionError; noalloc; escapes n, other
+  def __init__(n: int, other: Node | None) -> None: noalloc; escapes n, other
 def fresh(n: int) -> Node: may raise RecursionError; may allocate; escapes n
 def whole(x: Node) -> int: may raise AssertionError, RecursionError; may allocate
 def churn(k: int) -> Node: may raise RecursionError, KeyboardInterrupt; may allocate; escapes k

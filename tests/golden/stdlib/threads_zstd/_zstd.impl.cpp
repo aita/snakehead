@@ -121,8 +121,9 @@ void ZstdDict::init_(snakehead::bytes dict_content, bool is_raw)
     snakehead::Int tmp_2 = snakehead::zstd::left(reply);
     snakehead::shadow::root<2>(snk_roots_, reply);
     SNK_CHECK(232);
-    snakehead::store(this, dict_id, snakehead::stored<snakehead::Int>(this, tmp_2));
-    if (!is_raw && snakehead::load(dict_id) == 0) {
+    snakehead::kept_t<decltype(dict_id)> snk_kept_1 = tmp_2;
+    snakehead::store(this, dict_id, snakehead::stored<snakehead::Int>(this, snk_kept_1));
+    if (!is_raw && snk_kept_1 == 0) {
         // L234: raise ValueError("invalid Zstandard dictionary")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("invalid Zstandard dictionary"))),
                   234);

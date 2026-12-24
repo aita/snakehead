@@ -83,8 +83,8 @@ std::variant<snakehead::bytes, std::monostate> Decoder::follows(snakehead::bytes
 
 void Decoder::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Decoder::gc_type{sizeof(Decoder), &snakehead::trace_object<Decoder>,
-                                         nullptr, false, 0, &Decoder::descriptor};
+const snakehead::GcType Decoder::gc_type{sizeof(Decoder), nullptr, nullptr, false, 0,
+                                         &Decoder::descriptor};
 const snakehead::Descriptor Decoder::descriptor{"compression._streams.Decoder", nullptr,
                                                 &Decoder::gc_type, "compression._streams",
                                                 snakehead::type_id("compression._streams", "Decoder"),
@@ -181,7 +181,8 @@ snakehead::bytes DecompressReader::more(snakehead::Int size)
                 SNK_CHECK(103);
                 if (snakehead::len(raw) == 0) {
                     // L105: raise end_of_file()
-                    SNK_RAISE(::snk::compression::_streams::end_of_file(), 105);
+                    snakehead::EOFError* end_of_file_1 = ::snk::compression::_streams::end_of_file();
+                    SNK_RAISE(end_of_file_1, 105);
                 }
             }
             snakehead::shadow::root<3>(snk_roots_, data = _decoder->decompress(raw, size));
@@ -251,6 +252,7 @@ snakehead::bytes DecompressReader::read(snakehead::Int size)
     SNK_LIB_FRAME(snakehead::bytes);
     SNK_ENTER_POLL();
     SNK_ROOTS(depth_.context(), decltype(this), decltype(size), snakehead::Int,
+              snakehead::list<snakehead::bytes>, snakehead::bytes,
               snakehead::list<snakehead::bytes>, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, size);
@@ -264,9 +266,23 @@ snakehead::bytes DecompressReader::read(snakehead::Int size)
     if (0 <= size && size <= have) {
         return _next(size);
     }
-    snakehead::list<snakehead::bytes> parts = have != 0 ? snakehead::list<snakehead::bytes>{_next(have)} : snakehead::list<snakehead::bytes>();
-    snakehead::shadow::root<3>(snk_roots_, parts);
-    snakehead::shadow::safe_point();
+    // L142: parts: list[bytes] = [self._next(have)] if have else []
+    snakehead::list<snakehead::bytes> value_1;
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    if (have != 0) {
+        snakehead::bytes _next_1 = _next(have);
+        snakehead::shadow::root<4>(snk_roots_, _next_1);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<3>(snk_roots_,
+                                   value_1 = snakehead::list<snakehead::bytes>{_next_1});
+        snakehead::shadow::unroot<4>(snk_roots_);
+    } else {
+        snakehead::shadow::root<3>(snk_roots_, value_1 = snakehead::list<snakehead::bytes>());
+        snakehead::shadow::safe_point();
+    }
+    snakehead::list<snakehead::bytes> parts = value_1;
+    snakehead::shadow::root<5>(snk_roots_, parts);
+    snakehead::shadow::unroot<3>(snk_roots_);
     _data = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
     snakehead::shadow::safe_point();
     _at = 0;
@@ -275,18 +291,18 @@ snakehead::bytes DecompressReader::read(snakehead::Int size)
         SNK_SAFEPOINT(145);
         snakehead::bytes more = this->more(size < 0 ? snakehead::Int(-1) : snakehead::max_of<snakehead::Int>(size - have,
                                                                                                              ::snk::io::DEFAULT_BUFFER_SIZE));
-        snakehead::shadow::root<4>(snk_roots_, more);
+        snakehead::shadow::root<6>(snk_roots_, more);
         SNK_CHECK(146);
         if (snakehead::len(more) == 0) {
             break;
         }
         if (0 <= size && size < have + snakehead::len(more)) {
             _data = snakehead::stored<snakehead::bytes>(this, more);
-            snakehead::shadow::root<4>(snk_roots_, more = _next(size - have));
+            snakehead::shadow::root<6>(snk_roots_, more = _next(size - have));
         }
         parts.append(more);
         snakehead::shadow::root<2>(snk_roots_, have += snakehead::len(more));
-        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::unroot<6>(snk_roots_);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     return snakehead::bytes_literal<"">().join(parts);

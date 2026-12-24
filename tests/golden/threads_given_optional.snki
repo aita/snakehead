@@ -1,8 +1,8 @@
 snakehead-interface 1
 module threads_given_optional (threads_given_optional.py)
 imports threading
-def touch() -> None: may raise RecursionError; may allocate
-def other() -> None: may raise RecursionError; may allocate
+def touch() -> None: may allocate
+def other() -> None: may allocate
 def make() -> Thread: may raise TypeError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
 def $init() -> None: may raise TypeError, RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
 def $start() -> None: may raise TypeError, RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate

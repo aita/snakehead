@@ -21,29 +21,23 @@ f 32 40 13 name
 49 18 return f"{self.name()} of area {self.area():.2f}"
 f 44 56 17 describe
 73 22 def __init__(self, side: float) -> None:
-78 23 self.side = side
-f 74 79 22 __init__
-82 25 def area(self) -> float:
-87 26 return self.side * self.side
-f 83 88 25 area
-91 28 def name(self) -> str:
-96 29 return "square"
-f 92 97 28 name
-120 36 def area(self) -> float:
-125 37 return 3.14159 * self.r * self.r
-f 121 126 36 area
-129 39 def name(self) -> str:
-134 40 return "circle"
-f 130 135 39 name
-152 45 def label(self) -> str: ...
-f 153 159 45 label
-176 49 def label(self) -> str:
-181 50 return "tag"
-f 177 182 49 label
-198 53 def main() -> None:
-208 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
-216 55 for s in shapes:
-221 56 print(s.describe())
-226 57 print(Tag().label())
-234 58 print(isinstance(shapes[0], ABC))
-f 199 237 53 main
+75 23 self.side = side
+79 25 def area(self) -> float:
+81 26 return self.side * self.side
+85 28 def name(self) -> str:
+87 29 return "square"
+111 36 def area(self) -> float:
+113 37 return 3.14159 * self.r * self.r
+117 39 def name(self) -> str:
+119 40 return "circle"
+137 45 def label(self) -> str: ...
+f 138 144 45 label
+161 49 def label(self) -> str:
+163 50 return "tag"
+180 53 def main() -> None:
+188 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
+192 55 for s in shapes:
+197 56 print(s.describe())
+201 57 print(Tag().label())
+203 58 print(isinstance(shapes[0], ABC))
+f 181 206 53 main

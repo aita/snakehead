@@ -20,9 +20,6 @@ namespace snk::threads_given_captured {
 // L20: def __init__(self, f: Callable[[], None]) -> None:
 SNK_SMALL void Holds::init_(snakehead::fn<void()> f)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_given_captured.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->f, snakehead::stored<snakehead::fn<void()>>(this, f));
 }
 
@@ -41,18 +38,12 @@ const snakehead::Descriptor Holds::descriptor{"Holds", nullptr, &Holds::gc_type,
 // L11: def touch() -> None:
 SNK_SMALL void touch()
 {
-    static constexpr snakehead::Function fn_{"touch", "threads_given_captured.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_captured::SEEN).append("touched");
 }
 
 // L15: def other() -> None:
 SNK_SMALL void other()
 {
-    static constexpr snakehead::Function fn_{"other", "threads_given_captured.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_captured::SEEN).append("other");
 }
 
@@ -80,7 +71,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "threads_given_captured.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::threading::Thread*);
+    SNK_ROOTS(depth_.context(), snakehead::fn<void()>, ::snk::threading::Thread*);
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_given_captured::SEEN,
@@ -88,25 +79,24 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_given_captured::MINE,
                             snakehead::stored_own_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"main"}));
-    // L32: HOLDS = Holds(touch)
-    Holds* holds_1 = snakehead::init(snakehead::make<Holds>(),
-                                     ::snk::threads_given_captured::touch);
-    SNK_CHECK(32);
     snakehead::store_global(::snk::threads_given_captured::HOLDS,
-                            snakehead::stored_global<Holds*>(holds_1));
-    SNK_CHECK(32);
+                            snakehead::stored_global<Holds*>(snakehead::init(snakehead::make<Holds>(), ::snk::threads_given_captured::touch)));
     // L33: t = Thread(target=matches, args=(HOLDS,))
+    snakehead::fn<void()> _call1_1 = ::snk::threading::_call1<Holds*>(::snk::threads_given_captured::matches,
+                                                                      snakehead::load_global(::snk::threads_given_captured::HOLDS));
+    snakehead::shadow::root<0>(snk_roots_, _call1_1);
     ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                ::snk::threading::_call1<Holds*>(::snk::threads_given_captured::matches, snakehead::load_global(::snk::threads_given_captured::HOLDS)),
+                                                                _call1_1,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "matches");
-    snakehead::shadow::root<0>(snk_roots_, thread_1);
+    snakehead::shadow::root<1>(snk_roots_, thread_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(33);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_given_captured::t,
                             snakehead::stored_own_global<::snk::threading::Thread*>(thread_1));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(33);
     snakehead::load_own_global(::snk::threads_given_captured::t)->start();
     SNK_CHECK(34);

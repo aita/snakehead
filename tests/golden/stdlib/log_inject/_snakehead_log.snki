@@ -64,7 +64,7 @@ class _Streamed: heap
   field color: bool
   field time: bool
   def __init__(stream: SupportsWrite, kind: int, color: bool, time: bool) -> None: noalloc; escapes stream, kind, color, time
-  def write(r: Record) -> None: may raise RecursionError; may allocate
+  def write(r: Record) -> None: may allocate
 class _Std: heap
   field number: int
   def __init__(number: int) -> None: noalloc; escapes number

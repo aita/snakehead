@@ -23,22 +23,15 @@ namespace snk::log_inject {
 // L7: def __init__(self) -> None:
 SNK_SMALL void Out::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "log_inject.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     text = snakehead::stored<snakehead::str>(this, "");
 }
 
 // L10: def write(self, s: str, /) -> int:
 SNK_SMALL snakehead::Int Out::write(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"write", "log_inject.py", 10};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
-    SNK_ROOTS(depth_.context(), decltype(s));
+    SNK_ROOTS(snakehead::ctx(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     text = snakehead::stored<snakehead::str>(this, text + s);
-    snakehead::shadow::safe_point();
     return snakehead::len(s);
 }
 
@@ -60,12 +53,8 @@ void main()
     static constexpr snakehead::Function fn_{"main", "log_inject.py", 18};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L19: text, json = Out(), Out()
-    Out* out_1 = snakehead::init(snakehead::make<Out>());
-    SNK_CHECK(19);
-    Out* out_2 = snakehead::init(snakehead::make<Out>());
-    SNK_CHECK(19);
-    auto snk_held_13 = std::pair<Out*, Out*>{out_1, out_2};
+    auto snk_held_13 = std::pair<Out*, Out*>{snakehead::init(snakehead::make<Out>()),
+                                             snakehead::init(snakehead::make<Out>())};
     auto& [text, json] = snk_held_13;
     // L20: log.configure(sink=log.tee((0, log.Text(text, time=False)), (0, log.Json(json))))
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide,
@@ -269,7 +258,6 @@ void short_texts()
     SNK_FRAME(void);
     SNK_ENTER();
     Out* out_ = snakehead::init(snakehead::make<Out>());
-    SNK_CHECK(43);
     // L44: log.configure(sink=log.Json(out))
     SNK_ROOTS(depth_.context(), Out*, snakehead::fn<void(::snk::_snakehead_log::Record*)>,
               snakehead::str, std::variant<snakehead::dict<snakehead::str, snakehead::Any>,

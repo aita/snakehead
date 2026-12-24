@@ -21,9 +21,6 @@ namespace snk::reflect_later_class {
 // L6: def __init__(self) -> None:
 SNK_SMALL void A::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "reflect_later_class.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     n = 1;
     b = nullptr;
 }
@@ -37,9 +34,6 @@ void A::trace_fields(snakehead::Tracer& t) const
 // L12: def __init__(self, a: A) -> None:
 SNK_SMALL void B::init_(A* a)
 {
-    static constexpr snakehead::Function fn_{"__init__", "reflect_later_class.py", 12};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->a = a;
 }
 
@@ -71,11 +65,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     A* a = snakehead::init(snakehead::make<A>());
-    SNK_CHECK(17);
-    // L18: a.b = B(a)
-    B* b_1 = snakehead::init(snakehead::make<B>(), a);
-    SNK_CHECK(18);
-    a->b = b_1;
+    a->b = snakehead::init(snakehead::make<B>(), a);
     snakehead::str k;
     // L19: for k in vars(a):
     //          print(k)

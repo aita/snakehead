@@ -83,9 +83,6 @@ struct Box : snakehead::Object {
 // L16: def __init__(self, make: Callable[[str], T]) -> None:
 template <class T> void Box<T>::init_(snakehead::fn<T(snakehead::str)> make)
 {
-    static constexpr snakehead::Function fn_{"__init__", "type_as_function.py", 16};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->make = snakehead::stored<snakehead::fn<T(snakehead::str)>>(this, make);
 }
 
@@ -221,15 +218,9 @@ template <class T> T make(snakehead::fn<T()> f)
     static constexpr snakehead::Function fn_{"make", "type_as_function.py", 39};
     SNK_FRAME(T);
     SNK_ENTER();
-    // L40: return f()
-    SNK_ROOTS(depth_.context(), decltype(f), T);
+    SNK_ROOTS(depth_.context(), decltype(f));
     snakehead::shadow::root<0>(snk_roots_, f);
-    T result_1 = f();
-    snakehead::shadow::root<1>(snk_roots_, result_1);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(40);
-    snakehead::shadow::safe_point();
-    return result_1;
+    return f();
 }
 
 // L43: def maybe[T](text: str, f: Callable[[str], T] | None) -> T | None:

@@ -307,7 +307,11 @@ inline const snakehead::dyn::ClassTable snk_dyn_Dialect_{&Dialect::descriptor, s
 inline const bool snk_dyn_Dialect_registered_ = snakehead::dyn::register_class(&snk_dyn_Dialect_);
 
 // the names of class excel for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_excel_{&excel::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<excel>())); }, "excel", 0, nullptr, 0, &snakehead::dyn::clone_object<excel>};
+inline const snakehead::dyn::Field snk_dyn_excel_attrs_[] = {
+    {"doublequote", [](snakehead::Object*) -> snakehead::Any { return snakehead::box(excel::snk_h_value_doublequote); }, nullptr},
+    {"quoting", [](snakehead::Object*) -> snakehead::Any { return snakehead::box(snakehead::Int(excel::snk_h_value_quoting)); }, nullptr},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_excel_{&excel::descriptor, nullptr, 0, nullptr, 0, snk_dyn_excel_attrs_, 2, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<excel>())); }, "excel", 0, nullptr, 0, &snakehead::dyn::clone_object<excel>};
 inline const bool snk_dyn_excel_registered_ = snakehead::dyn::register_class(&snk_dyn_excel_);
 
 // the names of class excel_tab for dynamic code (snakehead::dyn::ClassTable)
@@ -315,7 +319,11 @@ inline const snakehead::dyn::ClassTable snk_dyn_excel_tab_{&excel_tab::descripto
 inline const bool snk_dyn_excel_tab_registered_ = snakehead::dyn::register_class(&snk_dyn_excel_tab_);
 
 // the names of class unix_dialect for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::ClassTable snk_dyn_unix_dialect_{&unix_dialect::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<unix_dialect>())); }, "unix_dialect", 0, nullptr, 0, &snakehead::dyn::clone_object<unix_dialect>};
+inline const snakehead::dyn::Field snk_dyn_unix_dialect_attrs_[] = {
+    {"doublequote", [](snakehead::Object*) -> snakehead::Any { return snakehead::box(unix_dialect::snk_h_value_doublequote); }, nullptr},
+    {"quoting", [](snakehead::Object*) -> snakehead::Any { return snakehead::box(snakehead::Int(unix_dialect::snk_h_value_quoting)); }, nullptr},
+};
+inline const snakehead::dyn::ClassTable snk_dyn_unix_dialect_{&unix_dialect::descriptor, nullptr, 0, nullptr, 0, snk_dyn_unix_dialect_attrs_, 2, nullptr, nullptr, 0, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::make<unix_dialect>())); }, "unix_dialect", 0, nullptr, 0, &snakehead::dyn::clone_object<unix_dialect>};
 inline const bool snk_dyn_unix_dialect_registered_ = snakehead::dyn::register_class(&snk_dyn_unix_dialect_);
 
 }  // namespace snk::csv::_core

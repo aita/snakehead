@@ -5702,7 +5702,7 @@ snakehead::bytes BufferedReader::read1(std::variant<snakehead::Int, std::monosta
                 snakehead::shadow::root<2>(snk_roots_, result = more);
                 return;
             }
-            // L1023: return self._next(n)
+            // L1040: return self._next(n)
             snakehead::bytes _next_1 = _next(n);
             snakehead::shadow::root<2>(snk_roots_, result = _next_1);
         },
@@ -5751,7 +5751,7 @@ snakehead::bytes BufferedReader::_piece(snakehead::Int n)
                 _fill();
                 SNK_CHECK(1054);
             }
-            // L1038: return self._next(n)
+            // L1055: return self._next(n)
             snakehead::bytes _next_1 = _next(n);
             snakehead::shadow::root<2>(snk_roots_, result = _next_1);
         },

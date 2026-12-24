@@ -7,31 +7,30 @@ g 77
 78 21 class D(C):
 file dynamic_property_called.impl.cpp dynamic_property_called.py
 23 9 def __init__(self, n):
-28 10 self.n = n
-f 24 29 9 __init__
-32 13 def f(self):
-39 14 return add
-f 33 41 13 f
-g 40
-41 14 return add
-44 17 def g(self):
+25 10 self.n = n
+29 13 def f(self):
+36 14 return add
+f 30 38 13 f
+g 37
+38 14 return add
+41 17 def g(self):
+48 18 return lambda x: x * self.n
+f 42 51 17 g
+g 50
 51 18 return lambda x: x * self.n
-f 45 54 17 g
-g 53
-54 18 return lambda x: x * self.n
-f 83 96 18 <lambda>
-99 4 def add(x, y=1):
-108 5 return x + y
-f 100 115 4 add
-118 25 def main():
-126 26 c, d, e1 = [C(3), D(5), C(1)]
-176 27 print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
-208 28 try:
-211 29 e1.f()
-l 209 214
-216 31 print(e)
-l 215 218
-219 28 try:
-f 119 220 25 main
-223 34 main()
-f 224 231 1 <module>
+f 80 93 18 <lambda>
+96 4 def add(x, y=1):
+105 5 return x + y
+f 97 112 4 add
+115 25 def main():
+123 26 c, d, e1 = [C(3), D(5), C(1)]
+152 27 print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
+184 28 try:
+187 29 e1.f()
+l 185 190
+192 31 print(e)
+l 191 194
+195 28 try:
+f 116 196 25 main
+199 34 main()
+f 200 207 1 <module>
