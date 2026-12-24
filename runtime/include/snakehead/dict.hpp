@@ -117,7 +117,7 @@ template <class T>
 std::int64_t used_unlocked(const T& table)
 {
     // (one word that a change writes once, but for clear() and update(), whose end alone counts)
-    const std::atomic<LockWord>* const lock = snakehead::gc::lock_byte(&table);
+    const std::atomic<LockWord>* const lock = lock_of(&table);
     for (int tries = 0; lock != nullptr && tries < 12; ++tries) {
         if (tries > 0) [[unlikely]]
             read_again_after(tries);
@@ -297,7 +297,7 @@ struct Table {
     Read read_unlocked(const K& key, V* out) const
         requires(reads_unlocked)
     {
-        const std::atomic<LockWord>* const lock = snakehead::gc::lock_byte(this);
+        const std::atomic<LockWord>* const lock = lock_of(this);
         if (lock == nullptr || read_with_lock(lock)) [[unlikely]]
             return Read::not_now;
         const auto h = static_cast<std::size_t>(hash_key(key));
@@ -1450,7 +1450,7 @@ public:
                     return;
                 V& slot = o_->table.entries.in_place(static_cast<std::size_t>(at)).value;
                 detail::dropping(slot);
-                o_->table.put_value(slot, asked.unshared ? detail::only_shaded(op(static_cast<const V&>(slot), x)) : stored(o_, op(static_cast<const V&>(slot), x)));
+                o_->table.put_value(slot, stored(o_, op(static_cast<const V&>(slot), x)));
                 found = true;
             }, asked);
             if (!found && !failed()) [[unlikely]]
@@ -1961,7 +1961,7 @@ private:
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         if constexpr (detail::DictTable<K, V>::reads_unlocked && detail::one_word<V>)
             if (!asked.unshared && detail::shared_now(o_)) [[unlikely]]
-                return read_shared(key);
+                return dict(o_, detail::Adopt{}).read_shared(key);
 #endif
         return read_locked(key, asked);
     }
@@ -2001,7 +2001,7 @@ private:
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         if constexpr (detail::DictTable<K, V>::reads_unlocked)
             if (!asked.unshared && detail::shared_now(o_)) [[unlikely]]
-                return has_shared(key);
+                return dict(o_, detail::Adopt{}).has_shared(key);
 #endif
         return has_locked(key, asked);
     }
@@ -2023,13 +2023,8 @@ private:
     }
     void write(const K& key, V value, Asked asked = {}) const
     {
-        if (asked.unshared) {
-            (void)detail::only_shaded(key);
-            (void)detail::only_shaded(value);
-        } else {
-            (void)stored(o_, key);
-            (void)stored(o_, value);
-        }
+        (void)stored(o_, key);   // (published: that no other thread reaches the dict yet, as asked says, is not enough)
+        (void)stored(o_, value);
         o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t h) {
             // (published again: comparing keys may have run code that shared the dict)
             if constexpr (!detail::plain_key<K>) {

@@ -620,7 +620,7 @@ namespace detail {
 // itself (threads.cpp).
 bool on_own_heap() noexcept;
 template <class T>
-SNAKEHEAD_NOINLINE void publish(const T& v);
+SNAKEHEAD_INLINE void publish(const T& v);
 template <class T>
 SNAKEHEAD_INLINE void dropping(const T& v) noexcept;
 [[noreturn]] SNAKEHEAD_COLD void handle_elsewhere();   // threads.cpp
@@ -680,6 +680,7 @@ public:
     {
         check();
         if (!anyones()) {
+            detail::begin_sharing();
             detail::publish(c_->value);
             c_->shared.store(true, std::memory_order_release);
         }
@@ -736,10 +737,13 @@ private:
 using RootTracerFn = snakehead::gc::RootTracerFn;
 void add_root_tracer(RootTracerFn fn, void* data);
 #if defined(SNAKEHEAD_THREADS)
-// The module variables of a program with threads: roots of the shared heap, as every thread may
-// store into them, and not of the main thread's region (what stored_global() stores is shared, or
-// in its region's inbound set).
+// The module variables of a program with threads: until the first is started roots of the main thread's
+// region; from then on (begin_sharing) of the shared heap, as every thread may store into them, and no longer
+// of the region (what stored_global() stores is shared, or in its region's inbound set).
 void add_module_roots(RootTracerFn fn, void* data);
+// For a host, before a thread of its own first runs script code: on the thread that ran it until then, all
+// that the program's module variables reach becomes any thread's (threading's first start() does the same).
+inline void begin_sharing() { detail::begin_sharing(); }
 #endif
 
 // The write barrier (Dijkstra's insertion barrier): a reference stored into the heap while a
@@ -790,15 +794,60 @@ namespace detail {
 // object that refers to an unshared one (snakehead::gc::SharedStats::violations).
 void check_store_entry();
 template <class T>
-SNAKEHEAD_NOINLINE void publish(const T& v)
+SNAKEHEAD_NOINLINE void publish_all_of(const T& v)
 {
     Tracer t(&snakehead::gc::detail::publish_visit, nullptr);
     trace(t, v);
 }
-}  // namespace detail
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+SNAKEHEAD_COLD void not_shared_after_all();   // (core.cpp; the fatal error)
+#endif
+// Whether v is one reference, null or to an object that was published before. The header's bit is enough for a
+// reference the program holds: an object that a shared cycle gives back to its region is one that no
+// region and no shared object reached, so nothing refers to it any more. (Not while a cycle marks:
+// what is stored then is shaded, which promote_graph does.)
 template <class T>
-SNAKEHEAD_INLINE const T& stored(const void* holder, const T& v)
+SNAKEHEAD_INLINE bool published_before(const T& v)
 {
+    const auto one = [](const auto* o) {
+        if (o == nullptr)
+            return true;
+        if (!snakehead::gc::shared_at(o) || snakehead::gc::shared_mark_under_way())
+            return false;
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+        if (!snakehead::gc::is_shared(o)) [[unlikely]]
+            not_shared_after_all();
+#endif
+        return true;
+    };
+    if constexpr (std::is_pointer_v<T>) {
+        if constexpr (std::is_base_of_v<snakehead::gc::Object, std::remove_pointer_t<T>>)
+            return one(v);
+        else
+            return false;
+    } else if constexpr (sizeof(T) == sizeof(void*) && requires { static_cast<const snakehead::gc::Object*>(v.object()); }) {
+        // (a handle, which is the reference and no more: an Any may hold an int its object() does not name)
+        return one(static_cast<const snakehead::gc::Object*>(v.object()));
+    } else {
+        return false;
+    }
+}
+template <class T>
+SNAKEHEAD_INLINE void publish(const T& v)
+{
+    if (!published_before(v))
+        publish_all_of(v);
+}
+}  // namespace detail
+template <class T, class H>
+SNAKEHEAD_INLINE const T& stored(const H* holder, const T& v)
+{
+#if SNAKEHEAD_BIGINT
+    // (a small int refers to nothing: the holder is not asked about)
+    if constexpr (std::is_same_v<T, Int>)
+        if (v.is_small()) [[likely]]
+            return v;
+#endif
     if (snakehead::gc::shared_at(holder)) [[unlikely]]
         detail::publish(v);
     return detail::only_shaded(v);
@@ -806,12 +855,15 @@ SNAKEHEAD_INLINE const T& stored(const void* holder, const T& v)
 template <class T>
 SNAKEHEAD_INLINE const T& stored_global(const T& v)
 {
-    detail::publish(v);
+#if defined(SNAKEHEAD_THREADS)
+    if (!detail::one_thread_yet())   // (until then no other thread is there to read it: begin_sharing)
+#endif
+        detail::publish(v);
     return detail::only_shaded(v);
 }
 #else
-template <class T>
-SNAKEHEAD_INLINE const T& stored(const void*, const T& v)
+template <class T, class H>
+SNAKEHEAD_INLINE const T& stored(const H*, const T& v)
 {
     return detail::only_shaded(v);
 }
@@ -822,12 +874,20 @@ SNAKEHEAD_INLINE const T& stored_global(const T& v)
 }
 #endif
 
+// (the holder read from a field that is a member<H>, which converts to the pointer: match self.x.e, a case of
+// which stores into the field)
+template <class T, class H>
+SNAKEHEAD_INLINE const T& stored(const snakehead::gc::Ref<H>& holder, const T& v)
+{
+    return stored<T>(static_cast<const H*>(static_cast<H*>(holder)), v);
+}
+
 // A store into an object that was just made, which no other thread reaches yet.
 namespace detail {
 SNAKEHEAD_COLD void new_holder_shared();   // (core.cpp; the fatal error)
 }
-template <class T>
-SNAKEHEAD_INLINE const T& stored_new([[maybe_unused]] const void* holder, const T& v)
+template <class T, class H>
+SNAKEHEAD_INLINE const T& stored_new([[maybe_unused]] const H* holder, const T& v)
 {
 #if defined(SNAKEHEAD_GC_STORE_ENTRY) && (defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS))
     if (snakehead::gc::shared_at(holder)) [[unlikely]]
@@ -999,11 +1059,52 @@ SNAKEHEAD_INLINE void store(snakehead::gc::Ref<T>& f, std::type_identity_t<T>* v
     (void)stored(&f, v);
     detail::store_word(reinterpret_cast<T*&>(f), v);
 }
+// The same of a field of the object `holder`, whose header says whether another thread reaches it: when none
+// does, the store is a plain one, after the barrier of the region's own mark.
+#if defined(SNAKEHEAD_THREADS)
+namespace detail {
+template <class T>
+SNAKEHEAD_NOINLINE void store_shared_member(snakehead::gc::Ref<T>& f, T* v) noexcept
+{
+    publish(v);
+    store_word(reinterpret_cast<T*&>(f), v);
+}
+}  // namespace detail
+template <class H, class T>
+SNAKEHEAD_INLINE void store(const H* holder, T& f, std::type_identity_t<T> v) noexcept
+{
+    if constexpr (detail::one_word<T>) {
+        if (!snakehead::gc::shared_at(holder)) [[likely]] {
+            f = v;
+            return;
+        }
+    }
+    store(f, std::move(v));
+}
+template <class H, class T>
+SNAKEHEAD_INLINE void store(const H* holder, snakehead::gc::Ref<T>& f, std::type_identity_t<T>* v) noexcept
+{
+    (void)detail::only_shaded(v);
+    if (!snakehead::gc::shared_at(holder)) [[likely]]
+        reinterpret_cast<T*&>(f) = v;
+    else if (detail::published_before(v))   // (and no mark is under way, which would have to see what is overwritten)
+        detail::word_ref(reinterpret_cast<std::uintptr_t&>(f)).store(reinterpret_cast<std::uintptr_t>(v), std::memory_order_release);
+    else
+        detail::store_shared_member(f, v);
+}
+template <class H, class F, class V>
+SNAKEHEAD_INLINE void store(const snakehead::gc::Ref<H>& holder, F& f, V&& v) noexcept
+{
+    store(static_cast<const H*>(static_cast<H*>(holder)), f, std::forward<V>(v));
+}
+#endif
 template <class T>
 SNAKEHEAD_INLINE T load_global(const T& f) noexcept
 {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     if constexpr (!detail::one_word<T>) {
+        if (detail::one_thread_yet())
+            return f;
         std::atomic<detail::LockWord>& b = detail::global_lock(&f);
         detail::lock_acquire(b);   // (a copy: nothing in it can fault)
         const T v = f;
@@ -1618,6 +1719,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t widen_u64(std::uint64_t v)
 template <class T, class... A>
 SNAKEHEAD_INLINE T* init(unbuilt<T> u, A&&... args)
 {
+#if defined(SNAKEHEAD_SHARE_AT_CALL)
+    detail::share_sometimes();
+#endif
     u.object->init_(std::forward<A>(args)...);
     return u.object;
 }
@@ -1880,7 +1984,13 @@ public:
     fn(F f) : o_(make<FnImpl<std::decay_t<F>, R, A...>>(f))
     {
     }
-    R operator()(A... a) const { return o_->call(a...); }
+    R operator()(A... a) const
+    {
+#if defined(SNAKEHEAD_SHARE_AT_CALL)
+        detail::share_sometimes();
+#endif
+        return o_->call(a...);
+    }
     void trace_fields(Tracer& t) const { t.edge(o_); }
     const Object* object() const { return o_; }   // the closure it refers to
 

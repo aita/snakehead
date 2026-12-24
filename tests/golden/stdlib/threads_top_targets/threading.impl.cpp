@@ -35,7 +35,7 @@ namespace snk::threading {
 // L97: def __init__(self) -> None:
 SNK_SMALL void Lock::init_()
 {
-    snakehead::store(_state, 0);
+    snakehead::store(this, _state, 0);
 }
 
 // L100: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:

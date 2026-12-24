@@ -29,12 +29,12 @@ SNK_SMALL void Node::init_(snakehead::Int key, Node* below)
     static constexpr snakehead::Function fn_{"__init__", "threads_racefree.py", 11};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->key, snakehead::stored<snakehead::Int>(this, key));
-    snakehead::store(this->below, below);
+    snakehead::store(this, this->key, snakehead::stored<snakehead::Int>(this, key));
+    snakehead::store(this, this->below, below);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(key));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, key);
-    snakehead::store(names,
+    snakehead::store(this, names,
                      snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>{snakehead::to_str(key)}));
     snakehead::shadow::root<1>(snk_roots_, key);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -63,10 +63,11 @@ SNK_SMALL void Account::init_()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(lock, snakehead::init_rooted(snakehead::make<::snk::threading::RLock>()));
+    snakehead::store(this, lock,
+                     snakehead::init_rooted(snakehead::make<::snk::threading::RLock>()));
     snakehead::shadow::safe_point();
-    snakehead::store(total, 0);
-    snakehead::store(log, snakehead::stored<snakehead::dict<snakehead::Int,
+    snakehead::store(this, total, 0);
+    snakehead::store(this, log, snakehead::stored<snakehead::dict<snakehead::Int,
                      snakehead::Int>>(this, snakehead::dict<snakehead::Int, snakehead::Int>()));
     snakehead::shadow::safe_point();
 }
@@ -85,7 +86,7 @@ void Account::add(snakehead::Int n)
         snakehead::shadow::root<2>(snk_roots_, snk_held_5);
         snakehead::with_(snk_fn_, 24, snk_held_5, [&](bool) {
             SNK_FRAME(void);
-            snakehead::store(total,
+            snakehead::store(this, total,
                              snakehead::stored<snakehead::Int>(this, snakehead::load(total) + n));
             note(n);
             SNK_CHECK(26);
@@ -140,13 +141,13 @@ SNK_SMALL void Channel::init_(snakehead::Int room)
     SNK_ROOTS(depth_.context(), decltype(this), decltype(room));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, room);
-    snakehead::store(changed,
+    snakehead::store(this, changed,
                      snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(), std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{std::in_place_index<2>}));
     snakehead::shadow::safe_point();
-    snakehead::store(items,
+    snakehead::store(this, items,
                      snakehead::stored<snakehead::list<Node*>>(this, snakehead::list<Node*>()));
     snakehead::shadow::safe_point();
-    snakehead::store(this->room, snakehead::stored<snakehead::Int>(this, room));
+    snakehead::store(this, this->room, snakehead::stored<snakehead::Int>(this, room));
     snakehead::store(closed, false);
 }
 

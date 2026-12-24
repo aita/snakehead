@@ -25,11 +25,11 @@ SNK_SMALL void Box::init_()
     static constexpr snakehead::Function fn_{"__init__", "threads_publish.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(n, 0);
-    snakehead::store(s, snakehead::stored<snakehead::str>(this, ""));
+    snakehead::store(this, n, 0);
+    snakehead::store(this, s, snakehead::stored<snakehead::str>(this, ""));
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(xs,
+    snakehead::store(this, xs,
                      snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>()));
     snakehead::shadow::safe_point();
 }

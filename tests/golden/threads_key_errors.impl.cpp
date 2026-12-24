@@ -27,8 +27,8 @@ SNK_SMALL void Key::init_(snakehead::Int n, snakehead::str bad)
     static constexpr snakehead::Function fn_{"__init__", "threads_key_errors.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
-    snakehead::store(this->bad, snakehead::stored<snakehead::str>(this, bad));
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, this->bad, snakehead::stored<snakehead::str>(this, bad));
 }
 
 // L13: def __hash__(self) -> int:

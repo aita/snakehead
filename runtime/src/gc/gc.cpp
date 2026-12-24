@@ -286,6 +286,10 @@ struct Records {
     /* An object of the heap was promoted since the mark under way started: one that was grey
      * is not the heap's to read any more (left_to_shared()). */
     bool promoted_in_mark = false;
+    std::vector<Object *> to_enter;         /* promote_from(): promoted, not traced yet */
+    std::vector<const Object *> referred;   /* and what the one being traced refers to */
+    std::uint64_t uncounted_bytes = 0;    /* promoted by stores, not in the shared counters yet (count_promoted()) */
+    std::uint64_t uncounted_objects = 0;
     std::uint64_t promoted_bytes = 0;  /* of the heap's own objects, by its thread, so far */
     bool in_box = false;  /* a time box is under way (collect_until()) */
     bool within = false;  /* the time box under way is collect_within()'s or collect_paced()'s */
@@ -1970,7 +1974,6 @@ void plan_step(Heap &h, const Records &r) noexcept
 
 Status step_once() noexcept;
 
-std::atomic<bool> g_cut_steps{false};  /* cut_steps() */
 
 /* collect_within()'s next step: soon enough that a mark and its sweep end well before their room is used
  * up, and sooner the more of it is. */
@@ -2061,7 +2064,7 @@ Status collect_paced(std::int64_t ns) noexcept
 
 void cut_steps(bool cut) noexcept
 {
-    g_cut_steps.store(cut, std::memory_order_relaxed);
+    detail::cut_wanted.store(cut, std::memory_order_seq_cst);
 }
 
 void postpone_step() noexcept
@@ -2538,7 +2541,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     r.in_box = true;
     bool first = r.paced;  /* (a paced step does something, however late the clock says it is) */
     while ((now < deadline_ns || first || (r.paced && out_of_room(h, r))) &&
-           !(r.within && g_cut_steps.load(std::memory_order_relaxed))) {
+           !(r.within && detail::cut_wanted.load(std::memory_order_relaxed))) {
         first = false;
         std::uint64_t done = 0;
         std::uint64_t marks = 0;

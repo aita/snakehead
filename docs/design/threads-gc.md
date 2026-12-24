@@ -291,7 +291,7 @@ shared" holds until this thread next runs code that may publish the object.
    Instructions, before, after, and with racy: nbody (20,000 steps) 52.2 M, 30.9 M, 23.8 M; the containers' loop
    62.8 M, 47.0 M, 45.7 M. Time of nbody with the lists alone: 0.353 s, 0.168 s, 0.140 s.
    `tests/cases/threads_asked.py` has the loops that share the list on the way.
-   **By type** (`Analysis.carries`; in review, not in this branch yet): the loop asks once also when it stores or passes on objects, as long
+   **By type, since then** (`Analysis.carries`): the loop asks once also when it stores or passes on objects, as long
    as no list or dict of the asked one's type can be reached from them, by the fields of their classes, of the bases
    and of every class below (what may hold anything counts as holding it). `w.last = items[i]` shares an
    item, never the list. `tests/cases/threads_asked_types.py` has the stores that do reach the list; with a part of
@@ -319,7 +319,7 @@ a range-for over a dict still ask each time.
 `__eq__` of the program's works on copies in a program with threads, shared or not: that `__eq__` may give the
 set to another thread in the middle of it. A list in the same place is read an element at a time (`list::at_now`).
 
-**The answer in the header. Built, and in review: not in this branch yet.** The test for a shared object asked the page, and one promoted object on
+**The answer in the header. Built.** The test for a shared object asked the page, and one promoted object on
 a page sent each question about its neighbours to the page's bitmap, some 35 instructions. Every program that
 imports `threading` has such an object (the lock, a module variable's list), so its hot objects often had one
 beside them. Now the lowest bit of an object's header word (`gc::TypeWord`) says "may be shared":
@@ -352,7 +352,7 @@ What is left: the questions of a loop that publishes (each two or three instruct
 again because an atomic load may not be merged with the one before, and in `pool` a loop so short (11
 instructions for a bullet that is not in flight) that the question and the safe point double it.
 
-**Nothing is shared before the first `start()`. Built, and in review: not in this branch yet.** The table above is of programs whose data no module variable
+**Nothing is shared before the first `start()`. Built.** The table above is of programs whose data no module variable
 reaches. With the same data in a module variable each operation took the shared path, one thread or not, and a load
 took 2.4 to 8.3 times its instructions. But until a second thread is there, no other can read the variable. So:
 
@@ -386,6 +386,12 @@ What this rests on:
 - **A mark under way.** The region's mark may have begun with the module variables as its roots. What it has not traced yet
   is then shared, and its trace stops there; the shared heap's next cycle begins after this and has the variables as
   roots. No shared cycle can be under way, as nothing was shared.
+- **The host's edge.** `begin_sharing()` stops the program where it cannot be right: on another thread than the one that
+  has run the program, in a job, and in an interrupt poll's callback, which runs inside a loop that may hold an
+  answer. A Thread made in a job is an error of the
+  compiler. *Tests:* `tests/runtime/threads_sharing.cpp`;
+  `corpus_test --all-threads --share-at-call` shares the data in the middle of every program, at a construction or a
+  call of a function value whose number differs from program to program: where a `start()` may be, and only there.
 - **After the last thread has ended** the program stays as it is: the objects are shared, handles and ended regions may
   refer to them, and nothing would tell when it is safe to go back.
 

@@ -26,8 +26,8 @@ SNK_SMALL void Node::init_(snakehead::Int v)
     static constexpr snakehead::Function fn_{"__init__", "threads_reads_dicts.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->v, snakehead::stored<snakehead::Int>(this, v));
-    snakehead::store(twice, snakehead::stored<snakehead::Int>(this, 2 * v));
+    snakehead::store(this, this->v, snakehead::stored<snakehead::Int>(this, v));
+    snakehead::store(this, twice, snakehead::stored<snakehead::Int>(this, 2 * v));
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -51,26 +51,26 @@ void Dicts::init_()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(numbers, snakehead::stored<snakehead::dict<snakehead::Int,
+    snakehead::store(this, numbers, snakehead::stored<snakehead::dict<snakehead::Int,
                      snakehead::Int>>(this, snakehead::dict<snakehead::Int, snakehead::Int>()));
     snakehead::shadow::safe_point();
-    snakehead::store(big, snakehead::stored<snakehead::dict<snakehead::Int,
+    snakehead::store(this, big, snakehead::stored<snakehead::dict<snakehead::Int,
                      snakehead::Int>>(this, snakehead::dict<snakehead::Int, snakehead::Int>()));
     snakehead::shadow::safe_point();
-    snakehead::store(texts, snakehead::stored<snakehead::dict<snakehead::str,
+    snakehead::store(this, texts, snakehead::stored<snakehead::dict<snakehead::str,
                      snakehead::str>>(this, snakehead::dict<snakehead::str, snakehead::str>()));
     snakehead::shadow::safe_point();
-    snakehead::store(nodes, snakehead::stored<snakehead::dict<snakehead::str,
+    snakehead::store(this, nodes, snakehead::stored<snakehead::dict<snakehead::str,
                      Node*>>(this, snakehead::dict<snakehead::str, Node*>()));
     snakehead::shadow::safe_point();
-    snakehead::store(pairs, snakehead::stored<snakehead::dict<snakehead::Int,
+    snakehead::store(this, pairs, snakehead::stored<snakehead::dict<snakehead::Int,
                      std::pair<snakehead::Int,
                      snakehead::Int>>>(this, snakehead::dict<snakehead::Int, std::pair<snakehead::Int, snakehead::Int>>()));
     snakehead::shadow::safe_point();
-    snakehead::store(floats, snakehead::stored<snakehead::dict<snakehead::str,
+    snakehead::store(this, floats, snakehead::stored<snakehead::dict<snakehead::str,
                      double>>(this, snakehead::dict<snakehead::str, double>()));
     snakehead::shadow::safe_point();
-    snakehead::store(by_pair, snakehead::stored<snakehead::dict<std::pair<snakehead::Int,
+    snakehead::store(this, by_pair, snakehead::stored<snakehead::dict<std::pair<snakehead::Int,
                      snakehead::Int>,
                      snakehead::Int>>(this, snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>()));
     snakehead::shadow::safe_point();
@@ -100,7 +100,7 @@ SNK_SMALL void Random::init_(snakehead::Int seed)
     static constexpr snakehead::Function fn_{"__init__", "threads_reads_dicts.py", 30};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(s, snakehead::stored<snakehead::Int>(this, seed));
+    snakehead::store(this, s, snakehead::stored<snakehead::Int>(this, seed));
 }
 
 // L33: def below(self, n: int) -> int:
@@ -109,7 +109,7 @@ SNK_SMALL snakehead::Int Random::below(snakehead::Int n)
     static constexpr snakehead::Function fn_{"below", "threads_reads_dicts.py", 33};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::store(s,
+    snakehead::store(this, s,
                      snakehead::small(static_cast<std::int64_t>(snakehead::load(s).low_bits() * 1103515245ULL + 12345ULL & 2147483647ULL)));
     // L35: return (self.s >> 8) % n
     snakehead::Int mod_1{};

@@ -26,7 +26,8 @@ SNK_SMALL void Holder::init_()
     static constexpr snakehead::Function fn_{"__init__", "threads_generators.py", 14};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(held, snakehead::stored<snakehead::Iterator<snakehead::Int>*>(this, nullptr));
+    snakehead::store(this, held,
+                     snakehead::stored<snakehead::Iterator<snakehead::Int>*>(this, nullptr));
 }
 
 void Holder::trace_fields(snakehead::Tracer& t) const
@@ -125,6 +126,7 @@ snakehead::Int churn(snakehead::Int k)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::list<snakehead::list<snakehead::Int>> xs;
+    const bool xs_own_1 = xs.unshared();
     // L20: for i in range(k):
     //          xs.append([i])
     //          if len(xs) > 100:
@@ -153,9 +155,9 @@ snakehead::Int churn(snakehead::Int k)
             snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(20);
-            xs.append(snakehead::list<snakehead::Int>{i_big_1});
-            if (snakehead::len(xs) > 100) {
-                xs.pop();
+            xs.append(snakehead::list<snakehead::Int>{i_big_1}, snakehead::Asked{xs_own_1});
+            if (xs.size_asked(xs_own_1) > 100) {
+                xs.pop(snakehead::Asked{xs_own_1});
                 SNK_CHECK(23);
             }
         }
@@ -167,9 +169,9 @@ snakehead::Int churn(snakehead::Int k)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                xs.append(snakehead::list<snakehead::Int>{i});
-                if (snakehead::len(xs) > 100) {
-                    xs.pop();
+                xs.append(snakehead::list<snakehead::Int>{i}, snakehead::Asked{xs_own_1});
+                if (xs.size_asked(xs_own_1) > 100) {
+                    xs.pop(snakehead::Asked{xs_own_1});
                     SNK_CHECK(23);
                 }
             }
@@ -207,7 +209,7 @@ void make(snakehead::list<snakehead::Iterator<snakehead::Int>*> box,
         }
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::store(h->held,
+    snakehead::store(h, h->held,
                      snakehead::stored<snakehead::Iterator<snakehead::Int>*>(h, snakehead::make<::snk::threads_generators::gen>(100)));
     made->set();
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -335,7 +337,8 @@ void main()
         SNK_SAFEPOINT(53);
         back.append(g);
     }
-    snakehead::store(h2->held, snakehead::stored<snakehead::Iterator<snakehead::Int>*>(h2, local));
+    snakehead::store(h2, h2->held,
+                     snakehead::stored<snakehead::Iterator<snakehead::Int>*>(h2, local));
     snakehead::shadow::unroot<10>(snk_roots_);
     mine.clear();
     snakehead::shadow::unroot<9>(snk_roots_);

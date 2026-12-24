@@ -28,16 +28,16 @@ SNK_SMALL void Box::init_()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(value,
+    snakehead::store(this, value,
                      snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::Int(0))));
     snakehead::shadow::safe_point();
-    snakehead::store(items,
+    snakehead::store(this, items,
                      snakehead::stored<snakehead::list<snakehead::Any>>(this, snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::str("one"))}));
     snakehead::shadow::safe_point();
-    snakehead::store(table, snakehead::stored<snakehead::dict<snakehead::str,
+    snakehead::store(this, table, snakehead::stored<snakehead::dict<snakehead::str,
                      snakehead::Any>>(this, snakehead::dict<snakehead::str, snakehead::Any>()));
     snakehead::shadow::safe_point();
-    snakehead::store(name, snakehead::stored<snakehead::str>(this, "n0"));
+    snakehead::store(this, name, snakehead::stored<snakehead::str>(this, "n0"));
 }
 
 void Box::trace_fields(snakehead::Tracer& t) const
@@ -140,11 +140,11 @@ void write(Box* b, snakehead::Int who)
                                             3) == 0 ? snakehead::box(who) : snakehead::mod64(i, 3) == 1 ? snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(who), snakehead::box(who)}) : snakehead::box(who == 1 ? snakehead::str("one") : snakehead::str("two"));
         snakehead::shadow::root<2>(snk_roots_, v);
         snakehead::shadow::root<1>(snk_roots_, who);
-        snakehead::store(b->value, snakehead::stored<snakehead::Any>(b, v));
+        snakehead::store(b, b->value, snakehead::stored<snakehead::Any>(b, v));
         snakehead::load(b->items).set(snakehead::mod64(i, 4), v);
         snakehead::load(b->table).set(snakehead::format("k", snakehead::mod64(i, 10)), v);
         snakehead::shadow::unroot<2>(snk_roots_);
-        snakehead::store(b->name,
+        snakehead::store(b, b->name,
                          snakehead::stored<snakehead::str>(b, snakehead::format("n", who)));
         snakehead::shadow::root<1>(snk_roots_, who);
     }

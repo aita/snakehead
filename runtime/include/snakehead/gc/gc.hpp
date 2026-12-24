@@ -465,12 +465,36 @@ struct State {
 inline std::uint64_t allocated(const State &s) noexcept { return s.due_at + static_cast<std::uint64_t>(s.to_step); }
 inline void set_allocated(State &s, std::uint64_t n) noexcept { s.to_step = static_cast<std::int64_t>(n - s.due_at); }
 
+inline std::atomic<bool> cut_wanted{false};  /* cut_steps() */
+
 #if !defined(SNAKEHEAD_GC_MINI)
 /* What a safe point tests (step_wanted()): a step of the thread's current heap may
  * be due. Raised by the allocation that makes one due and by set_step_at(), lowered by
  * settle_step() and decline_step(). A hint: raised for a heap whose step is not due it costs a
  * call, and while a step is due every allocation raises it. */
+#if defined(SNAKEHEAD_THREADS)
+/* (A thread that asks all others to stop raises theirs, ask_to_stop(): so a safe point is one test. Who
+ * lowers its own looks at the request after, and the one who asks writes that before the flags: one of
+ * the two sees the other's.) */
+inline constinit thread_local std::atomic<bool> step_due{true};
+#else
 inline constinit thread_local bool step_due = true;
+#endif
+/* The flag of the calling thread, raised or lowered. */
+SNAKEHEAD_GC_INLINE void set_step_due(bool due) noexcept
+{
+#if defined(SNAKEHEAD_THREADS)
+    if (due) {
+        step_due.store(true, std::memory_order_relaxed);
+    } else {
+        step_due.store(false, std::memory_order_seq_cst);
+        if (cut_wanted.load(std::memory_order_seq_cst)) [[unlikely]]
+            step_due.store(true, std::memory_order_relaxed);
+    }
+#else
+    step_due = due;
+#endif
+}
 #endif
 
 /* The flag raised if a step of s, the state of the heap this thread uses, is due. */
@@ -478,7 +502,7 @@ SNAKEHEAD_GC_INLINE void raise_due([[maybe_unused]] const State &s) noexcept
 {
 #if !defined(SNAKEHEAD_GC_MINI)
     if (s.to_step >= 0) [[unlikely]]
-        step_due = true;
+        set_step_due(true);
 #endif
 }
 
@@ -495,7 +519,7 @@ inline void set_step_at(State &s, std::uint64_t at) noexcept
 inline void settle_step([[maybe_unused]] const State &s) noexcept
 {
 #if !defined(SNAKEHEAD_GC_MINI)
-    step_due = s.to_step >= 0;
+    set_step_due(s.to_step >= 0);
 #endif
 }
 
@@ -593,7 +617,7 @@ private:
     {
         detail::current = h;
 #if !defined(SNAKEHEAD_GC_MINI)
-        detail::step_due = true;  /* (this heap's may be: the next safe point asks it) */
+        detail::set_step_due(true);  /* (this heap's may be: the next safe point asks it) */
 #endif
     }
     Heap *outer_;
@@ -623,6 +647,37 @@ SNAKEHEAD_GC_INLINE void log_store(Heap &h, const Object *o) noexcept
 
 }  // namespace detail
 
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+/* The header's word in a program with threads: the type, and in its lowest bit (a Type is aligned past it)
+ * whether the object may be shared. The bit is set where the object is promoted, by its region's own thread and
+ * before the store that lets another thread reach it, so a thread that has a reference to a shared object
+ * reads it set with no order of its own, and an object whose bit is clear is no other thread's to touch. It
+ * stays set when a shared cycle gives the object back to its region: the page's bitmap says what is, the
+ * bit only what cannot be. */
+class TypeWord {
+public:
+    constexpr TypeWord(const Type *t) noexcept : word_(t) {}
+    /* a copy of an object is an object of its own, and what is assigned to one changes no type */
+    TypeWord(const TypeWord &other) noexcept : word_(other.get()) {}
+    TypeWord &operator=(const TypeWord &) noexcept { return *this; }
+    ~TypeWord() = default;
+
+    SNAKEHEAD_GC_INLINE const Type *get() const noexcept
+    {
+        return reinterpret_cast<const Type *>(reinterpret_cast<std::uintptr_t>(word_) & ~std::uintptr_t{1});
+    }
+    SNAKEHEAD_GC_INLINE operator const Type *() const noexcept { return get(); }
+    SNAKEHEAD_GC_INLINE const Type *operator->() const noexcept { return get(); }
+    SNAKEHEAD_GC_INLINE bool may_be_shared() const noexcept { return (reinterpret_cast<std::uintptr_t>(word_) & 1) != 0; }
+    void set_shared() noexcept { word_ = reinterpret_cast<const Type *>(reinterpret_cast<std::uintptr_t>(word_) | 1); }
+
+private:
+    const Type *word_;
+};
+#else
+using TypeWord = const Type *;
+#endif
+
 /* The header every heap object starts with (after a vtable pointer, for a type
  * with virtual functions: at header_after_vtable). Its constructor takes the
  * type from set_constructing(), so that neither a derived type's
@@ -638,7 +693,7 @@ SNAKEHEAD_GC_INLINE void log_store(Heap &h, const Object *o) noexcept
  * depending on the fields of the base. A heap type may not be more aligned than
  * this (Snakehead's make() checks it). */
 struct alignas(8) Object {
-    const Type *type;
+    TypeWord type;
 
     Object() noexcept : type(detail::current->state.constructing) {}
     /* An object in static storage, outside every heap: the collector passes it by, so it
@@ -1055,6 +1110,11 @@ inline bool in_finalizer() noexcept { return detail::current->state.in_finalizer
 /* cut_steps(true) ends every step of the two above early, at its next slice (a stop of all threads was
  * asked for), until cut_steps(false). */
 void cut_steps(bool cut) noexcept;
+#if defined(SNAKEHEAD_THREADS)
+/* After cut_steps(true): the thread whose flag this is (its detail::step_due) finds step_wanted() at its
+ * next safe point, however little it allocates. */
+inline void ask_to_stop(std::atomic<bool> &due) noexcept { due.store(true, std::memory_order_seq_cst); }
+#endif
 
 /* A whole collection at once (a mark under way is finished first). */
 [[nodiscard]] Status collect() noexcept;
@@ -1072,7 +1132,11 @@ inline bool step_wanted() noexcept
 #if defined(SNAKEHEAD_GC_MINI)
     return step_due();
 #else
+#if defined(SNAKEHEAD_THREADS)
+    return detail::step_due.load(std::memory_order_relaxed);
+#else
     return detail::step_due;
+#endif
 #endif
 }
 
@@ -1082,7 +1146,7 @@ inline bool step_wanted() noexcept
 inline void decline_step() noexcept
 {
 #if !defined(SNAKEHEAD_GC_MINI)
-    detail::step_due = false;
+    detail::set_step_due(false);
 #endif
 }
 /* The same where no frame under way is rooted, so that no safe point can take the step before the host's

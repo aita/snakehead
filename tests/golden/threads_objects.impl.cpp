@@ -62,15 +62,15 @@ SNK_SMALL void Account::init_(snakehead::str owner)
     static constexpr snakehead::Function fn_{"__init__", "threads_objects.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::store(this->owner, snakehead::stored<snakehead::str>(this, owner));
-    snakehead::store(balance, 0);
-    snakehead::store(note, snakehead::stored<std::variant<snakehead::str,
+    snakehead::store(this, this->owner, snakehead::stored<snakehead::str>(this, owner));
+    snakehead::store(this, balance, 0);
+    snakehead::store(this, note, snakehead::stored<std::variant<snakehead::str,
                      std::monostate>>(this, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));
-    snakehead::store(last, nullptr);
-    snakehead::store(lock, snakehead::init(snakehead::make<::snk::threading::Lock>()));
+    snakehead::store(this, last, nullptr);
+    snakehead::store(this, lock, snakehead::init(snakehead::make<::snk::threading::Lock>()));
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(history, snakehead::stored<snakehead::list<std::pair<snakehead::Int,
+    snakehead::store(this, history, snakehead::stored<snakehead::list<std::pair<snakehead::Int,
                      snakehead::str>>>(this, snakehead::list<std::pair<snakehead::Int, snakehead::str>>()));
     snakehead::shadow::safe_point();
 }
@@ -91,15 +91,15 @@ void Account::pay(snakehead::Int n, snakehead::str who)
         snakehead::shadow::root<3>(snk_roots_, snk_held_5);
         snakehead::with_(snk_fn_, 24, snk_held_5, [&](bool) {
             SNK_FRAME(void);
-            snakehead::store(balance,
+            snakehead::store(this, balance,
                              snakehead::stored<snakehead::Int>(this, snakehead::load(balance) + n));
             snakehead::load(history).append(std::pair<snakehead::Int, snakehead::str>{n, who});
-            snakehead::store(this->note, snakehead::stored<std::variant<snakehead::str,
+            snakehead::store(this, this->note, snakehead::stored<std::variant<snakehead::str,
                              std::monostate>>(this, n % 3 != 0 ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, who} : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));
             // L28: self.last = Point(n, n / 2, who)
             double truediv_1{};
             SNK_REQUIRE(snakehead::truediv(n, 2, truediv_1), 28);
-            snakehead::store(last,
+            snakehead::store(this, last,
                              snakehead::init_rooted(snakehead::make<Point>(), n, truediv_1, who));
             snakehead::shadow::safe_point();
         });
@@ -156,11 +156,11 @@ SNK_SMALL void Worker::init_(Account* account, snakehead::Int n)
     snakehead::shadow::root<2>(snk_roots_, n);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    snakehead::store(this->account, account);
+    snakehead::store(this, this->account, account);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
+    snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::store(seen, snakehead::stored<snakehead::dict<snakehead::str,
+    snakehead::store(this, seen, snakehead::stored<snakehead::dict<snakehead::str,
                      snakehead::Int>>(this, snakehead::dict<snakehead::str, snakehead::Int>()));
     snakehead::shadow::safe_point();
 }
@@ -212,12 +212,12 @@ SNK_SMALL void Queue::init_(snakehead::Int size)
     SNK_ROOTS(depth_.context(), decltype(this), decltype(size));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, size);
-    snakehead::store(items,
+    snakehead::store(this, items,
                      snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>()));
     snakehead::shadow::safe_point();
-    snakehead::store(this->size, snakehead::stored<snakehead::Int>(this, size));
+    snakehead::store(this, this->size, snakehead::stored<snakehead::Int>(this, size));
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::store(cond,
+    snakehead::store(this, cond,
                      snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(), std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{std::in_place_index<2>}));
     snakehead::shadow::safe_point();
     snakehead::store(closed, false);
