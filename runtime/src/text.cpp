@@ -142,7 +142,8 @@ EM_JS(int, snakehead_write_bytes, (int fd, const char* data, int size), {
 namespace {
 // The process's sink for print()'s lines (set_stream_sink): null, the stream itself. Every thread's
 // print goes to it (a job's too), one whole line per call, so lines of two threads never mix
-// within a line. The lock guards the sink and the streams' buffers; the sink itself
+// within a line. Each stream has its lock, for its buffer and the sink, which only a thread with both changes: a
+// thread that waits for stdout's reader holds up none that writes to stderr, as under CPython. The sink itself
 // is called after the lock is released (a sink that prints, or one a longjmp leaves, holds no
 // lock), so it may be called from two threads at once.
 struct Sink {
@@ -151,24 +152,28 @@ struct Sink {
     void* data = nullptr;
 };
 Sink line_sink;
-snakehead::os::mutex output_lock;
+snakehead::os::mutex output_locks[2];
+snakehead::os::mutex& mutex_of(Stream stream) { return output_locks[stream == Stream::err ? 1 : 0]; }
 // The process ends, or there is no memory: this thread's writes are no wait another thread may collect in.
 thread_local bool last_words = false;
 
-// The lock, for as long as it lives. Whoever has it may wait for a slow reader, so a thread that waits for it is
+// A stream's lock, for as long as it lives. Whoever has it may wait for a slow reader, so a thread that waits for it is
 // blocked, as for any lock (threads.hpp).
 class Writing {
 public:
-    Writing()
+    explicit Writing(Stream stream) : lock(mutex_of(stream))
     {
-        if (!output_lock.try_lock()) {
+        if (!lock.try_lock()) {
             const threading::Blocked waiting;
-            output_lock.lock();
+            lock.lock();
         }
     }
-    ~Writing() { output_lock.unlock(); }
+    ~Writing() { lock.unlock(); }
     Writing(const Writing&) = delete;
     Writing& operator=(const Writing&) = delete;
+
+private:
+    snakehead::os::mutex& lock;
 };
 
 constexpr std::int32_t number_of(Stream stream) { return stream == Stream::err ? snk_output_err : snk_output_out; }
@@ -316,7 +321,7 @@ extern "C" snk_written snk_rt_output(std::int32_t which, const char* t, std::siz
 
 void detail::set_sink(void (*call)(AnySink sink, Stream stream, const std::string& line, void* data), AnySink sink, void* data)
 {
-    const Writing hold;
+    const Writing out(Stream::out), err(Stream::err);
     line_sink = sink != nullptr ? Sink{call, sink, data} : Sink{};
 }
 
@@ -434,13 +439,14 @@ void note_output(Stream stream, std::int32_t code)
 #if !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
 void at_exit()
 {
-    if (!output_lock.try_lock())   // (a thread that will not run again may have it)
+    snakehead::os::mutex& lock = mutex_of(Stream::out);
+    if (!lock.try_lock())   // (a thread that will not run again may have it)
         return detail::flush_last();
     last_words = true;
     static_cast<void>(snk_output_flush(snk_output_out));
     snk_output_set_mode(snk_output_out, SNK_OUTPUT_AT_ONCE);   // (what a later exit function prints)
     last_words = false;
-    output_lock.unlock();
+    lock.unlock();
 }
 #endif
 
@@ -495,7 +501,7 @@ std::int32_t put_piece(Stream stream, std::string_view t, How how)
 }
 
 // Before a text goes to the stream (the lock held): whether it is written.
-SNAKEHEAD_INLINE bool may_write(Stream stream)
+static inline bool may_write(Stream stream)
 {
     if (stream != Stream::out)
         return true;
@@ -555,30 +561,31 @@ int finish_output(int status)
 void detail::write_report(std::string_view text, bool last)
 {
     if (last) {
+        flush_last();
         last_words = true;
-        if (output_lock.try_lock()) {
-            note_output(Stream::out, snk_output_flush(snk_output_out));
+        snakehead::os::mutex& lock = mutex_of(Stream::err);
+        if (lock.try_lock()) {
             put_text(Stream::err, text, {});
-            output_lock.unlock();
-        } else {
-            // the thread that has the lock may not run again
-            snk_output_rescue(snk_output_out);
+            lock.unlock();
+        } else {   // (the thread that has the lock may not run again)
             static_cast<void>(snk_rt_output(snk_output_err, text.data(), text.size()));
         }
         last_words = false;
         return;
     }
-    const Writing hold;
-    note_output(Stream::out, snk_output_flush(snk_output_out));
+    flush_stream(Stream::out);
+    const Writing hold(Stream::err);
     put_text(Stream::err, text, {});
 }
 
+// (the thread that has the lock may not run again)
 void detail::flush_last()
 {
     last_words = true;
-    if (output_lock.try_lock()) {
-        static_cast<void>(snk_output_flush(snk_output_out));
-        output_lock.unlock();
+    snakehead::os::mutex& lock = mutex_of(Stream::out);
+    if (lock.try_lock()) {
+        note_output(Stream::out, snk_output_flush(snk_output_out));
+        lock.unlock();
     } else {
         snk_output_rescue(snk_output_out);
     }
@@ -587,7 +594,7 @@ void detail::flush_last()
 
 void detail::write_mark(std::string_view bytes)
 {
-    const Writing hold;
+    const Writing hold(Stream::out);
     put_text(Stream::out, bytes, How{.raw = false, .marked = false});
 }
 
@@ -598,7 +605,7 @@ void write_line(Stream stream, const std::string& line)
 #endif
     Sink sink;
     {
-        const Writing hold;
+        const Writing hold(stream);
         if (line_sink.sink == nullptr) [[likely]] {
 #if defined(_WIN32) || defined(__EMSCRIPTEN__)   // (its newline is changed; a browser's output is by whole lines)
             return put_text(stream, line + "\n", {});
@@ -628,7 +635,7 @@ void write_text(Stream stream, const std::string& text)
 {
     Sink sink;
     {
-        const Writing hold;
+        const Writing hold(stream);
         if (line_sink.sink == nullptr) [[likely]]
             return put_text(stream, text, {});
         sink = line_sink;
@@ -649,7 +656,7 @@ void write_text(Stream stream, const std::string& text)
 void write_raw(Stream stream, std::string_view data)
 {
     {
-        const Writing hold;
+        const Writing hold(stream);
         if (line_sink.sink == nullptr) [[likely]]
             return put_text(stream, data, How{.raw = true, .marked = false});
     }
@@ -658,13 +665,13 @@ void write_raw(Stream stream, std::string_view data)
 
 void flush_stream(Stream stream)
 {
-    const Writing hold;
+    const Writing hold(stream);
     note_output(stream, snk_output_flush(number_of(stream)));
 }
 
 void set_line_buffering([[maybe_unused]] bool on)
 {
-    const Writing hold;
+    const Writing hold(Stream::out);
     if (!opened)
         open_output();
 #if !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)   // (there each text goes out at once)
@@ -676,7 +683,7 @@ void flush_partial_lines()
 {
     Sink sink;
     {
-        const Writing hold;
+        const Writing hold(Stream::out);
         sink = line_sink;
     }
     for (const Stream stream : {Stream::out, Stream::err}) {

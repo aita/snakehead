@@ -305,6 +305,7 @@ class StringIO(TextIOBase): heap
   def truncate(pos: int | None) -> int: may raise ValueError; may allocate; escapes pos
 def _write_output(which: int, data: bytes) -> int: may allocate
 def _flush_output(which: int) -> int: may allocate
+def _output_lines(which: int, on: bool) -> None: noalloc
 class _Standard(BufferedIOBase): heap
   field _which: int
   def __init__(which: int) -> None: noalloc; escapes which
@@ -331,4 +332,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 8da63dc0e512028e2f21d17bd0977d6e
+cpp-interface 671a592bed479dddfc6787cd6a3106dc

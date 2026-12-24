@@ -136,24 +136,28 @@ static int outputs(void)
     answers(2, 11, true);
     CHECK(snk_output_flush(1) == 11 && text(1, "g") == 0 && wrote("ab", 1) && snk_output_flush(1) == 0 && wrote("cdefg", 1));
     // what does not fit: what is kept goes out first, a large text by itself, not copied
-    static char big[100001], both[100004];
-    memset(big, 'z', 100000);
+    static char big[200001], both[200004];
+    memset(big, 'z', 200000);
     text(1, "one");
     CHECK(text(1, big) == 0);
     memcpy(both, "one", 3);
-    memcpy(both + 3, big, 100001);
+    memcpy(both + 3, big, 200001);
     CHECK(wrote(both, 2) && snk_output_flush(1) == 0 && wrote("", 0));
-    CHECK(snk_output_line(1, big, 100000) == 0 && snk_output_flush(1) == 0 && out_size == 100001 && out[100000] == '\n' && out_calls == 2);
+    CHECK(snk_output_line(1, big, 200000) == 0 && snk_output_flush(1) == 0 && out_size == 200001 && out[200000] == '\n' && out_calls == 2);
     out_size = 0;
     out_calls = 0;
     // ... with an error: the end of it that fits is kept, more is lost and the error says so
-    answers(99990, 11, true);
+    answers(199990, 11, true);
     CHECK(text(1, big) == 11 && (out_size = 0, out_calls = 0, snk_output_flush(1) == 0) && wrote("zzzzzzzzzz", 1));
     answers(10, 11, true);
     CHECK(text(1, big) == 11 && wrote("zzzzzzzzzz", 1) && snk_output_flush(1) == 0 && wrote("", 0));
     text(1, "one");
     answers(1, 11, true);
     CHECK(text(1, big) == 11 && wrote("o", 1) && snk_output_flush(1) == 0 && wrote("ne", 1));
+    // ... and when a Ctrl+C gave it up: none of either
+    text(1, "one");
+    answers(1, -1, false);
+    CHECK(text(1, big) == -1 && wrote("o", 1) && snk_output_flush(1) == 0 && wrote("", 0));
     // without the lock: once, not again what a write under way has taken
     text(1, "saved");
     snk_output_rescue(1);

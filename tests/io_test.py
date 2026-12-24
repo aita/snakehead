@@ -31,6 +31,7 @@ import signal
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 from oracle import require_oracle
@@ -212,11 +213,14 @@ def main() -> int:
     ap.add_argument("--no-vm", action="store_true", help="not on the register VM")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     args = ap.parse_args()
+    # (a shell starts what runs in its background with SIGINT ignored; the programs here would inherit it)
+    signal.signal(signal.SIGINT, signal.default_int_handler)
     BUILD.mkdir(parents=True, exist_ok=True)
     ways: list[tuple[str, list[str]]] = [(cc, ["build", "--cc", cc, "-o", str(BUILD / cc.split("=")[0])]) for cc in args.cc or ["clang"]]
     if not args.no_vm and os.name != "nt" and shutil.which("clang++"):
         ways.append(("vm", ["vm"]))
-    checks = [("standard_input, a pipe", "standard_input.py", lambda cmd: with_input(cmd, True)),
+    checks: list[tuple[str, str, Callable[[list[str]], tuple[bytes, int]]]] = [
+              ("standard_input, a pipe", "standard_input.py", lambda cmd: with_input(cmd, True)),
               ("standard_input, a file", "standard_input.py", lambda cmd: with_input(cmd, False)),
               ("output_order, a pipe", "output_order.py", lambda cmd: with_input(cmd, True)), ("output_order, a file", "output_order.py", to_file),
               ("left_behind", "left_behind.py", leftovers), ("long_path", "long_path.py", lambda cmd: with_input(cmd, False))]

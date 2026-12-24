@@ -16,7 +16,7 @@ A unit of the core (`core_output.cpp`, mini-C++, `snakehead/core/output.hpp`): t
 
 - **What the core does**: the buffer and the rules of when it is written. **What it asks for** is one upcall, `snk_rt_output(which, bytes, size)`, which says how many bytes went out, which error it met, and whether the rest may go out later: `write(2)`, `WriteFile`,
   node's `fs.writeSync` or a browser's output, or a board's `write()`. It does not see the lock, a sink or a thread. `tests/system/host.c` is such a host in C, whose answers are errors and short writes.
-- **The layer above** (`text.cpp`) has the upcall, the lock, a host's line sink, the ends of lines on Windows, and the exceptions.
+- **The layer above** (`text.cpp`) has the upcall, each stream's lock, a host's line sink, the ends of lines on Windows, and the exceptions.
 - **Sizes**: 128 KB, CPython's, by the measurement below. A text that is larger than the buffer is not copied: the buffer goes out, then the text. Standard error has 1 KB, which only puts the pieces of one text together. On a microcontroller both have 128 bytes and on
   WebAssembly 1 KB: there each text goes out at its end, since a board may be switched off and a page has no end.
 
@@ -27,7 +27,7 @@ A unit of the core (`core_output.cpp`, mini-C++, `snakehead/core/output.hpp`): t
 | Standard error | written at each newline, and after a text without one | CPython has it by line in every case (since 3.9). *After a text without one* is ours, as today: a progress line written with `end=""` needs it. A row of differences.md |
 | `print(flush=True)`, `sys.stdout.flush()` | written at once | CPython |
 | `PYTHONUNBUFFERED` | not read, as today | |
-| One line | one copy into the buffer under one lock, so the lines of threads stay whole | today's; CPython's `print` writes each piece by itself |
+| One line | one copy into the buffer under the stream's lock, so the lines of threads stay whole | today's; CPython's `print` writes each piece by itself |
 | A text larger than the buffer | what is there first, then the text itself | CPython (`_bufferedwriter_write` writes full blocks from the caller's memory) |
 | `EINTR` | tried again; a signal's handler runs at the next safe point | CPython (PEP 475) |
 | A short write | the rest is tried again | CPython (`_bufferedwriter_flush_unlocked`) |
@@ -37,6 +37,7 @@ A unit of the core (`core_output.cpp`, mini-C++, `snakehead/core/output.hpp`): t
 | `reconfigure(line_buffering=...)` | for `print()` too; standard error goes out at once in any case | CPython |
 | A thread that waits in a write | is counted as blocked, so that no stop waits for it | CPython releases its global lock there |
 | A thread that waits for the stream's lock | is counted as blocked too: the lock is held while another waits in its write, for as long as a pipe's reader likes | ours |
+| Two threads, one to each stream | each stream has its lock, so one that waits for standard output's reader holds up none that writes to standard error | CPython (each buffer has its lock) |
 | The lock taken twice by one thread (a signal's handler that prints) | cannot happen: no code of the program runs under the lock | PyPy's and CPython's buffers must test for it |
 
 CPython's column was read in `Lib/_pyio.py` of 3.14, which says what its C code does, and tried with the interpreter. Its C sources and PyPy's (`pypy/module/_io`, `rpython/rlib/streamio.py`) have not been read: nothing here comes from them, and their lock and flush rules
@@ -84,7 +85,7 @@ What the branch for files (read at e695b0527; `print(flush=True)` calls `flush_p
 | `write_output`, `flush_output` (`bytes.cpp`): `stdlib/io.py` calls them and gets 0 or minus the error's number | the same from outside |
 | `note_output`, `take_output_error`, `output_lost`, the interrupt's bit `interrupt_output`, `finish_output` | kept; the error's number comes from the stream's result, not from `errno` and `ferror` |
 | `write_raw`: on Windows it flushes, sets the descriptor to binary, writes, flushes and sets it back | a mark on the call: the bytes go in without `\n` made `\r\n`. No flush, and no moment in which another thread's `print()` would meet the other mode |
-| `flush_stream`: `fflush`, outside `output_lock` | under the lock, as the buffer is ours |
+| `flush_stream`: `fflush`, outside `output_lock` | under the stream's lock, as the buffer is ours |
 | `set_stand_alone`: `SIGPIPE` ignored, a closed descriptor 1 or 2 opened on the null device | kept |
 | `main_status` and the VM: flush standard output, `fwrite` the report to standard error | step 2: the report through the stream |
 | `sys.stdout` is a `TextIOWrapper` that keeps nothing back and gives each text to `write_output` | nothing to do: `print()` and `sys.stdout.write()` meet in one buffer, in order |

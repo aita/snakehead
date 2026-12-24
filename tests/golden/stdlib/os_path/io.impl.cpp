@@ -2604,76 +2604,76 @@ const snakehead::Descriptor TextIOWrapper::descriptor{"io.TextIOWrapper", &TextI
 
 namespace snk::io {
 
-// L2469: def __init__(self, which: int) -> None:
+// L2478: def __init__(self, which: int) -> None:
 SNK_SMALL void Standard_::init_(snakehead::Int which)
 {
     IOBase::init_();
     _which = snakehead::stored<snakehead::Int>(this, which);
 }
 
-// L2474: def name(self) -> str:
+// L2483: def name(self) -> str:
 SNK_SMALL snakehead::str Standard_::name()
 {
     return _which == 1 ? snakehead::str("<stdout>") : snakehead::str("<stderr>");
 }
 
-// L2477: def fileno(self) -> int:
+// L2486: def fileno(self) -> int:
 SNK_SMALL snakehead::Int Standard_::fileno()
 {
     return _which;
 }
 
-// L2480: def isatty(self) -> bool:
+// L2489: def isatty(self) -> bool:
 SNK_SMALL bool Standard_::isatty()
 {
     SNK_LIB_FRAME(bool);
-    // L2481: return lib.sys_isatty(self._which) != 0
+    // L2490: return lib.sys_isatty(self._which) != 0
     snakehead::Int sys_isatty_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_isatty_,
                                                                                   _which));
-    SNK_CHECK(2481);
+    SNK_CHECK(2490);
     return sys_isatty_1 != 0;
 }
 
-// L2483: def writable(self) -> bool:
+// L2492: def writable(self) -> bool:
 SNK_SMALL bool Standard_::writable()
 {
     return true;
 }
 
-// L2486: def write(self, data: bytes, /) -> int:
+// L2495: def write(self, data: bytes, /) -> int:
 snakehead::Int Standard_::write(snakehead::bytes data)
 {
     SNK_LIB_FRAME(snakehead::Int);
     _check_closed();
-    SNK_CHECK(2487);
+    SNK_CHECK(2496);
     SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, data);
     snakehead::Int r = snakehead::write_output(_which, data);
     snakehead::shadow::root<1>(snk_roots_, r);
     snakehead::shadow::root<0>(snk_roots_, data);
     if (r < 0) {
-        // L2490: raise os_error(r)
+        // L2499: raise os_error(r)
         snakehead::OSError* os_error_1 = ::snk::snakehead_files::os_error(r);
-        SNK_CHECK(2490);
-        SNK_RAISE(os_error_1, 2490);
+        SNK_CHECK(2499);
+        SNK_RAISE(os_error_1, 2499);
     }
     return snakehead::len(data);
 }
 
-// L2493: def flush(self) -> None:
+// L2502: def flush(self) -> None:
 void Standard_::flush()
 {
     SNK_LIB_FRAME(void);
     _check_closed();
-    SNK_CHECK(2494);
+    SNK_CHECK(2503);
     SNK_ROOTS(snakehead::ctx(), snakehead::Int);
     snakehead::Int r = snakehead::flush_output(_which);
     snakehead::shadow::root<0>(snk_roots_, r);
     if (r < 0) {
-        // L2497: raise os_error(r)
+        // L2506: raise os_error(r)
         snakehead::OSError* os_error_1 = ::snk::snakehead_files::os_error(r);
-        SNK_CHECK(2497);
-        SNK_RAISE(os_error_1, 2497);
+        SNK_CHECK(2506);
+        SNK_RAISE(os_error_1, 2506);
     }
 }
 
@@ -3536,7 +3536,7 @@ bool TextIOWrapper_ZuZuiter_Zu::snk_h_step(snakehead::str& out)
                 snakehead::threading::unclaim_now(self);
             }
             if (snakehead::len(line) == 0) {
-                // L2124: line = self.readline()
+                // L2127: line = self.readline()
                 readline_1 = self->readline(-1);
                 if (snakehead::raised()) {
                     state = -1;
@@ -3549,7 +3549,7 @@ bool TextIOWrapper_ZuZuiter_Zu::snk_h_step(snakehead::str& out)
                     return false;
                 }
             }
-            // L2128: yield line
+            // L2131: yield line
             snakehead::shadow::root<1>(snk_roots_, out = line);
             state = 1;
             return true;
@@ -3620,7 +3620,7 @@ bool TextIOWrapper_Zusnk_iterate::snk_h_step(snakehead::str& out)
             snakehead::try_(
                 [&] {
                     {
-                        // L2130: def __next__(self) -> str:
+                        // L2133: def __next__(self) -> str:
                         //            self._telling = False
                         //            line = self.readline()
                         //            if not line:
@@ -3644,7 +3644,7 @@ bool TextIOWrapper_Zusnk_iterate::snk_h_step(snakehead::str& out)
                 state = -1;
                 return false;
             }
-            // L2130: def __next__(self) -> str:
+            // L2133: def __next__(self) -> str:
             //            self._telling = False
             //            line = self.readline()
             //            if not line:
@@ -4532,121 +4532,127 @@ void TextIOWrapper::reconfigure(std::variant<bool, std::monostate> line_bufferin
                                 std::variant<bool, std::monostate> write_through)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), BufferedIOBase*);
     snakehead::shadow::root<0>(snk_roots_, this);
     flush();
     SNK_CHECK(1915);
     if (line_buffering.index() != 1) {
         this->line_buffering = *std::get_if<0>(&line_buffering);
+        BufferedIOBase* buffer = this->buffer;
+        snakehead::shadow::root<1>(snk_roots_, buffer);
+        if (snakehead::is<Standard_>(buffer)) {
+            snakehead::output_lines(static_cast<Standard_*>(buffer)->_which,
+                                    *std::get_if<0>(&line_buffering));
+        }
     }
     if (write_through.index() != 1) {
         this->write_through = *std::get_if<0>(&write_through);
     }
 }
 
-// L1921: def fileno(self) -> int:
+// L1924: def fileno(self) -> int:
 snakehead::Int TextIOWrapper::fileno()
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
-    // L1922: return self.buffer.fileno()
+    // L1925: return self.buffer.fileno()
     snakehead::Int fileno_1 = buffer->fileno();
-    SNK_CHECK(1922);
+    SNK_CHECK(1925);
     return fileno_1;
 }
 
-// L1924: def isatty(self) -> bool:
+// L1927: def isatty(self) -> bool:
 bool TextIOWrapper::isatty()
 {
     SNK_LIB_FRAME(bool);
     SNK_ENTER_POLL();
-    // L1925: return self.buffer.isatty()
+    // L1928: return self.buffer.isatty()
     bool isatty_1 = buffer->isatty();
-    SNK_CHECK(1925);
+    SNK_CHECK(1928);
     snakehead::shadow::safe_point();
     return isatty_1;
 }
 
-// L1927: def readable(self) -> bool:
+// L1930: def readable(self) -> bool:
 bool TextIOWrapper::readable()
 {
     SNK_LIB_FRAME(bool);
     SNK_ENTER_POLL();
-    // L1928: return self.buffer.readable()
+    // L1931: return self.buffer.readable()
     bool readable_1 = buffer->readable();
-    SNK_CHECK(1928);
+    SNK_CHECK(1931);
     return readable_1;
 }
 
-// L1930: def writable(self) -> bool:
+// L1933: def writable(self) -> bool:
 bool TextIOWrapper::writable()
 {
     SNK_LIB_FRAME(bool);
     SNK_ENTER_POLL();
-    // L1931: return self.buffer.writable()
+    // L1934: return self.buffer.writable()
     bool writable_1 = buffer->writable();
-    SNK_CHECK(1931);
+    SNK_CHECK(1934);
     return writable_1;
 }
 
-// L1933: def seekable(self) -> bool:
+// L1936: def seekable(self) -> bool:
 bool TextIOWrapper::seekable()
 {
     SNK_LIB_FRAME(bool);
     SNK_ENTER_POLL();
-    // L1934: return self.buffer.seekable()
+    // L1937: return self.buffer.seekable()
     bool seekable_1 = buffer->seekable();
-    SNK_CHECK(1934);
+    SNK_CHECK(1937);
     snakehead::shadow::safe_point();
     return seekable_1;
 }
 
-// L1936: def flush(self) -> None:
+// L1939: def flush(self) -> None:
 void TextIOWrapper::flush()
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
     _check_closed();
-    SNK_CHECK(1937);
+    SNK_CHECK(1940);
     _telling = true;
     buffer->flush();
-    SNK_CHECK(1939);
+    SNK_CHECK(1942);
     snakehead::shadow::safe_point();
 }
 
-// L1941: def close(self) -> None:
+// L1944: def close(self) -> None:
 void TextIOWrapper::close()
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
-    // L1942: if not self.buffer.closed:
+    // L1945: if not self.buffer.closed:
     //            self._forget()
     //            try:
     //                self.flush()
     //            finally:
     //                self.buffer.close()
     bool closed_1 = buffer->closed();
-    SNK_CHECK(1942);
+    SNK_CHECK(1945);
     if (!closed_1) {
         _forget();
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
                 flush();
-                SNK_CHECK(1945);
+                SNK_CHECK(1948);
                 snakehead::shadow::safe_point();
             },
             snakehead::finally([&] {
                 SNK_LIB_FRAME(void);
                 buffer->close();
-                SNK_CHECK(1947);
+                SNK_CHECK(1950);
                 snakehead::shadow::safe_point();
             }));
         SNK_PASS
     }
 }
 
-// L1951: def _decode(self, data: bytes, final: bool) -> str:
+// L1954: def _decode(self, data: bytes, final: bool) -> str:
 // The text of the next bytes, what cannot be decoded yet left in _tail; bytes that are no text leave
 // _tail as it was.
 snakehead::str TextIOWrapper::_decode(snakehead::bytes data, bool final)
@@ -4686,7 +4692,7 @@ snakehead::str TextIOWrapper::_decode(snakehead::bytes data, bool final)
                                        n = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_utf8_whole_, snakehead::ffi::of_bytes(data), n)));
             snakehead::shadow::root<1>(snk_roots_, data);
             snakehead::shadow::root<3>(snk_roots_, n);
-            SNK_CHECK(1970);
+            SNK_CHECK(1973);
         }
         if (held && n == 0) {
             _tail = snakehead::stored<snakehead::bytes>(this,
@@ -4705,10 +4711,10 @@ snakehead::str TextIOWrapper::_decode(snakehead::bytes data, bool final)
     snakehead::shadow::root<4>(snk_roots_, text);
     if (_plain) {
         snakehead::shadow::root<4>(snk_roots_, text = data.decode_utf8());
-        SNK_CHECK(1978);
+        SNK_CHECK(1981);
     } else {
         snakehead::shadow::root<4>(snk_roots_, text = data.decode_named(_codec, _errors));
-        SNK_CHECK(1980);
+        SNK_CHECK(1983);
     }
     if (held) {
         snakehead::shadow::root<4>(snk_roots_, text = "\r" + text);
@@ -4732,7 +4738,7 @@ snakehead::str TextIOWrapper::_decode(snakehead::bytes data, bool final)
     return text;
 }
 
-// L1997: def _more(self) -> bool:
+// L2000: def _more(self) -> bool:
 // The next piece of the buffer decoded, in place of the text there; False at the end.
 bool TextIOWrapper::_more()
 {
@@ -4744,10 +4750,10 @@ bool TextIOWrapper::_more()
         _at = 0;
         snakehead::bytes data = buffer->_piece(8192);
         snakehead::shadow::root<1>(snk_roots_, data);
-        SNK_CHECK(2002);
-        // L2003: self._text = self._decode(data, not data)
+        SNK_CHECK(2005);
+        // L2006: self._text = self._decode(data, not data)
         snakehead::str _decode_1 = _decode(data, snakehead::len(data) == 0);
-        SNK_CHECK(2003);
+        SNK_CHECK(2006);
         _text = snakehead::stored<snakehead::str>(this, _decode_1);
         if (snakehead::len(_text) != 0) {
             return true;
@@ -4760,30 +4766,30 @@ bool TextIOWrapper::_more()
     snakehead::unreachable();
 }
 
-// L2009: def _start_reading(self) -> None:
+// L2012: def _start_reading(self) -> None:
 void TextIOWrapper::_start_reading()
 {
     SNK_LIB_FRAME(void);
     _check_closed();
-    SNK_CHECK(2010);
-    // L2011: if not self.buffer.readable():
+    SNK_CHECK(2013);
+    // L2014: if not self.buffer.readable():
     //            raise UnsupportedOperation("not readable")
     bool readable_1 = buffer->readable();
-    SNK_CHECK(2011);
+    SNK_CHECK(2014);
     if (!readable_1) {
-        // L2012: raise UnsupportedOperation("not readable")
+        // L2015: raise UnsupportedOperation("not readable")
         SNK_RAISE(snakehead::exception_with<UnsupportedOperation>(snakehead::box(snakehead::str("not readable"))),
-                  2012);
+                  2015);
     }
 }
 
-// L2014: def read(self, size: int | None = -1, /) -> str:
+// L2017: def read(self, size: int | None = -1, /) -> str:
 snakehead::str TextIOWrapper::read(std::variant<snakehead::Int, std::monostate> size)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::str result = {};
     _start_reading();
-    SNK_CHECK(2015);
+    SNK_CHECK(2018);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(size), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, size);
@@ -4807,13 +4813,13 @@ snakehead::str TextIOWrapper::read(std::variant<snakehead::Int, std::monostate> 
         snakehead::shadow::root<1>(snk_roots_, size);
     }
     _enter();
-    SNK_CHECK(2023);
+    SNK_CHECK(2026);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L2025: return self._some(size)
+            // L2028: return self._some(size)
             snakehead::str _some_1 = _some(size);
-            SNK_CHECK(2025);
+            SNK_CHECK(2028);
             snakehead::shadow::root<2>(snk_roots_, result = _some_1);
         },
         snakehead::finally([&] {
@@ -4823,7 +4829,7 @@ snakehead::str TextIOWrapper::read(std::variant<snakehead::Int, std::monostate> 
     return result;
 }
 
-// L2029: def _some(self, size: int | None) -> str:
+// L2032: def _some(self, size: int | None) -> str:
 snakehead::str TextIOWrapper::_some(std::variant<snakehead::Int, std::monostate> size)
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -4836,13 +4842,13 @@ snakehead::str TextIOWrapper::_some(std::variant<snakehead::Int, std::monostate>
         snakehead::str ahead = _text.slice(_at,
                                            snakehead::int_constant<std::int64_t{9223372036854775807}>());
         snakehead::shadow::root<2>(snk_roots_, ahead);
-        // L2032: rest = self._decode(self.buffer.read(), True)
+        // L2035: rest = self._decode(self.buffer.read(), True)
         snakehead::bytes read_1 = buffer->read(std::variant<snakehead::Int,
                                                std::monostate>{std::in_place_index<0>, -1});
-        SNK_CHECK(2032);
+        SNK_CHECK(2035);
         snakehead::str rest = _decode(read_1, true);
         snakehead::shadow::root<3>(snk_roots_, rest);
-        SNK_CHECK(2032);
+        SNK_CHECK(2035);
         _forget();
         return snakehead::len(ahead) != 0 ? ahead + rest : rest;
     } else {
@@ -4865,7 +4871,7 @@ snakehead::str TextIOWrapper::_some(std::variant<snakehead::Int, std::monostate>
     snakehead::shadow::root<1>(snk_roots_, size);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    // L2041: while left > 0 and self._more():
+    // L2044: while left > 0 and self._more():
     //            part = self._text[:left]
     //            self._at = len(part)
     //            left -= len(part)
@@ -4874,7 +4880,7 @@ snakehead::str TextIOWrapper::_some(std::variant<snakehead::Int, std::monostate>
         bool and_1 = left > 0;
         if (and_1) {
             bool _more_1 = _more();
-            SNK_CHECK(2041);
+            SNK_CHECK(2044);
             and_1 = _more_1;
         }
         if (!and_1)
@@ -4888,7 +4894,7 @@ snakehead::str TextIOWrapper::_some(std::variant<snakehead::Int, std::monostate>
     return snakehead::str("").join(parts);
 }
 
-// L2048: def _line_end(self, start: int) -> int:
+// L2051: def _line_end(self, start: int) -> int:
 // Where the line of _text that start is in ends, after its end; 0 where it goes on.
 snakehead::Int TextIOWrapper::_line_end(snakehead::Int start)
 {
@@ -4904,13 +4910,13 @@ snakehead::Int TextIOWrapper::_line_end(snakehead::Int start)
     return i < 0 ? snakehead::Int(0) : snakehead::Int(i.value() + snakehead::len(_end).value());
 }
 
-// L2059: def readline(self, size: int = -1, /) -> str:
+// L2062: def readline(self, size: int = -1, /) -> str:
 snakehead::str TextIOWrapper::readline(snakehead::Int size)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::str result = {};
     _start_reading();
-    SNK_CHECK(2060);
+    SNK_CHECK(2063);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(size), snakehead::str, snakehead::Int,
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -4930,13 +4936,13 @@ snakehead::str TextIOWrapper::readline(snakehead::Int size)
         snakehead::threading::unclaim_now(this);
     }
     _enter();
-    SNK_CHECK(2069);
+    SNK_CHECK(2072);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L2071: return self._line(size)
+            // L2074: return self._line(size)
             snakehead::str _line_1 = _line(size);
-            SNK_CHECK(2071);
+            SNK_CHECK(2074);
             snakehead::shadow::root<2>(snk_roots_, result = _line_1);
         },
         snakehead::finally([&] {
@@ -4946,7 +4952,7 @@ snakehead::str TextIOWrapper::readline(snakehead::Int size)
     return result;
 }
 
-// L2075: def _line(self, size: int) -> str:
+// L2078: def _line(self, size: int) -> str:
 snakehead::str TextIOWrapper::_line(snakehead::Int size)
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -4957,7 +4963,7 @@ snakehead::str TextIOWrapper::_line(snakehead::Int size)
     snakehead::shadow::root<1>(snk_roots_, size);
     if (size == 0 && snakehead::len(_text) == 0) {
         _more();
-        SNK_CHECK(2078);
+        SNK_CHECK(2081);
     }
     snakehead::Int end = _line_end(_at);
     snakehead::shadow::root<2>(snk_roots_, end);
@@ -4983,22 +4989,22 @@ snakehead::str TextIOWrapper::_line(snakehead::Int size)
             snakehead::str held = _text.slice(_at,
                                               snakehead::int_constant<std::int64_t{9223372036854775807}>());
             snakehead::shadow::root<6>(snk_roots_, held);
-            // L2094: raw = self._raw[self._bytes_read() :]
+            // L2097: raw = self._raw[self._bytes_read() :]
             snakehead::bytes snk_u = _raw;
             snakehead::shadow::root<7>(snk_roots_, snk_u);
             snakehead::Int _bytes_read_1 = _bytes_read();
-            SNK_CHECK(2094);
+            SNK_CHECK(2097);
             snakehead::bytes raw = snk_u.slice(_bytes_read_1,
                                                snakehead::int_constant<std::int64_t{9223372036854775807}>());
             snakehead::shadow::root<8>(snk_roots_, raw);
             snakehead::shadow::unroot<7>(snk_roots_);
-            // L2095: if self._more():
+            // L2098: if self._more():
             //            self._text = held + self._text
             //            self._raw = raw + self._raw
             //            end = self._line_end(0)
             //            continue
             bool _more_1 = _more();
-            SNK_CHECK(2095);
+            SNK_CHECK(2098);
             if (_more_1) {
                 _text = snakehead::stored<snakehead::str>(this, held + _text);
                 _raw = snakehead::stored<snakehead::bytes>(this, raw + _raw);
@@ -5015,7 +5021,7 @@ snakehead::str TextIOWrapper::_line(snakehead::Int size)
         _at = snakehead::stored<snakehead::Int>(this, stop);
         snakehead::shadow::root<4>(snk_roots_, n = snakehead::own::add<1>(n, snakehead::len(part)));
         parts.append(part);
-        // L2106: if (end > 0 and stop == end) or n == size or not self._more():
+        // L2109: if (end > 0 and stop == end) or n == size or not self._more():
         //            return "".join(parts)
         bool or_1 = end > 0 && stop == end;
         if (!or_1) {
@@ -5023,7 +5029,7 @@ snakehead::str TextIOWrapper::_line(snakehead::Int size)
         }
         if (!or_1) {
             bool _more_2 = _more();
-            SNK_CHECK(2106);
+            SNK_CHECK(2109);
             or_1 = !_more_2;
         }
         if (or_1) {
@@ -5036,13 +5042,13 @@ snakehead::str TextIOWrapper::_line(snakehead::Int size)
     snakehead::unreachable();
 }
 
-// L2110: def __iter__(self) -> Iterator[str]:
+// L2113: def __iter__(self) -> Iterator[str]:
 snakehead::Iterator<snakehead::str>* TextIOWrapper::snk_u_ZuZuiter_Zu()
 {
     return snakehead::make<::snk::io::TextIOWrapper_ZuZuiter_Zu>(this);
 }
 
-// L2130: def __next__(self) -> str:
+// L2133: def __next__(self) -> str:
 snakehead::str TextIOWrapper::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -5050,16 +5056,16 @@ snakehead::str TextIOWrapper::snk_u_ZuZunext_Zu()
     SNK_ROOTS(snakehead::ctx(), snakehead::str);
     snakehead::str line = readline(-1);
     snakehead::shadow::root<0>(snk_roots_, line);
-    SNK_CHECK(2132);
+    SNK_CHECK(2135);
     if (snakehead::len(line) == 0) {
         _telling = true;
-        // L2135: raise StopIteration
-        SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 2135);
+        // L2138: raise StopIteration
+        SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 2138);
     }
     return line;
 }
 
-// L2138: def _forget(self) -> None:
+// L2141: def _forget(self) -> None:
 // Drop what was read ahead.
 void TextIOWrapper::_forget()
 {
@@ -5069,23 +5075,23 @@ void TextIOWrapper::_forget()
     _raw = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"">());
 }
 
-// L2147: def write(self, s: str, /) -> int:
+// L2150: def write(self, s: str, /) -> int:
 snakehead::Int TextIOWrapper::write(snakehead::str s)
 {
     SNK_LIB_FRAME(snakehead::Int);
     _check_closed();
-    SNK_CHECK(2148);
-    // L2149: if not self.buffer.writable():
+    SNK_CHECK(2151);
+    // L2152: if not self.buffer.writable():
     //            raise UnsupportedOperation("not writable")
     bool writable_1 = buffer->writable();
-    SNK_CHECK(2149);
+    SNK_CHECK(2152);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(s), snakehead::str, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, s);
     if (!writable_1) {
-        // L2150: raise UnsupportedOperation("not writable")
+        // L2153: raise UnsupportedOperation("not writable")
         SNK_RAISE(snakehead::exception_with<UnsupportedOperation>(snakehead::box(snakehead::str("not writable"))),
-                  2150);
+                  2153);
     }
     snakehead::str text = s;
     snakehead::shadow::root<2>(snk_roots_, text);
@@ -5097,12 +5103,12 @@ snakehead::Int TextIOWrapper::write(snakehead::str s)
     if (_plain) {
         snakehead::shadow::root<3>(snk_roots_, data = snakehead::encode_utf8(text));
         snakehead::shadow::root<2>(snk_roots_, text);
-        SNK_CHECK(2155);
+        SNK_CHECK(2158);
     } else {
         snakehead::shadow::root<3>(snk_roots_,
                                    data = snakehead::encode_named(text, _codec, _errors));
         snakehead::shadow::root<2>(snk_roots_, text);
-        SNK_CHECK(2157);
+        SNK_CHECK(2160);
         if (_mark_due) {
             _mark_due = false;
             snakehead::shadow::root<3>(snk_roots_,
@@ -5112,21 +5118,21 @@ snakehead::Int TextIOWrapper::write(snakehead::str s)
     snakehead::shadow::unroot<2>(snk_roots_);
     if (snakehead::len(_text) != 0 || snakehead::len(_tail) != 0) {
         _enter();
-        SNK_CHECK(2162);
+        SNK_CHECK(2165);
         _forget();
         snakehead::threading::unclaim(this);
     }
     buffer->write(data);
     snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(2165);
+    SNK_CHECK(2168);
     if (write_through || line_buffering && (s.contains("\n") || s.contains("\r"))) {
         buffer->flush();
-        SNK_CHECK(2167);
+        SNK_CHECK(2170);
     }
     return snakehead::len(s);
 }
 
-// L2172: def _bytes_read(self) -> int:
+// L2175: def _bytes_read(self) -> int:
 // How many bytes of _raw the first _at characters of _text are.
 snakehead::Int TextIOWrapper::_bytes_read()
 {
@@ -5141,21 +5147,21 @@ snakehead::Int TextIOWrapper::_bytes_read()
     SNK_ROOTS(snakehead::ctx(), snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, raw);
     if (_plain && !raw.contains(snakehead::bytes_literal<"\015">())) {
-        // L2180: return len(self._text[: self._at].encode("utf-8"))
+        // L2183: return len(self._text[: self._at].encode("utf-8"))
         snakehead::bytes tmp_1 = snakehead::encode_utf8(_text.slice(0, _at));
-        SNK_CHECK(2180);
+        SNK_CHECK(2183);
         return snakehead::len(tmp_1);
     }
     std::int64_t low = 1;
     std::int64_t high = snakehead::len(raw).value();
     while (low < high) {
         std::int64_t middle = snakehead::floordiv64(low + high, 2);
-        // L2186: if self._characters(raw[:middle]) >= self._at:
+        // L2189: if self._characters(raw[:middle]) >= self._at:
         //            high = middle
         //        else:
         //            low = middle + 1
         snakehead::Int _characters_1 = _characters(raw.slice(0, middle));
-        SNK_CHECK(2186);
+        SNK_CHECK(2189);
         if (_characters_1 >= _at) {
             high = middle;
         } else {
@@ -5168,11 +5174,11 @@ snakehead::Int TextIOWrapper::_bytes_read()
     return snakehead::small(low);
 }
 
-// L2194: def _characters(self, data: bytes) -> int:
+// L2197: def _characters(self, data: bytes) -> int:
 snakehead::Int TextIOWrapper::_characters(snakehead::bytes data)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L2195: n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
+    // L2198: n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
     snakehead::Int value_1;
     SNK_ROOTS(snakehead::ctx(), decltype(data), snakehead::Int, snakehead::ffi::CData*,
               snakehead::Int, snakehead::str);
@@ -5187,7 +5193,7 @@ snakehead::Int TextIOWrapper::_characters(snakehead::bytes data)
                                                                                           snakehead::len(data)));
         snakehead::shadow::root<2>(snk_roots_, a0);
         snakehead::shadow::unroot<2>(snk_roots_);
-        SNK_CHECK(2195);
+        SNK_CHECK(2198);
         snakehead::shadow::root<1>(snk_roots_, value_1 = sys_utf8_whole_1);
     } else {
         snakehead::shadow::root<1>(snk_roots_, value_1 = snakehead::len(data));
@@ -5198,11 +5204,11 @@ snakehead::Int TextIOWrapper::_characters(snakehead::bytes data)
     snakehead::shadow::root<4>(snk_roots_, text);
     snakehead::shadow::root<3>(snk_roots_, n);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(2196);
+    SNK_CHECK(2199);
     return _translate ? snakehead::len(text) - text.count("\r\n") : snakehead::len(text);
 }
 
-// L2199: def tell(self) -> int:
+// L2202: def tell(self) -> int:
 // Return the stream position as an opaque number.
 //
 // The return value of tell() can be given as input to seek(), to restore a
@@ -5213,45 +5219,45 @@ snakehead::Int TextIOWrapper::tell()
     SNK_ENTER_POLL();
     snakehead::Int result = 0;
     _check_closed();
-    SNK_CHECK(2205);
-    // L2206: if not self.buffer.seekable():
+    SNK_CHECK(2208);
+    // L2209: if not self.buffer.seekable():
     //            raise UnsupportedOperation("underlying stream is not seekable")
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, result);
     bool seekable_1 = buffer->seekable();
-    SNK_CHECK(2206);
+    SNK_CHECK(2209);
     snakehead::shadow::safe_point();
     if (!seekable_1) {
-        // L2207: raise UnsupportedOperation("underlying stream is not seekable")
+        // L2210: raise UnsupportedOperation("underlying stream is not seekable")
         SNK_RAISE(snakehead::exception_with<UnsupportedOperation>(snakehead::box(snakehead::str("underlying stream is not seekable"))),
-                  2207);
+                  2210);
     }
     if (!_telling) {
-        // L2209: raise OSError("telling position disabled by next() call")
+        // L2212: raise OSError("telling position disabled by next() call")
         SNK_RAISE(snakehead::exception_with<snakehead::OSError>(snakehead::box(snakehead::str("telling position disabled by next() call"))),
-                  2209);
+                  2212);
     }
     flush();
-    SNK_CHECK(2210);
+    SNK_CHECK(2213);
     _enter();
-    SNK_CHECK(2211);
+    SNK_CHECK(2214);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             snakehead::Int ahead = snakehead::len(_tail);
             snakehead::shadow::root<2>(snk_roots_, ahead);
             if (snakehead::len(_text) != 0) {
-                // L2215: ahead += len(self._raw) - self._bytes_read()
+                // L2218: ahead += len(self._raw) - self._bytes_read()
                 snakehead::Int tmp_1 = snakehead::len(_raw);
                 snakehead::shadow::root<3>(snk_roots_, tmp_1);
                 snakehead::Int _bytes_read_1 = _bytes_read();
-                SNK_CHECK(2215);
+                SNK_CHECK(2218);
                 snakehead::shadow::root<2>(snk_roots_, ahead += tmp_1 - _bytes_read_1);
             }
-            // L2216: return self.buffer.tell() - ahead
+            // L2219: return self.buffer.tell() - ahead
             snakehead::Int tell_1 = buffer->tell();
-            SNK_CHECK(2216);
+            SNK_CHECK(2219);
             snakehead::shadow::root<1>(snk_roots_, result = tell_1 - ahead);
         },
         snakehead::finally([&] {
@@ -5262,7 +5268,7 @@ snakehead::Int TextIOWrapper::tell()
     return result;
 }
 
-// L2220: def seek(self, cookie: int, whence: int = 0, /) -> int:
+// L2223: def seek(self, cookie: int, whence: int = 0, /) -> int:
 // Set the stream position, and return the new stream position.
 //
 // cookie
@@ -5286,62 +5292,62 @@ snakehead::Int TextIOWrapper::seek(snakehead::Int cookie, snakehead::Int whence)
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
     _check_closed();
-    SNK_CHECK(2240);
-    // L2241: if not self.buffer.seekable():
+    SNK_CHECK(2243);
+    // L2244: if not self.buffer.seekable():
     //            raise UnsupportedOperation("underlying stream is not seekable")
     SNK_ROOTS(depth_.context(), decltype(this), decltype(cookie), decltype(whence));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, cookie);
     snakehead::shadow::root<2>(snk_roots_, whence);
     bool seekable_1 = buffer->seekable();
-    SNK_CHECK(2241);
+    SNK_CHECK(2244);
     snakehead::shadow::safe_point();
     if (!seekable_1) {
-        // L2242: raise UnsupportedOperation("underlying stream is not seekable")
+        // L2245: raise UnsupportedOperation("underlying stream is not seekable")
         SNK_RAISE(snakehead::exception_with<UnsupportedOperation>(snakehead::box(snakehead::str("underlying stream is not seekable"))),
-                  2242);
+                  2245);
     }
     if (whence == 1) {
         if (cookie != 0) {
-            // L2245: raise UnsupportedOperation("can't do nonzero cur-relative seeks")
+            // L2248: raise UnsupportedOperation("can't do nonzero cur-relative seeks")
             SNK_RAISE(snakehead::exception_with<UnsupportedOperation>(snakehead::box(snakehead::str("can't do nonzero cur-relative seeks"))),
-                      2245);
+                      2248);
         }
         snakehead::shadow::root<1>(snk_roots_, cookie = tell());
-        SNK_CHECK(2246);
+        SNK_CHECK(2249);
     } else if (whence == 2) {
         if (cookie != 0) {
-            // L2249: raise UnsupportedOperation("can't do nonzero end-relative seeks")
+            // L2252: raise UnsupportedOperation("can't do nonzero end-relative seeks")
             SNK_RAISE(snakehead::exception_with<UnsupportedOperation>(snakehead::box(snakehead::str("can't do nonzero end-relative seeks"))),
-                      2249);
+                      2252);
         }
         flush();
-        SNK_CHECK(2250);
+        SNK_CHECK(2253);
         snakehead::Int end = _go(0, 2);
-        SNK_CHECK(2251);
+        SNK_CHECK(2254);
         _mark_due = _kind == 1 && end == 0;
         return end;
     } else if (whence != 0) {
-        // L2255: raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
+        // L2258: raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("invalid whence (", whence, ", should be 0, 1 or 2)"))),
-                  2255);
+                  2258);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     if (cookie < 0) {
-        // L2257: raise ValueError(f"negative seek position {cookie}")
+        // L2260: raise ValueError(f"negative seek position {cookie}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("negative seek position ", cookie))),
-                  2257);
+                  2260);
     }
     flush();
-    SNK_CHECK(2258);
+    SNK_CHECK(2261);
     _go(cookie, 0);
-    SNK_CHECK(2259);
+    SNK_CHECK(2262);
     _starting = _kind == 1 && cookie == 0;
     _mark_due = _starting;
     return cookie;
 }
 
-// L2264: def _go(self, offset: int, whence: int) -> int:
+// L2267: def _go(self, offset: int, whence: int) -> int:
 snakehead::Int TextIOWrapper::_go(snakehead::Int offset, snakehead::Int whence)
 {
     SNK_LIB_FRAME(snakehead::Int);
@@ -5353,15 +5359,15 @@ snakehead::Int TextIOWrapper::_go(snakehead::Int offset, snakehead::Int whence)
     snakehead::shadow::root<2>(snk_roots_, whence);
     snakehead::shadow::root<3>(snk_roots_, result);
     _enter();
-    SNK_CHECK(2265);
+    SNK_CHECK(2268);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             _forget();
-            // L2268: return self.buffer.seek(offset, whence)
+            // L2271: return self.buffer.seek(offset, whence)
             snakehead::Int seek_1 = buffer->seek(offset, whence);
-            SNK_CHECK(2268);
+            SNK_CHECK(2271);
             snakehead::shadow::root<3>(snk_roots_, result = seek_1);
         },
         snakehead::finally([&] {
@@ -5372,7 +5378,7 @@ snakehead::Int TextIOWrapper::_go(snakehead::Int offset, snakehead::Int whence)
     return result;
 }
 
-// L2272: def truncate(self, pos: int | None = None, /) -> int:
+// L2275: def truncate(self, pos: int | None = None, /) -> int:
 snakehead::Int TextIOWrapper::truncate(std::variant<snakehead::Int, std::monostate> pos)
 {
     SNK_LIB_FRAME(snakehead::Int);
@@ -5380,15 +5386,15 @@ snakehead::Int TextIOWrapper::truncate(std::variant<snakehead::Int, std::monosta
     SNK_ROOTS(depth_.context(), decltype(pos));
     snakehead::shadow::root<0>(snk_roots_, pos);
     flush();
-    SNK_CHECK(2273);
+    SNK_CHECK(2276);
     snakehead::shadow::safe_point();
-    // L2274: return self.buffer.truncate(pos)
+    // L2277: return self.buffer.truncate(pos)
     snakehead::Int truncate_1 = buffer->truncate(pos);
-    SNK_CHECK(2274);
+    SNK_CHECK(2277);
     return truncate_1;
 }
 
-// L2130: def __next__(self) -> str:
+// L2133: def __next__(self) -> str:
 snakehead::Iterator<snakehead::str>* TextIOWrapper::_snk_iterate()
 {
     return snakehead::make<::snk::io::TextIOWrapper_Zusnk_iterate>(this);
@@ -5606,17 +5612,24 @@ void _check_newline(std::variant<snakehead::str, std::monostate> newline)
     }
 }
 
-// L2457: def _write_output(which: int, data: bytes, /) -> int:
+// L2460: def _write_output(which: int, data: bytes, /) -> int:
 // Bytes to the output print() writes to (1) or the errors' (2), after what was printed.
 SNK_SMALL snakehead::Int _write_output(snakehead::Int which, snakehead::bytes data)
 {
     return snakehead::write_output(which, data);
 }
 
-// L2463: def _flush_output(which: int, /) -> int:
+// L2466: def _flush_output(which: int, /) -> int:
 SNK_SMALL snakehead::Int _flush_output(snakehead::Int which)
 {
     return snakehead::flush_output(which);
+}
+
+// L2470: def _output_lines(which: int, on: bool, /) -> None:
+// Whether what is printed goes out at the end of each line.
+SNK_SMALL void _output_lines(snakehead::Int which, bool on)
+{
+    snakehead::output_lines(which, on);
 }
 
 }  // namespace snk::io
