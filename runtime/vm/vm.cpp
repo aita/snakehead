@@ -2465,6 +2465,7 @@ const NativeEntry native_table[] = {
         if (iv(a[0]) < Int(0))
             return raise_text<ValueError>("__len__() should return >= 0");
         *r = a[0]; NE},
+    {"reflected_first", NV(x) *r = wi(snakehead::reflected_first(a[0].p, a[1].p) ? 1 : 0); NE},
     {"reflect.tag", NV(x) reflect_native(7, a, r); NE},
     {"reflect.tags", NV(x) reflect_native(8, a, r); NE},
     {"reflect.get", NV(x) reflect_native(9, a, r); NE},

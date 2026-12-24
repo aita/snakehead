@@ -284,6 +284,7 @@ NATIVES_KNOWN = {
     "reflect.tag": True,
     "reflect.tags": True,
     "reflect.vars": True,
+    "reflected_first": True,
     "round": True,
     "round_f_digits": True,
     "round_i_digits": True,

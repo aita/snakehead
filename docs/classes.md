@@ -288,7 +288,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   - `for x in o`, a comprehension, `iter(o)`, `list(o)`, `sorted(o)`, `sum(o)`, `map()`, `zip()`...:
     `__iter__`, annotated `-> Iterator[T]` (a generator method, or one returning an iterator);
     `reversed(o)`: `__reversed__`.
-  - `o < p` and the other orders: `__lt__`, `__le__`, `__gt__`, `__ge__`, the left operand's.
+  - `o < p` and the other orders: `__lt__`, `__le__`, `__gt__`, `__ge__`, the left operand's, or the
+    right one's mirrored method where its class derives from the left's, as CPython asks them
+    (`Check.object_order_of`, `snakehead::reflected_first`: one compare of the classes, and none for a
+    class nothing derives from). A compile-time error where a method that may be asked first declines
+    and another would answer (`Dunders.check_order`). Tests: `tests/cases/order_reflected.py`.
   - The binary operators: `__add__`, `__sub__`, `__mul__`, `__truediv__`, `__floordiv__`,
     `__mod__`, `__pow__`, `__matmul__`, `__and__`, `__or__`, `__xor__`, `__lshift__`,
     `__rshift__`, the left operand's; `x op= v` calls the in-place form (`__iadd__`...) where the

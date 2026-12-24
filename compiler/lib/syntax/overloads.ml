@@ -137,6 +137,17 @@ let rec type_heads ~tparams (e : A.expr) =
   | A.BinOp (a, A.BitOr, b) -> (match (type_heads ~tparams a, type_heads ~tparams b) with Some x, Some y -> Some (x @ y) | _ -> None)
   | _ -> None
 
+(* The names the comprehensions and the lambdas of [body] bind: in them, another thing than a parameter *)
+let inner_names (body : A.stmt list) =
+  let rec names (e : A.expr) =
+    (match e.desc with
+     | A.ListComp (_, gs) | A.SetComp (_, gs) | A.DictComp (_, _, gs) | A.GeneratorExp (_, gs) ->
+       List.concat_map (fun (g : A.comprehension) -> Ast_walk.target_names g.target) gs
+     | A.Lambda (a, _) ->
+       List.map (fun (a : A.arg) -> a.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg)
+     | _ -> []) @ List.concat_map names (Ast_walk.children e) in
+  List.concat_map names (Ast_walk.stmt_exprs { A.s = A.If (A.mk (A.Constant A.None_) A.no_loc, body, []); sloc = A.no_loc })
+
 (* [body] with each group of overloads of which one, or the implementation, is generic as a def for each
    overload. A group some part of which has no such form is left as it is (Decl refuses it). *)
 let variants (body : A.stmt list) =
@@ -149,6 +160,8 @@ let variants (body : A.stmt list) =
     @ List.concat (List.map2 (fun (a : A.arg) d -> match d with Some d -> [ (a.name, d) ] | None -> []) f.fargs.kwonlyargs f.fargs.kw_defaults) in
   let make (impl : A.stmt) (g : A.funcdef) (stubs : (A.stmt * A.funcdef) list) =
     let assigned = Ast_walk.assigned_names g.body in
+    Hashtbl.iter (fun n () -> Hashtbl.replace assigned n ()) (Ast_walk.handler_names g.body);
+    List.iter (fun n -> Hashtbl.replace assigned n ()) (inner_names g.body);
     let has_default = defaults g in
     let names = List.map (fun (a : A.arg) -> a.name) (args g) in
     let fits (f : A.funcdef) =

@@ -15,7 +15,10 @@
    tuple, after every argument has run. A list spread before an argument that may change it is
    taken into a tuple of its own where it stands ([spreads]).
 
-   A program with neither is not walked at all. *)
+   And an order of objects (`a < b`) that asks which of the two has its method called first
+   (Check.object_order_of) asks nothing where no class derives from a's: the classes are all known here.
+
+   A program with none of these is not walked at all. *)
 
 open Hir
 
@@ -126,8 +129,17 @@ let spreads ~before (xs : expr list) order =
         | items -> { pack with e = Pack items } in
       (put i pack xs, order)
 
+(* Whether every expression is looked at, not only those with a `:=` inside *)
+let whole () = !any_spread || !Dunders.any_reflected
+
+let asks_nothing (x : expr) =
+  match x.e with
+  | Call (Builtin { info = { bcall = CFunc f; _ }; _ }, { ty = TClass c; _ } :: _, _) -> f = Dunders.reflected_first && (generic_of c).subclasses = []
+  | _ -> false
+
 let rec expr (x : expr) : expr =
-  let x = if !any_spread then Guards.map_children expr block x else x in
+  let x = match x.e with IfExp (c, _, straight) when asks_nothing c -> straight | _ -> x in
+  let x = if whole () then Guards.map_children expr block x else x in
   let x = match x.e with
     | Call (c, xs, order) ->
       let before = match c with Method _ | GenericMethod _ | Super _ -> 1 | _ -> 0 in
@@ -136,7 +148,7 @@ let rec expr (x : expr) : expr =
     | _ -> x in
   if comp_blocks x = [] then x
   else
-    let x = if !any_spread then x else Guards.map_children expr block x in
+    let x = if whole () then x else Guards.map_children expr block x in
     match x.e with
     | Comp (b, v) when written v && (v.boxed || v.vglobal <> None || v.vforward <> None) ->
       let t = fresh "bound_value" x.ty x.loc in
@@ -232,7 +244,7 @@ let body b = once b; block b
 let program (p : program) =
   let seen = ref [] in   (* a function may be found in two of the lists *)
   if !any_spread then Levels.compute p;
-  if !Syntax.Ast_walk.any_walrus || !any_spread then
+  if !Syntax.Ast_walk.any_walrus || whole () then
     List.iter (fun (m : module_) ->
         enter_mod m.mod_name;
         let func (f : func) = if not (List.memq f !seen) then (seen := f :: !seen; f.body <- body f.body) in

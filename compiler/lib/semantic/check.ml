@@ -2866,14 +2866,21 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
     Hashtbl.replace nt_order_used (c.cmod, c.cname, (match op with A.Lt -> "lt_" | A.LtE -> "le_" | A.Gt -> "gt_" | _ -> "ge_")) ();
     mk (Compare (op, x, y)) TBool loc
   | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ ({ ty = TClass c; _ } as x); y ] when Dunders.find x.ty (Dunders.order op) <> None ->
-    let r = dunder_of fs loc x c (Dunders.order op) [ (loc, y) ] ~order:[ 0; 1 ] in
-    if r.ty <> TBool then error loc "%s of %s must be annotated -> bool" (Dunders.order op) c.cname;
-    r
+    object_order_of fs loc op x c y
   (* no method of x's for it: y's mirrored one, x > y as y.__lt__(x) *)
   | [ (A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; ({ ty = TClass c; _ } as y) ]
     when Dunders.find y.ty (Dunders.order (Dunders.mirrored op)) <> None
          && (match x.ty with TClass k -> not (k.dorder || is_namedtuple k) | TInt | TFloat | TStr | TBool | TList _ | TTuple _ -> true | _ -> false) ->
     let name = Dunders.order (Dunders.mirrored op) in
+    (match x.ty with
+     | TClass k when not k.cbuiltin ->
+       Closed_world.check (Printf.sprintf "%s:%s.%s:%s" (Dunders.order op) k.cmod k.cname (ty_name y.ty)) (fun () ->
+           match List.find_opt (fun (_, m) -> not (Dunders.declines_type y.ty m)) (Dunders.own_below k (Dunders.order op)) with
+           | Some (d, _) ->
+             error loc "%s, a class below %s, defines %s, which CPython calls before %s's %s: not supported yet (define %s in %s too)"
+               (Dunders.below_name d k) k.cname (Dunders.order op) c.cname name (Dunders.order op) k.cname
+           | None -> ())
+     | _ -> ());
     let r = dunder_of fs loc y c name [ (loc, x) ] ~order:[ 1; 0 ] in
     if r.ty <> TBool then error loc "%s of %s must be annotated -> bool" name c.cname;
     r
@@ -2941,6 +2948,38 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
      | _ -> mk (Chain (xs, ops)) TBool loc)) with
     | r -> r
     | exception Exit -> mk (Chain (List.map (fun (x : expr) -> to_any x.loc x) xs, ops)) TBool loc
+
+(* x op y, an order, of an x of class [c], which has a method for it: x.__lt__(y), or y's mirrored
+   y.__gt__(x) where y's class turns out to be a proper subclass of x's, even one that only inherits
+   it (snakehead::reflected_first asks, as == does: Cnames.reflects_eq) *)
+and object_order_of fs loc op (x : expr) (c : cls) (y : expr) =
+  let call (a : expr) (k : cls) name b =
+    let r = dunder_of fs loc a k name [ (loc, b) ] ~order:[ 0; 1 ] in
+    if r.ty <> TBool then error loc "%s of %s must be annotated -> bool" name k.cname;
+    r in
+  let name = Dunders.order op and other = Dunders.order (Dunders.mirrored op) in
+  let script (k : cls) = not (k.cbuiltin || k.chost <> None || k.value) in
+  let swapped = match y.ty with
+    | TClass d when script c && script d && Dunders.find y.ty other <> None
+                    && (let c = generic_of c and d = generic_of d in subclass c d || subclass d c) -> Some d
+    | _ -> None in
+  if script c then
+    Closed_world.check (Printf.sprintf "%s:%s:%s:%s" name c.cmod (ty_name x.ty) (ty_name y.ty)) (fun () ->
+        Dunders.check_order loc c y.ty op ~swapped:(swapped <> None));
+  match swapped with
+  | None -> call x c name y
+  | Some d ->
+    Dunders.any_reflected := true;
+    let ask x y =
+      let first = call_rt (runtime ~level:Pure ~escape:ArgsPrinted (CFunc Dunders.reflected_first)) TBool loc [ x; y ] in
+      mk (IfExp (first, call y d other x, call x c name y)) TBool loc in
+    if plain_read x && plain_read y then ask x y
+    else begin
+      let a, first = hold_hidden fs loc "ordered" loc x in
+      let b, second = hold_hidden fs loc "ordered_with" loc y in
+      let r, last = hold_hidden fs loc "order" loc (ask (mk (Local a) a.vty loc) (mk (Local b) b.vty loc)) in
+      mk (Comp ([ first; second; last ], r)) TBool loc
+    end
 
 (* x == y of two dicts of one type *)
 and check_dicts loc op (x : expr) (y : expr) =
