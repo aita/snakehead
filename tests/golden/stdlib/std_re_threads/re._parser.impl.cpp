@@ -537,7 +537,7 @@ snakehead::str Tokenizer::getwhile(snakehead::Int n, snakehead::str charset)
         snakehead::shadow::root<6>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, _big_1);
-            snakehead::shadow::root<5>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, _range_1);
             if (!next_in(charset)) {
                 break;
             }
@@ -787,7 +787,7 @@ bool Item::same(Item* o)
             snakehead::shadow::root<7>(snk_roots_, i_big_1);
             for (; i_range_1.next(i_big_1); ) {
                 snakehead::shadow::root<7>(snk_roots_, i_big_1);
-                snakehead::shadow::root<6>(snk_roots_, i_range_1);
+                snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(153);
                 if (!snakehead::same_object(mine[i_big_1], theirs[i_big_1])) {
@@ -1154,7 +1154,7 @@ bool same_items(snakehead::list<Item*> a, snakehead::list<Item*> b)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(185);
             // L186: if not a[i].same(b[i]):

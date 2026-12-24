@@ -43,4 +43,4 @@ class methodcaller: heap
   def __init__(name: Any, _dyn_args: tuple[Any, ...], _dyn_kwargs: dict[str, Any]) -> None: may raise TypeError; noalloc; escapes name, _dyn_args, _dyn_kwargs
   def __call__(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes obj
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface f37073e3abac0cc0ccfa9b47b7c52b76
+cpp-interface 588c408bd4ad20892d39a2ceffeeaed4

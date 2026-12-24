@@ -1,13 +1,13 @@
-R.__radd__: noraise; may allocate: line 7 makes an object of what it stores as Any, which allocates
-R.__rmul__: noraise; may allocate: line 10 makes an object of what it stores as Any, which allocates
-R.__rmod__: noraise; may allocate: line 13 makes an object of what it stores as Any, which allocates
+R.__radd__: noraise; noalloc
+R.__rmul__: noraise; noalloc
+R.__rmod__: noraise; noalloc
 R.__lt__: noraise; noalloc
 R.__gt__: noraise; noalloc
 Ix.__init__: noraise; noalloc
-Ix.__index__: may raise TypeError; noalloc
+Ix.__index__: noraise; noalloc
 Sh.__init__: noraise; noalloc
 Sh.__index__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 36 runs a dynamic operation, which may do anything
-t: noraise; may allocate: line 42 runs a dynamic operation, which may do anything
+t: noraise; may allocate: line 42 calls a function value, which may do anything
 iadd: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 48 runs a dynamic operation, which may do anything
 imul: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 53 runs a dynamic operation, which may do anything
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 58 runs a dynamic operation, which may do anything

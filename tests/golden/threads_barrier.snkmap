@@ -471,5 +471,5 @@ f 636 738 140 main
 756 26 arrived: list[int] = [0]
 f 742 758 1 <module>
 761 2 """threading.Barrier: rounds of several threads, the action, abort, reset, a timeout, the errors."""
-778 140 def main() -> None:
-783 163 main()
+777 140 def main() -> None:
+782 163 main()

@@ -50,118 +50,118 @@ f 217 244 43 n1
 265 57 return "str " + a.u
 f 248 267 52 n2
 270 60 def n3(a: A | None, k: int) -> str:
-278 61 while a is not None:
-280 62 if k == 0:
-281 63 a = None
-282 64 continue
-284 65 k -= 1
-287 66 a = a.next
-289 67 return "end"
-f 271 290 60 n3
-293 70 def nm(h: H) -> str:
-301 71 return h.a.name()
-f 294 307 70 nm
-310 74 def n4(h: H, f: Callable[[], int]) -> str:
-319 75 if isinstance(h.a, B):
-321 76 x = h.a.only()
-324 77 f()
-328 78 return f"{x} {nm(h)}"
-338 79 return h.a.name()
-f 311 344 74 n4
-347 82 def n5(x: int | str | None) -> str:
-352 83 if x is None:
-353 84 return "i"
-357 85 if isinstance(x, str):
-358 86 y = x
-362 87 x = len(x)
-366 88 return y + str(x)
-368 89 x = x + 1
-372 90 return str(x)
-f 348 373 82 n5
-376 93 def n6(xs: list[int | None]) -> int:
-381 94 t = 0
-391 95 for i in range(len(xs)):
-417 96 x = xs[i]
-419 97 if x is None:
-420 98 xs[i] = 1
-422 99 continue
-424 100 xs[i] = None
-426 101 t += x
+275 61 while a is not None:
+277 62 if k == 0:
+278 63 a = None
+279 64 continue
+281 65 k -= 1
+283 66 a = a.next
+285 67 return "end"
+f 271 286 60 n3
+289 70 def nm(h: H) -> str:
+297 71 return h.a.name()
+f 290 303 70 nm
+306 74 def n4(h: H, f: Callable[[], int]) -> str:
+315 75 if isinstance(h.a, B):
+317 76 x = h.a.only()
+320 77 f()
+324 78 return f"{x} {nm(h)}"
+334 79 return h.a.name()
+f 307 340 74 n4
+343 82 def n5(x: int | str | None) -> str:
+348 83 if x is None:
+349 84 return "i"
+353 85 if isinstance(x, str):
+354 86 y = x
+358 87 x = len(x)
+362 88 return y + str(x)
+364 89 x = x + 1
+368 90 return str(x)
+f 344 369 82 n5
+372 93 def n6(xs: list[int | None]) -> int:
+377 94 t = 0
+387 95 for i in range(len(xs)):
+400 96 x = xs[i]
+401 97 if x is None:
+402 98 xs[i] = 1
+404 99 continue
+406 100 xs[i] = None
+408 101 t += x
+409 102 w = xs[i]
+410 103 t += 100 if w is None else w
+417 95 for i in range(len(xs)):
+421 96 x = xs[i]
+422 97 if x is None:
+423 98 xs[i] = 1
+425 99 continue
+427 100 xs[i] = None
+429 101 t += x
 430 102 w = xs[i]
-432 103 t += 100 if w is None else w
-441 95 for i in range(len(xs)):
-445 96 x = xs[i]
-447 97 if x is None:
-448 98 xs[i] = 1
-450 99 continue
-452 100 xs[i] = None
-454 101 t += x
-458 102 w = xs[i]
-460 103 t += 100 if w is None else w
-467 104 return t
-f 377 468 93 n6
-471 114 def n8(d: dict[str, int | None]) -> list[str]:
-477 115 out: list[str] = []
-483 116 for k in list(d):
-491 117 v = d[k]
-493 118 if v is not None and v > 1:
-495 119 d[k] = None
-496 120 out.append(f"{k}{v}{d[k]}")
-502 121 elif v is not None and v != 0:
-504 122 out.append("one")
-507 124 out.append(str(v))
-513 125 return out
-f 473 514 114 n8
-517 128 def n9(a: int | str, b: int | str) -> str:
-526 129 if isinstance(a, int) and isinstance(b, int):
-527 130 return str(a + b)
-529 131 if isinstance(a, str) and isinstance(b, str):
-530 132 return a + b
-532 133 return "mixed" if isinstance(a, int) == isinstance(b, str) else "?"
-f 519 533 128 n9
-536 136 def n10(v: int | str | list[int]) -> str:
-544 138 case int():
-545 139 v = "now " + str(v)
-550 140 case str():
-551 141 v = [len(v)]
-557 143 v = sum(v)
-563 144 return repr(v)
-f 538 564 136 n10
-566 156 def swap() -> int:
-571 157 h.a = B(7)
-572 158 return 1
-f 567 573 156 swap
-580 172 def swap2() -> int:
-585 173 h.a = A(9)
-586 174 return 1
-f 581 587 172 swap2
-595 147 def main() -> None:
-609 148 a = A(4)
-612 149 print(n1(a, a.clear), n1(a, a.clear))
-629 150 print(n2(A(3)), n2(a))
-639 151 p, q = A(1), A(2)
-643 152 p.next = q
-645 153 print(n3(p, 5), n3(p, 1), n3(None, 1))
-659 154 h = H(B(6))
-661 156 def swap() -> int:
-664 160 print(n4(h, swap), n4(H(A(1)), swap))
-680 161 print(n5(None), n5("abc"), n5(8))
-701 162 print(n6([1, None, 3, None]))
-706 163 r = A(1)
-708 164 g = n7(r)
-711 165 print(next(g), next(g))
-725 166 r.clear()
-728 167 print(list(g))
-750 168 print(n8({"a": 1, "b": 2, "c": None, "d": 0}))
-757 169 print(n9(1, 2), n9("a", "b"), n9(1, "b"), n9("a", 2))
-790 170 print(n10(1), n10("abc"), n10([1, 2]))
-810 172 def swap2() -> int:
-812 176 try:
-816 177 print(n4(h, swap2))
-l 813 820
-822 179 print(type(e).__name__)
-l 821 824
-825 176 try:
-f 596 826 147 main
-829 182 main()
-f 830 837 1 <module>
+431 103 t += 100 if w is None else w
+436 104 return t
+f 373 437 93 n6
+440 114 def n8(d: dict[str, int | None]) -> list[str]:
+446 115 out: list[str] = []
+452 116 for k in list(d):
+460 117 v = d[k]
+462 118 if v is not None and v > 1:
+464 119 d[k] = None
+465 120 out.append(f"{k}{v}{d[k]}")
+471 121 elif v is not None and v != 0:
+473 122 out.append("one")
+476 124 out.append(str(v))
+482 125 return out
+f 442 483 114 n8
+486 128 def n9(a: int | str, b: int | str) -> str:
+495 129 if isinstance(a, int) and isinstance(b, int):
+496 130 return str(a + b)
+498 131 if isinstance(a, str) and isinstance(b, str):
+499 132 return a + b
+501 133 return "mixed" if isinstance(a, int) == isinstance(b, str) else "?"
+f 488 502 128 n9
+505 136 def n10(v: int | str | list[int]) -> str:
+513 138 case int():
+514 139 v = "now " + str(v)
+519 140 case str():
+520 141 v = [len(v)]
+526 143 v = sum(v)
+532 144 return repr(v)
+f 507 533 136 n10
+535 156 def swap() -> int:
+540 157 h.a = B(7)
+541 158 return 1
+f 536 542 156 swap
+549 172 def swap2() -> int:
+554 173 h.a = A(9)
+555 174 return 1
+f 550 556 172 swap2
+564 147 def main() -> None:
+578 148 a = A(4)
+581 149 print(n1(a, a.clear), n1(a, a.clear))
+598 150 print(n2(A(3)), n2(a))
+608 151 p, q = A(1), A(2)
+612 152 p.next = q
+614 153 print(n3(p, 5), n3(p, 1), n3(None, 1))
+628 154 h = H(B(6))
+630 156 def swap() -> int:
+633 160 print(n4(h, swap), n4(H(A(1)), swap))
+649 161 print(n5(None), n5("abc"), n5(8))
+670 162 print(n6([1, None, 3, None]))
+675 163 r = A(1)
+677 164 g = n7(r)
+680 165 print(next(g), next(g))
+694 166 r.clear()
+697 167 print(list(g))
+719 168 print(n8({"a": 1, "b": 2, "c": None, "d": 0}))
+726 169 print(n9(1, 2), n9("a", "b"), n9(1, "b"), n9("a", 2))
+759 170 print(n10(1), n10("abc"), n10([1, 2]))
+779 172 def swap2() -> int:
+781 176 try:
+785 177 print(n4(h, swap2))
+l 782 789
+791 179 print(type(e).__name__)
+l 790 793
+794 176 try:
+f 565 795 147 main
+798 182 main()
+f 799 806 1 <module>

@@ -57,7 +57,7 @@ SNK_SMALL snakehead::list<snakehead::str> drain()
 SNK_SMALL void action()
 {
     static constexpr snakehead::Function fn_{"action", "threads_barrier.py", 29};
-    snakehead::load_own_global(::snk::threads_barrier::rounds).append(snakehead::load_global(::snk::threads_barrier::arrived)[0]);
+    snakehead::load_global(::snk::threads_barrier::rounds).append(snakehead::load_global(::snk::threads_barrier::arrived)[0]);
 }
 
 // L33: def run(barrier: Barrier, indexes: list[int]) -> None:
@@ -178,7 +178,7 @@ void check_rounds()
         snk_h_comp_51_18.append(snakehead::small(4 * (snk_h_v_i_51_18 + 1)),
                                 snakehead::Asked{snk_h_comp_51_18_own_1});
     }
-    bool snk_u = snakehead::py_eq(snakehead::load_own_global(::snk::threads_barrier::rounds),
+    bool snk_u = snakehead::py_eq(snakehead::load_global(::snk::threads_barrier::rounds),
                                   snk_h_comp_51_18);
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_51_18);
     snakehead::shadow::unroot<8>(snk_roots_);
@@ -280,7 +280,7 @@ snakehead::list<::snk::threading::Thread*> start(::snk::threading::Barrier* barr
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_ZuZu73_14_big_1);
         for (; snk_h_v_ZuZu73_14_range_1.next(snk_h_v_ZuZu73_14_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_ZuZu73_14_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_ZuZu73_14_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_ZuZu73_14_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(73);
             // L73: [Thread(target=waits, args=(barrier, timeout)) for _ in range(n)]
@@ -751,7 +751,7 @@ void snk_h_top()
                             snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>()));
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_barrier::rounds,
-                            snakehead::stored_own_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>()));
+                            snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>()));
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_barrier::arrived,
                             snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{0}));
@@ -768,7 +768,6 @@ void snk_h_init()
     if (!snk_h_rooted) {
         snk_h_rooted = true;
         snakehead::add_module_roots(&snk_h_trace, nullptr);
-        snakehead::add_own_roots(&snk_h_trace_own, nullptr);
     }
     snk_h_top();
     snk_h_done.end(!snakehead::raised());

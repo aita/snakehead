@@ -1680,7 +1680,7 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
             std::variant<snakehead::str, std::monostate> v = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
             snakehead::shadow::root<17>(snk_roots_, v);
             bool found = false;
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> mapping;
+            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> mapping = snakehead::unset<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
             snakehead::shadow::root<18>(snk_roots_, mapping);
             if (snakehead::len(path) == 1) {
                 snakehead::shadow::root<16>(snk_roots_,
@@ -3408,7 +3408,7 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
         snakehead::str clean = sub_1.rstrip();
         snakehead::shadow::root<13>(snk_roots_, clean);
         snakehead::shadow::unroot<12>(snk_roots_);
-        std::variant<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>, std::monostate> values;
+        std::variant<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>, std::monostate> values = snakehead::unset<std::variant<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>, std::monostate>>();
         snakehead::shadow::root<14>(snk_roots_, values);
         if (snakehead::len(clean) == 0) {
             if (_empty_lines_in_values) {

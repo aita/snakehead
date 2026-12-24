@@ -161,7 +161,7 @@ Node* chain(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(20);
             snakehead::shadow::root<0>(snk_roots_,
@@ -392,7 +392,7 @@ void run(snakehead::Int threads)
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_k_89_14_big_1);
         for (; snk_h_v_k_89_14_range_1.next(snk_h_v_k_89_14_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_k_89_14_big_1);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_89_14_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, snk_h_v_k_89_14_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(89);
             // L89: [Thread(target=work, args=(k,)) for k in range(threads)]

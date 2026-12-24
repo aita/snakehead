@@ -41,12 +41,8 @@ SNK_SMALL void Node::init_(Holder* holder, snakehead::str name)
     SNK_FRAME(void);
     SNK_ENTER();
     this->holder = holder;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(name));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, name);
     this->name = snakehead::stored<snakehead::str>(this, name + "!");
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(this);
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                snakehead::list<snakehead::Int>{1, 2, 3});
 }
@@ -106,13 +102,9 @@ SNK_SMALL snakehead::Int Node::grown(snakehead::Int k)
     static constexpr snakehead::Function fn_{"grown", "method_object_dropped.py", 26};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(k));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, k);
     items = snakehead::stored<snakehead::list<snakehead::Int>>(this,
                                                                items + snakehead::list<snakehead::Int>{k} * 3);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(this);
     return snakehead::len(items);
 }
 

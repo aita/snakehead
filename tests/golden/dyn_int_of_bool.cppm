@@ -17,7 +17,7 @@ export namespace snk::dyn_int_of_bool {
 snakehead::Any f(snakehead::Any a);
 
 // L9: def g(a):
-snakehead::Any g(snakehead::Any a);
+SNK_SMALL snakehead::str g(snakehead::Any a);
 
 // dyn_int_of_bool.py's top, which the initialisation runs.
 void snk_h_top();

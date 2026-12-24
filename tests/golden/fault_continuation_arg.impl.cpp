@@ -16,9 +16,6 @@ namespace snk::fault_continuation_arg {
 // L7: def join(a: str, b: str) -> str:
 SNK_SMALL snakehead::str join(snakehead::str a, snakehead::str b)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b));
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, b);
     return a + b;
 }
 

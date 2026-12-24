@@ -1724,9 +1724,6 @@ SNK_SMALL snakehead::Any lengths(::snk::sqlite3::Cursor* cursor,
     static constexpr snakehead::Function fn_{"lengths", "std_sqlite3.py", 332};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(cursor), decltype(row));
-    snakehead::shadow::root<0>(snk_roots_, cursor);
-    snakehead::shadow::root<1>(snk_roots_, row);
     return snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::len(row)),
                                                           snakehead::box(cursor->rowcount)});
 }
@@ -1736,8 +1733,6 @@ snakehead::Any lambda_closure_0::operator()(snakehead::Any cursor, snakehead::An
     static constexpr snakehead::Function fn_{"<lambda>", "std_sqlite3.py", 361};
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(row));
-    snakehead::shadow::root<0>(snk_roots_, row);
     return snakehead::box(snakehead::list<snakehead::Any>{row,
                                                           snakehead::box(snakehead::str("made"))});
 }

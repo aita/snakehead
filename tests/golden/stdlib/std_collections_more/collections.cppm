@@ -281,7 +281,7 @@ template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> def
     snakehead::shadow::root<2>(snk_roots_, _mapping);
     _d = snakehead::stored<snakehead::dict<K, V>>(this, snakehead::dict<K, V>());
     if (iterable != nullptr) {
-        std::pair<K, V> snk_h_item378_16;
+        std::pair<K, V> snk_h_item378_16 = snakehead::unset<std::pair<K, V>>();
         snakehead::shadow::root<3>(snk_roots_, snk_h_item378_16);
         // L378: for k, v in iterable:
         //           self._d[k] = v
@@ -2247,7 +2247,7 @@ template <class T> bool deque<T>::snk_u_ZuZucontains_Zu(T x)
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             // L201: item = (self[i],)
             T _getitem_1 = snk_u_ZuZugetitem_Zu(i_big_1);
             SNK_CHECK(201);
@@ -2507,7 +2507,7 @@ template <class T> snakehead::Int deque<T>::count(T x)
         snakehead::shadow::root<7>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, i_big_1);
-            snakehead::shadow::root<6>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
             // L284: item = (self[i],)
             T _getitem_1 = snk_u_ZuZugetitem_Zu(i_big_1);
             SNK_CHECK(284);
@@ -2598,7 +2598,7 @@ template <class T> snakehead::Int deque<T>::index(T x, snakehead::Int start,
         snakehead::shadow::root<10>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<10>(snk_roots_, i);
-            snakehead::shadow::root<9>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<9>(snk_roots_, i_range_1);
             // L304: item = (self[i],)
             T _getitem_1 = snk_u_ZuZugetitem_Zu(i);
             SNK_CHECK(304);
@@ -2659,7 +2659,7 @@ template <class T> void deque<T>::remove(T value)
         snakehead::shadow::root<7>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, i_big_1);
-            snakehead::shadow::root<6>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, i_range_1);
             // L316: item = (self[i],)
             T _getitem_1 = snk_u_ZuZugetitem_Zu(i_big_1);
             SNK_CHECK(316);
@@ -2795,7 +2795,7 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZuimul_Zu(snakehead::Int value)
         snakehead::shadow::root<6>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, _big_1);
-            snakehead::shadow::root<5>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, _range_1);
             for (T x : items) {
                 snakehead::shadow::root<7>(snk_roots_, x);
                 append(x);
@@ -3240,7 +3240,7 @@ template <class K, class V> void OrderedDict<K, V>::update(snakehead::Iterator<s
     snakehead::shadow::root<3>(snk_roots_, key);
     snakehead::shadow::root<4>(snk_roots_, value);
     if (iterable != nullptr) {
-        std::pair<K, V> snk_h_item654_16;
+        std::pair<K, V> snk_h_item654_16 = snakehead::unset<std::pair<K, V>>();
         snakehead::shadow::root<5>(snk_roots_, snk_h_item654_16);
         // L654: for key, value in iterable:
         //           self[key] = value
@@ -4462,7 +4462,7 @@ template <class T> void _move(snakehead::list<T> a, snakehead::list<T> b, snakeh
         snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
             // L61: b.append(a.pop())
             T tmp_1 = a.pop();
             SNK_CHECK(61);

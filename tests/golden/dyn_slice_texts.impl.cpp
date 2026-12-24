@@ -39,8 +39,8 @@ void each(snakehead::Any x)
         [&] {
             SNK_FRAME(void);
             // L9: print(x[1:2])
-            snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(44), "",
-                                                        {x, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)), snakehead::Any()});
+            snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
+                                                       {x, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)), snakehead::Any()});
             snakehead::shadow::root<1>(snk_roots_, tmp_1);
             SNK_CHECK(9);
             snakehead::shadow::safe_point();
@@ -57,8 +57,8 @@ void each(snakehead::Any x)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::dyn::eval(snakehead::dyn::Op(45), "",
-                                 {x, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)), snakehead::Any(), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))})});
+            snakehead::dyn::run(snakehead::dyn::Op(45), "",
+                                {x, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)), snakehead::Any(), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))})});
             SNK_CHECK(13);
             snakehead::shadow::safe_point();
         },
@@ -70,8 +70,8 @@ void each(snakehead::Any x)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            snakehead::dyn::eval(snakehead::dyn::Op(47), "",
-                                 {x, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)), snakehead::Any()});
+            snakehead::dyn::run(snakehead::dyn::Op(47), "",
+                                {x, snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2)), snakehead::Any()});
             SNK_CHECK(17);
             snakehead::shadow::safe_point();
         },
@@ -88,14 +88,12 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dyn_slice_texts.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    // L22: for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
+    //          each(v)
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide,
               snakehead::Any);
-    ::snk::dyn_slice_texts::v = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    // L22: for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
-    //          each(v)
     snakehead::Any tmp_1 = snakehead::box(snakehead::Int(5));
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     snakehead::shadow::safe_point();
@@ -112,16 +110,16 @@ void snk_h_top()
                                           snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))});
     snakehead::shadow::root<4>(snk_roots_, tmp_5);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_of",
-                                                {snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
+                                               {snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<5>(snk_roots_, tmp_6);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_7 = snakehead::box(snakehead::make<Plain>());
     snakehead::shadow::root<6>(snk_roots_, tmp_7);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(49), "range",
-                                                {snakehead::box(snakehead::Int(3))});
+    snakehead::Any tmp_8 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
+                                               {snakehead::box(snakehead::Int(3))});
     snakehead::shadow::root<7>(snk_roots_, tmp_8);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
@@ -131,12 +129,12 @@ void snk_h_top()
     snakehead::Any tmp_10 = snakehead::box(true);
     snakehead::shadow::root<9>(snk_roots_, tmp_10);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_11 = snakehead::dyn::eval(snakehead::dyn::Op(49), "set_of",
-                                                 {snakehead::box(snakehead::Int(1))});
+    snakehead::Any tmp_11 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
+                                                {snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<10>(snk_roots_, tmp_11);
     SNK_CHECK(22);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_12 = snakehead::dyn::eval(snakehead::dyn::Op(49), "frozenset", {tmp_11});
+    snakehead::Any tmp_12 = snakehead::dyn::run(snakehead::dyn::Op(49), "frozenset", {tmp_11});
     snakehead::shadow::root<11>(snk_roots_, tmp_12);
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(22);
@@ -146,13 +144,12 @@ void snk_h_top()
                                                             tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
                                                             tmp_12};
         snakehead::shadow::root<12>(snk_roots_, snk_held_1);
-        for (snakehead::Any _dyn_v_22_0_item_1 : snk_held_1) {
-            snakehead::shadow::root<13>(snk_roots_, _dyn_v_22_0_item_1);
+        for (snakehead::Any v_item_1 : snk_held_1) {
+            snakehead::shadow::root<13>(snk_roots_, v_item_1);
             snakehead::shadow::safe_point();
-            ::snk::dyn_slice_texts::_dyn_v_22_0 = _dyn_v_22_0_item_1;
+            ::snk::dyn_slice_texts::v = v_item_1;
             SNK_SAFEPOINT(22);
-            ::snk::dyn_slice_texts::snk_h_set_Zudyn_v_22_0 = true;
-            ::snk::dyn_slice_texts::v = snakehead::stored_global<snakehead::Any>(::snk::dyn_slice_texts::_dyn_v_22_0);
+            ::snk::dyn_slice_texts::snk_h_set_v = true;
             ::snk::dyn_slice_texts::each(::snk::dyn_slice_texts::v);
             SNK_CHECK(23);
         }
@@ -178,12 +175,12 @@ void snk_h_init()
     }
 }
 
-// L0: class Plain:
+// L22: for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::dyn_slice_texts::snk_h_init();
-    SNK_CHECK(0);
+    SNK_CHECK(22);
 }
 
 }  // namespace snk::dyn_slice_texts

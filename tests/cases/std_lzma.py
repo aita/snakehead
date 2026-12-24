@@ -116,7 +116,8 @@ def main() -> None:
                 lzma.compress(b"", 2**40)
             print("no error")
         except (lzma.LZMAError, ValueError, EOFError, OverflowError) as e:
-            print(turn, type(e).__name__, e)
+            # (the text of an OverflowError is by the size of the platform's C long)
+            print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
 
 
 HELLO_XZ = "fd377a585a000004e6d6b4460200210116000000742fe5a301000468656c6c6f00000000b137b9dbe5da1e9b00011d05b82d80af1fb6f37d010000000004595a"

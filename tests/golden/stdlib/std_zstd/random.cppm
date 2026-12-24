@@ -295,7 +295,7 @@ template <class T> snakehead::list<T> Random::choices(snakehead::list<T> populat
 {
     SNK_LIB_FRAME(snakehead::list<T>);
     // L376: w = None if weights is None else list(weights)
-    std::variant<snakehead::list<double>, std::monostate> value_1;
+    std::variant<snakehead::list<double>, std::monostate> value_1 = snakehead::unset<std::variant<snakehead::list<double>, std::monostate>>();
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(population), decltype(weights),
               decltype(cum_weights), decltype(k), std::variant<snakehead::list<double>,
               std::monostate>, snakehead::list<double>, snakehead::Iterator<double>*,
@@ -332,7 +332,7 @@ template <class T> snakehead::list<T> Random::choices(snakehead::list<T> populat
     snakehead::shadow::root<8>(snk_roots_, w);
     snakehead::shadow::unroot<5>(snk_roots_);
     // L377: c = None if cum_weights is None else list(cum_weights)
-    std::variant<snakehead::list<double>, std::monostate> value_2;
+    std::variant<snakehead::list<double>, std::monostate> value_2 = snakehead::unset<std::variant<snakehead::list<double>, std::monostate>>();
     snakehead::shadow::root<9>(snk_roots_, value_2);
     if (cum_weights == nullptr) {
         snakehead::shadow::root<9>(snk_roots_, value_2 = std::variant<snakehead::list<double>,
@@ -461,8 +461,8 @@ inline const snakehead::dyn::Method snk_dyn_Random_methods_[] = {
     {"randrange", snk_dyn_Random_params11_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Random*>(o)->randrange(snakehead::dyn::to_int(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<std::variant<snakehead::Int, std::monostate>>(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1], "int | None")), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(1) : snakehead::dyn::to_int(a[2])))); }},
     {"randint", snk_dyn_Random_params12_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Random*>(o)->randint(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1]))); }},
     {"_index_below", snk_dyn_Random_params13_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Random*>(o)->_index_below(snakehead::dyn::to_int(a[0]))); }},
-    {"_sample_indices", snk_dyn_Random_params14_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<Random*>(o)->_sample_indices(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1]))); }},
-    {"_weighted", snk_dyn_Random_params15_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<Random*>(o)->_weighted(snakehead::dyn::to_int(a[0]), [](const snakehead::Any& o) -> std::variant<snakehead::list<double>, std::monostate> { return o.is_none() ? std::variant<snakehead::list<double>, std::monostate>(std::monostate{}) : std::variant<snakehead::list<double>, std::monostate>(snakehead::dyn::to_list_float(o)); }(a[1]), [](const snakehead::Any& o) -> std::variant<snakehead::list<double>, std::monostate> { return o.is_none() ? std::variant<snakehead::list<double>, std::monostate>(std::monostate{}) : std::variant<snakehead::list<double>, std::monostate>(snakehead::dyn::to_list_float(o)); }(a[2]), snakehead::dyn::to_int(a[3]))); }},
+    {"_sample_indices", snk_dyn_Random_params14_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<Random*>(o)->_sample_indices(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1])), "list[int]"); }},
+    {"_weighted", snk_dyn_Random_params15_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_list(static_cast<Random*>(o)->_weighted(snakehead::dyn::to_int(a[0]), [](const snakehead::Any& o) -> std::variant<snakehead::list<double>, std::monostate> { return o.is_none() ? std::variant<snakehead::list<double>, std::monostate>(std::monostate{}) : std::variant<snakehead::list<double>, std::monostate>(snakehead::dyn::to_list_float(o)); }(a[1]), snakehead::dyn::given<snakehead::dyn::Given::Refuse>(a[2], [](const snakehead::Any& v) -> std::variant<snakehead::list<double>, std::monostate> { return [](const snakehead::Any& o) -> std::variant<snakehead::list<double>, std::monostate> { return o.is_none() ? std::variant<snakehead::list<double>, std::monostate>(std::monostate{}) : std::variant<snakehead::list<double>, std::monostate>(snakehead::dyn::to_list_float(o)); }(v); }), snakehead::dyn::to_int(a[3])), "list[int]"); }},
     {"choice", snk_dyn_Random_params16_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Random*>(o)->snk_h_own_6_choice_Random(snakehead::dyn::to_list(a[0])); }},
     {"shuffle", snk_dyn_Random_params17_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Random*>(o)->snk_h_own_7_shuffle_Random(snakehead::dyn::to_list(a[0])); return snakehead::Any(); }},
     {"sample", snk_dyn_Random_params18_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Random*>(o)->snk_h_own_6_sample_Random(a[0], snakehead::dyn::to_int(a[1]))); }},

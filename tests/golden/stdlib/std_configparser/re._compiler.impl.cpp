@@ -309,7 +309,7 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                     snakehead::shadow::root<26>(snk_roots_, j_big_1);
                     for (; j_range_1.next(j_big_1); ) {
                         snakehead::shadow::root<26>(snk_roots_, j_big_1);
-                        snakehead::shadow::root<25>(snk_roots_, j_range_1);
+                        snakehead::shadow::root_moved<25>(snk_roots_, j_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(747);
                         // L748: self.more(_hex_code(code[i:i + 8]))
@@ -1016,7 +1016,7 @@ bool _put_range(snakehead::bytearray charmap, snakehead::Int lo, snakehead::Int 
         snakehead::shadow::root<5>(snk_roots_, i_range_1);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<4>(snk_roots_, i);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             charmap.set(i, 1);
         }
         return hi < snakehead::small(size);
@@ -1029,7 +1029,7 @@ bool _put_range(snakehead::bytearray charmap, snakehead::Int lo, snakehead::Int 
     snakehead::shadow::root<6>(snk_roots_, i_range_2);
     for (; i_range_2.next(i); ) {
         snakehead::shadow::root<4>(snk_roots_, i);
-        snakehead::shadow::root<6>(snk_roots_, i_range_2);
+        snakehead::shadow::root_moved<6>(snk_roots_, i_range_2);
         snakehead::Int c = ::snk::re::_compiler::snk_u_Zutolower(mode, i);
         snakehead::shadow::root<7>(snk_roots_, c);
         if (c >= snakehead::small(size)) {
@@ -1060,16 +1060,10 @@ bool _range_iscased(snakehead::Int mode, snakehead::Int lo, snakehead::Int hi)
 {
     snakehead::Int i_from_1 = lo;
     snakehead::Int i_to_1 = hi + 1;
-    SNK_ROOTS(snakehead::ctx(), decltype(mode), snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, mode);
     snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-    snakehead::shadow::root<1>(snk_roots_, i_range_1);
     {
         snakehead::Int i;
-        snakehead::shadow::root<2>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
-            snakehead::shadow::root<2>(snk_roots_, i);
-            snakehead::shadow::root<1>(snk_roots_, i_range_1);
             if (::snk::re::_compiler::_iscased(mode, i)) {
                 return true;
             }
@@ -1340,22 +1334,10 @@ snakehead::list<snakehead::Int> _mk_bitmap(snakehead::bytearray bits)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 32, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(bits), snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, bits);
-    snakehead::shadow::root<1>(snk_roots_, data);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 32);
-        snakehead::shadow::root<4>(snk_roots_, i_range_1);
-        snakehead::shadow::root<2>(snk_roots_, i_from_1);
-        snakehead::shadow::root<3>(snk_roots_, i_to_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
             snakehead::Int word = 0;
             for (std::int64_t j = 0; j < 32; j++) {
                 if (bits[i_big_1.value() + j] != 0) {
@@ -1414,12 +1396,8 @@ bool _simple(::snk::re::_parser::SubPattern* p)
 // prefix[0:k]
 snakehead::list<snakehead::Int> _generate_overlap_table(snakehead::list<snakehead::Int> prefix)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(prefix), snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, prefix);
     snakehead::list<snakehead::Int> table = snakehead::list<snakehead::Int>{0} *
                                             snakehead::len(prefix);
-    snakehead::shadow::root<1>(snk_roots_, table);
     // L505: for i in range(1, len(prefix)):
     //           idx = table[i - 1]
     //           while prefix[i] != prefix[idx]:
@@ -1430,25 +1408,15 @@ snakehead::list<snakehead::Int> _generate_overlap_table(snakehead::list<snakehea
     //           else:
     //               table[i] = idx + 1
     snakehead::Int i_from_1 = snakehead::Int(1);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = snakehead::len(prefix);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    snakehead::shadow::root<2>(snk_roots_, i_from_1);
-    snakehead::shadow::root<3>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, i_range_1);
-        snakehead::shadow::root<2>(snk_roots_, i_from_1);
-        snakehead::shadow::root<3>(snk_roots_, i_to_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
             snakehead::Int idx = table.unchecked(i_big_1.value() - 1);
             bool snk_h_broke507_8 = false;
             while (prefix.unchecked(i_big_1.value()) != prefix[idx]) {

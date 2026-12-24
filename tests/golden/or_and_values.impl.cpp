@@ -272,7 +272,7 @@ void main()
     snakehead::list<snakehead::Int> snk_h_part_operand_75_26 = ::snk::or_and_values::get(snakehead::list<snakehead::Int>{4});
     snakehead::shadow::root<16>(snk_roots_, snk_h_part_operand_75_26);
     // L75: get([4]) or get([5]), calls)
-    snakehead::list<snakehead::Int> value_1;
+    snakehead::list<snakehead::Int> value_1 = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<17>(snk_roots_, value_1);
     if (snakehead::len(snk_h_part_operand_75_26) != 0) {
         snakehead::shadow::root<17>(snk_roots_, value_1 = snk_h_part_operand_75_26);

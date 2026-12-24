@@ -107,8 +107,6 @@ SNK_SMALL snakehead::Int inc(snakehead::Int n)
 // L11: def shout(s: str) -> str:
 SNK_SMALL snakehead::str shout(snakehead::str s)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     return s + "!";
 }
 

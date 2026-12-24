@@ -113,7 +113,7 @@ void fill(snakehead::Int n, snakehead::Int pops)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
             ::snk::dict_popitem_in_eq::D.set(snakehead::init(snakehead::make<K>(), i_big_1, snakehead::floordiv(i_big_1, snakehead::Int(3)), 0),

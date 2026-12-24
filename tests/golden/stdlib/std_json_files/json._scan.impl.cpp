@@ -118,33 +118,18 @@ snakehead::Int Scanner::place(snakehead::Int pos)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(pos), snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, pos);
-    snakehead::shadow::root<2>(snk_roots_, n);
-    snakehead::shadow::root<3>(snk_roots_, i_from_1);
-    snakehead::shadow::root<4>(snk_roots_, i_to_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-        snakehead::shadow::root<5>(snk_roots_, i_range_1);
-        snakehead::shadow::root<3>(snk_roots_, i_from_1);
-        snakehead::shadow::root<4>(snk_roots_, i_to_1);
         snakehead::Int i_big_1;
-        snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
             if ((data[i_big_1].value() & 192) != 128) {
-                snakehead::shadow::root<2>(snk_roots_,
-                                           n = snakehead::own::add<1>(n, snakehead::Int(1)));
+                n = snakehead::own::add<1>(n, snakehead::Int(1));
             }
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
             if ((data[i].value() & 192) != 128) {
-                snakehead::shadow::root<2>(snk_roots_,
-                                           n = snakehead::own::add<1>(n, snakehead::Int(1)));
+                n = snakehead::own::add<1>(n, snakehead::Int(1));
             }
         }
     }
@@ -458,7 +443,7 @@ snakehead::Any Scanner::number(snakehead::Int start, snakehead::str missing)
             snakehead::shadow::root<11>(snk_roots_, i_big_1);
             for (; i_range_1.next(i_big_1); ) {
                 snakehead::shadow::root<11>(snk_roots_, i_big_1);
-                snakehead::shadow::root<10>(snk_roots_, i_range_1);
+                snakehead::shadow::root_moved<10>(snk_roots_, i_range_1);
                 if (data[i_big_1] != 45) {
                     snakehead::shadow::root<7>(snk_roots_,
                                                n = snakehead::own::add<1>(n * 10, snakehead::small(data[i_big_1].value() - 48)));
@@ -682,7 +667,7 @@ snakehead::Int Scanner::hex4(snakehead::Int pos)
         snakehead::shadow::root<4>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<4>(snk_roots_, i);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::Int d = ::snk::json::_scan::_hex_digit(data[i]);
             snakehead::shadow::root<5>(snk_roots_, d);
             if (d < 0) {

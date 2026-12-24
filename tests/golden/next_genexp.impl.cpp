@@ -70,15 +70,10 @@ K* find(snakehead::list<K*> ks, snakehead::str name)
     SNK_ENTER();
     // L18: return next((k for k in ks if k.name == name), None)
     snakehead::list<K*> snk_h_comp_18_11;
-    SNK_ROOTS(depth_.context(), decltype(ks), decltype(name), snakehead::list<K*>, K*);
-    snakehead::shadow::root<0>(snk_roots_, ks);
-    snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_18_11);
     for (K* snk_h_v_k_18_11 : ks) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_k_18_11);
         SNK_SAFEPOINT(18);
         if (snk_h_v_k_18_11->name == name) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(ks, name, snk_h_comp_18_11, snk_h_v_k_18_11);
             snk_h_comp_18_11.append(snk_h_v_k_18_11);
             break;
         }
@@ -99,26 +94,17 @@ snakehead::Int first_over(snakehead::list<snakehead::Int> xs, snakehead::Int n)
     SNK_ENTER();
     // L22: return next(x for x in xs if seen(x) > n)
     snakehead::list<snakehead::Int> snk_h_comp_22_11;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(n), snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_22_11);
     for (snakehead::Int snk_h_v_x_22_11 : xs) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_22_11);
         SNK_SAFEPOINT(22);
         // L22: next(x for x in xs if seen(x) > n)
         snakehead::Int seen_1 = ::snk::next_genexp::seen(snk_h_v_x_22_11);
-        snakehead::shadow::root<4>(snk_roots_, seen_1);
         SNK_CHECK(22);
         if (seen_1 > n) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(xs, n, snk_h_comp_22_11, snk_h_v_x_22_11);
             snk_h_comp_22_11.append(snk_h_v_x_22_11);
             break;
         }
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     if (!(snakehead::len(snk_h_comp_22_11) > 0)) {
         // L22: next(x for x in xs if seen(x) > n)
         SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 22);
@@ -137,31 +123,21 @@ std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> pair(sna
     // L26: return next(((i, x) for i, ys in enumerate(xs) for x in ys if seen(x) == n), None)
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_26_11;
     std::int64_t snk_h_count26_37_26_11 = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(n), snakehead::list<std::pair<snakehead::Int,
-              snakehead::Int>>, snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::Int, std::variant<std::pair<snakehead::Int,
-              snakehead::Int>, std::monostate>, std::pair<snakehead::Int, snakehead::Int>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_26_11);
     for (snakehead::list<snakehead::Int> snk_h_counted26_37_26_11 : xs) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_counted26_37_26_11);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, n, snk_h_comp_26_11, snk_h_counted26_37_26_11);
         SNK_SAFEPOINT(26);
         auto snk_held_1 = std::pair<snakehead::Int, snakehead::list<snakehead::Int>>{snk_h_count26_37_26_11,
                                                                                      snk_h_counted26_37_26_11};
-        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
         auto& [snk_h_v_i_26_11, snk_h_v_ys_26_11] = snk_held_1;
         snk_h_count26_37_26_11 += 1;
         for (snakehead::Int snk_h_v_x_26_11 : snk_h_v_ys_26_11) {
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_x_26_11);
             SNK_SAFEPOINT(26);
             // L26: next(((i, x) for i, ys in enumerate(xs) for x in ys if seen(x) == n), None)
             snakehead::Int seen_1 = ::snk::next_genexp::seen(snk_h_v_x_26_11);
-            snakehead::shadow::root<6>(snk_roots_, seen_1);
             SNK_CHECK(26);
             if (seen_1 == n) {
-                snakehead::shadow::safe_point();
+                snakehead::shadow::safe_point_with(xs, n, snk_h_comp_26_11, snk_held_1,
+                                                   snk_h_v_x_26_11);
                 snk_h_comp_26_11.append(std::pair<snakehead::Int,
                                         snakehead::Int>{snk_h_v_i_26_11, snk_h_v_x_26_11});
                 break;
@@ -171,18 +147,13 @@ std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> pair(sna
             break;
         }
     }
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
     std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> snk_h_part_next_26_11 = std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{std::in_place_index<1>};
-    snakehead::shadow::root<7>(snk_roots_, snk_h_part_next_26_11);
     for (std::pair<snakehead::Int, snakehead::Int> snk_h_part_found_26_11 : snk_h_comp_26_11) {
-        snakehead::shadow::root<8>(snk_roots_, snk_h_part_found_26_11);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(snk_h_comp_26_11, snk_h_part_next_26_11,
+                                           snk_h_part_found_26_11);
         SNK_SAFEPOINT(26);
-        snakehead::shadow::root<7>(snk_roots_,
-                                   snk_h_part_next_26_11 = std::variant<std::pair<snakehead::Int,
-                                   snakehead::Int>,
-                                   std::monostate>{std::in_place_index<0>, snk_h_part_found_26_11});
+        snk_h_part_next_26_11 = std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{std::in_place_index<0>,
+                                                                                                        snk_h_part_found_26_11};
     }
     return snk_h_part_next_26_11;
 }

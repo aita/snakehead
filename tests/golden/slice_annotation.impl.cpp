@@ -144,7 +144,7 @@ void main()
         snakehead::shadow::root<13>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<13>(snk_roots_, i);
-            snakehead::shadow::root<12>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<12>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(16);
             snakehead::print_with(" ", " ", i);
@@ -218,7 +218,7 @@ void main()
         snakehead::shadow::root<22>(snk_roots_, snk_h_part_range_at_18_22_18_10_big_1);
         for (; snk_h_part_range_at_18_22_18_10_range_1.next(snk_h_part_range_at_18_22_18_10_big_1); ) {
             snakehead::shadow::root<22>(snk_roots_, snk_h_part_range_at_18_22_18_10_big_1);
-            snakehead::shadow::root<21>(snk_roots_, snk_h_part_range_at_18_22_18_10_range_1);
+            snakehead::shadow::root_moved<21>(snk_roots_, snk_h_part_range_at_18_22_18_10_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(18);
             snakehead::Int j = snakehead::own::add<2>(snk_h_part_range_start_18_22,

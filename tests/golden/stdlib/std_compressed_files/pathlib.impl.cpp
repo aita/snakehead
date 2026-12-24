@@ -553,8 +553,6 @@ SNK_SMALL snakehead::str PurePath::root()
 // The concatenation of the drive and root, or ''.
 SNK_SMALL snakehead::str PurePath::anchor()
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     return _drv + _root;
 }
 
@@ -1047,7 +1045,7 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*,
         snakehead::shadow::root<10>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<10>(snk_roots_, i_big_1);
-            snakehead::shadow::root<9>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<9>(snk_roots_, i_range_1);
             // L402: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else "/").matches(path_parts[extra + i]):
             //           return False
             ::snk::snakehead_pattern::Pattern* pattern_1 = snakehead::init_rooted(pattern_obj.make(),

@@ -64,8 +64,6 @@ template <class S> Pattern<S>* compiled(std::variant<Pattern<S>*, S> p)
     static constexpr snakehead::Function fn_{"compiled", "generic_param_unions.py", 15};
     SNK_FRAME(Pattern<S>*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(p));
-    snakehead::shadow::root<0>(snk_roots_, p);
     if (p.index() == 0) {
         return *std::get_if<0>(&p);
     }

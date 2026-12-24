@@ -7,29 +7,29 @@ file method_object_dropped.impl.cpp method_object_dropped.py
 22 6 self.node: Node | None = None
 38 10 def __init__(self, holder: Holder, name: str) -> None:
 43 11 self.holder = holder
-47 12 self.name = name + "!"
-50 13 self.items = [1, 2, 3]
-f 39 52 10 __init__
-55 15 def leave(self) -> str:
-60 16 self.holder.node = None
-61 17 junk = [[i] for i in range(50)]
-74 18 more = [str(i) + self.name for i in range(3)]
-83 19 return f"{len(junk)} {more} {self.items}"
-f 56 84 15 leave
-87 21 def twice(self) -> int:
-94 22 a = self.grown(1)
-98 23 b = self.grown(a)
-100 24 return a + b + len(self.items)
-f 88 101 21 twice
-104 26 def grown(self, k: int) -> int:
-112 27 self.items = self.items + [k] * 3
-116 28 return len(self.items)
-f 105 117 26 grown
-134 31 def main() -> None:
-148 32 h = Holder()
-151 33 h.node = Node(h, "a")
-158 34 print(h.node.leave())
-164 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
-f 135 193 31 main
-196 38 main()
-f 197 204 1 <module>
+44 12 self.name = name + "!"
+46 13 self.items = [1, 2, 3]
+f 39 48 10 __init__
+51 15 def leave(self) -> str:
+56 16 self.holder.node = None
+57 17 junk = [[i] for i in range(50)]
+70 18 more = [str(i) + self.name for i in range(3)]
+79 19 return f"{len(junk)} {more} {self.items}"
+f 52 80 15 leave
+83 21 def twice(self) -> int:
+90 22 a = self.grown(1)
+94 23 b = self.grown(a)
+96 24 return a + b + len(self.items)
+f 84 97 21 twice
+100 26 def grown(self, k: int) -> int:
+105 27 self.items = self.items + [k] * 3
+108 28 return len(self.items)
+f 101 109 26 grown
+126 31 def main() -> None:
+140 32 h = Holder()
+143 33 h.node = Node(h, "a")
+150 34 print(h.node.leave())
+156 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
+f 127 185 31 main
+188 38 main()
+f 189 196 1 <module>

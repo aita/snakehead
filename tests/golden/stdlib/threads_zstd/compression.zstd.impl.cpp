@@ -127,6 +127,8 @@ void ZstdFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
                      snakehead::Int>, std::monostate> options, snakehead::Any zstd_dict)
 {
     SNK_LIB_FRAME(void);
+    snakehead::Any kind = snakehead::dyn::unbound();
+    SNK_CHECK(71);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(file), decltype(mode), decltype(level),
               decltype(options), decltype(zstd_dict), snakehead::Any, ::snk::_zstd::ZstdCompressor*,
               snakehead::str, snakehead::Any, snakehead::str, ::snk::io::BinaryBase_*,
@@ -138,9 +140,7 @@ void ZstdFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
     snakehead::shadow::root<3>(snk_roots_, level);
     snakehead::shadow::root<4>(snk_roots_, options);
     snakehead::shadow::root<5>(snk_roots_, zstd_dict);
-    snakehead::Any kind = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<6>(snk_roots_, kind);
-    SNK_CHECK(71);
     snakehead::shadow::root<6>(snk_roots_, kind = snakehead::box(mode.removesuffix("b")));
     ::snk::_zstd::ZstdCompressor* compressor = nullptr;
     snakehead::shadow::root<7>(snk_roots_, compressor);
@@ -151,8 +151,7 @@ void ZstdFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
     //          compressor = ZstdCompressor(level, options, zstd_dict)
     //      else:
     //          raise ValueError(f"Invalid mode: {kind!r}")
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                              {kind, snakehead::box(snakehead::str("r"))}));
+    bool tmp_1 = snakehead::dyn::eq(kind, snakehead::box(snakehead::str("r")));
     SNK_CHECK(91);
     if (tmp_1) {
         if (level.index() != 1) {
@@ -165,19 +164,16 @@ void ZstdFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
         //          compressor = ZstdCompressor(level, options, zstd_dict)
         //      else:
         //          raise ValueError(f"Invalid mode: {kind!r}")
-        bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                  {kind, snakehead::box(snakehead::str("w"))}));
+        bool tmp_2 = snakehead::dyn::eq(kind, snakehead::box(snakehead::str("w")));
         SNK_CHECK(94);
         bool or_1 = tmp_2;
         if (!or_1) {
-            bool tmp_3 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                      {kind, snakehead::box(snakehead::str("a"))}));
+            bool tmp_3 = snakehead::dyn::eq(kind, snakehead::box(snakehead::str("a")));
             SNK_CHECK(94);
             or_1 = tmp_3;
         }
         if (!or_1) {
-            bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                      {kind, snakehead::box(snakehead::str("x"))}));
+            bool tmp_4 = snakehead::dyn::eq(kind, snakehead::box(snakehead::str("x")));
             SNK_CHECK(94);
             or_1 = tmp_4;
         }
@@ -187,8 +183,8 @@ void ZstdFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
             SNK_CHECK(95);
         } else {
             // L97: raise ValueError(f"Invalid mode: {kind!r}")
-            snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(30),
-                                                                               "", {kind}));
+            snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
+                                                                              "", {kind}));
             snakehead::shadow::root<8>(snk_roots_, tmp_5);
             SNK_CHECK(97);
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid mode: ", tmp_5))),
@@ -196,13 +192,11 @@ void ZstdFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
         }
     }
     // L98: super().__init__(underlying(file, kind + "b"), not isinstance(file, _BinaryBase))
-    snakehead::Any tmp_6 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
-                                                {kind, snakehead::box(snakehead::str("b"))});
+    snakehead::Any tmp_6 = snakehead::dyn::add(kind, snakehead::box(snakehead::str("b")));
     snakehead::shadow::root<9>(snk_roots_, tmp_6);
     SNK_CHECK(98);
     snakehead::str tmp_7 = snakehead::dyn::to_str(tmp_6);
     snakehead::shadow::root<10>(snk_roots_, tmp_7);
-    snakehead::shadow::root<9>(snk_roots_, tmp_6);
     SNK_CHECK(98);
     ::snk::io::BinaryBase_* underlying_1 = ::snk::compression::_streams::underlying(file, tmp_7);
     snakehead::shadow::root<11>(snk_roots_, underlying_1);
@@ -227,7 +221,7 @@ void ZstdFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
                 snakehead::Any snk_u_2 = snakehead::box(snakehead::init(snakehead::make<::snk::compression::_streams::DecompressReader>(),
                                                                         fp, _zstddecoder_1));
                 snakehead::shadow::root<16>(snk_roots_, snk_u_2);
-                snakehead::dyn::eval(snakehead::dyn::Op(49), "setattr", {snk_u, snk_u_1, snk_u_2});
+                snakehead::dyn::run(snakehead::dyn::Op(49), "setattr", {snk_u, snk_u_1, snk_u_2});
                 SNK_CHECK(102);
             },
             snakehead::except_as<snakehead::Exception, snakehead::ValueError, ::snk::_zstd::ZstdError, snakehead::TypeError, snakehead::OverflowError>([&](snakehead::Exception*) {
@@ -279,20 +273,21 @@ SNK_SMALL snakehead::bytes ZstdFile::_packed(snakehead::bytes data)
 snakehead::bytes ZstdFile::_rest()
 {
     SNK_LIB_FRAME(snakehead::bytes);
+    static constinit const snakehead::dyn::Site site_last_mode_1{"last_mode"};
+    static constinit const snakehead::dyn::Site site_flush_1{"flush"};
+    snakehead::Any c = snakehead::dyn::unbound();
+    SNK_CHECK(115);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::Any c = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<1>(snk_roots_, c);
-    SNK_CHECK(115);
     snakehead::shadow::root<1>(snk_roots_, c = snakehead::box(snakehead::load(_compressor)));
     // L116: return b"" if c is None or c.last_mode == 2 else c.flush(2)
     bool or_1 = c.is_none();
     if (!or_1) {
-        snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(34), "last_mode", {c});
+        snakehead::Any tmp_1 = snakehead::dyn::getattr(site_last_mode_1, c);
         snakehead::shadow::root<2>(snk_roots_, tmp_1);
         SNK_CHECK(116);
-        bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                  {tmp_1, snakehead::box(snakehead::Int(2))}));
+        bool tmp_2 = snakehead::dyn::eq(tmp_1, snakehead::box(snakehead::Int(2)));
         snakehead::shadow::unroot<2>(snk_roots_);
         SNK_CHECK(116);
         or_1 = tmp_2;
@@ -303,8 +298,8 @@ snakehead::bytes ZstdFile::_rest()
         snakehead::shadow::root<3>(snk_roots_,
                                    value_1 = snakehead::box(snakehead::bytes_literal<"">()));
     } else {
-        snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(36), "flush",
-                                                    {c, snakehead::box(snakehead::Int(2))});
+        snakehead::Any tmp_3 = snakehead::dyn::callmethod(site_flush_1, c,
+                                                          {snakehead::box(snakehead::Int(2))});
         SNK_CHECK(116);
         snakehead::shadow::root<3>(snk_roots_, value_1 = tmp_3);
     }
@@ -356,14 +351,15 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(snakehead::Int mode)
 {
     SNK_LIB_FRAME(void);
     SNK_ENTER_POLL();
+    static constinit const snakehead::dyn::Site site_last_mode_1{"last_mode"};
+    static constinit const snakehead::dyn::Site site_flush_1{"flush"};
+    snakehead::Any c = snakehead::dyn::unbound();
+    SNK_CHECK(126);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(mode), snakehead::Any, snakehead::Any,
               ::snk::io::BinaryBase_*, snakehead::Any, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, mode);
-    snakehead::Any c = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<2>(snk_roots_, c);
-    SNK_CHECK(126);
-    snakehead::shadow::safe_point();
     snakehead::shadow::root<2>(snk_roots_, c = snakehead::box(snakehead::load(_compressor)));
     snakehead::shadow::safe_point();
     if (c.is_none()) {
@@ -379,13 +375,12 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(snakehead::Int mode)
     }
     // L142: if c.last_mode == mode:
     //           return
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(34), "last_mode", {c});
+    snakehead::Any tmp_1 = snakehead::dyn::getattr(site_last_mode_1, c);
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
     SNK_CHECK(142);
-    snakehead::shadow::safe_point();
-    bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                              {tmp_1, snakehead::box(mode)}));
+    bool tmp_2 = snakehead::dyn::eq(tmp_1, snakehead::box(mode));
     snakehead::shadow::root<1>(snk_roots_, mode);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(142);
     snakehead::shadow::safe_point();
     if (tmp_2) {
@@ -394,12 +389,10 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(snakehead::Int mode)
     // L144: self._fp.write(c.flush(mode))
     ::snk::io::BinaryBase_* self_1 = snakehead::load(_fp);
     snakehead::shadow::root<4>(snk_roots_, self_1);
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(36), "flush",
-                                                {c, snakehead::box(mode)});
+    snakehead::Any tmp_3 = snakehead::dyn::callmethod(site_flush_1, c, {snakehead::box(mode)});
     snakehead::shadow::root<5>(snk_roots_, tmp_3);
     snakehead::shadow::root<1>(snk_roots_, mode);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(144);
     snakehead::shadow::safe_point();
     snakehead::bytes tmp_4 = snakehead::dyn::to_bytes(tmp_3);
@@ -464,6 +457,14 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(std::variant<::snk::snak
                                                         std::monostate> newline)
 {
     SNK_LIB_FRAME(std::variant<::snk::io::TextIOWrapper*, ZstdFile*>);
+    snakehead::Any text = snakehead::dyn::unbound();
+    SNK_CHECK(163);
+    snakehead::Any binary = snakehead::dyn::unbound();
+    SNK_CHECK(163);
+    // L191: text = check_text(mode, encoding, errors, newline, '"')
+    bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
+                                                                 "\"");
+    SNK_CHECK(191);
     SNK_ROOTS(snakehead::ctx(), decltype(file), decltype(mode), decltype(level), decltype(options),
               decltype(zstd_dict), decltype(encoding), decltype(errors), decltype(newline),
               snakehead::Any, snakehead::Any, ZstdFile*, ::snk::io::BufferedIOBase*);
@@ -475,16 +476,8 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(std::variant<::snk::snak
     snakehead::shadow::root<5>(snk_roots_, encoding);
     snakehead::shadow::root<6>(snk_roots_, errors);
     snakehead::shadow::root<7>(snk_roots_, newline);
-    snakehead::Any text = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<8>(snk_roots_, text);
-    SNK_CHECK(163);
-    snakehead::Any binary = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
     snakehead::shadow::root<9>(snk_roots_, binary);
-    SNK_CHECK(163);
-    // L191: text = check_text(mode, encoding, errors, newline, '"')
-    bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
-                                                                 "\"");
-    SNK_CHECK(191);
     snakehead::shadow::root<8>(snk_roots_, text = snakehead::box(check_text_1));
     // L192: binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
     ZstdFile* zstdfile_1 = snakehead::init_rooted(snakehead::make<ZstdFile>(), file,
@@ -495,7 +488,7 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(std::variant<::snk::snak
     snakehead::shadow::root<10>(snk_roots_, zstdfile_1);
     // L193: if text:
     //           return io.TextIOWrapper(binary, encoding, errors, newline)
-    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "", {text}));
+    bool tmp_1 = snakehead::dyn::truth(text);
     SNK_CHECK(193);
     if (tmp_1) {
         // L194: return io.TextIOWrapper(binary, encoding, errors, newline)
@@ -513,8 +506,8 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(std::variant<::snk::snak
                                                                   textiowrapper_1};
     }
     // L195: return binary
-    snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "union",
-                                                {binary, snakehead::box(snakehead::str("TextIOWrapper | ZstdFile")), snakehead::box(&::snk::io::TextIOWrapper::descriptor), snakehead::box(&ZstdFile::descriptor)});
+    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
+                                               {binary, snakehead::box(snakehead::str("TextIOWrapper | ZstdFile")), snakehead::box(&::snk::io::TextIOWrapper::descriptor), snakehead::box(&ZstdFile::descriptor)});
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);

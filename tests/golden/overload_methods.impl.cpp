@@ -50,25 +50,17 @@ SNK_SMALL std::variant<Delta*, double> Delta::operator/(std::variant<Delta*, sna
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
     if (other.index() == 0) {
         // L22: return self.days / other.days
         double truediv_1{};
         SNK_REQUIRE(snakehead::truediv(days, (*std::get_if<0>(&other))->days, truediv_1), 22);
-        snakehead::shadow::root<1>(snk_roots_, other);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(this, other);
         return std::variant<Delta*, double>{std::in_place_index<1>, truediv_1};
     }
     // L23: return Delta(self.days // other)
     snakehead::Int floordiv_1{};
-    snakehead::shadow::root<2>(snk_roots_, floordiv_1);
     SNK_REQUIRE(snakehead::floordiv(days, *std::get_if<1>(&other), floordiv_1), 23);
-    snakehead::shadow::root<2>(snk_roots_, floordiv_1);
-    snakehead::shadow::root<1>(snk_roots_, other);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(this, floordiv_1);
     return std::variant<Delta*, double>{std::in_place_index<0>,
                                         snakehead::init(snakehead::make<Delta>(), floordiv_1)};
 }
@@ -129,9 +121,6 @@ SNK_SMALL std::variant<Date*, Delta*> Date::operator-(std::variant<Date*, Delta*
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
     if (other.index() == 1) {
         return std::variant<Date*, Delta*>{std::in_place_index<0>,
                                            snakehead::init(snakehead::make<Date>(), day - (*std::get_if<1>(&other))->days)};
@@ -147,10 +136,6 @@ SNK_SMALL Date* Date::replace(std::variant<snakehead::Int, std::monostate> day,
     static constexpr snakehead::Function fn_{"replace", "overload_methods.py", 49};
     SNK_FRAME(Date*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(day), decltype(times));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, day);
-    snakehead::shadow::root<2>(snk_roots_, times);
     return day.index() == 1 ? nullptr : snakehead::init(snakehead::make<Date>(),
                                                         *std::get_if<0>(&day) * times);
 }

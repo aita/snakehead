@@ -10,41 +10,41 @@ file star_args_derived.impl.cpp star_args_derived.py
 21 6 def __init__(self, name: str) -> None:
 23 7 self.name = name
 27 9 def says(self) -> str:
-31 10 return self.name + " says nothing"
-47 14 def __init__(self, name: str, lives: int) -> None:
-52 15 super().__init__(name)
-53 16 self.lives = lives
-f 48 54 14 __init__
-57 18 def says(self) -> str:
-64 19 return f"{self.name} says meow ({self.lives})"
-f 58 65 18 says
-95 44 def __init__(self, *animals: Animal) -> None:
-103 45 self.animals = list(animals)
-f 96 106 44 __init__
-121 26 def chorus(*animals: Animal, end: str = ".") -> str:
-127 27 return ", ".join([a.says() for a in animals]) + end
-f 122 144 26 chorus
-147 30 def kept(*animals: Animal) -> tuple[Animal, ...]:
-149 31 return animals
-153 34 def another(cats: list[Cat], name: str) -> Cat:
-159 35 cats.append(Cat(name, 1))
-162 36 return cats[-1]
-f 154 163 34 another
-166 39 def passed_on(*cats: Cat) -> str:
-174 40 return chorus(*cats, end="!")
-f 167 182 39 passed_on
-185 48 def main() -> None:
-197 49 cats = [Cat("Tom", 9), Kitten("Kit", 8)]
-204 50 print(chorus(*cats))
-215 51 print(chorus(Animal("Ant"), *cats, *[Kitten("Mia", 7)], end="?"))
-234 52 held = kept(*cats)
-239 53 cats.append(Cat("Sue", 5))
-242 54 print(len(held), len(cats), held[0] is cats[0])
-246 55 print(chorus(*cats, another(cats, "Pip")))   # Pip once: the list was read before
-267 56 print(passed_on(*cats))
-277 57 pair = (Cat("Ann", 1), Kitten("Bob", 2))
-284 58 print(chorus(*pair), len(Zoo(*cats).animals))
-303 59 for a in held:
-306 60 if isinstance(a, Cat):
-308 61 print(a.lives)
-f 186 311 48 main
+29 10 return self.name + " says nothing"
+45 14 def __init__(self, name: str, lives: int) -> None:
+50 15 super().__init__(name)
+51 16 self.lives = lives
+f 46 52 14 __init__
+55 18 def says(self) -> str:
+62 19 return f"{self.name} says meow ({self.lives})"
+f 56 63 18 says
+93 44 def __init__(self, *animals: Animal) -> None:
+101 45 self.animals = list(animals)
+f 94 104 44 __init__
+119 26 def chorus(*animals: Animal, end: str = ".") -> str:
+125 27 return ", ".join([a.says() for a in animals]) + end
+f 120 142 26 chorus
+145 30 def kept(*animals: Animal) -> tuple[Animal, ...]:
+147 31 return animals
+151 34 def another(cats: list[Cat], name: str) -> Cat:
+157 35 cats.append(Cat(name, 1))
+160 36 return cats[-1]
+f 152 161 34 another
+164 39 def passed_on(*cats: Cat) -> str:
+172 40 return chorus(*cats, end="!")
+f 165 180 39 passed_on
+183 48 def main() -> None:
+195 49 cats = [Cat("Tom", 9), Kitten("Kit", 8)]
+202 50 print(chorus(*cats))
+213 51 print(chorus(Animal("Ant"), *cats, *[Kitten("Mia", 7)], end="?"))
+232 52 held = kept(*cats)
+237 53 cats.append(Cat("Sue", 5))
+240 54 print(len(held), len(cats), held[0] is cats[0])
+244 55 print(chorus(*cats, another(cats, "Pip")))   # Pip once: the list was read before
+265 56 print(passed_on(*cats))
+275 57 pair = (Cat("Ann", 1), Kitten("Bob", 2))
+282 58 print(chorus(*pair), len(Zoo(*cats).animals))
+301 59 for a in held:
+304 60 if isinstance(a, Cat):
+306 61 print(a.lives)
+f 184 309 48 main

@@ -126,11 +126,8 @@ double total(snakehead::list<std::variant<Circle*, Rect*>> xs)
     // L39: return sum([area(x) for x in xs], 0.0)
     double snk_h_sum_of_comp_39_15 = 0.0;
     double snk_h_low_of_comp_39_15 = 0.0;
-    SNK_ROOTS(depth_.context(), decltype(xs), std::variant<Circle*, Rect*>);
-    snakehead::shadow::root<0>(snk_roots_, xs);
     for (std::variant<Circle*, Rect*> snk_h_v_x_39_15 : xs) {
-        snakehead::shadow::root<1>(snk_roots_, snk_h_v_x_39_15);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, snk_h_v_x_39_15);
         SNK_SAFEPOINT(39);
         double snk_h_item_of_comp_39_15 = ::snk::type_statement::area(snk_h_v_x_39_15);
         double snk_h_next_of_comp_39_15 = snk_h_sum_of_comp_39_15 + snk_h_item_of_comp_39_15;

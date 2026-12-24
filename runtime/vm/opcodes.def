@@ -115,7 +115,7 @@ OP(JFEQF) OP(JFNEF) OP(JFLTF) OP(JFLEF) OP(JFGTF) OP(JFGEF)
 OP(FORLT)    /* W off: R[A] += R[C]; if R[A] < R[B], pc += off (a range() loop's step and back edge) */
 OP(FORGT)    /* W off: R[A] += R[C]; if R[A] > R[B], pc += off (a range() with a negative step) */
 /* Any (docs/design/microcontroller.md, 4.4): one word, NaN-boxed (vm.cpp, anyw) */
-OP(BOX)      /* W type: R[A] = R[B], of that static type, as an Any */
+OP(BOX)      /* W type: R[A] = R[B], of that static type, as an Any (C 1: a union's member; 2: a list, by reference) */
 OP(ANYIS)    /* W what: R[A] = isinstance(R[B], what) of an Any: C = 0, a type of the table (int,
                 float, bool, str, list, dict); C = 1, a classref */
 OP(UNBOX)    /* W what, W where: R[A] = R[B] (an Any) as what (C bit 0 as ANYIS's), or TypeError

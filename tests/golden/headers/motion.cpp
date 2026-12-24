@@ -297,7 +297,7 @@ double garbage(snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_15_21_big_1);
         for (; snk_h_v_i_15_21_range_1.next(snk_h_v_i_15_21_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_15_21_big_1);
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_15_21_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, snk_h_v_i_15_21_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(15);
             snakehead::str snk_h_item_of_comp_15_21 = snakehead::to_str(snk_h_v_i_15_21_big_1);
@@ -2057,7 +2057,7 @@ void unpacking()
         snakehead::shadow::root<36>(snk_roots_, snk_h_index200_19_200_19_big_1);
         for (; snk_h_index200_19_200_19_range_1.next(snk_h_index200_19_200_19_big_1); ) {
             snakehead::shadow::root<36>(snk_roots_, snk_h_index200_19_200_19_big_1);
-            snakehead::shadow::root<35>(snk_roots_, snk_h_index200_19_200_19_range_1);
+            snakehead::shadow::root_moved<35>(snk_roots_, snk_h_index200_19_200_19_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(200);
             // L200: row
@@ -2215,7 +2215,7 @@ void unpacking()
         snakehead::shadow::root<54>(snk_roots_, snk_h_index208_22_208_22_big_1);
         for (; snk_h_index208_22_208_22_range_1.next(snk_h_index208_22_208_22_big_1); ) {
             snakehead::shadow::root<54>(snk_roots_, snk_h_index208_22_208_22_big_1);
-            snakehead::shadow::root<53>(snk_roots_, snk_h_index208_22_208_22_range_1);
+            snakehead::shadow::root_moved<53>(snk_roots_, snk_h_index208_22_208_22_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(208);
             // L208: Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
@@ -2296,7 +2296,7 @@ void unpacking()
         snakehead::shadow::root<61>(snk_roots_, snk_h_index208_50_208_50_big_1);
         for (; snk_h_index208_50_208_50_range_1.next(snk_h_index208_50_208_50_big_1); ) {
             snakehead::shadow::root<61>(snk_roots_, snk_h_index208_50_208_50_big_1);
-            snakehead::shadow::root<60>(snk_roots_, snk_h_index208_50_208_50_range_1);
+            snakehead::shadow::root_moved<60>(snk_roots_, snk_h_index208_50_208_50_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(208);
             // L208: 6.0 in Vec(5.0, 6.0))

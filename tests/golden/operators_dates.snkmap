@@ -35,49 +35,49 @@ f 119 124 34 __neg__
 f 129 178 41 __floordiv__
 181 53 def __truediv__(self, other: "float | timedelta") -> "float | timedelta":
 189 54 us = self.days * 86400 + self.seconds
-193 55 if isinstance(other, timedelta):
-195 56 return us / (other.days * 86400 + other.seconds)
-203 57 return timedelta(0, int(us / other))
-f 183 212 53 __truediv__
-215 59 def __mul__(self, other: "int | float") -> "timedelta":
-225 60 if isinstance(other, int):
-226 61 return timedelta(self.days * other, self.seconds * other)
-230 63 return timedelta(0, int((self.days * 86400 + self.seconds) * other))
-f 216 238 59 __mul__
-241 66 __rmul__ = __mul__
-249 60 if isinstance(other, int):
-250 61 return timedelta(self.days * other, self.seconds * other)
-254 63 return timedelta(0, int((self.days * 86400 + self.seconds) * other))
-f 242 262 66 __rmul__
-265 68 def __lt__(self, other: "timedelta") -> bool:
-271 70 return (self.days, self.seconds) < (other.days, other.seconds)
-f 266 273 68 __lt__
-g 290
-296 75 def __init__(self, n: int) -> None:
-298 76 self.n = n
-302 78 def __repr__(self) -> str:
-311 79 return f"date({self.n})"
-f 303 312 78 __repr__
-315 81 def __add__(self, other: timedelta) -> "date":
-322 83 return date(self.n + other.days)
-f 316 323 81 __add__
-326 86 __radd__ = __add__
-331 83 return date(self.n + other.days)
-f 327 332 86 __radd__
-335 92 def __sub__(self, other: "timedelta | date") -> "timedelta | date":
-348 93 if isinstance(other, timedelta):
-350 94 return self + timedelta(-other.days)
-358 96 return timedelta(self.n - other.n)
-f 336 360 92 __sub__
-375 100 t = timedelta(1, 30)
-390 101 d = date(5)
-393 102 print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t)
-477 103 print(d + t, t + d, d - t, d - date(1), (d - date(1)).days)
-536 104 try:
-540 105 print(2.5 * t, (t + t) * 2)
-l 537 559
-561 107 print(e)
-l 560 563
-564 104 try:
-f 376 565 1 <module>
-568 100 t = timedelta(1, 30)
+190 55 if isinstance(other, timedelta):
+192 56 return us / (other.days * 86400 + other.seconds)
+199 57 return timedelta(0, int(us / other))
+f 183 206 53 __truediv__
+209 59 def __mul__(self, other: "int | float") -> "timedelta":
+216 60 if isinstance(other, int):
+217 61 return timedelta(self.days * other, self.seconds * other)
+221 63 return timedelta(0, int((self.days * 86400 + self.seconds) * other))
+f 210 226 59 __mul__
+229 66 __rmul__ = __mul__
+234 60 if isinstance(other, int):
+235 61 return timedelta(self.days * other, self.seconds * other)
+239 63 return timedelta(0, int((self.days * 86400 + self.seconds) * other))
+f 230 244 66 __rmul__
+247 68 def __lt__(self, other: "timedelta") -> bool:
+253 70 return (self.days, self.seconds) < (other.days, other.seconds)
+f 248 255 68 __lt__
+g 272
+278 75 def __init__(self, n: int) -> None:
+280 76 self.n = n
+284 78 def __repr__(self) -> str:
+293 79 return f"date({self.n})"
+f 285 294 78 __repr__
+297 81 def __add__(self, other: timedelta) -> "date":
+304 83 return date(self.n + other.days)
+f 298 305 81 __add__
+308 86 __radd__ = __add__
+313 83 return date(self.n + other.days)
+f 309 314 86 __radd__
+317 92 def __sub__(self, other: "timedelta | date") -> "timedelta | date":
+330 93 if isinstance(other, timedelta):
+332 94 return self + timedelta(-other.days)
+340 96 return timedelta(self.n - other.n)
+f 318 342 92 __sub__
+357 100 t = timedelta(1, 30)
+372 101 d = date(5)
+375 102 print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t)
+459 103 print(d + t, t + d, d - t, d - date(1), (d - date(1)).days)
+518 104 try:
+522 105 print(2.5 * t, (t + t) * 2)
+l 519 541
+543 107 print(e)
+l 542 545
+546 104 try:
+f 358 547 1 <module>
+550 100 t = timedelta(1, 30)

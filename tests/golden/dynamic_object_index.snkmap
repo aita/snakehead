@@ -12,44 +12,44 @@ file dynamic_object_index.impl.cpp dynamic_object_index.py
 18 6 def __init__(self, n):
 20 7 self.n = n
 24 9 def __index__(self):
-31 10 print("at", self.n, end=" ")
-34 11 return self.n
-f 25 39 9 __index__
-55 14 def attempt(f):
-62 15 try:
-66 16 print(f())
-l 63 74
-76 18 print(type(e).__name__, e)
-l 75 79
-80 15 try:
-f 56 81 14 attempt
-84 21 def pick(x):
-86 22 return x
-89 33 attempt(lambda: xs[At(7)])
-f 90 102 33 <lambda>
-109 34 attempt(lambda: xs[pick("a")])
-f 110 122 34 <lambda>
-129 35 attempt(lambda: "abc"[pick(1.5)])
-f 130 171 35 <lambda>
-175 36 attempt(lambda: [1, 2][pick(None)])
-f 176 220 36 <lambda>
-225 25 def main() -> None:
-238 26 a = At(1)
-252 27 xs = [1, 2, 3]
-256 28 print([1, 2, 3][a])
-290 29 print(xs[a], "abc"[a], (4, 5)[a], xs[a:])
-339 30 xs[a] = 9
-343 31 xs[At(0)] += 5
-362 32 print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
-415 33 attempt(lambda: xs[At(7)])
-g 417
-420 34 attempt(lambda: xs[pick("a")])
-g 422
-425 35 attempt(lambda: "abc"[pick(1.5)])
-g 427
-430 36 attempt(lambda: [1, 2][pick(None)])
-g 432
-433 36 attempt(lambda: [1, 2][pick(None)])
-f 226 450 25 main
-453 39 main()
-f 454 461 1 <module>
+29 10 print("at", self.n, end=" ")
+30 11 return self.n
+f 25 31 9 __index__
+47 14 def attempt(f):
+54 15 try:
+58 16 print(f())
+l 55 66
+68 18 print(type(e).__name__, e)
+l 67 71
+72 15 try:
+f 48 73 14 attempt
+76 21 def pick(x):
+78 22 return x
+81 33 attempt(lambda: xs[At(7)])
+f 82 94 33 <lambda>
+101 34 attempt(lambda: xs[pick("a")])
+f 102 114 34 <lambda>
+121 35 attempt(lambda: "abc"[pick(1.5)])
+f 122 156 35 <lambda>
+160 36 attempt(lambda: [1, 2][pick(None)])
+f 161 198 36 <lambda>
+203 25 def main() -> None:
+209 26 a = At(1)
+227 27 xs = [1, 2, 3]
+231 28 print([1, 2, 3][a])
+256 29 print(xs[a], "abc"[a], (4, 5)[a], xs[a:])
+298 30 xs[a] = 9
+301 31 xs[At(0)] += 5
+318 32 print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
+365 33 attempt(lambda: xs[At(7)])
+g 367
+370 34 attempt(lambda: xs[pick("a")])
+g 372
+375 35 attempt(lambda: "abc"[pick(1.5)])
+g 377
+380 36 attempt(lambda: [1, 2][pick(None)])
+g 382
+383 36 attempt(lambda: [1, 2][pick(None)])
+f 204 400 25 main
+403 39 main()
+f 404 411 1 <module>

@@ -9,7 +9,11 @@ open Cnames
 (* [x], or the default [d] where dynamic code left the argument [arg] out *)
 let or_default ~arg t d x = Printf.sprintf "(snakehead::dyn::missing(%s) ? static_cast<%s>(%s) : %s)" arg (cty t) d x
 
-(* Whether a copy of [t] holds lists of its own, whose changes would not reach the field it was read from *)
+(* a list[e] as an Any that holds it by reference *)
+let list_text e c =
+  Printf.sprintf "snakehead::dyn::box_list%s(%s, %s)" (match e with TOptional _ -> "<true>" | _ -> "") c (c_string (ty_name (TList e)))
+
+(* Whether [t] holds a typed list *)
 let rec has_typed_list (t : ty) =
   match t with
   | TList TAny -> false
@@ -28,23 +32,18 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList TAny | TDict (TStr, TAny) | TTupleOf TAny -> Some ("snakehead::box(" ^ c ^ ")")
   | TTuple ts when List.for_all (fun t -> match t with TList TAny -> true | TList _ -> false | t -> box_text t "" <> None) ts ->
     Some ("snakehead::box(" ^ c ^ ")")
-  (* a typed list: a copy, as the VM's *)
-  | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TTuple _ | TEnum _ | TTupleOf TAny -> box_text e "" <> None | _ -> false)
-                 && not (field && has_typed_list e) ->
-    Some ((if field then "snakehead::dyn::box_field_list(" else "snakehead::dyn::box_copy(") ^ c ^ ")")
+  (* ... with a typed list in it: that one by reference *)
+  | TTuple ts when List.for_all (fun t -> box_text t "" <> None) ts -> Some ("snakehead::dyn::boxed(" ^ c ^ ")")
+  (* a typed list: the list itself, by reference *)
+  | TList e when (match e with TInt | TFloat | TBool | TStr | TBytes | TByteArray | TClass _ | TOptional (TClass _) | TTuple _ | TList _ | TEnum _ | TTupleOf TAny -> box_text e "" <> None | _ -> false) ->
+    Some (list_text e c)
   | TClass k when value_boxes k -> Some ("snakehead::box(" ^ c ^ ")")   (* (in a box, a copy) *)
   | (TClass k | TOptional (TClass k)) when not k.value && not field -> Some ("snakehead::box(" ^ c ^ ")")
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] ->
     Some (Printf.sprintf "snakehead::box(static_cast<%s*>(%s))" (cls_cpp k) c)
-  (* what holds a typed list within it (list[list[int]], tuple[list[int], int]): not boxed, as its copy would
-     take what dynamic code changes in it, and the typed list would not have it. (A list alone, an optional one or
-     one an iterator gives is a copy) *)
-  | t when (match t with
-            | (TList e | TOptional (TList e) | TUnion ([ TList e; TNone ] | [ TNone; TList e ])) when not field -> has_typed_list e
-            | TIter (TList e) | TIter e -> has_typed_list e
-            | t -> has_typed_list t) -> None
-  (* tuples of any length, unions within a list: a copy, each part boxed; None where it is *)
-  | (TList e | TOptional (TList e)) when not field && parts [ e ] -> boxed c
+  (* tuples of any length: a copy, each part boxed, a list in it by reference; None where it is *)
+  | TList e when parts [ e ] -> Some (list_text e c)
+  | TOptional (TList e) when parts [ e ] -> boxed c
   | TOptional (TDict (TStr, TAny)) when not field -> boxed c
   | TTuple ts when not field && parts ts -> boxed c
   | (TTupleOf e | TOptional (TTupleOf e)) when parts [ e ] && (not field || Semantic.Types.immutable e) -> boxed c
@@ -56,6 +55,14 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TMaybe t -> box_text ~field (or_none t) c
   | TUnion ts when Semantic.Types.dyn_reads_as t && not (field && List.exists (function TClass _ -> true | _ -> false) ts) ->
     Some ("snakehead::box(" ^ c ^ ")")
+  (* a union with a typed list (list[int] | None): the member it holds, a list by reference *)
+  | TUnion ts when List.exists (function TList e -> e <> TAny | _ -> false) ts && not (field && List.exists (function TClass _ -> true | _ -> false) ts) ->
+    let member i t = if t = TNone then Some "snakehead::Any()" else box_text ~field t (Printf.sprintf "std::get<%d>(snk_u)" i) in
+    let members = List.mapi member ts in
+    if List.for_all Option.is_some members then
+      let cases = List.mapi (fun i b -> Printf.sprintf "snk_u.index() == %d ? %s : " i (Option.get b)) members in
+      Some (Printf.sprintf "[](const auto& snk_u) -> snakehead::Any { return %ssnakehead::Any(); }(%s)" (String.concat "" cases) c)
+    else None
   | _ -> None
 
 and boxed c = Some ("snakehead::dyn::boxed(" ^ c ^ ")")
@@ -87,7 +94,7 @@ let rec to_text (t : ty) (v : string) =
     Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, %b)" (cls_cpp k) v (match t with TOptional _ -> true | _ -> false))
   | TClass k when value_boxes k -> Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, false)" (cls_cpp k) v)
   (* a list or a tuple of typed items: a copy, each item converted *)
-  | TList e when to_text e "x" <> None && not (has_typed_list e) ->
+  | TList e when to_text e "x" <> None ->
     Option.map (Printf.sprintf "snakehead::dyn::to_list_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
                   (c_string (ty_name t)) (cty e)) (to_text e "x")
   | TTupleOf e when to_text e "x" <> None ->
@@ -108,6 +115,14 @@ let rec to_text (t : ty) (v : string) =
               (String.concat ", " (List.filter_map Fun.id items)) v (List.length ts) (c_string (ty_name t)))
   | _ -> None
 
+(* The same, and what becomes of the list a typed one is made of (Hir.lent) *)
+let lent_text (l : lent) (t : ty) (v : string) =
+  if l = LRead || not (has_typed_list t) then to_text t v
+  else
+    let how = match l with LKeep -> "Keep" | LRead -> "Read" | LHold -> "Hold" | LBack -> "Back" | LRefuse -> "Refuse" in
+    Option.map (Printf.sprintf "snakehead::dyn::given<snakehead::dyn::Given::%s>(%s, [](const snakehead::Any& v) -> %s { return %s; })" how v (cty t))
+      (to_text t "v")
+
 let thunk_end = ", [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {"
 
 (* The lines of a generated file that hold a function value's thunk, from 1 *)
@@ -123,8 +138,9 @@ let thunk_lines (text : string) =
    function's, a lambda's, a nested def's), [default_of] a parameter's default as C++. The thunk
    converts the bound arguments and calls it; it is null where a parameter or the result is of a
    type dynamic code does not pass yet, or a default it cannot compute here. [tag]: a module
-   function's, a C++ type of its own, by which it is one object wherever it is read. *)
-let function_text ?tag ~(fty : ty) ~(name : string) ~(params : param list option) ~(default_of : param -> string option) (c : string) =
+   function's, a C++ type of its own, by which it is one object wherever it is read. [lents]: what becomes of
+   the lists it is given (Semantic.Given), where the function is known. *)
+let function_text ?tag ?lents ~(fty : ty) ~(name : string) ~(params : param list option) ~(default_of : param -> string option) (c : string) =
   let ps, ret = match fty with TFunc (ps, r) -> (ps, r) | _ -> ([], TAny) in
   let fn_ty = cty fty in
   let info_params = match params with
@@ -139,7 +155,7 @@ let function_text ?tag ~(fty : ty) ~(name : string) ~(params : param list option
   let args = List.mapi (fun i t ->
       let a = Printf.sprintf "a[%d]" i in
       let p = match params with Some ps -> List.nth_opt ps i | None -> None in
-        match to_text t a with
+        match lent_text (match Option.bind lents (fun ls -> List.nth_opt ls i) with Some l -> l | None -> LRefuse) t a with
         | None -> None
         | Some x ->
           match p with

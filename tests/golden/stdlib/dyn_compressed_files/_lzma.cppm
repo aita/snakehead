@@ -304,7 +304,7 @@ inline const bool snk_dyn_LZMAError_registered_ = snakehead::dyn::register_class
 
 // the names of class LZMACompressor for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_LZMACompressor_fields_[] = {
-    {"_stream", [](snakehead::Object* o) -> snakehead::Any { return static_cast<LZMACompressor*>(o)->_stream; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LZMACompressor*>(o)->_stream = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_stream", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LZMACompressor*>(o)->_stream; }),
 };
 inline const snakehead::dyn::Param snk_dyn_LZMACompressor_params0_[] = {{"format", 0, true}, {"check", 0, true}, {"preset", 0, true}, {"filters", 0, true}};
 inline const snakehead::dyn::Param snk_dyn_LZMACompressor_params1_[] = {{"data", 1, false}};
@@ -319,7 +319,7 @@ inline const bool snk_dyn_LZMACompressor_registered_ = snakehead::dyn::register_
 
 // the names of class LZMADecompressor for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_LZMADecompressor_fields_[] = {
-    {"_stream", [](snakehead::Object* o) -> snakehead::Any { return static_cast<LZMADecompressor*>(o)->_stream; }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LZMADecompressor*>(o)->_stream = snakehead::stored<snakehead::Any>(o, v); }},
+    snakehead::dyn::any_field("_stream", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<LZMADecompressor*>(o)->_stream; }),
     {"_input", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<LZMADecompressor*>(o)->_input); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LZMADecompressor*>(o)->_input = snakehead::stored<snakehead::bytes>(o, snakehead::dyn::to_bytes(v)); }, true},
     {"check", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<LZMADecompressor*>(o)->check); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LZMADecompressor*>(o)->check = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
     {"eof", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<LZMADecompressor*>(o)->eof); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<LZMADecompressor*>(o)->eof = snakehead::dyn::to_bool(v); }, true},

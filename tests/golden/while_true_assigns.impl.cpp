@@ -24,17 +24,14 @@ snakehead::Int halve(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int x;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, x);
     while (true) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(n, x);
         SNK_SAFEPOINT(5);
-        snakehead::shadow::root<1>(snk_roots_, x = n);
+        x = n;
         if (n < 5) {
             break;
         }
-        snakehead::shadow::root<0>(snk_roots_, n = snakehead::floordiv(n, snakehead::Int(2)));
+        n = snakehead::floordiv(n, snakehead::Int(2));
     }
     return x;
 }
@@ -102,7 +99,7 @@ snakehead::str nested(snakehead::Int n)
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
             for (; i_range_1.next(i_big_1); ) {
                 snakehead::shadow::root<5>(snk_roots_, i_big_1);
-                snakehead::shadow::root<4>(snk_roots_, i_range_1);
+                snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(30);
                 if (i_big_1 == 3) {

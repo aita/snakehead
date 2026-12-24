@@ -315,7 +315,7 @@ void Dis_::dis(snakehead::Int start, snakehead::Int end)
                     snakehead::shadow::root<26>(snk_roots_, j_big_1);
                     for (; j_range_1.next(j_big_1); ) {
                         snakehead::shadow::root<26>(snk_roots_, j_big_1);
-                        snakehead::shadow::root<25>(snk_roots_, j_range_1);
+                        snakehead::shadow::root_moved<25>(snk_roots_, j_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(747);
                         // L748: self.more(_hex_code(code[i:i + 8]))
@@ -1054,7 +1054,7 @@ bool _put_range(snakehead::bytearray charmap, snakehead::Int lo, snakehead::Int 
         snakehead::shadow::root<5>(snk_roots_, i_range_1);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<4>(snk_roots_, i);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             charmap.set(i, 1);
         }
         return hi < snakehead::small(size);
@@ -1067,7 +1067,7 @@ bool _put_range(snakehead::bytearray charmap, snakehead::Int lo, snakehead::Int 
     snakehead::shadow::root<6>(snk_roots_, i_range_2);
     for (; i_range_2.next(i); ) {
         snakehead::shadow::root<4>(snk_roots_, i);
-        snakehead::shadow::root<6>(snk_roots_, i_range_2);
+        snakehead::shadow::root_moved<6>(snk_roots_, i_range_2);
         snakehead::Int c = ::snk::re::_compiler::snk_u_Zutolower(mode, i);
         snakehead::shadow::root<7>(snk_roots_, c);
         if (c >= snakehead::small(size)) {
@@ -1107,7 +1107,7 @@ bool _range_iscased(snakehead::Int mode, snakehead::Int lo, snakehead::Int hi)
         snakehead::shadow::root<2>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
             snakehead::shadow::root<2>(snk_roots_, i);
-            snakehead::shadow::root<1>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<1>(snk_roots_, i_range_1);
             if (::snk::re::_compiler::_iscased(mode, i)) {
                 return true;
             }
@@ -1399,7 +1399,7 @@ snakehead::list<snakehead::Int> _mk_bitmap(snakehead::bytearray bits)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::Int word = 0;
             for (std::int64_t j = 0; j < 32; j++) {
                 if (bits[i_big_1.value() + j] != 0) {
@@ -1494,7 +1494,7 @@ snakehead::list<snakehead::Int> _generate_overlap_table(snakehead::list<snakehea
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::Int idx = table.at_asked(table_own_1, i_big_1.value() - 1);
             bool snk_h_broke507_8 = false;
             while (prefix.unchecked_asked(prefix_own_1,

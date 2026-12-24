@@ -2346,7 +2346,7 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, snakehe
         snakehead::shadow::root<8>(snk_roots_, snk_h_v_i_269_27_big_1);
         for (; snk_h_v_i_269_27_range_1.next(snk_h_v_i_269_27_big_1); ) {
             snakehead::shadow::root<8>(snk_roots_, snk_h_v_i_269_27_big_1);
-            snakehead::shadow::root<7>(snk_roots_, snk_h_v_i_269_27_range_1);
+            snakehead::shadow::root_moved<7>(snk_roots_, snk_h_v_i_269_27_range_1);
             // L269: [DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
             DirEntry* direntry_1 = snakehead::init_rooted(snakehead::make<DirEntry>(), p,
                                                           names.unchecked(snk_h_v_i_269_27_big_1.value()),

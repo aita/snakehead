@@ -94,15 +94,10 @@ template <> inline snakehead::Int total<snakehead::Int>(snakehead::list<snakehea
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = start;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, n);
     for (snakehead::Int x : xs) {
-        snakehead::shadow::root<2>(snk_roots_, x);
         SNK_SAFEPOINT(12);
-        snakehead::shadow::root<1>(snk_roots_, n += x);
-        snakehead::shadow::safe_point_big(n);
-        snakehead::shadow::root<1>(snk_roots_, n);
+        n += x;
+        snakehead::shadow::safe_point_big_with(n, xs, n);
     }
     return n;
 }

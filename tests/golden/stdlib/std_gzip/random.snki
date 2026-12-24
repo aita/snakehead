@@ -48,4 +48,4 @@ class _Shared(Random): heap
   def _next() -> u32: may allocate
   def random() -> float: noalloc
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface db0c36fd485d7f09d4194cf249bc68ef
+cpp-interface 2c9ff57c038f65183ba88632622641ce

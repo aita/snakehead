@@ -9,57 +9,57 @@ file bool_values.impl.cpp bool_values.py
 25 8 self.name = name
 29 10 def label(self) -> str:
 35 11 return self.name or "unnamed"
-f 30 45 10 label
-60 34 def __init__(self, leaf: Named | None) -> None:
-62 35 self.leaf = leaf
-66 37 def text(self) -> str:
-73 38 if self.leaf:
-75 39 return self.leaf.label()
-82 40 return "bare"
-f 67 83 37 text
-98 14 def said(s: str) -> str:
-105 15 print("said", repr(s))
-108 16 return s
-f 99 109 14 said
-112 19 def first(xs: list[int] | None) -> list[int]:
-120 20 return xs or [0]
-f 114 122 19 first
-125 23 def limit(n: int | None) -> int:
-127 24 n = n or 10
-129 25 return n
-133 43 def found(n: Named | None, s: str | None, k: int | None) -> str:
-139 44 if not n:
-140 45 return "nothing"
-147 46 if s and k:
-151 47 return n.label() + s.upper() + str(k + 1)
-161 48 if not s:
-164 49 return n.label() + " " + repr(s)
-172 50 while k is None or k:
-176 51 k = (k or 3) - 1
-183 52 return n.label() + s + str(k)
-f 135 189 43 found
-192 55 def main() -> None:
-211 56 print(said("") or said("b") or said("c"))
-245 57 print(said("a") or said("b"))
-264 58 print(said("a") and said("b"), said("") and said("b"))
-302 59 print(Named(None).label(), Named("").label(), Named("n").label())
-320 60 print(first(None), first([]), first([3]))
-338 61 print(limit(None), limit(0), limit(4))
-342 62 x = 0 or 7
-343 63 y = x and x + 1
-344 64 print(x, y)
-346 65 empty: list[int] | None = None
-348 66 ys: list[int] = empty or []
-353 67 ys.append(1)
-354 68 print(ys, empty)
-359 69 d: dict[str, int] | None = None
-361 70 print((d or {}).get("a", 5))
-366 71 n: Named | None = None
-369 72 print((n or Named("other")).label())
-375 73 name = n.name if n else "none"
-379 74 print(name)
-383 75 print(Tree(None).text(), Tree(Named("oak")).text())
-399 76 print(found(None, None, None), found(Named("a"), None, 1), found(Named("a"), "", 1))
-425 77 print(found(Named("a"), "b", 1), found(Named("a"), "b", None), found(Named("a"), "b", 0))
-451 78 print(0.0 or 1.5, 2.5 and 3.5)
-f 193 453 55 main
+f 30 40 10 label
+55 34 def __init__(self, leaf: Named | None) -> None:
+57 35 self.leaf = leaf
+61 37 def text(self) -> str:
+68 38 if self.leaf:
+70 39 return self.leaf.label()
+77 40 return "bare"
+f 62 78 37 text
+93 14 def said(s: str) -> str:
+100 15 print("said", repr(s))
+103 16 return s
+f 94 104 14 said
+107 19 def first(xs: list[int] | None) -> list[int]:
+113 20 return xs or [0]
+f 109 115 19 first
+118 23 def limit(n: int | None) -> int:
+120 24 n = n or 10
+122 25 return n
+126 43 def found(n: Named | None, s: str | None, k: int | None) -> str:
+132 44 if not n:
+133 45 return "nothing"
+140 46 if s and k:
+144 47 return n.label() + s.upper() + str(k + 1)
+154 48 if not s:
+157 49 return n.label() + " " + repr(s)
+165 50 while k is None or k:
+169 51 k = (k or 3) - 1
+176 52 return n.label() + s + str(k)
+f 128 182 43 found
+185 55 def main() -> None:
+204 56 print(said("") or said("b") or said("c"))
+238 57 print(said("a") or said("b"))
+257 58 print(said("a") and said("b"), said("") and said("b"))
+295 59 print(Named(None).label(), Named("").label(), Named("n").label())
+313 60 print(first(None), first([]), first([3]))
+331 61 print(limit(None), limit(0), limit(4))
+335 62 x = 0 or 7
+336 63 y = x and x + 1
+337 64 print(x, y)
+339 65 empty: list[int] | None = None
+341 66 ys: list[int] = empty or []
+346 67 ys.append(1)
+347 68 print(ys, empty)
+352 69 d: dict[str, int] | None = None
+354 70 print((d or {}).get("a", 5))
+359 71 n: Named | None = None
+362 72 print((n or Named("other")).label())
+368 73 name = n.name if n else "none"
+372 74 print(name)
+376 75 print(Tree(None).text(), Tree(Named("oak")).text())
+392 76 print(found(None, None, None), found(Named("a"), None, 1), found(Named("a"), "", 1))
+418 77 print(found(Named("a"), "b", 1), found(Named("a"), "b", None), found(Named("a"), "b", 0))
+444 78 print(0.0 or 1.5, 2.5 and 3.5)
+f 186 446 55 main

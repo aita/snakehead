@@ -30,7 +30,7 @@ struct lambda_closure_1 {
 };
 
 // L2: def f(c):
-void f(snakehead::Any c);
+void f(snakehead::Int c);
 
 // L27: def up():
 struct up_closure_2 {

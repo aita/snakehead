@@ -785,6 +785,19 @@ let is_exhausted fs x = marked exhausted fs x
 (* The same of a `T | None` that a test left None of: `is None` leaves nothing else *)
 let no_object : (int, int) Hashtbl.t = Hashtbl.create 16
 let none_left key = let id, t = nothing_left key in Hashtbl.remove exhausted id; Hashtbl.replace no_object id key; (id, t)
+(* What a test told of a bool, by the id among the narrowings: its key, and which it is (of a union: which, if it is a bool) *)
+let known_bool : (int, int * bool) Hashtbl.t = Hashtbl.create 16
+let bool_known fs key v = List.exists (fun (id, _) -> Hashtbl.find_opt known_bool id = Some (key, v)) fs.narrowed
+(* where the bool x is found to be [v]: nothing, where a test before found it to be the other *)
+let bool_is fs (x : expr) v =
+  let key = Option.get (base_key x) in
+  if bool_known fs key (not v) then nothing_left key
+  else begin
+    let id, t = nothing_left key in
+    Hashtbl.remove exhausted id;
+    Hashtbl.replace known_bool id (key, v);
+    (id, t)
+  end
 (* Whether every object of class [c] is one isinstance(x, d) takes *)
 let all_of (c : cls) (d : cls) = List.exists (fun k -> generic_of k == d) (c :: strict_ancestors c)
 
@@ -883,6 +896,20 @@ let rec narrowings_of fs (c : expr) =
     (* `not in` narrows only where it does not hold, as mypy does *)
     let a, _ = Option.get (lit_group A.NotEq xs) in ([], a)
   | Not x -> let a, b = narrowings_of fs x in (b, a)
+  | _ when c.ty = TBool && base_key c <> None -> ([ bool_is fs c true ], [ bool_is fs c false ])
+  | Compare ((A.Eq | A.NotEq) as op, ({ ty = TBool; _ } as x), { e = Bool v; _ }) when base_key x <> None ->
+    let v = if op = A.Eq then v else not v in
+    ([ bool_is fs x v ], [ bool_is fs x (not v) ])
+  (* (isinstance() of what the tests before left, folded to True) *)
+  | And [ { e = Bool true; _ }; y ] when (match y.e with Not z -> z.ty = TBool && base_key z <> None | _ -> y.ty = TBool && base_key y <> None) ->
+    narrowings_of fs y
+  (* `case True:` of a union with bool: where it does not hold, a bool is the other *)
+  | And [ { e = IsInstance (({ ty = TUnion ts; _ } as x), k); _ }; y ] as c'
+    when List.nth ts k = TBool && narrow_key x <> None && (match y.e with Not z -> base_key z = narrow_key x | _ -> base_key y = narrow_key x) ->
+    let v = match y.e with Not _ -> false | _ -> true in
+    let key = Option.get (narrow_key x) in
+    let no = if bool_known fs key v then snd (split x key ts TBool) else [ bool_is fs (match y.e with Not z -> z | _ -> y) (not v) ] in
+    (in_turn fs fst (match c' with And xs -> xs | _ -> []), no)
   (* each operand under what the earlier ones narrow (as it was checked), its narrowings first *)
   | And xs -> (in_turn fs fst xs, [])
   | Or xs ->

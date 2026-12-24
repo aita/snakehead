@@ -103,8 +103,6 @@ SNK_SMALL snakehead::Int weight(snakehead::Int n)
 // L64: def greet(s: str) -> str:
 SNK_SMALL snakehead::str greet(snakehead::str s)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     return "hi " + s;
 }
 

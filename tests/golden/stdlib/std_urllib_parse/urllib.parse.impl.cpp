@@ -417,7 +417,7 @@ snakehead::str quote_from_bytes(snakehead::bytes bs, snakehead::str safe)
         snakehead::shadow::root<6>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, i_big_1);
-            snakehead::shadow::root<5>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, i_range_1);
             snakehead::Int b = bs.unchecked(i_big_1.value());
             snakehead::shadow::root<7>(snk_roots_, b);
             snakehead::str c = snakehead::chr(b);

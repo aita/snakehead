@@ -1301,7 +1301,7 @@ template <class K, class V> snakehead::dict<K, V> _merged(snakehead::list<snakeh
 {
     SNK_LIB_FRAME(snakehead::dict<K, V>);
     snakehead::dict<K, V> d;
-    snakehead::dict<K, V> mapping;
+    snakehead::dict<K, V> mapping = snakehead::unset<snakehead::dict<K, V>>();
     // L995: for mapping in reversed(maps):
     //           d.update(mapping)
     SNK_ROOTS(snakehead::ctx(), snakehead::dict<K, V>, snakehead::dict<K, V>,

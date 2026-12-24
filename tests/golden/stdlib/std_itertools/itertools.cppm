@@ -3628,9 +3628,6 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* batched(snakehea
                                                                         bool strict = false)
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
-    SNK_ROOTS(snakehead::ctx(), decltype(iterable), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, iterable);
-    snakehead::shadow::root<1>(snk_roots_, n);
     if (n < 1) {
         // L127: raise ValueError("n must be at least one")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be at least one"))),
@@ -3827,7 +3824,7 @@ template <class T> snakehead::tuple_of<snakehead::Iterator<T>*> tee(snakehead::I
         snakehead::shadow::root<7>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, _big_1);
-            snakehead::shadow::root<6>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, _range_1);
             // L401: its.append(shared.reader())
             snakehead::Iterator<T>* reader_1 = shared->reader();
             its.append(reader_1);

@@ -106,16 +106,12 @@ const snakehead::Descriptor Wide::descriptor{"Wide", &Row::descriptor, &Wide::gc
 SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str x)
 {
     xs.append(x);
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     return "g" + x;
 }
 
 // L12: def quiet(x: str) -> str:
 SNK_SMALL snakehead::str quiet(snakehead::str x)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     return x + ".";
 }
 
@@ -278,7 +274,7 @@ void keywords(snakehead::list<snakehead::str> names)
     snakehead::shadow::root<4>(snk_roots_, row);
     SNK_CHECK(67);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> snk_h_held68_16_1;
+    snakehead::list<snakehead::str> snk_h_held68_16_1 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<5>(snk_roots_, snk_h_held68_16_1);
     // L68: print(only(*row.cells, end=renew(row, "q")), row.cells)
     snakehead::shadow::root<5>(snk_roots_, snk_h_held68_16_1 = row->cells);
@@ -297,7 +293,7 @@ void keywords(snakehead::list<snakehead::str> names)
     snakehead::shadow::root<7>(snk_roots_, only_2);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> snk_h_held69_16_3;
+    snakehead::list<snakehead::str> snk_h_held69_16_3 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<8>(snk_roots_, snk_h_held69_16_3);
     // L69: print(only(*row.cells, start=renew(row, "r"), end=renew(row, "s")), row.cells)
     snakehead::shadow::root<8>(snk_roots_, snk_h_held69_16_3 = row->cells);
@@ -554,7 +550,7 @@ void main()
     snakehead::shadow::root<30>(snk_roots_, total_2);
     snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> snk_h_held84_15_15;
+    snakehead::list<snakehead::str> snk_h_held84_15_15 = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<31>(snk_roots_, snk_h_held84_15_15);
     // L84: row = Row(*names[:2], last=grow(names, "j"))
     snakehead::shadow::root<31>(snk_roots_, snk_h_held84_15_15 = names.slice(0, 2));

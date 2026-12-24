@@ -991,8 +991,10 @@ class Decimal:
             return -sign if left < right else sign
         return sign if mine > theirs else -sign
 
-    def _ordered(self, other: "Decimal | int | float") -> "int | None":
+    def _ordered(self, other: "Decimal | int | float | Rational") -> "int | None":
         """_cmp for < <= > >=, None where a NaN answers them all False"""
+        if isinstance(other, Rational):
+            return self._cmp_rational(other)
         context = getcontext()
         if isinstance(other, int):
             right = _from_int(other)
@@ -1007,7 +1009,7 @@ class Decimal:
             return None
         return self._cmp(right)
 
-    def _ordered_float(self, other: "Decimal | int | float") -> None:
+    def _ordered_float(self, other: "Decimal | int | float | Rational") -> None:
         """< of a float raises where FloatOperation is trapped"""
         if isinstance(other, float):
             context = getcontext()
@@ -1040,22 +1042,36 @@ class Decimal:
             return False
         return self._cmp(right) == 0
 
-    def __lt__(self, other: "Decimal | int | float") -> bool:
+    def _cmp_rational(self, other: Rational) -> "int | None":
+        """-1, 0 or 1 of self and n / d, None of a NaN"""
+        if self.is_nan():
+            context = getcontext()
+            context._signal(_INVALID, "InvalidOperation")
+            context._check()
+            return None
+        if self.is_infinite():
+            return -1 if self._sign else 1
+        # self < n / d is self * d < n
+        n, d = other._snakehead_ratio()
+        left = _make(self._sign, _to_str(_to_int(self._int) * d), self._exp, "")
+        return left._cmp(_from_int(n))
+
+    def __lt__(self, other: "Decimal | int | float | Rational") -> bool:
         self._ordered_float(other)
         c = self._ordered(other)
         return c is not None and c < 0
 
-    def __le__(self, other: "Decimal | int | float") -> bool:
+    def __le__(self, other: "Decimal | int | float | Rational") -> bool:
         self._ordered_float(other)
         c = self._ordered(other)
         return c is not None and c <= 0
 
-    def __gt__(self, other: "Decimal | int | float") -> bool:
+    def __gt__(self, other: "Decimal | int | float | Rational") -> bool:
         self._ordered_float(other)
         c = self._ordered(other)
         return c is not None and c > 0
 
-    def __ge__(self, other: "Decimal | int | float") -> bool:
+    def __ge__(self, other: "Decimal | int | float | Rational") -> bool:
         self._ordered_float(other)
         c = self._ordered(other)
         return c is not None and c >= 0

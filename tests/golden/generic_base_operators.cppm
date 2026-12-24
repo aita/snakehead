@@ -119,9 +119,6 @@ template <class T> Bag<T>* Bag<T>::operator+(Bag<T>* o)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, o);
     return snakehead::init(snakehead::make<Bag<T>>(), xs + o->xs);
 }
 
@@ -131,12 +128,8 @@ template <class T> Bag<T>* Bag<T>::snk_u_ZuZuiadd_Zu(Bag<T>* o)
     static constexpr snakehead::Function fn_{"__iadd__", "generic_base_operators.py", 30};
     SNK_FRAME(Bag<T>*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(o));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, o);
     xs = snakehead::stored<snakehead::list<T>>(this, xs + o->xs);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(this);
     return this;
 }
 

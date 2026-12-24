@@ -98,9 +98,6 @@ bool Inventory::eq_(const Inventory* snk_h_other) const
 // L40: def add(self, item: Item) -> bool:
 bool Inventory::add(Item* item)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(item));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, item);
     if (snakehead::len(items) >= Inventory::LIMIT) {
         log.append("full: " + item->name);
         return false;

@@ -265,8 +265,6 @@ snakehead::list<snakehead::str> old(snakehead::list<snakehead::Int> a,
 // L43: def literal(q: LiteralString) -> str:
 SNK_SMALL snakehead::str literal(snakehead::str q)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(q));
-    snakehead::shadow::root<0>(snk_roots_, q);
     return q + "!";
 }
 

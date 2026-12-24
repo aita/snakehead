@@ -1310,7 +1310,7 @@ snakehead::dict<snakehead::str, snakehead::str> DictReader::snk_u_ZuZunext_Zu()
         snakehead::shadow::root<8>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<8>(snk_roots_, i_big_1);
-            snakehead::shadow::root<7>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<7>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(307);
             if (i_big_1 < snakehead::len(row)) {
@@ -1720,7 +1720,7 @@ std::pair<snakehead::str, bool> Sniffer::_guess_delimiter(snakehead::str data,
                 snakehead::shadow::root<26>(snk_roots_, i_big_1);
                 for (; i_range_1.next(i_big_1); ) {
                     snakehead::shadow::root<26>(snk_roots_, i_big_1);
-                    snakehead::shadow::root<25>(snk_roots_, i_range_1);
+                    snakehead::shadow::root_moved<25>(snk_roots_, i_range_1);
                     if (std::get<1>(items.unchecked(i_big_1.value())) > std::get<1>(items.unchecked(best))) {
                         best = i_big_1.value();
                     }
@@ -1899,7 +1899,7 @@ bool Sniffer::has_header(snakehead::str sample)
     }
     snakehead::Int checked = 0;
     snakehead::shadow::root<8>(snk_roots_, checked);
-    snakehead::list<snakehead::str> row;
+    snakehead::list<snakehead::str> row = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<9>(snk_roots_, row);
     snakehead::Int col;
     snakehead::shadow::root<10>(snk_roots_, col);

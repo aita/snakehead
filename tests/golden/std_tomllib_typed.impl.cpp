@@ -86,7 +86,7 @@ void main()
         SNK_CHECK(15);
     });
     SNK_PASS
-    snakehead::dict<snakehead::str, snakehead::Any> loaded;
+    snakehead::dict<snakehead::str, snakehead::Any> loaded = snakehead::unset<snakehead::dict<snakehead::str, snakehead::Any>>();
     snakehead::shadow::root<5>(snk_roots_, loaded);
     // L16: with open("build/std_tomllib.toml", "rb") as g:
     //          loaded = tomllib.load(g)

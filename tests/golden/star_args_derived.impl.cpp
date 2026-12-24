@@ -26,8 +26,6 @@ SNK_SMALL void Animal::init_(snakehead::str name)
 // L9: def says(self) -> str:
 snakehead::str Animal::says()
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     return name + " says nothing";
 }
 

@@ -19,24 +19,24 @@ f 74 86 42 area
 102 7 def inc(n: int) -> int:
 104 8 return n + 1
 108 11 def shout(s: str) -> str:
-112 12 return s + "!"
-116 15 def apply_int(f: Callable[[int], int], x: int) -> int:
-125 16 return f(x)
-f 118 131 15 apply_int
-134 19 def apply_str(f: Callable[[str], str], x: str) -> str:
-142 20 return f(x)
-f 136 143 19 apply_str
-146 23 def callback(n: int) -> int:
-154 25 return len(apply_str(shout, "x")) + n
-f 147 160 23 callback
-163 46 def total(shapes: list[Shape]) -> int:
-168 47 n = 0
-172 48 for s in shapes:
-177 49 n += s.area()
-181 50 return n
-f 164 182 46 total
-185 53 def main() -> None:
-192 54 print(apply_int(callback, 1), apply_str(shout, "a"))
-203 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
-206 56 print(total(shapes))
-f 186 210 53 main
+110 12 return s + "!"
+114 15 def apply_int(f: Callable[[int], int], x: int) -> int:
+123 16 return f(x)
+f 116 129 15 apply_int
+132 19 def apply_str(f: Callable[[str], str], x: str) -> str:
+140 20 return f(x)
+f 134 141 19 apply_str
+144 23 def callback(n: int) -> int:
+152 25 return len(apply_str(shout, "x")) + n
+f 145 158 23 callback
+161 46 def total(shapes: list[Shape]) -> int:
+166 47 n = 0
+170 48 for s in shapes:
+175 49 n += s.area()
+179 50 return n
+f 162 180 46 total
+183 53 def main() -> None:
+190 54 print(apply_int(callback, 1), apply_str(shout, "a"))
+201 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
+204 56 print(total(shapes))
+f 184 208 53 main

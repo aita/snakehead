@@ -207,7 +207,7 @@ snakehead::Int joined(snakehead::list<snakehead::str> words, snakehead::Int roun
         snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(68);
             snakehead::str text = snakehead::str(",").join(words);
@@ -308,7 +308,7 @@ snakehead::Int extremes(snakehead::list<snakehead::Int> nums, snakehead::Int rou
         snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(78);
             snakehead::try_(
@@ -535,7 +535,7 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
         snakehead::shadow::root<6>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, _big_1);
-            snakehead::shadow::root<5>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(97);
             snakehead::Int n;
@@ -795,7 +795,7 @@ void grow(Box* box, snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
-            snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(116);
             // L117: box.raw += b"ab"
@@ -853,7 +853,7 @@ void grow_global(snakehead::Int n)
         snakehead::shadow::root<3>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<3>(snk_roots_, _big_1);
-            snakehead::shadow::root<2>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<2>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(122);
             // L123: RAW += b"abc"
@@ -913,7 +913,7 @@ void take_out(snakehead::list<Key*> xs, snakehead::Int n)
         snakehead::shadow::root<4>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, _big_1);
-            snakehead::shadow::root<3>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(127);
             snakehead::py_remove(xs, snakehead::init(snakehead::make<Key>(), 1));

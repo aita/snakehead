@@ -523,7 +523,7 @@ snakehead::str Tokenizer::getwhile(snakehead::Int n, snakehead::str charset)
         snakehead::shadow::root<6>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<6>(snk_roots_, _big_1);
-            snakehead::shadow::root<5>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<5>(snk_roots_, _range_1);
             if (!next_in(charset)) {
                 break;
             }
@@ -1905,8 +1905,8 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
 void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, snakehead::str this_)
 {
     SNK_LIB_FRAME(void);
-    std::uint64_t hi_digits_room = 0;
     std::uint64_t lo_digits_room = 0;
+    std::uint64_t hi_digits_room = 0;
     snakehead::Int here = source->tell();
     snakehead::Int lo = 0;
     snakehead::Int hi = ::snk::re::_constants::MAXREPEAT;

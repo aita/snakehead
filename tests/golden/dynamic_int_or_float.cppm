@@ -58,6 +58,12 @@ struct Box : snakehead::Object {
     void init_(std::variant<double, snakehead::Int> v, std::variant<double,
                snakehead::Int> w = std::variant<double, snakehead::Int>{std::in_place_index<1>, 7});
 
+    // (the __repr__ @dataclass generates)
+    snakehead::str repr_() const;
+
+    // (object.__str__: its __repr__)
+    snakehead::str str_();
+
     void trace_fields(snakehead::Tracer& t) const;
 };
 
@@ -90,6 +96,15 @@ SNK_SMALL snakehead::str rest(snakehead::tuple_of<std::variant<double, snakehead
 
 // L47: def float_or_str(x: float | str) -> str:
 SNK_SMALL snakehead::str float_or_str(std::variant<double, snakehead::str> x);
+
+// L59: show_default
+struct lambda_closure_0 {
+    snakehead::fn<snakehead::str(std::variant<double, snakehead::Int>, std::variant<double,
+                                 snakehead::Int>)> snk_h_shorter_fn_59_41;
+    snakehead::str operator()(std::variant<double, snakehead::Int> snk_h_shorter_arg0);
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
 
 // L51: def one(v):
 void one(snakehead::Any v);

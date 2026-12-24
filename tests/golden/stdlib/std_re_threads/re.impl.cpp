@@ -387,7 +387,7 @@ template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::s
                 snakehead::shadow::root<12>(snk_roots_, k_big_1);
                 for (; k_range_1.next(k_big_1); ) {
                     snakehead::shadow::root<12>(snk_roots_, k_big_1);
-                    snakehead::shadow::root<11>(snk_roots_, k_range_1);
+                    snakehead::shadow::root_moved<11>(snk_roots_, k_range_1);
                     snakehead::Int i = snakehead::load(template_->groups)[k_big_1];
                     snakehead::shadow::root<13>(snk_roots_, i);
                     if (i == 0) {
@@ -549,7 +549,7 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
                 snakehead::shadow::root<12>(snk_roots_, k_big_1);
                 for (; k_range_1.next(k_big_1); ) {
                     snakehead::shadow::root<12>(snk_roots_, k_big_1);
-                    snakehead::shadow::root<11>(snk_roots_, k_range_1);
+                    snakehead::shadow::root_moved<11>(snk_roots_, k_range_1);
                     snakehead::Int i = snakehead::load(template_->groups)[k_big_1];
                     snakehead::shadow::root<13>(snk_roots_, i);
                     if (i == 0) {

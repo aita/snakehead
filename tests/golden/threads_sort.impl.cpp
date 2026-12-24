@@ -124,7 +124,7 @@ void sorts(snakehead::list<Item*> xs, snakehead::Int rounds)
         snakehead::shadow::root<5>(snk_roots_, i_value_big_1);
         for (; i_value_range_1.next(i_value_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_value_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_value_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_value_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(18);
             snakehead::store(i->value, snakehead::stored<snakehead::Int>(i, i_value_big_1));
@@ -203,7 +203,7 @@ void reads(snakehead::list<Item*> xs, snakehead::Int rounds, ::snk::threading::L
         snakehead::shadow::root<8>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<8>(snk_roots_, i_big_1);
-            snakehead::shadow::root<7>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<7>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(28);
             {
@@ -298,7 +298,7 @@ snakehead::Int churn(snakehead::Int rounds)
         snakehead::shadow::root<4>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
-            snakehead::shadow::root<3>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(45);
             kept.append(snakehead::list<snakehead::Int>{i_big_1, i_big_1 + 1},
@@ -375,7 +375,7 @@ void own(Shelf* shelf, snakehead::Int rounds)
         snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, _range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(53);
             snakehead::list<Item*> snk_h_comp_54_15;

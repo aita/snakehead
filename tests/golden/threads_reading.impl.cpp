@@ -415,7 +415,7 @@ void main()
             snakehead::shadow::root<21>(snk_roots_, snk_h_v_i_66_71_big_1);
             for (; snk_h_v_i_66_71_range_1.next(snk_h_v_i_66_71_big_1); ) {
                 snakehead::shadow::root<21>(snk_roots_, snk_h_v_i_66_71_big_1);
-                snakehead::shadow::root<20>(snk_roots_, snk_h_v_i_66_71_range_1);
+                snakehead::shadow::root_moved<20>(snk_roots_, snk_h_v_i_66_71_range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(66);
                 // L66: data[i : i + 10].decode() for i in range(0, len(data), 10)))
@@ -760,7 +760,7 @@ void snk_h_top()
             snakehead::shadow::root<5>(snk_roots_, i_value_big_1);
             for (; i_value_range_1.next(i_value_big_1); ) {
                 snakehead::shadow::root<5>(snk_roots_, i_value_big_1);
-                snakehead::shadow::root<4>(snk_roots_, i_value_range_1);
+                snakehead::shadow::root_moved<4>(snk_roots_, i_value_range_1);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(15);
                 snakehead::store_global(::snk::threads_reading::i,

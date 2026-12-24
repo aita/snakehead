@@ -112,12 +112,8 @@ SNK_SMALL void store(snakehead::Any o, snakehead::Any value)
     static constexpr snakehead::Function fn_{"store", "box.py", 40};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(o), decltype(value));
-    snakehead::shadow::root<0>(snk_roots_, o);
-    snakehead::shadow::root<1>(snk_roots_, value);
-    snakehead::dyn::eval(snakehead::dyn::Op(35), "level", {o, value});
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    static constinit const snakehead::dyn::Site site_level_1{"level"};
+    snakehead::dyn::setattr(site_level_1, o, value);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
 }
@@ -132,7 +128,7 @@ SNK_SMALL void by_name(snakehead::Any o, snakehead::str name, snakehead::Any val
     snakehead::shadow::root<0>(snk_roots_, o);
     snakehead::shadow::root<1>(snk_roots_, name);
     snakehead::shadow::root<2>(snk_roots_, value);
-    snakehead::dyn::eval(snakehead::dyn::Op(49), "setattr", {o, snakehead::box(name), value});
+    snakehead::dyn::run(snakehead::dyn::Op(49), "setattr", {o, snakehead::box(name), value});
     snakehead::shadow::root<1>(snk_roots_, name);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -175,7 +171,7 @@ snakehead::Any row(snakehead::Int n)
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_49_17_big_1);
         for (; snk_h_v_i_49_17_range_1.next(snk_h_v_i_49_17_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_49_17_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_49_17_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_i_49_17_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(49);
             snk_h_comp_49_17.append(static_cast<std::int64_t>(snk_h_v_i_49_17_big_1.low_bits() & 1ULL) != 0 ? snakehead::box(snk_h_v_i_49_17_big_1 * snk_h_v_i_49_17_big_1) : snakehead::box(snakehead::to_str(snk_h_v_i_49_17_big_1)));
@@ -195,8 +191,8 @@ snakehead::Any row(snakehead::Int n)
             }
         }
     }
-    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "tuple",
-                                                {snakehead::box(snk_h_comp_49_17)});
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "tuple",
+                                               {snakehead::box(snk_h_comp_49_17)});
     snakehead::shadow::root<6>(snk_roots_, tmp_1);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_49_17);
     snakehead::shadow::unroot<0>(snk_roots_);

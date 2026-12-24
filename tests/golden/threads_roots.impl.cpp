@@ -259,7 +259,7 @@ snakehead::list<Node*> make(snakehead::Int n, snakehead::Int base)
         snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_28_11_big_1);
         for (; snk_h_v_i_28_11_range_1.next(snk_h_v_i_28_11_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_28_11_big_1);
-            snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_28_11_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_i_28_11_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(28);
             snk_h_comp_28_11.append(snakehead::init(snakehead::make<Node>(),
@@ -526,7 +526,7 @@ void churn(snakehead::Int n)
         snakehead::shadow::root<5>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
             snakehead::shadow::root<5>(snk_roots_, i_big_1);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(154);
             // L155: b.held = make(200, i)
@@ -651,7 +651,7 @@ void main()
                     started->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
                     snakehead::shadow::unroot<9>(snk_roots_);
                     SNK_CHECK(181);
-                    snakehead::list<Node*> xs;
+                    snakehead::list<Node*> xs = snakehead::unset<snakehead::list<Node*>>();
                     snakehead::shadow::root<12>(snk_roots_, xs);
                     if (which == 0) {
                         snakehead::shadow::root<12>(snk_roots_,

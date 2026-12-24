@@ -61,18 +61,13 @@ snakehead::list<snakehead::Int> Box::big()
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     snakehead::list<snakehead::Int> snk_h_comp_39_15;
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::Int>,
-              snakehead::shadow::ErasedWide, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_39_15);
     {
-        auto&& snk_held_1 = xs;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        auto snk_held_1 = xs;
         for (snakehead::Int snk_h_v_x_39_15 : snk_held_1) {
-            snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_39_15);
             SNK_SAFEPOINT(39);
             if (snk_h_v_x_39_15 > snakehead::len(xs)) {
-                snakehead::shadow::safe_point();
+                snakehead::shadow::safe_point_with(this, snk_h_comp_39_15, snk_held_1,
+                                                   snk_h_v_x_39_15);
                 snk_h_comp_39_15.append(snk_h_v_x_39_15);
             }
         }
@@ -274,14 +269,10 @@ snakehead::list<snakehead::Int> lambda_closure_0::operator()(snakehead::Int n)
     SNK_ENTER();
     // L79: [x for x in ws if x > n]
     snakehead::list<snakehead::Int> snk_h_comp_79_46;
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Int>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_79_46);
     for (snakehead::Int snk_h_v_x_79_46 : ws) {
-        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_79_46);
         SNK_SAFEPOINT(79);
         if (snk_h_v_x_79_46 > n) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(n, snk_h_comp_79_46, snk_h_v_x_79_46);
             snk_h_comp_79_46.append(snk_h_v_x_79_46);
         }
     }
@@ -671,7 +662,7 @@ void main()
     snakehead::shadow::root<33>(snk_roots_, n);
     snakehead::shadow::safe_point();
     // L62: ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
-    snakehead::list<snakehead::Int> value_1;
+    snakehead::list<snakehead::Int> value_1 = snakehead::unset<snakehead::list<snakehead::Int>>();
     snakehead::shadow::root<34>(snk_roots_, value_1);
     if (n > 2) {
         snakehead::list<snakehead::Int> snk_h_comp_62_9;

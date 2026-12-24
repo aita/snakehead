@@ -302,8 +302,6 @@ SNK_SMALL void Custom::init_(snakehead::str name, snakehead::Int depth)
 // L66: def describe(self) -> str:
 SNK_SMALL snakehead::str Custom::describe()
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
-    snakehead::shadow::root<0>(snk_roots_, this);
     return "custom " + name;
 }
 

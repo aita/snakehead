@@ -99,12 +99,8 @@ snakehead::list<snakehead::fn<snakehead::Int()>> loop_lambdas()
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* i = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::list<snakehead::fn<snakehead::Int()>> out_;
-    SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*,
-              snakehead::list<snakehead::fn<snakehead::Int()>>);
-    snakehead::shadow::root<0>(snk_roots_, i);
-    snakehead::shadow::root<1>(snk_roots_, out_);
     for (std::int64_t i_value = 0; i_value < 3; i_value++) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(i, out_);
         i->value = snakehead::stored<snakehead::Int>(i, i_value);
         out_.append(lambda_closure_0{i});
     }
@@ -132,14 +128,8 @@ snakehead::list<snakehead::fn<snakehead::str()>> loop_over_list(snakehead::list<
     SNK_ENTER();
     snakehead::Cell<snakehead::str>* w = snakehead::make<snakehead::Cell<snakehead::str>>();
     snakehead::list<snakehead::fn<snakehead::str()>> out_;
-    SNK_ROOTS(depth_.context(), decltype(words), snakehead::Cell<snakehead::str>*,
-              snakehead::list<snakehead::fn<snakehead::str()>>, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, words);
-    snakehead::shadow::root<1>(snk_roots_, w);
-    snakehead::shadow::root<2>(snk_roots_, out_);
     for (snakehead::str w_value : words) {
-        snakehead::shadow::root<3>(snk_roots_, w_value);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(words, w, out_, w_value);
         SNK_SAFEPOINT(17);
         w->value = snakehead::stored<snakehead::str>(w, w_value);
         out_.append(lambda_closure_1{w});
@@ -178,21 +168,13 @@ snakehead::fn<snakehead::str()> loop_pairs(snakehead::list<std::pair<snakehead::
     snakehead::Cell<snakehead::str>* name = snakehead::make<snakehead::Cell<snakehead::str>>();
     snakehead::Cell<snakehead::Int>* n = snakehead::make<snakehead::Cell<snakehead::Int>>();
     snakehead::fn<snakehead::str()> last = lambda_closure_2{};
-    SNK_ROOTS(depth_.context(), decltype(pairs), snakehead::Cell<snakehead::str>*,
-              snakehead::Cell<snakehead::Int>*, snakehead::fn<snakehead::str()>,
-              snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, pairs);
-    snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::shadow::root<2>(snk_roots_, n);
-    snakehead::shadow::root<3>(snk_roots_, last);
     for (auto snk_held_1 : pairs) {
-        snakehead::shadow::root<4>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(pairs, name, n, last, snk_held_1);
         auto& [name_value, n_value] = snk_held_1;
         SNK_SAFEPOINT(24);
         name->value = snakehead::stored<snakehead::str>(name, name_value);
         n->value = snakehead::stored<snakehead::Int>(n, n_value);
-        snakehead::shadow::root<3>(snk_roots_, last = lambda_closure_3{name, n});
+        last = lambda_closure_3{name, n};
     }
     return last;
 }

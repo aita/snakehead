@@ -251,9 +251,6 @@ Bag* Bag::operator+(Bag* other)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
     return snakehead::init(snakehead::make<Bag>(), xs + other->xs);
 }
 
@@ -265,19 +262,13 @@ Bag* Bag::snk_u_ZuZuand_Zu(Bag* other)
     SNK_ENTER();
     // L39: return Bag([x for x in self.xs if x in other])
     snakehead::list<snakehead::Int> snk_h_comp_39_19;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::list<snakehead::Int>,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, other);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_39_19);
     for (snakehead::Int snk_h_v_x_39_19 : xs) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_39_19);
         SNK_SAFEPOINT(39);
         // L39: [x for x in self.xs if x in other])
         bool _contains_1 = other->snk_u_ZuZucontains_Zu(snk_h_v_x_39_19);
         SNK_CHECK(39);
         if (_contains_1) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(this, other, snk_h_comp_39_19, snk_h_v_x_39_19);
             snk_h_comp_39_19.append(snk_h_v_x_39_19);
         }
     }

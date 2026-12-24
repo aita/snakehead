@@ -232,7 +232,7 @@ void run(snakehead::str doc, bool convert, snakehead::Int step)
         snakehead::shadow::root<7>(snk_roots_, snk_h_part_range_at_51_13_big_1);
         for (; snk_h_part_range_at_51_13_range_1.next(snk_h_part_range_at_51_13_big_1); ) {
             snakehead::shadow::root<7>(snk_roots_, snk_h_part_range_at_51_13_big_1);
-            snakehead::shadow::root<6>(snk_roots_, snk_h_part_range_at_51_13_range_1);
+            snakehead::shadow::root_moved<6>(snk_roots_, snk_h_part_range_at_51_13_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(51);
             snakehead::Int i = snakehead::own::add<2>(snakehead::small(snk_h_part_range_start_51_13),

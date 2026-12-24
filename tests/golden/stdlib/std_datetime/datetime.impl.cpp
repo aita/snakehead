@@ -606,43 +606,18 @@ snk_h_type_time* snk_h_type_time::replace(std::variant<snakehead::Int, std::mono
     //                    self._microsecond if microsecond is None else microsecond,
     //                    _replaced_tz(tzinfo, self._tzinfo),
     //                    fold=self._fold if fold is None else fold)
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(hour), decltype(minute), decltype(second),
-              decltype(microsecond), decltype(tzinfo), decltype(fold), snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snk_h_type_tzinfo*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, hour);
-    snakehead::shadow::root<2>(snk_roots_, minute);
-    snakehead::shadow::root<3>(snk_roots_, second);
-    snakehead::shadow::root<4>(snk_roots_, microsecond);
-    snakehead::shadow::root<5>(snk_roots_, tzinfo);
-    snakehead::shadow::root<6>(snk_roots_, fold);
     snakehead::Int hour_1 = hour.index() == 1 ? _hour : *std::get_if<0>(&hour);
-    snakehead::shadow::root<7>(snk_roots_, hour_1);
-    snakehead::shadow::root<1>(snk_roots_, hour);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::Int minute_1 = minute.index() == 1 ?
             _minute : *std::get_if<0>(&minute);
-    snakehead::shadow::root<8>(snk_roots_, minute_1);
-    snakehead::shadow::root<2>(snk_roots_, minute);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::Int second_1 = second.index() == 1 ?
             _second : *std::get_if<0>(&second);
-    snakehead::shadow::root<9>(snk_roots_, second_1);
-    snakehead::shadow::root<3>(snk_roots_, second);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::Int microsecond_1 = microsecond.index() == 1 ?
             _microsecond : *std::get_if<0>(&microsecond);
-    snakehead::shadow::root<10>(snk_roots_, microsecond_1);
-    snakehead::shadow::root<4>(snk_roots_, microsecond);
-    snakehead::shadow::unroot<4>(snk_roots_);
     snk_h_type_tzinfo* _replaced_tz_1 = ::snk::datetime::_replaced_tz(tzinfo, _tzinfo);
-    snakehead::shadow::root<11>(snk_roots_, _replaced_tz_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(1425);
     snk_h_type_time* time_1 = snakehead::init(snakehead::make<snk_h_type_time>(), hour_1, minute_1, second_1, microsecond_1,
             snakehead::line_arg(_replaced_tz_1), fold.index() == 1 ?
             _fold : *std::get_if<0>(&fold));
-    snakehead::shadow::root<6>(snk_roots_, fold);
     SNK_CHECK(1426);
     return time_1;
 }
@@ -1522,17 +1497,9 @@ snk_h_type_date* snk_h_type_date::replace(std::variant<snakehead::Int, std::mono
     // L1047: return date(self._year if year is None else year,
     //                    self._month if month is None else month,
     //                    self._day if day is None else day)
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(year), decltype(month), decltype(day));
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, year);
-    snakehead::shadow::root<2>(snk_roots_, month);
-    snakehead::shadow::root<3>(snk_roots_, day);
     snk_h_type_date* date_1 = snakehead::init(snakehead::make<snk_h_type_date>(), year.index() == 1 ? _year : *std::get_if<0>(&year), month.index() == 1 ?
             _month : *std::get_if<0>(&month), day.index() == 1 ?
             _day : *std::get_if<0>(&day));
-    snakehead::shadow::root<1>(snk_roots_, year);
-    snakehead::shadow::root<2>(snk_roots_, month);
-    snakehead::shadow::root<3>(snk_roots_, day);
     SNK_CHECK(1049);
     return date_1;
 }
@@ -2445,62 +2412,24 @@ datetime* datetime::replace(std::variant<snakehead::Int, std::monostate> year,
     //                        self._microsecond if microsecond is None else microsecond,
     //                        _replaced_tz(tzinfo, self._tzinfo),
     //                        fold=self._fold if fold is None else fold)
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(year), decltype(month), decltype(day),
-              decltype(hour), decltype(minute), decltype(second), decltype(microsecond),
-              decltype(tzinfo), decltype(fold), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h_type_tzinfo*);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, year);
-    snakehead::shadow::root<2>(snk_roots_, month);
-    snakehead::shadow::root<3>(snk_roots_, day);
-    snakehead::shadow::root<4>(snk_roots_, hour);
-    snakehead::shadow::root<5>(snk_roots_, minute);
-    snakehead::shadow::root<6>(snk_roots_, second);
-    snakehead::shadow::root<7>(snk_roots_, microsecond);
-    snakehead::shadow::root<8>(snk_roots_, tzinfo);
-    snakehead::shadow::root<9>(snk_roots_, fold);
     snakehead::Int year_1 = year.index() == 1 ? _year : *std::get_if<0>(&year);
-    snakehead::shadow::root<10>(snk_roots_, year_1);
-    snakehead::shadow::root<1>(snk_roots_, year);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::Int month_1 = month.index() == 1 ?
             _month : *std::get_if<0>(&month);
-    snakehead::shadow::root<11>(snk_roots_, month_1);
-    snakehead::shadow::root<2>(snk_roots_, month);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::Int day_1 = day.index() == 1 ?
             _day : *std::get_if<0>(&day);
-    snakehead::shadow::root<12>(snk_roots_, day_1);
-    snakehead::shadow::root<3>(snk_roots_, day);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::Int hour_1 = hour.index() == 1 ?
             _hour : *std::get_if<0>(&hour);
-    snakehead::shadow::root<13>(snk_roots_, hour_1);
-    snakehead::shadow::root<4>(snk_roots_, hour);
-    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::Int minute_1 = minute.index() == 1 ?
             _minute : *std::get_if<0>(&minute);
-    snakehead::shadow::root<14>(snk_roots_, minute_1);
-    snakehead::shadow::root<5>(snk_roots_, minute);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::Int second_1 = second.index() == 1 ?
             _second : *std::get_if<0>(&second);
-    snakehead::shadow::root<15>(snk_roots_, second_1);
-    snakehead::shadow::root<6>(snk_roots_, second);
-    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::Int microsecond_1 = microsecond.index() == 1 ?
             _microsecond : *std::get_if<0>(&microsecond);
-    snakehead::shadow::root<16>(snk_roots_, microsecond_1);
-    snakehead::shadow::root<7>(snk_roots_, microsecond);
-    snakehead::shadow::unroot<7>(snk_roots_);
     snk_h_type_tzinfo* _replaced_tz_1 = ::snk::datetime::_replaced_tz(tzinfo, _tzinfo);
-    snakehead::shadow::root<17>(snk_roots_, _replaced_tz_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(1698);
     datetime* datetime_1 = snakehead::init(snakehead::make<datetime>(), year_1, month_1, day_1, hour_1, minute_1, second_1, microsecond_1,
             snakehead::line_arg(_replaced_tz_1), fold.index() == 1 ?
             _fold : *std::get_if<0>(&fold));
-    snakehead::shadow::root<9>(snk_roots_, fold);
     SNK_CHECK(1699);
     return datetime_1;
 }
@@ -3593,8 +3522,6 @@ SNK_SMALL snakehead::Int _divide_and_round(snakehead::Int a, snakehead::Int b)
 std::pair<snakehead::Int, snakehead::Int> _ratio(double x)
 {
     SNK_LIB_FRAME(std::pair<snakehead::Int, snakehead::Int>);
-    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int,
-              snakehead::Int);
     if (snakehead::math::isinf(x)) {
         // L213: raise OverflowError("cannot convert Infinity to integer ratio")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("cannot convert Infinity to integer ratio"))),
@@ -3606,7 +3533,6 @@ std::pair<snakehead::Int, snakehead::Int> _ratio(double x)
                   215);
     }
     auto snk_held_23 = ::snk::math::frexp(x);
-    snakehead::shadow::root<0>(snk_roots_, snk_held_23);
     auto& [m, e] = snk_held_23;
     for (std::int64_t i = 0; i < 300; i++) {
         // L218: if m == _math.floor(m):
@@ -3618,26 +3544,19 @@ std::pair<snakehead::Int, snakehead::Int> _ratio(double x)
             break;
         }
         m *= 2.0;
-        snakehead::shadow::root<0>(snk_roots_, snk_held_23);
         e -= 1;
-        snakehead::shadow::root<0>(snk_roots_, snk_held_23);
     }
     snakehead::Int n = snakehead::to_int(m);
-    snakehead::shadow::root<1>(snk_roots_, n);
     SNK_CHECK(222);
     if (e > 0) {
         // L224: return n * 2 ** e, 1
         snakehead::Int ipow_1{};
-        snakehead::shadow::root<2>(snk_roots_, ipow_1);
         SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), e, ipow_1), 224);
-        snakehead::shadow::root<2>(snk_roots_, ipow_1);
         return {snakehead::own::mul<2>(n, ipow_1), 1};
     }
     // L225: return n, 2 ** -e
     snakehead::Int ipow_2{};
-    snakehead::shadow::root<3>(snk_roots_, ipow_2);
     SNK_REQUIRE(snakehead::ipow(snakehead::Int(2), -e, ipow_2), 225);
-    snakehead::shadow::root<3>(snk_roots_, ipow_2);
     return {n, ipow_2};
 }
 
@@ -4321,7 +4240,7 @@ snakehead::str _strftime(snakehead::str format, snakehead::Int year, snakehead::
                 snakehead::shadow::root<20>(snk_roots_, k_big_1);
                 for (; k_range_1.next(k_big_1); ) {
                     snakehead::shadow::root<20>(snk_roots_, k_big_1);
-                    snakehead::shadow::root<19>(snk_roots_, k_range_1);
+                    snakehead::shadow::root_moved<19>(snk_roots_, k_range_1);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(490);
                     out_.set_unchecked(k_big_1.value(), out_.unchecked(k_big_1.value()).upper());
@@ -4474,32 +4393,19 @@ SNK_SMALL bool _is_ascii_digit(snakehead::str c)
 snakehead::Int _digits(snakehead::str s, snakehead::Int pos, snakehead::Int count)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(pos), decltype(count), snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, pos);
-    snakehead::shadow::root<2>(snk_roots_, count);
     if (pos + count > snakehead::len(s)) {
         // L540: raise ValueError("Invalid isoformat string")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
                   540);
     }
     snakehead::Int value = 0;
-    snakehead::shadow::root<3>(snk_roots_, value);
     snakehead::Int i_from_1 = pos;
     snakehead::Int i_to_1 = pos + count;
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
-    snakehead::shadow::root<4>(snk_roots_, i_range_1);
     {
         snakehead::Int i;
-        snakehead::shadow::root<5>(snk_roots_, i);
         for (; i_range_1.next(i); ) {
-            snakehead::shadow::root<5>(snk_roots_, i);
-            snakehead::shadow::root<4>(snk_roots_, i_range_1);
             snakehead::str c = s[i];
-            snakehead::shadow::root<6>(snk_roots_, c);
             if (!snakehead::text_has("0123456789", c)) {
                 // L545: raise ValueError("Invalid isoformat string")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Invalid isoformat string"))),
@@ -4507,13 +4413,11 @@ snakehead::Int _digits(snakehead::str s, snakehead::Int pos, snakehead::Int coun
             }
             // L546: value = value * 10 + ord(c) - ord("0")
             snakehead::Int tmp_1 = snakehead::ord(c);
-            snakehead::shadow::unroot<6>(snk_roots_);
             SNK_CHECK(546);
             snakehead::Int tmp_2 = snakehead::own::add<1>(value * 10, tmp_1);
             snakehead::Int tmp_3 = snakehead::ord("0");
             SNK_CHECK(546);
             snakehead::replace(value, snakehead::own::sub<1>(tmp_2, tmp_3));
-            snakehead::shadow::root<3>(snk_roots_, value);
         }
     }
     return value;
@@ -4527,8 +4431,6 @@ snakehead::Int _find_isoformat_datetime_separator(snakehead::str dtstr)
     if (len_dtstr == 7) {
         return 7;
     }
-    SNK_ROOTS(snakehead::ctx(), decltype(dtstr));
-    snakehead::shadow::root<0>(snk_roots_, dtstr);
     if (dtstr.code_at(4) == U'-') {
         if (dtstr.code_at(5) == U'W') {
             if (len_dtstr < 8) {

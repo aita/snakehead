@@ -139,7 +139,7 @@ template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> def
     snakehead::shadow::root<2>(snk_roots_, _mapping);
     _d = snakehead::stored<snakehead::dict<K, V>>(this, snakehead::dict<K, V>());
     if (iterable != nullptr) {
-        std::pair<K, V> snk_h_item378_16;
+        std::pair<K, V> snk_h_item378_16 = snakehead::unset<std::pair<K, V>>();
         snakehead::shadow::root<3>(snk_roots_, snk_h_item378_16);
         // L378: for k, v in iterable:
         //           self._d[k] = v

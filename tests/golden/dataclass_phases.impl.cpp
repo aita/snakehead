@@ -72,14 +72,11 @@ void Meter::post_init_()
     static constexpr snakehead::Function fn_{"__post_init__", "dataclass_phases.py", 21};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), BadValue*);
-    snakehead::shadow::root<0>(snk_roots_, this);
     if (value < 0) {
         // L23: raise BadValue(self.name + " is negative")
         BadValue* badvalue_1 = snakehead::init(snakehead::make<BadValue>(), name + " is negative");
-        snakehead::shadow::root<1>(snk_roots_, badvalue_1);
         SNK_CHECK(23);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(this, badvalue_1);
         SNK_RAISE(badvalue_1, 23);
     }
     history.append(value);

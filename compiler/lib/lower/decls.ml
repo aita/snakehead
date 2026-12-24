@@ -485,9 +485,13 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
   let fx = { fx with tail_guard = None } in
   let body = lblock fx top_sx f.body in
   (* the cells of the locals a closure shares: made when the generator starts *)
+  let sites, frame_decls = List.partition (fun (x : C.stmt) -> match x.st with C.Decl (t, _, _) -> t = Lexpr.site_ty | _ -> false) !(fx.frame_decls) in
+  let sites = List.filter_map (fun (x : C.stmt) -> match x.st with
+      | C.Decl (_, n, init) -> Some (C.MField ("static inline constinit const snakehead::dyn::Site", n, init))
+      | _ -> None) sites in
   let cells = List.map (fun (x : C.stmt) -> match x.st with
       | C.Decl (_, n, C.Eq e) -> { x with st = C.ExprS (C.Bin ("=", C.Id n, e)) }
-      | _ -> internal "%s: a frame declaration in a generator" f.name) !(fx.frame_decls) in
+      | _ -> internal "%s: a frame declaration in a generator" f.name) frame_decls in
   let body = cells @ body in
   (* temporaries become fields too: next() resumes by jumping into the middle of
      its body, past where they would be declared *)
@@ -693,7 +697,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
                 @ (if head = "" then [] else
                       (* the members of a dependent base are named through it *)
                       List.map (fun n -> C.MText (Printf.sprintf "using %s::%s;" base n)) [ "state"; "sent"; "returned" ])
-                @ fields @ extra_fields)
+                @ sites @ fields @ extra_fields)
                @ [ C.MBlank; C.MFunc ctor ]
                @ (if deferred then C.MBlank :: funcs else funcs),
                Some (def_id m f.floc_));

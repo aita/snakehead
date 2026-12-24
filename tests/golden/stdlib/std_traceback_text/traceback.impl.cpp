@@ -350,7 +350,7 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
     snakehead::shadow::root<0>(snk_roots_, exc);
     snakehead::shadow::root<1>(snk_roots_, text);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::list<snakehead::str> notes;
+    snakehead::list<snakehead::str> notes = snakehead::unset<snakehead::list<snakehead::str>>();
     snakehead::shadow::root<3>(snk_roots_, notes);
     snakehead::try_(
         [&] {

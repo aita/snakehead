@@ -23,37 +23,37 @@ f 57 72 18 __sub__
 85 26 return self.amount * other.amount
 f 76 86 23 __mul__
 102 30 def __add__(self, other: Money) -> Money:
-112 31 if other.amount == 0:
-114 32 raise Mismatch("nothing to add")
-117 33 return Money(self.amount + other.amount, "tagged")
-f 103 118 30 __add__
-134 36 def total(parts: list[Money]) -> Money:
-139 37 out = parts[0]
-143 38 for p in parts[1:]:
-152 39 out += p
-156 40 return out
-f 135 157 36 total
-160 43 def show(parts: list[Money]) -> None:
-167 44 try:
-170 45 t = total(parts)
-175 46 print(t.amount, t.unit, (t - parts[0]).amount)
-l 168 188
-190 48 print("mismatch:", e)
-l 189 192
-194 50 print("done")
-l 193 196
-197 44 try:
-f 161 198 43 show
-201 53 yen = Money(100, "JPY")
-208 54 show([yen, Money(5, "JPY"), Money(7, "JPY")])
-213 55 show([yen, Money(5, "USD"), Money(7, "JPY")])
-217 56 show([Tagged(1, "JPY"), Money(0, "JPY")])
-220 57 show([Tagged(1, "JPY"), Money(2, "USD")])
-223 58 try:
-227 59 print(yen * yen)
-l 224 231
-233 61 print(e)
-l 232 235
-236 58 try:
-f 202 237 1 <module>
-240 53 yen = Money(100, "JPY")
+109 31 if other.amount == 0:
+111 32 raise Mismatch("nothing to add")
+114 33 return Money(self.amount + other.amount, "tagged")
+f 103 115 30 __add__
+131 36 def total(parts: list[Money]) -> Money:
+136 37 out = parts[0]
+140 38 for p in parts[1:]:
+149 39 out += p
+153 40 return out
+f 132 154 36 total
+157 43 def show(parts: list[Money]) -> None:
+164 44 try:
+167 45 t = total(parts)
+172 46 print(t.amount, t.unit, (t - parts[0]).amount)
+l 165 185
+187 48 print("mismatch:", e)
+l 186 189
+191 50 print("done")
+l 190 193
+194 44 try:
+f 158 195 43 show
+198 53 yen = Money(100, "JPY")
+205 54 show([yen, Money(5, "JPY"), Money(7, "JPY")])
+210 55 show([yen, Money(5, "USD"), Money(7, "JPY")])
+214 56 show([Tagged(1, "JPY"), Money(0, "JPY")])
+217 57 show([Tagged(1, "JPY"), Money(2, "USD")])
+220 58 try:
+224 59 print(yen * yen)
+l 221 228
+230 61 print(e)
+l 229 232
+233 58 try:
+f 199 234 1 <module>
+237 53 yen = Money(100, "JPY")
