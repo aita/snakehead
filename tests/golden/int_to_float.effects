@@ -1,6 +1,6 @@
 Mover.__init__: noraise; noalloc
 Mover.step: noraise; noalloc
 scale: noraise; noalloc
-half: noraise; noalloc
-maybe: noraise; noalloc
-main: may raise IndexError, KeyError; may allocate: line 46 allocates a list
+half: may raise OverflowError; noalloc
+maybe: may raise OverflowError; noalloc
+main: may raise OverflowError, IndexError, KeyError; may allocate: line 46 allocates a list

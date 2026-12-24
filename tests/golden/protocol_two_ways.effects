@@ -1,0 +1,12 @@
+Bag.__init__: noraise; noalloc
+Bag.size: noraise; noalloc
+Rope.__init__: noraise; noalloc
+Rope.size: noraise; noalloc
+Sized2.size: noraise; noalloc
+measure: noraise; may allocate: line 32 allocates a list
+units: noraise; may allocate: line 37 allocates a str
+first: may raise IndexError; noalloc
+larger: may raise IndexError; may allocate: line 46 makes an int that has no range (`xs[0].size()` is a call's result of plain int), which may be a big int, which allocates
+main: may raise IndexError; may allocate: line 50 allocates a list
+$init: may raise IndexError; may allocate: line 57 calls main, which allocates a list (line 50)
+$start: may raise IndexError; may allocate: line 57 calls $init, which calls main, which allocates a list (line 50)

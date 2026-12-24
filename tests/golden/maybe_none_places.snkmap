@@ -2,13 +2,13 @@ snakehead-sourcemap 1
 file maybe_none_places.cppm maybe_none_places.py
 0 72 main()
 53 8 class K:
-76 13 class N(NamedTuple):
-97 18 class D(TypedDict):
-118 35 class Base:
-129 40 class Sub(Base):
-142 23 def give[T](x: T | Any, d: T) -> T:
-147 24 return x if x is not None else d
-f 143 148 23 give
+78 13 class N(NamedTuple):
+99 18 class D(TypedDict):
+120 35 class Base:
+131 40 class Sub(Base):
+144 23 def give[T](x: T | Any, d: T) -> T:
+149 24 return x if x is not None else d
+f 145 150 23 give
 file maybe_none_places.impl.cpp maybe_none_places.py
 0 72 main()
 g 31

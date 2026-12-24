@@ -21,30 +21,30 @@ f 41 47 16 __exit__
 c 65 93 21 leaf
 100 26 print("leaf finally")
 c 97 101 21 leaf
-116 22 try:
-c 105 132 21 leaf
-194 31 try:
-202 36 print("stack sees it")
-204 37 raise e
-209 31 try:
-c 187 216 29 stack
-223 39 print("stack finally")
-c 220 224 29 stack
-234 32 for v in leaf():
-c 228 249 29 stack
-264 33 with Scope("stack"):
-c 253 296 29 stack
-306 34 yield v
-c 300 318 29 stack
-336 30 try:
-c 322 358 29 stack
-426 42 def main() -> None:
-431 43 xs = [10]
-432 44 k = 0
-434 45 for s in stack():
-448 46 print("got", s, xs[k])
-450 47 k += 1
-l 442 455
-l 456 460
-461 45 for s in stack():
-f 427 462 42 main
+119 22 try:
+c 105 141 21 leaf
+203 31 try:
+211 36 print("stack sees it")
+213 37 raise e
+218 31 try:
+c 196 225 29 stack
+232 39 print("stack finally")
+c 229 233 29 stack
+243 32 for v in leaf():
+c 237 258 29 stack
+273 33 with Scope("stack"):
+c 262 305 29 stack
+315 34 yield v
+c 309 327 29 stack
+345 30 try:
+c 331 367 29 stack
+435 42 def main() -> None:
+440 43 xs = [10]
+441 44 k = 0
+443 45 for s in stack():
+457 46 print("got", s, xs[k])
+459 47 k += 1
+l 451 464
+l 465 469
+470 45 for s in stack():
+f 436 471 42 main

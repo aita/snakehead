@@ -8,7 +8,6 @@
 // goes back into one of its operands.
 module;
 
-#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -50,7 +49,10 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> give(std::variant<snakehe
     static constexpr snakehead::Function fn_{"give", "optional_truth.py", 11};
     SNK_FRAME(std::variant<snakehead::str, std::monostate>);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(s));
+    snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::print("give", ::snk::optional_truth::union_text_(s));
+    snakehead::shadow::safe_point();
     return s;
 }
 
@@ -262,26 +264,26 @@ void main()
                                                                                                        std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<5>(snk_roots_, snk_h_part_operand_59_8);
     SNK_CHECK(59);
-    snakehead::str snk_h_part_operand_result_59_8 = snk_h_part_operand_59_8.index() != 1 &&
-                                                    snakehead::len(*std::get_if<0>(&snk_h_part_operand_59_8)) != 0 ? *std::get_if<0>(&snk_h_part_operand_59_8) : r;
-    snakehead::shadow::root<6>(snk_roots_, snk_h_part_operand_result_59_8);
+    snakehead::str snk_h_part_chosen_59_8 = snk_h_part_operand_59_8.index() != 1 &&
+                                            snakehead::len(*std::get_if<0>(&snk_h_part_operand_59_8)) != 0 ? *std::get_if<0>(&snk_h_part_operand_59_8) : r;
+    snakehead::shadow::root<6>(snk_roots_, snk_h_part_chosen_59_8);
     snakehead::shadow::root<5>(snk_roots_, snk_h_part_operand_59_8);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<4>(snk_roots_, r = snk_h_part_operand_result_59_8);
+    snakehead::shadow::root<4>(snk_roots_, r = snk_h_part_chosen_59_8);
     snakehead::shadow::unroot<6>(snk_roots_);
     // L60: r = give("new") or r
     std::variant<snakehead::str, std::monostate> snk_h_part_operand_60_8 = ::snk::optional_truth::give(std::variant<snakehead::str,
                                                                                                        std::monostate>{std::in_place_index<0>, "new"});
     snakehead::shadow::root<7>(snk_roots_, snk_h_part_operand_60_8);
     SNK_CHECK(60);
-    snakehead::str snk_h_part_operand_result_60_8 = snk_h_part_operand_60_8.index() != 1 &&
-                                                    snakehead::len(*std::get_if<0>(&snk_h_part_operand_60_8)) != 0 ? *std::get_if<0>(&snk_h_part_operand_60_8) : r;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_part_operand_result_60_8);
+    snakehead::str snk_h_part_chosen_60_8 = snk_h_part_operand_60_8.index() != 1 &&
+                                            snakehead::len(*std::get_if<0>(&snk_h_part_operand_60_8)) != 0 ? *std::get_if<0>(&snk_h_part_operand_60_8) : r;
+    snakehead::shadow::root<8>(snk_roots_, snk_h_part_chosen_60_8);
     snakehead::shadow::root<7>(snk_roots_, snk_h_part_operand_60_8);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::shadow::root<4>(snk_roots_, r = snk_h_part_operand_result_60_8);
+    snakehead::shadow::root<4>(snk_roots_, r = snk_h_part_chosen_60_8);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::print(r);
     snakehead::shadow::root<4>(snk_roots_, r);
@@ -290,10 +292,7 @@ void main()
     snakehead::Int k = 3;
     snakehead::shadow::root<9>(snk_roots_, k);
     snakehead::shadow::root<9>(snk_roots_, k = k != 0 ? k - 1 : k);
-    // L64: k = 0 or k
-    std::int64_t snk_h_part_operand_64_8 = 0;
-    snakehead::Int snk_h_part_operand_result_64_8 = snk_h_part_operand_64_8 != 0 ? snakehead::Int(snk_h_part_operand_64_8) : k;
-    snakehead::shadow::root<9>(snk_roots_, k = snk_h_part_operand_result_64_8);
+    snakehead::shadow::root<9>(snk_roots_, k = 0 != 0 ? snakehead::Int(0) : k);
     snakehead::print(k);
     snakehead::shadow::root<9>(snk_roots_, k);
     snakehead::shadow::safe_point();

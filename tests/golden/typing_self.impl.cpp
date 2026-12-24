@@ -364,18 +364,22 @@ bool Shape_chain::snk_h_step(Shape*& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Shape_chain", "typing_self.py", 45};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         node = self;
         while (node != nullptr) {
+            snakehead::shadow::safe_point();
             if (!SNK_POLL()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L48: yield node
-            out = node;
+            snakehead::shadow::root<1>(snk_roots_, out = node);
             state = 1;
             return true;
         case 1:;
@@ -945,7 +949,7 @@ void main()
     // L150: print([n.name for n in a.chain()], len(a.twins()))
     snakehead::list<snakehead::str> snk_h_comp_150_10;
     snakehead::shadow::root<30>(snk_roots_, snk_h_comp_150_10);
-    Shape* snk_h_v_n_150_10;
+    Shape* snk_h_v_n_150_10 = nullptr;
     ::snk::typing_self::Shape_chain* Shape_chain_1 = snakehead::make<::snk::typing_self::Shape_chain>(a);
     snakehead::shadow::root<32>(snk_roots_, Shape_chain_1);
     while (Shape_chain_1->snk_h_next(snk_h_v_n_150_10)) {

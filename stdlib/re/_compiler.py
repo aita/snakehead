@@ -30,11 +30,11 @@ ASCII_CASE: Final = 1
 UNICODE_CASE: Final = 2
 
 
-@cpp("snakehead::re::lower", raises=False, pure=True)
+@cpp("snakehead::re::lower", raises=False, pure=True, allocates=None)
 def unicode_tolower(c: int, /) -> int: ...
 
 
-@cpp("snakehead::re::iscased", raises=False, pure=True)
+@cpp("snakehead::re::iscased", raises=False, pure=True, allocates=None)
 def unicode_iscased(c: int, /) -> bool: ...
 
 

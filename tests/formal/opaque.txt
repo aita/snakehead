@@ -1,0 +1,14 @@
+int ranges: 8 functions verified (0 locals with a range, 30 expressions)
+half: accepted with 7 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
+keep: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
+peek: accepted with 7 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
+caught: accepted, raise set verified, frame placement verified
+trusted: accepted, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts
+kept: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+lent: accepted, raise set verified given the compiler's for opaque parts, frame placement verified, pure verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
+main: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+$init: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+$start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+Box.__init__: accepted, raise set verified, frame placement verified, pure verified
+class Box: every field set before it is read, verified
+formal: 11 accepted (3 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 2 verified, 9 given the compiler's for opaque parts; frame placements: 11 verified, 0 given the compiler's

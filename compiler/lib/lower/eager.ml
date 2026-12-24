@@ -171,6 +171,7 @@ let compute ~(params : var list) ~generator (body : stmt list) =
     let rec scan ok (x : expr) =
       (match x.e with
        | Local v -> if not ok then no v
+       | Comp (_, v) -> no v   (* (v := e): v, read by what is around it *)
        | Closure f -> List.iter no f.captures
        | _ -> ());
       let child_ok = match x.e with

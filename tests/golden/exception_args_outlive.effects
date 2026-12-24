@@ -1,6 +1,6 @@
 K.__init__: noraise; noalloc
 Own.__init__: noraise; may allocate: line 13 makes an int that has no range (`k.n` is a field of plain int), which may be a big int, which allocates
-Sup.__init__: noraise; noalloc
+Sup.__init__: noraise; may allocate: line 18 allocates the exception's args
 f: may raise ValueError, Own, Sup, Bare, Sub, KeyError, RuntimeError, StopIteration, IndexError; may allocate: line 38 allocates a K object (it escapes: stored in the exception's args at line 39)
 g: noraise; may allocate: line 49 makes an int that has no range (`k.n` is a field of plain int), which may be a big int, which allocates
 show: may raise TypeError, AttributeError; may allocate: line 53 allocates a str

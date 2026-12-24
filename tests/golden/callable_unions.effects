@@ -16,4 +16,4 @@ lambda (line 58): noraise; may allocate: line 58 allocates a str
 lambda (line 58): noraise; noalloc
 lambda (line 65): noraise; may allocate: line 65 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 67): noraise; may allocate: line 67 allocates a str
-lambda (line 68): noraise; noalloc
+lambda (line 68): noraise; may allocate: line 68 allocates a bytes

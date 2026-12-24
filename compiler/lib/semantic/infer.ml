@@ -563,6 +563,7 @@ let linked (f : A.funcdef) a b =
      | A.List xs | A.Tuple xs | A.Set xs -> if both (List.concat_map names xs) then found := true
      | A.Call ({ desc = A.Attribute ({ desc = A.Name r; _ }, ("append" | "add" | "insert")); _ }, args, _) ->
        if both (r :: List.concat_map names args) then found := true
+     | A.NamedExpr (x, y) -> if both (names x @ names y) then found := true
      | _ -> ());
     List.iter ex (W.children e) in
   let rec st (s : A.stmt) =

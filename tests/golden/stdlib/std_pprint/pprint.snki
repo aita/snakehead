@@ -1,0 +1,51 @@
+snakehead-interface 1
+module pprint (../../stdlib/pprint.py)
+imports 
+class _Output: heap
+  def write(text: Any) -> None: may allocate
+class _Text: heap
+  field _parts: Any
+  def __init__() -> None: may allocate
+  def write(text: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes text
+  def getvalue() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def pprint(object: Any, stream: Any, indent: int, width: int, depth: int | None, compact: bool, sort_dicts: bool, underscore_numbers: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes object, stream, indent, width, depth, compact, sort_dicts, underscore_numbers
+def pformat(object: Any, indent: int, width: int, depth: int | None, compact: bool, sort_dicts: bool, underscore_numbers: bool) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes object, indent, width, depth, compact, sort_dicts, underscore_numbers
+def pp(object: Any, stream: Any, indent: int, width: int, depth: int | None, compact: bool, sort_dicts: bool, underscore_numbers: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes object, stream, indent, width, depth, compact, sort_dicts, underscore_numbers
+def saferepr(object: Any) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes object
+def isreadable(object: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes object
+def isrecursive(object: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes object
+class _safe_key: heap
+  field obj: Any
+  def __init__(obj: Any) -> None: noalloc; escapes obj
+  def __lt__(other: Any) -> bool: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, TypeError; may allocate; escapes other
+def _words(line: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes line
+def _safe_tuple(t: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes t
+class PrettyPrinter: heap
+  field _depth: Any
+  field _indent_per_level: Any
+  field _width: Any
+  field _stream: Any
+  field _readable: Any
+  field _recursive: Any
+  field _compact: Any
+  field _sort_dicts: Any
+  field _underscore_numbers: Any
+  def __init__(indent: Any, width: Any, depth: int | None, stream: Any, compact: bool, sort_dicts: bool, underscore_numbers: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes indent, width, depth, stream, compact, sort_dicts, underscore_numbers
+  def pprint(object: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, object
+  def pformat(object: Any) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, object
+  def isrecursive(object: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes object
+  def isreadable(object: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes object
+  def _format(object: Any, stream: Any, indent: Any, allowance: Any, context: Any, level: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, object, stream, indent, allowance, context, level
+  def _pprint_dict(object: Any, stream: Any, indent: Any, allowance: Any, context: Any, level: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, object, stream, indent, allowance, context, level
+  def _pprint_list(object: Any, stream: Any, indent: Any, allowance: Any, context: Any, level: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, object, stream, indent, allowance, context, level
+  def _pprint_tuple(object: Any, stream: Any, indent: Any, allowance: Any, context: Any, level: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, object, stream, indent, allowance, context, level
+  def _pprint_set(object: Any, stream: Any, indent: Any, allowance: Any, context: Any, level: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, object, stream, indent, allowance, context, level
+  def _pprint_str(object: Any, stream: Any, indent: Any, allowance: Any, context: Any, level: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes object, stream, indent, allowance, level
+  def _format_dict_items(items: Any, stream: Any, indent: Any, allowance: Any, context: Any, level: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, items, stream, indent, allowance, context, level
+  def _format_items(items: Any, stream: Any, indent: Any, allowance: Any, context: Any, level: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, items, stream, indent, allowance, context, level
+  def _repr(object: Any, context: Any, level: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes object, context, level
+  def format(object: Any, context: Any, maxlevels: Any, level: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes object, context, maxlevels, level
+  def _safe_repr(object: Any, context: Any, maxlevels: Any, level: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes object, context, maxlevels, level
+def _recursion(object: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes object
+def $init() -> None: noalloc
+cpp-interface 16b43bf8b1582eda4255d3b3440b25b3

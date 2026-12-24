@@ -5,7 +5,8 @@
 **Snakehead** (`snakehead` for short: the command, the directory, the C++ namespace and the
 packages) compiles a typed subset of Python to readable C++20, so that the same `.py` file runs
 under CPython and builds into a native or WebAssembly program. **Experimental:** no
-compatibility promise. The specification is `SPEC.md`; how the compiler implements it is `COMPILER.md`, an index of the files under `docs/`.
+compatibility promise. The specification is `SPEC.md`; how the compiler implements it is `COMPILER.md`, an index of the files under `docs/`. Releases and
+their numbers: `docs/releases.md`.
 
 **What works today:**
 

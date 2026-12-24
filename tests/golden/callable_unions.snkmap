@@ -61,25 +61,25 @@ f 250 257 65 <lambda>
 264 67 print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"), Holder("a").put(twice))
 f 265 272 67 <lambda>
 276 68 print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
-f 277 282 68 <lambda>
-287 51 def main() -> None:
-292 52 k = 5
-305 53 print(sub("x", 1), sub(lambda i: str(i + k), 1), sub(hexa, 255), sub(Adder(4).text, 3), sub(str, 8))
-344 54 f: str | Callable[[int], str] = hexa
-348 55 print(sub(f, 17))
-354 56 f = "now"
-358 57 print(sub(f, 17))
-365 58 print(opt(), opt("s"), opt(hexa), opt(str), opt(lambda n: "l"))
-397 59 a = Adder(1)
-402 60 print(a.shown(10))
-408 61 a.show = "text"
-412 62 print(a.shown(10))
-418 63 a.show = a.text
-440 64 print(a.shown(10))
-445 65 xs: list[str | Callable[[int], str]] = ["a", lambda n: str(n * k), hexa]
-454 66 print([sub(x, 6) for x in xs])
-472 67 print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"), Holder("a").put(twice))
-505 68 print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
-f 288 530 51 main
-533 71 main()
-f 534 541 1 <module>
+f 277 284 68 <lambda>
+289 51 def main() -> None:
+294 52 k = 5
+307 53 print(sub("x", 1), sub(lambda i: str(i + k), 1), sub(hexa, 255), sub(Adder(4).text, 3), sub(str, 8))
+346 54 f: str | Callable[[int], str] = hexa
+350 55 print(sub(f, 17))
+356 56 f = "now"
+360 57 print(sub(f, 17))
+367 58 print(opt(), opt("s"), opt(hexa), opt(str), opt(lambda n: "l"))
+399 59 a = Adder(1)
+404 60 print(a.shown(10))
+410 61 a.show = "text"
+414 62 print(a.shown(10))
+420 63 a.show = a.text
+442 64 print(a.shown(10))
+447 65 xs: list[str | Callable[[int], str]] = ["a", lambda n: str(n * k), hexa]
+456 66 print([sub(x, 6) for x in xs])
+474 67 print(Holder("a").put("b"), Holder("a").put(lambda h: h.s + "!"), Holder("a").put(twice))
+507 68 print(Holder(b"a").put(b"b"), Holder(b"a").put(lambda h: h.s + b"!"))
+f 290 532 51 main
+535 71 main()
+f 536 543 1 <module>

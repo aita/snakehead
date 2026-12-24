@@ -9,8 +9,8 @@ c 74 103 12 fragile
 111 17 print("fragile finally")
 113 18 raise Oops()
 c 107 116 12 fragile
-132 13 try:
-c 120 148 12 fragile
+135 13 try:
+c 120 157 12 fragile
 file generator_generic_close_raises.impl.cpp generator_generic_close_raises.py
 0 32 main()
 34 21 def main() -> None:

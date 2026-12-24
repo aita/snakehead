@@ -1,0 +1,233 @@
+# SPDX-License-Identifier: MIT
+"""The VM image a program is written as (vmgen.ml, "the image's tables" and write_image): its tables,
+each giving a key the next index the first time, whose entries are written as they are met."""
+
+from __future__ import annotations
+
+IMAGE_MAGIC = 0x43424853
+IMAGE_VERSION = 24
+
+
+class Unsupported(Exception):
+    """What the VM does not run (vmgen.ml's Unsupported)."""
+
+    def __init__(self, text: str, line: int) -> None:
+        super().__init__(text)
+        self.text = text
+        self.line = line
+
+
+class NotPorted(Exception):
+    """What this port does not generate yet: never a guess."""
+
+    def __init__(self, what: str) -> None:
+        super().__init__(what)
+        self.what = what
+
+
+def u8(b: bytearray, n: int) -> None:
+    b.append(n & 255)
+
+
+def u16(b: bytearray, n: int) -> None:
+    b.append(n & 255)
+    b.append(n >> 8 & 255)
+
+
+def u32(b: bytearray, n: int) -> None:
+    b.append(n & 255)
+    b.append(n >> 8 & 255)
+    b.append(n >> 16 & 255)
+    b.append(n >> 24 & 255)
+
+
+def u64(b: bytearray, n: int) -> None:
+    u32(b, n)
+    u32(b, n >> 32)
+
+
+def float_bits(n: int) -> int:
+    """The bits of the float an int is, rounded to the nearest, ties to even."""
+    if n == 0:
+        return 0
+    sign = 1 << 63 if n < 0 else 0
+    m = abs(n)
+    shift = m.bit_length() - 53
+    e = shift + 1075
+    if shift > 0:
+        low = m & (1 << shift) - 1
+        m >>= shift
+        half = 1 << shift - 1
+        if low > half or (low == half and m & 1 == 1):
+            m += 1  # (2**53 where all the bits were ones: the addition below carries into the exponent)
+    else:
+        m <<= -shift
+    return sign | (e - 1 << 52) + m
+
+
+def text(b: bytearray, s: bytes) -> None:
+    u32(b, len(s))
+    b.extend(s)
+
+
+def ztext(b: bytearray, s: bytes) -> None:
+    """With a NUL after it, not counted: read where the image is."""
+    text(b, s)
+    b.append(0)
+
+
+class Names:
+    """A table of names."""
+
+    def __init__(self) -> None:
+        self.index: dict[str, int] = {}
+        self.out = bytearray()
+
+    def intern(self, name: str) -> int:
+        i = self.index.get(name)
+        if i is not None:
+            return i
+        n = len(self.index)
+        self.index[name] = n
+        text(self.out, name.encode("utf-8"))
+        return n
+
+
+class Image:
+    def __init__(self) -> None:
+        self.nconsts = 0
+        self.consts = bytearray()
+        self.ints: dict[int, int] = {}
+        self.floats: dict[int, int] = {}
+        self.strs: dict[bytes, int] = {}
+        self.raws: dict[int, int] = {}
+        self.types: dict[str, int] = {}
+        self.types_out = bytearray()
+        self.funcrefs = Names()
+        self.classrefs = Names()
+        self.natives = Names()
+        self.globals: dict[str, int] = {}
+        self.globals_out = bytearray()
+        self.nfuncs = 0
+        self.funcs: list[tuple[bytearray, bytearray]] = []  # each record's head, then its code and tables
+        self.classes: list[tuple[str, str, bytearray]] = []  # each class's link, its base's and its record
+        self.src_lines: dict[tuple[str, int], str] = {}
+
+    # -- the constants --
+
+    def int_const(self, n: int) -> int:
+        i = self.ints.get(n)
+        if i is not None:
+            return i
+        self.ints[n] = self.nconsts
+        u8(self.consts, 0)
+        u64(self.consts, n)
+        return self.next_const()
+
+    def float_const(self, bits: int) -> int:
+        i = self.floats.get(bits)
+        if i is not None:
+            return i
+        self.floats[bits] = self.nconsts
+        u8(self.consts, 1)
+        u64(self.consts, bits)
+        return self.next_const()
+
+    def raw_const(self, bits: int) -> int:
+        """A word's bits (an Any's)."""
+        i = self.raws.get(bits)
+        if i is not None:
+            return i
+        self.raws[bits] = self.nconsts
+        u8(self.consts, 1)
+        u64(self.consts, bits)
+        return self.next_const()
+
+    def str_const(self, s: bytes) -> int:
+        i = self.strs.get(s)
+        if i is not None:
+            return i
+        self.strs[s] = self.nconsts
+        u8(self.consts, 2)
+        text(self.consts, s)
+        return self.next_const()
+
+    def next_const(self) -> int:
+        self.nconsts += 1
+        return self.nconsts - 1
+
+    # -- the others --
+
+    def add_type(self, key: str, entry: list[int], tail: int = -1) -> int:
+        """The index of the type `key` describes; entry: its kind's byte, then its words; tail: a last
+        byte, for the kinds that have one."""
+        i = self.types.get(key)
+        if i is not None:
+            return i
+        n = len(self.types)
+        self.types[key] = n
+        u8(self.types_out, entry[0])
+        for w in entry[1:]:
+            u32(self.types_out, w)
+        if tail >= 0:
+            u8(self.types_out, tail)
+        return n
+
+    def add_global(self, link: str, ty: int) -> int:
+        i = self.globals.get(link)
+        if i is not None:
+            return i
+        n = len(self.globals)
+        self.globals[link] = n
+        text(self.globals_out, link.encode("utf-8"))
+        u32(self.globals_out, ty)
+        return n
+
+    def add_func(self, head: bytearray, rest: bytearray) -> None:
+        self.funcs.append((head, rest))
+
+    def write(self, entry: str) -> bytearray:
+        b = bytearray()
+        u32(b, IMAGE_MAGIC)
+        u16(b, IMAGE_VERSION)
+        u16(b, 0)
+        u32(b, self.nconsts)
+        b.extend(self.consts)
+        u32(b, len(self.types))
+        b.extend(self.types_out)
+        u32(b, len(self.funcs))
+        for head, rest in self.funcs:
+            b.extend(head)
+            while len(b) & 3 != 0:
+                b.append(0)
+            b.extend(rest)
+        u32(b, len(self.classes))
+        self.put_classes(b)
+        for names in [self.funcrefs, self.classrefs]:
+            u32(b, len(names.index))
+            b.extend(names.out)
+        u32(b, len(self.globals))
+        b.extend(self.globals_out)
+        u32(b, len(self.natives.index))
+        b.extend(self.natives.out)
+        text(b, entry.encode("utf-8"))
+        u32(b, len(self.src_lines))
+        for file, line in sorted(self.src_lines):
+            text(b, file.encode("utf-8"))
+            u32(b, line)
+            text(b, self.src_lines[(file, line)].encode("utf-8"))
+        return b
+
+    def put_classes(self, b: bytearray) -> None:
+        """Each class after its base (a generic class's instance is made when something names it)."""
+        records = {link: (base, record) for link, base, record in reversed(self.classes)}
+        written: dict[str, bool] = {}
+        for link, _base, _record in self.classes:
+            chain: list[str] = []
+            at = link
+            while at in records and at not in written:
+                written[at] = True
+                chain.append(at)
+                at = records[at][0]
+            for one in reversed(chain):
+                b.extend(records[one][1])

@@ -1,0 +1,22 @@
+a: may raise IndexError; may allocate: line 5 makes a function value, which allocates
+b: may raise IndexError; may allocate: line 13 makes a function value, which allocates
+c: may raise IndexError; may allocate: line 22 makes a function value, which allocates
+h: may raise IndexError; may allocate: line 29 allocates a list
+k: may raise IndexError, ValueError; may allocate: line 36 makes a function value, which allocates
+one: may raise IndexError; may allocate: line 46 makes a function value, which allocates
+st: may raise IndexError; may allocate: line 53 makes a function value, which allocates
+after: may raise IndexError; may allocate: line 61 allocates a list
+still: may raise IndexError; may allocate: line 77 makes a function value, which allocates
+$init: may raise IndexError, ValueError; may allocate: line 82 allocates a list
+$start: may raise IndexError, ValueError; may allocate: line 82 calls $init, which allocates a list (line 82)
+lambda (line 5): noraise; may allocate: line 5 allocates a list
+g (line 13): noraise; may allocate: line 14 allocates a list
+lambda (line 22): noraise; may allocate: line 22 allocates a list
+lambda (line 31): noraise; may allocate: line 31 allocates a list
+g (line 36): may raise IndexError; may allocate: line 37 allocates a list
+lambda (line 46): noraise; may allocate: line 46 allocates a list
+lambda (line 53): may raise IndexError; may allocate: line 53 allocates a dict
+lambda (line 54): noraise; may allocate: line 54 allocates a set
+g (line 64): may raise IndexError; may allocate: line 65 allocates a list
+lambda (line 71): noraise; may allocate: line 71 allocates a list
+lambda (line 77): noraise; may allocate: line 77 allocates a list

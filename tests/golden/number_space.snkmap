@@ -1,40 +1,40 @@
 snakehead-sourcemap 1
 file number_space.cppm number_space.py
 file number_space.impl.cpp number_space.py
-20 5 def as_int(s: str) -> str:
-29 6 try:
-33 7 return str(int(s))
-l 30 41
-43 9 return str(e)
-l 42 45
-47 6 try:
-f 21 50 5 as_int
-53 12 def as_base(s: str, base: int) -> str:
-63 13 try:
-67 14 return str(int(s, base))
-l 64 76
-78 16 return str(e)
-l 77 80
-83 13 try:
-f 54 86 12 as_base
-89 19 def as_float(s: str) -> str:
-98 20 try:
-102 21 return str(float(s))
-l 99 108
-110 23 return str(e)
-l 109 112
-114 20 try:
-f 90 117 19 as_float
-120 26 def show(c: str) -> None:
-129 27 print(repr(c), c.isspace(), len((c + "5" + c).strip()))
-132 28 for s in (c + "5", "5" + c, " " + c + "5 ", c + "\u0665", "5" + c + "5"):   # (U+0665: an Arabic 5)
-142 29 print("  ", as_int(s), "|", as_base(s, 16), "|", as_base(s, 0), "|", as_float(s))
-162 30 big = "123456789012345678901234567890"
-165 31 print("  ", as_int(c + big), "|", as_base(big + c, 16))
-f 121 180 26 show
-183 34 def main() -> None:
-189 35 for code in (0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x85, 0xA0, 0x1680, 0x2003,
-199 37 show(chr(code))
-f 184 206 34 main
-209 40 main()
-f 210 217 1 <module>
+21 5 def as_int(s: str) -> str:
+30 6 try:
+34 7 return str(int(s))
+l 31 42
+44 9 return str(e)
+l 43 46
+48 6 try:
+f 22 51 5 as_int
+54 12 def as_base(s: str, base: int) -> str:
+64 13 try:
+68 14 return str(int(s, base))
+l 65 77
+79 16 return str(e)
+l 78 81
+84 13 try:
+f 55 87 12 as_base
+90 19 def as_float(s: str) -> str:
+99 20 try:
+103 21 return str(float(s))
+l 100 109
+111 23 return str(e)
+l 110 113
+115 20 try:
+f 91 118 19 as_float
+121 26 def show(c: str) -> None:
+130 27 print(repr(c), c.isspace(), len((c + "5" + c).strip()))
+133 28 for s in (c + "5", "5" + c, " " + c + "5 ", c + "\u0665", "5" + c + "5"):   # (U+0665: an Arabic 5)
+143 29 print("  ", as_int(s), "|", as_base(s, 16), "|", as_base(s, 0), "|", as_float(s))
+163 30 big = "123456789012345678901234567890"
+166 31 print("  ", as_int(c + big), "|", as_base(big + c, 16))
+f 122 181 26 show
+184 34 def main() -> None:
+190 35 for code in (0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20, 0x85, 0xA0, 0x1680, 0x2003,
+223 37 show(chr(code))
+f 185 230 34 main
+233 40 main()
+f 234 241 1 <module>

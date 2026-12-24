@@ -35,16 +35,21 @@ SNK_SMALL snakehead::str shown(::snk::re::Match<snakehead::str>* m)
                                                                snakehead::str>{std::in_place_index<0>, 0});
     SNK_CHECK(8);
     SNK_ROOTS(depth_.context(), decltype(m), std::pair<snakehead::Int, snakehead::Int>,
-              snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>);
+              snakehead::str, snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>);
     snakehead::shadow::root<0>(snk_roots_, m);
     snakehead::shadow::root<1>(snk_roots_, span_1);
+    snakehead::str tmp_1 = snakehead::str(snakehead::repr_text(span_1));
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, span_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
     snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_1 = m->groups(std::variant<snakehead::str,
                                                                                            std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<2>(snk_roots_, groups_1);
+    snakehead::shadow::root<3>(snk_roots_, groups_1);
     SNK_CHECK(8);
-    snakehead::shadow::safe_point();
-    return snakehead::format(span_1, " ", groups_1, " ", ::snk::std_re::union_text_(m->lastindex),
-                             " ", ::snk::std_re::union_text_(m->lastgroup()));
+    return snakehead::format(tmp_1, " ", groups_1, " ",
+                             snakehead::str(::snk::std_re::union_text_(m->lastindex)), " ",
+                             ::snk::std_re::union_text_(m->lastgroup()));
 }
 
 // L11: def functions() -> None:
@@ -204,7 +209,7 @@ void functions()
     // L17: print([m.group() for m in re.finditer(r"\w+", "It's a test")], [m.start() for m in re.finditer("x*", "axb")])
     snakehead::list<snakehead::str> snk_h_comp_17_10;
     snakehead::shadow::root<21>(snk_roots_, snk_h_comp_17_10);
-    ::snk::re::Match<snakehead::str>* snk_h_v_m_17_10;
+    ::snk::re::Match<snakehead::str>* snk_h_v_m_17_10 = nullptr;
     // L17: [m.group() for m in re.finditer(r"\w+", "It's a test")], [m.start() for m in re.finditer("x*", "axb")])
     snakehead::Iterator<::snk::re::Match<snakehead::str>*>* finditer_1 = ::snk::re::finditer<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                                                              snakehead::str>{std::in_place_index<1>, "\\w+"},
@@ -233,7 +238,7 @@ void functions()
     SNK_CHECK(17);
     snakehead::list<snakehead::Int> snk_h_comp_17_67;
     snakehead::shadow::root<25>(snk_roots_, snk_h_comp_17_67);
-    ::snk::re::Match<snakehead::str>* snk_h_v_m_17_67;
+    ::snk::re::Match<snakehead::str>* snk_h_v_m_17_67 = nullptr;
     // L17: [m.start() for m in re.finditer("x*", "axb")])
     snakehead::Iterator<::snk::re::Match<snakehead::str>*>* finditer_2 = ::snk::re::finditer<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                                                              snakehead::str>{std::in_place_index<1>, "x*"},
@@ -418,9 +423,9 @@ void the_match()
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_26 = snakehead::list<snakehead::Int>{5, -1};
-        snakehead::shadow::root<9>(snk_roots_, snk_held_26);
-        for (snakehead::Int bad : snk_held_26) {
+        auto&& snk_held_29 = snakehead::list<snakehead::Int>{5, -1};
+        snakehead::shadow::root<9>(snk_roots_, snk_held_29);
+        for (snakehead::Int bad : snk_held_29) {
             snakehead::shadow::root<10>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(28);
@@ -574,7 +579,7 @@ void wide()
               ::snk::re::Pattern<snakehead::str>*, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_49_10);
-    ::snk::re::Match<snakehead::str>* snk_h_v_m_49_10;
+    ::snk::re::Match<snakehead::str>* snk_h_v_m_49_10 = nullptr;
     // L49: [m.span() for m in re.finditer(r"\w+", text)])
     snakehead::Iterator<::snk::re::Match<snakehead::str>*>* finditer_1 = ::snk::re::finditer<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                                                              snakehead::str>{std::in_place_index<1>, "\\w+"},
@@ -612,7 +617,7 @@ void wide()
     // L50: print([m.group() for m in re.finditer(r"é|語|😀", text)], shown(re.search("(?<=日本)語", text)))
     snakehead::list<snakehead::str> snk_h_comp_50_10;
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_50_10);
-    ::snk::re::Match<snakehead::str>* snk_h_v_m_50_10;
+    ::snk::re::Match<snakehead::str>* snk_h_v_m_50_10 = nullptr;
     // L50: [m.group() for m in re.finditer(r"é|語|😀", text)], shown(re.search("(?<=日本)語", text)))
     snakehead::Iterator<::snk::re::Match<snakehead::str>*>* finditer_2 = ::snk::re::finditer<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                                                              snakehead::str>{std::in_place_index<1>, "é|語|😀"},
@@ -838,7 +843,7 @@ void of_bytes()
     // L61: print(p, p.sub(rb"\2=\1", b"a=1 b=22"), [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
     snakehead::list<snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>>> snk_h_comp_61_44;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_61_44);
-    ::snk::re::Match<snakehead::bytes>* snk_h_v_m_61_44;
+    ::snk::re::Match<snakehead::bytes>* snk_h_v_m_61_44 = nullptr;
     // L61: [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
     snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>* generator_1 = p->finditer(snakehead::bytes(std::string_view("a=1 b= \377=3", 10)),
                                                                                         0,
@@ -1106,11 +1111,22 @@ void errors()
               std::variant<snakehead::Int, std::monostate>, snakehead::str,
               std::variant<snakehead::bytes, snakehead::str, std::monostate>, snakehead::str);
     {
-        auto&& snk_held_27 = snakehead::list<snakehead::str>{"(", "a**", "[z-a]", "(?P<1>a)", "\\1",
-                                                             "(?<=a+)b", "a{3,2}", "x\n(y", "*"};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_27);
-        snakehead::shadow::safe_point();
-        for (snakehead::str bad : snk_held_27) {
+        auto&& snk_held_30 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "(",
+                "a**",
+                "[z-a]",
+                "(?P<1>a)",
+                "\\1",
+                "(?<=a+)b",
+                "a{3,2}",
+                "x\n(y",
+                "*",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
+        snakehead::shadow::root<0>(snk_roots_, snk_held_30);
+        for (snakehead::str bad : snk_held_30) {
             snakehead::shadow::root<1>(snk_roots_, bad);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(85);
@@ -1150,6 +1166,12 @@ void errors()
                     snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg0_89_12);
                     snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg3_89_12);
                     snakehead::shadow::root<7>(snk_roots_, snk_h_print_text1_89_12);
+                    snakehead::shadow::unroot<2>(snk_roots_);
+                    snakehead::shadow::unroot<3>(snk_roots_);
+                    snakehead::shadow::unroot<4>(snk_roots_);
+                    snakehead::shadow::unroot<5>(snk_roots_);
+                    snakehead::shadow::unroot<6>(snk_roots_);
+                    snakehead::shadow::unroot<7>(snk_roots_);
                 }));
             SNK_PASS
         }
@@ -1179,6 +1201,10 @@ void errors()
                              ::snk::std_re::union_text_(snk_h_print_arg2_93_8),
                              ::snk::std_re::union_text_(snk_h_print_arg3_93_8));
             snakehead::shadow::root<11>(snk_roots_, snk_h_print_text0_93_8);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::unroot<11>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1203,6 +1229,8 @@ void errors()
             snakehead::print(snk_h_print_text0_97_8,
                              ::snk::std_re::union_text_(snk_h_print_arg1_97_8));
             snakehead::shadow::root<13>(snk_roots_, snk_h_print_text0_97_8);
+            snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::unroot<13>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -1215,6 +1243,7 @@ void errors()
                                            snakehead::str>{std::in_place_index<1>, "\\2"}, "a", 0,
                                            0);
             SNK_CHECK(99);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<::snk::re::_constants::PatternError>([&](::snk::re::_constants::PatternError* e) {
             snakehead::print(snakehead::exception_str(e));
@@ -1230,6 +1259,7 @@ void errors()
                                            snakehead::str>{std::in_place_index<1>, "\\g<x>"}, "a",
                                            0, 0);
             SNK_CHECK(103);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
             snakehead::print(snakehead::exception_str(e));

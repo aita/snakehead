@@ -3,6 +3,7 @@
 #pragma once
 
 #include "builtins.hpp"
+#include "array.hpp"
 #include "bytes.hpp"
 #include "any.hpp"
 #include "bigint.hpp"
@@ -10,9 +11,14 @@
 #include "dict.hpp"
 #include "dynamic.hpp"
 #include "ffi.hpp"
+#include "host_args.hpp"
 #include "jobs.hpp"
 #include "list.hpp"
 #include "modules.hpp"
 #include "re.hpp"
 #include "reflect.hpp"
 #include "str.hpp"
+#include "threads.hpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
+#include "trace.hpp"
+#endif

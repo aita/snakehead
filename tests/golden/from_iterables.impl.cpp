@@ -134,13 +134,18 @@ bool Bag_items::snk_h_step(snakehead::Int& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Bag_items", "from_iterables.py", 11};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         x_seq_1 = self->xs;
         x_it_1 = x_seq_1.begin();
+        snakehead::shadow::safe_point();
         while (x_it_1 != x_seq_1.end()) {
+            snakehead::shadow::safe_point();
             x = *x_it_1;
             ++x_it_1;
             if (!SNK_POLL()) {
@@ -148,7 +153,7 @@ bool Bag_items::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
             // L13: yield x
-            out = x;
+            snakehead::shadow::root<1>(snk_roots_, out = x);
             state = 1;
             return true;
         case 1:;
@@ -158,6 +163,7 @@ bool Bag_items::snk_h_step(snakehead::Int& out)
                 return snakehead::raised_out(this);
             }
         }
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;

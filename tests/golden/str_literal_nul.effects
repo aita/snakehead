@@ -1,0 +1,4 @@
+f: noraise; may allocate: line 6 allocates a str
+g: noraise; may allocate: line 22 allocates a str
+$init: may raise KeyError, ValueError; may allocate: line 16 calls f, which allocates a str (line 6)
+$start: may raise KeyError, ValueError; may allocate: line 16 calls $init, which calls f, which allocates a str (line 6)

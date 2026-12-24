@@ -171,17 +171,21 @@ bool Entity_parts::snk_h_step(snakehead::str& out)
     [[maybe_unused]] static constexpr snakehead::Function fn_{"Entity_parts", "super_calls.py", 27};
     const int snk_h_resume = state;
     state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
     switch (snk_h_resume) {
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
         // L28: yield "base"
-        out = "base";
+        snakehead::shadow::root<1>(snk_roots_, out = "base");
         state = 1;
         return true;
     case 1:;
         if (snakehead::raised()) {
             snakehead::tb_here(&fn_, 28);
+            snakehead::shadow::safe_point();
             state = -1;
             return snakehead::raised_out(this);
         }

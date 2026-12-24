@@ -86,8 +86,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Node>, snakehead::stack<Leaf>, Node*, Node*, Leaf*,
-              Node*, Node*, snakehead::list<Node*>, snakehead::list<snakehead::str>, Node*, Node*,
-              Node*, Leaf*);
+              snakehead::list<Node*>, snakehead::list<snakehead::str>, Node*, Node*, Node*, Leaf*);
     snakehead::stack<Node> node_obj;
     snakehead::shadow::root<0>(snk_roots_, node_obj);
     snakehead::stack<Leaf> leaf_obj;
@@ -119,62 +118,67 @@ void main()
     SNK_CHECK(32);
     bool snk_u_3 = snakehead::same_object(root_of_1, a);
     Node* root_of_2 = ::snk::identity::root_of(a);
-    snakehead::shadow::root<5>(snk_roots_, root_of_2);
     SNK_CHECK(32);
-    snakehead::print(snk_u_2, snk_u_3, snakehead::same_object(root_of_2, a));
-    snakehead::shadow::unroot<5>(snk_roots_);
+    bool snk_u_4 = snakehead::same_object(root_of_2, a);
+    snakehead::print(snk_u_2, snk_u_3, snk_u_4);
     snakehead::shadow::safe_point();
     Node* base = leaf;
-    snakehead::shadow::root<6>(snk_roots_, base);
-    snakehead::print(snakehead::same_object(base, leaf), snakehead::same_object(leaf, base),
-                     !snakehead::same_object(leaf, a));
-    snakehead::shadow::unroot<6>(snk_roots_);
+    // L34: print(base is leaf, leaf is base, leaf is not a)
+    bool snk_u_5 = snakehead::same_object(base, leaf);
+    bool snk_u_6 = snakehead::same_object(leaf, base);
+    bool snk_u_7 = !snakehead::same_object(leaf, a);
+    snakehead::print(snk_u_5, snk_u_6, snk_u_7);
     snakehead::shadow::safe_point();
     // L35: print(leaf.parent is a, a.parent is leaf, b.parent is a)
     SNK_REQUIRE(snakehead::not_none_ok(leaf->parent, "field 'parent' of 'Leaf'", "Node"), 35);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::same_object(snakehead::not_none(leaf->parent), a),
-                     snakehead::same_object(a->parent, leaf), snakehead::same_object(b->parent, a));
+    bool snk_u_8 = snakehead::same_object(snakehead::not_none(leaf->parent), a);
+    bool snk_u_9 = snakehead::same_object(a->parent, leaf);
     snakehead::shadow::unroot<4>(snk_roots_);
+    bool snk_u_10 = snakehead::same_object(b->parent, a);
+    snakehead::print(snk_u_8, snk_u_9, snk_u_10);
     snakehead::shadow::safe_point();
     snakehead::list<Node*> seen{a, b};
-    snakehead::shadow::root<7>(snk_roots_, seen);
+    snakehead::shadow::root<5>(snk_roots_, seen);
     // L37: print([n.name for n in seen if n is b])
     snakehead::list<snakehead::str> snk_h_comp_37_10;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_37_10);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_37_10);
     for (Node* snk_h_v_n_37_10 : seen) {
-        snakehead::shadow::root<9>(snk_roots_, snk_h_v_n_37_10);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::root<7>(snk_roots_, snk_h_v_n_37_10);
         SNK_SAFEPOINT(37);
         if (snakehead::same_object(snk_h_v_n_37_10, b)) {
+            snakehead::shadow::safe_point();
             snk_h_comp_37_10.append(snk_h_v_n_37_10->name);
         }
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::print(snk_h_comp_37_10);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_37_10);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_37_10);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     bool same = snakehead::same_object(seen[0], a);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print(same);
     snakehead::shadow::safe_point();
     Node* p = snakehead::init(node_obj.make(), "p");
-    snakehead::shadow::root<10>(snk_roots_, p);
+    snakehead::shadow::root<8>(snk_roots_, p);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
     Node* q = p;
-    snakehead::shadow::root<11>(snk_roots_, q);
+    snakehead::shadow::root<9>(snk_roots_, q);
     Leaf* r = snakehead::init(leaf_obj.make(), "r");
-    snakehead::shadow::root<12>(snk_roots_, r);
+    snakehead::shadow::root<10>(snk_roots_, r);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::same_object(p, q), snakehead::same_object(p, r),
-                     !snakehead::same_object(r, q));
+    // L44: print(p is q, p is r, r is not q)
+    bool snk_u_11 = snakehead::same_object(p, q);
+    bool snk_u_12 = snakehead::same_object(p, r);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    bool snk_u_13 = !snakehead::same_object(r, q);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::print(snk_u_11, snk_u_12, snk_u_13);
     snakehead::shadow::safe_point();
 }
 

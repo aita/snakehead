@@ -10,7 +10,7 @@
      runtime (an omitted one missing(): its default here), converted to their types, and its
      result boxed;
    - class attributes (class C: x = 1): the module variables _dyncls_C__x (Semantic.Dynamic);
-   - what @dataclass generates (__repr__, __eq__, __hash__): which it has, and the
+   - what @dataclass generates (__repr__, __eq__, the order methods, __hash__): which it has, and the
      fields each takes, for the runtime to run (its own of the same name are among the methods);
    - extras: on the root of a chain of plain classes, the member dyn_attrs_ where an object keeps
      the attributes set after __init__ (`p.y = 5`), as the VM's "<attrs>" field.
@@ -27,6 +27,11 @@ let extras_member = "dyn_attrs_"
 (* Whether [c] is a class of a dynamic module. *)
 let dynamic (c : cls) = Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && not c.cbuiltin && c.chost = None && not c.value
 
+(* Whether dynamic code may hold objects of [c] and reach them by name: a class of any module of a
+   program that has dynamic code *)
+let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.cbuiltin && c.chost = None && not c.value && c.tparams = []
+                        && c.origin = None && c.ckind = CKPlain
+
 (* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the root
    of a chain of plain classes (no dataclass, no exception), as Vmgen.carries_attrs. *)
 let carries_extras (c : cls) = dynamic c && c.base = None && not c.dataclass && c.tparams = []
@@ -37,14 +42,26 @@ let to_text = Dyn_conv.to_text
 let not_yet what =
   Printf.sprintf "snakehead::dyn::not_supported(%s)" (c_string what)
 
+let immutable = Semantic.Types.immutable
+
 let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string) =
   let get = match box_text ~field:true t read with
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
     | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in
   let set = match to_text t "v" with
-    | Some x -> Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s = %s; }" self_of read x
+    | Some x ->
+      (* (through the write barrier, as the program's own stores: Lexpr.store_into) *)
+      let x = if is_member_field t || not (holds_references t) then x
+        else if self_of = "" then Printf.sprintf "snakehead::stored_global<%s>(%s)" (cty t) x
+        else Printf.sprintf "snakehead::stored<%s>(%s, %s)" (cty t) self_of x in
+      Printf.sprintf "[](snakehead::Object* %s, const snakehead::Any& v) { %s = %s; }" self_of read x
     | None -> "nullptr" in
-  Printf.sprintf "    {%s, %s, %s}," (c_string name) get set
+  (* a typed list, which two fields may hold: copy.deepcopy *)
+  let typed_list = match t with TList e -> self_of <> "" && e <> TAny && box_text ~field:true t read <> None | _ -> false in
+  Printf.sprintf "    {%s, %s, %s%s}," (c_string name) get set
+    (if typed_list then
+       Printf.sprintf ", false, [](snakehead::Object* %s, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(%s, %s, set, fill); }" self_of self_of read
+     else if self_of <> "" && immutable t then ", true" else "")
 
 (* Whether a method is called on the object with its arguments (a @staticmethod or @classmethod
    too, whose class is the object's; not a @property): the
@@ -52,12 +69,14 @@ let field_entry ~cn ~(self_of : string) (name : string) (t : ty) (read : string)
 let plain_method (me : meth) = me.mast.decorators = [] || is_class_level me
 
 (* A class's table; [default_of] a parameter's default as C++ (Decls.default_text's) *)
-let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string option) (mod_vars : var list) (c : cls) =
-  if not (dynamic c) then []
+let class_decls ~(cpp_name : meth -> string) ~(default_of : expr option -> string option) (mod_vars : var list) (c : cls) =
+  if not (dynamic c || reached c) then []
   else begin
     let cn = cls_cpp c in
     let id = Semantic.Names.cpp c.cname in
-    let pre = "snk_dyn_" ^ id in
+    (* (a class _X is X_ in C++: no two underscores in a row, which C++ reserves) *)
+    (* (nor in front of a class _x's name) *)
+    let pre = (if String.starts_with ~prefix:"_" id then "snk_dynp" else "snk_dyn_") ^ id ^ (if String.ends_with ~suffix:"_" id then "p" else "") in
     let cast = Printf.sprintf "static_cast<%s*>(o)" cn in
     let fields = List.map (fun (f : field) ->
         field_entry ~cn:c.cname ~self_of:"o" f.fname f.fty (cast ^ "->" ^ Semantic.Names.cpp f.fname)) c.fields in
@@ -90,27 +109,34 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
           [ Printf.sprintf "inline const snakehead::dyn::Param %s[] = {%s};" (params_name i)
               (String.concat ", " (List.map (fun (p : param) ->
                    Printf.sprintf "{%s, %d, %b}" (c_string p.pname)
-                     (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | _ -> 0) (p.pdefault <> None)) ps)) ]) methods) in
+                     (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4 | Positional -> 0) (p.pdefault <> None)) ps)) ]) methods) in
     let method_entry i (me : meth) =
       let ps = me.msig.params in
+      (* an __exit__ whose C++ takes the exception's pointers (some parameter annotated) *)
+      let pointers = me.mname = "__exit__" && not (Semantic.Cpp_shape.exit_takes_anys me) in
       let args = List.mapi (fun i (p : param) ->
           let a = Printf.sprintf "a[%d]" i in
-          if p.pkind = VarArgs then None
-          else match to_text p.pty a with
+          match to_text p.pty a with
             | None -> None
             | Some x ->
               match p.pdefault with
               | None -> Some x
-              | Some _ ->
-                match default_of p with
-                | Some d -> Some (Printf.sprintf "(snakehead::dyn::missing(%s) ? %s(%s) : %s)" a (cty p.pty) d x)
-                | None -> None) ps in
+              | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of p.pdefault)) ps in
       let call = Printf.sprintf "%s->%s(%s)" cast (cpp_name me) (String.concat ", " (List.filter_map Fun.id args)) in
       let body =
-        (* (__exit__ takes the exception alone where it reads no more: with statements call it) *)
-        if List.mem None args || not (plain_method me) || me.mname = "__exit__" then None
+        if pointers then
+          (* called with its class and traceback taken from the exception, as a with calls it *)
+          let run = Printf.sprintf "snakehead::detail::run_exit(%s, snakehead::dyn::to_object<snakehead::BaseException>(a[1], true))" cast in
+          if me.msig.ret = TNone then Some (run ^ "; return snakehead::Any();")
+          else Option.map (fun b -> "return " ^ b ^ ";") (box_text me.msig.ret run)
+        else if List.mem None args || not (plain_method me) then None
         else if me.msig.ret = TNone then Some (call ^ "; return snakehead::Any();")
         else Option.map (fun b -> "return " ^ b ^ ";") (box_text me.msig.ret call) in
+      (* a typed __eq__, whose `other: object` is the class (SPEC.md 8.1 item 28): not asked about another value *)
+      let body = match (me.mname, ps) with
+        | "__eq__", [ { pty = TClass k; _ } ] ->
+          Option.map (Printf.sprintf "if (!snakehead::any_is_object<%s>(a[0])) return snakehead::Any::of_type(&snakehead::dyn::not_implemented); %s" (cls_cpp k)) body
+        | _ -> body in
       let fn = match body with
         | Some b -> Printf.sprintf "[](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" b
         | None -> "nullptr" in
@@ -130,19 +156,19 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
         [ Printf.sprintf "inline const snakehead::dyn::Param %s[] = {%s};" init_name
             (String.concat ", " (List.map (fun (p : param) ->
                  Printf.sprintf "{%s, %d, %b}" (c_string p.pname)
-                   (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | _ -> 0) (p.pdefault <> None)) cparams)) ] in
+                   (match p.pkind with PosOnly -> 1 | KwOnly -> 2 | VarArgs -> 3 | KwArgs -> 4 | Positional -> 0) (p.pdefault <> None)) cparams)) ] in
+    (* (a field's default_factory: the value it makes, a new one each call) *)
+    let ctor_default (p : param) =
+      if not (Semantic.Decl.is_factory_default p.pdefault) then p.pdefault
+      else Option.bind (List.find_opt (fun (f : field) -> f.fname = p.pname) c.dfields) (fun f -> f.fopts.ffactory_x) in
     let cargs = List.mapi (fun i (p : param) ->
         let a = Printf.sprintf "a[%d]" i in
-        if p.pkind = VarArgs then None
-        else match to_text p.pty a with
+        match to_text p.pty a with
           | None -> None
           | Some x ->
             match p.pdefault with
             | None -> Some x
-            | Some _ -> (
-              match default_of p with
-              | Some d -> Some (Printf.sprintf "(snakehead::dyn::missing(%s) ? %s(%s) : %s)" a (cty p.pty) d x)
-              | None -> None)) cparams in
+            | Some _ -> Option.map (fun d -> Dyn_conv.or_default ~arg:a p.pty d x) (default_of (ctor_default p))) cparams in
     let makes = not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && not (List.mem None cargs) in
     let make =
       if not makes then "nullptr"
@@ -152,6 +178,9 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
           if init_two_phase c then Printf.sprintf "snakehead::init(snakehead::make<%s>()%s)" cn (if xs = "" then "" else ", " ^ xs)
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(%s)); }" made in
+    let clone =
+      if c.ckind = CKPlain && not c.value && not c.cbuiltin && c.chost = None && c.tparams = [] && c.origin = None
+      then Printf.sprintf "&snakehead::dyn::clone_object<%s>" cn else "nullptr" in
     let data = if c.dataclass then dc_fields c else [] in
     let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in
     let generated = if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder) ] in
@@ -161,9 +190,9 @@ let class_decls ~(cpp_name : meth -> string) ~(default_of : param -> string opti
     let lines =
       [ Printf.sprintf "// the names of class %s for dynamic code (snakehead::dyn::ClassTable)" c.cname ]
       @ fdecl @ param_tables @ mdecl @ adecl @ init_decl @ data_decl
-      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %d, %s, %d};"
+      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %d, %s, %d, %s};"
             pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras
-            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make generated data_ref (List.length data);
+            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make generated data_ref (List.length data) clone;
           Printf.sprintf "inline const bool %s_registered_ = snakehead::dyn::register_class(&%s_);" pre pre ] in
     [ String.concat "\n" lines ]
   end

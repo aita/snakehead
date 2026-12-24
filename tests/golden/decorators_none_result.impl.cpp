@@ -40,6 +40,8 @@ void say(snakehead::str s)
     SNK_FRAME(void);
     SNK_ENTER();
     bool r;
+    SNK_ROOTS(depth_.context(), decltype(s));
+    snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -50,12 +52,15 @@ void say(snakehead::str s)
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             SNK_FRAME(void);
             snakehead::print("failed");
+            snakehead::shadow::safe_point();
             ::snk::decorators_none_result::_decorated_say(s);
             SNK_CHECK(12);
             r = true;
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_PASS
     for (std::int64_t _ = 0; _ < 2; _++) {
+        snakehead::shadow::safe_point();
         // L14: out = r
         bool out_ = true;
         // L15: print(out)
@@ -68,6 +73,7 @@ void say(snakehead::str s)
     }
     // L18: print(r)
     snakehead::print(nullptr);
+    snakehead::shadow::safe_point();
     // L19: return r
 }
 
@@ -79,6 +85,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::decorators_none_result::say("a");
     SNK_CHECK(31);
+    snakehead::shadow::safe_point();
     ::snk::decorators_none_result::say("b");
     SNK_CHECK(32);
 }

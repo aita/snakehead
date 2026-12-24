@@ -1,0 +1,46 @@
+# Releases
+
+Part of the compiler's documentation: the index is `COMPILER.md`.
+
+## Numbers and tags
+
+A release is `0.MINOR.PATCH`, and its tag the same three numbers (`0.2.0`, `0.2.1`), annotated, with
+the list of what changed as its message. The two-number names are the branches (`0.2`, `0.3`); the
+first release's tag, `0.1`, is from before this rule. A tag is never moved: a mistake is the next
+number. `snakehead --version` and `snakehead.opam` name the release; on a branch between two
+releases they name the next one with `-dev` (`0.2.1-dev`).
+
+- A **minor** release has the new features, and may change anything: there is no compatibility
+  promise yet (README.md).
+- A **patch** release has fixes only: a wrong result, a crash, a program the specification accepts
+  that does not compile, a build that fails with a toolchain; and tests and documents. No new
+  feature, no new version of the VM's images or of the HIR's JSON. A program that the release before
+  it compiles is refused only where it gave a silently wrong result.
+
+## Branches
+
+- `0.N` is a minor release's branch: development until `0.N.0`, fixes from then on.
+- A fix goes into the oldest branch that is maintained and has the fault, and that branch is merged
+  into the next one (`0.2` into `0.3`), so that no fix is forgotten. Features go into the newest
+  branch only.
+- `main` is the latest release: it only ever moves forward to a tagged commit.
+- With `0.3.0` out, `0.2` gets no more releases, unless a fault is grave.
+
+## When
+
+- A fault that corrupts a value or memory: a patch release as soon as it is fixed. Other fixes are
+  gathered, so that the CI's full set runs once for several.
+- A tag is put on a commit whose full set of CI jobs passed (docs/internals.md, "The CI"). The full
+  set runs on a push to the branches of `FULL_BRANCHES` (`.github/ci/ci.py`), not on one to `main`,
+  whose commit has passed on its branch, and nightly on `main`.
+
+## Steps
+
+1. `version` in `compiler/bin/main.ml` and `snakehead.opam`: the release's number, without `-dev`.
+2. Push the branch; wait for its CI to pass.
+3. Fast-forward `main` to that commit.
+4. The next commit on the branch sets the next number with `-dev` and adds `docs/releases/0.2.1.md`:
+   `Commit: ` and the released commit's 40 digits, an empty line, then the tag's message, the list of
+   what changed. Pushed, it has `.github/workflows/tag.yml` put the tag, once it has checked that the
+   commit is on the release's branch, names that version and passed the CI's full set. Merge the
+   branch into the next one, which keeps its own number.

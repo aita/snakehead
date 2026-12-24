@@ -1,0 +1,8 @@
+Named.name: noraise; noalloc
+A.name: noraise; noalloc
+B.name: noraise; noalloc
+f: noraise; noalloc
+g: noraise; may allocate: line 35 allocates a Named_of object (its field obj is a Named)
+h: noraise; noalloc
+$init: noraise; may allocate: line 42 allocates a A object (it escapes: passed to Named_of(), which keeps it at line 42)
+$start: noraise; may allocate: line 42 calls $init, which allocates a A object (it escapes: passed to Named_of(), which keeps it at line 42) (line 42)

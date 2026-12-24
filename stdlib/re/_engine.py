@@ -30,99 +30,99 @@ from ._constants import *
 
 # -- the runtime's part (runtime/include/snakehead/re.hpp) ------------------------------------------
 
-@cpp("snakehead::re::text_of_str", raises=False, pure=True)
+@cpp("snakehead::re::text_of_str", raises=False, pure=True, allocates=None)
 def text_of_str(s: str, /) -> Any: ...
 
 
-@cpp("snakehead::re::text_of_bytes", raises=False, pure=True)
+@cpp("snakehead::re::text_of_bytes", raises=False, pure=True, allocates=None)
 def text_of_bytes(s: bytes, /) -> Any: ...
 
 
-@cpp("snakehead::re::str_start", raises=False, pure=True)
+@cpp("snakehead::re::str_start", raises=False, pure=True, allocates=None)
 def str_start() -> i64: ...
 
 
-@cpp("snakehead::re::bytes_start", raises=False, pure=True)
+@cpp("snakehead::re::bytes_start", raises=False, pure=True, allocates=None)
 def bytes_start() -> i64: ...
 
 
-@cpp("snakehead::re::load", raises=False, pure=True)
+@cpp("snakehead::re::load", raises=False, pure=True, allocates=None)
 def _load(t: Any, at: i64, /) -> i64: ...
 
 
-@cpp("snakehead::re::code_at", raises=False, pure=True)
+@cpp("snakehead::re::code_at", raises=False, pure=True, allocates=None)
 def _code_at(t: Any, at: i64, /) -> i64: ...
 
 
-@cpp("snakehead::re::after", raises=False, pure=True)
+@cpp("snakehead::re::after", raises=False, pure=True, allocates=None)
 def _after(t: Any, at: i64, /) -> i64: ...
 
 
-@cpp("snakehead::re::before", raises=False, pure=True)
+@cpp("snakehead::re::before", raises=False, pure=True, allocates=None)
 def _before(t: Any, at: i64, /) -> i64: ...
 
 
-@cpp("snakehead::re::flag", raises=False, pure=True)
+@cpp("snakehead::re::flag", raises=False, pure=True, allocates=None)
 def _flag(table: bytes, c: i64, /) -> bool: ...
 
 
-@cpp("snakehead::re::span", raises=False, pure=True)
+@cpp("snakehead::re::span", raises=False, pure=True, allocates=None)
 def _span(t: Any, at: i64, end: i64, table: bytes, /) -> i64: ...
 
 
-@cpp("snakehead::re::skip", raises=False, pure=True)
+@cpp("snakehead::re::skip", raises=False, pure=True, allocates=None)
 def _skip(t: Any, at: i64, end: i64, table: bytes, /) -> i64: ...
 
 
-@cpp("snakehead::re::find_byte", raises=False, pure=True)
+@cpp("snakehead::re::find_byte", raises=False, pure=True, allocates=None)
 def _find_byte(t: Any, at: i64, end: i64, b: i64, /) -> i64: ...
 
 
-@cpp("snakehead::re::rfind_byte", raises=False, pure=True)
+@cpp("snakehead::re::rfind_byte", raises=False, pure=True, allocates=None)
 def _rfind_byte(t: Any, start: i64, at: i64, b: i64, /) -> i64: ...
 
 
-@cpp("snakehead::re::has_at", raises=False, pure=True)
+@cpp("snakehead::re::has_at", raises=False, pure=True, allocates=None)
 def _has_at(t: Any, at: i64, end: i64, part: bytes, /) -> bool: ...
 
 
-@cpp("snakehead::re::find_part", raises=False, pure=True)
+@cpp("snakehead::re::find_part", raises=False, pure=True, allocates=None)
 def _find_part(t: Any, at: i64, end: i64, part: bytes, /) -> i64: ...
 
 
-@cpp("snakehead::re::same_bytes", raises=False, pure=True)
+@cpp("snakehead::re::same_bytes", raises=False, pure=True, allocates=None)
 def _same_bytes(t: Any, a: i64, b: i64, n: i64, /) -> bool: ...
 
 
-@cpp("snakehead::re::in_category", raises=False, pure=True)
+@cpp("snakehead::re::in_category", raises=False, pure=True, allocates=None)
 def _in_category(category: i64, c: i64, /) -> bool: ...
 
 
-@cpp("snakehead::re::poll")
+@cpp("snakehead::re::poll", allocates=None)
 def _poll() -> None: ...
 
 
-@cpp("snakehead::re::offset_of_index", raises=False, pure=True)
+@cpp("snakehead::re::offset_of_index", raises=False, pure=True, allocates=None)
 def offset_of_index(s: str, index: i64, /) -> i64: ...
 
 
-@cpp("snakehead::re::index_of_offset", raises=False, pure=True)
+@cpp("snakehead::re::index_of_offset", raises=False, pure=True, allocates=None)
 def index_of_offset(s: str, offset: i64, /) -> i64: ...
 
 
-@cpp("snakehead::re::part_of", raises=False)
+@cpp("snakehead::re::part_of", raises=False, allocates="allocates a str")
 def part_of(s: str, a: i64, b: i64, /) -> str: ...
 
 
-@cpp("snakehead::re::str_size", raises=False, pure=True)
+@cpp("snakehead::re::str_size", raises=False, pure=True, allocates=None)
 def str_size(s: str, /) -> i64: ...
 
 
-@cpp("snakehead::re::lower_char", raises=False, pure=True)
+@cpp("snakehead::re::lower_char", raises=False, pure=True, allocates=None)
 def _lower_unicode(c: i64, /) -> i64: ...
 
 
-@cpp("snakehead::re::upper_char", raises=False, pure=True)
+@cpp("snakehead::re::upper_char", raises=False, pure=True, allocates=None)
 def _upper_unicode(c: i64, /) -> i64: ...
 
 

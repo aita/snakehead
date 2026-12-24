@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module set_aug_in_place;
@@ -479,17 +480,21 @@ void snk_h_top()
     ::snk::set_aug_in_place::other[1].append(5);
     snakehead::print(::snk::set_aug_in_place::nested, ::snk::set_aug_in_place::other);
     snakehead::shadow::safe_point();
-    ::snk::set_aug_in_place::big = snakehead::stored_global<snakehead::set<snakehead::Int>>(snakehead::set_constant<snakehead::Int>({0,
-                                                                                                                                     1,
-                                                                                                                                     2,
-                                                                                                                                     3,
-                                                                                                                                     4,
-                                                                                                                                     5,
-                                                                                                                                     6,
-                                                                                                                                     7,
-                                                                                                                                     8,
-                                                                                                                                     9}));
-    snakehead::shadow::safe_point();
+    ::snk::set_aug_in_place::big = snakehead::stored_global<snakehead::set<snakehead::Int>>([] {
+        static constexpr std::int32_t snk_rows_[] = {
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+        };
+        return snakehead::constant_of_rows<snakehead::set<snakehead::Int>>(snk_rows_);
+    }());
     ::snk::set_aug_in_place::view = snakehead::stored_global<snakehead::set<snakehead::Int>>(::snk::set_aug_in_place::big);
     ::snk::set_aug_in_place::big &= snakehead::set_constant<snakehead::Int>({0, 3, 6, 9, 12});
     snakehead::shadow::safe_point();

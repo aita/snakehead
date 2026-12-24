@@ -70,6 +70,8 @@ struct K : snakehead::Object {
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(K* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->a,
                                                                                                                                     o->t); }
+inline std::int64_t tuple_hash(K* o) { if (o == nullptr) return snakehead::detail::hash_of_none; return snakehead::detail::hash_of_fields(o->a,
+                                                                                                                                          o->t); }
 inline bool key_equal(K* a, K* b) { return snakehead::py_eq(a, b); }
 
 // L13: class N(NamedTuple):

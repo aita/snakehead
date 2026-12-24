@@ -45,31 +45,31 @@ __all__ = ["FrameSummary", "extract_tb", "format_exc", "format_exception", "form
 _RECURSIVE_CUTOFF = 3
 
 
-@cpp("snakehead::traceback_name", raises=False)
+@cpp("snakehead::traceback_name", raises=False, allocates="allocates a str")
 def _tb_name(tb: TracebackType, /) -> str:
     """The name of the entry's function ("<module>" for a module's top)."""
     ...
 
 
-@cpp("snakehead::traceback_filename", raises=False)
+@cpp("snakehead::traceback_filename", raises=False, allocates="allocates a str")
 def _tb_filename(tb: TracebackType, /) -> str:
     """The entry's file, as tracebacks name it."""
     ...
 
 
-@cpp("snakehead::traceback_source", raises=False)
+@cpp("snakehead::traceback_source", raises=False, allocates="allocates a str")
 def _tb_source(tb: TracebackType, /) -> str:
     """The entry's source line, stripped; "" where the build has no source for it."""
     ...
 
 
-@cpp("snakehead::exception_type_name", raises=False)
+@cpp("snakehead::exception_type_name", raises=False, allocates="allocates a str")
 def _type_name(exc: BaseException, /) -> str:
     """type(exc)'s name as the report writes it (its module before it outside __main__)."""
     ...
 
 
-@cpp("snakehead::exception_report_str", raises=False)
+@cpp("snakehead::exception_report_str", raises=False, allocates="allocates a str")
 def _safe_str(exc: BaseException, /) -> str:
     """str(exc), or "<exception str() failed>" when its __str__ raises."""
     ...

@@ -190,10 +190,10 @@ void comp(snakehead::str s)
     snakehead::list<snakehead::Int> snk_h_comp_37_10;
     snakehead::shadow::root<4>(snk_roots_, snk_h_comp_37_10);
     {
-        auto&& snk_held_25 = snakehead::list<snakehead::str>{"a", "(a)(b)"};
-        snakehead::shadow::root<5>(snk_roots_, snk_held_25);
+        auto&& snk_held_28 = snakehead::list<snakehead::str>{"a", "(a)(b)"};
+        snakehead::shadow::root<5>(snk_roots_, snk_held_28);
         snakehead::shadow::safe_point();
-        for (snakehead::str snk_h_v_P_37_10 : snk_held_25) {
+        for (snakehead::str snk_h_v_P_37_10 : snk_held_28) {
             snakehead::shadow::root<6>(snk_roots_, snk_h_v_P_37_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(37);
@@ -212,10 +212,10 @@ void comp(snakehead::str s)
     snakehead::list<snakehead::Int> snk_h_comp_38_10;
     snakehead::shadow::root<7>(snk_roots_, snk_h_comp_38_10);
     {
-        auto&& snk_held_26 = snakehead::list<snakehead::str>{"a", "(a)(b)"};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_26);
+        auto&& snk_held_29 = snakehead::list<snakehead::str>{"a", "(a)(b)"};
+        snakehead::shadow::root<8>(snk_roots_, snk_held_29);
         snakehead::shadow::safe_point();
-        for (snakehead::str snk_h_v_Q_38_10 : snk_held_26) {
+        for (snakehead::str snk_h_v_Q_38_10 : snk_held_29) {
             snakehead::shadow::root<9>(snk_roots_, snk_h_v_Q_38_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(38);
@@ -234,10 +234,10 @@ void comp(snakehead::str s)
     snakehead::dict<snakehead::str, snakehead::Int> snk_h_comp_39_10;
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_39_10);
     {
-        auto&& snk_held_27 = snakehead::list<snakehead::str>{"a", "(a)(b)"};
-        snakehead::shadow::root<11>(snk_roots_, snk_held_27);
+        auto&& snk_held_30 = snakehead::list<snakehead::str>{"a", "(a)(b)"};
+        snakehead::shadow::root<11>(snk_roots_, snk_held_30);
         snakehead::shadow::safe_point();
-        for (snakehead::str snk_h_v_P_39_10 : snk_held_27) {
+        for (snakehead::str snk_h_v_P_39_10 : snk_held_30) {
             snakehead::shadow::root<12>(snk_roots_, snk_h_v_P_39_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(39);
@@ -361,10 +361,10 @@ void loop(snakehead::str s)
     SNK_ROOTS(depth_.context(), decltype(s), snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     {
-        auto&& snk_held_28 = snakehead::list<snakehead::str>{"a", "(a)(b)"};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_28);
+        auto&& snk_held_31 = snakehead::list<snakehead::str>{"a", "(a)(b)"};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_31);
         snakehead::shadow::safe_point();
-        for (snakehead::str Q : snk_held_28) {
+        for (snakehead::str Q : snk_held_31) {
             snakehead::shadow::root<2>(snk_roots_, Q);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(57);

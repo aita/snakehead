@@ -193,7 +193,7 @@ order, with the order Python evaluates them in.
   (`tests/cases/tuple_of_ops.py`). It cannot be changed (no store, no method that writes,
   rejected), or be a dict key yet. A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
 - `f(*xs)`: a list, a `tuple[T, ...]` or a tuple of `T`s spreads into `*args`
-  (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of exactly the item type.
+  (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of the item type, or of a class below it (`spreads_as`): they are read into the call's own tuple.
   `*t` of a `tuple[T, ...]` alone is `t` itself, as in CPython (a tuple is never changed); a
   literal spread out, `f(*(1, 2))`, is its items given one by one. A tuple variable of known
   length also fills parameters taken by position (`point(*xy)` is
@@ -208,8 +208,8 @@ order, with the order Python evaluates them in.
   them (a generic call infers its type parameters from the items of `*args` too; a spread
   there goes only to `*args`). A function with `*args` or keyword-only parameters is not a
   value yet (a `Callable[[...], R]` takes every parameter by position): call it, or wrap it in
-  a lambda. A lambda takes plain parameters only. Host functions take plain parameters (C++
-  has no `*args`): a stub's function with others is left out with why.
+  a lambda. A lambda takes plain parameters only. A host function's `*args` is a `std::span<const T>` in
+  its C++ (hosts.md); one with `/` or `**kwargs` is left out with why.
 - `**kwargs` and `f(**d)` are out (SPEC.md 3.4).
 - An override's defaults: a call that leaves an argument out takes the
   default of the receiver's class. Where the methods of an override family (the top method and
@@ -363,6 +363,12 @@ give every argument by position, with a frame of their own. Rejected, each by na
 `super().m()` of one, methods of generic classes, nested, generic, generator and
 async functions, another decorator beside it, `cache(f)` as a call. `tests/cases/functools_cache*.py`,
 `tests/modules/cachemain`.
+
+In a program that imports `threading` each step of a lookup is one operation of the dict
+(`Syntax.Memo.for_threads`): a key another thread drops between the test and the read is a miss, a use
+moves its key to the end without taking it out, and a value is stored before the oldest is dropped, so that
+for a moment a cache may hold as many too many as there are threads storing. Hits and misses are counted
+without a loss. A function called with one key by two threads at once may run twice, as in CPython.
 
 Not yet: decorators of generator and async functions (which are not function values),
 of generic functions with a `ParamSpec`, on overloaded functions;
@@ -581,7 +587,21 @@ instead, converted at the call ("The host API and the project file").
   (`detail::narrowed_type_fault`) at the caller's line.
 - `if x is None: x = N()` leaves x an `N` after the if, for a local, a module variable and a class
   attribute: where paths meet, an assignment of a narrower value stands for the other path's test
-  (`Narrow.meet`). An assignment alone does not narrow a variable, as it does a field.
+  (`Narrow.meet`).
+- An assignment narrows a local, as mypy does: after `node = Node(1)` a `node: Node | None` is a
+  Node, and a `v: int | str` an int after `v = 5`, until the next assignment (a loop's body that
+  assigns it starts without the narrowing). Its declaration does not (`x: int | None = 5` is an
+  int | None). What is asked of it afterwards may still be for another member: `if p:`, `p == None`,
+  isinstance() and a match take the declared type. The side of a test that never runs (`v = 5`, then
+  the body of `if isinstance(v, str):`) is checked with what the test says of the declared type,
+  where mypy does not look at it, and where paths meet it counts for nothing (`Narrow.never`).
+  An object of a subclass is read as one (`p = Sub()` of a `p: Base | None`), and an int given to a
+  `float | None` as the float it becomes. A variable that functions share (a module
+  variable one rebinds, a `nonlocal`) is not narrowed so, which mypy accepts and Snakehead rejects:
+  a call may have set it to None since, and a checked read would raise where CPython goes on.
+  A program that 0.2 accepted may be refused for it, as mypy refuses it: after `v = 5` of a
+  `v: int | str`, `y = v` makes `y` an int and `xs = [v]` a `list[int]`, so `y = "s"` and
+  `xs.append("b")` are errors. Declare the wider type: `y: int | str = v`, `xs: list[int | str] = [v]`.
 - A module variable that a function rebinds, a class attribute the program assigns and a local a nested
   function assigns are read again with the same check. For an optional reference (`N | None`) the
   check is left out where only forms known to run no code of the program stand between the test and the
@@ -677,7 +697,9 @@ the whole grammar (tests/parser/cases/match_syntax.py and CPython's own test_pat
 same tree as CPython's `ast`).
 
 - The subject is evaluated once: a local not bound by any pattern is used as it is (and is what
-  the cases narrow), anything else goes into a hidden local (`snk_h_subject_12_4`). `match a, b:`
+  the cases narrow), anything else goes into a hidden local (`snk_h_subject_12_4`). Of a field
+  (`match x.e:`) the cases narrow the field too, read again in an arm, until what ends the narrowing
+  of `isinstance(x.e, A)` ends it (`Narrow.note_subject`). `match a, b:`
   evaluates each element once and matches the sequence patterns element by element; a tuple
   subject is taken apart once where a case matches its elements.
 - Patterns, each as its test: a literal (`==`, with `isinstance` first on a union: `case 0` of an
@@ -697,7 +719,8 @@ same tree as CPython's `ast`).
 - Alternatives that take parts out, captures in them or not (`case TList(TInt()) | TFun(_, TInt())`),
   are tried in turn: a flag (`_matched_alt_37_13`) is set by the first that matches, each later one
   is inside `if (!_matched_alt)`, and what a name binds is held in a hidden local
-  (`_part_capture_x_...`) until the whole pattern has matched, as CPython binds it only then.
+  (`_part_capture_x_...`) until the whole pattern has matched, as CPython binds it only then. So is
+  an alternative that binds a name and has several tests, `A(x) | B("k", x)` (`tests/cases/match_or_tested.py`).
   A subject of a union type is narrowed to the members the alternatives name.
 - A case whose tests need a part of the subject as a local (a nested class pattern, an element
   tested further) takes it into a hidden one first, named after it (`_start_92_18`).
@@ -1002,7 +1025,9 @@ may raise what the Protocol method does not declare (a Protocol declares nothing
 
 Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
 methods with defaults, properties; a value struct (a frozen dataclass or NamedTuple of
-values) or a host class as a conformer; explicit inheritance from a Protocol. `isinstance(x,
+values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
+Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
+object `isinstance(x, C)` of the union would not see). `isinstance(x,
 P)` and `@runtime_checkable` are rejected: conformance is static. A closed-world runtime check
 (the classes that conform to P, which `conform_error` decides, as a membership on
 `snakehead::Descriptor`) is the hook the RTTI work can fill.

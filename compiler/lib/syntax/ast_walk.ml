@@ -27,8 +27,70 @@ let children (e : A.expr) : A.expr list =
   | A.Lambda (a, body) -> a.defaults @ List.filter_map Fun.id a.kw_defaults @ [ body ]
   | A.Constant _ | A.Name _ -> []
 
+(* [e] with the names it reads that [f] gives an expression for (at a place) replaced by it; not
+   those a lambda or a comprehension inside binds, nor what `:=` assigns *)
+let rec replace_names (f : string -> A.loc -> A.expr option) (e : A.expr) : A.expr =
+  let go = replace_names f in
+  let hiding names g = replace_names (fun n l -> if List.mem n names then None else f n l) g in
+  let rec names (t : A.expr) = match t.desc with
+    | A.Name n -> [ n ]
+    | A.Tuple xs | A.List xs -> List.concat_map names xs
+    | A.Starred x -> names x
+    | _ -> [] in
+  let comp (xs : A.expr list) (gs : A.comprehension list) =
+    let bound = List.concat_map (fun (g : A.comprehension) -> names g.target) gs in
+    let inner = hiding bound in
+    (List.map inner xs,
+     List.mapi (fun i (g : A.comprehension) -> { g with iter = (if i = 0 then go g.iter else inner g.iter); ifs = List.map inner g.ifs }) gs) in
+  let mk desc = { e with desc } in
+  let opt = Option.map go in
+  match e.desc with
+  | A.Name n -> Option.value (f n e.loc) ~default:e
+  | A.Constant _ -> e
+  | A.BoolOp (o, xs) -> mk (A.BoolOp (o, List.map go xs))
+  | A.List xs -> mk (A.List (List.map go xs))
+  | A.Tuple xs -> mk (A.Tuple (List.map go xs))
+  | A.Set xs -> mk (A.Set (List.map go xs))
+  | A.JoinedStr xs -> mk (A.JoinedStr (List.map go xs))
+  | A.BinOp (a, o, b) -> mk (A.BinOp (go a, o, go b))
+  | A.NamedExpr (t, v) -> mk (A.NamedExpr (t, go v))
+  | A.Subscript (a, b) -> mk (A.Subscript (go a, go b))
+  | A.UnaryOp (o, a) -> mk (A.UnaryOp (o, go a))
+  | A.Attribute (a, n) -> mk (A.Attribute (go a, n))
+  | A.Starred a -> mk (A.Starred (go a))
+  | A.Yield a -> mk (A.Yield (opt a))
+  | A.YieldFrom a -> mk (A.YieldFrom (go a))
+  | A.Await a -> mk (A.Await (go a))
+  | A.IfExp (a, b, c) -> mk (A.IfExp (go a, go b, go c))
+  | A.Compare (a, ops, cs) -> mk (A.Compare (go a, ops, List.map go cs))
+  | A.Call (g, args, ks) -> mk (A.Call (go g, List.map go args, List.map (fun (k : A.keyword) -> { k with value = go k.value }) ks))
+  | A.FormattedValue (v, c, s) -> mk (A.FormattedValue (go v, c, opt s))
+  | A.Slice (a, b, c) -> mk (A.Slice (opt a, opt b, opt c))
+  | A.Dict (ks, vs) -> mk (A.Dict (List.map opt ks, List.map go vs))
+  | A.Lambda (a, body) ->
+    let own = List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+    mk (A.Lambda ({ a with defaults = List.map go a.defaults; kw_defaults = List.map opt a.kw_defaults }, hiding own body))
+  | A.ListComp (x, gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.ListComp (x, gs)) | _ -> e)
+  | A.SetComp (x, gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.SetComp (x, gs)) | _ -> e)
+  | A.GeneratorExp (x, gs) -> (match comp [ x ] gs with [ x ], gs -> mk (A.GeneratorExp (x, gs)) | _ -> e)
+  | A.DictComp (k, v, gs) -> (match comp [ k; v ] gs with [ k; v ], gs -> mk (A.DictComp (k, v, gs)) | _ -> e)
+
 (* Whether [p] holds of [e] or of an expression inside it. *)
 let rec exists_expr p (e : A.expr) = p e || List.exists (exists_expr p) (children e)
+
+(* Whether a program read so far holds an assignment expression (Walrus.check sets it): what
+   looks for them costs a program without one nothing. *)
+let any_walrus = ref false
+
+(* The names `:=` binds in an expression, in its own scope: one in a comprehension binds in the
+   scope around it (PEP 572), one in a lambda's body does not. *)
+let rec walrus_in (e : A.expr) =
+  if not !any_walrus then []
+  else
+    match e.desc with
+    | A.NamedExpr ({ desc = A.Name n; _ }, v) -> n :: walrus_in v
+    | A.Lambda (a, _) -> List.concat_map walrus_in (a.defaults @ List.filter_map Fun.id a.kw_defaults)
+    | _ -> List.concat_map walrus_in (children e)
 
 (* The names a pattern binds (captures, `as` targets, `*rest` and `**rest`), in source order. *)
 let rec pattern_names (p : A.pattern) : string list =
@@ -62,25 +124,39 @@ let blocks (s : A.stmt) : A.stmt list list =
   | A.Match (_, cases) -> List.map (fun (c : A.match_case) -> c.mbody) cases
   | _ -> []
 
+(* The statement with each of those blocks changed. *)
+let map_blocks (f : A.stmt list -> A.stmt list) (s : A.stmt) : A.stmt =
+  match s.s with
+  | A.If (c, b, o) -> { s with s = A.If (c, f b, f o) }
+  | A.While (c, b, o) -> { s with s = A.While (c, f b, f o) }
+  | A.For (t, it, b, o) -> { s with s = A.For (t, it, f b, f o) }
+  | A.With (items, b) -> { s with s = A.With (items, f b) }
+  | A.Try (b, hs, o, fin) -> { s with s = A.Try (f b, List.map (fun (h : A.handler) -> { h with hbody = f h.hbody }) hs, f o, f fin) }
+  | A.Match (x, cases) -> { s with s = A.Match (x, List.map (fun (c : A.match_case) -> { c with mbody = f c.mbody }) cases) }
+  | _ -> s
+
 (* Every expression a statement evaluates when it runs, those of its blocks included (not a
    nested def's or class's, nor annotations or del targets); an assignment's value before its
    targets. *)
+let own_exprs (s : A.stmt) : A.expr list =
+  match s.s with
+  | A.Expr e -> [ e ]
+  | A.Assign (ts, v) -> v :: ts
+  | A.AugAssign (t, _, v) -> [ t; v ]
+  | A.AnnAssign (t, _, v, _) -> Option.to_list v @ [ t ]
+  | A.Return v -> Option.to_list v
+  | A.Raise (x, y) -> Option.to_list x @ Option.to_list y
+  | A.If (c, _, _) | A.While (c, _, _) -> [ c ]
+  | A.For (t, it, _, _) -> [ t; it ]
+  | A.With (items, _) -> List.concat_map (fun (it : A.withitem) -> it.context_expr :: Option.to_list it.optional_vars) items
+  | A.Assert (x, y) -> x :: Option.to_list y
+  | A.Match (x, cases) ->
+    x :: List.concat_map (fun (c : A.match_case) -> pattern_exprs c.pattern @ Option.to_list c.guard) cases
+  | _ -> []
+
+(* The same, with those of the statements in its blocks. *)
 let rec stmt_exprs (s : A.stmt) : A.expr list =
-  let own = match s.s with
-    | A.Expr e -> [ e ]
-    | A.Assign (ts, v) -> v :: ts
-    | A.AugAssign (t, _, v) -> [ t; v ]
-    | A.AnnAssign (t, _, v, _) -> t :: Option.to_list v
-    | A.Return v -> Option.to_list v
-    | A.Raise (x, y) -> Option.to_list x @ Option.to_list y
-    | A.If (c, _, _) | A.While (c, _, _) -> [ c ]
-    | A.For (t, it, _, _) -> [ t; it ]
-    | A.With (items, _) -> List.concat_map (fun (it : A.withitem) -> it.context_expr :: Option.to_list it.optional_vars) items
-    | A.Assert (x, y) -> x :: Option.to_list y
-    | A.Match (x, cases) ->
-      x :: List.concat_map (fun (c : A.match_case) -> pattern_exprs c.pattern @ Option.to_list c.guard) cases
-    | _ -> [] in
-  own @ List.concat_map (List.concat_map stmt_exprs) (blocks s)
+  own_exprs s @ List.concat_map (List.concat_map stmt_exprs) (blocks s)
 
 (* -- names ------------------------------------------------------------------------ *)
 
@@ -257,6 +333,8 @@ let module_var_names () =
         | None, A.Assign (ts, _) -> List.iter (fun x -> List.iter (fun n -> Hashtbl.replace t n ()) (target_names x)) ts
         | None, (A.AugAssign (x, _, _) | A.For (x, _, _, _)) -> List.iter (fun n -> Hashtbl.replace t n ()) (target_names x)
         | _ -> ()) !module_body;
+    if !any_walrus then
+      List.iter (fun s -> List.iter (fun n -> Hashtbl.replace t n ()) (List.concat_map walrus_in (stmt_exprs s))) !module_body;
     let changed = ref true in
     while !changed do
       changed := false;
@@ -601,11 +679,12 @@ let rec const_value (e : A.expr) : const option =
     if List.length vs = List.length xs then Some (CTuple vs) else None
   | _ -> None
 
-(* A set display that CPython keeps as one frozenset constant: three elements or more, each a
-   constant. Its key, what is left in it whatever the order, with those elements, and the ones
-   equal to an element before them, which are not in it. *)
+(* A set display that CPython keeps as one frozenset constant: three to thirty elements, each a
+   constant (a longer one's are added in turn: codegen.c's STACK_USE_GUIDELINE). Its key, what is
+   left in it whatever the order, with those elements, and the ones equal to an element before
+   them, which are not in it. *)
 let constant_set (elts : A.expr list) : (string list * A.expr list * A.expr list) option =
-  if List.length elts < 3 then None
+  if List.length elts < 3 || List.length elts > 30 then None
   else
     let vs = List.map const_value elts in
     if List.mem None vs then None
@@ -723,7 +802,65 @@ let rec contains_yield (body : A.stmt list) =
       | A.Return (Some { desc = A.YieldFrom _; _ }) -> true
       | _ -> List.exists contains_yield (blocks s)) body
 
-(* The names a body assigns (targets, defs, loop and with variables), its blocks included. *)
+(* The value of the one `:=` of [n] in the expressions [es], none in a comprehension or a lambda. *)
+let walrus_value n (es : A.expr list) =
+  let rec find (e : A.expr) =
+    match e.desc with
+    | A.NamedExpr ({ desc = A.Name m; _ }, v) when m = n -> [ v ]
+    | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> []
+    | _ -> List.concat_map find (children e) in
+  if not !any_walrus then None else match List.concat_map find es with v :: _ -> Some v | [] -> None
+
+(* Whether every read of [n] in [es] is in the value of its only `:=` there, not in a
+   comprehension (`node := node.next`): each is then evaluated before n is bound again. *)
+let reads_before_walrus n (es : A.expr list) =
+  let bound = ref 0 and ok = ref true in
+  let rec walk repeated in_value (e : A.expr) =
+    match e.desc with
+    | A.NamedExpr ({ desc = A.Name m; _ }, v) when m = n ->
+      incr bound;
+      if repeated then ok := false;
+      walk repeated true v
+    | A.Name m when m = n -> if not in_value then ok := false
+    | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> List.iter (walk true in_value) (children e)
+    | _ -> List.iter (walk repeated in_value) (children e) in
+  List.iter (walk false false) es;
+  !ok && !bound = 1
+
+(* The reads of names, by their places, that a `:=` evaluated later in the same expressions [es]
+   (in the order CPython evaluates them) overtakes: `x + (x := 2)` has the old x as its left
+   operand, so what reads x there must take it before the right one runs. A `:=` whose own value
+   is still wanted when its name is bound again is one of them. An operand of `and` or `or` and
+   the test of a conditional expression are done with when the next part runs; a comprehension
+   when it ends (its conditions and elements are expressions of their own: Check.check_stmt). *)
+let overtaken (es : A.expr list) : (A.loc * string) list =
+  let found = ref [] in
+  (* what an expression leaves read but not used yet, and the names it binds *)
+  let rec seq parts =
+    List.fold_left (fun (reads, bound) (r, b) ->
+        List.iter (fun (l, n) -> if List.mem n b then found := (l, n) :: !found) reads;
+        (reads @ r, bound @ b)) ([], []) parts
+  and apart parts = (List.concat_map fst parts, List.concat_map snd parts)
+  and go (e : A.expr) =
+    if walrus_in e = [] then (reads [] e, [])
+    else
+      match e.desc with
+      | A.NamedExpr ({ desc = A.Name n; _ }, v) -> let _, b = go v in ([ (e.loc, n) ], b @ [ n ])
+      | A.BoolOp (_, xs) -> apart (List.map go xs)
+      | A.IfExp (t, a, b) -> let _, bound = go t in apart [ ([], bound); go a; go b ]
+      | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> ([], walrus_in e)
+      | A.Dict (ks, vs) -> seq (List.concat (List.map2 (fun k v -> List.map go (Option.to_list k @ [ v ])) ks vs))
+      | _ -> seq (List.map go (children e))
+  and reads acc (e : A.expr) =
+    match e.desc with
+    | A.Name n -> (e.loc, n) :: acc
+    | A.Lambda _ | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> acc
+    | _ -> List.fold_left reads acc (children e) in
+  if !any_walrus && List.exists (fun e -> walrus_in e <> []) es then ignore (seq (List.map go es));
+  !found
+
+(* The names a body assigns (targets, defs, loop and with variables, `:=` targets), its blocks
+   included. *)
 let assigned_names (body : A.stmt list) =
   let names = Hashtbl.create 16 in
   let rec target (e : A.expr) =
@@ -743,6 +880,7 @@ let assigned_names (body : A.stmt list) =
      | A.Match (_, cases) ->
        List.iter (fun (c : A.match_case) -> List.iter (fun n -> Hashtbl.replace names n ()) (pattern_names c.pattern)) cases
      | _ -> ());
+    if !any_walrus then List.iter (fun e -> List.iter (fun n -> Hashtbl.replace names n ()) (walrus_in e)) (own_exprs s);
     List.iter (List.iter stmt) (blocks s)
   in
   List.iter stmt body;
@@ -790,6 +928,17 @@ let rec assigned_fields (body : A.stmt list) =
         | _ -> [] in
       own @ List.concat_map assigned_fields (blocks s)) body
 
+(* How often `:=` binds a name in an expression's own scope: one in a comprehension counts twice. *)
+let rec walrus_count name (e : A.expr) =
+  let sum = List.fold_left (fun a e -> a + walrus_count name e) 0 in
+  if not !any_walrus then 0
+  else
+    match e.desc with
+    | A.NamedExpr ({ desc = A.Name n; _ }, v) -> (if n = name then 1 else 0) + walrus_count name v
+    | A.Lambda (a, _) -> sum (a.defaults @ List.filter_map Fun.id a.kw_defaults)
+    | A.ListComp _ | A.SetComp _ | A.DictComp _ | A.GeneratorExp _ -> 2 * sum (children e)
+    | _ -> sum (children e)
+
 (* How often a name is assigned in a body: a loop counts twice. *)
 let assignments (body : A.stmt list) name =
   let rec target (e : A.expr) =
@@ -800,6 +949,11 @@ let assignments (body : A.stmt list) name =
     | _ -> 0 in
   let rec stmt (s : A.stmt) =
     let inner () = List.fold_left (fun a b -> a + block b) 0 (blocks s) in
+    let own = List.fold_left (fun a e -> a + walrus_count name e) 0 (own_exprs s) in
+    (match s.s with
+     | A.While _ -> own   (* its test runs again *)
+     | _ -> 0)
+    + own +
     match s.s with
     | A.Assign (ts, _) -> List.fold_left (fun a t -> a + target t) 0 ts
     | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target t
@@ -827,6 +981,7 @@ let binding_sites (body : A.stmt list) name =
     | _ -> 0 in
   let rec stmt (s : A.stmt) =
     let inner () = List.fold_left (fun a b -> a + block b) 0 (blocks s) in
+    List.fold_left (fun a e -> a + walrus_count name e) 0 (own_exprs s) +
     match s.s with
     | A.Assign (ts, _) -> List.fold_left (fun a t -> a + target t) 0 ts
     | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target t
@@ -1039,21 +1194,10 @@ let rec import_class_names (body : A.stmt list) =
       | A.ClassDef c -> [ c.cname ]
       | _ -> List.concat_map import_class_names (blocks s)) body
 
-(* The names a body binds with `:=` in its own scope, its blocks included: a walrus in a
-   comprehension binds in the scope around it (PEP 572), one in a lambda or a nested def's or
-   class's body does not. What assigned_names leaves out. *)
-let walrus_names (body : A.stmt list) =
-  let rec ex (e : A.expr) =
-    match e.desc with
-    | A.NamedExpr ({ desc = A.Name n; _ }, v) -> n :: ex v
-    | A.Lambda (a, _) -> List.concat_map ex (a.defaults @ List.filter_map Fun.id a.kw_defaults)
-    | _ -> List.concat_map ex (children e) in
-  List.concat_map ex (List.concat_map stmt_exprs body)
-
-(* The names a body binds in its own scope that assigned_names leaves out: imports, classes,
-   `:=` targets and `except ... as` names. *)
+(* The names a body binds in its own scope that assigned_names leaves out: imports, classes and
+   `except ... as` names. *)
 let other_bindings (body : A.stmt list) =
-  import_class_names body @ walrus_names body @ Hashtbl.fold (fun n () acc -> n :: acc) (handler_names body) []
+  import_class_names body @ Hashtbl.fold (fun n () acc -> n :: acc) (handler_names body) []
 
 (* The names a module's `if TYPE_CHECKING:` blocks import that nothing else at the module's
    level binds (an assignment, a def or class, another import, a function's `global`): CPython
@@ -1064,7 +1208,7 @@ let type_only_names (body : A.stmt list) =
   let bound = assigned_names rest in
   (* (an `except ... as` name is deleted when its clause ends: bound inside the clause only,
      which runtime_reads sees) *)
-  List.iter (fun n -> Hashtbl.replace bound n ()) (import_class_names rest @ walrus_names rest @ rebound_globals rest);
+  List.iter (fun n -> Hashtbl.replace bound n ()) (import_class_names rest @ rebound_globals rest);
   let names = Hashtbl.create 8 in
   List.iter (fun block ->
       List.iter (fun (s : A.stmt) ->

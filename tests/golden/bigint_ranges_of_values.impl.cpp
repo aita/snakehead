@@ -21,14 +21,13 @@ void show(snakehead::Int what)
     static constexpr snakehead::Function fn_{"show", "bigint_ranges_of_values.py", 3};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(what), snakehead::Int, snakehead::bytes,
-              snakehead::bytearray, snakehead::bytearray, snakehead::Int, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::Int big = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                             3, 3,
                                                                                             {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }());
+    SNK_ROOTS(depth_.context(), decltype(what), snakehead::Int, snakehead::bytes,
+              snakehead::bytearray, snakehead::bytearray, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, what);
     snakehead::shadow::root<1>(snk_roots_, big);
-    snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
             SNK_FRAME(void);

@@ -44,29 +44,29 @@ f 201 209 59 __str__
 219 63 return "Money(" + str(self.cents) + ")"
 f 213 220 62 __repr__
 231 66 def main() -> None:
-271 67 a = Item("  Apple ", ["red"], 0)
-277 68 print(a, a.name, a.qty)
-282 69 b = Item("apple", ["red"])
-287 70 c = Item("apple", ["green"])
-292 71 print(a == b, a == c, a != c)
-296 72 bag1 = Bag([a, c], {"x": 1})
-302 73 bag2 = Bag([b, Item("APPLE", ["green"])], {"x": 1})
-313 74 bag3 = Bag([b], {"x": 2})
-318 75 print(bag1 == bag2, bag1 == bag3, bag1 == Bag([a, c], {"x": 1}, a))
-326 76 items = [a, c]
-330 77 print(b in items, Item("pear", []) in items, Item("pear", []) not in items)
-355 78 print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
-385 79 items.remove(Item("apple", ["red"]))
-396 80 print(items)
-399 81 k1 = Key(1, "a")
-403 82 print(k1 == Key(1, "a"), k1 == Key(2, "a"), k1 != Key(1, "b"))
-429 83 seen: dict[Key, str] = {k1: "first"}
-434 84 seen[Key(1, "a")] = "again"
-438 85 seen[Key(2, "b")] = "other"
-442 86 print(len(seen), seen[Key(1, "a")], Key(2, "b") in seen)
-465 87 pts: set[Point] = {Point(1, 2), Point(2, 1), Point(0, 5)}
-471 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
-485 89 m = Money(1234)
-488 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
-518 91 items.remove(Item("pear", []))
-f 232 530 66 main
+269 67 a = Item("  Apple ", ["red"], 0)
+275 68 print(a, a.name, a.qty)
+280 69 b = Item("apple", ["red"])
+285 70 c = Item("apple", ["green"])
+290 71 print(a == b, a == c, a != c)
+294 72 bag1 = Bag([a, c], {"x": 1})
+300 73 bag2 = Bag([b, Item("APPLE", ["green"])], {"x": 1})
+311 74 bag3 = Bag([b], {"x": 2})
+316 75 print(bag1 == bag2, bag1 == bag3, bag1 == Bag([a, c], {"x": 1}, a))
+324 76 items = [a, c]
+328 77 print(b in items, Item("pear", []) in items, Item("pear", []) not in items)
+353 78 print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
+383 79 items.remove(Item("apple", ["red"]))
+394 80 print(items)
+397 81 k1 = Key(1, "a")
+401 82 print(k1 == Key(1, "a"), k1 == Key(2, "a"), k1 != Key(1, "b"))
+427 83 seen: dict[Key, str] = {k1: "first"}
+432 84 seen[Key(1, "a")] = "again"
+436 85 seen[Key(2, "b")] = "other"
+440 86 print(len(seen), seen[Key(1, "a")], Key(2, "b") in seen)
+460 87 pts: set[Point] = {Point(1, 2), Point(2, 1), Point(0, 5)}
+466 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
+480 89 m = Money(1234)
+483 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
+513 91 items.remove(Item("pear", []))
+f 232 525 66 main

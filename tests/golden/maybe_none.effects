@@ -14,6 +14,6 @@ twice: noraise; may allocate: line 58 allocates a str where S is str
 shown: noraise; may allocate: line 62 calls Node.shout, which allocates a str (line 13)
 generic: may raise AttributeError; may allocate: line 66 calls text, which allocates a str (line 25)
 uses: may raise TypeError; may allocate: line 76 calls text, which allocates a str (line 25)
-errors: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 100 calls text, which allocates a str (line 25)
+errors: may raise OverflowError, IndexError, ValueError, MemoryError; may allocate: line 100 calls text, which allocates a str (line 25)
 passed: noraise; may allocate: line 184 calls text, which allocates a str (line 25)
-main: may raise TypeError, IndexError, ValueError, MemoryError, OverflowError, AttributeError, KeyError; may allocate: line 199 calls uses, which calls text, which allocates a str (line 25)
+main: may raise TypeError, OverflowError, IndexError, ValueError, MemoryError, AttributeError, KeyError; may allocate: line 199 calls uses, which calls text, which allocates a str (line 25)

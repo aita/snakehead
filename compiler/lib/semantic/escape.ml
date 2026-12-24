@@ -56,6 +56,10 @@ let rec arg_escapes callee i =
   match callee with
   | Func f | Generic (f, _) -> f.extern <> None || f.generator <> None || get (Callgraph.F f) i
   | Super m -> m.mcls.chost <> None || get (Callgraph.M m) i
+  | Method m when is_default_text m ->
+    (* a default __str__ or __format__ has no body: it runs another *)
+    List.exists (function Callgraph.V m' | M m' -> arg_escapes (Method m') i | F _ | S _ -> false) (Runtime_calls.default_runs m)
+    || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
   | Method m | GenericMethod (m, _) ->
     m.mcls.chost <> None || get (Callgraph.M m) i || List.exists (fun o -> arg_escapes (Method o) i) m.moverrides
   | Ctor (c, _) when subclass c Exceptions.base_exc -> true   (* kept in its args too (SPEC.md 4.2) *)
@@ -67,12 +71,31 @@ let rec arg_escapes callee i =
 
 let self_escapes (m : meth) = m.mcls.chost <> None || get (Callgraph.M m) 0
 
-(* A class printed through a user __str__ / __repr__ that keeps self. *)
-let printing_escapes (x : expr) =
-  match x.ty with
-  | TClass c ->
-    List.exists (fun n -> match find_method c n with Some m -> self_escapes m | None -> false) [ "__str__"; "__repr__" ]
-  | _ -> false
+(* The methods [names] the runtime calls on the objects [x] may hold, itself or inside: of the
+   class, or where it has none of those below it (a method's overrides are what arg_escapes looks
+   at). An Any may hold an object of any class of the program. *)
+let methods_of names (x : expr) =
+  let classes = if Types.mentions_any x.ty then List.filter (fun (c : cls) -> not c.cbuiltin) !all_classes else Runtime_calls.classes_in x.ty in
+  List.concat_map (fun c ->
+      List.concat_map (fun n -> List.filter_map (function Callgraph.V m | M m -> Some m | F _ | S _ -> None) (Runtime_calls.runtime_dunder c n)) names)
+    classes
+
+(* An object printed through a user __str__ / __repr__ that keeps self. *)
+let text_methods = methods_of [ "__str__"; "__repr__"; "__format__" ]
+let printing_escapes (x : expr) = List.exists (fun m -> arg_escapes (Method m) 0) (text_methods x)
+
+(* x == y and x != y run the program's __eq__ (or __ne__) of either operand, with the other as its
+   argument. *)
+let compare_methods = methods_of [ "__eq__"; "__ne__" ]
+let comparing_escapes (x : expr) (y : expr) =
+  List.exists (fun m -> arg_escapes (Method m) 0) (compare_methods x) || List.exists (fun m -> arg_escapes (Method m) 1) (compare_methods y)
+
+(* x in c hashes x and compares it with the elements, either on the left *)
+let hash_methods = methods_of [ "__hash__" ]
+let searching_escapes (x : expr) (others : expr list) =
+  List.exists (fun m -> arg_escapes (Method m) 0) (hash_methods x) || List.exists (comparing_escapes x) others
+
+let is_dict (x : expr) = match x.ty with TDict _ -> true | _ -> false
 
 (* -- one body --------------------------------------------------------------------- *)
 
@@ -92,18 +115,109 @@ type body_result = {
   sites : site list;
 }
 
+(* Whether a value of type [t] may be an object of a class. *)
+let rec may_be_object = function
+  | TClass _ | TOptional _ | TAny | TVar _ -> true
+  | TUnion ts -> List.exists may_be_object ts
+  | _ -> false
+
+(* The operands whose value [e] may give back as it is. *)
+let gives_back (e : expr) : expr list =
+  match e.e with
+  | IfExp (_, a, b) -> [ a; b ]
+  | Or xs | And xs -> xs
+  | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone (x, _) | NarrowedAs (x, _, _, _) -> [ x ]
+  (* an object boxed as Any, or read back from one, is the same object *)
+  | Call (Builtin { bk = AnyBox | AnyGet _ | Narrow _; _ }, [ x ], _) -> [ x ]
+  (* any other built-in that only reads its arguments, and gives an object: it may be one of them (an Any
+     of dynamic code read as a class, DynTo) *)
+  | Call (Builtin { info = { args_escape = ArgsPrinted; _ }; _ }, xs, _) when may_be_object e.ty ->
+    List.filter (fun (x : expr) -> may_be_object x.ty) xs
+  | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Ctor _ | Builtin _), _, _) -> []   (* what a callee gives back it keeps (kept_operands) *)
+  (* every other named, as in kept_operands *)
+  | Int _ | Float _ | Bool _ | Str _ | Bytes _ | BigInt _ | None_ | Const _ | EnumMember _ | Local _ | Self
+  | TypeOf _ | TypeRef _ | FuncRef _ | GenericRef _ | Closure _ | BoundMethod _ | CallValue _ | Operator _
+  | Field _ | HasField _ | Index _ | Compare _ | Chain _ | Arith _ | Neg _ | Not _ | Truth _ | IsNone _ | IsInstance _ | InstanceOf _ | ToFloat _ | Widen _
+  | ListLit _ | TupleLit _ | Pack _ | Format _ | Comp _ -> []
+
 let rec flows (e : expr) : value list =
   match e.e with
   | Local v -> [ V v.vid ]
   | Self -> [ S ]
   | Call (Ctor (c, site), _, _) when not c.value -> [ A site ]
-  | IfExp (_, a, b) -> flows a @ flows b
   | Comp (_, v) -> [ V v.vid ]   (* the hidden local its statements build *)
-  | Or xs | And xs -> List.concat_map flows xs
-  | Widen x | ToUnion (_, x) | WidenUnion x | UnionCast x | UnionGet (x, _) | NotNone (x, _) | NarrowedAs (x, _, _, _) -> flows x
-  (* an object boxed as Any, or read back from one, is the same object *)
-  | Call (Builtin { bk = AnyBox | AnyGet _ | Narrow _; _ }, [ x ], _) -> flows x
-  | _ -> []
+  | _ -> List.concat_map flows (gives_back e)
+
+let at what (l : loc) = Printf.sprintf "%s at line %d" what l.line
+
+(* The operands an expression keeps, each with why, first the first to say so: the one list of them,
+   for [analyse] and for the proofs' check (Formal.Bridge). Any other operand is only read, or given
+   back (gives_back). What a closure captures is no operand (analyse). *)
+let kept_operands (e : expr) : (expr * string) list =
+  let all why xs = List.map (fun x -> (x, at why e.loc)) xs in
+  let those keeps why xs = all why (List.filter keeps xs) in
+  let compared a b =
+    let why = "compared by an __eq__ or __ne__ that keeps it" in
+    (if comparing_escapes a b then all why [ a ] else []) @ if comparing_escapes b a then all why [ b ] else [] in
+  let passed callee name xs = match List.filteri (fun i _ -> arg_escapes callee i) xs with
+    | [] -> []
+    | kept -> all (Printf.sprintf "passed to %s, which keeps it" name) kept in
+  match e.e with
+  | Call (callee, args, _) -> (
+    match callee with
+    | Builtin { bk = AnyBox | AnyIs _ | AnyGet _ | Narrow _; _ } -> []   (* the object flows on with the box (gives_back) *)
+    | Builtin { bk = Contains _; _ } -> those (fun x -> searching_escapes x args) "looked up by a __hash__ or an __eq__ that keeps it" args
+    | Builtin { info = { args_escape = ArgsPrinted; _ }; _ } -> those printing_escapes "printed by a __str__ that keeps it" args
+    | Builtin { info = { args_escape = ArgsStored what; _ }; _ } ->
+      (* the first argument is what they are stored in; a call that makes a built-in exception
+         has no such one: ValueError(x) keeps x too *)
+      let makes = match e.ty with TClass c -> subclass c Exceptions.base_exc | _ -> false in
+      all what (List.filteri (fun i _ -> i > 0 || makes) args)
+    | Builtin { bk = Reflect _; _ } -> all "passed to a reflective call" args
+    | Builtin { info = { args_escape = ArgsPassed; _ }; _ } -> all "passed to a built-in" args
+    | Func { extern = Some _; name; _ } -> all (Printf.sprintf "passed to the host function %s" name) args
+    | _ ->
+      let name = match callee with
+        | Func f | Generic (f, _) -> f.name | Method m | GenericMethod (m, _) | Super m -> m.mcls.cname ^ "." ^ m.mname | Ctor (c, _) -> c.cname ^ "()"
+        | Builtin _ -> "" in
+      passed callee name args)
+  | ListLit xs | TupleLit xs -> all "stored in a literal" xs
+  | Pack items -> all "passed as *args" (List.map fst items)
+  | CallValue (_, xs, _) -> all "passed to a function value" xs
+  | BoundMethod (x, _) -> all "kept by a bound method" [ x ]
+  | Format ps -> those printing_escapes "printed by a __str__ that keeps it" (List.filter_map (function FValue x | FFixed (x, _) -> Some x | FLit _ -> None) ps)
+  | Index (d, k) when is_dict d -> all "kept by the KeyError of a missing key" [ k ]
+  | Compare ((Syntax.Ast.Eq | NotEq), a, b) -> compared a b
+  | Chain (x :: xs, _) -> List.rev (fst (List.fold_left (fun (l, a) b -> (List.rev_append (compared a b) l, b)) ([], x) xs))
+  (* a value struct's operator: the other operand may be an object *)
+  | Operator (_, _, m, a, b) -> passed (Method m) (m.mcls.cname ^ "." ^ m.mname) [ a; b ]
+  (* every other named: a new one is decided about here *)
+  | Int _ | Float _ | Bool _ | Str _ | Bytes _ | BigInt _ | None_ | Const _ | EnumMember _ | Local _ | Self
+  | TypeOf _ | TypeRef _ | FuncRef _ | GenericRef _ | Closure _ | Comp _ | Chain ([], _)
+  | Field _ | HasField _ | Index _ | Compare _ | Arith _ | Neg _ | Not _ | Truth _ | IsNone _ | IsInstance _ | InstanceOf _ | ToFloat _ | Widen _
+  | And _ | Or _ | IfExp _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | NotNone _ | NarrowedAs _ -> []
+
+(* The same of a statement's own operands. An assignment to a plain local keeps nothing: its value
+   flows into the local. *)
+let kept_by (s : stmt) : (expr * string) list =
+  let all why xs = List.map (fun x -> (x, at why s.sloc)) xs in
+  match s.s with
+  | Assign (v, x) when v.boxed -> all "stored in a variable a closure shares" [ x ]
+  | Assign (v, x) when v.vglobal <> None -> all "stored in a module variable" [ x ]
+  | Return (Some x) -> all "returned" [ x ]
+  | Yield (x, _) -> all "yielded" [ x ]
+  | YieldFrom (x, _) | Await (x, _) -> all "delegated to" [ x ]
+  | Raise (Some x, _) -> all "raised" [ x ]
+  | SetField (_, _, _, x) -> all "stored in a field" [ x ]
+  | SetIndex (d, k, x) -> all "stored in a container" (if is_dict d then [ k; x ] else [ x ])
+  | AugLocal (_, _, x) | AugField (_, _, _, _, x) -> all "stored" [ x ]
+  | AugIndex (d, k, _, x) -> (if is_dict d then all "stored in a container" [ k ] else []) @ all "stored" [ x ]
+  | Unpack (_, x) -> all "unpacked" [ x ]
+  | With (mgr, _, enter, exit_, _) when arg_escapes (Method enter) 0 || arg_escapes (Method exit_) 0 -> all "kept by its __enter__ or __exit__" [ mgr ]
+  (* a dataclass's generated __init__ stores its arguments in fields *)
+  | BaseInit (m, xs, _) -> all "passed to the base class's __init__" (if is_dinit m then xs else List.filteri (fun i _ -> get (Callgraph.M m) (i + 1)) xs)
+  | Assign _ | ExprStmt _ | If _ | While _ | ForRange _ | ForList _ | ForIter _ | With _ | Try _
+  | Return None | Raise (None, _) | Break | Continue | Pass | SuperInit -> []
 
 (* Whether an expression names local [vid], in a comprehension's statements or as what a
    closure captures too. *)
@@ -111,78 +225,40 @@ let rec names vid (e : expr) =
   exists_expr (fun (x : expr) -> match x.e with
       | Local v -> v.vid = vid
       | Closure f -> List.exists (fun (v : var) -> v.vid = vid) f.captures
-      | Comp (ss, _) -> List.exists (exists_stmt (fun s -> List.exists (names vid) (stmt_exprs s))) ss
+      | Comp (ss, _) ->
+        let rec inside (s : stmt) = List.exists (names vid) (stmt_exprs s) || List.exists (List.exists inside) (stmt_blocks s) in
+        List.exists inside ss
       | _ -> false) e
 
 let analyse (body : stmt list) : body_result =
   let esc = Hashtbl.create 16 and edges = ref [] and sites = ref [] in
   let mark v why = if not (Hashtbl.mem esc v) then Hashtbl.add esc v why in
-  let esc_e why (x : expr) = List.iter (fun v -> mark v why) (flows x) in
-  let at what (l : loc) = Printf.sprintf "%s at line %d" what l.line in
+  let keep = List.iter (fun ((x : expr), why) -> List.iter (fun v -> mark v why) (flows x)) in
   let st_ref = ref (fun (_ : bool) (_ : stmt) -> ()) in
   let guarded = ref false in
   let rec ex loop (e : expr) =
     (match e.e with
-     | Call (callee, args, _) -> (
-       (match callee with
-        | Ctor (c, sid) when not c.value -> sites := { sid; sloc = e.loc; scls = c; in_loop = loop; binder = None; made = e; guarded = !guarded } :: !sites
-        | _ -> ());
-       match callee with
-       | Builtin { bk = AnyBox | AnyIs _ | AnyGet _ | Narrow _; _ } -> ()   (* the object flows on with the box (flows) *)
-       | Builtin { info = { args_escape = ArgsPrinted; _ }; _ } ->
-         List.iter (fun x -> if printing_escapes x then esc_e (at "printed by a __str__ that keeps it" e.loc) x) args
-       | Builtin { info = { args_escape = ArgsStored what; _ }; _ } ->
-         (* the first argument is what they are stored in; a call that makes a built-in exception
-            has no such one: ValueError(x) keeps x too *)
-         let makes = match e.ty with TClass c -> subclass c Exceptions.base_exc | _ -> false in
-         List.iteri (fun i x -> if i > 0 || makes then esc_e (at what e.loc) x) args
-       | Builtin { bk = Reflect _; _ } -> List.iter (esc_e (at "passed to a reflective call" e.loc)) args
-       | Builtin { info = { args_escape = ArgsPassed; _ }; _ } -> List.iter (esc_e (at "passed to a built-in" e.loc)) args
-       | Func { extern = Some _; name; _ } ->
-         List.iter (esc_e (at (Printf.sprintf "passed to the host function %s" name) e.loc)) args
-       | _ ->
-         let name = match callee with
-           | Func f | Generic (f, _) -> f.name | Method m | GenericMethod (m, _) | Super m -> m.mcls.cname ^ "." ^ m.mname | Ctor (c, _) -> c.cname ^ "()"
-           | Builtin _ -> "" in
-         List.iteri (fun i x -> if arg_escapes callee i then esc_e (at (Printf.sprintf "passed to %s, which keeps it" name) e.loc) x) args)
-     | ListLit xs | TupleLit xs -> List.iter (esc_e (at "stored in a literal" e.loc)) xs
-     | Pack items -> List.iter (fun (x, _) -> esc_e (at "passed as *args" e.loc) x) items
-     | CallValue (_, xs, _) -> List.iter (esc_e (at "passed to a function value" e.loc)) xs
-     | BoundMethod (x, _) -> esc_e (at "kept by a bound method" e.loc) x
+     | Call (Ctor (c, sid), _, _) when not c.value ->
+       sites := { sid; sloc = e.loc; scls = c; in_loop = loop; binder = None; made = e; guarded = !guarded } :: !sites
      | Closure f ->
        List.iter (fun (v : var) -> mark (V v.vid) (at "captured by a closure" e.loc)) f.captures;
        if f.captures_self <> None then mark S (at "captured by a closure" e.loc)
-     | Format ps ->
-       List.iter (function FValue x | FFixed (x, _) -> if printing_escapes x then esc_e (at "printed by a __str__ that keeps it" e.loc) x | FLit _ -> ()) ps
      | Comp (ss, _) -> List.iter (!st_ref loop) ss   (* its statements: the flows into its local *)
      | _ -> ());
+    keep (kept_operands e);
     List.iter (ex loop) (children e)
   in
   let rec st loop (s : stmt) =
     (match s.s with
-     | Assign (v, x) when v.boxed -> esc_e (at "stored in a variable a closure shares" s.sloc) x
-     | Assign (v, x) when v.vglobal <> None -> esc_e (at "stored in a module variable" s.sloc) x
-     | Assign (v, x) -> List.iter (fun src -> edges := (src, V v.vid) :: !edges) (flows x)
-     | Return (Some x) -> esc_e (at "returned" s.sloc) x
-     | Yield (x, _) -> esc_e (at "yielded" s.sloc) x
-     | YieldFrom (x, _) | Await (x, _) -> esc_e (at "delegated to" s.sloc) x
-     | Raise (Some x, _) -> esc_e (at "raised" s.sloc) x
-     | SetField (_, _, _, x) -> esc_e (at "stored in a field" s.sloc) x
-     | SetIndex (_, _, x) -> esc_e (at "stored in a container" s.sloc) x
-     | AugLocal (_, _, x) | AugField (_, _, _, _, x) | AugIndex (_, _, _, x) -> esc_e (at "stored" s.sloc) x
-     | Unpack (_, x) -> esc_e (at "unpacked" s.sloc) x
-     | With (mgr, _, enter, exit_, _) ->
-       if self_escapes enter || self_escapes exit_ then esc_e (at "kept by its __enter__ or __exit__" s.sloc) mgr
-     | BaseInit (m, xs, _) when is_dinit m ->
-       (* a dataclass's generated __init__ stores its arguments in fields and runs __post_init__ *)
+     | Assign (v, x) when not v.boxed && v.vglobal = None -> List.iter (fun src -> edges := (src, V v.vid) :: !edges) (flows x)
+     | BaseInit (m, _, _) when is_dinit m ->
+       (* a dataclass's generated __init__ runs __post_init__ *)
        (match find_method m.mcls "__post_init__" with
-        | Some p when self_escapes p -> mark S (at "kept by the base class's __post_init__" s.sloc)
-        | _ -> ());
-       List.iter (esc_e (at "passed to the base class's __init__" s.sloc)) xs
-     | BaseInit (m, xs, _) ->
-       if self_escapes m then mark S (at "kept by the base class's __init__" s.sloc);
-       List.iteri (fun i x -> if get (Callgraph.M m) (i + 1) then esc_e (at "passed to the base class's __init__" s.sloc) x) xs
+        | Some p when arg_escapes (Method p) 0 -> mark S (at "kept by the base class's __post_init__" s.sloc)
+        | _ -> ())
+     | BaseInit (m, _, _) -> if self_escapes m then mark S (at "kept by the base class's __init__" s.sloc)
      | _ -> ());
+    keep (kept_by s);
     let inner = match s.s with While _ | ForRange _ | ForList _ | ForIter _ -> true | _ -> loop in
     (* a while's condition runs at each iteration *)
     List.iter (ex (match s.s with While _ -> true | _ -> loop)) (stmt_exprs s);
@@ -222,32 +298,42 @@ let analyse (body : stmt list) : body_result =
   { esc; edges = !edges; sites }
 
 (* The summaries [analyse] reads for a body (by the same walk): the callees, a method with its
-   overrides (Callgraph.dispatch), a constructor's __init__, the __str__ and __repr__ of what
-   is printed, the __enter__ and __exit__ of a with, the base class's __init__ (or its
+   overrides (Callgraph.dispatch), a constructor's __init__, the __str__, __repr__ and __format__
+   of what is printed, the __eq__ and __ne__ of what is compared, the __enter__ and __exit__ of a with, the base class's __init__ (or its
    __post_init__). *)
 let reads_of (body : stmt list) =
   let acc = ref [] in
-  let add n = acc := n :: !acc in
-  let printed (x : expr) =
-    match x.ty with
-    | TClass c -> List.iter (fun n -> Option.iter (fun m -> add (Callgraph.M m)) (find_method c n)) [ "__str__"; "__repr__" ]
-    | _ -> () in
+  let rec add n =
+    acc := n :: !acc;
+    match n with Callgraph.V m when is_default_text m -> List.iter add (Runtime_calls.default_runs m @ List.map (fun o -> Callgraph.V o) m.moverrides) | _ -> () in
+  let runs methods (x : expr) = List.iter (fun m -> add (Callgraph.V m)) (methods x) in
+  let printed = runs text_methods in
   let rec ex (e : expr) =
     (match e.e with
      | Call ((Func f | Generic (f, _)), _, _) -> add (Callgraph.F f)
-     | Call ((Method m | GenericMethod (m, _)), _, _) -> add (Callgraph.V m)
+     | Call ((Method m | GenericMethod (m, _)), _, _) | Operator (_, _, m, _, _) -> add (Callgraph.V m)
      | Call (Super m, _, _) -> add (Callgraph.M m)
      | Call (Ctor (c, _), _, _) -> (match init_source c with `Own m -> add (M m) | _ -> ())
+     | Call (Builtin { bk = Contains _; _ }, args, _) -> List.iter (fun x -> runs hash_methods x; runs compare_methods x) args
      | Call (Builtin { info = { args_escape = ArgsPrinted; _ }; _ }, args, _) -> List.iter printed args
      | Format ps -> List.iter (function FValue x | FFixed (x, _) -> printed x | FLit _ -> ()) ps
-     | _ -> ());
+     | Compare ((Syntax.Ast.Eq | NotEq), a, b) -> List.iter (runs compare_methods) [ a; b ]
+     | Chain (xs, _) -> List.iter (runs compare_methods) xs
+     (* (a value called keeps its arguments whatever it runs: kept_operands) *)
+     | Call (Builtin _, _, _) | CallValue _
+     | Int _ | Float _ | Bool _ | Str _ | Bytes _ | BigInt _ | None_ | Const _ | EnumMember _ | Local _ | Self
+     | TypeOf _ | TypeRef _ | FuncRef _ | GenericRef _ | Closure _ | BoundMethod _
+     | Field _ | HasField _ | Index _ | Compare _ | Arith _ | Neg _ | Not _ | Truth _ | IsNone _ | IsInstance _ | InstanceOf _ | ToFloat _ | Widen _
+     | And _ | Or _ | IfExp _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | NotNone _ | NarrowedAs _
+     | ListLit _ | TupleLit _ | Pack _ | Comp _ -> ());
     List.iter ex (children e)
   in
   let rec st (s : stmt) =
     (match s.s with
-     | With (_, _, enter, exit_, _) -> add (M enter); add (M exit_)
-     | BaseInit (m, _, _) -> add (M m); Option.iter (fun p -> add (M p)) (find_method m.mcls "__post_init__")
-     | _ -> ());
+     | With (_, _, enter, exit_, _) -> add (V enter); add (V exit_)
+     | BaseInit (m, _, _) -> add (M m); Option.iter (fun p -> add (V p)) (find_method m.mcls "__post_init__")
+     | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | Return _ | Raise _
+     | If _ | While _ | ForRange _ | ForList _ | ForIter _ | Try _ | Yield _ | YieldFrom _ | Await _ | Break | Continue | Pass | SuperInit -> ());
     List.iter ex (stmt_exprs s);
     List.iter (List.iter st) (sub_blocks s)
   in

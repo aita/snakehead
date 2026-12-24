@@ -278,6 +278,8 @@ snakehead::bytes lambda_closure_6::operator()(Holder<snakehead::bytes>* h)
     static constexpr snakehead::Function fn_{"<lambda>", "callable_unions.py", 68};
     SNK_FRAME(snakehead::bytes);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(h));
+    snakehead::shadow::root<0>(snk_roots_, h);
     return h->s + snakehead::bytes(std::string_view("!", 1));
 }
 

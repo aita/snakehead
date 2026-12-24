@@ -25,6 +25,11 @@ let bin_prec = function
 (* A Lined operand's mark in the text of a line: the line breaks there (line). *)
 let mark_start = '\001' and mark_end = '\002'
 
+(* The line breaks of a table of rows in the text of a line (Rows, table_lines): the next line one level
+   further in, one level out, at the same level. *)
+let break_in = '\003' and break_out = '\004' and break_same = '\005'
+let is_break c = c >= break_in && c <= break_same
+
 (* Whether the Python source lines the generated code carries for error messages print as
    themselves (a build) or as 0 (the function digests of --timings, which must not change when
    a line moves above a function: B6). Lowering's error lines and the tests' traceback
@@ -35,7 +40,7 @@ let rec prec = function
   | Lined (_, e) -> prec e
   | Id s -> if String.length s > 0 && s.[0] = '-' then 14 else 16
   | Line _ -> 16
-  | Call _ | Dot _ | Arrow _ | Index _ | Braced _ | Post _ -> 15
+  | Call _ | Dot _ | Arrow _ | Index _ | Braced _ | Rows _ | Post _ -> 15
   | Un _ -> 14
   | Bin (op, _, _) -> bin_prec op
   | Cond _ -> 2
@@ -70,6 +75,11 @@ and expr e =
   | Arrow (b, m) -> postfix b ^ "->" ^ m
   | Index (b, i) -> postfix b ^ "[" ^ expr i ^ "]"
   | Braced (t, xs) -> Option.value t ~default:"" ^ "{" ^ String.concat ", " (List.map expr xs) ^ "}"
+  | Rows (make, row, xs) ->
+    let break c = String.make 1 c in
+    "[] {" ^ break break_in ^ "static constexpr " ^ row ^ " snk_rows_[] = {" ^ break break_in
+    ^ String.concat ("," ^ break break_same) (List.map expr xs)
+    ^ "," ^ break break_out ^ "};" ^ break break_same ^ "return " ^ make ^ "(snk_rows_);" ^ break break_out ^ "}()"
   | Post (op, a) -> postfix a ^ op
   | Lined (id, a) when id < 0 -> expr a   (* Cpp's marks of a call *)
   | Lined (id, a) -> String.make 1 mark_start ^ string_of_int id ^ String.make 1 mark_end ^ expr a
@@ -232,7 +242,7 @@ let fn_constant (body : stmt list) =
           (line_of def)
       | _ -> None) body
 
-let plain_line o indent text =
+let wrapped_line o indent text =
   if text = "" then (Buffer.add_char o.buf '\n'; o.line <- o.line + 1)
   else
     List.iter (fun t ->
@@ -242,6 +252,16 @@ let plain_line o indent text =
         (* a text may hold line breaks of its own (a template head before its declaration): each
            one is a line of the file, which the records count *)
         o.line <- o.line + List.length (String.split_on_char '\n' t)) (wrap ~indent:(indent * 4) text)
+
+(* A line with the breaks of a table's rows in it (Rows): each piece a line of its own. *)
+let plain_line o indent text =
+  let n = String.length text in
+  let rec go indent start =
+    let rec next i = if i < n && not (is_break text.[i]) then next (i + 1) else i in
+    let i = next start in
+    wrapped_line o indent (String.sub text start (i - start));
+    if i < n then go (if text.[i] = break_in then indent + 1 else if text.[i] = break_out then indent - 1 else indent) (i + 1) in
+  go indent 0
 
 (* A line, broken before each Lined operand's mark: the operand starts a C++ line of its own,
    two levels in, recorded for its Python line, so that an error in it is reported there (a
@@ -273,8 +293,9 @@ let comment_line l =
   (* a Lined operand's marks never come from a comment's text (a Python line quoted in it may
      hold the bytes, in a string literal): written as escapes there *)
   let l =
-    if String.contains l mark_start || String.contains l mark_end then
-      String.concat "" (List.map (fun c -> if c = mark_start then "\\x01" else if c = mark_end then "\\x02" else String.make 1 c)
+    let is_mark c = c >= mark_start && c <= break_same in
+    if String.exists is_mark l then
+      String.concat "" (List.map (fun c -> if is_mark c then Printf.sprintf "\\x%02x" (Char.code c) else String.make 1 c)
                           (List.init (String.length l) (String.get l)))
     else l in
   if l = "" then "//"
@@ -296,6 +317,7 @@ let macro_arg text =
         | '(' | '[' | '{' -> top_comma (i + 1) (depth + 1) false
         | ')' | ']' | '}' -> top_comma (i + 1) (depth - 1) false
         | ',' when depth = 0 -> true
+        | c when is_break c -> true   (* (a table's rows: commas in braces, which are none to the preprocessor) *)
         | _ -> top_comma (i + 1) depth false
   in
   if top_comma 0 0 false then "(" ^ text ^ ")" else text

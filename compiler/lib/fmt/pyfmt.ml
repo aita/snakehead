@@ -1156,7 +1156,7 @@ and stmt ~depth ~limit ~doc (s : stmt) : D.t * int =
     simple (D.concat [ D.text "raise"; D.space; stmt_value ~mode:`Optional c x;
                        (match cause with Some y -> D.concat [ D.space; D.text "from"; D.space; stmt_value ~mode:`Optional c y ] | None -> D.Nil) ])
   | Assert (t, m) ->
-    simple (D.concat [ D.text "assert"; D.space; stmt_value ~parent:P_test c t;
+    simple (D.concat [ D.text "assert"; D.space; stmt_value ~parent:P_other c t;
                        (match m with Some m -> D.concat [ D.text ","; D.space; stmt_value ~mode:`If_breaks_parenthesized c m ] | None -> D.Nil) ])
   | Delete [ t ] -> simple (D.concat [ D.text "del"; D.space; stmt_value c t ])
   | Delete ts ->

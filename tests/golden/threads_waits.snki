@@ -1,0 +1,29 @@
+snakehead-interface 1
+module threads_waits (threads_waits.py)
+imports threading time
+class Node: heap
+  field n: int
+  field pair: tuple[int, list[int]]
+  def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
+def slow(n: int) -> int: may raise ValueError, OverflowError, RecursionError; may allocate
+def nap() -> None: may raise ValueError, OverflowError, RecursionError; noalloc
+def garbage() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def on_lock() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
+def on_with() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def on_rlock() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RecursionError; may allocate
+def on_condition() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError; may allocate
+def on_event() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError; may allocate
+def on_join() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
+def on_result() -> None: may raise ValueError, OverflowError, RecursionError, RuntimeError; may allocate
+def during(wait: Callable[[], None], replace: Callable[[], None]) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate; escapes wait
+def new_lock() -> None: may raise RecursionError; may allocate
+def let_go_and_new_lock() -> None: may raise RuntimeError, RecursionError; may allocate
+def new_rlock() -> None: may raise RecursionError; may allocate
+def new_condition() -> None: may raise RecursionError; may allocate
+def new_event() -> None: may raise RecursionError; may allocate
+def new_thread() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def new_future() -> None: may raise ValueError, OverflowError, RecursionError, RuntimeError; may allocate
+def main() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError, AssertionError, TypeError, KeyError, IndexError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, AssertionError, TypeError, KeyError, IndexError; may allocate
+cpp-interface 8f7c49b940f848cf8c4656af0ead3397

@@ -44,7 +44,12 @@ let make_func ?fdoc ?generator ?(fails = false) ?extern ?noalloc ?noraise ?(capt
     captures_self; fmod; fcname; mono = [] }
 
 (* A function's C++ name (unqualified) *)
-let func_cname (f : func) = match f.fcname with Some n -> n | None -> Names.cpp f.name
+let func_cname (f : func) =
+  match f.fcname with
+  | Some n -> n
+  (* a generator is a struct of its name, which would hide these members of its base in it *)
+  | None when f.generator <> None && List.mem f.name [ "sent"; "returned"; "close_dropped" ] -> Names.escape f.name
+  | None -> Names.cpp f.name
 
 (* -- hidden locals ---------------------------------------------------------------- *)
 
@@ -80,6 +85,9 @@ module Hidden = struct
 
   (* the object of `obj.prop op= v` and the value of `obj.prop = v` of a host property, evaluated
      once and in Python's order before the setter is called *)
+  let host_container (loc : A.loc) = h (Printf.sprintf "container%d_%d" loc.line loc.col)
+  let host_index (loc : A.loc) = h (Printf.sprintf "index%d_%d" loc.line loc.col)
+  let host_sought (loc : A.loc) = h (Printf.sprintf "sought%d_%d" loc.line loc.col)
   let prop_object (loc : A.loc) = h (Printf.sprintf "object%d_%d" loc.line loc.col)
 
   (* k of `o[k] op= v` where o's class has a __getitem__ and k runs code, evaluated once *)
@@ -89,6 +97,18 @@ module Hidden = struct
   let tested (loc : A.loc) = h (Printf.sprintf "tested%d_%d" loc.line loc.col)
 
   let test_answer (loc : A.loc) = h (Printf.sprintf "test_answer%d_%d" loc.line loc.col)
+
+  (* a local read before a later operand's `:=` binds it again *)
+  let held (loc : A.loc) = h (Printf.sprintf "held_read%d_%d" loc.line loc.col)
+
+  (* the object and the index of `o.x op= v` and `o[k] op= v`, and the local of `x op= v`, whose v
+     binds a name they read; the value of `o.x = v` whose v does *)
+  let aug_object (loc : A.loc) = h (Printf.sprintf "held_object%d_%d" loc.line loc.col)
+  let aug_index (loc : A.loc) = h (Printf.sprintf "held_index%d_%d" loc.line loc.col)
+  let stored (loc : A.loc) = h (Printf.sprintf "held_value%d_%d" loc.line loc.col)
+
+  (* what an assignment expression gives where its name holds it as another type *)
+  let walrus (loc : A.loc) = h (Printf.sprintf "walrus%d_%d" loc.line loc.col)
 
   (* the text of the factory assigned to a defaultdict's default_factory *)
   let shown_text = h "shown_text"
@@ -191,6 +211,9 @@ module Hidden = struct
   (* the value of `a and b` / `a or b` of dynamic code: an operand, as CPython gives it *)
   let boolop = h "boolop"
 
+  (* the generator a generator expression of dynamic code gives *)
+  let genexpr = h "genexpr"
+
   let boolop_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "boolop_%d_%d" loc.line loc.col))
 
   let formatted_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "formatted_%d_%d" loc.line loc.col))
@@ -249,6 +272,12 @@ module Hidden = struct
      what it is *)
   let part what (loc : A.loc) = h (Printf.sprintf "part_%s_%d_%d" what loc.line loc.col)
 
+  (* the StopIteration that leaves a generator expression run as a comprehension (Check.genexp_body) *)
+  let genexp_stop loc = part "stop" loc
+  let is_genexp_stop name = String.starts_with ~prefix:(h "part_stop_") name
+
+  let is_capture name = String.starts_with ~prefix:(h "part_capture_") name
+
   (* whether a case of the match statement at [loc] has matched (where a later case cannot be
      an `elif`: one with a guard, or one whose pattern takes parts out first) *)
   let matched (loc : A.loc) = h (Printf.sprintf "matched_%d_%d" loc.line loc.col)
@@ -277,7 +306,7 @@ end
    loop of any() or all(), leaves the outer one too once the answer is known. *)
 type comp_state = {
   cs_result : var option ref;
-  cs_kind : [ `List | `Set | `Dict | `Any | `All ];
+  cs_kind : [ `List | `First | `Set | `Dict | `Any | `All ];
   cs_elt : ty option;  (** the element (a dict's key) type expected *)
   cs_val : ty option;  (** a dict's value type expected *)
   cs_name : string;
@@ -285,6 +314,9 @@ type comp_state = {
   cs_elts : A.expr list;  (** the element; a dict's key and value *)
   cs_append : A.stmt;
   cs_done : A.stmt;
+  cs_running : var option ref option;
+      (** of a generator expression: whether its own code runs, not its consumer's (a set's hash of
+          an element, the truth any() tests), once something needs to know (Check.genexp_body) *)
 }
 
 type fscope = {

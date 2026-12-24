@@ -55,6 +55,7 @@ from cpp import (
     NoInit,
     Post,
     Return,
+    Rows,
     Stmt,
     Switch,
     TCheck,
@@ -113,6 +114,12 @@ def bin_prec(op: str) -> int:
 MARK_START: Final = "\x01"
 MARK_END: Final = "\x02"
 
+# The line breaks of a table of rows in the text of a line (Rows, Out.plain_line): the next line
+# one level further in, one level out, at the same level.
+BREAK_IN: Final = "\x03"
+BREAK_OUT: Final = "\x04"
+BREAK_SAME: Final = "\x05"
+
 # Whether the Python source lines the generated code carries for error messages print as
 # themselves (a build) or as 0 (the function digests, which must not change when a line moves
 # above a function).
@@ -131,7 +138,7 @@ def prec(e: Expr) -> int:
             return 14 if text.startswith("-") else 16
         case Line():
             return 16
-        case Call() | Dot() | Arrow() | Index() | Braced() | Post():
+        case Call() | Dot() | Arrow() | Index() | Braced() | Rows() | Post():
             return 15
         case Un():
             return 14
@@ -193,6 +200,12 @@ def expr(e: Expr) -> str:
             return postfix(base) + "[" + expr(index) + "]"
         case Braced(type_name, items):
             return (type_name if type_name is not None else "") + "{" + exprs(items) + "}"
+        case Rows(make, row, rows):
+            table = f",{BREAK_SAME}".join([expr(x) for x in rows])
+            return (
+                f"[] {{{BREAK_IN}static constexpr {row} snk_rows_[] = {{{BREAK_IN}{table},{BREAK_OUT}}};"
+                f"{BREAK_SAME}return {make}(snk_rows_);{BREAK_OUT}}}()"
+            )
         case Post(op, operand):
             return postfix(operand) + op
         case Lined(id, operand):
@@ -421,6 +434,7 @@ def comment_line(text: str) -> str:
     # a Lined operand's marks never come from a comment's text (a Python line quoted in it may
     # hold the bytes, in a string literal): written as escapes there
     text = text.replace(MARK_START, "\\x01").replace(MARK_END, "\\x02")
+    text = text.replace(BREAK_IN, "\\x03").replace(BREAK_OUT, "\\x04").replace(BREAK_SAME, "\\x05")
     if text == "":
         return "//"
     if text.endswith("\\"):
@@ -444,6 +458,22 @@ class Out:
             self.records.append(StmtRecord(self.line, src))
 
     def plain_line(self, indent: int, text: str) -> None:
+        """A line with the breaks of a table's rows in it (Rows): each piece a line of its own."""
+        if BREAK_IN not in text:
+            self.wrapped_line(indent, text)
+            return
+        start = 0
+        for i, c in enumerate(text):
+            if c == BREAK_IN or c == BREAK_OUT or c == BREAK_SAME:
+                self.wrapped_line(indent, text[start:i])
+                start = i + 1
+                if c == BREAK_IN:
+                    indent += 1
+                elif c == BREAK_OUT:
+                    indent -= 1
+        self.wrapped_line(indent, text[start:])
+
+    def wrapped_line(self, indent: int, text: str) -> None:
         if text == "":
             self.buf.append("\n")
             self.line += 1
@@ -522,7 +552,10 @@ def init_text(init: Init) -> str:
 
 def macro_arg(text: str) -> str:
     """An argument of a test macro: in parentheses where a comma outside brackets (a template's
-    arguments, `make<Pair<A, B>>()`) would split it into two of the preprocessor's."""
+    arguments, `make<Pair<A, B>>()`) would split it into two of the preprocessor's, or one in a table's rows,
+    whose braces are none to it."""
+    if BREAK_IN in text:
+        return "(" + text + ")"
     data = text.encode("utf-8")
     depth = 0
     i = 0

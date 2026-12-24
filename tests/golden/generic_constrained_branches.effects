@@ -8,5 +8,5 @@ decoded: noraise; may allocate: line 34 allocates a str
 encoded: may raise UnicodeEncodeError; may allocate: line 39 allocates a bytes
 kind: noraise; may allocate: line 48 allocates a str
 main: may raise IndexError, TypeError, UnicodeEncodeError; may allocate: line 53 calls Text.plain, which calls decoded, which allocates a str (line 34)
-$init: may raise IndexError, TypeError, UnicodeEncodeError; may allocate: line 59 calls main, which calls ends, which allocates a str (line 24)
-$start: may raise IndexError, TypeError, UnicodeEncodeError; may allocate: line 59 calls $init, which calls main, which calls ends, which allocates a str (line 24)
+$init: may raise IndexError, TypeError, UnicodeEncodeError; may allocate: line 59 calls main, which makes the text it prints, which allocates (line 53)
+$start: may raise IndexError, TypeError, UnicodeEncodeError; may allocate: line 59 calls $init, which calls main, which makes the text it prints, which allocates (line 53)

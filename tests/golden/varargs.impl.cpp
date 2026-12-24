@@ -430,7 +430,7 @@ SNK_SMALL snakehead::tuple_of<snakehead::Int> rest(snakehead::tuple_of<snakehead
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(xs));
     snakehead::shadow::root<0>(snk_roots_, xs);
-    return xs.slice(1, std::int64_t{9223372036854775807});
+    return xs.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>());
 }
 
 // L46: def every_other(*xs: str) -> tuple[str, ...]:
@@ -495,7 +495,7 @@ snakehead::list<snakehead::str> counts(snakehead::tuple_of<snakehead::str> words
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(56);
             // L56: [f"{w}={words.count(w)}@{words.index(w)}" for w in sorted(words)]
-            snakehead::Int tmp_1 = words.count(snk_h_v_w_56_11);
+            snakehead::Int tmp_1 = snakehead::int_text(words.count(snk_h_v_w_56_11));
             snakehead::shadow::root<4>(snk_roots_, tmp_1);
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_w_56_11);
             snakehead::Int tmp_2 = words.index(snk_h_v_w_56_11);

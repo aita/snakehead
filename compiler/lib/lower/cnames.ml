@@ -37,6 +37,10 @@ let reflects_ne (c : cls) = reflecting c && (own_method c "__ne__" || find_ne_de
 let includes : (string, unit) Hashtbl.t = Hashtbl.create 8
 let need h = Hashtbl.replace includes h ()
 
+(* what taking a tuple of type [t] apart needs, where the module does not name the type: another
+   module's function gave it *)
+let need_parts (t : ty) = match t with TTuple [ _; _ ] -> need "utility" | TTuple _ -> need "tuple" | _ -> ()
+
 (* whether the module calls fixed_overflow_ (i32(x) and the like) *)
 let fixed_helper = ref false
 
@@ -278,6 +282,8 @@ let type_desc (t : ty) =
   | TDict _ -> "&snakehead::dict_type"
   | TSet _ -> "&snakehead::set_type"
   | TTuple _ -> "&snakehead::tuple_type"
+  | TBytes -> "&snakehead::BytesObject::descriptor"
+  | TByteArray -> "&snakehead::ByteArrayObject::descriptor"
   | TClass c when c.value -> "&" ^ cls_cpp c ^ "::descriptor"
   | TClass c | TOptional (TClass c) -> "&" ^ desc_owner c ^ "::descriptor"
   | TEnum en -> "&" ^ enum_desc en
@@ -300,6 +306,7 @@ let field_ty (t : ty) =
 (* A raw local's std::int64_t (the header form's header always includes <cstdint>: Build) *)
 let var_ty (v : var) =
   if v.raw then (need "cstdint"; "std::int64_t")
+  else if v.vty = TNone then "snakehead::NoneType"   (* what a loop over an Iterator[None] assigns: not a function's void *)
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
   else cty v.vty
 

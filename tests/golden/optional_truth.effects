@@ -1,5 +1,5 @@
 Node.__init__: noraise; noalloc
-give: noraise; noalloc
+give: noraise; may allocate: line 12 makes the text it prints, which allocates
 names: noraise; may allocate: line 17 allocates a list
 second: may raise AttributeError; noalloc
 text: may raise AssertionError; may allocate: line 32 allocates a str

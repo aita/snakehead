@@ -14,9 +14,9 @@ deque.extend: may raise RuntimeError, ValueError, IndexError, KeyError; may allo
 deque.extendleft: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 138 resumes a generator, which may do anything
 deque._items: may raise ValueError; may allocate: line 142 allocates a list
 deque.__len__: noraise; noalloc
-deque.__iter__: noraise; may allocate: line 150 calls _deque_items, which makes an int that has no range (`i` has no range), which may be a big int, which allocates (line 40)
+deque.__iter__: noraise; may allocate: line 150 creates a generator, which allocates its frame
 deque._iter_of: may raise ValueError; may allocate: line 155 calls deque._items, which allocates a list (line 142)
-deque.__reversed__: noraise; may allocate: line 159 calls _deque_items_reversed, which makes an int that has no range (`i` has no range), which may be a big int, which allocates (line 50)
+deque.__reversed__: noraise; may allocate: line 159 creates a generator, which allocates its frame
 deque.__getitem__: may raise IndexError; may allocate: line 164 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
 deque.__setitem__: may raise IndexError; may allocate: line 174 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
 deque.__delitem__: may raise IndexError, KeyError, ValueError; may allocate: line 185 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
@@ -48,7 +48,7 @@ Counter.__setitem__: may raise ValueError; may allocate: line 790 stores into a 
 Counter.__delitem__: may raise ValueError, IndexError, KeyError; noalloc
 Counter.total: noraise; may allocate: line 799 allocates a list
 Counter.most_common: may raise ValueError; may allocate: line 805 allocates a list
-Counter.elements: noraise; noalloc
+Counter.elements: noraise; may allocate: line 810 creates a generator, which allocates its frame
 Counter.update: may raise RuntimeError, IndexError, ValueError; may allocate: line 822 resumes a generator, which may do anything
 Counter.subtract: may raise RuntimeError, IndexError, ValueError; may allocate: line 836 resumes a generator, which may do anything
 Counter.popitem: may raise KeyError; noalloc
@@ -83,7 +83,7 @@ Bag.__init__: noraise; noalloc
 Bag.__len__: noraise; noalloc
 Bag.__getitem__: may raise IndexError; noalloc
 Bag.__setitem__: may raise IndexError; noalloc
-Bag.__iadd__: noraise; noalloc
+Bag.__iadd__: noraise; may allocate: line 39 grows a list, which can allocate
 Holder.__init__: may raise RuntimeError, IndexError, ValueError; may allocate: line 45 allocates a V object (it escapes: stored in a field at line 45)
 Holder.p: noraise; noalloc
 Holder.opt: noraise; noalloc

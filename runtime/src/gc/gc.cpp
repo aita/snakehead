@@ -7,6 +7,10 @@
  * The records use the standard containers: without exceptions, running out of
  * memory for them stops the program.
  * Running out of memory for the heap itself is a Status.
+ *
+ * It is one translation unit: space.inc (the reserved range), shared.inc (the
+ * shared heap and promotion) and world.inc (a stopped world's cycle, a
+ * thread's end) are its parts.
  */
 /* Snakehead's debug builds (-DSNAKEHEAD_DEBUG, which its driver passes for every source it
  * compiles, this one included) turn the collector's debug checks on, as the runtime's headers
@@ -212,6 +216,23 @@ struct Stack {
         while (top != nullptr)
             drop();
     }
+
+    /* The top chunk of `from` (not empty()) on top of this stack; no object is copied. */
+    void take_chunk(Stack &from) noexcept
+    {
+        Chunk *c = from.top;
+        from.top = c->next;
+        from.chunks -= 1;
+        c->next = top;
+        top = c;
+        chunks += 1;
+    }
+    /* All of `from`'s. */
+    void take_all(Stack &from) noexcept
+    {
+        while (!from.empty())
+            take_chunk(from);
+    }
 };
 
 /* A heap's records: made at its first use (the default heap's may be first used
@@ -262,6 +283,10 @@ struct Records {
     ClockFn clock = nullptr;  /* null: the steady clock */
     void *clock_data = nullptr;
     bool test_mode = false;
+    /* An object of the heap was promoted since the mark under way started: one that was grey
+     * is not the heap's to read any more (left_to_shared()). */
+    bool promoted_in_mark = false;
+    std::uint64_t promoted_bytes = 0;  /* of the heap's own objects, by its thread, so far */
     bool in_box = false;  /* a time box is under way (collect_until()) */
     bool within = false;  /* the time box under way is collect_within()'s or collect_paced()'s */
     bool paced = false;   /* ... collect_paced()'s: it ends what has no room left */
@@ -481,12 +506,18 @@ void *take_block(std::uint16_t id, detail::BlockClass *blocks, std::vector<PageH
     return p;
 }
 
+/* A run about to go back to the range has no promotion bits any more: its owner's
+ * record forgets it (shared.inc). */
+void forget_bits(PageHeader *pg) noexcept;
+
 /* A large object's cell back: a run to the range, a medium cell to its class
  * (*emptied counts the pages whose last taken cell this was). */
 void give_block(detail::BlockClass *blocks, void *p, std::size_t bytes, std::uint32_t *emptied = nullptr) noexcept
 {
     PageHeader *pg = detail::page_of(p);
     if (bytes > medium_max) {
+        if (pg->bits.load(std::memory_order_acquire) != nullptr) [[unlikely]]
+            forget_bits(pg);
         release_pages(pg, pg->run_pages, true, pg->used);
         return;
     }
@@ -844,7 +875,7 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
         c.page->alloc[c.word()] |= c.bit();
         owner(h.state.id).content.store(true, std::memory_order_relaxed);
         r.larges[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, r.sweep_number};
-        h.state.allocated_bytes += bytes;
+        count_allocated(h, bytes);
         *out = p;
         return Status::ok;
     }
@@ -872,7 +903,7 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
     c.limit = p + pg->cells * cell;
     pg->alloc[0] |= 1;  /* the first cell, taken now */
     std::memset(p, 0, bytes);
-    h.state.allocated_bytes += bytes;
+    count_allocated(h, bytes);
     *out = p;
     return Status::ok;
 }
@@ -994,7 +1025,8 @@ void release_large(Heap &h, const void *p) noexcept
     r.sealed = false;
     detail::State &s = h.state;
     const std::uint64_t floor = std::max(r.allocated_at_step, r.allocated_at_cycle);
-    s.allocated_bytes = s.allocated_bytes - floor > size ? s.allocated_bytes - size : floor;
+    const std::uint64_t n = detail::allocated(s);
+    detail::set_allocated(s, n - floor > size ? n - size : floor);
 }
 
 }  // namespace
@@ -1033,7 +1065,8 @@ void release(const void *p) noexcept
     r.sealed = false;
     /* the pacing count goes back, never below what the last step or mark's end recorded */
     const std::uint64_t floor = std::max(r.allocated_at_step, r.allocated_at_cycle);
-    s.allocated_bytes = s.allocated_bytes - floor > pg->cell ? s.allocated_bytes - pg->cell : floor;
+    const std::uint64_t n = detail::allocated(s);
+    detail::set_allocated(s, n - floor > pg->cell ? n - pg->cell : floor);
 }
 
 namespace {
@@ -1147,7 +1180,7 @@ std::uint64_t room_base(const Records &r) noexcept
 void start_sweep(Heap &h, Records &r) noexcept
 {
     r.room = room_base(r) / 2;
-    r.room_end = h.state.allocated_bytes + r.room;
+    r.room_end = detail::allocated(h.state) + r.room;
     r.sweep_number += 1;
     r.sweep_steps = 0;
     r.sweep_next = 0;
@@ -1177,7 +1210,7 @@ void start_sweep(Heap &h, Records &r) noexcept
     if (!h.state.sweeping) {
         r.totals.live_objects = r.sweep_objects;
         r.totals.live_bytes = r.sweep_bytes;
-        r.made_during = h.state.allocated_bytes - r.mark_began;
+        r.made_during = detail::allocated(h.state) - r.mark_began;
     }
 }
 
@@ -1263,7 +1296,7 @@ void end_sweep(Heap &h, Records &r) noexcept
     if (sweep_done(r) && h.state.sweeping) {
         r.totals.live_objects = r.sweep_objects;
         r.totals.live_bytes = r.sweep_bytes;
-        r.made_during = h.state.allocated_bytes - r.mark_began;
+        r.made_during = detail::allocated(h.state) - r.mark_began;
         r.totals.pages = r.pages.size();
         /* After a mass death (a level unloaded) the spares are trimmed to what is
          * live now (at least 1 MiB): the rest goes back to the system, a few per
@@ -1331,6 +1364,22 @@ bool grey_left(const Heap &h, const Records &r) noexcept
     return !r.grey.empty() || !r.log.empty() || h.state.partial != nullptr;
 }
 
+/* Whether o, grey, was promoted with all it refers to since it was marked: other threads may be
+ * changing it, and nothing it refers to is the heap's to mark any more (it is shared, or in the
+ * inbound set). It is the shared cycle's, if one is under way. */
+bool left_to_shared(const Records &r, const Object *o) noexcept
+{
+    if (!r.promoted_in_mark)
+        return false;
+    const Cell c = cell_of(o);
+    const Bits *b = bits_of(c.page);
+    if (b == nullptr || !test_bit(b->shared, c) || !test_bit_ordered(b->scanned, c) || SNAKEHEAD_GC_MUT(53))
+        return false;
+    if (detail::shared_marking.load(std::memory_order_acquire))
+        shade(o, nullptr);
+    return true;
+}
+
 /* The rest of the object partway traced, if any, now. */
 void trace_rest(Heap &h, Records &r, Tracer &t) noexcept
 {
@@ -1338,6 +1387,8 @@ void trace_rest(Heap &h, Records &r, Tracer &t) noexcept
         return;
     auto *o = const_cast<Object *>(h.state.partial);
     h.state.partial = nullptr;
+    if (left_to_shared(r, o))
+        return;
     std::size_t next = r.partial_next;
     while (next != trace_done)
         next = o->type->trace_range(o, t, next, ~std::uint64_t{0});
@@ -1389,7 +1440,8 @@ std::uint64_t drain(Heap &h, Records &r, Tracer &t, std::int64_t budget) noexcep
         budget -= static_cast<std::int64_t>(logged);
     while (!r.grey.empty() && budget != 0) {
         Object *o = r.grey.pop();
-        trace_whole(o, t);
+        if (!left_to_shared(r, o))
+            trace_whole(o, t);
         if (budget > 0)
             budget -= 1;
         n += 1;
@@ -1419,13 +1471,13 @@ void start_mark(Heap &h, Records &r) noexcept
 {
     r.mark_steps = 0;
     r.root_passes = 0;
-    const std::uint64_t since = h.state.allocated_bytes - r.allocated_at_cycle;
+    const std::uint64_t since = detail::allocated(h.state) - r.allocated_at_cycle;
     r.in_use = r.totals.live_bytes + since;
     /* (more than was due, when the program made so much at once) */
     const std::uint64_t burst = since > r.totals.live_bytes ? since - r.totals.live_bytes : 0;
     r.room = std::max(room_base(r), burst) / 2;
-    r.mark_began = h.state.allocated_bytes;
-    r.room_end = h.state.allocated_bytes + r.room;
+    r.mark_began = detail::allocated(h.state);
+    r.room_end = detail::allocated(h.state) + r.room;
     r.grey.clear();
     r.log.clear();  /* (empty: the last mark's end left no entry) */
     r.log_closed = false;
@@ -1435,11 +1487,15 @@ void start_mark(Heap &h, Records &r) noexcept
     log_point(h, r);
     h.state.partial = nullptr;
     r.cross_heap = false;
+    r.promoted_in_mark = false;
     /* the keep phase starts with the mark */
     r.keep_snapshot = false;
     r.keep_final_done = false;
     r.keep_cursor = 0;
     r.unreached.clear();
+    /* its handles that other threads let go of */
+    if (h.state.id != 0)
+        drain_released(owner(h.state.id).released, h.state.id, false);
     /* the promoted objects the last shared cycle found unreached are plain
      * objects of the heap again, for this mark to judge */
     take_back_unreached(h);
@@ -1655,8 +1711,8 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
             it = r.ids.erase(it);
     }
     r.totals.collections += 1;
-    r.cycle_allocated = s.allocated_bytes - r.allocated_at_cycle;
-    r.allocated_at_cycle = s.allocated_bytes;
+    r.cycle_allocated = detail::allocated(s) - r.allocated_at_cycle;
+    r.allocated_at_cycle = detail::allocated(s);
     /* a mark begun after the shared cycle's start has shaded every shared
      * object this heap reaches: the cycle no longer waits for this heap */
     if (r.mark_cycle != 0 && h.state.id != 0)
@@ -1687,7 +1743,7 @@ std::uint64_t live_floor(const Records &r) noexcept
  * while the shared cycle under way waits for one of this heap. */
 bool mark_due(const Heap &h, const Records &r) noexcept
 {
-    return r.test_mode || h.state.mark_asked || h.state.allocated_bytes - r.allocated_at_cycle >= live_floor(r) || owes_mark(h);
+    return r.test_mode || h.state.mark_asked || detail::allocated(h.state) - r.allocated_at_cycle >= live_floor(r) || owes_mark(h);
 }
 
 std::int64_t steady_now(void *) noexcept
@@ -1728,7 +1784,7 @@ void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std:
         } else {
             break;
         }
-        const Type *type = o->type;
+        const Type *type = left_to_shared(r, o) ? nullptr : o->type;
         if (type != nullptr && type->trace_range != nullptr) {
             const std::size_t next = type->trace_range(o, t, from, max_marks - used);
             if (next != trace_done) {
@@ -1780,6 +1836,9 @@ Heap::~Heap() noexcept
     for (Root *n = r.root_list.next; n != &r.root_list;) {
         Root *next = n->next;
         n->next = n->prev = n;
+#if defined(SNAKEHEAD_THREADS)
+        reinterpret_cast<RootCell *>(n)->home.store(0, std::memory_order_release);  /* (every root is one there) */
+#endif
         n = next;
     }
     {
@@ -1899,15 +1958,19 @@ constexpr std::uint64_t step_quantum = 64 * 1024;
 void plan_step(Heap &h, const Records &r) noexcept
 {
     detail::State &s = h.state;
+    const std::uint64_t now = detail::allocated(s);
     if (r.test_mode)
-        detail::set_step_at(s, s.allocated_bytes);
+        detail::set_step_at(s, now);
     else if (s.marking || s.sweeping || walk_pending(h, r) || owes_mark(h))
-        detail::set_step_at(s, s.allocated_bytes + step_quantum);
+        detail::set_step_at(s, now + step_quantum);
     else
         detail::set_step_at(s, r.allocated_at_cycle + live_floor(r));
+    detail::settle_step(s);
 }
 
 Status step_once() noexcept;
+
+std::atomic<bool> g_cut_steps{false};  /* cut_steps() */
 
 /* collect_within()'s next step: soon enough that a mark and its sweep end well before their room is used
  * up, and sooner the more of it is. */
@@ -1918,15 +1981,17 @@ void plan_within(Heap &h, const Records &r) noexcept
     detail::State &s = h.state;
     if (!s.marking && !s.sweeping && !walk_pending(h, r) && !owes_mark(h)) {
         detail::set_step_at(s, r.allocated_at_cycle + live_floor(r));
+        detail::settle_step(s);
         return;
     }
     /* (the shorter, the more of the room of the mark or the sweep is used: from a quarter of it on) */
     const std::uint64_t began = r.room_end - r.room;
-    const std::uint64_t used = s.allocated_bytes > began ? s.allocated_bytes - began : 0;
+    const std::uint64_t used = detail::allocated(s) > began ? detail::allocated(s) - began : 0;
     std::uint64_t quantum = within_quantum;
     for (std::uint64_t late = r.room / 4; quantum > least_quantum && used > late; late *= 2)
         quantum /= 2;
-    detail::set_step_at(s, s.allocated_bytes + quantum);
+    detail::set_step_at(s, detail::allocated(s) + quantum);
+    detail::settle_step(s);
 }
 
 }  // namespace
@@ -1958,7 +2023,7 @@ std::int64_t owed_ns(const Heap &h, const Records &r) noexcept
 {
     if (!h.state.marking && !h.state.sweeping)
         return 0;
-    const double part = static_cast<double>(h.state.allocated_bytes - r.allocated_at_step) / static_cast<double>(r.room);
+    const double part = static_cast<double>(detail::allocated(h.state) - r.allocated_at_step) / static_cast<double>(r.room);
     const double ns = part * static_cast<double>(r.in_use) * 0.5;
     return ns < 1e15 ? static_cast<std::int64_t>(ns) : std::int64_t{1'000'000'000'000'000};
 }
@@ -1966,7 +2031,7 @@ std::int64_t owed_ns(const Heap &h, const Records &r) noexcept
 /* Whether the mark or the sweep under way has used up its room. */
 bool out_of_room(const Heap &h, const Records &r) noexcept
 {
-    return (h.state.marking || h.state.sweeping) && h.state.allocated_bytes >= r.room_end;
+    return (h.state.marking || h.state.sweeping) && detail::allocated(h.state) >= r.room_end;
 }
 
 }  // namespace
@@ -1994,6 +2059,19 @@ Status collect_paced(std::int64_t ns) noexcept
     return st;
 }
 
+void cut_steps(bool cut) noexcept
+{
+    g_cut_steps.store(cut, std::memory_order_relaxed);
+}
+
+void postpone_step() noexcept
+{
+    Heap &h = *detail::current;
+    if (h.state.to_step >= 0 && !records(h).test_mode)
+        detail::set_step_at(h.state, detail::allocated(h.state) + within_quantum);
+    decline_step();
+}
+
 Status collect_step() noexcept
 {
     const Status st = step_once();
@@ -2011,8 +2089,8 @@ Status step_once() noexcept
     if (s.unrooted_frames != 0)
         return Status::not_idle;
     Records &r = records(h);
-    const std::uint64_t since_step = s.allocated_bytes - r.allocated_at_step;
-    r.allocated_at_step = s.allocated_bytes;
+    const std::uint64_t since_step = detail::allocated(s) - r.allocated_at_step;
+    r.allocated_at_step = detail::allocated(s);
     /* a part of the promotion walk, if any waits */
     if (walk_pending(h, r)) [[unlikely]]
         walk_some(h, r, r.test_mode ? 1 : 256, 1024);
@@ -2453,13 +2531,14 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
     const std::int64_t start = read_clock(r);
     rep.box_ns = saturating_add(deadline_ns, start == int64_min ? int64_max : -start);
     /* what collect_step() paces by starts from here */
-    r.allocated_at_step = s.allocated_bytes;
+    r.allocated_at_step = detail::allocated(s);
     Tracer t = marker(h);
     Status st = Status::ok;
     std::int64_t now = start;
     r.in_box = true;
     bool first = r.paced;  /* (a paced step does something, however late the clock says it is) */
-    while (now < deadline_ns || first || (r.paced && out_of_room(h, r))) {
+    while ((now < deadline_ns || first || (r.paced && out_of_room(h, r))) &&
+           !(r.within && g_cut_steps.load(std::memory_order_relaxed))) {
         first = false;
         std::uint64_t done = 0;
         std::uint64_t marks = 0;
@@ -2537,6 +2616,10 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
                 break;
             continue;
         } else if (mark_due(h, r)) {
+            if (r.within && take_back_some(h, 4)) {
+                now = read_clock(r);
+                continue;
+            }
             /* uncut: the root scan */
             start_mark(h, r);
             const std::int64_t started = read_clock(r);
@@ -2571,7 +2654,7 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
 
 std::uint64_t allocated_since_mark() noexcept
 {
-    return detail::current->state.allocated_bytes - records(*detail::current).allocated_at_cycle;
+    return detail::allocated(detail::current->state) - records(*detail::current).allocated_at_cycle;
 }
 
 bool over_heap_limit() noexcept
@@ -2580,7 +2663,7 @@ bool over_heap_limit() noexcept
     const Records &r = records(*detail::current);
     const double live = static_cast<double>(live_floor(r));
     /* the spares too: memory the heap holds (a spare taken counts as allocated, no longer as a spare) */
-    const double heap = static_cast<double>(r.totals.live_bytes + (h.state.allocated_bytes - r.allocated_at_cycle) +
+    const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
                                             r.reusable_bytes + r.stale_bytes);
     if (heap > r.settings.heap_limit * live)
         return true;
@@ -2593,7 +2676,7 @@ double heap_pressure() noexcept
     const Heap &h = *detail::current;
     const Records &r = records(*detail::current);
     const double live = static_cast<double>(live_floor(r));
-    const double heap = static_cast<double>(r.totals.live_bytes + (h.state.allocated_bytes - r.allocated_at_cycle) +
+    const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
                                             r.reusable_bytes + r.stale_bytes);
     const double own = heap / (r.settings.heap_limit * live);
     if (owes_mark(h)) {
@@ -2616,4 +2699,6 @@ LogStats log_stats() noexcept
 }
 
 }  // namespace snakehead::gc
+
+#include "world.inc"
 #endif

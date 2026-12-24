@@ -644,23 +644,21 @@ snakehead::str _flags_text(snakehead::Int flags)
 {
     snakehead::list<snakehead::str> names;
     {
-        auto&& snk_held_24 = snakehead::list<std::pair<snakehead::Int, snakehead::str>>{std::pair<snakehead::Int,
-                                                                                        snakehead::str>{2, "re.IGNORECASE"},
-                                                                                        std::pair<snakehead::Int,
-                                                                                        snakehead::str>{4, "re.LOCALE"},
-                                                                                        std::pair<snakehead::Int,
-                                                                                        snakehead::str>{8, "re.MULTILINE"},
-                                                                                        std::pair<snakehead::Int,
-                                                                                        snakehead::str>{16, "re.DOTALL"},
-                                                                                        std::pair<snakehead::Int,
-                                                                                        snakehead::str>{32, "re.UNICODE"},
-                                                                                        std::pair<snakehead::Int,
-                                                                                        snakehead::str>{64, "re.VERBOSE"},
-                                                                                        std::pair<snakehead::Int,
-                                                                                        snakehead::str>{128, "re.DEBUG"},
-                                                                                        std::pair<snakehead::Int,
-                                                                                        snakehead::str>{256, "re.ASCII"}};
-        for (auto [value, name] : snk_held_24) {
+        auto&& snk_held_27 = [] {
+            static constexpr std::pair<std::int32_t, snakehead::TextRow> snk_rows_[] = {
+                {2, "re.IGNORECASE"},
+                {4, "re.LOCALE"},
+                {8, "re.MULTILINE"},
+                {16, "re.DOTALL"},
+                {32, "re.UNICODE"},
+                {64, "re.VERBOSE"},
+                {128, "re.DEBUG"},
+                {256, "re.ASCII"},
+            };
+            return snakehead::of_rows<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>(snk_rows_);
+        }();
+        for (auto snk_held_26 : snk_held_27) {
+            auto& [value, name] = snk_held_26;
             if ((flags & value) != 0) {
                 names.append(name);
                 flags = flags & snakehead::Int(value ^ -1);
@@ -668,7 +666,7 @@ snakehead::str _flags_text(snakehead::Int flags)
         }
     }
     SNK_ROOTS(snakehead::ctx(), decltype(flags), snakehead::list<snakehead::str>,
-              snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, flags);
     snakehead::shadow::root<1>(snk_roots_, names);
     if (flags != 0) {

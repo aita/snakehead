@@ -176,7 +176,7 @@ snakehead::Int total(snakehead::str text)
               snakehead::Iterator<::snk::re::Match<snakehead::str>*>*,
               snakehead::Iterator<::snk::re::Match<snakehead::str>*>*);
     snakehead::shadow::root<0>(snk_roots_, n);
-    ::snk::re::Match<snakehead::str>* m;
+    ::snk::re::Match<snakehead::str>* m = nullptr;
     // L42: for m in re.finditer(r"\d+", text):
     //          n += int(m.group())
     snakehead::Iterator<::snk::re::Match<snakehead::str>*>* finditer_1 = ::snk::re::finditer<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
@@ -1072,7 +1072,7 @@ void main()
     // L111: print(sorted(re.finditer(r"\w", "cab"), key=lambda q: q.group())[0].group())
     snakehead::list<::snk::re::Match<snakehead::str>*> snk_h_comp_111_17;
     snakehead::shadow::root<81>(snk_roots_, snk_h_comp_111_17);
-    ::snk::re::Match<snakehead::str>* snk_h_elt_111_17;
+    ::snk::re::Match<snakehead::str>* snk_h_elt_111_17 = nullptr;
     // L111: re.finditer(r"\w", "cab"), key=lambda q: q.group())[0].group())
     snakehead::Iterator<::snk::re::Match<snakehead::str>*>* finditer_1 = ::snk::re::finditer<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                                                              snakehead::str>{std::in_place_index<1>, "\\w"},

@@ -110,44 +110,106 @@ const snakehead::Descriptor PatternError::descriptor{"re.PatternError",
 // L156: def opnames() -> list[str]:
 SNK_SMALL snakehead::list<snakehead::str> opnames()
 {
-    return snakehead::list<snakehead::str>{"FAILURE", "SUCCESS", "ANY", "ANY_ALL", "ASSERT",
-                                           "ASSERT_NOT", "AT", "BRANCH", "CATEGORY", "CHARSET",
-                                           "BIGCHARSET", "GROUPREF", "GROUPREF_EXISTS", "IN",
-                                           "INFO", "JUMP", "LITERAL", "MARK", "MAX_UNTIL",
-                                           "MIN_UNTIL", "NOT_LITERAL", "NEGATE", "RANGE", "REPEAT",
-                                           "REPEAT_ONE", "SUBPATTERN", "MIN_REPEAT_ONE",
-                                           "ATOMIC_GROUP", "POSSESSIVE_REPEAT",
-                                           "POSSESSIVE_REPEAT_ONE", "GROUPREF_IGNORE", "IN_IGNORE",
-                                           "LITERAL_IGNORE", "NOT_LITERAL_IGNORE",
-                                           "GROUPREF_LOC_IGNORE", "IN_LOC_IGNORE",
-                                           "LITERAL_LOC_IGNORE", "NOT_LITERAL_LOC_IGNORE",
-                                           "GROUPREF_UNI_IGNORE", "IN_UNI_IGNORE",
-                                           "LITERAL_UNI_IGNORE", "NOT_LITERAL_UNI_IGNORE",
-                                           "RANGE_UNI_IGNORE", "MIN_REPEAT", "MAX_REPEAT"};
+    return [] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "FAILURE",
+            "SUCCESS",
+            "ANY",
+            "ANY_ALL",
+            "ASSERT",
+            "ASSERT_NOT",
+            "AT",
+            "BRANCH",
+            "CATEGORY",
+            "CHARSET",
+            "BIGCHARSET",
+            "GROUPREF",
+            "GROUPREF_EXISTS",
+            "IN",
+            "INFO",
+            "JUMP",
+            "LITERAL",
+            "MARK",
+            "MAX_UNTIL",
+            "MIN_UNTIL",
+            "NOT_LITERAL",
+            "NEGATE",
+            "RANGE",
+            "REPEAT",
+            "REPEAT_ONE",
+            "SUBPATTERN",
+            "MIN_REPEAT_ONE",
+            "ATOMIC_GROUP",
+            "POSSESSIVE_REPEAT",
+            "POSSESSIVE_REPEAT_ONE",
+            "GROUPREF_IGNORE",
+            "IN_IGNORE",
+            "LITERAL_IGNORE",
+            "NOT_LITERAL_IGNORE",
+            "GROUPREF_LOC_IGNORE",
+            "IN_LOC_IGNORE",
+            "LITERAL_LOC_IGNORE",
+            "NOT_LITERAL_LOC_IGNORE",
+            "GROUPREF_UNI_IGNORE",
+            "IN_UNI_IGNORE",
+            "LITERAL_UNI_IGNORE",
+            "NOT_LITERAL_UNI_IGNORE",
+            "RANGE_UNI_IGNORE",
+            "MIN_REPEAT",
+            "MAX_REPEAT",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }();
 }
 
 // L168: def atnames() -> list[str]:
 SNK_SMALL snakehead::list<snakehead::str> atnames()
 {
-    return snakehead::list<snakehead::str>{"AT_BEGINNING", "AT_BEGINNING_LINE",
-                                           "AT_BEGINNING_STRING", "AT_BOUNDARY", "AT_NON_BOUNDARY",
-                                           "AT_END", "AT_END_LINE", "AT_END_STRING",
-                                           "AT_LOC_BOUNDARY", "AT_LOC_NON_BOUNDARY",
-                                           "AT_UNI_BOUNDARY", "AT_UNI_NON_BOUNDARY"};
+    return [] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "AT_BEGINNING",
+            "AT_BEGINNING_LINE",
+            "AT_BEGINNING_STRING",
+            "AT_BOUNDARY",
+            "AT_NON_BOUNDARY",
+            "AT_END",
+            "AT_END_LINE",
+            "AT_END_STRING",
+            "AT_LOC_BOUNDARY",
+            "AT_LOC_NON_BOUNDARY",
+            "AT_UNI_BOUNDARY",
+            "AT_UNI_NON_BOUNDARY",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }();
 }
 
 // L174: def chnames() -> list[str]:
 SNK_SMALL snakehead::list<snakehead::str> chnames()
 {
-    return snakehead::list<snakehead::str>{"CATEGORY_DIGIT", "CATEGORY_NOT_DIGIT", "CATEGORY_SPACE",
-                                           "CATEGORY_NOT_SPACE", "CATEGORY_WORD",
-                                           "CATEGORY_NOT_WORD", "CATEGORY_LINEBREAK",
-                                           "CATEGORY_NOT_LINEBREAK", "CATEGORY_LOC_WORD",
-                                           "CATEGORY_LOC_NOT_WORD", "CATEGORY_UNI_DIGIT",
-                                           "CATEGORY_UNI_NOT_DIGIT", "CATEGORY_UNI_SPACE",
-                                           "CATEGORY_UNI_NOT_SPACE", "CATEGORY_UNI_WORD",
-                                           "CATEGORY_UNI_NOT_WORD", "CATEGORY_UNI_LINEBREAK",
-                                           "CATEGORY_UNI_NOT_LINEBREAK"};
+    return [] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "CATEGORY_DIGIT",
+            "CATEGORY_NOT_DIGIT",
+            "CATEGORY_SPACE",
+            "CATEGORY_NOT_SPACE",
+            "CATEGORY_WORD",
+            "CATEGORY_NOT_WORD",
+            "CATEGORY_LINEBREAK",
+            "CATEGORY_NOT_LINEBREAK",
+            "CATEGORY_LOC_WORD",
+            "CATEGORY_LOC_NOT_WORD",
+            "CATEGORY_UNI_DIGIT",
+            "CATEGORY_UNI_NOT_DIGIT",
+            "CATEGORY_UNI_SPACE",
+            "CATEGORY_UNI_NOT_SPACE",
+            "CATEGORY_UNI_WORD",
+            "CATEGORY_UNI_NOT_WORD",
+            "CATEGORY_UNI_LINEBREAK",
+            "CATEGORY_UNI_NOT_LINEBREAK",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }();
 }
 
 // L185: def op_ignore(op: int) -> int:

@@ -8,8 +8,8 @@ text: noraise; noalloc
 kind: noraise; may allocate: line 60 allocates a str
 many: noraise; may allocate: line 65 allocates a list
 kwargs: noraise; may allocate: line 69 allocates a str
-run: may raise ValueError, OverflowError, TypeError, IndexError, AttributeError; may allocate: line 75 allocates a str
-main: may raise ValueError, OverflowError, TypeError, IndexError, AttributeError; may allocate: line 127 calls run, which allocates a str (line 75)
+run: may raise ValueError, OverflowError, TypeError, IndexError, AttributeError; may allocate: line 74 makes the text it prints, which allocates
+main: may raise ValueError, OverflowError, TypeError, IndexError, AttributeError; may allocate: line 127 calls run, which makes the text it prints, which allocates (line 74)
 lambda (line 48): noraise; may allocate: line 48 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 inner (line 100): may raise TypeError; noalloc
 lambda (line 105): noraise; noalloc

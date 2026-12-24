@@ -247,8 +247,9 @@ and param = { pname : string; pty : ty; pdefault : expr option; pvar : var; pkin
 
 (** How a call passes a parameter: by position or keyword; only by position (before /); only by
     keyword (after * or *args); or *args itself, whose value (a tuple[T, ...]) collects the
-    extra positional arguments *)
-and pkind = Positional | PosOnly | KwOnly | VarArgs
+    extra positional arguments; or **kwargs (dynamic code only), a dict[str, T] of the keyword
+    arguments no parameter names *)
+and pkind = Positional | PosOnly | KwOnly | VarArgs | KwArgs
 
 (* -- variables -------------------------------------------------------------------- *)
 
@@ -379,7 +380,7 @@ and edesc =
   | Operator of string * cls * meth * expr * expr  (** a user operator on a value struct *)
   | EnumMember of enum_ * int  (** Color.RED: the enum and the member's position *)
   | Comp of stmt list * var
-      (** a comprehension (or any() / all() of a generator expression) where an expression may
+      (** a comprehension (or any() / all() of a generator expression, or `x := e`) where an expression may
           appear: the statements that build the hidden local, then its value *)
   | Bytes of string  (** a bytes literal: its bytes *)
 
@@ -640,10 +641,11 @@ let own_attribute_read (x : expr) = match x.e with
   | _ -> None
 
 (* A place a call may change between a test of it and a read: a field, a local a nested function
-   assigns, a module variable a function rebinds. A narrowed read of one is checked again. *)
+   assigns, a module variable a function rebinds, and in a program with threads any module variable,
+   which another thread may store into (T7). A narrowed read of one is checked again. *)
 let may_change (x : expr) = match x.e with
   | Field _ -> true
-  | Local v -> v.boxed || is_rebound v
+  | Local v -> v.boxed || is_rebound v || (v.vglobal <> None && Syntax.Threads.atomic ())
   | _ -> own_attribute_read x <> None
 
 (* Each module's Python name, for its exceptions' type names (CPython prints
@@ -703,6 +705,20 @@ let host_setters : (string, meth) Hashtbl.t = Hashtbl.create 8
 let host_setter (m : meth) =
   match m.mhost with Some h -> Hashtbl.find_opt host_setters h.cpp | None -> None
 
+(* A special method of a host class that the language's operations call, `@cpp("ns::Pads::len") def
+   __len__`: the stub names its C++, whose name is another. (One a hand-written stub declares
+   without @cpp is a method like any other, which no operation calls.) *)
+let last_part q =
+  match String.rindex_opt q ':' with Some i -> String.sub q (i + 1) (String.length q - i - 1) | None -> q
+let is_host_special (m : meth) =
+  match m.mhost with
+  | Some h -> String.starts_with ~prefix:"__" m.mname && last_part h.cpp <> m.mname
+  | None -> false
+
+(* The C++ method behind a host container's __getitem__, by its C++ name: a loop calls it as it is,
+   with an index it knows to be in range; __getitem__ tests the index first. *)
+let host_unchecked : (string, meth) Hashtbl.t = Hashtbl.create 8
+
 (* The setter of a script class's property (`@x.setter`): a method of the same class of one
    argument, under a hidden name (which a traceback shows as the property's). *)
 let setter_prefix = "$set_"
@@ -751,6 +767,18 @@ let all_classes : cls list ref = ref []
    the whole program is (Check.recheck_attributes). *)
 let attr_checks : (string * loc * cls * string * cls list) list ref = ref []
 
+(* What an __exit__ may return: a type whose truth runs no code of the program's (an object's own
+   __bool__ would), or the Any of dynamic code. *)
+let exit_truth_known (t : ty) = match t with
+  | TNone | TBool | TInt | TFloat | TStr | TList _ | TDict _ | TSet _ | TAny | TLiteral ((TBool | TInt | TStr), _) -> true
+  | _ -> false
+
+(* Whether what an __exit__ returns may be true: not None's nor Literal[False]'s. *)
+let exit_returns_truth (exit_ : meth) = match exit_.msig.ret with
+  | TNone -> false
+  | TLiteral (TBool, ls) -> List.mem (LBool true) ls
+  | _ -> true
+
 (* Whether the __exit__ of a with's manager [m] may swallow the exception that leaves its body: it
    returns a bool, or, in dynamic code, whatever it likes; and [m] is no call of a @contextmanager
    function that every exception passes through (Ctxmgr.passes_on; not a method, which a subclass
@@ -760,7 +788,7 @@ let exit_may_swallow (m : expr) (exit_ : meth) =
     | Call ((Func f | Generic (f, _)), _, _) ->
       Hashtbl.mem Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files f.fmod) ~default:"", f.floc_)
     | _ -> false in
-  match exit_.msig.ret with TBool | TAny -> not passes_on | _ -> false
+  exit_returns_truth exit_ && not passes_on
 
 (* A class's ancestors, nearest first (its base, its base's base...). *)
 let strict_ancestors (c : cls) =
@@ -1330,6 +1358,18 @@ let children (x : expr) =
   | CallValue (c, xs, _) -> c :: xs
   | Pack xs -> List.map fst xs
 
+(* The same operands in the order they are evaluated (a call's: its [order]). `and`, `or`, a
+   chained comparison and a conditional expression may leave their later ones out. *)
+let evaluated (x : expr) =
+  let given xs order =
+    let a = Array.of_list xs in
+    let first = List.filter (fun i -> i >= 0 && i < Array.length a) order in
+    List.map (Array.get a) (first @ List.filter (fun i -> not (List.mem i first)) (List.init (Array.length a) Fun.id)) in
+  match x.e with
+  | Call (_, xs, order) -> given xs order
+  | CallValue (c, xs, order) -> c :: given xs order
+  | _ -> children x
+
 (* An expression and those inside it, outermost first (not into comprehensions or closures). *)
 let rec exists_expr p (x : expr) = p x || List.exists (exists_expr p) (children x)
 let rec iter_expr f (x : expr) = f x; List.iter (iter_expr f) (children x)
@@ -1348,6 +1388,15 @@ let stmt_exprs (s : stmt) =
   | With (m, _, _, _, _) -> [ m ]
   | BaseInit (_, xs, _) -> xs
   | Try _ | Break | Continue | Pass | SuperInit -> []
+
+(* The expressions a statement holds, in the order they are evaluated: a store's value before its
+   target's object and index. *)
+let stmt_operands (s : stmt) =
+  match s.s with
+  | SetField (o, _, _, x) -> [ x; o ]
+  | SetIndex (l, i, x) -> [ x; l; i ]
+  | BaseInit (_, xs, order) -> evaluated { e = CallValue ({ e = None_; ty = TNone; loc = s.sloc }, xs, order); ty = TNone; loc = s.sloc } |> List.tl
+  | _ -> stmt_exprs s
 
 (* The blocks a statement holds itself (a try's: its body, its handlers' bodies, its else, its
    finally). *)
@@ -1409,7 +1458,8 @@ let closure_qualnames (m : module_) : (func * string) list =
               match List.find_opt (fun (body, _) -> holds body c) outers with
               | Some (_, name) -> Some (name ())
               | None -> Option.map (fun (o : func) -> o.name) (List.assq_opt c m.closures)) in
-        let q = match parent with Some p -> p ^ ".<locals>." ^ own c | None -> own c in
+        (* (one made at the module's top, in no function: by its name alone) *)
+        let q = match parent with Some p when p <> "$init" -> p ^ ".<locals>." ^ own c | _ -> own c in
         memo := (c, q) :: !memo;
         q in
   List.map (fun c -> (c, qual c)) inner

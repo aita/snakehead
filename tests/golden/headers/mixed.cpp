@@ -7,6 +7,8 @@
 // Values and calls: defaults and keyword arguments, Optional with narrowing,
 // tuples, comparison chains, integer floor semantics, f-strings, evaluation
 // order of arguments with side effects, and a generator with while and if.
+#include "math.hpp"
+#include "random.hpp"
 #include "mixed.hpp"
 
 namespace snk::mixed {
@@ -318,16 +320,16 @@ void main()
     snakehead::print(length_1, length_2);
     snakehead::shadow::root<5>(snk_roots_, length_1);
     snakehead::shadow::safe_point();
-    auto snk_held_1 = ::snk::mixed::minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
-    snakehead::shadow::root<6>(snk_roots_, snk_held_1);
-    auto& [lo, hi] = snk_held_1;
+    auto snk_held_3 = ::snk::mixed::minmax(snakehead::list<snakehead::Int>{5, -3, 9, 0, 9, -7});
+    snakehead::shadow::root<6>(snk_roots_, snk_held_3);
+    auto& [lo, hi] = snk_held_3;
     SNK_CHECK(79);
     snakehead::print("minmax", lo, hi);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_2 = snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7};
-        snakehead::shadow::root<7>(snk_roots_, snk_held_2);
-        for (snakehead::Int x : snk_held_2) {
+        auto&& snk_held_4 = snakehead::list<snakehead::Int>{-7, -1, 0, 1, 7};
+        snakehead::shadow::root<7>(snk_roots_, snk_held_4);
+        for (snakehead::Int x : snk_held_4) {
             snakehead::shadow::root<8>(snk_roots_, x);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(81);
@@ -353,8 +355,7 @@ void main()
     snakehead::print(1 < y && y < 3, 0 < y && y < 1,
                      snakehead::format(snakehead::fixed(y * SCALE, 2)), LIMIT);
     snakehead::shadow::safe_point();
-    snakehead::random::seed(7);
-    snakehead::shadow::safe_point();
+    ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 7});
     double first = snakehead::random::random();
     snakehead::shadow::safe_point();
     double second = snakehead::random::random();
@@ -386,6 +387,41 @@ void main()
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::print("flag", flag, !flag);
     snakehead::shadow::safe_point();
+}
+
+// mixed.py's top, which the initialisation runs.
+void snk_h_top()
+{
+    static constexpr snakehead::Function fn_{"<module>", "mixed.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::random::snk_h_init();
+    SNK_CHECK(4);
+    snakehead::shadow::safe_point();
+}
+
+// The module's initialisation (mixed.py's top): it runs once, at the first import of the module (again after one that raised).
+void snk_h_init()
+{
+    static bool snk_h_done = false;
+    if (snk_h_done) {
+        return;
+    }
+    snk_h_done = true;
+    snk_h_top();
+    if (snakehead::raised()) {
+        snk_h_done = false;
+    }
+}
+
+// L72: def main() -> None:
+void snk_h_start()
+{
+    SNK_LIB_FRAME(void);
+    ::snk::mixed::snk_h_init();
+    SNK_CHECK(72);
+    ::snk::mixed::main();
+    SNK_CHECK(107);
 }
 
 }  // namespace snk::mixed

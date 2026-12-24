@@ -9,9 +9,9 @@ file get_type_hints.impl.cpp get_type_hints.py
 0 62 main()
 150 52 def main() -> None:
 157 53 for k, v in get_type_hints(Point).items():
-181 54 print(k, v)
-184 55 print(get_type_hints(Derived))
-187 56 print(get_type_hints(Shape)["name"] is str)
-192 57 for f in reflect.fields(Point):
-200 58 print(f.name, f.cls)
-f 151 202 52 main
+183 54 print(k, v)
+186 55 print(get_type_hints(Derived))
+189 56 print(get_type_hints(Shape)["name"] is str)
+194 57 for f in reflect.fields(Point):
+202 58 print(f.name, f.cls)
+f 151 204 52 main

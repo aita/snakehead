@@ -31,446 +31,322 @@ void main()
     // L7: print(
     //         pick("x39" and pick("" or pick("x37" and pick("" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
     //     )
-    snakehead::str snk_h_part_operand_8_13 = "x39";
-    // L8: "x39" and pick("" or pick("x37" and pick("" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
     snakehead::str value_1;
-    if (snakehead::len(snk_h_part_operand_8_13) != 0) {
-        snakehead::str snk_h_part_operand_8_28 = "";
-        // L8: "" or pick("x37" and pick("" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+    if (snakehead::len("x39") != 0) {
         snakehead::str value_2;
-        if (snakehead::len(snk_h_part_operand_8_28) != 0) {
-            value_2 = snk_h_part_operand_8_28;
+        if (snakehead::len("") != 0) {
+            value_2 = "";
         } else {
-            snakehead::str snk_h_part_operand_8_39 = "x37";
-            // L8: "x37" and pick("" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
             snakehead::str value_3;
-            if (snakehead::len(snk_h_part_operand_8_39) != 0) {
-                snakehead::str snk_h_part_operand_8_54 = "";
-                // L8: "" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+            if (snakehead::len("x37") != 0) {
                 snakehead::str value_4;
-                if (snakehead::len(snk_h_part_operand_8_54) != 0) {
-                    value_4 = snk_h_part_operand_8_54;
+                if (snakehead::len("") != 0) {
+                    value_4 = "";
                 } else {
-                    snakehead::str snk_h_part_operand_8_65 = "x35";
-                    // L8: "x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                     snakehead::str value_5;
-                    if (snakehead::len(snk_h_part_operand_8_65) != 0) {
-                        snakehead::str snk_h_part_operand_8_80 = "";
-                        // L8: "" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                    if (snakehead::len("x35") != 0) {
                         snakehead::str value_6;
-                        if (snakehead::len(snk_h_part_operand_8_80) != 0) {
-                            value_6 = snk_h_part_operand_8_80;
+                        if (snakehead::len("") != 0) {
+                            value_6 = "";
                         } else {
-                            snakehead::str snk_h_part_operand_8_91 = "x33";
-                            // L8: "x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                             snakehead::str value_7;
-                            if (snakehead::len(snk_h_part_operand_8_91) != 0) {
-                                snakehead::str snk_h_part_operand_8_106 = "";
-                                // L8: "" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                            if (snakehead::len("x33") != 0) {
                                 snakehead::str value_8;
-                                if (snakehead::len(snk_h_part_operand_8_106) != 0) {
-                                    value_8 = snk_h_part_operand_8_106;
+                                if (snakehead::len("") != 0) {
+                                    value_8 = "";
                                 } else {
-                                    snakehead::str snk_h_part_operand_8_117 = "x31";
-                                    // L8: "x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                     snakehead::str value_9;
-                                    if (snakehead::len(snk_h_part_operand_8_117) != 0) {
-                                        snakehead::str snk_h_part_operand_8_132 = "";
-                                        // L8: "" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                    if (snakehead::len("x31") != 0) {
                                         snakehead::str value_10;
-                                        if (snakehead::len(snk_h_part_operand_8_132) != 0) {
-                                            value_10 = snk_h_part_operand_8_132;
+                                        if (snakehead::len("") != 0) {
+                                            value_10 = "";
                                         } else {
-                                            snakehead::str snk_h_part_operand_8_143 = "x29";
-                                            // L8: "x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                             snakehead::str value_11;
-                                            if (snakehead::len(snk_h_part_operand_8_143) != 0) {
-                                                snakehead::str snk_h_part_operand_8_158 = "";
-                                                // L8: "" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                            if (snakehead::len("x29") != 0) {
                                                 snakehead::str value_12;
-                                                if (snakehead::len(snk_h_part_operand_8_158) != 0) {
-                                                    value_12 = snk_h_part_operand_8_158;
+                                                if (snakehead::len("") != 0) {
+                                                    value_12 = "";
                                                 } else {
-                                                    snakehead::str snk_h_part_operand_8_169 = "x27";
-                                                    // L8: "x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                     snakehead::str value_13;
-                                                    if (snakehead::len(snk_h_part_operand_8_169) != 0) {
-                                                        snakehead::str snk_h_part_operand_8_184 = "";
-                                                        // L8: "" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                    if (snakehead::len("x27") != 0) {
                                                         snakehead::str value_14;
-                                                        if (snakehead::len(snk_h_part_operand_8_184) != 0) {
-                                                            value_14 = snk_h_part_operand_8_184;
+                                                        if (snakehead::len("") != 0) {
+                                                            value_14 = "";
                                                         } else {
-                                                            snakehead::str snk_h_part_operand_8_195 = "x25";
-                                                            // L8: "x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                             snakehead::str value_15;
-                                                            if (snakehead::len(snk_h_part_operand_8_195) != 0) {
-                                                                snakehead::str snk_h_part_operand_8_210 = "";
-                                                                // L8: "" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                            if (snakehead::len("x25") != 0) {
                                                                 snakehead::str value_16;
-                                                                if (snakehead::len(snk_h_part_operand_8_210) != 0) {
-                                                                    value_16 = snk_h_part_operand_8_210;
+                                                                if (snakehead::len("") != 0) {
+                                                                    value_16 = "";
                                                                 } else {
-                                                                    snakehead::str snk_h_part_operand_8_221 = "x23";
-                                                                    // L8: "x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                                     snakehead::str value_17;
-                                                                    if (snakehead::len(snk_h_part_operand_8_221) != 0) {
-                                                                        snakehead::str snk_h_part_operand_8_236 = "";
-                                                                        // L8: "" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                                    if (snakehead::len("x23") != 0) {
                                                                         snakehead::str value_18;
-                                                                        if (snakehead::len(snk_h_part_operand_8_236) != 0) {
-                                                                            value_18 = snk_h_part_operand_8_236;
+                                                                        if (snakehead::len("") != 0) {
+                                                                            value_18 = "";
                                                                         } else {
-                                                                            snakehead::str snk_h_part_operand_8_247 = "x21";
-                                                                            // L8: "x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                                             snakehead::str value_19;
-                                                                            if (snakehead::len(snk_h_part_operand_8_247) != 0) {
-                                                                                snakehead::str snk_h_part_operand_8_262 = "";
-                                                                                // L8: "" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                                            if (snakehead::len("x21") != 0) {
                                                                                 snakehead::str value_20;
-                                                                                if (snakehead::len(snk_h_part_operand_8_262) != 0) {
-                                                                                    value_20 = snk_h_part_operand_8_262;
+                                                                                if (snakehead::len("") != 0) {
+                                                                                    value_20 = "";
                                                                                 } else {
-                                                                                    snakehead::str snk_h_part_operand_8_273 = "x19";
-                                                                                    // L8: "x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                                                     snakehead::str value_21;
-                                                                                    if (snakehead::len(snk_h_part_operand_8_273) != 0) {
-                                                                                        snakehead::str snk_h_part_operand_8_288 = "";
-                                                                                        // L8: "" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                                                    if (snakehead::len("x19") != 0) {
                                                                                         snakehead::str value_22;
-                                                                                        if (snakehead::len(snk_h_part_operand_8_288) != 0) {
-                                                                                            value_22 = snk_h_part_operand_8_288;
+                                                                                        if (snakehead::len("") != 0) {
+                                                                                            value_22 = "";
                                                                                         } else {
-                                                                                            snakehead::str snk_h_part_operand_8_299 = "x17";
-                                                                                            // L8: "x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                                                             snakehead::str value_23;
-                                                                                            if (snakehead::len(snk_h_part_operand_8_299) != 0) {
-                                                                                                snakehead::str snk_h_part_operand_8_314 = "";
-                                                                                                // L8: "" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                                                            if (snakehead::len("x17") != 0) {
                                                                                                 snakehead::str value_24;
-                                                                                                if (snakehead::len(snk_h_part_operand_8_314) != 0) {
-                                                                                                    value_24 = snk_h_part_operand_8_314;
+                                                                                                if (snakehead::len("") != 0) {
+                                                                                                    value_24 = "";
                                                                                                 } else {
-                                                                                                    snakehead::str snk_h_part_operand_8_325 = "x15";
-                                                                                                    // L8: "x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                                                                     snakehead::str value_25;
-                                                                                                    if (snakehead::len(snk_h_part_operand_8_325) != 0) {
-                                                                                                        snakehead::str snk_h_part_operand_8_340 = "";
-                                                                                                        // L8: "" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                                                                    if (snakehead::len("x15") != 0) {
                                                                                                         snakehead::str value_26;
-                                                                                                        if (snakehead::len(snk_h_part_operand_8_340) != 0) {
-                                                                                                            value_26 = snk_h_part_operand_8_340;
+                                                                                                        if (snakehead::len("") != 0) {
+                                                                                                            value_26 = "";
                                                                                                         } else {
-                                                                                                            snakehead::str snk_h_part_operand_8_351 = "x13";
-                                                                                                            // L8: "x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                                                                             snakehead::str value_27;
-                                                                                                            if (snakehead::len(snk_h_part_operand_8_351) != 0) {
-                                                                                                                snakehead::str snk_h_part_operand_8_366 = "";
-                                                                                                                // L8: "" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                                                                            if (snakehead::len("x13") != 0) {
                                                                                                                 snakehead::str value_28;
-                                                                                                                if (snakehead::len(snk_h_part_operand_8_366) != 0) {
-                                                                                                                    value_28 = snk_h_part_operand_8_366;
+                                                                                                                if (snakehead::len("") != 0) {
+                                                                                                                    value_28 = "";
                                                                                                                 } else {
-                                                                                                                    snakehead::str snk_h_part_operand_8_377 = "x11";
-                                                                                                                    // L8: "x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                                                                                     snakehead::str value_29;
-                                                                                                                    if (snakehead::len(snk_h_part_operand_8_377) != 0) {
-                                                                                                                        snakehead::str snk_h_part_operand_8_392 = "";
-                                                                                                                        // L8: "" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                                                                                    if (snakehead::len("x11") != 0) {
                                                                                                                         snakehead::str value_30;
-                                                                                                                        if (snakehead::len(snk_h_part_operand_8_392) != 0) {
-                                                                                                                            value_30 = snk_h_part_operand_8_392;
+                                                                                                                        if (snakehead::len("") != 0) {
+                                                                                                                            value_30 = "";
                                                                                                                         } else {
-                                                                                                                            snakehead::str snk_h_part_operand_8_403 = "x9";
-                                                                                                                            // L8: "x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                                                                                             snakehead::str value_31;
-                                                                                                                            if (snakehead::len(snk_h_part_operand_8_403) != 0) {
-                                                                                                                                snakehead::str snk_h_part_operand_8_417 = "";
-                                                                                                                                // L8: "" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                                                                                            if (snakehead::len("x9") != 0) {
                                                                                                                                 snakehead::str value_32;
-                                                                                                                                if (snakehead::len(snk_h_part_operand_8_417) != 0) {
-                                                                                                                                    value_32 = snk_h_part_operand_8_417;
+                                                                                                                                if (snakehead::len("") != 0) {
+                                                                                                                                    value_32 = "";
                                                                                                                                 } else {
-                                                                                                                                    snakehead::str snk_h_part_operand_8_428 = "x7";
-                                                                                                                                    // L8: "x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                                                                                                     snakehead::str value_33;
-                                                                                                                                    if (snakehead::len(snk_h_part_operand_8_428) != 0) {
-                                                                                                                                        snakehead::str snk_h_part_operand_8_442 = "";
-                                                                                                                                        // L8: "" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                                                                                                    if (snakehead::len("x7") != 0) {
                                                                                                                                         snakehead::str value_34;
-                                                                                                                                        if (snakehead::len(snk_h_part_operand_8_442) != 0) {
-                                                                                                                                            value_34 = snk_h_part_operand_8_442;
+                                                                                                                                        if (snakehead::len("") != 0) {
+                                                                                                                                            value_34 = "";
                                                                                                                                         } else {
-                                                                                                                                            snakehead::str snk_h_part_operand_8_453 = "x5";
-                                                                                                                                            // L8: "x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                                                                                                             snakehead::str value_35;
-                                                                                                                                            if (snakehead::len(snk_h_part_operand_8_453) != 0) {
-                                                                                                                                                snakehead::str snk_h_part_operand_8_467 = "";
-                                                                                                                                                // L8: "" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                                                                                                            if (snakehead::len("x5") != 0) {
                                                                                                                                                 snakehead::str value_36;
-                                                                                                                                                if (snakehead::len(snk_h_part_operand_8_467) != 0) {
-                                                                                                                                                    value_36 = snk_h_part_operand_8_467;
+                                                                                                                                                if (snakehead::len("") != 0) {
+                                                                                                                                                    value_36 = "";
                                                                                                                                                 } else {
-                                                                                                                                                    snakehead::str snk_h_part_operand_8_478 = "x3";
-                                                                                                                                                    // L8: "x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                                                                                                                     snakehead::str value_37;
-                                                                                                                                                    if (snakehead::len(snk_h_part_operand_8_478) != 0) {
-                                                                                                                                                        snakehead::str snk_h_part_operand_8_492 = "";
-                                                                                                                                                        // L8: "" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
+                                                                                                                                                    if (snakehead::len("x3") != 0) {
                                                                                                                                                         snakehead::str value_38;
-                                                                                                                                                        if (snakehead::len(snk_h_part_operand_8_492) != 0) {
-                                                                                                                                                            value_38 = snk_h_part_operand_8_492;
+                                                                                                                                                        if (snakehead::len("") != 0) {
+                                                                                                                                                            value_38 = "";
                                                                                                                                                         } else {
-                                                                                                                                                            snakehead::str snk_h_part_operand_8_503 = "x1";
-                                                                                                                                                            // L8: "x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
                                                                                                                                                             snakehead::str value_39;
-                                                                                                                                                            if (snakehead::len(snk_h_part_operand_8_503) != 0) {
-                                                                                                                                                                snakehead::str snk_h_part_operand_8_517 = "";
-                                                                                                                                                                snakehead::str snk_h_part_operand_result_8_517 = snakehead::len(snk_h_part_operand_8_517) != 0 ? snk_h_part_operand_8_517 : "z";
-                                                                                                                                                                snakehead::str pick_1 = ::snk::or_nested::pick(snk_h_part_operand_result_8_517);
+                                                                                                                                                            if (snakehead::len("x1") != 0) {
+                                                                                                                                                                snakehead::str pick_1 = ::snk::or_nested::pick(snakehead::len("") != 0 ? snakehead::str("") : snakehead::str("z"));
                                                                                                                                                                 SNK_CHECK(8);
                                                                                                                                                                 value_39 = pick_1;
                                                                                                                                                             } else {
-                                                                                                                                                                value_39 = snk_h_part_operand_8_503;
+                                                                                                                                                                value_39 = "x1";
                                                                                                                                                             }
-                                                                                                                                                            snakehead::str snk_h_part_operand_result_8_503 = value_39;
-                                                                                                                                                            snakehead::str pick_2 = ::snk::or_nested::pick(snk_h_part_operand_result_8_503);
+                                                                                                                                                            snakehead::str pick_2 = ::snk::or_nested::pick(value_39);
                                                                                                                                                             SNK_CHECK(8);
                                                                                                                                                             value_38 = pick_2;
                                                                                                                                                         }
-                                                                                                                                                        snakehead::str snk_h_part_operand_result_8_492 = value_38;
-                                                                                                                                                        snakehead::str pick_3 = ::snk::or_nested::pick(snk_h_part_operand_result_8_492);
+                                                                                                                                                        snakehead::str pick_3 = ::snk::or_nested::pick(value_38);
                                                                                                                                                         SNK_CHECK(8);
                                                                                                                                                         value_37 = pick_3;
                                                                                                                                                     } else {
-                                                                                                                                                        value_37 = snk_h_part_operand_8_478;
+                                                                                                                                                        value_37 = "x3";
                                                                                                                                                     }
-                                                                                                                                                    snakehead::str snk_h_part_operand_result_8_478 = value_37;
-                                                                                                                                                    snakehead::str pick_4 = ::snk::or_nested::pick(snk_h_part_operand_result_8_478);
+                                                                                                                                                    snakehead::str pick_4 = ::snk::or_nested::pick(value_37);
                                                                                                                                                     SNK_CHECK(8);
                                                                                                                                                     value_36 = pick_4;
                                                                                                                                                 }
-                                                                                                                                                snakehead::str snk_h_part_operand_result_8_467 = value_36;
-                                                                                                                                                snakehead::str pick_5 = ::snk::or_nested::pick(snk_h_part_operand_result_8_467);
+                                                                                                                                                snakehead::str pick_5 = ::snk::or_nested::pick(value_36);
                                                                                                                                                 SNK_CHECK(8);
                                                                                                                                                 value_35 = pick_5;
                                                                                                                                             } else {
-                                                                                                                                                value_35 = snk_h_part_operand_8_453;
+                                                                                                                                                value_35 = "x5";
                                                                                                                                             }
-                                                                                                                                            snakehead::str snk_h_part_operand_result_8_453 = value_35;
-                                                                                                                                            snakehead::str pick_6 = ::snk::or_nested::pick(snk_h_part_operand_result_8_453);
+                                                                                                                                            snakehead::str pick_6 = ::snk::or_nested::pick(value_35);
                                                                                                                                             SNK_CHECK(8);
                                                                                                                                             value_34 = pick_6;
                                                                                                                                         }
-                                                                                                                                        snakehead::str snk_h_part_operand_result_8_442 = value_34;
-                                                                                                                                        snakehead::str pick_7 = ::snk::or_nested::pick(snk_h_part_operand_result_8_442);
+                                                                                                                                        snakehead::str pick_7 = ::snk::or_nested::pick(value_34);
                                                                                                                                         SNK_CHECK(8);
                                                                                                                                         value_33 = pick_7;
                                                                                                                                     } else {
-                                                                                                                                        value_33 = snk_h_part_operand_8_428;
+                                                                                                                                        value_33 = "x7";
                                                                                                                                     }
-                                                                                                                                    snakehead::str snk_h_part_operand_result_8_428 = value_33;
-                                                                                                                                    snakehead::str pick_8 = ::snk::or_nested::pick(snk_h_part_operand_result_8_428);
+                                                                                                                                    snakehead::str pick_8 = ::snk::or_nested::pick(value_33);
                                                                                                                                     SNK_CHECK(8);
                                                                                                                                     value_32 = pick_8;
                                                                                                                                 }
-                                                                                                                                snakehead::str snk_h_part_operand_result_8_417 = value_32;
-                                                                                                                                snakehead::str pick_9 = ::snk::or_nested::pick(snk_h_part_operand_result_8_417);
+                                                                                                                                snakehead::str pick_9 = ::snk::or_nested::pick(value_32);
                                                                                                                                 SNK_CHECK(8);
                                                                                                                                 value_31 = pick_9;
                                                                                                                             } else {
-                                                                                                                                value_31 = snk_h_part_operand_8_403;
+                                                                                                                                value_31 = "x9";
                                                                                                                             }
-                                                                                                                            snakehead::str snk_h_part_operand_result_8_403 = value_31;
-                                                                                                                            snakehead::str pick_10 = ::snk::or_nested::pick(snk_h_part_operand_result_8_403);
+                                                                                                                            snakehead::str pick_10 = ::snk::or_nested::pick(value_31);
                                                                                                                             SNK_CHECK(8);
                                                                                                                             value_30 = pick_10;
                                                                                                                         }
-                                                                                                                        snakehead::str snk_h_part_operand_result_8_392 = value_30;
-                                                                                                                        snakehead::str pick_11 = ::snk::or_nested::pick(snk_h_part_operand_result_8_392);
+                                                                                                                        snakehead::str pick_11 = ::snk::or_nested::pick(value_30);
                                                                                                                         SNK_CHECK(8);
                                                                                                                         value_29 = pick_11;
                                                                                                                     } else {
-                                                                                                                        value_29 = snk_h_part_operand_8_377;
+                                                                                                                        value_29 = "x11";
                                                                                                                     }
-                                                                                                                    snakehead::str snk_h_part_operand_result_8_377 = value_29;
-                                                                                                                    snakehead::str pick_12 = ::snk::or_nested::pick(snk_h_part_operand_result_8_377);
+                                                                                                                    snakehead::str pick_12 = ::snk::or_nested::pick(value_29);
                                                                                                                     SNK_CHECK(8);
                                                                                                                     value_28 = pick_12;
                                                                                                                 }
-                                                                                                                snakehead::str snk_h_part_operand_result_8_366 = value_28;
-                                                                                                                snakehead::str pick_13 = ::snk::or_nested::pick(snk_h_part_operand_result_8_366);
+                                                                                                                snakehead::str pick_13 = ::snk::or_nested::pick(value_28);
                                                                                                                 SNK_CHECK(8);
                                                                                                                 value_27 = pick_13;
                                                                                                             } else {
-                                                                                                                value_27 = snk_h_part_operand_8_351;
+                                                                                                                value_27 = "x13";
                                                                                                             }
-                                                                                                            snakehead::str snk_h_part_operand_result_8_351 = value_27;
-                                                                                                            snakehead::str pick_14 = ::snk::or_nested::pick(snk_h_part_operand_result_8_351);
+                                                                                                            snakehead::str pick_14 = ::snk::or_nested::pick(value_27);
                                                                                                             SNK_CHECK(8);
                                                                                                             value_26 = pick_14;
                                                                                                         }
-                                                                                                        snakehead::str snk_h_part_operand_result_8_340 = value_26;
-                                                                                                        snakehead::str pick_15 = ::snk::or_nested::pick(snk_h_part_operand_result_8_340);
+                                                                                                        snakehead::str pick_15 = ::snk::or_nested::pick(value_26);
                                                                                                         SNK_CHECK(8);
                                                                                                         value_25 = pick_15;
                                                                                                     } else {
-                                                                                                        value_25 = snk_h_part_operand_8_325;
+                                                                                                        value_25 = "x15";
                                                                                                     }
-                                                                                                    snakehead::str snk_h_part_operand_result_8_325 = value_25;
-                                                                                                    snakehead::str pick_16 = ::snk::or_nested::pick(snk_h_part_operand_result_8_325);
+                                                                                                    snakehead::str pick_16 = ::snk::or_nested::pick(value_25);
                                                                                                     SNK_CHECK(8);
                                                                                                     value_24 = pick_16;
                                                                                                 }
-                                                                                                snakehead::str snk_h_part_operand_result_8_314 = value_24;
-                                                                                                snakehead::str pick_17 = ::snk::or_nested::pick(snk_h_part_operand_result_8_314);
+                                                                                                snakehead::str pick_17 = ::snk::or_nested::pick(value_24);
                                                                                                 SNK_CHECK(8);
                                                                                                 value_23 = pick_17;
                                                                                             } else {
-                                                                                                value_23 = snk_h_part_operand_8_299;
+                                                                                                value_23 = "x17";
                                                                                             }
-                                                                                            snakehead::str snk_h_part_operand_result_8_299 = value_23;
-                                                                                            snakehead::str pick_18 = ::snk::or_nested::pick(snk_h_part_operand_result_8_299);
+                                                                                            snakehead::str pick_18 = ::snk::or_nested::pick(value_23);
                                                                                             SNK_CHECK(8);
                                                                                             value_22 = pick_18;
                                                                                         }
-                                                                                        snakehead::str snk_h_part_operand_result_8_288 = value_22;
-                                                                                        snakehead::str pick_19 = ::snk::or_nested::pick(snk_h_part_operand_result_8_288);
+                                                                                        snakehead::str pick_19 = ::snk::or_nested::pick(value_22);
                                                                                         SNK_CHECK(8);
                                                                                         value_21 = pick_19;
                                                                                     } else {
-                                                                                        value_21 = snk_h_part_operand_8_273;
+                                                                                        value_21 = "x19";
                                                                                     }
-                                                                                    snakehead::str snk_h_part_operand_result_8_273 = value_21;
-                                                                                    snakehead::str pick_20 = ::snk::or_nested::pick(snk_h_part_operand_result_8_273);
+                                                                                    snakehead::str pick_20 = ::snk::or_nested::pick(value_21);
                                                                                     SNK_CHECK(8);
                                                                                     value_20 = pick_20;
                                                                                 }
-                                                                                snakehead::str snk_h_part_operand_result_8_262 = value_20;
-                                                                                snakehead::str pick_21 = ::snk::or_nested::pick(snk_h_part_operand_result_8_262);
+                                                                                snakehead::str pick_21 = ::snk::or_nested::pick(value_20);
                                                                                 SNK_CHECK(8);
                                                                                 value_19 = pick_21;
                                                                             } else {
-                                                                                value_19 = snk_h_part_operand_8_247;
+                                                                                value_19 = "x21";
                                                                             }
-                                                                            snakehead::str snk_h_part_operand_result_8_247 = value_19;
-                                                                            snakehead::str pick_22 = ::snk::or_nested::pick(snk_h_part_operand_result_8_247);
+                                                                            snakehead::str pick_22 = ::snk::or_nested::pick(value_19);
                                                                             SNK_CHECK(8);
                                                                             value_18 = pick_22;
                                                                         }
-                                                                        snakehead::str snk_h_part_operand_result_8_236 = value_18;
-                                                                        snakehead::str pick_23 = ::snk::or_nested::pick(snk_h_part_operand_result_8_236);
+                                                                        snakehead::str pick_23 = ::snk::or_nested::pick(value_18);
                                                                         SNK_CHECK(8);
                                                                         value_17 = pick_23;
                                                                     } else {
-                                                                        value_17 = snk_h_part_operand_8_221;
+                                                                        value_17 = "x23";
                                                                     }
-                                                                    snakehead::str snk_h_part_operand_result_8_221 = value_17;
-                                                                    snakehead::str pick_24 = ::snk::or_nested::pick(snk_h_part_operand_result_8_221);
+                                                                    snakehead::str pick_24 = ::snk::or_nested::pick(value_17);
                                                                     SNK_CHECK(8);
                                                                     value_16 = pick_24;
                                                                 }
-                                                                snakehead::str snk_h_part_operand_result_8_210 = value_16;
-                                                                snakehead::str pick_25 = ::snk::or_nested::pick(snk_h_part_operand_result_8_210);
+                                                                snakehead::str pick_25 = ::snk::or_nested::pick(value_16);
                                                                 SNK_CHECK(8);
                                                                 value_15 = pick_25;
                                                             } else {
-                                                                value_15 = snk_h_part_operand_8_195;
+                                                                value_15 = "x25";
                                                             }
-                                                            snakehead::str snk_h_part_operand_result_8_195 = value_15;
-                                                            snakehead::str pick_26 = ::snk::or_nested::pick(snk_h_part_operand_result_8_195);
+                                                            snakehead::str pick_26 = ::snk::or_nested::pick(value_15);
                                                             SNK_CHECK(8);
                                                             value_14 = pick_26;
                                                         }
-                                                        snakehead::str snk_h_part_operand_result_8_184 = value_14;
-                                                        snakehead::str pick_27 = ::snk::or_nested::pick(snk_h_part_operand_result_8_184);
+                                                        snakehead::str pick_27 = ::snk::or_nested::pick(value_14);
                                                         SNK_CHECK(8);
                                                         value_13 = pick_27;
                                                     } else {
-                                                        value_13 = snk_h_part_operand_8_169;
+                                                        value_13 = "x27";
                                                     }
-                                                    snakehead::str snk_h_part_operand_result_8_169 = value_13;
-                                                    snakehead::str pick_28 = ::snk::or_nested::pick(snk_h_part_operand_result_8_169);
+                                                    snakehead::str pick_28 = ::snk::or_nested::pick(value_13);
                                                     SNK_CHECK(8);
                                                     value_12 = pick_28;
                                                 }
-                                                snakehead::str snk_h_part_operand_result_8_158 = value_12;
-                                                snakehead::str pick_29 = ::snk::or_nested::pick(snk_h_part_operand_result_8_158);
+                                                snakehead::str pick_29 = ::snk::or_nested::pick(value_12);
                                                 SNK_CHECK(8);
                                                 value_11 = pick_29;
                                             } else {
-                                                value_11 = snk_h_part_operand_8_143;
+                                                value_11 = "x29";
                                             }
-                                            snakehead::str snk_h_part_operand_result_8_143 = value_11;
-                                            snakehead::str pick_30 = ::snk::or_nested::pick(snk_h_part_operand_result_8_143);
+                                            snakehead::str pick_30 = ::snk::or_nested::pick(value_11);
                                             SNK_CHECK(8);
                                             value_10 = pick_30;
                                         }
-                                        snakehead::str snk_h_part_operand_result_8_132 = value_10;
-                                        snakehead::str pick_31 = ::snk::or_nested::pick(snk_h_part_operand_result_8_132);
+                                        snakehead::str pick_31 = ::snk::or_nested::pick(value_10);
                                         SNK_CHECK(8);
                                         value_9 = pick_31;
                                     } else {
-                                        value_9 = snk_h_part_operand_8_117;
+                                        value_9 = "x31";
                                     }
-                                    snakehead::str snk_h_part_operand_result_8_117 = value_9;
-                                    snakehead::str pick_32 = ::snk::or_nested::pick(snk_h_part_operand_result_8_117);
+                                    snakehead::str pick_32 = ::snk::or_nested::pick(value_9);
                                     SNK_CHECK(8);
                                     value_8 = pick_32;
                                 }
-                                snakehead::str snk_h_part_operand_result_8_106 = value_8;
-                                snakehead::str pick_33 = ::snk::or_nested::pick(snk_h_part_operand_result_8_106);
+                                snakehead::str pick_33 = ::snk::or_nested::pick(value_8);
                                 SNK_CHECK(8);
                                 value_7 = pick_33;
                             } else {
-                                value_7 = snk_h_part_operand_8_91;
+                                value_7 = "x33";
                             }
-                            snakehead::str snk_h_part_operand_result_8_91 = value_7;
-                            snakehead::str pick_34 = ::snk::or_nested::pick(snk_h_part_operand_result_8_91);
+                            snakehead::str pick_34 = ::snk::or_nested::pick(value_7);
                             SNK_CHECK(8);
                             value_6 = pick_34;
                         }
-                        snakehead::str snk_h_part_operand_result_8_80 = value_6;
-                        snakehead::str pick_35 = ::snk::or_nested::pick(snk_h_part_operand_result_8_80);
+                        snakehead::str pick_35 = ::snk::or_nested::pick(value_6);
                         SNK_CHECK(8);
                         value_5 = pick_35;
                     } else {
-                        value_5 = snk_h_part_operand_8_65;
+                        value_5 = "x35";
                     }
-                    snakehead::str snk_h_part_operand_result_8_65 = value_5;
-                    snakehead::str pick_36 = ::snk::or_nested::pick(snk_h_part_operand_result_8_65);
+                    snakehead::str pick_36 = ::snk::or_nested::pick(value_5);
                     SNK_CHECK(8);
                     value_4 = pick_36;
                 }
-                snakehead::str snk_h_part_operand_result_8_54 = value_4;
-                snakehead::str pick_37 = ::snk::or_nested::pick(snk_h_part_operand_result_8_54);
+                snakehead::str pick_37 = ::snk::or_nested::pick(value_4);
                 SNK_CHECK(8);
                 value_3 = pick_37;
             } else {
-                value_3 = snk_h_part_operand_8_39;
+                value_3 = "x37";
             }
-            snakehead::str snk_h_part_operand_result_8_39 = value_3;
-            snakehead::str pick_38 = ::snk::or_nested::pick(snk_h_part_operand_result_8_39);
+            snakehead::str pick_38 = ::snk::or_nested::pick(value_3);
             SNK_CHECK(8);
             value_2 = pick_38;
         }
-        snakehead::str snk_h_part_operand_result_8_28 = value_2;
-        snakehead::str pick_39 = ::snk::or_nested::pick(snk_h_part_operand_result_8_28);
+        snakehead::str pick_39 = ::snk::or_nested::pick(value_2);
         SNK_CHECK(8);
         value_1 = pick_39;
     } else {
-        value_1 = snk_h_part_operand_8_13;
+        value_1 = "x39";
     }
-    snakehead::str snk_h_part_operand_result_8_13 = value_1;
-    snakehead::str pick_40 = ::snk::or_nested::pick(snk_h_part_operand_result_8_13);
+    snakehead::str pick_40 = ::snk::or_nested::pick(value_1);
     SNK_CHECK(8);
-    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
-    snakehead::shadow::root<1>(snk_roots_, pick_40);
     snakehead::print(
             snakehead::line_arg(pick_40));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::safe_point();
 }
 
 // or_nested.py's top, which the initialisation runs.
@@ -481,7 +357,6 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::or_nested::main();
     SNK_CHECK(12);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (or_nested.py's top): it runs once, at the first import of the module (again after one that raised).

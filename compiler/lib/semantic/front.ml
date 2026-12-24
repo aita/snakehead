@@ -102,7 +102,7 @@ type unit_ = {
 }
 
 (* Modules Snakehead knows itself, and the first parts of their names. *)
-let builtin_modules = [ "random"; "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ]
+let builtin_modules = [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ]
 
 type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
                stubs : Project.stubspec list; units : (string, unit_) Hashtbl.t;
@@ -147,6 +147,14 @@ let candidates st pyname = candidates_in (search_path st) pyname
    Every other standard module stays shadowable, as CPython's sys.path[0] shadows it (a
    random.py), with a warning (shadow_warning). *)
 let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc" ]
+
+(* Those that Snakehead does not provide, built in or frozen in every CPython 3.14: `import gc`
+   is never the program's gc.py there, so importing one here is an error (require). *)
+let cpythons_own =
+  [ "atexit"; "builtins"; "codecs"; "errno"; "faulthandler"; "gc"; "genericpath"; "io"; "marshal"; "ntpath"; "os"; "posix"; "posixpath";
+    "runpy"; "site"; "stat"; "zipimport"; "_abc"; "_ast"; "_codecs"; "_collections"; "_collections_abc"; "_functools"; "_imp"; "_io"; "_locale";
+    "_operator"; "_signal"; "_sitebuiltins"; "_sre"; "_stat"; "_string"; "_symtable"; "_thread"; "_tokenize"; "_tracemalloc"; "_types";
+    "_typing"; "_warnings"; "_weakref" ]
 
 (* The file of module [pyname] in the first of [dirs] that has it, a package's __init__.py
    before a module of the same name, as CPython. *)
@@ -331,7 +339,18 @@ let no_name loc m x =
     [ ( "traceback",
         [ "format_exception_only"; "format_list"; "format_stack"; "print_tb"; "print_list"; "print_last"; "print_stack";
           "extract_stack"; "walk_stack"; "walk_tb"; "clear_frames"; "TracebackException"; "StackSummary" ] ) ] in
+  (* threading's (SPEC.md 5.3), each with what does its work here *)
+  let threading =
+    [ ("current_thread", "give the thread's function its Thread or a name, or compare get_ident()");
+      ("main_thread", "keep get_ident() of the main thread");
+      ("local", "keep what is a thread's own in an object made by its function");
+      ("Timer", "a Thread that waits on an Event with a timeout (event.wait(interval)) and then calls the function");
+      ("Semaphore", "a Condition and a count"); ("BoundedSemaphore", "a Condition and a count");
+      ("Barrier", "a Condition and a count"); ("excepthook", "catch the exception in the thread's function");
+      ("enumerate", "keep the Threads in a list"); ("active_count", "keep the Threads in a list") ] in
   match List.assoc_opt m not_yet with
+  | _ when m = "threading" && List.mem_assoc x threading ->
+    error loc "threading.%s is not supported by Snakehead yet (SPEC.md 5.3): %s" x (List.assoc x threading)
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
   | _ when Hashtbl.mem Syntax.Decorate.left_out x ->
     error loc "%s of module %s takes a ParamSpec's Callable: it is supported only as a decorator of its own module's functions (docs/design/decorators.md)" x m
@@ -421,6 +440,11 @@ let submodules_of_loading st (u : unit_) absolute (names : A.alias list) =
    location, (the local name, the name bound for the checker) *)
 let fn_copies : (string * A.loc, (string * string) list) Hashtbl.t = Hashtbl.create 8
 
+(* The program's first module as a tool made it, instead of a file's text parsed: its source and
+   its tree (the REPL's, whose tree is what is still defined of all that was typed) *)
+let given : (string * (string * A.module_)) option ref = ref None
+let given_for path = match !given with Some (p, m) when p = path -> Some m | _ -> None
+
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
   if not (List.mem n u.deps) && not package_self then u.deps <- u.deps @ [ n ];
@@ -442,6 +466,10 @@ let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
     let path, is_pkg = match find_file st n with
       | Some f -> f
       | None -> Syntax.Diag.file := u.display; error loc "no module %s beside the program (%s)" n (rel_path n false) in
+    if List.mem (List.hd (String.split_on_char '.' n)) cpythons_own && not (Stdmods.in_dir path) then begin
+      Syntax.Diag.file := u.display;
+      error loc "import of %s: CPython has a module of that name built in, which it imports instead of %s: rename the file" n (rel_path n is_pkg)
+    end;
     let package = if is_pkg then Some n else (match String.rindex_opt n '.' with Some k -> Some (String.sub n 0 k) | None -> None) in
     (* a module of another search directory: named from the program's directory *)
     let rel = match st.dirs with
@@ -527,17 +555,22 @@ and load_unit ?(again = false) st (u : unit_) =
       st.stack <- u.pyname :: st.stack;
       u.stack_at <- st.stack;
       Hashtbl.replace st.provisional u.pyname ();
-      let src = Syntax.Parse.read_file u.path in
-      let parsed = Syntax.Parse.module_ src in
+      let src, parsed = match given_for u.path with
+        | Some m -> m
+        | None -> let src = Syntax.Parse.read_file u.path in (src, Syntax.Parse.module_ src) in
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
+      Syntax.Walrus.check parsed;
       let ast = Syntax.Suspend.module_ parsed in
       let ast = { A.body = strip_future ast.body } in
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
+      (* Thread(target=f, args=(...)) (Syntax.Threads), the same way *)
+      let ast = Syntax.Threads.module_ ast in
       (* the program's own decorators (Syntax.Decorate) *)
-      let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
+      let forced = List.mem u.path !Dynamic.forced in
+      let dynamic = Dynamic.is_dynamic_source src || forced in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
@@ -547,7 +580,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast =
         if dynamic then begin
           Hashtbl.replace Types.dynamic_mods u.cname ();
-          Dynamic.module_ ast
+          Dynamic.module_ ~known:(if forced then !Dynamic.known else []) ast
         end
         else Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
@@ -647,7 +680,10 @@ and load_unit ?(again = false) st (u : unit_) =
           (* the submodules it imports (from pkg import sub), each after the package *)
           let subs () = List.filter_map (fun (a : A.alias) ->
               let sub = absolute ^ "." ^ a.aname in
-              if a.aname <> "*" && Option.bind src (fun v -> resolve v a.aname) = None && find_file st sub <> None then Some (marker s sub)
+              (* (the name may be the submodule already: bound by the package, or, in the second pass
+                 over an import cycle, by this very import) *)
+              let own = match Option.bind src (fun v -> resolve v a.aname) with None -> true | Some (Mod m) -> m = sub | Some _ -> false in
+              if a.aname <> "*" && own && find_file st sub <> None then Some (marker s sub)
               else None) names in
           own @
           match names with
@@ -740,7 +776,7 @@ and load_unit ?(again = false) st (u : unit_) =
       | A.FunctionDef f -> [ f.fname ]
       | A.ClassDef c -> [ c.cname ]
       | _ -> [] in
-    if List.mem "__name__" targets then
+    if List.mem "__name__" targets || List.exists (fun e -> List.mem "__name__" (W.walrus_in e)) (W.own_exprs s) then
       error s.sloc "binding __name__ at a module's top (an assignment, import, def or class) is not supported (a compile-time difference from CPython: snakehead takes each module's __name__ as a constant, for m.__name__ and the main guard); use another name";
     match s.s with
     | A.If (_, b, e) | A.While (_, b, e) | A.For (_, _, b, e) -> List.iter no_dunder_name b; List.iter no_dunder_name e
@@ -759,6 +795,7 @@ and load_unit ?(again = false) st (u : unit_) =
         | A.AnnAssign (t, _, Some _, _) | A.AugAssign (t, _, _) | A.For (t, _, _, _) -> W.target_names t
         | A.With (items, _) -> List.concat_map (fun (it : A.withitem) -> match it.optional_vars with Some t -> W.target_names t | None -> []) items
         | _ -> [] in
+      let targets = targets @ List.concat_map W.walrus_in (W.own_exprs s) in
       List.iter (fun n ->
           match Hashtbl.find_opt u.top_lines n with
           | Some (line, true) when Hashtbl.mem u.names n || Hashtbl.mem u.aliases n ->
@@ -802,7 +839,9 @@ and load_unit ?(again = false) st (u : unit_) =
 and statement_defs ?(again = false) (u : unit_) (body : A.stmt list) =
   let found = Hashtbl.create 8 in
   List.iteri (fun i (s : A.stmt) ->
-      if W.is_module_statement ~first:(i = 0) s && W.main_block s = None && W.is_main_guard s = None then
+      (* (`base = (n := 3) + 1` binds n too) *)
+      let walrus = List.exists (fun e -> W.walrus_in e <> []) (W.own_exprs s) in
+      if (walrus || W.is_module_statement ~first:(i = 0) s) && W.main_block s = None && W.is_main_guard s = None then
         Hashtbl.iter (fun n () ->
             if not (Hashtbl.mem found n) && (again || not (Hashtbl.mem u.defs n)) then begin
               Hashtbl.replace found n ();
@@ -886,13 +925,13 @@ and bind_key (u : unit_) base t loc =
 and function_import st (u : unit_) fname (s : A.stmt) : (string * entry) list =
   let since = Some s.sloc in
   let unknown (a : A.alias) n =
-    error a.alias_loc "import %s: only math, random, sys, time and host APIs (stubs in snakehead.build) can be imported, besides the program's own modules (no %s.py beside it)" n n in
+    error a.alias_loc "import %s: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.build), nor one of the program's own (no %s.py beside it)" n n in
   match s.s with
   | A.Import aliases ->
     List.concat_map (fun (a : A.alias) ->
         if is_stub st a.aname then error a.alias_loc "import %s inside a function: import a host API at the top of the module" a.aname
         else if is_builtin st a.aname then begin
-          if String.contains a.aname '.' || not (List.mem a.aname [ "random"; "sys" ]) then
+          if String.contains a.aname '.' || a.aname <> "sys" then
             error a.alias_loc "import %s inside a function is not supported: import it at the top of the module" a.aname;
           let local = Option.value a.asname ~default:a.aname in
           let key = Printf.sprintf "%s@%s" local fname in
@@ -1485,7 +1524,9 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
         (* each name's first assignment at the top, once per module *)
         let t = Hashtbl.create 64 in
         let add n line = if not (Hashtbl.mem t n) then Hashtbl.replace t n line in
-        List.iter (fun (s : A.stmt) -> match s.s with
+        List.iter (fun (s : A.stmt) ->
+            List.iter (fun n -> add n s.sloc.line) (List.concat_map W.walrus_in (W.own_exprs s));
+            match s.s with
             | A.Assign (ts, _) -> List.iter (fun n -> add n s.sloc.line) (List.concat_map W.target_names ts)
             | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) -> add n s.sloc.line
             | _ -> ()) u.parsed.body;
@@ -1604,8 +1645,7 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
        | Call (Ctor (c, _), _, _) -> cls (generic_of c)
        | Call ((Method m | GenericMethod (m, _) | Super m), _, _) | BoundMethod (_, m) | Operator (_, _, m, _, _) -> cls m.mcls
        | TypeRef ty -> List.iter cls (classes_in_ty [] ty)
-       | Comp (b, _) -> body b
-       | _ -> ());
+       | _ -> ());   (* (a Comp's statements: [body]) *)
       List.iter expr (Hir.children e)
     and body (b : stmt list) =
       List.iter (Hir.iter_stmt (fun (s : stmt) ->
@@ -1759,6 +1799,9 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
        | _ -> [])
       @ List.concat_map (List.concat_map imported) (W.blocks s) in
     fst (scope_names stmts) @ List.concat_map imported stmts in
+  (* whether `from v import x` imports the submodule v.x: CPython finds it in sys.modules, however
+     far v and it are initialised *)
+  let own_submodule (v : unit_) x = match resolve v x with Some (Mod m) -> m = v.pyname ^ "." ^ x | _ -> false in
   let sure = ref false in
   (* the reads certain to fail: (reader, place, module read, name, its order in the statement,
      the statement's line), and whether it is a `from m import x` *)
@@ -1850,7 +1893,7 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
                 if force || Hashtbl.find_opt state v.cname <> Some Finished then
                   reject u s.sloc (Printf.sprintf "from %s import * while module %s is still initialising (an import cycle): CPython binds only the names %s has bound so far, which Snakehead does not follow; not supported (a compile-time difference): import the names one by one" v.pyname v.pyname v.pyname)
               end
-              else if resolve v a.aname <> None && unsafe v.cname a.aname then begin
+              else if not (own_submodule v a.aname) && resolve v a.aname <> None && unsafe v.cname a.aname then begin
                 add_top u t v.cname a.aname (TImport s.sloc.line);
                 if s == t && !sure && (not force) && certain_unbound state v.cname a.aname then
                   note_certain u t a.alias_loc v.cname a.aname order true
@@ -2086,7 +2129,7 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
           match Hashtbl.find_opt st.units (from_module u s modname level) with
           | Some v when Hashtbl.mem scc v.cname ->
             List.iter (fun (a : A.alias) ->
-                if a.aname <> "*" && resolve v a.aname <> None then
+                if a.aname <> "*" && not (own_submodule v a.aname) && resolve v a.aname <> None then
                   Hashtbl.replace fn_imports k ((s.sloc.line, v.cname, a.aname) :: Option.value ~default:[] (Hashtbl.find_opt fn_imports k))) names
           | _ -> ())
         | _ -> List.iter (List.iter (go ~def)) (W.blocks s) in
@@ -2285,6 +2328,9 @@ and load_program_once ~again ~project source : program =
   let root = new_unit ~pyname ~cname ~path ~display:path ~rel ~package (A.{ body = [] }) in
   (* parsing every module and resolving the imports (snakehead build --timings: "parse") *)
   Syntax.Timing.phase "parse" (fun () -> load st root; settle st);
+  (* a program that imports threading (T7): how its units are lowered and built *)
+  Syntax.Threads.on := !Syntax.Threads.always || Hashtbl.mem st.units "threading";
+  if !Syntax.Threads.on then Hashtbl.iter (fun _ (u : unit_) -> u.ast <- Syntax.Memo.for_threads u.ast) st.units;
   (* a class attribute some module assigns: a variable where the class is (Class_consts) *)
   if Class_consts.found_assigned () then load_program ~again:true ~project source else
   let cycles = cycles st.order in
@@ -2329,7 +2375,7 @@ and load_program_once ~again ~project source : program =
       Context.pctx.instances <- []; Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
-      Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars;   (* (keyed by variables' ids, which start again) *)
+      Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
       Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
       all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
@@ -2340,7 +2386,9 @@ and load_program_once ~again ~project source : program =
   let source_of (u : unit_) =
     match Hashtbl.find_opt sources u.path with
     | Some s -> s
-    | None -> let s = Syntax.Parse.read_file u.path in Hashtbl.replace sources u.path s; s in
+    | None ->
+      let s = match given_for u.path with Some (s, _) -> s | None -> Syntax.Parse.read_file u.path in
+      Hashtbl.replace sources u.path s; s in
   let check_all ~(dropped : string list) (asts : A.module_ list) =
     reset_check ();
     Syntax.Diag.reset_warnings ();
@@ -2417,6 +2465,7 @@ and load_program_once ~again ~project source : program =
   if cycles <> [] then Syntax.Timing.phase "cycle guards" (fun () -> cycle_guards st cycles (List.combine st.order modules));
   let root_m = List.nth modules (List.length modules - 1) in
   let p = { name = prog_name; root = root_m; modules } in
+  Hold.program p;
   Syntax.Timing.phase "analyses" (fun () -> Passes.analyse p);
   (* the differences from CPython the checker's last run and the passes found (Syntax.Diag.warn) *)
   Syntax.Diag.flush_warnings ~default:path;

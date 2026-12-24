@@ -220,7 +220,6 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
     snakehead::shadow::root<2>(snk_roots_, hi);
     for (Item* item : data) {
         snakehead::shadow::root<3>(snk_roots_, item);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(300);
         snakehead::Int op = item->op;
         snakehead::shadow::root<4>(snk_roots_, op);
@@ -229,6 +228,7 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
         snakehead::Int h;
         snakehead::shadow::root<6>(snk_roots_, h);
         if (op == ::snk::re::_constants::BRANCH) {
+            snakehead::shadow::safe_point();
             snakehead::Int i = MAXWIDTH;
             snakehead::shadow::root<7>(snk_roots_, i);
             snakehead::Int j = 0;
@@ -257,6 +257,7 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
             snakehead::shadow::root<2>(snk_roots_, hi = hi + j);
         } else if (op == ::snk::re::_constants::ATOMIC_GROUP ||
         op == ::snk::re::_constants::SUBPATTERN) {
+            snakehead::shadow::safe_point();
             // L312: l, h = item.get_sub().getwidth()
             SubPattern* get_sub_1 = item->get_sub();
             snakehead::shadow::root<11>(snk_roots_, get_sub_1);
@@ -269,6 +270,7 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
             snakehead::shadow::root<1>(snk_roots_, lo = lo + l);
             snakehead::shadow::root<2>(snk_roots_, hi = hi + h);
         } else if (::snk::re::_parser::_is_repeat(op)) {
+            snakehead::shadow::safe_point();
             // L316: l, h = item.get_sub().getwidth()
             SubPattern* get_sub_2 = item->get_sub();
             snakehead::shadow::root<12>(snk_roots_, get_sub_2);
@@ -295,11 +297,20 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
         op == ::snk::re::_constants::NOT_LITERAL ||
         op == ::snk::re::_constants::CATEGORY) {
             snakehead::shadow::root<1>(snk_roots_, lo = lo + 1);
+            snakehead::shadow::safe_point_big(lo);
+            snakehead::shadow::root<1>(snk_roots_, lo);
             snakehead::shadow::root<2>(snk_roots_, hi = hi + 1);
+            snakehead::shadow::safe_point_big(hi);
+            snakehead::shadow::root<2>(snk_roots_, hi);
         } else if (op == ::snk::re::_constants::GROUPREF) {
             snakehead::shadow::root<1>(snk_roots_, lo = lo + state_->groupwidths_lo[item->arg]);
+            snakehead::shadow::safe_point_big(lo);
+            snakehead::shadow::root<1>(snk_roots_, lo);
             snakehead::shadow::root<2>(snk_roots_, hi = hi + state_->groupwidths_hi[item->arg]);
+            snakehead::shadow::safe_point_big(hi);
+            snakehead::shadow::root<2>(snk_roots_, hi);
         } else if (op == ::snk::re::_constants::GROUPREF_EXISTS) {
+            snakehead::shadow::safe_point();
             // L330: l, h = item.get_sub().getwidth()
             SubPattern* get_sub_3 = item->get_sub();
             snakehead::shadow::root<13>(snk_roots_, get_sub_3);
@@ -1608,7 +1619,6 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
     bool snk_h_broke597_4 = false;
     for (SubPattern* p_item_2 : items) {
         snakehead::shadow::root<8>(snk_roots_, p_item_2);
-        snakehead::shadow::safe_point();
         snakehead::shadow::root<5>(snk_roots_, p = p_item_2);
         SNK_SAFEPOINT(597);
         if (snakehead::len(p->data) != 1) {
@@ -1618,6 +1628,7 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
         Item* item = p->data[0];
         snakehead::shadow::root<9>(snk_roots_, item);
         if (item->op == ::snk::re::_constants::LITERAL) {
+            snakehead::shadow::safe_point();
             charset.append(item);
         } else {
             // L603: elif item.op == IN and item.get_items()[0].op != NEGATE:
@@ -1631,6 +1642,7 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
                 and_1 = get_items_1[0]->op != ::snk::re::_constants::NEGATE;
             }
             if (and_1) {
+                snakehead::shadow::safe_point();
                 // L604: charset.extend(item.get_items())
                 snakehead::list<Item*> get_items_2 = item->get_items();
                 SNK_CHECK(604);
@@ -2791,9 +2803,9 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
         snakehead::shadow::root<23>(snk_roots_, snk_held_4);
         for (Item* item : snk_held_4) {
             snakehead::shadow::root<24>(snk_roots_, item);
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(914);
             if (item->op == ::snk::re::_constants::SUBPATTERN && item->arg == 0 && item->lo == 0 && item->hi == 0) {
+                snakehead::shadow::safe_point();
                 // L916: data.extend(item.get_sub().data)
                 SubPattern* get_sub_1 = item->get_sub();
                 snakehead::shadow::root<25>(snk_roots_, get_sub_1);
@@ -2801,6 +2813,7 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                 data.extend(get_sub_1->data);
                 snakehead::shadow::unroot<25>(snk_roots_);
             } else {
+                snakehead::shadow::safe_point();
                 data.append(item);
             }
         }
@@ -3322,7 +3335,7 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
                 }
             }
             // L1097: literal.append(chr(int(this[1:], 8) & 0xff))
-            snakehead::Int tmp_1 = snakehead::parse_int_base((*std::get_if<0>(&this_)).slice(1, std::int64_t{9223372036854775807}),
+            snakehead::Int tmp_1 = snakehead::parse_int_base((*std::get_if<0>(&this_)).slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
                                                              8);
             snakehead::shadow::root<13>(snk_roots_, tmp_1);
             snakehead::shadow::root<7>(snk_roots_, this_);
@@ -3353,7 +3366,7 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
                     snakehead::shadow::root<7>(snk_roots_, this_);
                     snakehead::shadow::unroot<15>(snk_roots_);
                     isoctal = true;
-                    snakehead::Int value = snakehead::parse_int_base((*std::get_if<0>(&this_)).slice(1, std::int64_t{9223372036854775807}),
+                    snakehead::Int value = snakehead::parse_int_base((*std::get_if<0>(&this_)).slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
                                                                      8);
                     snakehead::shadow::root<16>(snk_roots_, value);
                     snakehead::shadow::root<7>(snk_roots_, this_);
@@ -3377,7 +3390,7 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
             }
             if (!isoctal) {
                 snakehead::shadow::root<9>(snk_roots_,
-                                           index = snakehead::parse_int((*std::get_if<0>(&this_)).slice(1, std::int64_t{9223372036854775807})));
+                                           index = snakehead::parse_int((*std::get_if<0>(&this_)).slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>())));
                 snakehead::shadow::root<7>(snk_roots_, this_);
                 SNK_CHECK(1110);
                 pos = snakehead::len(*std::get_if<0>(&this_)).value() - 1;

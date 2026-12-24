@@ -1,0 +1,9 @@
+Money.__init__: noraise; noalloc
+Money.__add__: may raise Mismatch; may allocate: line 16 makes an int that has no range (`self.amount` is a field of plain int), which may be a big int, which allocates
+Money.__sub__: may raise Mismatch; may allocate: line 21 makes an int that has no range (`self.amount` is a field of plain int), which may be a big int, which allocates
+Money.__mul__: may raise Mismatch; may allocate: line 26 makes an int that has no range (`self.amount` is a field of plain int), which may be a big int, which allocates
+Tagged.__add__: may raise Mismatch; may allocate: line 33 makes an int that has no range (`self.amount` is a field of plain int), which may be a big int, which allocates
+total: may raise IndexError, Mismatch; may allocate: line 38 allocates a list
+show: may raise IndexError; may allocate: line 45 calls total, which allocates a list (line 38)
+$init: may raise IndexError; may allocate: line 53 allocates a Money object (it escapes: stored in a module variable at line 53)
+$start: may raise IndexError; may allocate: line 53 calls $init, which allocates a Money object (it escapes: stored in a module variable at line 53) (line 53)

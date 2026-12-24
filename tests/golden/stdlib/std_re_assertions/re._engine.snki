@@ -21,7 +21,7 @@ def _in_category(category: i64, c: i64) -> bool: noalloc
 def _poll() -> None: may raise Exception; noalloc
 def offset_of_index(s: str, index: i64) -> i64: noalloc
 def index_of_offset(s: str, offset: i64) -> i64: noalloc
-def part_of(s: str, a: i64, b: i64) -> str: noalloc
+def part_of(s: str, a: i64, b: i64) -> str: may allocate
 def str_size(s: str) -> i64: noalloc
 def _lower_unicode(c: i64) -> i64: noalloc
 def _upper_unicode(c: i64) -> i64: noalloc

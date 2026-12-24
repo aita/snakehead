@@ -31,11 +31,14 @@ struct is_stack<snakehead::stack<T>> : std::true_type {};
 
 // Whether a copy of a T's bytes is a copy of the T: its copy constructor and its destructor are
 // trivial. MSVC's std::tuple<> has a copy constructor written out (it does nothing), so that no
-// std::tuple there says so, nor a union of one (an Optional too): these are asked of their parts.
+// std::tuple there says so, nor a union of one (an Optional too) or a pair (a dict's item): these
+// are asked of their parts.
 template <class T>
 struct copied_as_bytes : std::bool_constant<std::is_trivially_copy_constructible_v<T> && std::is_trivially_destructible_v<T>> {};
 template <class... Ts>
 struct copied_as_bytes<std::tuple<Ts...>> : std::conjunction<copied_as_bytes<Ts>...> {};
+template <class T, class U>
+struct copied_as_bytes<std::pair<T, U>> : std::conjunction<copied_as_bytes<T>, copied_as_bytes<U>> {};
 template <class... Ts>
 struct copied_as_bytes<std::variant<Ts...>> : std::conjunction<copied_as_bytes<Ts>...> {};
 
@@ -137,9 +140,27 @@ struct Roots : Frame {
 
     static void trace_roots(const Frame* f, Tracer& t) noexcept
     {
-        const Roots* r = static_cast<const Roots*>(f);
-        // (a list, not a fold over the comma: clang nests that one's brackets, 256 at most)
-        std::apply([&](const auto&... s) { [[maybe_unused]] const int each[] = {(s.trace_slot(t), 0)...}; }, r->slots);
+        trace_range<0, sizeof...(Ts)>(*static_cast<const Roots*>(f), t);
+    }
+
+private:
+    // (no generic lambda: MSVC looks its std::size_t up where a module's importer instantiates it)
+    template <std::size_t B, std::size_t... I>
+    static void trace_some(const Roots& r, Tracer& t, std::index_sequence<I...>) noexcept
+    {
+        (std::get<B + I>(r.slots).trace_slot(t), ...);
+    }
+    // The slots from B to E, in halves down to 64: clang nests a fold over all of a large function's
+    // slots 256 deep at most, and so do the checks of libstdc++'s std::apply.
+    template <std::size_t B, std::size_t E>
+    static void trace_range(const Roots& r, Tracer& t) noexcept
+    {
+        if constexpr (E - B <= 64) {
+            trace_some<B>(r, t, std::make_index_sequence<E - B>{});
+        } else {
+            trace_range<B, B + (E - B) / 2>(r, t);
+            trace_range<B + (E - B) / 2, E>(r, t);
+        }
     }
 };
 
@@ -163,6 +184,27 @@ struct Unlink {
     snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.prev}
 #endif
 
+// A value the runtime holds while it runs user code (a copy of a container another thread may
+// change, an element out of one), kept in a frame of its own. A jump past it drops the frame, as
+// it drops generated code's. In a program without threads what it would keep is in the container,
+// which its caller keeps: nothing.
+template <class T>
+class Kept {
+public:
+#if defined(SNAKEHEAD_THREADS)
+    SNAKEHEAD_INLINE explicit Kept(const T& v) noexcept : roots_(ctx()), unlink_{ctx(), roots_.prev}
+    {
+        std::get<0>(roots_.slots).set(v);
+    }
+
+private:
+    Roots<T> roots_;
+    Unlink unlink_;
+#else
+    SNAKEHEAD_INLINE explicit Kept(const T&) noexcept {}
+#endif
+};
+
 // The store of a local into its slot k; gives the value back.
 template <std::size_t K, class F, class T>
 SNAKEHEAD_INLINE T&& root(F& f, T&& v) noexcept
@@ -179,10 +221,47 @@ SNAKEHEAD_INLINE void unroot(F& f) noexcept
     std::get<K>(f.slots).clear();
 }
 
-// The frames of this thread's shadow stack above `base` (null: all of them).
+// A function the compiler gave no frame, as no collection can run while it does: a frame whose
+// tracing ends the program. Only in the code SNAKEHEAD_SHADOW_STACK=check makes, for the stress mode,
+// whose collections at every safe point then test that claim. In the list of frames, so that a fault's jump
+// past it takes it out as any other.
+struct NoStep : Frame {
+    SNAKEHEAD_INLINE explicit NoStep(const char* name) noexcept : Frame{static_cast<Frame*>(ctx().shadow_frames), &found}, name_(name)
+    {
+        ctx().shadow_frames = static_cast<Frame*>(this);
+    }
+    SNAKEHEAD_INLINE ~NoStep() { ctx().shadow_frames = prev; }
+    NoStep(const NoStep&) = delete;
+    NoStep& operator=(const NoStep&) = delete;
+
+private:
+    static inline void found(const Frame* f, Tracer&) noexcept { collected_under(static_cast<const NoStep*>(f)->name_); }
+    [[noreturn]] static void collected_under(const char* name) noexcept;   // core.cpp
+    const char* name_;
+};
+
+// The two readings around a statement of which nothing is said to allocate, in the code
+// SNAKEHEAD_SHADOW_STACK=check makes for the stress mode, which counts the allocations. One made for an exception, pending by
+// then, is not counted; one that jumped is not here.
+SNAKEHEAD_INLINE std::uint64_t allocations() noexcept
+{
+#if defined(SNAKEHEAD_GC_STRESS)
+    return snakehead::gc::detail::allocations;
+#else
+    return 0;
+#endif
+}
+[[noreturn]] void not_quiet(const char* function, int line) noexcept;   // core.cpp
+SNAKEHEAD_INLINE void said_quiet(std::uint64_t before, const char* function, int line) noexcept
+{
+    if (allocations() != before && !raised()) [[unlikely]]
+        not_quiet(function, line);
+}
+
+// The frames of this thread's shadow stack (or of the one a stopped world is collected for: roots_context()) above `base` (null: all of them).
 inline void trace_frames_until(Tracer& t, const void* base) noexcept
 {
-    for (const Frame* f = static_cast<const Frame*>(ctx().shadow_frames); f != nullptr && f != base; f = f->prev)
+    for (const Frame* f = static_cast<const Frame*>(roots_context().shadow_frames); f != nullptr && f != base; f = f->prev)
         f->trace(f, t);
 }
 
@@ -192,12 +271,13 @@ inline void trace_frames(Tracer& t, void*) noexcept { trace_frames_until(t, null
 
 // A safe point of compiled code (SPEC.md 10, Snakehead 0.2; the compiler emits one
 // at the head of each loop's body and on each path that makes a call, in a function that may
-// allocate: compiler/lib/lower/shadow.ml, safe_points). When the allocator asked
-// for a step (snakehead::gc::step_wanted()), step() takes it if every frame under way is
+// allocate: compiler/lib/lower/shadow.ml, safe_points). It tests one thread-local flag, which the
+// allocation that makes a step due raises (snakehead::gc::step_wanted()); step() takes the step if every frame under way is
 // rooted: the host entries under way (unrooted frames) are exactly those up to the entry
 // whose frames are all compiled code (Context::rooted_depth, the program's main entry). Under
 // an entry of a host, or a frame of the runtime that calls script code (an unrooted frame of
-// its own), it does nothing. Built with SNAKEHEAD_GC_STRESS, a safe point takes a whole
+// its own), it lowers the flag alone, which the next allocation raises again,
+// and the end of the unrooted frame. Built with SNAKEHEAD_GC_STRESS, a safe point takes a whole
 // collection instead, at every one while the heap is small (the stress mode: with freed cells
 // poisoned, a reference that no slot keeps reads poison; core.cpp).
 void step();
@@ -205,10 +285,69 @@ SNAKEHEAD_INLINE void safe_point()
 {
 #if defined(SNAKEHEAD_GC_STRESS)
     step();
+#elif defined(SNAKEHEAD_THREADS)
+    // (or the shared heap's collector asks every thread to stop: threads.hpp)
+    if (snakehead::gc::step_wanted()
+        || (detail::interrupt_state.load(std::memory_order_relaxed) & detail::interrupt_stop) != 0) [[unlikely]]
+        step();
 #else
     if (snakehead::gc::step_wanted()) [[unlikely]]
         step();
 #endif
+}
+
+// The one after an int operator (b.n -= 1) in a loop's step that allocates nothing else: a small
+// result took no memory. The stress mode collects at it all the same.
+SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
+{
+#if defined(SNAKEHEAD_GC_STRESS)
+    step();
+#else
+    if (!made.is_small()) [[unlikely]]
+        safe_point();
+#endif
+}
+
+// x += n (Sub: x -= n), then x compared with m, for a field counted down and tested at once (the compiler
+// joins `b.life -= 1` and the `if b.life <= 0` after it): as two statements the test asks again
+// whether the new value is a small one, which the C++ compiler cannot tell once the paths of the
+// update have met. n and m are small constants. Poll: with the safe point after a big result (above).
+enum class Cmp : unsigned char { Lt, Le, Gt, Ge, Eq, Ne };
+template <Cmp C, class T, class U>
+SNAKEHEAD_INLINE bool holds(const T& a, const U& b)
+{
+    if constexpr (C == Cmp::Lt)
+        return a < b;
+    else if constexpr (C == Cmp::Le)
+        return a <= b;
+    else if constexpr (C == Cmp::Gt)
+        return a > b;
+    else if constexpr (C == Cmp::Ge)
+        return a >= b;
+    else if constexpr (C == Cmp::Eq)
+        return a == b;
+    else
+        return a != b;
+}
+template <bool Sub, Cmp C, bool Poll>
+SNAKEHEAD_COLD bool update_slow(Int& x, std::int64_t n, std::int64_t m)
+{
+    x = Sub ? x - Int(n) : x + Int(n);
+    if constexpr (Poll)
+        safe_point_big(x);
+    return holds<C>(x, m);
+}
+template <bool Sub, Cmp C, bool Poll>
+SNAKEHEAD_INLINE bool update_test(Int& x, std::int64_t n, std::int64_t m)
+{
+#if SNAKEHEAD_BIGINT != 0 && !defined(SNAKEHEAD_GC_STRESS)
+    std::int64_t r;
+    if (Sub ? detail::small_sub(x.word(), bigint::from_small(n), r) : detail::small_add(x.word(), bigint::from_small(n), r)) [[likely]] {
+        x = Int::of_word(r);
+        return holds<C>(r, bigint::from_small(m));
+    }
+#endif
+    return update_slow<Sub, C, Poll>(x, n, m);
 }
 
 }  // namespace snakehead::shadow

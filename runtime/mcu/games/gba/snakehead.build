@@ -1,0 +1,3 @@
+"""Games for the Game Boy Advance: programs against the host APIs console and gba."""
+build(include_dirs=["../../boards/gba", "../../host"])
+stubgen_files("../../host/console.snkstub", "../../host/gba.snkstub")
