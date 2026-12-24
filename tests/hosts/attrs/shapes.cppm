@@ -168,6 +168,8 @@ struct Counter : snakehead::Object {
     snakehead::Int n = 0;
 
     void bump() noexcept { n = n + 1; }
+    // Claimed @noraise (shapes.snkstub): it reports nothing, but an int past 64 bits does not reach it.
+    std::int64_t plus(std::int64_t k) const noexcept { return n.value() + k; }
 };
 
 // The counter (made by run_program before the script's main runs).

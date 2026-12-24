@@ -579,14 +579,22 @@ void open_main()
     r->due = &snakehead::gc::detail::step_due;
     r->ident = next_ident.fetch_add(1, std::memory_order_relaxed);
     r->name = "MainThread";
-#if !defined(SNAKEHEAD_THREADS_RACY)
     snakehead::gc::set_lock_waits(&snakehead::detail::lock_wait, &snakehead::detail::lock_wake);
-#endif
     snakehead::detail::register_kept_states();
     self = r;
     World& w = world();
     std::lock_guard<std::mutex> hold(w.lock);
     link(w, r);
+}
+
+namespace {
+std::atomic<void (*)()> when_cut_short{nullptr};
+}
+extern "C" void snakehead_when_cut_short(void (*run)()) { when_cut_short.store(run); }
+void cut_short() noexcept
+{
+    if (void (*const run)() = when_cut_short.load())
+        run();
 }
 
 bool wait_all()
@@ -752,10 +760,9 @@ bool collect_shared()
     });
 }
 
-#if defined(SNAKEHEAD_THREADS_RACY) || defined(SNAKEHEAD_GC_FULL_STOP)
+#if defined(SNAKEHEAD_GC_FULL_STOP)
 
-// (the full stop: under T2 no lock lets the collector read an object another thread uses; and the
-// reference the concurrent marking below is tested against)
+// (the full stop: the reference that the concurrent marking below is tested against)
 void shared_step([[maybe_unused]] std::int64_t until)
 {
     if (self == nullptr || held_below)
@@ -970,6 +977,9 @@ void detail::start(Object* thread, Word& started, Word& ident, Word& done, const
         raise_kind(FaultKind::RuntimeError, "threads can only be started once");
         return;
     }
+#if defined(SNAKEHEAD_THREADS_ALONE)
+    fatal(Fatal::host_contract, "a second thread starts in a program built for one: the compiler found nothing in it that makes a Thread (Thread_vars.find_alone)");
+#endif
     open_main();
     snakehead::detail::begin_sharing();   // (the first start())
     // a Thread's arguments are a shared holder (T7): what the thread is given is promoted whole
@@ -1104,7 +1114,7 @@ void loop_stop()
     }
 }
 
-#if !defined(SNAKEHEAD_THREADS_RACY)
+#if defined(SNAKEHEAD_THREADS)
 static_assert(lock_free == snakehead::gc::lock_free && lock_held == snakehead::gc::lock_held && lock_waited == snakehead::gc::lock_waited);
 // (each may trace the whole container p points into, where the mark has not: a long one is a pause)
 constexpr std::int64_t least_pause_ns = 10'000;

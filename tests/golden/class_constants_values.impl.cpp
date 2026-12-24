@@ -41,8 +41,8 @@ const snakehead::Descriptor Dog::descriptor{"Dog", nullptr, &Dog::gc_type, "__ma
 
 void Values::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Values::gc_type{sizeof(Values), &snakehead::trace_object<Values>, nullptr,
-                                        false, 0, &Values::descriptor};
+const snakehead::GcType Values::gc_type{sizeof(Values), nullptr, nullptr, false, 0,
+                                        &Values::descriptor};
 const snakehead::Descriptor Values::descriptor{"Values", nullptr, &Values::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Values"),
                                                snakehead::Kind::Class, 0,
@@ -71,8 +71,8 @@ void Other::trace_fields(snakehead::Tracer& t) const
     Values::trace_fields(t);
 }
 
-const snakehead::GcType Other::gc_type{sizeof(Other), &snakehead::trace_object<Other>,
-                                       Values::gc_type.finalize, false, 0, &Other::descriptor};
+const snakehead::GcType Other::gc_type{sizeof(Other), nullptr, Values::gc_type.finalize, false, 0,
+                                       &Other::descriptor};
 const snakehead::Descriptor Other::descriptor{"Other", &Values::descriptor, &Other::gc_type,
                                               "__main__", snakehead::type_id("__main__", "Other"),
                                               snakehead::Kind::Class, 0,
@@ -81,8 +81,8 @@ const snakehead::Descriptor Other::descriptor{"Other", &Values::descriptor, &Oth
 
 void Calls::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Calls::gc_type{sizeof(Calls), &snakehead::trace_object<Calls>, nullptr,
-                                       false, 0, &Calls::descriptor};
+const snakehead::GcType Calls::gc_type{sizeof(Calls), nullptr, nullptr, false, 0,
+                                       &Calls::descriptor};
 const snakehead::Descriptor Calls::descriptor{"Calls", nullptr, &Calls::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Calls"),
                                               snakehead::Kind::Class, 0,
@@ -94,7 +94,7 @@ double Values::snk_h_get0_RATIO()
     static constexpr snakehead::Function fn_{"$get0_RATIO", "class_constants_values.py", 21};
     SNK_FRAME(double);
     SNK_ENTER_LEAF();
-    return ::snk::class_constants_values::snk_h_class_Values_RATIO;
+    return ::snk::class_constants_values::snk_h_class_ValuesZd_RATIO;
 }
 
 // L21: class Values:
@@ -103,7 +103,7 @@ snakehead::Int Values::snk_h_get0_n()
     static constexpr snakehead::Function fn_{"$get0_n", "class_constants_values.py", 21};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_LEAF();
-    return ::snk::class_constants_values::snk_h_class_Values_n;
+    return ::snk::class_constants_values::snk_h_class_ValuesZd_n;
 }
 
 // L60: def through(cls) -> int:
@@ -112,7 +112,7 @@ snakehead::Int Calls::through()
     static constexpr snakehead::Function fn_{"through", "class_constants_values.py", 60};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    snakehead::fn<snakehead::Int(snakehead::Int)> k = ::snk::class_constants_values::snk_h_class_Calls_key;
+    snakehead::fn<snakehead::Int(snakehead::Int)> k = ::snk::class_constants_values::snk_h_class_CallsZd_key;
     // L62: return k(2) + cls.other(3)
     SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, k);
@@ -121,7 +121,7 @@ snakehead::Int Calls::through()
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(62);
     snakehead::shadow::safe_point();
-    snakehead::Int result_2 = ::snk::class_constants_values::snk_h_class_Calls_other(snakehead::Int(3));
+    snakehead::Int result_2 = ::snk::class_constants_values::snk_h_class_CallsZd_other(snakehead::Int(3));
     SNK_CHECK(62);
     return result_1 + result_2;
 }
@@ -139,7 +139,7 @@ snakehead::Int Calls::make()
     snakehead::shadow::root<1>(snk_roots_, dog_obj);
     Dog* snk_h_tcall_value_65_15;
     // L65: return self.kind(3).n
-    const snakehead::Descriptor* snk_h_tcall_type_65_15 = ::snk::class_constants_values::snk_h_class_Calls_kind;
+    const snakehead::Descriptor* snk_h_tcall_type_65_15 = ::snk::class_constants_values::snk_h_class_CallsZd_kind;
     snakehead::shadow::root<3>(snk_roots_, snk_h_tcall_type_65_15);
     std::int64_t snk_h_tcall_arg0_65_15 = 3;
     if (snk_h_tcall_type_65_15 == &Dog::descriptor) {
@@ -188,21 +188,21 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, calls_obj);
     snakehead::stack<Dog> dog_obj;
     snakehead::shadow::root<1>(snk_roots_, dog_obj);
-    ::snk::class_constants_values::snk_h_class_Values_RATIO = snakehead::truediv(1, 3);
-    ::snk::class_constants_values::snk_h_class_Values_half = snakehead::floordiv(7.5, 2.0);
-    ::snk::class_constants_values::snk_h_class_Values_rem = snakehead::mod(7.5, 2.0);
-    ::snk::class_constants_values::snk_h_class_Values_n = snakehead::stored_global<snakehead::Int>(snakehead::Int(true).value() + 1);
-    ::snk::class_constants_values::snk_h_class_Values_neg = snakehead::stored_global<snakehead::Int>(-snakehead::Int(true).value());
-    ::snk::class_constants_values::snk_h_class_Values_shifted = snakehead::stored_global<snakehead::Int>(snakehead::lshift64(snakehead::Int(true).value(),
-                                                                                                                             2));
-    ::snk::class_constants_values::snk_h_class_Values_double = ::snk::class_constants_values::snk_h_class_Values_RATIO * 2.0;
-    ::snk::class_constants_values::snk_h_class_Values_legs = snakehead::stored_global<snakehead::Int>(Dog::legs);
-    ::snk::class_constants_values::snk_h_class_Values_data = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"x">());
+    ::snk::class_constants_values::snk_h_class_ValuesZd_RATIO = snakehead::truediv(1, 3);
+    ::snk::class_constants_values::snk_h_class_ValuesZd_half = snakehead::floordiv(7.5, 2.0);
+    ::snk::class_constants_values::snk_h_class_ValuesZd_rem = snakehead::mod(7.5, 2.0);
+    ::snk::class_constants_values::snk_h_class_ValuesZd_n = snakehead::stored_global<snakehead::Int>(snakehead::Int(true).value() + 1);
+    ::snk::class_constants_values::snk_h_class_ValuesZd_neg = snakehead::stored_global<snakehead::Int>(-snakehead::Int(true).value());
+    ::snk::class_constants_values::snk_h_class_ValuesZd_shifted = snakehead::stored_global<snakehead::Int>(snakehead::lshift64(snakehead::Int(true).value(),
+                                                                                                                               2));
+    ::snk::class_constants_values::snk_h_class_ValuesZd_double = ::snk::class_constants_values::snk_h_class_ValuesZd_RATIO * 2.0;
+    ::snk::class_constants_values::snk_h_class_ValuesZd_legs = snakehead::stored_global<snakehead::Int>(Dog::legs);
+    ::snk::class_constants_values::snk_h_class_ValuesZd_data = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"x">());
     snakehead::shadow::safe_point();
-    ::snk::class_constants_values::snk_h_class_Values_a = snakehead::truediv(1, 4);
-    ::snk::class_constants_values::snk_h_class_Values_b = snakehead::floordiv(SCALE, 2.0);
-    ::snk::class_constants_values::snk_h_class_Values_c = snakehead::stored_global<snakehead::Int>(snakehead::Int(ON).value() + 1);
-    ::snk::class_constants_values::snk_h_class_Values_d = snakehead::mod(7.5, 2.0);
+    ::snk::class_constants_values::snk_h_class_ValuesZd_a = snakehead::truediv(1, 4);
+    ::snk::class_constants_values::snk_h_class_ValuesZd_b = snakehead::floordiv(SCALE, 2.0);
+    ::snk::class_constants_values::snk_h_class_ValuesZd_c = snakehead::stored_global<snakehead::Int>(snakehead::Int(ON).value() + 1);
+    ::snk::class_constants_values::snk_h_class_ValuesZd_d = snakehead::mod(7.5, 2.0);
     {
         auto&& snk_held_1 = snakehead::list<Values*>{snakehead::make<Values>(),
                                                      snakehead::make<Other>()};
@@ -219,36 +219,37 @@ void snk_h_top()
             snakehead::Int snk_h_get0_n_1 = ::snk::class_constants_values::v->snk_h_get0_n();
             SNK_CHECK(49);
             snakehead::print(snk_h_get0_RATIO_1,
-                             ::snk::class_constants_values::snk_h_class_Values_half,
-                             ::snk::class_constants_values::snk_h_class_Values_rem, snk_h_get0_n_1,
-                             ::snk::class_constants_values::snk_h_class_Values_neg,
-                             ::snk::class_constants_values::snk_h_class_Values_shifted,
+                             ::snk::class_constants_values::snk_h_class_ValuesZd_half,
+                             ::snk::class_constants_values::snk_h_class_ValuesZd_rem,
+                             snk_h_get0_n_1,
+                             ::snk::class_constants_values::snk_h_class_ValuesZd_neg,
+                             ::snk::class_constants_values::snk_h_class_ValuesZd_shifted,
                              Values::both, Values::whole, Values::mod, Values::inv, Values::mix);
-            snakehead::print(::snk::class_constants_values::snk_h_class_Values_double,
-                             ::snk::class_constants_values::snk_h_class_Values_legs, Values::size,
-                             ::snk::class_constants_values::snk_h_class_Values_data,
-                             ::snk::class_constants_values::snk_h_class_Values_a,
-                             ::snk::class_constants_values::snk_h_class_Values_b,
-                             ::snk::class_constants_values::snk_h_class_Values_c,
-                             ::snk::class_constants_values::snk_h_class_Values_d);
+            snakehead::print(::snk::class_constants_values::snk_h_class_ValuesZd_double,
+                             ::snk::class_constants_values::snk_h_class_ValuesZd_legs, Values::size,
+                             ::snk::class_constants_values::snk_h_class_ValuesZd_data,
+                             ::snk::class_constants_values::snk_h_class_ValuesZd_a,
+                             ::snk::class_constants_values::snk_h_class_ValuesZd_b,
+                             ::snk::class_constants_values::snk_h_class_ValuesZd_c,
+                             ::snk::class_constants_values::snk_h_class_ValuesZd_d);
         }
     }
-    ::snk::class_constants_values::snk_h_class_Calls_key = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(lambda_closure_0{});
-    ::snk::class_constants_values::snk_h_class_Calls_other = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(::snk::class_constants_values::twice);
-    ::snk::class_constants_values::snk_h_class_Calls_named = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(::snk::class_constants_values::twice);
-    ::snk::class_constants_values::snk_h_class_Calls_kind = &Dog::descriptor;
-    ::snk::class_constants_values::key = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(::snk::class_constants_values::snk_h_class_Calls_key);
+    ::snk::class_constants_values::snk_h_class_CallsZd_key = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(lambda_closure_0{});
+    ::snk::class_constants_values::snk_h_class_CallsZd_other = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(::snk::class_constants_values::twice);
+    ::snk::class_constants_values::snk_h_class_CallsZd_named = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(::snk::class_constants_values::twice);
+    ::snk::class_constants_values::snk_h_class_CallsZd_kind = &Dog::descriptor;
+    ::snk::class_constants_values::key = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(::snk::class_constants_values::snk_h_class_CallsZd_key);
     // L69: print(key(3), Calls.key(3), Calls.other(5), Calls.named(6), Calls.through())
     snakehead::Int result_1 = ::snk::class_constants_values::key(snakehead::Int(3));
     snakehead::shadow::root<4>(snk_roots_, result_1);
     SNK_CHECK(69);
-    snakehead::Int result_2 = ::snk::class_constants_values::snk_h_class_Calls_key(snakehead::Int(3));
+    snakehead::Int result_2 = ::snk::class_constants_values::snk_h_class_CallsZd_key(snakehead::Int(3));
     snakehead::shadow::root<5>(snk_roots_, result_2);
     SNK_CHECK(69);
-    snakehead::Int result_3 = ::snk::class_constants_values::snk_h_class_Calls_other(snakehead::Int(5));
+    snakehead::Int result_3 = ::snk::class_constants_values::snk_h_class_CallsZd_other(snakehead::Int(5));
     snakehead::shadow::root<6>(snk_roots_, result_3);
     SNK_CHECK(69);
-    snakehead::Int result_4 = ::snk::class_constants_values::snk_h_class_Calls_named(snakehead::Int(6));
+    snakehead::Int result_4 = ::snk::class_constants_values::snk_h_class_CallsZd_named(snakehead::Int(6));
     snakehead::shadow::root<7>(snk_roots_, result_4);
     SNK_CHECK(69);
     snakehead::Int through_1 = snakehead::class_object<Calls>()->through();
@@ -268,7 +269,7 @@ void snk_h_top()
     snakehead::shadow::root<10>(snk_roots_, make_1);
     SNK_CHECK(70);
     snakehead::shadow::safe_point();
-    const snakehead::Descriptor* snk_h_tcall_type_70_22 = ::snk::class_constants_values::snk_h_class_Calls_kind;
+    const snakehead::Descriptor* snk_h_tcall_type_70_22 = ::snk::class_constants_values::snk_h_class_CallsZd_kind;
     snakehead::shadow::root<11>(snk_roots_, snk_h_tcall_type_70_22);
     std::int64_t snk_h_tcall_arg0_70_22 = 5;
     if (snk_h_tcall_type_70_22 == &Dog::descriptor) {

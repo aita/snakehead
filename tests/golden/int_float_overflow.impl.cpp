@@ -691,7 +691,7 @@ SNK_SMALL double h(snakehead::Int n, snakehead::list<double> ys)
     SNK_ENTER_LEAF();
     ys.append(snakehead::to_float(n) + 0.5);
     ys.append(snakehead::to_float(n) * 0.5);
-    return ys[0];
+    return ys.unchecked(0);
 }
 
 // L130: def k(n: int) -> None:

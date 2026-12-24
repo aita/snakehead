@@ -184,7 +184,7 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
                 at = stop;
             }
             // L355: yield found[0]
-            snakehead::shadow::root<1>(snk_roots_, out = found[0]);
+            snakehead::shadow::root<1>(snk_roots_, out = found.unchecked(0));
             state = 1;
             return true;
         case 1:;

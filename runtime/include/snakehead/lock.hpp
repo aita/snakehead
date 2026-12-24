@@ -24,7 +24,7 @@ struct Asked {
     bool unshared = false;
 };
 
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+#if defined(SNAKEHEAD_THREADS)
 inline constexpr bool atomic_operations = true;
 
 namespace detail {
@@ -115,10 +115,27 @@ inline void drop_held_locks() noexcept
     while (held_locks != nullptr)
         lock_drop(*held_locks);
 }
+// Under --threads=racy the program keeps its own threads apart, and the collector alone has to be kept out of
+// a change: an operation that changes a container asks this in place of "may another thread reach it", and is the plain
+// one but while a shared cycle marks. (That begins and ends in a stop, and no thread stops inside an operation, so
+// the answer holds to the operation's end. An operation that only reads asks nothing: the collector only reads too.)
+// (A plain read of the flag: it is written while every thread is stopped alone, which orders it, so the C++ compiler may
+// ask once for several operations between two safe points.)
+#if defined(SNAKEHEAD_THREADS_RACY)
+SNAKEHEAD_INLINE bool apart_now() noexcept
+{
+    static_assert(sizeof(std::atomic<bool>) == sizeof(bool));
+    return *reinterpret_cast<const bool*>(&snakehead::gc::detail::shared_marking);
+}
+#else
+SNAKEHEAD_INLINE constexpr bool apart_now() noexcept { return true; }
+#endif
 // The lock of the object p points into, or null: no other thread can be at it.
 template <class T>
 SNAKEHEAD_INLINE std::atomic<LockWord>* lock_of(const T* p) noexcept
 {
+    if (!apart_now()) [[likely]]
+        return nullptr;
     if constexpr (requires { typename T::in_container; }) {
         return snakehead::gc::lock_byte(container_of(p));
     } else if constexpr (std::is_base_of_v<snakehead::gc::Object, T>) {
@@ -134,12 +151,35 @@ SNAKEHEAD_INLINE std::atomic<LockWord>* lock_of(const T* p) noexcept
 template <class T>
 SNAKEHEAD_INLINE bool shared_now(const T* p) noexcept
 {
+    if (!apart_now()) [[likely]]
+        return false;
     if constexpr (requires { typename T::in_container; })
         return snakehead::gc::shared_at(container_of(p));
     else if constexpr (!std::is_base_of_v<snakehead::gc::Object, T>)
         if (one_thread_yet())
             return false;
     return snakehead::gc::shared_at(p);
+}
+// The same before an operation that only reads: under racy no other thread is changing the object.
+template <class T>
+SNAKEHEAD_INLINE bool shared_for_read([[maybe_unused]] const T* p) noexcept
+{
+#if defined(SNAKEHEAD_THREADS_RACY)
+    return false;
+#else
+    return shared_now(p);
+#endif
+}
+// Under racy, before a change made in place: whether it has to go the way of a shared object, as a cycle marks. (Otherwise a
+// shared container shows itself empty, and the change finds out by that: HeapVec, Hides.)
+template <class T>
+SNAKEHEAD_INLINE bool marked_now([[maybe_unused]] const T* p) noexcept
+{
+#if defined(SNAKEHEAD_THREADS_RACY)
+    return shared_now(p);
+#else
+    return false;
+#endif
 }
 // The lock of a module variable of several words, which is in no heap: one of a few, by address.
 std::atomic<LockWord>& global_lock(const void* p) noexcept;
@@ -169,6 +209,12 @@ private:
     detail::HeldLock held_;
 };
 // The same, for an operation that only reads.
+#if defined(SNAKEHEAD_THREADS_RACY)
+class LockedRead {
+public:
+    SNAKEHEAD_INLINE explicit LockedRead(const void*, Asked = {}) noexcept {}
+};
+#else
 class LockedRead {
 public:
     template <class T>
@@ -189,6 +235,7 @@ private:
     detail::HeldLock held_;
 };
 
+#endif
 // The locks of two objects, in address order; one when they are the same object.
 class LockedPair {
 public:
@@ -237,7 +284,7 @@ public:
     template <class T>
     SNAKEHEAD_INLINE explicit LockedWrite(const T* p) noexcept : Locked(p)
     {
-        if (snakehead::gc::shared_at(p)) [[unlikely]]   // (locked or not: a mark may be under way)
+        if (detail::apart_now() && snakehead::gc::shared_at(p)) [[unlikely]]   // (locked or not: a mark may be under way)
             detail::changing(p);
     }
 };
@@ -247,7 +294,7 @@ public:
     template <class A, class B>
     SNAKEHEAD_INLINE LockedPairWrite(const A* a, const B* b) noexcept : LockedPair(a, b)
     {
-        if (snakehead::gc::shared_at(a)) [[unlikely]]
+        if (detail::apart_now() && snakehead::gc::shared_at(a)) [[unlikely]]
             detail::changing(a);
     }
 };
@@ -256,6 +303,9 @@ inline constexpr bool atomic_operations = false;
 namespace detail {
 inline void drop_held_locks() noexcept {}
 inline constexpr bool shared_now(const void*) noexcept { return false; }
+inline constexpr bool apart_now() noexcept { return false; }
+inline constexpr bool shared_for_read(const void*) noexcept { return false; }
+inline constexpr bool marked_now(const void*) noexcept { return false; }
 }  // namespace detail
 class Locked {
 public:

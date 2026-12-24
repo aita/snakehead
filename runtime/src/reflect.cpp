@@ -29,7 +29,7 @@ const Descriptor DcField::descriptor = describe<DcField>("Field", "dataclasses",
 
 const GcType FrozenInstanceError::gc_type = heap_type<FrozenInstanceError>();
 const Descriptor FrozenInstanceError::descriptor =
-    describe<FrozenInstanceError, BaseException, Exception, AttributeError>("FrozenInstanceError", "dataclasses", 0);
+    describe<FrozenInstanceError, BaseException, Exception, AttributeError>("dataclasses.FrozenInstanceError", "dataclasses", 0);
 
 namespace reflect {
 

@@ -19,6 +19,8 @@ from hir import (
     Cls,
     TAny,
     TBool,
+    TByteArray,
+    TBytes,
     TClass,
     TDict,
     TEnum,
@@ -38,6 +40,7 @@ from hir import (
     subclass,
 )
 from pyast import (
+    AnnAssign,
     Assign,
     Attribute,
     BoolOp,
@@ -74,7 +77,7 @@ from pyast import (
 from type_names import ty_name
 from type_ops import field_owner, find_field, has_class_value, is_kind, of_program
 
-BUILTIN_TYPES = ["int", "float", "str", "bool", "list", "dict", "tuple", "set", "frozenset"]
+BUILTIN_TYPES = ["int", "float", "str", "bool", "bytes", "bytearray", "list", "dict", "tuple", "set", "frozenset"]
 
 
 @dataclass(eq=False)
@@ -283,6 +286,8 @@ def matches_builtin(n: str, t: Ty) -> bool:
             | ("float", TFloat())
             | ("bool", TBool())
             | ("str", TStr())
+            | ("bytes", TBytes())
+            | ("bytearray", TByteArray())
             | ("list", TList())
             | ("dict", TDict())
             | ("tuple", (TTuple() | TTupleOf()))
@@ -702,6 +707,8 @@ class Matching:
                 return self.itself(path, t, p, n, l)
 
     def held_by_any(self, n: str, l: Loc) -> Ty:
+        if self.body.dynamic:
+            return TAny()  # (its capture may be bound to another type by another case)
         match n:
             case "int":
                 return TInt()
@@ -715,6 +722,12 @@ class Matching:
                 return TList(TAny())
             case "dict":
                 return TAny() if self.body.dynamic else TDict(TStr(), TAny())
+            case "bytes" if not self.body.dynamic:
+                return TBytes()
+            case "bytearray" if not self.body.dynamic:
+                return TByteArray()
+            case "tuple" if not self.body.dynamic:
+                return TTupleOf(TAny())
             case _:
                 raise SourceError(l, f"{n}() of an Any is not supported (an Any holds no {n})")
 
@@ -775,6 +788,15 @@ class Matching:
         if len(unset) > 0:
             self.guarded[l] = True
         out = tests
+        if self.body.dynamic and len(attrs) > 0 and self.of_dynamic_module(d):
+            # dynamic code: any attribute the object has when it runs (a property, one set later)
+            held = hidden.part("object", l)
+            out = out + [Let(Stmt(AnnAssign(name_at(held, l), name_at("Any", l), path, True), l), False)]
+            for a, q in zip(attrs, patterns):
+                named = Expr(Constant("str", a.encode("utf-8")), q.loc)
+                out = out + [Test(call_at("hasattr", [name_at(held, l), named], q.loc))]
+                out = out + self.part(Expr(Attribute(name_at(held, l), a), q.loc), TAny(), q, a)
+            return out
         if t == TAny() and len(unset) > 0:
             # an Any's test leaves the subject an Any's read: the object in a hidden local, which hasattr() takes
             held = hidden.part("object", l)
@@ -792,6 +814,9 @@ class Matching:
             member = self.body.program.types.member_type(c, f.ty)
             out = out + self.part(Expr(Attribute(path, a), q.loc), member, q, a)
         return out
+
+    def of_dynamic_module(self, c: Cls) -> bool:
+        return any(m.dynamic and m.name == c.module for m in self.body.program.types.p.modules)
 
     def may_be_unset(self, c: Cls, a: str) -> bool:
         owner = field_owner(c, a)
@@ -824,6 +849,10 @@ class Matching:
                     several = "which has several list or tuple members, is not supported"
                     raise SourceError(l, f"a sequence pattern on a {self.name(t)}, {several}")
                 return ([Test(isinstance_at(path, self.type_expr(members[0], l), l))], members[0])
+            case TAny() if self.body.dynamic:
+                # a list, a tuple, a range (and a NamedTuple): collections.abc.Sequence's here
+                kinds = [isinstance_at(path, name_at(n, l), l) for n in ("list", "tuple", "range")]
+                return ([Test(either(kinds, l))], TAny())
             case TStr():
                 text = "a sequence pattern never matches a str (CPython does not match a str as a sequence)"
                 raise SourceError(l, text)
@@ -841,6 +870,8 @@ class Matching:
                 return tests + self.items_pattern(path, item, ps, star, False, l)
             case TTupleOf(item):
                 return tests + self.items_pattern(path, item, ps, star, True, l)
+            case TAny():
+                return tests + self.items_pattern(path, inner, ps, star, True, l)
             case TTuple(ts):
                 return tests + self.tuple_pattern(path, inner, list(ts), ps, star, l)
             case _:
@@ -929,6 +960,8 @@ class Matching:
                     several = "which has several dict members, is not supported"
                     raise SourceError(l, f"a mapping pattern on a {self.name(t)}, {several}")
                 return ([Test(isinstance_at(path, name_at("dict", l), l))], values[0])
+            case TAny() if self.body.dynamic:
+                return ([Test(isinstance_at(path, name_at("dict", l), l))], t)
             case _:
                 raise SourceError(l, f"a mapping pattern matches a dict, never a {self.name(t)}")
 

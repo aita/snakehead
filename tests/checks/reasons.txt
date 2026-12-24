@@ -1,18 +1,12 @@
-line 19, in Group.total: self.items[i]: the list is a field, which another thread may resize between the proof and the read
-line 34, in FieldKeeper.kept: self.items[i]: the body of `i`'s loop may change a list's length: line 33 calls FieldKeeper.shrink
-line 37, in FieldKeeper.kept: self.items[i]: the field `self.items` may be stored in the body of `i`'s loop
-line 40, in FieldKeeper.kept: self.items[i]: the field `self.items` may be stored in the body of `i`'s loop
-line 48, in reassigned: first.items[i]: `first` is assigned in the body of `i`'s loop
-line 81, in kept: xs[i + 1]: the index may reach len(xs)
-line 82, in kept: ys[i]: the index is bounded by the length of `xs`, not of `ys`
-line 84, in kept: xs[i]: the index may be negative (its least value is -1)
-line 86, in kept: xs[i]: the step of `i`'s range() is not 1 or -1
-line 89, in kept: xs[i]: the body of `i`'s loop may change a list's length: line 88 calls shrink
-line 93, in kept: xs[i]: `n = len(xs)` may no longer hold: line 91 appends to `xs`
-line 98, in kept: xs[i]: `m` is not a length alias: it is assigned more than once
-line 100, in kept: xs[i]: `xs` is assigned in the body of `i`'s loop
-line 105, in kept: xs[k]: the index is not a range() counter, a constant, or one of them plus or minus a constant
-line 106, in kept: xs[0]: a constant index: the list's length is not known
-line 106, in kept: xs[t]: the index is not a range() counter, a constant, or one of them plus or minus a constant
-line 114, in counter_escapes: xs[i]: `i` is not a plain range() counter (it is assigned or read outside its loop)
-17 of 24 list indexes keep their bounds check
+line 34, in FieldKeeper.kept: self.items[i]: `i < len(self.items)` is not proven (line 33 calls FieldKeeper.shrink)
+line 37, in FieldKeeper.kept: self.items[i]: `i < len(self.items)` is not proven (the loop of line 32 changes it)
+line 40, in FieldKeeper.kept: self.items[i]: `i < len(self.items)` is not proven
+line 48, in reassigned: first.items[i]: `i < len(first.items)` is not proven
+line 81, in kept: xs[i + 1]: `i + 1 < len(xs)` is not proven: it may be len(xs)
+line 82, in kept: ys[i]: `i < len(ys)` is not proven
+line 84, in kept: xs[i]: `i >= 0` is not proven
+line 89, in kept: xs[i]: `i < len(xs)` is not proven (line 88 calls shrink)
+line 100, in kept: xs[i]: `i < len(xs)` is not proven (the loop of line 99 changes it)
+line 105, in kept: xs[k]: `k < len(xs)` is not proven: it may be len(xs)
+line 106, in kept: xs[t]: neither `t >= 0` nor `t < len(xs)` is proven (the loop of line 99 changes it)
+11 of 24 list indexes keep their bounds check

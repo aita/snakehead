@@ -22,11 +22,11 @@ import functools;
 export namespace snk::identity_keys {
 
 struct Repo;
-snakehead::str snk_h_cached_method_4_Repo_load(snakehead::Int snk_h_how, Repo* snk_h_self,
-                                               snakehead::Int k);
-::snk::functools::CacheInfo* snk_h_info_method_4_Repo_note();
-void snk_h_cached_method_4_Repo_note(snakehead::Int snk_h_how, Repo* snk_h_self);
-void snk_h_clear_method_4_Repo_note();
+snakehead::str snk_h_cached_RepoZd_load(snakehead::Int snk_h_how, Repo* snk_h_self,
+                                        snakehead::Int k);
+::snk::functools::CacheInfo* snk_h_info_RepoZd_note();
+void snk_h_cached_RepoZd_note(snakehead::Int snk_h_how, Repo* snk_h_self);
+void snk_h_clear_RepoZd_note();
 
 // L7: class Repo:
 struct Repo : snakehead::Object {
@@ -114,37 +114,37 @@ template <class T> const snakehead::Descriptor Box<T>::descriptor{"Box", nullptr
 template <class T> inline std::uint64_t hash_key(Box<T>* o) { return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o))); }
 template <class T> inline bool key_equal(Box<T>* a, Box<T>* b) { return a == b; }
 
-inline snakehead::dict<std::tuple<snakehead::Int, Repo*, snakehead::Int>, snakehead::str> snk_h_cache_method_4_Repo_load = snakehead::dict<std::tuple<snakehead::Int, Repo*, snakehead::Int>, snakehead::str>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_method_4_Repo_load{};
-inline snakehead::Int snk_h_misses_method_4_Repo_load{};
-inline snakehead::dict<std::pair<snakehead::Int, Repo*>, bool> snk_h_cache_method_4_Repo_note = snakehead::dict<std::pair<snakehead::Int, Repo*>, bool>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_method_4_Repo_note{};
-inline snakehead::Int snk_h_misses_method_4_Repo_note{};
+inline snakehead::dict<std::tuple<snakehead::Int, Repo*, snakehead::Int>, snakehead::str> snk_h_cache_RepoZd_load = snakehead::dict<std::tuple<snakehead::Int, Repo*, snakehead::Int>, snakehead::str>::of_object(nullptr);
+inline snakehead::Int snk_h_hits_RepoZd_load{};
+inline snakehead::Int snk_h_misses_RepoZd_load{};
+inline snakehead::dict<std::pair<snakehead::Int, Repo*>, bool> snk_h_cache_RepoZd_note = snakehead::dict<std::pair<snakehead::Int, Repo*>, bool>::of_object(nullptr);
+inline snakehead::Int snk_h_hits_RepoZd_note{};
+inline snakehead::Int snk_h_misses_RepoZd_note{};
 
 // L12: e def load(self, k: int) -> str:
-snakehead::str snk_h_cached_method_4_Repo_load(snakehead::Int snk_h_how, Repo* snk_h_self,
-                                               snakehead::Int k);
+snakehead::str snk_h_cached_RepoZd_load(snakehead::Int snk_h_how, Repo* snk_h_self,
+                                        snakehead::Int k);
 
 // L12: def load(self, k: int) -> str:
-snakehead::str snk_h_value_method_4_Repo_load(Repo* snk_h_self, snakehead::Int k);
+snakehead::str snk_h_value_RepoZd_load(Repo* snk_h_self, snakehead::Int k);
 
 // L12: def load(self, k: int) -> str:
-::snk::functools::CacheInfo* snk_h_info_method_4_Repo_load();
+::snk::functools::CacheInfo* snk_h_info_RepoZd_load();
 
 // L12: def load(self, k: int) -> str:
-void snk_h_clear_method_4_Repo_load();
+void snk_h_clear_RepoZd_load();
 
 // L17: e def note(self) -> "None":
-void snk_h_cached_method_4_Repo_note(snakehead::Int snk_h_how, Repo* snk_h_self);
+void snk_h_cached_RepoZd_note(snakehead::Int snk_h_how, Repo* snk_h_self);
 
 // L17: def note(self) -> "None":
-void snk_h_value_method_4_Repo_note(Repo* snk_h_self);
+void snk_h_value_RepoZd_note(Repo* snk_h_self);
 
 // L17: def note(self) -> "None":
-::snk::functools::CacheInfo* snk_h_info_method_4_Repo_note();
+::snk::functools::CacheInfo* snk_h_info_RepoZd_note();
 
 // L17: def note(self) -> "None":
-void snk_h_clear_method_4_Repo_note();
+void snk_h_clear_RepoZd_note();
 
 // L42: def main() -> None:
 void main();
@@ -152,12 +152,12 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_cache_method_4_Repo_load);
-    snakehead::trace(snk_h_tracer, snk_h_hits_method_4_Repo_load);
-    snakehead::trace(snk_h_tracer, snk_h_misses_method_4_Repo_load);
-    snakehead::trace(snk_h_tracer, snk_h_cache_method_4_Repo_note);
-    snakehead::trace(snk_h_tracer, snk_h_hits_method_4_Repo_note);
-    snakehead::trace(snk_h_tracer, snk_h_misses_method_4_Repo_note);
+    snakehead::trace(snk_h_tracer, snk_h_cache_RepoZd_load);
+    snakehead::trace(snk_h_tracer, snk_h_hits_RepoZd_load);
+    snakehead::trace(snk_h_tracer, snk_h_misses_RepoZd_load);
+    snakehead::trace(snk_h_tracer, snk_h_cache_RepoZd_note);
+    snakehead::trace(snk_h_tracer, snk_h_hits_RepoZd_note);
+    snakehead::trace(snk_h_tracer, snk_h_misses_RepoZd_note);
 }
 
 // identity_keys.py's top, which the initialisation runs.

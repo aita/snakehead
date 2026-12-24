@@ -55,8 +55,10 @@ machine give, and a set of strs may have another order than with 64. A `dict` is
 `Syntax.Int_mode` holds the size (`Big | Bits of int | Native`). Whatever folds an int or asks
 whether one fits goes through its `wrap` and `fits`: OCaml's own 64-bit wrap is no longer relied on.
 
-- **Machine integers.** Where a range is proven the lowering writes `std::int64_t`; with `32` it
-  writes `std::int32_t` (`Cnames.raw_int`), without which a 32-bit core would gain little.
+- **Machine integers.** The counter of a `range()` is a `std::int64_t`, with `32` a `std::int32_t`
+  (`Cnames.raw_int`), without which a 32-bit core would gain little. All other arithmetic is on the runtime's `Int`, which wraps:
+  only with `big` does a proven range choose a machine integer (`Lexpr.machine64`, `Cpp_shape.place`), so with a
+  fixed size a wrong range could not give a wrong result of an operation.
 - **Fixed widths wider than an int** (`i64`, `u64`, and `u32` with `32`: `Hir.past_int`) are read by
   their own value in comparisons, printing, formats, `/`, `hash()` and `float()`, and checked where
   they become an int.
@@ -85,10 +87,9 @@ whether one fits goes through its `wrap` and `fits`: OCaml's own 64-bit wrap is 
 - **The register VM** has `big` only; `snakehead vm` refuses another size. An image does not say
   what it was made for, and the VM's registers are 64 bits, shared with floats, so 32 would save it no
   RAM.
-- **The verified range rules.** The compiler proves ranges with `32` by the same rules as with 64,
-  but the theorem behind them (`ranges_ok`, formal/theories/Ranges.v) is stated for an int of any size and
-  for one that wraps at 64. The formal tool (`compiler/formal`) refuses `--int 32`, so no function's
-  ranges are verified there. `--assert-ranges` is of `big`.
+- **`--assert-ranges`** is of `big`. The range rules themselves are verified for every size: the theorem behind them
+  (`ranges_sound`, formal/theories/Ranges.v) has the number of bits as a parameter, and `snakehead-formal check --int 32`
+  checks each function's ranges by it, as CI does for every test program. The formal interpreter has `big` and 64 only.
 
 ## 5. Tests
 
@@ -96,7 +97,11 @@ whether one fits goes through its `wrap` and `fits`: OCaml's own 64-bit wrap is 
   against CPython's result modulo 2\*\*N; the programs of `tests/int_size`, whose values fit and whose spans,
   products and hashes would not, against CPython's own output; the conversions, wide widths, `hash()`; the errors; that sizes do not link together.
 - `tests/int_fuzz_test.py --int 32` (and `64`): random programs, against CPython with each operation's result
-  taken modulo 2\*\*N. With no proof of the ranges for 32 bits, it is what tests them.
+  taken modulo 2\*\*N.
+- `tests/int_word_fuzz_test.py`: the same at the edges of a machine integer, with each size and `big`: sums, counters and
+  products that end there, constants folded past it, divisors that wrap to 0, `len()`, conversions to and from the fixed widths and
+  what they raise. Built with UBSan's traps, so that a machine integer too small for its range stops the program.
+- `tests/formal_test.py --corpus`: every function's int ranges, checked by the verified rules with each size.
 - `tests/corpus_test.py --int 32` (and `64`): the corpus with that size. `tests/int32_not_run.txt` and
   `int64_not_run.txt` list the programs whose output needs more than that many bits, each with its reason.
 - `tests/mcu_build_test.py`: a GBA and a PlayStation build with an int of 32 bits.

@@ -7,7 +7,7 @@ either: noraise; noalloc
 default: noraise; noalloc
 aug: noraise; may allocate: line 58 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 local: noraise; may allocate: line 70 may make an int outside the small range ([-2**64 - 2**63, 27670116110564327421]), a big int, which allocates
-shows: may raise IndexError, ValueError; may allocate: line 77 allocates a list
+shows: may raise ValueError; may allocate: line 77 allocates a list
 fns: may raise ZeroDivisionError, ValueError; may allocate: line 91 may make an int outside the small range ([2**63, 2**63]), a big int, which allocates
 lam: noraise; may allocate: line 96 makes a function value, which allocates
 gen: noraise; may allocate: line 101 is a generator, whose call allocates its frame
@@ -15,8 +15,8 @@ cmps: may raise IndexError; may allocate: line 108 allocates a list
 getters: noraise; may allocate: line 112 can insert into a dict, which can allocate
 obj: noraise; noalloc
 held: may raise IndexError; noalloc
-main: may raise IndexError, ValueError, ZeroDivisionError; may allocate: line 21 allocates a list
-$init: may raise IndexError, ValueError, ZeroDivisionError; may allocate: line 148 calls main, which allocates a list (line 21)
-$start: may raise IndexError, ValueError, ZeroDivisionError; may allocate: line 15 calls $init, which calls main, which allocates a list (line 21)
+main: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 21 allocates a list
+$init: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 148 calls main, which allocates a list (line 21)
+$start: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 15 calls $init, which calls main, which allocates a list (line 21)
 lambda (line 96): noraise; may allocate: line 96 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 97): noraise; noalloc

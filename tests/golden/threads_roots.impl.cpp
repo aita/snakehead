@@ -78,8 +78,7 @@ void Base::wait()
 
 void Base::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
+const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Base"),
                                              snakehead::Kind::Class, 0,
@@ -90,8 +89,8 @@ void Waits::trace_fields(snakehead::Tracer& t) const
     Base::trace_fields(t);
 }
 
-const snakehead::GcType Waits::gc_type{sizeof(Waits), &snakehead::trace_object<Waits>,
-                                       Base::gc_type.finalize, false, 0, &Waits::descriptor};
+const snakehead::GcType Waits::gc_type{sizeof(Waits), nullptr, Base::gc_type.finalize, false, 0,
+                                       &Waits::descriptor};
 const snakehead::Descriptor Waits::descriptor{"Waits", &Base::descriptor, &Waits::gc_type,
                                               "__main__", snakehead::type_id("__main__", "Waits"),
                                               snakehead::Kind::Class, 0,
@@ -104,8 +103,8 @@ void Spins::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->sum);
 }
 
-const snakehead::GcType Spins::gc_type{sizeof(Spins), &snakehead::trace_object<Spins>,
-                                       Base::gc_type.finalize, false, 0, &Spins::descriptor};
+const snakehead::GcType Spins::gc_type{sizeof(Spins), nullptr, Base::gc_type.finalize, false, 0,
+                                       &Spins::descriptor};
 const snakehead::Descriptor Spins::descriptor{"Spins", &Base::descriptor, &Spins::gc_type,
                                               "__main__", snakehead::type_id("__main__", "Spins"),
                                               snakehead::Kind::Class, 0,
@@ -128,8 +127,8 @@ void Above::trace_fields(snakehead::Tracer& t) const
     Waits::trace_fields(t);
 }
 
-const snakehead::GcType Above::gc_type{sizeof(Above), &snakehead::trace_object<Above>,
-                                       Waits::gc_type.finalize, false, 0, &Above::descriptor};
+const snakehead::GcType Above::gc_type{sizeof(Above), nullptr, Waits::gc_type.finalize, false, 0,
+                                       &Above::descriptor};
 const snakehead::Descriptor Above::descriptor{"Above", &Waits::descriptor, &Above::gc_type,
                                               "__main__", snakehead::type_id("__main__", "Above"),
                                               snakehead::Kind::Class, 0,

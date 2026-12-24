@@ -120,7 +120,7 @@ let program (p : program) =
       match t with
       | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TFixed _ | TExcType | TTraceback | TVar _ | TArray _ -> ()
       | TAny -> if not !any_seen then begin any_seen := true; List.iter dunders classes end
-      | TList t | TTupleOf t | TOptional t | TIter t | TCoro t | TJob t | TSet t | TFrozenSet t | TType t -> ty t
+      | TList t | TTupleOf t | TOptional t | TIter t | TCoro t | TJob t | TSet t | TFrozenSet t | TType t | TMaybe t -> ty t
       | TExecutor -> ()
       | TTuple ts | TUnion ts -> List.iter ty ts
       | TGen (a, b, c) -> List.iter ty [ a; b; c ]
@@ -151,7 +151,7 @@ let program (p : program) =
     and carries (t : ty) = match t with
       | TFunc _ -> true
       | TIter _ -> true   (* (a map's or a filter's: it calls the function it was made with. A generator is not resumed off its thread) *)
-      | TOptional t -> carries t
+      | TOptional t | TMaybe t -> carries t
       | TUnion ts | TTuple ts -> List.exists carries ts
       | _ -> false
     and expr (x : expr) =
@@ -241,11 +241,44 @@ let program (p : program) =
     with Anything what -> Hashtbl.reset own; everything := Some what
   end
 
+(* What may make a second thread, said for `check --opts`; None: nothing in the program, whether reached or not. A
+   constructor of Thread or of a class below it, or such a class as a value; and what may do so out of sight: reflection
+   and dynamic code, an executor's jobs, and a host's function or a C library's, which may call back from a thread of its own. *)
+let second : string option ref = ref None
+let find_alone (p : program) =
+  second := None;
+  Syntax.Threads.alone := false;
+  if !Syntax.Threads.on then begin
+    let found what where = if !second = None then second := Some (what ^ " in " ^ where) in
+    let rec names_thread (t : ty) = match t with
+      | TClass c -> is_thread c
+      | TType t | TOptional t | TMaybe t -> names_thread t
+      | TUnion ts -> List.exists names_thread ts
+      | _ -> false in
+    let expr where (x : expr) = match x.e with
+      | Call (Ctor (c, _), _, _) when is_thread c -> found "a Thread is made" where
+      | TypeRef t when names_thread t -> found "the class Thread is a value" where
+      | Call (Builtin { bk = Dyn _; _ }, _, _) -> found "dynamic code" where
+      | Call (Builtin { bk = Reflect _; _ }, _, _) -> found "reflection" where
+      | Call (Builtin { bk = ExecutorNew; _ }, _, _) -> found "an executor is made" where
+      | Call ((Func f | Generic (f, _)), _, _) when f.extern <> None && not (Stdmods.is_std_module f.fmod) -> found ("a call of the host function " ^ f.name) where
+      | Call ((Method m | GenericMethod (m, _) | Super m), _, _) when m.mhost <> None -> found ("a call of the host's " ^ m.mcls.cname ^ "." ^ m.mname) where
+      | _ -> () in
+    let body where b = List.iter (iter_stmt (fun s -> List.iter (iter_expr (expr where)) (stmt_exprs s))) b in
+    List.iter (fun (f : func) -> body (f.fmod ^ "." ^ f.name) f.body) (program_funcs p);
+    List.iter (fun (m : meth) -> body (m.mcls.cname ^ "." ^ m.mname) m.mbody) (program_meths p);
+    List.iter (fun (m : module_) -> Option.iter (fun (f : func) -> body m.mod_name f.body) m.main) p.modules;
+    if List.exists (fun (c : cls) -> c.chost <> None) (program_classes p) then found "a host's class" "the program";
+    if Hashtbl.length Ffi.modules > 0 then found "a C library" "the program";
+    Syntax.Threads.alone := !second = None && !Syntax.Threads.whole && not !Syntax.Threads.always
+  end
+
 (* `snakehead check --opts`: each module variable of a program with threads, and whether a started thread may come to
    it, by what. *)
 let report () =
   if not !Syntax.Threads.on then []
-  else match !everything with
+  else if !second = None then [ "threads: nothing makes a second thread: a stand-alone program is built without what more than one needs" ]
+  else ("threads: a second thread may run: " ^ Option.get !second) :: match !everything with
     | Some what -> [ "threads: every module variable is shared at the first start(): " ^ what ]
     | None ->
       let line (m, v) text = Printf.sprintf "threads: %s.%s: %s" m v text in

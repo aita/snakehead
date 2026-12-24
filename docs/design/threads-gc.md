@@ -267,7 +267,7 @@ other mark missed is a fatal error.
 - A thread blocked with a large region (a main thread in `join()`) needs its region marked by
   the others, or each cycle ends in a long last stop.
 - T7's rule for a lock (nothing raised, no user code, no safe point under it) is what lets the
-  collector take it. Under `--threads=racy` there is no such point, so the full stop is used.
+  collector take it. Under `--threads=racy` an operation takes it while a cycle marks, for the collector alone (section 12).
 
 **Whether a program starts threads** is one flag for the whole compiler, `Syntax.Threads.on`
 (`compiler/lib/syntax/threads.ml`): the program imports `threading`, in any of its modules. It is
@@ -277,6 +277,13 @@ something of an object by what the code between does (a length, a bound, a field
 when it is on, that holds for an object only while no other thread can reach it. `atomic ()` says
 that it is on and `--threads=racy` was not given, so that single operations are atomic (T7); racy
 turns no proof back on.
+
+**A program that never makes a thread** but imports `threading`, for a `Lock` or by way of a library, is built as under
+`--threads=racy` (`Threads.alone`): it has nobody to race with. `Thread_vars.find_alone` asks the checked program,
+all of it, reached or not. Any of these makes it an ordinary one: a constructor of `Thread` or of a class below it, or such a
+class as a value; reflection or dynamic code; an executor; a host's function or class, or a C library's, which may call back from a thread
+of its own. And only `snakehead build` and `run` of a stand-alone program do it: under a host, and in what `snakehead cpp`
+writes, nothing is left out. A thread started all the same is a fatal error, in every build. `snakehead check --opts` says which it is.
 
 **An object's identity** (`id()`, a dict keyed by objects with no `__hash__`) is its address in a program
 with threads: no table, no lock, and the same through promotion and the end of its thread. This holds
@@ -502,9 +509,41 @@ Against the same load without threads, clang 18, `--release --no-debug`, nothing
 | instructions | 1.31 | 1.33 | 1.12 | 1.01 | 1.28 |
 | time | 1.18 | 1.14 | 1.11 | 1.0 | 1.19 |
 
-What is left: the test itself, two or three instructions a list or an object stored into; and two fields that the C++ compiler
-handles in one vector operation when they are plain (`x` and `y` in `entities` and `pool`). A loop with a second version of its
-body, of plain accesses, would take both away; it was not built, for the code it adds.
+**A shared list shows itself empty. Built, for lists and bytearrays** (`HeapVec`, `Hides`). Every operation tests something of the
+container anyway: an index against the length, a loop's step against its end, `append` against the capacity. So where the
+collector promotes a list (`gc::Type::on_share`, called by the thread that promotes it, before the store that lets another reach
+it) the length and the capacity that these tests read become 0, for good. They fail then, and the way for a failed test is
+right of every list, shared or not. An operation of a list that is not shared asks nothing.
+
+- The length is in `behind_` then, which is 0 before, and the capacity in the block's header. `size()` and `capacity()` give the true ones of
+  both kinds, so an operation that knows nothing of this is slower and not wrong. Five read the raw length, `shown_size()`:
+  `len`, `xs[i]`, `xs[i] = v`, `append` and `pop`, and the loop's step.
+- Nobody writes the two after the promotion, so other threads may read them with no order.
+- A list that a cycle gives back to its thread stays hidden until it takes another block.
+- *Not for dicts:* one that no other thread reaches costs 1 to 3% an operation as it is.
+
+**Numbers in the fields of any object.** A small int stored over a small int brings no reference and takes none away, so
+nobody is asked whether the object is shared or a cycle marks (`snakehead::store`, `update_test_at`): both words are looked at and
+one is written, whole. If another thread stored a big int between the look and the store, that store is lost, as either
+of two may be; while a cycle marks it was shaded when it was stored.
+
+**An object that refers to nothing** (floats, bools and enums in its fields) has a type without a trace function
+(`Decls.refers_to_nothing`), and is published with no walk. In `churn`, all of it shared, each frame publishes some 1,900 such.
+
+**A function that calls nothing** no longer looks whether another thread moved the recursion limit (recursion-limit.md).
+
+Instructions a frame against no threads. `+held`: a second thread was given the World and has read it, so that all is shared.
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| nothing shared, before | 1.31 | 1.36 | 1.12 | 1.02 | 1.28 |
+| nothing shared | 1.22 | 1.34 | 0.96 | 1.04 | 1.13 |
+| `+held`, before | 1.73 | 1.55 | 1.98 | 3.39 | 2.33 |
+| `+held` | 1.75 | 1.53 | 2.01 | 2.85 | 1.75 |
+
+What is left with nothing shared: a test of the header at the store of a reference, and fields that the C++ compiler handles in one
+vector operation when they are plain (`x` and `y` in `entities` and `pool`). With all shared: a list's element read without
+the lock takes 18 instructions for 3, and a new object is published when it is stored.
 
 ## 10. Reads without the lock
 
@@ -662,3 +701,64 @@ out, which its barrier does not need.
 checked against a full stop's mark, and finds each rule left out (mutants 55 and 56);
 `tests/cases/threads_long_list.py` does the same operations in a program, where leaving out the first rule or the fourth is
 found with a collection at every safe point, and leaving out the third is not.
+
+## 12. Short stops under `--threads=racy`
+
+**Built.** `--threads=racy` had the full stop: 218 to 234 ms with a million nodes, where the default has 0.08 to
+0.12 ms. A program that has a frame to finish every 16.7 ms could not use it. The reason was that racy's containers take no
+lock, so a tracer could look at one in the middle of a change.
+
+**The lock while a cycle marks, and only then.** Whether a shared cycle marks changes in a stop, and no thread stops inside an
+operation. So an operation asks once, at its beginning (`apart_now()`, lock.hpp), and the answer holds to its end:
+
+- *No cycle marks* (nearly always): the operation is the plain change, in place. What is stored is published if the container is shared.
+- *A cycle marks:* an operation that changes a container goes to the function that the default mode has for a shared one
+  (`list::set_shared` and the like). It takes the object's lock, which the tracer holds while it looks, and shades what goes out.
+- *An operation that only reads* takes no lock and asks nothing. The tracer only reads as well.
+- *A field that may refer to an object* (an int too, which may be a big one) is stored through `snakehead::store`, as in the default
+  mode (`Syntax.Threads.marked_stores`), but for a small int over a small one: the store shades the value it overwrites while a cycle marks, and is a release store
+  into a shared object, so that a tracer that finds an object through it finds the object's header written. A field of several words is
+  written under the lock then. A field that is a float or a bool is a plain store always, and each field a plain read.
+
+A program without races stays right: its threads never change a container that another uses, and the tracer, the one party
+that its own locks know nothing of, is kept out by this one.
+
+**What a race can still do.** Nothing here makes a race safe. Two threads that change one list, dict, set or bytearray at the same
+time may lose a change, and also write past the end of its block or into a block that was given up, with a cycle or
+without: that is the container's own memory, and from there any other object's, so the collector may stop with a fatal error or crash
+later. A check in each operation that would exclude it is the default mode's lock. Two threads that store one
+field of one word lose one of the two stores and nothing else. The full stop had the same limits.
+
+**Not enough by themselves:** marking each container by its owner's thread at a safe point (a thread that comes to none for long
+holds the cycle up, and a shared container has no owner to name); a length and a block that are read as one, with old
+blocks kept to the cycle's end (a table made anew in place and elements that move are seen half done).
+
+**What it costs.** Instructions a frame of `bench/host_frames` with nothing shared, against the same load without threads:
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| racy with the full stop | 1.16 | 1.04 | 1.00 | 0.99 | 0.98 |
+| racy | 1.20 | 1.08 | 0.97 | 1.07 | 1.07 |
+| the default | 1.22 | 1.34 | 0.96 | 1.04 | 1.13 |
+
+It is the question before each change of a list, and the store of a reference. A small int over a small int asks nothing here
+either, nor does a bytearray's `b[i] = v`: a cycle has no use for them.
+
+**The pauses.** `bench/threads/pauses.py 3 1000000 3000000 locked` (three threads, a million nodes, each part of the table under a lock of the
+program's), twice, on 4 cores, in ms by the clock:
+
+| | all threads held, longest | a thread stopped, longest | a safe point, p99.9 | longest |
+|---|---|---|---|---|
+| racy with the full stop | 218 to 234 | | | |
+| racy | 0.06 | 0.17 and 0.22 | 0.38 and 0.31 | 1.4 and 1.8 |
+| the default | 0.04 | 0.13 and 0.46 | 0.31 and 0.33 | 3.5 and 1.5 |
+
+Under a C++ host at 60 frames a second, three threads at work on the same table all the while and `collect_within()` of 2 ms after each
+frame (`bench/threads/frames.py`), 600 frames: `frame()` took 3.1 ms in the middle and 6.2 at the longest, 3.4 and 6.7 in the
+default mode; `collect_within()` 0.8 ms at the longest, and 0.3.
+
+**Tested:** `tests/cases/threads_racefree_marks.py` changes each kind of container and of field under the program's own locks
+while cycles mark. `corpus_test --racy` runs it and the other programs without races under ThreadSanitizer and
+AddressSanitizer, with a cycle at every safe point too, where the concurrent mark is compared with a full stop's;
+`--racy --all-threads` runs the programs of one thread as well. With the lock left out the test fails. With the shading of what goes
+out left out it does **not**; the rule is the default mode's code, which `test_gc_concurrent.cpp` tests (mutants).

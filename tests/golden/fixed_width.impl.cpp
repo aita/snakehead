@@ -49,8 +49,8 @@ void Pixel::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->alpha);
 }
 
-const snakehead::GcType Pixel::gc_type{sizeof(Pixel), &snakehead::trace_object<Pixel>, nullptr,
-                                       false, 0, &Pixel::descriptor};
+const snakehead::GcType Pixel::gc_type{sizeof(Pixel), nullptr, nullptr, false, 0,
+                                       &Pixel::descriptor};
 const snakehead::Descriptor Pixel::descriptor{"Pixel", nullptr, &Pixel::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Pixel"),
                                               snakehead::Kind::Class, 0,
@@ -94,8 +94,7 @@ void Unit::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->mass);
 }
 
-const snakehead::GcType Unit::gc_type{sizeof(Unit), &snakehead::trace_object<Unit>, nullptr, false,
-                                      0, &Unit::descriptor};
+const snakehead::GcType Unit::gc_type{sizeof(Unit), nullptr, nullptr, false, 0, &Unit::descriptor};
 const snakehead::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Unit"),
                                              snakehead::Kind::Class, 0,
@@ -155,11 +154,7 @@ SNK_SMALL std::uint16_t halve(std::uint16_t v)
     static constexpr snakehead::Function fn_{"halve", "fixed_width.py", 56};
     SNK_FRAME(std::uint16_t);
     SNK_ENTER();
-    // L57: return u16(v // 2)
-    std::uint16_t fixed_floordiv_1{};
-    SNK_REQUIRE(snakehead::fixed_floordiv<std::uint16_t>(v, static_cast<std::uint16_t>(2), fixed_floordiv_1),
-                57);
-    return fixed_floordiv_1;
+    return snakehead::fixed_floordiv<std::uint16_t>(v, static_cast<std::uint16_t>(2));
 }
 
 // L60: def big(n: int) -> i64:
@@ -217,7 +212,8 @@ void main()
                                      static_cast<std::int32_t>(30000)};
     snakehead::shadow::root<5>(snk_roots_, xs);
     xs.append(static_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(snakehead::len(xs).low_bits()))));
-    xs.set(0, snakehead::fixed_add<std::int32_t>(xs[0], static_cast<std::int32_t>(100)));
+    xs.set_unchecked(0,
+                     snakehead::fixed_add<std::int32_t>(xs.unchecked(0), static_cast<std::int32_t>(100)));
     // L75: print(xs, total(xs), len(xs))
     snakehead::Int total_1 = ::snk::fixed_width::total(xs);
     snakehead::shadow::root<6>(snk_roots_, total_1);
@@ -250,7 +246,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<float> floats{static_cast<float>(0.5), static_cast<float>(0.33333333333333331)};
     snakehead::shadow::root<7>(snk_roots_, floats);
-    snakehead::print(floats, static_cast<double>(floats[1]) * 3.0);
+    snakehead::print(floats, static_cast<double>(floats.unchecked(1)) * 3.0);
     snakehead::shadow::root<7>(snk_roots_, floats);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();

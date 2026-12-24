@@ -154,8 +154,11 @@ SNAKEHEAD_GC_INLINE bool nothing_shared(std::uint16_t entry) noexcept
  * fast path is the store entry's: a page of the current heap with no promoted
  * object in it. Memory outside every heap (null, a stack, a static) is not
  * shared. */
-SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
+SNAKEHEAD_GC_INLINE bool shared_at([[maybe_unused]] const void *p) noexcept
 {
+#if defined(SNAKEHEAD_THREADS_ALONE)
+    return false;  /* (a program of one thread, which shares nothing: detail::start() is a fatal error) */
+#endif
     const std::uint16_t e = detail::entry_of(p);
     if (detail::nothing_shared(e)) [[likely]]
         return false;
@@ -167,8 +170,11 @@ SNAKEHEAD_GC_INLINE bool shared_at(const void *p) noexcept
  * is stored there does no harm. */
 template <class T>
     requires std::is_base_of_v<Object, T>
-SNAKEHEAD_GC_INLINE bool shared_at(const T *o) noexcept
+SNAKEHEAD_GC_INLINE bool shared_at([[maybe_unused]] const T *o) noexcept
 {
+#if defined(SNAKEHEAD_THREADS_ALONE)
+    return false;
+#endif
     return static_cast<const Object *>(o)->type.may_be_shared();
 }
 #endif
@@ -556,7 +562,14 @@ bool region_owes_mark(const Heap &heap) noexcept;
  * program's but its constants): no cycle waits for it. */
 inline void set_apart(Heap &heap) noexcept { heap.state.apart = true; }
 
-inline bool shared_mark_under_way() noexcept { return detail::shared_marking.load(std::memory_order_relaxed); }
+inline bool shared_mark_under_way() noexcept
+{
+#if defined(SNAKEHEAD_THREADS_ALONE)
+    return false;
+#else
+    return detail::shared_marking.load(std::memory_order_relaxed);
+#endif
+}
 
 /* The barriers of changes to a shared object while shared_mark_under_way() (a flag that
  * changes only while every thread is stopped). before_change(p): the object p

@@ -187,9 +187,8 @@ void Shape::trace_fields(snakehead::Tracer& t) const
     ::snk::abc::ABC::trace_fields(t);
 }
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>,
-                                       ::snk::abc::ABC::gc_type.finalize, false, 0,
-                                       &Shape::descriptor};
+const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, ::snk::abc::ABC::gc_type.finalize,
+                                       false, 0, &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", &::snk::abc::ABC::descriptor,
                                               &Shape::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Shape"),
@@ -219,8 +218,8 @@ void Square::trace_fields(snakehead::Tracer& t) const
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
+const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
+                                        &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
                                                "__main__", snakehead::type_id("__main__", "Square"),
                                                snakehead::Kind::Class, 0,
@@ -311,7 +310,7 @@ snakehead::list<snakehead::str> A::snk_h_get0_names()
     static constexpr snakehead::Function fn_{"$get0_names", "class_level_final.py", 7};
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER_LEAF();
-    return ::snk::class_level_final::snk_h_class_A_names;
+    return ::snk::class_level_final::snk_h_class_AZd_names;
 }
 
 // L33: class Last(A):
@@ -332,7 +331,7 @@ snakehead::list<snakehead::str> Last::snk_h_get0_names()
     static constexpr snakehead::Function fn_{"$get0_names", "class_level_final.py", 33};
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER_LEAF();
-    return ::snk::class_level_final::snk_h_class_Last_names;
+    return ::snk::class_level_final::snk_h_class_LastZd_names;
 }
 
 // class_level_final.py's top, which the initialisation runs.
@@ -349,7 +348,7 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, mid_obj);
     snakehead::stack<Low> low_obj;
     snakehead::shadow::root<1>(snk_roots_, low_obj);
-    ::snk::class_level_final::snk_h_class_A_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"a"});
+    ::snk::class_level_final::snk_h_class_AZd_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"a"});
     // L29: print(type(A.make(1)).__name__, A.count())
     A* make_1 = snakehead::class_object<A>()->make(1);
     snakehead::shadow::root<2>(snk_roots_, make_1);
@@ -368,8 +367,8 @@ void snk_h_top()
     snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
-    ::snk::class_level_final::snk_h_class_Last_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"l",
-                                                                                                                                                 "m"});
+    ::snk::class_level_final::snk_h_class_LastZd_names = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"l",
+                                                                                                                                                   "m"});
     // L70: print(type(Last.make(2)).__name__, type(Last.own(3)).__name__, Last.count())
     A* make_2 = snakehead::class_object<Last>()->make(2);
     snakehead::shadow::root<5>(snk_roots_, make_2);

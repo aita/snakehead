@@ -43,7 +43,10 @@ void Base::announce()
     SNK_FRAME(void);
     SNK_ENTER();
     // L16: print("ready", hasattr(self, ["ready"][0]))
-    bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"ready"}[0]);
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    bool tmp_1 = snakehead::reflect::hasattr(this,
+                                             snakehead::list<snakehead::str>{"ready"}.unchecked(0));
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::print("ready", tmp_1);
@@ -55,8 +58,7 @@ void Base::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->ready);
 }
 
-const snakehead::GcType Base::gc_type{sizeof(Base), &snakehead::trace_object<Base>, nullptr, false,
-                                      0, &Base::descriptor};
+const snakehead::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const snakehead::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Base"),
                                              snakehead::Kind::Class,
@@ -90,7 +92,8 @@ void Child::announce()
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::dict<snakehead::str, snakehead::Any>,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, this);
-    bool tmp_1 = snakehead::reflect::hasattr(this, snakehead::list<snakehead::str>{"late"}[0]);
+    bool tmp_1 = snakehead::reflect::hasattr(this,
+                                             snakehead::list<snakehead::str>{"late"}.unchecked(0));
     SNK_CHECK(25);
     snakehead::shadow::safe_point();
     snakehead::print("late", tmp_1);

@@ -146,9 +146,11 @@ void RLock::release()
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(snakehead::box(snakehead::str("cannot release un-acquired lock"))),
                   156);
     }
-    snakehead::store(this, _count,
-                     snakehead::stored<snakehead::Int>(this, snakehead::load(_count) - 1));
-    if (snakehead::load(_count) == 0) {
+    const bool snk_test_1 = snakehead::shadow::update_test_at<true, snakehead::shadow::Cmp::Eq, false>(this,
+                                                                                                       _count,
+                                                                                                       1,
+                                                                                                       0);
+    if (snk_test_1) {
         snakehead::store(this, _owner, 0);
         snakehead::threading::lock_release(snakehead::load(_block));
         SNK_CHECK(160);

@@ -150,8 +150,7 @@ bool A2::eq_(A2* other)
 
 void A2::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType A2::gc_type{sizeof(A2), &snakehead::trace_object<A2>, nullptr, false, 0,
-                                    &A2::descriptor};
+const snakehead::GcType A2::gc_type{sizeof(A2), nullptr, nullptr, false, 0, &A2::descriptor};
 const snakehead::Descriptor A2::descriptor{"A2", nullptr, &A2::gc_type, "__main__",
                                            snakehead::type_id("__main__", "A2"),
                                            snakehead::Kind::Class, 0,
@@ -172,8 +171,8 @@ void B2::trace_fields(snakehead::Tracer& t) const
     A2::trace_fields(t);
 }
 
-const snakehead::GcType B2::gc_type{sizeof(B2), &snakehead::trace_object<B2>, A2::gc_type.finalize,
-                                    false, 0, &B2::descriptor};
+const snakehead::GcType B2::gc_type{sizeof(B2), nullptr, A2::gc_type.finalize, false, 0,
+                                    &B2::descriptor};
 const snakehead::Descriptor B2::descriptor{"B2", &A2::descriptor, &B2::gc_type, "__main__",
                                            snakehead::type_id("__main__", "B2"),
                                            snakehead::Kind::Class, 0,

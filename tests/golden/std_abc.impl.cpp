@@ -60,9 +60,8 @@ void Shape::trace_fields(snakehead::Tracer& t) const
     ::snk::abc::ABC::trace_fields(t);
 }
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>,
-                                       ::snk::abc::ABC::gc_type.finalize, false, 0,
-                                       &Shape::descriptor};
+const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, ::snk::abc::ABC::gc_type.finalize,
+                                       false, 0, &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", &::snk::abc::ABC::descriptor,
                                               &Shape::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Shape"),
@@ -103,8 +102,8 @@ void Square::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->side);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
+const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
+                                        &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
                                                "__main__", snakehead::type_id("__main__", "Square"),
                                                snakehead::Kind::Class, 0,
@@ -141,8 +140,8 @@ void Circle::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->r);
 }
 
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
+const snakehead::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
+                                        &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
                                                "__main__", snakehead::type_id("__main__", "Circle"),
                                                snakehead::Kind::Class, 0,
@@ -164,9 +163,8 @@ void Named::trace_fields(snakehead::Tracer& t) const
     ::snk::abc::ABC::trace_fields(t);
 }
 
-const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>,
-                                       ::snk::abc::ABC::gc_type.finalize, false, 0,
-                                       &Named::descriptor};
+const snakehead::GcType Named::gc_type{sizeof(Named), nullptr, ::snk::abc::ABC::gc_type.finalize,
+                                       false, 0, &Named::descriptor};
 const snakehead::Descriptor Named::descriptor{"Named", &::snk::abc::ABC::descriptor,
                                               &Named::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Named"),
@@ -188,8 +186,8 @@ void Tag::trace_fields(snakehead::Tracer& t) const
     Named::trace_fields(t);
 }
 
-const snakehead::GcType Tag::gc_type{sizeof(Tag), &snakehead::trace_object<Tag>,
-                                     Named::gc_type.finalize, false, 0, &Tag::descriptor};
+const snakehead::GcType Tag::gc_type{sizeof(Tag), nullptr, Named::gc_type.finalize, false, 0,
+                                     &Tag::descriptor};
 const snakehead::Descriptor Tag::descriptor{"Tag", &Named::descriptor, &Tag::gc_type, "__main__",
                                             snakehead::type_id("__main__", "Tag"),
                                             snakehead::Kind::Class, 0,
@@ -233,7 +231,7 @@ void main()
     snakehead::shadow::root<4>(snk_roots_, label_1);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::print(shapes[0] != nullptr);
+    snakehead::print(shapes.unchecked(0) != nullptr);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
 }

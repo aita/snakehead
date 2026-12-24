@@ -293,6 +293,9 @@ struct Type {
     /* T7's lock of an object of it (shared.hpp, LockWord) is a word of its own right after its header, not
      * its cell's in the page's table: a container, whose every operation looks at it. */
     bool own_lock = false;
+    /* Not null: called of an object of it once, by the thread that promotes it, before any other can reach it
+     * (T7's store entry). A list's hides its length there. */
+    void (*on_share)(Object *) noexcept = nullptr;
 };
 
 /* The heap's layout. */

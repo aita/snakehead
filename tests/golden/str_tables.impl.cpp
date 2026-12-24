@@ -315,8 +315,9 @@ void lookups()
     snakehead::dict<snakehead::Int, snakehead::str> n = snakehead::dict<snakehead::Int, snakehead::str>{{1,
                                                                                                          "one"}};
     snakehead::shadow::root<5>(snk_roots_, n);
-    snakehead::print(snakehead::format(p->x, " ", snakehead::format_float(p->y, "6.2f"), " ", xs[2],
-                                       " ", snakehead::format_int(xs[0], ">4")));
+    snakehead::print(snakehead::format(p->x, " ", snakehead::format_float(p->y, "6.2f"), " ",
+                                       xs.unchecked(2), " ",
+                                       snakehead::format_int(xs.unchecked(0), ">4")));
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format(std::get<0>(t), " ", snakehead::repr(std::get<1>(t)), " ",
@@ -334,7 +335,7 @@ void lookups()
                                 snakehead::init_rooted(snakehead::make<Point>(), 2, 1.5, "b")};
     snakehead::shadow::root<6>(snk_roots_, pts);
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::format(pts[1]->name, " ", pts[0]->x));
+    snakehead::print(snakehead::format(pts.unchecked(1)->name, " ", pts.unchecked(0)->x));
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
 }

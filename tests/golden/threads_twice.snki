@@ -21,7 +21,7 @@ def change(box: Box) -> None: may raise MemoryError, IndexError, KeyError, Value
 def key_of(n: int) -> int: may raise RecursionError; may allocate
 def joined(words: list[str], rounds: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes words
 def extremes(nums: list[int], rounds: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes nums
-def collected(nums: list[int], floats: list[float], rounds: int) -> int: may raise Exception, ValueError, KeyboardInterrupt, RuntimeError, IndexError, OverflowError, RecursionError; may allocate; escapes nums, floats
+def collected(nums: list[int], floats: list[float], rounds: int) -> int: may raise Exception, ValueError, KeyboardInterrupt, RuntimeError, OverflowError, IndexError, RecursionError; may allocate; escapes nums, floats
 def grow(box: Box, n: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def grow_global(n: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def take_out(xs: list[Key], n: int) -> None: may raise RecursionError, IndexError, KeyError, ValueError, KeyboardInterrupt; may allocate; escapes xs

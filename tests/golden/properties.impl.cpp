@@ -62,8 +62,7 @@ void Rect::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->h);
 }
 
-const snakehead::GcType Rect::gc_type{sizeof(Rect), &snakehead::trace_object<Rect>, nullptr, false,
-                                      0, &Rect::descriptor};
+const snakehead::GcType Rect::gc_type{sizeof(Rect), nullptr, nullptr, false, 0, &Rect::descriptor};
 const snakehead::Descriptor Rect::descriptor{"Rect", nullptr, &Rect::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Rect"),
                                              snakehead::Kind::Class, 0,
@@ -92,8 +91,8 @@ void Square::trace_fields(snakehead::Tracer& t) const
     Rect::trace_fields(t);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Rect::gc_type.finalize, false, 0, &Square::descriptor};
+const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Rect::gc_type.finalize, false, 0,
+                                        &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"Square", &Rect::descriptor, &Square::gc_type,
                                                "__main__", snakehead::type_id("__main__", "Square"),
                                                snakehead::Kind::Class, 0,
@@ -129,7 +128,7 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> Counter::first()
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
     SNK_ENTER_LEAF();
     return snakehead::len(items) != 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                                                                     items[0]} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+                                                                                     items.unchecked(0)} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
 
 // L42: def last(self) -> int:
@@ -189,9 +188,9 @@ void snk_h_top()
         }
     }
     // L49: print(shapes[0], shapes[0].area * 2)
-    Rect* snk_h_print_arg0_49_0 = ::snk::properties::shapes[0];
+    Rect* snk_h_print_arg0_49_0 = ::snk::properties::shapes.unchecked(0);
     // L49: print(shapes[0], shapes[0].area * 2)
-    double area_2 = ::snk::properties::shapes[0]->area();
+    double area_2 = ::snk::properties::shapes.unchecked(0)->area();
     SNK_CHECK(49);
     double snk_h_print_arg1_49_0 = area_2 * 2.0;
     snakehead::str snk_h_print_text0_49_0 = snk_h_print_arg0_49_0->str_();

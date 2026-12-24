@@ -22,3 +22,8 @@ sides 3
 18
 TypeError: missing argument unit
 '9m9m'
+4
+(False, False, True)
+True
+error: import of threading: the register VM runs one thread
+2

@@ -1,0 +1,237 @@
+(* SPDX-License-Identifier: MIT *)
+(* struct.pack(), unpack(), unpack_from(), pack_into(), iter_unpack() and the methods of a
+   struct.Struct with a constant format, written out: the type of what unpack() gives depends on
+   the format, so the checker reads it (the layout of CPython's Modules/_struct.c) and makes the
+   call a tuple of typed reads, the bounds tested once, or a write for each item, in the HIR's own
+   calls and tuples. The reads, the writes and the checks are functions of stdlib/struct.py. *)
+
+open Hir
+open Context
+open Types
+open Builtin_facts
+
+let error = Syntax.Diag.error
+let mk_stmt = Guards.mk_stmt
+
+(* An item of a format: its code, where it is, its size (an s's or a p's count); and the bytes
+   that hold none (an x's, and those that align the next item), which pack() leaves zero. *)
+type item = { code : char; at : int; size : int }
+type layout = { items : item list; total : int; little : bool }
+
+exception Bad of string
+
+(* The layout of [format], or Bad with CPython's message. A size that is the target's (a C long's, a
+   pointer's, in native mode) is none this compiler knows for every target. *)
+let layout (format : string) : layout =
+  if String.contains format '\000' then raise (Bad "embedded null character");
+  let n = String.length format in
+  let native, little, start =
+    if n = 0 then (true, true, 0)
+    else match format.[0] with
+      | '@' -> (true, true, 1)
+      | '=' | '<' -> (false, true, 1)
+      | '>' | '!' -> (false, false, 1)
+      | _ -> (true, true, 0) in
+  let too_long () = raise (Bad "total struct size too long") in
+  let most = 0x7fff_ffff in
+  let item_size = function
+    | 'x' | 'c' | 'b' | 'B' | '?' | 's' | 'p' -> 1
+    | 'h' | 'H' | 'e' -> 2
+    | 'i' | 'I' | 'f' -> 4
+    | 'q' | 'Q' | 'd' -> 8
+    | 'l' | 'L' when not native -> 4
+    | 'l' | 'L' | 'n' | 'N' | 'P' as c when native ->
+      raise (Bad (Printf.sprintf "the size of '%c' in native mode is the target's, which a constant format cannot say yet: start the format with '<', '>' or '=' and write i or q" c))
+    | _ -> raise (Bad "bad char in struct format") in
+  let digit c = c >= '0' && c <= '9' in
+  let rec go i at items =
+    if i >= n then { items = List.rev items; total = at; little }
+    else match format.[i] with
+      | ' ' | '\t' | '\n' | '\r' | '\012' | '\011' -> go (i + 1) at items
+      | c ->
+        let rec count j k = if j < n && digit format.[j] then (if k > most then too_long () else count (j + 1) ((k * 10) + Char.code format.[j] - 48)) else (j, k) in
+        let i, k = if digit c then count i 0 else (i, 1) in
+        if i >= n then raise (Bad "repeat count given without format specifier");
+        let c = format.[i] in
+        let size = item_size c in
+        let at = if native && size > 1 then (at + size - 1) / size * size else at in
+        if k > most || at + (k * size) > most then too_long ();
+        let items = match c with
+          | 'x' -> items
+          | 's' | 'p' -> { code = c; at; size = k } :: items
+          | _ ->
+            if k > 255 then raise (Bad (Printf.sprintf "%d items of '%c': more than 255 of one code are not supported yet" k c));
+            List.rev_append (List.init k (fun j -> { code = c; at = at + (j * size); size })) items in
+        go (i + 1) (at + (k * size)) items in
+  go start 0 []
+
+let item_ty = function
+  | '?' -> TBool
+  | 'e' | 'f' | 'd' -> TFloat
+  | 'c' | 's' | 'p' -> TBytes
+  | _ -> TInt
+
+let signed c = match c with 'b' | 'h' | 'i' | 'l' | 'q' | 'n' -> true | _ -> false
+
+(* What the expansion asks of the checker: a function of stdlib/struct.py called with typed
+   arguments, and a value held in a hidden local (which reads it, and the statement that sets it) *)
+type host = {
+  call : string -> expr list -> expr;
+  hold : string -> expr -> expr * stmt;
+}
+
+let int loc n = mk (Int (Int64.of_int n)) TInt loc
+let flag loc b = mk (Bool b) TBool loc
+let len loc x = call Len TInt loc [ x ]
+let plus loc (a : expr) n = if n = 0 then a else match a.e with
+    | Int k -> { a with e = Int (Int64.add k (Int64.of_int n)) }
+    | _ -> mk (Arith (Syntax.Ast.Add, a, int loc n)) TInt loc
+
+(* The item read from [buf], the format starting at [from] *)
+let read h loc (l : layout) buf from (i : item) =
+  let at = plus loc from i.at in
+  match i.code with
+  | '?' -> h.call "_read_bool" [ buf; at ]
+  | 'e' | 'f' | 'd' -> h.call "_read_float" [ buf; at; int loc i.size; flag loc l.little ]
+  | 'c' | 's' -> h.call "_read_bytes" [ buf; at; int loc i.size ]
+  | 'p' -> h.call "_read_pascal" [ buf; at; int loc i.size ]
+  | c -> h.call (if signed c then "_read_int" else "_read_uint") [ buf; at; int loc i.size; flag loc l.little ]
+
+let tuple h loc l buf from =
+  if l.items = [] then error loc "a format that holds no item is not supported yet: unpacking it gives an empty tuple";
+  mk (TupleLit (List.map (read h loc l buf from) l.items)) (TTuple (List.map (fun i -> item_ty i.code) l.items)) loc
+
+(* The statement writing [v] into [out] *)
+let write h loc (l : layout) out from (i : item) (v : expr) =
+  let at = plus loc from i.at in
+  let s x = mk_stmt (ExprStmt x) loc in
+  match i.code with
+  | '?' ->
+    s (h.call "_write_int" [ out; at; int loc 1; flag loc l.little; Builtins.bool_int v ])
+  | 'e' | 'f' | 'd' -> s (h.call "_write_float" [ out; at; int loc i.size; flag loc l.little; v ])
+  | 'c' -> s (h.call "_write_bytes" [ out; at; int loc 1; h.call "_char" [ v ] ])
+  | 's' -> s (h.call "_write_bytes" [ out; at; int loc i.size; v ])
+  | 'p' -> s (h.call "_write_pascal" [ out; at; int loc i.size; v ])
+  | c ->
+    let value = h.call "_int" [ v; mk (Str (String.make 1 c)) TStr loc; int loc i.size; flag loc (signed c) ] in
+    s (h.call "_write_int" [ out; at; int loc i.size; flag loc l.little; value ])
+
+(* The value given for an item, as its write takes it *)
+let given (i : item) (v : expr) =
+  let v = widen v in
+  let wants what = error v.loc "struct: '%c' takes %s, not %s" i.code what (ty_name v.ty) in
+  match item_ty i.code, v.ty with
+  | TBool, _ -> Builtins.bool_of v.loc v   (* (any value, by its truth) *)
+  | TFloat, TFloat -> v
+  | TFloat, (TInt | TBool) -> mk (ToFloat (Builtins.bool_int v)) TFloat v.loc
+  | TFloat, _ -> wants "a float"
+  | TInt, (TInt | TBool) -> Builtins.bool_int v
+  | TInt, _ -> wants "an int"
+  | _, TBytes -> v
+  | _, TByteArray when i.code <> 'c' -> v
+  | _ -> wants (if i.code = 'c' then "a bytes of length 1" else "a bytes")
+
+let buffer what (b : expr) =
+  match b.ty with
+  | TBytes | TByteArray | TArray _ -> b
+  | t -> error b.loc "%s takes a bytes, a bytearray or an array, not %s" what (ty_name t)
+
+(* What the items are read from: a bytearray or an array as it is at one moment, other threads or not *)
+let snapshot h loc (b : expr) =
+  match b.ty with
+  | TByteArray | TArray _ -> { (h.call "_snapshot" [ b ]) with ty = b.ty }
+  | _ -> b
+
+(* A buffer's length in bytes: an array's own items may be of several *)
+let size_of loc (b : expr) =
+  match b.ty with
+  | TArray _ -> call_rt (runtime ~allocates:nothing (CFunc "snakehead::structs::byte_length")) TInt loc [ b ]
+  | _ -> len loc b
+
+let index what (x : expr) =
+  let x = Builtins.bool_int (widen x) in
+  if x.ty <> TInt then error x.loc "%s takes an int as its offset, not %s" what (ty_name x.ty);
+  x
+
+(* The whole: the statements, then the value *)
+let whole h loc pre (value : expr) =
+  let v, set = h.hold "struct" value in
+  match v.e with
+  | Local r -> mk (Comp (pre @ [ set ], r)) value.ty loc
+  | _ -> assert false
+
+let arity loc what lo hi n =
+  if n < lo || n > hi then
+    error loc "%s() takes %s argument%s here, got %d" what
+      (if lo = hi then string_of_int lo else Printf.sprintf "%d to %d" lo hi) (if hi = 1 then "" else "s") n
+
+(* The call [name] of a format's layout, its arguments after the format checked, in order *)
+let expand h loc name (l : layout) (args : expr list) =
+  let n = List.length args in
+  let hold what x = h.hold what x in
+  match name, args with
+  | "unpack", _ ->
+    arity loc name 1 1 n;
+    let b, s = hold "buffer" (snapshot h loc (buffer name (List.hd args))) in
+    let at, t = hold "at" (h.call "_exact" [ size_of loc b; int loc l.total ]) in
+    whole h loc [ s; t ] (tuple h loc l b at)
+  | "unpack_from", _ ->
+    arity loc name 1 2 n;
+    let b, s = hold "buffer" (snapshot h loc (buffer name (List.hd args))) in
+    let off, more = match args with
+      | [ _; o ] -> let o, s = hold "offset" (index name o) in (o, [ s ])
+      | _ -> (int loc 0, []) in
+    let at, t = hold "at" (h.call "_start" [ size_of loc b; off; int loc l.total ]) in
+    whole h loc ((s :: more) @ [ t ]) (tuple h loc l b at)
+  | "iter_unpack", _ ->
+    arity loc name 1 1 n;
+    let b = buffer name (List.hd args) in
+    if b.ty <> TBytes then error b.loc "iter_unpack() of a bytearray or an array is not supported yet: the records are read at once, and CPython reads each as the loop comes to it (pass bytes(b))";
+    let b, s = hold "buffer" b in
+    let many, t = hold "records" (h.call "_multiple" [ size_of loc b; int loc l.total ]) in
+    let k, first = hold "record" (int loc 0) in
+    let at = mk (Arith (Syntax.Ast.Mult, k, int loc l.total)) TInt loc in
+    let one = tuple h loc l b at in
+    let xs, make = hold "all" (mk (ListLit []) (TList one.ty) loc) in
+    let var = match k.e with Local v -> v | _ -> assert false in
+    let add = mk_stmt (ExprStmt (call Append TNone loc [ xs; one ])) loc in
+    ignore first;
+    let loop = mk_stmt (ForRange (var, int loc 0, many, 1L, [ add ])) loc in
+    whole h loc [ s; t; make; loop ] (call (IterOp "iter") (TIter one.ty) loc [ xs ])
+  | ("pack" | "pack_into"), _ ->
+    let skip = if name = "pack" then 0 else 2 in
+    if n < skip then error loc "pack_into expected buffer and offset arguments";
+    let values = List.filteri (fun i _ -> i >= skip) args in
+    let want = List.length l.items in
+    if List.length values <> want then
+      error loc "%s expected %d items for packing (got %d): CPython raises struct.error" name want (List.length values);
+    (* every argument is evaluated before anything is written *)
+    let into = if skip = 0 then None else match args with
+        | b :: o :: _ ->
+          (match b.ty with TByteArray | TArray _ -> () | t -> error b.loc "pack_into() writes into a bytearray or an array, not %s" (ty_name t));
+          let b, s = hold "buffer" b in
+          let o, t = hold "offset" (index name o) in
+          Some (b, o, [ s; t ])
+        | _ -> assert false in
+    let nth = ref 0 in
+    let held = List.map2 (fun i v ->
+        incr nth;
+        let v = given i v in
+        match v.e with
+        | Int _ | Float _ | Bool _ | Bytes _ -> (v, [])
+        | _ -> let x, s = hold ("value" ^ string_of_int !nth) v in (x, [ s ])) l.items values in
+    let sets = List.concat_map snd held in
+    let writes out at = List.map2 (fun i (v, _) -> write h loc l out at i v) l.items held in
+    (match into with
+     | None ->
+       let out, make = hold "out" (call_rt (runtime ~fails:true ~allocates:(Some "allocates a bytearray") (CFunc "snakehead::bytearray::of_count")) TByteArray loc [ int loc l.total ]) in
+       whole h loc (sets @ (make :: writes out (int loc 0)))
+         (call_rt (runtime ~allocates:(Some "allocates a bytes") (CFunc "snakehead::bytes::of_view")) TBytes loc [ out ])
+     | Some (b, o, first) ->
+       let at, start = hold "at" (h.call "_into_start" [ size_of loc b; o; int loc l.total ]) in
+       let clear = mk_stmt (ExprStmt (h.call "_write_bytes" [ b; at; int loc l.total; mk (Bytes "") TBytes loc ])) loc in
+       (* (a statement's: no value is read) *)
+       { (whole h loc (first @ sets @ (start :: clear :: writes b at)) (flag loc true)) with ty = TNone })
+  | _ -> error loc "struct.%s() is not supported yet" name
+
+let functions = [ "pack"; "unpack"; "unpack_from"; "pack_into"; "iter_unpack" ]

@@ -131,8 +131,8 @@ void main()
         SNK_SAFEPOINT(36);
         snk_h_comp_36_10.append(snakehead::same_object(snk_h_v_r_36_10, a));
     }
-    snakehead::print(snk_h_comp_36_10, snakehead::same_object(rows[0], rows[2]),
-                     snakehead::same_object(rows[0], rows[1]));
+    snakehead::print(snk_h_comp_36_10, snakehead::same_object(rows.unchecked(0), rows.unchecked(2)),
+                     snakehead::same_object(rows.unchecked(0), rows.unchecked(1)));
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_36_10);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);

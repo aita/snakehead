@@ -167,8 +167,7 @@ SNK_SMALL snakehead::str Text::str_()
 
 void Text::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Text::gc_type{sizeof(Text), &snakehead::trace_object<Text>, nullptr, false,
-                                      0, &Text::descriptor};
+const snakehead::GcType Text::gc_type{sizeof(Text), nullptr, nullptr, false, 0, &Text::descriptor};
 const snakehead::Descriptor Text::descriptor{"Text", nullptr, &Text::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Text"),
                                              snakehead::Kind::Class, 0,
@@ -193,8 +192,8 @@ void Shown::trace_fields(snakehead::Tracer& t) const
     Text::trace_fields(t);
 }
 
-const snakehead::GcType Shown::gc_type{sizeof(Shown), &snakehead::trace_object<Shown>,
-                                       Text::gc_type.finalize, false, 0, &Shown::descriptor};
+const snakehead::GcType Shown::gc_type{sizeof(Shown), nullptr, Text::gc_type.finalize, false, 0,
+                                       &Shown::descriptor};
 const snakehead::Descriptor Shown::descriptor{"Shown", &Text::descriptor, &Shown::gc_type,
                                               "__main__", snakehead::type_id("__main__", "Shown"),
                                               snakehead::Kind::Class, 0,
@@ -532,7 +531,7 @@ snakehead::str at_the_limit(snakehead::Int depth, Point* p)
             snakehead::shadow::root<4>(snk_roots_, tmp_1);
             SNK_CHECK(165);
             snakehead::shadow::safe_point();
-            snakehead::shadow::root<2>(snk_roots_, result = tmp_1[0]);
+            snakehead::shadow::root<2>(snk_roots_, result = tmp_1.unchecked(0));
         }));
     SNK_PASS
     return result;

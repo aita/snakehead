@@ -49,16 +49,16 @@ f 165 171 31 add
 f 174 180 31 add
 file generic_constrained_methods.impl.cpp generic_constrained_methods.py
 0 48 main()
-31 28 def __init__(self, n: int) -> None:
-36 29 self.n = n
-f 32 37 28 __init__
-52 36 def main() -> None:
-63 37 c = Calc()
-67 38 print(c.twice(21), c.twice(1.25))
-74 39 print(c.scale(2, 3), c.scale(2.5, 2), c.scale(1, 0.5))
-83 40 print(c.label("hi"), c.label(3))
-93 41 print(c.total([1, 2, 3]), c.total([0.5, 0.25]))
-102 42 print(c.last_of([1.5, 2.5]))
-107 43 k = Counter(0)
-112 44 print(k.add(3), k.add(2.5), k.n)
-f 53 119 36 main
+30 28 def __init__(self, n: int) -> None:
+35 29 self.n = n
+f 31 36 28 __init__
+51 36 def main() -> None:
+62 37 c = Calc()
+66 38 print(c.twice(21), c.twice(1.25))
+73 39 print(c.scale(2, 3), c.scale(2.5, 2), c.scale(1, 0.5))
+82 40 print(c.label("hi"), c.label(3))
+92 41 print(c.total([1, 2, 3]), c.total([0.5, 0.25]))
+101 42 print(c.last_of([1.5, 2.5]))
+106 43 k = Counter(0)
+111 44 print(k.add(3), k.add(2.5), k.n)
+f 52 118 36 main

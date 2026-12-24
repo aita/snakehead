@@ -154,7 +154,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (* into the cell the function and its closures share *)
     let pre, cx = lexpr fx sx x in
     let cx = store_into v.vty (C.Id (var_id v)) cx in
-    split pre (C.s (stores (C.Arrow (C.Id (var_id v), "value")) cx) :: (if raises_call x then [ check_stmt fx sx ] else []))
+    split pre (C.s (stores ~refs:(holds_references v.vty) (C.Arrow (C.Id (var_id v), "value")) cx) :: (if raises_call x then [ check_stmt fx sx ] else []))
   | Assign (v, x) when v.vglobal <> None ->
     (* a module variable, at namespace scope: a root of the collector, stored through the barrier
        (and T7's store entry: every thread can read it) *)
@@ -177,6 +177,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
        x may be zero or a negative count, tested into a temporary before the store. With
        --assert-ranges, on snakehead::Int and checked against the range (snakehead::proven). *)
     let pre, c, k = lexpr_k fx sx x in
+    let c = proven_operand op x c in
     let target = C.Id (var_id v) in
     let pre, old = if aug_reorder (mk (Local v) v.vty s.sloc) x then begin
         let o = fresh fx "old" in
@@ -304,7 +305,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let holder = match field_holder obj co target with
       | C.Un ("&", _) -> None
       | h -> if holds_references f.fty && rereadable h then Some h else None in
-    split pre [ C.s (stores ?holder target cx) ]
+    split pre [ C.s (stores ?holder ~refs:(holds_references f.fty) target cx) ]
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
@@ -313,7 +314,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let store = match l.ty with
       | TList _ when asked fx l <> None -> set_asked_at (Option.get (asked fx l)) cl ci cv
       | TList _ when not (unchecked_index l i) -> set_at cl ci cv
-      | TList _ -> set_unchecked_at cl ci ki cv
+      | TList _ -> set_unchecked_at l cl ci ki cv
       | TByteArray | TArray _ -> set_at cl ci cv
       | _ ->
         let cv = shaded_store x.ty cv in
@@ -322,12 +323,13 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
   (* a cache's count: the read, the addition and the store are one operation *)
   | AugLocal (v, Syntax.Ast.Add, _) when Syntax.Threads.atomic_fields () && v.vglobal <> None && Syntax.Memo.is_count v.vname ->
     split [] [ C.s (C.ExprS (C.Call (C.Id "snakehead::count_lookup", [ C.Id (var_id v) ]))) ]
-  | AugLocal (v, op, x) when Syntax.Threads.atomic_fields () && (v.vglobal <> None || v.boxed) ->
+  | AugLocal (v, op, x) when (Syntax.Threads.atomic_fields () && (v.vglobal <> None || v.boxed))
+                             || (Syntax.Threads.marked_stores () && v.boxed && holds_references v.vty) ->
     (* one atomic read, the operation, one atomic store (T7: `n += 1` as a whole is not atomic) *)
     let target = if v.boxed then C.Arrow (C.Id (var_id v), "value") else C.Id (var_id v) in
     let read = if v.boxed then loaded target else loaded_var v target in
     let write cv =
-      if v.boxed then stores target (store_into v.vty (C.Id (var_id v)) cv) else stores_global target (store_global_into v cv) in
+      if v.boxed then stores ~refs:(holds_references v.vty) target (store_into v.vty (C.Id (var_id v)) cv) else stores_global target (store_global_into v cv) in
     aug fx sx s ~read ~write target (mk (Local v) v.vty s.sloc) op x [] split
   | AugLocal (v, op, x) when v.vglobal <> None && holds_references v.vty ->
     (* a module variable holding references: the new value goes through the barrier, as a store does *)
@@ -353,10 +355,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         (pre' @ pre'', co, [ require_stmt fx sx (field_test co obj f) ]) in
     (* a field some class gives a class default: read (the default where it is not set), then
        recorded as set (snakehead::touch_field) *)
-    if Syntax.Threads.atomic_fields () && (match obj.ty with TClass c -> not c.value | _ -> true) then
+    if (Syntax.Threads.atomic_fields () || Syntax.Threads.marked_stores () && holds_references f.fty) && (match obj.ty with TClass c -> not c.value | _ -> true) then
       let target = field_cpp ~write:true fx co obj f in
       let write cv =
-        stores ?holder:(if holds_references f.fty && rereadable co then Some co else None) target (if (not (is_member_field f.fty)) && holds_references f.fty then stored (stored_field_ty obj f) co cv else cv) in
+        stores ?holder:(if holds_references f.fty && rereadable co then Some co else None) ~refs:(holds_references f.fty) target (if (not (is_member_field f.fty)) && holds_references f.fty then stored (stored_field_ty obj f) co cv else cv) in
       aug fx sx s ~read:(field_read fx co obj f) ~write target target_h op x (pre @ pre' @ test) split
     else
     let target = field_cpp ~update:true fx co obj f in
@@ -409,8 +411,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       if name <> None && key = None && simple && equal_ty x.ty elem && not key_runs_code then name else None in
     let unchecked = (match l.ty with TList _ -> unchecked_index l i | _ -> false) in
     let read = if key <> None then C.Call (C.Id "snakehead::getitem_u64", [ cl; ci ])
-      else if unchecked then unchecked_at cl ci ki
-      else match asked fx l with Some own -> asked_at l own cl ci ki | None -> C.Index (cl, ci) in
+      else match asked fx l with
+        | Some own when not unchecked -> asked_at l own cl ci ki
+        | _ -> if (match l.ty with TList _ | TByteArray -> true | _ -> false) then index_at l i cl ci ki else C.Index (cl, ci) in
     begin match one_lookup with
     | Some f ->
       let pre_v, cx = lexpr fx sx x in
@@ -420,7 +423,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     if by_value then begin
       let write v =
         if key <> None then C.ExprS (C.Call (C.Id "snakehead::setitem_u64", [ cl; ci; v ]))
-        else if unchecked then set_unchecked_at cl ci ki v
+        else if unchecked then set_unchecked_at l cl ci ki v
         else match (asked fx l, l.ty) with
           | Some own, TDict _ -> C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; v; asked_arg own ]))
           | Some own, _ -> set_asked_at own cl ci v
@@ -469,6 +472,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
                C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), stored_global v (get k))))   (* a root: the barrier *)
              else C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), get k)))) vs)
     end
+  | ExprStmt { e = Widen ({ e = Call _; _ } as x); _ } -> lstmt_ fx sx { s with s = ExprStmt x }   (* the value is not read *)
   | ExprStmt x -> (
     match x.e with
     | Local { vglobal = None; vforward = None; _ } -> [ comment () ]   (* (a read alone does nothing: assigned, by Defassign) *)
@@ -487,7 +491,9 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
                  :: (if raises_call x then [ check_stmt fx sx ] else []))
     | Call (callee, args, order) ->
       let pre, ce = lcall fx sx ~top:true x callee args order in
-      split pre (C.s (C.ExprS ce) :: (if raises_call x then [ check_stmt fx sx ] else []))
+      (* (a temporary's machine integer, dropped: xs.pop() of a list[i64]) *)
+      let unused = match (ce, x.ty) with C.Id _, TFixed _ -> true | _ -> false in
+      split pre ((if unused then [] else [ C.s (C.ExprS ce) ]) @ (if raises_call x then [ check_stmt fx sx ] else []))
     | CallValue (c, _, _) when Semantic.Effects.value_raises c.ty <> [] ->
       let pre, ce, _ = lcall_value fx sx x in
       split pre [ C.s (C.ExprS ce); check_stmt fx sx ]
@@ -726,6 +732,7 @@ and aug fx sx ?read ?write (s : stmt) (target : C.expr) (target_h : expr) op (x 
     if fixed <> None && (op = Syntax.Ast.LShift || op = RShift) then
       C.Call (C.Dot (C.Call (C.Id "snakehead::Int", [ cx ]), if Semantic.Check.const_value x <> None then "value" else "clamped"), [])
     else cx in
+  let cx = proven_operand op x cx in
   (* a set, list, dict or bytearray changes in place (an alias sees it: its operator op=); a frozenset or a
      tuple[T, ...] (a list no code changes) has no such operator: a new one is made and stored back,
      as CPython does *)
@@ -808,7 +815,7 @@ and lfor_range fx sx (s : stmt) v start stop step b =
   let strip =
     Semantic.Effects.polls s && fx.gen = None && fx.framed
     && (let _, brk, _ = escapes b ~in_loop:false in not brk) in
-  (* the indexes its counter proves in range were found by An.prove_indices (unchecked_index) *)
+  (* the indexes proven in range were found by Semantic.Relations (unchecked_index) *)
   let make_body () = loop_flags lp (if strip then lblock fx sx' b else polled fx sx' s (lblock fx sx' b)) in
   (* in the copy of an outer loop for values past 64 bits (in_cold_copy) a loop that would have two
      copies has that one only, so that nested loops do not double the code at each level *)

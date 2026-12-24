@@ -924,6 +924,37 @@ SNAKEHEAD_INLINE CData* of_literal()
 {
     return make_cdata(char_pointer_type, literal_bytes<S>.text, -1, nullptr);
 }
+// ffi.gc(c, lib.f), written Destructor{&f}(c): a cdata of its own over the same pointer, whose
+// finalizer calls the C function once the collector finds it unreachable (what c keeps alive lives
+// until then). f is the function's wrapper, which takes a cdata: one on the stack, as a finalizer
+// allocates nothing. It is a value, not a template argument: MSVC refuses the call of one in the
+// module form (C2102).
+struct Destructor {
+    using Function = void (*)();
+    void (*call)(Function, void*) noexcept = nullptr;   // calls `function`, as its own type, on the pointer
+    Function function = nullptr;
+    inline Destructor() = default;
+    template <class F>
+    inline explicit Destructor(F* f)
+        : call([](Function g, void* p) noexcept {
+              CData d;
+              d.data = static_cast<unsigned char*>(p);
+              static_cast<void>(reinterpret_cast<F*>(g)(&d));
+          }),
+          function(reinterpret_cast<Function>(f))
+    {
+    }
+    CData* operator()(const CData* c) const;
+};
+struct CGuard : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    void* data = nullptr;
+    Destructor destroy;
+    Object* owner = nullptr;
+    inline void trace_fields(Tracer& t) const { t.edge(owner); }
+    static void finalize(Object* o) noexcept;
+};
 // A C function's pointer result
 template <const CType& T>
 SNAKEHEAD_INLINE CData* of_pointer(const void* p)
@@ -1102,6 +1133,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void memmove(const A& to, const B& from, Int n
     if (gone(to) || gone(from)) [[unlikely]]
         return detail::raise_released();
     move_bytes(const_cast<void*>(bytes_of(to)), bytes_of(from), n);
+}
+// Into a bytearray, which another thread may have made shorter: under its lock, ValueError past its end
+SNAKEHEAD_RAISES void move_bytes(const bytearray& to, const void* from, Int n);
+template <class B>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void memmove(const bytearray& to, const B& from, Int n)
+{
+    move_bytes(to, bytes_of(from), n);
 }
 
 // ffi.buffer(c, size) (size < 0: the whole of what c points to or is), its bytes and items

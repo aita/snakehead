@@ -570,8 +570,12 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
     const bool won = (b->shared[c.word()].fetch_or(c.bit(), std::memory_order_seq_cst) & c.bit()) == 0;
     Owner &w = owner(id);
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
-    if (won && !o->type.may_be_shared())
-        const_cast<Object *>(o)->type.set_shared();
+    if (won) {
+        if (o->type->on_share != nullptr)
+            o->type->on_share(const_cast<Object *>(o));
+        if (!o->type.may_be_shared())
+            const_cast<Object *>(o)->type.set_shared();
+    }
 #endif
     if (won && !SNAKEHEAD_GC_MUT(6)) {
         detail::SideEntry entry = detail::side_entry(page_index(c.page));
@@ -1236,6 +1240,21 @@ Access promote_from(const Object *value, bool bound) noexcept
         if (!heap_entry(e) || promoted(value))
             return Access::ok;
     }
+    const Type *const type = value->type;
+    if (type != nullptr && type->trace == nullptr && type->trace_range == nullptr && !region_bound(type)) {
+        /* (an object that refers to nothing, the thread's own: no walk) */
+        const std::uint16_t e = detail::entry_of(value);
+        const Cell c = cell_of(value);
+        const Bits *b = bits_of(c.page);
+        if ((e & id_mask) == h.state.id && (b == nullptr || !test_bit(b->local, c))) {
+            std::vector<Object *> &list = records(h).to_enter;
+            const WalkContext context{&list, h.state.id};
+            promote(value, e, &Counters::promoted_at_store, &context);
+            list.clear();
+            set_scanned(value);
+            return Access::ok;
+        }
+    }
     /* (the heap's own two lists, kept from one promotion to the next: nothing in here comes back to it) */
     std::vector<Object *> &list = records(h).to_enter;
     std::vector<const Object *> &children = records(h).referred;
@@ -1540,6 +1559,8 @@ Status adopt_shared(void *cell, Object *o) noexcept
     }
     const Type *t = o->type;
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    if (t->on_share != nullptr)
+        t->on_share(o);
     o->type.set_shared();
 #endif
 #if defined(SNAKEHEAD_GC_DEBUG)

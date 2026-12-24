@@ -112,8 +112,8 @@ SNK_SMALL bool Quiet::exit_(const snakehead::Descriptor*, snakehead::BaseExcepti
 
 void Quiet::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), &snakehead::trace_object<Quiet>, nullptr,
-                                       false, 0, &Quiet::descriptor};
+const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
+                                       &Quiet::descriptor};
 const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Quiet"),
                                               snakehead::Kind::Class, 0,

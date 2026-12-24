@@ -44,8 +44,7 @@ snakehead::str A::name()
 
 void A::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
-                                   &A::descriptor};
+const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
 const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::type_id("__main__", "A"),
                                           snakehead::Kind::Class, 0,
@@ -65,8 +64,8 @@ void B::trace_fields(snakehead::Tracer& t) const
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
-                                   false, 0, &B::descriptor};
+const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
+                                   &B::descriptor};
 const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
                                           snakehead::type_id("__main__", "B"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<B>,
@@ -197,8 +196,8 @@ const snakehead::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__ma
 
 void Grabber::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Grabber::gc_type{sizeof(Grabber), &snakehead::trace_object<Grabber>,
-                                         nullptr, false, 0, &Grabber::descriptor};
+const snakehead::GcType Grabber::gc_type{sizeof(Grabber), nullptr, nullptr, false, 0,
+                                         &Grabber::descriptor};
 const snakehead::Descriptor Grabber::descriptor{"Grabber", nullptr, &Grabber::gc_type, "__main__",
                                                 snakehead::type_id("__main__", "Grabber"),
                                                 snakehead::Kind::Class, 0,
@@ -215,8 +214,8 @@ SNK_SMALL snakehead::Int Runner::run()
 
 void Runner::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Runner::gc_type{sizeof(Runner), &snakehead::trace_object<Runner>, nullptr,
-                                        false, 0, &Runner::descriptor};
+const snakehead::GcType Runner::gc_type{sizeof(Runner), nullptr, nullptr, false, 0,
+                                        &Runner::descriptor};
 const snakehead::Descriptor Runner::descriptor{"Runner", nullptr, &Runner::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Runner"),
                                                snakehead::Kind::Class, 0,
@@ -527,7 +526,7 @@ SNK_SMALL void aug_target_once(snakehead::list<snakehead::Int> xs)
     SNK_CHECK(76);
     snakehead::Int target_1 = trace_1;
     xs.set(target_1, snakehead::floordiv(xs[target_1], snakehead::Int(3)));
-    snakehead::print(xs[0], xs[1], xs[2]);
+    snakehead::print(xs.unchecked(0), xs[1], xs[2]);
 }
 
 // L80: def range_bounds() -> int:

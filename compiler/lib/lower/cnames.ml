@@ -22,6 +22,9 @@ let eq_other (k : cls) o =
    Snakehead asks so at run time (snakehead::reflected_first: one descriptor compare) for
    objects of a class with subclasses whose __eq__ (or __ne__) is the program's own; elsewhere
    the left operand's is called, with nothing to ask. *)
+(* Whether values of [c], a value class, go into an Any, in a snakehead::ValueBox *)
+let value_boxes (c : cls) = c.value && Semantic.Types.unboxable (TClass c) = None
+
 let reflecting (c : cls) = (not c.value) && c.chost = None && (generic_of c).subclasses <> []
 
 let own_method (c : cls) name = match find_method c name with Some m -> m.mcls.chost = None | None -> false
@@ -67,12 +70,19 @@ let hidden_cpp s = Semantic.Names.cpp (Semantic.Names.hidden s)
    makes it unique in the module. *)
 let closure_names : (func * string) list ref = ref []
 
+(* the name a closure's C++ name starts with: without the underscore at the end of one that is a C++
+   keyword (double_), as C++ keeps names with two in a row for itself *)
+let closure_base (f : func) =
+  let n = Semantic.Context.func_cname f in
+  let rec stop i = if i > 0 && n.[i - 1] = '_' then stop (i - 1) else i in
+  String.sub n 0 (stop (String.length n))
+
 let set_closure_names xs = closure_names := xs
 
 let closure_struct (f : func) =
   match List.find_opt (fun (g, _) -> g == f) !closure_names with
   | Some (_, n) -> n
-  | None -> Printf.sprintf "%s_closure_%d_%d" (Semantic.Context.func_cname f) f.floc_.line f.floc_.col
+  | None -> Printf.sprintf "%s_closure_%d_%d" (closure_base f) f.floc_.line f.floc_.col
 
 (* A closure's ordinal within the module, if it has one: a stable identity for the facts its
    lowering reads (B6). *)
@@ -230,6 +240,7 @@ and cty ?(q = "") (t : ty) =
   | TAny -> "snakehead::Any"
   | TType _ -> "const snakehead::Descriptor*"
   | TLiteral (b, _) -> cty ~q b   (* a Literal is held as its type *)
+  | TMaybe t -> cty ~q (or_none t)
   | TUnion ts ->
     need "variant";
     "std::variant<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"
@@ -333,6 +344,7 @@ let rec error_value (t : ty) : C.expr option =
   | TClass c when not c.value -> Some (C.Id "nullptr")
   | TOptional _ | TType _ -> Some (C.Id "nullptr")
   | TLiteral (b, _) -> error_value b
+  | TMaybe t -> error_value (or_none t)
   | _ -> Some (C.Braced (None, []))
 
 (* -- literals --------------------------------------------------------------------- *)
@@ -428,6 +440,7 @@ let rec holds_references = function
   | TClass c when c.value -> List.exists (fun (f : field) -> holds_references f.fty) c.fields
   | TTuple ts | TUnion ts -> List.exists holds_references ts
   | TLiteral (b, _) -> holds_references b
+  | TMaybe t -> holds_references (or_none t)
   | _ -> true
 
 (* A value stored into the heap or a root, through the write barrier when its type holds

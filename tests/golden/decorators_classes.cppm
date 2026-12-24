@@ -76,7 +76,7 @@ struct Q : Base {
 inline snakehead::dict<snakehead::str, const snakehead::Descriptor*> registry = snakehead::dict<snakehead::str, const snakehead::Descriptor*>::of_object(nullptr);
 inline snakehead::list<snakehead::str> order = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> _decorated_Q{};
-inline snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> _decorated_Q_2{};
+inline snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> snk_u_Zudecorated_QZd_2{};
 
 // L17: def register[T: Base](cls: type[T]) -> type[T]:
 template <class T> const snakehead::Descriptor* register_(const snakehead::Descriptor* cls)
@@ -120,7 +120,7 @@ inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
     snakehead::trace(snk_h_tracer, registry);
     snakehead::trace(snk_h_tracer, order);
     snakehead::trace(snk_h_tracer, _decorated_Q);
-    snakehead::trace(snk_h_tracer, _decorated_Q_2);
+    snakehead::trace(snk_h_tracer, snk_u_Zudecorated_QZd_2);
 }
 
 // decorators_classes.py's top, which the initialisation runs.

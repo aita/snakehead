@@ -460,17 +460,12 @@ SNAKEHEAD_INLINE void count_out(Context& c) { ++c.depth_left; }
 // The limit's test for an activation that begins no other (enter_leaf()): nothing reads the depth
 // before its end, so it writes no count. Two functions of a program that call each other in a
 // loop's body otherwise add to one word again and again, each waiting for the last. The stack is
-// its caller's to test, which leaves far more room than such a function takes. In a program with
-// threads, the mark that another one's sys.setrecursionlimit leaves in stack_low is looked for:
-// what that thread tells this one next must find the new limit here.
+// its caller's to test, which leaves far more room than such a function takes. (Another thread's
+// sys.setrecursionlimit is not looked for: a program with threads that calls it has no such function,
+// Effects.limit_moves.)
 [[nodiscard]] SNAKEHEAD_INLINE bool may_count_in(Context& c)
 {
-#if defined(SNAKEHEAD_THREADS)
-    const bool changed = c.stack_low.load(std::memory_order_relaxed) == UINTPTR_MAX;
-#else
-    constexpr bool changed = false;
-#endif
-    if (c.depth_left > 0 && !changed) [[likely]]
+    if (c.depth_left > 0) [[likely]]
         return true;
     if (!count_in(c))   // (the limit may have been changed since the thread last looked)
         return false;
@@ -1571,7 +1566,11 @@ inline std::atomic<bool> threads_met{true}, all_shared{true};
 #else
 inline std::atomic<bool> threads_met{false}, all_shared{false};
 #endif
+#if defined(SNAKEHEAD_THREADS_ALONE)
+SNAKEHEAD_INLINE constexpr bool one_thread_yet() noexcept { return true; }
+#else
 SNAKEHEAD_INLINE bool one_thread_yet() noexcept { return !threads_met.load(std::memory_order_relaxed); }
+#endif
 // On the thread that is there: every module variable's objects published. Called by the first start(), by
 // Handle::share(), and by a host before a thread of its own enters script code (snakehead::begin_sharing).
 // A fatal error from another thread, in a job, and in an interrupt poll's callback, which runs inside a loop that

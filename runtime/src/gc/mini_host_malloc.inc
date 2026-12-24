@@ -6,8 +6,8 @@
  * heap is a range the port names). Power-of-two blocks with a 16-byte header, a
  * free list per size, a spin lock. Meant for tests, not for speed.
  */
-#include <atomic>
 #include <cerrno>
+#include <new>
 
 namespace snakehead::gc::hostmalloc {
 
@@ -22,16 +22,41 @@ constexpr std::size_t aligned_mark = 0xa119;
 alignas(64) std::uint8_t region[SNAKEHEAD_GC_MINI_HOST_MALLOC_BYTES];
 std::size_t top = 0;
 void *free_lists[64];
-std::atomic_flag busy = ATOMIC_FLAG_INIT;
+bool busy = false;
 
 struct Hold {
     Hold() noexcept
     {
-        while (busy.test_and_set(std::memory_order_acquire)) {
+        while (__atomic_test_and_set(&busy, __ATOMIC_ACQUIRE)) {
         }
     }
-    ~Hold() noexcept { busy.clear(std::memory_order_release); }
+    ~Hold() noexcept { __atomic_clear(&busy, __ATOMIC_RELEASE); }
 };
+
+/* AddressSanitizer: malloc runs before the sanitizer has mapped its shadow memory (which is why
+   nothing here is instrumented: no std:: function either, whose out-of-line copy would be); from
+   the constructors on, what of a block the program did not ask for is poisoned. */
+#if defined(SNAKEHEAD_MINI_ASAN)
+volatile bool shadow_ready = false;   /* (volatile: the optimizer runs such a constructor at compile time) */
+__attribute__((constructor)) void shadow_is_ready() noexcept
+{
+    shadow_ready = true;
+    SNAKEHEAD_MINI_POISON(region + top, sizeof region - top);
+}
+#endif
+
+/* n bytes from p on are the program's; the rest of the usable ones is not, nor is the header */
+inline void given(void *p, std::size_t n, std::size_t usable) noexcept
+{
+#if defined(SNAKEHEAD_MINI_ASAN)
+    if (shadow_ready) {
+        SNAKEHEAD_MINI_UNPOISON(p, n);
+        SNAKEHEAD_MINI_POISON(static_cast<std::uint8_t *>(p) + n, usable - n);
+    }
+#else
+    (void)p, (void)n, (void)usable;
+#endif
+}
 
 inline unsigned class_of(std::size_t n) noexcept
 {
@@ -60,9 +85,11 @@ void *take(std::size_t n) noexcept
             top += size;
         }
     }
+    given(b, 0, header);
     auto *w = reinterpret_cast<std::size_t *>(b);
     w[0] = k;
     w[1] = plain_mark;
+    given(b + header, n, (std::size_t{1} << k) - header);
     return b + header;
 }
 
@@ -87,7 +114,9 @@ void give(void *p) noexcept
     std::uint8_t *b = block_of(p, nullptr);
     const unsigned k = static_cast<unsigned>(reinterpret_cast<std::size_t *>(b)[0]);
     /* cleared: a freed block's old words would keep what they pointed at from the collector */
+    given(b, std::size_t{1} << k, std::size_t{1} << k);
     std::memset(b, 0, std::size_t{1} << k);
+    given(b, 0, std::size_t{1} << k);
     Hold h;
     *reinterpret_cast<void **>(b) = free_lists[k];
     free_lists[k] = b;
@@ -136,11 +165,14 @@ void *realloc(void *p, std::size_t n) noexcept
         return snakehead::gc::hostmalloc::take(n);
     std::size_t usable;
     snakehead::gc::hostmalloc::block_of(p, &usable);
-    if (n <= usable)
+    if (n <= usable) {
+        snakehead::gc::hostmalloc::given(p, n, usable);
         return p;
+    }
     void *q = snakehead::gc::hostmalloc::take(n);
     if (q == nullptr)
         return nullptr;
+    snakehead::gc::hostmalloc::given(p, usable, usable);
     std::memcpy(q, p, usable);
     snakehead::gc::hostmalloc::give(p);
     return q;
@@ -162,6 +194,37 @@ std::size_t malloc_usable_size(void *p) noexcept
     std::size_t usable = 0;
     if (p != nullptr)
         snakehead::gc::hostmalloc::block_of(p, &usable);
+    snakehead::gc::hostmalloc::given(p, usable, usable);   /* (which the caller may use now) */
     return usable;
 }
 }
+
+#if defined(SNAKEHEAD_MINI_ASAN)
+/* (the sanitizer's own operators take memory of its heap, which the collector does not scan) */
+void *operator new(std::size_t n)
+{
+    void *p = malloc(n);
+    if (p == nullptr)
+        std::abort();
+    return p;
+}
+void *operator new[](std::size_t n) { return operator new(n); }
+void *operator new(std::size_t n, const std::nothrow_t &) noexcept { return malloc(n); }
+void *operator new[](std::size_t n, const std::nothrow_t &) noexcept { return malloc(n); }
+void *operator new(std::size_t n, std::align_val_t a)
+{
+    void *p = memalign(static_cast<std::size_t>(a), n);
+    if (p == nullptr)
+        std::abort();
+    return p;
+}
+void *operator new[](std::size_t n, std::align_val_t a) { return operator new(n, a); }
+void operator delete(void *p) noexcept { free(p); }
+void operator delete[](void *p) noexcept { free(p); }
+void operator delete(void *p, std::size_t) noexcept { free(p); }
+void operator delete[](void *p, std::size_t) noexcept { free(p); }
+void operator delete(void *p, std::align_val_t) noexcept { free(p); }
+void operator delete[](void *p, std::align_val_t) noexcept { free(p); }
+void operator delete(void *p, std::size_t, std::align_val_t) noexcept { free(p); }
+void operator delete[](void *p, std::size_t, std::align_val_t) noexcept { free(p); }
+#endif

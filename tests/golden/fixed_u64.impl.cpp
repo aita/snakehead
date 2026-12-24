@@ -43,8 +43,8 @@ void Counter::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->misses);
 }
 
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
+const snakehead::GcType Counter::gc_type{sizeof(Counter), nullptr, nullptr, false, 0,
+                                         &Counter::descriptor};
 const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
                                                 snakehead::type_id("__main__", "Counter"),
                                                 snakehead::Kind::Class, 0,
@@ -105,7 +105,8 @@ void main()
     snakehead::list<std::uint64_t> xs{static_cast<std::uint64_t>(1), static_cast<std::uint64_t>(2)};
     snakehead::shadow::root<3>(snk_roots_, xs);
     xs.append(static_cast<std::uint64_t>(3));
-    snakehead::print(snakehead::fixed_add<std::uint64_t>(xs[0], xs[2]), snakehead::len(xs));
+    snakehead::print(snakehead::fixed_add<std::uint64_t>(xs.unchecked(0), xs.unchecked(2)),
+                     snakehead::len(xs));
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t n = -3;

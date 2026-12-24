@@ -1,0 +1,57 @@
+snakehead-sourcemap 1
+file maybe_none_places.cppm maybe_none_places.py
+0 72 main()
+53 8 class K:
+78 13 class N(NamedTuple):
+99 18 class D(TypedDict):
+120 35 class Base:
+131 40 class Sub(Base):
+144 23 def give[T](x: T | Any, d: T) -> T:
+149 24 return x if x is not None else d
+f 145 150 23 give
+file maybe_none_places.impl.cpp maybe_none_places.py
+0 72 main()
+g 31
+g 37
+g 63
+g 69
+136 36 def get(self) -> str | Any:
+141 37 return None
+f 137 142 36 get
+153 41 def get(self) -> str | Any:
+158 42 return "sub"
+f 154 159 41 get
+175 30 def setname(s: str) -> None:
+180 32 NAME = s
+f 176 182 30 setname
+185 45 def main() -> None:
+200 46 d = {K(1, None): "none", K(1, "a"): "a"}
+204 47 print(d[K(1, "a")], d[K(1, None)], K(1, None))
+208 48 n = N(1, None)
+213 49 print(n, n.t, n == N(1, None), N(1, "z").t.upper())
+230 50 t: D = {"t": None, "n": 1}
+233 51 print(t, t["t"] is None, t == {"t": None, "n": 1})
+238 52 print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
+262 53 print(NAME)
+264 54 setname("x")
+267 55 print(NAME.upper(), len(NAME))
+277 56 b: Base = Sub()
+281 57 print(b.get().upper())
+287 58 try:
+291 59 print(Base().get().upper())
+l 288 299
+301 61 print(e)
+l 300 303
+304 58 try:
+305 62 if NAME is not None:
+307 63 print(NAME + "!")
+323 64 x: str | Any = "q"
+326 65 x = None
+328 66 if x is None:
+329 67 x = "w"
+332 68 print(x.upper())
+f 186 336 45 main
+339 27 NAME: str | Any = None
+f 340 346 1 <module>
+368 45 def main() -> None:
+373 72 main()

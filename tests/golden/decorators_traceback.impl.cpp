@@ -185,10 +185,10 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, guard_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
-    ::snk::decorators_traceback::_decorated_other_2 = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(guard_1);
+    ::snk::decorators_traceback::snk_u_Zudecorated_otherZd_2 = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(guard_1);
     SNK_CHECK(34);
     // L33: kept
-    snakehead::fn<snakehead::Int(snakehead::Int)> kept_1 = ::snk::decorators_traceback::kept(::snk::decorators_traceback::_decorated_other_2);
+    snakehead::fn<snakehead::Int(snakehead::Int)> kept_1 = ::snk::decorators_traceback::kept(::snk::decorators_traceback::snk_u_Zudecorated_otherZd_2);
     SNK_CHECK(33);
     ::snk::decorators_traceback::other = snakehead::stored_global<snakehead::fn<snakehead::Int(snakehead::Int)>>(kept_1);
     snakehead::shadow::unroot<0>(snk_roots_);

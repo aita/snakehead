@@ -1,0 +1,25 @@
+snakehead-sourcemap 1
+file round_default_overridden.cppm round_default_overridden.py
+17 3 class A:
+32 8 class B(A):
+47 17 class C(B):
+55 21 class D(B):
+file round_default_overridden.impl.cpp round_default_overridden.py
+18 4 def __round__(self, ndigits: int = 1) -> int:
+23 5 return ndigits
+f 19 24 4 __round__
+27 4 def __round__(self, ndigits: int = 1) -> int:
+50 9 def __round__(self, ndigits: int = 7) -> int:
+55 10 return ndigits * 10
+f 51 56 9 __round__
+59 9 def __round__(self, ndigits: int = 7) -> int:
+98 22 def __round__(self, ndigits: int = 2) -> int:
+104 23 return super().__round__(ndigits)
+f 99 107 22 __round__
+110 22 def __round__(self, ndigits: int = 2) -> int:
+138 13 xs: list[A] = [A(), B()]
+153 14 print([round(x) for x in xs], [round(x, 3) for x in xs], round(B()))
+195 26 ys: list[B] = [B(), C(), D()]
+199 27 print([round(y) for y in ys], [round(y, 4) for y in ys])
+f 139 236 1 <module>
+239 13 xs: list[A] = [A(), B()]

@@ -52,6 +52,7 @@
    email: m-mat @ math.sci.hiroshima-u.ac.jp (remove space)
 */
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <atomic>
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
@@ -68,6 +69,7 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/modules.hpp"
+#include "snakehead/any.hpp"
 #include "snakehead/threads.hpp"
 #include "snakehead/os.hpp"
 #endif
@@ -139,9 +141,9 @@ struct MT {
     {
         if (!seeded)
             seed_from_clocks();
-        const auto step = [](std::uint32_t high, std::uint32_t low, std::uint32_t far) {
+        const auto step = [](std::uint32_t high, std::uint32_t low, std::uint32_t ahead) {
             const std::uint32_t y = (high & 0x80000000U) | (low & 0x7fffffffU);
-            return far ^ (y >> 1) ^ ((0U - (y & 1U)) & 0x9908b0dfU);
+            return ahead ^ (y >> 1) ^ ((0U - (y & 1U)) & 0x9908b0dfU);
         };
         int kk = 0;
         for (; kk < N - M; kk++)
@@ -233,6 +235,21 @@ double random()
 }
 
 }  // namespace snakehead::random
+
+namespace snakehead::decimal {
+
+Int thread_number()
+{
+#if defined(SNAKEHEAD_THREADS)
+    static std::atomic<std::int64_t> given{0};
+    thread_local const std::int64_t mine = ++given;
+    return Int(mine);
+#else
+    return Int(std::int64_t{1});
+#endif
+}
+
+}  // namespace snakehead::decimal
 
 namespace snakehead::time {
 
@@ -466,5 +483,16 @@ void init_argv(int argc, char** argv)
 #endif
 }
 
+
+namespace structs {
+Any (*number_of_object)(const Any& value, std::int64_t kind) = nullptr;
+Any number(const Any& value, Int kind)
+{
+    const std::int64_t k = kind.value();
+    if (number_of_object != nullptr)
+        return number_of_object(value, k);
+    return k == 3 ? box(str(value.is_none() ? "NoneType" : type_short_name(value.type()))) : value;
+}
+}  // namespace structs
 
 }  // namespace snakehead

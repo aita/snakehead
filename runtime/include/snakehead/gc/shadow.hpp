@@ -32,9 +32,14 @@ SNAKEHEAD_EXPORT namespace snakehead::shadow {
 // exception they set aside (HeldException) is one too.
 
 // Whether a value of T can refer to a heap object: what the collector traces, but numbers (an Int
-// is one: a big int's word refers to its Big, unless SNAKEHEAD_BIGINT is 0).
+// is one: a big int's word refers to its Big, unless SNAKEHEAD_BIGINT is 0). An Enum's members
+// (enum_members_, which a loop over the class binds) are an array of numbers, of any length.
 template <class T>
-concept rooted = !std::is_arithmetic_v<T> && !std::is_enum_v<T> && (SNAKEHEAD_BIGINT != 0 || !std::is_same_v<T, Int>) &&
+inline constexpr bool enum_array = false;
+template <class E, std::size_t N>
+inline constexpr bool enum_array<std::array<E, N>> = std::is_enum_v<E>;
+template <class T>
+concept rooted = !std::is_arithmetic_v<T> && !std::is_enum_v<T> && !enum_array<T> && (SNAKEHEAD_BIGINT != 0 || !std::is_same_v<T, Int>) &&
                  requires(Tracer& t, const T& v) { trace(t, v); };
 
 template <class T>
@@ -408,12 +413,14 @@ template <bool Sub, Cmp C, bool Poll, class H, class... More>
 SNAKEHEAD_INLINE bool update_test_at(const H* holder, Int& x, std::int64_t n, std::int64_t m, More&&... more)
 {
 #if SNAKEHEAD_BIGINT != 0 && !defined(SNAKEHEAD_GC_STRESS)
+    // (a small int over a small one: whoever reaches the object, one whole word is all that it takes, snakehead::store)
+    auto word = snakehead::detail::word_ref(reinterpret_cast<std::int64_t&>(x));
     std::int64_t r;
-    if (!snakehead::gc::shared_at(holder)) [[likely]]
-        if (Sub ? detail::small_sub(x.word(), bigint::from_small(n), r) : detail::small_add(x.word(), bigint::from_small(n), r)) [[likely]] {
-            x = Int::of_word(r);
-            return holds<C>(r, bigint::from_small(m));
-        }
+    if (Sub ? detail::small_sub(word.load(std::memory_order_relaxed), bigint::from_small(n), r)
+            : detail::small_add(word.load(std::memory_order_relaxed), bigint::from_small(n), r)) [[likely]] {
+        word.store(r, std::memory_order_relaxed);
+        return holds<C>(r, bigint::from_small(m));
+    }
 #endif
     const bool is = update_slow_at<Sub, C, Poll>(holder, x, n, m);
     read_kept(std::forward<More>(more)...);

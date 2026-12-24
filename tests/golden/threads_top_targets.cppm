@@ -39,7 +39,7 @@ struct Node : snakehead::Object {
 };
 
 inline snakehead::tuple_of<snakehead::str> KINDS = snakehead::tuple_of<snakehead::str>(snakehead::list<snakehead::str>::of_object(nullptr));
-inline Node* snk_h_class_Node_next{};
+inline Node* snk_h_class_NodeZd_next{};
 inline snakehead::Int number{};
 inline snakehead::str word{};
 inline Node* node{};
@@ -54,7 +54,7 @@ SNK_SMALL snakehead::str seen();
 inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, KINDS);
-    snakehead::trace(snk_h_tracer, snk_h_class_Node_next);
+    snakehead::trace(snk_h_tracer, snk_h_class_NodeZd_next);
     snakehead::trace(snk_h_tracer, number);
     snakehead::trace(snk_h_tracer, word);
     snakehead::trace(snk_h_tracer, node);

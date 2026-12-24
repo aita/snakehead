@@ -121,8 +121,8 @@ SNK_SMALL bool Guard::exit_(snakehead::BaseException*)
 
 void Guard::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Guard::gc_type{sizeof(Guard), &snakehead::trace_object<Guard>, nullptr,
-                                       false, 0, &Guard::descriptor};
+const snakehead::GcType Guard::gc_type{sizeof(Guard), nullptr, nullptr, false, 0,
+                                       &Guard::descriptor};
 const snakehead::Descriptor Guard::descriptor{"Guard", nullptr, &Guard::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Guard"),
                                               snakehead::Kind::Class, 0,
@@ -624,13 +624,14 @@ snakehead::Int containers()
                                                                                                          2}};
     std::int64_t i;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::dict<snakehead::Int,
-              snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int);
+              snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, d);
     for (std::int64_t i = 0; i < 4; i++) {
         snakehead::shadow::safe_point();
         snakehead::shadow::root<0>(snk_roots_,
-                                   xs = snakehead::list<snakehead::Int>{xs[1], xs[0] + xs[1]});
+                                   xs = snakehead::list<snakehead::Int>{xs.unchecked(1), xs.unchecked(0) + xs.unchecked(1)});
         snakehead::shadow::root<1>(snk_roots_, d = snakehead::dict<snakehead::Int,
                                    snakehead::Int>{{i, d.get(i - 1, 1) + snakehead::len(d)}});
     }
@@ -644,18 +645,21 @@ snakehead::Int containers()
             snakehead::shadow::safe_point();
             snakehead::list<snakehead::Int> ys{i, t};
             snakehead::shadow::root<3>(snk_roots_, ys);
-            for (snakehead::Int y : ys) {
-                snakehead::shadow::root<4>(snk_roots_, y);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(142);
-                snakehead::shadow::root<3>(snk_roots_,
-                                           ys = snakehead::list<snakehead::Int>{y + 1, ys[0]});
-                snakehead::shadow::root<2>(snk_roots_, t += ys[0] + ys[1]);
+            {
+                auto&& snk_held_2 = ys;
+                snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+                for (snakehead::Int y : snk_held_2) {
+                    snakehead::shadow::root<5>(snk_roots_, y);
+                    snakehead::shadow::safe_point();
+                    SNK_SAFEPOINT(142);
+                    snakehead::shadow::root<3>(snk_roots_,
+                                               ys = snakehead::list<snakehead::Int>{y + 1, ys.unchecked(0)});
+                    snakehead::shadow::root<2>(snk_roots_, t += ys.unchecked(0) + ys.unchecked(1));
+                }
             }
-            snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
-    return snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(xs[0] * 100, xs[1]), d[3]),
+    return snakehead::own::add<1>(snakehead::own::add<1>(snakehead::own::add<1>(xs.unchecked(0) * 100, xs.unchecked(1)), d[3]),
                                   t);
 }
 
@@ -680,9 +684,9 @@ snakehead::Int targets()
     snakehead::shadow::root<1>(snk_roots_, acc_1);
     snakehead::shadow::root<2>(snk_roots_, acc_2);
     {
-        auto&& snk_held_2 = snakehead::list<Acc*>{acc_1, acc_2};
-        snakehead::shadow::root<3>(snk_roots_, snk_held_2);
-        for (Acc* a : snk_held_2) {
+        auto&& snk_held_3 = snakehead::list<Acc*>{acc_1, acc_2};
+        snakehead::shadow::root<3>(snk_roots_, snk_held_3);
+        for (Acc* a : snk_held_3) {
             snakehead::shadow::root<4>(snk_roots_, a);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(150);

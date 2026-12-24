@@ -31,8 +31,8 @@ snakehead::str Named::describe()
 
 void Named::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Named::gc_type{sizeof(Named), &snakehead::trace_object<Named>, nullptr,
-                                       false, 0, &Named::descriptor};
+const snakehead::GcType Named::gc_type{sizeof(Named), nullptr, nullptr, false, 0,
+                                       &Named::descriptor};
 const snakehead::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Named"),
                                               snakehead::Kind::Class, 0,
@@ -609,7 +609,7 @@ void main()
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
     // L110: print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
-    bool snk_u = shapes[0]->eq_(shapes[1]);
+    bool snk_u = shapes.unchecked(0)->eq_(shapes.unchecked(1));
     Shape* tmp_1 = shapes[0];
     snakehead::shadow::root<23>(snk_roots_, tmp_1);
     Shape* shape_2 = snakehead::init_rooted(shape_obj.make(), "a", 3);

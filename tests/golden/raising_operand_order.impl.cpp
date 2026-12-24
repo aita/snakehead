@@ -541,7 +541,7 @@ snakehead::str attempt(snakehead::Int k, snakehead::Int n, snakehead::Int z,
         snakehead::shadow::root<65>(snk_roots_, tmp_16);
         SNK_CHECK(50);
         snakehead::shadow::safe_point();
-        snakehead::str a_8 = tmp_16[0];
+        snakehead::str a_8 = tmp_16.unchecked(0);
         snakehead::shadow::root<66>(snk_roots_, a_8);
         snakehead::shadow::unroot<65>(snk_roots_);
         snakehead::Int tick_38 = ::snk::raising_operand_order::tick("a");

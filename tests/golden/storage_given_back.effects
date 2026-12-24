@@ -1,4 +1,4 @@
-strs: may raise MemoryError, OverflowError, ValueError, IndexError; may allocate: line 6 allocates a str
+strs: may raise MemoryError, OverflowError, ValueError; may allocate: line 6 allocates a str
 one_char: may raise IndexError; may allocate: line 66 allocates a str
 loops: noraise; may allocate: line 79 allocates a list
 raising: noraise; may allocate: line 108 allocates a str

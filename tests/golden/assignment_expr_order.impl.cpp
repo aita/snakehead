@@ -204,8 +204,9 @@ void local()
     x = 2;
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::str);
+              snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::Int,
+              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, snk_h_held_read16_10);
     snakehead::print(snakehead::own::add<1>(snk_h_held_read16_10 + x, x));
@@ -242,7 +243,7 @@ void local()
     // L25: xs[i] = (i := 2)
     i = 2;
     snakehead::Int snk_h_held_value25_13 = i;
-    xs.set(i, snk_h_held_value25_13);
+    xs.set_unchecked(i, snk_h_held_value25_13);
     snakehead::print(xs, i);
     snakehead::shadow::root<4>(snk_roots_, xs);
     snakehead::shadow::safe_point();
@@ -252,9 +253,9 @@ void local()
     std::int64_t snk_h_held_read28_7 = i;
     snakehead::Int snk_h_held_index28_7 = snk_h_held_read28_7;
     // L28: xs[i] += (i := 2)
-    snakehead::Int old_1 = snk_h_held_object28_4[snk_h_held_index28_7];
+    snakehead::Int old_1 = snk_h_held_object28_4.unchecked(snk_h_held_index28_7.value());
     i = 2;
-    snk_h_held_object28_4.set(snk_h_held_index28_7, old_1 + i);
+    snk_h_held_object28_4.set_unchecked(snk_h_held_index28_7.value(), old_1 + i);
     snakehead::print(xs, i);
     snakehead::shadow::root<4>(snk_roots_, xs);
     snakehead::shadow::unroot<4>(snk_roots_);
@@ -345,15 +346,15 @@ void local()
     snakehead::print(snk_u_1, snk_u_2);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs2{1, 2, 3};
+    snakehead::shadow::root<10>(snk_roots_, xs2);
     // L44: print(xs2[x - 9] + (x := 0) + xs2[x])
     snakehead::Int snk_h_held_read44_14 = x;
-    snakehead::Int tmp_7 = xs2[snk_h_held_read44_14 - 9];
+    snakehead::Int tmp_7 = xs2.unchecked((snk_h_held_read44_14 - 9).value());
     snakehead::shadow::root<0>(snk_roots_, x = 0);
     snakehead::Int tmp_8 = tmp_7 + x;
-    snakehead::shadow::root<10>(snk_roots_, tmp_8);
-    snakehead::Int tmp_9 = xs2[x];
-    snakehead::shadow::root<11>(snk_roots_, tmp_9);
-    snakehead::print(snakehead::own::add<1>(tmp_8, tmp_9));
+    snakehead::shadow::root<11>(snk_roots_, tmp_8);
+    snakehead::print(snakehead::own::add<1>(tmp_8, xs2.unchecked(x.value())));
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::str s = "a";
     snakehead::shadow::root<12>(snk_roots_, s);

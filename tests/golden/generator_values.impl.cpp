@@ -62,8 +62,8 @@ const snakehead::Descriptor Tree::descriptor{"Tree", nullptr, &Tree::gc_type, "_
 
 void Shape::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
+const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
+                                       &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Shape"),
                                               snakehead::Kind::Class, 0,
@@ -74,8 +74,8 @@ void Square::trace_fields(snakehead::Tracer& t) const
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
+const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
+                                        &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
                                                "__main__", snakehead::type_id("__main__", "Square"),
                                                snakehead::Kind::Class, 0,
@@ -209,14 +209,7 @@ bool averager::snk_h_step(double& out)
             }
             total += x;
             n += 1;
-            // L31: avg = total / n
-            div_1 = double{};
-            if (!snakehead::div(total, snakehead::to_float(n), div_1)) {
-                snakehead::tb_here(&fn_, 31);
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            avg = div_1;
+            avg = total / snakehead::to_float(n);
         }
         // L32: return n
         returned = n;
@@ -258,7 +251,6 @@ void averager::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->avg);
     snakehead::trace(t, this->x);
-    snakehead::trace(t, this->div_1);
 }
 
 const snakehead::GcType averager::gc_type{sizeof(averager), &snakehead::trace_object<averager>,

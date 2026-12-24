@@ -32,6 +32,11 @@ let note (place : C.expr) kind =
 let is_number p = Hashtbl.find_opt fields p = Some Number
 let is_kept_kind p = match Hashtbl.find_opt fields p with Some (Number | Reference) -> true | _ -> false
 
+(* Under racy a field is read as it is (Syntax.Threads.atomic_fields), and the C++ compiler does all this by itself,
+   but for one: a store of an int has a way of its own while a cycle marks, after which it reads the field again,
+   and forgets that the value was a small one. So there what was stored is kept, and nothing that was only read. *)
+let plain_reads () = not (Syntax.Threads.atomic_fields ())
+
 let load_fn = "snakehead::load" and store_fn = "snakehead::store"
 let quiet_fn f =
   let starts p = String.starts_with ~prefix:p f in
@@ -42,6 +47,7 @@ let literal s = s <> "" && (match s.[0] with '0' .. '9' -> true | _ -> s = "true
 
 (* Whether e is a number on its face: what an operator of it does is arithmetic, no container's *)
 let rec number (e : C.expr) = match e with
+  | (C.Id _ | C.Arrow _) when plain_reads () && is_number e -> true
   | C.Id s -> literal s
   | C.Call (C.Id f, [ p ]) when f = load_fn -> is_number p
   | C.Call (C.Id f, _) -> f = "snakehead::small" || String.starts_with ~prefix:"snakehead::own::" f
@@ -57,6 +63,7 @@ let rec quiet kept (e : C.expr) =
   let quiet = quiet kept in
   match e with
   | C.Id _ | C.Line _ -> true
+  | C.Arrow (C.Id _, _) when plain_reads () && is_number e -> true
   | C.Call (C.Id f, [ p ]) when f = load_fn ->
     List.mem_assoc p kept || is_number p && (match p with C.Id _ | C.Arrow (C.Id _, _) -> true | C.Arrow (C.Call (C.Id g, [ q ]), _) -> g = load_fn && List.mem_assoc q kept | _ -> false)
   | C.Call (C.Id f, xs) -> quiet_fn f && List.for_all quiet xs
@@ -82,6 +89,7 @@ let statements (body : C.stmt list) : C.stmt list =
     (* Two walks alike: the first counts the uses of each value, the second writes the ones used. *)
     let uses : (int, int) Hashtbl.t = Hashtbl.create 16 in
     let names : (int, string) Hashtbl.t = Hashtbl.create 16 in   (* of the values the second walk wrote *)
+    let joined = ref false in
     let walk writing =
       let site = ref 0 in
       let used n = Option.value (Hashtbl.find_opt uses n) ~default:0 in
@@ -90,6 +98,11 @@ let statements (body : C.stmt list) : C.stmt list =
         | None -> let s = Printf.sprintf "snk_kept_%d" (Hashtbl.length names + 1) in Hashtbl.replace names n s; s in
       (* the expression with the values known in place of the reads *)
       let rec put kept (e : C.expr) = match e with
+        | (C.Id _ | C.Arrow _) when plain_reads () ->
+          (match List.assoc_opt e kept with
+           | Some n when not writing -> Hashtbl.replace uses n (used n + 1); e
+           | Some n when Hashtbl.mem names n -> C.Id (name n)
+           | _ -> e)
         | C.Call (C.Id f, [ p ]) when f = load_fn ->
           (match List.assoc_opt p kept with
            | Some n when not writing -> Hashtbl.replace uses n (used n + 1); e
@@ -133,11 +146,16 @@ let statements (body : C.stmt list) : C.stmt list =
       (* `b.life -= 1`, the safe point of a big result, and `if b.life <= 0`, one operation (Fuse, of a field that other
          threads may read): the statement for the first two and the rest with the test's answer *)
       let counted kept (x : C.stmt) rest = match x.C.st with
-        | C.ExprS (C.Call (C.Id f, [ (C.Id _ as h); p; C.Call (C.Id s, [ _; C.Bin (("+" | "-") as op, C.Lined (k, C.Call (C.Id l, [ q ])), by) ]) ]))
-          when f = store_fn && l = load_fn && p = q && is_number p && k = C.mark_int && s = "snakehead::stored<snakehead::Int>" && Fuse.literal by ->
-          let read = C.Call (C.Id load_fn, [ p ]) in
+        | C.ExprS (C.Call (C.Id f, [ (C.Id _ as h); p; C.Call (C.Id s, [ _; C.Bin (("+" | "-") as op, C.Lined (k, read), by) ]) ]))
+          when f = store_fn && (read = p || read = C.Call (C.Id load_fn, [ p ])) && is_number p && k = C.mark_int && s = "snakehead::stored<snakehead::Int>" && Fuse.literal by ->
+          (* (a root's slot given its value may stand between: it goes first) *)
+          let rec roots = function
+            | ({ C.st = C.ExprS (C.Call (C.Id f, _)); _ } as r) :: tl when String.starts_with ~prefix:"snakehead::shadow::root<" f ->
+              let rs, tl = roots tl in r :: rs, tl
+            | tl -> [], tl in
+          let rooted, rest = roots rest in
           let poll, rest = match rest with
-            | { C.st = C.ExprS (C.Call (C.Id f, [ q ])); _ } :: tl when f = Shadow.safe_point_big_fn && q = read -> true, tl
+            | { C.st = C.ExprS (C.Call (C.Id f, [ q ])); _ } :: tl when f = Shadow.safe_point_big_fn && (q = read || q = C.Call (C.Id load_fn, [ p ])) -> true, tl
             | _ -> false, rest in
           let rec next seen = function
             | ({ C.st = C.Comment _; _ } as c) :: tl -> next (c :: seen) tl
@@ -148,10 +166,11 @@ let statements (body : C.stmt list) : C.stmt list =
               (match c, !made with
                | Some c, Some (cmp, m) ->
                  incr tests;
+                 joined := true;
                  let kept = forget (field_of p) kept in
                  let again = List.concat_map (fun (p, m) -> if Hashtbl.mem names m then [ C.Id (name m); p ] else []) kept in
                  let fn = Printf.sprintf "snakehead::shadow::update_test_at<%b, snakehead::shadow::Cmp::%s, %b>" (op = "-") cmp poll in
-                 Some ({ x with C.st = C.Decl ("const bool", test, C.Eq (C.Call (C.Id fn, [ h; p; by; m ] @ again))) } :: List.rev seen,
+                 Some (rooted @ { x with C.st = C.Decl ("const bool", test, C.Eq (C.Call (C.Id fn, [ h; p; by; m ] @ again))) } :: List.rev seen,
                        kept, { i with C.st = C.If (c, a, d) } :: tl)
                | _ -> None)
             | _ -> None in
@@ -201,6 +220,10 @@ let statements (body : C.stmt list) : C.stmt list =
           let ys, kept = read x kept e (fun e -> st (C.ExprS (C.Bin (o, t, e)))) in
           ys, forget v kept
         | C.ExprS (C.Post (_, C.Id v)) -> [ x ], forget v kept
+        | C.ExprS (C.Bin (o, (C.Arrow _ as t), e)) when o = "=" || String.length o = 2 && o.[1] = '=' && not (List.mem o [ "=="; "<="; ">="; "!=" ]) ->
+          let ys, kept = read x kept e (fun e -> st (C.ExprS (C.Bin (o, t, e)))) in
+          ys, (if is_number t then forget (field_of t) kept else [])
+        | C.ExprS (C.Un (("++" | "--"), _)) -> [ x ], []
         | C.ExprS e -> read x kept e (fun e -> st (C.ExprS e))
         | C.Decl (ty, v, C.Eq e) ->
           let ys, kept = read x kept e (fun e -> st (C.Decl (ty, v, C.Eq e))) in
@@ -223,7 +246,7 @@ let statements (body : C.stmt list) : C.stmt list =
         | _ -> [ x ], [] in
       apart body in
     ignore (walk false);
-    let out = if Hashtbl.length uses = 0 then body else walk true in
+    let out = if Hashtbl.length uses = 0 && not !joined then body else walk true in
     Hashtbl.reset fields;
     out
   end

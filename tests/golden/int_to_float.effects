@@ -3,4 +3,4 @@ Mover.step: noraise; noalloc
 scale: noraise; noalloc
 half: may raise OverflowError; noalloc
 maybe: may raise OverflowError; noalloc
-main: may raise OverflowError, IndexError, KeyError; may allocate: line 46 allocates a list
+main: may raise OverflowError, KeyError; may allocate: line 46 allocates a list

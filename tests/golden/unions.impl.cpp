@@ -66,8 +66,8 @@ void Circle::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->r);
 }
 
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>, nullptr,
-                                        false, 0, &Circle::descriptor};
+const snakehead::GcType Circle::gc_type{sizeof(Circle), nullptr, nullptr, false, 0,
+                                        &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", nullptr, &Circle::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Circle"),
                                                snakehead::Kind::Class, 0,
@@ -148,7 +148,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(text), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, text);
-    if (text[0] >= "0" && text[0] <= "9") {
+    if (text[0] >= "0" && text.unchecked(0) <= "9") {
         // L46: return int(text)
         snakehead::Int tmp_1 = snakehead::parse_int(text);
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
@@ -169,7 +169,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> first_word(snakehead::lis
     if (snakehead::len(words) == 0) {
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     }
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, words[0]};
+    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, words.unchecked(0)};
 }
 
 // L64: def main() -> None:

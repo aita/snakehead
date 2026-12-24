@@ -1438,7 +1438,7 @@ public:
     Int size() const
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
-        if (detail::shared_now(o_)) [[unlikely]] {
+        if (detail::shared_for_read(o_)) [[unlikely]] {
             const std::int64_t n = detail::used_unlocked(o_->table);
             if (n >= 0)
                 return Int::of_size(static_cast<std::size_t>(n));
@@ -1452,7 +1452,7 @@ public:
     dict stable() const
     {
         if constexpr (atomic_operations)
-            if (detail::shared_now(o_)) [[unlikely]]
+            if (detail::shared_for_read(o_)) [[unlikely]]
                 return as_it_is();
         return *this;
     }
@@ -1519,18 +1519,20 @@ public:
         }
         check_lookup(key);
         if constexpr (atomic_operations) {
-            bool found = false;
-            o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
-                if (at < 0)
-                    return;
-                V& slot = o_->table.entries.in_place(static_cast<std::size_t>(at)).value;
-                detail::dropping(slot);
-                o_->table.put_value(slot, stored(o_, op(static_cast<const V&>(slot), x)));
-                found = true;
-            }, asked);
-            if (!found && !failed()) [[unlikely]]
-                detail::fault_key(key);
-            return;
+            if (!detail::plain_key<K> || detail::apart_now()) {
+                bool found = false;
+                o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
+                    if (at < 0)
+                        return;
+                    V& slot = o_->table.entries.in_place(static_cast<std::size_t>(at)).value;
+                    detail::dropping(slot);
+                    o_->table.put_value(slot, stored(o_, op(static_cast<const V&>(slot), x)));
+                    found = true;
+                }, asked);
+                if (!found && !failed()) [[unlikely]]
+                    detail::fault_key(key);
+                return;
+            }
         }
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
@@ -2060,7 +2062,7 @@ private:
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         if constexpr (detail::DictTable<K, V>::reads_unlocked && detail::one_word<V>)
-            if (!asked.unshared && detail::shared_now(o_)) [[unlikely]]
+            if (!asked.unshared && detail::shared_for_read(o_)) [[unlikely]]
                 return dict(o_, detail::Adopt{}).read_shared(key);
 #endif
         return read_locked(key, asked);
@@ -2100,7 +2102,7 @@ private:
     {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
         if constexpr (detail::DictTable<K, V>::reads_unlocked)
-            if (!asked.unshared && detail::shared_now(o_)) [[unlikely]]
+            if (!asked.unshared && detail::shared_for_read(o_)) [[unlikely]]
                 return dict(o_, detail::Adopt{}).has_shared(key);
 #endif
         return has_locked(key, asked);
@@ -2556,7 +2558,7 @@ public:
     set stable() const
     {
         if constexpr (atomic_operations)
-            if (shares_itself || detail::shared_now(o_)) [[unlikely]] {
+            if (shares_itself || detail::shared_for_read(o_)) [[unlikely]] {
                 set out;
                 const Locked hold(o_);
                 out.o_->table.become(o_->table);
@@ -2568,7 +2570,7 @@ public:
     static std::pair<set, set> stable(const set& a, const set& b)
     {
         if constexpr (atomic_operations)
-            if (shares_itself || detail::shared_now(a.o_) || detail::shared_now(b.o_)) [[unlikely]] {
+            if (shares_itself || detail::shared_for_read(a.o_) || detail::shared_for_read(b.o_)) [[unlikely]] {
                 set x, y;
                 const LockedPair hold(a.o_, b.o_);
                 x.o_->table.become(a.o_->table);
@@ -3226,12 +3228,14 @@ bool py_eq(const set<T>& a, const set<T>& b)
     return a.within(b);
 }
 
-// a union (a dataclass's field): the same member, holding equal values (the checker takes only
-// unions no value of one member of which equals a value of another)
+// a union (a dataclass's field): the same member, holding equal values, or two objects of one family's
+// classes (the checker takes only other unions no value of one member of which equals a value of another)
 template <class... Ts>
 bool py_eq(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
 {
-    return a.index() == b.index() && std::visit([&](const auto& x) -> bool {
+    if (a.index() != b.index())
+        return detail::of_family(a, b, [](auto* x, auto* y) { return py_eq(x, y); });
+    return std::visit([&](const auto& x) -> bool {
         using X = std::decay_t<decltype(x)>;
         if constexpr (std::is_same_v<X, std::monostate>)
             return true;

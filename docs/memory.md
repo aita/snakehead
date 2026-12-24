@@ -177,7 +177,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
   assume a race-free program, so between two synchronisation points no other thread changes an
   object this thread uses. A call that may synchronise (a `threading` primitive, a host call not
   known to do none, and under CPython every call into Python) is treated as a call that may
-  re-enter script code is today: `body_keeps_lengths` (Lists, builtins.md) already refuses any call
+  re-enter script code is today: `Semantic.Relations` (Lists, builtins.md) already ends what is known of a length at any call
   but pure builtins in a loop's body, so the counter bounds it proves need nothing new. Any other
   fact kept across a call (a length alias, a narrowing) is kept no further than a
   synchronisation point, for objects other threads may reach.
@@ -272,8 +272,8 @@ range of three runs (two of `region.py`):
 | `region`, 1, 10 million | 0.14 | 0.16 | 0.5–1.4 | 0.41–0.47 | | |
 | `pauses`, 8 on the 4 cores, 1 million | 2.4 | 3.8 | 6.2 | 0.49 | 0.69 | 0.01 |
 
-The full stop takes 218 to 234 ms with 1 million nodes (it is what `--threads=racy` has). Not measured: 8
-threads on 8 cores.
+The full stop takes 218 to 234 ms with 1 million nodes. `--threads=racy` marks beside the threads too, with stops as
+short (design/threads-gc.md section 12). Not measured: 8 threads on 8 cores.
 
 What makes them so:
 

@@ -34,8 +34,8 @@ double Shape::area()
 
 void Shape::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
-                                       false, 0, &Shape::descriptor};
+const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
+                                       &Shape::descriptor};
 const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Shape"),
                                               snakehead::Kind::Class, 0,
@@ -55,8 +55,8 @@ void Square::trace_fields(snakehead::Tracer& t) const
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>,
-                                        Shape::gc_type.finalize, false, 0, &Square::descriptor};
+const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
+                                        &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
                                                "__main__", snakehead::type_id("__main__", "Square"),
                                                snakehead::Kind::Class, 0,
@@ -77,8 +77,8 @@ void Circle::trace_fields(snakehead::Tracer& t) const
     Shape::trace_fields(t);
 }
 
-const snakehead::GcType Circle::gc_type{sizeof(Circle), &snakehead::trace_object<Circle>,
-                                        Shape::gc_type.finalize, false, 0, &Circle::descriptor};
+const snakehead::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
+                                        &Circle::descriptor};
 const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
                                                "__main__", snakehead::type_id("__main__", "Circle"),
                                                snakehead::Kind::Class, 0,
@@ -312,18 +312,18 @@ void snk_h_top()
                                                                                                            nullptr,
                                                                                                            snakehead::make<Circle>()});
     snakehead::print(snakehead::len(::snk::hunt_accepts::maybe),
-                     ::snk::hunt_accepts::maybe[1] == nullptr);
+                     ::snk::hunt_accepts::maybe.unchecked(1) == nullptr);
     snakehead::shadow::safe_point();
     ::snk::hunt_accepts::none_first = snakehead::stored_global<snakehead::list<Square*>>(snakehead::list<Square*>{nullptr,
                                                                                                                   snakehead::make<Square>()});
     snakehead::print(snakehead::len(::snk::hunt_accepts::none_first),
-                     ::snk::hunt_accepts::none_first[0] == nullptr);
+                     ::snk::hunt_accepts::none_first.unchecked(0) == nullptr);
     snakehead::shadow::safe_point();
     ::snk::hunt_accepts::mixed = snakehead::stored_global<snakehead::list<double>>(snakehead::list<double>{1.0,
                                                                                                            2.5,
                                                                                                            3.0});
     snakehead::print(snakehead::list_fsum(::snk::hunt_accepts::mixed, 0.0),
-                     ::snk::hunt_accepts::mixed[1]);
+                     ::snk::hunt_accepts::mixed.unchecked(1));
     snakehead::shadow::safe_point();
     // L80: g: Callable[[], int] = scaled
     snakehead::fn<snakehead::Int(snakehead::Int)> snk_h_shorter_fn_80_23 = ::snk::hunt_accepts::scaled;

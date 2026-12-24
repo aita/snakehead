@@ -233,7 +233,7 @@ void main()
         }
     }
     // L44: print(kept, kept[0] == kept[3], pick(0) == b"zero")
-    bool snk_u = kept[0] == kept[3];
+    bool snk_u = kept.unchecked(0) == kept.unchecked(3);
     snakehead::bytes pick_2 = ::snk::bytes_literals::pick(0);
     snakehead::shadow::root<7>(snk_roots_, pick_2);
     SNK_CHECK(44);

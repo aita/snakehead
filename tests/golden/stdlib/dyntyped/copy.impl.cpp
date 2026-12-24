@@ -1493,7 +1493,7 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
         //                   __put__(y, key, value)
         //           if slotstate is not None:
         //               for key, value in slotstate.items():
-        //                   setattr(y, key, value)
+        //                   __put__(y, key, value)
         snakehead::Any tmp_9 = snakehead::dyn::eval(snakehead::dyn::Op(49), "hasattr",
                                                     {y, snakehead::box(snakehead::str("__setstate__"))});
         snakehead::shadow::root<20>(snk_roots_, tmp_9);
@@ -1586,7 +1586,7 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                 snakehead::Any snk_h_item256_20;
                 snakehead::shadow::root<28>(snk_roots_, snk_h_item256_20);
                 // L256: for key, value in slotstate.items():
-                //           setattr(y, key, value)
+                //           __put__(y, key, value)
                 snakehead::Any tmp_15 = snakehead::dyn::eval(snakehead::dyn::Op(36), "items",
                                                              {slotstate});
                 snakehead::shadow::root<29>(snk_roots_, tmp_15);
@@ -1612,7 +1612,7 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
                     SNK_CHECK(256);
                     snakehead::shadow::root<10>(snk_roots_, key = _dyn_key_256_16);
                     snakehead::shadow::root<11>(snk_roots_, value = _dyn_value_256_16);
-                    snakehead::dyn::eval(snakehead::dyn::Op(49), "setattr", {y, key, value});
+                    snakehead::dyn::eval(snakehead::dyn::Op(49), "__put__", {y, key, value});
                     SNK_CHECK(257);
                 }
                 snakehead::shadow::root<28>(snk_roots_, snk_h_item256_20);

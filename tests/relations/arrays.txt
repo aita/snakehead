@@ -1,0 +1,30 @@
+line 24, in grows: xs[2]: `len(xs) >= 3` is not proven (line 21 changes it: snakehead::array_append())
+1 of 6 list indexes keep their bounds check
+line 12, in sums: 0 <= i
+    h1: 0 <= the pass of line 9
+    h2: the pass of line 9 + 1 <= 0
+    s1 = h1 + h2
+line 12, in sums: i < len(xs)
+    h1: the pass of line 9 + 1 <= len(xs)
+    h2: len(xs) <= the pass of line 9
+    s1 = h1 + h2
+line 14, in sums: 0 <= i + 1
+    h1: 0 <= the pass of line 9
+    h2: the pass of line 9 + 2 <= 0
+    s1 = h1 + h2
+line 14, in sums: i + 1 < len(xs)
+    h1: the pass of line 9 + 2 <= len(xs)
+    h2: len(xs) <= the pass of line 9 + 1
+    s1 = h1 + h2
+line 21, in grows: 0 < len(xs)
+    h1: 3 <= len(xs)
+    h2: len(xs) <= 0
+    s1 = h1 + h2
+line 30, in filled: 0 < len(out)
+    h1: 0 <= len(a.tolist())
+    h2: len(a.tolist()) + 1 <= 0
+    s1 = h1 + h2
+line 30, in filled: 0 <= len(out) - 1
+    h1: 0 <= len(a.tolist())
+    h2: len(a.tolist()) + 1 <= 0
+    s1 = h1 + h2

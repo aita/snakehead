@@ -1,3 +1,4 @@
+threads: a second thread may run: a Thread is made in threads.main
 threads: threads.COUNTS: shared, named by Box.add
 threads: threads.STEP: shared, named by Box.add
 [threads.py]

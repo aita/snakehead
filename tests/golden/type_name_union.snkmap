@@ -27,29 +27,29 @@ f 184 212 41 h
 f 217 252 60 names
 255 64 def first(xs: list[int | str]) -> str:
 260 65 n = 0
-266 66 while type(xs[n]).__name__ == "int" and n + 1 < len(xs):
-278 67 n += 1
-281 68 return type(xs[n]).__qualname__
-f 256 289 64 first
-292 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
-350 21 print(v)
-353 31 try:
-356 32 g(1, None, {})
-l 354 363
-365 34 print(e)
-l 364 367
-368 31 try:
-369 35 try:
-372 36 g("", B(), (1, 2))
-l 370 379
-381 38 print(e)
-l 380 383
-384 35 try:
-385 45 h(1, None)
-389 46 h(None, "")
-393 57 shared: int | str = 5
-396 71 print(Holder(1).kind(), Holder(B()).kind(), type(shared).__name__)
-426 72 print(names([1, "a", "b"]), first([1, 2, "x"]), first([1]))
-444 73 print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
-f 293 469 1 <module>
-472 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
+263 66 while type(xs[n]).__name__ == "int" and n + 1 < len(xs):
+274 67 n += 1
+277 68 return type(xs[n]).__qualname__
+f 256 285 64 first
+288 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
+346 21 print(v)
+349 31 try:
+352 32 g(1, None, {})
+l 350 359
+361 34 print(e)
+l 360 363
+364 31 try:
+365 35 try:
+368 36 g("", B(), (1, 2))
+l 366 375
+377 38 print(e)
+l 376 379
+380 35 try:
+381 45 h(1, None)
+385 46 h(None, "")
+389 57 shared: int | str = 5
+392 71 print(Holder(1).kind(), Holder(B()).kind(), type(shared).__name__)
+422 72 print(names([1, "a", "b"]), first([1, 2, "x"]), first([1]))
+440 73 print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
+f 289 465 1 <module>
+468 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):

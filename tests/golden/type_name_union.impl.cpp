@@ -7,6 +7,7 @@
 // type(x).__name__ of a union: the type of the value it holds.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -19,8 +20,7 @@ namespace snk::type_name_union {
 
 void A::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
-                                   &A::descriptor};
+const snakehead::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
 const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
                                           snakehead::type_id("__main__", "A"),
                                           snakehead::Kind::Class, 0,
@@ -31,8 +31,8 @@ void B::trace_fields(snakehead::Tracer& t) const
     A::trace_fields(t);
 }
 
-const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, A::gc_type.finalize,
-                                   false, 0, &B::descriptor};
+const snakehead::GcType B::gc_type{sizeof(B), nullptr, A::gc_type.finalize, false, 0,
+                                   &B::descriptor};
 const snakehead::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
                                           snakehead::type_id("__main__", "B"),
                                           snakehead::Kind::Class, 0, snakehead::object_offset_of<B>,
@@ -257,14 +257,10 @@ snakehead::str first(snakehead::list<std::variant<snakehead::Int, snakehead::str
     static constexpr snakehead::Function fn_{"first", "type_name_union.py", 64};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    snakehead::Int n = 0;
+    std::int64_t n = 0;
     // L66: while type(xs[n]).__name__ == "int" and n + 1 < len(xs):
     //          n += 1
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, n);
     while (true) {
-        snakehead::shadow::safe_point();
         std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_66_15 = xs[n];
         snakehead::str snk_h_part_type_name_66_15;
         if (snk_h_part_typed_66_15.index() == 0) {
@@ -272,13 +268,13 @@ snakehead::str first(snakehead::list<std::variant<snakehead::Int, snakehead::str
         } else {
             snk_h_part_type_name_66_15 = "str";
         }
-        if (!(snk_h_part_type_name_66_15 == "int" && n + 1 < snakehead::len(xs)))
+        if (!(snk_h_part_type_name_66_15 == "int" && snakehead::small(n + 1) < snakehead::len(xs)))
             break;
         SNK_SAFEPOINT(66);
-        snakehead::shadow::root<1>(snk_roots_, n += 1);
+        n += 1;
     }
     // L68: return type(xs[n]).__qualname__
-    std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_68_16 = xs[n];
+    std::variant<snakehead::Int, snakehead::str> snk_h_part_typed_68_16 = xs.unchecked(n);
     snakehead::str snk_h_part_type_name_68_16;
     if (snk_h_part_typed_68_16.index() == 0) {
         snk_h_part_type_name_68_16 = "int";

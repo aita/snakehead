@@ -92,8 +92,7 @@ void Body::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->vel);
 }
 
-const snakehead::GcType Body::gc_type{sizeof(Body), &snakehead::trace_object<Body>, nullptr, false,
-                                      0, &Body::descriptor};
+const snakehead::GcType Body::gc_type{sizeof(Body), nullptr, nullptr, false, 0, &Body::descriptor};
 const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Body"),
                                              snakehead::Kind::Class, 0,
@@ -141,11 +140,12 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<Vec> vs{Vec{1.0, 1.0}, Vec{2.0, 2.0}};
     snakehead::shadow::root<4>(snk_roots_, vs);
-    Vec snk_h_aug_item45_4 = vs[1];
+    Vec snk_h_aug_item45_4 = vs.unchecked(1);
     snakehead::shadow::root<5>(snk_roots_, snk_h_aug_item45_4);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_aug_item45_4 = snk_h_aug_item45_4 + vs[0]);
+    snakehead::shadow::root<5>(snk_roots_,
+                               snk_h_aug_item45_4 = snk_h_aug_item45_4 + vs.unchecked(0));
     snakehead::shadow::safe_point();
-    vs.set(1, snk_h_aug_item45_4);
+    vs.set_unchecked(1, snk_h_aug_item45_4);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print(vs);
     snakehead::shadow::root<4>(snk_roots_, vs);

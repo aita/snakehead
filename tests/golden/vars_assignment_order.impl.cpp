@@ -472,7 +472,7 @@ void main()
     ::snk::vars_assignment_order::show("Lazy", std::variant<Base*, Point*,
                                        Root*>{std::in_place_index<1>, b});
     SNK_CHECK(110);
-    snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"x"}[0],
+    snakehead::reflect::setattr(b, snakehead::list<snakehead::str>{"x"}.unchecked(0),
                                 snakehead::box(snakehead::Int(3)));
     snakehead::shadow::root<2>(snk_roots_, b);
     SNK_CHECK(111);

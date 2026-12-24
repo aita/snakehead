@@ -28,7 +28,6 @@ SNK_SMALL snakehead::Int add_pop(snakehead::Int v)
     SNK_ROOTS(depth_.context(), decltype(v));
     snakehead::shadow::root<0>(snk_roots_, v);
     ::snk::sort_modified_empty::xs.pop();
-    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     return v;
 }

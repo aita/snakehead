@@ -315,6 +315,15 @@ void detail::check_store_entry()
 }
 #endif
 
+namespace {
+thread_local bool whole_collection_asked = false;
+}
+void request_collection() noexcept
+{
+    whole_collection_asked = true;
+    snakehead::gc::request_mark();   // (the next safe point calls step())
+}
+
 void shadow::not_quiet(const char* function, int line) noexcept
 {
     static char text[256];
@@ -512,21 +521,23 @@ void shadow::step()
     const detail::PauseTimer pause;
     const snakehead::gc::Status status = snakehead::gc::collect();
 #else
-    if (!snakehead::gc::step_due()) {
+    const bool whole = whole_collection_asked;
+    if (!whole && !snakehead::gc::step_due()) {
         snakehead::gc::decline_step();
         return;
     }
     const detail::PauseTimer pause;
     snakehead::gc::set_unrooted_frames(0);
+    whole_collection_asked = false;
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     detail::Timed region(detail::Pause::region);
 #endif
 #if defined(SNAKEHEAD_THREADS)
     // (one time for the thread's own heap and the shared one)
     const std::int64_t until = threading::step_until();
-    const snakehead::gc::Status status = snakehead::gc::collect_paced(threading::region_share(until));
+    const snakehead::gc::Status status = whole ? snakehead::gc::collect() : snakehead::gc::collect_paced(threading::region_share(until));
 #else
-    const snakehead::gc::Status status = snakehead::gc::collect_paced(step_ns);
+    const snakehead::gc::Status status = whole ? snakehead::gc::collect() : snakehead::gc::collect_paced(step_ns);
 #endif
 #if defined(SNAKEHEAD_PAUSE_REPORT)
     region.end();

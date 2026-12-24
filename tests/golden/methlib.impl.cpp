@@ -64,8 +64,7 @@ SNK_SMALL snakehead::Int C::n(snakehead::Int x)
 
 void C::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType C::gc_type{sizeof(C), &snakehead::trace_object<C>, nullptr, false, 0,
-                                   &C::descriptor};
+const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
 const snakehead::Descriptor C::descriptor{"methlib.C", nullptr, &C::gc_type, "methlib",
                                           snakehead::type_id("methlib", "C"),
                                           snakehead::Kind::Class, 0,

@@ -78,7 +78,10 @@ template <class T>
 struct ListObject : ContainerObject {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    detail::HeapVec<typename detail::ListSlot<T>::type> items;
+    detail::HeapVec<typename detail::ListSlot<T>::type, true> items;
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    void hide() noexcept { items.hide(); }   // (promoted: HeapVec, Hides)
+#endif
     void trace_fields(Tracer& t) const
     {
         for (const auto& x : items)
@@ -126,8 +129,15 @@ template <class T, class K>
 struct SortScratch final : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    HeapVec<typename ListSlot<T>::type> items;
-    HeapVec<K> keys;
+    HeapVec<typename ListSlot<T>::type, true> items;
+    HeapVec<K, true> keys;   // (one kind of storage for both, as a sort without a key swaps either into the list)
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    void hide() noexcept
+    {
+        items.hide();
+        keys.hide();
+    }
+#endif
     void trace_fields(Tracer& t) const
     {
         for (const auto& x : items)
@@ -194,7 +204,7 @@ inline constexpr bool key_kept = shadow::rooted<F> || std::is_empty_v<F> || std:
 template <class T>
 class list {
     using Slot = detail::ListSlot<T>;
-    using HeapItems = detail::HeapVec<typename Slot::type>;
+    using HeapItems = detail::HeapVec<typename Slot::type, true>;
 
 public:
     list() : o_(make<ListObject<T>>()) {}
@@ -204,10 +214,11 @@ public:
     // in a program with threads; nothing otherwise), and raises only after it let go.
     Int size() const
     {
-        if constexpr (atomic_operations)
-            if (detail::shared_now(o_))
+        const std::size_t n = o_->items.shown_size();
+        if constexpr (HeapItems::hides)
+            if (n == 0) [[unlikely]]   // (shared, or empty: the read below is right of both)
                 return size_read();
-        return Int::of_size(o_->items.size());
+        return Int::of_size(n);
     }
     // The length of a list that another thread may change: the read without the lock in place, as at_read()
     SNAKEHEAD_INLINE Int size_read() const
@@ -237,7 +248,7 @@ public:
     list stable() const
     {
         if constexpr (atomic_operations)
-            if (detail::shared_now(o_)) [[unlikely]]
+            if (detail::shared_for_read(o_)) [[unlikely]]
                 return copy();
         return *this;
     }
@@ -272,16 +283,17 @@ public:
     {
         return element(static_cast<std::int64_t>(index));
     }
-    SNAKEHEAD_INLINE T element(std::int64_t at) const { return element_asked(!detail::shared_now(o_), at); }
-    SNAKEHEAD_INLINE T element_asked(bool unshared, std::int64_t at) const
+    SNAKEHEAD_INLINE T element(std::int64_t at) const { return element_asked(true, at); }
+    SNAKEHEAD_INLINE T element_asked([[maybe_unused]] bool unshared, std::int64_t at) const
     {
-        if constexpr (atomic_operations)
-            if (!unshared)
-                return at_read(at);
-        const auto n = static_cast<std::int64_t>(o_->items.size());
+        const auto n = static_cast<std::int64_t>(o_->items.shown_size());
         const std::int64_t i = at < 0 ? at + n : at;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault_index(at, n);
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+            if constexpr (atomic_operations)
+                return at_read(at);   // (shared, or outside: it faults)
+            else
+                fault_index(at, n);
+        }
         return Slot::get(o_->items[static_cast<std::size_t>(i)]);
     }
     // The same of a list that another thread may change: one read without the lock in place, which goes well where
@@ -335,16 +347,21 @@ public:
     // under way asks for were tested at each store.)
     SNAKEHEAD_INLINE void set_element(std::int64_t at, T value, [[maybe_unused]] Asked asked = {}) const
     {
-        if constexpr (atomic_operations)
-            if (!asked.unshared && detail::shared_now(o_)) [[unlikely]] {
-                itself().set_shared(at, std::move(value));
-                return;
-            }
-        (void)in_place(value);
-        const auto n = static_cast<std::int64_t>(o_->items.size());
+        if (detail::marked_now(o_)) [[unlikely]] {
+            itself().set_shared(at, std::move(value));
+            return;
+        }
+        const auto n = static_cast<std::int64_t>(o_->items.shown_size());
         const std::int64_t i = at < 0 ? at + n : at;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
-            fault_store_index(at, n);
+        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+            if constexpr (atomic_operations) {
+                itself().set_shared(at, std::move(value));   // (or it faults)
+                return;
+            } else {
+                fault_store_index(at, n);
+            }
+        }
+        (void)in_place(value);
         o_->items.in_place(static_cast<std::size_t>(i)) = typename Slot::type(std::move(value));
     }
     SNAKEHEAD_NOINLINE void set_shared(std::int64_t at, T value) const
@@ -364,7 +381,7 @@ public:
         fault_store_index(at, n);
     }
 
-    // What a change in place stores: past the barrier; and under racy, where the list may be shared as well,
+    // What a change in place stores: past the barrier; and under racy, where the list may be shared as well (apart_now),
     // published.
     SNAKEHEAD_INLINE const T& in_place(const T& value) const
     {
@@ -393,9 +410,8 @@ public:
     }
     SNAKEHEAD_INLINE Int size_asked(bool unshared) const
     {
-        if (!unshared)
-            return size_read();
-        return Int::of_size(o_->items.size());
+        (void)unshared;
+        return size();
     }
     SNAKEHEAD_INLINE void set_asked(bool unshared, Int index, T value) const { set_element(index.index(), std::move(value), Asked{unshared}); }
     template <std::signed_integral I>
@@ -428,11 +444,20 @@ public:
     T unchecked(std::int64_t i) const { return Slot::get(o_->items[static_cast<std::size_t>(i)]); }
     // xs[i] = v for an index proven in range
     void set_unchecked(std::int64_t i, T value) const { Slot::get(o_->items.in_place(static_cast<std::size_t>(i))) = stored(o_, std::move(value)); }
-    void append(T value, [[maybe_unused]] Asked asked = {}) const
+    SNAKEHEAD_INLINE void append(T value, [[maybe_unused]] Asked asked = {}) const
+    {
+        if (o_->items.shown_full() || detail::marked_now(o_)) [[unlikely]] {
+            itself().append_full(std::move(value));
+            return;
+        }
+        o_->items.push_back_room(in_place(value));
+    }
+    // (no room, or shared: HeapVec, Hides)
+    SNAKEHEAD_NOINLINE void append_full(T value) const
     {
         if constexpr (atomic_operations)
-            if (!asked.unshared && detail::shared_now(o_)) [[unlikely]] {
-                itself().append_shared(std::move(value));
+            if (detail::shared_now(o_)) {
+                append_shared(std::move(value));
                 return;
             }
         o_->items.push_back_unshared(in_place(value));
@@ -449,13 +474,15 @@ public:
     // xs.pop() and xs.pop(i): IndexError on an empty list or an index past either end
     SNAKEHEAD_INLINE T pop([[maybe_unused]] Asked asked = {}) const
     {
-        if constexpr (atomic_operations)
-            if (!asked.unshared && detail::shared_now(o_)) [[unlikely]]
-                return itself().pop_shared();
-        if (o_->items.empty()) [[unlikely]]
-            fault(FaultKind::IndexError, "pop from empty list");
-        T v = Slot::get(o_->items.back());
-        o_->items.pop_back();
+        const std::size_t n = o_->items.shown_size();
+        if (n == 0 || detail::marked_now(o_)) [[unlikely]] {
+            if constexpr (atomic_operations)
+                return itself().pop_shared();   // (or it faults)
+            else
+                fault(FaultKind::IndexError, "pop from empty list");
+        }
+        T v = Slot::get(o_->items[n - 1]);
+        o_->items.pop_back_unshared();
         return v;
     }
     SNAKEHEAD_NOINLINE T pop_shared() const
@@ -958,6 +985,10 @@ public:
         list out;
         if (count == 0)
             return out;   // (an empty list times 10**18: no loop, as CPython)
+        if (a.o_->items.size() == 1) {   // [x] * n
+            out.o_->items.assign(static_cast<std::size_t>(count), a.o_->items[0]);
+            return out;
+        }
         out.o_->items.reserve(static_cast<std::size_t>(count));
         for (std::int64_t k = 0; k < n; ++k)
             out.o_->items.insert(out.o_->items.end(), a.o_->items.begin(), a.o_->items.end());
@@ -1023,16 +1054,18 @@ public:
         }
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
-            if (!unshared_ && detail::shared_now(o_)) {
-                if constexpr (detail::one_word<typename Slot::type>) {
-                    std::int64_t n;
-                    const Read r = list(o_, detail::Adopt{}).template read_once<true>(o_->lock_word, static_cast<std::int64_t>(i_), n, at_);
-                    if (r != Read::not_now) [[likely]]
-                        return filled_ = r == Read::found;
-                }
-                return next_apart();
+            if (i_ < o_->items.shown_size()) [[likely]] {
+                ::new (static_cast<void*>(at_)) typename Slot::type(o_->items[i_]);
+                return filled_ = true;
             }
-            return next();
+            // (shared, or at its end)
+            if constexpr (detail::one_word<typename Slot::type>) {
+                std::int64_t n;
+                const Read r = list(o_, detail::Adopt{}).template read_once<true>(o_->lock_word, static_cast<std::int64_t>(i_), n, at_);
+                if (r != Read::not_now) [[likely]]
+                    return filled_ = r == Read::found;
+            }
+            return next_apart();
         }
         // (a generator's: a collection may come between the test and *it, and the list have let go of
         // the element by then)
@@ -1044,13 +1077,6 @@ public:
         }
 
     private:
-        SNAKEHEAD_INLINE bool next()
-        {
-            if (i_ >= o_->items.size())
-                return false;
-            ::new (static_cast<void*>(at_)) typename Slot::type(o_->items[i_]);
-            return filled_ = true;
-        }
         // (a function apart that is given this iterator itself would keep it in memory for the whole loop)
         SNAKEHEAD_INLINE bool next_apart()
         {
@@ -1111,11 +1137,11 @@ private:
     template <class F>
     void rearranged(F&& f) const { rearranged(o_->items, std::forward<F>(f)); }
     template <class F>
-    void rearranged(detail::HeapVec<typename Slot::type>& v, F&& f) const
+    void rearranged(HeapItems& v, F&& f) const
     {
         const std::size_t n = v.size();
         if constexpr (atomic_operations && detail::one_word<typename Slot::type>) {
-            if (detail::shared_now(o_)) [[unlikely]] {
+            if (detail::shared_for_read(o_)) [[unlikely]] {
                 std::vector<typename Slot::type> copy(v.begin(), v.end());
                 f(copy.data(), static_cast<std::ptrdiff_t>(n));
                 for (std::size_t k = 0; k < n; ++k)
@@ -1195,7 +1221,7 @@ private:
         if constexpr (refers) {
             if (const std::size_t at = snakehead::gc::mark_goes_on_from(o_); at != snakehead::gc::trace_done) [[unlikely]]
                 shade_moving(at, first, by);
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+#if defined(SNAKEHEAD_THREADS)
             if (snakehead::gc::shared_mark_under_way()) [[unlikely]]
                 if (const std::size_t at = snakehead::gc::shared_mark_reached(o_); at != snakehead::gc::trace_done)
                     shade_moving(at, first, by);
@@ -1222,7 +1248,7 @@ private:
     // How many of the n elements from lo on, which are to go out, the shared mark under way has not shaded yet.
     std::size_t going([[maybe_unused]] std::size_t lo, [[maybe_unused]] std::size_t n) const
     {
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+#if defined(SNAKEHEAD_THREADS)
         if constexpr (refers)
             if (snakehead::gc::shared_mark_under_way()) [[unlikely]] {
                 const std::size_t at = snakehead::gc::shared_mark_reached(o_);
@@ -1252,7 +1278,7 @@ private:
     template <class F>
     static void set_apart([[maybe_unused]] F&& fill)
     {
-#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+#if defined(SNAKEHEAD_THREADS)
         const list gone;
         fill(gone.o_->items);
         snakehead::gc::publish_whole(gone.o_->items.block());

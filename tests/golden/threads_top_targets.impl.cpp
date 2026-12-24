@@ -111,7 +111,7 @@ snakehead::Int churn(snakehead::Int n)
                                                snakehead::to_str(i_big_1 + 2)};
             snakehead::shadow::root<4>(snk_roots_, i_big_1);
             snakehead::shadow::root<0>(snk_roots_,
-                                       total = snakehead::own::add<1>(total, snakehead::len(xs[1])));
+                                       total = snakehead::own::add<1>(total, snakehead::len(xs.unchecked(1))));
         }
         snakehead::shadow::safe_point();
     } else {
@@ -125,7 +125,7 @@ snakehead::Int churn(snakehead::Int n)
                                                    snakehead::to_str(snakehead::Int(i) + 1),
                                                    snakehead::to_str(snakehead::Int(i) + 2)};
                 snakehead::shadow::root<0>(snk_roots_,
-                                           total = snakehead::own::add<1>(total, snakehead::len(xs[1])));
+                                           total = snakehead::own::add<1>(total, snakehead::len(xs.unchecked(1))));
             }
         }
     }
@@ -161,7 +161,7 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_top_targets::KINDS,
                             snakehead::stored_own_global<snakehead::tuple_of<snakehead::str>>(snakehead::tuple_of<snakehead::str>{"a", snakehead::str("b") * 3}));
     snakehead::shadow::safe_point();
-    snakehead::store_global(::snk::threads_top_targets::snk_h_class_Node_next,
+    snakehead::store_global(::snk::threads_top_targets::snk_h_class_NodeZd_next,
                             snakehead::stored_own_global<Node*>(nullptr));
     snakehead::store_global(::snk::threads_top_targets::number, 0);
     snakehead::store_global(::snk::threads_top_targets::word,
@@ -341,7 +341,7 @@ void snk_h_top()
                                     snk_h_attribute_value_7 = snakehead::load(snakehead::get_field(value_1, &Node::next, &Node::fields_set_, 0, "next")));
     } else {
         snakehead::shadow::root<20>(snk_roots_,
-                                    snk_h_attribute_value_7 = snakehead::load_own_global(::snk::threads_top_targets::snk_h_class_Node_next));
+                                    snk_h_attribute_value_7 = snakehead::load_own_global(::snk::threads_top_targets::snk_h_class_NodeZd_next));
     }
     SNK_REQUIRE(snakehead::not_none_attr_ok(snk_h_attribute_value_7, "text"), 54);
     snakehead::str snk_u = snakehead::load(snakehead::not_none(snk_h_attribute_value_7)->text);

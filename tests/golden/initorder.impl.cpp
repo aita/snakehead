@@ -58,8 +58,8 @@ const snakehead::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type,
 
 void Later::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Later::gc_type{sizeof(Later), &snakehead::trace_object<Later>, nullptr,
-                                       false, 0, &Later::descriptor};
+const snakehead::GcType Later::gc_type{sizeof(Later), nullptr, nullptr, false, 0,
+                                       &Later::descriptor};
 const snakehead::Descriptor Later::descriptor{"Later", nullptr, &Later::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Later"),
                                               snakehead::Kind::Class, 0,

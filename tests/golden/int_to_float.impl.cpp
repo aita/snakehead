@@ -34,8 +34,7 @@ void Body::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->drag);
 }
 
-const snakehead::GcType Body::gc_type{sizeof(Body), &snakehead::trace_object<Body>, nullptr, false,
-                                      0, &Body::descriptor};
+const snakehead::GcType Body::gc_type{sizeof(Body), nullptr, nullptr, false, 0, &Body::descriptor};
 const snakehead::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
                                              snakehead::type_id("__main__", "Body"),
                                              snakehead::Kind::Class, 0,
@@ -69,8 +68,8 @@ void Mover::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->vx);
 }
 
-const snakehead::GcType Mover::gc_type{sizeof(Mover), &snakehead::trace_object<Mover>, nullptr,
-                                       false, 0, &Mover::descriptor};
+const snakehead::GcType Mover::gc_type{sizeof(Mover), nullptr, nullptr, false, 0,
+                                       &Mover::descriptor};
 const snakehead::Descriptor Mover::descriptor{"Mover", nullptr, &Mover::gc_type, "__main__",
                                               snakehead::type_id("__main__", "Mover"),
                                               snakehead::Kind::Class, 0,
@@ -151,7 +150,7 @@ void main()
     snakehead::list<double> xs{1.0, 2.5, 3.0};
     snakehead::shadow::root<2>(snk_roots_, xs);
     xs.append(4.0);
-    xs.set(0, 7.0);
+    xs.set_unchecked(0, 7.0);
     // L49: print(sum(xs, 0.0), [v * 1.0 for v in xs])
     double snk_u = snakehead::list_fsum(xs, 0.0);
     snakehead::shadow::root<2>(snk_roots_, xs);

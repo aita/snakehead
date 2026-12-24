@@ -76,8 +76,7 @@ SNK_SMALL bool N::exit_(snakehead::BaseException*)
 
 void N::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType N::gc_type{sizeof(N), &snakehead::trace_object<N>, nullptr, false, 0,
-                                   &N::descriptor};
+const snakehead::GcType N::gc_type{sizeof(N), nullptr, nullptr, false, 0, &N::descriptor};
 const snakehead::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
                                           snakehead::type_id("__main__", "N"),
                                           snakehead::Kind::Class, 0,

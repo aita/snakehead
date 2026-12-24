@@ -7,8 +7,8 @@ class Node: heap
   def __init__(n: int) -> None: may raise RecursionError; may allocate
   def __enter__() -> Node: may raise RecursionError; may allocate
   def __exit__(a: Any, b: Any, c: Any) -> None: may raise RecursionError; noalloc
-def churn(n: int) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def churn(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def seen() -> str: may raise RecursionError; may allocate
-def $init() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, AttributeError; may allocate
-def $start() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, AttributeError; may allocate
-cpp-interface 24ee28502fd3962c3c347a61ec10f4a4
+def $init() -> None: may raise KeyboardInterrupt, RecursionError, AttributeError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError, AttributeError; may allocate
+cpp-interface 6a58883e3c8e3577e844a3b99d345fdd

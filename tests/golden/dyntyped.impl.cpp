@@ -202,8 +202,8 @@ void Square::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->s);
 }
 
-const snakehead::GcType Square::gc_type{sizeof(Square), &snakehead::trace_object<Square>, nullptr,
-                                        false, 0, &Square::descriptor};
+const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, nullptr, false, 0,
+                                        &Square::descriptor};
 const snakehead::Descriptor Square::descriptor{"Square", nullptr, &Square::gc_type, "__main__",
                                                snakehead::type_id("__main__", "Square"),
                                                snakehead::Kind::Class, 0,
@@ -307,6 +307,7 @@ void main()
     snakehead::shadow::safe_point();
     Box* c = snakehead::dyn::to_object<Box>(deepcopy_1, false);
     snakehead::shadow::root<8>(snk_roots_, c);
+    snakehead::shadow::root<7>(snk_roots_, deepcopy_1);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     c->xs.append(5);
@@ -320,6 +321,7 @@ void main()
     snakehead::shadow::safe_point();
     Box* s = snakehead::dyn::to_object<Box>(copy_1, false);
     snakehead::shadow::root<10>(snk_roots_, s);
+    snakehead::shadow::root<9>(snk_roots_, copy_1);
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
     s->xs.append(6);
@@ -352,6 +354,7 @@ void main()
     snakehead::shadow::safe_point();
     Node* k = snakehead::dyn::to_object<Node>(deepcopy_2, false);
     snakehead::shadow::root<14>(snk_roots_, k);
+    snakehead::shadow::root<13>(snk_roots_, deepcopy_2);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
     // L101: k.peers.append(Node("new"))
@@ -363,8 +366,9 @@ void main()
     snakehead::shadow::safe_point();
     snk_u.append(node_1);
     snakehead::print(snakehead::len(k->same), snakehead::len(k->peers[0]->other),
-                     snakehead::len(k->peers[0]->peers), snakehead::same_object(k->peers[1], k),
-                     snakehead::len(n->peers), k->peers[0]->name);
+                     snakehead::len(k->peers.unchecked(0)->peers),
+                     snakehead::same_object(k->peers[1], k), snakehead::len(n->peers),
+                     k->peers[0]->name);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> shared{1, 2};
     snakehead::shadow::root<17>(snk_roots_, shared);
@@ -386,6 +390,7 @@ void main()
     snakehead::list<D*> es = snakehead::dyn::to_list_by<D*>(deepcopy_3, "list[D]",
                                                             [](const snakehead::Any& x) -> D* { return snakehead::dyn::to_object<D>(x, false); });
     snakehead::shadow::root<21>(snk_roots_, es);
+    snakehead::shadow::root<20>(snk_roots_, deepcopy_3);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);

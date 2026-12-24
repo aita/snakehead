@@ -1,0 +1,61 @@
+snakehead-sourcemap 1
+file dynamic_special_results.cppm dynamic_special_results.py
+19 12 class A:
+39 24 class C:
+61 41 attempt(lambda: len(a))
+69 42 attempt(lambda: len(A(True)))
+76 43 attempt(lambda: float(a))
+84 44 attempt(lambda: bool(C(-1)))
+91 45 attempt(lambda: bool(C(0)))
+98 46 attempt(lambda: "yes" if C(-2) else "no")
+file dynamic_special_results.impl.cpp dynamic_special_results.py
+17 13 def __init__(self, n):
+22 14 self.n = n
+24 15 self.i = pick(1)
+f 18 27 13 __init__
+30 17 def __len__(self):
+36 18 return self.n
+f 31 39 17 __len__
+42 20 def __float__(self):
+50 21 return self.i
+f 43 61 20 __float__
+78 25 def __init__(self, n):
+83 26 self.n = n
+f 79 84 25 __init__
+87 28 def __len__(self):
+93 29 return self.n
+f 88 96 28 __len__
+112 8 def pick(x):
+117 9 return x
+f 113 118 8 pick
+121 32 def attempt(f):
+128 33 try:
+132 34 print(f())
+l 129 140
+142 36 print(type(e).__name__, e)
+l 141 145
+147 33 try:
+f 122 149 32 attempt
+151 41 attempt(lambda: len(a))
+f 152 164 41 <lambda>
+171 42 attempt(lambda: len(A(True)))
+f 172 190 42 <lambda>
+194 43 attempt(lambda: float(a))
+f 195 204 43 <lambda>
+211 44 attempt(lambda: bool(C(-1)))
+f 212 225 44 <lambda>
+229 45 attempt(lambda: bool(C(0)))
+f 230 243 45 <lambda>
+247 46 attempt(lambda: "yes" if C(-2) else "no")
+f 248 261 46 <lambda>
+266 39 def main() -> None:
+273 40 a: Any = A(-1)
+281 41 attempt(lambda: len(a))
+286 42 attempt(lambda: len(A(True)))
+291 43 attempt(lambda: float(a))
+296 44 attempt(lambda: bool(C(-1)))
+301 45 attempt(lambda: bool(C(0)))
+306 46 attempt(lambda: "yes" if C(-2) else "no")
+f 267 313 39 main
+316 49 main()
+f 317 324 1 <module>
