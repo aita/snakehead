@@ -13,17 +13,20 @@ import sys
 from time import perf_counter
 
 import cpython_warnings
+import ctxmgr
 import mangle
 import suspend
+import threads
 import walrus
 from ast_text import read_module, write_module
 from hostio import read_text, write_text
+from image import NotPorted
 from pyast import SourceError, Stmt
 
-PASSES = ["cpython_warnings", "walrus", "suspend", "mangle"]
+PASSES = ["cpython_warnings", "walrus", "suspend", "ctxmgr", "threads", "mangle"]
 
 
-def run(name: str, body: list[Stmt]) -> list[Stmt]:
+def run(name: str, body: list[Stmt], facts: ctxmgr.Facts) -> list[Stmt]:
     match name:
         case "cpython_warnings":
             cpython_warnings.check(body)
@@ -31,11 +34,22 @@ def run(name: str, body: list[Stmt]) -> list[Stmt]:
             walrus.check(body)
         case "suspend":
             return suspend.module(body)
+        case "ctxmgr":
+            return ctxmgr.module(body, facts)
+        case "threads":
+            return threads.module(body)
         case "mangle":
             return mangle.module(body)
         case _:
             raise ValueError(name)
     return body
+
+
+def show_facts(facts: ctxmgr.Facts) -> list[str]:
+    out = [f"generated {l.line} {l.col} {l.end_line} {l.end_col}\n" for l in facts.generated]
+    out += [f"passes_on {l.line} {l.col} {l.end_line} {l.end_col}\n" for l in facts.passes_on]
+    out += [f"source_name {made} {line} {name}\n" for made, line, name in facts.source_names]
+    return sorted(out)
 
 
 def main() -> None:
@@ -53,14 +67,20 @@ def main() -> None:
         for name in PASSES:
             start = perf_counter()
             try:
-                after = run(name, body)
+                facts = ctxmgr.Facts()
+                after = run(name, body, facts)
                 seconds[name] += perf_counter() - start
-                if name == "suspend" or name == "mangle":
+                if name != "cpython_warnings" and name != "walrus":
                     body = after
                     out.append(f"== {name} {write_module(body)}\n")
+                if name == "ctxmgr":
+                    out.extend(show_facts(facts))
             except SourceError as e:
                 at = e.loc
                 out.append(f"== {name} error {at.line} {at.col} {at.end_line} {at.end_col} {e.text}\n")
+            except NotPorted as e:
+                out.append(f"== {name} not ported: {e.what}\n")
+                break
         write_text(to, "".join(out))
         programs += 1
     print(f"{programs} programs; " + ", ".join(f"{name} {s:.3f} s" for name, s in seconds.items()))

@@ -127,7 +127,16 @@ let passes = [
   ("cpython_warnings", (fun m -> Cpython_warnings.check m; m), false);
   ("walrus", (fun m -> Walrus.check m; m), false);
   ("suspend", Suspend.module_, true);
+  ("ctxmgr", Ctxmgr.module_, true);
+  ("threads", Threads.module_, true);
   ("mangle", Mangle.module_, true) ]
+
+(* what Ctxmgr keeps of a module for later passes *)
+let facts () =
+  let places what t = Hashtbl.fold (fun (_, (l : loc)) () acc -> Printf.sprintf "%s %d %d %d %d\n" what l.line l.col l.end_line l.end_col :: acc) t [] in
+  let names = Hashtbl.fold (fun (_, made, line) name acc -> Printf.sprintf "source_name %s %d %s\n" made line name :: acc) Ctxmgr.source_names [] in
+  let all = places "generated" Ctxmgr.generated @ places "passes_on" Ctxmgr.passes_on @ names in
+  String.concat "" (List.sort compare all)
 
 let write path s = Out_channel.with_open_bin path (fun oc -> output_string oc s)
 
@@ -143,12 +152,16 @@ let () =
           write parsed (tree m);
           let o = Buffer.create 65536 in
           let last = ref m in
+          Hashtbl.reset Ctxmgr.generated;
+          Hashtbl.reset Ctxmgr.passes_on;
+          Hashtbl.reset Ctxmgr.source_names;
           List.iteri (fun i (name, pass, changes) ->
               let start = Unix.gettimeofday () in
               match pass !last with
               | m ->
                 seconds.(i) <- seconds.(i) +. Unix.gettimeofday () -. start;
-                if changes then (last := m; Printf.bprintf o "== %s %s\n" name (tree m))
+                if changes then (last := m; Printf.bprintf o "== %s %s\n" name (tree m));
+                if name = "ctxmgr" then Buffer.add_string o (facts ())
               | exception Diag.Error (l, msg) ->
                 (* (a := after the error has not been seen: what asks for them asks the tree) *)
                 Ast_walk.any_walrus := true;

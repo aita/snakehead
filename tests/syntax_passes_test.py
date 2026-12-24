@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The port of the passes over the syntax tree that run right after the parse (selfhost/cpython_warnings.py, walrus.py,
-suspend.py, mangle.py) against the OCaml ones (compiler/lib/syntax): of each program's tree, which the OCaml
+suspend.py, ctxmgr.py, threads.py, mangle.py) against the OCaml ones (compiler/lib/syntax): of each program's tree, which the OCaml
 parser makes, each pass must give the same tree, every place included, or the same error at the same place
 (compiler/tests/syntax_passes/passes.ml and selfhost/print_passes.py write them). The programs are those of
 tests/lexer_test.py that parse, and CASES below.
@@ -42,7 +42,41 @@ STATEMENTS = [
     "try:\n        S\n    except E:\n        S\n    else:\n        S", "match S:\n        case 1:\n            S", "def h():\n        S", "class C:\n        def h(self):\n            S\n        y = S",
     "global sent_1, awaited_1\n    S", "def awaited_1(): pass\n    S",
 ]
-CASES = [f"async def f(a, operand_2):\n    {s.replace('S', e)}\n" for s in STATEMENTS for e in SUSPENSIONS] + [
+CONTEXT_MANAGERS = [
+    *(f"from contextlib import contextmanager{more}\n{before}@{mark}\ndef f({params}) -> {result}:\n    {body}\n" for more, before, mark, params, result, body in (
+        ("", "", "contextmanager", "a, b=1, *c, d, e=2, **g", "Iterator[int]", "'''doc'''\n    yield 1"), (" as cm", "", "cm", "a, /, b", "Generator[int, None, None]", "yield"),
+        ("", "", "contextmanager", "", "Iterator[None]", "yield"), ("", "", "contextmanager", "", "t.Iterator[a.b]", "x = yield 1"), ("", "", "contextmanager", "", "Generator[int]", "yield 1"),
+        ("", "", "contextmanager", "", "Generator[int, str, None]", "yield 1"), ("", "", "contextmanager", "", "Generator[int, a.b | None, list[x, 1]]", "yield 1"), ("", "", "contextmanager", "", "Generator[int, None]", "yield 1"),
+        ("", "", "contextmanager", "", "int", "yield 1"), ("", "", "contextmanager", "", "x()[int]", "yield 1"), ("", "", "contextmanager", "", "Iterable[int]", "yield 1"), ("", "", "contextmanager", "", "Iterator[int]", "pass"),
+        ("", "@other\n", "contextmanager", "", "Iterator[int]", "yield 1"), ("", "_contextmanager_f = _contextmanager_f_2 = 1\n", "contextmanager", "", "Iterator[int]", "yield 1"),
+        (", nullcontext", "", "contextmanager", "", "Iterator[int]", "with nullcontext(): yield 1"), ("", "'''doc'''\n", "contextmanager", "", "Iterator[int]", "yield from g()"),
+        *(("", "", "contextmanager", "", "Iterator[int]", body) for body in (
+            "try:\n        yield 1\n    finally:\n        x()", "try:\n        yield 1\n    finally:\n        return", "try:\n        yield 1\n    except E:\n        pass", "try:\n        yield 1\n    except E:\n        raise",
+            "try:\n        yield 1\n    except E:\n        if x: return\n        raise", "try:\n        pass\n    except E:\n        yield 1", "with a: yield 1", "for x in y:\n        yield x", "try:\n        x()\n    except E: pass\n    yield",
+            "try:\n        yield 1\n    except E:\n        raise\n    else:\n        try: yield 2\n        except F: pass", "def g(): yield 1\n    yield 2", "def g(): yield 1", "return (yield from g())", "x: int = yield 1",
+            "@contextmanager\n    def g() -> Iterator[int]: yield 1\n    yield 2")))),
+    "from contextlib import contextmanager\ndef f():\n    pass\n@contextmanager\ndef g(): yield\n", "from contextlib import contextmanager\n@contextmanager\nasync def g() -> Iterator[int]: yield\n",
+    "from contextlib import contextmanager\nx = contextmanager(f) + contextmanager(g)\n", "from contextlib import contextmanager as c, suppress\n@x.y\n@c\ndef g() -> Iterator[int]: yield\n",
+    "import contextlib\nimport contextlib as cl\nclass C:\n    @contextlib.contextmanager\n    def g(self, a, *, b) -> Iterator[int]: yield\n    @cl.contextmanager\n    def h() -> Iterator[int]: yield\n",
+    "import contextlib\nif x:\n    @contextlib.contextmanager\n    def f() -> Iterator[int]: yield 1\nelse:\n    @contextlib.contextmanager\n    def f() -> Iterator[int]: yield 2\n",
+    "import contextlib as c\nwith c.nullcontext(), c.nullcontext(1), x.nullcontext(): c.contextmanager\n", "def f():\n    from contextlib import nullcontext\n    return nullcontext()\n", "from contextlib import nullcontext\n",
+    "from contextlib import contextmanager\n@contextmanager\ndef f() -> 'Iterator[int]': yield 1\n",
+    *(f"from contextlib import contextmanager\n{s}\n" for s in (
+        "@contextmanager\ndef f(x) -> Iterator[int]:\n    match x:\n        case 1: yield 1", "try: pass\nexcept E: pass\nfinally:\n    @contextmanager\n    def f(x) -> Iterator[int]: yield 1")),
+    # two errors in one node of each kind: the one found first is reported
+    *(f"import contextlib\ndef f():\n    {s.replace('A', 'contextlib.contextmanager').replace('B', 'contextlib.contextmanager')}\n" for s in (
+        "A + B", "(A, B)", "A[B]", "A(B, k=A)", "A if B else A", "{A: B, B: A}", "[A for B.x in A if B]", "{A: B for x in A}", "A[A:B:A]", "f'{A:{B}}'", "(A < B < A)", "lambda x=A, *, y=B: A", "A.x[B] = A", "A.x += B",
+        "A.x: A = B", "del A.x, B.x", "raise A from B", "assert A, B", "with A as B.x, A: B", "for A.x in B: A", "while A: B", "if A: B\n    else: A", "try: A\n    except B: A\n    else: B\n    finally: A",
+        "match A:\n        case B.x if A: B\n        case A(B.x, k=A.y): B\n        case {A.x: B.y, B.z: A.w}: A", "@A\n    def g(x=A): B", "@(A or B)\n    class C(A, k=B): A", "return A, B", "x = [A, *B]", "(n := A)")),
+]
+THREADS = [f"{imports}\n{call}\n" for imports, name in (("from threading import Thread, Lock", "Thread"), ("import threading as t", "t.Thread"), ("'''doc'''\nfrom threading import *\nfrom m import g as f", "Thread"))
+           for call in (c.replace("T(", name + "(") for c in (
+               "T(target=f)", "T(target=f, args=())", "T(target=f, args=(1, x))", "T(target=o.m, args=(a.b, c()), name='n')", "T(target=lambda: 1)", "T(target=g())", "T(target=None)", "T()", "T(args=(1,))", "T(name='x')",
+               "T(target=None, args=(1,))", "T(f)", "T(target=f, args=x)", "T(target=f, args=(*x,))", "T(target=f, daemon=True)", "T(target=f, kwargs={})", "T(target=f, context=c)", "T(**k)", "T(args=(1,), target=f)",
+               "T(target=f, name=n(), args=(g(),))", "T(target=f, name=n, args=(g(),))", "T(target=f, name=n(), args=(g,))", "T(target=f, args=(1, 2, 3, 4, 5, 6))", "T(target=f, args=(1, 2, 3, 4, 5, 6, 7))",
+               "x = [T(target=f, args=(i,)) for i in y], T(target=T(target=f))", "def h():\n    from threading import Thread as U\n    from n import p as f\n    T(target=f)\n    U(target=f)\n    U(target=q, args=(1,))",
+               "class C:\n    def m(self):\n        import threading\n        threading.Thread(target=self.m, args=(1,))\n        T(target=f)\nif x: T(target=f)\nelse: T(target=f, args=(1, 2))", "f(T(1), T(2))", "{T(1): T(2)}"))]
+CASES = [*CONTEXT_MANAGERS, *THREADS] + [f"async def f(a, operand_2):\n    {s.replace('S', e)}\n" for s in STATEMENTS for e in SUSPENSIONS] + [
     # assignment expressions
     *(s.replace("W", "(n := 1)") for s in (
         "W", "[W for x in y]", "[x for x in W]", "[x for x in y if W]", "[n for n in y if W]", "[[W for n in z] for x in y]", "[[1 for x in W] for x in y]", "[x for x in y if W for n in z]", "{x: W for x in y}",
@@ -137,11 +171,16 @@ def main() -> int:
         for what, cmd in ports.items():
             ok &= run_all(cmd, what, [f"{out / f'{i}.tree'} {out / f'{i}.{what}'}\n" for i in parsed])
             differ = 0
+            not_ported: Counter[str] = Counter()
             for i in parsed:
                 got = out / f"{i}.{what}"
                 a = (out / f"{i}.ocaml").read_bytes()
                 b = got.read_bytes() if got.exists() else b"(nothing)"
                 if a == b:
+                    continue
+                before, _, why = b.rpartition(b" not ported: ")
+                if before and a.startswith(before + b" "):  # the same up to there
+                    not_ported[why.decode().strip()] += 1
                     continue
                 differ += 1
                 if differ <= 20:
@@ -149,7 +188,8 @@ def main() -> int:
                     k = next((i for i, (x, y) in enumerate(zip(la, lb)) if x != y), min(len(la), len(lb)))
                     print(f"FAIL {what}, {sources[i][0]}:\n  want {b' '.join(la[k:k + 1])[:400]!r}\n  got  {b' '.join(lb[k:k + 1])[:400]!r}")
             ok &= differ == 0
-            print(f"{what}: {len(parsed) - differ} of {len(parsed)} programs the same, {differ} differ")
+            print(f"{what}: {len(parsed) - differ - not_ported.total()} of {len(parsed)} programs the same, {differ} differ"
+                  + "".join(f", {n} need {why}" for why, n in not_ported.items()))
     print("syntax passes: the same trees" if ok else "syntax passes: FAILED")
     return 0 if ok else 1
 

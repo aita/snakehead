@@ -214,14 +214,16 @@ makes the trees, which a small text format hands over (`ast_text.py`).
 | `selfhost/cpython_warnings.py`, `walrus.py` | what CPython warns of and Snakehead rejects; where `:=` may stand |
 | `selfhost/suspend.py` | a `yield` or `await` inside a larger expression into statements |
 | `selfhost/mangle.py` | private names |
-| not yet | `Ctxmgr`, `Threads`, `Decorate`, `Dynamic.module_` |
+| `selfhost/ctxmgr.py`, `threads.py`, `ast_map.py` | `@contextmanager` and `nullcontext()`; `Thread(target=..., args=...)`; the map over a tree both use |
+| not yet | `Decorate` with `Memo`, `Dynamic.module_` |
 
 **The same result.** `tests/syntax_passes_test.py` compares the tree after each pass, every place included, or the error and its
-place: 12,197 programs with `--stdlib --damaged 20000`, 813 errors, the same under CPython and compiled. Its own cases put 44 expressions with a
+place: 12,403 programs with `--stdlib --damaged 20000`, 918 errors, the same under CPython and compiled. Its own cases put 44 expressions with a
 suspension into 38 statements, since few programs have one.
 
 One thing waits for the parser: `Suspend` makes names a function does not use, and a string that is an annotation uses names. The OCaml parses each string; the port
-takes the names among its tokens, so a string that is no expression can cost a temporary its number.
+takes the names among its tokens, so a string that is no expression can cost a temporary its number. And `Ctxmgr` says "not ported" where
+a `@contextmanager` function's annotation is a string.
 
 ## The gaps
 
