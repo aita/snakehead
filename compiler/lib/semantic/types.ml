@@ -435,9 +435,12 @@ let traits_of (globals : (string, global) Hashtbl.t) (b : A.expr) =
       | _ -> no_traits)
   | A.Tuple [ _; { desc = A.Name n; _ } ] when n = Syntax.Read_params.numeric_mark -> { no_traits with numeric = true }
   | _ -> no_traits
-(* The types of snakehead.types.Numeric, a closed list: those of a body checked once for each (the fractions and the
-   decimals once their arithmetic has types here) *)
-let numeric = [ TInt; TFloat; TFixed I8; TFixed I16; TFixed I32; TFixed I64; TFixed U8; TFixed U16; TFixed U32; TFixed U64 ]
+(* The types of snakehead.types.Numeric, a closed list: those of a body checked once for each. Decimal is one in a
+   program that loads the module decimal (Front has it checked before every module that names Numeric); Fraction once
+   its arithmetic has types here. *)
+let numbers = [ TInt; TFloat; TFixed I8; TFixed I16; TFixed I32; TFixed I64; TFixed U8; TFixed U16; TFixed U32; TFixed U64 ]
+let numeric = ref numbers
+let is_numeric ts = ts == !numeric   (* (the list itself: a program's own list of the same types is not it) *)
 let bound_only loc n =
   error loc "%s is a bound, not a type of its own: write def f[T: %s](x: T)" n n
 
@@ -734,7 +737,7 @@ and type_param_bounds menv (tps : A.type_param list) =
       | Some b when traits_of menv.globals b <> no_traits -> (
           match b.desc with
           | _ when (traits_of menv.globals b).ordered -> Some (t.tname, TOrdered)
-          | _ when (traits_of menv.globals b).numeric -> Some (t.tname, TConstraints numeric)
+          | _ when (traits_of menv.globals b).numeric -> Some (t.tname, TConstraints !numeric)
           (* (what is given for one that is hashed: Passes.hashed_type_args) *)
           | A.Name n -> (match Hashtbl.find_opt menv.globals n with
               | Some (GClass p) when p.fields <> [] || p.methods <> [] -> Some (t.tname, TBound (TClass p))
@@ -784,6 +787,9 @@ let member_of_union ~target (t : ty) =
 
 (* -- Protocols ------------------------------------------------------------------------ *)
 
+(* Whether two default values are the same constant (Decl.const_same) *)
+let same_default : (expr -> expr -> bool) ref = ref (fun _ _ -> false)
+
 (* Why class [c] does not conform to Protocol [p] (None when it does): every attribute of p is
    one of c's of the same type (mypy's invariance), every method of p one of c's taking the same
    types and giving the same type (or a subclass of a class). A class conforms by its members
@@ -813,7 +819,16 @@ let rec conform_error (c : cls) (p : cls) : string option =
         let pps = List.map (fun q -> q.pty) pm.msig.params in
         let ret_ok = equal_ty cr pm.msig.ret
                      || (match (pm.msig.ret, cr) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
-        if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then None
+        (* (a call through p that leaves an argument out gives p's default, where CPython's gives c's) *)
+        let other_default = if List.length cps <> List.length pps then None else
+            List.find_opt (fun ((q : param), (r : param)) -> match q.pdefault, r.pdefault with
+                | Some d, Some e -> not (!same_default d e)
+                | Some _, None -> true
+                | None, _ -> false) (List.combine pm.msig.params cm.msig.params) in
+        if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then
+          Option.map (fun ((q : param), (r : param)) ->
+              if r.pdefault = None then Printf.sprintf "the parameter %s of its method %s has no default value, where %s's %s has one" r.pname pm.mname p.cname q.pname
+              else Printf.sprintf "the default value of %s in its method %s is not %s's, which a call through %s gives" r.pname pm.mname p.cname p.cname) other_default
         else Some (Printf.sprintf "its method %s is %s, where %s's is %s" pm.mname (sig_text cps cr) p.cname (sig_text pps pm.msig.ret)) in
     match List.find_map field_err p.fields with
     | Some e -> Some e

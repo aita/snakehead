@@ -19,14 +19,14 @@ let name_of = function OFunc f -> f.name | OMeth m -> m.mcls.cname ^ "." ^ m.mna
 let owners : (owner * string list) list ref = ref []
 let failed : (owner * ty list * (Syntax.Ast.loc * string)) list ref = ref []
 
-let reset () = owners := []; failed := []
+let reset () = owners := []; failed := []; Types.numeric := Types.numbers
 
 (* [f] of each combination [cs] gives, but of those with an error where one of them is Numeric's *)
 let each (cs : (string * ty list) list) o f =
   let rec combos = function
     | [] -> [ [] ]
     | (n, ts) :: rest -> List.concat_map (fun t -> List.map (fun c -> (n, t) :: c) (combos rest)) ts in
-  if not (List.exists (fun (_, ts) -> ts == Types.numeric) cs) then List.map f (combos cs)
+  if not (List.exists (fun (_, ts) -> Types.is_numeric ts) cs) then List.map f (combos cs)
   else begin
     owners := (o, List.map fst cs) :: List.filter (fun (p, _) -> not (same p o)) !owners;
     failed := List.filter (fun (p, _, _) -> not (same p o)) !failed;

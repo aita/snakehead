@@ -1,4 +1,4 @@
-# error: 9:7: T would be str, which does not meet its bound Numeric (int, float and the fixed-width ints i8 ... u64)
+# error: 9:7: T would be str, which does not meet its bound Numeric (int, float, the fixed-width ints i8 ... u64 and decimal.Decimal)
 from snakehead.types import Numeric
 
 

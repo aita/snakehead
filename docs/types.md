@@ -1016,6 +1016,9 @@ at each use (`Types.conform_error`), and an error names what differs (`its metho
 `class File(ReadSeeker, Closable, Protocol)` has the members of every Protocol it names and its own
 (`Decl.protocol_members`, `tests/cases/protocol_bases.py`); a member that two of them have must be of one type.
 
+A Protocol's method may have default values (`def seek(self, pos: int, whence: int = 0) -> int: ...`), which a call through the
+Protocol gives. The class's method must have the same ones there: CPython gives the class's, whatever the Protocol says.
+
 Two C++ shapes, by where the value is:
 
 - **A parameter of a module function** makes the function a template: `def describe(s:
@@ -1050,7 +1053,7 @@ allocate where one may, and its arguments escape where one keeps them; an implem
 may raise what the Protocol method does not declare (a Protocol declares nothing).
 
 Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
-methods with defaults, properties; a value struct (a frozen dataclass or NamedTuple of
+properties; a value struct (a frozen dataclass or NamedTuple of
 values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
 Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
 object `isinstance(x, C)` of the union would not see). `isinstance(s, C)` of a value held as a

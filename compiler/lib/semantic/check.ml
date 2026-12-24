@@ -8118,7 +8118,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
         error loc "%s would be %s, which does not meet its %s" orig (ty_name t)
           (match b with
            | TBound b -> "bound " ^ ty_name b
-           | TConstraints cs when cs == Types.numeric -> "bound Numeric (int, float and the fixed-width ints i8 ... u64)"
+           | TConstraints cs when Types.is_numeric cs -> "bound Numeric (int, float, the fixed-width ints i8 ... u64 and decimal.Decimal)"
            | TConstraints cs -> "constraints (" ^ String.concat ", " (List.map ty_name cs) ^ ")"
            | TOrdered -> "bound Ordered (int, float, str, bool, fixed-width numbers, tuples of int, float, str and bool, and classes with __lt__, __le__, __gt__ and __ge__)")
       | _ -> ()) fresh tys;
@@ -13424,7 +13424,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
         (* the method's own type parameters that are not constrained: template parameters of
            every combination *)
         let mkeep = List.filter (fun (t : A.type_param) -> not (List.mem_assoc t.tname mconstrained)) m.mast.type_params in
-        let numeric = List.exists (fun (_, ts) -> ts == Types.numeric) (cconstrained @ mconstrained) in
+        let numeric = List.exists (fun (_, ts) -> Types.is_numeric ts) (cconstrained @ mconstrained) in
         if c.tparams <> [] && numeric && (List.length cconstrained <> List.length c.tparams || (mconstrained <> [] && mkeep <> [])) then
           error m.mloc "a type parameter bound by Numeric beside one that is no list of types, in a generic class, is not supported yet: make it the class's only type parameter";
         if c.tparams <> [] && cconstrained = [] && mconstrained <> [] then begin
@@ -13471,7 +13471,7 @@ and check_method menv (c : cls) (m : meth) : stmt list =
           end
         end
         else if mconstrained = [] then fst (run ())
-        else if List.exists (fun (_, ts) -> ts == Types.numeric) mconstrained then monomorphise_method ~keep:mkeep menv c m mconstrained
+        else if List.exists (fun (_, ts) -> Types.is_numeric ts) mconstrained then monomorphise_method ~keep:mkeep menv c m mconstrained
         else begin
           let saved = (mctx.closures, mctx.method_closures, pctx.instances) in
           try fst (run ())
@@ -13513,7 +13513,7 @@ and monomorphise menv (f : func) (cs : (string * ty list) list) (keep : A.type_p
    each is a specialisation compiled on its own, and their number is the product of the
    constraints' sizes (ten parameters of two types each would be 1024). *)
 and check_combinations loc name (cs : (string * ty list) list) =
-  let max_combinations = if List.exists (fun (_, ts) -> ts == Types.numeric) cs then 2 * max_combinations else max_combinations in
+  let max_combinations = if List.exists (fun (_, ts) -> Types.is_numeric ts) cs then 2 * max_combinations else max_combinations in
   let n = List.fold_left (fun acc (_, ts) -> if acc > max_combinations then acc else acc * List.length ts) 1 cs in
   if n > max_combinations then
     error loc "%s has %s combinations of its constrained type parameters (%s), more than the %d compiled per function: each is a specialisation of its own; constrain fewer parameters, or give some a bound"
@@ -13683,7 +13683,7 @@ and check_function menv (f : func) : stmt list =
   let inside (l : A.loc) = l.line >= f.floc_.line && l.line <= f.floc_.end_line in
   if constrained = [] then template ()
   (* (the text of a body for a fixed width is C++'s own arithmetic, which is not that of its type) *)
-  else if List.exists (fun (_, ts) -> ts == Types.numeric) constrained then monomorphise menv f constrained keep
+  else if List.exists (fun (_, ts) -> Types.is_numeric ts) constrained then monomorphise menv f constrained keep
   else begin
     let saved = (mctx.closures, pctx.instances) in
     try template ()
@@ -13879,7 +13879,7 @@ let import_names menv modname (names : A.alias list) =
           else if modname = "snakehead" then error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
           else error a.alias_loc "from snakehead.pragma import %s: the module has no %s (it has noalloc and noraise)" a.aname a.aname
         else if modname = "snakehead.types" && not ok then
-          error a.alias_loc "from snakehead.types import %s: the module has no %s (it has the fixed-width types i8 ... u64, f32, f64, Ordered, Numeric and narrow)" a.aname a.aname
+          error a.alias_loc "from snakehead.types import %s: the module has no %s (it has the fixed-width types i8 ... u64, f32, f64, Ordered, Numeric, Closable, Seekable and narrow)" a.aname a.aname
         else if modname = "snakehead.runtime" && not ok then
           error a.alias_loc "from snakehead.runtime import %s: the module has no %s (it has heap_info, HeapInfo, collect_for and third_party_notices)" a.aname a.aname
         else if not !Stdmods.files_allowed

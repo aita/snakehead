@@ -53,12 +53,12 @@ declared as X itself (`xs: list[Closable]`), which a Protocol of plain methods a
 | Name | Members | Met by | Also plain | When |
 |---|---|---|---|---|
 | `Ordered` | `< <= > >=` with `Self` | int, float, str, bool, the fixed widths, tuples of them, classes with the four methods | no: `<` is between two of one type | built |
-| `Numeric` | `+ - *` with `Self \| int` on either side, unary `-`, `< <= > >=` with `Self \| int` | int, float, `i8` ... `u64`, `Fraction` and `Decimal` once their arithmetic has types in the standard modules | no: the same, and the result's type would be lost | built |
+| `Numeric` | `+ - *` with `Self \| int` on either side, unary `-`, `< <= > >=` with `Self \| int` | int, float, `i8` ... `u64`, `Decimal`, and `Fraction` once its arithmetic has types in the standard module | no: the same, and the result's type would be lost | built |
 | `Additive` | `__add__(Self) -> Self` | int, float, str, lists, a program's `Vec` | no: the same | 0.4 |
-| `Seekable` | `seek(pos, whence=0) -> int`, `tell() -> int` | files, `StringIO`, `BytesIO` | yes | with files |
-| `Closable` | `close() -> None` | files, sockets, a program's class | yes; a list of things to close needs it | with files |
-| `LineReader[T]` | `readline() -> T`, `__iter__() -> Iterator[T]` | text and binary files, `StringIO`, `BytesIO` | yes | with files |
-| `ReadSeeker[T]` | `io.Reader[T]` and `Seekable` | a file one reads and seeks in | yes | with files |
+| `Seekable` | `seek(pos, whence=0) -> int`, `tell() -> int` | files, `StringIO`, `BytesIO` | yes | built |
+| `Closable` | `close() -> None` | files, sockets, a program's class | yes; a list of things to close needs it | built |
+| `LineReader[T]` | `readline() -> T`, `__iter__() -> Iterator[T]` | text and binary files, `StringIO`, `BytesIO` | yes | 0.4, with generic Protocols |
+| `ReadSeeker[T]` | `io.Reader[T]` and `Seekable` | a file one reads and seeks in | yes | 0.4, with generic Protocols |
 
 **`Numeric` is the numbers, closed.** What people write first is `2 * x + 1`, so the operators must take an `int`. Tried: with
 `Self | int` as the operand, both checkers accept `x * x + 2 * x + 1` in the body, and int, float, Fraction, Decimal and `i32` as T; they refuse bool
@@ -75,7 +75,7 @@ either: its arithmetic gives a float.
 **File-likes** follow Go's `io`, where one-method interfaces and their combinations proved enough, and leave out what CPython 3.14 has:
 `io.Reader[T]` and `io.Writer[T]`. Tried: `StringIO`, `BytesIO` and `open()`'s files meet them and a `SeekableReader` as expected, and `StringIO` is refused
 where bytes are read. A program combines further by itself: `class Log(io.Writer[str], Closable, Protocol)`. They need generic
-Protocols, Protocols with several bases and defaults in a Protocol's method, all refused today (section 4).
+Protocols, refused today (section 4).
 
 ## 3. Rust's traits, one by one
 
@@ -94,9 +94,9 @@ Protocols, Protocols with several bases and defaults in a Protocol's method, all
 | `Iterator`, `IntoIterator` | `Iterator`, `Iterable` | CPython's, built |
 | `FromIterator`, `Extend` | `list(xs)`, `xs.extend(ys)` | no |
 | `Read`, `Write` | `io.Reader`, `io.Writer` | CPython's, with files |
-| `Seek`, `BufRead` | nothing | `Seekable`, `ReadSeeker`, `LineReader`, with files |
+| `Seek`, `BufRead` | nothing | `Seekable`, built; `ReadSeeker`, `LineReader`, 0.4 |
 | `Error` | `Exception` | no |
-| `Drop` | `with`; `close()` has no name | `Closable`, with files |
+| `Drop` | `with`; `close()` has no name | `Closable`, built |
 | `Borrow`, `AsRef`, `Deref` | nothing | no: every object is a reference |
 | `Fn`, `FnMut`, `FnOnce` | `Callable` | no |
 
@@ -107,7 +107,7 @@ Protocols, Protocols with several bases and defaults in a Protocol's method, all
 | Default methods | an ABC with a body works, as a base and as a bound. In a Protocol: `a Protocol's method has no body here: write ...` | the ABC is the way: a class names it as its base. A Protocol's body, taken by a class that names it: 0.4, small |
 | Several bounds | works: the members of all bases; `class Key(Ordered, Hashable, Protocol)` is both bounds. `Ordered` beside members of its own not yet | `Ordered` with members: 0.4 |
 | Associated types, generic Protocols | `a generic Protocol is not supported yet` | with files, at least for a Protocol given its argument where it is written (`io.Reader[str]`); inference of the argument 0.4 |
-| Defaults in a Protocol's method | `a default value in a Protocol's method is not supported yet` | with files (`read(size=...)`) |
+| Defaults in a Protocol's method | works: a call through it gives them, and the class's method must have the same | built. `...` as the value (`read(size=...)`): 0.4 |
 | `T.parse(s)` | Python has no T at run time. `cls: type[T]` with a base class as the bound: `type[T] has no method parse` | 0.4. `parse: Callable[[str], T]` does it today |
 | A trait for a type one does not own | no form: neither checker lets a program add a method to `int` | no. The best form is an object of functions, below; it works today. `functools.singledispatch` finds the function at run time: 0.4 |
 | Derive | `@dataclass` (`==`, `repr`, `order=True`, `frozen` for the hash) | `functools.total_ordering`, built: with it a class meets `Ordered` by one method. More decorators: no |
@@ -138,14 +138,13 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 
 | | Items |
 |---|---|
-| **0.3** | `Ordered` (built); `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases (built); `Hashable`, `Iterable`, `Mapping`, `Sequence` (built); `Numeric` as a closed list (built) |
-| **with files** | `io.Reader`, `io.Writer`, `Seekable`, `Closable`, `LineReader`, `ReadSeeker`; generic Protocols, defaults in them |
-| **0.4** | operators on an open T and `Additive`; `Sized` and its kin; `SupportsInt` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
+| **0.3** | `Ordered` (built); `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases (built); `Hashable`, `Iterable`, `Mapping`, `Sequence` (built); `Numeric` as a closed list (built); `Seekable`, `Closable`, defaults in a Protocol (built) |
+| **0.4** | generic Protocols, and with them `io.Reader`, `io.Writer`, `LineReader`, `ReadSeeker`; operators on an open T and `Additive`; `Sized` and its kin; `SupportsInt` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
 | **no** | everything marked so above |
 
 An `Iterable[T]` takes what section 1 lists for it but a set, whose order is not CPython's: a list, a tuple and a
-generator always, a dict, a str, a range and a view where the body reads the parameter once. `Numeric` has no `Fraction` and `Decimal` yet: they come in 0.3, once
-their modules are typed.
+generator always, a dict, a str, a range and a view where the body reads the parameter once. `Numeric` has `Decimal`, and no `Fraction` yet: it comes once
+its module is typed.
 
 Not yet of the three: `__init__` with such a parameter, a default other than None, a `list[Derived]` for a `Sequence[Base]`.
 
@@ -153,6 +152,6 @@ Decided:
 
 1. **`Numeric` is closed in 0.3**: the numbers of section 2, no class of a program. It may open with the operators on an open T of 0.4
    ([operator-protocols.md](operator-protocols.md)).
-2. **`Seekable`, `Closable`, `LineReader` and `ReadSeeker` are the names**, and come with files; `Additive` comes in 0.4. `Ordered` keeps its name.
+2. **`Seekable`, `Closable`, `LineReader` and `ReadSeeker` are the names**, and come with files, the last two with the generic Protocols they need; `Additive` comes in 0.4. `Ordered` keeps its name.
 3. **The order of 0.3**: `total_ordering`; `int` and `float` as `Callable[[str], T]`; Protocols with several bases; `Hashable`, `Iterable`, `Mapping`,
    `Sequence`; `Numeric`.

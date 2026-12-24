@@ -51,6 +51,8 @@ let rec const_same (a : expr) (b : expr) =
   | TupleLit xs, TupleLit ys -> List.length xs = List.length ys && List.for_all2 const_same xs ys
   | _ -> false
 
+let () = Types.same_default := const_same
+
 (* An override of a host class's virtual method keeps its base's defaults: a call through the
    host type fills a missing argument with the stub's default, and a host class has no
    trampoline (add_default_trampolines, for script classes). A base without a default is safe:
@@ -1096,7 +1098,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
         | A.Name "property" -> error d.loc "a property in a Protocol is not supported yet"
         | A.Name ("staticmethod" | "classmethod" as k) -> error d.loc "a @%s in a Protocol is not supported yet" k
         | _ -> ()) f.decorators;
-    if f.fargs.defaults <> [] then error s.sloc "a default value in a Protocol's method is not supported yet";
+    List.iter (fun (d : A.expr) -> if d.desc = A.Constant A.Ellipsis then
+                  error d.loc "a Protocol's default value is written out here, as a call through the Protocol gives it: not `...`") f.fargs.defaults;
     if f.is_async || W.contains_yield f.body then error s.sloc "a generator or async method in a Protocol is not supported yet";
     List.iter (fun (st : A.stmt) ->
         match st.s with
@@ -1625,7 +1628,10 @@ let protocol_members classes =
         let same_field (f : field) (g : field) = equal_ty f.fty g.fty in
         let same_method (m : meth) (n : meth) =
           equal_ty m.msig.ret n.msig.ret && List.length m.msig.params = List.length n.msig.params
-          && List.for_all2 (fun a b -> equal_ty a.pty b.pty) m.msig.params n.msig.params in
+          && List.for_all2 (fun a b -> equal_ty a.pty b.pty && (match a.pdefault, b.pdefault with
+              | Some d, Some e -> const_same d e
+              | None, None -> true
+              | _ -> false)) m.msig.params n.msig.params in
         let add loc fields methods =
           List.iter (fun (f : field) ->
               if List.exists (fun (m : meth) -> m.mname = f.fname) p.methods then differs loc f.fname;

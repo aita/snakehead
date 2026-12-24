@@ -15,7 +15,9 @@
   int, float, str, bool, fixed-width numbers and tuples of int, float, str and bool; and classes with the
   four order methods, `@dataclass(order=True)` and NamedTuples.
 - `Numeric`: the bound of a type parameter that is a number (`def f[T: Numeric]`): `+ - *` and the orders with
-  its own type or an int, and unary `-`. Snakehead takes int, float and the fixed-width integers.
+  its own type or an int, and unary `-`. Snakehead takes int, float, the fixed-width integers and `decimal.Decimal`.
+- `Closable` and `Seekable`: what has a `close()`, and a file's `seek()` and `tell()`: bounds, and types of parameters,
+  fields and elements (`files: list[Closable]`). Files, `StringIO`, `BytesIO` and a program's classes meet them.
 - `narrow(T, x)` (specification 3.4): `x` as a `T`, or `TypeError("expected T, got U")` where
   it is not one (`isinstance`), the same compiled. The checked form of `typing.cast`, which
   Snakehead accepts only where the value is a `T` already.
@@ -26,8 +28,8 @@ import os
 import struct
 from typing import Protocol, Self, SupportsFloat, SupportsIndex, TypeVar
 
-__all__ = ["i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64", "Numeric", "Ordered",
-           "narrow"]
+__all__ = ["i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64", "Closable", "Numeric", "Ordered",
+           "Seekable", "narrow"]
 
 T = TypeVar("T")
 
@@ -57,6 +59,21 @@ class Numeric(Protocol):
     def __le__(self, other: Self | int, /) -> bool: ...
     def __gt__(self, other: Self | int, /) -> bool: ...
     def __ge__(self, other: Self | int, /) -> bool: ...
+
+
+# -- files --------------------------------------------------------------------------------
+
+class Closable(Protocol):
+    """What is closed when its use is over: a file, a program's own class."""
+
+    def close(self) -> None: ...
+
+
+class Seekable(Protocol):
+    """A file, or what is read as one, with a position that can be set."""
+
+    def seek(self, pos: int, whence: int = 0, /) -> int: ...
+    def tell(self) -> int: ...
 
 
 # -- fixed-width types ------------------------------------------------------------------
