@@ -1647,7 +1647,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     if pa = [] && pb = [] then (pc, C.Cond (cc, ca, cb), int_k e)
     else begin
       let t = fresh_temp fx "value" in
-      (pc @ [ C.s (C.Decl (cty e.ty, t, C.NoInit));
+      (pc @ [ C.s (C.Decl (cty e.ty, t, unset_init e.ty));
               C.s (C.If (cc, pa @ [ C.s (C.ExprS (C.Bin ("=", C.Id t, ca))) ], pb @ [ C.s (C.ExprS (C.Bin ("=", C.Id t, cb))) ])) ],
        C.Id t, int_k e)
     end

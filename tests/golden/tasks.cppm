@@ -649,7 +649,7 @@ struct twice final : snakehead::Generator<snakehead::Awaitable*, snakehead::None
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::state;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::sent;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::list<T>>::returned;
-    T x;
+    T x = T();
     mockcore::Sleep* sleep_1 = nullptr;
     mockcore::Sleep* awaiting_1 = nullptr;
 
@@ -834,7 +834,7 @@ struct tagged<snakehead::Int, U> final : snakehead::Generator<snakehead::Awaitab
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::sent;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, snakehead::Int>::returned;
     snakehead::Int x_1;
-    U tag;
+    U tag = U();
 
     tagged(snakehead::Int x_1, U tag);
 
@@ -934,7 +934,7 @@ struct tagged<double, U> final : snakehead::Generator<snakehead::Awaitable*, sna
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, double>::sent;
     using snakehead::Generator<snakehead::Awaitable*, snakehead::NoneType, double>::returned;
     double x_2;
-    U tag;
+    U tag = U();
 
     tagged(double x_2, U tag);
 

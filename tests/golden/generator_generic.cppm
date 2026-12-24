@@ -83,7 +83,7 @@ struct each final : snakehead::Generator<T, snakehead::NoneType, snakehead::None
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::list<T> xs;
-    T x;
+    T x = T();
     snakehead::list<T> x_seq_1;
     snakehead::iterator_of<snakehead::list<T>> x_it_1;
 
@@ -197,7 +197,7 @@ struct last_of final : snakehead::Generator<T, snakehead::NoneType, T> {
     using snakehead::Generator<T, snakehead::NoneType, T>::sent;
     using snakehead::Generator<T, snakehead::NoneType, T>::returned;
     snakehead::list<T> xs;
-    T x;
+    T x = T();
     snakehead::list<T> x_seq_1;
     snakehead::iterator_of<snakehead::list<T>> x_it_1;
 
@@ -318,7 +318,7 @@ struct tagged final : snakehead::Generator<T, snakehead::NoneType, snakehead::No
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::list<T> xs;
-    T x;
+    T x = T();
     snakehead::list<T> x_seq_1;
     snakehead::iterator_of<snakehead::list<T>> x_it_1;
     int tstate_1 = 0;
@@ -656,7 +656,7 @@ struct Bag_each final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     Bag<T>* self = nullptr;
-    T x;
+    T x = T();
     snakehead::list<T> x_seq_1;
     snakehead::iterator_of<snakehead::list<T>> x_it_1;
 

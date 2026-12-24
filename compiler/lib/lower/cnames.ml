@@ -319,6 +319,11 @@ let var_ty (v : var) =
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
   else cty v.vty
 
+(* The initialiser of a local declared before it has a value. A type parameter's may be a pointer, which C++ leaves
+   with whatever the stack held, and the collector may come by before the first assignment: `T x{}`. (A type that is a pointer
+   on its face is Shadow's: its slot stays null.) *)
+let unset_init (t : ty) = match t with TVar _ -> C.Brace [] | _ -> C.NoInit
+
 let rec error_value (t : ty) : C.expr option =
   match t with
   | TNone -> None

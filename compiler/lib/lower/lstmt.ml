@@ -73,7 +73,7 @@ let before_decls fx (s : stmt) =
     |> List.sort compare
     |> List.filter_map (fun vid -> Hashtbl.find_opt var_table vid)
     |> List.filter (fun (v : var) -> not v.boxed)   (* its cell is made first in the body *)
-    |> List.map (fun v -> C.s (C.Decl (var_ty v, v.cname_, C.NoInit)))
+    |> List.map (fun v -> C.s (C.Decl (var_ty v, v.cname_, unset_init v.vty)))
 
 let drop_trailing_return (b : C.stmt list) =
   match List.rev b with

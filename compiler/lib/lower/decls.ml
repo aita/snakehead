@@ -541,8 +541,11 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
     @ (if fx.need_returning then [ C.MField ("bool", fx.returning_name, C.Eq (C.Id "false")) ] else [])
   in
   (* the collector traces a generator from when it is made, and its cell is not cleared:
-     a pointer field holds null until the body assigns it *)
+     a pointer field holds null until the body assigns it, and one of a type parameter's type, which may be a
+     pointer, its type's empty value *)
+  let params = List.map (fun (t : Syntax.Ast.type_param) -> Semantic.Names.cpp t.tname) f.fast.type_params in
   let null_init = List.map (function
+      | C.MField (t, n, C.NoInit) when List.mem t params -> C.MField (t, n, C.Eq (C.Call (C.Id t, [])))
       | C.MField (t, n, C.NoInit) when String.ends_with ~suffix:"*" t -> C.MField (t, n, C.Eq (C.Id "nullptr"))
       | mem -> mem) in
   let fields = null_init fields and extra_fields = null_init extra_fields in
