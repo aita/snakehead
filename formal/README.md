@@ -479,6 +479,11 @@ an int's range does not hold by the rules. It exits 0 where a claim is only not 
 left out: `tests/formal/corpus.txt` has their counts, a line for each program, which may not get worse; a program it does
 not list yet is checked the same and only told of.
 
+A build rewrites the HIR before its back end (`compiler/lib/opt`). `snakehead-formal check --opt` and `interp --opt` read
+the program after that, and `tests/formal_test.py --corpus` does both for each program a rewrite changes: the same checks
+must hold, and the interpreter must do what it does with the program as written. That is a test, program by program, of
+each rewrite against the verified semantics, not a proof of the rewrite.
+
 `tests/formal_test.py` also runs controls, in which the compiler's word is made wrong and the check must
 fail: each range narrower by one (`snakehead-formal narrow`), a class left out of the raise sets, every
 parameter said to be lent, each generator said to yield another type. `snakehead-formal mutate` makes each claim

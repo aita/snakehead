@@ -26,6 +26,9 @@ In none of them may
   interpreter stops with that text (and not its `# expect-not:`), with the compiled program's
   output and exit status (built with `snakehead build`).
 
+Each program the rewrites of the HIR change (compiler/lib/opt) is checked once more as a build compiles it
+(snakehead-formal's --opt), and the interpreter must do with it what it does with the program as written.
+
 The gaps of the last two that are known are named here, with why (INTERP_GAPS, UNTYPED). A program that
 snakehead-formal does not take must be one the compiler rejects too, and no program may get worse than
 tests/formal/corpus.txt says it was (a function accepted there and left out now). A program that file does not
@@ -216,14 +219,14 @@ def program_env(f: Path) -> dict[str, str]:
     return out
 
 
-def interp(exe: Path, f: Path) -> subprocess.CompletedProcess:
+def interp(exe: Path, f: Path, *options: str) -> subprocess.CompletedProcess:
     """snakehead-formal interp's run of f. A program the interpreter does not run alone that calls a
     host's C++ (a stub beside it) runs replaying the host: the compiled program, built by
     `snakehead-formal build`, writes what crosses the host boundary, and the interpreter takes the host's
     part from it (its run then carries the compiled program's output and exit status)."""
-    r = subprocess.run([str(exe), "interp", str(f)], capture_output=True, text=True, timeout=120,
+    r = subprocess.run([str(exe), "interp", str(f), *options], capture_output=True, text=True, timeout=120,
                        env={**os.environ, **program_env(f)}, encoding="utf-8", errors="replace")
-    if r.returncode == 2 and any(f.parent.glob("*.snkstub")):
+    if r.returncode == 2 and not options and any(f.parent.glob("*.snkstub")):
         return replayed(exe, f) or r
     return r
 
@@ -386,11 +389,49 @@ def controls(exe: Path, update: bool) -> int:
     return failed
 
 
+# What the check says of a claim that does not hold
+BROKEN = ("REJECTED", "RAISES", "FRAME", "A FIELD MAY", "AN OBJECT MAY", "AN INT ", "beyond the compiler's word")
+
+
+def told(stderr: str) -> str:
+    """What a run says on stderr but the compiler's warnings."""
+    return "\n".join(l for l in stderr.splitlines() if ": warning: " not in l and not l.startswith("  hint: "))
+
+
+def rewritten(snakehead: Path, exe: Path, python: str, f: Path, plain: subprocess.CompletedProcess | None) -> tuple[Counter[str], str]:
+    """The program as a build compiles it, its HIR rewritten (compiler/lib/opt): the same checks hold of it, and
+    the verified interpreter does with it what it does without ([plain], its run where it ran), or what CPython
+    does where it did not."""
+    at = f.relative_to(ROOT).as_posix()
+    n: Counter[str] = Counter()
+    r = formal(exe, "check", f, None, "--opt")
+    if r.stdout == "rewritten: 0 places\n" and r.returncode == 0:
+        return n, ""
+    n["rewritten"] = 1
+    if died(r) or r.returncode != 0 or any(w in r.stdout for w in BROKEN):
+        n["failed"] += 1
+        return n, f"FAIL {at} rewritten (exit {r.returncode})\n{r.stderr}{r.stdout}"
+    if plain is None:
+        return n, ""
+    i = interp(exe, f, "--opt")
+    if "out of time" in i.stderr:
+        return n, ""
+    if i.returncode == 2 and "Fatal error: exception" not in i.stderr:
+        n["rewritten_not_run"] = 1
+        return n, f"NOTE {at}: rewritten, no longer run by the interpreter: {told(i.stderr)}\n"
+    n["rewritten_runs"] = 1
+    if (i.stdout, i.returncode, told(i.stderr)) != (plain.stdout, plain.returncode, told(plain.stderr)) and oracle(i, python, f, snakehead)[1] is not None:
+        n["failed"] += 1
+        return n, (f"FAIL {at}: the rewrites change what the program does\nrewritten (exit {i.returncode}):\n{i.stdout}{i.stderr}"
+                   f"as written (exit {plain.returncode}):\n{plain.stdout}{plain.stderr}")
+    return n, ""
+
+
 # The locals' ends that pass narrower by one: the compiler's range is wider than the rules' there.
 WIDER = {("examples.py", False): 1}
 
 
-def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) -> tuple[Counter[str], Counter[str], str, list[str]]:
+def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool, opt: bool) -> tuple[Counter[str], Counter[str], str, list[str]]:
     """The gate on one program ([new]: not in FIGURES): its counts ("failed" among them), why its functions are
     outside the slice, what to print, and the functions FIGURES names."""
 
@@ -450,7 +491,7 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
     n["frames"] = (r.stdout.count(": accepted") - r.stdout.count("FRAME OBJECT MAY ESCAPE")
                    - r.stdout.count("frame placement not verified") - r.stdout.count("frame placement " + given))
     unheld = [what for k, what in CLAIMS_NOT.items() if n[k]]
-    if unheld or died(r) or any(w in r.stdout for w in ("REJECTED", "RAISES", "FRAME", "A FIELD MAY", "AN OBJECT MAY", "AN INT ", "beyond the compiler's word")):
+    if unheld or died(r) or any(w in r.stdout for w in BROKEN):
         n["failed"] += 1
         return n, why, f"FAIL {f.relative_to(ROOT)} (exit {r.returncode})\n{r.stderr}{r.stdout}", names
     if r.returncode != 0:  # a program the compiler rejects (run as a module of another)
@@ -484,8 +525,16 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
     n["same"], n["holes"], n["whole"] = inferred_counts(i)
     # not run: the demos, which are long, and the range rules' ints that wrap, which are not CPython's
     if f.parent in (ROOT / "tests" / "corpus", ROOT / "tests" / "ranges" / "no_bigint"):
+        if opt:
+            c, said = rewritten(snakehead, exe, python, f, None)
+            n += c
+            out += said
         return n, why, out, names
     i = interp(exe, f)
+    if opt:
+        c, said = rewritten(snakehead, exe, python, f, None if i.returncode == 2 or "out of time" in i.stderr else i)
+        n += c
+        out += said
     if "out of time" in i.stderr:   # (its 60 s, which a busy machine may take)
         n["runs"] += 1
         n["slow"] += 1
@@ -623,8 +672,10 @@ def main() -> int:
         lines: list[str] = []
         known = {} if args.update else listed()
         new: list[str] = []
+        # (a compiler without lib/opt has no rewrites to check)
+        opt = "this compiler has no rewrites" not in formal(args.formal, "check", ROOT / "tests" / "formal" / "lists.py", None, "--opt").stderr
         with ThreadPoolExecutor(args.jobs) as pool:
-            for f, (c, why, out, names) in zip(corpus, pool.map(lambda f: corpus_program(args.snakehead, args.formal, args.python, f, not args.update and f.relative_to(ROOT).as_posix() not in known), corpus)):
+            for f, (c, why, out, names) in zip(corpus, pool.map(lambda f: corpus_program(args.snakehead, args.formal, args.python, f, not args.update and f.relative_to(ROOT).as_posix() not in known, opt), corpus)):
                 n += c
                 reasons += why
                 print(out, end="")
@@ -659,6 +710,8 @@ def main() -> int:
               f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_wrapping']} functions with --no-bigint), {n['runs']} programs run by the verified interpreter "
               f"({n['by_expect']} of them held to their `# expect:` line, {n['slow']} out of time), {n['same']} functions typed the same by the verified "
               f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")
+        print(f"rewritten (lib/opt): {n['rewritten']} programs checked again; {n['rewritten_runs']} run by the verified interpreter and held to their run "
+              f"without the rewrites, {n['rewritten_not_run']} no longer run by it" if opt else "rewritten: no lib/opt in this compiler")
         print(f"tests/cases: {n['cases']} programs, {n['cases_whole']} with every function in the slice and every claim verified, "
               f"{n['cases_alone']} of them with none given the compiler's word for an opaque part, {n['cases_plain']} with no opaque part")
         if args.reasons:
