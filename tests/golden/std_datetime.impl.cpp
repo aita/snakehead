@@ -1246,11 +1246,23 @@ void dates()
         }
     }
     {
-        auto&& snk_held_32 = snakehead::list<snakehead::str>{"2024-03-05", "20240305", "2024-W10-2",
-                                                             "2024W102", "2024-W10", "2024-3-5",
-                                                             "x", "2024-02-30", "2024-0305",
-                                                             "2024-W54-1", "0001-01-01",
-                                                             "9999-12-31"};
+        auto&& snk_held_32 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "2024-03-05",
+                "20240305",
+                "2024-W10-2",
+                "2024W102",
+                "2024-W10",
+                "2024-3-5",
+                "x",
+                "2024-02-30",
+                "2024-0305",
+                "2024-W54-1",
+                "0001-01-01",
+                "9999-12-31",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<61>(snk_roots_, snk_held_32);
         for (snakehead::str text : snk_held_32) {
             snakehead::shadow::root<62>(snk_roots_, text);
@@ -1590,12 +1602,26 @@ void times()
     snakehead::print(eq_3);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_34 = snakehead::list<snakehead::str>{"04:05", "04:05:06.5", "040506",
-                                                             "T04:05+09:00", "04:05Z", "24:00",
-                                                             "04:05:06,123456789-0130", "04",
-                                                             "04:05:06+00:00:00.000001", "24:01",
-                                                             "04:60", "4:05", "04:05+",
-                                                             "04:05+24:00", "04:0506"};
+        auto&& snk_held_34 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "04:05",
+                "04:05:06.5",
+                "040506",
+                "T04:05+09:00",
+                "04:05Z",
+                "24:00",
+                "04:05:06,123456789-0130",
+                "04",
+                "04:05:06+00:00:00.000001",
+                "24:01",
+                "04:60",
+                "4:05",
+                "04:05+",
+                "04:05+24:00",
+                "04:0506",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<44>(snk_roots_, snk_held_34);
         for (snakehead::str text : snk_held_34) {
             snakehead::shadow::root<45>(snk_roots_, text);
@@ -2734,23 +2760,33 @@ void parse_datetimes()
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::str,
               ::snk::datetime::datetime*);
     {
-        auto&& snk_held_35 = snakehead::list<snakehead::str>{"2024-03-05", "2024-03-05T13",
-                                                             "2024-03-05 13:04", "20240305T130409",
-                                                             "2024-03-05T13:04:09.123456",
-                                                             "2024-03-05_13:04:09,5Z",
-                                                             "2024-03-05T13:04:09+09:00",
-                                                             "2024-03-05T13:04:09-0330",
-                                                             "2024-W10-2T01:02", "2024W102T0102",
-                                                             "2024-03-05T24:00",
-                                                             "2024-12-31T24:00:00",
-                                                             "2024-03-05T24:01", "2024-03-05T",
-                                                             "2024-03-05T13:04:09.",
-                                                             "2024-03-05T13:04+",
-                                                             "2024-13-05T13:04",
-                                                             "2024-03-05T13:04:61",
-                                                             "2024-03-05T13:04 ", "24-03-05",
-                                                             "2024-03-05+09:00",
-                                                             "9999-12-31T24:00"};
+        auto&& snk_held_35 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "2024-03-05",
+                "2024-03-05T13",
+                "2024-03-05 13:04",
+                "20240305T130409",
+                "2024-03-05T13:04:09.123456",
+                "2024-03-05_13:04:09,5Z",
+                "2024-03-05T13:04:09+09:00",
+                "2024-03-05T13:04:09-0330",
+                "2024-W10-2T01:02",
+                "2024W102T0102",
+                "2024-03-05T24:00",
+                "2024-12-31T24:00:00",
+                "2024-03-05T24:01",
+                "2024-03-05T",
+                "2024-03-05T13:04:09.",
+                "2024-03-05T13:04+",
+                "2024-13-05T13:04",
+                "2024-03-05T13:04:61",
+                "2024-03-05T13:04 ",
+                "24-03-05",
+                "2024-03-05+09:00",
+                "9999-12-31T24:00",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<0>(snk_roots_, snk_held_35);
         for (snakehead::str text : snk_held_35) {
             snakehead::shadow::root<1>(snk_roots_, text);

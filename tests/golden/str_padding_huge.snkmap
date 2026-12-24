@@ -21,17 +21,17 @@ f 19 135 3 run
 138 21 def main() -> None:
 145 22 for w in (-(2**63), -(2**62), -(2**70), 0, 5, 2**62, 2**63 - 1, 2**63 - 40, 2**63, 2**70):
 160 23 for k in (0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 15, 16, 17):
-168 24 if k == 8 and w < -(2**62):
-169 25 continue   # (which of two errors of the spec comes first)
-171 26 if k == 12 and w == -(2**63):
-172 27 continue   # (its negation has no 64 bits: CPython 3.14.6 pads nothing, 3.14.11 raises)
-174 28 try:
-177 29 r = run(k, w)
-180 30 print(k, w, len(r), r[:20])
-l 175 183
-185 32 print(k, w, type(e).__name__, str(e))
-l 184 189
+184 24 if k == 8 and w < -(2**62):
+185 25 continue   # (which of two errors of the spec comes first)
+187 26 if k == 12 and w == -(2**63):
+188 27 continue   # (its negation has no 64 bits: CPython 3.14.6 pads nothing, 3.14.11 raises)
 190 28 try:
-f 139 195 21 main
-198 35 main()
-f 199 206 1 <module>
+193 29 r = run(k, w)
+196 30 print(k, w, len(r), r[:20])
+l 191 199
+201 32 print(k, w, type(e).__name__, str(e))
+l 200 205
+206 28 try:
+f 139 211 21 main
+214 35 main()
+f 215 222 1 <module>

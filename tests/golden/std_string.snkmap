@@ -134,13 +134,13 @@ file std_string.impl.cpp std_string.py
 f 25 366 10 substitution
 369 36 def validity_and_ids() -> None:
 387 37 for text in ["", "plain", "$a", "${a}", "$$", "$$$a", "$_", "${_}", "$a1", "$A_b"]:
-397 38 print(text, Template(text).is_valid())
-403 39 for text in ["$", "a$", "$1", "$9x", "${", "${}", "${a", "${a!r}", "$ä", "${ä}", "$.x", "a\n$"]:
-414 40 print(text, Template(text).is_valid())
-420 41 for text in ["", "plain", "$a", "$a$b$a", "${a}${b}${a}", "$$$a", "$$a", "$a$$b",
-432 43 print(text, Template(text).get_identifiers())
-f 370 439 36 validity_and_ids
-442 46 def main() -> None:
-447 47 substitution()
-450 48 validity_and_ids()
-f 443 452 46 main
+410 38 print(text, Template(text).is_valid())
+416 39 for text in ["$", "a$", "$1", "$9x", "${", "${}", "${a", "${a!r}", "$ä", "${ä}", "$.x", "a\n$"]:
+441 40 print(text, Template(text).is_valid())
+447 41 for text in ["", "plain", "$a", "$a$b$a", "${a}${b}${a}", "$$$a", "$$a", "$a$$b",
+473 43 print(text, Template(text).get_identifiers())
+f 370 480 36 validity_and_ids
+483 46 def main() -> None:
+488 47 substitution()
+491 48 validity_and_ids()
+f 484 493 46 main

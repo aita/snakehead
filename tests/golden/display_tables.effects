@@ -1,0 +1,10 @@
+points: noraise; may allocate: line 28 allocates a list
+grid: noraise; may allocate: line 41 allocates a dict
+fixed: noraise; may allocate: line 55 allocates a list
+Table.__init__: noraise; may allocate: line 63 allocates a list
+noisy: noraise; noalloc
+total: noraise; may allocate: line 73 makes an int that has no range (`sum(xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+rows_of_words: noraise; may allocate: line 78 allocates a list
+main: may raise IndexError, KeyError, ValueError; may allocate: line 87 allocates a list
+$init: noraise; may allocate: line 17 allocates a str
+$start: may raise IndexError, KeyError, ValueError; may allocate: line 84 calls $init, which allocates a str (line 17)
