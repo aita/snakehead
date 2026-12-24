@@ -565,6 +565,7 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
     "exception_text_deep": ("10 135 1\n235 225\n150 1815 1\n150 rec\n400 4815 1\n400 rec\n900 rec\n1300 rec\n",
                             "10 135 1\n235 225\n150 1815 1\n3315 3305\n400 4815 1\n8815 8805\n900 10815 1\n13215 13205\n1300 15615 1\n13215 13205\n"),
     "recursion_caught": ("caught at 196\nagain at 196 RecursionError\n", "caught at 996\nagain at 996 RecursionError\n"),
+    "recursion_limit": ("200\n", "1000\n"),
     # a limit past 200 changes nothing there
     "recursion_limit_deep": ("past the default\npast what this target holds\n",
                              "past the default\n550725 True False 1\n34603\n551775\n"),

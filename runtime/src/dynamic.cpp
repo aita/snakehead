@@ -1934,6 +1934,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             *out = 0;
             return true;
         }
+        [[maybe_unused]] const nested_count depth;
         constexpr std::uint64_t P1 = 11400714785074694791ull, P2 = 14029467366897019727ull, P5 = 2870177450012600261ull;
         std::uint64_t acc = P5;
         const list<Any> items = list_of(a);
@@ -2002,6 +2003,7 @@ bool has_nan(const Any& a)
     if (is_tuple(a)) {
         if (nested_too_deep())
             return false;
+        [[maybe_unused]] const nested_count depth;
         for (const Any& x : list_of(a))
             if (has_nan(x))
                 return true;
