@@ -44,7 +44,7 @@ def fspath(path: StrPath) -> str:
     return path.__fspath__()
 
 
-@cpp("snakehead::check_signals")
+@cpp("snakehead::check_signals", allocates="takes a safe point")
 def check_signals() -> None:
     """After a call that a signal interrupted: KeyboardInterrupt if it was a Ctrl+C."""
     ...

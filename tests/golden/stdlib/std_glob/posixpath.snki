@@ -6,10 +6,10 @@ def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate;
 def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
 def splitdrive(p: PathLike | str) -> tuple[str, str]: noalloc; escapes p
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
-def exists(path: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
-def lexists(path: PathLike | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
-def isfile(path: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
-def isdir(s: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes s
-def islink(path: PathLike | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
+def exists(path: PathLike | int | str) -> bool: may raise Exception, LookupError, OverflowError; may allocate; escapes path
+def lexists(path: PathLike | str) -> bool: may raise Exception, LookupError, OverflowError; may allocate; escapes path
+def isfile(path: PathLike | int | str) -> bool: may raise Exception, LookupError, OverflowError; may allocate; escapes path
+def isdir(s: PathLike | int | str) -> bool: may raise Exception, LookupError, OverflowError; may allocate; escapes s
+def islink(path: PathLike | str) -> bool: may raise Exception, LookupError, OverflowError; may allocate; escapes path
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
 cpp-interface 55a06e5da2c0653c71ba259d175d0476

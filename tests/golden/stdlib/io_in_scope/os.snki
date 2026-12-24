@@ -9,7 +9,7 @@ def listdir(path: PathLike | str | None) -> list[str]: may raise Exception, Valu
 def unlink(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def remove(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def chmod(path: PathLike | str, mode: int) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path, mode
-def fstat(fd: int) -> stat_result: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate; escapes fd
+def fstat(fd: int) -> stat_result: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, OverflowError, UnicodeEncodeError; may allocate; escapes fd
 def open(path: PathLike | str, flags: int, mode: int) -> int: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path, flags, mode
 def close(fd: int) -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate; escapes fd
 def write(fd: int, data: bytes) -> int: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate; escapes fd

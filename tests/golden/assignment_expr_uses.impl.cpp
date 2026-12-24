@@ -379,8 +379,8 @@ void main()
               snakehead::str>, snakehead::shadow::ErasedWide,
               snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::Int, snakehead::bytes,
               snakehead::bytes, snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>,
-              snakehead::dict<snakehead::str, snakehead::Int>, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::str);
+              snakehead::dict<snakehead::str, snakehead::Int>, snakehead::Int, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str);
     snakehead::stack<Box<snakehead::Int>> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
     snakehead::stack<Sub> sub_obj;
@@ -661,18 +661,22 @@ void main()
     // L158: print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
     std::int64_t snk_h_walrus158_14 = 10;
     w = snk_h_walrus158_14;
+    snakehead::Int tmp_1 = snakehead::int_text(snk_h_walrus158_14);
+    snakehead::shadow::root<31>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
     std::int64_t snk_h_held_read158_25 = w;
     std::int64_t snk_h_walrus158_30 = 4;
     w = snk_h_walrus158_30;
-    snakehead::str tmp_1 = snakehead::format_int(snk_h_held_read158_25,
+    snakehead::str tmp_2 = snakehead::format_int(snk_h_held_read158_25,
                                                  snakehead::format(">", snk_h_walrus158_30));
-    snakehead::shadow::root<31>(snk_roots_, tmp_1);
+    snakehead::shadow::root<32>(snk_roots_, tmp_2);
     SNK_CHECK(158);
     snakehead::shadow::safe_point();
     w = 3;
-    snakehead::print(snakehead::format(snk_h_walrus158_14, " ", tmp_1, " ", w));
+    snakehead::print(snakehead::format(tmp_1, " ", tmp_2, " ", w));
     snakehead::shadow::root<31>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::root<32>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<32>(snk_roots_);
     snakehead::shadow::safe_point();
     bool g;
     // L159: print(not (g := False), g, (g := True) and g)
@@ -686,24 +690,24 @@ void main()
     snakehead::shadow::safe_point();
     std::int64_t nn;
     snakehead::str en;
-    snakehead::shadow::root<32>(snk_roots_, en);
+    snakehead::shadow::root<33>(snk_roots_, en);
     // L160: print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
     nn = 3;
-    snakehead::str tmp_2 = snakehead::str("x") * nn;
-    snakehead::shadow::root<33>(snk_roots_, tmp_2);
+    snakehead::str tmp_3 = snakehead::str("x") * nn;
+    snakehead::shadow::root<34>(snk_roots_, tmp_3);
     snakehead::shadow::safe_point();
-    snakehead::str snk_u_6 = tmp_2 + snakehead::to_str(snakehead::Int(nn));
-    snakehead::shadow::root<34>(snk_roots_, snk_u_6);
-    snakehead::shadow::unroot<33>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::root<32>(snk_roots_, en = "!\n");
-    snakehead::print_with(" ", en, snk_u_6);
-    snakehead::shadow::root<32>(snk_roots_, en);
-    snakehead::shadow::root<34>(snk_roots_, snk_u_6);
+    snakehead::str snk_u_6 = tmp_3 + snakehead::to_str(snakehead::Int(nn));
+    snakehead::shadow::root<35>(snk_roots_, snk_u_6);
     snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::safe_point();
+    snakehead::shadow::root<33>(snk_roots_, en = "!\n");
+    snakehead::print_with(" ", en, snk_u_6);
+    snakehead::shadow::root<33>(snk_roots_, en);
+    snakehead::shadow::root<35>(snk_roots_, snk_u_6);
+    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::safe_point();
     snakehead::print(en == "!\n");
-    snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

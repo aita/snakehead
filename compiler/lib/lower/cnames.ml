@@ -274,6 +274,8 @@ let type_desc (t : ty) =
   | TDict _ -> "&snakehead::dict_type"
   | TSet _ -> "&snakehead::set_type"
   | TTuple _ -> "&snakehead::tuple_type"
+  | TBytes -> "&snakehead::BytesObject::descriptor"
+  | TByteArray -> "&snakehead::ByteArrayObject::descriptor"
   | TClass c when c.value -> "&" ^ cls_cpp c ^ "::descriptor"
   | TClass c | TOptional (TClass c) -> "&" ^ desc_owner c ^ "::descriptor"
   | TEnum en -> "&" ^ enum_desc en
@@ -296,6 +298,7 @@ let field_ty (t : ty) =
 (* A raw local's std::int64_t (the header form's header always includes <cstdint>: Build) *)
 let var_ty (v : var) =
   if v.raw then (need "cstdint"; "std::int64_t")
+  else if v.vty = TNone then "snakehead::NoneType"   (* what a loop over an Iterator[None] assigns: not a function's void *)
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
   else cty v.vty
 

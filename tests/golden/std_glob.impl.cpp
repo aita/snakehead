@@ -23,7 +23,7 @@ import os;
 import os.path;
 import posixpath;
 import snakehead_files;
-import snakehead_glob;
+import snakehead_pattern;
 
 namespace snk::std_glob {
 
@@ -135,9 +135,9 @@ void clean()
         snakehead::shadow::root<0>(snk_roots_, snk_h_item27_8);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(27);
-        auto snk_held_28 = snk_h_item27_8;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_28);
-        auto& [top, dirs, files] = snk_held_28;
+        auto snk_held_33 = snk_h_item27_8;
+        snakehead::shadow::root<2>(snk_roots_, snk_held_33);
+        auto& [top, dirs, files] = snk_held_33;
         for (snakehead::str f : files) {
             snakehead::shadow::root<3>(snk_roots_, f);
             snakehead::shadow::safe_point();
@@ -207,9 +207,9 @@ void main()
               snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, pat);
     {
-        auto&& snk_held_29 = ::snk::std_glob::PATTERNS;
-        snakehead::shadow::root<1>(snk_roots_, snk_held_29);
-        for (snakehead::str pat_item_1 : snk_held_29) {
+        auto&& snk_held_34 = ::snk::std_glob::PATTERNS;
+        snakehead::shadow::root<1>(snk_roots_, snk_held_34);
+        for (snakehead::str pat_item_1 : snk_held_34) {
             snakehead::shadow::root<2>(snk_roots_, pat_item_1);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<0>(snk_roots_, pat = pat_item_1);
@@ -221,9 +221,9 @@ void main()
             snakehead::list<snakehead::str> snk_h_comp_38_25;
             snakehead::shadow::root<4>(snk_roots_, snk_h_comp_38_25);
             {
-                auto&& snk_held_30 = ::snk::std_glob::NAMES;
-                snakehead::shadow::root<5>(snk_roots_, snk_held_30);
-                for (snakehead::str snk_h_v_n_38_25 : snk_held_30) {
+                auto&& snk_held_35 = ::snk::std_glob::NAMES;
+                snakehead::shadow::root<5>(snk_roots_, snk_held_35);
+                for (snakehead::str snk_h_v_n_38_25 : snk_held_35) {
                     snakehead::shadow::root<6>(snk_roots_, snk_h_v_n_38_25);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(38);
@@ -264,12 +264,22 @@ void main()
     ::snk::std_glob::clean();
     SNK_CHECK(40);
     {
-        auto&& snk_held_31 = snakehead::list<snakehead::str>{"a.py", "b.py", "c.txt", ".hidden.py",
-                                                             "sub/d.py", "sub/deep/e.py",
-                                                             "sub/deep/f.txt", ".dot/g.py",
-                                                             "[x]/h.py"};
-        snakehead::shadow::root<9>(snk_roots_, snk_held_31);
-        for (snakehead::str name : snk_held_31) {
+        auto&& snk_held_36 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "a.py",
+                "b.py",
+                "c.txt",
+                ".hidden.py",
+                "sub/d.py",
+                "sub/deep/e.py",
+                "sub/deep/f.txt",
+                ".dot/g.py",
+                "[x]/h.py",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
+        snakehead::shadow::root<9>(snk_roots_, snk_held_36);
+        for (snakehead::str name : snk_held_36) {
             snakehead::shadow::root<10>(snk_roots_, name);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(41);
@@ -284,21 +294,42 @@ void main()
         }
     }
     {
-        auto&& snk_held_32 = snakehead::list<snakehead::str>{"*.py", "*", ".*", "sub/*", "*/*.py",
-                                                             "*/", "sub", "sub/", "none", "none/*",
-                                                             "s*/d*/*.txt", "**", "**/", "**/*.py",
-                                                             "sub/**", "sub/**/*.py", "**/deep",
-                                                             "[[]x[]]/*", "", "./*.py",
-                                                             "sub/../*.txt", "**/**/e.py"};
-        snakehead::shadow::root<11>(snk_roots_, snk_held_32);
-        for (snakehead::str pattern : snk_held_32) {
+        auto&& snk_held_37 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "*.py",
+                "*",
+                ".*",
+                "sub/*",
+                "*/*.py",
+                "*/",
+                "sub",
+                "sub/",
+                "none",
+                "none/*",
+                "s*/d*/*.txt",
+                "**",
+                "**/",
+                "**/*.py",
+                "sub/**",
+                "sub/**/*.py",
+                "**/deep",
+                "[[]x[]]/*",
+                "",
+                "./*.py",
+                "sub/../*.txt",
+                "**/**/e.py",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
+        snakehead::shadow::root<11>(snk_roots_, snk_held_37);
+        for (snakehead::str pattern : snk_held_37) {
             snakehead::shadow::root<12>(snk_roots_, pattern);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(43);
             {
-                auto&& snk_held_33 = snakehead::list<bool>{false, true};
-                snakehead::shadow::root<13>(snk_roots_, snk_held_33);
-                for (bool recursive : snk_held_33) {
+                auto&& snk_held_38 = snakehead::list<bool>{false, true};
+                snakehead::shadow::root<13>(snk_roots_, snk_held_38);
+                for (bool recursive : snk_held_38) {
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(45);
                     ::snk::std_glob::show(pattern, recursive, false, std::variant<snakehead::str,
@@ -335,12 +366,24 @@ void main()
                           std::monostate>{std::in_place_index<1>});
     SNK_CHECK(51);
     {
-        auto&& snk_held_34 = snakehead::list<snakehead::str>{"*.py", "**/*.py", "a/**/b",
-                                                             "?x[!a-c]/.y", "[]-a]", "a+b/**",
-                                                             "[b-a]", "[!]", "**", "x//y/",
-                                                             "[a-c&&d]"};
-        snakehead::shadow::root<15>(snk_roots_, snk_held_34);
-        for (snakehead::str pat_item_2 : snk_held_34) {
+        auto&& snk_held_39 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "*.py",
+                "**/*.py",
+                "a/**/b",
+                "?x[!a-c]/.y",
+                "[]-a]",
+                "a+b/**",
+                "[b-a]",
+                "[!]",
+                "**",
+                "x//y/",
+                "[a-c&&d]",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
+        snakehead::shadow::root<15>(snk_roots_, snk_held_39);
+        for (snakehead::str pat_item_2 : snk_held_39) {
             snakehead::shadow::root<16>(snk_roots_, pat_item_2);
             snakehead::shadow::safe_point();
             snakehead::shadow::root<0>(snk_roots_, pat = pat_item_2);
@@ -380,9 +423,10 @@ void main()
     // L55: print(glob.escape("a*b?[c]"), glob.has_magic("a*"), glob.has_magic("a"))
     snakehead::str snk_u_1 = ::snk::glob::escape("a*b?[c]");
     snakehead::shadow::root<21>(snk_roots_, snk_u_1);
-    snakehead::print(snk_u_1, ::snk::snakehead_glob::has_magic("a*"),
-                     ::snk::snakehead_glob::has_magic("a"));
+    snakehead::print(snk_u_1, ::snk::snakehead_pattern::has_magic("a*"),
+                     ::snk::snakehead_pattern::has_magic("a"));
     snakehead::shadow::root<21>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::str>* it = snakehead::make<::snk::glob::iglob>("*.txt",
@@ -420,75 +464,84 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::io::snk_h_init();
     ::snk::fnmatch::snk_h_init();
-    SNK_CHECK(3);
     snakehead::shadow::safe_point();
     ::snk::glob::snk_h_init();
     SNK_CHECK(4);
     ::snk::os::snk_h_init();
     SNK_CHECK(5);
     ::snk::std_glob::ROOT = snakehead::stored_global<snakehead::str>("build/std_glob.tmp");
-    ::snk::std_glob::NAMES = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"",
-                                                                                                                       "a",
-                                                                                                                       "b",
-                                                                                                                       "ab",
-                                                                                                                       "abc",
-                                                                                                                       "a.txt",
-                                                                                                                       ".a",
-                                                                                                                       "A",
-                                                                                                                       "-",
-                                                                                                                       "]",
-                                                                                                                       "!",
-                                                                                                                       "[",
-                                                                                                                       "a-b",
-                                                                                                                       "x\ny",
-                                                                                                                       "é",
-                                                                                                                       "^",
-                                                                                                                       "\\",
-                                                                                                                       "z9",
-                                                                                                                       "[a]"});
-    ::snk::std_glob::PATTERNS = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"",
-                                                                                                                          "*",
-                                                                                                                          "?",
-                                                                                                                          "??",
-                                                                                                                          "a*",
-                                                                                                                          "*b",
-                                                                                                                          "*.txt",
-                                                                                                                          "a*c",
-                                                                                                                          "**",
-                                                                                                                          "[ab]",
-                                                                                                                          "[!ab]",
-                                                                                                                          "[a-c]",
-                                                                                                                          "[!a-c]",
-                                                                                                                          "[]]",
-                                                                                                                          "[!]]",
-                                                                                                                          "[]a]",
-                                                                                                                          "[-a]",
-                                                                                                                          "[a-]",
-                                                                                                                          "[b-a]",
-                                                                                                                          "[!b-a]",
-                                                                                                                          "[a",
-                                                                                                                          "[",
-                                                                                                                          "[!",
-                                                                                                                          "[]",
-                                                                                                                          "[]-a]",
-                                                                                                                          "[a-c-e]",
-                                                                                                                          "[^a]",
-                                                                                                                          "[\\\\]",
-                                                                                                                          "[[]",
-                                                                                                                          "[[]a]",
-                                                                                                                          "*[0-9]",
-                                                                                                                          "a?b",
-                                                                                                                          "x*y",
-                                                                                                                          "x?y",
-                                                                                                                          "*a*",
-                                                                                                                          "[z-a9]",
-                                                                                                                          "[!-a]",
-                                                                                                                          "[c-ab]",
-                                                                                                                          "?*",
-                                                                                                                          "*?",
-                                                                                                                          "*-*",
-                                                                                                                          "[!!]",
-                                                                                                                          "[a-cx-z]?"});
+    ::snk::std_glob::NAMES = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "",
+            "a",
+            "b",
+            "ab",
+            "abc",
+            "a.txt",
+            ".a",
+            "A",
+            "-",
+            "]",
+            "!",
+            "[",
+            "a-b",
+            "x\ny",
+            "é",
+            "^",
+            "\\",
+            "z9",
+            "[a]",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }());
+    ::snk::std_glob::PATTERNS = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "",
+            "*",
+            "?",
+            "??",
+            "a*",
+            "*b",
+            "*.txt",
+            "a*c",
+            "**",
+            "[ab]",
+            "[!ab]",
+            "[a-c]",
+            "[!a-c]",
+            "[]]",
+            "[!]]",
+            "[]a]",
+            "[-a]",
+            "[a-]",
+            "[b-a]",
+            "[!b-a]",
+            "[a",
+            "[",
+            "[!",
+            "[]",
+            "[]-a]",
+            "[a-c-e]",
+            "[^a]",
+            "[\\\\]",
+            "[[]",
+            "[[]a]",
+            "*[0-9]",
+            "a?b",
+            "x*y",
+            "x?y",
+            "*a*",
+            "[z-a9]",
+            "[!-a]",
+            "[c-ab]",
+            "?*",
+            "*?",
+            "*-*",
+            "[!!]",
+            "[a-cx-z]?",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }());
     ::snk::std_glob::main();
     SNK_CHECK(61);
 }

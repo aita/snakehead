@@ -202,7 +202,7 @@ template <class T> snakehead::Int size(snakehead::list<T> xs)
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::Int size_1 = ::snk::generic_recursion::size<T>(xs.slice(1,
-                                                                       std::int64_t{9223372036854775807}));
+                                                                       snakehead::int_constant<std::int64_t{9223372036854775807}>()));
     snakehead::shadow::root<1>(snk_roots_, size_1);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(28);

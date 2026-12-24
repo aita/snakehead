@@ -218,18 +218,20 @@ snakehead::list<snakehead::str> names(Pair* p)
     // L28: for k, v in vars(p).items():
     //          out.append(k)
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::dict<snakehead::str,
-              snakehead::Any>, snakehead::shadow::ErasedWide);
+              snakehead::Any>, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(p);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(28);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = tmp_1.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
+        auto&& snk_held_2 = tmp_1.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_1) {
+        for (auto snk_held_1 : snk_held_2) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(28);
             out_.append(k);
         }
@@ -283,18 +285,20 @@ snakehead::list<snakehead::str> pnames(Point* p)
     // L72: for k, v in vars(p).items():
     //          out.append(k)
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, snakehead::dict<snakehead::str,
-              snakehead::Any>, snakehead::shadow::ErasedWide);
+              snakehead::Any>, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, out_);
     snakehead::dict<snakehead::str, snakehead::Any> tmp_1 = snakehead::reflect::vars(p);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(72);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_2 = tmp_1.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        auto&& snk_held_4 = tmp_1.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_2) {
+        for (auto snk_held_3 : snk_held_4) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_3);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_3;
             SNK_SAFEPOINT(72);
             out_.append(k);
         }

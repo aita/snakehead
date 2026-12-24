@@ -933,9 +933,9 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
                   79);
     }
     {
-        auto&& snk_held_21 = snakehead::list<snakehead::str>{a, b};
-        snakehead::shadow::root<4>(snk_roots_, snk_held_21);
-        for (snakehead::str fn : snk_held_21) {
+        auto&& snk_held_26 = snakehead::list<snakehead::str>{a, b};
+        snakehead::shadow::root<4>(snk_roots_, snk_held_26);
+        for (snakehead::str fn : snk_held_26) {
             snakehead::shadow::root<5>(snk_roots_, fn);
             bool continuing = false;
             snakehead::Int mode;
@@ -1484,7 +1484,7 @@ snakehead::str _copytree(snakehead::list<std::tuple<snakehead::str, snakehead::s
     snakehead::shadow::root<3>(snk_roots_, ignore);
     snakehead::shadow::root<4>(snk_roots_, copy_function);
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_254_19);
-    ::snk::os::DirEntry* snk_h_elt_254_19;
+    ::snk::os::DirEntry* snk_h_elt_254_19 = nullptr;
     // L254: os.scandir(src))
     ::snk::os::ScandirIterator* scandir_1 = ::snk::os::scandir(std::variant<::snk::snakehead_files::PathLike*,
                                                                snakehead::str,
@@ -1785,7 +1785,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
         snakehead::Int space = note.find(snakehead::bytes(std::string_view(" ", 1)));
         snakehead::shadow::root<8>(snk_roots_, space);
         snakehead::str failed = ::snk::snakehead_files::decode_name(note.slice(space + 1,
-                                                                               std::int64_t{9223372036854775807}));
+                                                                               snakehead::int_constant<std::int64_t{9223372036854775807}>()));
         snakehead::shadow::root<9>(snk_roots_, failed);
         SNK_CHECK(324);
         // L325: e = path_error(int(note[1:space].decode("ascii")), failed)
@@ -2093,8 +2093,8 @@ namespace snk::shutil {
 bool _destinsrc(snakehead::str src, snakehead::str dst)
 {
     SNK_LIB_FRAME(bool);
-    std::uint64_t b_room = 0;
     std::uint64_t a_room = 0;
+    std::uint64_t b_room = 0;
     a_room = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(dst), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, src);
@@ -2330,10 +2330,10 @@ std::variant<snakehead::str, std::monostate> which(std::variant<::snk::snakehead
     snakehead::shadow::root<0>(snk_roots_, cmd);
     snakehead::shadow::root<1>(snk_roots_, mode);
     snakehead::shadow::root<2>(snk_roots_, path);
-    auto snk_held_22 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_27 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
                                               snakehead::str>{std::in_place_index<1>, ::snk::snakehead_files::fspath(cmd)});
-    snakehead::shadow::root<3>(snk_roots_, snk_held_22);
-    auto& [dirname, name] = snk_held_22;
+    snakehead::shadow::root<3>(snk_roots_, snk_held_27);
+    auto& [dirname, name] = snk_held_27;
     SNK_CHECK(516);
     snakehead::list<snakehead::str> places;
     snakehead::shadow::root<4>(snk_roots_, places);
@@ -2491,7 +2491,6 @@ void snk_h_top()
     ::snk::snakehead_sys::snk_h_init();
     ::snk::io::snk_h_init();
     ::snk::fnmatch::snk_h_init();
-    SNK_CHECK(12);
     ::snk::os::snk_h_init();
     SNK_CHECK(13);
     ::snk::shutil::BUFSIZE_ = snakehead::stored_global<snakehead::Int>(256 * 1024);

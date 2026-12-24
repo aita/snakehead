@@ -120,10 +120,10 @@ void main()
     snakehead::print(first_square_above_1);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_3 = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
+        auto&& snk_held_4 = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
                                                                              snakehead::list<snakehead::Int>{3, 4}};
-        snakehead::shadow::root<0>(snk_roots_, snk_held_3);
-        for (snakehead::list<snakehead::Int> row : snk_held_3) {
+        snakehead::shadow::root<0>(snk_roots_, snk_held_4);
+        for (snakehead::list<snakehead::Int> row : snk_held_4) {
             snakehead::shadow::root<1>(snk_roots_, row);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
@@ -143,16 +143,16 @@ void main()
     }
     bool snk_h_broke37_4 = false;
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::Int>{1, 2, 3};
-        snakehead::shadow::root<2>(snk_roots_, snk_held_4);
-        for (snakehead::Int a : snk_held_4) {
+        auto&& snk_held_5 = snakehead::list<snakehead::Int>{1, 2, 3};
+        snakehead::shadow::root<2>(snk_roots_, snk_held_5);
+        for (snakehead::Int a : snk_held_5) {
             snakehead::shadow::root<3>(snk_roots_, a);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(37);
             {
-                auto&& snk_held_5 = snakehead::list<snakehead::Int>{10, 20};
-                snakehead::shadow::root<4>(snk_roots_, snk_held_5);
-                for (snakehead::Int b : snk_held_5) {
+                auto&& snk_held_6 = snakehead::list<snakehead::Int>{10, 20};
+                snakehead::shadow::root<4>(snk_roots_, snk_held_6);
+                for (snakehead::Int b : snk_held_6) {
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(38);
                 }

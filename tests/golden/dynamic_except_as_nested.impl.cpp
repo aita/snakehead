@@ -64,6 +64,9 @@ void f(snakehead::Any n)
                             SNK_FRAME(void);
                             snakehead::try_(
                                 [&] {
+                                    snakehead::shadow::root<1>(snk_roots_,
+                                                               e = snakehead::box(snk_h_v_e_10_8));
+                                    snakehead::shadow::safe_point();
                                     snakehead::print(snakehead::exception_repr(snk_h_v_e_10_8),
                                                      snakehead::exception_repr_or_none(snakehead::exception_context(snk_h_v_e_10_8)));
                                     snakehead::shadow::safe_point();
@@ -202,6 +205,8 @@ void g()
                                 SNK_FRAME(void);
                                 snakehead::try_(
                                     [&] {
+                                        snakehead::shadow::root<0>(snk_roots_,
+                                                                   e = snakehead::box(snk_h_v_e_29_12));
                                         snakehead::print(snakehead::exception_repr(snk_h_v_e_29_12));
                                     },
                                     snakehead::finally([&] {
@@ -277,6 +282,9 @@ void h()
                             SNK_FRAME(void);
                             snakehead::try_(
                                 [&] {
+                                    snakehead::shadow::root<0>(snk_roots_,
+                                                               e = snakehead::box(snk_h_v_e_40_8));
+                                    snakehead::shadow::safe_point();
                                     snakehead::print(snakehead::exception_repr_or_none(snakehead::exception_cause(snk_h_v_e_40_8)));
                                     snakehead::shadow::safe_point();
                                 },
@@ -381,6 +389,9 @@ void k(snakehead::Any n)
                                         SNK_FRAME(void);
                                         snakehead::try_(
                                             [&] {
+                                                snakehead::shadow::root<1>(snk_roots_,
+                                                                           e = snakehead::box(snk_h_v_e_65_16));
+                                                snakehead::shadow::safe_point();
                                                 snakehead::print(snakehead::exception_repr(snk_h_v_e_65_16),
                                                                  snakehead::exception_repr(m));
                                                 snakehead::shadow::safe_point();
@@ -510,6 +521,9 @@ void m()
                             SNK_FRAME(void);
                             snakehead::try_(
                                 [&] {
+                                    snakehead::shadow::root<0>(snk_roots_,
+                                                               e = snakehead::box(snk_h_v_e_83_8));
+                                    snakehead::shadow::safe_point();
                                     snakehead::print(snakehead::exception_repr(snk_h_v_e_83_8));
                                     snakehead::shadow::safe_point();
                                 },

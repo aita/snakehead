@@ -1511,6 +1511,12 @@ struct sys_file {
     int64_t from, used, size;
     char *doomed;        /* a path to remove when the record is freed or the program ends */
     int tree;            /* it is a directory's, with all that is in it */
+#if !defined(SNAKEHEAD_THREADS)
+#elif defined(_WIN32)
+    SRWLOCK lock;
+#else
+    pthread_mutex_t lock;
+#endif
     sys_file *prev, *next;
 };
 
@@ -1524,6 +1530,19 @@ static void sys_leave(void) { ReleaseSRWLockExclusive(&sys_lock); }
 static pthread_mutex_t sys_lock = PTHREAD_MUTEX_INITIALIZER;
 static void sys_enter(void) { pthread_mutex_lock(&sys_lock); }
 static void sys_leave(void) { pthread_mutex_unlock(&sys_lock); }
+#endif
+
+/* One file's lock: what each operation of its buffer holds in a program with threads, so that two of
+   them that write to one file lose no bytes (each write() whole, as under CPython's lock) */
+#if !defined(SNAKEHEAD_THREADS)
+static void file_enter(sys_file *f) { (void)f; }
+static void file_leave(sys_file *f) { (void)f; }
+#elif defined(_WIN32)
+static void file_enter(sys_file *f) { AcquireSRWLockExclusive(&f->lock); }
+static void file_leave(sys_file *f) { ReleaseSRWLockExclusive(&f->lock); }
+#else
+static void file_enter(sys_file *f) { pthread_mutex_lock(&f->lock); }
+static void file_leave(sys_file *f) { pthread_mutex_unlock(&f->lock); }
 #endif
 
 /* How many hold a descriptor, and how many are a reason to collect: twice those the last finalizer
@@ -1547,10 +1566,17 @@ static int64_t file_crowded(void)
     return crowded;
 }
 
-static int64_t file_pending(sys_file *f) { return f->used - f->from; }
+static int64_t file_pending(sys_file *f)
+{
+    int64_t n;
+    file_enter(f);
+    n = f->used - f->from;
+    file_leave(f);
+    return n;
+}
 
-/* The unwritten bytes to the system: 0, or an error, which leaves what is not written */
-static int64_t file_flush(sys_file *f)
+/* The unwritten bytes to the system: 0, or an error, which leaves what is not written (under the file's lock) */
+static int64_t file_drain(sys_file *f)
 {
     while (f->from < f->used) {
         int64_t r = sys_write(f->fd, f->out + f->from, f->used - f->from);
@@ -1560,6 +1586,14 @@ static int64_t file_flush(sys_file *f)
     }
     f->from = f->used = 0;
     return 0;
+}
+static int64_t file_flush(sys_file *f)
+{
+    int64_t r;
+    file_enter(f);
+    r = file_drain(f);
+    file_leave(f);
+    return r;
 }
 
 /* The same where nobody is left to be told of an error */
@@ -1647,6 +1681,12 @@ static sys_file *file_new(int64_t fd, int64_t closefd)
         return NULL;
     f->fd = fd;
     f->closefd = closefd != 0;
+#if !defined(SNAKEHEAD_THREADS)
+#elif defined(_WIN32)
+    InitializeSRWLock(&f->lock);
+#else
+    pthread_mutex_init(&f->lock, NULL);
+#endif
     sys_enter();
     if (!registered) {
         registered = 1;
@@ -1662,9 +1702,12 @@ static sys_file *file_new(int64_t fd, int64_t closefd)
 /* Its descriptor closed, if it is the file's to close; the unwritten bytes are the caller's to flush */
 static int64_t file_close(sys_file *f)
 {
-    int64_t fd = f->fd;
+    int64_t fd;
+    file_enter(f);
+    fd = f->fd;
     f->fd = -1;
     f->from = f->used = 0;
+    file_leave(f);
     if (fd >= 0) {
         sys_enter();
         sys_count_closed();
@@ -1703,32 +1746,41 @@ static int64_t file_buffer(sys_file *f, int64_t size)
     char *p = (char *)malloc((size_t)size);
     if (p == NULL)
         return -sys_code(ENOMEM);
+    file_enter(f);
     free(f->out);
     f->out = p;
     f->size = size;
     f->from = f->used = 0;
+    file_leave(f);
     return 0;
 }
 
 /* data[start .. start + n) to the system, past the buffer: how many bytes it took */
 static int64_t file_write(sys_file *f, const char *data, int64_t start, int64_t n)
 {
-    return sys_write(f->fd, data + start, n);
+    int64_t r;
+    file_enter(f);
+    r = sys_write(f->fd, data + start, n);
+    file_leave(f);
+    return r;
 }
 
 /* data[start .. start + n) into the buffer: how many bytes it took, after a flush if it was full */
 static int64_t file_put(sys_file *f, const char *data, int64_t start, int64_t n)
 {
-    if (n > f->size - f->used) {
-        int64_t r = file_flush(f);
-        if (r < 0)
-            return r;
-        if (n >= f->size)
-            return sys_write(f->fd, data + start, n);
+    int64_t r = 0;
+    file_enter(f);
+    if (n > f->size - f->used)
+        r = file_drain(f);
+    if (r == 0 && n > f->size - f->used) {   /* more than the empty buffer takes */
+        r = sys_write(f->fd, data + start, n);
+    } else if (r == 0) {
+        memcpy(f->out + f->used, data + start, (size_t)n);
+        f->used += n;
+        r = n;
     }
-    memcpy(f->out + f->used, data + start, (size_t)n);
-    f->used += n;
-    return n;
+    file_leave(f);
+    return r;
 }
 """)
 

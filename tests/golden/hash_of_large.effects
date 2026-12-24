@@ -1,0 +1,9 @@
+U.__init__: noraise; noalloc
+U.__hash__: noraise; noalloc
+U.__eq__: noraise; noalloc
+W.__init__: noraise; noalloc
+W.__hash__: noraise; noalloc
+W.__eq__: noraise; noalloc
+main: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 27 allocates a list
+$init: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 34 calls main, which allocates a list (line 27)
+$start: may raise ZeroDivisionError, ValueError, KeyError; may allocate: line 34 calls $init, which calls main, which allocates a list (line 27)

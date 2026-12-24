@@ -811,9 +811,18 @@ void stat_result::init_()
                                                                                        snakehead::Int(11)));
     SNK_CHECK(55);
     st_blocks = snakehead::stored<snakehead::Int>(this, sys_stat_field_12);
-    st_atime_ = ::snk::snakehead_osbase::_seconds(st_atime_ns);
-    st_mtime_ = ::snk::snakehead_osbase::_seconds(st_mtime_ns);
-    st_ctime_ = ::snk::snakehead_osbase::_seconds(st_ctime_ns);
+    // L56: self.st_atime = _seconds(self.st_atime_ns)
+    double _seconds_1 = ::snk::snakehead_osbase::_seconds(st_atime_ns);
+    SNK_CHECK(56);
+    st_atime_ = _seconds_1;
+    // L57: self.st_mtime = _seconds(self.st_mtime_ns)
+    double _seconds_2 = ::snk::snakehead_osbase::_seconds(st_mtime_ns);
+    SNK_CHECK(57);
+    st_mtime_ = _seconds_2;
+    // L58: self.st_ctime = _seconds(self.st_ctime_ns)
+    double _seconds_3 = ::snk::snakehead_osbase::_seconds(st_ctime_ns);
+    SNK_CHECK(58);
+    st_ctime_ = _seconds_3;
 }
 
 // L60: def _key(self) -> tuple[int, int, int, int, int, int, int, int, int, int]:
@@ -838,16 +847,16 @@ SNK_SMALL snakehead::Int stat_result::hash_()
 }
 
 // L71: def __repr__(self) -> str:
-SNK_SMALL snakehead::str stat_result::repr_()
+snakehead::str stat_result::repr_()
 {
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("os.stat_result(st_mode=", st_mode, ", st_ino=", st_ino, ", st_dev=", st_dev, ", st_nlink=", st_nlink, ", st_uid=",
-            snakehead::line_arg(st_uid), ", st_gid=", st_gid, ", st_size=", st_size, ", st_atime=", snakehead::floordiv(st_atime_ns,
-                                                                                                                        snakehead::Int(1000000000)), ", st_mtime=", snakehead::floordiv(
-            snakehead::line_arg(st_mtime_ns), snakehead::Int(1000000000)), ", st_ctime=", snakehead::floordiv(st_ctime_ns,
-                                                                                                              snakehead::Int(1000000000)), ")");
+    return snakehead::format("os.stat_result(st_mode=", snakehead::int_text(st_mode), ", st_ino=", snakehead::int_text(st_ino), ", st_dev=", snakehead::int_text(st_dev), ", st_nlink=", snakehead::int_text(st_nlink), ", st_uid=",
+            snakehead::line_arg(snakehead::int_text(st_uid)), ", st_gid=", snakehead::int_text(st_gid), ", st_size=", snakehead::int_text(st_size), ", st_atime=", snakehead::int_text(snakehead::floordiv(st_atime_ns,
+                                                                                                                                                                                                           snakehead::Int(1000000000))), ", st_mtime=",
+            snakehead::line_arg(snakehead::int_text(snakehead::floordiv(st_mtime_ns,
+                                                                        snakehead::Int(1000000000)))), ", st_ctime=", snakehead::floordiv(st_ctime_ns, snakehead::Int(1000000000)), ")");
 }
 
 void stat_result::trace_fields(snakehead::Tracer& t) const
@@ -1091,19 +1100,21 @@ snakehead::str Environ::repr_()
     // L183: shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
     snakehead::list<snakehead::str> snk_h_comp_183_25;
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::list<snakehead::str>,
-              snakehead::shadow::ErasedWide, snakehead::str);
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_183_25);
     {
-        auto&& snk_held_10 = _data.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_10);
-        for (auto [snk_h_v_key_183_25, snk_h_v_value_183_25] : snk_held_10) {
+        auto&& snk_held_14 = _data.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_14);
+        for (auto snk_held_13 : snk_held_14) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_13);
+            auto& [snk_h_v_key_183_25, snk_h_v_value_183_25] = snk_held_13;
             snk_h_comp_183_25.append(snakehead::format(snakehead::repr(snk_h_v_key_183_25), ": ",
                                                        snakehead::repr(snk_h_v_value_183_25)));
         }
     }
     snakehead::str shown = snakehead::str(", ").join(snk_h_comp_183_25);
-    snakehead::shadow::root<3>(snk_roots_, shown);
+    snakehead::shadow::root<4>(snk_roots_, shown);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_183_25);
     return snakehead::format("environ({", shown, "})");
 }
@@ -1199,12 +1210,15 @@ std::variant<snakehead::str, std::monostate> Environ::pop(snakehead::str key,
 void Environ::update(snakehead::dict<snakehead::str, snakehead::str> other)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::shadow::ErasedWide);
+    SNK_ROOTS(snakehead::ctx(), decltype(other), snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, other);
     {
-        auto&& snk_held_11 = other.items();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_11);
-        for (auto [key, value] : snk_held_11) {
+        auto&& snk_held_16 = other.items();
+        snakehead::shadow::root<1>(snk_roots_, snk_held_16);
+        for (auto snk_held_15 : snk_held_16) {
+            snakehead::shadow::root<2>(snk_roots_, snk_held_15);
+            auto& [key, value] = snk_held_15;
             snk_u_ZuZusetitem_Zu(key, value);
             SNK_CHECK(219);
         }
@@ -1448,7 +1462,7 @@ void remove(snakehead::str name)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(name), snakehead::bytes, snakehead::ffi::CData*,
-              snakehead::Int);
+              snakehead::ffi::CData*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::bytes none = snakehead::bytes(std::string_view("", 0));
     snakehead::shadow::root<1>(snk_roots_, none);
@@ -1458,15 +1472,17 @@ void remove(snakehead::str name)
     SNK_CHECK(232);
     snakehead::ffi::CData* a0 = snakehead::ffi::of_bytes(encode_path_1);
     snakehead::shadow::root<2>(snk_roots_, a0);
-    snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_setenv_,
-                                                                       a0,
-                                                                       snakehead::ffi::of_bytes(none),
-                                                                       snakehead::Int(1)));
-    snakehead::shadow::root<3>(snk_roots_, r);
-    snakehead::shadow::root<2>(snk_roots_, a0);
+    snakehead::ffi::CData* a1 = snakehead::ffi::of_bytes(none);
+    snakehead::shadow::root<3>(snk_roots_, a1);
     snakehead::shadow::root<1>(snk_roots_, none);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_setenv_,
+                                                                       a0, a1, snakehead::Int(1)));
+    snakehead::shadow::root<4>(snk_roots_, r);
+    snakehead::shadow::root<2>(snk_roots_, a0);
+    snakehead::shadow::root<3>(snk_roots_, a1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(232);
     if (r < 0) {
         // L234: raise os_error(r)

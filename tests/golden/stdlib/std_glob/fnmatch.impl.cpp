@@ -19,20 +19,33 @@
 module;
 
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module fnmatch;
 
 import snakehead;
-import os;
-import os.path;
-import snakehead_files;
-import snakehead_glob;
+import snakehead_pattern;
+import snakehead_sys;
 
 namespace snk::fnmatch {
 
-// L24: def fnmatch(name: str, pat: str) -> bool:
+// L24: def _normcase(s: str) -> str:
+// os.path.normcase(), without the rest of os.path.
+SNK_SMALL snakehead::str _normcase(snakehead::str s)
+{
+    SNK_ROOTS(snakehead::ctx(), decltype(s));
+    snakehead::shadow::root<0>(snk_roots_, s);
+    if (::snk::snakehead_sys::_sys_platform == "win32") {
+        return s.replace("/", "\\").lower();
+    }
+    return s;
+}
+
+}  // namespace snk::fnmatch
+
+namespace snk::fnmatch {
+
+// L31: def fnmatch(name: str, pat: str) -> bool:
 // Test whether FILENAME matches PATTERN.
 //
 // Patterns are Unix shell style:
@@ -50,109 +63,107 @@ bool fnmatch(snakehead::str name, snakehead::str pat)
 {
     SNK_LIB_FRAME(bool);
     SNK_ROOTS(snakehead::ctx(), decltype(name), decltype(pat),
-              snakehead::stack<::snk::snakehead_glob::Pattern>, ::snk::snakehead_glob::Pattern*);
+              snakehead::stack<::snk::snakehead_pattern::Pattern>,
+              ::snk::snakehead_pattern::Pattern*);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::shadow::root<1>(snk_roots_, pat);
-    snakehead::stack<::snk::snakehead_glob::Pattern> pattern_obj;
+    snakehead::stack<::snk::snakehead_pattern::Pattern> pattern_obj;
     snakehead::shadow::root<2>(snk_roots_, pattern_obj);
-    // L39: return Pattern(os.path.normcase(pat), False).matches(os.path.normcase(name))
-    ::snk::snakehead_glob::Pattern* pattern_1 = snakehead::init_rooted(pattern_obj.make(),
-                                                                       ::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, pat}),
-                                                                       false, "");
+    // L46: return Pattern(_normcase(pat), False).matches(_normcase(name))
+    ::snk::snakehead_pattern::Pattern* pattern_1 = snakehead::init_rooted(pattern_obj.make(),
+                                                                          ::snk::fnmatch::_normcase(pat),
+                                                                          false, "");
     snakehead::shadow::root<3>(snk_roots_, pattern_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(39);
-    bool matches_1 = pattern_1->matches(::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*,
-                                                                  snakehead::str>{std::in_place_index<1>, name}));
-    SNK_CHECK(39);
+    SNK_CHECK(46);
+    bool matches_1 = pattern_1->matches(::snk::fnmatch::_normcase(name));
+    SNK_CHECK(46);
     return matches_1;
 }
 
-// L42: def filter(names: Iterable[str], pat: str) -> list[str]:
+// L49: def filter(names: Iterable[str], pat: str) -> list[str]:
 // Construct a list from those elements of the iterable NAMES that match PAT.
 snakehead::list<snakehead::str> filter(snakehead::Iterator<snakehead::str>* names,
                                        snakehead::str pat)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
     SNK_ROOTS(snakehead::ctx(), decltype(names), decltype(pat),
-              snakehead::stack<::snk::snakehead_glob::Pattern>, ::snk::snakehead_glob::Pattern*,
-              snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::stack<::snk::snakehead_pattern::Pattern>,
+              ::snk::snakehead_pattern::Pattern*, snakehead::list<snakehead::str>, snakehead::str,
               snakehead::Iterator<snakehead::str>*);
     snakehead::shadow::root<0>(snk_roots_, names);
     snakehead::shadow::root<1>(snk_roots_, pat);
-    snakehead::stack<::snk::snakehead_glob::Pattern> pattern_obj;
+    snakehead::stack<::snk::snakehead_pattern::Pattern> pattern_obj;
     snakehead::shadow::root<2>(snk_roots_, pattern_obj);
-    ::snk::snakehead_glob::Pattern* pattern = snakehead::init_rooted(pattern_obj.make(),
-                                                                     ::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, pat}),
-                                                                     false, "");
+    ::snk::snakehead_pattern::Pattern* pattern = snakehead::init_rooted(pattern_obj.make(),
+                                                                        ::snk::fnmatch::_normcase(pat),
+                                                                        false, "");
     snakehead::shadow::root<3>(snk_roots_, pattern);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(44);
-    snakehead::list<snakehead::str> snk_h_comp_45_11;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_45_11);
-    snakehead::str snk_h_v_name_45_11;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_45_11);
-    // L45: [name for name in names if pattern.matches(os.path.normcase(name))]
+    SNK_CHECK(51);
+    snakehead::list<snakehead::str> snk_h_comp_52_11;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_52_11);
+    snakehead::str snk_h_v_name_52_11;
+    snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_52_11);
+    // L52: [name for name in names if pattern.matches(_normcase(name))]
     snakehead::Iterator<snakehead::str>* generator_1 = names;
     snakehead::shadow::root<6>(snk_roots_, generator_1);
-    while (generator_1->next(snk_h_v_name_45_11)) {
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_45_11);
-        // L45: [name for name in names if pattern.matches(os.path.normcase(name))]
-        bool matches_1 = pattern->matches(::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*,
-                                                                    snakehead::str>{std::in_place_index<1>, snk_h_v_name_45_11}));
-        SNK_CHECK(45);
+    while (generator_1->next(snk_h_v_name_52_11)) {
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_52_11);
+        // L52: [name for name in names if pattern.matches(_normcase(name))]
+        bool matches_1 = pattern->matches(::snk::fnmatch::_normcase(snk_h_v_name_52_11));
+        SNK_CHECK(52);
         if (matches_1) {
-            snk_h_comp_45_11.append(snk_h_v_name_45_11);
+            snk_h_comp_52_11.append(snk_h_v_name_52_11);
         }
     }
-    snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_45_11);
-    SNK_CHECK(45);
-    return snk_h_comp_45_11;
+    snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_52_11);
+    SNK_CHECK(52);
+    return snk_h_comp_52_11;
 }
 
-// L48: def filterfalse(names: Iterable[str], pat: str) -> list[str]:
+// L55: def filterfalse(names: Iterable[str], pat: str) -> list[str]:
 // Construct a list from those elements of the iterable NAMES that do not match PAT.
 snakehead::list<snakehead::str> filterfalse(snakehead::Iterator<snakehead::str>* names,
                                             snakehead::str pat)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
     SNK_ROOTS(snakehead::ctx(), decltype(names), decltype(pat),
-              snakehead::stack<::snk::snakehead_glob::Pattern>, ::snk::snakehead_glob::Pattern*,
-              snakehead::list<snakehead::str>, snakehead::str,
+              snakehead::stack<::snk::snakehead_pattern::Pattern>,
+              ::snk::snakehead_pattern::Pattern*, snakehead::list<snakehead::str>, snakehead::str,
               snakehead::Iterator<snakehead::str>*);
     snakehead::shadow::root<0>(snk_roots_, names);
     snakehead::shadow::root<1>(snk_roots_, pat);
-    snakehead::stack<::snk::snakehead_glob::Pattern> pattern_obj;
+    snakehead::stack<::snk::snakehead_pattern::Pattern> pattern_obj;
     snakehead::shadow::root<2>(snk_roots_, pattern_obj);
-    ::snk::snakehead_glob::Pattern* pattern = snakehead::init_rooted(pattern_obj.make(),
-                                                                     ::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, pat}),
-                                                                     false, "");
+    ::snk::snakehead_pattern::Pattern* pattern = snakehead::init_rooted(pattern_obj.make(),
+                                                                        ::snk::fnmatch::_normcase(pat),
+                                                                        false, "");
     snakehead::shadow::root<3>(snk_roots_, pattern);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(50);
-    snakehead::list<snakehead::str> snk_h_comp_51_11;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_51_11);
-    snakehead::str snk_h_v_name_51_11;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_51_11);
-    // L51: [name for name in names if not pattern.matches(os.path.normcase(name))]
+    SNK_CHECK(57);
+    snakehead::list<snakehead::str> snk_h_comp_58_11;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_58_11);
+    snakehead::str snk_h_v_name_58_11;
+    snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_58_11);
+    // L58: [name for name in names if not pattern.matches(_normcase(name))]
     snakehead::Iterator<snakehead::str>* generator_1 = names;
     snakehead::shadow::root<6>(snk_roots_, generator_1);
-    while (generator_1->next(snk_h_v_name_51_11)) {
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_51_11);
-        // L51: [name for name in names if not pattern.matches(os.path.normcase(name))]
-        bool matches_1 = pattern->matches(::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*,
-                                                                    snakehead::str>{std::in_place_index<1>, snk_h_v_name_51_11}));
-        SNK_CHECK(51);
+    while (generator_1->next(snk_h_v_name_58_11)) {
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_58_11);
+        // L58: [name for name in names if not pattern.matches(_normcase(name))]
+        bool matches_1 = pattern->matches(::snk::fnmatch::_normcase(snk_h_v_name_58_11));
+        SNK_CHECK(58);
         if (!matches_1) {
-            snk_h_comp_51_11.append(snk_h_v_name_51_11);
+            snk_h_comp_58_11.append(snk_h_v_name_58_11);
         }
     }
-    snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_51_11);
-    SNK_CHECK(51);
-    return snk_h_comp_51_11;
+    snakehead::shadow::root<5>(snk_roots_, snk_h_v_name_58_11);
+    SNK_CHECK(58);
+    return snk_h_comp_58_11;
 }
 
-// L54: def fnmatchcase(name: str, pat: str) -> bool:
+// L61: def fnmatchcase(name: str, pat: str) -> bool:
 // Test whether FILENAME matches PATTERN, including case.
 //
 // This is a version of fnmatch() which doesn't case-normalize
@@ -161,23 +172,24 @@ SNK_SMALL bool fnmatchcase(snakehead::str name, snakehead::str pat)
 {
     SNK_LIB_FRAME(bool);
     SNK_ROOTS(snakehead::ctx(), decltype(name), decltype(pat),
-              snakehead::stack<::snk::snakehead_glob::Pattern>, ::snk::snakehead_glob::Pattern*);
+              snakehead::stack<::snk::snakehead_pattern::Pattern>,
+              ::snk::snakehead_pattern::Pattern*);
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::shadow::root<1>(snk_roots_, pat);
-    snakehead::stack<::snk::snakehead_glob::Pattern> pattern_obj;
+    snakehead::stack<::snk::snakehead_pattern::Pattern> pattern_obj;
     snakehead::shadow::root<2>(snk_roots_, pattern_obj);
-    // L60: return Pattern(pat, False).matches(name)
-    ::snk::snakehead_glob::Pattern* pattern_1 = snakehead::init_rooted(pattern_obj.make(), pat,
-                                                                       false, "");
+    // L67: return Pattern(pat, False).matches(name)
+    ::snk::snakehead_pattern::Pattern* pattern_1 = snakehead::init_rooted(pattern_obj.make(), pat,
+                                                                          false, "");
     snakehead::shadow::root<3>(snk_roots_, pattern_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(60);
+    SNK_CHECK(67);
     bool matches_1 = pattern_1->matches(name);
-    SNK_CHECK(60);
+    SNK_CHECK(67);
     return matches_1;
 }
 
-// L63: def translate(pat: str) -> str:
+// L70: def translate(pat: str) -> str:
 // Translate a shell PATTERN to a regular expression.
 //
 // There is no way to quote meta-characters.
@@ -185,25 +197,22 @@ SNK_SMALL snakehead::str translate(snakehead::str pat)
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide);
-    auto snk_held_22 = ::snk::snakehead_glob::translate_part(pat, "*", ".");
-    snakehead::shadow::root<0>(snk_roots_, snk_held_22);
-    auto& [parts, star_indices] = snk_held_22;
-    SNK_CHECK(69);
-    // L70: return join_translated_parts(parts, star_indices)
-    snakehead::str join_translated_parts_1 = ::snk::snakehead_glob::join_translated_parts(parts,
-                                                                                          star_indices);
-    SNK_CHECK(70);
+    auto snk_held_9 = ::snk::snakehead_pattern::translate_part(pat, "*", ".");
+    snakehead::shadow::root<0>(snk_roots_, snk_held_9);
+    auto& [parts, star_indices] = snk_held_9;
+    SNK_CHECK(76);
+    // L77: return join_translated_parts(parts, star_indices)
+    snakehead::str join_translated_parts_1 = ::snk::snakehead_pattern::join_translated_parts(parts,
+                                                                                             star_indices);
+    SNK_CHECK(77);
     return join_translated_parts_1;
 }
 
 // ../../stdlib/fnmatch.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);
-    ::snk::os::snk_h_init();
-    SNK_CHECK(16);
-    ::snk::snakehead_glob::snk_h_init();
-    SNK_CHECK(19);
+    ::snk::snakehead_sys::snk_h_init();
+    ::snk::snakehead_pattern::snk_h_init();
 }
 
 // The module's initialisation (../../stdlib/fnmatch.py's top): it runs once, at the first import of the module (again after one that raised).

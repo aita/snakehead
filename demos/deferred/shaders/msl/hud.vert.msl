@@ -1,0 +1,48 @@
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Frame
+{
+    float4x4 view_proj;
+    float4x4 view;
+    float4x4 inverse_view;
+    float4x4 steady_view_proj;
+    float4x4 last_view_proj;
+    float4x4 cascades[4];
+    float4 cascade_ends;
+    float4 cascade_texels;
+    float4 eye;
+    float4 sun;
+    float4 sun_color;
+    float4 screen;
+    float4 lens;
+    float4 counts;
+    float4 switches;
+};
+
+struct main0_out
+{
+    float2 out_texel [[user(locn0)]];
+    float4 out_color [[user(locn1)]];
+    float4 gl_Position [[position]];
+};
+
+struct main0_in
+{
+    float2 position [[attribute(0)]];
+    float2 texel [[attribute(1)]];
+    uint color [[attribute(2)]];
+};
+
+vertex main0_out main0(main0_in in [[stage_in]], constant Frame& _30 [[buffer(0)]])
+{
+    main0_out out = {};
+    out.out_texel = in.texel;
+    out.out_color = unpack_unorm4x8_to_float(in.color);
+    float2 p = in.position * _30.screen.zw;
+    out.gl_Position = float4((p.x * 2.0) - 1.0, 1.0 - (p.y * 2.0), 0.0, 1.0);
+    return out;
+}
+

@@ -599,10 +599,10 @@ void reading(snakehead::str path)
     });
     SNK_PASS
     {
-        auto&& snk_held_16 = snakehead::list<snakehead::str>{"read", "readline", "seek", "peek",
+        auto&& snk_held_21 = snakehead::list<snakehead::str>{"read", "readline", "seek", "peek",
                                                              "iterate", "fileno"};
-        snakehead::shadow::root<34>(snk_roots_, snk_held_16);
-        for (snakehead::str what : snk_held_16) {
+        snakehead::shadow::root<34>(snk_roots_, snk_held_21);
+        for (snakehead::str what : snk_held_21) {
             snakehead::shadow::root<35>(snk_roots_, what);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(76);
@@ -1143,9 +1143,9 @@ void raw(snakehead::str path)
         }));
     SNK_PASS
     {
-        auto&& snk_held_17 = snakehead::list<snakehead::str>{"", "rw", "r++", "q", "b"};
-        snakehead::shadow::root<15>(snk_roots_, snk_held_17);
-        for (snakehead::str mode : snk_held_17) {
+        auto&& snk_held_22 = snakehead::list<snakehead::str>{"", "rw", "r++", "q", "b"};
+        snakehead::shadow::root<15>(snk_roots_, snk_held_22);
+        for (snakehead::str mode : snk_held_22) {
             snakehead::shadow::root<16>(snk_roots_, mode);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(128);
@@ -1680,11 +1680,11 @@ void memory()
     SNK_PASS
     ::snk::io::BytesIO* c;
     {
-        auto&& snk_held_18 = snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
+        auto&& snk_held_23 = snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
                                                     snakehead::bytes(std::string_view("", 0)));
-        snakehead::shadow::root<19>(snk_roots_, snk_held_18);
+        snakehead::shadow::root<19>(snk_roots_, snk_held_23);
         snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 178, snk_held_18, [&](::snk::io::BytesIO* c_1) {
+        snakehead::with_(snk_fn_, 178, snk_held_23, [&](::snk::io::BytesIO* c_1) {
             SNK_FRAME(void);
             snakehead::shadow::root<20>(snk_roots_, c_1);
             snakehead::shadow::root<18>(snk_roots_, c = c_1);

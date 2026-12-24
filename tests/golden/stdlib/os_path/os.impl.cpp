@@ -739,7 +739,7 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
     ::snk::io::snk_h_init();
     ::snk::os::path::snk_h_init();
-    SNK_CHECK(21);
+    SNK_CHECK(20);
     ::snk::snakehead_osbase::snk_h_init();
     SNK_CHECK(32);
     ::snk::os::name = snakehead::stored_global<snakehead::str>(::snk::snakehead_osbase::on_windows ? snakehead::str("nt") : snakehead::str("posix"));

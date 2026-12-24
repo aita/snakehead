@@ -333,6 +333,14 @@ let lib_cpp (m : cmod) i = Printf.sprintf "ffi_lib_%s_%d_" (mangle m) i
 let sym_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_sym_%s_%s_" (mangle m) f.name
 let wrapper_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_fn_%s_%s_" (mangle m) f.name
 
+(* The functions of the system that may wait (for a pipe's other end, a terminal, a disk, another thread's
+   use of the same file): in a program with threads the other threads' collections go on meanwhile, and what the
+   call reads is in a frame (Lower.Ffi_cpp, Effects.find_stops) *)
+let waiting = [ "sys_open"; "sys_open_as"; "sys_close"; "sys_read"; "sys_read_to"; "sys_write_fd"; "sys_fsync"; "sys_truncate";
+                "sys_listdir"; "sys_copy"; "sys_rmtree"; "file_write"; "file_put"; "file_flush"; "file_close"; "file_pending" ]
+let system_waits = lazy (List.map (fun n -> "ffi_fn_snakehead_system_" ^ n ^ "_") waiting)
+let waits cpp = List.mem cpp (Lazy.force system_waits)
+
 (* Whether a host function's C++ name is a wrapper's (wrapper_cpp): it takes an int argument as
    the snakehead::Int *)
 let is_wrapper_cpp s = String.starts_with ~prefix:"ffi_fn_" s

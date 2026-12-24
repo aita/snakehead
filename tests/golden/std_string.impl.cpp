@@ -385,8 +385,21 @@ void validity_and_ids()
     snakehead::str text;
     snakehead::shadow::root<3>(snk_roots_, text);
     {
-        auto&& snk_held_4 = snakehead::list<snakehead::str>{"", "plain", "$a", "${a}", "$$", "$$$a",
-                                                            "$_", "${_}", "$a1", "$A_b"};
+        auto&& snk_held_4 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "",
+                "plain",
+                "$a",
+                "${a}",
+                "$$",
+                "$$$a",
+                "$_",
+                "${_}",
+                "$a1",
+                "$A_b",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<4>(snk_roots_, snk_held_4);
         for (snakehead::str text_item_1 : snk_held_4) {
             snakehead::shadow::root<5>(snk_roots_, text_item_1);
@@ -401,9 +414,23 @@ void validity_and_ids()
         }
     }
     {
-        auto&& snk_held_5 = snakehead::list<snakehead::str>{"$", "a$", "$1", "$9x", "${", "${}",
-                                                            "${a", "${a!r}", "$ä", "${ä}", "$.x",
-                                                            "a\n$"};
+        auto&& snk_held_5 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "$",
+                "a$",
+                "$1",
+                "$9x",
+                "${",
+                "${}",
+                "${a",
+                "${a!r}",
+                "$ä",
+                "${ä}",
+                "$.x",
+                "a\n$",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<6>(snk_roots_, snk_held_5);
         for (snakehead::str text_item_2 : snk_held_5) {
             snakehead::shadow::root<7>(snk_roots_, text_item_2);
@@ -418,10 +445,24 @@ void validity_and_ids()
         }
     }
     {
-        auto&& snk_held_6 = snakehead::list<snakehead::str>{"", "plain", "$a", "$a$b$a",
-                                                            "${a}${b}${a}", "$$$a", "$$a", "$a$$b",
-                                                            "$_x1", "$a1$A1", "${a}$b", "$1${2}",
-                                                            "$a$"};
+        auto&& snk_held_6 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "",
+                "plain",
+                "$a",
+                "$a$b$a",
+                "${a}${b}${a}",
+                "$$$a",
+                "$$a",
+                "$a$$b",
+                "$_x1",
+                "$a1$A1",
+                "${a}$b",
+                "$1${2}",
+                "$a$",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<8>(snk_roots_, snk_held_6);
         for (snakehead::str text_item_3 : snk_held_6) {
             snakehead::shadow::root<9>(snk_roots_, text_item_3);

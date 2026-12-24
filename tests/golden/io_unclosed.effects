@@ -1,7 +1,7 @@
 [../../stdlib/snakehead_files.py]
 PathLike.__fspath__: noraise; noalloc
 fspath: noraise; noalloc
-check_signals: may raise Exception; noalloc
+check_signals: may raise Exception; may allocate: line 48 takes a safe point
 taken: may raise Exception; may allocate: line 55 calls the host function sys_data, which allocates (@allocates)
 _text: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 59 makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates
 os_error: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 65 calls _text, which makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates (line 59)
@@ -23,7 +23,7 @@ IOBase.seekable: noraise; noalloc
 IOBase.seek: may raise UnsupportedOperation; noalloc
 IOBase.tell: may raise UnsupportedOperation, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, IndexError; may allocate: line 165 calls FileIO.seek, which makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates (line 526)
 IOBase.truncate: may raise UnsupportedOperation; noalloc
-IOBase.__exit__: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 176 calls IOBase.close, which calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 668)
+IOBase.__exit__: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 176 calls IOBase.close, which calls _Standard.flush, which makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2029)
 _BinaryBase.read: may raise UnsupportedOperation; noalloc
 _BinaryBase.write: may raise UnsupportedOperation; noalloc
 _BinaryBase.readline: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError; may allocate: line 205 allocates a bytearray
@@ -177,15 +177,15 @@ TextIOWrapper.tell: may raise ValueError, Exception, UnsupportedOperation, OSErr
 TextIOWrapper.seek: may raise ValueError, Exception, UnsupportedOperation, OSError, UnicodeEncodeError, IndexError, UnicodeDecodeError, LookupError; may allocate: line 1781 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 511)
 TextIOWrapper.truncate: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 1807 calls TextIOWrapper.flush, which calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 668)
 TextIOWrapper._snk_iterate: noraise; may allocate: line 1676 creates a generator, which allocates its frame
-_write_output: noraise; noalloc
-_flush_output: noraise; noalloc
+_write_output: noraise; may allocate: line 1991 makes an int that has no range (`def _write_output(which: int, data: bytes, /) -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_flush_output: noraise; may allocate: line 1997 makes an int that has no range (`def _flush_output(which: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _Standard.__init__: noraise; noalloc
 _Standard.name: noraise; noalloc
 _Standard.fileno: noraise; noalloc
 _Standard.isatty: may raise Exception; may allocate: line 2015 makes an int that has no range (`lib.sys_isatty(self._which)` is a call's result of plain int), which may be a big int, which allocates
 _Standard.writable: noraise; noalloc
-_Standard.write: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; noalloc
-_Standard.flush: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; noalloc
+_Standard.write: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 2022 makes an int that has no range (`_write_output(self._which, data)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Standard.flush: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 2029 makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _buffered: may raise ValueError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnsupportedOperation; may allocate: line 2105 allocates a BufferedRandom object (it escapes: returned at line 2105)
 open_as: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation; may allocate: line 2130 allocates a list
 open_dynamic: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation; may allocate: line 2169 calls open_as, which allocates a list (line 2130)
@@ -203,22 +203,22 @@ TextIOWrapper___iter__: may raise ValueError, UnsupportedOperation, UnicodeEncod
 TextIOWrapper__snk_iterate: may raise ValueError, UnsupportedOperation, UnicodeEncodeError, IndexError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 1676 is a generator, whose call allocates its frame
 $init: noraise; noalloc
 [../../stdlib/snakehead_sys.py]
-_platform: noraise; noalloc
+_platform: noraise; may allocate: line 21 allocates a str
 float_info.__init__: noraise; noalloc
 float_info.__repr__: noraise; may allocate: line 50 allocates a str
-$init: noraise; may allocate: line 55 allocates a float_info object (it escapes: stored in a module variable at line 55)
+$init: noraise; may allocate: line 24 allocates a str
 [../../stdlib/errno.py]
 $init: may raise Exception; may allocate: line 21 makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates
 [../../stdlib/snakehead_osbase.py]
 AllowMissing.__repr__: noraise; noalloc
-stat_result.__init__: may raise Exception; may allocate: line 44 makes an int that has no range (`lib.sys_stat_field(0)` is a call's result of plain int), which may be a big int, which allocates
+stat_result.__init__: may raise Exception, OverflowError; may allocate: line 44 makes an int that has no range (`lib.sys_stat_field(0)` is a call's result of plain int), which may be a big int, which allocates
 stat_result._key: noraise; may allocate: line 63 makes an int that has no range (`self.st_atime_ns` is a field of plain int), which may be a big int, which allocates
 stat_result.__eq__: noraise; may allocate: line 66 calls stat_result._key, which makes an int that has no range (`self.st_atime_ns` is a field of plain int), which may be a big int, which allocates (line 63)
 stat_result.__hash__: noraise; may allocate: line 69 calls stat_result._key, which makes an int that has no range (`self.st_atime_ns` is a field of plain int), which may be a big int, which allocates (line 63)
 stat_result.__repr__: noraise; may allocate: line 73 makes an int that has no range (`self.st_atime_ns` is a field of plain int), which may be a big int, which allocates
-_seconds: noraise; may allocate: line 78 makes an int that has no range (`ns` is a parameter of plain int), which may be a big int, which allocates
-_stat: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 82 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate: line 104 makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates
+_seconds: may raise OverflowError; may allocate: line 78 makes an int that has no range (`ns` is a parameter of plain int), which may be a big int, which allocates
+_stat: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, OverflowError; may allocate: line 82 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, OverflowError, UnicodeEncodeError; may allocate: line 104 makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates
 Environ.__init__: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 138 allocates a dict
 Environ._key: noraise; may allocate: line 152 allocates a str
 Environ.__getitem__: may raise KeyError; may allocate: line 155 calls Environ._key, which allocates a str (line 152)
@@ -246,20 +246,20 @@ split: may raise IndexError; may allocate: line 124 calls splitroot, which alloc
 $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 12 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/posixpath.py]
 split: may raise MemoryError, OverflowError; may allocate: line 65 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-exists: may raise Exception, LookupError; may allocate: line 316 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-isdir: may raise Exception, LookupError; may allocate: line 343 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+exists: may raise Exception, LookupError, OverflowError; may allocate: line 316 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+isdir: may raise Exception, LookupError, OverflowError; may allocate: line 343 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
 $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 12 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/os/path.py]
 split: may raise IndexError, MemoryError, OverflowError; may allocate: line 66 calls split, which calls splitroot, which allocates a str (line 94)
-$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 2 calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 2 calls $init, which allocates a str (line 24)
 [../../stdlib/os/__init__.py]
 mkdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 94 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 makedirs: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate: line 109 calls split, which calls split, which calls splitroot, which allocates a str (line 94)
-$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 21 calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 20 calls $init, which calls $init, which allocates a str (line 24)
 [io_unclosed.py]
 Log.__init__: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError; may allocate: line 13 calls open, which calls open_dynamic, which calls open_as, which allocates a list (line 2130)
 Log.add: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 16 calls BufferedWriter.write, which calls BufferedFile._write, which calls FileIO._put, which makes a cdata, which allocates (line 674)
 many: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError, OverflowError; may allocate: line 23 calls open, which calls open_dynamic, which calls open_as, which allocates a list (line 2130)
 main: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, BaseException, TypeError, UnicodeEncodeError, MemoryError, UnsupportedOperation, OverflowError; may allocate: line 29 calls BufferedWriter.write, which calls BufferedFile._write, which calls FileIO._put, which makes a cdata, which allocates (line 674)
-$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, OSError, UnsupportedOperation, TypeError; may allocate: line 4 calls $init, which calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
-$start: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, OSError, UnsupportedOperation, TypeError; may allocate: line 1 calls $init, which calls $init, which calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, OSError, UnsupportedOperation, TypeError; may allocate: line 4 calls $init, which calls $init, which calls $init, which allocates a str (line 24)
+$start: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, OSError, UnsupportedOperation, TypeError; may allocate: line 1 calls $init, which calls $init, which calls $init, which calls $init, which allocates a str (line 24)

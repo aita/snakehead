@@ -4,19 +4,20 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// textwrap (tier 2): dedent and indent, adapted from CPython 3.14's.
+// textwrap: wrap, fill, shorten, TextWrapper, dedent and indent, adapted from CPython 3.14's.
 //
-// Not yet (COMPILER.md, Not yet): wrap, fill, shorten and TextWrapper (CPython splits words with
-// re, tier 3).
+// Snakehead: the words are split by hand, as CPython's regular expressions split them;
+// wrap(), fill() and shorten() take TextWrapper's settings by name (no **kwargs), and a
+// TextWrapper's patterns (wordsep_re and the others) are not there to be replaced.
 //
-// Adapted from CPython 3.14's Lib/textwrap.py (dedent and indent, with
-// their docstrings), which says:
+// Adapted from CPython 3.14's Lib/textwrap.py, which says:
 // Copyright (C) 1999-2001 Gregory P. Ward.
 // Copyright (C) 2002 Python Software Foundation.
 // Written by Greg Ward <gward@python.net>
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
-// this repository). Changes: type annotations; min()/max() without default=, and dedent's margin
+// this repository). Changes: type annotations; the splitting written out for CPython's regular
+// expressions; min()/max() without default=, and dedent's margin
 // loop as a while loop; indent's two loops as one; no TypeError for a value other than a str (the
 // checker refuses one).
 module;
@@ -29,7 +30,7 @@ import snakehead;
 
 export namespace snk::textwrap {
 
-// L24: def dedent(text: str) -> str:
+// L335: def dedent(text: str) -> str:
 // Remove any common leading whitespace from every line in `text`.
 //
 // This can be used to make triple-quoted strings line up with the left
@@ -43,7 +44,7 @@ export namespace snk::textwrap {
 // Entirely blank lines are normalized to a newline character.
 snakehead::str dedent(snakehead::str text);
 
-// L53: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+// L364: def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
 // Adds 'prefix' to the beginning of selected lines in 'text'.
 //
 // If 'predicate' is provided, 'prefix' will only be added to the lines

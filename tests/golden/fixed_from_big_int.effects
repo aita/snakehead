@@ -1,0 +1,6 @@
+f: may raise ZeroDivisionError; may allocate: line 7 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates
+main: may raise ZeroDivisionError; may allocate: line 35 allocates a list
+widths: noraise; may allocate: line 47 allocates a list
+shifts: noraise; may allocate: line 55 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+$init: may raise ZeroDivisionError; may allocate: line 42 calls main, which allocates a list (line 35)
+$start: may raise ZeroDivisionError; may allocate: line 42 calls $init, which calls main, which allocates a list (line 35)

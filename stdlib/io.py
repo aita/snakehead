@@ -58,7 +58,7 @@ class UnsupportedOperation(OSError):
 # -- the system ----------------------------------------------------------------------------
 
 
-@cpp("snakehead::request_collection", raises=False)
+@cpp("snakehead::request_collection", raises=False, allocates=None)
 def _request_collection() -> None:
     """A whole collection at the program's next safe point."""
     ...
@@ -1987,13 +1987,13 @@ class StringIO(TextIOBase):
 # -- the standard files -----------------------------------------------------------------------
 
 
-@cpp("snakehead::write_output", raises=False)
+@cpp("snakehead::write_output", raises=False, allocates=None)
 def _write_output(which: int, data: bytes, /) -> int:
     """Bytes to the output print() writes to (1) or the errors' (2), after what was printed."""
     ...
 
 
-@cpp("snakehead::flush_output", raises=False)
+@cpp("snakehead::flush_output", raises=False, allocates=None)
 def _flush_output(which: int, /) -> int: ...
 
 

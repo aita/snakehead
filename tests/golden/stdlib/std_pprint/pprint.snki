@@ -2,10 +2,10 @@ snakehead-interface 1
 module pprint (../../stdlib/pprint.py)
 imports 
 class _Output: heap
-  def write(text: Any) -> None: noalloc
+  def write(text: Any) -> None: may allocate
 class _Text: heap
   field _parts: Any
-  def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def __init__() -> None: may allocate
   def write(text: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes text
   def getvalue() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def pprint(object: Any, stream: Any, indent: int, width: int, depth: int | None, compact: bool, sort_dicts: bool, underscore_numbers: bool) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes object, stream, indent, width, depth, compact, sort_dicts, underscore_numbers

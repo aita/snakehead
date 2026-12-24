@@ -1,12 +1,12 @@
 [../../stdlib/snakehead_sys.py]
-_platform: noraise; noalloc
+_platform: noraise; may allocate: line 21 allocates a str
 float_info.__init__: noraise; noalloc
 float_info.__repr__: noraise; may allocate: line 50 allocates a str
 _sys_getdefaultencoding: noraise; noalloc
 _sys_exit: may raise SystemExit; noalloc
-$init: noraise; may allocate: line 55 allocates a float_info object (it escapes: stored in a module variable at line 55)
+$init: noraise; may allocate: line 24 allocates a str
 [std_sys.py]
 leave: may raise SystemExit; may allocate: line 8 calls a function value, which may do anything
-main: may raise TypeError, SystemExit; may allocate: line 18 allocates a str
-$init: may raise TypeError, SystemExit; may allocate: line 1 calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
-$start: may raise TypeError, SystemExit; may allocate: line 1 calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+main: may raise TypeError, SystemExit; may allocate: line 14 calls float_info.__str__, which allocates a str (line 29)
+$init: may raise TypeError, SystemExit; may allocate: line 1 calls $init, which allocates a str (line 24)
+$start: may raise TypeError, SystemExit; may allocate: line 1 calls $init, which calls $init, which allocates a str (line 24)

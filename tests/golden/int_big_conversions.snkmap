@@ -1,0 +1,148 @@
+snakehead-sourcemap 1
+file int_big_conversions.cppm int_big_conversions.py
+file int_big_conversions.impl.cpp int_big_conversions.py
+22 6 def big(n: int) -> int:
+27 7 return -(2**63) - n
+f 23 28 6 big
+31 10 def huge() -> int:
+36 11 return 10**400
+f 32 39 10 huge
+42 14 def digits() -> int:
+47 15 return 10**5000
+f 43 50 14 digits
+53 18 def show(name: str, f: Callable[[], str]) -> None:
+61 19 try:
+65 20 print(name, f())
+l 62 74
+76 22 print(name, type(e).__name__, e)
+l 75 80
+81 19 try:
+f 54 82 18 show
+85 25 def as_float() -> str:
+91 26 y = float(huge())
+94 27 print("after")
+96 28 return str(y)
+f 86 97 25 as_float
+100 31 def divided() -> str:
+106 32 y = huge() / 3
+111 33 print("after")
+113 34 return str(y)
+f 101 114 31 divided
+117 37 def mixed() -> str:
+122 38 y = 1.5
+124 39 y += huge()
+127 40 print("after")
+129 41 return str(y)
+f 118 130 37 mixed
+133 44 def in_list() -> str:
+138 45 ys = [float(k) for k in [1, huge()]]
+159 46 print("after")
+161 47 return str(ys)
+f 134 162 44 in_list
+165 50 def as_text() -> str:
+171 51 s = str(digits())
+177 52 print("after")
+179 53 return s
+f 166 180 50 as_text
+183 56 def in_finally() -> str:
+193 57 try:
+196 58 try:
+200 59 y = float(huge())
+203 60 print("after")
+l 197 205
+207 62 print("finally")
+l 206 209
+210 58 try:
+l 194 211
+213 64 return f"caught {e}"
+l 212 217
+218 57 try:
+222 65 return str(y)
+f 184 223 56 in_finally
+226 68 def slices() -> str:
+231 69 xs = [1, 2, 3]
+233 70 ys = [xs[big(1) : 2], xs[big(1) :], xs[: -big(5)], xs[:: -big(5)], xs[big(5) :: 1]]
+278 71 del xs[big(4) : 1]
+284 72 xs[big(4) : 1] = [7]
+291 73 return f"{ys} {xs} {'abc'[big(1) : 2]} {'abc'[: -big(5)]} {b'abc'[big(1) : 2]!r} {'abc'[2 : 0 : big(5)]}"
+f 227 332 68 slices
+335 76 def get_item() -> str:
+341 77 return str([1, 2][big(1)])
+f 336 348 76 get_item
+351 80 def get_char() -> str:
+357 81 return "abc"[-big(1)]
+f 352 362 80 get_char
+365 84 def get_byte() -> str:
+372 85 return str(b"abc"[-big(1)])
+f 366 379 84 get_byte
+382 88 def set_item() -> str:
+387 89 xs = [1, 2]
+389 90 xs[big(1)] = 5
+394 91 return str(xs)
+f 383 395 88 set_item
+398 94 def del_item() -> str:
+403 95 xs = [1, 2]
+405 96 del xs[big(1)]
+412 97 return str(xs)
+f 399 413 94 del_item
+416 100 def del_past() -> str:
+421 101 xs = [1, 2]
+424 102 del xs[2]
+427 103 return str(xs)
+f 417 428 100 del_past
+431 106 def pop_item() -> str:
+437 107 return str([1, 2].pop(big(1)))
+f 432 448 106 pop_item
+451 110 def pop_none() -> str:
+456 111 xs: list[int] = []
+460 112 return str(xs.pop(3))
+f 452 466 110 pop_none
+469 115 def repeat_str() -> str:
+475 116 return "ab" * -big(1)
+f 470 480 115 repeat_str
+483 119 def repeat_list() -> str:
+489 120 return str([1] * big(1))
+f 484 496 119 repeat_list
+499 123 def zeros() -> str:
+505 124 return str(bytes(-big(1)))
+f 500 514 123 zeros
+517 127 def byte_values() -> str:
+523 128 return str(bytes([1, -big(1)]))
+f 518 532 127 byte_values
+535 131 def code_point() -> str:
+541 132 return chr(-big(1))
+f 536 550 131 code_point
+553 135 def base() -> str:
+560 136 return str(int("12", 2**32 + 10))
+f 554 565 135 base
+568 139 def tabs() -> str:
+574 140 return "a\tb".expandtabs(-big(1))
+f 569 583 139 tabs
+586 143 def rounded() -> str:
+592 144 return f"{round(2.5, -big(1))} {round(2.5, big(1))}"
+f 587 605 143 rounded
+608 147 show("as_float", as_float)
+616 148 show("divided", divided)
+618 149 show("mixed", mixed)
+620 150 show("in_list", in_list)
+622 151 show("as_text", as_text)
+624 152 show("in_finally", in_finally)
+626 153 show("slices", slices)
+628 154 show("get_item", get_item)
+630 155 show("get_char", get_char)
+632 156 show("get_byte", get_byte)
+634 157 show("set_item", set_item)
+636 158 show("del_item", del_item)
+638 159 show("del_past", del_past)
+640 160 show("pop_item", pop_item)
+642 161 show("pop_none", pop_none)
+644 162 show("repeat_str", repeat_str)
+646 163 show("repeat_list", repeat_list)
+648 164 show("zeros", zeros)
+650 165 show("byte_values", byte_values)
+652 166 show("code_point", code_point)
+654 167 show("base", base)
+656 168 show("tabs", tabs)
+658 169 show("rounded", rounded)
+f 609 660 1 <module>
+663 147 show("as_float", as_float)

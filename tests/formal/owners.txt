@@ -1,0 +1,11 @@
+int ranges: 7 functions verified (3 locals with a range, 94 expressions)
+fib: accepted, raise set verified, frame placement verified, pure verified
+twice: accepted, raise set verified, frame placement verified, pure verified
+listed: accepted, raise set verified, frame placement verified
+shared: accepted, raise set verified, frame placement verified
+moved: accepted, raise set verified, frame placement verified, pure verified
+main: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
+lambda (value): accepted, raise set verified, frame placement verified
+fib: integers given back early (4 locals), verified
+moved: integers given back early (3 locals), verified
+formal: 7 accepted (1 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 6 verified, 1 given the compiler's for opaque parts; frame placements: 7 verified, 0 given the compiler's

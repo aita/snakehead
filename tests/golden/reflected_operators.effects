@@ -3,9 +3,9 @@ Money.__add__: noraise; may allocate: line 9 makes an int that has no range (`se
 Money.__radd__: noraise; may allocate: line 13 makes an int that has no range (`other` is a parameter of plain int), which may be a big int, which allocates
 Money.__rsub__: noraise; may allocate: line 16 makes an int that has no range (`other` is a parameter of plain int), which may be a big int, which allocates
 Money.__rtruediv__: noraise; may allocate: line 19 allocates a str
-Money.__rmul__: noraise; noalloc
+Money.__rmul__: may raise OverflowError; noalloc
 said: noraise; noalloc
 made: noraise; may allocate: line 32 allocates a Money object (it escapes: returned at line 32)
-main: noraise; may allocate: line 37 calls Money.__radd__, which makes an int that has no range (`other` is a parameter of plain int), which may be a big int, which allocates (line 13)
-$init: noraise; may allocate: line 41 calls main, which calls made, which allocates a Money object (it escapes: returned at line 32) (line 32)
-$start: noraise; may allocate: line 41 calls $init, which calls main, which calls made, which allocates a Money object (it escapes: returned at line 32) (line 32)
+main: may raise OverflowError; may allocate: line 37 calls Money.__radd__, which makes an int that has no range (`other` is a parameter of plain int), which may be a big int, which allocates (line 13)
+$init: may raise OverflowError; may allocate: line 41 calls main, which calls made, which allocates a Money object (it escapes: returned at line 32) (line 32)
+$start: may raise OverflowError; may allocate: line 41 calls $init, which calls main, which calls made, which allocates a Money object (it escapes: returned at line 32) (line 32)

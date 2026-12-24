@@ -1,0 +1,18 @@
+snakehead-interface 1
+module posixpath (../../stdlib/posixpath.py)
+imports errno_ snakehead_files snakehead_osbase
+def normcase(s: PathLike | str) -> str: noalloc; escapes s
+def isabs(s: PathLike | str) -> bool: noalloc; escapes s
+def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate; escapes a
+def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
+def splitext(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
+def splitdrive(p: PathLike | str) -> tuple[str, str]: noalloc; escapes p
+def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
+def basename(p: PathLike | str) -> str: may allocate; escapes p
+def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
+def normpath(path: PathLike | str) -> str: may raise ValueError, IndexError, KeyError; may allocate; escapes path
+def _common(a: list[str], b: list[str]) -> int: may raise IndexError; may allocate
+def commonpath(paths: Iterator[str]) -> str: may raise ValueError, IndexError; may allocate
+def commonprefix(m: Iterator[str]) -> str: may raise ValueError, IndexError; may allocate
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+cpp-interface 1cede3037da10a20d5d7d02af83233dd

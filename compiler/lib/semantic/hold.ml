@@ -8,7 +8,14 @@
    as reads of the name (what the checker made of a form), gives an assignment expression of a
    variable that something else may write (a module variable, a closure's cell) a temporary, and makes
    sure that none of them runs twice ([once]). A temporary is a local like any other (a root of the
-   collector where its type needs one). A program without `:=` is not walked at all. *)
+   collector where its type needs one).
+
+   It does one thing more, where a call spreads a list into *args: `f( *xs, g(xs))`. CPython has the
+   items of xs in the call's tuple before g runs; the C++ reads a list's items when it makes the
+   tuple, after every argument has run. A list spread before an argument that may change it is
+   taken into a tuple of its own where it stands ([spreads]).
+
+   A program with neither is not walked at all. *)
 
 open Hir
 
@@ -63,10 +70,73 @@ let to_hold (xs : expr list) =
 
 let held_in held x = if List.memq x held then hold x else x
 
+(* Whether the checker made a *args of a spread list (Check.pack_args): then the walk looks for them *)
+let any_spread = ref false
+
+(* The arguments [xs] of a call evaluated in [order], where one after a list spread into *args may
+   change that list (its level is Heap: Levels.compute ran), as CPython 3.14 takes them:
+
+   - f(a, *xs, g()), f( *xs, b), f(a, *xs, k=g()): the tuple is built as the arguments are evaluated,
+     so the list's items are taken where it stands;
+   - f( *xs, k=g()), the list the only positional argument: the list itself is passed on, and made a
+     tuple by the call, after the keywords have run. Its *args moves to the end of the order.
+
+   [before]: how many of [xs] are no argument of the source (a method's object) *)
+let spreads ~before (xs : expr list) order =
+  let is_list (x : expr) = match x.ty with TList _ -> true | _ -> false in
+  let spreads_list (x : expr) = match x.e with Pack items -> List.exists (fun (y, spread) -> spread && is_list y) items | _ -> false in
+  match if !any_spread then List.find_index spreads_list xs else None with
+  | None -> (xs, order)
+  | Some i ->
+    let writes (x : expr) = Levels.expr_level x = Heap in
+    let n = List.length xs in
+    let first = List.filter (fun i -> i >= 0 && i < n) order in
+    let order = first @ List.filter (fun i -> not (List.mem i first)) (List.init n Fun.id) in
+    let rec after = function [] -> [] | j :: rest -> if i = j then rest else after rest in
+    let after = after order in
+    let later = List.exists (fun j -> writes (List.nth xs j)) after in
+    let put k x = List.mapi (fun j y -> if j = k then x else y) in
+    let pack = List.nth xs i in
+    let items = match pack.e with Pack items -> items | _ -> [] in
+    match items with
+    | [ (y, true) ] when i = before ->
+      if not later then (xs, order)
+      else begin
+        let order = List.filter (fun j -> j <> i) order @ [ i ] in
+        match y.e with
+        | Local v when v.vglobal = None && not v.boxed -> (xs, order)
+        | _ ->
+          (* the list's own expression is evaluated in its place: before the next argument *)
+          let t = fresh "held" y.ty y.loc in
+          let next = List.hd after in
+          let z = List.nth xs next in
+          let u = fresh "held" z.ty z.loc in
+          let z = mk (Comp ([ mk_stmt (Assign (t, y)) y.loc; mk_stmt (Assign (u, z)) z.loc ], u)) z.ty z.loc in
+          (put next z (put i { pack with e = Pack [ (mk (Local t) y.ty y.loc, true) ] } xs), order)
+      end
+    | _ ->
+      let taken (y : expr) = hold { y with e = Pack [ (y, true) ]; ty = pack.ty } in
+      let rec go = function
+        | [] -> []
+        | (y, spread) :: rest ->
+          let changed = later || List.exists (fun (z, _) -> writes z) rest in
+          ((if spread && is_list y && changed then taken y else y), spread) :: go rest in
+      let pack = match go items with
+        | [ (y, true) ] when equal_ty y.ty pack.ty -> y   (* the tuple of that list alone *)
+        | items -> { pack with e = Pack items } in
+      (put i pack xs, order)
+
 let rec expr (x : expr) : expr =
+  let x = if !any_spread then Guards.map_children expr block x else x in
+  let x = match x.e with
+    | Call (c, xs, order) ->
+      let before = match c with Method _ | GenericMethod _ | Super _ -> 1 | _ -> 0 in
+      let xs, order = spreads ~before xs order in
+      { x with e = Call (c, xs, order) }
+    | _ -> x in
   if comp_blocks x = [] then x
   else
-    let x = Guards.map_children expr block x in
+    let x = if !any_spread then x else Guards.map_children expr block x in
     match x.e with
     | Comp (b, v) when written v && (v.boxed || v.vglobal <> None || v.vforward <> None) ->
       let t = fresh "bound_value" x.ty x.loc in
@@ -130,7 +200,7 @@ and stmt (s : stmt) : stmt list =
   | YieldFrom (x, v) -> one (YieldFrom (expr x, v))
   | Await (x, v) -> one (Await (expr x, v))
   | BaseInit (m, xs, order) ->
-    let xs = List.map expr xs in
+    let xs, order = spreads ~before:0 (List.map expr xs) order in
     let held = to_hold (stmt_operands { s with s = BaseInit (m, xs, order) }) in
     one (BaseInit (m, List.map (held_in held) xs, order))
   | Break | Continue | Pass | SuperInit -> [ s ]
@@ -161,7 +231,8 @@ let body b = once b; block b
 
 let program (p : program) =
   let seen = ref [] in   (* a function may be found in two of the lists *)
-  if !Syntax.Ast_walk.any_walrus then
+  if !any_spread then Levels.compute p;
+  if !Syntax.Ast_walk.any_walrus || !any_spread then
     List.iter (fun (m : module_) ->
         enter_mod m.mod_name;
         let func (f : func) = if not (List.memq f !seen) then (seen := f :: !seen; f.body <- body f.body) in

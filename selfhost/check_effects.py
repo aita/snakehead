@@ -32,6 +32,8 @@ def differs(path: str, what: str, want: Found, raises: list[Cls], fails: bool, c
 
 
 def main() -> None:
+    # (the passes walk trees: as deep as the native stack holds)
+    sys.setrecursionlimit(100_000)
     args = sys.argv[1:]
     repeat = 1
     if len(args) == 3 and args[0] == "--repeat":

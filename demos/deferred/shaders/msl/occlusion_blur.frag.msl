@@ -1,0 +1,63 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Frame
+{
+    float4x4 view_proj;
+    float4x4 view;
+    float4x4 inverse_view;
+    float4x4 steady_view_proj;
+    float4x4 last_view_proj;
+    float4x4 cascades[4];
+    float4 cascade_ends;
+    float4 cascade_texels;
+    float4 eye;
+    float4 sun;
+    float4 sun_color;
+    float4 screen;
+    float4 lens;
+    float4 counts;
+    float4 switches;
+};
+
+struct main0_out
+{
+    float out_open [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 uv [[user(locn0)]];
+};
+
+static inline __attribute__((always_inline))
+float distance_of(thread const float& depth, constant Frame& _19)
+{
+    return _19.eye.w / fast::max(depth, 1.0000000116860974230803549289703e-07);
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant Frame& _19 [[buffer(0)]], texture2d<float> open_map [[texture(0)]], texture2d<float> depth_map [[texture(1)]], sampler open_mapSmplr [[sampler(0)]], sampler depth_mapSmplr [[sampler(1)]])
+{
+    main0_out out = {};
+    float param = depth_map.sample(depth_mapSmplr, in.uv, level(0.0)).x;
+    float along = distance_of(param, _19);
+    float2 sum = float2(0.0);
+    for (int y = -2; y < 2; y++)
+    {
+        for (int x = -2; x < 2; x++)
+        {
+            float2 at = in.uv + ((float2(float(x), float(y)) + float2(0.5)) * _19.screen.zw);
+            float param_1 = depth_map.sample(depth_mapSmplr, at, level(0.0)).x;
+            float other = distance_of(param_1, _19);
+            float weight = fast::max(1.0 - (abs(other - along) / (0.039999999105930328369140625 * along)), 0.0) + 9.9999997473787516355514526367188e-05;
+            sum += (float2(open_map.sample(open_mapSmplr, at, level(0.0)).x, 1.0) * weight);
+        }
+    }
+    out.out_open = sum.x / sum.y;
+    return out;
+}
+

@@ -1082,7 +1082,7 @@ void main()
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
-    Animal* an;
+    Animal* an = nullptr;
     ::snk::generator_kinds::animals* animals_1 = snakehead::make<::snk::generator_kinds::animals>();
     snakehead::shadow::root<8>(snk_roots_, animals_1);
     while (animals_1->snk_h_next(an)) {

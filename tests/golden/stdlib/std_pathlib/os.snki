@@ -12,13 +12,13 @@ class DirEntry: heap
   def __init__(directory: str, name: str, kind: str) -> None: may raise IndexError; may allocate; escapes directory, name, kind
   def __repr__() -> str: may allocate
   def __fspath__() -> str: noalloc
-  def is_dir(follow_symlinks: bool) -> bool: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate
-  def is_file(follow_symlinks: bool) -> bool: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate
+  def is_dir(follow_symlinks: bool) -> bool: may raise Exception, LookupError, OverflowError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate
+  def is_file(follow_symlinks: bool) -> bool: may raise Exception, LookupError, OverflowError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate
   def is_junction() -> bool: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate
-  def is_symlink() -> bool: may raise Exception, LookupError; may allocate
-  def stat(follow_symlinks: bool) -> stat_result: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate
-  def inode() -> int: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate
-def _kind_of(p: str) -> int: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate; escapes p
+  def is_symlink() -> bool: may raise Exception, LookupError, OverflowError; may allocate
+  def stat(follow_symlinks: bool) -> stat_result: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, OverflowError, UnicodeEncodeError; may allocate
+  def inode() -> int: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, OverflowError; may allocate
+def _kind_of(p: str) -> int: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OverflowError; may allocate; escapes p
 class ScandirIterator: heap
   field _entries: list[DirEntry]
   field _next: int

@@ -331,7 +331,7 @@ struct stat_result : snakehead::Object {
     SNK_SMALL snakehead::Int hash_();
 
     // L71: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -61,49 +61,49 @@ f 312 318 54 num
 383 76 print(
 391 81 w = 6
 394 82 print("%*d|" % (w, (w := 5)), "%.*f|" % (w, (w := 2) / 3), "%s %s" % (w, (w := 1)))
-454 83 s = "abcdef"
-457 84 print(s[len(s := "ab") :], s)
-466 85 print(s[(x := 1) :] + s[x - 1 : x], s[x], s.replace(s, (s := "z") + s) + s)
-499 86 b = b"abcd"
-503 87 print(b[len(b := b"xy") :], b)
-513 88 xs = [1, 2, 3]
-516 89 print(xs[len(xs := [7]) :], xs[:] + (xs := []) + xs)
-f 322 547 74 texts
-550 92 def stores() -> None:
-572 93 a = P(1)
-576 94 old = a
-579 95 a.v = (a := P(2)).v
-587 96 print(old.v, a.v)
-595 97 a.v += (a := P(7)).v
-611 98 print(a.v)
-616 99 h = Holder(1)
-620 100 first = h
-623 101 h.n += (h := Holder(3)).n + 5
-634 102 print(first.n, h.n)
-638 103 h.box.v = (h := Holder(4)).n
-645 104 print(h.box.v)
-649 105 i = 0
-650 106 xs = [10, 20, 30]
-651 107 xs[i] += (i := 2)
-660 108 xs[i] = (i := 1)
-664 109 xs[i], xs[i - 1] = i, (i := 2)
-671 110 print(xs, i)
-673 111 h.items[i] += (i := 0) + len(h.items)
-681 112 print(h.items, i)
-684 113 d = {1: 1, 2: 2}
-687 114 d[i + 1] += (i := 1)
-696 115 d[i] = (i := 2)
-700 116 print(d, d.setdefault(i, (i := 3)), d.get(i, i))
-710 117 n = 0
-712 118 for v in range(i, (i := 5)):
-722 119 n += v
-727 120 print(n, i)
-f 551 730 92 stores
-733 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
-768 60 comps([1, 2, 3])
-770 61 make(1).v = num(2)
-778 62 make(3).v += num(4)
-787 123 texts()
-789 124 stores()
-f 734 791 1 <module>
-794 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
+456 83 s = "abcdef"
+459 84 print(s[len(s := "ab") :], s)
+468 85 print(s[(x := 1) :] + s[x - 1 : x], s[x], s.replace(s, (s := "z") + s) + s)
+502 86 b = b"abcd"
+506 87 print(b[len(b := b"xy") :], b)
+516 88 xs = [1, 2, 3]
+519 89 print(xs[len(xs := [7]) :], xs[:] + (xs := []) + xs)
+f 322 550 74 texts
+553 92 def stores() -> None:
+575 93 a = P(1)
+579 94 old = a
+582 95 a.v = (a := P(2)).v
+590 96 print(old.v, a.v)
+598 97 a.v += (a := P(7)).v
+614 98 print(a.v)
+619 99 h = Holder(1)
+623 100 first = h
+626 101 h.n += (h := Holder(3)).n + 5
+637 102 print(first.n, h.n)
+641 103 h.box.v = (h := Holder(4)).n
+648 104 print(h.box.v)
+652 105 i = 0
+653 106 xs = [10, 20, 30]
+654 107 xs[i] += (i := 2)
+663 108 xs[i] = (i := 1)
+667 109 xs[i], xs[i - 1] = i, (i := 2)
+674 110 print(xs, i)
+676 111 h.items[i] += (i := 0) + len(h.items)
+684 112 print(h.items, i)
+687 113 d = {1: 1, 2: 2}
+690 114 d[i + 1] += (i := 1)
+699 115 d[i] = (i := 2)
+703 116 print(d, d.setdefault(i, (i := 3)), d.get(i, i))
+713 117 n = 0
+715 118 for v in range(i, (i := 5)):
+725 119 n += v
+730 120 print(n, i)
+f 554 733 92 stores
+736 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
+771 60 comps([1, 2, 3])
+773 61 make(1).v = num(2)
+781 62 make(3).v += num(4)
+790 123 texts()
+792 124 stores()
+f 737 794 1 <module>
+797 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))

@@ -19,6 +19,51 @@
 
 open Hir
 
+(* -- displays of literals ---------------------------------------------------------- *)
+
+(* An int written with literals alone, whose value fits 64 bits and is CPython's. *)
+let literal_int (x : expr) =
+  let rec literal (x : expr) = match x.e with
+    | Int _ -> true
+    | Neg a -> literal a
+    | Arith (_, a, b) -> literal a && literal b
+    | _ -> false in
+  if x.ty = TInt && literal x && Types.const_exact x then Types.const_value x else None
+
+(* float("inf") and float("nan"), which Python has no literal of. *)
+let literal_special (x : expr) =
+  match x.e with
+  | Call (Builtin { bk = ParseFloat; _ }, [ { e = Str s; _ } ], _) ->
+    List.assoc_opt s [ ("inf", Float.infinity); ("-inf", Float.neg_infinity); ("nan", Float.nan) ]
+  | _ -> None
+
+(* Whether an item of a display is a literal the rows of a constant table can hold (docs/design/displays.md):
+   a number, a bool, a str without a NUL, a tuple of these. What makes it neither fails nor runs code. *)
+let rec literal_item (x : expr) =
+  let ty = match x.ty with TLiteral (t, _) -> t | t -> t in
+  match x.e, ty with
+  | Str s, TStr -> not (String.contains s '\000')
+  | Bool _, TBool | Float _, TFloat -> true
+  | ToFloat { e = Int _; _ }, TFloat -> true
+  | Call _, TFloat -> literal_special x <> None
+  | Neg ({ e = Float _ | ToFloat _; _ } as a), TFloat -> literal_item a
+  | (Int _ | Neg _ | Arith _), TInt -> literal_int x <> None
+  | Call (Builtin { bk = WrapFixed _; _ }, [ a ], _), TFixed _ -> literal_int a <> None
+  | TupleLit xs, TTuple ts -> List.length xs = List.length ts && List.for_all literal_item xs
+  | _ -> false
+
+(* From how many items a display of literals is a table. *)
+let table_from = 8
+
+(* Whether a list, set or dict display is made from a constant table in a loop (Lexpr.rows). *)
+let is_table (x : expr) =
+  let all n xs = List.compare_length_with xs (n * table_from) >= 0 && List.for_all literal_item xs in
+  match x.e, x.ty with
+  | ListLit xs, TList _ -> all 1 xs
+  | Call (Builtin { bk = SetLit; _ }, xs, _), TSet _ -> all 1 xs
+  | Call (Builtin { bk = DictLit; _ }, xs, _), TDict _ -> all 2 xs
+  | _ -> false
+
 (* -- evaluation order ------------------------------------------------------------- *)
 
 (* An expression whose value cannot be changed by evaluating something else:
@@ -108,6 +153,7 @@ and recv_ordered (r : expr) (rest : expr list) =
    others in source order; a receiver evaluated after an argument (o in `x in o` and
    `o[k] = v`, which call a method of o) is an operand like the others. *)
 and args_need_pre callee (args : expr list) order =
+  let args, order = match Host_spans.flatten callee args order with Some (xs, o, _) -> (xs, o) | None -> (args, order) in
   let arr = Array.of_list args in
   match callee with
   | Method _ when receiver_late order -> seq_needs_pre (List.map (fun i -> arr.(i)) order)
@@ -134,6 +180,7 @@ and store_needs_pre k (x : expr) =
 and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
   match x.e with
   | Comp _ -> true
+  | _ when is_table x -> false
   (* a local of dynamic code that may not be assigned yet: read through a checked call *)
   | Local v when Hashtbl.mem Defassign.maybe_unbound (v.vid, x.loc) -> true
   (* a u64 compared or printed is the u64 itself, not read as an int (Lexpr) *)
@@ -178,6 +225,7 @@ and needs_pre (x : expr) = Settled.ask needs_pre_answers x @@ fun () ->
 let value_needs_pre (x : expr) =
   match x.e with
   | ListLit [] | Call (Builtin { bk = DictLit | SetLit; _ }, [], _) -> false
+  | _ when is_table x -> false
   | Call (Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ }, _, _) -> needs_pre x
   | Call (callee, args, order) -> args_need_pre callee args order
   | _ -> needs_pre x
@@ -229,12 +277,20 @@ let collect_vars acc (body : stmt list) =
           if v.vglobal <> None || List.exists (fun (x : var) -> x.vid = v.vid) acc then acc else v :: acc) acc (own_vars s) in
       own_handler_vars acc s)) acc body
 
+(* Whether the C++ exit_ of an __exit__ takes three Anys, as any method of its signature does: dynamic
+   code's, of parameters without annotations, which a call may give any object. The topmost class
+   of the chain says: its overrides are one virtual function. *)
+let rec exit_takes_anys (me : meth) =
+  match Option.bind me.mcls.base (fun b -> find_method b "__exit__") with
+  | Some above -> exit_takes_anys above
+  | None -> Types.is_dyn_exit me
+
 (* Whether an __exit__ uses its exc_type or tb: its C++ exit_ then takes all three arguments
    (the class's descriptor, the exception and its traceback, pointers), as the runtime passes
    them (detail::call_exit); otherwise the exception alone. One that overrides another or is
    overridden takes all three: they are one virtual function. *)
 let exit_takes_three (me : meth) =
-  me.mvirtual || (match me.mcls.base with Some b -> find_method b "__exit__" <> None | None -> false) ||
+  me.mvirtual || exit_takes_anys me || (match me.mcls.base with Some b -> find_method b "__exit__" <> None | None -> false) ||
   match me.msig.params with
   | [ et; _; tb ] ->
     let used = collect_vars [] me.mbody in
@@ -277,6 +333,12 @@ type decision =
   | Param of int  (** the value parameter of the with statement with this id *)
 
 type placement = { decisions : (int, decision) Hashtbl.t; raw_loops : (int, unit) Hashtbl.t; ranges : Ranges.result Lazy.t }
+
+(* reversed(range(a, z, k)) whose bounds the ranges prove 64-bit: its values are, and they are
+   counted on 64 unsigned bits. Any other may pass 64 bits when it runs. *)
+let reversed_64 (ranges : Ranges.result Lazy.t) (a : expr) (z : expr) =
+  let fits x = Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) x) in
+  (not !Syntax.Int_mode.bigint) || (fits a && fits z)
 
 (* Where each local is declared; [raw] (the lowering): also mark the range()-proven counters
    (Hir.var.raw) and their loops. *)
@@ -350,8 +412,9 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
                 | ForRange (v', _, _, _, _) -> v'.vid = vid | _ -> false) p) > 1) paths
       in
       (* with big integers, a counter is the variable itself only where its values are 64-bit:
-         a start that I2's ranges prove 64-bit, or reversed()'s last value (which faults
-         otherwise), and a stop that keeps the values 64-bit: one I2 proves inside 64 bits
+         a start that I2's ranges prove 64-bit, or reversed()'s last value (outside a generator
+         its loop too runs as a RangeLoop where the range is past 64 bits when it starts), and a
+         stop that keeps the values 64-bit: one I2 proves inside 64 bits
          (past the last value by a step), or one that only a loop of 2**46 steps or more can
          pass (range(n) of a parameter n), outside a generator: where such a stop is past 64
          bits when the loop starts, the loop runs as a snakehead::RangeLoop instead, the body
@@ -374,7 +437,7 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
         || Hashtbl.fold (fun _ (s : stmt) ok -> ok && match s.s with
             | ForRange (v', start, stop, step, _) when v'.vid = vid -> (
               match start.e with
-              | Call (Builtin { bk = RangeLast; _ }, _, _) -> true
+              | Call (Builtin { bk = RangeLast; _ }, a :: z :: _, _) -> (not generator) || reversed_64 ranges a z
               | _ -> Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) start) && values_64 start stop step)
             | _ -> true) stmts true in
       if raw && v.vty = TInt && start_64 && List.for_all in_own_loop paths && not written_elsewhere && not nested_same then begin
@@ -634,3 +697,9 @@ let private_in md name =
   match Hashtbl.find_opt mod_private md with
   | Some ps -> List.exists (fun p -> Names.cpp p = name) ps
   | None -> false
+
+(* A constant another module keeps private (`_K: Final = 10`), which that module's own code may
+   put into this one's (a default argument): written as its value. *)
+let constant_by_value (k : const) =
+  k.kruntime = None && k.kcls = None && k.kmod <> "" && k.kmod <> !cur_mod && private_in k.kmod (Names.cpp k.kname)
+  && (match k.kty with TInt | TFloat | TBool | TStr -> true | _ -> false)

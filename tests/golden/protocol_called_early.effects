@@ -1,0 +1,15 @@
+Bag.__init__: noraise; noalloc
+Bag.size: noraise; noalloc
+Bag.twice: noraise; may allocate: line 15 makes an int that has no range (`measure(self)` is a call's result of plain int), which may be a big int, which allocates
+Bag.name: noraise; noalloc
+Named.name: noraise; noalloc
+Before.go: noraise; may allocate: line 27 allocates a list
+Sized2.size: noraise; noalloc
+After.go: noraise; may allocate: line 36 allocates a list
+After.held: noraise; may allocate: line 40 makes a function value, which allocates
+early: noraise; may allocate: line 45 allocates a list
+measure: noraise; noalloc
+both: noraise; may allocate: line 53 allocates a str
+$init: noraise; may allocate: line 56 calls After.go, which allocates a list (line 36)
+$start: noraise; may allocate: line 56 calls $init, which allocates a list (line 56)
+lambda (line 40): noraise; may allocate: line 40 allocates a list

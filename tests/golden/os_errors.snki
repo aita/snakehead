@@ -4,7 +4,7 @@ imports snakehead_sys
 class DeviceError(OSError): heap
 class NamedError(OSError): heap
   field path: str
-  def __init__(path: str) -> None: may raise RecursionError; noalloc; escapes path
+  def __init__(path: str) -> None: may raise RecursionError; may allocate; escapes path
 def name(x: Any) -> str: may raise TypeError, AttributeError, RecursionError; may allocate
 def show(e: OSError) -> None: may raise Exception, TypeError, AttributeError, RecursionError; may allocate
 def main() -> None: may raise Exception, TypeError, AttributeError, RecursionError, KeyboardInterrupt, OSError; may allocate

@@ -4,9 +4,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A union with a Protocol: str | PathLike, given an object that conforms, a subclass, or a str.
+// A union with a Protocol: a value held as the Protocol, and a Protocol parameter's, narrowed back.
 module;
 
+#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -16,89 +17,112 @@ import snakehead;
 
 export namespace snk::protocol_in_union {
 
-// L6: class PathLike(Protocol):
-struct PathLike : snakehead::Object {
+// L6: class Named(Protocol):
+struct Named : snakehead::Object {
 
-    // L7: def __fspath__(self) -> str:
-    virtual snakehead::str snk_u_ZuZufspath_Zu() = 0;
+    // L7: def name(self) -> str:
+    virtual snakehead::str name() = 0;
 };
 
-// a T that conforms to PathLike, stored as a PathLike (type erasure): its functions call the object's
+// a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
 template <class T>
-struct PathLike_of final : PathLike {
+struct Named_of final : Named {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     T obj;
 
-    explicit PathLike_of(T obj);
+    explicit Named_of(T obj);
 
-    snakehead::str snk_u_ZuZufspath_Zu() override;
+    snakehead::str name() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> PathLike_of<T>::PathLike_of(T obj) : obj(obj) {}
+template <class T> Named_of<T>::Named_of(T obj) : obj(obj) {}
 
-template <class T> snakehead::str PathLike_of<T>::snk_u_ZuZufspath_Zu()
+template <class T> snakehead::str Named_of<T>::name()
 {
-    return obj->snk_u_ZuZufspath_Zu();
+    return obj->name();
 }
 
-template <class T> void PathLike_of<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Named_of<T>::trace_fields(snakehead::Tracer& t) const
 {
     snakehead::trace(t, this->obj);
 }
 
-template <class T> const snakehead::GcType PathLike_of<T>::gc_type{sizeof(PathLike_of<T>),
-                                                                   &snakehead::trace_object<PathLike_of<T>>,
-                                                                   nullptr, false, 0,
-                                                                   &PathLike_of<T>::descriptor};
-template <class T> const snakehead::Descriptor PathLike_of<T>::descriptor{"PathLike", nullptr,
-                                                                          &PathLike_of<T>::gc_type,
-                                                                          nullptr, 0,
-                                                                          snakehead::Kind::Class, 0,
-                                                                          snakehead::object_offset_of<PathLike_of<T>>};
+template <class T> const snakehead::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
+                                                                &snakehead::trace_object<Named_of<T>>,
+                                                                nullptr, false, 0,
+                                                                &Named_of<T>::descriptor};
+template <class T> const snakehead::Descriptor Named_of<T>::descriptor{"Named", nullptr,
+                                                                       &Named_of<T>::gc_type,
+                                                                       nullptr, 0,
+                                                                       snakehead::Kind::Class, 0,
+                                                                       snakehead::object_offset_of<Named_of<T>>};
 
-// what PathLike asks of a class (the checker has checked the types)
+// what Named asks of a class (the checker has checked the types)
 template <class T>
-concept PathLike_protocol = requires(T x) { x->snk_u_ZuZufspath_Zu(); };
+concept Named_protocol = requires(T x) { x->name(); };
 
-// L10: class Here:
-struct Here : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-
-    // L11: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
-
-    // L14: def __fspath__(self) -> str:
-    virtual snakehead::str snk_u_ZuZufspath_Zu();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-// L18: class There(Here):
-struct There : Here {
+// L10: class A:
+struct A : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L19: def __fspath__(self) -> str:
-    SNK_SMALL snakehead::str snk_u_ZuZufspath_Zu() override;
+    // L11: def name(self) -> str:
+    SNK_SMALL snakehead::str name();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
-// L23: def path_of(p: str | PathLike) -> str:
-SNK_SMALL snakehead::str path_of(std::variant<PathLike*, snakehead::str> p);
+// L15: class B:
+struct B : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-// L29: def second(a: str, p: str | PathLike | None = None) -> str:
-SNK_SMALL snakehead::str second(snakehead::str a, std::variant<PathLike*, snakehead::str,
-                                std::monostate> p = std::variant<PathLike*, snakehead::str,
-                                std::monostate>{std::in_place_index<2>});
+    // L16: def name(self) -> str:
+    SNK_SMALL snakehead::str name();
 
-// L33: def main() -> None:
-void main();
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+// L20: class Plain:
+struct Plain : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
+inline snakehead::list<Named*> held = snakehead::list<Named*>::of_object(nullptr);
+inline Named* p{};
+inline bool snk_h_set_p{};
+
+// L24: def f(x: Named | Plain | int | None) -> str:
+SNK_SMALL snakehead::str f(std::variant<Named*, Plain*, snakehead::Int, std::monostate> x);
+
+// L34: def g(p: Named) -> str:
+template <Named_protocol Named_p> snakehead::str g(Named_p p)
+{
+    static constexpr snakehead::Function fn_{"g", "protocol_in_union.py", 34};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    // L35: return f(p)
+    snakehead::str f_1 = ::snk::protocol_in_union::f(std::variant<Named*, Plain*, snakehead::Int,
+                                                     std::monostate>{std::in_place_index<0>, snakehead::make<Named_of<Named_p>>(p)});
+    SNK_CHECK(35);
+    return f_1;
+}
+
+// L38: def h(x: Named | int) -> str:
+SNK_SMALL snakehead::str h(std::variant<Named*, snakehead::Int> x);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, held);
+    snakehead::trace(snk_h_tracer, p);
+}
 
 // protocol_in_union.py's top, which the initialisation runs.
 void snk_h_top();
@@ -106,7 +130,7 @@ void snk_h_top();
 // The module's initialisation (protocol_in_union.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L42: main()
+// L42: held:
 void snk_h_start();
 
 }  // namespace snk::protocol_in_union

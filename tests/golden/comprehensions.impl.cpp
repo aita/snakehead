@@ -335,15 +335,16 @@ void main()
               snakehead::list<snakehead::Int>>, snakehead::list<snakehead::Int>,
               snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>>,
               snakehead::dict<snakehead::Int, snakehead::Int>, snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::Int, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::Int, snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::set<snakehead::Int>, snakehead::Int,
-              snakehead::set<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::list<snakehead::list<snakehead::Int>>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::set<snakehead::Int>,
+              snakehead::Int, snakehead::set<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::Int, snakehead::list<snakehead::list<snakehead::Int>>,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::fn<snakehead::list<snakehead::Int>(snakehead::Int)>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
               ::snk::comprehensions::gen*, Box*, snakehead::list<snakehead::Int>, snakehead::Int,
@@ -353,7 +354,19 @@ void main()
               snakehead::list<snakehead::Int>);
     snakehead::stack<Box> box_obj;
     snakehead::shadow::root<0>(snk_roots_, box_obj);
-    snakehead::list<snakehead::Int> xs{3, 1, 4, 1, 5, 9, 2, 6};
+    snakehead::list<snakehead::Int> xs = [] {
+        static constexpr std::int32_t snk_rows_[] = {
+            3,
+            1,
+            4,
+            1,
+            5,
+            9,
+            2,
+            6,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }();
     snakehead::shadow::root<1>(snk_roots_, xs);
     // L47: print(len([x for x in xs if x > 2]), [x * 2 for x in xs][1:3])
     snakehead::list<snakehead::Int> snk_h_comp_47_14;
@@ -650,11 +663,13 @@ void main()
     snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_57_13;
     snakehead::shadow::root<38>(snk_roots_, snk_h_comp_57_13);
     {
-        auto&& snk_held_5 = d.items();
-        snakehead::shadow::root<39>(snk_roots_, snk_held_5);
+        auto&& snk_held_6 = d.items();
+        snakehead::shadow::root<39>(snk_roots_, snk_held_6);
         snakehead::shadow::safe_point();
-        for (auto [snk_h_v_k_57_13, snk_h_v_v_57_13] : snk_held_5) {
+        for (auto snk_held_5 : snk_held_6) {
+            snakehead::shadow::root<40>(snk_roots_, snk_held_5);
             snakehead::shadow::safe_point();
+            auto& [snk_h_v_k_57_13, snk_h_v_v_57_13] = snk_held_5;
             SNK_SAFEPOINT(57);
             snk_h_comp_57_13.set(snk_h_v_k_57_13, snakehead::len(snk_h_v_v_57_13));
         }
@@ -665,15 +680,15 @@ void main()
     snakehead::shadow::unroot<38>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int n = 0;
-    snakehead::shadow::root<40>(snk_roots_, n);
+    snakehead::shadow::root<41>(snk_roots_, n);
     // L59: while sum(1 for x in xs if x > n) > 3:
     //          n += 1
     while (true) {
         snakehead::shadow::safe_point();
         snakehead::list<snakehead::Int> snk_h_comp_59_13;
-        snakehead::shadow::root<41>(snk_roots_, snk_h_comp_59_13);
+        snakehead::shadow::root<42>(snk_roots_, snk_h_comp_59_13);
         for (snakehead::Int snk_h_v_x_59_13 : xs) {
-            snakehead::shadow::root<42>(snk_roots_, snk_h_v_x_59_13);
+            snakehead::shadow::root<43>(snk_roots_, snk_h_v_x_59_13);
             SNK_SAFEPOINT(59);
             if (snk_h_v_x_59_13 > n) {
                 snakehead::shadow::safe_point();
@@ -682,33 +697,33 @@ void main()
         }
         if (!(snakehead::list_sum(snk_h_comp_59_13) > 3))
             break;
-        snakehead::shadow::root<41>(snk_roots_, snk_h_comp_59_13);
-        snakehead::shadow::unroot<41>(snk_roots_);
+        snakehead::shadow::root<42>(snk_roots_, snk_h_comp_59_13);
+        snakehead::shadow::unroot<42>(snk_roots_);
         SNK_SAFEPOINT(59);
-        snakehead::shadow::root<40>(snk_roots_, n += 1);
+        snakehead::shadow::root<41>(snk_roots_, n += 1);
     }
     snakehead::print(n);
-    snakehead::shadow::root<40>(snk_roots_, n);
+    snakehead::shadow::root<41>(snk_roots_, n);
     snakehead::shadow::safe_point();
     // L62: ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
     snakehead::list<snakehead::Int> value_1;
-    snakehead::shadow::root<43>(snk_roots_, value_1);
+    snakehead::shadow::root<44>(snk_roots_, value_1);
     if (n > 2) {
         snakehead::list<snakehead::Int> snk_h_comp_62_9;
-        snakehead::shadow::root<44>(snk_roots_, snk_h_comp_62_9);
+        snakehead::shadow::root<45>(snk_roots_, snk_h_comp_62_9);
         for (snakehead::Int snk_h_v_x_62_9 : xs) {
-            snakehead::shadow::root<45>(snk_roots_, snk_h_v_x_62_9);
+            snakehead::shadow::root<46>(snk_roots_, snk_h_v_x_62_9);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(62);
             snk_h_comp_62_9.append(snk_h_v_x_62_9);
         }
-        snakehead::shadow::root<43>(snk_roots_, value_1 = snk_h_comp_62_9);
-        snakehead::shadow::unroot<44>(snk_roots_);
+        snakehead::shadow::root<44>(snk_roots_, value_1 = snk_h_comp_62_9);
+        snakehead::shadow::unroot<45>(snk_roots_);
     } else {
         snakehead::list<snakehead::Int> snk_h_comp_62_39;
-        snakehead::shadow::root<46>(snk_roots_, snk_h_comp_62_39);
+        snakehead::shadow::root<47>(snk_roots_, snk_h_comp_62_39);
         for (snakehead::Int snk_h_v_x_62_39 : xs) {
-            snakehead::shadow::root<47>(snk_roots_, snk_h_v_x_62_39);
+            snakehead::shadow::root<48>(snk_roots_, snk_h_v_x_62_39);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(62);
             // L62: [noisy(x) for x in xs]
@@ -716,23 +731,23 @@ void main()
             SNK_CHECK(62);
             snk_h_comp_62_39.append(noisy_4);
         }
-        snakehead::shadow::root<43>(snk_roots_, value_1 = snk_h_comp_62_39);
-        snakehead::shadow::unroot<46>(snk_roots_);
+        snakehead::shadow::root<44>(snk_roots_, value_1 = snk_h_comp_62_39);
+        snakehead::shadow::unroot<47>(snk_roots_);
     }
     snakehead::list<snakehead::Int> ys = value_1;
-    snakehead::shadow::root<48>(snk_roots_, ys);
-    snakehead::shadow::unroot<43>(snk_roots_);
+    snakehead::shadow::root<49>(snk_roots_, ys);
+    snakehead::shadow::unroot<44>(snk_roots_);
     // L63: print(ys, noisy(1) + len([noisy(x) for x in [7, 8]]))
     snakehead::Int noisy_5 = ::snk::comprehensions::noisy(1);
-    snakehead::shadow::root<49>(snk_roots_, noisy_5);
+    snakehead::shadow::root<50>(snk_roots_, noisy_5);
     SNK_CHECK(63);
     snakehead::list<snakehead::Int> snk_h_comp_63_29;
-    snakehead::shadow::root<50>(snk_roots_, snk_h_comp_63_29);
+    snakehead::shadow::root<51>(snk_roots_, snk_h_comp_63_29);
     {
-        auto&& snk_held_6 = snakehead::list<snakehead::Int>{7, 8};
-        snakehead::shadow::root<51>(snk_roots_, snk_held_6);
-        for (snakehead::Int snk_h_v_x_63_29 : snk_held_6) {
-            snakehead::shadow::root<52>(snk_roots_, snk_h_v_x_63_29);
+        auto&& snk_held_7 = snakehead::list<snakehead::Int>{7, 8};
+        snakehead::shadow::root<52>(snk_roots_, snk_held_7);
+        for (snakehead::Int snk_h_v_x_63_29 : snk_held_7) {
+            snakehead::shadow::root<53>(snk_roots_, snk_h_v_x_63_29);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(63);
             // L63: [noisy(x) for x in [7, 8]]))
@@ -742,26 +757,26 @@ void main()
         }
     }
     snakehead::print(ys, noisy_5 + snakehead::len(snk_h_comp_63_29));
-    snakehead::shadow::root<48>(snk_roots_, ys);
-    snakehead::shadow::unroot<50>(snk_roots_);
-    snakehead::shadow::unroot<48>(snk_roots_);
+    snakehead::shadow::root<49>(snk_roots_, ys);
+    snakehead::shadow::unroot<51>(snk_roots_);
+    snakehead::shadow::unroot<49>(snk_roots_);
     snakehead::shadow::safe_point();
     // L64: s = set(x * x for x in xs)
     snakehead::set<snakehead::Int> snk_h_comp_64_8;
-    snakehead::shadow::root<53>(snk_roots_, snk_h_comp_64_8);
+    snakehead::shadow::root<54>(snk_roots_, snk_h_comp_64_8);
     for (snakehead::Int snk_h_v_x_64_8 : xs) {
-        snakehead::shadow::root<54>(snk_roots_, snk_h_v_x_64_8);
+        snakehead::shadow::root<55>(snk_roots_, snk_h_v_x_64_8);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(64);
         snk_h_comp_64_8.add(snk_h_v_x_64_8 * snk_h_v_x_64_8);
     }
     snakehead::set<snakehead::Int> s = snk_h_comp_64_8;
-    snakehead::shadow::root<55>(snk_roots_, s);
-    snakehead::shadow::unroot<53>(snk_roots_);
+    snakehead::shadow::root<56>(snk_roots_, s);
+    snakehead::shadow::unroot<54>(snk_roots_);
     // L65: print(sorted(s), xs[0] > 1 and any(x > 5 for x in xs))
     snakehead::list<snakehead::Int> snk_u_6 = s.sorted();
-    snakehead::shadow::root<56>(snk_roots_, snk_u_6);
-    snakehead::shadow::unroot<55>(snk_roots_);
+    snakehead::shadow::root<57>(snk_roots_, snk_u_6);
+    snakehead::shadow::unroot<56>(snk_roots_);
     snakehead::shadow::safe_point();
     bool and_1 = xs[0] > 1;
     if (and_1) {
@@ -777,15 +792,15 @@ void main()
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(snk_u_6, and_1);
-    snakehead::shadow::root<56>(snk_roots_, snk_u_6);
-    snakehead::shadow::unroot<56>(snk_roots_);
+    snakehead::shadow::root<57>(snk_roots_, snk_u_6);
+    snakehead::shadow::unroot<57>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int total = 0;
-    snakehead::shadow::root<57>(snk_roots_, total);
+    snakehead::shadow::root<58>(snk_roots_, total);
     // L67: for row in [[c * r for c in range(3)] for r in range(3)]:
     //          total += sum(v for v in row if v % 2 == 0)
     snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_67_15;
-    snakehead::shadow::root<58>(snk_roots_, snk_h_comp_67_15);
+    snakehead::shadow::root<59>(snk_roots_, snk_h_comp_67_15);
     for (std::int64_t snk_h_v_r_67_15 = 0; snk_h_v_r_67_15 < 3; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(67);
@@ -794,48 +809,48 @@ void main()
         for (; snk_h_v_r_67_15 < snk_h_v_r_67_15_end_1; snk_h_v_r_67_15++) {
             snakehead::shadow::safe_point();
             snakehead::list<snakehead::Int> snk_h_comp_67_16;
-            snakehead::shadow::root<59>(snk_roots_, snk_h_comp_67_16);
+            snakehead::shadow::root<60>(snk_roots_, snk_h_comp_67_16);
             for (std::int64_t snk_h_v_c_67_16 = 0; snk_h_v_c_67_16 < 3; snk_h_v_c_67_16++) {
                 snakehead::shadow::safe_point();
                 snk_h_comp_67_16.append(snakehead::small(snk_h_v_c_67_16 * snk_h_v_r_67_15));
             }
             snk_h_comp_67_15.append(snk_h_comp_67_16);
-            snakehead::shadow::unroot<59>(snk_roots_);
+            snakehead::shadow::unroot<60>(snk_roots_);
         }
     }
     for (snakehead::list<snakehead::Int> row : snk_h_comp_67_15) {
-        snakehead::shadow::root<60>(snk_roots_, row);
+        snakehead::shadow::root<61>(snk_roots_, row);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(67);
         // L68: total += sum(v for v in row if v % 2 == 0)
         snakehead::list<snakehead::Int> snk_h_comp_68_20;
-        snakehead::shadow::root<61>(snk_roots_, snk_h_comp_68_20);
+        snakehead::shadow::root<62>(snk_roots_, snk_h_comp_68_20);
         for (snakehead::Int snk_h_v_v_68_20 : row) {
-            snakehead::shadow::root<62>(snk_roots_, snk_h_v_v_68_20);
+            snakehead::shadow::root<63>(snk_roots_, snk_h_v_v_68_20);
             SNK_SAFEPOINT(68);
             if (static_cast<std::int64_t>(snk_h_v_v_68_20.low_bits() & 1ULL) == 0) {
                 snakehead::shadow::safe_point();
                 snk_h_comp_68_20.append(snk_h_v_v_68_20);
             }
         }
-        snakehead::shadow::root<57>(snk_roots_, total += snakehead::list_sum(snk_h_comp_68_20));
-        snakehead::shadow::root<61>(snk_roots_, snk_h_comp_68_20);
-        snakehead::shadow::unroot<61>(snk_roots_);
+        snakehead::shadow::root<58>(snk_roots_, total += snakehead::list_sum(snk_h_comp_68_20));
+        snakehead::shadow::root<62>(snk_roots_, snk_h_comp_68_20);
+        snakehead::shadow::unroot<62>(snk_roots_);
     }
-    snakehead::shadow::unroot<58>(snk_roots_);
+    snakehead::shadow::unroot<59>(snk_roots_);
     snakehead::print(total);
-    snakehead::shadow::root<57>(snk_roots_, total);
+    snakehead::shadow::root<58>(snk_roots_, total);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> ws{3, 1, 4, 1, 5};
-    snakehead::shadow::root<63>(snk_roots_, ws);
+    snakehead::shadow::root<64>(snk_roots_, ws);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L72: print(len([check(x) for x in ws]))
             snakehead::list<snakehead::Int> snk_h_comp_72_18;
-            snakehead::shadow::root<64>(snk_roots_, snk_h_comp_72_18);
+            snakehead::shadow::root<65>(snk_roots_, snk_h_comp_72_18);
             for (snakehead::Int snk_h_v_x_72_18 : ws) {
-                snakehead::shadow::root<65>(snk_roots_, snk_h_v_x_72_18);
+                snakehead::shadow::root<66>(snk_roots_, snk_h_v_x_72_18);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(72);
                 // L72: [check(x) for x in ws]))
@@ -844,7 +859,7 @@ void main()
                 snk_h_comp_72_18.append(check_1);
             }
             snakehead::print(snakehead::len(snk_h_comp_72_18));
-            snakehead::shadow::unroot<64>(snk_roots_);
+            snakehead::shadow::unroot<65>(snk_roots_);
             snakehead::shadow::safe_point();
         },
         snakehead::quiet(snakehead::except<Bad>([&](Bad*) {
@@ -876,75 +891,75 @@ void main()
         })));
     SNK_PASS
     snakehead::fn<snakehead::list<snakehead::Int>(snakehead::Int)> f = lambda_closure_0{ws};
-    snakehead::shadow::root<66>(snk_roots_, f);
+    snakehead::shadow::root<67>(snk_roots_, f);
     // L80: print(f(2), [g for g in gen(ws)])
     snakehead::list<snakehead::Int> result_1 = f(snakehead::Int(2));
-    snakehead::shadow::root<67>(snk_roots_, result_1);
-    snakehead::shadow::unroot<66>(snk_roots_);
+    snakehead::shadow::root<68>(snk_roots_, result_1);
+    snakehead::shadow::unroot<67>(snk_roots_);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> snk_h_comp_80_16;
-    snakehead::shadow::root<68>(snk_roots_, snk_h_comp_80_16);
+    snakehead::shadow::root<69>(snk_roots_, snk_h_comp_80_16);
     snakehead::Int snk_h_v_g_80_16;
-    snakehead::shadow::root<69>(snk_roots_, snk_h_v_g_80_16);
+    snakehead::shadow::root<70>(snk_roots_, snk_h_v_g_80_16);
     ::snk::comprehensions::gen* gen_1 = snakehead::make<::snk::comprehensions::gen>(ws);
-    snakehead::shadow::root<70>(snk_roots_, gen_1);
+    snakehead::shadow::root<71>(snk_roots_, gen_1);
     while (gen_1->snk_h_next(snk_h_v_g_80_16)) {
-        snakehead::shadow::root<69>(snk_roots_, snk_h_v_g_80_16);
+        snakehead::shadow::root<70>(snk_roots_, snk_h_v_g_80_16);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(80);
         snk_h_comp_80_16.append(snk_h_v_g_80_16);
     }
-    snakehead::shadow::root<69>(snk_roots_, snk_h_v_g_80_16);
-    snakehead::shadow::unroot<70>(snk_roots_);
+    snakehead::shadow::root<70>(snk_roots_, snk_h_v_g_80_16);
+    snakehead::shadow::unroot<71>(snk_roots_);
     SNK_CHECK(80);
     snakehead::print(result_1, snk_h_comp_80_16);
-    snakehead::shadow::root<67>(snk_roots_, result_1);
-    snakehead::shadow::root<68>(snk_roots_, snk_h_comp_80_16);
-    snakehead::shadow::unroot<67>(snk_roots_);
+    snakehead::shadow::root<68>(snk_roots_, result_1);
+    snakehead::shadow::root<69>(snk_roots_, snk_h_comp_80_16);
     snakehead::shadow::unroot<68>(snk_roots_);
+    snakehead::shadow::unroot<69>(snk_roots_);
     snakehead::shadow::safe_point();
     Box* b = snakehead::init(box_obj.make(), ws);
-    snakehead::shadow::root<71>(snk_roots_, b);
+    snakehead::shadow::root<72>(snk_roots_, b);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
     // L82: print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
     snakehead::list<snakehead::Int> big_1 = b->big();
-    snakehead::shadow::root<72>(snk_roots_, big_1);
+    snakehead::shadow::root<73>(snk_roots_, big_1);
     SNK_CHECK(82);
     snakehead::Int count_1 = b->count(2);
-    snakehead::shadow::root<73>(snk_roots_, count_1);
-    snakehead::shadow::unroot<71>(snk_roots_);
+    snakehead::shadow::root<74>(snk_roots_, count_1);
+    snakehead::shadow::unroot<72>(snk_roots_);
     SNK_CHECK(82);
     snakehead::list<snakehead::Int> snk_h_comp_82_31;
-    snakehead::shadow::root<74>(snk_roots_, snk_h_comp_82_31);
+    snakehead::shadow::root<75>(snk_roots_, snk_h_comp_82_31);
     // L82: [p.x for p in [P(x) for x in ws]])
     snakehead::list<P*> snk_h_comp_82_45;
-    snakehead::shadow::root<75>(snk_roots_, snk_h_comp_82_45);
+    snakehead::shadow::root<76>(snk_roots_, snk_h_comp_82_45);
     for (snakehead::Int snk_h_v_x_82_45 : ws) {
-        snakehead::shadow::root<76>(snk_roots_, snk_h_v_x_82_45);
+        snakehead::shadow::root<77>(snk_roots_, snk_h_v_x_82_45);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(82);
         snk_h_comp_82_45.append(snakehead::init_rooted(snakehead::make<P>(), snk_h_v_x_82_45));
     }
-    snakehead::shadow::unroot<63>(snk_roots_);
+    snakehead::shadow::unroot<64>(snk_roots_);
     for (P* snk_h_v_p_82_31 : snk_h_comp_82_45) {
-        snakehead::shadow::root<77>(snk_roots_, snk_h_v_p_82_31);
+        snakehead::shadow::root<78>(snk_roots_, snk_h_v_p_82_31);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(82);
         snk_h_comp_82_31.append(snk_h_v_p_82_31->x);
     }
-    snakehead::shadow::unroot<75>(snk_roots_);
+    snakehead::shadow::unroot<76>(snk_roots_);
     snakehead::print(big_1, count_1, snk_h_comp_82_31);
-    snakehead::shadow::root<72>(snk_roots_, big_1);
-    snakehead::shadow::root<73>(snk_roots_, count_1);
-    snakehead::shadow::root<74>(snk_roots_, snk_h_comp_82_31);
-    snakehead::shadow::unroot<72>(snk_roots_);
-    snakehead::shadow::unroot<74>(snk_roots_);
+    snakehead::shadow::root<73>(snk_roots_, big_1);
+    snakehead::shadow::root<74>(snk_roots_, count_1);
+    snakehead::shadow::root<75>(snk_roots_, snk_h_comp_82_31);
+    snakehead::shadow::unroot<73>(snk_roots_);
+    snakehead::shadow::unroot<75>(snk_roots_);
     snakehead::shadow::safe_point();
     // L83: print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
     snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_83_10;
-    snakehead::shadow::root<78>(snk_roots_, snk_h_comp_83_10);
+    snakehead::shadow::root<79>(snk_roots_, snk_h_comp_83_10);
     for (std::int64_t snk_h_v_x_83_10 = 0; snk_h_v_x_83_10 < 3; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(83);
@@ -953,7 +968,7 @@ void main()
         for (; snk_h_v_x_83_10 < snk_h_v_x_83_10_end_1; snk_h_v_x_83_10++) {
             snakehead::shadow::safe_point();
             snakehead::list<snakehead::Int> snk_h_comp_83_11;
-            snakehead::shadow::root<79>(snk_roots_, snk_h_comp_83_11);
+            snakehead::shadow::root<80>(snk_roots_, snk_h_comp_83_11);
             for (std::int64_t snk_h_v_y_83_11 = 0; snk_h_v_y_83_11 < snk_h_v_x_83_10; ) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(83);
@@ -966,28 +981,28 @@ void main()
                 }
             }
             snk_h_comp_83_10.append(snk_h_comp_83_11);
-            snakehead::shadow::unroot<79>(snk_roots_);
+            snakehead::shadow::unroot<80>(snk_roots_);
         }
     }
     snakehead::list<snakehead::Int> snk_h_comp_83_56;
-    snakehead::shadow::root<80>(snk_roots_, snk_h_comp_83_56);
+    snakehead::shadow::root<81>(snk_roots_, snk_h_comp_83_56);
     {
-        auto&& snk_held_7 = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
+        auto&& snk_held_8 = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
                                                                              snakehead::list<snakehead::Int>{3}};
-        snakehead::shadow::root<81>(snk_roots_, snk_held_7);
-        for (snakehead::list<snakehead::Int> snk_h_v_r_83_56 : snk_held_7) {
-            snakehead::shadow::root<82>(snk_roots_, snk_h_v_r_83_56);
+        snakehead::shadow::root<82>(snk_roots_, snk_held_8);
+        for (snakehead::list<snakehead::Int> snk_h_v_r_83_56 : snk_held_8) {
+            snakehead::shadow::root<83>(snk_roots_, snk_h_v_r_83_56);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(83);
             snk_h_comp_83_56.append(snakehead::list_sum(snk_h_v_r_83_56));
-            snakehead::shadow::root<82>(snk_roots_, snk_h_v_r_83_56);
+            snakehead::shadow::root<83>(snk_roots_, snk_h_v_r_83_56);
         }
     }
     snakehead::print(snk_h_comp_83_10, snakehead::list_sum(snk_h_comp_83_56));
-    snakehead::shadow::root<78>(snk_roots_, snk_h_comp_83_10);
-    snakehead::shadow::root<80>(snk_roots_, snk_h_comp_83_56);
-    snakehead::shadow::unroot<78>(snk_roots_);
-    snakehead::shadow::unroot<80>(snk_roots_);
+    snakehead::shadow::root<79>(snk_roots_, snk_h_comp_83_10);
+    snakehead::shadow::root<81>(snk_roots_, snk_h_comp_83_56);
+    snakehead::shadow::unroot<79>(snk_roots_);
+    snakehead::shadow::unroot<81>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

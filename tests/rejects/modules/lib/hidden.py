@@ -9,3 +9,4 @@ class _Hidden:
 
 def make() -> _Hidden:
     return _Hidden()
+_count = 3

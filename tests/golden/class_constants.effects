@@ -26,6 +26,6 @@ AppError.$get2_text: noraise; noalloc
 NotFound.$get2_code: noraise; noalloc
 NotFound.$get2_text: noraise; noalloc
 make: noraise; may allocate: line 114 allocates a Right object (it escapes: returned at line 114)
-main: may raise IndexError; may allocate: line 120 allocates a Shape object (it escapes: stored in a literal at line 120)
+main: may raise IndexError; may allocate: line 118 makes the text it prints, which allocates
 $init: may raise IndexError; may allocate: line 26 allocates a list
 $start: may raise IndexError; may allocate: line 20 calls $init, which allocates a list (line 26)

@@ -18,7 +18,7 @@ shlex.error_leader: may raise TypeError, AttributeError, ValueError, IndexError,
 shlex.__iter__: noraise; noalloc
 shlex.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 338 runs a dynamic operation, which may do anything
 split: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 345 runs a dynamic operation, which may do anything
-join: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, LookupError; may allocate: line 355 allocates a list
+join: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, LookupError, StopIteration; may allocate: line 355 allocates a list
 quote: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, LookupError; may allocate: line 359 runs a dynamic operation, which may do anything
 $init: noraise; noalloc
 [std_shlex.py]

@@ -11,10 +11,10 @@ def _is_word(c: str) -> bool: noalloc
 def expandvars(path: PathLike | str) -> str: may raise IndexError; may allocate; escapes path
 def normpath(path: PathLike | str) -> str: may raise ValueError, IndexError, KeyError; may allocate; escapes path
 def abspath(path: PathLike | str) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
-def exists(path: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
-def lexists(path: PathLike | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
-def isdir(s: PathLike | int | str) -> bool: may raise Exception, LookupError; may allocate; escapes s
-def islink(path: PathLike | str) -> bool: may raise Exception, LookupError; may allocate; escapes path
-def getsize(filename: PathLike | int | str) -> int: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate; escapes filename
+def exists(path: PathLike | int | str) -> bool: may raise Exception, LookupError, OverflowError; may allocate; escapes path
+def lexists(path: PathLike | str) -> bool: may raise Exception, LookupError, OverflowError; may allocate; escapes path
+def isdir(s: PathLike | int | str) -> bool: may raise Exception, LookupError, OverflowError; may allocate; escapes s
+def islink(path: PathLike | str) -> bool: may raise Exception, LookupError, OverflowError; may allocate; escapes path
+def getsize(filename: PathLike | int | str) -> int: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, OverflowError, UnicodeEncodeError; may allocate; escapes filename
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
 cpp-interface 48e30ec439099375c4503350730abd1e

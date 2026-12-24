@@ -224,8 +224,8 @@ class TextIOWrapper(TextIOBase): heap
   def seek(cookie: int, whence: int) -> int: may raise ValueError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, OSError, UnicodeEncodeError, IndexError, UnicodeDecodeError, LookupError; may allocate; escapes cookie
   def truncate(pos: int | None) -> int: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes pos
   def _snk_iterate() -> Iterator[str]: may allocate; escapes self
-def _write_output(which: int, data: bytes) -> int: noalloc
-def _flush_output(which: int) -> int: noalloc
+def _write_output(which: int, data: bytes) -> int: may allocate
+def _flush_output(which: int) -> int: may allocate
 class _Standard(BufferedIOBase): heap
   field _which: int
   def __init__(which: int) -> None: noalloc; escapes which
@@ -233,8 +233,8 @@ class _Standard(BufferedIOBase): heap
   def fileno() -> int: noalloc
   def isatty() -> bool: may raise Exception; may allocate
   def writable() -> bool: noalloc
-  def write(data: bytes) -> int: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError; noalloc
-  def flush() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError; noalloc
+  def write(data: bytes) -> int: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate
+  def flush() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate
 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase: may raise ValueError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, io.UnsupportedOperation; may allocate; escapes raw, buffering
 def open_as(file: PathLike | int | str, mode: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None, closefd: bool) -> BufferedRandom | BufferedReader | BufferedWriter | FileIO | TextIOWrapper: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt; may allocate; escapes file, mode, buffering, encoding, errors, newline, closefd
 def open_dynamic(file: str, mode: str, buffering: int, encoding: str | None, errors: str | None, newline: str | None) -> BufferedRandom | BufferedReader | BufferedWriter | FileIO | TextIOWrapper: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt; may allocate; escapes file, mode, buffering, encoding, errors, newline
@@ -251,4 +251,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, UnicodeEncodeError, IndexError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, UnicodeEncodeError, IndexError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface dc8f4701f0481941368dcb1f2c12a1ad
+cpp-interface d674a519255d894d6167c7a60db75c94

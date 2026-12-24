@@ -15,8 +15,9 @@ from typing import Any
 __all__ = ["PlainEncoder", "encode_basestring", "encode_basestring_ascii", "float_text"]
 
 _HEX = "0123456789abcdef"
-# lists and dicts deeper than this go to json.encoder, which looks for circular references
-_DEPTH = 100
+# lists and dicts deeper than this go to json.encoder, which looks for circular references (a level
+# is two calls, and WebAssembly has 200)
+_DEPTH = 50
 
 
 class _Other(Exception):

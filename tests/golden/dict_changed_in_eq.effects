@@ -1,0 +1,14 @@
+K.__init__: noraise; noalloc
+K.__repr__: noraise; may allocate: line 13 allocates a str
+K.__eq__: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 18 calls a function value, which may do anything
+K.__hash__: noraise; noalloc
+pop: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 26 makes the text it prints, which allocates
+pop_all: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 31 calls pop, which makes the text it prints, which allocates (line 26)
+add: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 35 allocates a K object (it escapes: passed to a built-in at line 35)
+pop_add: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 39 calls pop, which makes the text it prints, which allocates (line 26)
+pops_adds: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 44 calls pop_all, which calls pop, which makes the text it prints, which allocates (line 26)
+drop_first: may raise RuntimeError, IndexError, KeyError, ValueError; may allocate: line 51 calls K.__eq__, which calls a function value, which may do anything (line 18)
+garbage: noraise; may allocate: line 56 allocates a list
+main: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 61 makes a function value, which allocates
+$init: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 4 allocates a list
+$start: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 4 calls $init, which allocates a list (line 4)

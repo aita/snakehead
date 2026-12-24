@@ -640,7 +640,7 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
     snakehead::shadow::root<10>(snk_roots_, i);
     SNK_CHECK(282);
     snakehead::list<snakehead::str> parts = snakehead::list<snakehead::str>{".."} * (snakehead::len(start_parts) - i) + path_parts.slice(i,
-                                                                                                                                         std::int64_t{9223372036854775807});
+                                                                                                                                         snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<11>(snk_roots_, parts);
     snakehead::shadow::root<10>(snk_roots_, i);
     snakehead::shadow::unroot<9>(snk_roots_);
@@ -727,9 +727,10 @@ snakehead::str commonpath(snakehead::Iterator<snakehead::str>* paths)
     snakehead::shadow::root<8>(snk_roots_, common);
     snakehead::shadow::unroot<7>(snk_roots_);
     {
-        auto&& snk_held_24 = names.slice(1, std::int64_t{9223372036854775807});
-        snakehead::shadow::root<9>(snk_roots_, snk_held_24);
-        for (snakehead::str path_item_2 : snk_held_24) {
+        auto&& snk_held_29 = names.slice(1,
+                                         snakehead::int_constant<std::int64_t{9223372036854775807}>());
+        snakehead::shadow::root<9>(snk_roots_, snk_held_29);
+        for (snakehead::str path_item_2 : snk_held_29) {
             snakehead::shadow::root<10>(snk_roots_, path_item_2);
             snakehead::shadow::root<5>(snk_roots_, path = path_item_2);
             // L306: common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
@@ -887,14 +888,14 @@ snakehead::str commonprefix(snakehead::Iterator<snakehead::str>* m)
     SNK_CHECK(410);
     std::int64_t snk_h_count411_16 = 0;
     {
-        auto&& snk_held_25 = s1.chars();
-        snakehead::shadow::root<7>(snk_roots_, snk_held_25);
-        for (snakehead::str snk_h_counted411_16 : snk_held_25) {
+        auto&& snk_held_30 = s1.chars();
+        snakehead::shadow::root<7>(snk_roots_, snk_held_30);
+        for (snakehead::str snk_h_counted411_16 : snk_held_30) {
             snakehead::shadow::root<8>(snk_roots_, snk_h_counted411_16);
-            auto snk_held_26 = std::pair<snakehead::Int, snakehead::str>{snk_h_count411_16,
+            auto snk_held_31 = std::pair<snakehead::Int, snakehead::str>{snk_h_count411_16,
                                                                          snk_h_counted411_16};
-            snakehead::shadow::root<9>(snk_roots_, snk_held_26);
-            auto& [i, c] = snk_held_26;
+            snakehead::shadow::root<9>(snk_roots_, snk_held_31);
+            auto& [i, c] = snk_held_31;
             snk_h_count411_16 += 1;
             if (i >= snakehead::len(s2) || c != s2[i]) {
                 return s1.slice(0, i);

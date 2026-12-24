@@ -114,7 +114,8 @@ void snk_h_top()
         snakehead::bytes snk_u_1 = ::snk::io_large::d.slice(0, 4);
         snakehead::shadow::root<5>(snk_roots_, snk_u_1);
         snakehead::shadow::safe_point();
-        snakehead::bytes snk_u_2 = ::snk::io_large::d.slice(-3, std::int64_t{9223372036854775807});
+        snakehead::bytes snk_u_2 = ::snk::io_large::d.slice(-3,
+                                                            snakehead::int_constant<std::int64_t{9223372036854775807}>());
         snakehead::shadow::root<6>(snk_roots_, snk_u_2);
         snakehead::shadow::safe_point();
         snakehead::bytes read_2 = ::snk::io_large::f->read(std::variant<snakehead::Int,

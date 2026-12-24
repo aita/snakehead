@@ -15,8 +15,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   that they are the same object (`snakehead::same_object`, the pointers compared; `__eq__` is
   not called), as CPython does. Between classes neither of which derives from the other it is
   rejected (always False; mypy --strict rejects it too); on a frozen dataclass of values (a
-  value struct, which has no identity of its own) too, and between lists, dicts, sets, a
-  TypedDict or a Protocol value it is not supported yet.
+  value struct, which has no identity of its own) too. Of two lists, dicts, sets or bytearrays of
+  one type it is the same (`tests/cases/identity_containers.py`); of a list, dict or set that may be
+  None, a TypedDict or a Protocol value it is not supported yet.
 - Two-phase construction (SPEC.md 4.2): every class with an `__init__`, its own or the one
   a dataclass generates (`__post_init__` included), is allocated whole and its `__init__` then
   runs as the member `init_` on the finished object (`snakehead::init(snakehead::make<Grid>(), w, h)`;

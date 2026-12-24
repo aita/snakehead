@@ -1,0 +1,15 @@
+Base.__init__: noraise; noalloc
+Base.go: noraise; may allocate: line 10 makes a function value, which allocates
+Base.texts: noraise; may allocate: line 16 makes a function value, which allocates
+Base.made: noraise; may allocate: line 23 makes a function value, which allocates
+Base.cm: noraise; may allocate: line 33 makes a function value, which allocates
+Box.__init__: noraise; noalloc
+Box.get: may raise MemoryError; may allocate: line 44 makes a function value, which allocates
+$init: may raise MemoryError; may allocate: line 50 allocates a Base object (it escapes: stored in a module variable at line 50)
+$start: may raise MemoryError; may allocate: line 50 calls $init, which allocates a Base object (it escapes: stored in a module variable at line 50) (line 50)
+num (line 10): noraise; may allocate: line 11 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+show (line 16): noraise; may allocate: line 17 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+inner (line 24): noraise; may allocate: line 25 makes an int that has no range (`a` is a local of the enclosing function), which may be a big int, which allocates
+outer (line 23): noraise; may allocate: line 24 makes a function value, which allocates
+h (line 33): noraise; may allocate: line 34 makes an int that has no range (`z` is a parameter of plain int), which may be a big int, which allocates
+rep (line 44): may raise MemoryError; may allocate: line 45 allocates a list

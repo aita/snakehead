@@ -1,6 +1,6 @@
 [../../stdlib/pprint.py]
-_Output.write: noraise; noalloc
-_Text.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 allocates a list
+_Output.write: noraise; may allocate: line 49 makes the text it prints, which allocates
+_Text.__init__: noraise; may allocate: line 56 allocates a list
 _Text.write: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 59 runs a dynamic operation, which may do anything
 _Text.getvalue: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 62 runs a dynamic operation, which may do anything
 pprint: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 67 runs a dynamic operation, which may do anything

@@ -776,13 +776,17 @@ SNK_SMALL void Doomed_::init_(snakehead::str path, snakehead::Int kind)
 SNK_SMALL void Doomed_::spare()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::bytes);
+    SNK_ROOTS(snakehead::ctx(), snakehead::ffi::CData*, snakehead::ffi::CData*);
     snakehead::bytes none = snakehead::bytes(std::string_view("", 0));
-    snakehead::shadow::root<0>(snk_roots_, none);
-    snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_file_doom_, _record,
-                                                    snakehead::ffi::of_bytes(none),
+    // L232: lib.file_doom(self._record, none, 0)
+    snakehead::ffi::CData* a0 = _record;
+    snakehead::shadow::root<0>(snk_roots_, a0);
+    snakehead::ffi::CData* a1 = snakehead::ffi::of_bytes(none);
+    snakehead::shadow::root<1>(snk_roots_, a1);
+    snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_file_doom_, a0, a1,
                                                     snakehead::Int(0)));
-    snakehead::shadow::root<0>(snk_roots_, none);
+    snakehead::shadow::root<0>(snk_roots_, a0);
+    snakehead::shadow::root<1>(snk_roots_, a1);
     SNK_CHECK(232);
 }
 
@@ -1210,9 +1214,9 @@ snakehead::list<snakehead::str> _candidate_tempdir_list()
               snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, dirlist);
     {
-        auto&& snk_held_19 = snakehead::list<snakehead::str>{"TMPDIR", "TEMP", "TMP"};
-        snakehead::shadow::root<1>(snk_roots_, snk_held_19);
-        for (snakehead::str envname : snk_held_19) {
+        auto&& snk_held_24 = snakehead::list<snakehead::str>{"TMPDIR", "TEMP", "TMP"};
+        snakehead::shadow::root<1>(snk_roots_, snk_held_24);
+        for (snakehead::str envname : snk_held_24) {
             snakehead::shadow::root<2>(snk_roots_, envname);
             std::variant<snakehead::str, std::monostate> dirname = ::snk::os::getenv(envname,
                                                                                      std::variant<snakehead::str,
@@ -1720,9 +1724,9 @@ std::variant<NamedBinaryFile*, NamedTextFile*> NamedTemporaryFile(snakehead::str
     snakehead::shadow::root<4>(snk_roots_, dir);
     snakehead::shadow::root<5>(snk_roots_, errors);
     snakehead::shadow::root<6>(snk_roots_, result);
-    auto snk_held_20 = ::snk::tempfile::mkstemp(suffix, prefix, dir, false);
-    snakehead::shadow::root<7>(snk_roots_, snk_held_20);
-    auto& [fd, path] = snk_held_20;
+    auto snk_held_25 = ::snk::tempfile::mkstemp(suffix, prefix, dir, false);
+    snakehead::shadow::root<7>(snk_roots_, snk_held_25);
+    auto& [fd, path] = snk_held_25;
     SNK_CHECK(374);
     ::snk::io::FileIO* raw = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
                                                     std::variant<::snk::snakehead_files::PathLike*,

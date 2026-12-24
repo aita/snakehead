@@ -81,6 +81,17 @@ class Braced:
 
 
 @dataclass
+class Rows:
+    """A container of literals, made from a constant table in a loop: the function of the runtime's
+    that makes it, the C++ type of a row, the rows. Printed as a lambda that holds the table and is
+    called at once."""
+
+    make: str
+    row: str
+    rows: list[Expr]
+
+
+@dataclass
 class Post:
     """i++."""
 
@@ -97,7 +108,7 @@ class Lined:
     operand: Expr
 
 
-Expr: TypeAlias = Id | Line | Call | Bin | Un | Dot | Arrow | Index | Cond | Braced | Post | Lined
+Expr: TypeAlias = Id | Line | Call | Bin | Un | Dot | Arrow | Index | Cond | Braced | Rows | Post | Lined
 
 # -- initialisers -----------------------------------------------------------------------------
 

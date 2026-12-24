@@ -11,9 +11,9 @@ import os
 from collections.abc import Iterator
 
 from snakehead_files import StrPath
-from snakehead_glob import SPECIAL, Pattern
-from snakehead_glob import has_magic as has_magic
-from snakehead_glob import translate_part
+from snakehead_pattern import SPECIAL, Pattern
+from snakehead_pattern import has_magic as has_magic
+from snakehead_pattern import translate_part
 
 __all__ = ["escape", "glob", "iglob", "translate"]
 

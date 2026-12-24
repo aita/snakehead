@@ -423,7 +423,7 @@ snakehead::str strings(snakehead::list<snakehead::str> words)
             // L76: out = (keep := out)[1:] + keep
             snakehead::shadow::root<4>(snk_roots_, keep = out_);
             snakehead::shadow::root<1>(snk_roots_,
-                                       out_ = keep.slice(1, std::int64_t{9223372036854775807}) + keep);
+                                       out_ = keep.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()) + keep);
             snakehead::shadow::unroot<4>(snk_roots_);
             break;
         }
@@ -444,14 +444,17 @@ snakehead::Int big(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, x);
     while (true) {
-        snakehead::shadow::safe_point();
         snakehead::shadow::root<1>(snk_roots_, x = x * 7);
+        snakehead::shadow::safe_point_big(x);
+        snakehead::shadow::root<1>(snk_roots_, x);
         if (!(x < ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type,
                                                                                      4, 4,
                                                                                      {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }())))
             break;
         SNK_SAFEPOINT(83);
         snakehead::shadow::root<0>(snk_roots_, n -= 1);
+        snakehead::shadow::safe_point_big(n);
+        snakehead::shadow::root<0>(snk_roots_, n);
     }
     snakehead::Int y = x;
     // L86: y += (x := y + 1)
@@ -552,7 +555,7 @@ void held()
               snakehead::list<Node*>, snakehead::list<Node*>, snakehead::list<Node*>,
               snakehead::list<snakehead::Int>, Node*, snakehead::dict<snakehead::str, Node*>, Node*,
               snakehead::list<std::pair<snakehead::str, snakehead::Int>>,
-              snakehead::shadow::ErasedWide);
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
@@ -639,11 +642,13 @@ void held()
     snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_h_comp_119_10;
     snakehead::shadow::root<15>(snk_roots_, snk_h_comp_119_10);
     {
-        auto&& snk_held_1 = names.items();
-        snakehead::shadow::root<16>(snk_roots_, snk_held_1);
+        auto&& snk_held_2 = names.items();
+        snakehead::shadow::root<16>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (auto [snk_h_v_k_119_10, snk_h_v_n_119_10] : snk_held_1) {
+        for (auto snk_held_1 : snk_held_2) {
+            snakehead::shadow::root<17>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
+            auto& [snk_h_v_k_119_10, snk_h_v_n_119_10] = snk_held_1;
             SNK_SAFEPOINT(119);
             snk_h_comp_119_10.append(std::pair<snakehead::str,
                                      snakehead::Int>{snk_h_v_k_119_10, snk_h_v_n_119_10->v});

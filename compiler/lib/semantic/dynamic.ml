@@ -25,8 +25,12 @@ module A = Ast
 
 let marker = "# snakehead: dynamic"
 
-(* Files that are dynamic code without the marker: the REPL's program (compiler/bin/vm_cmd.ml) *)
+(* Files that are dynamic code without the marker: the REPL's program (compiler/bin/repl.ml) *)
 let forced : string list ref = ref []
+
+(* The variables such a file has beside those it assigns: the ones the REPL's earlier chunks
+   assigned, whose statements are not in the program any more *)
+let known : string list ref = ref []
 
 (* The marker on a line of its own among the first ten. *)
 let is_dynamic_source (src : string) =
@@ -271,32 +275,7 @@ and stmt_returns ~only_yield (s : A.stmt) =
 (* The hidden parameter of a `*args` or `**kwargs` *)
 let packed_name n = "_dyn_" ^ n
 
-(* An __exit__ that returns values, as one that returns a bool: a with statement asks only for the
-   result's truth, `return e` is `return not not e`, and a path without a return gives False *)
-let exit_as_bool (body : A.stmt list) =
-  let const loc b = A.mk (A.Constant (A.Bool b)) loc in
-  let rec block b = List.map stmt b
-  and stmt (s : A.stmt) =
-    match s.s with
-    | A.Return (None | Some { desc = A.Constant (A.None_ | A.Bool false); _ }) -> { s with s = A.Return (Some (const s.sloc false)) }
-    | A.Return (Some { desc = A.Constant (A.Bool true); _ }) -> s
-    | A.Return (Some e) -> { s with s = A.Return (Some (A.mk (A.UnaryOp (A.Not, A.mk (A.UnaryOp (A.Not, e)) e.loc)) e.loc)) }
-    | A.If (c, a, b) -> { s with s = A.If (c, block a, block b) }
-    | A.For (t, it, a, b) -> { s with s = A.For (t, it, block a, block b) }
-    | A.While (c, a, b) -> { s with s = A.While (c, block a, block b) }
-    | A.With (items, a) -> { s with s = A.With (items, block a) }
-    | A.Try (a, hs, b, c) -> { s with s = A.Try (block a, List.map (fun (h : A.handler) -> { h with hbody = block h.hbody }) hs, block b, block c) }
-    | A.Match (e, cases) -> { s with s = A.Match (e, List.map (fun (c : A.match_case) -> { c with mbody = block c.mbody }) cases) }
-    | _ -> s in
-  let last = List.nth_opt (List.rev body) 0 in
-  block body
-  @ (match last with
-      | Some { s = A.Return _ | A.Raise _; _ } | None -> []
-      | Some s -> [ { A.s = A.Return (Some (const s.sloc false)); sloc = s.sloc } ])
-
 let rec func ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
-  let f = if is_method && f.fname = "__exit__" && f.returns = None && returns_value f.body
-    then { f with body = exit_as_bool f.body; returns = Some (A.mk (A.Name "bool") { A.no_loc with line = 0 }) } else f in
   let ann (x : A.arg) = match x.annotation with
     | Some _ -> x
     | None when is_method && f.fname = "__format__" -> { x with annotation = Some (A.mk (A.Name "str") x.aloc) }
@@ -457,9 +436,10 @@ let class_attrs (body : A.stmt list) =
           :: List.map (fun (n, v, sloc) -> { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname n)) sloc ], v); sloc }) attrs
       | _ -> [ s ]) body
 
-let module_ (m : A.module_) : A.module_ =
+let module_ ?(known = []) (m : A.module_) : A.module_ =
   let m = { A.body = class_attrs m.body } in
   let declared = to_declare ~params:[] m.body in
+  let declared = known @ List.filter (fun n -> not (List.mem n known)) declared in
   let body = loops declared (nested m.body) in
   (* the declarations after the docstring and the imports at the top *)
   let rec split acc = function
@@ -471,7 +451,8 @@ let module_ (m : A.module_) : A.module_ =
   let loc = { (match rest with s :: _ -> s.sloc | [] -> A.no_loc) with line = 0; end_line = 0 } in
   let import modname name =
     if imports ~modname name m.body then [] else [ { A.s = A.ImportFrom (Some modname, [ { A.aname = name; asname = None; alias_loc = loc } ], 0); sloc = loc } ] in
-  let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" else []) in
+  let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" else [])
+               @ (if has_genexp m then import "collections.abc" "Callable" else []) in
   { A.body = head @ import @ List.map (declaration loc) declared @ rest }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op

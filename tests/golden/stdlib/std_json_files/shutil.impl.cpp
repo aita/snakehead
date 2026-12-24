@@ -850,9 +850,9 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
                   79);
     }
     {
-        auto&& snk_held_34 = snakehead::list<snakehead::str>{a, b};
-        snakehead::shadow::root<4>(snk_roots_, snk_held_34);
-        for (snakehead::str fn : snk_held_34) {
+        auto&& snk_held_41 = snakehead::list<snakehead::str>{a, b};
+        snakehead::shadow::root<4>(snk_roots_, snk_held_41);
+        for (snakehead::str fn : snk_held_41) {
             snakehead::shadow::root<5>(snk_roots_, fn);
             bool continuing = false;
             snakehead::Int mode;
@@ -1202,7 +1202,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
         snakehead::Int space = note.find(snakehead::bytes(std::string_view(" ", 1)));
         snakehead::shadow::root<8>(snk_roots_, space);
         snakehead::str failed = ::snk::snakehead_files::decode_name(note.slice(space + 1,
-                                                                               std::int64_t{9223372036854775807}));
+                                                                               snakehead::int_constant<std::int64_t{9223372036854775807}>()));
         snakehead::shadow::root<9>(snk_roots_, failed);
         SNK_CHECK(324);
         // L325: e = path_error(int(note[1:space].decode("ascii")), failed)
@@ -1291,7 +1291,6 @@ void snk_h_top()
     ::snk::snakehead_sys::snk_h_init();
     ::snk::io::snk_h_init();
     ::snk::fnmatch::snk_h_init();
-    SNK_CHECK(12);
     ::snk::os::snk_h_init();
     SNK_CHECK(13);
     ::snk::shutil::BUFSIZE_ = snakehead::stored_global<snakehead::Int>(256 * 1024);

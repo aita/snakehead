@@ -23,11 +23,30 @@ A module may have both, as `json` does: the typed part answers for the common ca
 | Module | Waits for |
 |---|---|
 | `urllib.parse` | `namedtuple` as a value of dynamic code, bytes as Anys, `re` in a few functions |
-| `textwrap.wrap`, `html.parser` | `re` |
+| `html.parser` | `re` |
 | `configparser` | `re`, `ChainMap` |
-| `tomllib` | `re`, `datetime` |
+| `tomllib` | `re` |
 | `argparse` | `re`; it also reads `os` and `gettext` |
-| `calendar`'s methods that give dates | `datetime` |
+| `calendar`'s methods that give dates | being written over `datetime` |
+
+## Not ported, and why
+
+Of the modules that need neither `re` nor files:
+
+| Module | Why not |
+|---|---|
+| `cmath` | there is no complex type |
+| `numbers` | it is abstract classes to register against, which the type system does not take |
+| `secrets` | left out on purpose: it promises a cryptographic random source |
+| `hashlib`, `hmac` | the digests in plain code would be many times slower than CPython's C; they wait for a decision to write them in the runtime |
+| `ipaddress` | objects ordered and compared across classes, and reflected operators |
+| `reprlib` | it dispatches on the name of a value's type |
+| `errno`, `stat` | what a program has no use for without an operating system; CPython's own `stat` is frozen into it |
+
+Of `posixpath` a program without files has only the functions that read the string (`stdlib/nofiles/`).
+
+A module of bytes (`binascii`, `base64`) takes bytes only, and most of CPython's tests of them do
+not run, until a bytes can be an Any and a part of a union.
 
 `re` opens the most. Then, by the number of CPython's tests they hold back in the modules here:
 bytes as Anys, objects of generic classes (`OrderedDict`, `defaultdict`) as Anys, classes derived

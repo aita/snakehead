@@ -15,7 +15,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -23,6 +22,7 @@ export module snakehead_glob;
 
 import snakehead;
 import os;
+import snakehead_pattern;
 
 export namespace snk::snakehead_glob {
 
@@ -32,90 +32,14 @@ struct Globber;
 
 namespace snk::snakehead_glob {
 
-struct Segment_;
-struct Piece;
-Piece* _set(snakehead::str stuff);
-
-}  // namespace snk::snakehead_glob
-
-export namespace snk::snakehead_glob {
-
-bool has_magic(snakehead::str s);
-
-}  // namespace snk::snakehead_glob
-
-namespace snk::snakehead_glob {
-
-bool _match_from(snakehead::list<snakehead::str> names, snakehead::Int i,
-                 snakehead::list<Segment_*> parts, snakehead::Int k);
 bool _special(snakehead::str part);
 snakehead::list<::snk::os::DirEntry*> _entries(snakehead::str path);
 
 }  // namespace snk::snakehead_glob
 
-namespace snk::snakehead_glob {
-
-// L25: class Piece:
-// One part of a pattern: kind, and the characters or the ranges (pairs of them) it matches.
-struct Piece : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int kind{};
-    snakehead::str chars{};
-    snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges{};
-
-    SNK_SMALL void init_(snakehead::Int kind, snakehead::str chars,
-                         snakehead::list<std::pair<snakehead::str, snakehead::str>> ranges);
-
-    bool takes(snakehead::str c);
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-}  // namespace snk::snakehead_glob
-
 export namespace snk::snakehead_glob {
 
-// L91: class Pattern:
-// A shell pattern, to match whole names with.
-struct Pattern : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str _sep{};
-    bool _fold{};
-    snakehead::list<Piece*> _pieces{};
-
-    void init_(snakehead::str pattern, bool fold, snakehead::str sep = "");
-
-    bool matches(snakehead::str name);
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-}  // namespace snk::snakehead_glob
-
-namespace snk::snakehead_glob {
-
-// L161: class _Segment:
-// A pattern's part between two separators: ** (any number of the path's), * or a pattern.
-struct Segment_ : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    bool many{};
-    snakehead::member<Pattern> pattern{};
-    bool some{};
-
-    // L164: def __init__(self, part: str, fold: bool, recursive: bool) -> None:
-    SNK_SMALL void init_(snakehead::str part, bool fold, bool recursive);
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-}  // namespace snk::snakehead_glob
-
-export namespace snk::snakehead_glob {
-
-// L193: class Globber:
+// L20: class Globber:
 // The paths under one that a pattern's parts give, as pathlib's glob() yields them.
 struct Globber : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -142,17 +66,9 @@ struct Globber : snakehead::Object {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::Int ANY{};
-inline snakehead::Int STAR{};
-inline snakehead::Int LITERAL{};
-inline snakehead::Int SET{};
-inline snakehead::Int NOT{};
-inline snakehead::Int NEVER{};
-inline snakehead::str SPECIAL{};
-
 struct Globber_select;
 
-// L240: def _recursive(self, path: str, joined: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
+// L67: def _recursive(self, path: str, joined: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Globber_Zurecursive final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -167,9 +83,9 @@ struct Globber_Zurecursive final : snakehead::Generator<snakehead::str, snakehea
     bool exists;
     bool every;
     bool dir_only;
-    snakehead::str snk_h_v_p_243_19;
-    snakehead::list<Segment_*> snk_h_comp_243_19;
-    snakehead::list<Segment_*> segments;
+    snakehead::str snk_h_v_p_70_19;
+    snakehead::list<::snk::snakehead_pattern::Segment*> snk_h_comp_70_19;
+    snakehead::list<::snk::snakehead_pattern::Segment*> segments;
     std::int64_t start = 0;
     snakehead::list<snakehead::str> stack;
     ::snk::os::DirEntry* entry = nullptr;
@@ -177,11 +93,11 @@ struct Globber_Zurecursive final : snakehead::Generator<snakehead::str, snakehea
     snakehead::str found;
     snakehead::str below;
     snakehead::list<snakehead::str> tmp_1;
-    snakehead::list<snakehead::str> snk_h_v_p_243_19_seq_1;
-    snakehead::iterator_of<snakehead::list<snakehead::str>> snk_h_v_p_243_19_it_1;
-    Segment_* _segment_1 = nullptr;
+    snakehead::list<snakehead::str> snk_h_v_p_70_19_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::str>> snk_h_v_p_70_19_it_1;
+    ::snk::snakehead_pattern::Segment* segment_1 = nullptr;
     bool or_1;
-    bool _match_from_1;
+    bool match_from_1;
     snakehead::str tmp_2;
     snakehead::list<::snk::os::DirEntry*> _entries_1;
     snakehead::list<::snk::os::DirEntry*> entry_seq_1;
@@ -189,7 +105,7 @@ struct Globber_Zurecursive final : snakehead::Generator<snakehead::str, snakehea
     bool is_dir_1;
     bool or_2;
     snakehead::list<snakehead::str> tmp_3;
-    bool _match_from_2;
+    bool match_from_2;
     ::snk::snakehead_glob::Globber_select* inner_1 = nullptr;
     ::snk::snakehead_glob::Globber_select* inner_2 = nullptr;
 
@@ -202,7 +118,7 @@ struct Globber_Zurecursive final : snakehead::Generator<snakehead::str, snakehea
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L230: def _children(self, path: str, part: str, parts: list[str], at: int) -> Iterator[str]:
+// L57: def _children(self, path: str, part: str, parts: list[str], at: int) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Globber_Zuchildren final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -215,9 +131,9 @@ struct Globber_Zuchildren final : snakehead::Generator<snakehead::str, snakehead
     snakehead::list<snakehead::str> parts;
     snakehead::Int at;
     bool every;
-    Pattern* pattern = nullptr;
+    ::snk::snakehead_pattern::Pattern* pattern = nullptr;
     ::snk::os::DirEntry* entry = nullptr;
-    Pattern* pattern_1 = nullptr;
+    ::snk::snakehead_pattern::Pattern* pattern_1 = nullptr;
     snakehead::list<::snk::os::DirEntry*> _entries_1;
     snakehead::list<::snk::os::DirEntry*> entry_seq_1;
     snakehead::iterator_of<snakehead::list<::snk::os::DirEntry*>> entry_it_1;
@@ -235,7 +151,7 @@ struct Globber_Zuchildren final : snakehead::Generator<snakehead::str, snakehead
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L202: def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
+// L29: def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 // What parts[at:] select from path, which ends with a separator unless no part is left.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Globber_select final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
@@ -277,103 +193,21 @@ struct Globber_select final : snakehead::Generator<snakehead::str, snakehead::No
 
 namespace snk::snakehead_glob {
 
-// L50: def _set(stuff: str) -> Piece:
-// The piece of [stuff].
-Piece* _set(snakehead::str stuff);
-
-}  // namespace snk::snakehead_glob
-
-export namespace snk::snakehead_glob {
-
-// L157: def has_magic(s: str) -> bool:
-SNK_SMALL bool has_magic(snakehead::str s);
-
-}  // namespace snk::snakehead_glob
-
-namespace snk::snakehead_glob {
-
-// L170: def _match_from(names: list[str], i: int, parts: list[_Segment], k: int) -> bool:
-bool _match_from(snakehead::list<snakehead::str> names, snakehead::Int i,
-                 snakehead::list<Segment_*> parts, snakehead::Int k);
-
-}  // namespace snk::snakehead_glob
-
-export namespace snk::snakehead_glob {
-
-// L188: def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
-// Whether the whole path matches, part by part.
-bool match_parts(snakehead::str path, snakehead::str pattern, snakehead::str sep, bool fold,
-                 bool recursive);
-
-}  // namespace snk::snakehead_glob
-
-namespace snk::snakehead_glob {
-
-// L264: def _special(part: str) -> bool:
+// L91: def _special(part: str) -> bool:
 SNK_SMALL bool _special(snakehead::str part);
 
-// L268: def _entries(path: str) -> list[os.DirEntry[str]]:
+// L95: def _entries(path: str) -> list[os.DirEntry[str]]:
 snakehead::list<::snk::os::DirEntry*> _entries(snakehead::str path);
 
 }  // namespace snk::snakehead_glob
 
 export namespace snk::snakehead_glob {
 
-// The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
-{
-    snakehead::trace(snk_h_tracer, ANY);
-    snakehead::trace(snk_h_tracer, STAR);
-    snakehead::trace(snk_h_tracer, LITERAL);
-    snakehead::trace(snk_h_tracer, SET);
-    snakehead::trace(snk_h_tracer, NOT);
-    snakehead::trace(snk_h_tracer, NEVER);
-    snakehead::trace(snk_h_tracer, SPECIAL);
-}
-
 // ../../stdlib/snakehead_glob.py's top, which the initialisation runs.
 void snk_h_top();
 
 // The module's initialisation (../../stdlib/snakehead_glob.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
-
-// the names of class Piece for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Piece_fields_[] = {
-    {"kind", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Piece*>(o)->kind); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Piece*>(o)->kind = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
-    {"chars", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Piece*>(o)->chars); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Piece*>(o)->chars = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
-    {"ranges", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_field_list(static_cast<Piece*>(o)->ranges); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Piece*>(o)->ranges = snakehead::stored<snakehead::list<std::pair<snakehead::str, snakehead::str>>>(o, snakehead::dyn::to_list_by<std::pair<snakehead::str, snakehead::str>>(v, "list[tuple[str, str]]", [](const snakehead::Any& x) -> std::pair<snakehead::str, snakehead::str> { return [](const snakehead::Any& t) { return std::pair<snakehead::str, snakehead::str>{snakehead::dyn::to_str(snakehead::dyn::item(t, 0)), snakehead::dyn::to_str(snakehead::dyn::item(t, 1))}; }(snakehead::dyn::tuple_sized(x, 2, "tuple[str, str]")); })); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Piece*>(o)->ranges, set, fill); }},
-};
-inline const snakehead::dyn::Param snk_dyn_Piece_params0_[] = {{"c", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Piece_methods_[] = {
-    {"takes", snk_dyn_Piece_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Piece*>(o)->takes(snakehead::dyn::to_str(a[0]))); }},
-};
-inline const snakehead::dyn::Param snk_dyn_Piece_init_[] = {{"kind", 0, false}, {"chars", 0, false}, {"ranges", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Piece_{&Piece::descriptor, snk_dyn_Piece_fields_, 3, snk_dyn_Piece_methods_, 1, nullptr, 0, nullptr, snk_dyn_Piece_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Piece>(), snakehead::dyn::to_int(a[0]), snakehead::dyn::to_str(a[1]), snakehead::dyn::to_list_by<std::pair<snakehead::str, snakehead::str>>(a[2], "list[tuple[str, str]]", [](const snakehead::Any& x) -> std::pair<snakehead::str, snakehead::str> { return [](const snakehead::Any& t) { return std::pair<snakehead::str, snakehead::str>{snakehead::dyn::to_str(snakehead::dyn::item(t, 0)), snakehead::dyn::to_str(snakehead::dyn::item(t, 1))}; }(snakehead::dyn::tuple_sized(x, 2, "tuple[str, str]")); })))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Piece>};
-inline const bool snk_dyn_Piece_registered_ = snakehead::dyn::register_class(&snk_dyn_Piece_);
-
-// the names of class Pattern for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Pattern_fields_[] = {
-    {"_sep", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Pattern*>(o)->_sep); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Pattern*>(o)->_sep = snakehead::stored<snakehead::str>(o, snakehead::dyn::to_str(v)); }, true},
-    {"_fold", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Pattern*>(o)->_fold); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Pattern*>(o)->_fold = snakehead::dyn::to_bool(v); }, true},
-    {"_pieces", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_field_list(static_cast<Pattern*>(o)->_pieces); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Pattern*>(o)->_pieces = snakehead::stored<snakehead::list<Piece*>>(o, snakehead::dyn::to_list_by<Piece*>(v, "list[Piece]", [](const snakehead::Any& x) -> Piece* { return snakehead::dyn::to_object<Piece>(x, false); })); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Pattern*>(o)->_pieces, set, fill); }},
-};
-inline const snakehead::dyn::Param snk_dyn_Pattern_params0_[] = {{"name", 0, false}};
-inline const snakehead::dyn::Method snk_dyn_Pattern_methods_[] = {
-    {"matches", snk_dyn_Pattern_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Pattern*>(o)->matches(snakehead::dyn::to_str(a[0]))); }},
-};
-inline const snakehead::dyn::Param snk_dyn_Pattern_init_[] = {{"pattern", 0, false}, {"fold", 0, false}, {"sep", 0, true}};
-inline const snakehead::dyn::ClassTable snk_dyn_Pattern_{&Pattern::descriptor, snk_dyn_Pattern_fields_, 3, snk_dyn_Pattern_methods_, 1, nullptr, 0, nullptr, snk_dyn_Pattern_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Pattern>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_bool(a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("") : snakehead::dyn::to_str(a[2]))))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Pattern>};
-inline const bool snk_dyn_Pattern_registered_ = snakehead::dyn::register_class(&snk_dyn_Pattern_);
-
-// the names of class _Segment for dynamic code (snakehead::dyn::ClassTable)
-inline const snakehead::dyn::Field snk_dyn_Segment_p_fields_[] = {
-    {"many", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Segment_*>(o)->many); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Segment_*>(o)->many = snakehead::dyn::to_bool(v); }, true},
-    {"pattern", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Pattern*>(static_cast<Segment_*>(o)->pattern)); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Segment_*>(o)->pattern = snakehead::dyn::to_object<Pattern>(v, false); }},
-    {"some", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Segment_*>(o)->some); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Segment_*>(o)->some = snakehead::dyn::to_bool(v); }, true},
-};
-inline const snakehead::dyn::Param snk_dyn_Segment_p_init_[] = {{"part", 0, false}, {"fold", 0, false}, {"recursive", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Segment_p_{&Segment_::descriptor, snk_dyn_Segment_p_fields_, 3, nullptr, 0, nullptr, 0, nullptr, snk_dyn_Segment_p_init_, 3, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Segment_>(), snakehead::dyn::to_str(a[0]), snakehead::dyn::to_bool(a[1]), snakehead::dyn::to_bool(a[2])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Segment_>};
-inline const bool snk_dyn_Segment_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Segment_p_);
 
 // the names of class Globber for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Globber_fields_[] = {

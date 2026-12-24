@@ -196,8 +196,8 @@ class TextIOWrapper(TextIOBase): heap
   def seek(cookie: int, whence: int) -> int: may raise ValueError, Exception, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, OSError, UnicodeEncodeError, IndexError, UnicodeDecodeError, LookupError; may allocate; escapes cookie
   def truncate(pos: int | None) -> int: may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes pos
   def _snk_iterate() -> Iterator[str]: may allocate; escapes self
-def _write_output(which: int, data: bytes) -> int: noalloc
-def _flush_output(which: int) -> int: noalloc
+def _write_output(which: int, data: bytes) -> int: may allocate
+def _flush_output(which: int) -> int: may allocate
 class _Standard(BufferedIOBase): heap
   field _which: int
   def __init__(which: int) -> None: noalloc; escapes which
@@ -205,8 +205,8 @@ class _Standard(BufferedIOBase): heap
   def fileno() -> int: noalloc
   def isatty() -> bool: may raise Exception; may allocate
   def writable() -> bool: noalloc
-  def write(data: bytes) -> int: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError; noalloc
-  def flush() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError; noalloc
+  def write(data: bytes) -> int: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate
+  def flush() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate
 def _BinaryBase___iter__(self: _BinaryBase) -> Iterator[bytes]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes self
 def _BinaryBase__snk_then_close_first(self: _BinaryBase) -> Iterator[bytes]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes self
 def _BinaryBase__snk_then_close_iterate(self: _BinaryBase) -> Iterator[bytes]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes self

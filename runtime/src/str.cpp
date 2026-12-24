@@ -59,6 +59,7 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #include <cstring>
 #include <limits>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -66,9 +67,11 @@ OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #endif
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
+#include "snakehead/os.hpp"
 #include "snakehead/str.hpp"
 #include "snakehead/bigint.hpp"
 #endif
+#include "float_text.hpp"
 #include "unicode_data.hpp"
 
 namespace snakehead {
@@ -88,6 +91,8 @@ const Descriptor* type_form(const str& text)
         Descriptor desc{};
     };
     static std::vector<std::unique_ptr<Form>> made;
+    static snakehead::os::mutex making;   // (a job's thread asks too)
+    const std::lock_guard<snakehead::os::mutex> hold(making);
     for (const auto& f : made)
         if (f->text == text.view())
             return &f->desc;
@@ -278,7 +283,14 @@ bool is_space(char32_t c)
 bool is_number_space(char32_t c) { return is_space(c) && !(c >= 0x1C && c <= 0x1F); }
 
 // Code points that repr() escapes (see str.hpp): those str.isprintable() rejects.
-bool escaped_in_repr(char32_t c) { return (unicode::record(c).flags & unicode::printable) == 0; }
+bool escaped_in_repr(char32_t c)
+{
+#if defined(SNAKEHEAD_MCU)   // (without record()'s tables, 33 KB)
+    return !unicode::is_printable(c);
+#else
+    return (unicode::record(c).flags & unicode::printable) == 0;
+#endif
+}
 
 template <class Member>
 std::string_view strip_view(std::string_view t, bool left, bool right, Member member)
@@ -328,34 +340,46 @@ str strip_chars(std::string_view t, std::string_view chars, bool left, bool righ
 str str::of_literal(const char* text, std::size_t) { return str(std::string_view(text)); }
 #else
 namespace {
-constexpr std::size_t literal_slots = 2048, literal_most = 64;
-constinit std::atomic<StrObject*> literals[literal_slots] = {};
+// The program's literals, each made once, for good: a table by the address of the literal's array. A
+// loop that stores one makes nothing, which the compiler counts on (Shadow.allocates_any). An entry is never
+// taken out; where a literal finds no place near its own (a program of thousands of them), it is made each time.
+struct Literal {
+    const char* address;
+    StrObject o;   // (its text follows)
+};
+constexpr std::size_t literal_slots = 8192, literal_near = 64;
+constinit std::atomic<Literal*> literals[literal_slots] = {};
 }  // namespace
 
 str str::of_literal(const char* text, std::size_t n)
 {
-    if (n < 2 || n > literal_most)
+    if (n < 2)
         return str(std::string_view(text));   // (one ASCII character, or none, is static already)
     const auto address = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(text));
-    std::atomic<StrObject*>& slot = literals[(address * 0x9E3779B97F4A7C15u) >> 53];
-    StrObject* o = slot.load(std::memory_order_acquire);
-    if (o == nullptr) {
-        const std::string_view t(text);
-        if (t.size() != n)
-            return str(t);
-        // never freed: as many as the program has literals, at most one a slot
-        void* const cell = std::malloc(sizeof(StrObject) + n + 1);
-        if (cell == nullptr)
-            return str(t);
-        StrObject* const made = ::new (cell) StrObject(&StrObject::gc_type, n);
-        made->length = code_points(t);
-        std::memcpy(made->data(), text, n + 1);
-        if (slot.compare_exchange_strong(o, made, std::memory_order_acq_rel, std::memory_order_acquire))
-            return of_object(made);
-        std::free(cell);   // another thread's is there now
+    const auto first = static_cast<std::size_t>((address * 0x9E3779B97F4A7C15u) >> 51);
+    for (std::size_t k = 0; k < literal_near; ++k) {
+        std::atomic<Literal*>& slot = literals[(first + k) % literal_slots];
+        Literal* l = slot.load(std::memory_order_acquire);
+        if (l == nullptr) {
+            const std::string_view t(text);
+            if (t.size() != n)
+                break;
+            void* const cell = std::malloc(sizeof(Literal) + n + 1);
+            if (cell == nullptr)
+                break;
+            Literal* const made = ::new (cell) Literal{text, StrObject(&StrObject::gc_type, n)};
+            made->o.length = code_points(t);
+            std::memcpy(made->o.data(), text, n + 1);
+            if (slot.compare_exchange_strong(l, made, std::memory_order_acq_rel, std::memory_order_acquire))
+                return of_object(&made->o);
+            std::free(cell);   // another thread's is there now
+        }
+        if (l->address != text)
+            continue;
+        if (l->o.size == n && std::memcmp(l->o.data(), text, n + 1) == 0)
+            return of_object(&l->o);
+        break;   // (an array that has changed: no literal)
     }
-    if (o->size == n && std::memcmp(o->data(), text, n + 1) == 0)
-        return of_object(o);
     return str(std::string_view(text));
 }
 #endif
@@ -618,7 +642,7 @@ str str::slice(Int start, Int stop) const
             i += n;
         return i < 0 ? 0 : (i > n ? n : i);
     };
-    const std::int64_t a = clamp(start.value()), b = clamp(stop.value());
+    const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
     if (b <= a)
         return str(std::string_view());
     const std::string_view t = view();
@@ -805,8 +829,9 @@ list<str> str::split_on(const str& separator) const
     return out;
 }
 
-str str::join(const list<str>& parts) const
+str str::join(const list<str>& given) const
 {
+    const list<str> parts = given.stable();   // (walked twice: the sizes, then the text)
     // (one part may stand in the list many times: the sum can pass what a size holds)
     constexpr auto most = static_cast<std::size_t>(PTRDIFF_MAX);
     std::size_t size = 0;
@@ -953,9 +978,19 @@ char to_lower(char c) { return ascii_upper(c) ? static_cast<char>(c + 32) : c; }
 std::string repeated(std::string_view unit, std::int64_t n)
 {
     std::string out;
+    out.reserve(unit.size() * static_cast<std::size_t>(n > 0 ? n : 0));
     for (std::int64_t k = 0; k < n; ++k)
         out += unit;
     return out;
+}
+
+// Room for `total` code points of padding, of at most 4 bytes: past what a str can hold CPython's
+// MemoryError or the fatal error (SPEC.md 4.3's memory rule), before any is written
+void check_padding(std::int64_t total, std::size_t unit)
+{
+    const std::uint64_t bytes = request_bytes(unit, static_cast<std::uint64_t>(total));
+    if (bytes > detail::max_own_bytes) [[unlikely]]
+        check_request(bytes, bytes);
 }
 
 }  // namespace
@@ -1235,9 +1270,10 @@ bool str::isascii_() const
 // left when the width is odd
 str str::padded(Int width, std::string_view fill, char how) const
 {
-    const std::int64_t total = width.value() - size().value();
-    if (total <= 0)
+    if (width.value() <= size().value())
         return *this;
+    const std::int64_t total = width.value() - size().value();
+    check_padding(total, fill.size());
     std::int64_t left = 0;
     if (how == '>')
         left = total;
@@ -1249,10 +1285,11 @@ str str::padded(Int width, std::string_view fill, char how) const
 // zeros after a leading sign
 str str::zfill(Int width) const
 {
-    const std::string& t = text();
-    const std::int64_t total = width.value() - size().value();
-    if (total <= 0)
+    if (width.value() <= size().value())
         return *this;
+    const std::int64_t total = width.value() - size().value();
+    check_padding(total, 1);
+    const std::string& t = text();
     const bool sign = !t.empty() && (t[0] == '+' || t[0] == '-');
     return str((sign ? t.substr(0, 1) : std::string()) + std::string(static_cast<std::size_t>(total), '0') + t.substr(sign ? 1 : 0));
 }
@@ -1369,7 +1406,7 @@ bool str::endswith(const str& suffix, Bound start, Bound end) const
 str str::expandtabs(Int tabsize) const
 {
     // CPython's tabsize is a C int
-    if (tabsize.value() > INT32_MAX || tabsize.value() < INT32_MIN) [[unlikely]]
+    if (tabsize.clamped() > INT32_MAX || tabsize.clamped() < INT32_MIN) [[unlikely]]
         fault(FaultKind::OverflowError, "Python int too large to convert to C int");
     const std::string_view t = view();
     std::string out;
@@ -1539,6 +1576,7 @@ struct Spec {
     std::int64_t width = -1;
     char group = 0;
     std::int64_t precision = -1;
+    char frac_group = 0;   // the separator between a fraction's digits (3.14)
     char type = 0;
 };
 
@@ -1594,9 +1632,12 @@ Spec parse_spec(std::string_view s, char default_align = '>')
         p.group = s[i++];
     if (i < s.size() && s[i] == '.') {
         ++i;
-        p.precision = 0;
+        if (i < s.size() && ascii_digit(s[i]))
+            p.precision = 0;
         while (i < s.size() && ascii_digit(s[i]))
             add_digit(p.precision, s[i++]);
+        if (i < s.size() && (s[i] == ',' || s[i] == '_'))
+            p.frac_group = s[i++];
     }
     if (i < s.size())
         p.type = s[i];
@@ -1642,7 +1683,10 @@ std::string grouped(const std::string& digits, char sep, int size, std::int64_t 
 // the width the integer part fills when zeros pad a grouped number (0 when they do not)
 std::int64_t zero_group_width(const Spec& p, std::int64_t others)
 {
-    return p.group && p.fill == "0" && p.align == '=' && p.width > 0 ? p.width - others : 0;
+    if (!(p.group && p.fill == "0" && p.align == '=' && p.width > 0))
+        return 0;
+    check_padding(p.width, 1);
+    return p.width - others;
 }
 
 // std::to_chars into a buffer sized from the precision: a fixed form writes at most 309 digits
@@ -1650,10 +1694,7 @@ std::int64_t zero_group_width(const Spec& p, std::int64_t others)
 std::string to_chars_float(double a, std::chars_format f, int precision)
 {
     std::string buf(static_cast<std::size_t>(precision) + 400, '\0');
-    const auto r = std::to_chars(buf.data(), buf.data() + buf.size(), a, f, precision);
-    if (r.ec != std::errc())
-        return std::string();   // (the size above is enough: this is a bug if it happens)
-    buf.resize(static_cast<std::size_t>(r.ptr - buf.data()));
+    buf.resize(static_cast<std::size_t>(detail::float_chars(buf.data(), buf.data() + buf.size(), a, f, precision) - buf.data()));
     return buf;
 }
 
@@ -1694,13 +1735,20 @@ std::string g_form(double a, int p, bool alt, bool none_type)
     return out;
 }
 
-// the sign (and prefix) and the body, padded to the width as the spec says
-std::string padded(const Spec& p, const std::string& sign, const std::string& body, char default_align)
+// the sign (and prefix) and the body, padded to the width as the spec says. Both are given over
+// (moved in): the refusal of a padding past what a str can hold is a fault, whose longjmp may skip
+// no string that holds memory (4.3)
+std::string padded(const Spec& p, std::string sign, std::string body, char default_align)
 {
     const std::int64_t n = code_points(sign) + code_points(body);
     const std::int64_t total = p.width - n;
     if (total <= 0)
         return sign + body;
+    if (request_bytes(p.fill.size(), static_cast<std::uint64_t>(total)) > detail::max_own_bytes) [[unlikely]] {
+        std::string().swap(sign);
+        std::string().swap(body);
+        check_padding(total, p.fill.size());
+    }
     const char align = p.align ? p.align : default_align;
     switch (align) {
     case '<':
@@ -1733,6 +1781,8 @@ str format_float(double v, std::string_view spec_text)
     auto chars = [&](std::chars_format f, int precision) { return to_chars_float(a, f, precision); };
     if (p.precision > std::numeric_limits<int>::max())
         fault_message(FaultKind::ValueError, "precision too big", sizeof "precision too big" - 1);
+    if (p.type == '%')
+        a *= 100.0;   // (an infinity past a float's range)
     if (std::isnan(a) || std::isinf(a)) {
         body = std::isnan(a) ? "nan" : "inf";
         if (p.type == '%')
@@ -1752,7 +1802,6 @@ str format_float(double v, std::string_view spec_text)
                 body.insert(1, ".");
             break;
         case '%':
-            a *= 100.0;
             body = chars(std::chars_format::fixed, static_cast<int>(p.precision < 0 ? 6 : p.precision));
             if (p.alt && body.find('.') == std::string::npos)
                 body += ".";
@@ -1780,14 +1829,24 @@ str format_float(double v, std::string_view spec_text)
     if (upper)
         for (char& c : body)
             c = to_upper(c);
-    if (p.group && !std::isnan(a) && !std::isinf(a)) {   // the integer part's digits
+    if ((p.group || p.frac_group) && !std::isnan(a) && !std::isinf(a)) {   // the integer part's digits
         const std::size_t end = body.find_first_of(".eE%");
         const std::string digits = body.substr(0, end);
-        const std::string rest = end == std::string::npos ? "" : body.substr(end);
+        std::string rest = end == std::string::npos ? "" : body.substr(end);
+        if (p.frac_group && !rest.empty() && rest[0] == '.') {   // the fraction's, from the point on
+            const std::size_t last = std::min(rest.find_first_not_of("0123456789", 1), rest.size());
+            std::string fraction;
+            for (std::size_t k = 1; k < last; ++k) {
+                if (k > 1 && (k - 1) % 3 == 0)
+                    fraction += p.frac_group;
+                fraction += rest[k];
+            }
+            rest = "." + fraction + rest.substr(last);
+        }
         const std::string sign = sign_of(p, negative);
-        body = grouped(digits, p.group, 3, zero_group_width(p, code_points(sign) + code_points(rest))) + rest;
+        body = (p.group ? grouped(digits, p.group, 3, zero_group_width(p, code_points(sign) + code_points(rest))) : digits) + rest;
     }
-    return str(padded(p, sign_of(p, negative), body, '>'));
+    return str(padded(p, sign_of(p, negative), std::move(body), '>'));
 }
 
 // As the compiler builds a written-out % conversion's spec (Format_parse.percent).
@@ -1801,8 +1860,10 @@ str percent_spec(const str& flags, const str& conversion, const str& type, Int w
     std::int64_t w = width.value();
     if (w < 0) {
         minus = true;
-        w = -w;
+        w = w == std::numeric_limits<std::int64_t>::min() ? 0 : -w;
     }
+    if (precision.clamped() > INT32_MAX || precision.clamped() < INT32_MIN) [[unlikely]]   // CPython's precision is a C int
+        fault(FaultKind::OverflowError, "Python int too large to convert to C int");
     const std::int64_t p = precision.value() < 0 ? 0 : precision.value();
     const bool numeric = std::string_view("diuxXoeEfFgG").find(c) != std::string_view::npos;
     std::string out;
@@ -1855,10 +1916,10 @@ str format_digits(const Spec& p, bool negative, std::string digits)
     std::string prefix;
     if (p.alt && base != 10)
         prefix = std::string("0") + (p.type == 'X' ? 'X' : p.type);
-    const std::string sign = sign_of(p, negative) + prefix;
+    std::string sign = sign_of(p, negative) + prefix;
     if (p.group)
         digits = grouped(digits, p.group, base == 10 ? 3 : 4, zero_group_width(p, code_points(sign)));
-    return str(padded(p, sign, digits, '>'));
+    return str(padded(p, std::move(sign), std::move(digits), '>'));
 }
 
 }   // namespace
@@ -1870,6 +1931,9 @@ str format_int(Int v, std::string_view spec_text)
     case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
         return format_float(to_float(v), spec_text);   // CPython takes float(v)
     case 'c':
+        if (v.clamped() != v)   // (CPython reads a C long)
+            fault_message(FaultKind::OverflowError, "Python int too large to convert to C long",
+                          sizeof "Python int too large to convert to C long" - 1);
         if (v < 0 || v > 0x10FFFF)
             fault_message(FaultKind::OverflowError, "%c arg not in range(0x110000)",
                           sizeof "%c arg not in range(0x110000)" - 1);
@@ -1883,6 +1947,7 @@ str format_int(Int v, std::string_view spec_text)
         const Int m = negative ? -v : v;
         const int base = spec_base(p);
         std::string digits = base == 10 ? bigint::to_decimal(m.word()) : bigint::to_base(m.word(), base, false);
+        onward_if_raised();   // (past 4300 digits: as to_text(Int))
         if (p.type == 'X')
             for (char& c : digits)
                 c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
@@ -1932,6 +1997,7 @@ namespace detail {
 // CPython's messages, for a spec made when the program runs.
 std::string spec_problem(char kind, std::string_view s)
 {
+    // the order of CPython's parse_internal_render_format_spec, then of the type's own checks
     const char* type_name = kind == 'i' ? "int" : kind == 'b' ? "bool" : kind == 'f' ? "float" : "str";
     const std::size_t n = s.size();
     std::size_t i = 0;
@@ -1949,67 +2015,94 @@ std::string spec_problem(char kind, std::string_view s)
         }
     }
     auto take = [&](auto pred) -> char { return i < n && pred(s[i]) ? s[i++] : 0; };
+    // the digits of a width or a precision: how many, -1 for one above sys.maxsize
+    auto number = [&]() -> std::int64_t {
+        const std::size_t start = i;
+        std::int64_t v = 0;
+        for (; i < n && ascii_digit(s[i]); ++i) {
+            const int d = s[i] - '0';
+            if (v > (std::numeric_limits<std::int64_t>::max() - d) / 10)
+                return -1;
+            v = v * 10 + d;
+        }
+        return static_cast<std::int64_t>(i - start);
+    };
+    const char* const too_many = "Too many decimal digits in format string";
+    const char* const both = "Cannot specify both ',' and '_'.";
     const char sign = take([](char c) { return c == '+' || c == '-' || c == ' '; });
     const bool z = take([](char c) { return c == 'z'; }) != 0;
     const bool alt = take([](char c) { return c == '#'; }) != 0;
     take([](char c) { return c == '0'; });   // zero padding: allowed for every type
-    while (i < n && ascii_digit(s[i]))
-        ++i;
-    const char group = take([](char c) { return c == ',' || c == '_'; });
+    if (number() < 0)
+        return too_many;
+    // a separator, of one kind: "_," and ",_" are errors, a second ',' is the type
+    auto separator = [&](char& group) {
+        group = take([](char c) { return c == ',' || c == '_'; });
+        return !(group == ',' && i < n && s[i] == '_') && !(group == '_' && i < n && s[i] == ',');
+    };
+    char group = 0, frac_group = 0;
+    if (!separator(group))
+        return both;
     bool precision = false;
+    char fraction = 0;
     if (take([](char c) { return c == '.'; })) {
-        const std::size_t start = i;
-        while (i < n && ascii_digit(s[i]))
-            ++i;
-        if (i == start)
+        const std::int64_t digits = number();
+        if (digits < 0)
+            return too_many;
+        if (!separator(frac_group))
+            return both;
+        if (digits == 0 && frac_group == 0)
             return "Format specifier missing precision";
-        precision = true;
+        precision = digits > 0;
     }
-    const char type = i < n ? s[i++] : 0;
-    if (i < n)
+    std::size_t after = i;
+    const std::uint32_t type = i < n ? static_cast<std::uint32_t>(decode(s, after)) : 0;
+    if (after < n)
         return "Invalid format specifier '" + std::string(s) + "' for object of type '" + type_name + "'";
-    auto unknown = [&] { return std::string("Unknown format code '") + type + "' for object of type '" + type_name + "'"; };
-    const std::string_view int_types = "bcdoxXn", float_types = "eEfFgGn%";
-    // (a separator is checked against the type before the value's kind is)
-    if (group != 0 && type != 0 && std::string_view("defgEG%F").find(type) == std::string_view::npos
-        && !(group == '_' && std::string_view("boxX").find(type) != std::string_view::npos))
-        return std::string("Cannot specify '") + group + "' with '" + type + "'.";
+    // a type as the messages show it
+    auto shown = [](std::uint32_t c) {
+        if (c > 32 && c < 128)
+            return std::string(1, static_cast<char>(c));
+        char hex[16];
+        std::snprintf(hex, sizeof hex, "\\x%x", static_cast<unsigned>(c));
+        return std::string(hex);
+    };
+    auto is_one_of = [&](std::string_view types) { return type != 0 && type < 128 && types.find(static_cast<char>(type)) != std::string_view::npos; };
+    auto not_with = [&](char g) {
+        return std::string("Cannot specify '") + g + "' with '" + shown(type != 0 ? type : static_cast<std::uint32_t>('s')) + "'.";
+    };
+    // (a str's type is 's' where none is given, a number's allows separators)
+    if (group && !((type == 0 && kind != 's') || is_one_of("defgEG%F") || (group == '_' && is_one_of("boxX"))))
+        return not_with(group);
+    if (type == 'n' && frac_group)
+        return not_with(frac_group);
+    auto unknown = [&] { return "Unknown format code '" + shown(type) + "' for object of type '" + type_name + "'"; };
     if (kind == 's') {
         if (type != 0 && type != 's')
             return unknown();
         if (sign)
-            return "Sign not allowed in string format specifier";
+            return std::string(sign == ' ' ? "Space" : "Sign") + " not allowed in string format specifier";
         if (z)
-            return "Negative zero coercion (z) not allowed in format specifier";
+            return "Negative zero coercion (z) not allowed in string format specifier";
         if (alt)
             return "Alternate form (#) not allowed in string format specifier";
-        if (group)
-            return std::string("Cannot specify '") + group + "' with 's'.";
         if (align == '=')
             return "'=' alignment not allowed in string format specifier";
         return "";
     }
-    if (kind == 'f') {
-        if (type != 0 && float_types.find(type) == std::string_view::npos)
-            return unknown();
-        if (type == 'n' && group)
-            return std::string("Cannot specify '") + group + "' with 'n'.";
-        return "";
-    }
-    if (type != 0 && int_types.find(type) == std::string_view::npos && float_types.find(type) == std::string_view::npos)
-        return unknown();
-    if (type != 0 && float_types.find(type) != std::string_view::npos && type != 'n')
+    const bool as_float = is_one_of("eEfFgG%");
+    if (kind == 'f')
+        return type == 0 || as_float || type == 'n' ? std::string() : unknown();
+    if (as_float)
         return "";   // the int as a float
-    if (z)
-        return "Negative zero coercion (z) not allowed in integer format specifier";
+    if (type != 0 && !is_one_of("bcdoxXn"))
+        return unknown();
     if (precision)
         return "Precision not allowed in integer format specifier";
+    if (z)
+        return "Negative zero coercion (z) not allowed in integer format specifier";
     if (type == 'c' && (sign || alt))
         return std::string(sign ? "Sign" : "Alternate form (#)") + " not allowed with integer format specifier 'c'";
-    if ((type == 'c' || type == 'n') && group)
-        return std::string("Cannot specify '") + group + "' with '" + type + "'.";
-    if ((type == 'b' || type == 'o' || type == 'x' || type == 'X') && group == ',')
-        return std::string("Cannot specify ',' with '") + type + "'.";
     return "";
 }
 
@@ -2035,11 +2128,17 @@ std::string ascii_digits(std::string_view text)
     for (std::size_t at = 0; at < text.size();) {
         const std::size_t from = at;
         const char32_t c = decode(text, at);
+#if defined(SNAKEHEAD_MCU)
+        const int digit = c >= 0x80 ? unicode::decimal_value(c) : -1;
+        if (digit >= 0) {
+            out += static_cast<char>('0' + digit);
+#else
         if (c >= 0x80 && (unicode::record(c).flags & unicode::decimal) != 0) {
             char32_t first = c;
             while ((unicode::record(first - 1).flags & unicode::decimal) != 0)
                 --first;
             out += static_cast<char>('0' + (c - first) % 10);
+#endif
         } else {
             out.append(text.substr(from, at - from));
         }
@@ -2051,6 +2150,10 @@ bool all_ascii(std::string_view text)
 {
     return std::all_of(text.begin(), text.end(), [](char c) { return static_cast<unsigned char>(c) < 0x80; });
 }
+
+// The whitespace int() and float() strip: str.isspace's less U+001C to U+001F, which CPython
+// leaves in the ASCII text its C parsers read (Py_ISSPACE has the six of C only).
+bool is_number_space(char32_t c) { return is_space(c) && (c < 0x1C || c > 0x1F); }
 
 int parse_int(std::string_view text, std::int64_t& out)
 {

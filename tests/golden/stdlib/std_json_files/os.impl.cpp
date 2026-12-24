@@ -889,6 +889,8 @@ const snakehead::Descriptor DirEntry::descriptor{"os.DirEntry", nullptr, &DirEnt
                                                  snakehead::type_id("os", "DirEntry"),
                                                  snakehead::Kind::Class, 0,
                                                  snakehead::object_offset_of<DirEntry>};
+static const bool DirEntry_repr_registered_ = snakehead::register_object_repr(&DirEntry::descriptor,
+                                                                              [](snakehead::Object* o) -> snakehead::str { return static_cast<DirEntry*>(o)->repr_(); });
 
 void ScandirIterator::trace_fields(snakehead::Tracer& t) const
 {
@@ -1243,9 +1245,9 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, snakehe
                                                                                 snakehead::str>>(path));
     snakehead::shadow::root<1>(snk_roots_, p);
     snakehead::shadow::root<0>(snk_roots_, path);
-    auto snk_held_33 = ::snk::os::_entries(p);
-    snakehead::shadow::root<2>(snk_roots_, snk_held_33);
-    auto& [kinds, names] = snk_held_33;
+    auto snk_held_40 = ::snk::os::_entries(p);
+    snakehead::shadow::root<2>(snk_roots_, snk_held_40);
+    auto& [kinds, names] = snk_held_40;
     SNK_CHECK(268);
     // L269: return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
     snakehead::list<DirEntry*> snk_h_comp_269_27;
@@ -1745,7 +1747,7 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
     ::snk::io::snk_h_init();
     ::snk::os::path::snk_h_init();
-    SNK_CHECK(21);
+    SNK_CHECK(20);
     ::snk::snakehead_osbase::snk_h_init();
     SNK_CHECK(32);
     ::snk::os::name = snakehead::stored_global<snakehead::str>(::snk::snakehead_osbase::on_windows ? snakehead::str("nt") : snakehead::str("posix"));

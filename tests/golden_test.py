@@ -34,7 +34,7 @@ PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").
                "tests/modules/zoo/zoo.py", "tests/modules/arcade/arcade", "tests/modules/kinds/kinds.py", "tests/modules/finder/finder.py", "tests/modules/decorated/decorated.py", "tests/modules/decorplaces/decorplaces.py", "tests/modules/methmain/methmain.py", "tests/modules/cachemain/cachemain.py",
                "tests/modules/shelf/shelf.py", "tests/modules/skipped/skipped.py",
                "tests/modules/cycles/cycles.py", "tests/modules/tables/tables.py", "tests/modules/initorder/initorder.py",
-               "tests/modules/reservednames/reservednames.py", "tests/modules/errnomod/errnomod.py", "tests/modules/toplevel/toplevel.py", "tests/modules/globals/globals.py", "tests/modules/dyntyped/dyntyped.py",
+               "tests/modules/reservednames/reservednames.py", "tests/modules/macromod/macromod.py", "tests/modules/toplevel/toplevel.py", "tests/modules/globals/globals.py", "tests/modules/dyntyped/dyntyped.py",
                "tests/modules/typechecking/tcheck_main.py", "tests/modules/constrained/constrained.py",
                "tests/modules/mainpkg/launch", "tests/cycles/plain/plain.py", "tests/cycles/cyclepkg/cyclepkg",
                # the checks of reads of a module still initialising, and a variable copied by
@@ -43,7 +43,9 @@ PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").
 
 # the header form: a program with classes, a generator and default arguments, one of
 # several modules, and one with module variables
-HEADER_PROGRAMS = ["tests/cases/mixed.py", "tests/modules/zoo/zoo.py", "tests/modules/tables/tables.py", "tests/cycles/plain/plain.py"]
+HEADER_PROGRAMS = ["tests/cases/mixed.py", "tests/modules/zoo/zoo.py", "tests/modules/tables/tables.py", "tests/cycles/plain/plain.py",
+                   # (host classes as containers and with operators, *args of a host's functions)
+                   "tests/hosts/pads/players.py", "tests/hosts/vectors/motion.py", "tests/hosts/controls/presses.py"]
 
 
 # the implementation's own names the generated code may test or call (predefined macros)

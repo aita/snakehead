@@ -45,6 +45,14 @@ class Panel:
         return self._main
 
 
+class Plate:
+    def __init__(self, name: str = "", number: int = 0) -> None:
+        self._text = f"{name}-{number}"
+
+    def text(self) -> str:
+        return self._text
+
+
 def make_dial(level: float) -> Dial:
     return Dial(level, True)
 

@@ -40,7 +40,7 @@ snakehead::str float_text(double o, bool allow_nan);
 
 namespace snk::json::_encode {
 
-// L22: class _Other(Exception):
+// L23: class _Other(Exception):
 // A value json.encoder has to encode.
 struct Other_ : snakehead::Exception {
     static const snakehead::GcType gc_type;
@@ -53,7 +53,7 @@ struct Other_ : snakehead::Exception {
 
 export namespace snk::json::_encode {
 
-// L93: class PlainEncoder:
+// L94: class PlainEncoder:
 struct PlainEncoder : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -89,30 +89,30 @@ inline snakehead::Int DEPTH_{};
 
 namespace snk::json::_encode {
 
-// L26: def _escape(c: int) -> str:
+// L27: def _escape(c: int) -> str:
 snakehead::str _escape(snakehead::Int c);
 
-// L44: def _plain(s: str) -> bool:
+// L45: def _plain(s: str) -> bool:
 // Whether no character of s needs an escape (False may be wrong: a character that is not
 // printable and needs none).
 SNK_SMALL bool _plain(snakehead::str s);
 
-// L50: def _plain_ascii(s: str) -> bool:
+// L51: def _plain_ascii(s: str) -> bool:
 SNK_SMALL bool _plain_ascii(snakehead::str s);
 
 }  // namespace snk::json::_encode
 
 export namespace snk::json::_encode {
 
-// L54: def encode_basestring(s: str) -> str:
+// L55: def encode_basestring(s: str) -> str:
 // Return a JSON representation of a Python string
 snakehead::str encode_basestring(snakehead::str s);
 
-// L61: def encode_basestring_ascii(s: str) -> str:
+// L62: def encode_basestring_ascii(s: str) -> str:
 // Return an ASCII-only JSON representation of a Python string
 snakehead::str encode_basestring_ascii(snakehead::str s);
 
-// L79: def float_text(o: float, allow_nan: bool) -> str:
+// L80: def float_text(o: float, allow_nan: bool) -> str:
 snakehead::str float_text(double o, bool allow_nan);
 
 // The module variables that hold references: roots of the collector.

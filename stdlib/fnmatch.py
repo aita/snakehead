@@ -13,12 +13,19 @@ Rights Reserved. Used under the PSF License Agreement, with the rest of CPython'
 Changes: names and patterns are strs; matched without a regular expression.
 """
 
-import os
+import sys
 from collections.abc import Iterable
 
-from snakehead_glob import Pattern, join_translated_parts, translate_part
+from snakehead_pattern import Pattern, join_translated_parts, translate_part
 
 __all__ = ["filter", "filterfalse", "fnmatch", "fnmatchcase", "translate"]
+
+
+def _normcase(s: str) -> str:
+    """os.path.normcase(), without the rest of os.path."""
+    if sys.platform == "win32":
+        return s.replace("/", "\\").lower()
+    return s
 
 
 def fnmatch(name: str, pat: str) -> bool:
@@ -36,19 +43,19 @@ def fnmatch(name: str, pat: str) -> bool:
     if the operating system requires it.
     If you don't want this, use fnmatchcase(FILENAME, PATTERN).
     """
-    return Pattern(os.path.normcase(pat), False).matches(os.path.normcase(name))
+    return Pattern(_normcase(pat), False).matches(_normcase(name))
 
 
 def filter(names: Iterable[str], pat: str) -> list[str]:
     """Construct a list from those elements of the iterable NAMES that match PAT."""
-    pattern = Pattern(os.path.normcase(pat), False)
-    return [name for name in names if pattern.matches(os.path.normcase(name))]
+    pattern = Pattern(_normcase(pat), False)
+    return [name for name in names if pattern.matches(_normcase(name))]
 
 
 def filterfalse(names: Iterable[str], pat: str) -> list[str]:
     """Construct a list from those elements of the iterable NAMES that do not match PAT."""
-    pattern = Pattern(os.path.normcase(pat), False)
-    return [name for name in names if not pattern.matches(os.path.normcase(name))]
+    pattern = Pattern(_normcase(pat), False)
+    return [name for name in names if not pattern.matches(_normcase(name))]
 
 
 def fnmatchcase(name: str, pat: str) -> bool:

@@ -28,62 +28,62 @@ file os_errors.cppm os_errors.py
 50 6 class DeviceError(OSError):
 58 10 class NamedError(OSError):
 file os_errors.impl.cpp os_errors.py
-36 11 def __init__(self, path: str) -> None:
-41 12 super().__init__(5, "input/output", path)
-44 13 self.path = path
-f 37 45 11 __init__
-64 16 def name(x: object) -> str:
-71 17 if isinstance(x, str):
-74 18 return repr(x)
-84 19 if isinstance(x, int):
-87 20 return f"int {x}"
-97 21 return "none" if x is None else "?"
-f 65 98 16 name
-101 24 def show(e: OSError) -> None:
-109 25 print(type(e).__name__, str(e), repr(e), len(e.args))
-114 26 print(" ", e.errno, e.strerror, name(e.filename), name(e.filename2))
-f 102 144 24 show
-147 29 def main() -> None:
-156 30 show(OSError())
-159 31 show(OSError("only a text"))
-162 32 show(OSError(2))
-165 33 show(OSError(2, "No such file or directory"))
-169 34 show(OSError(2, "No such file or directory", "a.txt"))
-174 35 show(OSError(2, "No such file or directory", None))
-179 36 if sys.platform != "win32":   # (there CPython prints the None: [WinError None])
-180 37 show(OSError(17, "File exists", "a'b.txt", None, "c.txt"))
-188 38 show(OSError(13, "Permission denied", 3))
-193 39 show(OSError(1, "Operation not permitted", "x"))
-198 40 show(OSError(9999, "unknown"))
-202 41 show(OSError(0, "zero"))
-206 42 show(OSError(2, ""))
-210 43 show(FileNotFoundError(17, "not mapped", "x"))
-215 44 show(DeviceError(2, "stays itself", "dev"))
-221 45 show(NamedError("n.txt"))
-225 46 for code in [2, 17, 13, 1, 21, 20,
-232 48 print(type(OSError(code, "x")).__name__)
-237 49 try:
-241 50 raise OSError(2, "No such file or directory", "missing")
-l 238 243
-248 52 print("caught", e, e.errno == 2)
-l 244 262
-263 49 try:
-264 53 try:
-268 54 raise OSError(17, "File exists")
-l 265 270
-274 56 print("caught", type(e).__name__, name(e.filename))
-l 271 287
+37 11 def __init__(self, path: str) -> None:
+45 12 super().__init__(5, "input/output", path)
+50 13 self.path = path
+f 38 51 11 __init__
+70 16 def name(x: object) -> str:
+77 17 if isinstance(x, str):
+80 18 return repr(x)
+90 19 if isinstance(x, int):
+93 20 return f"int {x}"
+103 21 return "none" if x is None else "?"
+f 71 104 16 name
+107 24 def show(e: OSError) -> None:
+115 25 print(type(e).__name__, str(e), repr(e), len(e.args))
+120 26 print(" ", e.errno, e.strerror, name(e.filename), name(e.filename2))
+f 108 150 24 show
+153 29 def main() -> None:
+162 30 show(OSError())
+165 31 show(OSError("only a text"))
+168 32 show(OSError(2))
+171 33 show(OSError(2, "No such file or directory"))
+175 34 show(OSError(2, "No such file or directory", "a.txt"))
+180 35 show(OSError(2, "No such file or directory", None))
+185 36 if sys.platform != "win32":   # (there CPython prints the None: [WinError None])
+186 37 show(OSError(17, "File exists", "a'b.txt", None, "c.txt"))
+194 38 show(OSError(13, "Permission denied", 3))
+199 39 show(OSError(1, "Operation not permitted", "x"))
+204 40 show(OSError(9999, "unknown"))
+208 41 show(OSError(0, "zero"))
+212 42 show(OSError(2, ""))
+216 43 show(FileNotFoundError(17, "not mapped", "x"))
+221 44 show(DeviceError(2, "stays itself", "dev"))
+227 45 show(NamedError("n.txt"))
+234 46 for code in [2, 17, 13, 1, 21, 20,
+256 48 print(type(OSError(code, "x")).__name__)
+261 49 try:
+265 50 raise OSError(2, "No such file or directory", "missing")
+l 262 267
+272 52 print("caught", e, e.errno == 2)
+l 268 286
+287 49 try:
 288 53 try:
-289 57 try:
-293 58 raise NamedError("deep")
-l 290 296
-299 60 number = e.errno
-303 61 if number is not None:
-305 62 print(number + 1, e.strerror)
-l 297 315
-316 57 try:
-f 148 317 29 main
-320 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
-327 65 main()
-f 321 329 1 <module>
-332 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
+292 54 raise OSError(17, "File exists")
+l 289 294
+298 56 print("caught", type(e).__name__, name(e.filename))
+l 295 311
+312 53 try:
+313 57 try:
+317 58 raise NamedError("deep")
+l 314 323
+326 60 number = e.errno
+330 61 if number is not None:
+332 62 print(number + 1, e.strerror)
+l 324 342
+343 57 try:
+f 154 344 29 main
+347 1 """OSError made from an errno: the subclass it is, its attributes and its text."""
+354 65 main()
+f 348 356 1 <module>
+359 1 """OSError made from an errno: the subclass it is, its attributes and its text."""

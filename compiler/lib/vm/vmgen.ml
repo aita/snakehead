@@ -8,6 +8,7 @@
    them (section 4). *)
 
 open Hir
+open Chunk
 module A = Syntax.Ast
 
 exception Unsupported of loc * string
@@ -61,6 +62,7 @@ type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict o
            | DView of int * int   (* a typed dict's view: the dict's type, 0 keys 1 values 2 items *)
            | DKind of int   (* isinstance's: any dict (0), set (1) or frozenset (2) *)
            | DType   (* a type object: its descriptor's address *)
+           | DBytes of int   (* an Any word that holds a bytes (1) or a bytearray (2) *)
            | DEnum of int * int * (int * int) list * int * int
                (* its name, kind, members' (name, value) consts, its own __str__'s and __repr__'s funcrefs + 1 (0 none) *)
 
@@ -96,8 +98,8 @@ let const_index k =
 
 (* -- names ----------------------------------------------------------------------------- *)
 
-let func_link (f : func) = f.fmod ^ "." ^ f.name
-let meth_link (m : meth) = m.mcls.cmod ^ "." ^ (generic_of m.mcls).cname ^ "." ^ m.mname
+let func_link (f : func) = f.fmod ^ "." ^ device_name f.fmod f.name
+let meth_link (m : meth) = m.mcls.cmod ^ "." ^ device_name m.mcls.cmod (generic_of m.mcls).cname ^ "." ^ m.mname
 (* a class's; a generic class's instance (Box[int]) is a class of its own, its name with its type
    arguments *)
 (* a host's exception class (its stub's): made and known by the glue's table *)
@@ -109,10 +111,10 @@ let class_link (c : cls) =
   if c.cbuiltin then c.cname
   else if c.chost <> None && not (Semantic.Reflect_types.is_runtime_class c) then "host:" ^ Option.get c.chost
   else match c.origin with
-    | Some g when c.targs = [] -> g.cmod ^ "." ^ g.cname   (* a class's Self *)
-    | Some g -> g.cmod ^ "." ^ g.cname ^ "[" ^ String.concat ", " (List.map ty_name c.targs) ^ "]"
-    | None -> c.cmod ^ "." ^ c.cname
-let global_link (v : var) = (match v.vglobal with Some m -> m | None -> "") ^ "." ^ v.vname
+    | Some g when c.targs = [] -> g.cmod ^ "." ^ device_name g.cmod g.cname   (* a class's Self *)
+    | Some g -> g.cmod ^ "." ^ device_name g.cmod g.cname ^ "[" ^ String.concat ", " (List.map link_ty c.targs) ^ "]"
+    | None -> c.cmod ^ "." ^ device_name c.cmod c.cname
+let global_link (v : var) = match v.vglobal with Some m -> m ^ "." ^ device_name m v.vname | None -> "." ^ v.vname
 let dc_init_link (c : cls) = class_link c ^ ".__init__"
 
 (* Closures may share a name (two functions may each have a helper): theirs has their place. *)
@@ -135,7 +137,7 @@ let dyn2_ops =
 
 let natives_known =
   [
-    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.pop"; "dict.pop_t"; "dict.pop_none"; "dict.no_key"; "dict.popitem"; "list.clear"; "list.copy"; "list.extend";
+    "chr"; "dict.clear"; "fixed.f32"; "fixed.op"; "dict.get"; "dict.pop"; "dict.pop_t"; "dict.pop_none"; "dict.no_key"; "dict.popitem"; "list.clear"; "list.copy"; "list.erase"; "list.extend";
     "list.insert"; "list.pop"; "list.repeat"; "list.reverse"; "list.sort_by_f"; "list.sort_by_i";
     "list.sort_by_s"; "list.sort_f"; "list.sort_i"; "list.sort_s"; "max2_f"; "max2_i"; "max_by_f";
     "max_by_i"; "max_by_s"; "max_f"; "max_i"; "min2_f"; "min2_i"; "min_by_f"; "min_by_i"; "min_by_s";
@@ -144,8 +146,8 @@ let natives_known =
     "str.find"; "str.isalpha"; "str.isdigit"; "str.islower"; "str.isspace"; "str.isupper"; "str.join";
     "str.ljust"; "str.lower"; "str.lstrip"; "str.replace"; "str.rjust"; "str.rstrip"; "str.split";
     "str.startswith"; "str.strip"; "str.title"; "str.upper"; "str.zfill"; "sum_f"; "sum_i";
-    "type.name"; "ose.errno"; "ose.strerror"; "ose.filename"; "ose.filename2"; "ose.winerror"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "reflect.fields"; "hash_result"; "len_result"; "reflect.tag"; "reflect.tags"; "reflect.get"; "reflect.get_optional"; "reflect.get_list"; "reflect.get_dict"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code"; "type.form";
-    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.own_str"; "exc.own_repr"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "int.bit_length"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "module_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv"; "type.generic";
+    "type.name"; "hash"; "list.set_slice"; "list.erase_slice"; "time.sleep_any"; "math.vector_norm"; "round_f_digits"; "round_i_digits"; "td.init"; "dict.next_pos"; "dict.item_at"; "ue.encoding"; "ue.reason"; "ue.start"; "ue.end"; "ue.decode_object"; "ue.encode_object"; "bytes.lit"; "bytes.new"; "bytearray.new"; "bytes.of_count"; "bytearray.of_count"; "bytes.of_ints"; "bytearray.of_ints"; "bytes.of_view"; "bytearray.of_view"; "bytes.fromhex"; "bytearray.fromhex"; "encode_utf8"; "encode_ascii"; "encode_latin1"; "encode_named"; "b.len"; "b.get"; "b.set"; "b.eq"; "b.cmp"; "b.add"; "b.mul"; "b.iadd"; "b.imul"; "b.decode_utf8"; "b.decode_ascii"; "b.decode_latin1"; "b.decode_named"; "b.hex"; "b.find"; "b.find_i"; "b.index"; "b.index_i"; "b.count"; "b.count_i"; "b.contains"; "b.contains_i"; "b.startswith"; "b.endswith"; "b.split"; "b.split_whitespace"; "b.join"; "b.replace"; "b.strip"; "b.lstrip"; "b.rstrip"; "b.upper"; "b.lower"; "b.slice"; "b.to_list"; "b.append"; "b.extend"; "b.extend_ints"; "b.pop"; "b.insert"; "b.remove"; "b.clear"; "b.reverse"; "b.copy"; "b.erase_slice"; "b.erase"; "b.set_slice"; "random.seed"; "random.random";  "random.word"; "random.entropy"; "struct.read_uint"; "struct.read_int"; "struct.read_bool"; "struct.read_float"; "struct.read_bytes"; "struct.read_pascal"; "struct.write_int"; "struct.write_float"; "struct.write_bytes"; "struct.write_pascal"; "struct.native_long"; "struct.native_pointer"; "third_party_notices"; "exc.with_tb"; "exc.traceback"; "tb.next"; "tb.lineno"; "tb.name"; "tb.filename"; "tb.source"; "exc.type_name"; "exc.report_str"; "view.new"; "dict.end_pos"; "dict.prev_pos"; "view.dict"; "exec.new"; "job.new"; "job.set"; "job.fail"; "job.result"; "job.done"; "exec.shutdown"; "dict.get_t"; "list.boxed_t"; "td.has"; "td.count"; "td.add"; "td.check"; "td.del"; "exc.notes"; "math.erf"; "math.erfc"; "math.fabs"; "math.ldexp"; "math.frexp_mantissa"; "math.frexp_exponent"; "math.modf_fraction"; "math.modf_integer"; "math.isnan"; "math.isinf"; "math.isfinite"; "math.nextafter"; "math.nextafter_steps"; "math.ulp"; "time.perf_counter_ns"; "time.time"; "time.time_ns"; "time.local_offset"; "time.local_name"; "time.sleep"; "math.atan2"; "math.copysign"; "math.fma"; "math.hypot2"; "math.hypot3"; "time.perf_counter"; "percent_chr"; "exc.add_note"; "id"; "format_str"; "format_bool"; "percent_spec"; "dict.iter_check"; "object.field_set"; "reflect.vars"; "reflect.hasattr"; "reflect.getattr"; "reflect.getattr_or"; "reflect.setattr"; "reflect.set"; "reflect.fields"; "hash_result"; "len_result"; "reflect.tag"; "reflect.tags"; "reflect.get"; "reflect.get_optional"; "reflect.get_list"; "reflect.get_dict"; "vm.collect"; "vm.live_bytes"; "exc.setargs"; "exc.with_cause"; "exc.system_exit"; "exc.value"; "exc.code"; "type.form"; "ose.errno"; "ose.strerror"; "ose.filename"; "ose.filename2"; "ose.winerror";
+    "exc.repr"; "exc.cause"; "exc.context"; "exc.suppress_context"; "exc.enter"; "exc.leave"; "attr.get"; "attr.set"; "type.ref"; "type.enum"; "type.of"; "tdesc.name"; "tdesc.module"; "tdesc.repr"; "tdesc.sub"; "gen.check_sent"; "exc.handling"; "exc.reraise"; "exc.repr_or_none"; "exc.str_or_none"; "exc.own_str"; "exc.own_repr"; "exc.args"; "tupleof.get"; "range_last"; "range_count"; "divmod_f"; "pow_mod"; "list.as_floats"; "dict.copy"; "flag.contains"; "flag.name_t"; "flag.members"; "flag.of"; "flag.invert"; "bit_count"; "int.bit_length"; "tuple.at"; "str.maketrans"; "str.maketrans_d"; "str.translate"; "min_or_t"; "max_or_t"; "min2_t"; "max2_t"; "type.repr"; "free_var"; "module_var"; "dict.merge"; "dict.update"; "str.split_whitespace"; "str.partition"; "str.rpartition"; "str.startswith_any"; "str.endswith_any"; "min_or_i"; "max_or_i"; "min_or_f"; "max_or_f"; "min_or_s"; "max_or_s"; "sys.argv"; "type.generic"; "sys.getrecursionlimit"; "sys.setrecursionlimit"; "int.to_bytes"; "list.erase";
     "min_s"; "max_s"; "min2_s"; "max2_s"; "str.swapcase"; "str.splitlines"; "math.sqrt"; "format_int"; "format_float";
     "int_base"; "slice3"; "dict.setdefault"; "list.irepeat"; "str.find_at"; "str.rfind_at"; "str.count_at"; "str.startswith_at"; "str.endswith_at"; "str.index_at"; "str.rindex_at"; "str.rfind"; "str.index"; "str.rindex"; "str.removeprefix"; "str.removesuffix";
     "str.expandtabs"; "str.rsplit"; "math.floor"; "math.gcd2"; "math.ceil"; "math.trunc";
@@ -227,6 +229,7 @@ and host_item_ok (t : ty) =
 
 let host_check_sig loc what (params : param list) ret =
   List.iter (fun (p : param) ->
+      let p = Semantic.Host_spans.wire p in
       if not (host_type_ok ~result:false p.pty) then
         unsupported loc "%s taking a %s in the VM" what (ty_name p.pty)) params;
   if not (host_type_ok ~result:true ret) then
@@ -467,7 +470,7 @@ let rec union_member_ok (t : ty) =
     union_member_ok (List.assoc n !tsubst)   (* a generic instance's type argument *)
   | TUnion ts -> List.for_all union_member_ok ts   (* (a type argument that is a union: one flat Any) *)
   | TOptional e -> kind_of e = KR && union_member_ok e   (* (a reference or None: an Any as it is) *)
-  | TInt | TFloat | TBool | TNone | TStr | TList _ | TDict _ | TAny -> true
+  | TInt | TFloat | TBool | TNone | TStr | TBytes | TByteArray | TList _ | TDict _ | TAny -> true
   | TSet _ | TFrozenSet _ -> true   (* (a set of Anys, an Any as it is) *)
   | TClass c -> c.chost = None
   | TEnum e -> (match e.ekind with EPlain | EIntEnum | EStrEnum -> true | EFlag | EIntFlag -> false)   (* (its member boxed) *)
@@ -480,6 +483,10 @@ let type_ty (t : ty) =
   match base_ty t with
   | TInt | TAny -> (match t with TEnum _ | TSet _ | TFrozenSet _ | TDict _ -> t | TLiteral (b, _) -> (match b with TEnum _ -> b | _ -> base_ty b) | _ -> base_ty t)
   | b -> b
+
+(* Whether a union holds its member [t] as another word than a [t]'s own: a scalar's Any, a tuple of
+   Anys *)
+let union_boxes (t : ty) = kind_of t <> KR || (match base_ty t with TTuple _ | TTupleOf _ -> true | _ -> false)
 
 let union_ok (t : ty) = match t with TUnion ts -> List.for_all union_member_ok ts | _ -> false
 
@@ -564,12 +571,13 @@ let rec type_index loc (t : ty) : int =
     | TAny -> DAny
     | TJob _ | TExecutor -> DAny
     | TTraceback -> DAny   (* (the shared runtime's entry, an object an Any word holds as it is) *)
-    | TBytes | TByteArray -> DAny   (* (its object, which an Any word holds as it is: vm.cpp's any_text...) *)   (* (an object of dynamic.inc's: a Future, an executor) *)
+    | TBytes -> DBytes 1 | TByteArray -> DBytes 2   (* (its object, which an Any word holds as it is: vm.cpp's any_text...) *)
     | TUnion ts when union_ok t -> any_of loc ts
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
     | DType -> "y" | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
     | DKind k -> Printf.sprintf "k%d" k
+    | DBytes k -> Printf.sprintf "B%d" k
     | DAnyOf ts -> "A" ^ String.concat "," (List.map string_of_int ts)
     | DList (e, 0) -> Printf.sprintf "l%d" e
     | DList (e, k) -> Printf.sprintf "l%d/%d" e k
@@ -694,13 +702,17 @@ type loop = {
 type cleanup =
   | Fin of stmt list
   | Close of int
-  | Exit of int * ty * meth * (int * int) list ref * A.loc
-      (** a with's __exit__(None, None, None) on its manager (in that register); the code ranges
-          it was copied to, which the with's handler leaves out (what that __exit__ raises is
-          not given to it again) *)
+  | Exit of int * ty * meth * A.loc
+      (** a with's __exit__(None, None, None) on its manager (in that register) *)
   | Handled of int
       (** an except clause's body (or a finally run with an exception): the exception handled
           before it (in that register) is the one being handled again (exc.leave) *)
+  | Nothing  (** a try body with except clauses: only left *)
+
+(* A statement around whose code handlers cover: its cleanup, and the ranges of that code which
+   are outside it all the same. A jump leaving it copies its cleanup, and those of the statements
+   around it, to where the jump is: what they raise is not this statement's to handle. *)
+type region = { cleanup : cleanup; holes : (int * int) list ref }
 
 type fc = {
   mutable code : int array;
@@ -713,7 +725,7 @@ type fc = {
   mutable line : int;
   mutable handlers : handler list;  (* in order *)
   mutable loops : loop list;
-  mutable finallies : cleanup list;  (* the cleanups of the statements around, innermost first *)
+  mutable finallies : region list;  (* the regions of the statements around, innermost first *)
   echo : bool;  (* the REPL's chunk: echo an expression statement's value *)
   mutable self_reg : int;  (* where self is: 0 in a method, after the captures in a closure *)
   mutable yields : ty;  (** a generator function's: what it yields (TNone otherwise) *)
@@ -733,6 +745,22 @@ let word fc w =
   end;
   fc.code.(fc.pc) <- w land 0xffffffff;
   fc.pc <- fc.pc + 1
+
+let enter_region fc cleanup =
+  let holes = ref [] in
+  fc.finallies <- { cleanup; holes } :: fc.finallies;
+  holes
+
+let leave_region fc = fc.finallies <- List.tl fc.finallies
+
+(* The handler of a region's code from [start] to [stop], its holes left out. *)
+let add_handler fc ~start ~stop holes ~cls ~target ~reg =
+  let rec ranges from = function
+    | (a, b) :: rest -> (from, a) :: ranges b rest
+    | [] -> [ (from, stop) ] in
+  List.iter (fun (a, b) ->
+      if b > a then fc.handlers <- fc.handlers @ [ { hstart = a; hend = b; htarget = target; hcls = cls; hreg = reg } ])
+    (ranges start (List.filter (fun (a, b) -> a >= start && b <= stop) (List.sort Stdlib.compare holes)))
 
 let reg_check loc r = if r > 255 then unsupported loc "a function that needs more than 256 registers"
 
@@ -775,17 +803,13 @@ let temps loc fc n =
   if fc.top > fc.maxreg then fc.maxreg <- fc.top;
   r
 
-(* a REPL chunk: a later chunk may override any method in a subclass, so every method call
-   goes through the vtable *)
-let late_bind = ref false
-
-(* what the line numbers the image records start from: a REPL chunk's are its own *)
-let line_base = ref 0
+(* The module whose function is compiled, and whether it is its initialisation *)
+let here_mod = ref "" and in_init = ref false
 
 let at_line fc (l : loc) =
   if l.line > 0 && l.line <> fc.line then begin
     fc.line <- l.line;
-    fc.lines <- (fc.pc, l.line - !line_base) :: fc.lines
+    fc.lines <- (fc.pc, image_line !here_mod l.line) :: fc.lines
   end
 
 let reg_of loc fc (v : var) =
@@ -865,7 +889,7 @@ let bk_name (b : bkind) =
   | Reflect (n, _) -> "reflect." ^ n
 
 (* The math natives' parameters: f a float, i an int (runtime/include/snakehead/modules.hpp) *)
-let math_sigs = [ ("math_1", "ffii"); ("log_of", "ff"); ("whole", "f"); ("nextafter_steps", "ffi"); ("sqrt", "f"); ("exp", "f"); ("exp2", "f"); ("expm1", "f"); ("log", "f"); ("log2", "f"); ("log10", "f"); ("log1p", "f"); ("sin", "f"); ("cos", "f"); ("tan", "f"); ("asin", "f"); ("acos", "f"); ("atan", "f"); ("sinh", "f"); ("cosh", "f"); ("tanh", "f"); ("asinh", "f"); ("acosh", "f"); ("atanh", "f"); ("cbrt", "f"); ("erf", "f"); ("erfc", "f"); ("fabs", "f"); ("atan2", "ff"); ("copysign", "ff"); ("gamma", "f"); ("lgamma", "f"); ("fmod", "ff"); ("remainder", "ff"); ("pow", "ff"); ("fma", "fff"); ("ldexp", "fi"); ("frexp_mantissa", "f"); ("frexp_exponent", "f"); ("modf_fraction", "f"); ("modf_integer", "f"); ("floor", "f"); ("ceil", "f"); ("trunc", "f"); ("isnan", "f"); ("isinf", "f"); ("isfinite", "f"); ("nextafter", "ff"); ("nextafter_steps", "ffi"); ("ulp", "f"); ("gcd2", "ii") ]
+let math_sigs = [ ("math_1", "ffii"); ("log_of", "ff"); ("whole", "f"); ("nextafter_steps", "ffi"); ("sqrt", "f"); ("exp", "f"); ("exp2", "f"); ("expm1", "f"); ("log", "f"); ("log2", "f"); ("log10", "f"); ("log1p", "f"); ("sin", "f"); ("cos", "f"); ("tan", "f"); ("asin", "f"); ("acos", "f"); ("atan", "f"); ("sinh", "f"); ("cosh", "f"); ("tanh", "f"); ("asinh", "f"); ("acosh", "f"); ("atanh", "f"); ("cbrt", "f"); ("erf", "f"); ("erfc", "f"); ("fabs", "f"); ("atan2", "ff"); ("copysign", "ff"); ("gamma", "f"); ("lgamma", "f"); ("fmod", "ff"); ("remainder", "ff"); ("pow", "ff"); ("fma", "fff"); ("hypot2", "ff"); ("hypot3", "fff"); ("ldexp", "fi"); ("frexp_mantissa", "f"); ("frexp_exponent", "f"); ("modf_fraction", "f"); ("modf_integer", "f"); ("floor", "f"); ("ceil", "f"); ("trunc", "f"); ("isnan", "f"); ("isinf", "f"); ("isfinite", "f"); ("nextafter", "ff"); ("nextafter_steps", "ffi"); ("ulp", "f"); ("gcd2", "ii") ]
 
 (* Each class of the program, with its file *)
 let class_files : (cls * string) list ref = ref []
@@ -884,6 +908,15 @@ let family_tracked (c : cls) =
 
 let setf_op (c : cls) = if family_tracked c then "SETFS" else "SETF"
 
+(* The type here of [o], which the checker types as a type parameter's bound where it is a name of
+   that parameter's type: a class the parameter stands for. Another expression typed as a Protocol
+   may be a Protocol's value, of any class. *)
+let here_ty (o : expr) =
+  let is_protocol_ty t = match base_ty t with TClass c -> is_protocol c | _ -> false in
+  match o.e with
+  | Local v when not (is_protocol_ty (resolve v.vty)) -> resolve v.vty
+  | _ -> resolve o.ty
+
 (* The class whose field a read or write of [o]'s names: a Protocol's, through the class its
    type parameter is bound to here (the receiver typed as the Protocol). Also [o] typed so. None:
    a Protocol's value (an object of any class that conforms), its field read by name. *)
@@ -893,19 +926,10 @@ let rec field_cls_opt loc (c : cls) (o : expr) =
 
 and field_cls loc (c : cls) (o : expr) =
   if not (is_protocol c) then (c, o)
-  else match resolve o.ty with
+  else match here_ty o with
     | TClass k when not (is_protocol k) -> (k, { o with ty = TClass k })
     | TOptional (TClass k) when not (is_protocol k) -> (k, { o with ty = TOptional (TClass k) })
-    | t ->
-      (* (the type arguments here that have the field: one class) *)
-      let name_has (k : cls) = List.exists (fun (f : field) -> List.exists (fun (g : field) -> g.fname = f.fname) (all_fields k)) c.fields in
-      let cs = List.filter_map (fun (_, t) -> match base_ty t with
-          | TClass k when not (is_protocol k) && not k.cbuiltin && name_has k -> Some (inst k)
-          | _ -> None) !tsubst in
-      match List.sort_uniq (fun (x : cls) (y : cls) -> Stdlib.compare (class_link x) (class_link y)) cs, t with
-      | [ k ], TOptional _ -> (k, { o with ty = TOptional (TClass k) })
-      | [ k ], _ -> (k, { o with ty = TClass k })
-      | _ -> unsupported loc "a Protocol's attribute of a value not of a class in the VM"
+    | _ -> unsupported loc "a Protocol's attribute of a value not of a class in the VM"
 
 (* a read of field [name] of [o]: checked (GETFC) where it may not be set *)
 let getf_op loc (o : expr) name =
@@ -967,20 +991,17 @@ let cmp_suffix (o : A.cmpop) = match o with
 (* A read of a local of dynamic code that may come before its first assignment (Defassign): the
    value checked, UnboundLocalError where it is still "unbound". The read inside is placed on
    line -1, a place no read is recorded at. *)
-(* The module whose function is compiled, and whether it is its initialisation; whether a chunk of
-   the REPL's is (whose module variables were set by the chunks before it) *)
-let here_mod = ref "" and in_init = ref false and in_chunk = ref false
-
 let unbound_check (x : expr) (v : var) =
   match x.e with
   (* a module variable the top may leave unassigned (Hir.var.vmaybe), read outside the top: its flag
      tested, CPython's NameError, or another module's AttributeError *)
-  | Local { vmaybe = true; vglobal = Some md; _ } when x.loc.line >= 0 && not !in_chunk && not (!in_init && md = !here_mod) ->
+  (* (the REPL's module's were set by the chunks before this one) *)
+  | Local { vmaybe = true; vglobal = Some md; _ } when x.loc.line >= 0 && md <> !chunk_mod && not (!in_init && md = !here_mod) ->
     let loc = x.loc in
     let str s = { e = Str s; ty = TStr; loc } in
     let flag = { e = Local (Semantic.Check.flag_var v); ty = TBool; loc } in
     let read = { x with loc = { loc with line = -1 } } in
-    let rt n xs = Semantic.Builtin_facts.(call_rt (runtime ~fails:true (CFunc n))) x.ty loc xs in
+    let rt n xs = Semantic.Builtin_facts.(call_rt (runtime ~allocates:nothing ~fails:true (CFunc n))) x.ty loc xs in
     Some (if md = !here_mod then rt "snakehead::free_var" [ read; flag; str v.vname; { e = Bool true; ty = TBool; loc } ]
           else rt "snakehead::module_var" [ read; flag; str v.vname; str (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) ])
   | Local _ when Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, x.loc) ->
@@ -988,6 +1009,30 @@ let unbound_check (x : expr) (v : var) =
     Some (Semantic.Builtin_facts.call (Dyn (if free then "builtin:free" else "builtin:bound")) TAny x.loc
             [ { x with loc = { x.loc with line = -1 } }; { e = Str v.vname; ty = TStr; loc = x.loc } ])
   | _ -> None
+
+(* The host's __eq__ of a class (snakehead_operators) *)
+let host_eq (c : cls) = match find_method c "__eq__" with Some m when is_host_special m -> Some m | _ -> None
+
+(* The VM's own lists, dicts and sets compare and hash objects by its records of the program's classes,
+   which a host's eq() and hash() are not in yet: refused, not compared by identity *)
+let no_host_eq (x : expr) =
+  let first t = List.find_opt (fun c -> host_eq c <> None) (Semantic.Runtime_calls.classes_in t) in
+  let refuse (t : ty) what =
+    match first t with
+    | Some c -> unsupported x.loc "%s, whose objects a host's __eq__ compares, %s (== of two objects is)" c.cname what
+    | None -> () in
+  (match base_ty x.ty with
+   | TDict (k, _) | TDictView (_, k, _) -> refuse k "as a dict's keys"
+   | TSet t | TFrozenSet t -> refuse t "as a set's elements"
+   | _ -> ());
+  match x.e with
+  | Compare (_, { ty = TClass c; _ }, _) when host_eq c <> None -> ()
+  | Compare ((A.Eq | A.NotEq), a, _) -> refuse a.ty "inside values compared by =="
+  | Chain (xs, ops) when List.exists (fun o -> o = A.Eq || o = A.NotEq) ops -> List.iter (fun (y : expr) -> refuse y.ty "in a chained comparison") xs
+  | Call (Builtin { bk = Contains _; _ }, xs, _) -> List.iter (fun (y : expr) -> refuse y.ty "searched for by `in`") xs
+  | Call (Builtin { info = { bcall = CFunc ("snakehead::py_contains" | "snakehead::py_remove" | "snakehead::py_index" | "snakehead::py_count"); _ }; _ }, xs, _) ->
+    List.iter (fun (y : expr) -> refuse y.ty "searched for in a list or a tuple") xs
+  | _ -> ()
 
 let rec expr fc (x : expr) : int =
   match x.e with
@@ -1039,6 +1084,7 @@ and keeps fc d (xs : expr list) =
 
 and into fc (x : expr) d =
   let loc = x.loc in
+  no_host_eq x;
   let fresh = fc.fresh = d in
   fc.fresh <- -1;
   let saved = fc.top in
@@ -1096,6 +1142,10 @@ and into fc (x : expr) d =
    | GenericRef (f, tys) when f.extern = None && f.captures = [] ->
      abc fc "FUNC" d 1 0; word fc (funcref (!request_func loc f (List.map resolve tys)))
    | BoundMethod (o, m) ->
+     let o, m = if not (is_protocol m.mcls) then (o, m) else match base_ty (here_ty o) with
+         | TClass c when not (is_protocol c) && not c.cbuiltin ->
+           ({ o with ty = TClass c }, match find_method c m.mname with Some m' -> m' | None -> m)
+         | _ -> unsupported loc "a method of a %s value bound as a value (which class's it is is not known)" m.mcls.cname in
      let r = expr fc o in
      if m.mvirtual || !late_bind then (abc fc "BINDV" d r 0; word fc (vslot loc m))
      else (abc fc "BIND" d r 0; word fc (funcref (link_on o m)))
@@ -1174,12 +1224,17 @@ and into fc (x : expr) d =
      (match m with
       | TClass c -> abc fc "ANYIS" d r 1; word fc (classref c)
       | _ -> abc fc "ANYIS" d r 0; word fc (member_kind loc m))
+   | Arith (A.BitOr, a, b) when is_adict x.ty -> into fc (Semantic.Builtin_facts.call (Dyn "or") x.ty loc [ a; b ]) d
    | Arith (o, a, b) -> arith fc ~fresh loc x.ty o a b d
    | Neg a when fixed_width loc x.ty <> None -> fixed_call fc loc (Option.get (fixed_width loc x.ty)) 10 a None d
    | Neg a -> let r = expr fc a in abc fc (if kind_of x.ty = KF then "NEGF" else "NEGI") d r 0
    | Not a -> let r = cond fc a in abc fc "NOT" d r 0
    | ToFloat a -> let r = expr fc a in abc fc "I2F" d r 0
    | Truth a -> let r = expr fc a in abc fc "TRUTH" d r 0; word fc (type_index loc a.ty)
+   | Compare (((A.Eq | A.NotEq) as o), ({ ty = TClass c; _ } as a), b) when host_eq c <> None ->
+     (* a host's eq(), called as a method is *)
+     let eq = { x with e = Call (Method (Option.get (host_eq c)), [ a; b ], [ 0; 1 ]) } in
+     into fc (if o = A.Eq then eq else { x with e = Not eq }) d
    | Compare (o, a, b) -> compare fc loc o a b d
    | Chain (xs, os) ->
      (* a < b < c: each operand evaluated once, the next only while the comparisons hold *)
@@ -1437,7 +1492,7 @@ and compare fc loc (o : A.cmpop) (a : expr) (b : expr) d =
        compare fc loc (if o = A.Eq then A.Is else A.IsNot) a b d
      | _ -> compare fc loc o (view_set loc a) (view_set loc b) d)
   else
-  if (a.ty = TAny && b.ty = TAny) || is_set b.ty || is_adict b.ty || (is_set a.ty && o <> A.In && o <> A.NotIn) then
+  if (a.ty = TAny && b.ty = TAny) || is_set b.ty || (is_adict b.ty && not ((o = A.Eq || o = A.NotEq) && Hir.equal_ty a.ty b.ty && typed_inside b.ty)) || (is_set a.ty && o <> A.In && o <> A.NotIn) then
     let a = if (is_set b.ty || is_adict b.ty) && (o = A.In || o = A.NotIn) then any_box a else a in
     (* a pair of a chain of dynamic code (a < b < c of Anys) *)
     into fc (Semantic.Builtin_facts.call (Dyn (Semantic.Types.dyn_cmpop o)) TBool loc [ a; b ]) d
@@ -1546,10 +1601,10 @@ and jump_unless fc (c : expr) =
     at
   | _ -> let r = cond fc c in jump fc "JF" r
 
-(* a for loop's or iter()'s dict walked by position (a typed dict's, not dynamic code's): the
+(* a for loop's or iter()'s dict walked by position: the
    dict and what each step gives (0 its key, 1 its value, 2 the pair), for a dict or a view *)
 and dict_walked (e : expr) =
-  let typed (d : expr) = match base_ty d.ty with TDict _ -> not (is_adict d.ty) | _ -> false in
+  let typed (d : expr) = is_adict d.ty || (match base_ty d.ty with TDict _ -> true | _ -> false) in
   let mode_of = function "keys" | "keys_view" | "$keys" -> 0 | "values" | "values_view" | "$values" -> 1 | _ -> 2 in
   match e.e with
   | _ when typed e -> Some (e, 0)
@@ -1617,7 +1672,16 @@ and dict_walk_head ?size fc loc w mode (dty : ty) =
    | _ -> abx fc "LOADI" (c + 3) 32768);
   abx fc "CALLN" c 4;
   word fc (native "dict.item_at");
+  walked_item fc loc mode dty c;
   (top, jf, c)
+
+(* What dict.item_at gives of a dict of dynamic code's keys, Anys, in register c: as its static type *)
+and walked_item fc loc mode dty c =
+  if is_adict dty then begin
+    let k, v = adict_kv dty in
+    let elt = match mode with 0 -> k | 1 -> v | _ -> TTuple [ k; v ] in
+    if base_ty elt <> TAny then (abc fc "DYNTO" c c 0; word fc (type_index loc elt))
+  end
 
 (* iter() or reversed() of a dict's view ([op]: "dictiter" or "dictrev"): the generator the
    compiler writes, given the dict, its size now, which each step compares, and for reversed()
@@ -1724,21 +1788,15 @@ and call fc loc ty callee args order d =
      bound): the method of the class the parameter stands for here *)
   let callee, args = match callee, args with
     | Method m, recv :: others when is_protocol m.mcls ->
-      let stands = match base_ty (resolve recv.ty) with
-        | TClass c when not (is_protocol c) -> Some c
-        | _ ->
-          (* (the type arguments here that have the method: one class) *)
-          let cs = List.filter_map (fun (_, t) -> match base_ty t with
-              | TClass c when not (is_protocol c) && not c.cbuiltin && find_method c m.mname <> None -> Some (inst c)
-              | _ -> None) !tsubst in
-          (match List.sort_uniq (fun (x : cls) (y : cls) -> Stdlib.compare (class_link x) (class_link y)) cs with
-           | [ c ] -> Some c
-           | _ -> None) in
+      let stands = match base_ty (here_ty recv) with
+        | TClass c when not (is_protocol c) && not c.cbuiltin -> Some c
+        | _ -> None in
       (match stands with
        (* (the receiver as that class: a method of a generic class above it is its instance's) *)
        | Some c -> (match find_method c m.mname with Some m' -> (Method m', { recv with ty = TClass c } :: others) | None -> (callee, args))
        | None -> (callee, args))
     | _ -> (callee, args) in
+  let args = Semantic.Host_spans.as_lists callee args in
   match callee with
   | Func ({ extern = Some { cpp; _ }; _ } as f) when String.starts_with ~prefix:system_wrapper cpp ->
     (* a function of the system that stdlib/ calls (snakehead_system): a native of a desktop's shvm
@@ -1752,7 +1810,7 @@ and call fc loc ty callee args order d =
     host_check loc f;
     if List.length args <> List.length f.fsig.params then unsupported loc "this call of a host function in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) f.fsig.params @ [ f.fsig.ret ]));
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types f.fsig.params @ [ f.fsig.ret ]));
     word fc (native (host_native (Host_glue.Fn (f, x))));
     if base <> d then abc fc "MOV" d base 0
   | Method ({ mhost = Some x; _ } as m) ->
@@ -1761,7 +1819,7 @@ and call fc loc ty callee args order d =
     host_check_sig loc "a host method" m.msig.params m.msig.ret;
     if List.length args <> 1 + List.length m.msig.params then unsupported loc "this call of a host method in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) m.msig.params @ [ m.msig.ret ]));
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types m.msig.params @ [ m.msig.ret ]));
     word fc (native (host_native (Host_glue.Meth (m, x))));
     if base <> d then abc fc "MOV" d base 0
   | Super ({ mhost = Some x; _ } as m) ->
@@ -1769,7 +1827,7 @@ and call fc loc ty callee args order d =
     host_check_sig loc "a host method" m.msig.params m.msig.ret;
     if List.length args <> 1 + List.length m.msig.params then unsupported loc "this call of a host method in the VM";
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) m.msig.params @ [ m.msig.ret ]));
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types m.msig.params @ [ m.msig.ret ]));
     word fc (native (host_native (Host_glue.SuperMeth (m, x))));
     if base <> d then abc fc "MOV" d base 0
   | Ctor (c, _) when is_host_class c ->
@@ -1778,7 +1836,7 @@ and call fc loc ty callee args order d =
     host_check_sig loc ("a constructor of " ^ c.cname) params TNone;
     if List.length args <> List.length params then unsupported loc "this construction of %s in the VM" c.cname;
     let base = window fc loc args order in
-    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (List.map (fun (p : param) -> p.pty) params @ [ TClass c ]));
+    abx fc "CALLN" base (List.length args + tuple_args fc loc base (List.length args) (Host_glue.param_types params @ [ TClass c ]));
     word fc (native (host_native (Host_glue.New c)));
     if base <> d then abc fc "MOV" d base 0
   | Func f ->
@@ -1841,7 +1899,7 @@ and call fc loc ty callee args order d =
   | Builtin b -> builtin fc loc ty b args order d
 
 and ctor ?(site = -1) fc loc (c : cls) args order d =
-  if is_exception_class c && (c.cbuiltin || find_method c "__init__" = None) then begin
+  if is_exception_class c && (c.cbuiltin || init_source c = `None) then begin
     (* a built-in exception, or a script one without an __init__: made from its message *)
     let unbox (e : expr) = match e.e with Call (Builtin { bk = AnyBox; _ }, [ x ], _) -> x | _ -> e in
     match List.map unbox args with
@@ -1954,6 +2012,7 @@ and box_reg fc loc ty r d =
   match base_ty ty with
   | _ when enum_of ty <> None -> abc fc "BOX" d r member; word fc (type_index loc ty)   (* (an object of its type and position) *)
   | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> abc fc "BOX" d r member; word fc (type_index loc ty)
+  | TList (TTuple _) when member = 0 -> abc fc "BOX" d r 0; word fc (type_index loc ty)
   | TNone -> abc fc "LOADNIL" d 0 0
   | TUnion _ when union_ok ty -> abc fc "MOV" d r 0
   | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name ty)
@@ -1993,7 +2052,7 @@ and named_key k = enum_of k <> None || base_ty k = TBool
 and boxed_elements loc (x : expr) =
   match x.ty with
   | TList t when (match base_ty t with TTuple _ | TTupleOf _ | TOptional _ | TList _ -> true | _ -> enum_of t <> None) ->
-    Semantic.Builtin_facts.(call_rt (runtime ~allocates:"allocates a list" (CFunc "snakehead::list_boxed"))) (TList TAny) loc
+    Semantic.Builtin_facts.(call_rt (runtime ~allocates:(Some "allocates a list") (CFunc "snakehead::list_boxed"))) (TList TAny) loc
       [ x; { x with e = Int (Int64.of_int (type_index loc t)); ty = TInt } ]
   | _ -> x
 
@@ -2044,6 +2103,8 @@ and type_ref fc loc (t : ty) d =
   | TDict _ -> builtin 7; call "type.ref" 1
   | TSet _ | TFrozenSet _ -> builtin 8; call "type.ref" 1
   | TTuple _ -> builtin 9; call "type.ref" 1
+  | TBytes -> builtin 10; call "type.ref" 1
+  | TByteArray -> builtin 11; call "type.ref" 1
   | TClass c when not (is_generic_cls c) -> abx fc "LOADI" d (classref c + 32768); call "type.ref" 1
   | TEnum en ->
     let base = temps loc fc 2 in
@@ -2063,16 +2124,23 @@ and type_of_obj fc loc (a : expr) d =
 (* a dict or a set display of more than max_display items (of type ty, or dynamic code's): a function
    has 256 registers *)
 and long_dict fc loc ty args d =
+  (* in CPython's groups of 17 items, each after the first a dict merged into the first (dict::display) *)
   let t = temp loc fc in
-  into fc (Semantic.Builtin_facts.call (Dyn "builtin:dict_of") ty loc []) t;
-  let rec go = function
-    | k :: v :: rest ->
+  let group xs r = into fc (Semantic.Builtin_facts.call (Dyn "builtin:dict_of") ty loc (List.map any_box xs)) r in
+  let rec go first xs =
+    if xs <> [] then begin
+      let part = List.filteri (fun i _ -> i < 34) xs and rest = List.filteri (fun i _ -> i >= 34) xs in
       let saved = fc.top in
-      into fc (Semantic.Builtin_facts.call (Dyn "setitem") TNone loc [ reg_local fc t ty loc; any_box k; any_box v ]) (temp loc fc);
+      if first then group part t
+      else begin
+        let p = temp loc fc in
+        group part p;
+        into fc (Semantic.Builtin_facts.call (Dyn "ior") ty loc [ reg_local fc t ty loc; reg_local fc p ty loc ]) (temp loc fc)
+      end;
       fc.top <- saved;
-      go rest
-    | _ -> () in
-  go args;
+      go false rest
+    end in
+  go true args;
   abc fc "MOV" d t 0
 
 and long_set fc loc ty args d =
@@ -2083,7 +2151,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   let keeps_view = match b.bk with
     | Len | Contains _ | Print _ | StrOf | ReprOf | DictView _ | AnyBox -> true
     | IterOp "iter" -> true
-    | Runtime -> (match b.info.bcall with CMethod "mapping" | CFunc ("snakehead::view_eq" | "snakehead::reversed_view" | "snakehead::iter_view") -> true | _ -> false)
+    | Runtime -> (match b.info.bcall with CMethod ("mapping" | "contains") | CFunc ("snakehead::view_eq" | "snakehead::reversed_view" | "snakehead::iter_view") -> true | _ -> false)
     | _ -> false in
   let args = if keeps_view then args else List.map (fun (a : expr) -> if live_view a.ty then view_list a else a) args in
   let arg i = List.nth args i in
@@ -2120,21 +2188,26 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   (* an Any's test or read: a type of the table (C = 0) or a classref (C = 1) *)
   let any_what t = match base_ty t with
     | TClass c -> (1, classref c)
-    | TInt | TFloat | TBool | TStr | TList _ | TDict _ | TNone -> (0, type_index loc t)
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TDict _ | TNone -> (0, type_index loc t)
     | t -> unsupported loc "an Any narrowed to a %s in the VM" (ty_name t) in
   let dyn name rt xs = into fc (Semantic.Builtin_facts.call (Dyn name) rt loc xs) d in
   match b.bk with
   | DictLit when is_adict ty && List.length args > max_display -> long_dict fc loc ty args d
+  | DictMerge when is_adict ty -> dyn "ior" ty args   (* {**d, ...}: d's entries into the dict being made *)
   | DictLit when is_adict ty -> dyn "builtin:dict_of" ty (List.map any_box args)
   | DictSet when is_adict (arg 0).ty && List.nth_opt order 0 = Some 0 -> dyn "setitem" TNone [ arg 0; any_box (arg 1); any_box (arg 2) ]
   | DictSet when is_adict (arg 0).ty ->
-    (* the value first, as CPython evaluates d[k] = v *)
-    let rv = expr fc (arg 2) in
-    let v = reg_local fc rv (arg 2).ty loc in
-    dyn "setitem" TNone [ arg 0; any_box (arg 1); any_box v ]
+    if order = [ 0; 1; 2 ] then dyn "setitem" TNone (List.map2 (fun i x -> if i = 0 then x else any_box x) [ 0; 1; 2 ] args)
+    else
+      (* the value first, as CPython evaluates d[k] = v *)
+      let rv = expr fc (arg 2) in
+      let v = reg_local fc rv (arg 2).ty loc in
+      dyn "setitem" TNone [ arg 0; any_box (arg 1); any_box v ]
   | DelItem when is_adict (arg 0).ty -> dyn "delitem" TNone [ arg 0; any_box (arg 1) ]
   | Len when is_adict (arg 0).ty -> dyn "len" TInt [ arg 0 ]
   | Runtime when (match b.info.bcall with CMethod "mapping" -> true | _ -> false) && live_view (arg 0).ty -> into fc (view_dict (arg 0)) d
+  | Runtime when (match b.info.bcall, args with CMethod "mapping", [ a ] -> (match dict_walked a with Some (dct, 0) -> is_adict dct.ty | _ -> false) | _ -> false) ->
+    into fc (fst (Option.get (dict_walked (arg 0)))) d
   | Runtime when (match b.info.bcall with CFunc "snakehead::view_eq" -> true | _ -> false) -> compare fc loc A.Eq (arg 0) (arg 1) d
   | Runtime when (match b.info.bcall with CFunc "snakehead::reversed_view" -> true | _ -> false) && live_view (arg 0).ty ->
     (* reversed() of a view: from the dict's last entry, live, as CPython's reverse iterator *)
@@ -2145,6 +2218,14 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     (* a view of a dict the VM keeps as an Any (its keys tuples, say): a list there *)
     let elt = match base_ty ty with TIter t -> t | t -> t in
     into fc (Semantic.Builtin_facts.call (IterOp "reversed") ty loc [ { (arg 0) with ty = TList elt } ]) d
+  | Runtime when (match b.info.bcall, List.map (fun (x : expr) -> base_ty x.ty) args with CMethod "contains", TDictView (VItems, _, _) :: _ -> true | _ -> false) ->
+    (* (k, v) in d.items(): of a dict of dynamic code's keys, k looked up; of another, whose keys run
+       no code of the program, the list of its items searched *)
+    (match dict_walked (arg 0) with
+     | Some (dct, 2) when is_adict dct.ty ->
+       let items = Semantic.Builtin_facts.call (Dyn "callmethod:items") TAny loc [ dct ] in
+       dyn "contains" TBool [ any_box (arg 1); items ]
+     | _ -> compare fc loc A.In (arg 1) (view_list (arg 0)) d)
   | Len when live_view (arg 0).ty -> let r = expr fc (view_dict (arg 0)) in abc fc "DLEN" d r 0
   | DictView view when is_adict (arg 0).ty ->
     let view = match view with "keys" | "keys_view" -> "keys" | "values" | "values_view" -> "values" | _ -> "items" in
@@ -2219,6 +2300,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     match base_ty x.ty with
     | _ when enum_of x.ty <> None -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
+    (* (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed) *)
+    | TList (TTuple _) when Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | TNone -> abc fc "LOADNIL" d 0 0
     | TUnion _ when union_ok x.ty -> into fc x d
     | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
@@ -2312,7 +2395,17 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
   | FloatToInt -> one "F2I"
   | Abs -> one (if kind_of (arg 0).ty = KF then "ABSF" else "ABSI")
   | Round -> native_call "round"
-  | WrapFixed I64 when (match (arg 0).e with Int _ -> true | _ -> false) -> into fc (arg 0) d   (* a literal of 64 bits: itself *)
+  (* the int of a float inside a fixed-width conversion (Builtins.float_bits): whole, then wrapped *)
+  | WrapFixed k when (match (arg 0).e with Call (Builtin { info = { bcall = CFunc ("snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits"); _ }; _ }, _, _) -> true | _ -> false) ->
+    let x = arg 0 in
+    let name, y = match x.e with Call (Builtin { info = { bcall = CFunc n; _ }; _ }, [ y ], _) -> (n, y) | _ -> assert false in
+    let whole = Semantic.Builtin_facts.(match name with
+        | "snakehead::trunc_bits" -> call FloatToInt TInt x.loc [ y ]
+        | "snakehead::round_bits" -> call Round TInt x.loc [ y ]
+        | _ -> call_rt (runtime ~allocates:nothing ~fails:true (CFunc (if name = "snakehead::floor_bits" then "snakehead::math::floor" else "snakehead::math::ceil"))) TInt x.loc [ y ]) in
+    builtin fc loc ty { b with bk = WrapFixed k } [ whole ] [ 0 ] d
+  | WrapFixed I64 when (match (arg 0).e with Int _ -> true | _ -> false)   (* a literal of 64 bits: itself *)
+                      || (fixed_width loc (arg 0).ty = None && not !Syntax.Int_mode.bigint) -> into fc (arg 0) d   (* an int is an i64 *)
   | WrapFixed k -> fixed_call fc loc (Option.get (fixed_width loc (TFixed k))) 11 (arg 0) None d
   | StoreFixed F32 -> native_call "fixed.f32"
   | StoreFixed _ -> into fc (arg 0) d
@@ -2356,7 +2449,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       abc fc "MOV" base rd 0;
       abc fc "MOV" (base + 1) rk 0;
       abx fc "CALLN" base 2;
-      word fc (native "list.pop")
+      word fc (native "list.erase")
     | t -> unsupported loc "del of a %s item in the VM" (ty_name t))
   | StrOf -> to_str fc (arg 0) d
   | ReprOf -> let r = expr fc (arg 0) in abc fc "REPR" d r 0; word fc (type_index loc (arg 0).ty)
@@ -2483,33 +2576,31 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       | (TList _ | TTupleOf _), ("index" | "count" | "remove") when List.length args = 2 ->
         lfind fc loc (match name with "index" -> 0 | "count" -> 1 | _ -> 2) args order d
       | TList _, n -> native_call ("list." ^ n)
-      | TDict (_, v), ("get_or_none" | "get") when List.length args = 2 && kind_of v <> KR
+      | TDict (_, v), ("get_or_none" | "get") when List.length args = 2 && union_boxes v
                                                  && not (Hir.equal_ty (base_ty ty) (base_ty v)) ->
-        (* an int | None (an Any word): the value found boxed, else None *)
+        (* an int | None (an Any word), a tuple | None (a tuple of Anys): the value found boxed, else None *)
         ord_elt := Some v;
         native_call "dict.get_t"
       | TDict _, ("get_or_none" | "get") -> native_call "dict.get"
-      | TDict (_, v), "pop_or_none" when kind_of v <> KR && not (Hir.equal_ty (base_ty ty) (base_ty v)) ->
+      | TDict (_, v), "pop_or_none" when union_boxes v && not (Hir.equal_ty (base_ty ty) (base_ty v)) ->
         ord_elt := Some v;
         native_call "dict.pop_t"
       | TDict _, "pop_or_none" -> native_call "dict.pop_none"
       | TDict _, ("keys" | "keys_view") -> let r = expr fc (arg 0) in abc fc "DKEYS" d r (dict_kind loc `Key (arg 0).ty)
       | TDict _, ("values" | "values_view") -> let r = expr fc (arg 0) in abc fc "DVALUES" d r (dict_kind loc `Value (arg 0).ty)
       | TDict _, ("items" | "items_view") -> let r = expr fc (arg 0) in abc fc "DITEMS" d r 0; word fc (items_type loc (arg 0).ty)
+      | TDict _, "pop" when List.length args = 2 ->
+        let base = window fc loc args order in
+        key_there fc loc (arg 0).ty base (base + 1);
+        abx fc "CALLN" base 2;
+        word fc (native "dict.pop");
+        if base <> d then abc fc "MOV" d base 0
       | TDict _, "popitem" ->
         let base = temps loc fc 2 in
         into fc (arg 0) base;
         abx fc "LOADI" (base + 1) (type_index loc ty + 32768);
         abx fc "CALLN" base 2;
         word fc (native "dict.popitem");
-        if base <> d then abc fc "MOV" d base 0
-      | TDict (k, _), "pop" when List.length args = 2 && named_key k ->
-        let base = temps loc fc 2 in
-        into fc (arg 0) base;
-        into fc (arg 1) (base + 1);
-        key_there fc loc (arg 0).ty base (base + 1);
-        abx fc "CALLN" base 2;
-        word fc (native "dict.pop");
         if base <> d then abc fc "MOV" d base 0
       | TDict _, n -> native_call ("dict." ^ n)
       | t, n -> unsupported loc "the method %s of %s in the VM" n (ty_name t))
@@ -2530,6 +2621,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::percent_chr" -> native_call "percent_chr"
     | CFunc ("snakehead::time::perf_counter" | "snakehead::time::perf_counter_ns" | "snakehead::time::time" | "snakehead::time::time_ns") ->
       native_call ("time." ^ String.sub (match b.info.bcall with CFunc n -> n | _ -> "") 17 (String.length (match b.info.bcall with CFunc n -> n | _ -> "") - 17))
+    | CFunc n when String.starts_with ~prefix:"snakehead::structs::" n -> native_call ("struct." ^ String.sub n 20 (String.length n - 20))
+    | CFunc "snakehead::random::seed" -> native_call "random.seed"
+    | CFunc "snakehead::random::random" -> native_call "random.random"
+    | CFunc "snakehead::random::word" -> native_call "random.word"
+    | CFunc "snakehead::random::entropy" -> native_call "random.entropy"
+    | CFunc "snakehead::time::local_offset" -> native_call "time.local_offset"
+    | CFunc "snakehead::time::local_name_of" -> native_call "time.local_name"
     | CFunc "snakehead::time::sleep_float" -> native_call "time.sleep"
     | CFunc "snakehead::time::sleep" -> native_call "time.sleep_any"
     | CFunc "snakehead::time::sleep_int" -> native_call "time.sleep_any"
@@ -2575,6 +2673,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       abx fc "CALLN" base 3;
       word fc (native "flag.invert");
       if base <> d then abc fc "MOV" d base 0
+    | CFunc "snakehead::int_to_bytes" -> native_call "int.to_bytes"
     | CFunc "snakehead::int_bit_length" -> native_call "int.bit_length"
     | CFunc "enum_bit_count_" -> native_call "bit_count"
     | CFunc "enum_contains_" -> native_call "flag.contains"   (* (whole, part): part's bits all in whole *)
@@ -2611,6 +2710,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       abx fc "CALLN" base 3;
       word fc (native "module_var");
       into fc (arg 0) d
+    | CFunc "snakehead::int_text" -> into fc (arg 0) d   (* the VM makes each piece's text in its turn *)
     | CFunc "snakehead::free_var" ->
       let base = temps loc fc 3 in
       into fc (arg 1) base;
@@ -2749,6 +2849,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::exception_repr_or_none" -> native_call "exc.repr_or_none"
     | CFunc "snakehead::exception_str_or_none" -> native_call "exc.str_or_none"
     | CFunc "snakehead::handling" -> native_call "exc.handling"
+    | CFunc "snakehead::sys::getrecursionlimit" -> native_call "sys.getrecursionlimit"
+    | CFunc "snakehead::sys::setrecursionlimit" -> native_call "sys.setrecursionlimit"
     | CFunc ("snakehead::sum" | "snakehead::sum_list" | "snakehead::list_sum" | "snakehead::list_fsum") -> native_call ("sum" ^ suffix (match base_ty (arg 0).ty with TList t -> t | t -> t))
     | CFunc (("snakehead::min" | "snakehead::max" | "snakehead::list_min" | "snakehead::list_max") as n) when List.length args = 1 ->
       native_call ((if n = "snakehead::min" || n = "snakehead::list_min" then "min" else "max") ^ suffix (match base_ty (arg 0).ty with TList t -> t | t -> t))
@@ -2772,10 +2874,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     (match o with
      | "next" -> abc fc "LOADNIL" sent 0 0; resume 0
      | "next_or" ->
+       (* the default is evaluated first, as any argument *)
+       let dflt = temp loc fc in
+       into fc (arg 1) dflt;
        abc fc "LOADNIL" sent 0 0;
        resume 1;
        let j = jump fc "JF" (base + 1) in
-       into fc (arg 1) base;
+       abc fc "MOV" base dflt 0;
        let over = jump fc "JMP" 0 in
        patch fc j (here fc);
        (* next(g, d) of a union of what g yields and d's type: the value yielded boxed *)
@@ -2895,27 +3000,50 @@ and store_reg fc loc (v : var) r =
   | None -> if reg_of loc fc v <> r then abc fc "MOV" (reg_of loc fc v) r 0
   | Some _ -> abx fc "SETG" r (global_index loc v)
 
+(* The value that `place op= v` stores back, into r: cur (in register t) is what was read of it. A
+   set's, a list's, a dict's and a bytearray's own in-place operator changes the object read, which
+   is stored back, as CPython's, even where v changes the place. *)
+(* x op= v that changes the set, list or dict x is, by the natives of set_inplace and list_inplace *)
+and changed_in_place (t : ty) op =
+  match t, base_ty t, op with
+  | TSet _, _, _ | _, TList _, (A.Add | A.Mult) -> true
+  | _, TDict (k, _), A.BitOr -> dict_key_ok k
+  | _ -> false
+
+and aug_value fc loc op (cur : expr) v t r =
+  match cur.ty, base_ty cur.ty, op with
+  | TDict _, _, A.BitOr when is_adict cur.ty -> into fc (Semantic.Builtin_facts.call (Dyn "ior") cur.ty loc [ cur; v ]) r
+  | TSet _, _, _ -> set_inplace fc loc op cur v; abc fc "MOV" r t 0
+  | _, TList _, (A.Add | A.Mult) -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
+  | _, TDict (k, _), A.BitOr when dict_key_ok k -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
+  | _, TByteArray, (A.Add | A.Mult) -> bytes_native fc loc (if op = A.Add then "b.iadd" else "b.imul") [ cur; v ] [ 0; 1 ] r
+  | _ -> into fc { e = Arith (op, cur, v); ty = cur.ty; loc } r
+
 and stmt fc (s : stmt) =
   let loc = s.sloc in
   at_line fc loc;
   let saved = fc.top in
   (match s.s with
    | Assign (v, e) -> assign fc loc v e
+   | AugLocal (v, o, e) when (v.vglobal <> None || v.boxed) && changed_in_place v.vty o ->
+     (* read once, and the same object stored back, as CPython: code of the program (an __eq__) may
+        give the variable another meanwhile *)
+     let t = temp loc fc in
+     into fc { e = Local v; ty = v.vty; loc } t;
+     let cur = reg_local fc t v.vty loc in
+     (match v.vty with TSet _ -> set_inplace fc loc o cur e | _ -> list_inplace fc loc o cur e);
+     assign fc loc v cur
    | AugLocal (v, o, e) when (match v.vty with TSet _ -> true | _ -> false) -> set_inplace fc loc o { e = Local v; ty = v.vty; loc } e
-   | AugIndex (c, i, op, v) when (match base_ty c.ty with TList (TSet _) | TDict (_, TSet _) -> true | _ -> false) ->
-     let elt = match base_ty c.ty with TList t | TDict (_, t) -> t | _ -> assert false in
-     set_inplace fc loc op { e = Index (c, i); ty = elt; loc } v
    | AugLocal (v, ((A.Add | A.Mult) as o), e) when base_ty v.vty = TByteArray ->
      (* b += x, b *= n: the bytearray itself changed (an alias sees it) *)
-     assign fc loc v (Semantic.Builtin_facts.(call_rt (runtime (CMethod (if o = A.Add then "iadd" else "imul")))) TByteArray loc
+     assign fc loc v (Semantic.Builtin_facts.(call_rt (runtime ~allocates:(Some "grows a bytearray, which can allocate") (CMethod (if o = A.Add then "iadd" else "imul")))) TByteArray loc
                         [ { e = Local v; ty = v.vty; loc }; e ])
    | AugLocal (v, ((A.Add | A.Mult) as o), e) when (match base_ty v.vty with TList _ -> true | _ -> false) ->
      list_inplace fc loc o { e = Local v; ty = v.vty; loc } e
    | AugLocal (v, (A.BitOr as o), e) when (match v.vty with TDict (k, _) -> dict_key_ok k | _ -> false) ->
      list_inplace fc loc o { e = Local v; ty = v.vty; loc } e
-   | AugIndex (c, i, ((A.Add | A.Mult) as op), v) when not (is_adict c.ty) && (match base_ty c.ty with TList (TList _) | TDict (_, TList _) -> true | _ -> false) ->
-     let elt = match base_ty c.ty with TList t | TDict (_, t) -> t | _ -> assert false in
-     list_inplace fc loc op { e = Index (c, i); ty = elt; loc } v
+   | AugLocal (v, A.BitOr, e) when is_adict v.vty ->
+     assign fc loc v (Semantic.Builtin_facts.call (Dyn "ior") v.vty loc [ { e = Local v; ty = v.vty; loc }; e ])
    | AugLocal (v, o, e) -> assign fc loc v { e = Arith (o, { e = Local v; ty = v.vty; loc }, e); ty = v.vty; loc }
    | SetField (o, c, f, v) when host_field_owner c f <> None ->
      (* (the value, then the object: CPython's order) *)
@@ -2952,14 +3080,7 @@ and stmt fc (s : stmt) =
                                 vmaybe = false; vforward = None }; ty = f.fty; loc } in
      (match cur.e with Local tv -> Hashtbl.replace fc.vars tv.vid t | _ -> ());
      let r = temp loc fc in
-     (* (a set's, a list's and a dict's own in-place operator: the object read, changed, stored
-        back, as CPython's, even where v rebinds the field) *)
-     (match f.fty, base_ty f.fty, op with
-      | TSet _, _, _ -> set_inplace fc loc op cur v; abc fc "MOV" r t 0
-      | _, TList _, (A.Add | A.Mult) -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
-      | _, TDict (k, _), A.BitOr when dict_key_ok k -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
-      | _, TByteArray, (A.Add | A.Mult) -> bytes_native fc loc (if op = A.Add then "b.iadd" else "b.imul") [ cur; v ] [ 0; 1 ] r
-      | _ -> into fc { e = Arith (op, cur, v); ty = f.fty; loc } r);
+     aug_value fc loc op cur v t r;
      (match c with
       | Some c -> abc fc (setf_op c) ro (field_index loc c f.fname) r
       | None -> attr_native fc loc "attr.set" [ o'; name; reg_local fc r f.fty loc ] [ 0; 1; 2 ] (temp loc fc))
@@ -2972,9 +3093,10 @@ and stmt fc (s : stmt) =
      let rc = expr fc c and ri = expr fc i in
      let c' = reg_local fc rc c.ty loc and i' = reg_local fc ri i.ty loc in
      let _, vt = adict_kv c.ty in
-     let cur = { e = Index (c', i'); ty = vt; loc } in
+     let t = temp loc fc in
+     into fc { e = Index (c', i'); ty = vt; loc } t;
      let r = temp loc fc in
-     into fc { e = Arith (op, cur, v); ty = vt; loc } r;
+     aug_value fc loc op (reg_local fc t vt loc) v t r;
      let nv = reg_local fc r vt loc in
      into fc (Semantic.Builtin_facts.call (Dyn "setitem") TNone loc [ c'; any_box i'; any_box nv ]) (temp loc fc)
    | AugIndex (c, i, op, v) when base_ty c.ty = TByteArray ->
@@ -3005,7 +3127,7 @@ and stmt fc (s : stmt) =
      let tv = { vname = "$t"; vty = elt; vid = -1000 - t; raw = false; boxed = false; cname_ = ""; vglobal = None; vmaybe = false; vforward = None } in
      Hashtbl.replace fc.vars tv.vid t;
      let r = temp loc fc in
-     into fc { e = Arith (op, { e = Local tv; ty = elt; loc }, v); ty = elt; loc } r;
+     aug_value fc loc op { e = Local tv; ty = elt; loc } v t r;
      abc fc (match base_ty c.ty with TList e -> list_op "LSET" e | _ -> "DSET") rc ri r
    | Unpack (vs, e) ->
      let r = expr fc e in
@@ -3023,7 +3145,7 @@ and stmt fc (s : stmt) =
    | ExprStmt e ->
      let r = temp loc fc in
      into fc e r;
-     if fc.echo && base_ty e.ty <> TNone then (abc fc "ECHO" r 0 0; word fc (type_index loc e.ty))
+     if fc.echo && !echoes s.sloc && base_ty e.ty <> TNone then (abc fc "ECHO" r 0 0; word fc (type_index loc e.ty))
    | If (c, a, b) ->
      let jf = jump_unless fc c in
      fc.top <- saved;
@@ -3110,9 +3232,35 @@ and stmt fc (s : stmt) =
      fc.loops <- List.tl fc.loops;
      patch fc jf (here fc);
      List.iter (fun j -> patch fc j (here fc)) lp.breaks
-   | ForList (v, e, body) when (match base_ty e.ty with TBytes | TByteArray -> true | _ -> false) ->
+   | ForList (v, e, body) when base_ty e.ty = TByteArray ->
+     (* by position, the length read again at each step: the body may change the bytearray *)
+     let seq = temp loc fc in
+     into fc e seq;
+     let i = temp loc fc in
+     abx fc "LOADI" i 32768;
+     let one = temp loc fc in
+     abx fc "LOADI" one (1 + 32768);
+     let w = temps loc fc 2 in
+     let top = here fc in
+     abc fc "MOV" w seq 0;
+     abx fc "CALLN" w 1;
+     word fc (native "b.len");
+     let jf = here fc in
+     abc fc "JFLTI" i w 0;
+     word fc 0;
+     abc fc "MOV" w seq 0;
+     abc fc "MOV" (w + 1) i 0;
+     abx fc "CALLN" w 2;
+     word fc (native "b.get");
+     (match v.vglobal with
+      | None -> abc fc "MOV" (reg_of loc fc v) w 0
+      | Some _ -> abx fc "SETG" w (global_index loc v));
+     loop_body fc body ~cont:(fun () -> abc fc "ADDI" i i one) ~top;
+     patch fc jf (here fc);
+     patch_breaks fc
+   | ForList (v, e, body) when base_ty e.ty = TBytes ->
      (* each byte as an int: over list(b) *)
-     let l = Semantic.Builtin_facts.(call_rt (runtime ~allocates:"allocates a list" (CMethod "to_list"))) (TList TInt) e.loc [ e ] in
+     let l = Semantic.Builtin_facts.(call_rt (runtime ~allocates:(Some "allocates a list") (CMethod "to_list"))) (TList TInt) e.loc [ e ] in
      stmt fc { s with s = ForList (v, l, body) }
    | ForList (v, e, body) when dict_walked e <> None ->
      (* over a dict (its keys) or a view of one, by position in its entries as CPython's dictiter
@@ -3182,7 +3330,7 @@ and stmt fc (s : stmt) =
      let sent = temp loc fc in
      abc fc "LOADNIL" sent 0 0;
      let t = temps loc fc 2 in
-     if owned then fc.finallies <- Close g :: fc.finallies;
+     let holes = if owned then enter_region fc (Close g) else ref [] in
      let top = here fc in
      abc fc "RESUME" t g sent;
      word fc 1;
@@ -3191,7 +3339,7 @@ and stmt fc (s : stmt) =
      loop_body fc body ~cont:(fun () -> ()) ~top;
      patch fc jt (here fc);
      let region_end = here fc in
-     if owned then fc.finallies <- List.tl fc.finallies;
+     if owned then leave_region fc;
      patch_breaks fc;
      (* a break lands here too: let go of it (nothing to do when it ended); what its close
         raises is reported as ignored, as CPython reports it *)
@@ -3201,7 +3349,7 @@ and stmt fc (s : stmt) =
        (* an exception leaving the loop lets go of it too, then goes on *)
        let over = jump fc "JMP" 0 in
        let e = temp loc fc in
-       fc.handlers <- fc.handlers @ [ { hstart = top; hend = region_end; htarget = here fc; hcls = -1; hreg = e } ];
+       add_handler fc ~start:top ~stop:region_end !holes ~cls:(-1) ~target:(here fc) ~reg:e;
        abc fc "RESUME" t g sent;
        word fc 5;
        abc fc "RERAISE" e 0 0;
@@ -3357,20 +3505,20 @@ and run_finallies fc n =
     if k > 0 then match fs with
       | c :: rest ->
         let saved = fc.finallies in
+        let from = here fc in
         fc.finallies <- rest;
-        (match c with
+        (match c.cleanup with
          | Fin f -> stmts fc f
          | Close g ->
            let t = temps A.no_loc fc 2 in
            abc fc "RESUME" t g g;
            word fc 5
-         | Exit (m, mty, exit_, holes, wloc) ->
-           let from = here fc in
-           with_exit fc wloc m mty exit_ None;
-           holes := (from, here fc) :: !holes
-         | Handled prev -> handling_leave fc A.no_loc prev);
+         | Exit (m, mty, exit_, wloc) -> with_exit fc wloc m mty exit_ None
+         | Handled prev -> handling_leave fc A.no_loc prev
+         | Nothing -> ());
         fc.finallies <- saved;
-        go (k - 1) rest
+        go (k - 1) rest;
+        c.holes := (from, here fc) :: !(c.holes)
       | [] -> () in
   go n fc.finallies
 
@@ -3385,16 +3533,16 @@ and handling fc loc e body =
   abc fc "MOV" w e 0;
   abx fc "CALLN" w 1; word fc (native "exc.enter");
   abc fc "MOV" prev w 0;
-  fc.finallies <- Handled prev :: fc.finallies;
+  let holes = enter_region fc (Handled prev) in
   let start = here fc in
   body ();
   let stop = here fc in
-  fc.finallies <- List.tl fc.finallies;
+  leave_region fc;
   handling_leave fc loc prev;
   if stop > start then begin
     let over = jump fc "JMP" 0 in
     let e2 = temp loc fc in
-    fc.handlers <- fc.handlers @ [ { hstart = start; hend = stop; htarget = here fc; hcls = -1; hreg = e2 } ];
+    add_handler fc ~start ~stop !holes ~cls:(-1) ~target:(here fc) ~reg:e2;
     handling_leave fc loc prev;
     abc fc "RERAISE" e2 0 0;
     patch fc over (here fc)
@@ -3426,7 +3574,7 @@ and with_exit fc loc m mty (exit_ : meth) (e : int option) =
   let arg i (p : param) = match e with
     | Some r when i = 2 ->
       (* its traceback: the exception's (the runtime's entries, as e.__traceback__ reads them) *)
-      Semantic.Builtin_facts.(call_rt (runtime (CFunc "snakehead::exception_traceback_read"))) p.pvar.vty loc [ reg_local fc r p.pvar.vty loc ]
+      Semantic.Builtin_facts.(call_rt (runtime ~allocates:(Some "resolves the traceback's entries at its first read, which allocates") (CFunc "snakehead::exception_traceback_read"))) p.pvar.vty loc [ reg_local fc r p.pvar.vty loc ]
     | Some r when i = 0 -> exit_class fc loc r p
     | Some r -> reg_local fc r p.pvar.vty loc
     | None -> { e = None_; ty = p.pvar.vty; loc } in
@@ -3453,48 +3601,46 @@ and with_ fc loc m v (enter : meth) (exit_ : meth) body =
     | _ -> enter.msig.ret in
   call fc loc ety (Method enter) [ reg_local fc mreg m.ty loc ] [ 0 ] entered;
   (match v with Some v -> assign fc loc v (reg_local fc entered ety loc) | None -> ());
-  let holes = ref [] in
-  fc.finallies <- Exit (mreg, m.ty, exit_, holes, loc) :: fc.finallies;
+  let holes = enter_region fc (Exit (mreg, m.ty, exit_, loc)) in
   let start = here fc in
   stmts fc body;
   let stop = here fc in
-  fc.finallies <- List.tl fc.finallies;
+  leave_region fc;
   with_exit fc loc mreg m.ty exit_ None;
   let over = jump fc "JMP" 0 in
   (* an exception leaving the body (not one an __exit__ copied for a jump raises) *)
   let e = temp loc fc in
-  let target = here fc in
-  let rec ranges from = function
-    | (a, b) :: rest -> (from, a) :: ranges b rest
-    | [] -> [ (from, stop) ] in
-  List.iter (fun (a, b) ->
-      if b > a then fc.handlers <- fc.handlers @ [ { hstart = a; hend = b; htarget = target; hcls = -1; hreg = e } ])
-    (ranges start (List.sort Stdlib.compare !holes));
+  add_handler fc ~start ~stop !holes ~cls:(-1) ~target:(here fc) ~reg:e;
   let saved = fc.top in
   let recv = reg_local fc mreg m.ty loc in
   let args = recv :: List.mapi (fun i (p : param) ->
-      if i = 2 then Semantic.Builtin_facts.(call_rt (runtime (CFunc "snakehead::exception_traceback_read"))) p.pvar.vty loc [ reg_local fc e p.pvar.vty loc ]
+      if i = 2 then Semantic.Builtin_facts.(call_rt (runtime ~allocates:(Some "resolves the traceback's entries at its first read, which allocates") (CFunc "snakehead::exception_traceback_read"))) p.pvar.vty loc [ reg_local fc e p.pvar.vty loc ]
       else if i = 0 then exit_class fc loc e p
       else reg_local fc e p.pvar.vty loc) exit_.msig.params in
   let r = temp loc fc in
   at_line fc loc;
   (* dynamic code's: whatever it returned, by its truth (asked while the exception is still handled) *)
-  let t = if base_ty exit_.msig.ret = TAny then temp loc fc else r in
+  let returned = base_ty exit_.msig.ret in
+  let t = match returned with TBool | TNone -> r | _ -> temp loc fc in
   handling fc loc e (fun () ->
       call fc loc exit_.msig.ret (Method exit_) args (List.init (List.length args) Fun.id) r;
-      if t <> r then into fc (Semantic.Builtin_facts.call (Dyn "truth") TBool loc [ reg_local fc r TAny loc ]) t);
+      if t <> r then
+        into fc (if returned = TAny then Semantic.Builtin_facts.call (Dyn "truth") TBool loc [ reg_local fc r TAny loc ]
+                 else Semantic.Builtins.bool_of loc (reg_local fc r returned loc)) t);
   (* a true result swallows it: on after the with *)
-  (match base_ty exit_.msig.ret with
-   | TBool | TAny -> let j = jump fc "JT" t in abc fc "RERAISE" e 0 0; patch fc j (here fc)
+  (match returned with
+   | _ when Hir.exit_returns_truth exit_ -> let j = jump fc "JT" t in abc fc "RERAISE" e 0 0; patch fc j (here fc)
    | _ -> abc fc "RERAISE" e 0 0);
   fc.top <- saved;
   patch fc over (here fc)
 
 and try_ fc loc body hs orelse fin =
   let start = here fc in
-  if fin <> [] then fc.finallies <- Fin fin :: fc.finallies;
+  let holes = if fin <> [] then enter_region fc (Fin fin) else ref [] in
   let inner_start = here fc in
+  let inner_holes = enter_region fc Nothing in
   stmts fc body;
+  leave_region fc;
   let inner_end = here fc in
   let to_else = jump fc "JMP" 0 in
   let ends = ref [] in
@@ -3503,7 +3649,7 @@ and try_ fc loc body hs orelse fin =
       let reg = match h.hvar with Some v -> reg_of loc fc v | None -> temp loc fc in
       List.iter (fun c ->
           let cls = if c.cbuiltin && c.cname = "BaseException" then -1 else classref c in
-          fc.handlers <- fc.handlers @ [ { hstart = inner_start; hend = inner_end; htarget = target; hcls = cls; hreg = reg } ])
+          add_handler fc ~start:inner_start ~stop:inner_end !inner_holes ~cls ~target ~reg)
         h.hclasses;
       handling fc loc reg (fun () -> stmts fc h.hbody);
       ends := jump fc "JMP" 0 :: !ends) hs;
@@ -3511,14 +3657,14 @@ and try_ fc loc body hs orelse fin =
   stmts fc orelse;
   List.iter (fun j -> patch fc j (here fc)) !ends;
   if fin <> [] then begin
-    fc.finallies <- List.tl fc.finallies;
+    leave_region fc;
     let region_end = here fc in
     (* normal completion: the finally, then on *)
     stmts fc fin;
     let over = jump fc "JMP" 0 in
     (* any exception in the body, the handlers or else: the finally, then raised again *)
     let e = temp loc fc in
-    fc.handlers <- fc.handlers @ [ { hstart = start; hend = region_end; htarget = here fc; hcls = -1; hreg = e } ];
+    add_handler fc ~start ~stop:region_end !holes ~cls:(-1) ~target:(here fc) ~reg:e;
     handling fc loc e (fun () -> stmts fc fin);
     abc fc "RERAISE" e 0 0;
     patch fc over (here fc)
@@ -3573,7 +3719,7 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
   zstr b shown;
   zstr b (Option.value qual ~default:shown);   (* as a value's repr and errors name it (CPython's __qualname__) *)
   zstr b (if Semantic.Names.is_hidden shown then "" else file);   (* (without one: in no traceback) *)
-  u32 b (max 0 (defloc.line - !line_base));
+  u32 b (max 0 (image_line !here_mod defloc.line));
   u16 b nparams;
   u16 b (max fc.maxreg (max nparams 1));
   (* the parameters' and the result's types, for dynamic code's calls (each 1 + its index; 0:
@@ -3607,9 +3753,8 @@ let emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = []) ?(p
   for i = 0 to fc.pc - 1 do u32 b fc.code.(i) done;
   let lines = List.rev fc.lines in
   List.iter (fun (_, l) ->
-      let line = l + !line_base in
-      if file <> "" && not (Hashtbl.mem src_lines (file, line)) then
-        (match source_line file line with "" -> () | t -> Hashtbl.replace src_lines (file, line) t)) lines;
+      if file <> "" && not (Hashtbl.mem src_lines (file, l)) then
+        (match source_line file l with "" -> () | t -> Hashtbl.replace src_lines (file, l) t)) lines;
   u32 b (List.length lines);
   List.iter (fun (pc, l) -> u32 b pc; u32 b l) lines;
   u32 b (List.length fc.handlers);
@@ -3690,7 +3835,7 @@ let meth_file (m : meth) file = if Semantic.Decl.trampoline_of_name m.mname then
 
 let shown_name (f : func) =
   if f.name = "$init" || f.name = "$start" then "<module>" else if f.name = "lambda" then "<lambda>"
-  else Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:f.name
+  else Option.value (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files f.fmod) f.name f.floc_.line) ~default:(written_name f.name)
 
 (* a decorated method and its wrapper go by their own names, as functions do (Syntax.Decorate) *)
 let shown_meth (m : meth) =
@@ -3749,7 +3894,7 @@ let compile_meth ?cls file (m : meth) =
          | None -> unsupported m.mloc "this combination of a constrained generic's type arguments in the VM")
       | _ -> m in
     let fc, n = compile_body ~self:true ~self_ty:(TClass owner) ~ret:m.msig.ret ~params:m.msig.params m.mbody in
-    emit_func ~link ~shown:(shown_meth m) ~qual:((generic_of m.mcls).cname ^ "." ^ shown_meth m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
+    emit_func ~link ~shown:(shown_meth m) ~qual:(written_name (generic_of m.mcls).cname ^ "." ^ shown_meth m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
       ~ptys:(List.map (fun (p : param) -> p.pvar.vty) m.msig.params) ~params:m.msig.params ~ret:m.msig.ret fc
   end
 
@@ -3758,7 +3903,10 @@ let compile_meth ?cls file (m : meth) =
 let pending_instances : (unit -> unit) Queue.t = Queue.create ()
 let requested_instances : (string, unit) Hashtbl.t = Hashtbl.create 8
 
-let inst_link base tys = base ^ "[" ^ String.concat ", " (List.map ty_name tys) ^ "]"
+let inst_link base tys = base ^ "[" ^ String.concat ", " (List.map link_ty tys) ^ "]"
+
+let needs_instance link loc =
+  not (Hashtbl.mem requested_instances link) && (!compiled_again loc || not (Hashtbl.mem on_device link))
 
 (* the type parameters bound to the arguments while k runs (an instance's own: nothing of the
    instance that asked for it) *)
@@ -3784,7 +3932,7 @@ let mono_of loc mono tys =
 let () =
   request_func := fun loc f tys ->
     let link = inst_link (fn_link f) tys in
-    if not (Hashtbl.mem requested_instances link) then begin
+    if needs_instance link f.floc_ then begin
       Hashtbl.replace requested_instances link ();
       let g = if f.mono = [] then f else mono_of loc f.mono (constrained_args f.fast.type_params tys) in
       let file = file_of_module f.fmod in
@@ -3802,7 +3950,7 @@ let () =
 let () =
   request_meth := fun loc owner m tys ->
     let link = inst_link (match owner with Some i -> class_link i ^ "." ^ m.mname | None -> meth_link m) tys in
-    if not (Hashtbl.mem requested_instances link) then begin
+    if needs_instance link m.mloc then begin
       Hashtbl.replace requested_instances link ();
       (* (the key: a constrained class's arguments, then the method's own constrained ones) *)
       let class_key = match owner with
@@ -3821,7 +3969,7 @@ let () =
               cur_file := file;
               here_mod := g.mcls.cmod; in_init := false;
               let fc, n = compile_body ~self:true ~self_ty:(TClass self_cls) ~ret:g.msig.ret ~params:g.msig.params g.mbody in
-              emit_func ~link ~shown:(shown_meth m) ~qual:((generic_of m.mcls).cname ^ "." ^ shown_meth m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
+              emit_func ~link ~shown:(shown_meth m) ~qual:(written_name (generic_of m.mcls).cname ^ "." ^ shown_meth m) ~file:(meth_file m file) ~defloc:m.mloc ~nparams:n
                 ~ptys:(List.map (fun (p : param) -> p.pvar.vty) g.msig.params) ~params:g.msig.params ~ret:g.msig.ret fc)))
         pending_instances
     end;
@@ -3831,7 +3979,7 @@ let () =
   request_closure := fun _loc f ->
     let subst = !tsubst in
     let link = inst_link (fn_link f) (List.map snd subst) in
-    if not (Hashtbl.mem requested_instances link) then begin
+    if needs_instance link f.floc_ then begin
       Hashtbl.replace requested_instances link ();
       let file = !cur_file in
       Queue.push (fun () ->
@@ -3906,6 +4054,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
       | _ -> abx fc "LOADI" (c + 3) 32768);
      abx fc "CALLN" c 4;
      word fc (native "dict.item_at");
+     walked_item fc loc mode dt c;
      abc fc "YIELD" c 0 0;
      jump_to fc "LOOP" 0 top
    | "iter", [ TList e ] ->
@@ -3992,7 +4141,7 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
   abc fc "RET0" 0 0 0;
   if List.mem true owned then begin
     let e = temp loc fc in
-    fc.handlers <- [ { hstart = top; hend = stop; htarget = here fc; hcls = -1; hreg = e } ];
+    fc.handlers <- fc.handlers @ [ { hstart = top; hend = stop; htarget = here fc; hcls = -1; hreg = e } ];
     let_go ();
     abc fc "RERAISE" e 0 0
   end;
@@ -4050,7 +4199,7 @@ let compile_dc_init file (c : cls) =
           if not (Semantic.Decl.is_factory_default p.pdefault) then p
           else { p with pdefault = Option.bind (List.find_opt (fun (f : field) -> f.fname = p.pname) inits) (fun f -> f.fopts.ffactory_x) })
         (Semantic.Decl.dc_init_params c) in
-  emit_func ~params ~link:(dc_init_link c) ~shown:"__init__" ~qual:((generic_of c).cname ^ ".__init__") ~file ~defloc:c.cloc ~nparams:(1 + List.length inits)
+  emit_func ~params ~link:(dc_init_link c) ~shown:"__init__" ~qual:(written_name (generic_of c).cname ^ ".__init__") ~file ~defloc:c.cloc ~nparams:(1 + List.length inits)
     ~ptys:(List.map (fun (f : field) -> f.fty) inits) ~ret:TNone fc
 
 (* An object of a plain class of dynamic code carries the attributes set after __init__ (`p.y = 5`)
@@ -4119,9 +4268,9 @@ let emit_class (c : cls) =
     | _ -> None in
   let b = Buffer.create 128 in
   str b (class_link c);
-  str b g.cname;
+  str b (written_name g.cname);
   str b (match Hashtbl.find_opt mod_pynames c.cmod with Some p -> p | None -> "__main__");
-  str b (exc_type_name c);
+  str b (written_name (exc_type_name c));
   let base_link = match base_of c with Some bc -> class_link bc | None -> "" in
   str b base_link;
   let fields = class_fields c in
@@ -4277,7 +4426,7 @@ let write_image ~entry =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 23;
+  u16 b 24;
   u16 b 0;
   let consts = items im.consts in
   u32 b (List.length consts);
@@ -4304,6 +4453,7 @@ let write_image ~entry =
       | DView (t, m) -> Buffer.add_uint8 b 16; u32 b t; u32 b m
       | DType -> Buffer.add_uint8 b 17
       | DKind k -> Buffer.add_uint8 b 19; Buffer.add_uint8 b k
+      | DBytes k -> Buffer.add_uint8 b 20; Buffer.add_uint8 b k
       | DEnum (n, k, ms, sf, rf) ->
         Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf) types;
   u32 b im.nfuncs;
@@ -4341,7 +4491,7 @@ let write_image ~entry =
 let () =
   request_class := fun i ->
     let link = class_link i in
-    if not (Hashtbl.mem requested_instances link) then begin
+    if needs_instance link (generic_of i).cloc then begin
       Hashtbl.replace requested_instances link ();
       Queue.push (fun () ->
           let g = generic_of i in
@@ -4404,7 +4554,7 @@ let ordered_classes (cs : cls list) =
 
 (* The whole program as an image whose entry is the first module's start. *)
 let register_closures (p : program) =
-  qualnames := List.concat_map closure_qualnames p.modules;
+  qualnames := List.concat_map (fun m -> List.map (fun (f, q) -> (f, written_name q)) (closure_qualnames m)) p.modules;
   Hashtbl.reset own_modules;
   List.iter (fun (m : module_) -> Hashtbl.replace own_modules m.mod_name ()) p.modules;
   Hashtbl.reset closure_keys;
@@ -4413,7 +4563,6 @@ let register_closures (p : program) =
       List.iter (fun ((f : func), _) -> Hashtbl.replace closure_keys (func_key f) ()) m.method_closures) p.modules
 
 let compile (p : program) : string =
-  in_chunk := false;
   img := new_img ();
   reflect_records := false;
   host_calls := [];
@@ -4451,41 +4600,8 @@ let compile (p : program) : string =
     | _ -> p.root.mod_name ^ ".$start" in
   write_image ~entry
 
-(* A REPL chunk: what the program's last [from_line..] lines define and do. The definitions
-   before them are on the device already (linked by name); the chunk's top-level statements
-   become its entry, which echoes an expression statement's value. *)
-let compile_chunk (p : program) ~from_line ~to_line ~chunk : string =
-  in_chunk := true;
-  img := new_img ();
-  reflect_records := false;
-  host_calls := [];
-  Queue.clear pending_instances;
-  Hashtbl.reset requested_instances;
-  register_closures p;
-  let m = p.root in
-  let file = "<stdin>" in
-  let fresh (l : loc) = l.line >= from_line && l.line <= to_line in
-  line_base := from_line - 1;
-  late_bind := true;
-  Fun.protect ~finally:(fun () -> line_base := 0; late_bind := false) @@ fun () ->
-  let classes = List.filter_map (function IClass c when c.chost = None && fresh c.cloc -> Some c | _ -> None) m.items in
-  refuse_host_bases classes;
-  class_files := List.filter_map (function IClass c when c.chost = None -> Some (c, file) | _ -> None) m.items;
-  let classes = List.filter (fun c -> not (is_generic_def c)) classes in
-  List.iter (fun c ->
-      List.iter (compile_meth file) (generic_of c).methods;
-      if (generic_of c).dataclass && (generic_of c).dinit <> None then compile_dc_init file c) classes;
-  List.iter (function IFunc f when fresh f.floc_ && f.name <> "$init" && f.name <> "$start" -> compile_func file f | _ -> ()) m.items;
-  List.iter (fun ((f : func), _) -> if fresh f.floc_ then compile_func file f) (m.closures @ List.map (fun (f, _) -> (f, f)) m.method_closures);
-  List.iter (fun c -> emit_class c) (ordered_classes classes);
-  if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
-  let top = List.find_map (function IFunc f when f.name = "$init" -> Some f | _ -> None) m.items in
-  let body = match top with Some f -> List.filter (fun (s : stmt) -> fresh s.sloc) f.body | None -> [] in
-  let fc, n = compile_body ~echo:true ~self:false ~params:[] body in
-  let name = Printf.sprintf "%s.$chunk%d" m.mod_name chunk in
-  emit_func ~link:name ~shown:"<module>" ~file ~defloc:{ A.no_loc with line = from_line } ~nparams:n fc;
-  compile_instances ();
-  write_image ~entry:name
-
 (* the host glue (Host_glue), for the vm command *)
 module Host_glue = Host_glue
+
+(* what a chunk of the REPL changes in the code (Chunk), for the REPL *)
+module Chunk = Chunk

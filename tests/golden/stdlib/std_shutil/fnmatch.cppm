@@ -18,16 +18,23 @@
 // Changes: names and patterns are strs; matched without a regular expression.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module fnmatch;
 
 import snakehead;
 
+namespace snk::fnmatch {
+
+// L24: def _normcase(s: str) -> str:
+// os.path.normcase(), without the rest of os.path.
+SNK_SMALL snakehead::str _normcase(snakehead::str s);
+
+}  // namespace snk::fnmatch
+
 export namespace snk::fnmatch {
 
-// L42: def filter(names: Iterable[str], pat: str) -> list[str]:
+// L49: def filter(names: Iterable[str], pat: str) -> list[str]:
 // Construct a list from those elements of the iterable NAMES that match PAT.
 snakehead::list<snakehead::str> filter(snakehead::Iterator<snakehead::str>* names,
                                        snakehead::str pat);

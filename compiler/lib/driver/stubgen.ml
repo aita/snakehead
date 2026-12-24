@@ -182,6 +182,8 @@ and container_type ~classes t ~inner =
 let rec py_type ~(classes : (string * string) list) (t : string) : (string, string) result =
   let t = strip t in
   match t with
+  | _ when template_arg "std::span" t <> None ->
+    Error (t ^ ": a std::span is for a parameter (`T | list[T]`, or *args); a snakehead::list<T> is a result, or a part of a type")
   | _ when template_arg "std::optional" t <> None -> (
     (* `X | None` of a value type X: an object's is a pointer that may be null (COMPILER.md "Unions") *)
     let x = Option.get (template_arg "std::optional" t) in
@@ -209,6 +211,27 @@ let rec py_type ~(classes : (string * string) list) (t : string) : (string, stri
         if r = "snakehead::NoneType" then Ok "Coroutine[None, None, None]"
         else Result.map (fun p -> "Coroutine[None, None, " ^ p ^ "]") (value_type ~classes r)
       | None -> container_type ~classes t ~inner:false))
+
+(* The Python type of the items of a parameter `std::span<const T>` (None for another type): values
+   that cross as themselves, which the host sees for the call only. *)
+let span_item ~classes (t : string) : (string, string) result option =
+  Option.map (fun inner ->
+      let n = String.length inner in
+      let ends s = String.ends_with ~suffix:s inner in
+      let read_only = String.starts_with ~prefix:"const " inner || ends "*const" || ends "* const" in
+      if List.length (split_top inner) > 1 then Error (t ^ ": a std::span of any length: leave its extent out")
+      else if not read_only then
+        Error (t ^ ": a host does not write what it is given: std::span<const T> (std::span<T* const> of objects)")
+      else if ends "const" then class_pointer ~classes (String.trim (String.sub inner 0 (n - 5)))
+      else match strip inner with
+        | "std::string_view" | "string_view" -> Ok "str"
+        | "double" -> Ok "float"
+        | "bool" -> Ok "bool"
+        | i when is_int64 i -> Ok "int"
+        | i -> (match List.assoc_opt i fixed_width with
+            | Some p -> Ok p
+            | None -> Error (t ^ ": the items are std::string_view, std::int64_t, double, bool, a fixed-width number or T* const of a class of this API")))
+    (template_arg "std::span" (strip t))
 
 (* -- script-heap fields of host classes (SPEC.md 5.2 B3) --------------------------------- *)
 
@@ -255,6 +278,7 @@ and cls = { qname : string; name : string; bases : string list; methods : cmetho
                 (** its public constructors (not copying or moving): parameters, their default values
                     (Python literals) and whether it is noexcept *)
             statics : string list;  (** its static data members' names (gc_type, descriptor) *)
+            marker_off : bool;  (** its snakehead_operators is not `= true` *)
             trace_decl : [ `None | `Declared | `Defined ]  (** its trace_fields, which stubgen generates *) }
 
 let str_field j k = match J.member k j with `String s -> s | _ -> ""
@@ -291,6 +315,8 @@ let rec literal j =
     let v = str_field j "value" in
     if String.length v >= 2 && v.[0] = '"' && String.for_all (fun c -> c >= ' ' && c <= '~' && c <> '\\') v then Some v
     else None
+  (* a std::span parameter's `{}` *)
+  | "CXXConstructExpr", [] when contains (Yojson.Safe.to_string (J.member "type" j)) "std::span<" -> Some "[]"
   | "UnaryOperator", [ x ] when str_field j "opcode" = "-" -> Option.map (fun v -> "-" ^ v) (literal x)
   | _ -> None
 
@@ -396,6 +422,11 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
             let public_fields = List.rev !public_fields and ctors = List.rev !ctors in
             let statics = List.filter_map (fun f ->
                 if str_field f "kind" = "VarDecl" then Some (str_field f "name") else None) (inner j) in
+            let marker_off = List.exists (fun f ->
+                str_field f "kind" = "VarDecl" && str_field f "name" = "snakehead_operators"
+                && (match List.filter (fun x -> not (String.ends_with ~suffix:"Attr" (str_field x "kind"))) (inner f) with
+                    | [ x ] -> literal x <> Some "True"
+                    | _ -> true)) (inner j) in
             let trace_decl = List.fold_left (fun acc m ->
                 if str_field m "kind" = "CXXMethodDecl" && str_field m "name" = "trace_fields" then
                   if List.exists (fun b -> str_field b "kind" = "CompoundStmt") (inner m) then `Defined else `Declared
@@ -404,7 +435,7 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
             let complete = bool_field j "completeDefinition" in
             out := List.filter (function Class c -> not (c.qname = qname && not c.complete) | _ -> true) !out;
             if complete || not (List.exists (function Class c -> c.qname = qname | _ -> false) !out) then
-              out := Class { qname; name; bases; methods; complete; fields; public_fields; ctors; statics; trace_decl } :: !out
+              out := Class { qname; name; bases; methods; complete; fields; public_fields; ctors; statics; marker_off; trace_decl } :: !out
           end
         end
       | _ -> ()
@@ -427,6 +458,38 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
                        ctors = List.map (fun (ps, ds, ne) -> (List.map (fun (n, t) -> (n, ty t)) ps, ds, ne)) c.ctors }
       | Var v -> Var { v with vty = ty v.vty }) !out in
   List.rev decls
+
+(* -- containers and operators (docs/hosts.md) --------------------------------------------- *)
+
+(* In a class that declares `static constexpr bool snakehead_operators = true;`, or derives from one,
+   the methods of these names are the special methods, and nothing else: their C++ shape. *)
+let operator_marker = "snakehead_operators"
+let operators = [
+  ("len", ("__len__", "std::int64_t len() noexcept"));
+  ("at", ("__getitem__", "T at(std::int64_t i) noexcept"));
+  ("eq", ("__eq__", "bool eq(C* other) noexcept (C: the class itself)"));
+  ("hash", ("__hash__", "std::int64_t hash() noexcept"));
+  ("add", ("__add__", "R add(T other) noexcept")); ("radd", ("__radd__", "R radd(T other) noexcept"));
+  ("sub", ("__sub__", "R sub(T other) noexcept")); ("rsub", ("__rsub__", "R rsub(T other) noexcept"));
+  ("mul", ("__mul__", "R mul(T other) noexcept")); ("rmul", ("__rmul__", "R rmul(T other) noexcept"));
+  ("neg", ("__neg__", "R neg() noexcept")) ]
+let arithmetic = [ "add"; "radd"; "sub"; "rsub"; "mul"; "rmul"; "neg" ]
+
+(* Whether [m] has the shape its name asks for; [of_]: the names of the class an eq() compares, its own,
+   or the base's whose virtual eq() it overrides. (eq() and hash() may be virtual among the host's
+   classes; a script class overrides neither.) *)
+let operator_fits ~(of_ : string list) (m : cmethod) =
+  m.m_noexcept && not ((m.m_virtual && not (List.mem m.m_name [ "eq"; "hash" ])) || m.m_static || m.m_reenters_attr)
+  && (match (m.m_name, m.m_params) with
+      | "len", [] -> is_int64 m.m_ret
+      | "at", [ (_, t) ] -> is_int64 t && strip m.m_ret <> "void"
+      | "eq", [ (_, t) ] ->
+        let t = strip t in
+        let n = String.length t in
+        strip m.m_ret = "bool" && n > 1 && t.[n - 1] = '*' && List.mem (strip (String.sub t 0 (n - 1))) of_
+      | "hash", [] -> is_int64 m.m_ret
+      | "neg", [] | ("add" | "radd" | "sub" | "rsub" | "mul" | "rmul"), [ _ ] -> strip m.m_ret <> "void"
+      | _ -> false)
 
 (* -- writing the stub --------------------------------------------------------------- *)
 
@@ -479,7 +542,23 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       if contains p "Coroutine[" then Hashtbl.replace uses "Coroutine" ();
       Ok p
     | Error e -> Error e in
-  let signature ?(defaults = []) ?(optional = false) ?(virtual_ = false) ~self params ret =
+  let signature ?(defaults = []) ?(optional = false) ?(virtual_ = false) ?(who = "") ?spec_fn ~self params ret =
+    (* which parameter is *args, and the first one passed only by keyword *)
+    let wrong fmt = Printf.ksprintf (fun why -> failwith (Printf.sprintf "%s: %s: %s" spec.spfile who why)) fmt in
+    let place what n = match List.find_index (fun (p, _) -> p = n) params with
+      | Some i -> i | None -> wrong "%s=%S: it has no parameter of that name" what n in
+    let args_at = Option.map (place "args") (Option.bind spec_fn (fun (s : P.fnspec) -> s.args)) in
+    let kw_at = Option.map (place "keyword_only") (Option.bind spec_fn (fun (s : P.fnspec) -> s.keyword_only)) in
+    let keyword_from = match (args_at, kw_at) with
+      | Some _, Some _ -> wrong "keyword_only=: every parameter after *args is keyword-only already"
+      | Some i, None -> Some (i + 1)
+      | None, k -> k in
+    (match (args_at, keyword_from) with
+     | (Some _ | None), Some _ when virtual_ -> wrong "args= and keyword_only= are not for a virtual method"
+     | Some i, _ when span_item ~classes (snd (List.nth params i)) = None -> wrong "args=: %s is not a std::span<const T>" (fst (List.nth params i))
+     | _ -> ());
+    Option.iter (fun k -> List.iteri (fun i (n, _) -> if i >= k && n = "" then wrong "a keyword-only parameter needs a name in the C++") params) keyword_from;
+
     (* a virtual method's std::int64_t is i64 (generated code's spelling of it, which a script
        override's C++ signature then has; docs/design/integers.md section 6) *)
     let ty t = if virtual_ && is_int64 t then (Hashtbl.replace uses "snakehead" (); Ok "snakehead.i64") else ty t in
@@ -487,11 +566,21 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
        type then admits None) *)
     let default_of i = if spec.attributes then Option.join (List.nth_opt defaults i) else None in
     let ps = List.mapi (fun i (n, t) ->
+        let ty t = match span_item ~classes t with
+          | None -> ty t
+          | Some (Ok p) when contains p "snakehead." && args_at <> Some i ->
+            Error (Printf.sprintf "%s | list[%s]: a fixed-width number in a union is not supported yet: take std::int64_t or double, or make it *args (args=)" p p)
+          | Some (Ok p) ->
+            if contains p "snakehead." then Hashtbl.replace uses "snakehead" ();
+            Ok (if args_at = Some i then p else Printf.sprintf "%s | list[%s]" p p)
+          | Some (Error e) -> Error e in
+        let n = if args_at = Some i then "*" ^ n else n in
         match ty t with
         | Ok p -> (
           match default_of i with
           | Some "None" when String.ends_with ~suffix:" | None" p -> Ok (n ^ ": " ^ p ^ " = None")
           | Some "None" -> Ok (n ^ ": " ^ p ^ " | None = None")
+          | Some _ when args_at = Some i -> Ok (n ^ ": " ^ p)
           | Some d -> Ok (n ^ ": " ^ p ^ " = " ^ d)
           | None -> Ok (n ^ ": " ^ p))
         | Error e -> Error (n ^ ": " ^ e)) params in
@@ -502,10 +591,21 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       Error "optional=True: the result is not a pointer to a class of this API"
     | _, Ok r ->
       let ps = List.map (function Ok s -> s | Error _ -> "") ps in
+      let ps = match kw_at with
+        | Some k -> List.filteri (fun i _ -> i < k) ps @ [ "*" ] @ List.filteri (fun i _ -> i >= k) ps
+        | None -> ps in
       (* optional=True: a class pointer that may be null *)
       let r = if optional then r ^ " | None" else r in
       Ok ("(" ^ String.concat ", " ((if self then [ "self" ] else []) @ ps) ^ ") -> " ^ r)
   in
+  List.iter (fun (c : cls) ->
+      if c.marker_off then
+        failwith (Printf.sprintf "%s: %s::%s: write `static constexpr bool %s = true;`, or leave it out" spec.spfile c.qname operator_marker operator_marker))
+    class_decls;
+  let rec marked (c : cls) =
+    List.mem operator_marker c.statics
+    || List.exists (fun bq -> let s = strip bq in
+                     List.exists (fun (b : cls) -> (b.qname = s || b.name = s) && marked b) class_decls) c.bases in
   let skipped = ref [] in
   (* script-heap fields (SPEC.md 5.2 B3): member<T> and member_vec<T> of this API's classes are
      traced by the trace_fields stubgen generates; any other leaves the class out *)
@@ -592,13 +692,65 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             if String.starts_with ~prefix:(c.qname ^ "::") q && not (String.contains_from q (String.length c.qname + 2) ':')
             then s.setter else None) spec.functions in
         let own = List.filter (fun m -> not (List.mem m.m_name setters)) own in
+        (* the methods that are special methods, in a marked class: checked, and those of them that
+           stand on another; one of a base's is not defined again, since the C++ is not virtual *)
+        let special (m : cmethod) = if marked c then List.assoc_opt m.m_name operators else None in
+        let rec has (k : cls) n =
+          List.exists (fun (m : cmethod) -> m.m_name = n) k.methods
+          || List.exists (fun bq -> let s = strip bq in
+                           List.exists (fun (b : cls) -> (b.qname = s || b.name = s) && has b n) class_decls) k.bases in
+        List.iter (fun (m : cmethod) ->
+            match special m with
+            | None ->
+              if marked c && List.mem m.m_name [ "iadd"; "isub"; "imul" ] then
+                failwith (Printf.sprintf "%s: %s::%s: in a class with %s `a += b` is `a = a + b`, by %s(): an object that other names hold is not changed in place"
+                            spec.spfile c.qname m.m_name operator_marker (String.sub m.m_name 1 3))
+            | Some (py, shape) ->
+              let bad fmt = Printf.ksprintf (fun why -> failwith (Printf.sprintf "%s: %s::%s: %s" spec.spfile c.qname m.m_name why)) fmt in
+              if List.length (List.filter (fun (o : cmethod) -> o.m_name = m.m_name) c.methods) > 1 then
+                bad "%s is overloaded, and %s is one method" m.m_name py;
+              (* the host class above it with a method of the name, and the nearest one of all *)
+              let rec above (k : cls) =
+                List.concat_map (fun bq -> let s = strip bq in
+                                  List.concat_map (fun (b : cls) -> if b.qname = s || b.name = s then b :: above b else []) class_decls) k.bases in
+              let bases = above c in
+              let over = List.find_map (fun (b : cls) -> Option.map (fun o -> (b, o)) (List.find_opt (fun (o : cmethod) -> o.m_name = m.m_name) b.methods))
+                  (List.rev bases) in
+              let of_ = match over with Some (b, { m_virtual = true; _ }) when m.m_name = "eq" -> [ b.name; b.qname ] | _ -> [ c.name; c.qname ] in
+              (match bases with
+               | b :: _ when List.mem m.m_name [ "eq"; "hash" ] && over = None ->
+                 bad "%s, its base, has none: a list of %s would compare by identity what a list of %s compares by this one. Declare a virtual %s in %s, in a class with %s"
+                   b.name b.name c.name shape b.name operator_marker
+               | _ -> ());
+              if not (operator_fits ~of_ m) then
+                bad "in a class with %s this is %s, `%s`, not virtual and not static: give a method that is something else another name"
+                  operator_marker py shape;
+              if m.m_name = "at" && not (has c "len") then bad "%s needs a len(), which its index is tested against" py;
+              if m.m_name = "hash" && not (has c "eq") then bad "%s needs an eq(): equal objects have equal hashes" py;
+              List.iter (fun bq -> let s = strip bq in
+                          List.iter (fun (b : cls) ->
+                              if (b.qname = s || b.name = s) && marked b && has b m.m_name
+                                 && not (match over with Some (_, o) -> o.m_virtual | None -> false) then
+                                bad "%s has %s already, which is not virtual: a call through %s would not come here" b.name m.m_name b.name)
+                            class_decls) c.bases;
+              (match List.assoc_opt (c.qname ^ "::" ^ m.m_name) spec.functions with
+               | Some s when s.property || s.setter <> None || s.no_override <> None || s.reenters || s.rename <> None ->
+                 bad "property=, setter=, no_override=, reenters= and name= do not go with %s" py
+               | _ -> ())) c.methods;
+        (* (an override of a base's virtual eq() or hash() is the base's to call: not written again) *)
+        let own = List.filter (fun (m : cmethod) ->
+            not (marked c && List.mem m.m_name [ "eq"; "hash" ]
+                 && List.exists (fun bq -> let s = strip bq in
+                                  List.exists (fun (b : cls) -> (b.qname = s || b.name = s) && has b m.m_name) class_decls) c.bases)) own in
         (* methods are called through snakehead::host_call (SPEC.md 5.2 B17-B19): noexcept,
            @allocates as host functions are; a virtual one is spelled as a script override's
            C++ is, since its arguments pass unconverted *)
         let methods = await_method @ List.filter_map (fun m ->
             let mq = c.qname ^ "::" ^ m.m_name in
             let spec_fn = List.assoc_opt mq spec.functions in
-            let allocates = m.m_allocates_attr || (match spec_fn with Some s -> s.allocates | None -> false) in
+            (* (an operator that gives an object makes it) *)
+            let makes = special m <> None && List.mem m.m_name arithmetic && String.contains m.m_ret '*' in
+            let allocates = makes || m.m_allocates_attr || (match spec_fn with Some s -> s.allocates | None -> false) in
             let reenters = m.m_reenters_attr || (match spec_fn with Some s -> s.reenters | None -> false) in
             let optional = match spec_fn with Some s -> s.optional | None -> false in
             let property = match spec_fn with Some s -> s.property | None -> false in
@@ -607,7 +759,8 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             (* @noraise (SPEC.md 5.2 B5): the host cannot take an exception from it, so neither its
                implementation nor a script override lets one out (the compiler checks overrides) *)
             let noraise = m.m_noraise_attr || (match spec_fn with Some s -> s.noraise | None -> false)
-                          || (m.m_virtual && base_claims_noraise c m.m_name) in
+                          || (m.m_virtual && base_claims_noraise c m.m_name)
+                          || (special m <> None && List.mem m.m_name [ "eq"; "hash" ]) in
             let skip why = skipped := Printf.sprintf "%s (%s)" mq why :: !skipped; None in
             (* what the .snkstub asks of a method that cannot have it: an error, not a skip *)
             let misconfigured why = failwith (Printf.sprintf "%s: %s: %s" spec.spfile mq why) in
@@ -648,20 +801,36 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                     | Ok p, Ok r ->
                       misconfigured (Printf.sprintf "setter=: %s takes a %s, and the property is a %s" sn p r)
                     | Error e, _ | _, Error e -> misconfigured (Printf.sprintf "setter=: %s: %s" sn e))) in
-              match signature ~defaults:m.m_defaults ~optional ~virtual_:m.m_virtual ~self:true m.m_params m.m_ret with
-              | Ok _ when m.m_virtual && override_spelling () <> None ->
+              match signature ~defaults:m.m_defaults ~optional ~virtual_:(m.m_virtual && special m = None) ~who:mq ?spec_fn ~self:true m.m_params m.m_ret with
+              | Ok _ when m.m_virtual && special m = None && override_spelling () <> None ->
                 skip (Printf.sprintf "a virtual method takes and returns what a script override's C++ does, and %s is not generated code's spelling (snakehead::Int, std::int64_t as i64, double, snakehead::str...)"
                         (strip (Option.get (override_spelling ()))))
               | Ok _ when (not m.m_virtual) && not m.m_noexcept ->
                 skip "not noexcept: an exception would pass through generated code, which has none"
               | Ok s ->
-                Some ((if property then "    @property\n" else "") ^ (if allocates then "    @allocates\n" else "")
-                      ^ (if m.m_virtual then "    @virtual\n" else "")
+                let name, s, more = match special m with
+                  | None -> (m.m_name, s, "")
+                  | Some ("__getitem__", _) ->
+                    (* (its parameter's name is ours; __iter__ is what mypy iterates a class by) *)
+                    let ret = (match ty m.m_ret with Ok r -> r | Error _ -> assert false) ^ (if optional then " | None" else "") in
+                    Hashtbl.replace uses "Iterator" ();
+                    ("__getitem__", "(self, index: int) -> " ^ ret, Printf.sprintf "\n    def __iter__(self) -> Iterator[%s]: ...\n" ret)
+                  | Some ("__eq__", _) ->
+                    (* (`other: object`, as mypy asks of every __eq__) *)
+                    ("__eq__", "(self, other: object) -> bool", "")
+                  | Some (py, _) when m.m_params <> [] ->
+                    (match (ty (snd (List.hd m.m_params)), ty m.m_ret) with
+                     | Ok p, Ok r -> (py, Printf.sprintf "(self, other: %s) -> %s" p (if optional then r ^ " | None" else r), "")
+                     | _ -> misconfigured (py ^ " takes one value"))
+                  | Some (py, _) -> (py, s, "") in
+                Some ((if special m <> None then Printf.sprintf "    @cpp(%S)\n" mq else "")
+                      ^ (if property then "    @property\n" else "") ^ (if allocates then "    @allocates\n" else "")
+                      ^ (if m.m_virtual && special m = None then "    @virtual\n" else "")
                       ^ (if noraise then (Hashtbl.replace uses "noraise" (); "    @noraise\n") else "")
                       ^ (match no_override with
                          | Some why -> Hashtbl.replace uses "not_overridable" (); Printf.sprintf "    @not_overridable(%S)\n" why
                          | None -> "")
-                      ^ Printf.sprintf "    def %s%s: ...\n" m.m_name s ^ setter_lines)
+                      ^ Printf.sprintf "    def %s%s: ...\n" name s ^ more ^ setter_lines)
               | Error e -> skip e) own in
         (* attributes=True: its public fields of values (spelled as generated code spells them,
            since a script reads and writes the member itself) and its constructor as __init__
@@ -680,12 +849,18 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
             | [] -> []
             | (ps, ds, noexcept) :: _ when ps <> [] -> (
               let has_init = List.exists (fun m -> m.m_name = "init" && List.length m.m_params = List.length ps) c.methods in
-              match signature ~defaults:ds ~self:true ps "void" with
+              let init = c.qname ^ "::init" in   (* (what the .snkstub says of init() is the constructor's) *)
+              match signature ~defaults:ds ~who:init ?spec_fn:(List.assoc_opt init spec.functions) ~self:true ps "void" with
               | Ok _ when not noexcept ->
                 skipped := Printf.sprintf "%s's constructor (not noexcept)" c.qname :: !skipped; []
               | Ok _ when not has_init ->
                 skipped := Printf.sprintf "%s's constructor (a script subclass's super().__init__ calls init() with its parameters: declare it)" c.qname :: !skipped; []
-              | Ok s -> [ Printf.sprintf "    def __init__%s: ...\n" s ]
+              | Ok s ->
+                (* (of a constructor or an init() that makes script objects: a script subclass's
+                   super().__init__() is a call of init(), checked as any other) *)
+                let allocates = List.exists (fun m -> m.m_name = "init" && m.m_allocates_attr) c.methods
+                                || (match List.assoc_opt init spec.functions with Some f -> f.allocates | None -> false) in
+                [ Printf.sprintf "%s    def __init__%s: ...\n" (if allocates then "    @allocates\n" else "") s ]
               | Error e -> skipped := Printf.sprintf "%s's constructor (%s)" c.qname e :: !skipped; [])
             | _ -> [] in
         let methods = List.filter (fun s -> not (spec.attributes && contains s "    def init(")) methods in
@@ -711,17 +886,19 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
          | _ -> ());
         if optional && not (String.contains (strip f.ret) '*') then
           failwith (Printf.sprintf "%s: %s: optional=True: the result is not a pointer to a class of this API" spec.spfile f.qname);
-        if reenters && strip f.ret <> "bool" then
+        if reenters && List.exists (fun (_, t) -> span_item ~classes t <> None) f.params then
+          skipped := Printf.sprintf "%s (a re-entering host call takes no std::span: the script code it runs may change what it sees)" f.qname :: !skipped
+        else if reenters && strip f.ret <> "bool" then
           skipped := Printf.sprintf "%s (a re-entering host call must return bool: true when the script code it called failed)" f.qname :: !skipped
         else
-          match signature ~defaults:f.defaults ~optional ~self:false f.params (if reenters then "void" else f.ret) with
+          match signature ~defaults:f.defaults ~optional ~who:f.qname ?spec_fn ~self:false f.params (if reenters then "void" else f.ret) with
           | Ok _ when not f.noexcept ->
             skipped := Printf.sprintf "%s (not noexcept: an exception would pass through generated code, which has none)" f.qname :: !skipped
           | Ok s ->
             Printf.bprintf body "\n\n@cpp(%S)\n%s%sdef %s%s: ...\n" f.qname (if allocates then "@allocates\n" else "")
               (if reenters then "@reenters\n" else "") name s
           | Error e -> skipped := Printf.sprintf "%s (%s)" f.qname e :: !skipped) decls;
-  (match List.filter (Hashtbl.mem uses) [ "Callable"; "Coroutine"; "Generator" ] with
+  (match List.filter (Hashtbl.mem uses) [ "Callable"; "Coroutine"; "Generator"; "Iterator" ] with
    | [] -> ()
    | names -> add "from collections.abc import %s\n" (String.concat ", " names));
   add "from typing import %sFinal\n\n" (if Hashtbl.mem uses "Annotated" then "Annotated, " else "");
@@ -752,20 +929,74 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
       Buffer.contents t) spec.trace_output in
   (Buffer.contents b, trace)
 
+(* -- the text of annotations --------------------------------------------------------- *)
+
+(* The JSON dump of clang 17 to 20 has an AnnotateAttr without its text ("snakehead::allocates");
+   the plain dump of every version has it, whatever macro wrote the attribute. Both dumps walk the
+   tree alike, so the nth annotation of one is the nth of the other. *)
+
+(* The texts of the annotations in clang's plain dump, in its order: the rest of the line after
+   the attribute's address and place. *)
+let annotation_texts file =
+  let mark = "-AnnotateAttr 0x" in
+  In_channel.with_open_bin file (fun ic ->
+      let rec go acc =
+        match In_channel.input_line ic with
+        | None -> List.rev acc
+        | Some l when contains l mark ->
+          go ((match String.index_opt l '"' with Some i -> String.sub l i (String.length l - i) | None -> "") :: acc)
+        | Some _ -> go acc in
+      go [])
+
+(* [json] with the text of each annotation that has none, from [texts] (asked only then). *)
+let with_annotations (json : Yojson.Safe.t) ~texts ~src : Yojson.Safe.t =
+  (* no text: no string but the ones every node has *)
+  let bare = List.for_all (function (("id" | "kind"), _) -> true | (_, `String _) -> false | _ -> true) in
+  let is_annotation kvs = List.assoc_opt "kind" kvs = Some (`String "AnnotateAttr") in
+  let count = ref 0 and missing = ref false in
+  let rec look : Yojson.Safe.t -> unit = function
+    | `Assoc kvs ->
+      if is_annotation kvs then (incr count; if bare kvs then missing := true);
+      List.iter (fun (_, v) -> look v) kvs
+    | `List l -> List.iter look l
+    | _ -> () in
+  look json;
+  if not !missing then json
+  else begin
+    let found = texts () in
+    if List.length found <> !count || List.mem "" found then
+      failwith (Printf.sprintf "%s: stubgen cannot read the text of its annotations ([[clang::annotate(...)]]) from this clang's dumps (%d in one, %d in the other): name what they say in the .snkstub, functions={\"ns::f\": function(allocates=True)}"
+                  src !count (List.length found));
+    let left = ref found in
+    let rec fill : Yojson.Safe.t -> Yojson.Safe.t = function
+      | `Assoc kvs when is_annotation kvs ->
+        let text = List.hd !left in
+        left := List.tl !left;
+        `Assoc (("annotation", `String text) :: List.map (fun (k, v) -> (k, fill v)) kvs)
+      | `Assoc kvs -> `Assoc (List.map (fun (k, v) -> (k, fill v)) kvs)
+      | `List l -> `List (List.map fill l)
+      | j -> j in
+    fill json
+  end
+
 (* -- running clang ------------------------------------------------------------------ *)
 
 let generate (spec : P.stubspec) ~clang ~extra_args : string * string option =
   let src = match (spec.header, spec.module_interface) with Some h, _ -> h | _, Some m -> m | _ -> assert false in
   let lang = match spec.header with Some _ -> [ "-x"; "c++"; "-Wno-pragma-once-outside-header" ] | None -> [] in
-  let args = Toolchain.clang_flags @ [ "-fsyntax-only"; "-Xclang"; "-ast-dump=json" ] @ lang @ extra_args @ spec.clang_args @ [ src ] in
-  let tmp = Filename.temp_file "snakehead-ast" ".json" in
-  let fd = Unix.openfile tmp [ Unix.O_WRONLY; Unix.O_TRUNC ] 0o644 in
-  let pid = Unix.create_process clang (Array.of_list (clang :: args)) Unix.stdin fd Unix.stderr in
-  let _, status = Unix.waitpid [] pid in
-  Unix.close fd;
-  (match status with Unix.WEXITED 0 -> () | _ -> Sys.remove tmp; failwith ("clang could not read " ^ src));
-  let json = Yojson.Safe.from_file tmp in
-  Sys.remove tmp;
+  (* clang's dump of the source ([kind]: the option), read by [f] from its file *)
+  let dump kind f =
+    let args = Toolchain.clang_flags @ [ "-fsyntax-only"; "-fno-color-diagnostics"; "-Xclang"; kind ] @ lang @ extra_args @ spec.clang_args @ [ src ] in
+    let tmp = Filename.temp_file "snakehead-ast" ".txt" in
+    Fun.protect ~finally:(fun () -> Sys.remove tmp) (fun () ->
+        let fd = Unix.openfile tmp [ Unix.O_WRONLY; Unix.O_TRUNC ] 0o644 in
+        let pid = Unix.create_process clang (Array.of_list (clang :: args)) Unix.stdin fd Unix.stderr in
+        let _, status = Unix.waitpid [] pid in
+        Unix.close fd;
+        (match status with Unix.WEXITED 0 -> () | _ -> failwith ("clang could not read " ^ src));
+        f tmp) in
+  let json = dump "-ast-dump=json" Yojson.Safe.from_file in
+  let json = with_annotations json ~texts:(fun () -> dump "-ast-dump" annotation_texts) ~src in
   let decls = collect json ~module_mode:(spec.module_interface <> None) ~namespace:spec.namespace in
   if spec.header <> None && spec.namespace = None then failwith (spec.spfile ^ ": a header needs namespace=");
   render spec decls

@@ -1,42 +1,45 @@
-"""A union with a Protocol: str | PathLike, given an object that conforms, a subclass, or a str."""
+"""A union with a Protocol: a value held as the Protocol, and a Protocol parameter's, narrowed back."""
 
 from typing import Protocol
 
 
-class PathLike(Protocol):
-    def __fspath__(self) -> str: ...
+class Named(Protocol):
+    def name(self) -> str: ...
 
 
-class Here:
-    def __init__(self, name: str) -> None:
-        self.name = name
-
-    def __fspath__(self) -> str:
-        return "/" + self.name
+class A:
+    def name(self) -> str:
+        return "a"
 
 
-class There(Here):
-    def __fspath__(self) -> str:
-        return super().__fspath__() + "/there"
+class B:
+    def name(self) -> str:
+        return "b"
 
 
-def path_of(p: str | PathLike) -> str:
-    if isinstance(p, str):
-        return p
-    return p.__fspath__()
+class Plain:
+    pass
 
 
-def second(a: str, p: str | PathLike | None = None) -> str:
-    return a if p is None else a + path_of(p)
+def f(x: Named | Plain | int | None) -> str:
+    if x is None:
+        return "None"
+    if isinstance(x, int):
+        return "int"
+    if isinstance(x, Plain):
+        return "Plain"
+    return x.name()
 
 
-def main() -> None:
-    kept: list[str | PathLike] = ["s", Here("in"), There("list")]
-    print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
-    for p in kept:
-        print(path_of(p))
-    like: PathLike = Here("direct")
-    print(like.__fspath__(), path_of(like))
+def g(p: Named) -> str:
+    return f(p)
 
 
-main()
+def h(x: Named | int) -> str:
+    return f(x)
+
+
+held: list[Named] = [A(), B()]
+for p in held:
+    print(f(p), g(p), h(p))
+print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))

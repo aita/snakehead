@@ -1,0 +1,177 @@
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct Frame
+{
+    float4x4 view_proj;
+    float4x4 view;
+    float4x4 inverse_view;
+    float4x4 steady_view_proj;
+    float4x4 last_view_proj;
+    float4x4 cascades[4];
+    float4 cascade_ends;
+    float4 cascade_texels;
+    float4 eye;
+    float4 sun;
+    float4 sun_color;
+    float4 screen;
+    float4 lens;
+    float4 counts;
+    float4 switches;
+};
+
+struct main0_out
+{
+    float4 out_color [[color(0)]];
+};
+
+struct main0_in
+{
+    float2 uv [[user(locn0)]];
+};
+
+static inline __attribute__((always_inline))
+float luminance(thread const float3& c)
+{
+    return dot(c, float3(0.2125999927520751953125, 0.715200006961822509765625, 0.072200000286102294921875));
+}
+
+static inline __attribute__((always_inline))
+float3 squeeze(thread float3& c)
+{
+    c = fast::max(c, float3(0.0));
+    float3 param = c;
+    c /= float3(1.0 + luminance(param));
+    return float3(dot(c, float3(0.25, 0.5, 0.25)), dot(c, float3(0.5, 0.0, -0.5)), dot(c, float3(-0.25, 0.5, -0.25)));
+}
+
+static inline __attribute__((always_inline))
+float3 view_point(thread const float2& uv, thread const float& along, constant Frame& _57)
+{
+    float2 clip = float2((uv.x * 2.0) - 1.0, 1.0 - (uv.y * 2.0)) - _57.lens.zw;
+    return float3(clip / _57.lens.xy, -1.0) * along;
+}
+
+static inline __attribute__((always_inline))
+float2 clip_to_uv(thread const float2& clip)
+{
+    return float2((clip.x * 0.5) + 0.5, 0.5 - (clip.y * 0.5));
+}
+
+static inline __attribute__((always_inline))
+float3 release(thread const float3& y)
+{
+    float3 c = fast::max(float3((y.x + y.y) - y.z, y.x + y.z, (y.x - y.y) - y.z), float3(0.0));
+    float3 param = c;
+    return c / float3(fast::max(1.0 - luminance(param), 0.001000000047497451305389404296875));
+}
+
+static inline __attribute__((always_inline))
+float3 history(thread const float2& at, constant Frame& _57, texture2d<float> history_map, sampler history_mapSmplr)
+{
+    float2 p = at * _57.screen.xy;
+    float2 middle = floor(p - float2(0.5)) + float2(0.5);
+    float2 f = p - middle;
+    float2 w0 = f * (float2(-0.5) + (f * (float2(1.0) - (f * 0.5))));
+    float2 w1 = float2(1.0) + ((f * f) * (float2(-2.5) + (f * 1.5)));
+    float2 w2 = f * (float2(0.5) + (f * (float2(2.0) - (f * 1.5))));
+    float2 w3 = (f * f) * (float2(-0.5) + (f * 0.5));
+    float2 w12 = w1 + w2;
+    float2 p0 = (middle - float2(1.0)) * _57.screen.zw;
+    float2 p12 = (middle + (w2 / w12)) * _57.screen.zw;
+    float2 p3 = (middle + float2(2.0)) * _57.screen.zw;
+    float4 sum = (float4(history_map.sample(history_mapSmplr, float2(p12.x, p0.y), level(0.0)).xyz, 1.0) * w12.x) * w0.y;
+    sum += ((float4(history_map.sample(history_mapSmplr, float2(p0.x, p12.y), level(0.0)).xyz, 1.0) * w0.x) * w12.y);
+    sum += ((float4(history_map.sample(history_mapSmplr, p12, level(0.0)).xyz, 1.0) * w12.x) * w12.y);
+    sum += ((float4(history_map.sample(history_mapSmplr, float2(p3.x, p12.y), level(0.0)).xyz, 1.0) * w3.x) * w12.y);
+    sum += ((float4(history_map.sample(history_mapSmplr, float2(p12.x, p3.y), level(0.0)).xyz, 1.0) * w12.x) * w3.y);
+    return fast::max(sum.xyz / float3(sum.w), float3(0.0));
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant Frame& _57 [[buffer(0)]], texture2d<float> light_map [[texture(0)]], texture2d<float> history_map [[texture(1)]], texture2d<float> motion_map [[texture(2)]], texture2d<float> depth_map [[texture(3)]], sampler light_mapSmplr [[sampler(0)]], sampler history_mapSmplr [[sampler(1)]], sampler motion_mapSmplr [[sampler(2)]], sampler depth_mapSmplr [[sampler(3)]], float4 gl_FragCoord [[position]])
+{
+    main0_out out = {};
+    int2 here = int2(gl_FragCoord.xy);
+    int2 last = int2(_57.screen.xy) - int2(1);
+    float3 param = light_map.read(uint2(here), 0).xyz;
+    float3 _387 = squeeze(param);
+    float3 now = _387;
+    if (_57.counts.w < 2.0)
+    {
+        out.out_color = float4(light_map.read(uint2(here), 0).xyz, 1.0);
+        return out;
+    }
+    float3 mean = float3(0.0);
+    float3 square = float3(0.0);
+    float nearest = -1.0;
+    int2 front = here;
+    for (int y = -1; y <= 1; y++)
+    {
+        for (int x = -1; x <= 1; x++)
+        {
+            int2 at = clamp(here + int2(x, y), int2(0), last);
+            float3 param_1 = light_map.read(uint2(at), 0).xyz;
+            float3 _447 = squeeze(param_1);
+            float3 c = _447;
+            mean += c;
+            square += (c * c);
+            float depth = depth_map.read(uint2(at), 0).x;
+            if (depth > nearest)
+            {
+                nearest = depth;
+                front = at;
+            }
+        }
+    }
+    mean /= float3(9.0);
+    float3 spread = sqrt(fast::max((square / float3(9.0)) - (mean * mean), float3(0.0)));
+    float2 motion;
+    if (nearest > 0.0)
+    {
+        motion = motion_map.read(uint2(front), 0).xy;
+    }
+    else
+    {
+        float2 param_2 = in.uv + (_57.lens.zw * float2(0.5, -0.5));
+        float param_3 = 1.0;
+        float4 clip = _57.last_view_proj * float4(float3x3(_57.inverse_view[0].xyz, _57.inverse_view[1].xyz, _57.inverse_view[2].xyz) * view_point(param_2, param_3, _57), 0.0);
+        float2 param_4 = clip.xy / float2(clip.w);
+        motion = clip_to_uv(param_4) - in.uv;
+    }
+    float2 before = in.uv + motion;
+    bool _552 = any(before < float2(0.0));
+    bool _560;
+    if (!_552)
+    {
+        _560 = any(before > float2(1.0));
+    }
+    else
+    {
+        _560 = _552;
+    }
+    if (_560)
+    {
+        float3 param_5 = now;
+        out.out_color = float4(release(param_5), 1.0);
+        return out;
+    }
+    float2 param_6 = before;
+    float3 param_7 = history(param_6, _57, history_map, history_mapSmplr);
+    float3 _576 = squeeze(param_7);
+    float3 old = _576;
+    float3 off = old - mean;
+    float3 unit = abs(off) / fast::max(spread * 1.25, float3(9.9999997473787516355514526367188e-05));
+    float most = fast::max(unit.x, fast::max(unit.y, unit.z));
+    if (most > 1.0)
+    {
+        old = mean + (off / float3(most));
+    }
+    float3 param_8 = mix(old, now, float3(0.0900000035762786865234375));
+    out.out_color = float4(release(param_8), 1.0);
+    return out;
+}
+

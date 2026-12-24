@@ -17,7 +17,7 @@ __all__ = ["_sys_byteorder", "_sys_exit", "_sys_float_info", "_sys_flush", "_sys
            "_sys_maxunicode", "_sys_platform", "float_info"]
 
 
-@cpp("snakehead::sys_platform", raises=False)
+@cpp("snakehead::sys_platform", raises=False, allocates="allocates a str")
 def _platform() -> str: ...
 
 
@@ -75,7 +75,7 @@ def _sys_exit(status: int | str | None = None, /) -> None:
     sys.exit(status)
 
 
-@cpp("snakehead::flush_output", raises=False)
+@cpp("snakehead::flush_output", raises=False, allocates=None)
 def _flush(which: int, /) -> int: ...
 
 

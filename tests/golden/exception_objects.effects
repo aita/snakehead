@@ -1,9 +1,9 @@
 Loud.__str__: noraise; noalloc
 Shown.__repr__: noraise; noalloc
-Two.__init__: noraise; noalloc
+Two.__init__: noraise; may allocate: line 27 allocates the exception's args
 Keep.__init__: noraise; noalloc
 Reset.__init__: noraise; noalloc
-Wide.__init__: noraise; noalloc
+Wide.__init__: noraise; may allocate: line 44 allocates the exception's args
 show: may raise TypeError, AttributeError; may allocate: line 48 allocates a str
 main: may raise TypeError, AttributeError, IndexError; may allocate: line 55 allocates a ValueError
 $init: may raise TypeError, AttributeError, IndexError; may allocate: line 105 calls main, which allocates a ValueError (line 55)

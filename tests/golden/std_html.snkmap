@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file html.entities.cppm ../../stdlib/html/entities.py
 file html.entities.impl.cpp ../../stdlib/html/entities.py
-25 14 name2codepoint: dict[str, int] = {
-33 275 html5: dict[str, str] = {
-35 2510 codepoint2name: dict[int, str] = {codepoint: name for name, codepoint in name2codepoint.items()}
-46 2514 entitydefs: dict[str, str] = {name: chr(codepoint) for name, codepoint in name2codepoint.items()}
-62 14 name2codepoint: dict[str, int] = {
+26 14 name2codepoint: dict[str, int] = {
+286 275 html5: dict[str, str] = {
+2522 2510 codepoint2name: dict[int, str] = {codepoint: name for name, codepoint in name2codepoint.items()}
+2539 2514 entitydefs: dict[str, str] = {name: chr(codepoint) for name, codepoint in name2codepoint.items()}
+2557 14 name2codepoint: dict[str, int] = {
 file html.cppm ../../stdlib/html/__init__.py
 file html.impl.cpp ../../stdlib/html/__init__.py
 33 19 def escape(s: str, quote: bool = True) -> str:
@@ -78,9 +78,9 @@ file html.impl.cpp ../../stdlib/html/__init__.py
 222 179 return ''.join(out)
 226 13 from html.entities import html5 as _html5
 231 37 _invalid_charrefs: dict[int, str] = {
-233 74 _invalid_codepoints: set[int] = {
-359 120 _HEX = "0123456789abcdef"
-363 13 from html.entities import html5 as _html5
+270 74 _invalid_codepoints: set[int] = {
+401 120 _HEX = "0123456789abcdef"
+405 13 from html.entities import html5 as _html5
 file std_html.cppm std_html.py
 0 24 main()
 file std_html.impl.cpp std_html.py

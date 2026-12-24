@@ -1423,11 +1423,11 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::shadow::root<1>(snk_roots_, mode);
     snakehead::shadow::root<2>(snk_roots_, p);
-    auto snk_held_18 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_26 = ::snk::os::path::split(std::variant<::snk::snakehead_files::PathLike*,
                                               snakehead::str>{std::in_place_index<1>, p});
-    snakehead::shadow::root<3>(snk_roots_, snk_held_18);
+    snakehead::shadow::root<3>(snk_roots_, snk_held_26);
     snakehead::shadow::safe_point();
-    auto& [head, tail] = snk_held_18;
+    auto& [head, tail] = snk_held_26;
     SNK_CHECK(109);
     if (snakehead::len(tail) == 0) {
         // L111: head, tail = path.split(head)
@@ -1435,9 +1435,9 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
                                                                                     snakehead::str>{std::in_place_index<1>, head});
         SNK_CHECK(111);
         head = values_1.first;
-        snakehead::shadow::root<3>(snk_roots_, snk_held_18);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_26);
         tail = values_1.second;
-        snakehead::shadow::root<3>(snk_roots_, snk_held_18);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_26);
     }
     // L112: if head and tail and not path.exists(head):
     //           try:
@@ -1631,9 +1631,9 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, snakehe
                                                                                 snakehead::str>>(path));
     snakehead::shadow::root<1>(snk_roots_, p);
     snakehead::shadow::root<0>(snk_roots_, path);
-    auto snk_held_19 = ::snk::os::_entries(p);
-    snakehead::shadow::root<2>(snk_roots_, snk_held_19);
-    auto& [kinds, names] = snk_held_19;
+    auto snk_held_27 = ::snk::os::_entries(p);
+    snakehead::shadow::root<2>(snk_roots_, snk_held_27);
+    auto& [kinds, names] = snk_held_27;
     SNK_CHECK(268);
     // L269: return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
     snakehead::list<DirEntry*> snk_h_comp_269_27;
@@ -1726,7 +1726,7 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
     ::snk::io::snk_h_init();
     ::snk::os::path::snk_h_init();
-    SNK_CHECK(21);
+    SNK_CHECK(20);
     ::snk::snakehead_osbase::snk_h_init();
     SNK_CHECK(32);
     ::snk::os::name = snakehead::stored_global<snakehead::str>(::snk::snakehead_osbase::on_windows ? snakehead::str("nt") : snakehead::str("posix"));

@@ -1,0 +1,110 @@
+snakehead-sourcemap 1
+file next_genexp_order.cppm next_genexp_order.py
+57 14 class Box:
+72 58 class S:
+84 63 class T(S):
+96 40 def fail_gen(n: int) -> Iterator[int]:
+file next_genexp_order.impl.cpp next_genexp_order.py
+36 59 def __init__(self, n: int) -> None:
+41 60 self.n = n
+f 37 42 59 __init__
+69 15 def __init__(self) -> None:
+74 16 self.xs = [1, 2]
+f 70 76 15 __init__
+79 19 def changing(self) -> list[int]:
+84 21 total += 10
+86 22 return []
+f 80 87 19 changing
+90 24 def fresh(self, n: int) -> list[int]:
+95 25 return [n]
+f 91 96 24 fresh
+115 41 yield fail_list(0)[n]
+c 102 136 40 fail_gen
+176 8 def items() -> list[int]:
+181 10 total += 1
+183 11 return []
+f 177 184 8 items
+187 28 def fail(x: int) -> int:
+192 29 if x == 2:
+194 30 raise StopIteration
+196 31 return x
+f 188 197 28 fail
+200 34 def fail_list(n: int) -> list[int]:
+207 35 if n:
+209 36 raise StopIteration
+211 37 return [1, 2, 3]
+f 201 212 34 fail_list
+215 44 def say(n: int) -> int:
+220 45 print("default", n)
+221 46 return n
+f 216 222 44 say
+225 49 def pick(xs: list[int], n: int, d: int) -> int:
+231 50 return next((x for x in xs if x > n), d)
+f 226 254 49 pick
+257 67 def defaults(ss: list[S], t: T) -> None:
+267 69 next((s for s in ss if s.n > 5), t).n,
+295 68 print(
+296 69 next((s for s in ss if s.n > 5), t).n,
+299 70 next((x for x in [1.5] if x > 2), 0),
+323 71 next((x for x in [[1]] if len(x) > 1), []),
+345 68 print(
+f 258 352 67 defaults
+355 75 def main() -> None:
+391 76 defaults([S(1)], T(7))
+403 78 b = Box()
+408 79 print(next((x for x in b.changing), total), total)
+437 81 next((x for x in items()), total),
+459 82 next((x for x in range(total) if x > 100), total),
+514 80 print(
+523 85 next((x for x in b.xs if x > 5), say(3)),
+547 86 next((x for x in b.fresh(4)), say(4)),
+570 87 next((i for i in range(len(b.xs)) if i > 7), len(b.xs)),
+589 84 print(
+599 90 next((i + v for i, v in enumerate(b.xs) if v == 2), -1),
+627 91 pick([1], 2, 7),
+631 92 next((k for k, v in {"a": 1}.items() if v > 1), str(total)),
+662 89 print(
+663 91 pick([1], 2, 7),
+669 94 print(next((a for a, c in zip(b.xs, items()) if a == c), total))
+716 95 for n in range(4):
+722 96 try:
+726 97 print(next(x for x in [1, 2, 3] if fail(x) > n))
+l 729 747
+l 748 753
+l 723 762
+764 99 print("stop")
+l 763 765
+770 101 print(
+l 766 781
+782 96 try:
+785 104 for n in range(2):
+791 105 try:
+795 106 print(next((fail(x) for x in fail_list(n)), 9))
+l 799 817
+l 818 828
+l 792 840
+842 108 print("stop")
+l 841 843
+845 110 print("runtime", e)
+l 844 846
+847 105 try:
+851 111 print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
+891 112 try:
+895 113 print(next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
+l 898 926
+l 927 932
+l 892 945
+947 115 print("runtime", e)
+l 946 949
+950 112 try:
+951 116 f = 0.5
+953 117 g: float = next((x for x in [f] if x > 1), 0.0)
+974 118 print(g)
+f 356 976 75 main
+979 5 total = 0
+990 53 print(next((x for x in items()), total), total)
+1017 54 box = Box()
+1025 55 print(next((x for x in box.changing), total), total)
+1050 121 main()
+f 980 1052 1 <module>
+1055 5 total = 0

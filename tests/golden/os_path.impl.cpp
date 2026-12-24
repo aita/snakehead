@@ -55,9 +55,9 @@ void main()
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("USERNAME", "me");
     SNK_CHECK(15);
     {
-        auto&& snk_held_27 = ::snk::os_path::PATHS;
-        snakehead::shadow::root<0>(snk_roots_, snk_held_27);
-        for (snakehead::str p : snk_held_27) {
+        auto&& snk_held_32 = ::snk::os_path::PATHS;
+        snakehead::shadow::root<0>(snk_roots_, snk_held_32);
+        for (snakehead::str p : snk_held_32) {
             snakehead::shadow::root<1>(snk_roots_, p);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(16);
@@ -251,12 +251,28 @@ void main()
     snakehead::list<snakehead::str> snk_h_comp_25_10;
     snakehead::shadow::root<25>(snk_roots_, snk_h_comp_25_10);
     {
-        auto&& snk_held_28 = snakehead::list<snakehead::str>{"nul", "nul .txt", "a/NUL", "com1.x",
-                                                             "com0", "a.", "a ", "..", "a:b",
-                                                             "a\037", "a*", "lpt¹", "c:/x",
-                                                             "conin$", "con1"};
-        snakehead::shadow::root<26>(snk_roots_, snk_held_28);
-        for (snakehead::str snk_h_v_p_25_10 : snk_held_28) {
+        auto&& snk_held_33 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "nul",
+                "nul .txt",
+                "a/NUL",
+                "com1.x",
+                "com0",
+                "a.",
+                "a ",
+                "..",
+                "a:b",
+                "a\037",
+                "a*",
+                "lpt¹",
+                "c:/x",
+                "conin$",
+                "con1",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
+        snakehead::shadow::root<26>(snk_roots_, snk_held_33);
+        for (snakehead::str snk_h_v_p_25_10 : snk_held_33) {
             snakehead::shadow::root<27>(snk_roots_, snk_h_v_p_25_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(25);
@@ -318,10 +334,10 @@ void main()
     snakehead::list<snakehead::str> none;
     snakehead::shadow::root<33>(snk_roots_, none);
     {
-        auto&& snk_held_29 = snakehead::list<snakehead::list<snakehead::str>>{snakehead::list<snakehead::str>{"/a", "b"},
+        auto&& snk_held_34 = snakehead::list<snakehead::list<snakehead::str>>{snakehead::list<snakehead::str>{"/a", "b"},
                                                                               none};
-        snakehead::shadow::root<34>(snk_roots_, snk_held_29);
-        for (snakehead::list<snakehead::str> paths : snk_held_29) {
+        snakehead::shadow::root<34>(snk_roots_, snk_held_34);
+        for (snakehead::list<snakehead::str> paths : snk_held_34) {
             snakehead::shadow::root<35>(snk_roots_, paths);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(31);
@@ -355,11 +371,25 @@ void main()
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("V", "val");
     SNK_CHECK(40);
     {
-        auto&& snk_held_30 = snakehead::list<snakehead::str>{"$V", "${V}", "a$V/b", "$V1",
-                                                             "${none}", "$", "${V", "%V%", "'$V'$V",
-                                                             "$$V", "%none%x", "%%V%"};
-        snakehead::shadow::root<36>(snk_roots_, snk_held_30);
-        for (snakehead::str text : snk_held_30) {
+        auto&& snk_held_35 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "$V",
+                "${V}",
+                "a$V/b",
+                "$V1",
+                "${none}",
+                "$",
+                "${V",
+                "%V%",
+                "'$V'$V",
+                "$$V",
+                "%none%x",
+                "%%V%",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
+        snakehead::shadow::root<36>(snk_roots_, snk_held_35);
+        for (snakehead::str text : snk_held_35) {
             snakehead::shadow::root<37>(snk_roots_, text);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(41);
@@ -449,38 +479,43 @@ void snk_h_top()
     SNK_CHECK(4);
     ::snk::posixpath::snk_h_init();
     SNK_CHECK(5);
-    ::snk::os_path::PATHS = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"",
-                                                                                                                      "a",
-                                                                                                                      "/",
-                                                                                                                      "//",
-                                                                                                                      "///x",
-                                                                                                                      "a/b",
-                                                                                                                      "a/b/",
-                                                                                                                      "/a/b.c/d.tar.gz",
-                                                                                                                      ".hidden",
-                                                                                                                      "..",
-                                                                                                                      "a/../b",
-                                                                                                                      "a/./b//c",
-                                                                                                                      "/..",
-                                                                                                                      "../../x",
-                                                                                                                      ".a.b",
-                                                                                                                      "a.",
-                                                                                                                      "~",
-                                                                                                                      "~/x",
-                                                                                                                      "~none/x",
-                                                                                                                      "C:",
-                                                                                                                      "C:\\",
-                                                                                                                      "C:a",
-                                                                                                                      "C:\\a\\b.txt",
-                                                                                                                      "c:/a/../b",
-                                                                                                                      "\\a",
-                                                                                                                      "\\\\server\\share\\x\\y",
-                                                                                                                      "\\\\?\\C:\\x",
-                                                                                                                      "//server/share/x",
-                                                                                                                      "\\\\?\\UNC\\server\\share\\x",
-                                                                                                                      "a\\b/c\\",
-                                                                                                                      "C:\\..\\x",
-                                                                                                                      "x:y:z"});
+    ::snk::os_path::PATHS = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "",
+            "a",
+            "/",
+            "//",
+            "///x",
+            "a/b",
+            "a/b/",
+            "/a/b.c/d.tar.gz",
+            ".hidden",
+            "..",
+            "a/../b",
+            "a/./b//c",
+            "/..",
+            "../../x",
+            ".a.b",
+            "a.",
+            "~",
+            "~/x",
+            "~none/x",
+            "C:",
+            "C:\\",
+            "C:a",
+            "C:\\a\\b.txt",
+            "c:/a/../b",
+            "\\a",
+            "\\\\server\\share\\x\\y",
+            "\\\\?\\C:\\x",
+            "//server/share/x",
+            "\\\\?\\UNC\\server\\share\\x",
+            "a\\b/c\\",
+            "C:\\..\\x",
+            "x:y:z",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }());
     ::snk::os_path::main();
     SNK_CHECK(47);
 }

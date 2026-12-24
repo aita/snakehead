@@ -369,7 +369,7 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
     snakehead::shadow::root<11>(snk_roots_, i);
     SNK_CHECK(282);
     snakehead::list<snakehead::str> parts = snakehead::list<snakehead::str>{".."} * (snakehead::len(start_parts) - i) + path_parts.slice(i,
-                                                                                                                                         std::int64_t{9223372036854775807});
+                                                                                                                                         snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<12>(snk_roots_, parts);
     snakehead::shadow::root<11>(snk_roots_, i);
     snakehead::shadow::unroot<10>(snk_roots_);

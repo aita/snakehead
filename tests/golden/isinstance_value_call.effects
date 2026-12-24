@@ -1,0 +1,4 @@
+f: noraise; noalloc
+test: noraise; may allocate: line 22 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+$init: noraise; may allocate: line 26 calls test, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 22)
+$start: noraise; may allocate: line 15 calls $init, which calls test, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 22)

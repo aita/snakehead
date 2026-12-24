@@ -1,7 +1,7 @@
 [../../stdlib/snakehead_files.py]
 PathLike.__fspath__: noraise; noalloc
 fspath: noraise; noalloc
-check_signals: may raise Exception; noalloc
+check_signals: may raise Exception; may allocate: line 48 takes a safe point
 taken: may raise Exception; may allocate: line 55 calls the host function sys_data, which allocates (@allocates)
 _text: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 59 makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates
 os_error: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 65 calls _text, which makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates (line 59)
@@ -22,7 +22,7 @@ IOBase.seekable: noraise; noalloc
 IOBase.seek: may raise UnsupportedOperation; noalloc
 IOBase.tell: may raise UnsupportedOperation, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, IndexError; may allocate: line 165 calls FileIO.seek, which makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates (line 526)
 IOBase.truncate: may raise UnsupportedOperation; noalloc
-IOBase.__exit__: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 176 calls IOBase.close, which calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 668)
+IOBase.__exit__: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 176 calls IOBase.close, which calls _Standard.flush, which makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2029)
 _BinaryBase.read: may raise UnsupportedOperation; noalloc
 _BinaryBase.write: may raise UnsupportedOperation; noalloc
 _BinaryBase.readline: may raise ValueError, UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError; may allocate: line 205 allocates a bytearray
@@ -152,15 +152,15 @@ TextIOWrapper.tell: may raise ValueError, Exception, UnsupportedOperation, OSErr
 TextIOWrapper.seek: may raise ValueError, Exception, UnsupportedOperation, OSError, UnicodeEncodeError, IndexError, UnicodeDecodeError, LookupError; may allocate: line 1781 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 511)
 TextIOWrapper.truncate: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 1807 calls TextIOWrapper.flush, which calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 668)
 TextIOWrapper._snk_iterate: noraise; may allocate: line 1676 creates a generator, which allocates its frame
-_write_output: noraise; noalloc
-_flush_output: noraise; noalloc
+_write_output: noraise; may allocate: line 1991 makes an int that has no range (`def _write_output(which: int, data: bytes, /) -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_flush_output: noraise; may allocate: line 1997 makes an int that has no range (`def _flush_output(which: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _Standard.__init__: noraise; noalloc
 _Standard.name: noraise; noalloc
 _Standard.fileno: noraise; noalloc
 _Standard.isatty: may raise Exception; may allocate: line 2015 makes an int that has no range (`lib.sys_isatty(self._which)` is a call's result of plain int), which may be a big int, which allocates
 _Standard.writable: noraise; noalloc
-_Standard.write: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; noalloc
-_Standard.flush: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; noalloc
+_Standard.write: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 2022 makes an int that has no range (`_write_output(self._which, data)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Standard.flush: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 2029 makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _BinaryBase___iter__: may raise ValueError, UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError; may allocate: line 245 is a generator, whose call allocates its frame
 _BinaryBase__snk_then_close_first: may raise ValueError, UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError; may allocate: line 261 is a generator, whose call allocates its frame
 _BinaryBase__snk_then_close_iterate: may raise ValueError, UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError; may allocate: line 275 is a generator, whose call allocates its frame
@@ -183,7 +183,7 @@ $init: noraise; noalloc
 Loud.__str__: noraise; noalloc
 Loud.__repr__: noraise; noalloc
 Bad.__repr__: may raise KeyError; noalloc
-Wrap.__init__: noraise; noalloc
+Wrap.__init__: noraise; may allocate: line 19 allocates the exception's args
 show: may raise TypeError, AttributeError, KeyError; may allocate: line 25 allocates a str
 $init: may raise TypeError, AttributeError, KeyError, ValueError; may allocate: line 30 allocates a Loud object (an exception)
 $start: may raise TypeError, AttributeError, KeyError, ValueError; may allocate: line 1 calls $init, which allocates a Loud object (an exception) (line 30)

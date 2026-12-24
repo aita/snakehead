@@ -1,0 +1,11 @@
+int ranges: 4 functions verified (0 locals with a range, 29 expressions)
+norm1: accepted, raise set verified, frame placement verified, pure verified
+abs_: accepted, raise set verified, frame placement verified, pure verified
+make: accepted, raise set verified, frame placement verified, pure verified
+keep: accepted, raise set verified, frame placement verified, allocating nothing verified
+main: accepted, raise set verified, frame placement verified
+$init: accepted, raise set verified, frame placement verified
+$start: accepted, raise set verified, frame placement verified
+class Point: every field set before it is read, verified
+class Box: every field set before it is read, verified
+formal: 7 accepted (0 with opaque parts), 0 rejected, 0 outside the slice; raise sets: 7 verified, 0 given the compiler's for opaque parts; frame placements: 7 verified, 0 given the compiler's

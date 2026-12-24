@@ -4,9 +4,9 @@ imports snakehead_sys io fnmatch os stat snakehead_files os.path
 class Error(OSError): heap
 class SameFileError(Error): heap
 class SpecialFileError(OSError): heap
-def _samefile(src: str, dst: str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError; may allocate; escapes src, dst
-def copyfile(src: PathLike | str, dst: PathLike | str, follow_symlinks: bool) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError, shutil.SameFileError, shutil.SpecialFileError, OSError, IndexError, MemoryError, OverflowError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError, FileNotFoundError, IsADirectoryError; may allocate; escapes src, dst
-def copystat(src: PathLike | str, dst: PathLike | str, follow_symlinks: bool) -> None: may raise Exception, LookupError, UnicodeDecodeError, ValueError, OSError, UnicodeEncodeError, OverflowError; may allocate; escapes src, dst
+def _samefile(src: str, dst: str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OverflowError, UnicodeEncodeError; may allocate; escapes src, dst
+def copyfile(src: PathLike | str, dst: PathLike | str, follow_symlinks: bool) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OverflowError, UnicodeEncodeError, shutil.SameFileError, shutil.SpecialFileError, OSError, IndexError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError, FileNotFoundError, IsADirectoryError; may allocate; escapes src, dst
+def copystat(src: PathLike | str, dst: PathLike | str, follow_symlinks: bool) -> None: may raise Exception, LookupError, OverflowError, UnicodeDecodeError, ValueError, OSError, UnicodeEncodeError; may allocate; escapes src, dst
 def _unlink(path: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def _rmdir(path: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def _list(path: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate; escapes path

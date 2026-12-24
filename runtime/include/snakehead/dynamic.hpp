@@ -20,6 +20,7 @@
 #endif
 
 #include "any.hpp"
+#include "bytes.hpp"
 #include "generators.hpp"
 #include "str.hpp"
 
@@ -43,6 +44,44 @@ const char* type_name(const Any& a);
 // None, bool, int, float or str: a value these operations know
 bool known(const Any& a);
 
+inline constexpr const char* range_past_64 = "range() of an int past 64 bits is not supported in dynamic code (Snakehead)";
+// How many values range(start, stop, step) has (step is not 0): up to 2**64 - 1
+inline std::uint64_t range_count(std::int64_t start, std::int64_t stop, std::int64_t step)
+{
+    const auto from = static_cast<std::uint64_t>(start), to = static_cast<std::uint64_t>(stop), by = static_cast<std::uint64_t>(step);
+    if (step > 0)
+        return start < stop ? (to - from - 1) / by + 1 : 0;
+    return start > stop ? (from - to - 1) / (0 - by) + 1 : 0;
+}
+// its i-th value
+inline std::int64_t range_at(std::int64_t start, std::int64_t step, std::uint64_t i)
+{
+    return static_cast<std::int64_t>(static_cast<std::uint64_t>(start) + i * static_cast<std::uint64_t>(step));
+}
+inline Int range_size(std::uint64_t n) { return Int(static_cast<std::int64_t>(n >> 1)) * Int(2) + Int(static_cast<std::int64_t>(n & 1)); }
+// range(start, stop, step)[lo:hi:by] of n values (by is not 0): its start, stop and step in out, as
+// CPython computes them (PySlice_AdjustIndices); false where one is past 64 bits
+inline bool range_slice_of(std::int64_t start, std::int64_t step, std::uint64_t n, const Bound& lo, const Bound& hi, Int by, std::int64_t (&out)[3])
+{
+    const Int size = range_size(n), low = by < Int(0) ? Int(-1) : Int(0), high = by < Int(0) ? size - Int(1) : size;
+    auto place = [&](const Bound& b, Int otherwise) {
+        if (!b.given)
+            return otherwise;
+        const Int at = b.value < 0 ? Int(b.value) + size : Int(b.value);
+        return at < low ? low : high < at ? high : at;
+    };
+    const Int from = place(lo, by < Int(0) ? high : low), to = place(hi, by < Int(0) ? low : high);
+    const Int values[3] = {Int(start) + from * Int(step), Int(start) + to * Int(step), Int(step) * by};
+    for (int i = 0; i < 3; i++) {
+        out[i] = values[i].clamped();
+        if (Int(out[i]) != values[i])
+            return false;
+    }
+    return true;
+}
+// len() of it: CPython's OverflowError past a machine integer (the fault of Int::value())
+inline std::int64_t range_len_of(std::uint64_t n) { return range_size(n).value(); }
+
 // a op b of two values they know (false otherwise: an operand is the engine's). Raises
 // CPython's error where CPython raises one (1 + "a", 1 / 0).
 // (inplace: a += b, which its error's text spells `+=`)
@@ -57,6 +96,26 @@ bool format(const Any& a, std::string_view spec, Any& out);
 bool getitem(const Any& a, const Any& key, Any& out);
 // x in a, a a str
 bool contains(const Any& a, const Any& x, bool& out);
+// x in the range of n values from start by step (a range object of dynamic code, both paths):
+// compared, not subtracted as machine integers, which may pass 64 bits
+inline bool range_holds(Int x, std::int64_t start, std::int64_t step, std::uint64_t n)
+{
+    if (n == 0)
+        return false;
+    const Int d = x - Int(start);
+    const Int at = floordiv(d, Int(step));
+    return d % Int(step) == Int(0) && at >= Int(0) && at < range_size(n);
+}
+// range(start, stop, step)[key]: false where the key is outside
+inline bool range_item(Int key, std::int64_t start, std::int64_t step, std::uint64_t n, Int& out)
+{
+    if (key < Int(0))
+        key = key + range_size(n);
+    if (key < Int(0) || key >= range_size(n))
+        return false;
+    out = Int(start) + key * Int(step);
+    return true;
+}
 
 // fmt % args: CPython's printf-style formatting of n values. arg(i) is the i-th; text(v, repr)
 // the str() (or repr()) of one these operations do not know (the engine's list, object...);
@@ -114,6 +173,49 @@ std::string translate(const str& s, const std::function<bool(const Any& code, An
 // values by turns
 list<Any> maketrans(const Any* args, std::size_t n);
 
+// -- bytes and bytearray (dynamic_bytes.cpp), for both engines --
+inline bool is_bytes(const Any& a) { return a.type() == &BytesObject::descriptor; }
+inline bool is_bytearray(const Any& a) { return a.type() == &ByteArrayObject::descriptor; }
+inline bool is_bytes_like(const Any& a) { return is_bytes(a) || is_bytearray(a); }
+std::string_view byte_view(const Any& a);
+// What these ask of an engine: the values of an iterable of its (false for no iterable), what an
+// object's __index__ gives (another value as it is), and an object's truth
+struct BytesHost {
+    bool (*items)(const Any& a, list<Any>& out);
+    Any (*index)(const Any& a);
+    bool (*truth)(const Any& a);
+};
+// a op b with a bytes or a bytearray on either side (false: no operation of theirs), and a op= b of
+// a bytearray changed in place
+bool bytes_binary(Op op, const Any& a, const Any& b, Any& out);
+bool bytes_inplace(Op op, const Any& a, const Any& b);
+Any bytes_getitem(const Any& a, const Any& key);
+bool bytes_contains(const Any& a, const Any& x);
+Any bytes_slice(const Any& a, const Bound& lo, const Bound& hi, Int step);
+// a[key] = x, del a[key], a[lo:hi:step] = x, del a[lo:hi:step]: CPython's TypeError for a bytes
+void bytes_setitem(const Any& a, const Any& key, const Any& x, const BytesHost& host);
+void bytes_delitem(const Any& a, const Any& key, const BytesHost& host);
+void bytes_setslice(const Any& a, const Bound& lo, const Bound& hi, Int step, const Any& x, const BytesHost& host);
+void bytes_delslice(const Any& a, const Bound& lo, const Bound& hi, Int step);
+// b.name(args...), the number of arguments checked (check_method_args); false for a method not built
+struct BytesResult {
+    enum Shape : std::uint8_t { Value, List, Tuple } shape = Value;
+    Any value;
+    list<Any> parts;   // the items of a List or a Tuple
+};
+bool bytes_call(const Any& self, std::string_view name, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw,
+                const BytesHost& host, BytesResult& r);
+// bytes(...) and bytearray(...); s.encode(...); str(b, encoding, errors); int(b) and float(b)
+Any bytes_new(bool array, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw, const BytesHost& host);
+Any str_encode(const str& s, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw);
+Any str_decoded(const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw);
+Any bytes_number(const Any& a, bool floating);
+// n.to_bytes(...) of an int or a bool; a class or static method of a built-in type: int.from_bytes,
+// bytes.fromhex and bytearray.fromhex (false for another)
+Any int_to_bytes(const Any& self, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw, const BytesHost& host);
+bool type_method(std::string_view type, std::string_view name, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw,
+                 const BytesHost& host, Any& out);
+
 // -- the C++ path's engine (the register VM has its own: runtime/vm/dynamic.inc) -----------
 // Lowered dynamic code calls these: op on the arguments, `name` the operation's text after its
 // ':' in the compiler's spelling ("upper" of "callmethod:upper", "" for none). The values the
@@ -131,6 +233,8 @@ Int to_int(const Any& a);
 double to_float(const Any& a);
 bool to_bool(const Any& a);
 str to_str(const Any& a);
+bytes to_bytes(const Any& a);
+bytearray to_bytearray(const Any& a);
 list<Any> to_list(const Any& a);
 tuple_of<Any> to_tuple(const Any& a);
 list<Int> to_list_int(const Any& a);
@@ -156,6 +260,8 @@ SNK_ANY_TO(Int, a.kind() == Kind::Int, to_int(a));
 SNK_ANY_TO(bool, a.kind() == Kind::Bool, to_bool(a));
 SNK_ANY_TO(double, a.kind() == Kind::Float, to_float(a));
 SNK_ANY_TO(str, a.kind() == Kind::Str, to_str(a));
+SNK_ANY_TO(bytes, is_bytes(a), to_bytes(a));
+SNK_ANY_TO(bytearray, is_bytearray(a), to_bytearray(a));
 SNK_ANY_TO(list<Any>, any_is_list(a), to_list(a));
 SNK_ANY_TO(tuple_of<Any>, a.type() == &tuple_type, to_tuple(a));
 #undef SNK_ANY_TO
@@ -200,8 +306,9 @@ T* to_object(const Any& a, bool optional)
 std::string text(const Any& a, bool as_str);
 // a typed list where dynamic code takes an Any (s.split()): a copy into a list[Any], as the VM's
 template <class T>
-Any box_copy(const list<T>& xs)
+Any box_copy(const list<T>& given)
 {
+    const list<T> xs = given.stable();
     list<Any> out;
     for (const T& x : xs)
         out.append(box(x));
@@ -212,9 +319,10 @@ template <class T>
 Any box_field_list(const list<T>& xs)
 {
     FieldList* out = make<FieldList>();
-    out->of = shaded(xs.object());
+    out->of = stored_new(out, xs.object());
     list<Any> items = list<Any>::of_object(out);
-    for (const T& x : xs)
+    const list<T> now = xs.stable();
+    for (const T& x : now)
         items.append(box(x));
     return Any::of_object(&FieldList::descriptor, out);
 }
@@ -226,7 +334,7 @@ list<T> to_list_by(const Any& a, const char* type, F convert);
 bool repr_dynamic(std::string& out, const Any& a);
 // s.format(...) of dynamic code: the fields {name.attr[key]!r:spec} replaced. The engine gives the
 // values (V) and what is done with them: of.positional(i) and of.named(name) an argument,
-// of.attr(v, name) and of.item(v, key, is_index), and of.text(v, conversion, spec) its text.
+// of.attr(v, name) and of.item(v, key) (a str or an index), and of.text(v, conversion, spec) its text.
 template <class V, class Of>
 struct FieldFormatter {
     Of& of;
@@ -236,6 +344,18 @@ struct FieldFormatter {
     {
         raise_text<ValueError>(message, std::char_traits<char>::length(message));
         raise_onward();
+    }
+    // the int of decimal digits
+    static std::int64_t number(std::string_view digits)
+    {
+        std::int64_t n = 0;
+        for (const char c : digits) {
+            const int d = c - '0';
+            if (n > (INT64_MAX - d) / 10)
+                bad("Too many decimal digits in format string");
+            n = n * 10 + d;
+        }
+        return n;
     }
     V value(std::string_view field)
     {
@@ -254,7 +374,7 @@ struct FieldFormatter {
                 if (next > 0)
                     bad("cannot switch from automatic field numbering to manual field specification");
                 next = -1;
-                return of.positional(std::stoll(std::string(first)));
+                return of.positional(number(first));
             }
             return of.named(first);
         };
@@ -274,7 +394,7 @@ struct FieldFormatter {
             if (attribute)
                 v = of.attr(v, name);
             else {
-                v = of.item(v, name, digits(name));
+                v = digits(name) ? of.item(v, number(name)) : of.item(v, name);
                 end++;
                 if (end < field.size() && field[end] != '.' && field[end] != '[')
                     bad("Only '.' or '[' may follow ']' in format field specifier");
@@ -410,7 +530,7 @@ struct Method {
 // A dataclass's field, and the generated methods it takes part in; which of them the class has.
 struct DataField {
     const char* name;
-    std::uint8_t in;   // DataMethod's: repr, eq, hash
+    std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash
 };
 enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8 };   // (order: over the fields of eq)
 
@@ -487,7 +607,7 @@ struct FnBox final : FuncObj {
     using Thunk = Any (*)(const fn<Sig>& f, const Any* args);
     fn<Sig> f;
     Thunk thunk;
-    FnBox(fn<Sig> f_, const FuncInfo* info_, Thunk thunk_) : f(shaded(f_)), thunk(thunk_)
+    FnBox(fn<Sig> f_, const FuncInfo* info_, Thunk thunk_) : f(stored_new(this, f_)), thunk(thunk_)
     {
         info = info_;
         closure = [](const FuncObj* self) { return static_cast<const FnBox*>(self)->f.object(); };
@@ -531,6 +651,9 @@ template <class Sig>
 struct fn_signature<fn<Sig>> {
     using type = Sig;
 };
+// The Tag of a function (std::integral_constant, which generated modules do not see)
+template <auto F>
+struct FunctionTag;
 template <class Tag, class Fn, class F>
 Any module_function(F f, const FuncInfo* info, typename FnBox<typename fn_signature<Fn>::type>::Thunk thunk)
 {
@@ -553,7 +676,7 @@ struct GenAdapter final : DynIterator {
     static const GcType gc_type;
     static const Descriptor descriptor;
     Iterator<T>* it;
-    explicit GenAdapter(Iterator<T>* i) : it(shaded(i)) {}
+    explicit GenAdapter(Iterator<T>* i) : it(stored_new(this, i)) {}
     bool next(Any& out) override
     {
         T v{};
@@ -594,7 +717,7 @@ const Descriptor* type_of_value(const Any& a);
 // dunder method gives. A method whose result is typed bool (__eq__, __lt__) gives false and sets
 // `declined`, which the dispatch clears before a call and reads after it.
 extern const Descriptor not_implemented;
-extern bool declined;
+extern thread_local bool declined;
 // Whether a dunder method's result says that it does not take these operands
 inline bool said_no(const Any& result)
 {
@@ -607,6 +730,9 @@ Any pow_mod(const Any& b, const Any& e, const Any& m);
 // A number's attribute (numerator, real), or the call of its method that takes no arguments; a
 // pair for as_integer_ratio(). False where it has none of that name
 bool number_attr(const Any& x, std::string_view name, Any& out);
+// An exception's args, and an OSError's errno, strerror and filename: its arguments, where it has two
+// to five of them, as CPython's OSError reads them; None otherwise
+bool exception_attr(Object* e, std::string_view name, Any& out);
 struct NumberResult {
     Any value, second;
     bool pair = false;

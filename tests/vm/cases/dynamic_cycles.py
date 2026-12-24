@@ -49,7 +49,7 @@ def main():
             show("<", lambda: a < b)
             show(">=", lambda: a >= b)
     deep, other = [], []
-    for i in range(200):
+    for i in range(80):
         deep, other = [deep], [other]
     print(deep == other, deep < other, deep <= other)
     a, b = lists()

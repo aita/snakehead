@@ -23,20 +23,16 @@ module;
 module fnmatch;
 
 import snakehead;
-import os;
-import os.path;
-import snakehead_glob;
+import snakehead_pattern;
+import snakehead_sys;
 
 namespace snk::fnmatch {
 
 // ../../stdlib/fnmatch.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);
-    ::snk::os::snk_h_init();
-    SNK_CHECK(16);
-    ::snk::snakehead_glob::snk_h_init();
-    SNK_CHECK(19);
+    ::snk::snakehead_sys::snk_h_init();
+    ::snk::snakehead_pattern::snk_h_init();
 }
 
 // The module's initialisation (../../stdlib/fnmatch.py's top): it runs once, at the first import of the module (again after one that raised).

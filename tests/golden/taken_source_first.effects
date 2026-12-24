@@ -1,0 +1,10 @@
+set_n: noraise; noalloc
+H.__init__: noraise; may allocate: line 16 allocates a list
+H.swap: noraise; may allocate: line 19 allocates a list
+main: may raise ValueError; may allocate: line 24 calls H.__init__, which allocates a list (line 16)
+grow: noraise; may allocate: line 46 stores into a dict, which can allocate
+$init: may raise ValueError; may allocate: line 43 calls main, which allocates a list (line 25)
+$start: may raise ValueError; may allocate: line 5 calls $init, which calls main, which allocates a list (line 25)
+lambda (line 32): noraise; may allocate: line 32 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 32): noraise; may allocate: line 32 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+put (line 35): noraise; may allocate: line 37 allocates a list

@@ -1,9 +1,8 @@
-PathLike.__fspath__: noraise; noalloc
-Here.__init__: noraise; noalloc
-Here.__fspath__: noraise; may allocate: line 15 allocates a str
-There.__fspath__: noraise; may allocate: line 20 calls Here.__fspath__, which allocates a str (line 15)
-path_of: noraise; may allocate: line 26 calls Here.__fspath__, which allocates a str (line 15)
-second: noraise; may allocate: line 30 calls path_of, which calls Here.__fspath__, which allocates a str (line 15)
-main: noraise; may allocate: line 34 allocates a Here object (it escapes: passed to PathLike_of(), which keeps it at line 34)
-$init: noraise; may allocate: line 42 calls main, which allocates a Here object (it escapes: passed to PathLike_of(), which keeps it at line 34) (line 34)
-$start: noraise; may allocate: line 42 calls $init, which calls main, which allocates a Here object (it escapes: passed to PathLike_of(), which keeps it at line 34) (line 34)
+Named.name: noraise; noalloc
+A.name: noraise; noalloc
+B.name: noraise; noalloc
+f: noraise; noalloc
+g: noraise; may allocate: line 35 allocates a Named_of object (its field obj is a Named)
+h: noraise; noalloc
+$init: noraise; may allocate: line 42 allocates a A object (it escapes: passed to Named_of(), which keeps it at line 42)
+$start: noraise; may allocate: line 42 calls $init, which allocates a A object (it escapes: passed to Named_of(), which keeps it at line 42) (line 42)

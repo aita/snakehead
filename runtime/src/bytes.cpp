@@ -2,6 +2,7 @@
 // Snakehead runtime, bytes and bytearray: construction, the methods' work over the bytes,
 // the codecs (UTF-8, ASCII, Latin-1) with CPython's errors, repr() and hash().
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -13,6 +14,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/builtins.hpp"
 #include "snakehead/bytes.hpp"
+#include "snakehead/threads.hpp"
 #endif
 
 namespace snakehead {
@@ -306,21 +308,22 @@ bytes::bytes(std::string_view raw) : o_(raw.empty() ? nullptr : new_bytes_object
 
 bytes bytes::make_count(Int n)
 {
-    if (n.value() < 0) [[unlikely]] {
+    if (n.repeat_count() < 0) [[unlikely]] {
         detail::defer_fault(FaultKind::ValueError, "negative count", 14);
         return bytes();
     }
-    if (!bytes_fit(static_cast<std::uint64_t>(n.value()), max_bytes_object, "byte string is too large")) [[unlikely]]
+    if (!bytes_fit(static_cast<std::uint64_t>(n.repeat_count()), max_bytes_object, "byte string is too large")) [[unlikely]]
         return bytes();
-    return n.value() == 0 ? bytes() : bytes::of_object(new_zero_bytes(static_cast<std::size_t>(n.value())));
+    return n.repeat_count() == 0 ? bytes() : bytes::of_object(new_zero_bytes(static_cast<std::size_t>(n.repeat_count())));
 }
 
-bytes bytes::make_ints(const list<Int>& xs)
+bytes bytes::make_ints(const list<Int>& given)
 {
+    const list<Int> xs = given.stable();   // (at one moment, T7)
     std::string out;
     out.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
-        if (static_cast<std::uint64_t>(x.clamped()) > 255) [[unlikely]] {
+        if (!detail::is_byte(x)) [[unlikely]] {
             detail::defer_fault(FaultKind::ValueError, "bytes must be in range(0, 256)", 30);
             return bytes();
         }
@@ -332,22 +335,23 @@ bytes bytes::make_ints(const list<Int>& xs)
 bytearray bytearray::make_count(Int n)
 {
     bytearray out;
-    if (n.value() < 0) [[unlikely]] {
+    if (n.repeat_count() < 0) [[unlikely]] {
         detail::defer_fault(FaultKind::ValueError, "negative count", 14);
         return out;
     }
-    if (!bytes_fit(static_cast<std::uint64_t>(n.value()), UINT64_MAX, nullptr)) [[unlikely]]
+    if (!bytes_fit(static_cast<std::uint64_t>(n.repeat_count()), UINT64_MAX, nullptr)) [[unlikely]]
         return out;
-    out.o_->items.assign(static_cast<std::size_t>(n.value()), 0);
+    out.o_->items.assign(static_cast<std::size_t>(n.repeat_count()), 0);
     return out;
 }
 
-bytearray bytearray::make_ints(const list<Int>& xs)
+bytearray bytearray::make_ints(const list<Int>& given)
 {
+    const list<Int> xs = given.stable();
     bytearray out;
     out.o_->items.reserve(static_cast<std::size_t>(xs.size().value()));
     for (const Int& x : xs) {
-        if (static_cast<std::uint64_t>(x.clamped()) > 255) [[unlikely]] {
+        if (!detail::is_byte(x)) [[unlikely]] {
             detail::defer_fault(FaultKind::ValueError, "byte must be in range(0, 256)", 29);
             return out;
         }
@@ -363,9 +367,12 @@ std::string bytearray::extended_slice_message(std::int64_t given, std::int64_t p
 
 void bytearray::replace_slice(Bound start, Bound stop, Int step, const std::string& values) const
 {
+    const LockedWrite hold(o_);
     const auto n = static_cast<std::int64_t>(o_->items.size());
     const SliceRange r = slice_range(start, stop, step, n);
     const auto* v = reinterpret_cast<const std::uint8_t*>(values.data());
+    if (r.step != 1 && r.count != static_cast<std::int64_t>(values.size())) [[unlikely]]
+        return;   // (another thread resized it since the count was checked)
     if (r.step == 1) {
         const std::int64_t lo = r.start, hi = r.start + r.count;
         std::vector<std::uint8_t> next(o_->items.begin(), o_->items.begin() + lo);
@@ -380,6 +387,7 @@ void bytearray::replace_slice(Bound start, Bound stop, Int step, const std::stri
 
 void bytearray::erase_stepped(Bound start, Bound stop, Int step) const
 {
+    const LockedWrite hold(o_);
     const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
     if (r.count == 0)
         return;
@@ -700,7 +708,7 @@ std::vector<std::string_view> bytes_split(std::string_view s, std::string_view s
     return out;
 }
 
-std::string bytes_repr(std::string_view s)
+std::string bytes_repr(std::string_view s, bool array)
 {
     // single quotes unless the bytes hold one and no double quote, as CPython chooses
     const char quote = s.find('\'') != std::string_view::npos && s.find('"') == std::string_view::npos ? '"' : '\'';
@@ -708,7 +716,8 @@ std::string bytes_repr(std::string_view s)
     out += quote;
     for (const char ch : s) {
         const auto c = static_cast<unsigned char>(ch);
-        if (c == static_cast<unsigned char>(quote) || c == '\\') {
+        // (CPython's bytearray escapes a ' between double quotes too)
+        if (c == static_cast<unsigned char>(quote) || c == '\\' || (array && c == '\'')) {
             out += '\\';
             out += ch;
         } else if (c == '\t')
@@ -878,15 +887,15 @@ std::int64_t compare_bytes(std::string_view a, std::string_view b)
 
 std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
 {
-    if (times.value() <= 0 || s.empty())
+    if (times.repeat_count() <= 0 || s.empty())
         return std::string();
     // CPython: a bytes past 2**63 - 1 is an OverflowError, a bytearray's a MemoryError
-    const std::uint64_t count = request_bytes(s.size(), static_cast<std::uint64_t>(times.value()));
+    const std::uint64_t count = request_bytes(s.size(), static_cast<std::uint64_t>(times.repeat_count()));
     if (!bytes_fit(count, of_bytes ? std::uint64_t{INT64_MAX} : UINT64_MAX, "repeated bytes are too long")) [[unlikely]]
         return std::string();
     std::string out;
-    out.reserve(s.size() * static_cast<std::size_t>(times.value()));
-    for (std::int64_t k = 0; k < times.value(); ++k)
+    out.reserve(s.size() * static_cast<std::size_t>(times.repeat_count()));
+    for (std::int64_t k = 0; k < times.repeat_count(); ++k)
         out += s;
     return out;
 }
@@ -1071,7 +1080,7 @@ str repr(const bytearray& b) { return str(to_text(b)); }
 
 std::string to_text(const bytes& b) { return detail::bytes_repr(b.view()); }
 
-std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_repr(b.view()) + ")"; }
+std::string to_text(const bytearray& b) { return "bytearray(" + detail::bytes_repr(b.view(), true) + ")"; }
 
 std::int64_t detail::hash_binary(const bytes& b)
 {
@@ -1082,5 +1091,53 @@ std::int64_t detail::hash_binary(const bytes& b)
 Int hash_bytes(const bytes& b) { return detail::hash_binary(b); }
 
 std::uint64_t hash_key(const bytes& b) { return static_cast<std::uint64_t>(detail::hash_binary(b)); }
+
+bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
+{
+    if (length > Int(INT64_MAX) || length < Int(INT64_MIN))
+        return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C ssize_t"), bytes();
+    const bool little = byteorder == "little";
+    if (!little && byteorder != "big")
+        return raise_kind(FaultKind::ValueError, "byteorder must be either 'little' or 'big'"), bytes();
+    if (length < Int(0))
+        return raise_kind(FaultKind::ValueError, "length argument must be non-negative"), bytes();
+    const bool negative = n < Int(0);
+    if (negative && !is_signed)
+        return raise_kind(FaultKind::OverflowError, "can't convert negative int to unsigned"), bytes();
+    // the bits of the value itself, and a signed one's sign (0 and b'' go together)
+    const std::int64_t bits = int_bit_length(negative ? n + Int(1) : n).value();
+    const std::int64_t needed = bits + (is_signed && n != Int(0) ? 1 : 0);
+    if (length < Int((needed + 7) / 8))
+        return raise_kind(FaultKind::OverflowError, "int too big to convert"), bytes();
+    if (request_bytes(1, static_cast<std::uint64_t>(length.value())) > detail::max_own_bytes)
+        return raise_kind(FaultKind::MemoryError, ""), bytes();
+    // little-endian, 7 bytes at a time (a part fits 64 bits), then the sign's
+    std::string out(static_cast<std::size_t>(length.value()), negative ? '\xff' : '\0');
+    const auto size = static_cast<std::int64_t>(out.size());
+    for (std::int64_t at = 0; at * 8 < needed; at += 7) {
+        std::int64_t part = (rshift(n, Int(at * 8)) & Int((std::int64_t{1} << 56) - 1)).value();
+        for (std::int64_t k = at; k < size && k < at + 7; ++k, part >>= 8)
+            out[static_cast<std::size_t>(k)] = static_cast<char>(part & 0xff);
+    }
+    if (!little)
+        std::reverse(out.begin(), out.end());
+    return bytes(std::string_view(out));
+}
+
+// -- the standard output's bytes ---------------------------------------------------------
+
+Int write_output(Int which, const bytes& data)
+{
+    const shadow::Kept<bytes> kept(data);
+    const threading::Blocked waiting;   // (a pipe's reader may be slow: threads.hpp)
+    write_raw(which.value() == 2 ? stderr : stdout, data.view());
+    return -detail::take_output_error(static_cast<int>(which.value()));
+}
+Int flush_output(Int which)
+{
+    const threading::Blocked waiting;
+    flush_stream(which.value() == 2 ? stderr : stdout);
+    return -detail::take_output_error(static_cast<int>(which.value()));
+}
 
 }  // namespace snakehead

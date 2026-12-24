@@ -42,6 +42,11 @@ struct Record {
 const Record& record(char32_t c);
 extern const char32_t special[];
 
+// record(c)'s printable flag, and the value of a decimal digit past ASCII (-1: none), from tables
+// of their own.
+bool is_printable(char32_t c);
+int decimal_value(char32_t c);
+
 }  // namespace snakehead::unicode
 
 #endif

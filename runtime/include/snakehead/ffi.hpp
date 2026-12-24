@@ -529,8 +529,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* new_array(Int length)
 // room), or from a list; IndexError past its length.
 SNAKEHEAD_RAISES bool fill_bytes(unsigned char* p, const CType* type, std::int64_t length, std::string_view v);
 template <class T>
-SNAKEHEAD_RAISES bool fill_list(unsigned char* p, const CType* type, std::int64_t length, const list<python_t<T>>& xs)
+SNAKEHEAD_RAISES bool fill_list(unsigned char* p, const CType* type, std::int64_t length, const list<python_t<T>>& given)
 {
+    const list<python_t<T>> xs = given.stable();   // (as many as were counted, whatever another thread adds)
     if (xs.size().value() > length) [[unlikely]]
         return detail::raise_too_many("too many initializers for '", type, xs.size().value()), false;
     for (const auto& x : xs) {
@@ -553,14 +554,16 @@ SNAKEHEAD_RAISES CData* new_of_bytes(const bytes& v)
     return c != nullptr ? set_bytes(c, v) : c;
 }
 template <const CType& T, class E>
-SNAKEHEAD_RAISES CData* new_of_list(const list<python_t<E>>& xs)
+SNAKEHEAD_RAISES CData* new_of_list(const list<python_t<E>>& given)
 {
+    const list<python_t<E>> xs = given.stable();
     CData* c = new_cdata(T, xs.size());
     return c != nullptr ? set_list<E>(c, xs) : c;
 }
 template <const CType& T>
-SNAKEHEAD_RAISES CData* new_of_pointers(const list<CData*>& xs)
+SNAKEHEAD_RAISES CData* new_of_pointers(const list<CData*>& given)
 {
+    const list<CData*> xs = given.stable();
     CData* c = new_cdata(T, xs.size());
     return c != nullptr ? set_pointers(c, xs) : c;
 }
@@ -719,7 +722,7 @@ template <const CType& T, class N>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* cast_int(Int v)
 {
     if constexpr (std::is_floating_point_v<N>) {
-        const double x = to_float(v);
+        const double x = to_float_pending(v);
         if (raised()) [[unlikely]]
             return nullptr;
         const double d = static_cast<double>(static_cast<N>(x));

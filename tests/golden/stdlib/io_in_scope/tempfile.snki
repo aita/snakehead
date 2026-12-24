@@ -7,8 +7,8 @@ def _candidate_tempdir_list() -> list[str]: may raise IndexError, Exception, Uni
 def _usable(directory: str) -> bool: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, UnicodeEncodeError; may allocate; escapes directory
 def gettempdir() -> str: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError; may allocate
 def _place(dir: PathLike | str | None) -> str: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError; may allocate; escapes dir
-def mkstemp(suffix: str | None, prefix: str | None, dir: PathLike | str | None, text: bool) -> tuple[int, str]: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError; may allocate; escapes dir
-def mkdtemp(suffix: str | None, prefix: str | None, dir: PathLike | str | None) -> str: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError; may allocate; escapes dir
+def mkstemp(suffix: str | None, prefix: str | None, dir: PathLike | str | None, text: bool) -> tuple[int, str]: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError; may allocate; escapes dir
+def mkdtemp(suffix: str | None, prefix: str | None, dir: PathLike | str | None) -> str: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError; may allocate; escapes dir
 class _Doomed: heap
   field _record: cdata_struct_Ssys_file_P_Msnakehead_system
   def __init__(path: str, kind: int) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate; escapes path, kind
@@ -39,18 +39,18 @@ class NamedTextFile(io.TextIOWrapper): heap
   def close() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate
   def cleanup() -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate
-def NamedTemporaryFile(mode: str, buffering: int, encoding: str | None, newline: str | None, suffix: str | None, prefix: str | None, dir: PathLike | str | None, delete: bool, errors: str | None, delete_on_close: bool) -> NamedBinaryFile | NamedTextFile: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt; may allocate; escapes buffering, encoding, newline, dir, delete, errors, delete_on_close
+def NamedTemporaryFile(mode: str, buffering: int, encoding: str | None, newline: str | None, suffix: str | None, prefix: str | None, dir: PathLike | str | None, delete: bool, errors: str | None, delete_on_close: bool) -> NamedBinaryFile | NamedTextFile: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt; may allocate; escapes buffering, encoding, newline, dir, delete, errors, delete_on_close
 class TemporaryDirectory: heap
   field name: str
   field _ignore_cleanup_errors: bool
   field _delete: bool
   field _doomed: _Doomed
-  def __init__(suffix: str | None, prefix: str | None, dir: PathLike | str | None, ignore_cleanup_errors: bool, delete: bool) -> None: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError; may allocate; escapes dir, ignore_cleanup_errors, delete
+  def __init__(suffix: str | None, prefix: str | None, dir: PathLike | str | None, ignore_cleanup_errors: bool, delete: bool) -> None: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError; may allocate; escapes dir, ignore_cleanup_errors, delete
   def __repr__() -> str: may allocate
   def __enter__() -> str: noalloc
-  def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError, IndexError, MemoryError, OverflowError, BaseException, KeyboardInterrupt, RecursionError; may allocate
-  def cleanup() -> None: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError, IndexError, MemoryError, OverflowError, BaseException, KeyboardInterrupt, RecursionError; may allocate
+  def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: may raise Exception, LookupError, OverflowError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError, IndexError, MemoryError, BaseException, KeyboardInterrupt, RecursionError; may allocate
+  def cleanup() -> None: may raise Exception, LookupError, OverflowError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError, IndexError, MemoryError, BaseException, KeyboardInterrupt, RecursionError; may allocate
 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, MemoryError, OverflowError, BaseException, KeyboardInterrupt, RecursionError; may allocate; escapes name, ignore_errors, repeated
-def _resetperms(path: str) -> None: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate; escapes path
+def _resetperms(path: str) -> None: may raise Exception, LookupError, OverflowError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate; escapes path
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
 cpp-interface d7bc3178ca4ff0a2e662c5b963d51130

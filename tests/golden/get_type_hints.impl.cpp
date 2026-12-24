@@ -152,10 +152,10 @@ void main()
     static constexpr snakehead::Function fn_{"main", "get_type_hints.py", 52};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide,
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
               snakehead::list<snakehead::reflect::FieldInfo*>, snakehead::reflect::FieldInfo*);
     {
-        auto&& snk_held_1 = snakehead::dict<snakehead::str, const snakehead::Descriptor*>{{"x", &snakehead::float_type},
+        auto&& snk_held_2 = snakehead::dict<snakehead::str, const snakehead::Descriptor*>{{"x", &snakehead::float_type},
                                                                                           {"y", &snakehead::float_type},
                                                                                           {"label", snakehead::type_form("str | None")},
                                                                                           {"tags", snakehead::type_form("list[str]")},
@@ -173,10 +173,12 @@ void main()
                                                                                           {"LIMIT", snakehead::type_form("typing.ClassVar[int]")},
                                                                                           {"anything", snakehead::type_form("typing.Any")},
                                                                                           {"flag", &snakehead::bool_type}}.items();
-        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<0>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
-        for (auto [k, v] : snk_held_1) {
+        for (auto snk_held_1 : snk_held_2) {
+            snakehead::shadow::root<1>(snk_roots_, snk_held_1);
             snakehead::shadow::safe_point();
+            auto& [k, v] = snk_held_1;
             SNK_SAFEPOINT(53);
             snakehead::print(k, snakehead::type_repr(v));
         }
@@ -190,11 +192,11 @@ void main()
     // L57: for f in reflect.fields(Point):
     //          print(f.name, f.cls)
     snakehead::list<snakehead::reflect::FieldInfo*> tmp_1 = snakehead::reflect::fields_of(&Point::descriptor);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
     for (snakehead::reflect::FieldInfo* f : tmp_1) {
-        snakehead::shadow::root<2>(snk_roots_, f);
+        snakehead::shadow::root<3>(snk_roots_, f);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(57);
         snakehead::print(f->name, f->cls);

@@ -1,12 +1,12 @@
 [../../stdlib/snakehead_sys.py]
-_platform: noraise; noalloc
+_platform: noraise; may allocate: line 21 allocates a str
 float_info.__init__: noraise; noalloc
 float_info.__repr__: noraise; may allocate: line 50 allocates a str
-$init: noraise; may allocate: line 55 allocates a float_info object (it escapes: stored in a module variable at line 55)
+$init: noraise; may allocate: line 24 allocates a str
 [../../stdlib/snakehead_files.py]
 PathLike.__fspath__: noraise; noalloc
 fspath: noraise; noalloc
-check_signals: may raise Exception; noalloc
+check_signals: may raise Exception; may allocate: line 48 takes a safe point
 taken: may raise Exception; may allocate: line 55 calls the host function sys_data, which allocates (@allocates)
 _text: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 59 makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates
 os_error: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 65 calls _text, which makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates (line 59)
@@ -29,7 +29,7 @@ IOBase.seekable: noraise; noalloc
 IOBase.seek: may raise UnsupportedOperation; noalloc
 IOBase.tell: may raise UnsupportedOperation, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, IndexError; may allocate: line 165 calls FileIO.seek, which makes an int that has no range (`lib.sys_seek(self._fd, offset, whence)` is a call's result of plain int), which may be a big int, which allocates (line 526)
 IOBase.truncate: may raise UnsupportedOperation; noalloc
-IOBase.__exit__: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 176 calls IOBase.close, which calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 668)
+IOBase.__exit__: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 176 calls IOBase.close, which calls _Standard.flush, which makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 2029)
 _BinaryBase.read: may raise UnsupportedOperation; noalloc
 _BinaryBase.write: may raise UnsupportedOperation; noalloc
 _BinaryBase.readline: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError; may allocate: line 205 allocates a bytearray
@@ -183,15 +183,15 @@ TextIOWrapper.tell: may raise ValueError, Exception, UnsupportedOperation, OSErr
 TextIOWrapper.seek: may raise ValueError, Exception, UnsupportedOperation, OSError, UnicodeEncodeError, IndexError, UnicodeDecodeError, LookupError; may allocate: line 1781 calls FileIO.seekable, which makes an int that has no range (`lib.sys_seek(self._fd, 0, 1)` is a call's result of plain int), which may be a big int, which allocates (line 511)
 TextIOWrapper.truncate: may raise ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 1807 calls TextIOWrapper.flush, which calls BufferedFile.flush, which calls BufferedFile._settle, which calls FileIO._pending, which makes an int that has no range (`lib.file_pending(self._file)` is a call's result of plain int), which may be a big int, which allocates (line 668)
 TextIOWrapper._snk_iterate: noraise; may allocate: line 1676 creates a generator, which allocates its frame
-_write_output: noraise; noalloc
-_flush_output: noraise; noalloc
+_write_output: noraise; may allocate: line 1991 makes an int that has no range (`def _write_output(which: int, data: bytes, /) -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_flush_output: noraise; may allocate: line 1997 makes an int that has no range (`def _flush_output(which: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _Standard.__init__: noraise; noalloc
 _Standard.name: noraise; noalloc
 _Standard.fileno: noraise; noalloc
 _Standard.isatty: may raise Exception; may allocate: line 2015 makes an int that has no range (`lib.sys_isatty(self._which)` is a call's result of plain int), which may be a big int, which allocates
 _Standard.writable: noraise; noalloc
-_Standard.write: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; noalloc
-_Standard.flush: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; noalloc
+_Standard.write: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 2022 makes an int that has no range (`_write_output(self._which, data)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Standard.flush: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate: line 2029 makes an int that has no range (`_flush_output(self._which)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _buffered: may raise ValueError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnsupportedOperation; may allocate: line 2105 allocates a BufferedRandom object (it escapes: returned at line 2105)
 open_as: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation; may allocate: line 2130 allocates a list
 open_dynamic: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation; may allocate: line 2169 calls open_as, which allocates a list (line 2130)
@@ -213,16 +213,16 @@ $init: may raise Exception; may allocate: line 21 makes an int that has no range
 [../../stdlib/snakehead_osbase.py]
 AllowMissing.__repr__: noraise; noalloc
 getcwd: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate: line 34 makes an int that has no range (`lib.sys_getcwd()` is a call's result of plain int), which may be a big int, which allocates
-stat_result.__init__: may raise Exception; may allocate: line 44 makes an int that has no range (`lib.sys_stat_field(0)` is a call's result of plain int), which may be a big int, which allocates
+stat_result.__init__: may raise Exception, OverflowError; may allocate: line 44 makes an int that has no range (`lib.sys_stat_field(0)` is a call's result of plain int), which may be a big int, which allocates
 stat_result._key: noraise; may allocate: line 63 makes an int that has no range (`self.st_atime_ns` is a field of plain int), which may be a big int, which allocates
 stat_result.__eq__: noraise; may allocate: line 66 calls stat_result._key, which makes an int that has no range (`self.st_atime_ns` is a field of plain int), which may be a big int, which allocates (line 63)
 stat_result.__hash__: noraise; may allocate: line 69 calls stat_result._key, which makes an int that has no range (`self.st_atime_ns` is a field of plain int), which may be a big int, which allocates (line 63)
 stat_result.__repr__: noraise; may allocate: line 73 makes an int that has no range (`self.st_atime_ns` is a field of plain int), which may be a big int, which allocates
-_seconds: noraise; may allocate: line 78 makes an int that has no range (`ns` is a parameter of plain int), which may be a big int, which allocates
-_stat: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 82 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate: line 104 makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates
+_seconds: may raise OverflowError; may allocate: line 78 makes an int that has no range (`ns` is a parameter of plain int), which may be a big int, which allocates
+_stat: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, OverflowError; may allocate: line 82 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, OverflowError, UnicodeEncodeError; may allocate: line 104 makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates
 isjunction: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate: line 113 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-lstat: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 122 calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+lstat: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, OverflowError; may allocate: line 122 calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 readlink: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 128 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 Environ.__init__: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 138 allocates a dict
 Environ._key: noraise; may allocate: line 152 allocates a str
@@ -268,18 +268,18 @@ splitdrive: noraise; noalloc
 splitroot: noraise; may allocate: line 104 allocates a str
 basename: noraise; may allocate: line 111 makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 dirname: may raise MemoryError, OverflowError; may allocate: line 116 calls split, which makes an int that has no range (`name.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 65)
-ismount: may raise Exception, LookupError, ValueError, UnicodeDecodeError, IndexError, KeyError, UnicodeEncodeError; may allocate: line 122 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+ismount: may raise Exception, LookupError, OverflowError, ValueError, UnicodeDecodeError, IndexError, KeyError, UnicodeEncodeError; may allocate: line 122 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 expanduser: noraise; may allocate: line 143 calls Environ.get, which calls Environ._key, which allocates a str (line 152)
 normpath: may raise ValueError, IndexError, KeyError; may allocate: line 191 calls splitroot, which allocates a str (line 104)
 abspath: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate: line 208 calls getcwd, which makes an int that has no range (`lib.sys_getcwd()` is a call's result of plain int), which may be a big int, which allocates (line 34)
-realpath: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, KeyError, UnicodeEncodeError; may allocate: line 220 allocates a list
-exists: may raise Exception, LookupError; may allocate: line 316 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-lexists: may raise Exception, LookupError; may allocate: line 325 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-isfile: may raise Exception, LookupError; may allocate: line 334 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-isdir: may raise Exception, LookupError; may allocate: line 343 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-islink: may raise Exception, LookupError; may allocate: line 359 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+realpath: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, KeyError, UnicodeEncodeError, OverflowError; may allocate: line 220 allocates a list
+exists: may raise Exception, LookupError, OverflowError; may allocate: line 316 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+lexists: may raise Exception, LookupError, OverflowError; may allocate: line 325 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+isfile: may raise Exception, LookupError, OverflowError; may allocate: line 334 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+isdir: may raise Exception, LookupError, OverflowError; may allocate: line 343 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+islink: may raise Exception, LookupError, OverflowError; may allocate: line 359 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 samestat: noraise; noalloc
-samefile: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate: line 401 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+samefile: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, OverflowError, UnicodeEncodeError; may allocate: line 401 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
 $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 12 calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [../../stdlib/os/path.py]
 join: may raise IndexError; may allocate: line 60 calls join, which allocates a str (line 64)
@@ -287,11 +287,11 @@ splitdrive: noraise; may allocate: line 80 calls splitdrive, which allocates a s
 splitroot: noraise; may allocate: line 87 calls splitroot, which allocates a str (line 94)
 basename: may raise IndexError; may allocate: line 92 calls basename, which calls split, which calls splitroot, which allocates a str (line 94)
 dirname: may raise IndexError, MemoryError, OverflowError; may allocate: line 97 calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
-ismount: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError; may allocate: line 102 calls ismount, which calls splitroot, which allocates a str (line 94)
+ismount: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, OverflowError, UnicodeEncodeError; may allocate: line 102 calls ismount, which calls splitroot, which allocates a str (line 94)
 expanduser: may raise IndexError; may allocate: line 108 calls expanduser, which allocates a str (line 217)
 abspath: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate: line 124 calls abspath, which calls isabs, which allocates a str (line 46)
-realpath: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError; may allocate: line 131 calls realpath, which calls abspath, which calls isabs, which allocates a str (line 46)
-$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 2 calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+realpath: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, OverflowError; may allocate: line 131 calls realpath, which calls abspath, which calls isabs, which allocates a str (line 46)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 2 calls $init, which allocates a str (line 24)
 [../../stdlib/os/__init__.py]
 mkdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 94 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 rmdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 132 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
@@ -300,13 +300,13 @@ listdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, Unico
 DirEntry.__init__: may raise IndexError; may allocate: line 186 allocates the tuple of *args
 DirEntry.__repr__: noraise; may allocate: line 190 allocates a str
 DirEntry.__fspath__: noraise; noalloc
-DirEntry.is_dir: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 199 calls isdir, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-DirEntry.is_file: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 205 calls isfile, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+DirEntry.is_dir: may raise Exception, LookupError, OverflowError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 199 calls isdir, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+DirEntry.is_file: may raise Exception, LookupError, OverflowError, ValueError, UnicodeEncodeError, UnicodeDecodeError; may allocate: line 205 calls isfile, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
 DirEntry.is_junction: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate: line 210 calls isjunction, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-DirEntry.is_symlink: may raise Exception, LookupError; may allocate: line 214 calls islink, which calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-DirEntry.stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate: line 218 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-DirEntry.inode: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 222 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-_kind_of: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate: line 227 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+DirEntry.is_symlink: may raise Exception, LookupError, OverflowError; may allocate: line 214 calls islink, which calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+DirEntry.stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, OverflowError, UnicodeEncodeError; may allocate: line 218 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+DirEntry.inode: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, OverflowError; may allocate: line 222 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+_kind_of: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OverflowError; may allocate: line 227 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 ScandirIterator.__init__: noraise; noalloc
 ScandirIterator.__iter__: noraise; noalloc
 ScandirIterator.__next__: may raise StopIteration, IndexError; may allocate: line 245 makes an int that has no range (`self._next` is a field of plain int), which may be a big int, which allocates
@@ -322,34 +322,25 @@ link: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeD
 symlink: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate: line 441 calls dirname, which calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
 chmod: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 450 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 utime: may raise ValueError, Exception, UnicodeEncodeError, LookupError, OverflowError, UnicodeDecodeError, OSError; may allocate: line 475 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-_nanoseconds: may raise ValueError, OverflowError; may allocate: line 485 makes an int that has no range (`int(seconds // 1.0)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_nanoseconds: may raise ValueError, OverflowError; may allocate: line 485 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
 open: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 504 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 close: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate: line 516 makes an int that has no range (`lib.sys_close(fd)` is a call's result of plain int), which may be a big int, which allocates
 fsencode: may raise UnicodeEncodeError, LookupError, ValueError; may allocate: line 677 allocates a bytes
 ScandirIterator__snk_iterate: may raise IndexError; may allocate: line 242 is a generator, whose call allocates its frame
-$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 21 calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
-[../../stdlib/snakehead_glob.py]
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 20 calls $init, which calls $init, which allocates a str (line 24)
+[../../stdlib/snakehead_pattern.py]
 Piece.__init__: noraise; noalloc
 Piece.takes: noraise; noalloc
-_set: may raise IndexError, KeyError, ValueError; may allocate: line 52 allocates a str
-Pattern.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 97 allocates a list
-Pattern.matches: may raise IndexError; may allocate: line 130 allocates a str
+_set: may raise IndexError, KeyError, ValueError; may allocate: line 49 allocates a str
+Pattern.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 94 allocates a list
+Pattern.matches: may raise IndexError; may allocate: line 127 allocates a str
 has_magic: noraise; noalloc
-_Segment.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 166 allocates a Pattern object (it escapes: stored in a field at line 166)
-_match_from: may raise IndexError; may allocate: line 178 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-match_parts: may raise ValueError, IndexError, KeyError; may allocate: line 190 allocates a list
-Globber.__init__: noraise; noalloc
-Globber.select: noraise; may allocate: line 202 creates a generator, which allocates its frame
-Globber._children: noraise; may allocate: line 230 creates a generator, which allocates its frame
-Globber._recursive: noraise; may allocate: line 240 creates a generator, which allocates its frame
-_special: noraise; noalloc
-_entries: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, IndexError, KeyError, MemoryError, OverflowError, TypeError, NotImplementedError; may allocate: line 270 allocates a list
-Globber_select: may raise Exception, LookupError, IndexError, ValueError, UnsupportedOperation, UnicodeDecodeError, OSError, MemoryError, OverflowError, UnicodeEncodeError, KeyError, TypeError, NotImplementedError; may allocate: line 202 is a generator, whose call allocates its frame
-Globber__children: may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, TypeError, NotImplementedError, UnsupportedOperation, OSError; may allocate: line 230 is a generator, whose call allocates its frame
-Globber__recursive: may raise ValueError, IndexError, KeyError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, UnicodeEncodeError, TypeError, NotImplementedError; may allocate: line 240 is a generator, whose call allocates its frame
-$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 12 calls $init, which calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+Segment.__init__: may raise IndexError, KeyError, ValueError; may allocate: line 163 allocates a Pattern object (it escapes: stored in a field at line 163)
+match_from: may raise IndexError; may allocate: line 175 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+match_parts: may raise ValueError, IndexError, KeyError; may allocate: line 187 allocates a list
+$init: noraise; noalloc
 [../../stdlib/fnmatch.py]
-$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 16 calls $init, which calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+$init: noraise; may allocate: line 2 calls $init, which allocates a str (line 24)
 [../../stdlib/stat.py]
 S_IMODE: noraise; noalloc
 S_IFMT: noraise; noalloc
@@ -360,127 +351,138 @@ S_ISREG: noraise; noalloc
 S_ISFIFO: noraise; noalloc
 S_ISSOCK: noraise; noalloc
 [../../stdlib/shutil.py]
-_samefile: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError; may allocate: line 64 calls samefile, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-copyfile: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError, SameFileError, SpecialFileError, OSError, IndexError, MemoryError, OverflowError, BaseException, UnsupportedOperation, TypeError, FileNotFoundError, IsADirectoryError; may allocate: line 78 calls _samefile, which calls samefile, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-copystat: may raise Exception, LookupError, UnicodeDecodeError, ValueError, OSError, UnicodeEncodeError, OverflowError; may allocate: line 134 calls islink, which calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+_samefile: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OverflowError, UnicodeEncodeError; may allocate: line 64 calls samefile, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+copyfile: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OverflowError, UnicodeEncodeError, SameFileError, SpecialFileError, OSError, IndexError, MemoryError, BaseException, UnsupportedOperation, TypeError, FileNotFoundError, IsADirectoryError; may allocate: line 78 calls _samefile, which calls samefile, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+copystat: may raise Exception, LookupError, OverflowError, UnicodeDecodeError, ValueError, OSError, UnicodeEncodeError; may allocate: line 134 calls islink, which calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 _unlink: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 292 calls unlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 _rmdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 296 calls rmdir, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 _list: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate: line 300 calls listdir, which calls _entries, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
 rmtree: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, MemoryError, OverflowError; may allocate: line 314 calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 2 calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 2 calls $init, which allocates a str (line 24)
+[../../stdlib/snakehead_glob.py]
+Globber.__init__: noraise; noalloc
+Globber.select: noraise; may allocate: line 29 creates a generator, which allocates its frame
+Globber._children: noraise; may allocate: line 57 creates a generator, which allocates its frame
+Globber._recursive: noraise; may allocate: line 67 creates a generator, which allocates its frame
+_special: noraise; noalloc
+_entries: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, IndexError, KeyError, MemoryError, OverflowError, TypeError, NotImplementedError; may allocate: line 97 allocates a list
+Globber_select: may raise Exception, LookupError, OverflowError, IndexError, ValueError, UnsupportedOperation, UnicodeDecodeError, OSError, MemoryError, UnicodeEncodeError, KeyError, TypeError, NotImplementedError; may allocate: line 29 is a generator, whose call allocates its frame
+Globber__children: may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, TypeError, NotImplementedError, UnsupportedOperation, OSError; may allocate: line 57 is a generator, whose call allocates its frame
+Globber__recursive: may raise ValueError, IndexError, KeyError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, UnicodeEncodeError, TypeError, NotImplementedError; may allocate: line 67 is a generator, whose call allocates its frame
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 12 calls $init, which calls $init, which calls $init, which allocates a str (line 24)
 [../../stdlib/pathlib.py]
-_text_of: noraise; may allocate: line 52 calls PurePath.as_posix, which allocates a str (line 216)
-_format: may raise IndexError; may allocate: line 58 allocates a str
-PurePath.__init__: may raise NotImplementedError, IndexError, ValueError; may allocate: line 81 allocates a list
+_text_of: noraise; may allocate: line 53 calls PurePath.as_posix, which allocates a str (line 217)
+_format: may raise IndexError; may allocate: line 59 allocates a str
+PurePath.__init__: may raise NotImplementedError, IndexError, ValueError; may allocate: line 82 allocates a list
 PurePath._is_windows: noraise; noalloc
-PurePath._made: may raise NotImplementedError, IndexError, ValueError; may allocate: line 122 calls PurePath.$new_0_PurePath_1, which allocates the tuple of *args (line 121)
-PurePath._of_parts: may raise IndexError, NotImplementedError, ValueError; may allocate: line 125 calls _format, which allocates a str (line 58)
-PurePath._joined: may raise IndexError; may allocate: line 130 calls _text_of, which calls PurePath.as_posix, which allocates a str (line 216)
-PurePath.with_segments: may raise IndexError, NotImplementedError, ValueError; may allocate: line 140 calls _text_of, which calls PurePath.as_posix, which allocates a str (line 216)
-PurePath.joinpath: may raise IndexError, NotImplementedError, ValueError; may allocate: line 149 allocates a list
-PurePath.__truediv__: may raise IndexError, NotImplementedError, ValueError; may allocate: line 152 allocates a list
-PurePath.__rtruediv__: may raise IndexError, NotImplementedError, ValueError; may allocate: line 155 calls _text_of, which calls PurePath.as_posix, which allocates a str (line 216)
-PurePath._kind: noraise; may allocate: line 160 allocates a str
-PurePath.__repr__: noraise; may allocate: line 168 calls PurePath._kind, which allocates a str (line 160)
+PurePath._made: may raise NotImplementedError, IndexError, ValueError; may allocate: line 123 calls PurePath.$new_0_PurePath_1, which allocates the tuple of *args (line 122)
+PurePath._of_parts: may raise IndexError, NotImplementedError, ValueError; may allocate: line 126 calls _format, which allocates a str (line 59)
+PurePath._joined: may raise IndexError; may allocate: line 131 calls _text_of, which calls PurePath.as_posix, which allocates a str (line 217)
+PurePath.with_segments: may raise IndexError, NotImplementedError, ValueError; may allocate: line 141 calls _text_of, which calls PurePath.as_posix, which allocates a str (line 217)
+PurePath.joinpath: may raise IndexError, NotImplementedError, ValueError; may allocate: line 150 allocates a list
+PurePath.__truediv__: may raise IndexError, NotImplementedError, ValueError; may allocate: line 153 allocates a list
+PurePath.__rtruediv__: may raise IndexError, NotImplementedError, ValueError; may allocate: line 156 calls _text_of, which calls PurePath.as_posix, which allocates a str (line 217)
+PurePath._kind: noraise; may allocate: line 161 allocates a str
+PurePath.__repr__: noraise; may allocate: line 169 calls PurePath._kind, which allocates a str (line 161)
 PurePath.__fspath__: noraise; noalloc
 PurePath.__str__: noraise; noalloc
-PurePath._normcase: noraise; may allocate: line 179 allocates a str
-PurePath.__hash__: noraise; may allocate: line 182 calls PurePath._normcase, which allocates a str (line 179)
-PurePath.__eq__: noraise; may allocate: line 187 calls PurePath._normcase, which allocates a str (line 179)
-PurePath._compared: may raise TypeError, ValueError; may allocate: line 193 calls PurePath._normcase, which allocates a str (line 179)
-PurePath._snk_sort_key: may raise ValueError; may allocate: line 199 calls PurePath._normcase, which allocates a str (line 179)
-PurePath.__lt__: may raise TypeError, ValueError; may allocate: line 202 calls PurePath._compared, which calls PurePath._normcase, which allocates a str (line 179)
-PurePath.__le__: may raise TypeError, ValueError; may allocate: line 205 calls PurePath._compared, which calls PurePath._normcase, which allocates a str (line 179)
-PurePath.__gt__: may raise TypeError, ValueError; may allocate: line 208 calls PurePath._compared, which calls PurePath._normcase, which allocates a str (line 179)
-PurePath.__ge__: may raise TypeError, ValueError; may allocate: line 211 calls PurePath._compared, which calls PurePath._normcase, which allocates a str (line 179)
-PurePath.as_posix: noraise; may allocate: line 216 allocates a str
+PurePath._normcase: noraise; may allocate: line 180 allocates a str
+PurePath.__hash__: noraise; may allocate: line 183 calls PurePath._normcase, which allocates a str (line 180)
+PurePath.__eq__: noraise; may allocate: line 188 calls PurePath._normcase, which allocates a str (line 180)
+PurePath._compared: may raise TypeError, ValueError; may allocate: line 194 calls PurePath._normcase, which allocates a str (line 180)
+PurePath._snk_sort_key: may raise ValueError; may allocate: line 200 calls PurePath._normcase, which allocates a str (line 180)
+PurePath.__lt__: may raise TypeError, ValueError; may allocate: line 203 calls PurePath._compared, which calls PurePath._normcase, which allocates a str (line 180)
+PurePath.__le__: may raise TypeError, ValueError; may allocate: line 206 calls PurePath._compared, which calls PurePath._normcase, which allocates a str (line 180)
+PurePath.__gt__: may raise TypeError, ValueError; may allocate: line 209 calls PurePath._compared, which calls PurePath._normcase, which allocates a str (line 180)
+PurePath.__ge__: may raise TypeError, ValueError; may allocate: line 212 calls PurePath._compared, which calls PurePath._normcase, which allocates a str (line 180)
+PurePath.as_posix: noraise; may allocate: line 217 allocates a str
 PurePath.drive: noraise; noalloc
 PurePath.root: noraise; noalloc
-PurePath.anchor: noraise; may allocate: line 231 allocates a str
-PurePath.parts: noraise; may allocate: line 237 allocates a str
-PurePath.parent: may raise IndexError, NotImplementedError, ValueError; may allocate: line 245 allocates a list
-PurePath.parents: may raise IndexError, NotImplementedError, ValueError; may allocate: line 250 allocates a list
+PurePath.anchor: noraise; may allocate: line 232 allocates a str
+PurePath.parts: noraise; may allocate: line 238 allocates a str
+PurePath.parent: may raise IndexError, NotImplementedError, ValueError; may allocate: line 246 allocates a list
+PurePath.parents: may raise IndexError, NotImplementedError, ValueError; may allocate: line 251 allocates a list
 PurePath.name: may raise IndexError; noalloc
-PurePath.with_name: may raise ValueError, IndexError, NotImplementedError; may allocate: line 266 allocates a list
-PurePath.with_stem: may raise IndexError, ValueError, NotImplementedError; may allocate: line 270 calls PurePath.suffix, which allocates a str (line 309)
-PurePath.with_suffix: may raise IndexError, ValueError, NotImplementedError; may allocate: line 282 calls PurePath.stem, which allocates a str (line 296)
-PurePath.stem: may raise IndexError; may allocate: line 296 allocates a str
-PurePath.suffix: may raise IndexError; may allocate: line 309 allocates a str
-PurePath.suffixes: may raise IndexError, ValueError; may allocate: line 320 allocates a list
-PurePath._starts_with: may raise IndexError, NotImplementedError, ValueError; may allocate: line 327 allocates a list
-PurePath.relative_to: may raise IndexError, NotImplementedError, ValueError, MemoryError; may allocate: line 336 allocates the tuple of *args
-PurePath.is_relative_to: may raise IndexError, NotImplementedError, ValueError; may allocate: line 352 allocates the tuple of *args
-PurePath.is_absolute: noraise; may allocate: line 357 calls isabs, which allocates a str (line 46)
-PurePath.as_uri: may raise ValueError, IndexError, UnicodeEncodeError, LookupError; may allocate: line 361 calls PurePath.is_absolute, which calls isabs, which allocates a str (line 46)
+PurePath.with_name: may raise ValueError, IndexError, NotImplementedError; may allocate: line 267 allocates a list
+PurePath.with_stem: may raise IndexError, ValueError, NotImplementedError; may allocate: line 271 calls PurePath.suffix, which allocates a str (line 310)
+PurePath.with_suffix: may raise IndexError, ValueError, NotImplementedError; may allocate: line 283 calls PurePath.stem, which allocates a str (line 297)
+PurePath.stem: may raise IndexError; may allocate: line 297 allocates a str
+PurePath.suffix: may raise IndexError; may allocate: line 310 allocates a str
+PurePath.suffixes: may raise IndexError, ValueError; may allocate: line 321 allocates a list
+PurePath._starts_with: may raise IndexError, NotImplementedError, ValueError; may allocate: line 328 allocates a list
+PurePath.relative_to: may raise IndexError, NotImplementedError, ValueError, MemoryError; may allocate: line 337 allocates the tuple of *args
+PurePath.is_relative_to: may raise IndexError, NotImplementedError, ValueError; may allocate: line 353 allocates the tuple of *args
+PurePath.is_absolute: noraise; may allocate: line 358 calls isabs, which allocates a str (line 46)
+PurePath.as_uri: may raise ValueError, IndexError, UnicodeEncodeError, LookupError; may allocate: line 362 calls PurePath.is_absolute, which calls isabs, which allocates a str (line 46)
 PurePath._folds: noraise; noalloc
-PurePath.full_match: may raise IndexError, NotImplementedError, ValueError, KeyError; may allocate: line 379 allocates the tuple of *args
-PurePath.match: may raise IndexError, NotImplementedError, ValueError, KeyError; may allocate: line 391 allocates the tuple of *args
-PurePath.$new_0_PurePath_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 121 allocates the tuple of *args
-_quoted: may raise UnicodeEncodeError, LookupError, ValueError; may allocate: line 408 allocates a list
+PurePath.full_match: may raise IndexError, NotImplementedError, ValueError, KeyError; may allocate: line 380 allocates the tuple of *args
+PurePath.match: may raise IndexError, NotImplementedError, ValueError, KeyError; may allocate: line 392 allocates the tuple of *args
+PurePath.$new_0_PurePath_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 122 allocates the tuple of *args
+_quoted: may raise UnicodeEncodeError, LookupError, ValueError; may allocate: line 409 allocates a list
 PurePosixPath._is_windows: noraise; noalloc
-PurePosixPath.$new_0_PurePath_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 415 allocates the tuple of *args
+PurePosixPath.$new_0_PurePath_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 416 allocates the tuple of *args
 PureWindowsPath._is_windows: noraise; noalloc
-PureWindowsPath.$new_0_PurePath_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 426 allocates the tuple of *args
-Path._snk_narrow_parents: may raise IndexError, NotImplementedError, ValueError, TypeError; may allocate: line 450 allocates a list
-Path.cwd: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, NotImplementedError, IndexError; may allocate: line 458 calls getcwd, which makes an int that has no range (`lib.sys_getcwd()` is a call's result of plain int), which may be a big int, which allocates (line 34)
-Path.home: may raise IndexError, RuntimeError, NotImplementedError, ValueError; may allocate: line 464 calls expanduser, which calls expanduser, which allocates a str (line 217)
-Path.stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate: line 472 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-Path.lstat: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 477 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path._mode: may raise Exception, LookupError; may allocate: line 481 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-Path.exists: may raise Exception, LookupError; may allocate: line 490 calls exists, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-Path.is_dir: may raise Exception, LookupError; may allocate: line 494 calls Path._mode, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-Path.is_file: may raise Exception, LookupError; may allocate: line 499 calls Path._mode, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-Path.is_mount: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError; may allocate: line 503 calls ismount, which calls ismount, which calls splitroot, which allocates a str (line 94)
-Path.is_junction: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate: line 509 calls isjunction, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path.is_symlink: may raise Exception, LookupError; may allocate: line 513 calls islink, which calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path.is_block_device: may raise Exception, LookupError; may allocate: line 517 calls Path._mode, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-Path.is_char_device: may raise Exception, LookupError; may allocate: line 521 calls Path._mode, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-Path.is_fifo: may raise Exception, LookupError; may allocate: line 525 calls Path._mode, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-Path.is_socket: may raise Exception, LookupError; may allocate: line 529 calls Path._mode, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-Path.samefile: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError; may allocate: line 534 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
-Path.read_bytes: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, OverflowError; may allocate: line 538 allocates a FileIO object (its field _name is a int | str)
-Path.read_text: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError, OverflowError, IndexError; may allocate: line 543 calls _snk_method_open, which calls open_as, which allocates a list (line 2130)
-Path.write_bytes: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError; may allocate: line 548 allocates a FileIO object (its field _name is a int | str)
-Path.write_text: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError; may allocate: line 553 calls _snk_method_open, which calls open_as, which allocates a list (line 2130)
-Path.iterdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError, NotImplementedError, TypeError; may allocate: line 561 allocates a list
-Path._pattern_parts: may raise NotImplementedError, ValueError; may allocate: line 567 calls splitroot, which calls splitroot, which allocates a str (line 94)
-Path._selected: noraise; may allocate: line 581 creates a generator, which allocates its frame
-Path.glob: may raise NotImplementedError, ValueError; may allocate: line 591 calls Path._pattern_parts, which calls splitroot, which calls splitroot, which allocates a str (line 94)
-Path.rglob: may raise IndexError, NotImplementedError, ValueError; may allocate: line 597 allocates the tuple of *args
-Path.walk: noraise; may allocate: line 599 creates a generator, which allocates its frame
-Path.absolute: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, NotImplementedError, TypeError, KeyError; may allocate: line 633 calls PurePath.is_absolute, which calls isabs, which allocates a str (line 46)
-Path.resolve: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, NotImplementedError, TypeError; may allocate: line 646 calls realpath, which calls realpath, which calls abspath, which calls isabs, which allocates a str (line 46)
-Path.readlink: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, NotImplementedError, IndexError, TypeError; may allocate: line 652 calls readlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path.touch: may raise ValueError, Exception, UnicodeEncodeError, LookupError, OverflowError, UnicodeDecodeError, OSError; may allocate: line 661 calls utime, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path.mkdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, BaseException, IndexError, NotImplementedError, TypeError; may allocate: line 670 calls mkdir, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path.chmod: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 684 calls chmod, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path.unlink: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, BaseException; may allocate: line 690 calls unlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path.rmdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 697 calls rmdir, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path.rename: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, NotImplementedError, TypeError; may allocate: line 707 calls rename, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path.replace: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, NotImplementedError, TypeError; may allocate: line 718 calls replace, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path._refuse: noraise; may allocate: line 722 allocates a OSError
-Path._distinct: may raise OSError, IndexError, NotImplementedError, ValueError; may allocate: line 726 calls PurePath.__eq__, which calls PurePath._normcase, which allocates a str (line 179)
-Path._different: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError, OSError; may allocate: line 734 allocates a PathLike_of object (it escapes: passed to Path.samefile, which keeps it at line 734)
-Path._copy: may raise Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError, IndexError, MemoryError, OverflowError, KeyError, TypeError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 741 calls Path.is_symlink, which calls islink, which calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path._into: may raise IndexError, ValueError; may allocate: line 757 allocates the tuple of *args
-Path.copy: may raise IndexError, ValueError, TypeError, OSError, Exception, LookupError, UnicodeEncodeError, UnicodeDecodeError, MemoryError, OverflowError, KeyError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 761 allocates the tuple of *args
-Path.copy_into: may raise IndexError, ValueError, TypeError, OSError, Exception, LookupError, UnicodeEncodeError, UnicodeDecodeError, MemoryError, OverflowError, KeyError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 768 calls Path._into, which allocates the tuple of *args (line 757)
-Path.move: may raise IndexError, ValueError, TypeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, OSError, MemoryError, OverflowError, KeyError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 772 allocates the tuple of *args
-Path.move_into: may raise IndexError, ValueError, TypeError, Exception, UnicodeDecodeError, LookupError, UnicodeEncodeError, OSError, MemoryError, OverflowError, KeyError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 790 calls Path._into, which allocates the tuple of *args (line 757)
-Path.symlink_to: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate: line 795 calls symlink, which calls dirname, which calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
-Path.hardlink_to: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 801 calls link, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-Path.expanduser: may raise IndexError, RuntimeError, NotImplementedError, ValueError, TypeError; may allocate: line 807 allocates a str
-Path.$new_0_PurePath_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 437 allocates the tuple of *args
-Path.$new_1_Path_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 456 allocates the tuple of *args
-_snk_method_open: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation; may allocate: line 835 calls open_as, which allocates a list (line 2130)
+PureWindowsPath.$new_0_PurePath_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 427 allocates the tuple of *args
+Path._snk_narrow_parents: may raise IndexError, NotImplementedError, ValueError, TypeError; may allocate: line 451 allocates a list
+Path.cwd: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, NotImplementedError, IndexError; may allocate: line 459 calls getcwd, which makes an int that has no range (`lib.sys_getcwd()` is a call's result of plain int), which may be a big int, which allocates (line 34)
+Path.home: may raise IndexError, RuntimeError, NotImplementedError, ValueError; may allocate: line 465 calls expanduser, which calls expanduser, which allocates a str (line 217)
+Path.stat: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, OverflowError, UnicodeEncodeError; may allocate: line 473 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+Path.lstat: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, OverflowError; may allocate: line 478 calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path._mode: may raise Exception, LookupError, OverflowError; may allocate: line 482 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+Path.exists: may raise Exception, LookupError, OverflowError; may allocate: line 491 calls exists, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+Path.is_dir: may raise Exception, LookupError, OverflowError; may allocate: line 495 calls Path._mode, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+Path.is_file: may raise Exception, LookupError, OverflowError; may allocate: line 500 calls Path._mode, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+Path.is_mount: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, OverflowError, UnicodeEncodeError; may allocate: line 504 calls ismount, which calls ismount, which calls splitroot, which allocates a str (line 94)
+Path.is_junction: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate: line 510 calls isjunction, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path.is_symlink: may raise Exception, LookupError, OverflowError; may allocate: line 514 calls islink, which calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path.is_block_device: may raise Exception, LookupError, OverflowError; may allocate: line 518 calls Path._mode, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+Path.is_char_device: may raise Exception, LookupError, OverflowError; may allocate: line 522 calls Path._mode, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+Path.is_fifo: may raise Exception, LookupError, OverflowError; may allocate: line 526 calls Path._mode, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+Path.is_socket: may raise Exception, LookupError, OverflowError; may allocate: line 530 calls Path._mode, which calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+Path.samefile: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, OverflowError, UnicodeEncodeError; may allocate: line 535 calls stat, which makes an int that has no range (`lib.sys_fstat(path)` is a call's result of plain int), which may be a big int, which allocates (line 104)
+Path.read_bytes: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError, OverflowError; may allocate: line 539 allocates a FileIO object (its field _name is a int | str)
+Path.read_text: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError, OverflowError, IndexError; may allocate: line 544 calls _snk_method_open, which calls open_as, which allocates a list (line 2130)
+Path.write_bytes: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, UnsupportedOperation, MemoryError; may allocate: line 549 allocates a FileIO object (its field _name is a int | str)
+Path.write_text: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, TypeError; may allocate: line 554 calls _snk_method_open, which calls open_as, which allocates a list (line 2130)
+Path.iterdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError, NotImplementedError, TypeError; may allocate: line 562 allocates a list
+Path._pattern_parts: may raise NotImplementedError, ValueError; may allocate: line 568 calls splitroot, which calls splitroot, which allocates a str (line 94)
+Path._selected: noraise; may allocate: line 582 creates a generator, which allocates its frame
+Path.glob: may raise NotImplementedError, ValueError; may allocate: line 592 calls Path._pattern_parts, which calls splitroot, which calls splitroot, which allocates a str (line 94)
+Path.rglob: may raise IndexError, NotImplementedError, ValueError; may allocate: line 598 allocates the tuple of *args
+Path.walk: noraise; may allocate: line 600 creates a generator, which allocates its frame
+Path.absolute: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, NotImplementedError, TypeError, KeyError; may allocate: line 634 calls PurePath.is_absolute, which calls isabs, which allocates a str (line 46)
+Path.resolve: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, OverflowError, NotImplementedError, TypeError; may allocate: line 647 calls realpath, which calls realpath, which calls abspath, which calls isabs, which allocates a str (line 46)
+Path.readlink: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, NotImplementedError, IndexError, TypeError; may allocate: line 653 calls readlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path.touch: may raise ValueError, Exception, UnicodeEncodeError, LookupError, OverflowError, UnicodeDecodeError, OSError; may allocate: line 662 calls utime, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path.mkdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, BaseException, IndexError, NotImplementedError, TypeError, OverflowError; may allocate: line 671 calls mkdir, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path.chmod: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 685 calls chmod, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path.unlink: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, BaseException; may allocate: line 691 calls unlink, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path.rmdir: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 698 calls rmdir, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path.rename: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, NotImplementedError, TypeError; may allocate: line 708 calls rename, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path.replace: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, NotImplementedError, TypeError; may allocate: line 719 calls replace, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path._refuse: noraise; may allocate: line 723 allocates a OSError
+Path._distinct: may raise OSError, IndexError, NotImplementedError, ValueError; may allocate: line 727 calls PurePath.__eq__, which calls PurePath._normcase, which allocates a str (line 180)
+Path._different: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OverflowError, UnicodeEncodeError, OSError; may allocate: line 735 allocates a PathLike_of object (it escapes: passed to Path.samefile, which keeps it at line 735)
+Path._copy: may raise Exception, LookupError, OverflowError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError, IndexError, MemoryError, KeyError, TypeError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 742 calls Path.is_symlink, which calls islink, which calls lstat, which calls _stat, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path._into: may raise IndexError, ValueError; may allocate: line 758 allocates the tuple of *args
+Path.copy: may raise IndexError, ValueError, TypeError, OSError, Exception, LookupError, OverflowError, UnicodeEncodeError, UnicodeDecodeError, MemoryError, KeyError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 762 allocates the tuple of *args
+Path.copy_into: may raise IndexError, ValueError, TypeError, OSError, Exception, LookupError, OverflowError, UnicodeEncodeError, UnicodeDecodeError, MemoryError, KeyError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 769 calls Path._into, which allocates the tuple of *args (line 758)
+Path.move: may raise IndexError, ValueError, TypeError, Exception, UnicodeDecodeError, LookupError, OverflowError, UnicodeEncodeError, OSError, MemoryError, KeyError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 773 allocates the tuple of *args
+Path.move_into: may raise IndexError, ValueError, TypeError, Exception, UnicodeDecodeError, LookupError, OverflowError, UnicodeEncodeError, OSError, MemoryError, KeyError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 791 calls Path._into, which allocates the tuple of *args (line 758)
+Path.symlink_to: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate: line 796 calls symlink, which calls dirname, which calls dirname, which calls split, which calls splitroot, which allocates a str (line 94)
+Path.hardlink_to: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 802 calls link, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+Path.expanduser: may raise IndexError, RuntimeError, NotImplementedError, ValueError, TypeError; may allocate: line 808 allocates a str
+Path.$new_0_PurePath_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 438 allocates the tuple of *args
+Path.$new_1_Path_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 457 allocates the tuple of *args
+_snk_method_open: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation; may allocate: line 836 calls open_as, which allocates a list (line 2130)
 PosixPath._is_windows: may raise NotImplementedError; noalloc
-PosixPath.$new_0_PurePath_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 838 allocates the tuple of *args
-PosixPath.$new_1_Path_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 838 allocates the tuple of *args
+PosixPath.$new_0_PurePath_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 839 allocates the tuple of *args
+PosixPath.$new_1_Path_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 839 allocates the tuple of *args
 WindowsPath._is_windows: may raise NotImplementedError; noalloc
-WindowsPath.$new_0_PurePath_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 850 allocates the tuple of *args
-WindowsPath.$new_1_Path_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 850 allocates the tuple of *args
-Path__selected: may raise IndexError, ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, UnicodeEncodeError, KeyError, TypeError, NotImplementedError; may allocate: line 581 is a generator, whose call allocates its frame
-Path_walk: may raise IndexError, KeyError, ValueError, NotImplementedError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, UnsupportedOperation, OSError; may allocate: line 599 is a generator, whose call allocates its frame
+WindowsPath.$new_0_PurePath_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 851 allocates the tuple of *args
+WindowsPath.$new_1_Path_1: may raise NotImplementedError, IndexError, ValueError; may allocate: line 851 allocates the tuple of *args
+Path__selected: may raise IndexError, ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, UnicodeEncodeError, KeyError, TypeError, NotImplementedError; may allocate: line 582 is a generator, whose call allocates its frame
+Path_walk: may raise IndexError, KeyError, ValueError, NotImplementedError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, OverflowError, UnsupportedOperation, OSError; may allocate: line 600 is a generator, whose call allocates its frame
 $init: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate: line 17 calls $init, which calls $init, which makes an int that has no range (`lib.sys_errno(0)` is a call's result of plain int), which may be a big int, which allocates (line 21)
 [std_pathlib.py]
 attempt: may raise IndexError, TypeError, Exception, LookupError, MemoryError, OverflowError, KeyError, BaseException; may allocate: line 14 calls a function value, which may do anything
@@ -490,26 +492,26 @@ show: may raise IndexError, ValueError, NotImplementedError; may allocate: line 
 flavours: may raise NotImplementedError, IndexError, ValueError, TypeError, KeyError; may allocate: line 37 allocates the tuple of *args
 pure: may raise NotImplementedError, IndexError, ValueError, TypeError, MemoryError, Exception, LookupError, OverflowError, KeyError, BaseException; may allocate: line 44 allocates a list
 files: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, MemoryError, OverflowError, TypeError, BaseException, UnsupportedOperation, KeyError, NotImplementedError, SameFileError, SpecialFileError, FileNotFoundError, IsADirectoryError, RuntimeError; may allocate: line 74 allocates a PathLike_of object (it escapes: passed to rmtree, which keeps it at line 74)
-$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, TypeError, MemoryError, KeyError, UnicodeEncodeError, OSError, OverflowError, BaseException, UnsupportedOperation, NotImplementedError, SameFileError, SpecialFileError, FileNotFoundError, IsADirectoryError, RuntimeError; may allocate: line 1 calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
-$start: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, TypeError, MemoryError, KeyError, UnicodeEncodeError, OSError, OverflowError, BaseException, UnsupportedOperation, NotImplementedError, SameFileError, SpecialFileError, FileNotFoundError, IsADirectoryError, RuntimeError; may allocate: line 1 calls $init, which calls $init, which allocates a float_info object (it escapes: stored in a module variable at line 55) (line 55)
-lambda (line 53): may raise ValueError; may allocate: line 53 calls PurePath._snk_sort_key, which calls PurePath._normcase, which allocates a str (line 179)
-lambda (line 56): may raise IndexError, NotImplementedError, ValueError, MemoryError, TypeError; may allocate: line 56 calls PurePath.relative_to, which allocates the tuple of *args (line 336)
-lambda (line 57): may raise IndexError, NotImplementedError, ValueError, MemoryError, TypeError; may allocate: line 57 calls PurePath.relative_to, which allocates the tuple of *args (line 336)
-lambda (line 58): may raise IndexError, NotImplementedError, ValueError, MemoryError, TypeError; may allocate: line 58 calls PurePath.relative_to, which allocates the tuple of *args (line 336)
-lambda (line 60): may raise ValueError, IndexError, NotImplementedError, TypeError; may allocate: line 60 calls PurePath.with_name, which allocates a list (line 266)
+$init: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, TypeError, MemoryError, KeyError, UnicodeEncodeError, OSError, OverflowError, BaseException, UnsupportedOperation, NotImplementedError, SameFileError, SpecialFileError, FileNotFoundError, IsADirectoryError, RuntimeError; may allocate: line 1 calls $init, which allocates a str (line 24)
+$start: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, TypeError, MemoryError, KeyError, UnicodeEncodeError, OSError, OverflowError, BaseException, UnsupportedOperation, NotImplementedError, SameFileError, SpecialFileError, FileNotFoundError, IsADirectoryError, RuntimeError; may allocate: line 1 calls $init, which calls $init, which allocates a str (line 24)
+lambda (line 53): may raise ValueError; may allocate: line 53 calls PurePath._snk_sort_key, which calls PurePath._normcase, which allocates a str (line 180)
+lambda (line 56): may raise IndexError, NotImplementedError, ValueError, MemoryError, TypeError; may allocate: line 56 calls PurePath.relative_to, which allocates the tuple of *args (line 337)
+lambda (line 57): may raise IndexError, NotImplementedError, ValueError, MemoryError, TypeError; may allocate: line 57 calls PurePath.relative_to, which allocates the tuple of *args (line 337)
+lambda (line 58): may raise IndexError, NotImplementedError, ValueError, MemoryError, TypeError; may allocate: line 58 calls PurePath.relative_to, which allocates the tuple of *args (line 337)
+lambda (line 60): may raise ValueError, IndexError, NotImplementedError, TypeError; may allocate: line 60 calls PurePath.with_name, which allocates a list (line 267)
 lambda (line 61): may raise NotImplementedError, IndexError, ValueError, TypeError; may allocate: line 61 allocates the tuple of *args
-lambda (line 62): may raise IndexError, ValueError, NotImplementedError, TypeError; may allocate: line 62 calls PurePath.with_suffix, which allocates a str (line 288)
-lambda (line 63): may raise IndexError, ValueError, NotImplementedError, TypeError; may allocate: line 63 calls PurePath.with_stem, which calls PurePath.with_name, which allocates a list (line 266)
-lambda (line 69): may raise IndexError, NotImplementedError, ValueError, KeyError; may allocate: line 69 calls PurePath.match, which allocates the tuple of *args (line 391)
-lambda (line 91): may raise IndexError, NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, OverflowError, UnicodeDecodeError, OSError; may allocate: line 91 calls PurePath.__truediv__, which allocates a list (line 152)
+lambda (line 62): may raise IndexError, ValueError, NotImplementedError, TypeError; may allocate: line 62 calls PurePath.with_suffix, which allocates a str (line 289)
+lambda (line 63): may raise IndexError, ValueError, NotImplementedError, TypeError; may allocate: line 63 calls PurePath.with_stem, which calls PurePath.with_name, which allocates a list (line 267)
+lambda (line 69): may raise IndexError, NotImplementedError, ValueError, KeyError; may allocate: line 69 calls PurePath.match, which allocates the tuple of *args (line 392)
+lambda (line 91): may raise IndexError, NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, OverflowError, UnicodeDecodeError, OSError; may allocate: line 91 calls PurePath.__truediv__, which allocates a list (line 153)
 lambda (line 97): may raise NotImplementedError, ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, UnicodeEncodeError, IndexError, KeyError, TypeError; may allocate: line 97 calls Path.glob, which calls Path._pattern_parts, which calls splitroot, which calls splitroot, which allocates a str (line 94)
 lambda (line 98): may raise NotImplementedError, ValueError, UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, MemoryError, OverflowError, UnicodeEncodeError, IndexError, KeyError, TypeError; may allocate: line 98 calls Path.glob, which calls Path._pattern_parts, which calls splitroot, which calls splitroot, which allocates a str (line 94)
-lambda (line 102): may raise IndexError, NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyError, UnsupportedOperation, MemoryError, OverflowError; may allocate: line 102 calls PurePath.__truediv__, which allocates a list (line 152)
-lambda (line 103): may raise IndexError, NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, OverflowError; may allocate: line 103 calls PurePath.__truediv__, which allocates a list (line 152)
-lambda (line 104): may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, BaseException, IndexError, NotImplementedError, TypeError; may allocate: line 104 calls Path.mkdir, which calls mkdir, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-lambda (line 106): may raise IndexError, NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, BaseException; may allocate: line 106 calls PurePath.__truediv__, which allocates a list (line 152)
-lambda (line 107): may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, BaseException, IndexError, NotImplementedError, TypeError; may allocate: line 107 calls Path.mkdir, which calls mkdir, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
-lambda (line 108): may raise IndexError, NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, BaseException; may allocate: line 108 calls PurePath.__truediv__, which allocates a list (line 152)
-lambda (line 116): may raise IndexError, ValueError, TypeError, OSError, Exception, LookupError, UnicodeEncodeError, UnicodeDecodeError, MemoryError, OverflowError, KeyError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 116 allocates a PathLike_of object (it escapes: passed to Path.copy, which keeps it at line 116)
-lambda (line 117): may raise IndexError, ValueError, TypeError, OSError, Exception, LookupError, UnicodeEncodeError, UnicodeDecodeError, MemoryError, OverflowError, KeyError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 117 calls PurePath.__truediv__, which allocates a list (line 152)
-lambda (line 130): may raise IndexError, NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 130 calls PurePath.__truediv__, which allocates a list (line 152)
+lambda (line 102): may raise IndexError, NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyError, UnsupportedOperation, MemoryError, OverflowError; may allocate: line 102 calls PurePath.__truediv__, which allocates a list (line 153)
+lambda (line 103): may raise IndexError, NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, UnsupportedOperation, OverflowError; may allocate: line 103 calls PurePath.__truediv__, which allocates a list (line 153)
+lambda (line 104): may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, BaseException, IndexError, NotImplementedError, TypeError, OverflowError; may allocate: line 104 calls Path.mkdir, which calls mkdir, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+lambda (line 106): may raise IndexError, NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, BaseException, OverflowError; may allocate: line 106 calls PurePath.__truediv__, which allocates a list (line 153)
+lambda (line 107): may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, BaseException, IndexError, NotImplementedError, TypeError, OverflowError; may allocate: line 107 calls Path.mkdir, which calls mkdir, which calls encode_path, which makes an int that has no range (`lib.sys_is_windows()` is a call's result of plain int), which may be a big int, which allocates (line 86)
+lambda (line 108): may raise IndexError, NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, BaseException; may allocate: line 108 calls PurePath.__truediv__, which allocates a list (line 153)
+lambda (line 116): may raise IndexError, ValueError, TypeError, OSError, Exception, LookupError, OverflowError, UnicodeEncodeError, UnicodeDecodeError, MemoryError, KeyError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 116 allocates a PathLike_of object (it escapes: passed to Path.copy, which keeps it at line 116)
+lambda (line 117): may raise IndexError, ValueError, TypeError, OSError, Exception, LookupError, OverflowError, UnicodeEncodeError, UnicodeDecodeError, MemoryError, KeyError, SameFileError, SpecialFileError, BaseException, FileNotFoundError, IsADirectoryError, NotImplementedError, UnsupportedOperation; may allocate: line 117 calls PurePath.__truediv__, which allocates a list (line 153)
+lambda (line 130): may raise IndexError, NotImplementedError, ValueError, TypeError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate: line 130 calls PurePath.__truediv__, which allocates a list (line 153)

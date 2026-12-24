@@ -1,0 +1,13 @@
+Node.__init__: noraise; may allocate: line 12 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
+waste: noraise; may allocate: line 17 allocates a list
+whole: noraise; may allocate: line 23 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
+items: may raise RuntimeError; may allocate: line 27 allocates a dict
+pairs: may raise IndexError; may allocate: line 40 allocates a list
+enumerated: may raise IndexError, ValueError; may allocate: line 59 allocates a list
+replaced: noraise; may allocate: line 80 makes an int that has no range (`n.v` is a field of plain int), which may be a big int, which allocates
+comprehended: may raise RuntimeError; may allocate: line 85 allocates a dict
+many: noraise; may allocate: line 94 calls waste, which allocates a list (line 17)
+wide: may raise IndexError; may allocate: line 101 calls many, which calls waste, which allocates a list (line 17)
+nodes: may raise IndexError; may allocate: line 113 is a generator, whose call allocates its frame
+generated: may raise IndexError; may allocate: line 120 allocates a list
+main: may raise RuntimeError, IndexError, ValueError; may allocate: line 133 calls items, which allocates a dict (line 27)

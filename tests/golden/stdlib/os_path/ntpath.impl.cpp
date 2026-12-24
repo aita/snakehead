@@ -765,44 +765,44 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::root<1>(snk_roots_, paths);
-    auto snk_held_7 = ::snk::ntpath::splitroot(path);
-    snakehead::shadow::root<2>(snk_roots_, snk_held_7);
-    auto& [drive, root, tail] = snk_held_7;
+    auto snk_held_11 = ::snk::ntpath::splitroot(path);
+    snakehead::shadow::root<2>(snk_roots_, snk_held_11);
+    auto& [drive, root, tail] = snk_held_11;
     for (std::variant<::snk::snakehead_files::PathLike*, snakehead::str> p : paths) {
         snakehead::shadow::root<3>(snk_roots_, p);
-        auto snk_held_8 = ::snk::ntpath::splitroot(p);
-        snakehead::shadow::root<4>(snk_roots_, snk_held_8);
-        auto& [p_drive, p_root, p_tail] = snk_held_8;
+        auto snk_held_12 = ::snk::ntpath::splitroot(p);
+        snakehead::shadow::root<4>(snk_roots_, snk_held_12);
+        auto& [p_drive, p_root, p_tail] = snk_held_12;
         if (snakehead::len(p_root) != 0) {
             if (snakehead::len(p_drive) != 0 || snakehead::len(drive) == 0) {
                 drive = p_drive;
-                snakehead::shadow::root<2>(snk_roots_, snk_held_7);
+                snakehead::shadow::root<2>(snk_roots_, snk_held_11);
             }
             root = p_root;
-            snakehead::shadow::root<2>(snk_roots_, snk_held_7);
+            snakehead::shadow::root<2>(snk_roots_, snk_held_11);
             tail = p_tail;
-            snakehead::shadow::root<2>(snk_roots_, snk_held_7);
+            snakehead::shadow::root<2>(snk_roots_, snk_held_11);
             continue;
         }
         if (snakehead::len(p_drive) != 0 && p_drive != drive) {
             if (p_drive.lower() != drive.lower()) {
                 drive = p_drive;
-                snakehead::shadow::root<2>(snk_roots_, snk_held_7);
+                snakehead::shadow::root<2>(snk_roots_, snk_held_11);
                 root = p_root;
-                snakehead::shadow::root<2>(snk_roots_, snk_held_7);
+                snakehead::shadow::root<2>(snk_roots_, snk_held_11);
                 tail = p_tail;
-                snakehead::shadow::root<2>(snk_roots_, snk_held_7);
+                snakehead::shadow::root<2>(snk_roots_, snk_held_11);
                 continue;
             }
             drive = p_drive;
-            snakehead::shadow::root<2>(snk_roots_, snk_held_7);
+            snakehead::shadow::root<2>(snk_roots_, snk_held_11);
         }
         if (snakehead::len(tail) != 0 && !snakehead::text_has("\\/", tail.code_at(-1))) {
             tail += "\\";
-            snakehead::shadow::root<2>(snk_roots_, snk_held_7);
+            snakehead::shadow::root<2>(snk_roots_, snk_held_11);
         }
         tail += p_tail;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_7);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_11);
     }
     if (snakehead::len(tail) != 0 && snakehead::len(root) == 0 && snakehead::len(drive) != 0 && !snakehead::text_has(":\\/",
                                                                                                                      drive.code_at(-1))) {
@@ -819,9 +819,9 @@ SNK_SMALL std::pair<snakehead::str, snakehead::str> splitdrive(std::variant<::sn
 {
     SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, p);
-    auto snk_held_9 = ::snk::ntpath::splitroot(p);
-    snakehead::shadow::root<1>(snk_roots_, snk_held_9);
-    auto& [drive, root, tail] = snk_held_9;
+    auto snk_held_13 = ::snk::ntpath::splitroot(p);
+    snakehead::shadow::root<1>(snk_roots_, snk_held_13);
+    auto& [drive, root, tail] = snk_held_13;
     return {drive, root + tail};
 }
 
@@ -877,9 +877,9 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 {
     SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::shadow::ErasedWide, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, p);
-    auto snk_held_10 = ::snk::ntpath::splitroot(p);
-    snakehead::shadow::root<1>(snk_roots_, snk_held_10);
-    auto& [drive, root, tail] = snk_held_10;
+    auto snk_held_14 = ::snk::ntpath::splitroot(p);
+    snakehead::shadow::root<1>(snk_roots_, snk_held_14);
+    auto& [drive, root, tail] = snk_held_14;
     snakehead::Int i = snakehead::len(tail);
     snakehead::shadow::root<2>(snk_roots_, i);
     while (i > 0 && !snakehead::text_has("\\/", tail.code_at(i - 1))) {
@@ -957,10 +957,10 @@ SNK_SMALL bool ismount(std::variant<::snk::snakehead_files::PathLike*, snakehead
     snakehead::str abspath_1 = ::snk::ntpath::abspath(path);
     snakehead::shadow::root<1>(snk_roots_, abspath_1);
     SNK_CHECK(163);
-    auto snk_held_11 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_15 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, abspath_1});
-    snakehead::shadow::root<2>(snk_roots_, snk_held_11);
-    auto& [drive, root, rest] = snk_held_11;
+    snakehead::shadow::root<2>(snk_roots_, snk_held_15);
+    auto& [drive, root, rest] = snk_held_15;
     if (snakehead::len(drive) != 0 && snakehead::text_has("\\/", drive.code_at(0))) {
         return snakehead::len(rest) == 0;
     }
@@ -974,6 +974,7 @@ bool isreserved(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> 
     SNK_LIB_FRAME(bool);
     // L177: return any(_isreservedname(name) for name in splitroot(path)[2].replace("/", "\\").split("\\"))
     bool snk_h_comp_177_11 = false;
+    bool snk_h_part_running_177_11 = false;
     // L177: any(_isreservedname(name) for name in splitroot(path)[2].replace("/", "\\").split("\\"))
     SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::list<snakehead::str>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, path);
@@ -983,6 +984,7 @@ bool isreserved(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> 
     SNK_CHECK(177);
     for (snakehead::str snk_h_v_name_177_11 : tmp_1) {
         snakehead::shadow::root<2>(snk_roots_, snk_h_v_name_177_11);
+        snk_h_part_running_177_11 = true;
         // L177: any(_isreservedname(name) for name in splitroot(path)[2].replace("/", "\\").split("\\"))
         bool _isreservedname_1 = ::snk::ntpath::_isreservedname(snk_h_v_name_177_11);
         SNK_CHECK(177);
@@ -1010,9 +1012,9 @@ bool _isreservedname(snakehead::str name)
         return name != "." && name != "..";
     }
     {
-        auto&& snk_held_12 = name.chars();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_12);
-        for (snakehead::str c : snk_held_12) {
+        auto&& snk_held_16 = name.chars();
+        snakehead::shadow::root<1>(snk_roots_, snk_held_16);
+        for (snakehead::str c : snk_held_16) {
             if (c < " " || snakehead::text_has("\"*:<>?|/\\", c)) {
                 return true;
             }
@@ -1244,10 +1246,10 @@ snakehead::str normpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
     SNK_ROOTS(snakehead::ctx(), decltype(path), snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, path);
-    auto snk_held_13 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_17 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, ::snk::snakehead_files::fspath(path).replace("/", "\\")});
-    snakehead::shadow::root<1>(snk_roots_, snk_held_13);
-    auto& [drive, root, tail] = snk_held_13;
+    snakehead::shadow::root<1>(snk_roots_, snk_held_17);
+    auto& [drive, root, tail] = snk_held_17;
     snakehead::str prefix = drive + root;
     snakehead::shadow::root<2>(snk_roots_, prefix);
     snakehead::list<snakehead::str> kept;
@@ -1394,10 +1396,10 @@ snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
         }
         snakehead::shadow::unroot<5>(snk_roots_);
     }
-    auto snk_held_14 = ::snk::ntpath::split(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_18 = ::snk::ntpath::split(std::variant<::snk::snakehead_files::PathLike*,
                                             snakehead::str>{std::in_place_index<1>, whole});
-    snakehead::shadow::root<7>(snk_roots_, snk_held_14);
-    auto& [head, tail] = snk_held_14;
+    snakehead::shadow::root<7>(snk_roots_, snk_held_18);
+    auto& [head, tail] = snk_held_18;
     SNK_CHECK(340);
     if (snakehead::len(tail) == 0) {
         return whole;
@@ -1449,22 +1451,22 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
     snakehead::shadow::root<4>(snk_roots_, abspath_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(352);
-    auto snk_held_15 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_19 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, abspath_1});
-    snakehead::shadow::root<5>(snk_roots_, snk_held_15);
+    snakehead::shadow::root<5>(snk_roots_, snk_held_19);
     snakehead::shadow::unroot<4>(snk_roots_);
-    auto& [start_drive, start_root, start_tail] = snk_held_15;
+    auto& [start_drive, start_root, start_tail] = snk_held_19;
     // L353: path_drive, path_root, path_tail = splitroot(abspath(name))
     snakehead::str abspath_2 = ::snk::ntpath::abspath(std::variant<::snk::snakehead_files::PathLike*,
                                                       snakehead::str>{std::in_place_index<1>, name});
     snakehead::shadow::root<6>(snk_roots_, abspath_2);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(353);
-    auto snk_held_16 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_20 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, abspath_2});
-    snakehead::shadow::root<7>(snk_roots_, snk_held_16);
+    snakehead::shadow::root<7>(snk_roots_, snk_held_20);
     snakehead::shadow::unroot<6>(snk_roots_);
-    auto& [path_drive, path_root, path_tail] = snk_held_16;
+    auto& [path_drive, path_root, path_tail] = snk_held_20;
     if (::snk::ntpath::normcase(std::variant<::snk::snakehead_files::PathLike*,
                                 snakehead::str>{std::in_place_index<1>, start_drive}) != ::snk::ntpath::normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>, path_drive})) {
         // L355: raise ValueError(f"path is on mount {path_drive!r}, start on mount {start_drive!r}")
@@ -1504,7 +1506,7 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
         snakehead::shadow::root<12>(snk_roots_, i += 1);
     }
     snakehead::list<snakehead::str> parts = snakehead::list<snakehead::str>{".."} * (snakehead::len(start_parts) - i) + path_parts.slice(i,
-                                                                                                                                         std::int64_t{9223372036854775807});
+                                                                                                                                         snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<13>(snk_roots_, parts);
     snakehead::shadow::root<12>(snk_roots_, i);
     snakehead::shadow::unroot<11>(snk_roots_);
@@ -1548,10 +1550,10 @@ snakehead::str commonpath(snakehead::Iterator<snakehead::str>* paths)
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    auto snk_held_17 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
+    auto snk_held_21 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, names[0].replace("/", "\\")});
-    snakehead::shadow::root<5>(snk_roots_, snk_held_17);
-    auto& [drive, root, tail] = snk_held_17;
+    snakehead::shadow::root<5>(snk_roots_, snk_held_21);
+    auto& [drive, root, tail] = snk_held_21;
     snakehead::list<snakehead::str> snk_h_comp_372_13;
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_372_13);
     // L372: [c for c in tail.split("\\") if c and c != "."]
@@ -1566,14 +1568,15 @@ snakehead::str commonpath(snakehead::Iterator<snakehead::str>* paths)
     snakehead::shadow::root<7>(snk_roots_, common);
     snakehead::shadow::unroot<6>(snk_roots_);
     {
-        auto&& snk_held_18 = names.slice(1, std::int64_t{9223372036854775807});
-        snakehead::shadow::root<8>(snk_roots_, snk_held_18);
-        for (snakehead::str path : snk_held_18) {
+        auto&& snk_held_22 = names.slice(1,
+                                         snakehead::int_constant<std::int64_t{9223372036854775807}>());
+        snakehead::shadow::root<8>(snk_roots_, snk_held_22);
+        for (snakehead::str path : snk_held_22) {
             snakehead::shadow::root<9>(snk_roots_, path);
-            auto snk_held_19 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
+            auto snk_held_23 = ::snk::ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*,
                                                         snakehead::str>{std::in_place_index<1>, path.replace("/", "\\")});
-            snakehead::shadow::root<10>(snk_roots_, snk_held_19);
-            auto& [d, r, t] = snk_held_19;
+            snakehead::shadow::root<10>(snk_roots_, snk_held_23);
+            auto& [d, r, t] = snk_held_23;
             if (d.lower() != drive.lower()) {
                 // L376: raise ValueError("Paths don't have the same drive")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("Paths don't have the same drive"))),
@@ -1644,9 +1647,9 @@ void snk_h_top()
     snakehead::list<snakehead::str> snk_h_comp_170_30;
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_170_30);
     {
-        auto&& snk_held_20 = snakehead::str("123456789¹²³").chars();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_20);
-        for (snakehead::str snk_h_v_c_170_30 : snk_held_20) {
+        auto&& snk_held_24 = snakehead::str("123456789¹²³").chars();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_24);
+        for (snakehead::str snk_h_v_c_170_30 : snk_held_24) {
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_c_170_30);
             snk_h_comp_170_30.append(snakehead::format("COM", snk_h_v_c_170_30));
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_c_170_30);
@@ -1659,9 +1662,9 @@ void snk_h_top()
     snakehead::list<snakehead::str> snk_h_comp_170_77;
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_170_77);
     {
-        auto&& snk_held_21 = snakehead::str("123456789¹²³").chars();
-        snakehead::shadow::root<6>(snk_roots_, snk_held_21);
-        for (snakehead::str snk_h_v_c_170_77 : snk_held_21) {
+        auto&& snk_held_25 = snakehead::str("123456789¹²³").chars();
+        snakehead::shadow::root<6>(snk_roots_, snk_held_25);
+        for (snakehead::str snk_h_v_c_170_77 : snk_held_25) {
             snakehead::shadow::root<7>(snk_roots_, snk_h_v_c_170_77);
             snk_h_comp_170_77.append(snakehead::format("LPT", snk_h_v_c_170_77));
             snakehead::shadow::root<7>(snk_roots_, snk_h_v_c_170_77);

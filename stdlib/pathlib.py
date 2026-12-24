@@ -24,7 +24,8 @@ from io import BufferedRandom, BufferedReader, BufferedWriter, FileIO, TextIOWra
 from typing import Literal, Self, TypeAlias, overload
 
 from snakehead_files import StrPath
-from snakehead_glob import Globber, Pattern, match_parts
+from snakehead_glob import Globber
+from snakehead_pattern import Pattern, match_parts
 
 __all__ = ["Path", "PosixPath", "PurePath", "PurePosixPath", "PureWindowsPath", "UnsupportedOperation", "WindowsPath",
            "_snk_method_open"]

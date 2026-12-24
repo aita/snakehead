@@ -590,7 +590,7 @@ inline const snakehead::dyn::Method snk_dyn_ScandirIterator_methods_[] = {
     {"__next__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<ScandirIterator*>(o)->snk_u_ZuZunext_Zu()); }},
     {"close", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<ScandirIterator*>(o)->close(); return snakehead::Any(); }},
     {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<ScandirIterator*>(o)->enter_()); }},
-    {"__exit__", snk_dyn_ScandirIterator_params4_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(snakehead::detail::call_exit(static_cast<ScandirIterator*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true))); }},
+    {"__exit__", snk_dyn_ScandirIterator_params4_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { snakehead::detail::run_exit(static_cast<ScandirIterator*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true)); return snakehead::Any(); }},
     {"_snk_iterate", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::from_iterator(static_cast<ScandirIterator*>(o)->_snk_iterate()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_ScandirIterator_init_[] = {{"entries", 0, false}};

@@ -123,10 +123,13 @@ code page, needs codecs (cp1252, cp932...) that the runtime does not have.
 ## 6. Threads and jobs
 
 A file belongs to the heap that made it: it is not sent to a job, as today's rules say of any
-object that is not sendable. With 0.3's threads each file has one reentrant lock, taken by every
-public method of the buffered and the text classes, so two threads' `write()`s do not mix within a
-call (CPython locks the buffered layer; the GIL covers the text layer). A build without threads
-compiles no lock. The list of open files is under a lock of `snakehead_system`'s, since finalizers of two
+object that is not sendable. In a program with threads each file's record has a lock (`file_enter` of
+`snakehead_system_build.py`), held by each operation on its unwritten bytes, so that no `write()` is lost or
+mixed with another's within a call that fits the buffer. A build without threads compiles no lock. What is
+read ahead is the file object's own fields, under none: threads that read one file take turns by a
+`threading.Lock` of theirs (CPython locks the buffered layer; the GIL covers the text layer).
+A call of the system that may wait (`Semantic.Ffi.waiting`) is a `Blocked` region, with what it reads in a frame:
+the other threads' collections go on while one waits for a pipe (`tests/cases/threads_files.py`). The list of open files is under a lock of `snakehead_system`'s, since finalizers of two
 heaps may run at once. A blocking call holds no lock of the runtime's.
 
 ## 7. Errors

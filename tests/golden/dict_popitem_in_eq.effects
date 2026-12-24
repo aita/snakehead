@@ -1,0 +1,7 @@
+K.__init__: noraise; noalloc
+K.__hash__: noraise; may allocate: line 15 allocates a str
+K.__eq__: may raise KeyError; may allocate: line 21 allocates a str
+fill: may raise KeyError, MemoryError, OverflowError; may allocate: line 32 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+main: may raise MemoryError, OverflowError, KeyError; may allocate: line 40 allocates a list
+$init: may raise MemoryError, OverflowError, KeyError; may allocate: line 4 allocates a dict
+$start: may raise MemoryError, OverflowError, KeyError; may allocate: line 4 calls $init, which allocates a dict (line 4)

@@ -2,7 +2,7 @@ snakehead-interface 1
 module io_in_scope (io_in_scope.py)
 imports io os tempfile os.path
 def work() -> int: may raise ValueError, MemoryError, OverflowError, RecursionError; may allocate
-def new_dir(prefix: str) -> TemporaryDirectory: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, RecursionError; may allocate
+def new_dir(prefix: str) -> TemporaryDirectory: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError, RecursionError; may allocate
 class Holder: heap
   field file: TextIOWrapper
   field name: str
@@ -11,22 +11,22 @@ class Outer: heap
   field holder: Holder
   def __init__(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError; may allocate; escapes path
 def directory() -> None: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, RecursionError, MemoryError, io.UnsupportedOperation, KeyboardInterrupt, TypeError, OverflowError; may allocate
-def temporary() -> None: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt, TypeError, OverflowError; may allocate
+def temporary() -> None: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError, io.UnsupportedOperation, MemoryError, RecursionError, KeyboardInterrupt, TypeError; may allocate
 def descriptor() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError, OverflowError, IndexError; may allocate
 def parameter(f: TextIOWrapper) -> None: may raise io.UnsupportedOperation, ValueError, RecursionError, KeyboardInterrupt, MemoryError, OverflowError, Exception, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate
 def held() -> None: may raise ValueError, BaseException, TypeError, RecursionError, io.UnsupportedOperation, KeyboardInterrupt, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, OverflowError; may allocate
-def workdir() -> Iterator[str]: generator; may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, RecursionError; may allocate
+def workdir() -> Iterator[str]: generator; may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, OverflowError, RecursionError; may allocate
 class Named: heap
   def path() -> str: virtual; may raise RecursionError; noalloc; overridden in io_in_scope.Job
 class Job: heap
   field dir: TemporaryDirectory
-  def __init__() -> None: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, RecursionError; may allocate
+  def __init__() -> None: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError, RecursionError; may allocate
   def path() -> str: may raise RecursionError; noalloc
 class Steps: heap
   field steps: Iterator[str]
   def __init__(steps: Iterator[str]) -> None: may raise RecursionError; noalloc; escapes steps
-def maker() -> Callable[[], str]: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, RecursionError; may allocate
-def indirect() -> None: may raise ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, IndexError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, StopIteration, MemoryError, OverflowError; may allocate
+def maker() -> Callable[[], str]: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError, RecursionError; may allocate
+def indirect() -> None: may raise ValueError, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, IndexError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, OverflowError, StopIteration, MemoryError; may allocate
 def main() -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, KeyError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, TypeError, StopIteration; may allocate
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, KeyError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, TypeError, StopIteration; may allocate
 def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, KeyError, FileNotFoundError, FileExistsError, io.UnsupportedOperation, TypeError, StopIteration; may allocate

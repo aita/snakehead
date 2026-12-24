@@ -1,12 +1,12 @@
 doubled: noraise; may allocate: line 11 makes a function value, which allocates
-scaled: noraise; may allocate: line 16 makes a function value, which allocates
-Calc.scaled: noraise; may allocate: line 25 makes a function value, which allocates
+scaled: may raise OverflowError; may allocate: line 16 makes a function value, which allocates
+Calc.scaled: may raise OverflowError; may allocate: line 25 makes a function value, which allocates
 Calc.tripled: noraise; may allocate: line 29 makes a function value, which allocates
 Box.__init__: noraise; noalloc
 Box.scaled: noraise; may allocate: line 38 makes a function value, which allocates
 Box.nested: noraise; may allocate: line 42 makes a function value, which allocates
 Box.from_self: noraise; may allocate: line 47 makes a function value, which allocates
-main: noraise; may allocate: line 52 allocates a list
+main: may raise OverflowError; may allocate: line 52 allocates a list
 lambda (line 11): noraise; may allocate: line 11 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 11): noraise; noalloc
 by (line 16): noraise; may allocate: line 17 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates

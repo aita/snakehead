@@ -1,7 +1,7 @@
 snakehead-interface 1
 module snakehead_sys (../../stdlib/snakehead_sys.py)
 imports 
-def _platform() -> str: noalloc
+def _platform() -> str: may allocate
 class float_info: heap
   field max: float
   field max_exp: int

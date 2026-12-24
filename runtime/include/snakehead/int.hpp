@@ -173,6 +173,13 @@ namespace detail {
 // its value when it fits 64 bits; otherwise OverflowError, as a fault (int.cpp's neighbour,
 // errors.cpp), CPython's text for a Py_ssize_t.
 SNAKEHEAD_COLD std::int64_t big_to_i64(bigint::word w);
+SNAKEHEAD_COLD std::int64_t big_to_index(bigint::word w);   // as index() and repeat_count() below
+SNAKEHEAD_COLD std::int64_t big_to_count(bigint::word w);
+double big_to_float(bigint::word w);         // as to_float() below
+// a << n, n not negative, and a / b, b not 0: their OverflowErrors as faults too (no code tests
+// after those).
+bigint::word big_lshift(bigint::word a, bigint::word n);
+SNAKEHEAD_COLD double big_truediv(bigint::word a, bigint::word b);
 // the overflow-checked word arithmetic of two small words: false when the result leaves int64,
 // which is exactly when it leaves the small range (both operands being twice their values)
 SNAKEHEAD_INLINE bool word_add(std::int64_t a, std::int64_t b, std::int64_t& r)
@@ -287,6 +294,10 @@ public:
     // The value as a machine integer: a big one that does not fit 64 bits is an OverflowError
     // fault (detail::big_to_i64).
     SNAKEHEAD_INLINE constexpr std::int64_t value() const { return is_small() ? bigint::small_value(w_) : detail::big_to_i64(w_); }
+    // The value as an index (xs[n]) and as a repeat count (s * n, bytes(n)): what CPython raises
+    // for one that does not fit is an IndexError and an OverflowError of another text.
+    SNAKEHEAD_INLINE constexpr std::int64_t index() const { return is_small() ? bigint::small_value(w_) : detail::big_to_index(w_); }
+    SNAKEHEAD_INLINE constexpr std::int64_t repeat_count() const { return is_small() ? bigint::small_value(w_) : detail::big_to_count(w_); }
     // The value clamped to 64 bits (a slice's bound, which CPython clamps the same way).
     inline std::int64_t clamped() const
     {
@@ -754,7 +765,7 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool lshift(Int a, Int n, Int& o
             }
         }
     }
-    out = Int::of_word(bigint::lshift(a.word(), n.word()));
+    out = Int::of_word(detail::big_lshift(a.word(), n.word()));
     return true;
 }
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int lshift(Int a, Int n)
@@ -830,16 +841,18 @@ public:
         requires(std::is_integral_v<T> && std::is_signed_v<T> && !std::is_same_v<T, int> && !std::is_same_v<T, std::int64_t>
                  && sizeof(T) <= sizeof(std::int64_t))
     inline constexpr Int(T v) : Int(static_cast<std::int64_t>(v)) {}
-    // long and unsigned long where they are neither int nor std::int64_t (arm-none-eabi, whose
-    // int32_t is a long; Windows): exact, so not ambiguous between the two above.
+    // unsigned long where long is not std::int64_t (arm-none-eabi; Windows): exact, so not
+    // ambiguous between the two above.
     template <class L>
-        requires((std::is_same_v<L, long> || std::is_same_v<L, unsigned long>) && !std::is_same_v<long, std::int64_t>)
+        requires(std::is_same_v<L, unsigned long> && !std::is_same_v<long, std::int64_t>)
     inline constexpr Int(L v) : v_(static_cast<std::int64_t>(v)) {}
     inline constexpr std::int64_t value() const { return v_; }
     // (the word's interface, for code written once for both: every value is small here)
     static inline Int from_u64(std::uint64_t v) { return static_cast<std::int64_t>(v); }
     static inline constexpr Int of_size(std::size_t n) { return static_cast<std::int64_t>(n); }
     inline constexpr bool is_small() const { return true; }
+    inline constexpr std::int64_t index() const { return v_; }
+    inline constexpr std::int64_t repeat_count() const { return v_; }
     inline std::int64_t clamped() const { return v_; }
     inline std::uint64_t low_bits() const { return static_cast<std::uint64_t>(v_); }
     inline int sign() const { return (v_ > 0) - (v_ < 0); }
@@ -1294,14 +1307,20 @@ SNAKEHEAD_INLINE bool cmp_ge(A a, B b) { const int r = cmp3_(a, b); return r == 
 
 // float(i)
 #if SNAKEHEAD_BIGINT
-// float(i): OverflowError "int too large to convert to float" past a float's range
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE double to_float(Int i)
+// float(i): the OverflowError fault "int too large to convert to float" past a float's range. A
+// jump, not a pending error: an int becomes a float in the middle of an expression, where the
+// generated code makes no test.
+SNAKEHEAD_INLINE double to_float(Int i)
 {
     if (i.is_small()) [[likely]]
         return static_cast<double>(i.value());
-    return bigint::to_double(i.word());
+    return detail::big_to_float(i.word());
 }
+// The same with the OverflowError left pending: for code of the host's side, which no fault may
+// leave.
+SNAKEHEAD_RAISES inline double to_float_pending(Int i) { return bigint::to_double(i.word()); }
 #else
+inline double to_float_pending(Int i) { return static_cast<double>(i.value()); }
 inline double to_float(Int i) { return static_cast<double>(i.value()); }
 #endif
 
@@ -1324,8 +1343,8 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool truediv(Int a, Int b, doubl
         return raise_zero_division(), false;
 #if SNAKEHEAD_BIGINT
     if (!a.is_small() || !b.is_small()) [[unlikely]] {
-        out = bigint::truediv(a.word(), b.word());   // OverflowError past a float's range
-        return !raised();
+        out = detail::big_truediv(a.word(), b.word());   // OverflowError past a float's range
+        return true;
     }
 #endif
     if (detail::exact(a.value()) && detail::exact(b.value()))
@@ -1350,7 +1369,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double truediv_u64_int(std::uint64_t a, Int b)
         return raise_zero_division(), 0.0;
 #if SNAKEHEAD_BIGINT
     if (!b.is_small()) [[unlikely]]
-        return bigint::truediv(bigint::from_u64(a), b.word());
+        return detail::big_truediv(bigint::from_u64(a), b.word());
 #endif
     return detail::truediv_magnitudes(a, detail::magnitude_(b.value()), b.value() < 0);
 }
@@ -1360,7 +1379,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double truediv_int_u64(Int a, std::uint64_t b)
         return raise_zero_division(), 0.0;
 #if SNAKEHEAD_BIGINT
     if (!a.is_small()) [[unlikely]]
-        return bigint::truediv(a.word(), bigint::from_u64(b));
+        return detail::big_truediv(a.word(), bigint::from_u64(b));
 #endif
     return detail::truediv_magnitudes(detail::magnitude_(a.value()), b, a.value() < 0);
 }
@@ -1547,6 +1566,37 @@ SNAKEHEAD_INLINE std::int64_t host_int(Int n)
 #else
 SNAKEHEAD_INLINE std::int64_t host_int(Int n) { return n.value(); }
 #endif
+
+// The index of a host container (o[i], a host class's __getitem__): host_index converts it before
+// host_call, as host_int does, with a list's IndexError for an int past 64 bits; host_in_range puts
+// i in 0 <= i < n inside the call, a negative one counted from the end, or reports a list's IndexError
+// as a host's own and answers false.
+namespace detail {
+SNAKEHEAD_COLD void host_index_too_big();
+SNAKEHEAD_COLD void host_index_out_of_range();
+}
+#if SNAKEHEAD_BIGINT
+SNAKEHEAD_INLINE std::int64_t host_index(Int n)
+{
+    if (n.is_small()) [[likely]]
+        return bigint::small_value(n.word());
+    std::int64_t v = 0;
+    if (!bigint::to_i64(n.word(), v)) [[unlikely]]
+        detail::host_index_too_big();
+    return v;
+}
+#else
+SNAKEHEAD_INLINE std::int64_t host_index(Int n) { return n.value(); }
+#endif
+SNAKEHEAD_INLINE bool host_in_range(std::int64_t& i, std::int64_t n)
+{
+    if (i < 0)
+        i += n;
+    if (i >= 0 && i < n) [[likely]]
+        return true;
+    detail::host_index_out_of_range();
+    return false;
+}
 
 // The range-assertion build (snakehead build --assert-ranges, docs/design/integers.md C9b): each
 // operation the compiler computes as a std::int64_t because I2 proved its range is computed as

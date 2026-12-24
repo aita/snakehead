@@ -102,54 +102,88 @@ struct HiddenTable {
     }
 };
 
-/* identity(): the numbers given to objects, by address, complemented as in HiddenTable. Sorted by
- * the complemented key, so a lookup is a binary search; a compaction keeps the blocks in address
- * order, so forwarding every key keeps the order, and dropping the dead keeps it too: neither
- * allocates while a collection runs. A new entry is an insertion into the array (a memmove): few
- * objects are asked their identity on a microcontroller, and each only once. Numbers are odd
- * (2n + 1); one heap, under the collector's lock. */
+/* identity(): the numbers given to objects, by address, complemented as in HiddenTable: an array,
+ * and once it holds more than `few`, a hash index of its places. A collection rewrites the array in
+ * place (the dead dropped, the moved forwarded) and marks the index stale, which the next lookup
+ * fills again in the memory it has: neither allocates while a collection runs. On a
+ * microcontroller few objects are asked their identity, and those need no index: a longer table
+ * takes 16 bytes an entry and 8 to 16 more for its index. Numbers are odd (2n + 1); one heap, under
+ * the collector's lock. */
 struct IdEntry {
     std::uintptr_t hidden;
     std::uint64_t number;
 };
 struct IdTable {
+    static constexpr std::size_t few = 16;
+    static constexpr std::uint32_t none = UINT32_MAX;
     IdEntry *v = nullptr;
-    std::size_t n = 0, cap = 0;
+    std::uint32_t *index = nullptr;   /* 2 * cap places in v, or none; probed one by one */
+    std::size_t n = 0, cap = 0;       /* (cap: a power of two) */
     std::uint64_t next = 0;
-    /* the first entry whose key is not below `hidden` */
-    std::size_t lower(std::uintptr_t hidden) const noexcept
+    bool stale = true;
+    /* where the index holds `hidden`, or the free place it would take */
+    std::size_t slot(std::uintptr_t hidden) const noexcept
     {
-        std::size_t lo = 0, hi = n;
-        while (lo < hi) {
-            const std::size_t mid = lo + (hi - lo) / 2;
-            if (v[mid].hidden < hidden)
-                lo = mid + 1;
-            else
-                hi = mid;
+        const std::size_t mask = 2 * cap - 1;
+        std::uint64_t h = static_cast<std::uint64_t>(~hidden >> 3) * 0x9e3779b97f4a7c15ULL;
+        auto i = static_cast<std::size_t>(h >> 32) & mask;
+        while (index[i] != none && v[index[i]].hidden != hidden)
+            i = (i + 1) & mask;
+        return i;
+    }
+    void fill() noexcept
+    {
+        std::memset(index, 0xff, 2 * cap * sizeof *index);
+        for (std::size_t i = 0; i < n; i++)
+            index[slot(v[i].hidden)] = static_cast<std::uint32_t>(i);
+        stale = false;
+    }
+    bool grow() noexcept
+    {
+        const std::size_t c = cap ? cap * 2 : few;
+        if (c > none / 2)
+            return false;
+        if (c > few) {
+            auto *ni = static_cast<std::uint32_t *>(std::malloc(2 * c * sizeof *index));
+            if (ni == nullptr)
+                return false;
+            std::free(index);
+            index = ni;
+            stale = true;
         }
-        return lo;
+        auto *nv = static_cast<IdEntry *>(std::realloc(v, c * sizeof *v));
+        if (nv == nullptr)
+            return false;   /* (a larger index than cap needs, stale: filled for cap) */
+        v = nv;
+        cap = c;
+        return true;
     }
     /* the number of o, given now if it has none; false: no memory for the table */
     bool number_of(const Object *o, std::uint64_t *out) noexcept
     {
         const std::uintptr_t hidden = ~reinterpret_cast<std::uintptr_t>(o);
-        const std::size_t i = lower(hidden);
-        if (i < n && v[i].hidden == hidden) {
-            *out = v[i].number;
-            return true;
+        std::size_t at = n;
+        if (cap <= few) {
+            for (at = 0; at < n && v[at].hidden != hidden;)
+                at++;
+        } else {
+            if (stale)
+                fill();
+            if (const std::uint32_t place = index[slot(hidden)]; place != none)
+                at = place;
         }
-        if (n == cap) {
-            const std::size_t c = cap ? cap * 2 : 16;
-            auto *nv = static_cast<IdEntry *>(std::realloc(v, c * sizeof *v));
-            if (nv == nullptr)
+        if (at == n) {
+            if (n == cap && !grow())
                 return false;
-            v = nv;
-            cap = c;
+            v[n++] = IdEntry{hidden, 2 * next++ + 1};
+            if (cap > few) {
+                if (stale)
+                    fill();
+                else
+                    index[slot(hidden)] = static_cast<std::uint32_t>(at);
+            }
         }
-        std::memmove(v + i + 1, v + i, (n - i) * sizeof *v);
-        v[i] = IdEntry{hidden, 2 * next++ + 1};
-        n += 1;
-        *out = v[i].number;
+        *out = v[at].number;
         return true;
     }
 };
@@ -210,6 +244,8 @@ Arena *arena_of(std::uintptr_t p) noexcept
 {
     if (p < arenas_lo || p >= arenas_hi)
         return nullptr;
+    if (narenas == 1)
+        return &arenas[0];   /* (the span is its) */
     for (std::uint32_t i = 0; i < narenas; i++)
         if (p >= reinterpret_cast<std::uintptr_t>(arenas[i].lo) && p < reinterpret_cast<std::uintptr_t>(arenas[i].hi))
             return &arenas[i];
@@ -219,6 +255,7 @@ mini::Port port;
 mini::Figures fig;
 Stats last_stats;
 std::uint64_t since_mark = 0;
+bool test_mode = false;   /* set_test_mode() */
 HiddenTable finalizable, rescans, kept;
 IdTable ids;
 Root *roots = nullptr;
@@ -295,17 +332,36 @@ std::uint32_t next_start(std::uint32_t g) noexcept
     return w * 32 + static_cast<std::uint32_t>(__builtin_ctz(bits));
 }
 
+/* The longest run of granules without a start that a mark has walked back over: from the block
+ * start `from` to `to`. Many stale words may point into one large free block, whose bitmap each
+ * would walk again. Only while marking, when no start changes. */
+struct Walked {
+    const Arena *arena = nullptr;
+    std::uint32_t from = 0, to = 0;
+};
+Walked walked;
+bool walks_kept = false;
+constexpr std::uint32_t long_walk = 8;   /* words of the bitmap */
+
 /* The last block start at or before g. */
 std::uint32_t prev_start(std::uint32_t g) noexcept
 {
-    std::int32_t w = static_cast<std::int32_t>(g >> 5);
+    if (btest(A->start, g))
+        return g;   /* (a reference to an object: most of them) */
+    if (g <= walked.to && g > walked.from && walked.arena == A)
+        return walked.from;
+    const std::int32_t first = static_cast<std::int32_t>(g >> 5);
+    std::int32_t w = first;
     std::uint32_t bits = A->start[w] & (0xffffffffu >> (31 - (g & 31)));
     while (bits == 0) {
         if (--w < 0)
             return 0; /* granule 0 always starts a block */
         bits = A->start[w];
     }
-    return static_cast<std::uint32_t>(w) * 32 + (31 - static_cast<std::uint32_t>(__builtin_clz(bits)));
+    const std::uint32_t s = static_cast<std::uint32_t>(w) * 32 + (31 - static_cast<std::uint32_t>(__builtin_clz(bits)));
+    if (walks_kept && first - w >= static_cast<std::int32_t>(long_walk) && (walked.arena != A || g - s > walked.to - walked.from))
+        walked = Walked{A, s, g};
+    return s;
 }
 
 void free_push(std::uint32_t g, std::uint32_t n) noexcept
@@ -615,6 +671,29 @@ void mark_word(std::uintptr_t p) noexcept
         A->stack[A->stack_n++] = reinterpret_cast<Object *>(gptr(s));
     else
         A->overflow = true;
+}
+
+/* mark_word() of a field that refers to an object, where it is quick to say: in the only arena,
+ * in the granule its block starts at (a header after a vtable is in the same one). It pins
+ * nothing. False: mark_word() is to say. */
+SNAKEHEAD_GC_INLINE bool mark_reference(std::uintptr_t p) noexcept
+{
+    Arena &a = arenas[0];
+    if (narenas != 1 || p < arenas_lo || p >= arenas_hi)
+        return false;
+    const std::uint32_t g = static_cast<std::uint32_t>((p - reinterpret_cast<std::uintptr_t>(a.lo)) / gran);
+    const std::uint32_t w = g >> 5, bit = 1u << (g & 31);
+    if ((a.start[w] & a.alloc[w] & bit) == 0)
+        return false;
+    const std::uint32_t marks = a.mark[w];
+    if ((marks & bit) != 0)
+        return true;
+    a.mark[w] = marks | bit;
+    if (a.stack_n < mark_stack_cap)
+        a.stack[a.stack_n++] = reinterpret_cast<Object *>(a.lo + std::size_t{g} * gran);
+    else
+        a.overflow = true;
+    return true;
 }
 
 Object *header_of(std::uint32_t s) noexcept
@@ -968,9 +1047,9 @@ void update_references() noexcept
     for (HiddenTable *h : tables)
         for (std::size_t i = 0; i < h->n; i++)
             h->v[i] = ~forward(~h->v[i]);
-    /* (forward keeps the address order, so the table stays sorted) */
     for (std::size_t i = 0; i < ids.n; i++)
         ids.v[i].hidden = ~forward(~ids.v[i].hidden);
+    ids.stale = true;
     updating = false;
 }
 
@@ -1140,6 +1219,7 @@ void mark_and_sweep(const void *sp, bool compacting) noexcept
 {
     Tracer t(*detail::current, Tracer::Mode::mark, nullptr);
     scanned = 0;
+    walks_kept = true;
     /* roots: objects handed over and not taken yet, Roots, root tracers, then RAM */
     for (std::size_t i = 0; i < kept.n; i++) {
         SNAKEHEAD_MINI_SOURCE(precise);   /* the collector's own table */
@@ -1155,6 +1235,8 @@ void mark_and_sweep(const void *sp, bool compacting) noexcept
         port.add_ranges(&add_range);
     scan_host_ranges(sp);
     drain(t);
+    walks_kept = false;
+    walked = Walked{};
     /* objects whose type keeps them, unreached: handed over (Type::keep) */
     for (std::size_t i = 0; i < rescans.n; i++) {
         Object *o = rescans.at(i);
@@ -1183,12 +1265,13 @@ void mark_and_sweep(const void *sp, bool compacting) noexcept
         else
             rescans.remove_at(i);
     }
-    /* the identity numbers of the unreached (the order kept) */
+    /* the identity numbers of the unreached */
     std::size_t live_ids = 0;
     for (std::size_t i = 0; i < ids.n; i++) {
         if (marked(~ids.v[i].hidden))
             ids.v[live_ids++] = ids.v[i];
     }
+    ids.stale |= ids.n != live_ids;
     ids.n = live_ids;
 #if defined(SNAKEHEAD_GC_MINI_MEASURE)
     {
@@ -1219,6 +1302,27 @@ __attribute__((noinline)) void collect_spilled(bool compacting) noexcept
     mark_and_sweep(const_cast<std::uintptr_t *>(&keep), compacting);
 }
 
+/* What has to be allocated since the last collection before a step collects: a quarter of the
+ * arenas, or as much as is live. */
+std::uint64_t step_at() noexcept
+{
+    const std::uint64_t quarter = fig.arena_bytes / 4;
+    return fig.live_bytes > quarter ? fig.live_bytes : quarter;
+}
+
+/* On a microcontroller, how far the current heap is from its next step (State::to_step, negative
+ * until then; count_allocated() advances it), so that a safe point (step_due()) is a test of its
+ * sign: unplanned it is never negative, and each iteration of a loop calls collect_step() to learn
+ * that nothing is due. In test mode every step is due. */
+void plan_step() noexcept
+{
+#if defined(SNAKEHEAD_MCU)
+    detail::State &s = detail::current->state;
+    s.due_at = step_at();
+    s.to_step = test_mode ? 0 : static_cast<std::int64_t>(since_mark - s.due_at);
+#endif
+}
+
 void collect_locked(bool compacting = false) noexcept
 {
     if (collecting || detail::current->state.in_finalizer)
@@ -1243,6 +1347,7 @@ void collect_locked(bool compacting = false) noexcept
     last_stats.live_bytes = fig.live_bytes;
     last_stats.live_objects = live_objects;
     since_mark = 0;
+    plan_step();
     collecting = false;
 }
 
@@ -1454,6 +1559,8 @@ void Tracer::edge_at(void *field, const Object *o) noexcept
     if (o == nullptr)
         return;
     if (mode_ == Mode::mark) {
+        if (mark_reference(reinterpret_cast<std::uintptr_t>(o)))
+            return;
         SNAKEHEAD_MINI_SOURCE(precise);   /* a field: a move would update it */
         mark_word(reinterpret_cast<std::uintptr_t>(o));
     } else if (mode_ == Mode::update) {
@@ -1613,7 +1720,6 @@ Status collect() noexcept
 /* Test mode (set_test_mode): the incremental collector's marks one object a step and checks each
  * mark; this one has no incremental mark, so a step collects whole every test_period steps, as
  * a mark finishing by steps would, so that a host's test of its steps sees collections. */
-static bool test_mode = false;
 static std::uint64_t test_steps = 0;
 constexpr std::uint64_t test_period = 64;
 
@@ -1625,12 +1731,9 @@ Status collect_step() noexcept
     ensure_arena();
     if (test_mode && ++test_steps % test_period == 0)
         return collect();
-    /* a collection once a quarter of the arenas (or as much as is live) was allocated since the last */
-    std::uint64_t due = fig.arena_bytes / 4;
-    if (fig.live_bytes > due)
-        due = fig.live_bytes;
-    if (since_mark >= due)
+    if (since_mark >= step_at())
         return collect();
+    plan_step();
     return Status::ok;
 }
 
@@ -1673,7 +1776,11 @@ Object *next_keeper(std::size_t &cursor) noexcept
 
 Status seal_heap() noexcept { return collect(); }
 Status adopt_heap(Heap &) noexcept { return Status::ok; }
-void set_test_mode(bool on) noexcept { test_mode = on; }
+void set_test_mode(bool on) noexcept
+{
+    test_mode = on;
+    plan_step();
+}
 
 Stats stats() noexcept { return last_stats; }
 std::uint64_t allocated_since_mark() noexcept { return since_mark; }

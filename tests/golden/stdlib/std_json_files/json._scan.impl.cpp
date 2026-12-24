@@ -32,7 +32,12 @@ namespace snk::json::_scan {
 // L26: def __init__(self, msg: str, pos: int) -> None:
 SNK_SMALL void ScanError::init_(snakehead::str msg, snakehead::Int pos)
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg), decltype(pos));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, msg);
+    snakehead::shadow::root<2>(snk_roots_, pos);
     snakehead::set_exception_args(this, snakehead::box(msg));
+    snakehead::shadow::root<1>(snk_roots_, msg);
     this->msg = snakehead::stored<snakehead::str>(this, msg);
     this->pos = snakehead::stored<snakehead::Int>(this, pos);
 }
@@ -223,16 +228,16 @@ snakehead::Any Scanner::value(snakehead::Int pos)
 {
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ENTER_POLL();
-    if (pos >= size) {
-        // L95: raise ScanError("", pos)
-        SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "", pos), 95);
-    }
-    snakehead::Int c = data[pos];
     SNK_ROOTS(depth_.context(), decltype(this), decltype(pos), snakehead::Int, snakehead::str,
               snakehead::dict<snakehead::str, snakehead::Any>, snakehead::list<snakehead::Any>,
               snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, pos);
+    if (pos >= size) {
+        // L95: raise ScanError("", pos)
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "", pos), 95);
+    }
+    snakehead::Int c = data[pos];
     snakehead::shadow::root<2>(snk_roots_, c);
     if (c == 34) {
         // L98: return self.string(pos + 1)
@@ -315,7 +320,7 @@ snakehead::Any Scanner::value(snakehead::Int pos)
     }
     snakehead::shadow::safe_point();
     // L120: raise ScanError("", pos)
-    SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "", pos), 120);
+    SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "", pos), 120);
 }
 
 // L122: def digits(self, pos: int) -> int:
@@ -374,7 +379,7 @@ snakehead::Any Scanner::number(snakehead::Int start)
     }
     if (or_1) {
         // L138: raise ScanError("", start)
-        SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "", start), 138);
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "", start), 138);
     }
     // L139: pos = pos + 1 if data[pos] == 48 else self.digits(pos)
     snakehead::Int value_1;
@@ -497,7 +502,7 @@ snakehead::str Scanner::string(snakehead::Int pos)
         }
         if (pos >= size) {
             // L177: raise ScanError("Unterminated string starting at", begin)
-            SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Unterminated string starting at", begin),
+            SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Unterminated string starting at", begin),
                       177);
         }
         snakehead::shadow::root<7>(snk_roots_, c = data[pos]);
@@ -514,7 +519,7 @@ snakehead::str Scanner::string(snakehead::Int pos)
         if (c != 92) {
             if (strict) {
                 // L188: raise ScanError("Invalid control character at", pos)
-                SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Invalid control character at", pos),
+                SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Invalid control character at", pos),
                           188);
             }
             snakehead::shadow::root<1>(snk_roots_, pos += 1);
@@ -545,12 +550,20 @@ snakehead::str Scanner::escape(snakehead::Int pos, snakehead::Int begin)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::bytes data = this->data;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(pos), decltype(begin), snakehead::bytes,
+              snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, pos);
+    snakehead::shadow::root<2>(snk_roots_, begin);
+    snakehead::shadow::root<3>(snk_roots_, data);
     if (pos >= size) {
         // L201: raise ScanError("Unterminated string starting at", begin)
-        SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Unterminated string starting at", begin),
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Unterminated string starting at", begin),
                   201);
     }
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::Int c = data[pos];
+    snakehead::shadow::root<4>(snk_roots_, c);
     end = snakehead::stored<snakehead::Int>(this, pos + 1);
     if (c == 110) {
         return "\n";
@@ -578,31 +591,28 @@ snakehead::str Scanner::escape(snakehead::Int pos, snakehead::Int begin)
     }
     if (c != 117) {
         // L221: raise ScanError("Invalid \\escape", pos - 1)
-        SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Invalid \\escape", pos - 1), 221);
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Invalid \\escape", pos - 1),
+                  221);
     }
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(pos), snakehead::bytes, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, pos);
-    snakehead::shadow::root<2>(snk_roots_, data);
     snakehead::Int code = hex4(pos);
-    snakehead::shadow::root<3>(snk_roots_, code);
+    snakehead::shadow::root<5>(snk_roots_, code);
     SNK_CHECK(222);
     snakehead::shadow::root<1>(snk_roots_, pos += 5);
     if (55296 <= code && code <= 56319 && pos + 1 < size && data[pos] == 92 && data[pos + 1] == 117) {
         snakehead::Int low = hex4(pos + 1);
         SNK_CHECK(225);
         if (56320 <= low && low <= 57343) {
-            snakehead::shadow::root<3>(snk_roots_,
+            snakehead::shadow::root<5>(snk_roots_,
                                        code = snakehead::small(65536 + (snakehead::lshift64(code.value() - 55296, 10) | low.value() - 56320)));
             snakehead::shadow::root<1>(snk_roots_, pos += 6);
         }
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     end = snakehead::stored<snakehead::Int>(this, pos);
     snakehead::shadow::unroot<1>(snk_roots_);
     // L230: return chr(code)
     snakehead::str tmp_1 = snakehead::chr(code);
-    snakehead::shadow::root<3>(snk_roots_, code);
+    snakehead::shadow::root<5>(snk_roots_, code);
     SNK_CHECK(230);
     return tmp_1;
 }
@@ -612,18 +622,18 @@ snakehead::str Scanner::escape(snakehead::Int pos, snakehead::Int begin)
 snakehead::Int Scanner::hex4(snakehead::Int pos)
 {
     SNK_LIB_FRAME(snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(pos), snakehead::Int, snakehead::RangeLoop<true>,
+              snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, pos);
     if (pos + 5 >= size) {
         // L235: raise ScanError("Invalid \\uXXXX escape", pos)
-        SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Invalid \\uXXXX escape", pos),
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Invalid \\uXXXX escape", pos),
                   235);
     }
     snakehead::Int code = 0;
+    snakehead::shadow::root<1>(snk_roots_, code);
     snakehead::Int i_from_1 = pos + 1;
     snakehead::Int i_to_1 = pos + 5;
-    SNK_ROOTS(snakehead::ctx(), decltype(pos), snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, pos);
-    snakehead::shadow::root<1>(snk_roots_, code);
     snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
     snakehead::shadow::root<2>(snk_roots_, i_range_1);
     {
@@ -633,9 +643,10 @@ snakehead::Int Scanner::hex4(snakehead::Int pos)
             snakehead::shadow::root<3>(snk_roots_, i);
             snakehead::shadow::root<2>(snk_roots_, i_range_1);
             snakehead::Int d = ::snk::json::_scan::_hex_digit(data[i]);
+            snakehead::shadow::root<4>(snk_roots_, d);
             if (d < 0) {
                 // L240: raise ScanError("Invalid \\uXXXX escape", pos)
-                SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Invalid \\uXXXX escape", pos),
+                SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Invalid \\uXXXX escape", pos),
                           240);
             }
             snakehead::replace(code, snakehead::own::add<1>(code * 16, d));
@@ -674,7 +685,7 @@ snakehead::Any Scanner::item(snakehead::Int pos)
                 snakehead::shadow::safe_point();
             }
             // L251: raise ScanError("Expecting value", e.pos) from None
-            SNK_RAISE(snakehead::with_cause(snakehead::init(snakehead::make<ScanError>(), "Expecting value", e->pos), nullptr),
+            SNK_RAISE(snakehead::with_cause(snakehead::init_rooted(snakehead::make<ScanError>(), "Expecting value", e->pos), nullptr),
                       251);
         }));
     SNK_PASS
@@ -740,7 +751,7 @@ snakehead::list<snakehead::Any> Scanner::array(snakehead::Int pos)
         }
         if (c != 44) {
             // L276: raise ScanError("Expecting ',' delimiter", pos)
-            SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Expecting ',' delimiter", pos),
+            SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Expecting ',' delimiter", pos),
                       276);
         }
         snakehead::Int comma = pos;
@@ -749,7 +760,7 @@ snakehead::list<snakehead::Any> Scanner::array(snakehead::Int pos)
         SNK_CHECK(278);
         if (pos < size && data[pos] == 93) {
             // L280: raise ScanError("Illegal trailing comma before end of array", comma)
-            SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Illegal trailing comma before end of array", comma),
+            SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Illegal trailing comma before end of array", comma),
                       280);
         }
     }
@@ -787,7 +798,7 @@ snakehead::dict<snakehead::str, snakehead::Any> Scanner::object(snakehead::Int p
     }
     if (c != 34) {
         // L292: raise ScanError("Expecting property name enclosed in double quotes", pos)
-        SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Expecting property name enclosed in double quotes", pos),
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Expecting property name enclosed in double quotes", pos),
                   292);
     }
     while (true) {
@@ -802,7 +813,7 @@ snakehead::dict<snakehead::str, snakehead::Any> Scanner::object(snakehead::Int p
         SNK_CHECK(296);
         if (pos >= size || data[pos] != 58) {
             // L298: raise ScanError("Expecting ':' delimiter", pos)
-            SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Expecting ':' delimiter", pos),
+            SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Expecting ':' delimiter", pos),
                       298);
         }
         snakehead::shadow::root<1>(snk_roots_, pos = space(pos + 1));
@@ -840,7 +851,7 @@ snakehead::dict<snakehead::str, snakehead::Any> Scanner::object(snakehead::Int p
         }
         if (c != 44) {
             // L313: raise ScanError("Expecting ',' delimiter", pos)
-            SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Expecting ',' delimiter", pos),
+            SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Expecting ',' delimiter", pos),
                       313);
         }
         snakehead::Int comma = pos;
@@ -850,12 +861,12 @@ snakehead::dict<snakehead::str, snakehead::Any> Scanner::object(snakehead::Int p
         snakehead::shadow::root<5>(snk_roots_, c = pos < size ? data[pos] : snakehead::Int(0));
         if (c == 125) {
             // L318: raise ScanError("Illegal trailing comma before end of object", comma)
-            SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Illegal trailing comma before end of object", comma),
+            SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Illegal trailing comma before end of object", comma),
                       318);
         }
         if (c != 34) {
             // L320: raise ScanError("Expecting property name enclosed in double quotes", pos)
-            SNK_RAISE(snakehead::init(snakehead::make<ScanError>(), "Expecting property name enclosed in double quotes", pos),
+            SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Expecting property name enclosed in double quotes", pos),
                       320);
         }
     }

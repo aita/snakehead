@@ -40,20 +40,20 @@ f 64 163 26 values
 197 53 x[1].append(E.A)
 200 54 print(d, x)
 205 55 for k, v in d.items():
-212 56 v[1].append(E.B)
-213 57 print(k, v)
-216 58 print(d[E.A][1], d == {E.A: ({"k": 1, "j": 3}, [E.B, E.A, E.B], 2)})
-220 59 ys = [E.A]
-222 60 m = {1: E.B}
-224 61 r = f(2, ys, m)
-229 62 if isinstance(r, tuple):
-230 63 r[0].append(E.B)
-233 64 r[1][2] = E.A
-240 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
-245 65 print(
-269 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
-f 167 282 49 tuples
-285 70 values()
-293 71 tuples()
-f 286 295 1 <module>
-298 70 values()
+214 56 v[1].append(E.B)
+215 57 print(k, v)
+218 58 print(d[E.A][1], d == {E.A: ({"k": 1, "j": 3}, [E.B, E.A, E.B], 2)})
+222 59 ys = [E.A]
+224 60 m = {1: E.B}
+226 61 r = f(2, ys, m)
+231 62 if isinstance(r, tuple):
+232 63 r[0].append(E.B)
+235 64 r[1][2] = E.A
+242 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
+247 65 print(
+271 66 r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
+f 167 284 49 tuples
+287 70 values()
+295 71 tuples()
+f 288 297 1 <module>
+300 70 values()

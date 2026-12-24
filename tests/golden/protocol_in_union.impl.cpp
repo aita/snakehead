@@ -4,9 +4,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A union with a Protocol: str | PathLike, given an object that conforms, a subclass, or a str.
+// A union with a Protocol: a value held as the Protocol, and a Protocol parameter's, narrowed back.
 module;
 
+#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -16,207 +17,83 @@ import snakehead;
 
 namespace snk::protocol_in_union {
 
-// L11: def __init__(self, name: str) -> None:
-SNK_SMALL void Here::init_(snakehead::str name)
+// L11: def name(self) -> str:
+SNK_SMALL snakehead::str A::name()
 {
-    static constexpr snakehead::Function fn_{"__init__", "protocol_in_union.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    this->name = snakehead::stored<snakehead::str>(this, name);
-}
-
-// L14: def __fspath__(self) -> str:
-snakehead::str Here::snk_u_ZuZufspath_Zu()
-{
-    static constexpr snakehead::Function fn_{"__fspath__", "protocol_in_union.py", 14};
+    static constexpr snakehead::Function fn_{"name", "protocol_in_union.py", 11};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "/" + name;
+    return "a";
 }
 
-void Here::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->name);
-}
+void A::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType Here::gc_type{sizeof(Here), &snakehead::trace_object<Here>, nullptr, false,
-                                      0, &Here::descriptor};
-const snakehead::Descriptor Here::descriptor{"Here", nullptr, &Here::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Here"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Here>};
+const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
+                                   &A::descriptor};
+const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+                                          snakehead::type_id("__main__", "A"),
+                                          snakehead::Kind::Class, 0,
+                                          snakehead::object_offset_of<A>};
 
-// L19: def __fspath__(self) -> str:
-SNK_SMALL snakehead::str There::snk_u_ZuZufspath_Zu()
+// L16: def name(self) -> str:
+SNK_SMALL snakehead::str B::name()
 {
-    static constexpr snakehead::Function fn_{"__fspath__", "protocol_in_union.py", 19};
+    static constexpr snakehead::Function fn_{"name", "protocol_in_union.py", 16};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    // L20: return super().__fspath__() + "/there"
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str _fspath_1 = Here::snk_u_ZuZufspath_Zu();
-    snakehead::shadow::root<0>(snk_roots_, _fspath_1);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
-    return _fspath_1 + "/there";
+    return "b";
 }
 
-void There::trace_fields(snakehead::Tracer& t) const
-{
-    Here::trace_fields(t);
-}
+void B::trace_fields(snakehead::Tracer&) const {}
 
-const snakehead::GcType There::gc_type{sizeof(There), &snakehead::trace_object<There>,
-                                       Here::gc_type.finalize, false, 0, &There::descriptor};
-const snakehead::Descriptor There::descriptor{"There", &Here::descriptor, &There::gc_type,
-                                              "__main__", snakehead::type_id("__main__", "There"),
+const snakehead::GcType B::gc_type{sizeof(B), &snakehead::trace_object<B>, nullptr, false, 0,
+                                   &B::descriptor};
+const snakehead::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
+                                          snakehead::type_id("__main__", "B"),
+                                          snakehead::Kind::Class, 0,
+                                          snakehead::object_offset_of<B>};
+
+void Plain::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Plain::gc_type{sizeof(Plain), &snakehead::trace_object<Plain>, nullptr,
+                                       false, 0, &Plain::descriptor};
+const snakehead::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Plain"),
                                               snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<There>, 1,
-                                              snakehead::ancestors<Here>};
+                                              snakehead::object_offset_of<Plain>};
 
-// L23: def path_of(p: str | PathLike) -> str:
-SNK_SMALL snakehead::str path_of(std::variant<PathLike*, snakehead::str> p)
+// L24: def f(x: Named | Plain | int | None) -> str:
+SNK_SMALL snakehead::str f(std::variant<Named*, Plain*, snakehead::Int, std::monostate> x)
 {
-    static constexpr snakehead::Function fn_{"path_of", "protocol_in_union.py", 23};
+    static constexpr snakehead::Function fn_{"f", "protocol_in_union.py", 24};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(p), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, p);
-    if (p.index() == 1) {
-        return *std::get_if<1>(&p);
+    if (x.index() == 3) {
+        return "None";
     }
-    // L26: return p.__fspath__()
-    snakehead::str _fspath_1 = (*std::get_if<0>(&p))->snk_u_ZuZufspath_Zu();
-    snakehead::shadow::root<1>(snk_roots_, _fspath_1);
-    snakehead::shadow::root<0>(snk_roots_, p);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    return _fspath_1;
+    if (x.index() == 2) {
+        return "int";
+    }
+    if (x.index() == 1) {
+        return "Plain";
+    }
+    // L31: return x.name()
+    snakehead::str name_1 = (*std::get_if<0>(&x))->name();
+    SNK_CHECK(31);
+    return name_1;
 }
 
-// L29: def second(a: str, p: str | PathLike | None = None) -> str:
-SNK_SMALL snakehead::str second(snakehead::str a, std::variant<PathLike*, snakehead::str,
-                                std::monostate> p)
+// L38: def h(x: Named | int) -> str:
+SNK_SMALL snakehead::str h(std::variant<Named*, snakehead::Int> x)
 {
-    static constexpr snakehead::Function fn_{"second", "protocol_in_union.py", 29};
+    static constexpr snakehead::Function fn_{"h", "protocol_in_union.py", 38};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    // L30: return a if p is None else a + path_of(p)
-    snakehead::str value_1;
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(p), snakehead::str, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, p);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
-    if (p.index() == 2) {
-        snakehead::shadow::root<2>(snk_roots_, value_1 = a);
-    } else {
-        snakehead::str path_of_1 = ::snk::protocol_in_union::path_of(snakehead::union_cast<std::variant<PathLike*,
-                                                                     snakehead::str>>(p));
-        snakehead::shadow::root<3>(snk_roots_, path_of_1);
-        snakehead::shadow::root<1>(snk_roots_, p);
-        SNK_CHECK(30);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::root<2>(snk_roots_, value_1 = a + path_of_1);
-        snakehead::shadow::unroot<3>(snk_roots_);
-        snakehead::shadow::safe_point();
-    }
-    return value_1;
-}
-
-// L33: def main() -> None:
-void main()
-{
-    static constexpr snakehead::Function fn_{"main", "protocol_in_union.py", 33};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L34: kept: list[str | PathLike] = ["s", Here("in"), There("list")]
-    Here* here_1 = snakehead::init(snakehead::make<Here>(), "in");
-    SNK_CHECK(34);
-    std::variant<PathLike*, snakehead::str> tmp_1 = std::variant<PathLike*, snakehead::str>{std::in_place_index<0>,
-                                                                                            snakehead::make<PathLike_of<Here*>>(here_1)};
-    There* there_1 = snakehead::init(snakehead::make<There>(), "list");
-    SNK_CHECK(34);
-    snakehead::list<std::variant<PathLike*, snakehead::str>> kept{std::variant<PathLike*,
-                                                                  snakehead::str>{std::in_place_index<1>, "s"},
-                                                                  tmp_1, std::variant<PathLike*,
-                                                                  snakehead::str>{std::in_place_index<0>, snakehead::make<PathLike_of<There*>>(there_1)}};
-    // L35: print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
-    SNK_ROOTS(depth_.context(), snakehead::list<std::variant<PathLike*, snakehead::str>>,
-              snakehead::str, Here*, snakehead::str, There*, snakehead::str, snakehead::str, Here*,
-              std::variant<PathLike*, snakehead::str>, PathLike*, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, kept);
-    snakehead::str path_of_1 = ::snk::protocol_in_union::path_of(std::variant<PathLike*,
-                                                                 snakehead::str>{std::in_place_index<1>, "a"});
-    snakehead::shadow::root<1>(snk_roots_, path_of_1);
-    SNK_CHECK(35);
-    snakehead::shadow::safe_point();
-    Here* here_2 = snakehead::init(snakehead::make<Here>(), "b");
-    snakehead::shadow::root<2>(snk_roots_, here_2);
-    SNK_CHECK(35);
-    snakehead::str path_of_2 = ::snk::protocol_in_union::path_of(std::variant<PathLike*,
-                                                                 snakehead::str>{std::in_place_index<0>, snakehead::make<PathLike_of<Here*>>(here_2)});
-    snakehead::shadow::root<3>(snk_roots_, path_of_2);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(35);
-    There* there_2 = snakehead::init(snakehead::make<There>(), "c");
-    snakehead::shadow::root<4>(snk_roots_, there_2);
-    SNK_CHECK(35);
-    snakehead::str path_of_3 = ::snk::protocol_in_union::path_of(std::variant<PathLike*,
-                                                                 snakehead::str>{std::in_place_index<0>, snakehead::make<PathLike_of<There*>>(there_2)});
-    snakehead::shadow::root<5>(snk_roots_, path_of_3);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(35);
-    snakehead::str second_1 = ::snk::protocol_in_union::second("d", std::variant<PathLike*,
-                                                               snakehead::str,
-                                                               std::monostate>{std::in_place_index<2>});
-    snakehead::shadow::root<6>(snk_roots_, second_1);
-    SNK_CHECK(35);
-    Here* here_3 = snakehead::init(snakehead::make<Here>(), "f");
-    snakehead::shadow::root<7>(snk_roots_, here_3);
-    SNK_CHECK(35);
-    snakehead::str second_2 = ::snk::protocol_in_union::second("e", std::variant<PathLike*,
-                                                               snakehead::str,
-                                                               std::monostate>{std::in_place_index<0>, snakehead::make<PathLike_of<Here*>>(here_3)});
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(35);
-    snakehead::print(path_of_1, path_of_2, path_of_3, second_1, second_2);
-    snakehead::shadow::root<1>(snk_roots_, path_of_1);
-    snakehead::shadow::root<3>(snk_roots_, path_of_2);
-    snakehead::shadow::root<5>(snk_roots_, path_of_3);
-    snakehead::shadow::root<6>(snk_roots_, second_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::safe_point();
-    for (std::variant<PathLike*, snakehead::str> p : kept) {
-        snakehead::shadow::root<8>(snk_roots_, p);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(36);
-        // L37: print(path_of(p))
-        snakehead::str path_of_4 = ::snk::protocol_in_union::path_of(p);
-        SNK_CHECK(37);
-        snakehead::print(path_of_4);
-    }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    // L38: like: PathLike = Here("direct")
-    Here* here_4 = snakehead::init(snakehead::make<Here>(), "direct");
-    SNK_CHECK(38);
-    PathLike* like = snakehead::make<PathLike_of<Here*>>(here_4);
-    snakehead::shadow::root<9>(snk_roots_, like);
-    // L39: print(like.__fspath__(), path_of(like))
-    snakehead::str _fspath_1 = like->snk_u_ZuZufspath_Zu();
-    snakehead::shadow::root<10>(snk_roots_, _fspath_1);
+    // L39: return f(x)
+    snakehead::str f_1 = ::snk::protocol_in_union::f(std::visit([](const auto& x) { return std::variant<Named*, Plain*, snakehead::Int, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
+                                                                x));
     SNK_CHECK(39);
-    snakehead::str path_of_5 = ::snk::protocol_in_union::path_of(std::variant<PathLike*,
-                                                                 snakehead::str>{std::in_place_index<0>, like});
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(39);
-    snakehead::print(_fspath_1, path_of_5);
-    snakehead::shadow::root<10>(snk_roots_, _fspath_1);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::safe_point();
+    return f_1;
 }
 
 // protocol_in_union.py's top, which the initialisation runs.
@@ -225,8 +102,66 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "protocol_in_union.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::protocol_in_union::main();
-    SNK_CHECK(42);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Plain>, snakehead::shadow::ErasedWide, Named*,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str);
+    snakehead::stack<Plain> plain_obj;
+    snakehead::shadow::root<0>(snk_roots_, plain_obj);
+    ::snk::protocol_in_union::held = snakehead::stored_global<snakehead::list<Named*>>(snakehead::list<Named*>{snakehead::make<Named_of<A*>>(snakehead::make<A>()),
+                                                                                                               snakehead::make<Named_of<B*>>(snakehead::make<B>())});
+    {
+        auto&& snk_held_1 = ::snk::protocol_in_union::held;
+        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        for (Named* p_item_1 : snk_held_1) {
+            snakehead::shadow::root<2>(snk_roots_, p_item_1);
+            snakehead::shadow::safe_point();
+            ::snk::protocol_in_union::p = p_item_1;
+            SNK_SAFEPOINT(43);
+            ::snk::protocol_in_union::snk_h_set_p = true;
+            // L44: print(f(p), g(p), h(p))
+            snakehead::str f_1 = ::snk::protocol_in_union::f(std::variant<Named*, Plain*,
+                                                             snakehead::Int,
+                                                             std::monostate>{std::in_place_index<0>, ::snk::protocol_in_union::p});
+            snakehead::shadow::root<3>(snk_roots_, f_1);
+            SNK_CHECK(44);
+            snakehead::str g_1 = ::snk::protocol_in_union::g<Named*>(::snk::protocol_in_union::p);
+            SNK_CHECK(44);
+            snakehead::str h_1 = ::snk::protocol_in_union::h(std::variant<Named*,
+                                                             snakehead::Int>{std::in_place_index<0>, ::snk::protocol_in_union::p});
+            SNK_CHECK(44);
+            snakehead::print(f_1, g_1, h_1);
+            snakehead::shadow::root<3>(snk_roots_, f_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
+        }
+    }
+    // L45: print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
+    snakehead::str g_2 = ::snk::protocol_in_union::g<A*>(snakehead::make<A>());
+    snakehead::shadow::root<4>(snk_roots_, g_2);
+    SNK_CHECK(45);
+    snakehead::shadow::safe_point();
+    snakehead::str g_3 = ::snk::protocol_in_union::g<B*>(snakehead::make<B>());
+    snakehead::shadow::root<5>(snk_roots_, g_3);
+    SNK_CHECK(45);
+    snakehead::str f_2 = ::snk::protocol_in_union::f(std::variant<Named*, Plain*, snakehead::Int,
+                                                     std::monostate>{std::in_place_index<1>, plain_obj.make()});
+    snakehead::shadow::root<6>(snk_roots_, f_2);
+    SNK_CHECK(45);
+    snakehead::shadow::safe_point();
+    snakehead::str f_3 = ::snk::protocol_in_union::f(std::variant<Named*, Plain*, snakehead::Int,
+                                                     std::monostate>{std::in_place_index<2>, 1});
+    SNK_CHECK(45);
+    snakehead::str f_4 = ::snk::protocol_in_union::f(std::variant<Named*, Plain*, snakehead::Int,
+                                                     std::monostate>{std::in_place_index<3>});
+    SNK_CHECK(45);
+    snakehead::str h_2 = ::snk::protocol_in_union::h(std::variant<Named*,
+                                                     snakehead::Int>{std::in_place_index<1>, 2});
+    SNK_CHECK(45);
+    snakehead::print(g_2, g_3, f_2, f_3, f_4, h_2);
+    snakehead::shadow::root<6>(snk_roots_, f_2);
+    snakehead::shadow::root<4>(snk_roots_, g_2);
+    snakehead::shadow::root<5>(snk_roots_, g_3);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -238,13 +173,18 @@ void snk_h_init()
         return;
     }
     snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (snakehead::raised()) {
         snk_h_done = false;
     }
 }
 
-// L42: main()
+// L42: held:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);

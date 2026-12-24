@@ -328,7 +328,7 @@ struct stat_result : snakehead::Object {
     SNK_SMALL snakehead::Int hash_();
 
     // L71: def __repr__(self) -> str:
-    SNK_SMALL snakehead::str repr_();
+    snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -497,7 +497,7 @@ inline const snakehead::dyn::Field snk_dyn_stat_result_fields_[] = {
 inline const snakehead::dyn::Param snk_dyn_stat_result_params1_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_stat_result_methods_[] = {
     {"_key", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->_key()); }},
-    {"__eq__", snk_dyn_stat_result_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->eq_(snakehead::dyn::to_object<stat_result>(a[0], false))); }},
+    {"__eq__", snk_dyn_stat_result_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { if (!snakehead::any_is_object<stat_result>(a[0])) return snakehead::Any::of_type(&snakehead::dyn::not_implemented); return snakehead::box(static_cast<stat_result*>(o)->eq_(snakehead::dyn::to_object<stat_result>(a[0], false))); }},
     {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->hash_()); }},
     {"__repr__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<stat_result*>(o)->repr_()); }},
 };

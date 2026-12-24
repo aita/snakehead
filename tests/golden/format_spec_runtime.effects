@@ -1,0 +1,4 @@
+big: noraise; may allocate: line 6 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 10 allocates a list
+$init: noraise; may allocate: line 49 calls main, which allocates a list (line 10)
+$start: noraise; may allocate: line 49 calls $init, which calls main, which allocates a list (line 10)

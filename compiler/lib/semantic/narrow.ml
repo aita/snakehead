@@ -205,6 +205,7 @@ let rec silent (x : expr) =
   | Format ps -> List.for_all (function FLit _ -> true | FValue y | FFixed (y, _) -> basic y) ps
   | Index (y, i) -> silent y && basic i && (match y.ty with TList _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false)
   | Call (Builtin { bk = Len; _ }, [ y ], _) -> silent y && (y.ty = TStr || container y.ty)
+  | Call (Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ }, [ y ], _) -> silent y   (* a piece of an f-string *)
   | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, [ y ], _) when String.starts_with ~prefix:"std::get<" n -> silent y   (* t[0] of a tuple *)
   | Call (Builtin b, ys, _) -> quiet_builtin b && List.for_all basic ys
   | IsNone (y, _) | ToFloat y | Widen y | ToUnion (_, y) | WidenUnion y | NotNone (y, _) | UnionGet (y, _) | IsInstance (y, _) | InstanceOf (y, _)
@@ -738,6 +739,24 @@ let lit_group op (xs : expr list) =
     Some ([ (lit_key key f, TLiteral (base, inn)) ], [ (lit_key key f, TLiteral (base, out)) ])
   | _ -> None
 
+(* The narrowing a local's last assignment made (note_assigned), by its id *)
+let by_assignment : (int, int * ty) Hashtbl.t = Hashtbl.create 16
+
+(* The local [x] reads, where nothing but its last assignment narrows it and no function shares it *)
+let assigned_read fs (x : expr) =
+  match x.e with
+  | Local v | UnionGet ({ e = Local v; _ }, _) | NarrowedAs ({ e = (Local v | UnionGet ({ e = Local v; _ }, _)); _ }, _, None, _) -> (
+    match List.find_opt (fun (id, _) -> id = v.vid) fs.narrowed, Hashtbl.find_opt by_assignment v.vid with
+    | Some e, Some e' when e == e' -> Some v
+    | _ -> None)
+  | _ -> None
+
+(* Among the narrowings of a path: it never runs (`v = 5`, then the body of `if isinstance(v, str)`).
+   It is checked with v as declared, and says nothing of what holds after it. *)
+let never_id = fresh_neg ()
+let never = (never_id, TNone)
+let never_runs narrowed = List.mem_assoc never_id narrowed
+
 (* What a condition narrows, where it holds and where it does not: `x is not None` of an
    optional local; isinstance(x, T) and `x is None` of a union local, to the one member left. *)
 let rec narrowings_of fs (c : expr) =
@@ -751,19 +770,30 @@ let rec narrowings_of fs (c : expr) =
     | Some (TUnion us) -> us
     | Some t when List.exists (equal_ty t) ts -> [ t ]   (* narrowed to one member, tested again *)
     | _ -> ts in
-  let split_in id ts ms =
+  (* (what a local that functions share is known to be may have changed) *)
+  let sure (x : expr) = match x.e with Local v -> not (v.boxed || is_rebound v || !top_rebound v) | _ -> false in
+  let split_in x id ts ms =
     let ps = possible id ts in
     let inn p = List.exists (equal_ty p) ms in
-    (to_members id (List.filter inn ps), to_members id (List.filter (fun p -> not (inn p)) ps)) in
-  let split id ts m = split_in id ts [ m ] in
+    (* a side that leaves nothing never runs: there x is what the test says, of what it is declared *)
+    let side keep =
+      match List.filter keep ps with
+      | [] when sure x -> never :: to_members id (List.filter keep ts)
+      | [] when not (List.mem TNone ms) && List.exists keep ms -> to_members id ms
+      | left -> to_members id left in
+    (side inn, side (fun p -> not (inn p))) in
+  let split x id ts m = split_in x id ts [ m ] in
   match c.e with
   | IsNone (({ ty = TOptional t; _ } as x), is) when narrow_key x <> None ->
     let id = Option.get (narrow_key x) in
-    if is then ([], [ (id, t) ]) else ([ (id, t) ], [])
+    let none = match List.assoc_opt id fs.narrowed with
+      | Some (TOptional _ | TNone) | None -> []
+      | Some _ -> if sure x then [ never ] else [] in
+    if is then (none, [ (id, t) ]) else ([ (id, t) ], none)
   | IsNone (({ ty = TUnion ts; _ } as x), is) when narrow_key x <> None ->
-    let none, other = split (Option.get (narrow_key x)) ts TNone in
+    let none, other = split x (Option.get (narrow_key x)) ts TNone in
     if is then (none, other) else (other, none)
-  | IsInstance (({ ty = TUnion ts; _ } as x), k) when narrow_key x <> None -> split (Option.get (narrow_key x)) ts (List.nth ts k)
+  | IsInstance (({ ty = TUnion ts; _ } as x), k) when narrow_key x <> None -> split x (Option.get (narrow_key x)) ts (List.nth ts k)
   (* isinstance(x, D) of a union with a member class D derives from (Check.isinstance): a D where
      it holds; where it does not, x may still be that member *)
   | And [ { e = IsInstance (({ ty = TUnion _; _ } as x), k); _ }; { e = InstanceOf ({ e = UnionGet (_, k'); _ }, d); _ } ]
@@ -774,7 +804,7 @@ let rec narrowings_of fs (c : expr) =
          && List.for_all (fun (y : expr) -> match y.e with IsInstance (z, _) -> narrow_key z = narrow_key x | _ -> false) xs ->
     (* isinstance(x, (A, B)) *)
     let ms = List.map (fun (y : expr) -> match y.e with IsInstance (_, k) -> List.nth ts k | _ -> assert false) xs in
-    split_in (Option.get (narrow_key x)) ts ms
+    split_in x (Option.get (narrow_key x)) ts ms
   (* isinstance(x, T) of an Any: a T where it holds; nothing where it does not (still an Any) *)
   (* (dynamic code's dict has keys of any type: it stays an Any, which takes them) *)
   | Call (Builtin { bk = AnyIs (TDict _); _ }, _, _) when Types.dynamic_now () -> ([], [])
@@ -819,7 +849,9 @@ let rec narrowings_of fs (c : expr) =
         fs.narrowed <- acc @ saved;
         let a, b = narrowings_of fs x in
         let yes = match yes with
+          | Some y when never_runs a -> y
           | None -> a
+          | Some y when never_runs y -> a
           | Some y -> List.filter (fun (id, t) -> List.exists (fun (id', t') -> id = id' && equal_ty t t') a) y in
         common (b @ acc) (Some yes) later in
     let yes = Option.value (common [] None xs) ~default:[] in
@@ -855,10 +887,31 @@ and in_turn fs side xs =
   fs.narrowed <- saved;
   all
 
+(* The locals that hold a match statement's subject, a field path (`match x.e:`): what a case tells
+   of one it tells of the path, as `isinstance(x.e, A)` would. Each with the path's id and an id of
+   its own, in fs.narrowed until something ends the path's narrowings: from then on the two may
+   differ. *)
+let subjects : (int, int * int) Hashtbl.t = Hashtbl.create 8
+
+let note_subject fs (v : var) key =
+  let mark = fresh_neg () in
+  Option.iter (Hashtbl.replace path_info mark) (Hashtbl.find_opt path_info key);
+  Hashtbl.replace subjects v.vid (key, mark);
+  fs.narrowed <- (mark, TNone) :: fs.narrowed
+
+let with_subjects fs narrowed =
+  if Hashtbl.length subjects = 0 then narrowed
+  else
+    List.concat_map (fun (id, t) ->
+        match Hashtbl.find_opt subjects id with
+        | Some (key, mark) when List.mem_assoc mark fs.narrowed -> [ (id, t); (key, t) ]
+        | _ -> [ (id, t) ]) narrowed
+
 (* The narrowings of a test, the unchecked ones too (with_unchecked) where the test itself runs no
    code of the program's *)
 let narrowings fs c =
   let a, b = narrowings_of fs c in
+  let a = with_subjects fs a and b = with_subjects fs b in
   if not (silent c) then (a, b) else (with_unchecked a, with_unchecked b)
 
 (* A block that never runs on past its end: it ends in return, raise, break, continue or sys.exit(). *)
@@ -870,14 +923,15 @@ let rec exits ?(is_exit = fun (_ : A.stmt) -> false) (body : A.stmt list) =
   | { A.s = A.If (_, b, o); _ } :: _ -> exits ~is_exit b && exits ~is_exit o
   | _ -> false
 
-(* Narrowings that survive a block: those of variables the block does not assign. *)
+(* Narrowings that survive a block: those of variables the block does not assign. (peek_local: a name
+   the block binds for itself, a comprehension's, is no capture of the closure being checked.) *)
 let kill_assigned fs narrowed (body : A.stmt list) =
   let names = W.assigned_names body in
   let narrowed = List.filter (fun (id, _) ->
-      not (Hashtbl.fold (fun n () acc -> acc || (match lookup_local fs n with Some v -> v.vid = id | None -> false)) names false))
+      not (Hashtbl.fold (fun n () acc -> acc || (match peek_local fs n with Some v -> v.vid = id | None -> false)) names false))
       narrowed in
   (* fields of those locals, and fields of the names assigned there *)
-  let narrowed = Hashtbl.fold (fun n () acc -> match lookup_local fs n with Some v -> drop_var v.vid acc | None -> acc) names narrowed in
+  let narrowed = Hashtbl.fold (fun n () acc -> match peek_local fs n with Some v -> drop_var v.vid acc | None -> acc) names narrowed in
   List.fold_left (fun acc f -> drop_field f acc) narrowed (W.assigned_fields body)
 
 (* What holds where paths meet, from what holds at the end of each path that runs on ([ends]):
@@ -889,9 +943,10 @@ let meet ends =
     List.filter (fun (id, t) ->
         List.for_all (fun e -> match List.assoc_opt id e with Some u -> equal_ty t u | None -> false) rest) first
 
-(* The id under which a variable's last assignment is kept where the value was of a narrower type
-   than the variable: no read is narrowed by it, but where paths meet it stands for a test
-   (`if x is None: x = N()`, then x is an N). *)
+(* The id under which the last assignment of a variable that functions share is kept where the value
+   was of a narrower type than the variable: no read is narrowed by it (a call may have assigned
+   the variable since: a read checked again would raise where CPython goes on with the new value),
+   but where paths meet it stands for a test (`if x is None: x = N()`, then x is an N). *)
 let assigned_ids : (int, int) Hashtbl.t = Hashtbl.create 16
 let assigned_id vid =
   match Hashtbl.find_opt assigned_ids vid with
@@ -903,6 +958,7 @@ let assigned_id vid =
     k
 
 let meet ends =
+  let ends = match List.filter (fun e -> not (never_runs e)) ends with [] -> ends | run -> run in
   let known = List.sort_uniq compare (List.concat_map (fun e -> List.filter_map (fun (id, _) -> if id >= 0 then Some id else None) e) ends) in
   meet (List.map (fun e ->
       e @ List.filter_map (fun vid ->
@@ -918,7 +974,33 @@ let add_missing narrowed more =
    member it is. None for a value that may be None or is no one member. *)
 let assigned_narrowing fty given =
   match (fty, given) with
-  | _, (TNone | TOptional _ | TUnion _) -> None
+  | _, (TNone | TOptional _ | TUnion _ | TAny) -> None
   | TOptional t, _ -> Some t
   | TUnion ts, _ when List.exists (equal_ty given) ts -> Some given
   | _ -> None
+
+(* The same of a variable [v], just assigned a value of type [given]. The entry is remembered:
+   a match statement asks the variable for every type it may have (forget_assigned). *)
+let note_assigned fs (v : var) given =
+  let shared = v.boxed || is_rebound v || !top_rebound v in
+  let t = match (v.vty, given) with
+    | _ when shared -> assigned_narrowing v.vty given
+    (* what nothing else can change: an object of a subclass read as one (local_read), a union's
+       member that the value is converted to (an int where a float is, an object of a subclass) *)
+    | TOptional (TClass b), TClass d when d != b && subclass d b && not d.value && d.tparams = [] && not (is_protocol b) -> Some given
+    | TUnion ts, TInt when List.mem TFloat ts && not (List.mem TInt ts) -> Some TFloat
+    | TUnion ts, TClass _ when not (List.exists (equal_ty given) ts) -> List.find_opt (fun m -> Types.assignable ~target:m given) ts
+    | _ -> assigned_narrowing v.vty given in
+  Option.iter (fun t ->
+      if shared then fs.narrowed <- (assigned_id v.vid, t) :: fs.narrowed
+      else begin
+        let entry = (v.vid, t) in
+        Hashtbl.replace by_assignment v.vid entry;
+        fs.narrowed <- entry :: List.filter (fun (id, _) -> id <> v.vid) fs.narrowed
+      end) t
+
+(* [v] as it is declared, where only its last assignment narrows it *)
+let forget_assigned fs (v : var) =
+  match List.find_opt (fun (id, _) -> id = v.vid) fs.narrowed, Hashtbl.find_opt by_assignment v.vid with
+  | Some e, Some e' when e == e' -> fs.narrowed <- List.filter (fun (id, _) -> id <> v.vid) fs.narrowed
+  | _ -> ()

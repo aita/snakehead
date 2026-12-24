@@ -59,7 +59,9 @@ let in_std_module () = is_std_module !Hir.cur_mod
    the arguments in parameter order (Builtin Runtime), and the function as a value is a function
    whose body is that call. `fails` (default True): whether it may fail; `pure` (default
    False): its result depends on its arguments alone, so calls need no order among themselves
-   (Hir.level Pure; otherwise Ordered: it reads or writes the runtime's state, as a clock does).
+   (Hir.level Pure; otherwise Ordered: it reads or writes the runtime's state, as a clock does);
+   `keeps` (default False): the runtime keeps its arguments after the call (a thread's), so that
+   none of them lives in its function's frame.
    Only a standard module may declare one; user code meets C++ through host APIs (stubs). *)
 
 (* The functions declared so, by Hir.func_key: their facts. *)
@@ -79,12 +81,22 @@ let cpp_info (d : A.expr) : Hir.builtin_info =
       | None -> default
       | Some { value = { desc = A.Constant (A.Bool b); _ }; _ } -> b
       | Some kw -> Syntax.Diag.error kw.kloc "@cpp's %s takes True or False" k in
+    (* what it allocates, as Builtin_facts.fact's ~allocates: allocates="allocates a str", or None. Always said: one
+       that takes and gives numbers only may make big ints inside (random.seed). An int it gives is not to be said
+       (Effects.makes_int). *)
+    let allocates =
+      match List.find_opt (fun (kw : A.keyword) -> kw.arg = Some "allocates") kws with
+      | None ->
+        Syntax.Diag.error d.loc "@cpp of a standard module's function says what it allocates (allocates=\"allocates a str\", or None: nothing but the int it gives)"
+      | Some { value = { desc = A.Constant (A.Str what); _ }; _ } -> Some what
+      | Some { value = { desc = A.Constant A.None_; _ }; _ } -> None
+      | Some kw -> Syntax.Diag.error kw.kloc "@cpp's allocates takes a str or None" in
     List.iter (fun (kw : A.keyword) ->
         match kw.arg with
-        | Some ("raises" | "pure") -> ()
-        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes raises= and pure= only") kws;
-    { Hir.bcall = Hir.CFunc name; bfails = flag "raises" true; balloc = None;
-      level = (if flag "pure" false then Hir.Pure else Hir.Ordered); writes_receiver = false; args_escape = Hir.ArgsPrinted }
+        | Some ("raises" | "pure" | "keeps" | "allocates") -> ()
+        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes raises=, pure=, keeps= and allocates= only") kws;
+    { Hir.bcall = Hir.CFunc name; bfails = flag "raises" true; balloc = allocates;
+      level = (if flag "pure" false then Hir.Pure else Hir.Ordered); writes_receiver = false; args_escape = (if flag "keeps" false then Hir.ArgsPassed else Hir.ArgsPrinted) }
   | _ -> Syntax.Diag.error d.loc "@cpp takes the C++ name, a str"
 
 (* A function's decorators in a standard module: its @cpp, if any, apart from the others. *)
@@ -152,7 +164,7 @@ let trivial_abstract_body (body : A.stmt list) =
 (* -- modules Snakehead does not support -------------------------------------------------- *)
 
 (* The CPython modules Snakehead does not support, with what to use instead (no OS, file
-   or network modules; no asyncio or threading): what Snakehead offers, or a host API (a stub
+   or network modules; no asyncio): what Snakehead offers, or a host API (a stub
    named in snakehead.build), naming no host. *)
 let files = "files and storage come from a host API, a stub named in snakehead.build"
 let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Future`, or use async def and await of a host API's awaitables"
@@ -162,7 +174,7 @@ let unsupported = [
   ("subprocess", "a program does not start processes; " ^ files);
   ("socket", "the network comes from a host API, a stub named in snakehead.build");
   ("signal", "a compiled program does not handle signals");
-  ("asyncio", jobs); ("threading", jobs); ("multiprocessing", jobs); ("concurrent", jobs);
+  ("asyncio", jobs); ("multiprocessing", jobs); ("concurrent", jobs);
   ("ctypes", "use snakehead.ffi, a static subset of cffi's API mode: a build file with cdef and set_source, named in snakehead.build's cffi_modules(...), and `from _mod import lib` (ctypes itself waits for the register VM)");
 ]
 
@@ -171,8 +183,13 @@ let top n = List.hd (String.split_on_char '.' n)
 (* Files and the operating system (docs/design/files.md): open() and these modules, for a program
    with a generated main, or as build(files=True | False) of snakehead.build says
    (Project.has_files; Front.load_program sets it). Without them, the import is the error above. *)
-let files_modules = [ "io"; "os"; "errno"; "posixpath"; "ntpath"; "fnmatch"; "glob"; "shutil"; "tempfile"; "pathlib" ]
+let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib" ]
 let files_allowed = ref true
+
+(* What a build without files finds first: posixpath with the functions that read the string alone. *)
+let without_files dirs =
+  if !files_allowed then dirs
+  else List.concat_map (fun d -> if Some d = Lazy.force dir then [ Filename.concat d "nofiles"; d ] else [ d ]) dirs
 let files_refused = files ^ "; build(files=True) in snakehead.build gives a program that runs under a host files of its own"
 
 let unsupported_message n =

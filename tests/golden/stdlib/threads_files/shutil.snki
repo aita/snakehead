@@ -1,0 +1,5 @@
+snakehead-interface 1
+module shutil (../../stdlib/shutil.py)
+imports snakehead_sys io fnmatch os stat snakehead_files os.path
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+cpp-interface af7b0bc409eafcdabb738f1572f4fbd2

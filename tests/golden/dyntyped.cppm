@@ -198,7 +198,7 @@ inline const snakehead::dyn::Field snk_dyn_Guard_fields_[] = {
 inline const snakehead::dyn::Param snk_dyn_Guard_params1_[] = {{"t", 0, false}, {"e", 0, false}, {"tb", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Guard_methods_[] = {
     {"__enter__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Guard*>(o)->enter_()); }},
-    {"__exit__", snk_dyn_Guard_params1_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(snakehead::detail::call_exit(static_cast<Guard*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true))); }},
+    {"__exit__", snk_dyn_Guard_params1_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(snakehead::detail::run_exit(static_cast<Guard*>(o), snakehead::dyn::to_object<snakehead::BaseException>(a[1], true))); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Guard_init_[] = {{"n", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Guard_{&Guard::descriptor, snk_dyn_Guard_fields_, 1, snk_dyn_Guard_methods_, 2, nullptr, 0, nullptr, snk_dyn_Guard_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Guard>(), snakehead::dyn::to_int(a[0])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<Guard>};

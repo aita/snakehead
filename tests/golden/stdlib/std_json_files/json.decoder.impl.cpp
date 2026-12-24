@@ -725,8 +725,7 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
     snakehead::shadow::safe_point();
     snakehead::shadow::root<5>(snk_roots_, _ws = ::snk::json::decoder::WHITESPACE_STR);
     snakehead::shadow::root<6>(snk_roots_,
-                               pairs = snakehead::dyn::eval(snakehead::dyn::Op(41), "", {snakehead::box(snakehead::list<snakehead::Any>())}));
-    SNK_CHECK(95);
+                               pairs = snakehead::box(snakehead::list<snakehead::Any>()));
     snakehead::shadow::safe_point();
     // L98: nextchar = s[end:end + 1]
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
@@ -1269,8 +1268,7 @@ snakehead::Any JSONArray(snakehead::Any decoder, snakehead::Any s, snakehead::An
     snakehead::shadow::safe_point();
     snakehead::shadow::root<3>(snk_roots_, _ws = ::snk::json::decoder::WHITESPACE_STR);
     snakehead::shadow::root<4>(snk_roots_,
-                               values = snakehead::dyn::eval(snakehead::dyn::Op(41), "", {snakehead::box(snakehead::list<snakehead::Any>())}));
-    SNK_CHECK(173);
+                               values = snakehead::box(snakehead::list<snakehead::Any>()));
     snakehead::shadow::safe_point();
     // L174: nextchar = s[end:end + 1]
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(0), "",
@@ -2344,8 +2342,7 @@ void snk_h_top()
     ::snk::json::decoder::CONSTANTS_ = snakehead::stored_global<snakehead::Any>(tmp_4);
     SNK_CHECK(50);
     ::snk::json::decoder::WHITESPACE_STR = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str(" \t\n\r")));
-    ::snk::json::decoder::scanstring = snakehead::stored_global<snakehead::Any>(snakehead::dyn::module_function<std::integral_constant<decltype(&::snk::json::decoder::py_scanstring),
-                                                                                &::snk::json::decoder::py_scanstring>,
+    ::snk::json::decoder::scanstring = snakehead::stored_global<snakehead::Any>(snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::json::decoder::py_scanstring>,
                                                                                 snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any)>>(::snk::json::decoder::py_scanstring, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"s", 0, false}, {"end", 0, false}, {"strict", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"py_scanstring", ps, 3}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], a[1], (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::box(true)) : a[2])); }));
 }
 

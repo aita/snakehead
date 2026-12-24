@@ -1,32 +1,33 @@
 snakehead-sourcemap 1
 file protocol_in_union.cppm protocol_in_union.py
-67 10 class Here:
-82 18 class There(Here):
+68 10 class A:
+79 15 class B:
+90 20 class Plain:
+105 34 def g(p: Named) -> str:
+111 35 return f(p)
+f 106 115 34 g
 file protocol_in_union.impl.cpp protocol_in_union.py
-20 11 def __init__(self, name: str) -> None:
-25 12 self.name = name
-f 21 26 11 __init__
-29 14 def __fspath__(self) -> str:
-34 15 return "/" + self.name
-f 30 35 14 __fspath__
-50 19 def __fspath__(self) -> str:
-57 20 return super().__fspath__() + "/there"
-f 51 62 19 __fspath__
-78 23 def path_of(p: str | PathLike) -> str:
-85 24 if isinstance(p, str):
-86 25 return p
-89 26 return p.__fspath__()
-f 79 96 23 path_of
-99 29 def second(a: str, p: str | PathLike | None = None) -> str:
-106 30 return a if p is None else a + path_of(p)
-f 101 125 29 second
-128 33 def main() -> None:
-134 34 kept: list[str | PathLike] = ["s", Here("in"), There("list")]
-149 35 print(path_of("a"), path_of(Here("b")), path_of(There("c")), second("d"), second("e", Here("f")))
-193 36 for p in kept:
-198 37 print(path_of(p))
-204 38 like: PathLike = Here("direct")
-209 39 print(like.__fspath__(), path_of(like))
-f 129 220 33 main
-223 42 main()
-f 224 231 1 <module>
+21 11 def name(self) -> str:
+26 12 return "a"
+f 22 27 11 name
+39 16 def name(self) -> str:
+44 17 return "b"
+f 40 45 16 name
+66 24 def f(x: Named | Plain | int | None) -> str:
+71 25 if x is None:
+72 26 return "None"
+74 27 if isinstance(x, int):
+75 28 return "int"
+77 29 if isinstance(x, Plain):
+78 30 return "Plain"
+81 31 return x.name()
+f 67 84 24 f
+87 38 def h(x: Named | int) -> str:
+93 39 return f(x)
+f 88 97 38 h
+100 42 held: list[Named] = [A(), B()]
+111 43 for p in held:
+121 44 print(f(p), g(p), h(p))
+137 45 print(g(A()), g(B()), f(Plain()), f(1), f(None), h(2))
+f 101 166 1 <module>
+169 42 held: list[Named] = [A(), B()]

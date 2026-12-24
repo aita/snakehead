@@ -370,7 +370,11 @@ let two_phase t ~interface ~modules = interface && modules && (match t.kind with
    --no-modules), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
    can include the generated headers instead of importing the modules. *)
 (* --no-bigint (Syntax.Int_mode): every unit, the runtime's included, with SNAKEHEAD_BIGINT 0 *)
-let int_mode_defines d = if !Syntax.Int_mode.bigint then [] else [ d ^ "SNAKEHEAD_BIGINT=0" ]
+let int_mode_defines d =
+  (if !Syntax.Int_mode.bigint then [] else [ d ^ "SNAKEHEAD_BIGINT=0" ])
+  (* a program that imports threading, and --threads=racy (Syntax.Threads): the same *)
+  @ (if !Syntax.Threads.on then [ d ^ "SNAKEHEAD_THREADS" ] else [])
+  @ (if !Syntax.Threads.on && !Syntax.Threads.racy then [ d ^ "SNAKEHEAD_THREADS_RACY" ] else [])
 
 let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?bmi_dirs ?(interface = false) ?(modules = true)
     ?(generated = false) ?pch src obj =
@@ -444,6 +448,9 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
                    @ [ "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
   | Gcc _ | Msvc _ | Emscripten _ -> []
 
+(* (stdlib/snakehead_system_build.py locks a file's buffer in a program with threads) *)
+let threads_define d = if !Syntax.Threads.on then [ d ^ "SNAKEHEAD_THREADS" ] else []
+
 (* The steps that compile a C translation unit [src] (snakehead.ffi's, Semantic.Ffi.c_unit) into
    [obj] as C11, with the profile's optimisation and debug information, [includes] and the
    headers it read written to [deps] (as compile_steps does). *)
@@ -453,11 +460,11 @@ let c_compile_steps t ~includes ~deps src obj =
   | Clang exe | Gcc exe | Emscripten exe ->
     let debug = if t.debug then "-g" :: (if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then [ "-gcodeview" ] else []) else [] in
     let em = match t.kind with Emscripten _ -> emscripten_flags | _ -> [] in
-    [ step exe ([ "-x"; "c"; "-std=c11" ] @ opt_flags t @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
+    [ step exe ([ "-x"; "c"; "-std=c11" ] @ threads_define "-D" @ opt_flags t @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
                 @ [ "-MMD"; "-MF"; deps; "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
     let debug = if t.debug then [ "/Zi"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
-    [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/utf-8"; "/W3" ] @ opt_flags t @ debug
+    [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/utf-8"; "/W3" ] @ threads_define "/D" @ opt_flags t @ debug
                                 @ List.map (fun d -> "/I" ^ d) includes @ [ "/sourceDependencies"; deps; "/c"; src; "/Fo" ^ obj ]) ]
 
 (* What decides how [compile] compiles a unit, besides the unit and the include paths: an
@@ -465,7 +472,8 @@ let c_compile_steps t ~includes ~deps src obj =
    information or not, SNAKEHEAD_CLANG_FLAGS) is not reused. *)
 let flags_key t =
   let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
-  String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "bigint=" ^ string_of_bool !Syntax.Int_mode.bigint; profile_name t.profile;
+  String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "bigint=" ^ string_of_bool !Syntax.Int_mode.bigint;
+                       "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.racy then "racy" else "atomic"); profile_name t.profile;
                        "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ extra_clang_flags ())
 
 (* The files a dependency file written by [compile ~deps] names (not the system headers: MSVC's
