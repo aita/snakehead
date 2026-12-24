@@ -1,0 +1,72 @@
+[../../stdlib/threading.py]
+get_ident: noraise; may allocate: line 34 makes an int that has no range (`def get_ident() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_lock_acquire: noraise; noalloc
+_lock_release: may raise RuntimeError; noalloc
+_lock_locked: noraise; noalloc
+_thread_start: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, error, RuntimeError; may allocate: line 62 allocates a thread
+_thread_join: noraise; noalloc
+_thread_done: noraise; noalloc
+_isnan: noraise; noalloc
+_check_range: may raise ValueError, OverflowError; noalloc
+_check_timeout: may raise ValueError, OverflowError; noalloc
+Lock.__init__: noraise; noalloc
+Lock.acquire: may raise ValueError, OverflowError; noalloc
+Lock.release: may raise RuntimeError; noalloc
+Lock.locked: noraise; noalloc
+Lock.__enter__: noraise; noalloc
+Lock.__exit__: may raise RuntimeError; noalloc
+_newname: may raise RuntimeError; may allocate: line 407 makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates
+Thread.__init__: may raise RuntimeError; may allocate: line 432 calls _newname, which makes an int that has no range (`_counter` is a module variable), which may be a big int, which allocates (line 407)
+Thread.start: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, error, RuntimeError; may allocate: line 443 makes a function value, which allocates
+Thread.run: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, error, RuntimeError; may allocate: line 454 calls a function value, which may do anything
+Thread.join: may raise RuntimeError, ValueError, OverflowError; may allocate: line 465 makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Thread.ident: noraise; noalloc
+Thread.is_alive: noraise; noalloc
+_call1: noraise; may allocate: line 495 makes a function value, which allocates
+$init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
+run (line 495): may raise error, ValueError, MemoryError, RuntimeError, IndexError, KeyError, OverflowError; may allocate: line 496 calls a function value, which may do anything
+[../../stdlib/zlib.py]
+_failure: noraise; may allocate: line 44 makes an int that has no range (`def _failure(reply: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_message: noraise; noalloc
+_data: noraise; noalloc
+_ended: noraise; noalloc
+_left: noraise; may allocate: line 60 makes an int that has no range (`def _left(reply: Any) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_made: noraise; noalloc
+_compress: noraise; may allocate: line 68 allocates bytes
+_decompress: noraise; may allocate: line 72 allocates bytes
+_open_deflate: noraise; may allocate: line 76 allocates a stream
+_open_inflate: noraise; may allocate: line 80 allocates a stream
+_deflate: noraise; may allocate: line 84 allocates bytes
+_inflate: noraise; may allocate: line 88 allocates bytes
+_copy: noraise; may allocate: line 92 allocates a stream
+_crc32: noraise; may allocate: line 96 makes an int that has no range (`def _crc32(data: bytes, value: int) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_version: noraise; may allocate: line 104 allocates a str
+_check: may raise error, ValueError, MemoryError; may allocate: line 141 makes an int that has no range (`_failure(reply)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_c_int: may raise OverflowError; noalloc
+_c_ssize_t: may raise OverflowError; noalloc
+_check_zdict: may raise OverflowError; noalloc
+_Compress.__init__: noraise; noalloc
+_Compress.compress: may raise error, ValueError, MemoryError; may allocate: line 181 allocates bytes
+_Compress.flush: may raise OverflowError, error, ValueError, MemoryError; may allocate: line 198 allocates bytes
+_Compress.copy: may raise error, ValueError, MemoryError; may allocate: line 204 allocates a stream
+_Compress.__copy__: may raise error, ValueError, MemoryError; may allocate: line 209 calls _Compress.copy, which allocates a stream (line 204)
+_Compress.__deepcopy__: may raise error, ValueError, MemoryError; may allocate: line 212 calls _Compress.copy, which allocates a stream (line 204)
+_Decompress.__init__: noraise; noalloc
+_Decompress._save: noraise; may allocate: line 225 makes an int that has no range (`_left(reply)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_Decompress.decompress: may raise OverflowError, ValueError, error, MemoryError; may allocate: line 255 allocates bytes
+_Decompress.flush: may raise OverflowError, ValueError, error, MemoryError; may allocate: line 271 allocates bytes
+_Decompress.copy: may raise error, ValueError, MemoryError; may allocate: line 280 allocates a stream
+_Decompress.__copy__: may raise error, ValueError, MemoryError; may allocate: line 289 calls _Decompress.copy, which allocates a stream (line 280)
+_Decompress.__deepcopy__: may raise error, ValueError, MemoryError; may allocate: line 292 calls _Decompress.copy, which allocates a stream (line 280)
+compress: may raise OverflowError, error, ValueError, MemoryError; may allocate: line 360 allocates bytes
+decompress: may raise OverflowError, ValueError, error, MemoryError; may allocate: line 378 allocates bytes
+compressobj: may raise OverflowError, error, ValueError, MemoryError; may allocate: line 410 allocates a stream
+decompressobj: may raise OverflowError, error, ValueError, MemoryError; may allocate: line 425 allocates a stream
+crc32: noraise; may allocate: line 438 makes an int that has no range (`_crc32(data, value & 0xFFFFFFFF)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$init: noraise; may allocate: line 127 allocates a str
+[threads_zlib.py]
+pack: may raise MemoryError, OverflowError, ValueError, error, RuntimeError; may allocate: line 13 allocates a list
+churn: may raise IndexError, KeyError, ValueError; may allocate: line 25 allocates a str
+feed: may raise error, ValueError, MemoryError, RuntimeError; may allocate: line 38 calls _Compress.compress, which allocates bytes (line 181)
+$init: may raise OverflowError, error, ValueError, MemoryError, RuntimeError, IndexError, KeyError; may allocate: line 3 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise OverflowError, error, ValueError, MemoryError, RuntimeError, IndexError, KeyError; may allocate: line 3 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

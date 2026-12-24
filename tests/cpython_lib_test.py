@@ -327,6 +327,32 @@ SUITES: dict[str, Suite] = {
         "FractionTest.test_limit_int": "sets sys.set_int_max_str_digits()",
     }),
     "html": Suite(["test_html.py"]),
+    # (bigmemtest gives a test its size: 5147 where no memory limit is set, as here)
+    "zlib": Suite(["test_zlib.py"], changes=[
+        (r"(?m)^zlib = import_helper\..*$", "import zlib\n\n_1G = 1 << 30\n_4G = 4 << 30"),
+        (r"(?ms)^requires_\w+ = .*?(?=^\S)", ""), (r"(?m)^HW_ACCELERATED = .*$", "HW_ACCELERATED = False"),
+        (r"(?m)^    @bigmemtest\(.*\)\n(    def \w+\(self, size)\)", r"\1=5147)"),
+        (r"(?m)^    @(requires_\w+|support\.\w+|unittest\.skipUnless\(.*\n?.*\))$", ""),
+        # (randbytes() makes one int of them all: 10 MiB take it minutes)
+        (r"randbytes\(_1M \* 10\)", "randbytes(_1M // 16)"),
+        (r"(?m)^class BaseCompressTestCase\(object\)", "class BaseCompressTestCase"),
+        # (two tests call another with other arguments: that one's body as a method they share)
+        (r"def test_(decompinc|decompressmaxlen)\(self, (.*)\):", r"def test_\1(self):\n        self.\1()\n\n    def \1(self, \2):"),
+        (r"\bself\.test_(decompinc|decompressmaxlen)\(", r"self.\1("), (r"(?m)^        del data$", "        data = None")], rewrite=inlined, not_run={
+        "ChecksumBigBufferTestCase.test_big_buffer": "makes a bytes of 4 GiB",
+        **{f"ExceptionTestCase.{t}": "calls a function as a value without zdict, whose default is a bytes" for t in (
+            "test_badcompressobj", "test_baddecompressobj")},
+        "CompressTestCase.test_keywords": "a call that is an error when compiling",
+        **{f"{t}": "takes a bytearray as data (bytes only)" for t in ("CompressTestCase.test_speech128", "CompressObjectTestCase.test_pair")},
+        **{f"{t}": "an object with __index__ as an int" for t in (
+            "CompressTestCase.test_custom_bufsize", "CompressObjectTestCase.test_maxlen_custom", "CompressObjectTestCase.test_flush_custom_length")},
+        "CompressObjectTestCase.test_flushes": "a module as a value",
+        "CompressObjectTestCase.test_dictionary": "random.shuffle() from dynamic code",
+        **{f"{t}": PICKLE for t in (
+            "CompressObjectTestCase.test_compresspickle", "CompressObjectTestCase.test_decompresspickle", "ZlibDecompressorTest.testPickle")},
+        "ExceptionTestCase.test_disallow_instantiation": "the classes are Python's here",
+        "ZlibDecompressorTest.test_refleaks_in___init__": "counts references",
+    }),
     "colorsys": Suite(["test_colorsys.py"]),
     "statistics": Suite(["test_statistics.py"], rewrite=of_floats, not_run={
         **{name: "dynamic code cannot pass a list to a typed Iterable[float] parameter" for name in (
@@ -600,6 +626,10 @@ DROPPED = {"os", "io", "test", "pickle", "doctest", "copyreg", "locale", "weakre
            "warnings", "datetime", "gc"}
 
 
+# the modules over a C library, which a shvm of their own has (runtime/vm/build.py --native)
+NATIVE = {"zlib"}
+
+
 def lib_file(lib: Path | None, name: str) -> Path:
     if lib is not None:
         return lib / "test" / name
@@ -662,6 +692,8 @@ def hoisted(text: str) -> str:
 
 def kept_import(node: ast.stmt, module: str) -> bool:
     dropped = DROPPED - {module}   # (the module under test stays, though others' tests drop it)
+    if module == "zlib":
+        dropped = dropped - {"random"}
     if isinstance(node, ast.Import):
         return all(a.name.split(".")[0] not in dropped for a in node.names)
     if isinstance(node, ast.ImportFrom):
@@ -817,10 +849,13 @@ def main() -> int:
     require_oracle("tests/cpython_lib_test.py")
     exe = str(args.snakehead.resolve())
     failures = 0
-    subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], check=True, stdout=subprocess.DEVNULL)
-    shvm = str(ROOT / "build" / "vm" / "shvm")
     for module in args.modules or list(SUITES):
         suite = SUITES[module]
+        # (shvm: with the C library that the module is written over)
+        native = ["--native", module] if module in NATIVE else []
+        out = ROOT / "build" / ("vm-native-" + module if native else "vm")
+        subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(out), *native], check=True, stdout=subprocess.DEVNULL)
+        shvm = str(out / "shvm")
         jobs: list[tuple[Case, Path, str]] = []
         for name in suite.files:
             path = lib_file(args.lib, name)

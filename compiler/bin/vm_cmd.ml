@@ -18,9 +18,25 @@ let vm_option_args (project : Semantic.Project.t) =
                     String.sub o (k + 1) (String.length o - k - 1) ]
       | None -> []) project.vm_options
 
+(* The C libraries of the standard modules the program just loaded imports (Driver.Native): the
+   arguments of runtime/vm/build.py that build shvm with them, in the directory [dir]. *)
+let native_args ~libs ~dir =
+  match Driver.Native.needed () with
+  | [] -> []
+  | needed ->
+    Driver.Toolchain.mkdir_p dir;
+    let t = Driver.Toolchain.clang ?exe:(Sys.getenv_opt "CXX") ~debug:false () in
+    let found = List.map (Driver.Native.find t ~mode:libs ~cache:(Driver.Build.cache_root ()) ~dir) needed in
+    Driver.Jobs.run ~explain:false (List.concat_map (fun (f : Driver.Native.found) -> f.jobs) found);
+    List.concat_map (fun (f : Driver.Native.found) ->
+        [ "--native"; f.lib.name ]
+        @ List.map (fun c -> "--native-cflag=" ^ c) (f.cflags @ if f.inside then [ "-DSNAKEHEAD_NATIVE_INSIDE" ] else [])
+        @ List.map (fun l -> "--native-link=" ^ l) (f.objects @ f.libs)) found
+
 (* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm (with
-   the project's VM options, build/vm-PROFILE...). *)
-let shvm ?runtime ?(project = Semantic.Project.empty) () =
+   the project's VM options, build/vm-PROFILE...; for a program that needs C libraries, with those:
+   build/vm-native-zlib). *)
+let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Auto) () =
   match Sys.getenv_opt "SNAKEHEAD_SHVM" with
   | Some p -> p
   | None ->
@@ -33,6 +49,11 @@ let shvm ?runtime ?(project = Semantic.Project.empty) () =
           (* build/vm-PROFILE-NAME-VALUE... *)
           "build/vm-" ^ String.concat "-" ((match project.vm_profile with Some p -> p | None -> "desktop")
                                            :: List.map (String.map (fun c -> if c = '=' || c = '_' then '-' else c)) project.vm_options)) in
+    let out = match Driver.Native.needed () with
+      | [] -> out
+      | needed -> String.concat "-" ((out ^ "-native") :: List.map (fun (l : Driver.Native.t) -> l.name) needed
+                                     @ (if libs = Driver.Native.Auto then [] else [ Driver.Native.mode_name libs ])) in
+    let opts = opts @ native_args ~libs ~dir:out in
     let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> "python3" in
     let cmd = Filename.quote_command python ([ script; "-o"; out ] @ opts) in
     let ic = Unix.open_process_in cmd in
@@ -68,7 +89,7 @@ let compile_file ?program ~(project : Semantic.Project.t) file =
 
 (* shvm with a program's host glue and its hosts' sources (runtime/vm/build.py --host-glue), built
    into DIR. *)
-let shvm_with_host ?runtime ?entry ~(project : Semantic.Project.t) ~(program : Hir.program) ~glue ~modules dir =
+let shvm_with_host ?runtime ?entry ~libs ~(project : Semantic.Project.t) ~(program : Hir.program) ~glue ~modules dir =
   let root = runtime_root ?runtime () in
   let script = Filename.concat root "runtime/vm/build.py" in
   let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> "python3" in
@@ -86,7 +107,7 @@ let shvm_with_host ?runtime ?entry ~(project : Semantic.Project.t) ~(program : H
              @ (match entry with Some e -> [ "--host-source"; e ] | None -> [])
              @ (match project.main with Some m -> [ "--host-main"; absolute m ] | None -> [])
              @ (if modules then [ "--modules" ] else [])
-             @ vm_option_args project in
+             @ vm_option_args project @ native_args ~libs ~dir in
   let ic = Unix.open_process_in (Filename.quote_command python args) in
   let path = try String.trim (input_line ic) with End_of_file -> "" in
   (match Unix.close_process_in ic with
@@ -97,7 +118,7 @@ let shvm_with_host ?runtime ?entry ~(project : Semantic.Project.t) ~(program : H
 let report_unsupported file (l : Syntax.Ast.loc) msg =
   prerr_endline (Syntax.Diag.format ~file l ("not supported by the VM yet: " ^ msg))
 
-let vm ?program ~project ?runtime ~out ~run ~args file =
+let vm ?program ~project ?runtime ~libs ~out ~run ~args file =
   match compile_file ?program ~project file with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
   | image, glue ->
@@ -123,9 +144,9 @@ let vm ?program ~project ?runtime ~out ~run ~args file =
     end
     else begin
       let exe = match glue with
-        | None -> shvm ?runtime ~project ()
+        | None -> shvm ?runtime ~project ~libs ()
         | Some ((_, modules), program) ->
-          shvm_with_host ?runtime ?entry ~project ~program ~glue:(absolute glue_file) ~modules (Filename.remove_extension out ^ ".shvm") in
+          shvm_with_host ?runtime ?entry ~libs ~project ~program ~glue:(absolute glue_file) ~modules (Filename.remove_extension out ^ ".shvm") in
       (* (the host's driver runs the image linked into it: no image argument) *)
       let argv = if project.main <> None then exe :: args else exe :: out :: args in
       let pid = Unix.create_process exe (Array.of_list argv) Unix.stdin Unix.stdout Unix.stderr in

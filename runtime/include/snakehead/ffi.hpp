@@ -253,6 +253,10 @@ struct Buffer : Object {
 CData* make_cdata(const CType& type, void* data, std::int64_t length, Object* owner);
 
 namespace detail {
+// Memory of C's heap that an object of the collector's owns, taken and freed: it paces the collector.
+void outside_taken(std::size_t bytes);
+void outside_freed(std::size_t bytes) noexcept;
+
 // The errors, out of line, each a pending exception.
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_bad_index(const CData* c, Int i);   // at() below found it bad
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_null(const CData* c);

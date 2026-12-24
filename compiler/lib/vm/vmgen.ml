@@ -2610,6 +2610,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::percent_chr" -> native_call "percent_chr"
     | CFunc ("snakehead::time::perf_counter" | "snakehead::time::perf_counter_ns" | "snakehead::time::time" | "snakehead::time::time_ns") ->
       native_call ("time." ^ String.sub (match b.info.bcall with CFunc n -> n | _ -> "") 17 (String.length (match b.info.bcall with CFunc n -> n | _ -> "") - 17))
+    (* a standard module over a C library: its natives are in a shvm built with it ("zlib:crc32") *)
+    | CFunc n when Semantic.Stdmods.native_function n <> None ->
+      let m, f = Option.get (Semantic.Stdmods.native_function n) in
+      let base = window fc loc args order in
+      abx fc "CALLN" base (List.length args);
+      word fc (native (m ^ ":" ^ f));
+      if base <> d then abc fc "MOV" d base 0
     | CFunc n when String.starts_with ~prefix:"snakehead::structs::" n -> native_call ("struct." ^ String.sub n 20 (String.length n - 20))
     | CFunc "snakehead::random::seed" -> native_call "random.seed"
     | CFunc "snakehead::random::random" -> native_call "random.random"

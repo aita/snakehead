@@ -49,10 +49,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/lib/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point |
 | `compiler/lib/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form) |
 | `compiler/lib/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build, running a wasm build |
+| `compiler/lib/driver/native.ml` | the C libraries of standard modules (zlib): the one table, the search for the system's, the sources fetched, checked and compiled (docs/design/native-libs.md) |
 | `compiler/lib/fmt/` | `snakehead fmt`: the layout IR and printer (`doc.ml`), what the formatter reads of the source besides the tree (`src.ml`), literals (`strings.ml`), the AST printer (`pyfmt.ml`), `--diff` (`udiff.ml`) |
 | `bin/` | the `snakehead` command |
 | `selfhost/` | `compiler/lib/cpp` ported to Snakehead, a pilot no part of the compiler uses (docs/design/self-hosting.md); its input is what `snakehead cpp --dump-cpp-tree FILE` writes (`compiler/lib/driver/tree_dump.ml`) |
 | `runtime/` | the runtime: headers (`include/snakehead/`), sources (`src/`, with the generated Unicode tables), the C++ module (`modules/`) |
+| `runtime/native/` | the bindings of the standard modules over C libraries, each compiled only for a program that imports its module; `NAME_vm.cpp` its natives for the VM, `NAME_notice.inc` the library's licence |
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
 | `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
 | `cpython-compat/snakehead/` | the support package user code and stubs import: `cpp`, `reenters`, `virtual`, `noalloc`, `noraise`, the fixed-width types, `wrap_*`, `Ordered` |
@@ -205,6 +207,7 @@ python tests/cli_test.py                            # errors of no place (a miss
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found; the shapes of operators and spans
 python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
+python tests/native_test.py [--fetch]                # zlib's C library: each --libs mode, none there, a wrong archive, the notices, the VM
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/lexer_test.py [--compiled] [--stdlib]  # selfhost/lexer.py: its tokens and errors against lexer.ml's
 python tests/syntax_passes_test.py [--compiled]     # selfhost/: the passes over the syntax tree right after the parse, against the OCaml ones

@@ -153,6 +153,9 @@ from vm_types import (
     union_ok,
 )
 
+# The standard modules over a C library: Stdmods.native_modules
+NATIVE_MODULES = ["zlib"]
+
 # The runtime's functions that are one native, called with the arguments
 NATIVES = {
     "snakehead::format_int": "format_int",
@@ -1099,6 +1102,10 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
     if known is not None:
         native_call(g, code, line, known, args, order, d)
         return
+    for module in NATIVE_MODULES:   # (its natives are in a shvm built with it)
+        if name.startswith(f"snakehead::{module}::"):
+            native_call(g, code, line, module + ":" + name[len(module) + 13:], args, order, d)
+            return
     match name:
         case "snakehead::Int" | "snakehead::int_text":  # (the VM makes each piece of a print's text in its turn)
             into(g, code, args[0], d)

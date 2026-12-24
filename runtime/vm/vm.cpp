@@ -65,6 +65,8 @@ import snakehead;
 #include "vm_host.hpp"
 // the natives of the host glue shvm was built with (vm_host.hpp), if any: null without one
 [[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_host_natives[];
+// the natives of the standard modules over C libraries that shvm was built with
+constinit snakehead::vm::host::Natives* snakehead::vm::host::added_natives = nullptr;
 // the host exception classes the program uses (the glue's), if any
 [[gnu::weak]] extern const snakehead::vm::host::Class snakehead_vm_host_classes[];
 // the program's image linked into an executable whose host drives it (build(main=...): the glue
@@ -2523,6 +2525,10 @@ Native native_named(const std::string& n)
     // built with one (its words are this file's)
     if (snakehead_vm_host_natives != nullptr)
         for (const host::Entry* e = snakehead_vm_host_natives; e->name != nullptr; e++)
+            if (n == e->name)
+                return reinterpret_cast<Native>(e->fn);
+    for (const host::Natives* t = host::added_natives; t != nullptr; t = t->next)
+        for (const host::Entry* e = t->entries; e->name != nullptr; e++)
             if (n == e->name)
                 return reinterpret_cast<Native>(e->fn);
     return nullptr;
@@ -5020,7 +5026,11 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         const std::string n = r.text();
         Native fn = native_named(n);
         if (fn == nullptr) {
-            load_error = "unknown native " + n;
+            const std::size_t colon = n.find(':');
+            if (colon != std::string::npos && !n.starts_with("host"))   // (a module over a C library: "zlib:crc32")
+                load_error = "this image needs the module " + n.substr(0, colon) + ": build shvm with --native " + n.substr(0, colon);
+            else
+                load_error = "unknown native " + n;
             return load_error.c_str();
         }
         im->natives.push_back(fn);

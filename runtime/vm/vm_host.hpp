@@ -47,6 +47,16 @@ struct Entry {
     Native fn;
 };
 
+// The natives of a standard module over a C library (runtime/native/NAME_vm.cpp, linked into a shvm
+// built with --native NAME), named "NAME:function": each table adds itself to the list before main().
+struct Natives {
+    const Entry* entries;   // ended by a null name
+    Natives* next;
+    explicit Natives(const Entry* e);
+};
+extern Natives* added_natives;   // vm.cpp
+inline Natives::Natives(const Entry* e) : entries(e), next(added_natives) { added_natives = this; }
+
 // The VM's words (vm.cpp's Word): an int, a bool or a fixed-width integer as its snakehead::Int's
 // word (with big integers, twice a small value or a Big's address + 1; else the value itself), a
 // float or an f32 as a double's bits, a reference (a str, a host object, None) as its address.

@@ -726,6 +726,9 @@ implemented and tested.
         libraries=["../../build/host_core.a"])   # linked after the objects (MSVC, clang, gcc, em++)
   ```
 
+  `build(libs="system")` is another matter: where the C libraries of standard modules (`zlib`) come from
+  (usage.md, "Build profiles").
+
   `build(runner="ns::run_program")` makes a host own main (SPEC.md 9.3 rule 2): the generated
   main returns `ns::run_program(entry, argc, argv, program)` instead of `snakehead::run_main(entry,
   argc, argv)`; the function comes from a host module the first module imports. `program` is

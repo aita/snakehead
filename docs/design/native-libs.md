@@ -2,14 +2,14 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note for Snakehead 0.3. **Proposed**, but for this, which is decided: modules that CPython writes over
-a C library (`zlib`, `sqlite3`, ...) use that library here too, and are not ported to Python. A program that
-imports none of them pays nothing: no code, no link flag, nothing to install.
+A design note for Snakehead 0.3. **Decided**, and built for `zlib`. Modules that CPython writes over a C library
+(`zlib`, `sqlite3`, ...) use that library here too, and are not ported to Python. A program that imports none
+of them pays nothing: no code, no link flag, nothing to install.
 
 ## 1. One table
 
 `compiler/lib/driver/native.ml` has one record for each library; nothing else in the driver knows a
-library's name. For `zlib`: the modules that need it; the runtime's binding (`runtime/native/zlib.cpp`); a small test program;
+library's name (`Stdmods.native_modules` has the modules'). For `zlib`: the modules that need it; the binding (`runtime/native/zlib.cpp`); a small test program;
 pkg-config's name and the plain flag (`-lz`); Emscripten's port (`-sUSE_ZLIB=1`); the sources (version,
 addresses, SHA-256, C files, defines); the licence; how to install it.
 
@@ -28,7 +28,7 @@ compiles, has nothing of it; a header of the runtime's has the declarations, and
 | First build (4 cores) | nothing | zlib 1.3 s, SQLite 28 s (one file); then cached |
 | Windows, MSVC | no usual place | works |
 
-**Proposed: (a) where it is found, else (b)**, and one option to force either, `--libs=MODE` or
+**(a) where it is found, else (b)**, and one option to force either, `--libs=MODE` or
 `build(libs=MODE)`:
 
 - `auto` (the default): the system's, else the sources, with one line that says so when it fetches.
@@ -42,7 +42,8 @@ done at each build that is not up to date; the flags and the version found are i
 
 **The sources** are fetched with `curl` and unpacked with `tar` (Windows 10 has both), not kept in the
 repository (SQLite is 9 MB). The driver checks the archive's SHA-256 before it unpacks it; another archive is an
-error. `SNAKEHEAD_NATIVE_SOURCES=DIR` has the archives for a machine without a network. The objects go into the user's
+error. `SNAKEHEAD_NATIVE_SOURCES=DIR` has the archives for a machine without a network; with it set, the network is never asked.
+The line that says so when it fetches names the version and the address. The objects go into the user's
 cache beside the runtime's, compiled with `-O2` in a dev build too.
 
 | Toolchain | `auto` |
@@ -80,34 +81,53 @@ checks and exceptions are Python in `stdlib/zlib.py`.
 
 - **C's memory** (a `z_stream`, a `sqlite3 *`) belongs to a heap object, `native::Resource`, whose
   finalizer frees it. The Python object holds it in a private field of type `Any`; no `__del__` is needed.
+- **An answer is one object**, `native::Reply`: what went wrong and its text, the bytes made, how much of the input is left.
+  So two threads with one stream each have their own answer.
 - **Long calls** (`deflate`, `inflate`, `sqlite3_step`, a commit) run under `threading::Blocked`, so other
   threads can stop the world. There the code reads only bytes that a `shadow::Kept` roots and writes only C's
-  memory; the result becomes a `bytes` afterwards. A shared `bytearray` is copied first. An input under 4 KiB runs without it.
-- **That a function waits** is a list of names in `effects.ml` today; it becomes a word of the decorator,
-  `@cpp(..., waits=True)`, beside `allocates=`.
-- **Two threads with one object**: a mutex in the Resource, taken inside `Blocked` and let go before its end.
-- **Ctrl+C** is looked for between blocks of output, and by SQLite's progress handler, which runs no Python.
+  memory; the result becomes a `bytes` afterwards. A checksum of less than 64 KiB runs without it.
+- **That a function waits** is said in `effects.ml`'s list of names (`waits`), so that its callers have frames.
+- **Two threads with one stream**: a mutex beside it, taken inside `Blocked` and let go before its end.
+- **Ctrl+C** is seen when the call returns, as in CPython.
 
 ## 5. The modules
 
+In this order. Sizes are of the C files that are compiled, versions those CPython 3.14.6 names or newer.
+
+| Module | Library, licence | C files | Debian's package | Emscripten's port | A console without an OS |
+|---|---|---|---|---|---|
+| `zlib` | zlib 1.3.2, Zlib | 0.9 MB | `zlib1g-dev` | yes | inflate (40 KB of state); deflate takes 268 KB |
+| `sqlite3` | SQLite 3.53.4, public domain | 10 MB | `libsqlite3-dev` | yes | no: it wants files |
+| `hashlib`, `hmac` | HACL*, MIT | 0.7 MB | none | none | yes |
+| `compression.zstd` | libzstd 1.6.0, BSD (or GPL-2.0, not taken) | 2.0 MB | `libzstd-dev` | none | decompression, with small windows |
+| `bz2` | libbzip2 1.0.8, BSD-like | 0.2 MB | `libbz2-dev` | yes | no: 4 MB to decompress |
+| `lzma` | liblzma 5.8.5, 0BSD | 1.3 MB | `liblzma-dev` | none | with small dictionaries |
+| `decimal` | libmpdec 4.0.0, BSD-2-Clause | 0.6 MB | none in Ubuntu 24.04 | none | yes |
+| `xml.parsers.expat`, `xml.etree` | Expat 2.8.1, MIT | 0.6 MB | `libexpat1-dev` | none | yes |
+
 1. **`zlib`, whole**: `compress`, `decompress`, both objects (`unused_data`, `unconsumed_tail`, `eof`,
-   `max_length`, `copy()`, `zdict`), `crc32`, `adler32`, their `_combine` functions, the constants, `error`; of bytes and bytearrays.
+   `max_length`, `copy()`, `zdict`), `_ZlibDecompressor`, `crc32`, `adler32`, the constants, `error`. Data is `bytes`. Then `gzip`
+   and `zipfile`, which are Python over it and files.
 2. **`sqlite3`**: `connect` (a path or `:memory:`), `execute`, `executemany`, `executescript`, parameters from a
    sequence or a dict, the `fetch` methods and iteration, `description`, `rowcount`, `lastrowid`, `commit`,
    `rollback`, the context manager, the exceptions with their codes. A row is a `tuple[Any, ...]`. Not
    planned: what has SQLite call Python (`create_function`, hooks), adapters, `iterdump`. Later: `backup`, `Blob`.
-3. **`bz2`, `lzma`**: the objects and one-shot functions. Their file functions come with `gzip` and `zipfile`,
-   which are Python over `zlib` and files.
-4. **`hashlib`, `hmac`**: the HACL* files that CPython carries (MD5, SHA-1, SHA-2, SHA-3, BLAKE2, HMAC): plain C, MIT.
+   From the sources it is built as CPython's Windows build has it: `SQLITE_ENABLE_MATH_FUNCTIONS`, `_FTS4`, `_FTS5`, `_RTREE`, and
+   `SQLITE_THREADSAFE=1`, SQLite's default; without `load_extension`. The system's has its own options, as under CPython.
+3. **`hashlib`, `hmac`**: the HACL* files that CPython carries (MD5, SHA-1, SHA-2, SHA-3, BLAKE2, HMAC): plain C.
    Not OpenSSL, a large library for the same digests. They have no system package and no archive of
-   their own, and are 0.8 MB: kept in the repository, compiled only for a program that imports the module.
+   their own: kept in the repository, compiled only for a program that imports the module.
+4. **`compression.zstd`, `bz2`, `lzma`**: the objects and one-shot functions first; their file functions with `gzip`.
+5. **`decimal`**: over libmpdec; CPython's own Python version is much slower.
+6. **`xml.parsers.expat`, `xml.etree`**: Expat calls handlers, which are Python: the binding gathers the events of a
+   piece of input in C's memory and Python goes through them after the call.
 
-## 6. To decide
+`ssl` (OpenSSL) waits for sockets. It would take the system's OpenSSL alone (its build is no list of C files, and
+its security updates must be the system's), and the system's certificates.
 
-- **D1. May `auto` fetch?** (a) Yes, with its one line; (b) only `source` and `static` fetch. *Recommended: (a)*, or
-  `import zlib` does not work on Windows as it is.
-- **D2. BLOBs.** Typed code cannot take a `bytes` out of an `Any` or put one in; dynamic code can. *Recommended*:
-  allow it in typed code, as a step of its own before `sqlite3`.
-- **D3. `row_factory`.** With it a row may be anything, but `fetchone()` has one static type. *Recommended*:
-  `tuple[Any, ...] | None`, and `row_factory` left out at first, with an error that says so.
-- **D4. HACL\* in the repository.** *Recommended: yes.*
+## 6. Decided
+
+- **D1.** `auto` may fetch, saying so in one line; with `SNAKEHEAD_NATIVE_SOURCES` set, never.
+- **D2.** A `bytes` goes into an `Any` and out of it in typed code too, before `sqlite3`: BLOBs.
+- **D3.** `sqlite3`'s rows are `tuple[Any, ...]`; `row_factory` is left out at first, with an error that says so.
+- **D4.** The HACL* files are kept in the repository.

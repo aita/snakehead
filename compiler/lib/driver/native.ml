@@ -1,0 +1,224 @@
+(* SPDX-License-Identifier: MIT *)
+(* The C libraries of standard modules (zlib, ...; docs/design/native-libs.md): the one table of them,
+   and where a build takes one from: the system's, found by compiling and linking a small program
+   with the build's toolchain, or sources of a pinned version, fetched, checked and compiled here.
+   A program that imports none of the modules never comes here. *)
+
+type sources = {
+  version : string;
+  archive : string;  (** the archive's file name, as SNAKEHEAD_NATIVE_SOURCES has it *)
+  urls : string list;  (** where it is fetched from, tried in order *)
+  sha256 : string;
+  top : string;  (** the directory in the archive *)
+  files : string list;  (** its C files *)
+  defines : string list;
+}
+
+type t = {
+  name : string;  (** the binding's: runtime/native/NAME.cpp, runtime/modules/snakehead_NAME.cpp *)
+  modules : string list;  (** the standard modules that need it *)
+  header : string;
+  test : string;  (** a C program that links only with the library *)
+  pkg : string;  (** pkg-config's name for it *)
+  link : string;  (** the library as -l names it; on Windows as LINK.lib *)
+  windows : string;
+  port : string list;  (** Emscripten's flags for its port of it *)
+  sources : sources;
+  install : string;  (** how to install it, for the error *)
+}
+
+let libraries = [
+  { name = "zlib"; modules = [ "zlib" ]; header = "zlib.h";
+    test = "#include <zlib.h>\nint main(void) { return zlibVersion()[0] == 0; }\n";
+    pkg = "zlib"; link = "z"; windows = "zlib"; port = [ "-sUSE_ZLIB=1" ];
+    sources = { version = "1.3.2"; archive = "zlib-1.3.2.tar.gz";
+                urls = [ "https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz";
+                         "https://zlib.net/fossils/zlib-1.3.2.tar.gz" ];
+                sha256 = "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16"; top = "zlib-1.3.2";
+                files = [ "adler32.c"; "crc32.c"; "deflate.c"; "inffast.c"; "inflate.c"; "inftrees.c"; "trees.c"; "zutil.c" ];
+                defines = [] };
+    install = "Debian, Ubuntu: apt install zlib1g-dev; Fedora: dnf install zlib-devel" } ]
+
+(* --libs=MODE, or build(libs=MODE) in snakehead.build *)
+type mode = Auto | System | Static | Source
+
+let mode_of = function "auto" -> Some Auto | "system" -> Some System | "static" -> Some Static | "source" -> Some Source | _ -> None
+let mode_name = function Auto -> "auto" | System -> "system" | Static -> "static" | Source -> "source"
+
+(* The libraries of the program just loaded: those of the standard modules it has (Hir.mod_files). *)
+let needed () =
+  let std = Hashtbl.fold (fun m file acc ->
+      if Semantic.Stdmods.in_dir file then Option.value (Hashtbl.find_opt Hir.mod_pynames m) ~default:m :: acc else acc) Hir.mod_files [] in
+  List.filter (fun l -> List.exists (fun m -> List.mem m std) l.modules) libraries
+
+(* What a build gets of a library. *)
+type found = {
+  lib : t;
+  cflags : string list;  (** the binding's compile *)
+  libs : string list;  (** the link's flags *)
+  objects : string list;  (** the library's own objects, of its sources *)
+  jobs : Jobs.t list;  (** the compiles of those not up to date *)
+  inside : bool;  (** the library's code is in the program, which then carries its licence *)
+  identity : string;  (** what the binding's object is keyed by *)
+}
+
+let quiet prog args = try Toolchain.capture prog args with Unix.Unix_error _ -> ""
+
+let words s = List.filter (fun w -> w <> "") (String.split_on_char ' ' (String.trim s))
+
+(* pkg-config's flags, or none where it is not there or does not know the library *)
+let pkg_config l args =
+  match Toolchain.find_on_path (Option.value (Sys.getenv_opt "PATH") ~default:"") (if Sys.win32 then "pkg-config.exe" else "pkg-config") with
+  | None -> None
+  | Some exe ->
+    (* (it writes to stderr what it does not know: asked first) *)
+    if Toolchain.run ~quiet:true ~silent:true exe [ "--exists"; l.pkg ] <> 0 then None else Some (words (quiet exe (args @ [ l.pkg ])))
+
+(* The system's library: its flags, once the test program has been compiled and linked with them. *)
+let system (toolchain : Toolchain.t) l ~static ~dir =
+  let src = Filename.concat dir ("native-" ^ l.name ^ ".c") in
+  let exe = Filename.concat dir ("native-" ^ l.name ^ ".exe") in
+  let deps = src ^ ".d" in
+  Toolchain.write_file src l.test;
+  let builds (cflags, libs) =
+    let step = Toolchain.c_program_step toolchain ~cflags ~libs ~deps src exe in
+    Toolchain.run ?env:step.Toolchain.env ~quiet:true ~silent:true step.prog step.args = 0 in
+  let as_static libs = if static then ("-Wl,-Bstatic" :: libs) @ [ "-Wl,-Bdynamic" ] else libs in
+  let plain = match toolchain.kind with
+    | Toolchain.Msvc _ -> [ l.windows ^ ".lib" ]
+    | _ when Sys.win32 -> [ "-l" ^ l.windows ]
+    | _ -> [ "-l" ^ l.link ] in
+  let candidates =
+    if static && not (Lazy.force Toolchain.elf) then []
+    else
+      (match toolchain.kind with
+       | Toolchain.Msvc _ -> []
+       | _ ->
+         (match pkg_config l [ "--cflags" ], pkg_config l (if static then [ "--static"; "--libs" ] else [ "--libs" ]) with
+          | Some c, Some ls -> [ (c, as_static ls) ]
+          | _ -> []))
+      @ [ ([], as_static plain) ] in
+  let result = List.find_opt builds candidates in
+  (* its header, which the binding is compiled with: another version compiles it again *)
+  let header = match result with
+    | None -> ""
+    | Some _ ->
+      String.concat " " (List.filter_map (fun f -> if Filename.basename f = l.header then Some (f ^ " " ^ Digest.to_hex (Digest.file f)) else None)
+                           (Toolchain.read_deps ~system:true toolchain deps)) in
+  List.iter (fun f -> try Sys.remove f with Sys_error _ -> ()) [ src; exe; deps ];
+  Option.map (fun (cflags, libs) ->
+      { lib = l; cflags; libs; objects = []; jobs = []; inside = static; identity = String.concat " " ([ "system" ] @ cflags @ libs @ [ header ]) }) result
+
+exception Not_fetched of string
+
+(* The archive of [l]'s sources: from SNAKEHEAD_NATIVE_SOURCES, from [store] (the user's cache), or
+   fetched into it. Its SHA-256 is the table's, or it is an error. *)
+let archive l ~store =
+  let s = l.sources in
+  let check file =
+    let got = Sha256.hex (In_channel.with_open_bin file In_channel.input_all) in
+    if got <> s.sha256 then
+      failwith (Printf.sprintf "%s is not the archive of %s %s that Snakehead knows: its SHA-256 is %s, not %s" file l.name s.version got s.sha256) in
+  let given = match Sys.getenv_opt "SNAKEHEAD_NATIVE_SOURCES" with
+    | Some d when d <> "" -> Some (Filename.concat d s.archive)
+    | _ -> None in
+  let kept = Filename.concat store s.archive in
+  match given with
+  | Some f when Sys.file_exists f -> check f; f
+  | Some f -> raise (Not_fetched (f ^ " does not exist"))
+  | None when Sys.file_exists kept -> check kept; kept
+  | None ->
+    let curl = match Toolchain.find_on_path (Option.value (Sys.getenv_opt "PATH") ~default:"") (if Sys.win32 then "curl.exe" else "curl") with
+      | Some c -> c
+      | None -> raise (Not_fetched "there is no curl on PATH") in
+    Toolchain.mkdir_p store;
+    let tmp = Toolchain.unique_tmp kept in
+    let errors = tmp ^ ".err" in
+    let remove f = try Sys.remove f with Sys_error _ -> () in
+    let rec fetch why = function
+      | [] -> raise (Not_fetched why)
+      | url :: rest ->
+        prerr_endline (Printf.sprintf "note: fetching %s %s (%s)" l.name s.version url);
+        if Toolchain.run ~quiet:true ~silent:true curl [ "--fail"; "--silent"; "--show-error"; "--location"; "--proto"; "=https"; "--connect-timeout"; "20"; "--stderr"; errors; "-o"; tmp; url ] = 0
+        then ()
+        else fetch (match String.split_on_char '\n' (try Syntax.Parse.read_file errors with Sys_error _ -> "") with e :: _ when e <> "" -> e | _ -> "curl failed") rest in
+    Fun.protect ~finally:(fun () -> remove tmp; remove errors) (fun () ->
+        fetch "" s.urls;
+        check tmp;
+        (try Sys.rename tmp kept with Sys_error _ when Sys.file_exists kept -> ()));
+    kept
+
+(* The sources unpacked under [store], once: into a directory beside, then renamed. *)
+let unpacked l ~store =
+  let s = l.sources in
+  let dir = Filename.concat store (s.top ^ "-" ^ String.sub s.sha256 0 12) in
+  if not (Sys.file_exists dir) then begin
+    let file = archive l ~store in
+    Toolchain.mkdir_p store;
+    let tmp = Toolchain.unique_tmp dir in
+    Toolchain.mkdir_p tmp;
+    let tar = if Sys.win32 then "tar.exe" else "tar" in
+    Toolchain.run_exn tar [ "-xzf"; file; "-C"; tmp ];
+    (try Sys.rename (Filename.concat tmp s.top) dir with Sys_error _ when Sys.file_exists dir -> ());
+    (try Sys.rmdir tmp with Sys_error _ -> ())
+  end;
+  dir
+
+(* The library compiled from its sources: optimised in a dev build too, without debug information.
+   The objects are in the build's directory, and copied from and to the user's cache ([cache]). *)
+let from_sources (toolchain : Toolchain.t) l ~cache ~dir =
+  let s = l.sources in
+  let root = Filename.concat (Option.value cache ~default:dir) "native" in
+  let src = unpacked l ~store:root in
+  let key = String.concat " " ([ l.name; s.version; s.sha256; Toolchain.flags_key toolchain ] @ s.defines) in
+  let shared = Filename.concat root (Printf.sprintf "%s-%s-%s" l.name s.version (String.sub (Digest.to_hex (Digest.string key)) 0 16)) in
+  let own = Filename.concat dir (l.name ^ "-" ^ s.version) in
+  Toolchain.mkdir_p own;
+  let copy a b = Toolchain.mkdir_p (Filename.dirname b); Toolchain.write_file_atomic b (In_channel.with_open_bin a In_channel.input_all) in
+  let current obj = Sys.file_exists obj && (try Syntax.Parse.read_file (obj ^ ".key") = key with Sys_error _ -> false) in
+  let units = List.map (fun f ->
+      let name = Filename.remove_extension f ^ Toolchain.obj_ext toolchain in
+      let obj = Filename.concat own name and there = Filename.concat shared name in
+      if not (current obj) && current there then begin copy there obj; copy (there ^ ".key") (obj ^ ".key") end;
+      if current obj then (obj, [])
+      else
+        let steps = Toolchain.c_compile_steps ~library:true ~defines:s.defines toolchain ~includes:[ src ] ~deps:(obj ^ ".d") (Filename.concat src f) obj in
+        (obj, List.map (fun step ->
+             Jobs.job ~label:(Printf.sprintf "compile (%s %s) %s" l.name s.version f) step
+               ~on_success:(fun () ->
+                   Toolchain.write_file_atomic (obj ^ ".key") key;
+                   if cache <> None then (try copy obj there; copy (obj ^ ".key") (there ^ ".key") with Sys_error _ -> ()))) steps)) s.files in
+  { lib = l; cflags = [ (match toolchain.kind with Toolchain.Msvc _ -> "/I" | _ -> "-I") ^ src ]; libs = []; objects = List.map fst units;
+    jobs = List.concat_map snd units; inside = true; identity = "sources " ^ key }
+
+(* The error of a library that is not there, at the import that needs it. *)
+let missing l why =
+  let msg = Printf.sprintf "import of %s: the library %s was not found%s: install it (%s)%s" (List.hd l.modules) l.name why l.install
+      (if why = "" then "" else Printf.sprintf ", or put %s into the directory that SNAKEHEAD_NATIVE_SOURCES names" l.sources.archive) in
+  match Semantic.Stdmods.import_place l.modules with
+  | Some (file, loc) -> Syntax.Diag.file := file; Syntax.Diag.error loc "%s" msg
+  | None -> failwith msg
+
+(* The library [l] for this toolchain, as [mode] says; [dir]: the build's directory; [cache]: the
+   user's (Build.cache_root). *)
+let find (toolchain : Toolchain.t) ~mode ~cache ~dir l =
+  let sources () =
+    try from_sources toolchain l ~cache ~dir
+    with Not_fetched why -> missing l (Printf.sprintf ", and its sources could not be fetched (%s)" why) in
+  match toolchain.kind, mode with
+  | _, Source -> sources ()
+  | Toolchain.Emscripten _, _ when l.port <> [] ->
+    { lib = l; cflags = l.port; libs = l.port; objects = []; jobs = []; inside = true; identity = "port " ^ String.concat " " l.port }
+  | _, System -> (match system toolchain l ~static:false ~dir with Some f -> f | None -> missing l "")
+  | _, Auto -> (match system toolchain l ~static:false ~dir with Some f -> f | None -> sources ())
+  | _, Static -> (match system toolchain l ~static:true ~dir with Some f -> f | None -> sources ())
+
+(* The library's licence: runtime/native/NAME_notice.inc, a raw string literal that the binding
+   includes too (third_party_notices()), without its delimiters. *)
+let notice_file ~runtime name = Filename.concat runtime ("native/" ^ name ^ "_notice.inc")
+
+let notice ~runtime name =
+  let t = String.concat "" (String.split_on_char '\r' (Syntax.Parse.read_file (notice_file ~runtime name))) in
+  let first = Str.search_forward (Str.regexp_string "R\"notice(") t 0 + 9 in
+  let last = Str.search_backward (Str.regexp_string ")notice\"") t (String.length t) in
+  String.sub t first (last - first)

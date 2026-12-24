@@ -20,6 +20,9 @@ from __future__ import annotations
 
 import argparse
 
+# the standard modules over C libraries (docs/design/native-libs.md), and what links the system's
+NATIVE = {"zlib": ["-lz"]}
+
 PROFILES: dict[str, dict[str, str]] = {
     # a desktop: the image in RAM, quickened, with the caches
     "desktop": {"image": "ram", "quicken": "on", "caches": "on", "hot_sram": "off", "dispatch": "goto", "narrow_lists": "on"},

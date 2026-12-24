@@ -138,6 +138,7 @@ JOBS = [
         py("tests/cache_test.py"),
         py("tests/debug_test.py"),
         py("tests/notices_test.py"),
+        py("tests/native_test.py", "--fetch"),
         py("tests/stubgen_test.py"),
         py("tests/argv_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),

@@ -116,6 +116,14 @@ the optimised build, the one to ship and to time:
 - `--gc mini` builds with the mini conservative collector, the microcontroller's, instead of the
   precise one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md).
+- `--libs=auto|system|static|source` (or `build(libs="source")` in snakehead.build) says where the C
+  library of a standard module comes from, in a program that imports one (`zlib`): `auto`, the default,
+  takes the system's (Debian and Ubuntu: `zlib1g-dev`) where a small test program links with it, else
+  sources of a pinned version, which it fetches (with one line that says so), checks by their SHA-256,
+  compiles and keeps in the cache; `system` takes only the system's; `static` the system's static one,
+  else the sources; `source` always the sources. `SNAKEHEAD_NATIVE_SOURCES=DIR` names a directory that
+  has the archives: nothing is fetched then. Emscripten's port is used with `--cc wasm`. `snakehead vm --run` takes
+  the option too. [design/native-libs.md](design/native-libs.md).
 - `--threads=racy` builds a program that imports `threading` without the lock and the atomic
   reads of its shared objects (SPEC.md 5.3 T2): for a program that synchronises its shared use
   itself. A data race in it may corrupt memory. `--threads=atomic` is the default (T7). Other
@@ -196,7 +204,8 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   definition in the functions typed before too, as in CPython; what differs from CPython's prompt is
   in [differences.md](differences.md), "The REPL".
 - `shvm` is found through `SNAKEHEAD_SHVM`; otherwise `runtime/vm/build.py` builds it into
-  `build/vm/shvm`. The VM's options (where the image lives, quickening, caches) have profiles
+  `build/vm/shvm` (for a program that imports `zlib` with the C library, into `build/vm-native-zlib`; a
+  shvm without it refuses such an image). The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and
   [build.md](build.md), "The register VM's options".
 - On QEMU's Cortex-M3 under FreeRTOS:

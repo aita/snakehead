@@ -195,6 +195,9 @@ type t = {
           the one for every other system; an entry is an absolute path or a name the system's
           loader finds (ffi_library_path) *)
   cffi_modules : string list;  (** snakehead.ffi's build files, absolute: cffi_modules(...) *)
+  libs : string option;
+      (** where the C libraries of standard modules come from (Driver.Native): build(libs="auto" |
+          "system" | "static" | "source"); --libs overrides it *)
   vm_profile : string option;
       (** the register VM's options by profile: build(vm_profile="desktop" | "mcu" | "mcu-fast")
           (runtime/vm/profiles.py; shvm's default is desktop) *)
@@ -204,7 +207,7 @@ type t = {
 }
 
 let empty = { pfile = None; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; notices = []; ffi_libraries = []; cffi_modules = []; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; bigint = true; notices = []; ffi_libraries = []; cffi_modules = []; libs = None; vm_profile = None; vm_options = [] }
 
 let read path : t =
   let dir = Filename.dirname path in
@@ -226,6 +229,11 @@ let read path : t =
             | "modules" -> p := { !p with modules = bool_ loc "modules" v }
             | "release" -> p := { !p with release = bool_ loc "release" v }
             | "bigint" -> p := { !p with bigint = bool_ loc "bigint" v }
+            | "libs" ->
+              let m = str loc "libs" v in
+              if not (List.mem m [ "auto"; "system"; "static"; "source" ]) then
+                error loc "libs= takes \"auto\", \"system\", \"static\" or \"source\", not %S" m;
+              p := { !p with libs = Some m }
             | "vm_profile" ->
               let prof = str loc "vm_profile" v in
               if not (List.mem prof [ "desktop"; "mcu"; "mcu-fast" ]) then

@@ -2257,6 +2257,9 @@ let report (m : module_) =
 (* the runtime's functions that may wait *)
 let waits = function
   | "snakehead::threading::lock_acquire" | "snakehead::threading::lock_restore" | "snakehead::threading::thread_join" | "snakehead::time::sleep" -> true
+  (* the calls of a C library that may be long (runtime/native/): under Blocked *)
+  | "snakehead::zlib::compress" | "snakehead::zlib::decompress" | "snakehead::zlib::deflate" | "snakehead::zlib::inflate"
+  | "snakehead::zlib::copy" | "snakehead::zlib::crc32" | "snakehead::zlib::adler32" -> true
   | _ -> false
 
 let find_stops funcs meths =

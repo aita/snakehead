@@ -38,12 +38,14 @@ Of the modules that need neither `re` nor files:
 | `cmath` | there is no complex type |
 | `numbers` | it is abstract classes to register against, which the type system does not take |
 | `secrets` | left out on purpose: it promises a cryptographic random source |
-| `hashlib`, `hmac` | the digests in plain code would be many times slower than CPython's C; they wait for a decision to write them in the runtime |
 | `ipaddress` | objects ordered and compared across classes, and reflected operators |
 | `reprlib` | it dispatches on the name of a value's type |
 | `errno`, `stat` | what a program has no use for without an operating system; CPython's own `stat` is frozen into it |
 
 Of `posixpath` only the functions that read the string are there: a program has no file system.
+
+Not ported at all are the modules that CPython writes over a C library: `zlib`, and later `sqlite3`,
+`hashlib`, `bz2` and others, use that library ([native-libs.md](design/native-libs.md)).
 
 A module of bytes (`binascii`, `base64`) takes bytes only, and most of CPython's tests of them do
 not run, until a bytes can be an Any and a part of a union.

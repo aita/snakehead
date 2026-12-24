@@ -4,6 +4,7 @@ the runtime, the mini collector and runtime/vm, with clang++.
 
     python runtime/vm/build.py [-o DIR] [--debug] [--profile desktop|mcu|mcu-fast] [VM OPTIONS]
         [--host-glue GLUE.cpp [--host-source SRC]... [--include DIR]... [--define D]... [--modules]]
+        [--native NAME [--native-cflag=F]... [--native-link=F]...]...
 
 prints the executable's path. Objects are kept in DIR/obj and rebuilt when their
 source is newer (or a header is: any header change rebuilds everything).
@@ -11,6 +12,10 @@ source is newer (or a header is: any header change rebuilds everything).
 With --host-glue, shvm is built with a program's host glue (`snakehead vm` writes it,
 vm_host.hpp) and its hosts' sources; --modules builds the runtime as the C++ module
 snakehead, for hosts given as C++ modules (their interfaces among the sources).
+
+With --native zlib, shvm has the standard module zlib, over the C library (runtime/native/): images of
+programs that import it run. The flags are those the library is compiled and linked with; none given:
+the system's library as the linker finds it. (`snakehead vm --run` gives them.)
 
 The VM's options (--profile, --image, --quicken, --caches, --dispatch) are runtime/vm/profiles.py's;
 the default profile is desktop. A microcontroller's profile built here is a check of its code
@@ -37,7 +42,7 @@ import profiles  # noqa: E402 (runtime/vm/profiles.py)
 
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
-    files += [HERE / "vm.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
+    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
     return max(f.stat().st_mtime for f in files)
 
 
@@ -60,6 +65,9 @@ def main() -> int:
     ap.add_argument("--modules", action="store_true", help="the runtime as the C++ module snakehead (hosts that are modules)")
     ap.add_argument("--host-main", help="the host's own driver, with main() (build(main=...)), in place of shvm's; "
                     "the glue then links the program's image in")
+    ap.add_argument("--native", action="append", default=[], choices=sorted(profiles.NATIVE), help="a standard module over a C library")
+    ap.add_argument("--native-cflag", action="append", default=[], help="a flag the bindings are compiled with")
+    ap.add_argument("--native-link", action="append", default=[], help="a flag or an object the libraries are linked with")
     profiles.add_arguments(ap, "desktop")
     a = ap.parse_args()
     vm_options = profiles.options(a)
@@ -78,10 +86,10 @@ def main() -> int:
         flags.append("-DSNAKEHEAD_VM_JIT=1")
     headers = newest_header()
     # the objects of each set of flags in their own directory: a changed flag rebuilds them
-    # (with a host glue, the runtime's objects are shared with every such build, in build/vm, and
+    # (with a host glue or a C library, the runtime's objects are shared with every such build, in build/vm, and
     # the hosts' own are this program's, in DIR)
     key = "obj-" + hashlib.sha1(" ".join([a.cxx, *flags]).encode()).hexdigest()[:10]
-    objdir = (ROOT / "build" / "vm" if a.host_glue else out) / key
+    objdir = (ROOT / "build" / "vm" if a.host_glue or a.native else out) / key
     objdir.mkdir(parents=True, exist_ok=True)
     if a.jit:
         # the stencils' bytes: a header in the objects' directory (its time stamp a header's)
@@ -94,6 +102,10 @@ def main() -> int:
             if r.returncode != 0:
                 return 1
     hostdir = out / (key + "-host")
+    # (a binding compiled against another library's header is another object)
+    nativedir = out / (key + "-native-" + hashlib.sha1(" ".join(a.native_cflag + a.native_link).encode()).hexdigest()[:10])
+    if a.native:
+        nativedir.mkdir(parents=True, exist_ok=True)
     hostdir.mkdir(parents=True, exist_ok=True)
     host_flags = [f"-I{HERE}"] + [f"-I{d}" for d in a.include] + [f"-D{d}" for d in a.define]
     if a.modules:
@@ -165,13 +177,17 @@ def main() -> int:
         # module's unit only. The hosts' own code, in their modules, keeps the flags.)
         importer = host_flags + (["-O0"] if a.modules and any(s.endswith((".cppm", ".ixx")) for s in a.host_source) else [])
         results += list(ex.map(lambda s: compile_one(s, importer, newest_bmi, hostdir), hosts))
+        bindings = [p for n in a.native for p in ((RUNTIME / "modules" / f"snakehead_{n}.cpp") if a.modules else (RUNTIME / "native" / f"{n}.cpp"),
+                                                  RUNTIME / "native" / f"{n}_vm.cpp")]
+        results += list(ex.map(lambda s: compile_one(s, [f"-I{HERE}", *own, *a.native_cflag], newest_bmi, nativedir), bindings))
     errors = [e for _, e in results if e]
     if errors:
         sys.stderr.write("\n".join(errors))
         return 1
     results = [(o, "") for o in objects] + results
     exe = out / "shvm"
-    r = subprocess.run([a.cxx, *flags, "-o", str(exe), *[str(o) for o, _ in results], "-lpthread", "-lm"])
+    libraries = a.native_link or [f for n in a.native for f in profiles.NATIVE[n]]
+    r = subprocess.run([a.cxx, *flags, "-o", str(exe), *[str(o) for o, _ in results], *libraries, "-lpthread", "-lm"])
     if r.returncode != 0:
         return 1
     print(exe)

@@ -121,8 +121,9 @@ let rec waitpid ?(interrupted = fun () -> ()) pid =
    (on Windows the C runtime's SIGINT, which takes the console's Ctrl+C), so that a Ctrl+C at the
    terminal, which reaches both, leaves the program to raise KeyboardInterrupt, write its report
    and end, and snakehead run to report its status. A signal that ends this process ends the
-   one it runs (stoppable). *)
-let run ?env ?(quiet = false) ?(program = false) prog args =
+   one it runs (stoppable). [quiet]: its output is printed only when it fails; [silent] too: not then
+   either (a test whose failure is an answer). *)
+let run ?env ?(quiet = false) ?(silent = false) ?(program = false) prog args =
   let previous = if program then Some (Sys.signal Sys.sigint Sys.Signal_ignore) else None in
   Fun.protect ~finally:(fun () -> Option.iter (Sys.set_signal Sys.sigint) previous) @@ fun () ->
   stoppable @@ fun got ->
@@ -144,7 +145,7 @@ let run ?env ?(quiet = false) ?(program = false) prog args =
   (match err_fd with
    | Some (fd, tmp) ->
      Unix.close fd;
-     if code <> 0 && got () = None then prerr_string (Syntax.Parse.read_file tmp);
+     if code <> 0 && got () = None && not silent then prerr_string (Syntax.Parse.read_file tmp);
      Sys.remove tmp
    | None -> ());
   code
@@ -377,7 +378,7 @@ let int_mode_defines d =
   @ (if !Syntax.Threads.on && !Syntax.Threads.racy then [ d ^ "SNAKEHEAD_THREADS_RACY" ] else [])
 
 let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?bmi_dirs ?(interface = false) ?(modules = true)
-    ?(generated = false) ?pch src obj =
+    ?(generated = false) ?(cflags = []) ?pch src obj =
   (* the generated C++ (not the runtime's, not a host's): no warning of a comparison the Python
      wrote whose C++ is a tautology (x == x of an object or an Enum value); before
      SNAKEHEAD_CLANG_FLAGS, which may turn it back on (the corpus test's -Werror). The nesting
@@ -394,7 +395,7 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
     if not modules then [ "-DSNAKEHEAD_NO_MODULES" ]
     else List.map (fun d -> "-fprebuilt-module-path=" ^ d) bmi_dirs
          @ (if interface && not (two_phase t ~interface ~modules) then [ "-fmodule-output=" ^ Option.get (bmi_file t ~bmi src) ] else []) in
-  let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines in
+  let includes = List.map (fun d -> "-I" ^ d) (include_dir :: extra_includes) @ List.map (fun d -> "-D" ^ d) defines @ cflags in
   (* the headers the unit read, written beside the object: clang's, gcc's and em++'s make rules
      (without the system headers), MSVC's JSON *)
   let dep_args = match (deps, t.kind) with
@@ -431,7 +432,7 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
       else List.map (fun d -> "/ifcSearchDir" ^ d) bmi_dirs
            @ (if interface then [ "/interface"; "/TP"; "/ifcOutput" ^ bmi ^ "\\" ] else []) in
     [ step ~env ~quiet:true cl (msvc_flags @ opt_flags t @ debug @ modules @ List.map (fun d -> "/I" ^ d) (include_dir :: extra_includes)
-                                @ List.map (fun d -> "/D" ^ d) defines
+                                @ List.map (fun d -> "/D" ^ d) defines @ cflags
                                 @ dep_args @ [ "/c"; src; "/Fo" ^ obj ]) ]
 
 (* Compile the runtime's headers [src] into the precompiled header [pch] (clang's -include-pch;
@@ -451,18 +452,34 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
 (* The steps that compile a C translation unit [src] (snakehead.ffi's, Semantic.Ffi.c_unit) into
    [obj] as C11, with the profile's optimisation and debug information, [includes] and the
    headers it read written to [deps] (as compile_steps does). *)
-let c_compile_steps t ~includes ~deps src obj =
+let c_compile_steps ?(library = false) ?(defines = []) t ~includes ~deps src obj =
+  (* [library]: of a C library's sources (Native): optimised in every profile, no debug information, no warnings *)
+  let opt_flags t = if library && t.profile = Dev then (match t.kind with Msvc _ -> [ "/O2" ] | _ -> [ "-O2" ]) else opt_flags t in
+  let t' = if library then { t with debug = false } else t in
+  let quiet_flags gnu msvc = if not library then [] else match t.kind with Msvc _ -> msvc | _ -> gnu in
+  let t = t' in
   let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
   match t.kind with
   | Clang exe | Gcc exe | Emscripten exe ->
     let debug = if t.debug then "-g" :: (if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then [ "-gcodeview" ] else []) else [] in
     let em = match t.kind with Emscripten _ -> emscripten_flags | _ -> [] in
-    [ step exe ([ "-x"; "c"; "-std=c11" ] @ opt_flags t @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
+    [ step exe ([ "-x"; "c"; "-std=c11" ] @ opt_flags t @ quiet_flags [ "-w" ] [] @ List.map (fun d -> "-D" ^ d) defines @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
                 @ [ "-MMD"; "-MF"; deps; "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
     let debug = if t.debug then [ "/Zi"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
-    [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/utf-8"; "/W3" ] @ opt_flags t @ debug
+    [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/utf-8" ] @ (if library then [ "/w" ] else [ "/W3" ]) @ opt_flags t @ List.map (fun d -> "/D" ^ d) defines @ debug
                                 @ List.map (fun d -> "/I" ^ d) includes @ [ "/sourceDependencies"; deps; "/c"; src; "/Fo" ^ obj ]) ]
+
+(* A C program of one file, compiled and linked in one go: Native's test for a library. *)
+let c_program_step t ~cflags ~libs ~deps src exe =
+  match t.kind with
+  | Clang c | Gcc c | Emscripten c ->
+    let linker = if t.lld <> None && wants_lld t then [ "-fuse-ld=lld" ] else [] in
+    { prog = c; args = [ "-w"; "-x"; "c" ] @ cflags @ extra_clang_flags () @ [ "-MD"; "-MF"; deps; src; "-x"; "none" ] @ linker @ extra_link_flags () @ libs @ [ "-o"; exe ];
+      env = None; quiet = true }
+  | Msvc { cl; env } ->
+    { prog = cl; args = [ "/nologo"; "/w"; "/TC" ] @ cflags @ [ "/sourceDependencies"; deps; src; "/Fe" ^ exe; "/Fo" ^ exe ^ ".obj"; "/link" ] @ libs;
+      env = Some env; quiet = true }
 
 (* What decides how [compile] compiles a unit, besides the unit and the include paths: an
    object built with other flags (another profile, link-time optimisation or not, debug
@@ -474,8 +491,8 @@ let flags_key t =
                        "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ extra_clang_flags ())
 
 (* The files a dependency file written by [compile ~deps] names (not the system headers: MSVC's
-   lists them, those under its INCLUDE are left out). *)
-let read_deps t path =
+   lists them, those under its INCLUDE are left out, but with [system]). *)
+let read_deps ?(system = false) t path =
   if not (Sys.file_exists path) then []
   else
     let text = Syntax.Parse.read_file path in
@@ -509,7 +526,7 @@ let read_deps t path =
            end;
            incr i
          done;
-         List.filter (fun f -> not (List.exists (fun d -> String.starts_with ~prefix:d (norm f)) sys_dirs)) (List.rev !out))
+         List.filter (fun f -> system || not (List.exists (fun d -> String.starts_with ~prefix:d (norm f)) sys_dirs)) (List.rev !out))
     | Clang _ | Gcc _ | Emscripten _ ->
       (* "obj.o: a.cpp b.hpp <backslash><newline> c.hpp": the target dropped, the words split on
          white space, a space escaped by a backslash kept, a line continuation a space *)
