@@ -182,6 +182,8 @@ NATIVES = {
     "snakehead::log::set_levels": "log.set_levels",
     "snakehead::log::set_redact": "log.set_redact",
     "snakehead::log::plan": "log.plan",
+    "snakehead::log::file_plan": "log.file_plan",
+    "snakehead::log::error_text": "log.error_text",
     "snakehead::log::tee_plan": "log.tee_plan",
     "snakehead::log::set_route": "log.set_route",
     "snakehead::log::push_route": "log.push_route",

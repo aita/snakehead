@@ -2269,6 +2269,8 @@ const NativeEntry native_table[] = {
     {"log.set_levels", NV(x) snakehead::log::set_levels(as_str(a[0])); *r = wp(nullptr); NE},
     {"log.set_redact", NV(x) snakehead::log::set_redact(as_str(a[0])); *r = wp(nullptr); NE},
     {"log.plan", NV(x) *r = wI(snakehead::log::plan(iv(a[0]), iv(a[1]), a[2].i != 0, a[3].i != 0)); NE},
+    {"log.file_plan", NV(x) *r = wI(snakehead::log::file_plan(as_str(a[0]), a[1].i != 0, iv(a[2]), iv(a[3]))); NE},
+    {"log.error_text", NV(x) *r = of_str(snakehead::log::error_text(iv(a[0]))); NE},
     {"log.tee_plan", NV(x) *r = wI(snakehead::log::tee_plan(as_str(a[0]))); NE},
     {"log.set_route", NV(x) snakehead::log::set_route(iv(a[0]), iv(a[1])); *r = wp(nullptr); NE},
     {"log.push_route", NV(x) snakehead::log::push_route(iv(a[0]), iv(a[1])); *r = wp(nullptr); NE},

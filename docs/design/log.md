@@ -491,9 +491,18 @@ whole by `configure`.
   kept, in order. An uncaught exception and a fatal error write it too, before the report. The
   configured level must let the low records through (`configure(level=log.DEBUG,
   sink=log.on_error(log.stderr()))`): they are then paid for, which is the price of having them.
-- **`File(path)`** (on the files of 0.3) appends JSON lines (`text=True`: text). `max_bytes` above 0 renames
-  `path` to `path.1` (up to `keep`) before the write that would pass it. Not safe for two
-  processes on one path, by size only, no compression: `logrotate` does the rest.
+- **`File(path)`** appends JSON lines (`text=True`: text), each one `write(2)`. `max_bytes` above 0 renames
+  `path` to `path.1` (up to `keep`) before the write that would pass it; a line longer than that alone gets
+  a file of its own. The renames are not safe for two processes on one path, are by size only, and compress
+  nothing: `logrotate` does the rest, with `copytruncate`, as the file is held open.
+  - It is opened in the call, whose `OSError` is `open()`'s. The path is taken from the directory of that
+    moment. One path is one file of the process, whatever sinks name it: a second `File` of it opens it
+    again, which is how a program starts anew after the file was moved, and its `max_bytes` and `keep` hold
+    from then on for the first one too.
+  - A write or a rename that fails is one line on stderr, the first time; the record is lost where it
+    could not be written, and a file that cannot be renamed is written on, past its size.
+  - It is never closed by itself: the process holds one open file for each path.
+  - On a microcontroller there is none: `OSError`, function not implemented.
 - **The uncaught exception's report stays CPython's traceback** on stderr (SPEC.md 4.8), also
   when the records are JSON. A program that wants it as a record catches it in `main`.
 
@@ -847,8 +856,8 @@ Each is useful alone and is tested against CPython on the same source.
 - `logging` on the site, once its first port is in 0.3: `logging_lineno.py` becomes a case that prints the line, and
   `std_logging.py` grows the fields of section 12; `log_adopt.py` uses both libraries and
   compares one JSON output.
-- `File` with rotation, and `logging.FileHandler` on it (waits on the files of 0.3); `tests/io_test.py` (rotation, a
-  full disk: the sink's error line, the program goes on).
+- `File` with rotation: `tests/cases/log_file.py`, `threads_log_file.py`, and a full disk in `tests/log_env_test.py`.
+  `logging.FileHandler` on it waits for `logging`.
 - `bench/log/`: section 9's figures, stored.
 
 **Step 2 (0.4).** Spans, `traced`, `on_error`: the largest piece left, which nothing else of 0.3 needs. A `Record` has

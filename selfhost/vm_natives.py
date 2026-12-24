@@ -231,6 +231,8 @@ NATIVES_KNOWN = {
     "log.emit": True,
     "log.emit_bound": True,
     "log.enter_sink": True,
+    "log.error_text": True,
+    "log.file_plan": True,
     "log.format": True,
     "log.leave_sink": True,
     "log.now": True,

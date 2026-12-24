@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from types import CodeType, FrameType, TracebackType
 from typing import Any, Final, Protocol, final
 
-__all__ = ["CRITICAL", "Capture", "DEBUG", "ERROR", "INFO", "Json", "Logger", "Record", "Sink", "SupportsWrite", "Text",
+__all__ = ["CRITICAL", "Capture", "DEBUG", "ERROR", "File", "INFO", "Json", "Logger", "Record", "Sink", "SupportsWrite", "Text",
            "WARNING", "bind", "capture", "configure", "debug", "enabled", "error", "info", "log", "logger", "pipe", "stderr",
            "tee", "to", "warning"]
 
@@ -530,6 +530,83 @@ def Json(stream: SupportsWrite, /) -> Sink:
     def write(r: Record) -> None:
         stream.write(_json_line(_cleaned(r)))
     return write
+
+
+class _LogFile:
+    """A file that File() opened: one for a path, whose directory is the one it was opened from."""
+
+    def __init__(self, path: str) -> None:
+        self.path = path
+        self.shown = path
+        self.lock = threading.Lock()
+        self.fd = -1
+        self.size = self.most = self.keep = 0
+
+    def open(self) -> None:
+        flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_BINARY", 0)
+        self.fd = os.open(self.path, flags, 0o666)
+        try:
+            self.size = os.lseek(self.fd, 0, os.SEEK_END)
+        except OSError:  # (a pipe or a device has no size)
+            self.size = 0
+
+    def complain(self, kind: int, what: str, e: OSError, then: str) -> None:
+        _complain(kind, f"log.File could not {what} '{self.shown}': {os.strerror(e.errno or 0)}; {then}, and later errors of files are not shown")
+
+    def rotate(self) -> None:
+        os.close(self.fd)
+        self.fd = -1
+        for i in range(self.keep - 1, -1, -1):
+            try:
+                os.replace(f"{self.path}.{i}" if i else self.path, f"{self.path}.{i + 1}")
+            except FileNotFoundError:
+                pass
+            except OSError as e:
+                self.complain(4, "rename", e, "it is written on")
+                break
+
+    def write(self, line: str) -> None:
+        data = line.encode("utf-8", "surrogatepass")
+        with self.lock:
+            if self.fd >= 0 and self.most > 0 and self.size > 0 and self.size + len(data) > self.most:
+                self.rotate()
+            try:
+                if self.fd < 0:
+                    self.open()
+                while data:
+                    n = os.write(self.fd, data)
+                    self.size += n
+                    data = data[n:]
+            except OSError as e:
+                self.complain(5, "write", e, "the record is lost")
+
+
+_log_files: dict[str, _LogFile] = {}
+
+
+def File(path: str, /, *, text: bool = False, max_bytes: int = 0, keep: int = 3) -> Sink:
+    """Lines at the end of a file, JSON or text, each one write. A line that would make it larger than max_bytes (0: no
+    limit) starts it anew: what it held is in path.1 then, what was there in path.2, up to path.keep."""
+    if "\0" in path:
+        raise ValueError("embedded null byte")
+    if max_bytes < 0 or keep < 1:
+        raise ValueError("log.File: max_bytes is 0 or more, keep 1 or more")
+    full = os.path.join(os.getcwd(), path)
+    with _lock:
+        file = _log_files.get(full) or _LogFile(full)
+        with file.lock:
+            before = file.fd
+            try:
+                file.open()  # (again where it was open: it may have been moved or deleted since)
+            except OSError as e:
+                raise OSError(e.errno, os.strerror(e.errno or 0), path) from None
+            if before >= 0:
+                os.close(before)
+            file.shown, file.most, file.keep = path, max_bytes, keep
+        _log_files[full] = file
+    if text:
+        return lambda r: file.write(_text_line(_cleaned(r), False, True))
+    return lambda r: file.write(_json_line(_cleaned(r)))
 
 
 def tee(*sinks: tuple[int, Sink]) -> Sink:

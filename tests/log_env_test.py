@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 from oracle import require_oracle  # noqa: E402
 
 PROGRAM = '''\
+import os
 import sys
 
 from snakehead import log
@@ -46,6 +47,10 @@ def main() -> None:
     log.error("text")
     log.configure(sink=log.pipe(log.stderr(), fails))
     log.error("a complaint")
+    if os.path.exists("/dev/full"):
+        log.configure(sink=log.tee((0, log.File("/dev/full")), (0, log.stderr())))
+        log.info("a full disk")
+        log.info("and again")
     print("done")
 
 

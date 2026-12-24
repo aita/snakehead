@@ -4,6 +4,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, these are in its global module fragment
 #include <algorithm>
 #include <atomic>
+#include <cerrno>
 #include <charconv>
 #include <cmath>
 #include <cstdint>
@@ -17,8 +18,12 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#if !defined(SNAKEHEAD_MCU)
+#include <fcntl.h>
+#endif
 #if defined(_WIN32)
 #include <io.h>
+#include <sys/stat.h>
 #include <windows.h>
 #elif !defined(SNAKEHEAD_MCU)
 #include <unistd.h>
@@ -75,6 +80,7 @@ struct Config {
 
 // A plan of built-in sinks (log.stderr(), Text(sys.stderr), a tee of them...): the same numbers for the
 // same plan, so there are as many as the program writes different ones.
+struct LogFile;
 struct Plan {
     std::int64_t kind;   // 1 stderr(), 2 text, 3 JSON, 4 a tee
     std::int64_t stream = 2;
@@ -84,6 +90,7 @@ struct Plan {
     };
     std::vector<Part> parts;
     std::string spelled;   // a tee's parts as they were given
+    LogFile* file = nullptr;   // of File(): the lines go there
 };
 
 struct Environment {
@@ -99,6 +106,7 @@ std::atomic<const Config*> current{nullptr};
 std::atomic<std::uint32_t> readers{0};   // the threads with a Reading
 std::vector<const Config*>* replaced = nullptr;
 std::vector<const Plan*>* plans = nullptr;
+std::vector<LogFile*>* files = nullptr;
 Site* sites = nullptr;
 Environment environment;
 std::atomic<std::uint32_t> complained{0};
@@ -958,6 +966,134 @@ void to_host(const Host& h, const Record& r)
            h.data);
 }
 
+// -- files (File) ----------------------------------------------------------------------------------
+
+// A file that File() opened: one for a path, whose directory is the one it was opened from.
+struct LogFile {
+    std::string path;    // absolute
+    std::string shown;   // as the program wrote it
+    snakehead::os::mutex lock{};   // over what follows, and the writes
+    int fd = -1;
+    std::int64_t size = 0, most = 0, keep = 0;
+};
+
+#if defined(SNAKEHEAD_MCU)
+int open_append(const std::string&) { errno = ENOSYS; return -1; }
+int close_file(int) { return 0; }
+int rename_file(const std::string&, const std::string&) { errno = ENOSYS; return -1; }
+std::int64_t file_size(int) { return 0; }
+std::int64_t write_some(int, const char*, std::size_t) { errno = ENOSYS; return -1; }
+std::string absolute(std::string_view path) { return std::string(path); }
+#elif defined(_WIN32)
+std::wstring wide(const std::string& s)
+{
+    std::wstring w(static_cast<std::size_t>(MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), nullptr, 0)), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, s.data(), static_cast<int>(s.size()), w.data(), static_cast<int>(w.size()));
+    return w;
+}
+int open_append(const std::string& path) { return _wopen(wide(path).c_str(), _O_WRONLY | _O_CREAT | _O_APPEND | _O_BINARY | _O_NOINHERIT, _S_IREAD | _S_IWRITE); }
+int close_file(int fd) { return _close(fd); }
+int rename_file(const std::string& from, const std::string& to)
+{
+    if (MoveFileExW(wide(from).c_str(), wide(to).c_str(), MOVEFILE_REPLACE_EXISTING) != 0)
+        return 0;
+    const DWORD why = GetLastError();
+    errno = why == ERROR_FILE_NOT_FOUND || why == ERROR_PATH_NOT_FOUND ? ENOENT : EACCES;
+    return -1;
+}
+std::int64_t file_size(int fd) { return _lseeki64(fd, 0, SEEK_END); }
+std::int64_t write_some(int fd, const char* s, std::size_t n) { return _write(fd, s, static_cast<unsigned>(std::min<std::size_t>(n, 1 << 30))); }
+std::string absolute(std::string_view path)
+{
+    const std::wstring given = wide(std::string(path));
+    const DWORD room = GetFullPathNameW(given.c_str(), 0, nullptr, nullptr);
+    std::wstring full(room, L'\0');
+    full.resize(GetFullPathNameW(given.c_str(), room, full.data(), nullptr));
+    std::string out(static_cast<std::size_t>(WideCharToMultiByte(CP_UTF8, 0, full.data(), static_cast<int>(full.size()), nullptr, 0, nullptr, nullptr)), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, full.data(), static_cast<int>(full.size()), out.data(), static_cast<int>(out.size()), nullptr, nullptr);
+    return out;
+}
+#else
+int open_append(const std::string& path)
+{
+    int fd;
+    do
+        fd = ::open(path.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0666);
+    while (fd < 0 && errno == EINTR);
+    return fd;
+}
+int close_file(int fd) { return ::close(fd); }
+int rename_file(const std::string& from, const std::string& to) { return std::rename(from.c_str(), to.c_str()); }
+std::int64_t file_size(int fd) { return ::lseek(fd, 0, SEEK_END); }
+std::int64_t write_some(int fd, const char* s, std::size_t n) { return ::write(fd, s, n); }
+std::string absolute(std::string_view path)
+{
+    if (!path.empty() && path.front() == '/')
+        return std::string(path);
+    std::string at(256, '\0');
+    while (::getcwd(at.data(), at.size()) == nullptr) {
+        if (errno != ERANGE)
+            return std::string(path);
+        at.resize(2 * at.size());
+    }
+    at.resize(std::strlen(at.c_str()));
+    return at + "/" + std::string(path);
+}
+#endif
+
+// f open, at its end. (under f.lock)
+bool open_file(LogFile& f)
+{
+    f.fd = open_append(f.path);
+    if (f.fd < 0)
+        return false;
+    f.size = std::max<std::int64_t>(file_size(f.fd), 0);   // (a pipe or a device has none)
+    return true;
+}
+
+void complain_of_file(int kind, const char* what, const LogFile& f, int code, const char* then)
+{
+    std::string text = "log.File could not ";
+    text += what;
+    text += " '" + f.shown + "': " + std::strerror(code) + then;
+    complain_once(kind, text);
+}
+
+// path.1 becomes path.2, ... and path path.1; what was path.keep is gone. (under f.lock)
+void rotate(LogFile& f)
+{
+    close_file(f.fd);
+    f.fd = -1;
+    for (std::int64_t i = f.keep - 1; i >= 0; --i) {
+        const std::string from = i == 0 ? f.path : f.path + "." + std::to_string(i);
+        if (rename_file(from, f.path + "." + std::to_string(i + 1)) != 0 && errno != ENOENT) {
+            complain_of_file(4, "rename", f, errno, "; it is written on, and later errors of files are not shown");
+            break;
+        }
+    }
+}
+
+void write_file(LogFile& f, std::string_view line)
+{
+    std::lock_guard<snakehead::os::mutex> hold(f.lock);
+    const auto length = static_cast<std::int64_t>(line.size());
+    if (f.fd >= 0 && f.most > 0 && f.size > 0 && f.size + length > f.most)
+        rotate(f);
+    int code = 0;
+    if (f.fd < 0 && !open_file(f))
+        code = errno;
+    while (code == 0 && !line.empty()) {
+        const std::int64_t n = write_some(f.fd, line.data(), line.size());
+        if (n > 0) {
+            line.remove_prefix(static_cast<std::size_t>(n));
+            f.size += n;
+        } else if (n == 0 || errno != EINTR)
+            code = n == 0 ? EIO : errno;
+    }
+    if (code != 0)
+        complain_of_file(5, "write", f, code, "; the record is lost, and later errors of files are not shown");
+}
+
 void write_plan(std::int64_t number, const Record& r)
 {
     if (number <= 0)
@@ -986,6 +1122,15 @@ void write_plan(std::int64_t number, const Record& r)
         for (const Plan::Part& part : p->parts)
             if (r.level >= part.level)
                 write_plan(part.plan, r);
+        return;
+    }
+    if (p->file != nullptr) {
+        Line line;
+        if (p->kind == 2)
+            text_line(line, r, false, true);
+        else
+            json_line(line, r);
+        write_file(*p->file, line.view());
         return;
     }
     write_line(p->stream, static_cast<int>(p->kind), r, p->color, p->time);
@@ -1635,12 +1780,52 @@ Int plan(Int kind, Int stream, bool color, bool time)
         plans = new std::vector<const Plan*>;
     for (std::size_t i = 0; i < plans->size(); ++i) {
         const Plan& p = *(*plans)[i];
-        if (p.kind == kind.value() && p.stream == stream.value() && p.color == color && p.time == time)
+        if (p.file == nullptr && p.kind == kind.value() && p.stream == stream.value() && p.color == color && p.time == time)
             return Int(static_cast<std::int64_t>(i) + 2);
     }
     plans->push_back(new Plan{kind.value(), stream.value(), color, time, {}, {}});
     return Int(static_cast<std::int64_t>(plans->size()) + 1);
 }
+
+Int file_plan(Text path, bool text, Int max_bytes, Int keep)
+{
+    const std::string full = absolute(path.view());
+    const std::int64_t most = number(max_bytes), kept = number(keep);
+    std::lock_guard<snakehead::os::mutex> hold(settings_lock);
+    if (files == nullptr)
+        files = new std::vector<LogFile*>;
+    if (plans == nullptr)
+        plans = new std::vector<const Plan*>;
+    const auto at = std::find_if(files->begin(), files->end(), [&](const LogFile* f) { return f->path == full; });
+    LogFile* f = at != files->end() ? *at : new LogFile{full, {}};
+    {
+        // opened again where it was open: it may have been moved or deleted since
+        std::lock_guard<snakehead::os::mutex> hold_file(f->lock);
+        const int before = f->fd;
+        if (!open_file(*f)) {
+            const int code = errno;
+            f->fd = before;
+            if (at == files->end())
+                delete f;
+            return Int(std::int64_t{-code});
+        }
+        if (before >= 0)
+            close_file(before);
+        f->shown = path.view();
+        f->most = most;
+        f->keep = kept;
+    }
+    if (at == files->end())
+        files->push_back(f);
+    const std::int64_t kind = text ? 2 : 3;
+    for (std::size_t i = 0; i < plans->size(); ++i)
+        if ((*plans)[i]->file == f && (*plans)[i]->kind == kind)
+            return Int(static_cast<std::int64_t>(i) + 2);
+    plans->push_back(new Plan{kind, 0, false, true, {}, {}, f});
+    return Int(static_cast<std::int64_t>(plans->size()) + 1);
+}
+
+str error_text(Int code) { return str(std::string_view(std::strerror(static_cast<int>(code.value())))); }
 
 Int tee_plan(Text parts)
 {

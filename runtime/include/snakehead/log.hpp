@@ -496,6 +496,9 @@ void set_redact(Text keys);      // the keys in lower case, a newline after each
 void set_values(const dict<str, Any>& values);
 // A plan of built-in sinks: a number, the same for the same plan. kind 1: stderr(), 2: Text, 3: Json
 Int plan(Int kind, Int stream, bool color, bool time);
+// One that appends to a file (docs/design/log.md, section 5, File), or the error it could not be opened with, below 0
+Int file_plan(Text path, bool text, Int max_bytes, Int keep);
+str error_text(Int code);        // os.strerror(code)
 Int tee_plan(Text parts);        // "10:3 40:1": a level and a plan each
 // Where records go: those below `low` to the plan (0: nowhere), the others to the program's sink
 void set_route(Int plan, Int low);        // of the process

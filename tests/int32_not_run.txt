@@ -62,6 +62,7 @@ log_bind: snakehead.log keeps times in nanoseconds, past 32 bits
 log_claims: snakehead.log keeps times in nanoseconds, past 32 bits
 log_colors: snakehead.log keeps times in nanoseconds, past 32 bits
 log_dynamic: snakehead.log keeps times in nanoseconds, past 32 bits
+log_file: snakehead.log keeps times in nanoseconds, past 32 bits
 log_inject: snakehead.log keeps times in nanoseconds, past 32 bits
 log_levels: snakehead.log keeps times in nanoseconds, past 32 bits
 log_limits: snakehead.log keeps times in nanoseconds, past 32 bits
@@ -132,6 +133,7 @@ tally: a host is given an int past 64 bits
 threads_faults: ints past 32 bits
 threads_first_start: ints past 32 bits
 threads_log: snakehead.log keeps times in nanoseconds, past 32 bits
+threads_log_file: snakehead.log keeps times in nanoseconds, past 32 bits
 threads_reads: a literal past 32 bits
 threads_reads_dicts: a literal past 32 bits
 threads_top_targets: ints past 32 bits

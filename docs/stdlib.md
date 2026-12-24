@@ -167,7 +167,11 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   - **Compile-time errors**, where CPython's side raises: a key of a record's own (`level=`, `msg=`, `time=`, ...), a set, a dict whose keys
     are no strs. And, where CPython's side takes them: `**d`, a TypedDict, an object known only by a Protocol, one without a `__repr__` that
     can be compiled, an Enum with a `__repr__` of its own.
-  - **Not yet**: spans, `traced`, `File`, `on_error`, `adopt_logging`.
+  - **`log.File(path, text=False, max_bytes=0, keep=3)`** is a sink that adds lines to the end of a file, JSON or text, each one write.
+    With `max_bytes` a line that would make it larger starts it anew: what it held is in `path.1` then, up to `path.keep`. The call raises
+    `open()`'s `OSError`; a write that fails later is one line on stderr, and the program goes on. The file stays open: for `logrotate`,
+    `copytruncate`.
+  - **Not yet**: spans, `traced`, `on_error`, `adopt_logging`.
 - **THIRD-PARTY-NOTICES.txt**. A program contains the runtime and the standard modules
   it imports, so it carries their notices: `snakehead build` writes `THIRD-PARTY-NOTICES.txt`
   beside every executable (and beside a WebAssembly build's `.js`), on every build. It is the

@@ -15,7 +15,7 @@ from typing import Any, Final, Protocol, final
 
 from snakehead import cpp
 
-__all__ = ["CRITICAL", "Capture", "DEBUG", "ERROR", "INFO", "Json", "Logger", "Record", "Sink", "SupportsWrite", "Text",
+__all__ = ["CRITICAL", "Capture", "DEBUG", "ERROR", "File", "INFO", "Json", "Logger", "Record", "Sink", "SupportsWrite", "Text",
            "WARNING", "bind", "capture", "configure", "debug", "enabled", "error", "info", "log", "logger", "pipe", "stderr",
            "tee", "to", "warning", "_Capturing", "_Std", "_To", "_deliver", "_logger"]
 
@@ -57,6 +57,14 @@ def _set_values(values: dict[str, Any]) -> None: ...
 
 @cpp("snakehead::log::plan", allocates=None, raises=False)
 def _plan(kind: int, stream: int, color: bool, time: bool) -> int: ...
+
+
+@cpp("snakehead::log::file_plan", allocates=None, raises=False)
+def _file_plan(path: str, text: bool, max_bytes: int, keep: int) -> int: ...
+
+
+@cpp("snakehead::log::error_text", allocates="allocates a str", raises=False)
+def _error_text(code: int) -> str: ...
 
 
 @cpp("snakehead::log::tee_plan", allocates=None, raises=False)
@@ -205,7 +213,10 @@ class _Planned:
 
 
 def _planned(kind: int, stream: int, color: bool, time: bool) -> Sink:
-    plan = _plan(kind, stream, color, time)
+    return _sink_of(_plan(kind, stream, color, time))
+
+
+def _sink_of(plan: int) -> Sink:
     for b in _made:
         if b.plan == plan and b.low == _NEVER:
             return b.sink
@@ -251,6 +262,19 @@ def Json(stream: SupportsWrite, /) -> Sink:
     if isinstance(stream, _Std):
         return _planned(3, stream.number, False, True)
     return _Streamed(stream, 3, False, True).write
+
+
+def File(path: str, /, *, text: bool = False, max_bytes: int = 0, keep: int = 3) -> Sink:
+    """Lines at the end of a file, JSON or text, each one write. A line that would make it larger than max_bytes (0: no
+    limit) starts it anew: what it held is in path.1 then, what was there in path.2, up to path.keep."""
+    if "\0" in path:
+        raise ValueError("embedded null byte")
+    if max_bytes < 0 or keep < 1:
+        raise ValueError("log.File: max_bytes is 0 or more, keep 1 or more")
+    plan = _file_plan(path, text, max_bytes, keep)
+    if plan < 0:
+        raise OSError(-plan, _error_text(-plan), path)
+    return _sink_of(plan)
 
 
 def _said(e: Exception) -> str:
