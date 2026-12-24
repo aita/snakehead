@@ -77,40 +77,48 @@ let rec leaf (t : ty) =
    function value, a host's object, a generic or built-in class, a Protocol) does. *)
 let carries (target : ty) =
   let same = Cnames.cty target in
-  let seen : (string, bool) Hashtbl.t = Hashtbl.create 16 in
-  let rec go (t : ty) =
-    match t with
-    | _ when leaf t -> false
-    | TLiteral (t, _) | TOptional t -> go t
-    | TTuple ts | TUnion ts -> List.exists go ts
-    | (TList e | TSet e | TFrozenSet e | TTupleOf e) -> Cnames.cty t = same || go e
-    | TDict (k, v) -> Cnames.cty t = same || go k || go v
-    | TDictView (_, k, v) -> go (TDict (k, v))
-    | TClass c -> cls c
-    | _ -> true
-  and cls (c : cls) =
-    let key = c.cmod ^ "." ^ c.cname in
-    match Hashtbl.find_opt seen key with
-    | Some r -> r   (* (one being looked at: what it holds is being asked already) *)
-    | None ->
-      Hashtbl.replace seen key false;
-      let plain_class (c : cls) =
-        c.chost = None && (not c.cbuiltin) && c.tparams = [] && c.targs = [] && c.origin = None && not c.cself
-        && (match c.ckind with CKPlain -> true | _ -> false) in
-      let r =
-        (not (plain_class c))
-        || List.exists (fun (f : field) -> go f.fty) c.fields
-        || (match c.base with Some b -> above b | None -> false)
-        || List.exists cls c.subclasses in
+  let answers : (string, bool) Hashtbl.t = Hashtbl.create 16 in
+  let exception Reached in
+  let plain_class (c : cls) =
+    c.chost = None && (not c.cbuiltin) && c.tparams = [] && c.targs = [] && c.origin = None && not c.cself
+    && (match c.ckind with CKPlain -> true | _ -> false) in
+  let ask (t : ty) =
+    let seen = ref [] in
+    let is_target t = if Cnames.cty t = same then raise Reached in
+    let rec go (t : ty) =
+      match t with
+      | _ when leaf t -> ()
+      | TLiteral (t, _) | TOptional t -> go t
+      | TTuple ts | TUnion ts -> List.iter go ts
+      | TList e | TSet e | TFrozenSet e | TTupleOf e -> is_target t; go e
+      | TDict (k, v) -> is_target t; go k; go v
+      | TDictView (_, k, v) -> go (TDict (k, v))
+      | TClass c -> cls c
+      | _ -> raise Reached
+    and cls (c : cls) =
+      if not (List.memq c !seen) then begin
+        seen := c :: !seen;
+        if not (plain_class c) then raise Reached;
+        List.iter (fun (f : field) -> go f.fty) c.fields;
+        Option.iter above c.base;
+        List.iter cls c.subclasses
+      end
+    (* (a base's own fields: the classes beside this one are no part of the value) *)
+    and above (b : cls) =
+      if b.chost <> None || b.cbuiltin || b.tparams <> [] || b.origin <> None then raise Reached;
+      List.iter (fun (f : field) -> go f.fty) b.fields;
+      Option.iter above b.base in
+    try go t; false with Reached -> true in
+  fun t ->
+    if leaf t then false
+    else begin
+      let key = Cnames.cty t in
+      let r = match Hashtbl.find_opt answers key with
+        | Some r -> r
+        | None -> let r = ask t in Hashtbl.replace answers key r; r in
       Semantic.Facts.note "carries" (key ^ " " ^ same) (fun () -> if r then "1" else "0");
-      if r then Hashtbl.replace seen key true;
       r
-  (* (a base's own fields: the classes beside this one are no part of the value) *)
-  and above (b : cls) =
-    b.chost <> None || b.cbuiltin || b.tparams <> [] || b.origin <> None
-    || List.exists (fun (f : field) -> go f.fty) b.fields
-    || (match b.base with Some b -> above b | None -> false) in
-  go
+    end
 
 (* What a body is asked: whether a list's length may change (Lengths), or whether it may make a list or dict
    of the type reachable from anywhere new (Publish, with its [carries]). *)
@@ -145,6 +153,14 @@ let rec first_change (question : question) (body : stmt list) : string option =
   in
   (* a type whose augmented assignment may change a list's length *)
   let resizable (t : ty) = match t with TList _ | TByteArray | TAny | TVar _ | TUnion _ | TOptional _ | TClass _ -> true | _ -> false in
+  (* whether t op= x may do what is asked about: xs += ys lengthens a list, and stores the elements of ys into
+     it; s |= t and d |= e store theirs, and hash and compare them; an object's runs its own method, and an
+     iterator on the right the generator *)
+  let in_place (t : ty) (x : expr) =
+    let runs_none = plain t && plain x.ty in
+    match question with
+    | Lengths -> resizable t || not runs_none
+    | Publish _ -> not (flat t && (runs_none || match (t, x.ty) with TList _, TList _ -> true | _ -> false)) in
   let plain_args line what (xs : expr list) =
     if not (List.for_all (fun (y : expr) -> plain y.ty) xs) then found line "%s a value that may run the program's code" what
   in
@@ -178,9 +194,13 @@ let rec first_change (question : question) (body : stmt list) : string option =
     | Call (Builtin { info = { bcall = CMethod ("get" | "get_or_none" | "pop"); _ }; _ }, ({ ty = TDict (k, _); _ } :: _ as xs), _)
       when publish && plain k -> List.iter e xs
     | Call (Builtin { info = { bcall = CMethod "pop"; _ }; _ }, ({ ty = TList _; _ } :: _ as xs), _) when publish -> List.iter e xs
-    | Call (Builtin _, xs, _) when publish && List.for_all (fun (y : expr) -> flat y.ty) xs -> List.iter e xs
+    | Call (Builtin { bk = Append; _ }, xs, _) when publish && List.for_all (fun (y : expr) -> flat y.ty) xs -> List.iter e xs
+    | Call (Builtin { info = { bcall = CMethod ("copy" | "slice" | "insert" | "clear" | "reverse"); _ }; _ }, ({ ty = TList _; _ } :: _ as xs), _)
+      when publish && List.for_all (fun (y : expr) -> flat y.ty) xs -> List.iter e xs
+    (* (any other may compare, hash or print what it is given, by the program's code) *)
+    | Call (Builtin _, xs, _) when publish && List.for_all (fun (y : expr) -> plain y.ty && flat y.ty) xs -> List.iter e xs
     | Call (Builtin { bk = Append; _ }, { e = Local r; _ } :: _, _) -> found x.loc.line "appends to `%s`" r.vname
-    | Call (Ctor (c, _), xs, _) when publish && c.cbuiltin && List.for_all (fun (y : expr) -> leaf y.ty) xs -> List.iter e xs
+    | Call (Ctor (c, _), xs, _) when publish && c.cbuiltin && List.for_all (fun (y : expr) -> plain y.ty && leaf y.ty) xs -> List.iter e xs
     | Call (c, xs, _) when publish && quiet_callee c -> List.iter e xs
     | Call (c, _, _) -> found x.loc.line "calls %s" (callee_text c)
     (* a function value may be anything, a closure that appends among them *)
@@ -206,7 +226,7 @@ let rec first_change (question : question) (body : stmt list) : string option =
     | _ -> found line "indexes a value that may run the program's code"
   in
   (* what a statement puts where another thread may come to it: a module variable, an object, a
-     container, a closure's cell *)
+     container, a closure's cell (op= on a container that a local names: in_place) *)
   let stores (s : stmt) =
     let into (v : var) = if (v.vglobal <> None || v.boxed) && not (leaf v.vty) then found s.sloc.line "stores into `%s`" v.vname in
     match s.s with
@@ -229,14 +249,12 @@ let rec first_change (question : question) (body : stmt list) : string option =
          | BaseInit _ | SuperInit -> found s.sloc.line "runs a base class's __init__"
          | SetIndex (l, _, _) -> key_of s.sloc.line l
          (* xs += ys and xs *= n change the list itself, through whatever name holds it *)
-         | AugLocal (v, _, _) when publish && flat v.vty -> ()
-         | AugField (_, _, f, _, _) when publish && flat f.fty -> ()
-         | AugLocal (v, _, _) when resizable v.vty -> found s.sloc.line "changes the list `%s` in place" v.vname
-         | AugField (_, _, f, _, _) when resizable f.fty -> found s.sloc.line "changes the list in the field `%s` in place" f.fname
-         | AugIndex (l, _, _, _) ->
+         | AugLocal (v, _, x) when in_place v.vty x -> found s.sloc.line "changes `%s` in place" v.vname
+         | AugField (_, _, f, _, x) when in_place f.fty x -> found s.sloc.line "changes the field `%s` in place" f.fname
+         | AugIndex (l, _, _, x) ->
            key_of s.sloc.line l;
            let elt = match l.ty with TList t | TDict (_, t) -> Some t | _ -> None in
-           if Option.fold ~none:true ~some:resizable elt then found s.sloc.line "changes a list held in a container in place"
+           if Option.fold ~none:true ~some:(fun t -> in_place t x) elt then found s.sloc.line "changes what a container holds in place"
          | _ -> ());
         List.iter e (Hir.stmt_exprs s);
         List.iter block (blocks_of s)) b
