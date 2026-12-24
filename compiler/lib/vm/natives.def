@@ -179,8 +179,11 @@ free_var
 gen.check_sent
 hash
 hash_result = snakehead::hash_result
+heap.collect = snakehead::heap::collect
 heap.collect_for = snakehead::collect_for
 heap.collections = snakehead::heap::collections
+heap.held = snakehead::heap::held
+heap.hold = snakehead::heap::hold
 heap.last_pause = snakehead::heap::last_pause
 heap.live_bytes = snakehead::heap::live_bytes
 heap.longest_pause = snakehead::heap::longest_pause

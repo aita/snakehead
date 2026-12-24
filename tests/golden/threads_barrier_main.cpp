@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "threads_barrier.py
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::threads_barrier::snk_h_start, argc, argv, &snk_module_, 157);
+    return snakehead::run_main(snk::threads_barrier::snk_h_start, argc, argv, &snk_module_, 163);
 }

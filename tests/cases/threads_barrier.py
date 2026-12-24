@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """threading.Barrier: rounds of several threads, the action, abort, reset, a timeout, the errors."""
+
 from __future__ import annotations
 
 import threading
@@ -21,7 +22,6 @@ def drain() -> list[str]:
 
 
 # -- rounds: no thread is in the next before all have ended the last
-
 rounds: list[int] = []
 arrived: list[int] = [0]
 
@@ -47,7 +47,9 @@ def check_rounds() -> None:
         t.start()
     for t in threads:
         t.join()
-    print(rounds == [4 * (i + 1) for i in range(50)], [indexes.count(i) for i in range(4)])
+    print(
+        rounds == [4 * (i + 1) for i in range(50)], [indexes.count(i) for i in range(4)]
+    )
     print(barrier.parties, barrier.n_waiting, barrier.broken)
 
 
@@ -141,7 +143,11 @@ def main() -> None:
     check_reset()
     check_timeout()
     check_action_error()
-    print(Barrier(1).wait(), issubclass(BrokenBarrierError, RuntimeError), threading.Barrier(3).parties)
+    print(
+        Barrier(1).wait(),
+        issubclass(BrokenBarrierError, RuntimeError),
+        threading.Barrier(3).parties,
+    )
     try:
         Barrier(0)
     except ValueError as e:

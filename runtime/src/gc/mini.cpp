@@ -1516,6 +1516,10 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
         collect_locked();
 #endif
     std::uint8_t *p = take_any(n, large);
+    /* (collections held off: more memory first; one that is all taken is collected all the same, rather
+     * than have the program end for what it let go of) */
+    if (p == nullptr && detail::grow_first && grow(n, large))
+        p = take_any(n, large);
     if (p == nullptr) {
         collect_locked();
         p = take_any(n, large);

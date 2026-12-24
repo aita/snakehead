@@ -64,20 +64,20 @@ run (line 658): may raise ValueError, OverflowError, AssertionError, RuntimeErro
 run (line 664): may raise RuntimeError, IndexError, ValueError, OverflowError, AssertionError, TypeError, KeyError, BrokenBarrierError, BaseException; may allocate: line 665 calls a function value, which may do anything
 lambda (line 496): noraise; noalloc
 [threads_barrier.py]
-note: may raise RuntimeError; may allocate: line 14 appends to a list, which can allocate
-drain: noraise; may allocate: line 18 allocates a list
+note: may raise RuntimeError; may allocate: line 15 appends to a list, which can allocate
+drain: noraise; may allocate: line 19 allocates a list
 action: may raise IndexError; may allocate: line 30 appends to a list, which can allocate
 run: may raise RuntimeError, IndexError, ValueError, OverflowError, AssertionError, TypeError, KeyError, BrokenBarrierError, BaseException; may allocate: line 36 makes an int that has no range (an element of plain int), which may be a big int, which allocates
 check_rounds: may raise ValueError, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BrokenBarrierError, BaseException; may allocate: line 43 makes a function value, which allocates
-waits: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, BaseException, IndexError; may allocate: line 59 calls Barrier.wait, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+waits: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, BaseException, IndexError; may allocate: line 61 calls Barrier.wait, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
 until_waiting: noraise; noalloc
-start: may raise RuntimeError, KeyError, IndexError, ValueError, OverflowError, AssertionError, TypeError, BrokenBarrierError, BaseException; may allocate: line 71 allocates a list
-check_abort: may raise ValueError, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BrokenBarrierError, BaseException; may allocate: line 78 allocates a Barrier object (its field _timeout is a float | None)
-check_reset: may raise ValueError, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BrokenBarrierError, BaseException; may allocate: line 95 allocates a Barrier object (its field _timeout is a float | None)
-check_timeout: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, BaseException, IndexError; may allocate: line 105 allocates a Barrier object (its field _timeout is a float | None)
+start: may raise RuntimeError, KeyError, IndexError, ValueError, OverflowError, AssertionError, TypeError, BrokenBarrierError, BaseException; may allocate: line 73 allocates a list
+check_abort: may raise ValueError, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BrokenBarrierError, BaseException; may allocate: line 80 allocates a Barrier object (its field _timeout is a float | None)
+check_reset: may raise ValueError, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BrokenBarrierError, BaseException; may allocate: line 97 allocates a Barrier object (its field _timeout is a float | None)
+check_timeout: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, KeyError, BaseException, IndexError; may allocate: line 107 allocates a Barrier object (its field _timeout is a float | None)
 fails: may raise KeyError; noalloc
-meets: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, BaseException, IndexError; may allocate: line 120 calls Barrier.wait, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
-check_action_error: may raise ValueError, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BrokenBarrierError, BaseException; may allocate: line 129 makes a function value, which allocates
-main: may raise ValueError, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BaseException, BrokenBarrierError; may allocate: line 139 calls check_rounds, which makes a function value, which allocates (line 43)
+meets: may raise ValueError, OverflowError, AssertionError, RuntimeError, TypeError, BaseException, IndexError; may allocate: line 122 calls Barrier.wait, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)
+check_action_error: may raise ValueError, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BrokenBarrierError, BaseException; may allocate: line 131 makes a function value, which allocates
+main: may raise ValueError, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BaseException, BrokenBarrierError; may allocate: line 141 calls check_rounds, which makes a function value, which allocates (line 43)
 $init: noraise; may allocate: line 2 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
-$start: may raise ValueError, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BaseException, BrokenBarrierError; may allocate: line 138 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise ValueError, RuntimeError, KeyError, IndexError, OverflowError, AssertionError, TypeError, BaseException, BrokenBarrierError; may allocate: line 140 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

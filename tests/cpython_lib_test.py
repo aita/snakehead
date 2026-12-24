@@ -677,7 +677,6 @@ class Pieces:
         "FormatTest.test_decimal_from_float_argument_type": "from_float() of a subclass gives a Decimal",
         "UsabilityTest.test_as_integer_ratio": "a method of a class as a value",
         "PythonAPItests.test_create_decimal_from_float": "dynamic code cannot pass a signal class to a typed parameter",
-        "Coverage.test_radix": "dynamic code's == of a Decimal and another type",
         "ExplicitConstructionTest.test_explicit_from_string": "the str of a test",
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_list", "Coverage.test_create_decimal"], "Decimal() of a list"),
         "ExplicitConstructionTest.test_explicit_from_bool": "Decimal(True) in dynamic code",
@@ -685,20 +684,18 @@ class Pieces:
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_context_create_decimal", "ExplicitConstructionTest.test_explicit_context_create_from_float", "UsabilityTest.test_comparison_operators", "UsabilityTest.test_copy_and_deepcopy_methods"], "the file's imports of copy and random"),
         **dict.fromkeys(["ExplicitConstructionTest.test_from_number", "ExplicitConstructionTest.test_from_number_subclass", "UsabilityTest.test_decimal_complex_comparison", "PythonAPItests.test_complex"], "complex numbers"),
         **dict.fromkeys(["ImplicitConstructionTest.test_implicit_from_None", "ImplicitConstructionTest.test_implicit_from_string", "ImplicitConstructionTest.test_implicit_from_float", "UsabilityTest.test_eval_round_trip"], "eval()"),
-        **dict.fromkeys(["ImplicitConstructionTest.test_implicit_from_int", "UsabilityTest.test_decimal_float_comparison", "UsabilityTest.test_nan_to_float", "Coverage.test_canonical"], "dynamic code's == of a Decimal and another type"),
+        **dict.fromkeys(["ImplicitConstructionTest.test_implicit_from_int", "UsabilityTest.test_nan_to_float"], "dynamic code's == of a Decimal and another type"),
         **dict.fromkeys(["ImplicitConstructionTest.test_rop", "Coverage.test_rop"], "assertTrue of a str"),
         **dict.fromkeys(["FormatTest.test_formatting", "FormatTest.test_negative_zero_bad_format"], "format(), __format__"),
-        "FormatTest.test_negative_zero_format_directed_rounding": "__format__",
         "FormatTest.test_n_format": "an import inside a with",
         **dict.fromkeys(["FormatTest.test_deprecated_N_format", "UsabilityTest.test_decimal_fraction_comparison", "PythonAPItests.test_pickle", "ContextFlags.test_flags_irrelevant", "Coverage.test_context_repr", "Coverage.test_implicit_context"], "the module as a value"),
-        
         "ArithmeticOperatorsTest.test_nan_comparisons": "a generic function of operator as a value",
-        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize", "Coverage.test_int"], "dynamic code cannot pass a signal class to a typed parameter"),
+        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize"], "dynamic code cannot pass a signal class to a typed parameter"),
         **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
         "UsabilityTest.test_tonum_methods": "math.floor as a value",
         **dict.fromkeys(["PythonAPItests.test_abc", "PythonAPItests.test_exception_hierarchy"], "assertIsSubclass"),
         "PythonAPItests.test_trunc": "math.trunc",
-        **dict.fromkeys(["PythonAPItests.test_named_parameters", "Coverage.test_copy"], "dynamic code cannot set a typed property (ctx.prec)"),
+        **dict.fromkeys(["PythonAPItests.test_named_parameters"], "dynamic code cannot set a typed property (ctx.prec)"),
         **dict.fromkeys(["ContextWithStatement.test_nested_with_statements", "ContextWithStatement.test_with_statements_gc1", "ContextWithStatement.test_with_statements_gc2", "ContextWithStatement.test_with_statements_gc3"], "del of a name"),
         **dict.fromkeys(["SpecialContexts.test_context_templates", "SpecialContexts.test_default_context"], "a context attribute set to a signal dict"),
         "ContextInputValidation.test_invalid_context": "setattr()",
@@ -1905,6 +1902,10 @@ def run(cmd: list[str], cwd: Path) -> tuple[int, str, str]:
 
 def fresh(d: Path) -> Path:
     """An empty directory for a program to run in"""
+    for at, dirs, _ in os.walk(d):   # (a test that failed may leave a directory nobody may list or change)
+        for name in dirs:
+            if not os.path.islink(os.path.join(at, name)):
+                os.chmod(os.path.join(at, name), 0o700)
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir()
     return d
