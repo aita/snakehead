@@ -170,6 +170,8 @@ JOBS = [
     Job("int-fuzz", FULL, LLVM, [
         py("tests/int_fuzz_test.py", "--count", "6", "-j", "2"),
         py("tests/int_fuzz_test.py", "--release", "--count", "6", "--seed", "100", "-j", "2"),
+        py("tests/int_word_fuzz_test.py", "--count", "8", "-j", "2"),
+        py("tests/int_word_fuzz_test.py", "--release", "--count", "4", "--seed", "100", "-j", "2"),
     ]),
     expect("clang", FAST, LLVM),
     expect("clang-stress", FULL, LLVM, "--stress"),
