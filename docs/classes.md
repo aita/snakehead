@@ -361,7 +361,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     Tests: `tests/cases/iterator_classes.py`, `tests/rejects/special_iterator_class.py`.
   - **Reflected operators**: `__radd__`, `__rtruediv__` and their like where the left operand is an
     int, a float, a bool or a str, which knows nothing of the class (`tests/cases/reflected_operators.py`).
-  - Not yet: `in` through `__iter__` or `__getitem__`, slices, an in-place
+  - **Slices**: `o[a:b:c]`, `o[a:b] = v` and `del o[a:b]` give the method a `slice` where its parameter takes one
+    (`slice`, `int | slice`, an overload). `slice` is a class of `stdlib/snakehead_slice.py`, which a module that
+    names it imports (`Syntax.Implicit_import`): its bounds are ints or None, with `start`, `stop`, `step`,
+    `indices()`, `repr` and `==`. `xs[k]`, `xs[k] = ys` and `del xs[k]` of one, `xs` a list, a str, a `tuple[T, ...]`,
+    a bytes or a bytearray (`Check.sliced_by`; `tests/cases/slice_objects.py`).
+  - Not yet: `in` through `__iter__` or `__getitem__`, an in-place
     operator returning NotImplemented, `__missing__`, and calling one by name (`o.__len__()`).
   - **`__call__`**: `o(...)` is a call of the method, with its defaults and keywords, and so is
     `o.__call__(...)`. Where a `Callable` is wanted (a parameter, an annotated name, `key=`, `map()`) the

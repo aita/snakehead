@@ -1,0 +1,12 @@
+snakehead-interface 1
+module slice_annotation (slice_annotation.py)
+imports snakehead_slice
+class Row: heap
+  field d: list[int]
+  def __init__(d: list[int]) -> None: may raise RecursionError; noalloc; escapes d
+  def __getitem__(k: slice) -> list[int]: may raise TypeError, ValueError, RecursionError; may allocate
+def pick(k: slice, xs: str) -> str: may raise TypeError, ValueError, RecursionError; may allocate; escapes xs
+def main() -> None: may raise RecursionError, TypeError, ValueError, KeyboardInterrupt, ZeroDivisionError; may allocate
+def $init() -> None: may raise RecursionError, TypeError, ValueError, KeyboardInterrupt, ZeroDivisionError; may allocate
+def $start() -> None: may raise RecursionError, TypeError, ValueError, KeyboardInterrupt, ZeroDivisionError; may allocate
+cpp-interface 7dd1743f25348affb54a8c6efc0934ac

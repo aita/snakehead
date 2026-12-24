@@ -1,0 +1,22 @@
+[../../stdlib/snakehead_slice.py]
+slice.__init__: may raise TypeError; noalloc
+slice.start: noraise; noalloc
+slice.stop: noraise; noalloc
+slice.step: noraise; noalloc
+slice.__repr__: noraise; may allocate: line 33 allocates a str
+slice.__eq__: noraise; noalloc
+slice.indices: may raise TypeError, ValueError; may allocate: line 48 makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates
+slice._snk_bounds: may raise TypeError, ValueError; may allocate: line 67 calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
+[slice_objects.py]
+Row.__init__: noraise; noalloc
+Row.__getitem__: may raise TypeError, ValueError, IndexError; may allocate: line 11 calls slice.__str__, which allocates a str (line 9)
+Row.__setitem__: may raise TypeError, ValueError, ZeroDivisionError, IndexError; may allocate: line 17 calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
+Row.__delitem__: may raise TypeError, ValueError; may allocate: line 23 calls slice._snk_bounds, which calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
+Text.__init__: noraise; noalloc
+Text.__getitem__: may raise IndexError, TypeError, ValueError; may allocate: line 36 allocates a str
+show: may raise TypeError, ValueError, ZeroDivisionError; may allocate: line 41 calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
+noisy: noraise; noalloc
+every: may raise TypeError, ValueError, ZeroDivisionError, IndexError, AssertionError; may allocate: line 51 allocates a list
+main: may raise TypeError, ValueError, ZeroDivisionError, IndexError, AssertionError; may allocate: line 76 allocates a list
+$init: may raise TypeError, ValueError, ZeroDivisionError, IndexError, AssertionError; may allocate: line 107 calls main, which allocates a list (line 76)
+$start: may raise TypeError, ValueError, ZeroDivisionError, IndexError, AssertionError; may allocate: line 1 calls $init, which calls main, which allocates a list (line 76)

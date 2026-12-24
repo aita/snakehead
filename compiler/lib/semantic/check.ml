@@ -1105,7 +1105,7 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
     let st' = check_expr fs st in
     if st'.ty <> TInt then error st.loc "a slice step must be an int";
     Bytes_check.slice_step loc v (slice_bound fs lo) (slice_bound fs hi) st'
-  | (TBytes | TByteArray), _ ->
+  | (TBytes | TByteArray), _ when not (is_slice_object fs i) ->
     let i = check_expr fs i in
     no_any i "indexing with it";
     Bytes_check.index loc v i
@@ -1150,8 +1150,13 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
         mk (Field (v, c, f)) (member_ty c f.fty) loc
       | Some _ -> error i.loc "tuple index out of range (%s has %d fields)" c.cname n
       | None -> error i.loc "a NamedTuple is indexed by a constant int (each field has its own type)"))
-  | TClass _, A.Slice _ when Dunders.find v.ty "__getitem__" <> None ->
-    error loc "a slice of a %s is not supported yet: its __getitem__ would take a slice object" (ty_name v.ty)
+  | TClass c, A.Slice _ when Dunders.find v.ty "__getitem__" <> None -> dunder fs loc v c "__getitem__" [ i ] ~order:[ 0; 1 ]
+  | (TStr | TList _ | TTupleOf _ | TBytes | TByteArray), _ when is_slice_object fs i ->
+    let pre, part = sliced_by fs loc v i in
+    let x = check_expr fs part in
+    let res = new_var (Hidden.part "sliced_result" i.loc) x.ty in
+    let last = mk_stmt (Assign (res, x)) loc in
+    mk (Comp (pre @ [ last ], res)) x.ty loc
   | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str, list and tuple[T, ...] slices are)" (ty_name v.ty)
   | TDict (k, t), _ ->
     let i' = expect_read i.loc ~target:k (check_expr fs ~expected:k i) in
@@ -1195,6 +1200,40 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
   | TDictView _, _ ->   (* mypy's error (CPython: TypeError, not subscriptable) *)
     error loc "Value of type \"%s\" is not indexable: a dict view is not a list (list(view) is one)" (ty_name v.ty)
   | _ -> error loc "indexing a %s is not supported yet" (ty_name v.ty)
+
+(* The class of the built-in slice (stdlib/snakehead_slice.py), where a module of the program names it *)
+and slice_class () =
+  match Option.bind (Hashtbl.find_opt pctx.module_globals "snakehead_slice") (fun g -> Hashtbl.find_opt g "slice") with
+  | Some (GClass c) when Stdmods.is_std_module "snakehead_slice" -> Some c
+  | _ -> None
+
+(* Whether an index is a slice object: `xs[k]` of a `k: slice` *)
+and is_slice_object fs (i : A.expr) =
+  match slice_class (), i.desc with
+  | None, _ | _, (A.Constant _ | A.Slice _ | A.BinOp _ | A.UnaryOp _ | A.Tuple _ | A.Lambda _) -> false
+  | Some c, _ -> (match (check_expr fs i).ty with TClass k -> k == c | _ -> false)
+
+(* a:b:c given to a class's __getitem__, __setitem__ or __delitem__: the slice object *)
+and slice_object fs (i : A.expr) name owner =
+  match i.desc, slice_class () with
+  | A.Slice (lo, hi, st), Some c ->
+    let bound = function Some x -> x | None -> A.mk (A.Constant A.None_) i.loc in
+    construct fs i.loc c [ bound lo; bound hi; bound st ] []
+  | _ -> error i.loc "a slice of a %s: its %s takes no slice (its parameter would be annotated `slice`, or `int | slice`)" owner name
+
+(* [v], a list, a str, a tuple or bytes, and the slice object [i]: the statements that hold them (in this order) and the
+   slice's bounds for its length, and v[a:b:c] of those *)
+and sliced_by fs loc (v : expr) (i : A.expr) =
+  let hold what (x : expr) =
+    let n = Hidden.part what i.loc in
+    let var = new_var n x.ty in
+    Hashtbl.replace fs.vars n var;
+    (a_name n i.loc, mk_stmt (Assign (var, x)) loc) in
+  let whole, first = hold "sliced" v in
+  let by, second = hold "slice" (check_expr fs i) in
+  let bounds, third = hold "slice_bounds" (check_expr fs (A.mk (A.Call (A.mk (A.Attribute (by, "_snk_bounds")) i.loc, [ a_call "len" [ whole ] i.loc ], [])) i.loc)) in
+  let bound k = Some (A.mk (A.Subscript (bounds, a_int k i.loc)) i.loc) in
+  ([ first; second; third ], A.mk (A.Subscript (whole, A.mk (A.Slice (bound 0, bound 1, bound 2)) i.loc)) loc)
 
 (* [a, b, ...]: of the element type expected, or of the first element's *)
 and list_lit fs ?expected loc (elts : A.expr list) =
@@ -7217,9 +7256,10 @@ and constant_call fs loc (x : expr) (c : cls) attr args kws =
    each against its parameter's type. [order]: Python's order of evaluation (o is 0). *)
 and dunder fs loc (b : expr) (c : cls) name (args : A.expr list) ~order =
   let m = Option.get (find_method c name) in
+  let check ?expected (a : A.expr) = match a.desc with A.Slice _ -> slice_object fs a name c.cname | _ -> check_expr fs ?expected a in
   let xs =
-    if implicit_meth m || method_overloads c m <> None || List.length m.msig.params < List.length args then List.map (fun (a : A.expr) -> (a.loc, check_expr fs a)) args
-    else List.mapi (fun i (a : A.expr) -> (a.loc, check_expr fs ~expected:(member_ty c (List.nth m.msig.params i).pty) a)) args in
+    if implicit_meth m || method_overloads c m <> None || List.length m.msig.params < List.length args then List.map (fun (a : A.expr) -> (a.loc, check a)) args
+    else List.mapi (fun i (a : A.expr) -> (a.loc, check ~expected:(member_ty c (List.nth m.msig.params i).pty) a)) args in
   dunder_of fs loc b c name xs ~order
 
 (* The same, the arguments checked. *)
@@ -10706,6 +10746,19 @@ and check_for fs loc (target : A.expr) (iter : A.expr) (body : A.stmt list) (ore
     | A.Call ({ desc = A.Attribute ({ desc = A.Call ({ desc = A.Name "vars"; _ }, _, _); loc = vl }, ("keys" | "values" | "items")); _ }, [], [])
       when builtin_name fs "vars" -> Some vl
     | _ -> None in
+  match vars_call, iter.desc with
+  | None, A.Call (({ desc = A.Name "range"; _ } as f), [ { desc = A.Starred t; _ } ], []) when builtin_name fs "range" && not (dynamic_now ()) ->
+    (* the range of a tuple of ints (what k.indices(n) gives), held first *)
+    let x = check_expr fs t in
+    let n = match x.ty with
+      | TTuple ts when List.for_all (( = ) TInt) ts && List.length ts <= 3 -> List.length ts
+      | ty -> error t.loc "range(*t) takes a tuple of one to three ints here, not a %s" (ty_name ty) in
+    let v = new_var (Hidden.part "range" t.loc) x.ty in
+    Hashtbl.replace fs.vars v.vname v;
+    let first = mk_stmt (Assign (v, x)) loc in
+    let args = List.init n (fun k -> A.mk (A.Subscript (a_name v.vname t.loc, a_int k t.loc)) t.loc) in
+    first :: check_for fs loc target { iter with desc = A.Call (f, args, []) } body orelse
+  | _ ->
   match vars_call with
   | Some vl ->
     vars_at := Some vl;
@@ -12069,6 +12122,8 @@ and del_slice fs loc (v : A.expr) lo hi st =
     let args = [ l; lo; hi ] @ Option.to_list st in
     one (ExprStmt (call_rt_ (method_fact ~allocates:nothing ~writes:true ~fails:true "erase_slice") TNone loc args (List.init (List.length args) Fun.id)))
   | TArray _ -> one (ExprStmt (Array_check.erase_slice loc l (array_bounds fs lo hi st)))
+  | TClass c when Dunders.find l.ty "__delitem__" <> None ->
+    one (ExprStmt (dunder fs loc l c "__delitem__" [ A.mk (A.Slice (lo, hi, st)) loc ] ~order:[ 0; 1 ]))
   | t -> error loc "del of a slice of a %s is not supported" (ty_name t)
 
 (* del d[k] and del xs[i] *)
@@ -12080,7 +12135,6 @@ and del_item fs loc (t : A.expr) =
   | A.Subscript (dv, kx) when Dunders.find (check_expr fs dv).ty "__delitem__" <> None ->
     let d = check_expr fs dv in
     let c = match d.ty with TClass c -> c | _ -> assert false in
-    (match kx.desc with A.Slice _ -> error loc "del of a slice of a %s is not supported yet" (ty_name d.ty) | _ -> ());
     one (ExprStmt (dunder fs loc d c "__delitem__" [ kx ] ~order:[ 0; 1 ]))
   | A.Subscript (dv, kx) when (match (check_expr fs dv).ty with TClass c -> is_typeddict c | _ -> false) ->
     let d = check_expr fs dv in
@@ -12089,6 +12143,9 @@ and del_item fs loc (t : A.expr) =
     if td_required c f.fname then error kx.loc "the key \"%s\" of %s is required: it cannot be deleted" f.fname c.cname;
     one (ExprStmt (call_rt (td_fact ~fails:true ~level:Heap ~writes:true "snakehead::del_key") TNone loc
                      [ d; mk (Int (Int64.of_int i)) TInt loc; mk (Str f.fname) TStr loc ]))
+  | A.Subscript (dv, kx) when (match (check_expr fs dv).ty with TList _ | TByteArray -> is_slice_object fs kx | _ -> false) ->
+    let pre, part = sliced_by fs loc (check_expr fs dv) kx in
+    pre @ check_stmt fs { A.s = A.Delete [ part ]; sloc = loc }
   | _ ->
   match (check_expr_ fs t).e with
   | Index (({ ty = TDict _; _ } as d'), k') when u64_as_int k' ->
@@ -12949,6 +13006,8 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
   | TBytes -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
   | t when Cdata_check.is_cdata t ->
     one (ExprStmt (Cdata_check.store_slice (fun ?expected a -> check_expr fs ?expected a) loc l lo hi st value))
+  | TClass c when Dunders.find l.ty "__setitem__" <> None ->
+    one (ExprStmt (dunder fs loc l c "__setitem__" [ A.mk (A.Slice (lo, hi, st)) loc; value ] ~order:[ 2; 0; 1 ]))
   | t -> error loc "assigning to a slice of a %s is not supported" (ty_name t)
 
 (* d[k] = v, xs[i] = v *)
@@ -12969,10 +13028,24 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
     (* o[k] = v: v first, then o, then k *)
     let d = check_expr fs dv in
     let c = match d.ty with TClass c -> c | _ -> assert false in
-    (match kx.desc with A.Slice _ -> error loc "assigning a slice of a %s is not supported yet" (ty_name d.ty) | _ -> ());
     one (ExprStmt (dunder fs loc d c "__setitem__" [ kx; value ] ~order:[ 2; 0; 1 ]))
   | A.Subscript (dv, _) when Dunders.find (check_expr fs dv).ty "__getitem__" <> None ->
     error loc "%s has no __setitem__ (CPython raises TypeError)" (ty_name (check_expr fs dv).ty)
+  | A.Subscript (dv, kx) when (match (check_expr fs dv).ty with TList _ | TByteArray -> is_slice_object fs kx | _ -> false) ->
+    (* xs[k] = v of a slice object k: v first. A step of 1 replaces the part by any number of items *)
+    let l = check_expr fs dv in
+    let x = check_expr fs ~expected:l.ty value in
+    let v = new_var (Hidden.stored value.loc) x.ty in
+    Hashtbl.replace fs.vars v.vname v;
+    let first = mk_stmt (Assign (v, x)) loc in
+    let pre, part = sliced_by fs loc l kx in
+    let st s = { A.s; sloc = loc } in
+    let to_ (t : A.expr) = st (A.Assign ([ t ], a_name v.vname value.loc)) in
+    (match part.desc with
+     | A.Subscript (whole, ({ desc = A.Slice (lo, hi, Some by); _ } as sl)) ->
+       let plain = { part with desc = A.Subscript (whole, { sl with desc = A.Slice (lo, hi, None) }) } in
+       (first :: pre) @ check_stmt fs (st (A.If (a_cmp by A.Eq (a_int 1 loc) loc, [ to_ plain ], [ to_ part ])))
+     | _ -> assert false)
   | _ ->
   let t = check_expr_ fs target in
   match t.e with
