@@ -843,7 +843,7 @@ SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
 {
     const Answer* const a = s.last.load(std::memory_order_acquire);
     if (o.type() == a->type && a->what == Answer::Slot) [[likely]]
-        return *reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset);
+        return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return getattr_of(s, o);
 }
 void setattr(const Site& s, Any o, Any v);
@@ -878,10 +878,13 @@ inline Int whole_of(Any a)
 }
 inline double number_of(Any a) { return a.type() == &float_type ? a.float_value() : float_other(a); }
 
-// The place in a list of an index at or after its start: null where it is not a list, or not such an index
+// The place in a list of an index at or after its start: null where it is not a list, or not such an
+// index, or where another thread may change the list (its reads and stores are the list's own, SPEC.md 5.3 T7)
 inline Any* item_of(const Any& a, const Any& key)
 {
     if (a.type() == &ListObject<Any>::descriptor && two_small(key, key)) [[likely]] {
+        if (snakehead::detail::shared_now(a.object_unchecked())) [[unlikely]]
+            return nullptr;
         auto& items = static_cast<ListObject<Any>*>(a.object_unchecked())->items;
         const std::int64_t i = key.int_value().value();
         if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]

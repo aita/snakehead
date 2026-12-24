@@ -1766,7 +1766,7 @@ double to_double(word a)
 {
     double r = 0.0;
     if (!fits_double(a, r))
-        raise_kind(FaultKind::OverflowError, "int too large to convert to float");
+        fault(FaultKind::OverflowError, "int too large to convert to float");
     return r;
 }
 
@@ -1800,8 +1800,7 @@ double truediv(word aw, word bw)
     const std::int64_t diff = static_cast<std::int64_t>(a.n) * shift + bit_length_digit(a[a.n - 1])
                             - (static_cast<std::int64_t>(b.n) * shift + bit_length_digit(b[b.n - 1]));
     if (diff > DBL_MAX_EXP) {
-        raise_kind(FaultKind::OverflowError, "integer division result too large for a float");
-        return 0.0;
+        fault(FaultKind::OverflowError, "integer division result too large for a float");
     }
     if (diff < DBL_MIN_EXP - DBL_MANT_DIG - 1)
         return negate ? -0.0 : 0.0;
@@ -1832,8 +1831,7 @@ double truediv(word aw, word bw)
     while (x_size > 0)
         dx = dx * digit_base + x[--x_size];
     if (sh + x_bits >= DBL_MAX_EXP && (sh + x_bits > DBL_MAX_EXP || dx == std::ldexp(1.0, static_cast<int>(x_bits)))) {
-        raise_kind(FaultKind::OverflowError, "integer division result too large for a float");
-        return 0.0;
+        fault(FaultKind::OverflowError, "integer division result too large for a float");
     }
     const double result = std::ldexp(dx, static_cast<int>(sh));
     return negate ? -result : result;
@@ -1850,10 +1848,8 @@ std::string to_decimal(word w)
     // the quick bound before the work: 10/3 > log2(10), so this many digits is too many
     constexpr std::int64_t threshold = 640;   // _PY_LONG_MAX_STR_DIGITS_THRESHOLD
     if (static_cast<std::int64_t>(size_a) >= 10 * threshold / (3 * shift) + 2
-        && max_str_digits / (3 * shift) <= (static_cast<std::int64_t>(size_a) - 11) / 10) {
-        raise_kind(FaultKind::ValueError, exceeds_to_str().c_str());
-        return std::string();
-    }
+        && max_str_digits / (3 * shift) <= (static_cast<std::int64_t>(size_a) - 11) / 10)
+        fault_built(FaultKind::ValueError, exceeds_to_str);
     // base 10**9 digits (Knuth 4.4, method 1b)
     constexpr int d = (33 * decimal_shift) / (10 * shift - 33 * decimal_shift);
     Mag pout(1 + size_a + size_a / d, 0);
@@ -1877,8 +1873,8 @@ std::string to_decimal(word w)
     for (digit tenpow = 10, rem = pout[size - 1]; rem >= tenpow && tenpow < decimal_base; tenpow *= 10)
         ++length;
     if (length > max_str_digits) {
-        raise_kind(FaultKind::ValueError, exceeds_to_str().c_str());
-        return std::string();
+        Mag().swap(pout);   // (a fault jumps over the destructors)
+        fault_built(FaultKind::ValueError, exceeds_to_str);
     }
     std::string out(static_cast<std::size_t>(length) + (v.sign < 0 ? 1 : 0), '0');
     char* p = out.data() + out.size();

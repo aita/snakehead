@@ -300,7 +300,32 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* unbox_object(const Any& a, const char* wher
     return static_cast<T*>(a.object());
 }
 
-// dict.hpp's key_args: a KeyError's (key,), boxed. A union's: the member it holds.
+// dict.hpp's key_args: a KeyError's (key,), boxed; its repr text where Any cannot box the key, or
+// where the exception may not keep it: an object in its function's frame (the escape analysis lets
+// a key looked up live there), which the exception outlives.
+namespace detail {
+template <class T>
+bool outlives_frame(const T&) { return true; }
+template <class T>
+    requires std::is_base_of_v<Object, T>
+bool outlives_frame(T* const& o)
+{
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+    if (o != nullptr && snakehead::gc::shared_at(o))
+        return true;   // (it has no identity number yet)
+#endif
+    std::uint64_t n = 0;   // (an object outside the heap has its address, even: gc::identity)
+    return o == nullptr || (snakehead::gc::identity(o, &n) == snakehead::gc::Status::ok && n % 2 != 0);
+}
+template <class A, class B>
+bool outlives_frame(const std::pair<A, B>& p) { return outlives_frame(p.first) && outlives_frame(p.second); }
+template <class... Ts>
+bool outlives_frame(const std::tuple<Ts...>& t)
+{
+    return std::apply([](const auto&... xs) { return (outlives_frame(xs) && ...); }, t);
+}
+}  // namespace detail
+// A union's key: the member it holds.
 template <class... Ts>
 Object* key_args(const std::variant<Ts...>& key)
 {
@@ -314,13 +339,17 @@ Object* key_args(const std::variant<Ts...>& key)
 template <class K>
 Object* key_args(const K& key)
 {
+    tuple_of<Any> args;
+    bool boxed = false;
     if constexpr (requires { box(key); }) {
-        tuple_of<Any> args;
-        args.append(box(key));
-        return args.object();
-    } else {
-        return nullptr;
+        if (detail::outlives_frame(key)) {
+            args.append(box(key));
+            boxed = true;
+        }
     }
+    if (!boxed)
+        args.append(box(str(std::string_view(repr_text(key)))));
+    return args.object();
 }
 
 namespace detail {
@@ -515,7 +544,7 @@ inline void exception_add_note(BaseException* e, const str& note)
 template <class E>
 E* with_traceback(E* e, Traceback* tb)
 {
-    e->traceback = stored(e, tb);
+    store(e->traceback, stored(e, tb));
     return e;
 }
 
@@ -524,7 +553,7 @@ E* with_traceback(E* e, Traceback* tb)
 template <class E>
 E* with_cause(E* e, BaseException* cause)
 {
-    e->cause = stored(e, cause);
+    store(e->cause, stored(e, cause));
     e->suppress_context = true;
     return e;
 }

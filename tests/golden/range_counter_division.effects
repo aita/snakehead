@@ -1,0 +1,6 @@
+halves: may raise OverflowError; may allocate: line 8 allocates a list
+pairs: may raise OverflowError; may allocate: line 12 allocates a list
+loop: may raise OverflowError; may allocate: line 20 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+past: may raise OverflowError; may allocate: line 25 allocates a list
+$init: may raise OverflowError; may allocate: line 28 calls halves, which allocates a list (line 8)
+$start: may raise OverflowError; may allocate: line 28 calls $init, which calls halves, which allocates a list (line 8)

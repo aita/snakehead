@@ -36,4 +36,7 @@
 #define SNAKEHEAD_GC_DEBUG 1
 #endif
 #include "snakehead/gc/gc.hpp"
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)   // (as core.hpp: a program with threads, gc.hpp)
+#include "snakehead/gc/shared.hpp"
+#endif
 #include "snakehead/gc/ref.hpp"

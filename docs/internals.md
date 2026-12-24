@@ -6,7 +6,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 | Path | What |
 |---|---|
-| `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3) |
+| `compiler/lib/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3); `threads.ml`: the mode of a program that imports `threading`, and its `Thread(...)` calls made typed |
 | `compiler/lib/syntax/walrus.ml` | where an assignment expression may stand: CPython's errors of its scopes, and the places not supported yet |
 | `compiler/lib/syntax/decorate.ml` | the program's own decorators, rewritten on the tree: as values, or written into the functions they decorate (types.md, "Decorators") |
 | `compiler/lib/syntax/memo.ml` | `functools.cache` and `lru_cache`: the lookup written into the module (types.md, "Decorators") |
@@ -142,6 +142,14 @@ python tests/runtime_test.py [--sanitize]           # the runtime's own C++ test
 python tests/runtime_test.py --gc-mini[=BYTES]      # the same tests on the mini collector of the microcontrollers (a 4 MiB arena; with
                                                     # SNAKEHEAD_GC_MINI_STRESS=N and SNAKEHEAD_GC_MINI_MOVE=1, collecting and compacting
                                                     # often); a test marked `runtime_test: not gc-mini` is of the precise collector's contract
+python tests/corpus_test.py --threads [--sanitize thread|address] [--stress]
+                                                    # the programs that import threading (tests/cases/threads_*.py); --stress: a cycle
+                                                    # of the shared heap under way at every safe point, each compared with the full stop's
+                                                    # mark; SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_FULL_STOP: the full stop itself
+python runtime/tests/gc/build.py [--tsan]           # the collector alone; test_gc_concurrent.cpp: the marking beside the threads, in
+                                                    # random interleavings, and that each barrier left out is found
+python tests/mcu_build_test.py                      # a program built for the GBA, PS1 and qemu-mps2 boards, none run (the test's text
+                                                    # says which packages; a board without its toolchain is skipped)
 python tests/spdx_test.py [--fix]                   # each source file of Snakehead's own starts with its SPDX licence line
                                                     # (MIT; MIT AND PSF-2.0 for what THIRD-PARTY-NOTICES lists as from CPython)
 python tests/parser/reject_test.py [--count N] [--seed S]  # mutants of the test inputs (tokens and lines deleted, doubled,
@@ -195,12 +203,20 @@ python tests/ranges_random_test.py [--seed S] [--count N]  # random functions on
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found; the shapes of operators and spans
+python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
 python tests/selfhost_test.py [--compiled]          # selfhost/: the ports (the C++ printer, the effects pass, a part of the VM's
                                                     # generator) give what the OCaml ones give, byte for byte
+python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]
+                                                    # random well-typed programs (tests/fuzz/gen.py) on CPython and on each target: a
+                                                    # program that behaves otherwise is written to DIR; tests/fuzz/reduce.py makes it small,
+                                                    # tests/fuzz/coverage.py lists the HIR kinds the programs reach. --kind tables: operations of
+                                                    # dicts and sets whose keys' __hash__ and __eq__ log their calls and change the tables
+                                                    # (tests/fuzz/tables.py). Not in the CI
 python tests/dynamic_tables_test.py [--shard K/N]   # every program with classes, a dynamic module's import added: its C++ (the class tables) compiles
 python tests/mypy_test.py                           # mypy --strict: support package, stdlib/, corpus, cases, modules, expect, host tests
+python tests/demos_test.py                          # demos/: snakehead check and mypy --strict (nothing is run)
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
 ```

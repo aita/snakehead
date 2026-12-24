@@ -632,10 +632,11 @@ let own_attribute_read (x : expr) = match x.e with
   | _ -> None
 
 (* A place a call may change between a test of it and a read: a field, a local a nested function
-   assigns, a module variable a function rebinds. A narrowed read of one is checked again. *)
+   assigns, a module variable a function rebinds, and in a program with threads any module variable,
+   which another thread may store into (T7). A narrowed read of one is checked again. *)
 let may_change (x : expr) = match x.e with
   | Field _ -> true
-  | Local v -> v.boxed || is_rebound v
+  | Local v -> v.boxed || is_rebound v || (v.vglobal <> None && Syntax.Threads.atomic ())
   | _ -> own_attribute_read x <> None
 
 (* Each module's Python name, for its exceptions' type names (CPython prints
@@ -1423,7 +1424,8 @@ let closure_qualnames (m : module_) : (func * string) list =
               match List.find_opt (fun (body, _) -> holds body c) outers with
               | Some (_, name) -> Some (name ())
               | None -> Option.map (fun (o : func) -> o.name) (List.assq_opt c m.closures)) in
-        let q = match parent with Some p -> p ^ ".<locals>." ^ own c | None -> own c in
+        (* (one made at the module's top, in no function: by its name alone) *)
+        let q = match parent with Some p when p <> "$init" -> p ^ ".<locals>." ^ own c | _ -> own c in
         memo := (c, q) :: !memo;
         q in
   List.map (fun c -> (c, qual c)) inner

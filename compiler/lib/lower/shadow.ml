@@ -96,6 +96,14 @@ let slot_type t =
 
 (* -- liveness ("live") ---------------------------------------------------------------- *)
 
+(* The atomic reads and stores of a program with threads (Lexpr.loaded, Lexpr.stores): no call, as
+   no collection runs in one. *)
+let is_access f =
+  match f with
+  | "snakehead::load" | "snakehead::load_global" | "snakehead::store" | "snakehead::store_global" | "snakehead::store_set_field"
+  | "snakehead::still_object" | "snakehead::set_field" | "snakehead::get_field" | "snakehead::get_field_d" -> Syntax.Threads.atomic_fields ()
+  | _ -> false
+
 (* What a call may do, by its target:
 
    - [Quiet]: it reaches no safe point, and allocates at most an object of a fixed size, an int or
@@ -136,7 +144,7 @@ let result_last = Hashtbl.create 16
 let () = List.iter (fun f -> Hashtbl.replace result_last ("snakehead::" ^ f) ())
     [ "div"; "truediv"; "mod"; "floordiv"; "lshift"; "rshift"; "lshift_masked"; "own::mod"; "own::floordiv"; "floordiv64"; "mod64"; "lshift64";
       "rshift64"; "pow64"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
-let quiet_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "context"; "append"; "set" ]
+let quiet_methods = [ "value"; "low_bits"; "unchecked"; "set_unchecked"; "set_asked"; "context"; "append"; "set" ]
 
 (* the name without its last template arguments: "snakehead::fixed_add<T>" *)
 let bare f = match String.index_opt f '<' with Some i when f.[String.length f - 1] = '>' -> String.sub f 0 i | _ -> f
@@ -163,9 +171,11 @@ let reach_of (g : C.expr) =
   | C.Lined (k, _) when k = C.mark_pure || (k = C.mark_quiet && not !on_cycle) -> Quiet
   | C.Lined (k, _) when k = C.mark_quiet -> Steps
   | C.Lined (k, _) when k = C.mark_int -> Quiet
+  | C.Lined (k, _) when k = C.mark_enter -> Steps
   | C.Lined (k, _) when k = C.mark_steps -> Steps
   | C.Id f when Hashtbl.mem quiet_calls f || Hashtbl.mem quiet_calls (bare f) || starts "static_cast<" f || starts "snakehead::make<" f
                 || starts "snakehead::own::" f && not (starts "snakehead::own::append" f) -> Quiet
+  | C.Id f when is_access f -> Quiet
   | C.Id f when starts "::snk::" f -> Steps
   | C.Dot (_, m) when List.mem m quiet_methods -> Quiet
   | C.Arrow _ -> Steps
@@ -188,10 +198,11 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   | C.Id s -> String.contains s '('
   | C.Line _ -> false
   | C.Call (C.Id f, _) when is_root_fn f -> false
-  | C.Lined (k, a) when k = C.mark_bulk || k = C.mark_int -> not (skip e) || go a
+  | C.Call (C.Id f, xs) when is_access f -> List.exists go xs
+  | C.Lined (k, a) when k = C.mark_bulk || k = C.mark_int || k = C.mark_enter -> not (skip e) || go a
   | C.Call (C.Dot (a, "index"), []) -> go a   (* a union's member, not a list's index(x) *)
-  (* a character of a str compared: nothing allocated, as for s[i] of a list *)
-  | C.Call (C.Dot (s, ("code_at" | "code_unchecked")), xs) -> go s || List.exists go xs
+  (* a character of a str compared: nothing allocated, as for s[i] of a list (at_asked: Lexpr) *)
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
   | C.Call (C.Id "snakehead::text_has", xs) -> List.exists go xs
   | C.Call (g, xs) -> not (skip g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
@@ -282,7 +293,11 @@ let own_allocates (x : C.stmt) =
   || (match x.src with Some id -> Hashtbl.mem makes id | None -> false)
   || List.exists allocates_any (own_exprs x)
 let rec stmt_allocates (x : C.stmt) = own_allocates x || List.exists stmt_allocates (sub_stmts x)
-let rec stmt_collects (x : C.stmt) = List.exists collects (own_exprs x) || List.exists stmt_collects (sub_stmts x)
+(* (a loop's interrupt check, in a program with threads: a stopping point (SPEC.md 5.3 T5), at which
+   this thread's frames may be traced. It is no reason for a safe point, which goes by stmt_calls.) *)
+let rec stmt_collects (x : C.stmt) =
+  List.exists collects (own_exprs x) || List.exists stmt_collects (sub_stmts x)
+  || (match x.st with C.Test (C.TSafepoint _) -> !Syntax.Threads.on | _ -> false)
 let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.exists (stmt_uses v) (sub_stmts x)
 
 (* A statement that uses [v] once, as an argument of its only call: the callee keeps its
@@ -290,7 +305,7 @@ let rec stmt_uses v (x : C.stmt) = List.exists (uses v) (own_exprs x) || List.ex
 let passed_only v (x : C.stmt) =
   sub_stmts x = []
   && (let rec ncalls (e : C.expr) = match e with
-      | C.Call (C.Id f, xs) when is_root_fn f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
+      | C.Call (C.Id f, xs) when is_root_fn f || is_access f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Call (g, xs) -> 1 + ncalls g + List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Id s -> if String.contains s '(' then 2 else 0
       | C.Line _ -> 0
@@ -410,15 +425,17 @@ let hoist (x : C.stmt) : C.stmt list =
     | C.Id t -> String.contains t '(' && mentions n t
     | C.Line _ -> false in
   let rec stmt_writes n (x : C.stmt) = List.exists (writes n) (own_exprs x) || List.exists (stmt_writes n) (sub_stmts x) in
-  let let_go (e : C.expr) body =
-    List.exists stmt_calls body
+  let let_go ?(before = false) (e : C.expr) body =
+    (before || List.exists stmt_calls body || List.exists stmt_collects body)
     && (match e with
         | C.Id "this" -> false
         | C.Id n when plain n -> List.exists (stmt_writes n) body
         | _ -> true) in
   let bind e k =
     let v = fresh_held () in
-    [ { x with st = C.Block [ C.s (C.Decl ("auto&&", v, C.Eq e)); k (C.Id v) ] } ] in
+    (* (a value of its own where another thread may store another between two reads of the place) *)
+    let t = match e with C.Id _ -> "auto&&" | _ -> if !Syntax.Threads.on then "auto" else "auto&&" in
+    [ { x with st = C.Block [ C.s (C.Decl (t, v, C.Eq e)); k (C.Id v) ] } ] in
   (* a loop whose step is unpacked (for (auto [k, v] : d)): the same of each step's value, where a
      collection may run in the body, which may have let go of it (d[k] = ...) *)
   let parts (x : C.stmt) = match x.st with
@@ -428,7 +445,13 @@ let hoist (x : C.stmt) : C.stmt list =
     | _ -> x in
   let x = parts x in
   match x.st with
+  (* (a list asked of before the loop, Lstmt: the list itself is what is held) *)
+  | C.ForEach (t, n, C.Call (C.Dot (r, "each_asked"), own), a) ->
+    if made r || let_go r a then bind r (fun r -> { x with st = C.ForEach (t, n, C.Call (C.Dot (r, "each_asked"), own), a) }) else [ x ]
   | C.ForEach (t, n, r, a) when made r || let_go r a -> bind r (fun r -> { x with st = C.ForEach (t, n, r, a) })
+  (* (its __enter__ may wait, and something else let go of the manager meanwhile; the mark stays on the with) *)
+  | C.WithGuard (C.Lined (k, m), t, v, a, c, l) when k = C.mark_enter ->
+    if made m || let_go ~before:true m a then bind m (fun m -> { x with st = C.WithGuard (C.Lined (k, m), t, v, a, c, l) }) else [ x ]
   | C.WithGuard (m, t, v, a, c, l) when made m || let_go m a -> bind m (fun m -> { x with st = C.WithGuard (m, t, v, a, c, l) })
   (* a structured binding (auto [a, b] = f(), or of a local: C++ copies it into a hidden
      variable): the value it unpacks, kept whole in a local of its own, the names bound to its
@@ -564,7 +587,8 @@ and after_tests = function
   | [] -> []
 
 (* [params]: the parameters (and `this`) that are references, by C++ name, with their C++
-   types. [allocates]: the function may allocate. [enter]: it counts its depth (its
+   types. [allocates]: the function may allocate (or, in a program with threads, may stop:
+   Effects.may_stop_func). [enter]: it counts its depth (its
    snakehead::activation is depth_, unless [context] names the runtime context otherwise).
    [always]: names that have a slot whatever the liveness says (a generator's `this`, whose fields
    its body names without it). *)
@@ -682,7 +706,7 @@ let frame ?(context = "") ?(always = []) ?(recursive = false) ~allocates ~enter 
         let add v = if v <> "this" && slotted v && not (List.mem v !acc) then acc := v :: !acc in
         let rec go (e : C.expr) = match e with
           | C.Call (C.Id f, xs) when is_root_fn f -> List.iter go xs
-          | C.Call (C.Dot (s, ("code_at" | "code_unchecked")), xs) | C.Call (C.Id "snakehead::text_has", s :: xs) -> go s; List.iter go xs   (* by value *)
+          | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) | C.Call (C.Id "snakehead::text_has", s :: xs) -> go s; List.iter go xs   (* by value *)
           | C.Call (C.Dot (C.Id v, _), xs) when in_place v ->
             add v;
             List.iter (fun (a : C.expr) -> (match a with C.Id v | C.Un ("&", C.Id v) -> add v | _ -> ()); go a) xs

@@ -1,0 +1,29 @@
+snakehead-interface 1
+module threads_cache (threads_cache.py)
+imports functools threading
+def _decorated_small(n: int) -> str: may raise RecursionError; may allocate
+def $cached_small($how: int, n: int) -> str: may raise RecursionError; may allocate; escapes $how, n
+def $value_small(n: int) -> str: may raise RecursionError; may allocate; escapes n
+def small(n: int) -> str: may raise RecursionError; may allocate; escapes n
+def $info_small() -> CacheInfo: may allocate
+def $clear_small() -> None: noalloc
+def _decorated_every(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate; escapes n
+def $cached_every($how: int, n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate; escapes $how, n
+def $value_every(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate; escapes n
+def every(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate; escapes n
+def $info_every() -> CacheInfo: may allocate
+def $clear_every() -> None: noalloc
+class Shape: heap
+  field side: int
+  def __init__(side: int) -> None: may raise RecursionError; noalloc; escapes side
+  def _cached_threads_cache_5_Shape_area(times: int) -> int: may raise RecursionError; may allocate
+  def area(times: int) -> int: may raise RecursionError; may allocate; escapes self, times
+def $cached_method_5_Shape_area($how: int, $self: Shape, times: int) -> int: may raise RecursionError; may allocate; escapes $how, $self, times
+def $value_method_5_Shape_area($self: Shape, times: int) -> int: may raise RecursionError; may allocate; escapes $self, times
+def $info_method_5_Shape_area() -> CacheInfo: may allocate
+def $clear_method_5_Shape_area() -> None: noalloc
+def work(seed: int, bad: list[str]) -> None: may raise RecursionError, KeyboardInterrupt, IndexError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError, OverflowError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, IndexError, ValueError, OverflowError; may allocate
+cpp-interface cff8cff18918aa51ebf6ca4436d117ac

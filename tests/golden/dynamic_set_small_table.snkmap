@@ -1,0 +1,49 @@
+snakehead-sourcemap 1
+file dynamic_set_small_table.cppm dynamic_set_small_table.py
+19 3 class K:
+45 34 def cut():
+file dynamic_set_small_table.impl.cpp dynamic_set_small_table.py
+32 4 def __init__(self, x):
+37 5 self.x = x
+f 33 38 4 __init__
+41 7 def __repr__(self):
+51 8 return f"K{self.x}"
+f 42 57 7 __repr__
+60 10 def __hash__(self):
+68 11 LOG.append(self.x)
+71 12 return 1
+f 61 72 10 __hash__
+75 14 def __eq__(self, other):
+87 15 LOG.append((self.x, other.x))
+103 16 if ACT:
+107 17 ACT.pop()()
+114 18 return self.x == other.x
+f 76 122 14 __eq__
+125 25 def show(a, b=""):
+131 26 print(a, b, LOG)
+133 27 LOG.clear()
+f 126 135 25 show
+137 34 def cut():
+144 36 s &= t
+f 138 150 34 cut
+159 30 def main():
+171 31 s = {K(1), K(2), K(3)}
+227 32 t = {K(3), K(1)}
+250 34 def cut():
+252 38 ACT.append(cut)
+257 39 show(K(3) in s, s)
+274 40 ACT.append(cut)
+279 41 s.add(K(4))
+291 42 show(s)
+295 43 d = {K(1): 1, K(2): 2, K(3): 3}
+330 44 show(d == d, d != d)
+342 45 s.update(d)
+344 46 show(s)
+348 47 show(set(d), frozenset(d))
+f 160 392 30 main
+395 0 
+404 21 ACT = []
+406 22 LOG = []
+408 50 main()
+f 396 410 1 <module>
+413 0 

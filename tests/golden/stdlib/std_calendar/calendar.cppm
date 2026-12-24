@@ -310,17 +310,31 @@ struct TextCalendar;
 // L405: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names, colwidth, c).rstrip()) a('\n'*l) headers = (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in row) for j in range(height):
 struct _genexpr_405_20_closure_0 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-                                                    snakehead::Any colwidth,
+                                                    snakehead::fn<snakehead::Any()> _gen_read_colwidth,
                                                     snakehead::Any _gen_self,
                                                     snakehead::Any theyear);
     void trace_fields(snakehead::Tracer&) const;
 };
 
+// L405: (self.formatmonthname(theyear, k, colwidth, False) for k in months) a(formatstring(names, colwidth, c).rstrip()) a('\n'*l) headers = (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in row) for j in range(height):
+struct lambda_closure_1 {
+    snakehead::Cell<snakehead::Any>* colwidth;
+    snakehead::Any operator()();
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
 // L409: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in row) for j in range(height):
-struct _genexpr_409_22_closure_1 {
+struct _genexpr_409_22_closure_2 {
     snakehead::Iterator<snakehead::Any>* operator()(snakehead::Any _gen_iter,
-                                                    snakehead::Any header);
+                                                    snakehead::fn<snakehead::Any()> _gen_read_header);
     void trace_fields(snakehead::Tracer&) const;
+};
+
+// L409: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in row) for j in range(height):
+struct lambda_closure_3 {
+    snakehead::Cell<snakehead::Any>* header;
+    snakehead::Any operator()();
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L311: class TextCalendar(Calendar):
@@ -713,18 +727,20 @@ struct _genexpr_405_20_gen final : snakehead::Generator<snakehead::Any, snakehea
     void close_dropped() override { snakehead::close_generator(this); }
     static inline constinit const snakehead::dyn::Site site_formatmonthname_1{"formatmonthname"};
     snakehead::Any _gen_iter;
-    snakehead::Any colwidth;
+    snakehead::fn<snakehead::Any()> _gen_read_colwidth;
     snakehead::Any _gen_self;
     snakehead::Any theyear;
     snakehead::Any k;
     snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
+    snakehead::Any snk_u;
     snakehead::Any tmp_2;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
 
-    _genexpr_405_20_gen(snakehead::Any _gen_iter, snakehead::Any colwidth, snakehead::Any _gen_self,
-                        snakehead::Any theyear);
+    _genexpr_405_20_gen(snakehead::Any _gen_iter,
+                        snakehead::fn<snakehead::Any()> _gen_read_colwidth,
+                        snakehead::Any _gen_self, snakehead::Any theyear);
 
     // L405: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Any& out);
@@ -753,14 +769,14 @@ struct _genexpr_409_22_gen final : snakehead::Generator<snakehead::Any, snakehea
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Any _gen_iter;
-    snakehead::Any header;
+    snakehead::fn<snakehead::Any()> _gen_read_header;
     snakehead::Any k;
     snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
 
-    _genexpr_409_22_gen(snakehead::Any _gen_iter, snakehead::Any header);
+    _genexpr_409_22_gen(snakehead::Any _gen_iter, snakehead::fn<snakehead::Any()> _gen_read_header);
 
     // L409: for: the body, to its next yield (false when it ends)
     bool body_1(snakehead::Any& out);

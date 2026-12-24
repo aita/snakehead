@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+"""The deferred rendering demo (README.md)."""
+
+cffi_modules("sdl_build.py")
+ffi_library(
+    "SDL3",
+    windows="sdl3/bin/SDL3.dll",
+    linux="sdl3/lib/libSDL3.so.0",
+    macos="sdl3/lib/libSDL3.0.dylib",
+)

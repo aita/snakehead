@@ -228,6 +228,11 @@ let pep479 (r : cls list) =
     union (List.filter (fun c -> not (subclass c Exceptions.stop_iteration)) r) [ Exceptions.runtime_error ]
   else r
 
+(* What the runtime raises for a resumption of any generator: ValueError for one that is running,
+   and in a program with threads RuntimeError for one another thread made (SPEC.md 5.3). *)
+let resumption_errors () =
+  if !Syntax.Threads.on then [ Exceptions.value_error; Exceptions.runtime_error ] else [ Exceptions.value_error ]
+
 (* What resuming the generator (or coroutine) an expression gives may raise: one known only by
    its type may be running already (ValueError, "generator already executing"). *)
 let resumed_raises (g : expr) =
@@ -237,7 +242,7 @@ let resumed_raises (g : expr) =
     f.raises
   | _ ->
     Facts.note "generator-raises" "-" (fun () -> fact_digest (fact_names !any_generator_raises));
-    union !any_generator_raises [ Exceptions.value_error ]
+    union !any_generator_raises (resumption_errors ())
 
 (* What a call of a function value may raise flows through its type: each function type the
    program makes values of (closures, functions, bound methods) with the user exceptions those
@@ -277,6 +282,8 @@ let runtime_raises (call : bcpp) =
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::min_by" | "snakehead::max_by" | "rsplit" | "partition" | "rpartition" | "rindex" -> [ value_error ]
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::thread_join" -> [ keyboard_interrupt ]
+  | "snakehead::threading::lock_release" | "snakehead::threading::thread_start" -> [ runtime_error ]
   | "snakehead::sys::setrecursionlimit" -> [ value_error; overflow; recursion_error ]
   | "snakehead::int_to_bytes" -> [ value_error; overflow; find "MemoryError" ]
   | "snakehead::time::sleep" -> [ value_error; overflow ]   (* a negative time; one past the clock's range *)
@@ -377,10 +384,10 @@ and callee_raises_raw = function
   | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
   (* each may find the generator running (ValueError) *)
   | Builtin { bk = GenOp "send"; _ } ->   (* a value sent to a just-started generator *)
-    union !any_generator_raises [ Exceptions.stop_iteration; Exceptions.type_error; Exceptions.value_error ]
-  | Builtin { bk = GenOp ("next" | "throw"); _ } -> union !any_generator_raises [ Exceptions.stop_iteration; Exceptions.value_error ]
+    union !any_generator_raises (union [ Exceptions.stop_iteration; Exceptions.type_error ] (resumption_errors ()))
+  | Builtin { bk = GenOp ("next" | "throw"); _ } -> union !any_generator_raises (union [ Exceptions.stop_iteration ] (resumption_errors ()))
   | Builtin { bk = GenOp "close"; _ } -> union !any_generator_raises [ Exceptions.runtime_error; Exceptions.value_error ]   (* GeneratorExit ignored *)
-  | Builtin { bk = GenOp _; _ } -> union !any_generator_raises [ Exceptions.value_error ]
+  | Builtin { bk = GenOp _; _ } -> union !any_generator_raises (resumption_errors ())
   | Builtin { bk = JobOp "result"; _ } -> union !job_raises [ Exceptions.runtime_error ]   (* a job a fatal error stopped *)
   | Builtin b -> builtin_raises b
 
@@ -591,6 +598,13 @@ let arith_tested (e : expr) =
   | Arith ((Syntax.Ast.Div | FloorDiv | Mod | Pow | LShift | RShift) as op, a, b) -> arith_raises ~a op a.ty (Some b) <> []
   | _ -> false
 
+(* An optional module variable read where a test found it not None, in a program with threads:
+   another thread may have stored None since (Lexpr: snakehead::still_object, a TypeError). *)
+let optional_global (e : expr) =
+  match e.e with
+  | Local { vglobal = Some _; vty = TOptional _; _ } -> Syntax.Threads.atomic () && (match e.ty with TOptional _ | TNone -> false | _ -> true)
+  | _ -> false
+
 (* An operation whose failure the lowering tests where it is, before its value is read
    (SNK_REQUIRE): arith_tested's, a u64 read as an int, a field read again after a narrowing (a
    union's member, a union narrowed, not None, a subclass), an overload's result, a field read
@@ -629,6 +643,7 @@ let op_raises (e : expr) =
     | _ -> [ index_error; key_error ])
   | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
+  | Local _ when optional_global e -> [ type_error ]
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> [ overflow ]   (* above 2**63 - 1 *)
   | ToFloat x when float_overflows x -> [ overflow ]   (* the runtime's jump, as an index's (snakehead::to_float) *)
   | NotNone (_, (Attr _ | AttrStore _)) -> [ attribute_error ]   (* None again, an attribute read or stored: CPython's *)
@@ -659,6 +674,27 @@ let key_dunders = [ "__eq__"; "__hash__" ]
    __ne__ runs __eq__; a class's own, or a subclass's over the default, its own:). *)
 let cmp_dunders (op : Syntax.Ast.cmpop) = if op = Syntax.Ast.NotEq then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
 let chain_dunders ops = if List.mem Syntax.Ast.NotEq ops then [ "__eq__"; "__ne__" ] else [ "__eq__" ]
+
+(* The program's methods that the runtime itself calls to evaluate [x], its parts apart: the
+   __eq__ and __hash__ of the objects it compares, looks up or holds as keys, the text methods of
+   those it formats. *)
+let runtime_methods (x : expr) : meth list =
+  let of_classes names cs =
+    List.concat_map (fun c -> List.concat_map (fun n ->
+        List.filter_map (function Callgraph.V m | Callgraph.M m -> Some m | _ -> None) (runtime_dunder c n)) names) cs in
+  let of_value names (y : expr) = of_classes names (classes_in y.ty) in
+  let compared names (y : expr) = of_value names y @ of_classes [ "__hash__" ] (hashed_in y.ty) in
+  match x.e with
+  | Compare ((Syntax.Ast.In | NotIn), a, b) -> of_value key_dunders a @ compared [ "__eq__" ] b
+  | Compare ((Syntax.Ast.Is | IsNot), _, _) -> []
+  | Compare (op, a, b) -> compared (cmp_dunders op) a @ compared (cmp_dunders op) b
+  | Chain (xs, ops) -> List.concat_map (compared (chain_dunders ops)) xs
+  | Index (({ ty = TDict _; _ }), k) -> of_value key_dunders k
+  | Arith (_, ({ ty = TSet _ | TFrozenSet _ | TDict _; _ } as a), _) -> of_classes key_dunders (hashed_in a.ty)
+  | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) -> List.concat_map (of_value text_dunders) xs
+  | Call (Builtin _, xs, _) -> List.concat_map (of_value key_dunders) (x :: xs)   (* (its result too: a set it makes) *)
+  | Format ps -> List.concat_map (function FValue y | FFixed (y, _) -> of_value text_dunders y | FLit _ -> []) ps
+  | _ -> []
 
 (* What a == b or a != b of objects that calls their methods (Lexpr's branch: a dataclass's
    generated __eq__, a class's own __eq__ or __ne__) raises of them; it is tested after the call
@@ -860,6 +896,7 @@ let rec expr_fails (e : expr) = Settled.ask fails_answers e @@ fun () ->
   | Neg x -> expr_fails x
   | UnionCast { e = Call (Func _, _, _); _ } -> true   (* another member again, an overload's result: TypeError *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> true
+  | Local _ when optional_global e -> true
   | Widen { ty = TFixed U64; _ } when not !Syntax.Int_mode.bigint -> true   (* above 2**63 - 1: OverflowError *)
   | Operator (_, _, m, a, b) -> m.mfails || any [ a; b ]
   | CallValue _ -> true   (* whatever function it holds may fail *)
@@ -919,15 +956,29 @@ let dc_factory_allocates (f : field) =
 (* Every override of [m], and theirs: what a call of [m] may dispatch to. *)
 let rec all_overrides (m : meth) = List.concat_map (fun o -> o :: all_overrides o) m.moverrides
 
+(* The functions and methods a thread may stop in (find_stops, below), by key. *)
+let stopping : (string, unit) Hashtbl.t = Hashtbl.create 64
+
+let may_stop_func (f : func) =
+  let r = !Syntax.Threads.on && Hashtbl.mem stopping (func_key f) in
+  if !Syntax.Threads.on then Facts.note "may-stop" (fact_func_key f) (fun () -> fact_bool r);
+  r
+
+let may_stop_meth (m : meth) =
+  let r = !Syntax.Threads.on && Hashtbl.mem stopping (meth_key m) in
+  if !Syntax.Threads.on then Facts.note "may-stop" (meth_key m) (fun () -> fact_bool r);
+  r
+
 (* The functions and methods a collection may run in (reaches_step below), by key; and, while that
-   is worked out, that only a callee that is one of them counts, and an int operation does not. *)
+   is worked out, that only a callee that is one of them counts, and an int operation does not. In a
+   program with threads the shared heap's collector runs wherever a thread may stop: those too. *)
 let step_keys : (string, unit) Hashtbl.t = Hashtbl.create 64
 let for_steps = ref false
 let func_steps (f : func) =
-  let r = Hashtbl.mem step_keys (func_key f) in
+  let r = Hashtbl.mem step_keys (func_key f) || may_stop_func f in
   Facts.note "steps" (fact_func_key f) (fun () -> fact_bool r); r
 let meth_steps (m : meth) =
-  let r = Hashtbl.mem step_keys (meth_key m) in
+  let r = Hashtbl.mem step_keys (meth_key m) || may_stop_meth m in
   Facts.note "steps" (meth_key m) (fun () -> fact_bool r); r
 let func_site (f : func) = if !for_steps && f.extern = None && not (func_steps f) then None else f.unsafe
 let meth_site (m : meth) = if !for_steps && m.mhost = None && not (meth_steps m) then None else m.munsafe
@@ -1914,7 +1965,7 @@ and callee_steps (c : callee) =
   | Builtin { bk = GenOp _ | JobOp _ | JobSubmit | Dyn _; _ } -> true
   | Builtin _ -> false   (* what the runtime runs of the program's counts as unrooted there *)
 and virtual_steps m =
-  let r = Hashtbl.mem step_keys (meth_key m) || List.exists (fun o -> Hashtbl.mem step_keys (meth_key o)) (all_overrides m) in
+  let r = List.exists meth_steps (m :: all_overrides m) in   (* a stop of the thread too (may_stop_meth) *)
   Facts.note "virtual-steps" (meth_key m) (fun () -> fact_bool r); r
 and stmt_calls_step (s : stmt) =
   (* the statement's own call, which is in no expression of it; no `_`, as above *)
@@ -2003,6 +2054,7 @@ let claims_and_rules (p : program) =
   List.iter (fun ((me : meth), u) -> me.munsafe <- u) ms';
   (* the functions a collection may run in: a fixed point again, on what is known to allocate *)
   Hashtbl.reset step_keys;
+  Hashtbl.reset stopping;
   let w = Callgraph.Worklist.create deps.roots in
   let found i key = Hashtbl.replace step_keys key (); readers i (Callgraph.Worklist.dirty w) in
   Callgraph.Worklist.run w ~round:ignore ~eval:(fun i ->
@@ -2072,12 +2124,13 @@ let claims_and_rules (p : program) =
             f.name
         | None -> ()) funcs;
   (* the methods C++ operators and runtime templates call may not raise an exception of the
-     program's classes (until Q1): the operators of a value struct (+ - * /), __eq__ and
-     __hash__ (dict keys, sets), __repr__ (printing a container); __lt__ too, which nothing calls
-     yet (the checker rejects it in an Enum). A runtime error in them jumps, as before. A class
+     program's classes: the operators of a value struct (+ - * /; another class's are called as
+     its methods are), __eq__ and __hash__ (dict keys, sets), __repr__ (printing a container);
+     __lt__ too, which nothing calls yet (the checker rejects it in an Enum). A runtime error in them jumps, as before. A class
      of dynamic code's are called by the runtime's dynamic operations, which pass one on *)
   List.iter (fun (me : meth) -> enter_mod me.mcls.cmod;
-      if user_classes me.mraises <> [] && not (Hashtbl.mem Types.dynamic_mods me.mcls.cmod) && List.mem me.mname [ "__add__"; "__sub__"; "__mul__"; "__truediv__"; "__eq__"; "__hash__"; "__lt__"; "__repr__" ]
+      if user_classes me.mraises <> [] && not (Hashtbl.mem Types.dynamic_mods me.mcls.cmod)
+         && List.mem me.mname ((if me.mcls.value then [ "__add__"; "__sub__"; "__mul__"; "__truediv__" ] else []) @ [ "__eq__"; "__hash__"; "__lt__"; "__repr__" ])
       then Syntax.Diag.error me.mloc "%s may not raise user exceptions" me.mname) meths
 
 (* The effects report (snakehead check --effects): one line per function and method, with what
@@ -2103,3 +2156,52 @@ let report (m : module_) =
       | IConst _ | IEnum _ -> []) m.items
   @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.fails c.unsafe) m.closures
   @ List.map (fun ((c : func), _) -> line (Printf.sprintf "%s (line %d)" c.name c.floc_.line) c.raises c.fails c.unsafe) m.method_closures
+
+(* -- where a thread may stop (SPEC.md 5.3 T5) -------------------------------------------------
+
+   In a program with threads the collector of the shared heap stops every thread: at a safe point
+   of a function that may allocate, at a loop's interrupt check, or in a wait of the runtime's (a
+   Lock's, a join's, a sleep, a job's result). A function that may stop, itself or in a call, keeps
+   its references in a frame as one that may allocate does (Lower.Shadow). Not at a function's
+   entry check: the caller's arguments may be in no slot there. Computed beside the @noalloc sites
+   and apart from them: a @noalloc function may stop. *)
+(* the runtime's functions that may wait *)
+let waits = function
+  | "snakehead::threading::lock_acquire" | "snakehead::threading::lock_restore" | "snakehead::threading::thread_join" | "snakehead::time::sleep" -> true
+  | _ -> false
+
+let find_stops funcs meths =
+  Hashtbl.reset stopping;
+  if !Syntax.Threads.on then begin
+    let func (f : func) = (if f.extern = None && f.generator = None then func_steps f else f.unsafe <> None) || Hashtbl.mem stopping (func_key f) in
+    let meth (m : meth) = List.exists (fun (m : meth) -> if m.mhost = None then meth_steps m else m.munsafe <> None) (m :: all_overrides m) in
+    let expr (x : expr) = match x.e with
+      | Call (c, _, _) -> (
+        match c with
+        | Func f | Generic (f, _) -> func f
+        | Method m | GenericMethod (m, _) | Super m -> meth m
+        | Ctor (c, _) -> (match ctor_meth c with Some m -> meth m | None -> false)
+        | Builtin { bk = JobOp ("result" | "shutdown") | JobSubmit | GenOp _; _ } -> true
+        | Builtin { info = { bcall = CFunc n; _ }; _ } -> waits n
+        | Builtin _ -> false)
+      | CallValue _ | Comp _ -> true
+      | Operator (_, _, m, _, _) -> meth m
+      | _ -> false in
+    let stmt (s : stmt) =
+      Hashtbl.mem polling_loops s.id
+      || (match s.s with
+          | ForIter _ | Yield _ | YieldFrom _ | Await _ -> true
+          | With (_, _, enter, exit, _) -> meth enter || meth exit
+          | BaseInit (m, _, _) -> meth m
+          | _ -> false)
+      || List.exists (exists_expr expr) (stmt_exprs s) in
+    let body b = List.exists (exists_stmt stmt) b in
+    let again = ref true in
+    while !again do
+      again := false;
+      List.iter (fun (f : func) ->
+          if not (Hashtbl.mem stopping (func_key f)) && f.extern = None && body f.body then (Hashtbl.replace stopping (func_key f) (); again := true)) funcs;
+      List.iter (fun (m : meth) ->
+          if not (Hashtbl.mem stopping (meth_key m)) && body m.mbody then (Hashtbl.replace stopping (meth_key m) (); again := true)) meths
+    done
+  end

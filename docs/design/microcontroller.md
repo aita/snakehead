@@ -453,10 +453,21 @@ host, a host that embeds the VM, wherever clang or GCC is installed; never on a 
 ## 8. The REPL (tethered)
 
 As built (section 9.2 has the details): `snakehead repl [--device CMD] [--typed]`. What is
-typed is dynamic code (section 9.8: `x = 5` then `x = "s"` is fine), unless `--typed`. The host keeps the
-chunks typed so far as a Python module, definitions first and statements after, so that a
-definition typed again replaces the old one in place. Each chunk is checked against that module
-and compiled to an image of only what it adds. The device is any command that speaks the
+typed is dynamic code (section 9.8: `x = 5` then `x = "s"` is fine), unless `--typed`. The host's
+side is `compiler/bin/repl.ml`. It keeps the definitions typed so far (`def`, `class`, imports,
+annotated variables) as syntax trees and, of the statements that ran, the names of their variables.
+Each chunk is checked against those and compiled to an image of only what the device does not have:
+the chunk's own code, the modules it is the first to import, and the instances of generics it is
+the first to use.
+
+A name bound again leaves two definitions on the device, since objects of the first class or values
+made of the first function may live on. The second has a name of its own there (`mod.f$2`), and the
+host compiles again each earlier definition that mentions `f`, under the link it has. When an image
+has a function that an earlier image defined under the same link, the loader puts it in that one's
+place (`relink` in vm.cpp): in the earlier images' references, the classes' method tables, the
+caches, and the function values, which a collection finds. A refused image leaves nothing behind.
+
+The device is any command that speaks the
 protocol on its stdin and stdout: `shvm --repl` by default, QEMU with the board's serial line on
 stdio, or a serial port through `socat`. The design as first written:
 
@@ -547,7 +558,7 @@ section 9.14.
 | VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines then (vm.cpp is ~6,300 now) |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
 | Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines |
-| Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`) | |
+| Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`, `repl.ml`) | |
 | Board firmware | `runtime/mcu/vm_main.cpp`; `runtime/mcu/build.py --vm`; `runtime/mcu/boards/pico` | |
 | Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, a REPL transcript, and with `--corpus` every program of `tests/corpus_test.py` the VM compiles (section 9.5) | |
 
@@ -1097,7 +1108,8 @@ a typed module instead). Other modules keep today's checks.
   `DynIter` over a list it reads the element at the index (so items appended during the loop are
   seen, as in CPython); over a generator it resumes the generator in the loop's own dispatch loop,
   with no nested C stack, in a mode (`M_FORANY`) where `YIELD` boxes the value by the function's
-  yield type. A str or a dict is snapshotted into a list first (its chars, its keys). An endless
+  yield type. A str is snapshotted into a list first (its chars); a dict or a set is walked as it stands, by the
+  position of its table, and one that changed size is a RuntimeError. An endless
   generator can be left with `break`; the loop borrows the generator, so `next()` after the loop
   goes on from where it stopped.
 
@@ -1106,8 +1118,8 @@ a typed module instead). Other modules keep today's checks.
 - Ints were 64-bit and wrapped then, as in typed code; both are arbitrary precision now (section 5).
 - A value of dynamic code crossing into an annotated parameter or field is checked there
   (CPython would not check). A list crossing either way is copied.
-- A `for` over a dict, a set or a dict's view walks a snapshot. A change of its size raises
-  CPython's RuntimeError; a key replaced by another during the loop (the same size) is not seen.
+- `d.keys()`, `d.values()` and `d.items()` kept as a value are lists, a snapshot, where the dict's
+  keys are not ints, bools or strs; a `for` over them, and `in`, use the dict itself.
 - `*args` and `**kwargs` parameters, `f(*xs, **kw)` and displays with `*` and `**` work as in
   CPython, but for a call of `super().m(...)`, of a built-in exception class, of an overloaded or
   generic function with spread arguments of unknown length, which is a compile-time error. A call of a function value that leaves out a parameter whose default is

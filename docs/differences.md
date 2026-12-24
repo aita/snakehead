@@ -7,6 +7,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - An int where a float is expected is converted to a float (SPEC.md 8.1 item 14), with a
   `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
   CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
+- A bool that dynamic code passes where a type with `int` is expected (`int`, `int | float`,
+  `int | None`: a parameter, a field, a result) becomes the int `1` or `0`, and prints as one,
+  where CPython keeps `True` or `False`. The VM keeps the bool in a union. Where the union has
+  `float` and no `int` (`float | str`), a bool is a `TypeError`. An int there stays an int if the
+  union has `int`, and is converted if it has only `float`.
 
 - `(x << n) & m` with a constant mask `m` that is not negative gives 0 for a count so large that CPython
   cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
@@ -60,9 +65,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
   `FileNotFoundError` of it, shown as `[Errno 2] nope`, and leaves a file name out of `args`. Dynamic
   code reads its `errno`, `strerror` and `filename` (from the arguments); typed code does not yet.
-- In typed code a StopIteration raised by the function of a `map()` or a `filter()` ends a loop over it, but
-  for good: a later `next()` of the same iterator gives StopIteration, where CPython's goes on with the
-  source's next element.
 - `case 3:` on a `K | int` that holds an object with an `__eq__` does not call it: the member the union holds
   decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
@@ -96,6 +98,24 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
   is left out.)
+- Where a built-in calls the program's code (SPEC.md 8.1 item 32): `max()` and `min()` of an iterator
+  with `key=` take all its elements before the first call of the key; `list(o)` and `sorted(o)` do
+  not call `o.__len__()` for a length hint; `set(d)` hashes the keys again; `print()` makes the
+  texts of all its arguments before it writes the first. Each saves a step or an iterator that
+  nearly no program can tell from CPython's.
+- `list.sort()` of dynamic code whose key or `__lt__` changes the list may call the program's `__lt__`
+  another number of times than CPython before it raises "list modified during sort".
+- `{**d, ...}` in typed code copies `d` before it is merged in: a key's `__eq__` that changes the size of `d`
+  during the merge is not the "dict mutated during update" it is in CPython.
+- CPython 3.14 keeps a tuple's hash in the tuple. Here it is made at each use: the `__hash__` of an
+  object in a tuple runs again when the same tuple is looked up again (`d[k, 1] += 1` calls it twice).
+- On the VM, an iterator of `map()` or `filter()` of typed code whose function raised StopIteration is over: a later
+  `next()` gives StopIteration, where CPython's goes on with the source's next element.
+- A generator expression given to `any()` or `all()` has no `<genexpr>` frame in a traceback, being a
+  loop here (item 33), and a `range()` counter past 64 bits raises `OverflowError` where the loop's
+  variable is a machine integer (item 34).
+- The VM shows `d.keys()`, `d.values()` and `d.items()` of a dict whose keys are neither ints nor strs
+  as plain lists.
 - A set display of three constants or more in an imported module prints in the order CPython gives
   when it compiles that module. Loaded again from its cached `.pyc`, whose sets are written sorted,
   CPython may print another (`{17, 9, 1}`, then `{1, 9, 17}`); the main file has no cache.
@@ -123,6 +143,26 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **`print()` takes the text of every argument before it writes any**; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints, or
   raises: then the arguments before it are not written.
+
+### The REPL
+
+`snakehead repl` compiles each chunk before it runs, so some of what CPython finds when a line runs
+is an error when it is typed, and nothing of that chunk runs:
+
+- A function that uses a name not bound yet is refused (`unknown function f`): define `f` first.
+- `def` and `class` inside an `if` or another block, `del x` and `global x` of a variable that has no
+  value yet are not supported at the prompt.
+
+A name bound again (`def f` typed a second time, `f = 5`, an import) means the new thing in the
+functions, methods, lambdas and nested functions typed before, whose code is compiled again. Where
+one of them does not fit any more (`f` takes another argument now), calling it raises a `TypeError`
+with the compiler's message; CPython would run it up to the call. Two things keep the earlier
+definition:
+
+- a generator that has started;
+- a class named by an annotation: `def g(p: P)` typed before the second `class P` takes objects of
+  the first, where CPython checks no annotation. (A base class stays the earlier one too, as in
+  CPython.)
 
 ## Warnings
 
@@ -223,6 +263,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   CPython sends); `StopIteration.value`
   (typeshed types it `Any`: it waits on `Any` narrowed where written); a generator nested in
   a method or a generic function, or sharing a variable assigned again or `nonlocal`.
+- In dynamic code, a generator expression that reads a variable of the comprehension around it, unless
+  it is used up at once (`[(x + i for x in xs) for i in r]`; `[tuple(x + i for x in xs) for i in r]`
+  is supported), and one in a generator that reads a parameter the generator changes.
 - Assignment expressions (`x := e`) in a class body, a default value, a decorator or a class's
   bases, and in a form the checker decides when compiling.
 - Coroutines beyond the supported part (each waits on a decision): async generators and `async

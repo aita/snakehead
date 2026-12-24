@@ -1,0 +1,53 @@
+snakehead-sourcemap 1
+file dynamic_int_or_float.cppm dynamic_int_or_float.py
+51 10 class Box:
+file dynamic_int_or_float.impl.cpp dynamic_int_or_float.py
+g 29
+g 36
+55 15 def show(x: int | float) -> str:
+62 16 return repr(x)
+f 56 63 15 show
+66 19 def show_none(x: int | float | None) -> str:
+73 20 return repr(x)
+f 67 74 19 show_none
+77 23 def show_str(x: str | float | int) -> str:
+84 24 return repr(x)
+f 78 85 23 show_str
+88 27 def show_default(x: int | float = 9007199254740993, y: float | int = 2) -> str:
+98 28 return repr((x, y))
+f 90 108 27 show_default
+111 31 def back(x: int | float) -> int | float:
+116 32 return x
+f 112 117 31 back
+120 35 def result(x) -> int | float:
+128 36 return x
+f 121 141 35 result
+144 39 def pair(x: tuple[int | float, str]) -> str:
+151 40 return repr(x)
+f 145 152 39 pair
+155 43 def rest(*xs: int | float) -> str:
+162 44 return repr(xs)
+f 156 163 43 rest
+166 47 def float_or_str(x: float | str) -> str:
+173 48 return repr(x)
+f 167 174 47 float_or_str
+177 51 def one(v):
+200 52 print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v), result(v))
+295 53 b = Box(v)
+310 54 print(b, b.v, isinstance(b.v, int))
+321 55 b.w = v
+333 56 print(b, b.w, isinstance(back(v), int))
+358 57 local: int | float = v
+369 58 print(local, pair((v, "a")), rest(v, 1, v))
+414 59 for f in [show, show_none, show_str, show_default, back, result]:
+493 60 print(f(v), end=" ")
+499 61 print()
+f 178 501 51 one
+504 66 one(2**53 + 1)
+513 67 one(-(2**53) - 1)
+516 68 one(3)
+519 69 one(2.5)
+522 70 one(2**70)
+529 71 print(show_none(None), show_str("s"), show_default(), float_or_str("s"), float_or_str(2.5))
+f 505 562 1 <module>
+565 66 one(2**53 + 1)

@@ -9,9 +9,11 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,6 +28,10 @@ CASES = [
     (["cpp", "tests/corpus/aobench.py", "--shipping"], "snakehead cpp: --shipping is a kind of build: use it with build or run"),
     # a program's HIR as JSON (docs/design/hir-json.md; tests/hir_json_test.py): compiled by cpp and vm
     (["build", "app.hir.json", "--from-hir"], "snakehead build: --from-hir reads a program for cpp, vm or hir"),
+    # an image does not say its int's size: the VM refuses the one it does not have
+    (["vm", "tests/corpus/aobench.py", "--no-bigint"],
+     "snakehead: error: the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) "
+     "is of programs compiled to C++"),
     # the profiles are options of build and run (--release, --dev), not files
     (["run", "tests/corpus/aobench.py", "--release", "--dev", "--cc", "no_such_toolchain"],
      "snakehead: error: unknown toolchain no_such_toolchain"),
@@ -204,6 +210,95 @@ def dynamic_option(snakehead: Path) -> int:
     return failed
 
 
+THREAD_AT_EXIT = """from threading import Thread
+
+
+def spins() -> None:
+    n = 1
+    while n > 0:
+        n = n % 1000 + 1
+
+
+def main() -> None:
+    Thread(target=spins).start()
+    print("started")
+
+
+if __name__ == "__main__":
+    main()
+"""
+
+
+def interrupted_at_exit(snakehead: Path) -> int:
+    """Ctrl+C while the program waits, its main at an end, for its threads: it ends, as CPython's does."""
+    if not shutil.which("clang++") or sys.platform == "win32":
+        return 0
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "spins.py").write_text(THREAD_AT_EXIT, encoding="utf-8")
+        r = subprocess.run([str(snakehead), "build", "spins.py", "--cc", "clang", "-o", str(t / "out")],
+                           capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+        if r.returncode != 0:
+            print(f"FAIL a build of a program whose thread goes on: {r.stderr}")
+            return 1
+        p = subprocess.Popen([str(t / r.stdout.split("\n")[-2])], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            time.sleep(1.0)
+            p.send_signal(signal.SIGINT)
+            out, err = p.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            print("FAIL Ctrl+C while the program waits for its threads: it goes on")
+            return 1
+    if p.returncode != 0 or out != "started\n" or not err.startswith("Exception ignored while joining a thread in _thread._shutdown():"):
+        print(f"FAIL Ctrl+C while the program waits for its threads: exit {p.returncode}, {out!r}, {err!r}")
+        return 1
+    return 0
+
+
+SLEEPER = """import time
+
+
+def main() -> None:
+    print("started")
+    try:
+        time.sleep(20)
+        print("slept")
+    except KeyboardInterrupt:
+        print("woken")
+
+
+main()
+"""
+
+
+def interrupted_sleep(snakehead: Path) -> int:
+    """Ctrl+C during time.sleep(): it ends there and then, inside its try."""
+    if not shutil.which("clang++") or sys.platform == "win32":
+        return 0
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "sleeps.py").write_text(SLEEPER, encoding="utf-8")
+        r = subprocess.run([str(snakehead), "build", "sleeps.py", "--cc", "clang", "-o", str(t / "out")],
+                           capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL)
+        if r.returncode != 0:
+            print(f"FAIL a build of a program that sleeps: {r.stderr}")
+            return 1
+        p = subprocess.Popen([str(t / r.stdout.split("\n")[-2])], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            time.sleep(1.0)
+            p.send_signal(signal.SIGINT)
+            out, err = p.communicate(timeout=10)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            print("FAIL Ctrl+C during time.sleep(): it sleeps on")
+            return 1
+    if p.returncode != 0 or out != "started\nwoken\n" or err != "":
+        print(f"FAIL Ctrl+C during time.sleep(): exit {p.returncode}, {out!r}, {err!r}")
+        return 1
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
@@ -222,6 +317,8 @@ def main() -> int:
     failed += object_collisions(args.snakehead)
     failed += invalid_utf8_source(args.snakehead)
     failed += dynamic_option(args.snakehead)
+    failed += interrupted_at_exit(args.snakehead)
+    failed += interrupted_sleep(args.snakehead)
     return 1 if failed else 0
 
 

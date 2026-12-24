@@ -1,0 +1,52 @@
+snakehead-sourcemap 1
+file dynamic_sort_changed.cppm dynamic_sort_changed.py
+17 4 def key(x):
+28 12 def key(x):
+42 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+file dynamic_sort_changed.impl.cpp dynamic_sort_changed.py
+16 4 def key(x):
+26 5 if len(xs) < 9:
+31 6 xs.append(100)
+36 7 return -x
+f 17 39 4 key
+47 3 def grow(xs):
+52 4 def key(x):
+56 8 return key
+f 48 59 3 grow
+61 12 def key(x):
+69 13 xs.clear()
+73 14 return -x
+f 62 76 12 key
+84 11 def clear(xs):
+89 12 def key(x):
+93 15 return key
+f 85 96 11 clear
+99 18 def bad(x):
+108 19 if x == 2:
+113 20 raise KeyError("two")
+116 21 return x
+f 100 117 18 bad
+119 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+f 120 133 38 <lambda>
+138 24 def main():
+143 25 for make in [grow, clear]:
+177 26 xs = [3, 1, 2]
+179 27 try:
+183 28 xs.sort(key=make(xs))
+189 29 print("sorted", xs)
+l 180 191
+193 31 print(e, xs)
+l 192 195
+196 27 try:
+199 32 xs = [3, 1, 2]
+202 33 try:
+205 34 xs.sort(key=bad)
+l 203 209
+211 36 print(repr(e), xs)
+l 210 214
+215 33 try:
+216 37 xs.sort(reverse=True)
+220 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+f 139 260 24 main
+263 41 main()
+f 264 271 1 <module>

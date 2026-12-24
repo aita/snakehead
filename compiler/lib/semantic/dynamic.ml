@@ -25,11 +25,15 @@ module A = Ast
 
 let marker = "# snakehead: dynamic"
 
-(* Files that are dynamic code without the marker: the REPL's program (compiler/bin/vm_cmd.ml) *)
+(* Files that are dynamic code without the marker: the REPL's program (compiler/bin/repl.ml) *)
 let forced : string list ref = ref []
 
 (* SNAKEHEAD_DYNAMIC_WHY=1: why a marked module is taken with its names as Anys, on standard error *)
 let why = ref (Sys.getenv_opt "SNAKEHEAD_DYNAMIC_WHY" <> None)
+
+(* The variables such a file has beside those it assigns: the ones the REPL's earlier chunks
+   assigned, whose statements are not in the program any more *)
+let known : string list ref = ref []
 
 (* The marker on a line of its own among the first ten. *)
 let is_dynamic_source (src : string) =
@@ -449,10 +453,11 @@ let class_attrs (body : A.stmt list) =
           :: List.map (fun (n, v, sloc) -> { A.s = A.Assign ([ A.mk (A.Name (class_attr_global c.cname n)) sloc ], v); sloc }) attrs
       | _ -> [ s ]) body
 
-let module_ ~path:p (m : A.module_) : A.module_ =
+let module_ ~path:p ?(known = []) (m : A.module_) : A.module_ =
   path := p;
   let m = { A.body = class_attrs m.body } in
   let declared = List.filter global (to_declare ~params:[] m.body) in
+  let declared = known @ List.filter (fun n -> not (List.mem n known)) declared in
   let body = loops declared (nested m.body) in
   (* the declarations after the docstring and the imports at the top *)
   let rec split acc = function
@@ -464,7 +469,8 @@ let module_ ~path:p (m : A.module_) : A.module_ =
   let loc = { (match rest with s :: _ -> s.sloc | [] -> A.no_loc) with line = 0; end_line = 0 } in
   let import modname name =
     if imports ~modname name m.body then [] else [ { A.s = A.ImportFrom (Some modname, [ { A.aname = name; asname = None; alias_loc = loc } ], 0); sloc = loc } ] in
-  let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" else []) in
+  let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" else [])
+               @ (if has_genexp m then import "collections.abc" "Callable" else []) in
   { A.body = head @ import @ List.map (declaration loc) declared @ rest }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op

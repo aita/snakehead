@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file keyerror_class_key.cppm keyerror_class_key.py
 0 53 main()
 24 10 class A:
-42 15 class B:
+43 15 class B:
 file keyerror_class_key.impl.cpp keyerror_class_key.py
 0 53 main()
 g 23

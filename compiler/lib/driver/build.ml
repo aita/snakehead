@@ -55,7 +55,9 @@ let check_no_module_hosts (project : Semantic.Project.t) (p : Hir.program) =
    it: a host header that includes the runtime's C++ headers (snakehead/snakehead.hpp and the
    like, for host classes deriving snakehead::Object) would declare them again in the global
    module, which clang refuses ("different definitions in different modules"). Such a program
-   is built in the header form, with a note (build); `snakehead cpp --modules` reports it. A
+   is built in the header form, with a note (build); `snakehead cpp --modules` reports it. (Where the
+   compiler merges the two, [header_hosts], a program whose host has main() is too: main's unit is no
+   module's, so the header has no global module fragment there, and clang 19 does not merge.) A
    header that includes only snakehead/host.h (the C interface) builds in both forms. *)
 exception Runtime_header_host of string
 
@@ -150,7 +152,7 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
 let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
   check_cycle_reads ();
-  if not modules then check_no_module_hosts project p else if not header_hosts then check_header_hosts_in_modules p;
+  if not modules then check_no_module_hosts project p else if not header_hosts || project.runner <> None || project.main <> None then check_header_hosts_in_modules p;
   let names = List.map (fun (m : Hir.module_) -> m.mod_name) p.modules in
   if not modules && List.mem (p.name ^ "_main") names then
     failwith (Printf.sprintf "the module %s_main would share its file with the entry point of the program %s in a build \
@@ -880,7 +882,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
   (* what every object is keyed by: the compiler, the profile and the linker (their flags, and
      whether an object is LLVM bitcode for ThinLTO), the form and the project's options *)
-  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "bigint " ^ string_of_bool !Syntax.Int_mode.bigint;
+  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "bigint " ^ string_of_bool !Syntax.Int_mode.bigint; "racy " ^ string_of_bool !Syntax.Threads.racy;
                "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
                ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t);
                "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());
@@ -909,6 +911,14 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
        a member defined in its class and writes no inline-frame record for it, so an error in it
        was reported at the line of its call (COMPILER.md "Build profiles") *)
     let g = generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
+    if !Syntax.Threads.on then begin
+      (match t.kind with
+       | Toolchain.Emscripten _ ->
+         failwith "import of threading: a WebAssembly build has no threads (its main thread cannot wait: SPEC.md 5.3)"
+       | _ -> ());
+      if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then
+        failwith "import of threading: the mini collector (--gc mini) has one heap and no threads"
+    end;
     let module_files, main_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
     (* the keys and what is up to date: --timings's "plan" *)
     let plan_start = Syntax.Timing.now () in

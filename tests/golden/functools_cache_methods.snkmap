@@ -5,8 +5,8 @@ file functools.impl.cpp ../../stdlib/functools.py
 g 47
 file functools_cache_methods.cppm functools_cache_methods.py
 35 9 class Grid:
-73 31 class Node:
-101 48 class Leaf(Node):
+75 31 class Node:
+103 48 class Leaf(Node):
 file functools_cache_methods.impl.cpp functools_cache_methods.py
 g 24
 g 30

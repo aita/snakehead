@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: MIT
+#version 450
+layout(location = 0) in vec2 texel;
+layout(location = 1) in vec4 color;
+layout(location = 0) out vec4 out_color;
+layout(set = 2, binding = 0) uniform sampler2D font;
+void main() { out_color = vec4(color.rgb, color.a * texelFetch(font, ivec2(texel), 0).r); }

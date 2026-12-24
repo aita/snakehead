@@ -368,7 +368,8 @@ struct Piece {
     std::string_view text;
     std::int64_t length;   // in code points; -1: not counted
     inline Piece(const str& s) : text(s.view()), length(s.size().value()) {}
-    inline Piece(const char* s) : text(s), length(-1) {}
+    template <std::size_t N>   // a literal, which may hold a NUL
+    inline Piece(const char (&s)[N]) : text(s, N - 1), length(-1) {}
 };
 str append_pieces(const str& s, std::uint64_t& room, const Piece* pieces, std::size_t n);
 
@@ -914,7 +915,9 @@ std::string repr_text(const std::variant<Ts...>& v)
 template <class T>
 std::string str_text(const T& v)
 {
-    if constexpr (std::is_pointer_v<T>) {
+    if constexpr (std::is_array_v<T>)
+        return std::string(v, std::extent_v<T> - 1);   // a literal, which may hold a NUL
+    else if constexpr (std::is_pointer_v<T>) {
         if constexpr (requires { v->str_(); })
             return v ? v->str_().text() : std::string("None");
         else

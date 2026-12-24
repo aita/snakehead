@@ -24,7 +24,9 @@ whose images are the same: none may be lost), and refuses the programs the compi
     python tests/selfhost_test.py --compiled     # and compiled by Snakehead (the release profile)
     python tests/selfhost_test.py --compiled --profile dev
     python tests/selfhost_test.py --keep DIR     # leave the trees and the files in DIR
-    python tests/selfhost_test.py --update-same  # rewrite tests/selfhost_vm_same.txt
+    python tests/selfhost_test.py --update-same  # rewrite tests/selfhost_vm_same.txt, and with no image that
+                                                 # differs tests/selfhost_vmgen_blob.txt: the vmgen.ml the port
+                                                 # follows, whose diff to today's is what the port lacks
 
 The port itself: `snakehead check` accepts it, its stub is current, and mypy --strict passes when
 mypy is installed.
@@ -52,7 +54,7 @@ PORT = ROOT / "selfhost"
 FORMS = {"headers": "--no-modules", "modules": "--modules"}
 
 # what `snakehead cpp --modules` rejects, by design: a host header that includes the runtime's
-MODULES_REJECTED = {"meter", "host_values", "players", "motion", "cells", "presses"}
+MODULES_REJECTED = {"meter", "host_values", "players", "motion", "cells", "presses", "shared_presses", "bounce"}
 
 
 def run(cmd: list[str], **kw: object) -> subprocess.CompletedProcess[str]:
@@ -261,12 +263,21 @@ def reader_keys(hir: Path) -> bool:
 
 
 SAME = ROOT / "tests" / "selfhost_vm_same.txt"
+# The version of vmgen.ml the port was last brought up to: its git blob
+FOLLOWS = ROOT / "tests" / "selfhost_vmgen_blob.txt"
+VMGEN = "compiler/lib/vm/vmgen.ml"
+
+
+def vmgen_blob() -> str:
+    r = run(["git", "hash-object", VMGEN], cwd=ROOT)
+    return r.stdout.strip() if r.returncode == 0 else ""
 
 
 def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool) -> bool:
     """The VM's generator, on the documents effects() wrote."""
     hir = out / "hir"
-    docs = sorted(hir.glob("*.json"))
+    threads = {name for name, path in programs() if corpus_test.uses_threads(path)}   # (the VM runs one thread)
+    docs = sorted(d for d in hir.glob("*.json") if d.stem not in threads)
 
     def write(doc: Path) -> bool:
         """The compiler's image, if it makes one."""
@@ -338,6 +349,11 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
             print(f"FAIL {what}, images: exit status {r.returncode}, {seen} of {len(docs)} programs\n{r.stderr[-3000:]}")
         ok &= r.returncode == 0 and seen == len(docs) and differ == 0 and not lost
         print(f"{what}, images: {len(same)} the same, {not_yet.total()} not ported yet, {refused} refused by both, {differ} differ")
+        if differ and vmgen_blob() not in ("", FOLLOWS.read_text(encoding="utf-8").strip()):
+            print(f"  the port follows an earlier {VMGEN}: what changed since is\n"
+                  f"    git diff {FOLLOWS.read_text(encoding='utf-8').strip()} {VMGEN}")
+        if update and not differ and vmgen_blob():
+            FOLLOWS.write_text(vmgen_blob() + "\n", encoding="utf-8", newline="\n")
         print("  not yet: " + ", ".join(f"{n} {why}" for why, n in not_yet.most_common()))
     return ok
 
@@ -349,7 +365,7 @@ def main() -> int:
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     ap.add_argument("--profile", choices=["dev", "release"], default="release")
     ap.add_argument("--keep", type=Path, help="write the trees and the files here (an empty or new directory)")
-    ap.add_argument("--update-same", action="store_true", help="write the programs whose images are the same to tests/selfhost_vm_same.txt")
+    ap.add_argument("--update-same", action="store_true", help="write the programs whose images are the same to tests/selfhost_vm_same.txt, and the vmgen.ml the port follows")
     args = ap.parse_args()
     require_oracle("tests/selfhost_test.py")
     ok = True

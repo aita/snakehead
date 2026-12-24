@@ -1,0 +1,8 @@
+K.__init__: noraise; noalloc
+K.__hash__: noraise; noalloc
+K.__eq__: noraise; noalloc
+K.__repr__: noraise; may allocate: line 14 allocates a str
+main: may raise KeyError, ValueError; may allocate: line 20 allocates a dict
+$init: may raise KeyError, ValueError; may allocate: line 84 calls main, which allocates a dict (line 20)
+$start: may raise KeyError, ValueError; may allocate: line 84 calls $init, which calls main, which allocates a dict (line 20)
+change (line 23): may raise KeyError; may allocate: line 25 stores into a dict, which can allocate
