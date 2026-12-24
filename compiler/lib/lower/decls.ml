@@ -1451,8 +1451,19 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
      descriptor, which points to it *)
   let table = Reflect_tables.class_decls c in
   let members_arg = Reflect_tables.members_arg c in
-  (C.DStruct (comment, head ^ cls_name c, base, members, Some (def_id m c.cloc))
-   :: table
+  (* a table that names a class defined after this one (a field's type) needs it whole: this class's
+     table and descriptor come after all the classes then *)
+  let after_all =
+    let rec later = function
+      | IClass k :: rest when k == c -> List.filter_map (function IClass k -> Some ("&" ^ cls_name k ^ "::descriptor") | _ -> None) rest
+      | _ :: rest -> later rest
+      | [] -> [] in
+    table <> [] && head = ""
+    && (let names = later m.items in
+        List.exists (function C.DText t -> List.exists (fun n -> Cppgen.Split.contains t n) names | _ -> false) table) in
+  let struct_ = C.DStruct (comment, head ^ cls_name c, base, members, Some (def_id m c.cloc)) in
+  let described =
+   table
    @ (if c.value then
          (* a value struct's descriptor: a constant, for type() and reflection; its values carry
             no header (N10) *)
@@ -1490,8 +1501,9 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
                       head cn cn cn finalize cn);
            C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, &%s::gc_type, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Class, %s, snakehead::object_offset_of<%s>%s};"
                       head cn (exc_type_name c) base_desc cn md md c.cname flags cn display) ])
-   @ exc_str @ hashing @ Structural.class_decls c,
-   defs)
+   @ exc_str in
+  let rest = hashing @ Structural.class_decls c in
+  if after_all then (struct_ :: rest, described @ defs) else (struct_ :: described @ rest, defs)
 
 (* The value of a constant's float expression, as CPython computes it on doubles; None where an int
    in it is past 2**53, which a double may not hold (a division of such ints rounds once), or the
