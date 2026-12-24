@@ -237,6 +237,9 @@ let claimed_raises_overflow (m : meth) =
    that it fits, and the check asks the function's ranges too (converted_site). claims_and_rules ends that. *)
 let converted = { Exceptions.overflow with base = Some Exceptions.overflow }
 let converting = ref false
+let settled rs =
+  if List.memq Exceptions.overflow rs then List.filter (fun c -> c != converted) rs
+  else List.map (fun c -> if c == converted then Exceptions.overflow else c) rs
 
 let host_own_raises (m : meth) =
   if m.mnoraise = None then union m.mraises (host_raised ())
@@ -2301,9 +2304,6 @@ let claims_and_rules (p : program) =
             f.name
         | None -> ()) funcs;
   (* OverflowError itself from here on (converted) *)
-  let settled rs =
-    if List.memq Exceptions.overflow rs then List.filter (fun c -> c != converted) rs
-    else List.map (fun c -> if c == converted then Exceptions.overflow else c) rs in
   List.iter (fun (f : func) -> f.raises <- settled f.raises) funcs;
   List.iter (fun (m : meth) -> m.mraises <- settled m.mraises) meths;
   any_generator_raises := settled !any_generator_raises;

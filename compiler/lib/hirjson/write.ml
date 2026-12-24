@@ -314,7 +314,7 @@ and meth_row w
           @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files mcls.cmod) mname mloc.line));
               ("host", opt host mhost); ("virtual", bool mvirtual); ("overridden_by", list (meth w) moverrides);
               ("instances", list (fun (ts, m) -> obj [ ("type_args", list (ty w) ts); ("method", meth w m) ]) mmono);
-              ("noalloc", opt loc mnoalloc); ("noraise", opt loc mnoraise); ("raises", list (cls w) mraises);
+              ("noalloc", opt loc mnoalloc); ("noraise", opt loc mnoraise); ("raises", list (cls w) (Semantic.Effects.settled mraises));
               ("fails", bool mfails); ("allocation", opt unsafe munsafe); ("body", ranged w msig.params mbody) ])
 
 and func w f : json = entry w w.functions func_row f
@@ -329,7 +329,7 @@ and func_row w
               ("host", opt (fun h -> obj (extern h)) host); ("captures", list (var w) captures);
               ("captures_self", opt (cls w) captures_self);
               ("instances", list (fun (ts, f) -> obj [ ("type_args", list (ty w) ts); ("function", func w f) ]) mono);
-              ("noalloc", opt loc noalloc); ("noraise", opt loc noraise); ("raises", list (cls w) raises); ("fails", bool fails);
+              ("noalloc", opt loc noalloc); ("noraise", opt loc noraise); ("raises", list (cls w) (Semantic.Effects.settled raises)); ("fails", bool fails);
               ("allocation", opt unsafe why); ("body", ranged w fsig.params body) ])
 
 and var w v : json = entry w w.variables var_row v
