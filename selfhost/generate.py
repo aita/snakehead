@@ -29,16 +29,28 @@ class Unit:
     cycle_part: File | None
 
 
-def source_map(p: Program, m: Module, cpp_name: str, records: list[Record]) -> str:
+THUNK_END = ", [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {"
+
+
+def thunk_lines(text: str) -> list[int]:
+    """The lines of a generated file that hold a function value's thunk (Lowering.Dyn_conv), from 1."""
+    return [i + 1 for i, line in enumerate(text.split("\n")) if THUNK_END in line]
+
+
+def source_map(p: Program, m: Module, cpp_name: str, thunks: list[int], records: list[Record]) -> str:
     """`file <C++ file> <Python file>`, then `<C++ line> <Python line> <Python source>` records, and
     the frame records: `f` for a function of the program, `c` for a generator's machine function,
-    `l` for a guard's lambda, `g` for a generated method."""
+    `l` for a guard's lambda, `g` for a generated method and for a thunk's line."""
     out = [f"file {cpp_name} {m.file}\n"]
     # the main guard's call, which no C++ line holds, under C++ line 0
     if m.guard is not None:
         out.append(f"0 {m.guard} {m.lines[m.guard - 1]}\n")
     last = -1
+    k = 0
     for rec in records:
+        while k < len(thunks) and thunks[k] < record_line(rec):
+            out.append(after_thunk(m, thunks, k, last, record_line(rec)))
+            k += 1
         match rec:
             case FuncRecord(line, end, def_line, name, machine):
                 out.append(f"{'c' if machine else 'f'} {line} {end} {def_line} {name}\n")
@@ -54,7 +66,21 @@ def source_map(p: Program, m: Module, cpp_name: str, records: list[Record]) -> s
                         last = at
                         source = m.lines[at - 1] if 1 <= at <= len(m.lines) else ""
                         out.append(f"{line} {at} {source}\n")
+    while k < len(thunks):
+        out.append(after_thunk(m, thunks, k, last, 1 << 60))
+        k += 1
     return "".join(out)
+
+
+def after_thunk(m: Module, thunks: list[int], k: int, last: int, before: int) -> str:
+    """The records of the thunk's line, which is no line of the program, and of the line after it,
+    which is the statement's again."""
+    n = thunks[k]
+    out = f"g {n}\n"
+    if last > 0 and before > n + 1 and (k + 1 == len(thunks) or thunks[k + 1] != n + 1):
+        source = m.lines[last - 1] if last <= len(m.lines) else ""
+        out += f"{n + 1} {last} {source}\n"
+    return out
 
 
 class Generator:
@@ -166,15 +192,16 @@ class Generator:
         for m in p.mods:
             u = units[m.name]
             if u.interface is not None:
-                sections.append(source_map(p, m, m.name + interface_end, u.interface.records))
-            sections.append(source_map(p, m, m.name + source_end, u.source.records))
+                sections.append(source_map(p, m, m.name + interface_end, thunk_lines(u.interface.text), u.interface.records))
+            sections.append(source_map(p, m, m.name + source_end, thunk_lines(u.source.text), u.source.records))
         for c in p.cycles:
             printed = cycle_units[c.unit]
             spaces = line_namespaces(printed.text)
             for n in c.members:
                 m = self.by_name[n]
                 own = [r for r in printed.records if spaces[record_line(r)] == m.namespace]
-                sections.append(source_map(p, m, c.unit + interface_end, own))
+                thunks = [n for n in thunk_lines(printed.text) if n < len(spaces) and spaces[n] == m.namespace]
+                sections.append(source_map(p, m, c.unit + interface_end, thunks, own))
         out.append(OutFile(p.name + ".snkmap", "".join(sections)))
         return out
 

@@ -7,6 +7,18 @@ file threading.cppm ../../stdlib/threading.py
 215 506 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
 218 507 def run() -> None:
 219 509 return run
+g 242
+g 243
+g 244
+g 245
+g 246
+g 247
+248 509 return run
+g 264
+g 265
+g 266
+g 267
+268 509 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -81,6 +93,8 @@ l 353 358
 382 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_fields.cppm threads_dynamic_fields.py
 20 8 class Node:
+g 73
+74 8 class Node:
 file threads_dynamic_fields.impl.cpp threads_dynamic_fields.py
 22 11 def __init__(self, v):
 27 12 self.v = v

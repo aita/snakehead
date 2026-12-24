@@ -15,6 +15,48 @@ file calendar.cppm ../../stdlib/calendar.py
 676 264 def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
 726 405 names = (self.formatmonthname(theyear, k, colwidth, False)
 768 409 headers = (header for k in months)
+g 973
+974 409 headers = (header for k in months)
+g 984
+985 409 headers = (header for k in months)
+g 997
+g 998
+g 999
+g 1000
+1001 409 headers = (header for k in months)
+g 1021
+g 1022
+g 1023
+g 1024
+g 1025
+g 1026
+g 1027
+g 1028
+g 1029
+g 1030
+g 1031
+g 1032
+1033 409 headers = (header for k in months)
+g 1050
+g 1051
+g 1052
+g 1053
+g 1054
+g 1055
+g 1056
+g 1057
+g 1058
+g 1059
+1060 409 headers = (header for k in months)
+g 1074
+g 1075
+g 1076
+g 1077
+g 1078
+g 1079
+g 1080
+g 1081
+1082 409 headers = (header for k in months)
 file calendar.impl.cpp ../../stdlib/calendar.py
 42 43 def __init__(self, month: int) -> None:
 47 44 super().__init__(month)

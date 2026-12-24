@@ -38,6 +38,18 @@ f 154 161 47 float_or_str
 343 57 local: int | float = v
 354 58 print(local, pair((v, "a")), rest(v, 1, v))
 399 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 400
+401 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 405
+406 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 410
+411 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 416
+417 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 420
+421 59 for f in [show, show_none, show_str, show_default, back, result]:
+g 425
+426 59 for f in [show, show_none, show_str, show_default, back, result]:
 438 60 print(f(v), end=" ")
 483 61 print()
 f 165 485 51 one

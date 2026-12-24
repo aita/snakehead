@@ -3,6 +3,14 @@ file struct_.cppm ../../stdlib/struct.py
 90 51 class error(Exception):
 99 481 class Struct:
 150 446 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
+g 408
+g 409
+g 410
+g 411
+g 412
+g 413
+g 414
+415 446 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
 file struct_.impl.cpp ../../stdlib/struct.py
 67 484 def __init__(self, format: str | bytes) -> None:
 72 486 text = _text(format)

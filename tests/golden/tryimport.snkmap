@@ -39,6 +39,21 @@ f 24 37 1 <module>
 file json._scan.cppm ../../../stdlib/json/_scan.py
 40 22 class ScanError(Exception):
 53 42 class Scanner:
+g 163
+g 164
+g 165
+g 166
+g 167
+g 168
+g 169
+g 170
+g 171
+g 172
+g 173
+g 174
+g 175
+g 176
+177 42 class Scanner:
 file json._scan.impl.cpp ../../../stdlib/json/_scan.py
 33 26 def __init__(self, msg: str, pos: int) -> None:
 39 27 super().__init__(msg)
@@ -314,6 +329,11 @@ l 679 690
 file json.decoder.cppm ../../../stdlib/json/decoder.py
 44 28 class JSONDecodeError(ValueError):
 86 281 class JSONDecoder:
+g 203
+g 204
+g 205
+g 206
+207 281 class JSONDecoder:
 file json.decoder.impl.cpp ../../../stdlib/json/decoder.py
 32 39 def __init__(self, msg: str, doc: str, pos: int) -> None:
 40 40 lineno: int = doc[:pos].count("\n") + 1
@@ -580,10 +600,19 @@ l 1537 1538
 2368 50 _CONSTANTS = {
 2374 56 WHITESPACE_STR = ' \t\n\r'
 2375 88 scanstring = py_scanstring
+g 2376
+2377 88 scanstring = py_scanstring
 2380 18 from json._scan import ScanError, Scanner
 file json._encode.cppm ../../../stdlib/json/_encode.py
 45 23 class _Other(Exception):
 57 94 class PlainEncoder:
+g 152
+g 153
+g 154
+g 155
+g 156
+g 157
+158 94 class PlainEncoder:
 file json._encode.impl.cpp ../../../stdlib/json/_encode.py
 67 95 def __init__(self, ensure_ascii: bool, allow_nan: bool, sort_keys: bool, indent: str | None, item_separator: str, key_separator: str) -> None:
 71 96 self.ensure_ascii = ensure_ascii
@@ -740,6 +769,23 @@ file json.encoder.cppm ../../../stdlib/json/encoder.py
 59 25 class JSONEncoder:
 101 187 class _Writer:
 145 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 215
+g 216
+g 217
+g 218
+g 219
+g 220
+g 221
+222 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 243
+g 244
+g 245
+g 246
+g 247
+g 248
+g 249
+g 250
+251 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
 file json.encoder.impl.cpp ../../../stdlib/json/encoder.py
 59 190 def __init__(self, encoder):
 62 191 self.encoder = encoder
@@ -944,6 +990,8 @@ file json.impl.cpp ../../../stdlib/json/__init__.py
 299 250 return text
 320 253 def load(fp: Any, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
 342 273 return loads(fp.read(),
+g 350
+351 273 return loads(fp.read(),
 402 279 def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
 420 314 if s.startswith('\ufeff'):
 423 315 raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",

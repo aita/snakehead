@@ -105,6 +105,16 @@ let rec to_text (t : ty) (v : string) =
               (String.concat ", " (List.filter_map Fun.id items)) v (List.length ts) (c_string (ty_name t)))
   | _ -> None
 
+let thunk_end = ", [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {"
+
+(* The lines of a generated file that hold a function value's thunk, from 1 *)
+let thunk_lines (text : string) =
+  let holds line =
+    let n = String.length thunk_end and len = String.length line in
+    let rec at i = i + n <= len && (String.sub line i n = thunk_end || at (i + 1)) in
+    at 0 in
+  List.filter_map Fun.id (List.mapi (fun i line -> if holds line then Some (i + 1) else None) (String.split_on_char '\n' text))
+
 (* A function value as an Any (snakehead::dyn::function): [fty] its type (a TFunc), [c] its C++,
    [name] as CPython's errors name it, [params] its parameters where they are known (a module
    function's, a lambda's, a nested def's), [default_of] a parameter's default as C++. The thunk
@@ -139,7 +149,7 @@ let function_text ?tag ~(fty : ty) ~(name : string) ~(params : param list option
     else if ret = TNone then Some (call ^ "; return snakehead::Any();")
     else Option.map (fun b -> "return " ^ b ^ ";") (box_text ret call) in
   let thunk = match body with
-    | Some b -> Printf.sprintf "[](const %s& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %s }" fn_ty b
+    | Some b -> Printf.sprintf "[](const %s& f%s %s }" fn_ty thunk_end b
     | None -> "nullptr" in
   match tag with
   | Some tag -> Printf.sprintf "snakehead::dyn::module_function<%s, %s>(%s, %s, %s)" tag fn_ty c info thunk

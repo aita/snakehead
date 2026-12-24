@@ -4,6 +4,19 @@ file graphlib.cppm ../../stdlib/graphlib.py
 64 40 class CycleError(ValueError):
 73 55 class TopologicalSorter:
 111 253 def static_order(self) -> Iterator[Any]:
+g 173
+174 253 def static_order(self) -> Iterator[Any]:
+g 195
+g 196
+g 197
+g 198
+g 199
+g 200
+g 201
+g 202
+g 203
+g 204
+205 253 def static_order(self) -> Iterator[Any]:
 file graphlib.impl.cpp ../../stdlib/graphlib.py
 30 26 def __init__(self, node):
 32 28 self.node = node

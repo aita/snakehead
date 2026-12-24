@@ -1948,8 +1948,11 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
 (* The source map (specification 7.5): `file <C++ file> <Python file>`, then
    `<C++ line> <Python line> <Python source>` records, and the frame records of E3: `f`
    for a function of the program (its C++ lines, def line and name), `c` for a generator's machine
-   function (part of the generator's frame), `l` for a guard's lambda (part of its function's). *)
-let source_map (m : module_) ~cpp_name (records : (int * int) list) =
+   function (part of the generator's frame), `l` for a guard's lambda (part of its function's).
+   [thunks]: the lines of function values' thunks (Dyn_conv.thunk_lines), no lines of the program
+   (`g`), where a traceback would show the place that names the function in
+   place of the one that calls it. *)
+let source_map (m : module_) ~cpp_name ~thunks (records : (int * int) list) =
   let src = source_of m in
   let b = Buffer.create 4096 in
   Buffer.add_string b "snakehead-sourcemap 1\n";
@@ -1960,7 +1963,17 @@ let source_map (m : module_) ~cpp_name (records : (int * int) list) =
    | Some l when m.main <> None -> Buffer.add_string b (Printf.sprintf "0 %d %s\n" l (String.trim (src_line src l)))
    | _ -> ());
   let last = ref (-1) in
+  let thunks = ref thunks in
+  let rec pass_thunks before = match !thunks with
+    | n :: rest when n < before ->
+      thunks := rest;
+      Buffer.add_string b (Printf.sprintf "g %d\n" n);
+      if !last > 0 && before > n + 1 && (match rest with r :: _ -> r <> n + 1 | [] -> true) then
+        Buffer.add_string b (Printf.sprintf "%d %d %s\n" (n + 1) !last (String.trim (src_line src !last)));
+      pass_thunks before
+    | _ -> () in
   List.iter (fun (cpp_line, id) ->
+      pass_thunks cpp_line;
       if id < 0 then begin
         (* a frame record (Cppgen.Emit.frame_record): `f <first> <last> <def line> <name>`, `l <first> <last>` *)
         match Cppgen.Emit.frame_of id with
@@ -1982,4 +1995,5 @@ let source_map (m : module_) ~cpp_name (records : (int * int) list) =
         last := loc.line;
         Buffer.add_string b (Printf.sprintf "%d %d %s\n" cpp_line loc.line (String.trim (src_line src loc.line)))
       | _ -> ()) records;
+  pass_thunks max_int;
   Buffer.contents b

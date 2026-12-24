@@ -1,6 +1,9 @@
 snakehead-sourcemap 1
 file dynamic_list_of_tuples.cppm dynamic_list_of_tuples.py
 19 59 class Q:
+g 109
+g 110
+111 59 class Q:
 file dynamic_list_of_tuples.impl.cpp dynamic_list_of_tuples.py
 20 60 def __init__(self, a):
 25 61 self.items = [(a, i) for i in range(2)]

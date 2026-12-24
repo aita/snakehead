@@ -12,6 +12,12 @@ file dynamic_class_call_errors.cppm dynamic_class_call_errors.py
 115 52 class N(NamedTuple):
 129 57 class X(ValueError):
 141 63 class Y(X):
+g 174
+175 63 class Y(X):
+g 191
+192 63 class Y(X):
+g 211
+212 63 class Y(X):
 file dynamic_class_call_errors.impl.cpp dynamic_class_call_errors.py
 19 10 def __init__(self, x, *, k=1):
 24 11 self.x = x

@@ -20,6 +20,8 @@ file copy.impl.cpp ../../stdlib/copy.py
 195 94 if isinstance(rv, str):
 197 95 return x
 202 96 return _reconstruct(x, None, *rv)
+g 208
+209 96 return _reconstruct(x, None, *rv)
 228 99 def _reduced(x, how):
 236 100 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
 242 101 reductor = getattr(x, "__reduce_ex__", None)
@@ -64,6 +66,8 @@ file copy.impl.cpp ../../stdlib/copy.py
 746 153 elif isinstance(rv, str):
 748 154 y = x
 752 156 y = _reconstruct(x, memo, *rv)
+g 758
+759 156 y = _reconstruct(x, memo, *rv)
 799 159 if y is not x:
 803 160 memo[d] = y
 806 161 _keep_alive(x, memo) # Make sure x lives at least as long as d
@@ -174,6 +178,14 @@ file std_copy.cppm std_copy.py
 134 23 class Leaf(Node):
 146 29 class Counted:
 165 41 class Frozen:
+g 205
+206 41 class Frozen:
+g 217
+218 41 class Frozen:
+g 230
+g 231
+g 232
+233 41 class Frozen:
 file std_copy.impl.cpp std_copy.py
 0 76 main()
 27 15 def __init__(self, name: str, tags: list[str]) -> None:

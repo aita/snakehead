@@ -54,23 +54,47 @@ f 320 338 51 <lambda>
 409 27 q, f = mk(1), mf(2)
 425 28 t(q._replace, 1)
 435 29 t(lambda: q._replace(1, a=2))
+g 437
+438 29 t(lambda: q._replace(1, a=2))
 445 30 t(lambda: setattr(f, "nope", 1))
+g 447
+448 30 t(lambda: setattr(f, "nope", 1))
 455 31 t(lambda: setattr(q, "nope", 1))
+g 457
+458 31 t(lambda: setattr(q, "nope", 1))
 464 33 def d1():
 466 36 def d2():
 469 39 t(d1)
+g 471
+472 39 t(d1)
 479 40 t(d2)
+g 481
+482 40 t(d2)
 488 41 x, *rest = q
 502 42 print(x, rest)
 506 43 *rest, x = q
 520 44 print(x, rest)
 525 45 t(lambda: mk._fields)
+g 527
+528 45 t(lambda: mk._fields)
 535 46 t(lambda: Q._fields)
+g 537
+538 46 t(lambda: Q._fields)
 545 47 t(lambda: mk._make([1, "c"]))
+g 547
+548 47 t(lambda: mk._make([1, "c"]))
 555 48 t(lambda: Q._make([1, "c"]))
+g 557
+558 48 t(lambda: Q._make([1, "c"]))
 565 49 t(lambda: mk._make([1]))
+g 567
+568 49 t(lambda: mk._make([1]))
 575 50 t(lambda: mk._make([1, 2, 3]))
+g 577
+578 50 t(lambda: mk._make([1, 2, 3]))
 585 51 t(lambda: Q._make((5, "z"))._replace(a=6))
+g 587
+588 51 t(lambda: Q._make((5, "z"))._replace(a=6))
 f 344 626 25 main
 629 54 main()
 f 630 637 1 <module>

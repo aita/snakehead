@@ -20,6 +20,8 @@ file copy.impl.cpp ../../stdlib/copy.py
 195 94 if isinstance(rv, str):
 197 95 return x
 202 96 return _reconstruct(x, None, *rv)
+g 208
+209 96 return _reconstruct(x, None, *rv)
 228 99 def _reduced(x, how):
 236 100 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
 242 101 reductor = getattr(x, "__reduce_ex__", None)
@@ -64,6 +66,8 @@ file copy.impl.cpp ../../stdlib/copy.py
 746 153 elif isinstance(rv, str):
 748 154 y = x
 752 156 y = _reconstruct(x, memo, *rv)
+g 758
+759 156 y = _reconstruct(x, memo, *rv)
 799 159 if y is not x:
 803 160 memo[d] = y
 806 161 _keep_alive(x, memo) # Make sure x lives at least as long as d
@@ -172,6 +176,8 @@ file dynamic_copy_frozen.cppm dynamic_copy_frozen.py
 19 9 class P(NamedTuple):
 40 17 class F:
 54 23 class Box:
+g 118
+119 23 class Box:
 file dynamic_copy_frozen.impl.cpp dynamic_copy_frozen.py
 67 24 def __init__(self, v):
 72 25 self.v = v

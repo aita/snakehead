@@ -11,6 +11,8 @@ file difflib.cppm ../../stdlib/difflib.py
 878 1418 def _line_iterator(diff_lines_iterator):
 982 1504 def _line_pair_iterator(line_iterator):
 1030 1531 def _mdiff(fromlines, tolines, context=None, linejunk=None,
+g 1092
+1093 1531 def _mdiff(fromlines, tolines, context=None, linejunk=None,
 1121 2053 def restore(delta: Any, which: int) -> Iterator[str]:
 1167 914 def _dump(self, tag, x, lo, hi):
 1209 919 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
@@ -19,6 +21,48 @@ file difflib.cppm ../../stdlib/difflib.py
 1364 933 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
 1524 873 def compare(self, a: Any, b: Any) -> Iterator[str]:
 1597 1845 def _line_wrapper(self,diffs):
+g 1826
+g 1827
+g 1828
+g 1829
+g 1830
+g 1831
+g 1832
+1833 1845 def _line_wrapper(self,diffs):
+g 1853
+g 1854
+g 1855
+g 1856
+g 1857
+g 1858
+g 1859
+g 1860
+g 1861
+g 1862
+g 1863
+g 1864
+g 1865
+g 1866
+1867 1845 def _line_wrapper(self,diffs):
+g 1885
+g 1886
+g 1887
+g 1888
+g 1889
+g 1890
+g 1891
+1892 1845 def _line_wrapper(self,diffs):
+g 1914
+g 1915
+g 1916
+g 1917
+g 1918
+g 1919
+g 1920
+g 1921
+g 1922
+g 1923
+1924 1845 def _line_wrapper(self,diffs):
 file difflib.impl.cpp ../../stdlib/difflib.py
 g 59
 65 53 def __init__(self, a: int, b: int, size: int) -> None:
@@ -545,6 +589,8 @@ l 11107 11117
 11484 1735 self._wrapcolumn = wrapcolumn
 11487 1736 self._linejunk = linejunk
 11488 1738 self._charjunk = IS_CHARACTER_JUNK if isinstance(charjunk, str) else charjunk
+g 11490
+11491 1738 self._charjunk = IS_CHARACTER_JUNK if isinstance(charjunk, str) else charjunk
 11510 1740 def make_file(self, fromlines: Any, tolines: Any, fromdesc: str = '', todesc: str = '',
 11533 1759 return _charrefs((self._file_template % dict(
 11537 1760 styles=self._styles,
@@ -847,6 +893,7 @@ l 13178 13194
 14050 1697 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
 14116 0 
 14128 1320 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+g 14129
 14130 1621 _file_template = """
 14131 1641 _styles = """
 14132 1659 _table_template = """
