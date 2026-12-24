@@ -291,6 +291,12 @@ shared" holds until this thread next runs code that may publish the object.
    Instructions, before, after, and with racy: nbody (20,000 steps) 52.2 M, 30.9 M, 23.8 M; the containers' loop
    62.8 M, 47.0 M, 45.7 M. Time of nbody with the lists alone: 0.353 s, 0.168 s, 0.140 s.
    `tests/cases/threads_asked.py` has the loops that share the list on the way.
+   **By type** (`Analysis.carries`; in review, not in this branch yet): the loop asks once also when it stores or passes on objects, as long
+   as no list or dict of the asked one's type can be reached from them, by the fields of their classes, of the bases
+   and of every class below (what may hold anything counts as holding it). `w.last = items[i]` shares an
+   item, never the list. `tests/cases/threads_asked_types.py` has the stores that do reach the list; with a part of
+   the rule left out ThreadSanitizer finds the race there. The gain is small now that a question is a test of a bit:
+   entities 3%, churn 6% of the time.
 2. **Objects that never escape.** What the escape analysis keeps in a frame, and a container a function
    makes and hands to nobody, is unshared for its whole life: no test, no second copy. Little code, on
    top of an analysis that is there. Expected: 5 to 10 points on programs that build local lists.
@@ -312,6 +318,82 @@ a range-for over a dict still ask each time.
 **What runs the program's code in the middle.** An operation on a whole set (`a | b`, `a == b`) whose elements have an
 `__eq__` of the program's works on copies in a program with threads, shared or not: that `__eq__` may give the
 set to another thread in the middle of it. A list in the same place is read an element at a time (`list::at_now`).
+
+**The answer in the header. Built, and in review: not in this branch yet.** The test for a shared object asked the page, and one promoted object on
+a page sent each question about its neighbours to the page's bitmap, some 35 instructions. Every program that
+imports `threading` has such an object (the lock, a module variable's list), so its hot objects often had one
+beside them. Now the lowest bit of an object's header word (`gc::TypeWord`) says "may be shared":
+
+- It is set where the object is promoted, by the thread whose region it is in, before the store that lets
+  another thread reach the object. That store is a release and the load that finds the object an acquire, so a
+  thread that has the object reads the bit set, with no order of the bit's own.
+- It is never cleared. An object that a shared cycle gives back to its region keeps it; `lock_byte()` asks the
+  page then and finds no lock, and a store publishes more than it had to.
+- What knows only an address inside an object (a container's storage) asks the page as before. So a store of a
+  field names its object: `store(holder, field, value)`, which with the bit clear is a plain store, with no
+  test of the marking either.
+
+A small int stored asks nothing. The stop's request raises the flag that each thread's safe points test anyway
+(`gc::ask_to_stop`). What a loop over a list hands to the functions on the way to a lock is a copy, so that the loop's
+own state stays in registers.
+
+Instructions a frame of `bench/host_frames`, each load given one unused `Lock`, against the same load without
+threads:
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| before | 3.57 | 1.86 | 3.63 | 1.82 | 3.73 |
+| after | 1.37 | 1.37 | 1.21 | 1.29 | 1.65 |
+| their time, after | 1.22 | 1.19 | 1.28 | 1.13 | 1.51 |
+
+(The time is the least of nine runs, on a machine that did other work as well: to be measured again on a quiet one.)
+
+What is left: the questions of a loop that publishes (each two or three instructions, and a reload), fields read
+again because an atomic load may not be merged with the one before, and in `pool` a loop so short (11
+instructions for a bullet that is not in flight) that the question and the safe point double it.
+
+**Nothing is shared before the first `start()`. Built, and in review: not in this branch yet.** The table above is of programs whose data no module variable
+reaches. With the same data in a module variable each operation took the shared path, one thread or not, and a load
+took 2.4 to 8.3 times its instructions. But until a second thread is there, no other can read the variable. So:
+
+- Until then a store into a module variable publishes nothing, and the variables are roots of the main thread's
+  region, as in a program without threads (`add_module_roots`). No header says shared, so no operation
+  locks, and nothing else has to know.
+- The first `start()` publishes all that the module variables reach, makes them roots of the shared heap instead, and
+  only then the thread's arguments, before the thread exists (`begin_sharing`, core.cpp). `Handle::share()` does the
+  same, and a host does by `snakehead::begin_sharing()` before a thread of its own runs script code; one that enters
+  without it is a fatal error.
+- It is one pause of the starting thread: 40 ms for a million objects. A program that minds starts a thread, or calls
+  it, while it loads.
+- `corpus_test --all-threads` builds with `SNAKEHEAD_THREADS_MET`, which shares from the beginning, so that the stores are
+  still tested in every program; with `--one-thread` it is as described here.
+
+What this rests on:
+
+- **Who runs when the first publication happens.** One thread of the program: threads come into being only by `start()`,
+  which publishes before it makes one, so the first is called while there is no second. `share()` and `begin_sharing()`
+  are for the thread that has run the program until then, and a host's other thread that comes in without them stops the
+  program. A job's thread (`InterpreterPoolExecutor`) may be running, but it has a heap of its own, reads no module
+  variable but constants, and is given copies: making an executor or a Future, and a job's end, share nothing and
+  publish nothing.
+- **An answer "not shared" held higher in the stack.** The first `start()` may be called below a loop or an operation that
+  already asked. A loop asks once only if it can publish nothing, its calls included, so none with a `start()` below it
+  does; a list's iterator asks at every step. An operation that runs user code in the middle (`__eq__`, `__hash__`,
+  `__repr__`, a key function) asks again after each such call, as it had to before: that code could always store the
+  object where others reach it. No generated code keeps the header's bit across a call.
+- **A value on its way into a variable.** `stored_global(v)` is evaluated after everything `v` needed, so a `start()`
+  among that has happened, and the store publishes.
+- **A mark under way.** The region's mark may have begun with the module variables as its roots. What it has not traced yet
+  is then shared, and its trace stops there; the shared heap's next cycle begins after this and has the variables as
+  roots. No shared cycle can be under way, as nothing was shared.
+- **After the last thread has ended** the program stays as it is: the objects are shared, handles and ended regions may
+  refer to them, and nothing would tell when it is safe to go back.
+
+**For a game:** start the threads while loading, before the frames count. The pause then falls there. (After it the costs are
+those of the last form of the table below, for whatever the module variables reach.)
+
+What is left after the first `start()` is a list's shared read of some 35 instructions, and the promotion of what is
+stored into shared objects. `bench/host_frames/speed.py` counts all three cases for each load.
 
 ## 10. Reads without the lock
 
