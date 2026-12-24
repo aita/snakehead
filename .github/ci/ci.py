@@ -233,6 +233,7 @@ JOBS = [
     Job("build-wasm", FULL, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),
         py("tests/notices_test.py", "--cc", "wasm"),
+        py("tests/build_kinds_test.py", "--kind", "wasm"),
     ]),
     expect("wasm", FULL, WASM, "--cc", "wasm"),
     corpus("wasm", FULL, WASM, "--cc", "wasm", machines=4),

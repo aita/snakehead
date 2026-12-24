@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """snakehead build --kind (docs/design/build-kinds.md): the same programs in each form.
 
-    python tests/build_kinds_test.py [--kind native] [--kind bytecode] [--kind bundle] [--snakehead EXE] [--shvm EXE]
+    python tests/build_kinds_test.py [--kind native] [--kind bytecode] [--kind bundle] [--kind wasm] [--snakehead EXE] [--shvm EXE]
 
 Each program of PROGRAMS is built in each kind and run with arguments: its stdout, its exit status
 and its uncaught exception's report must be CPython's. Then the errors: what a kind cannot take is an
@@ -10,7 +10,9 @@ errors; build(kind=...) in snakehead.build; the notices beside each form. A bund
 stripped or changed says so and runs nothing. A bundle for macOS is not run: its file's structure is
 checked, of a small Mach-O executable that clang and ld64.lld make here (skipped without them).
 
-shvm is built first (runtime/vm/build.py --ship, into build/vm-kinds) unless --shvm names one.
+wasm needs Emscripten and node, and is tested only where --kind wasm asks for it.
+
+shvm is built first (runtime/vm/build.py --ship, into build/vm-kinds) unless --shvm names one, or no kind needs it.
 """
 from __future__ import annotations
 
@@ -27,7 +29,8 @@ from pathlib import Path
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
-KINDS = ("native", "bytecode", "bundle")
+KINDS = ("native", "bytecode", "bundle", "wasm")
+DEFAULT = KINDS[:3]
 ON_VM = ("bytecode", "bundle")
 
 # (the program, its arguments)
@@ -77,9 +80,9 @@ def frames(text: str) -> list[str]:
 
 
 class Test:
-    def __init__(self, snakehead: Path, shvm: Path, kinds: list[str]) -> None:
-        self.snakehead, self.shvm, self.kinds = snakehead, shvm, kinds
-        self.env = dict(os.environ, SNAKEHEAD_SHVM=str(shvm), PYTHONUTF8="1", PYTHONHASHSEED="0")
+    def __init__(self, snakehead: Path, shvm: Path | None, kinds: list[str]) -> None:
+        self.snakehead, self.shvm, self.kinds = snakehead, shvm or Path("no-shvm"), kinds
+        self.env = dict(os.environ, SNAKEHEAD_SHVM=str(self.shvm), PYTHONUTF8="1", PYTHONHASHSEED="0")
         self.failures: list[str] = []
 
     def fail(self, what: str) -> None:
@@ -99,7 +102,7 @@ class Test:
             return
         py = run([sys.executable, name, *args], cwd=src.parent, env={**self.env, "PYTHONPATH": str(ROOT / "cpython-compat")})
         for kind, path in zip(self.kinds, built):
-            cmd = [str(self.shvm), path] if kind == "bytecode" else [path]
+            cmd = {"bytecode": [str(self.shvm), path], "wasm": ["node", path]}.get(kind, [path])
             got = run([*cmd, *args], cwd=src.parent, env=self.env)
             wrong = []
             if got.stdout != py.stdout:
@@ -112,6 +115,8 @@ class Test:
                 want = want[1:]
             if last_line(got.stderr) != last_line(py.stderr) or frames(got.stderr) != want:
                 wrong.append(f"stderr {got.stderr!r}, CPython {py.stderr!r}")
+            if kind == "wasm" and not Path(path).with_suffix(".wasm").is_file():
+                wrong.append("no .wasm beside it")
             if not (Path(path).parent / "THIRD-PARTY-NOTICES.txt").is_file():
                 wrong.append("no THIRD-PARTY-NOTICES.txt beside it")
             if wrong:
@@ -153,6 +158,27 @@ class Test:
         self.refused("--no-bigint of bytecode", plain, ["--no-bigint", "--kind=bytecode"],
                      "snakehead: error: bytecode runs on the register VM, which has Python's int only: --no-bigint "
                      "(build(bigint=False) in the project file) is of programs compiled to C++")
+
+    def wasm(self, tmp: Path) -> None:
+        """--kind=wasm: what it refuses, `run`, and build(kind="wasm")"""
+        there = tmp / "wasm"
+        there.mkdir()
+        (there / "threads.py").write_text(THREADS, encoding="utf-8")
+        b = self.build(there / "threads.py", there / "out", "--kind=wasm")
+        want = "snakehead: error: import of threading: a WebAssembly build has no threads (its main thread cannot wait: SPEC.md 5.3)"
+        if b.returncode == 0 or last_line(b.stderr) != want:
+            self.fail(f"threading as wasm: exit status {b.returncode}, {last_line(b.stderr)!r}, not {want!r}")
+        else:
+            print("ok   threading as wasm", flush=True)
+        app = there / "app.py"
+        app.write_text('import sys\n\nprint("app", sys.argv[1:])\nsys.exit(3)\n', encoding="utf-8")
+        (there / "snakehead.build").write_text('build(kind="wasm")\n', encoding="utf-8")
+        for what, options in (("run of build(kind=\"wasm\")", []), ("run --cc wasm", ["--cc", "wasm"]), ("run --kind=wasm", ["--kind=wasm"])):
+            r = run([str(self.snakehead), "run", app.name, "-o", str(there / "out"), *options, "--", "x", "y z"], cwd=there, env=self.env)
+            if (r.returncode, r.stdout) != (3, "app ['x', 'y z']\n"):
+                self.fail(f"{what}: exit status {r.returncode}, {r.stdout!r}\n{r.stderr[-1000:]}")
+            else:
+                print(f"ok   {what}", flush=True)
 
     def damaged(self, tmp: Path) -> None:
         """Bundles that are not as they were built, and what is no shvm"""
@@ -268,18 +294,20 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="snakehead build --kind: the same programs in each form")
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--shvm", type=Path)
-    ap.add_argument("--kind", action="append", choices=KINDS, help=f"these kinds only (default: {', '.join(KINDS)})")
+    ap.add_argument("--kind", action="append", choices=KINDS, help=f"these kinds only (default: {', '.join(DEFAULT)})")
     args = ap.parse_args()
     require_oracle("tests/build_kinds_test.py")
+    kinds = args.kind or list(DEFAULT)
     shvm = args.shvm
-    if shvm is None:
+    on_vm = any(k in ON_VM for k in kinds)
+    if shvm is None and on_vm:
         # (a directory of its own: the CI runs vm_test.py at the same time)
         r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "--ship", "-o", str(ROOT / "build" / "vm-kinds")], capture_output=True, text=True)
         if r.returncode != 0:
             print(r.stdout + r.stderr + "FAIL: shvm does not build")
             return 1
         shvm = Path(r.stdout.strip().splitlines()[-1])
-    t = Test(args.snakehead.resolve(), shvm.resolve(), args.kind or list(KINDS))
+    t = Test(args.snakehead.resolve(), shvm and shvm.resolve(), kinds)
     with tempfile.TemporaryDirectory() as name:
         tmp = Path(name)
         odd = tmp / ODD_DIRECTORY
@@ -292,11 +320,15 @@ def main() -> int:
         with ThreadPoolExecutor(2) as pool:
             for f in [pool.submit(t.program, src, a, odd / "build" / src.stem) for src, a in programs]:
                 f.result()
-        t.errors(tmp)
+        if "wasm" in kinds:
+            t.wasm(tmp)
+        if on_vm:
+            t.errors(tmp)
         if "bundle" in t.kinds:
             t.damaged(tmp)
             t.macos(tmp)
-        t.project_file(tmp)
+        if on_vm:
+            t.project_file(tmp)
     print("ALL OK" if not t.failures else f"{len(t.failures)} FAILED")
     return 1 if t.failures else 0
 
