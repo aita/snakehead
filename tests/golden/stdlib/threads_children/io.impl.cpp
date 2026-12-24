@@ -2630,6 +2630,8 @@ const snakehead::Descriptor FileIO::descriptor{"io.FileIO", &RawIOBase::descript
                                                snakehead::object_offset_of<FileIO>, 3,
                                                snakehead::ancestors<IOBase, BinaryBase_,
                                                RawIOBase>};
+static const bool FileIO_repr_registered_ = snakehead::register_object_repr(&FileIO::descriptor,
+                                                                            [](snakehead::Object* o) -> snakehead::str { return static_cast<FileIO*>(o)->repr_(); });
 
 // L802: def __init__(self, raw: FileIO, buffer_size: int) -> None:
 void BufferedFile::init_(FileIO* raw, snakehead::Int buffer_size)
@@ -2871,6 +2873,8 @@ const snakehead::Descriptor BufferedReader::descriptor{"io.BufferedReader",
                                                        snakehead::object_offset_of<BufferedReader>,
                                                        4, snakehead::ancestors<IOBase, BinaryBase_,
                                                        BufferedIOBase, BufferedFile>};
+static const bool BufferedReader_repr_registered_ = snakehead::register_object_repr(&BufferedReader::descriptor,
+                                                                                    [](snakehead::Object* o) -> snakehead::str { return static_cast<BufferedReader*>(o)->repr_(); });
 
 // L1153: def __init__(self, raw: FileIO, buffer_size: int = 131072) -> None:
 void BufferedWriter::init_(FileIO* raw, snakehead::Int buffer_size)
@@ -3033,6 +3037,8 @@ const snakehead::Descriptor BufferedWriter::descriptor{"io.BufferedWriter",
                                                        snakehead::object_offset_of<BufferedWriter>,
                                                        4, snakehead::ancestors<IOBase, BinaryBase_,
                                                        BufferedIOBase, BufferedFile>};
+static const bool BufferedWriter_repr_registered_ = snakehead::register_object_repr(&BufferedWriter::descriptor,
+                                                                                    [](snakehead::Object* o) -> snakehead::str { return static_cast<BufferedWriter*>(o)->repr_(); });
 
 // L1474: def __init__(self, initial_bytes: bytes = b"") -> None:
 SNK_SMALL void BytesIO::init_(snakehead::bytes initial_bytes)
@@ -3427,6 +3433,8 @@ const snakehead::Descriptor TextIOWrapper::descriptor{"io.TextIOWrapper", &TextI
                                                       snakehead::Kind::Class, 0,
                                                       snakehead::object_offset_of<TextIOWrapper>, 2,
                                                       snakehead::ancestors<IOBase, TextIOBase>};
+static const bool TextIOWrapper_repr_registered_ = snakehead::register_object_repr(&TextIOWrapper::descriptor,
+                                                                                   [](snakehead::Object* o) -> snakehead::str { return static_cast<TextIOWrapper*>(o)->repr_(); });
 
 }  // namespace snk::io
 

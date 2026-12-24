@@ -72,6 +72,8 @@ const snakehead::Descriptor float_info::descriptor{"snakehead_sys.float_info", n
                                                    snakehead::type_id("snakehead_sys", "float_info"),
                                                    snakehead::Kind::Class, 0,
                                                    snakehead::object_offset_of<float_info>};
+static const bool float_info_repr_registered_ = snakehead::register_object_repr(&float_info::descriptor,
+                                                                                [](snakehead::Object* o) -> snakehead::str { return static_cast<float_info*>(o)->repr_(); });
 
 }  // namespace snk::snakehead_sys
 
