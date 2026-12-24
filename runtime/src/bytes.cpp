@@ -16,6 +16,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/builtins.hpp"
 #include "snakehead/bytes.hpp"
+#include "snakehead/os.hpp"
 #include "snakehead/core/bytes.hpp"
 #include "snakehead/core/text.hpp"
 #endif
@@ -34,20 +35,20 @@ namespace detail {
 namespace {
 // How often each lent bytearray or array is lent, by its address: a cdata that ends does not read
 // the object, which the same collection may free. An object in it stays where it is (ffi.hpp, Lent).
-std::mutex lent_lock;
+snakehead::os::mutex lent_lock;
 std::unordered_map<const void*, int> lent_count;
 }  // namespace
 
 void count_lent(const Object* o, int change)
 {
-    std::lock_guard<std::mutex> hold(lent_lock);
+    std::lock_guard<snakehead::os::mutex> hold(lent_lock);
     if ((lent_count[o] += change) <= 0)
         lent_count.erase(o);
 }
 
 bool still_lent(const Object* o)
 {
-    std::lock_guard<std::mutex> hold(lent_lock);
+    std::lock_guard<snakehead::os::mutex> hold(lent_lock);
     return lent_count.count(o) != 0;
 }
 
