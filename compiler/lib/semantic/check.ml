@@ -9415,6 +9415,7 @@ and check_return fs loc (v : A.expr option) =
   let x =
     match v with
     | None when !Implicit.active && Implicit.is_placeholder target -> ignore (expect_ty loc ~target (mk None_ TNone loc)); None
+    | None when target = TAny && dynamic_now () -> Some (to_any loc (mk None_ TNone loc))
     | None -> if target <> TNone then error loc "return without a value in a function returning %s" (ty_name target); None
     | Some { desc = A.Constant A.None_; _ } when target = TNone -> None
     | Some v when (match fs.ret with TIter _ -> fs.gen_elt <> None | _ -> false) ->

@@ -82,10 +82,14 @@ let bound_names : (string * A.loc, A.funcdef * ((string, unit) Hashtbl.t * strin
    whose types a larger set may make wrong. The run whose result counts starts from nothing. *)
 let trial = ref false
 
+(* Whether an error takes every name of its function at once: after many loads, so that there are no more of
+   them than functions (Front.load_program) *)
+let coarse = ref false
+
 (* the modules whose names of [start] are in the set *)
 let started : (string, unit) Hashtbl.t = Hashtbl.create 4
 
-let reset () = trial := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
+let reset () = trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
 
 let at (l : A.loc) = (l.line, l.col)
 let is path k = Hashtbl.mem whole path || Hashtbl.mem names k
@@ -401,7 +405,8 @@ and widen_at (file, (l : A.loc), (msg : string)) =
         (* "the type of C.x is not known yet here (C.__init__ has parameters without hints ...)" *)
         (match fns with fn :: _ when has "no call before this use" -> [ params fn ] | _ -> [])
         @ (if deeper then [ local; given ] else [ given; local ])
-        @ [ whole_; callees all here; callees all es ] @ (if !running || !went_on then [] else [ fn_names ]) in
+        |> (fun steps -> if !coarse then [ fn_names ] else steps)
+        |> fun steps -> steps @ [ whole_; callees all here; callees all es ] @ (if !running || !went_on then [] else [ fn_names ]) in
     let keep = match find path None [] m.body l with Some (_, fns) -> unhinted path fns | None -> fun _ -> true in
     let builtin = function Global (p, n) -> (match Hashtbl.find_opt trees p with Some (_, m) -> not (Hashtbl.mem (W.assigned_names m.body) n) | None -> true) | _ -> false in
     let clean ks = List.filter (fun k -> keep k && not (builtin k)) ks in

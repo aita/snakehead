@@ -5257,7 +5257,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             refuse_field_list("a slice's assignment");
         const Int step = slice_step(x[3]);
         const Bound lo = slice_bound(x[1]), hi = slice_bound(x[2]);
-        list_of(x[0]).set_slice(lo, hi, step, values_of(x[4]));
+        list_of(x[0]).set_slice(lo, hi, step, is_seq(x[4]) ? list_of(x[4]).stable() : values_of(x[4]));   // (a list is read where it is)
         return Any();
     }
     case Op::DelSlice: {

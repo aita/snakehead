@@ -1218,6 +1218,30 @@ public:
         write_size(size_ - 1);
         return data_ + at;
     }
+    // The [count] elements from [at] on become the n at first, which are not this one's own; there is
+    // room for them (reserve).
+    void replace(std::size_t at, std::size_t count, const T* first, std::size_t n)
+    {
+        publish(first, first + n);
+        const std::size_t after = size_ - at - count;
+        if constexpr (by_bytes) {
+            if (n > count)
+                move_items(data_ + at + n, data_ + at + count, after);
+            move_items(data_ + at, first, n);
+            if (n < count)
+                move_items(data_ + at + n, data_ + at + count, after);
+        } else {
+            if (n > count)
+                for (std::size_t k = after; k-- > 0;)
+                    write_item(data_ + at + n + k, data_[at + count + k]);
+            for (std::size_t k = 0; k < n; k++)
+                write_item(data_ + at + k, first[k]);
+            if (n < count)
+                for (std::size_t k = 0; k < after; k++)
+                    write_item(data_ + at + n + k, data_[at + count + k]);
+        }
+        write_size(at + n + after);
+    }
     template <class Pred>
     void erase_if(Pred dead)
     {

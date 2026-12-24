@@ -103,6 +103,11 @@ struct ListObject : Object {
         const std::size_t end = left / 8 > max_marks ? from + static_cast<std::size_t>(max_marks) * 8 : items.size();
         std::size_t i = from;
         while (i < end) {
+            if constexpr (requires(const T* p) { T::past_numbers(p, p); }) {
+                i = static_cast<std::size_t>(T::past_numbers(&items[i], &items[0] + end) - &items[0]);
+                if (i == end)
+                    break;
+            }
             trace(t, detail::ListSlot<T>::get(items[i]));
             ++i;
             if (t.marks() - start >= max_marks)
@@ -544,16 +549,20 @@ public:
         const auto n = static_cast<std::int64_t>(o_->items.size());
         const SliceRange r = slice_range(start, stop, step, n);
         shaded_items(values);   // its elements come into this list (with a step, all this needs)
-        // a copy first: the values may be this list
+        const auto m = static_cast<std::int64_t>(values.o_->items.size());
+        if (r.step == 1 && values.o_ != o_) {
+            if (m != r.count)
+                moving();   // the part after the slice shifts
+            o_->items.reserve(static_cast<std::size_t>(n - r.count + m));
+            o_->items.replace(static_cast<std::size_t>(r.start), static_cast<std::size_t>(r.count), values.o_->items.begin(), static_cast<std::size_t>(m));
+            return true;
+        }
+        // a copy first: the values are this list
         const std::vector<typename Slot::type> v(values.o_->items.begin(), values.o_->items.end());
-        const auto m = static_cast<std::int64_t>(v.size());
         if (r.step == 1) {
-            moving();   // the part after the slice shifts
-            const std::int64_t lo = r.start, hi = r.start + r.count;
-            std::vector<typename Slot::type> next(o_->items.begin(), o_->items.begin() + lo);
-            next.insert(next.end(), v.begin(), v.end());
-            next.insert(next.end(), o_->items.begin() + hi, o_->items.end());
-            o_->items.assign(next.begin(), next.end());
+            moving();
+            o_->items.reserve(static_cast<std::size_t>(n - r.count + m));
+            o_->items.replace(static_cast<std::size_t>(r.start), static_cast<std::size_t>(r.count), v.data(), v.size());
             return true;
         }
         if (m != r.count) [[unlikely]] {

@@ -2312,6 +2312,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let rec go again =
     Infer.notes := []; Anys.failures := []; Anys.start_round ();
     incr runs;
+    Anys.coarse := !runs > 30;
     match load_program_once ~again ~project source with
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
@@ -2334,7 +2335,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       let widened = List.fold_left (fun any f -> Anys.widen f || any) widened failures in
       if e = Anys.Widened then (dynamic_copies (); ignore (Anys.close ()));
       (* (what fails is of an ordinary module, or known no better) *)
-      if not (ordinary || widened) || !runs > 300 then ignore (Anys.all_of_them "(no name to add)");
+      if not (ordinary || widened) || !runs > 200 then ignore (Anys.all_of_them "(no name to add)");
       Anys.trial := Hashtbl.length Anys.some > Hashtbl.length Anys.whole;
       go false in
   let notes () = List.iter prerr_endline !Infer.notes; Infer.notes := [] in
