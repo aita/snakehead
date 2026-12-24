@@ -977,6 +977,8 @@ let to_any loc (e : expr) =
   if mixed_now () then begin
     if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
     match (e.e, e.ty) with
+    (* (its identity: `is`, and a repr that leads back to it, see a new one each time) *)
+    | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) -> error loc "a %s made into an Any would be another object" (ty_name e.ty)
     | _, TFunc (_, r) when copied r -> error loc "a function of %s made into an Any" (ty_name e.ty)
     | FuncRef f, _ -> Hashtbl.replace Anys.reached (Value f.name) ()
     | BoundMethod (_, m), _ -> Hashtbl.replace Anys.reached (Called m.mname) ()

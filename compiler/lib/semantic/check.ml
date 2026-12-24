@@ -681,7 +681,7 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
          | _ -> "int(x), or the type of one of them")
     end;
     mk (IfExp (t, b', o')) b'.ty loc
-  | _ when (b.ty = TFloat && o.ty = TInt) || (b.ty = TInt && o.ty = TFloat) ->
+  | _ when not (dynamic_now ()) && ((b.ty = TFloat && o.ty = TInt) || (b.ty = TInt && o.ty = TFloat)) ->
     (* `1.5 if c else 2`: a float, as mypy joins them; the int converted (SPEC.md 8.1 item 14) *)
     mk (IfExp (t, expect_ty b.loc ~target:TFloat b, expect_ty o.loc ~target:TFloat o)) TFloat loc
   | _ when (b.ty = TNone) <> (o.ty = TNone) && not (is_reference b.ty || is_reference o.ty)
@@ -1840,7 +1840,8 @@ and field_access fs loc (b : expr) attr =
   | TClass c when ((attr = "code" && subclass c (Exceptions.find "SystemExit"))
                    || (attr = "value" && subclass c (Exceptions.find "StopIteration")))
                   && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
-    if attr = "code" then
+    if attr = "code" && mixed_now () then dyn "getattr:code" TAny loc [ b ]   (* (of any type) *)
+    else if attr = "code" then
       call_rt (runtime ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::exception_code")) (TUnion [ TInt; TStr; TNone ]) loc [ b ]
     else call_rt (runtime ~escape:ArgsPrinted (CFunc "snakehead::exception_value")) TAny loc [ b ]
   (* UnicodeDecodeError's and UnicodeEncodeError's own: encoding, object, start, end and reason, as
@@ -3670,6 +3671,7 @@ and call_builtin_fn fs loc n args kws =
     let x = one () in
     match (match x.ty with TClass _ when assigned_read fs x <> None && Dunders.truth x.ty = None -> whole x | _ -> x) with
     | { ty = TTuple ts; _ } as x when fixed_tuple_read x -> mk (Bool (ts <> [])) TBool loc   (* bool(()) is False *)
+    | { ty = TTuple _; _ } as x when dyn_boxable [ x ] -> dyn "truth" TBool loc [ to_any loc x ]
     | { ty = TTuple _; _ } -> error loc "bool() of a tuple is supported on a name, a field or a literal yet"
     | { ty = TClass _ | TOptional (TClass _) as t; _ }
       when Dunders.truth (match t with TOptional t -> t | t -> t) <> None -> check_cond fs (List.hd args)
@@ -4158,6 +4160,7 @@ and builtin_len fs loc args kws =
     | [ { ty = TClass c; _ } ] when is_namedtuple c -> error loc "len() of a NamedTuple is supported on a name or a field yet"
     | [ ({ ty = TClass c; _ } as x) ] when Dunders.find x.ty "__len__" <> None -> dunder_len fs loc x c
     | [ ({ ty = TTuple ts; _ } as x) ] when fixed_tuple_read x -> mk (Int (Int64.of_int (List.length ts))) TInt loc   (* its length, known *)
+    | [ ({ ty = TTuple _; _ } as x) ] when dyn_boxable [ x ] -> dyn "len" TInt loc [ to_any loc x ]
     | [ { ty = TTuple _; _ } ] -> error loc "len() of a tuple is supported on a name, a field or a literal yet"
     | [ x ] -> error loc "len() of a %s is not supported yet" (ty_name x.ty)
     | _ -> assert false)

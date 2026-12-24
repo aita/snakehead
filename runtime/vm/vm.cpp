@@ -6815,9 +6815,10 @@ bool unwind(int stop)
             if (pc < h.start || pc >= h.end)
                 continue;
             if (h.cls == goes_on) {
-                // (in a loop, the handler after this one lets go of the generators it owns)
+                // (resumed by a built-in, which does not close it: the handler after this one lets go of
+                // the generators it owns)
                 resume_at = &h;
-                if (f.mode == M_NEXT)
+                if (f.mode == M_NEXT || nframes - 1 > stop)
                     break;
                 continue;
             }

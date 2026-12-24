@@ -109,7 +109,7 @@ struct Nones : snakehead::Object {
 struct Keep : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::list<std::pair<snakehead::Any, snakehead::Any>> seen{};
+    snakehead::Any seen{};
     snakehead::Any dyn_attrs_{};
 
     // L129: def __init__(self):
@@ -252,7 +252,7 @@ inline const bool snk_dyn_Nones_registered_ = snakehead::dyn::register_class(&sn
 
 // the names of class Keep for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Keep_fields_[] = {
-    {"seen", [](snakehead::Object* o) -> snakehead::Any { return snakehead::dyn::box_field_list(static_cast<Keep*>(o)->seen); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<Keep*>(o)->seen = snakehead::stored<snakehead::list<std::pair<snakehead::Any, snakehead::Any>>>(o, snakehead::dyn::to_list_by<std::pair<snakehead::Any, snakehead::Any>>(v, "list[tuple[Any, Any]]", [](const snakehead::Any& x) -> std::pair<snakehead::Any, snakehead::Any> { return [](const snakehead::Any& t) { return std::pair<snakehead::Any, snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1)}; }(snakehead::dyn::tuple_sized(x, 2, "tuple[Any, Any]")); })); }, false, [](snakehead::Object* o, snakehead::Object* set, bool fill) { return snakehead::dyn::field_list(o, static_cast<Keep*>(o)->seen, set, fill); }},
+    snakehead::dyn::any_field("seen", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Keep*>(o)->seen; }),
 };
 inline const snakehead::dyn::Param snk_dyn_Keep_params1_[] = {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_Keep_methods_[] = {

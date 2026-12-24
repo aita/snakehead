@@ -26,10 +26,10 @@ SNK_SMALL V* V::enter_()
 }
 
 // L9: def __exit__(self, *a):
-bool V::exit_(snakehead::tuple_of<snakehead::Any> _dyn_a)
+snakehead::Any V::exit_(snakehead::tuple_of<snakehead::Any> _dyn_a)
 {
     static constexpr snakehead::Function fn_{"__exit__", "dynamic_exit_any.py", 9};
-    SNK_FRAME(bool);
+    SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(_dyn_a), snakehead::Any, snakehead::Int,
@@ -79,7 +79,8 @@ bool V::exit_(snakehead::tuple_of<snakehead::Any> _dyn_a)
         snakehead::shadow::unroot<7>(snk_roots_);
         snakehead::shadow::safe_point();
     }
-    return and_1;
+    snakehead::shadow::unroot<2>(snk_roots_);
+    return snakehead::box(and_1);
 }
 
 void V::trace_fields(snakehead::Tracer& t) const

@@ -169,6 +169,7 @@ dict_union_other_keys
 dict_unpack
 dict_views
 driven
+dynamic_callee_keeps
 dynamic_cpp
 dynamic_cpp_classes
 dynamic_cpp_containers
@@ -207,6 +208,7 @@ dynamic_sort_changed
 dynamic_type_values
 dyneq
 dynexit
+dynshared
 dyntyped
 dyntyped_refusals
 entry
@@ -393,6 +395,7 @@ infer_forward
 infer_generic_calls
 infer_generic_constrained
 infer_joins
+infer_made_later
 infer_module_vars
 infer_optional
 infer_union_field
@@ -467,8 +470,10 @@ loop_else_print
 loop_over_made_list
 loop_variable_comprehension
 macromod
+madelater
 mandel_jobs
 map_function_stops
+map_goes_on
 map_stop_iteration
 masked_shift
 match_classes
@@ -751,6 +756,7 @@ vars_assignment_order
 vars_assignment_order_mixed
 vecbench
 visibility
+vm_dynamic_aliases
 vm_dynamic_assignment_expr
 vm_dynamic_augmented
 vm_dynamic_basics
@@ -778,6 +784,7 @@ vm_dynamic_dicts
 vm_dynamic_eq_object
 vm_dynamic_equals_none
 vm_dynamic_exception_values
+vm_dynamic_exit_code
 vm_dynamic_format_numbers
 vm_dynamic_formats_sums
 vm_dynamic_fractions
@@ -799,6 +806,7 @@ vm_dynamic_methods
 vm_dynamic_nested
 vm_dynamic_numbers
 vm_dynamic_objects
+vm_dynamic_one_tuple
 vm_dynamic_order
 vm_dynamic_oserror
 vm_dynamic_range_ends
@@ -814,6 +822,7 @@ vm_dynamic_std_iterables
 vm_dynamic_top_functions
 vm_dynamic_type_is
 vm_dynamic_typed_reads
+vm_dynamic_unbound_any
 vm_dynamic_uncaught
 vm_dynamic_uncaught_cycle
 vm_dynamic_values

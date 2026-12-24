@@ -21,6 +21,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from os import cpu_count
 from pathlib import Path
+from shutil import which
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"
@@ -298,7 +299,7 @@ class Shared:
 
     def statement(self) -> list[str]:
         r = self.r
-        kind = r.randrange(14)
+        kind = r.randrange(16)
         if kind < 2:
             line, name = self.items(), self.fresh()
             self.names.append(name)
@@ -329,6 +330,11 @@ class Shared:
             return [f"{self.module()}{r.choice(['box.count', 'box.pair', 'box.xs'])} = {r.choice([self.value(), self.items(), self.pair()])}"]
         if kind == 12:
             return [f"for y in {r.choice([self.iterator(), self.rows()])}:", f"    y.append({self.value()})"]
+        if kind == 13:
+            pair, items, name = self.pair(), self.items(), self.fresh()   # (one tuple held in two places)
+            return [f"{name} = {pair}", f"{items}.append({name})", f"{self.items()}.append({pair})", f"print({items}[-1] is {name}, {items}[-1] is {self.items()}[-1])"]
+        if kind == 14:
+            return [f"print({self.r.randrange(2)} if {self.items()} else 0.5, {self.items()}[0] if {self.r.randrange(2)} else {self.value()})"]
         return [f"print({self.items()}, {self.pair()}, len({self.items()}))"]
 
     def body(self, modules: list[str]) -> list[str]:
@@ -360,11 +366,15 @@ class Shared:
 
 
 def run(command: list[str], cwd: Path) -> tuple[int, str, str]:
-    try:
-        r = subprocess.run(command, capture_output=True, text=True, cwd=cwd, timeout=60)
-    except subprocess.TimeoutExpired:
-        return 124, "", "timeout"
-    return r.returncode, re.sub(r"0x[0-9a-f]+", "0x", r.stdout), r.stderr   # (an object's address)
+    # (a program may loop for ever, and print or grow as it does: its output goes to a file of bounded size)
+    limits = ["prlimit", "--fsize=8000000", "--as=4000000000"] if which("prlimit") else []
+    with tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace") as out:
+        try:
+            r = subprocess.run([*limits, *command], stdout=out, stderr=subprocess.PIPE, text=True, cwd=cwd, timeout=30)
+        except subprocess.TimeoutExpired:
+            return 124, "", "timeout"
+        out.seek(0)
+        return r.returncode, re.sub(r"0x[0-9a-f]+", "0x", out.read(8_000_000)), r.stderr   # (an object's address)
 
 
 def one(shvm: Path, seed: int, cpp: bool, keep: Path | None) -> tuple[str, str]:

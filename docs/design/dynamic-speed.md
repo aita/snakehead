@@ -137,7 +137,8 @@ Inference is sound for the values that reach a name through code the compiler se
 | a function a host may call, a REPL chunk | called with anything | as a function used as a value |
 | a class attribute set from outside | visible as an assignment | joins |
 
-A list of typed items cannot become an `Any` without a copy, so a name that would is an `Any` too, and so is a function's
+A list of typed items cannot become an `Any` without a copy, nor an iterator that gives such lists, and a tuple with a type
+becomes a new object each time (`is` tells), so a name that would is an `Any` too, and so is a function's
 parameters where an operator may call it (`__add__` with anything). A name an except clause unbinds, or a closure may read
 before it is assigned, is an `Any` from the start: only an `Any` can be held unbound.
 
@@ -273,4 +274,4 @@ it ran at 40 to 45 before the last parts of it (`--release --no-debug`; CPython 
 
 Both are what section 5 is for: at the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats, every time.
 
-Checking it takes 10 s, 36 loads of the program, which is long: those that find one error each are the cost.
+Checking it takes 1.9 s and 20 loads of the program, where a check of it with every name an `Any` takes 0.4 s.

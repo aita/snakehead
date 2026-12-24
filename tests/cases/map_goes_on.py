@@ -55,3 +55,54 @@ try:
 except ValueError:
     print("v")
 print(next(m, 77))
+
+
+def held() -> Iterator[int]:
+    try:
+        yield 1
+        yield 0
+        yield 2
+    finally:
+        print("closed")
+
+
+def inv(x: int) -> float:
+    return 1 / x
+
+
+try:
+    for y in map(inv, held()):
+        print(y)
+except ZeroDivisionError:
+    print("caught")
+try:
+    print(list(map(inv, held())))
+except ZeroDivisionError:
+    print("caught")
+try:
+    print(sum(map(inv, map(int, held())), 0.0))
+except ZeroDivisionError:
+    print("caught")
+try:
+    for i, y in enumerate(map(inv, held())):
+        print(y)
+except ZeroDivisionError:
+    print("caught")
+n = map(inv, held())
+try:
+    for y in n:
+        print(y)
+except ZeroDivisionError:
+    print("caught")
+print(next(n))
+
+
+def run() -> None:
+    m = map(inv, held())
+    for y in m:
+        print(y)
+        break
+    print("left")
+
+
+run()

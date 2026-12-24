@@ -4862,6 +4862,14 @@ bool exception_attr(Object* o, std::string_view name, Any& out)
         out = box(args);
         return true;
     }
+    if (name == "value" && is_instance(o, &StopIteration::descriptor)) {
+        out = args.size().value() != 0 ? args[0] : Any();
+        return true;
+    }
+    if (name == "code" && is_instance(o, &SystemExit::descriptor)) {
+        out = args.size().value() == 0 ? Any() : args.size().value() == 1 ? args[0] : box(args);
+        return true;
+    }
     const std::int64_t at = name == "errno" ? 0 : name == "strerror" ? 1 : name == "filename" ? 2 : -1;
     if (at < 0 || !is_instance(o, &OSError::descriptor))
         return false;
