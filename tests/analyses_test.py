@@ -68,7 +68,7 @@ def changed(path: Path, count: int) -> list[Path]:
                 arity = len(args)
             c["type_args"] = [rng.choice(holding) if holding and rng.random() < 0.6 else rng.randrange(len(doc["types"])) for _ in range(arity)]
         to = path.with_suffix(f".{n}.changed")
-        to.write_text(json.dumps(doc), encoding="utf-8")
+        to.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
         out.append(to)
     return out
 

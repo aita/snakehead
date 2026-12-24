@@ -753,6 +753,7 @@ std_heapq
 std_heapq_max
 std_heapq_objects
 std_html
+std_http
 std_ipaddress
 std_islice_stop_min
 std_itertools
@@ -760,6 +761,7 @@ std_itertools_inline
 std_json
 std_json_files
 std_keyword
+std_logging
 std_math
 std_math_fma
 std_method_floats
@@ -772,6 +774,7 @@ std_random
 std_shlex
 std_shutil
 std_statistics
+std_statistics_normal
 std_statistics_spread
 std_string
 std_struct

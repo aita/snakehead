@@ -139,9 +139,9 @@ struct MT {
     {
         if (!seeded)
             seed_from_clocks();
-        const auto step = [](std::uint32_t high, std::uint32_t low, std::uint32_t far) {
+        const auto step = [](std::uint32_t high, std::uint32_t low, std::uint32_t ahead) {
             const std::uint32_t y = (high & 0x80000000U) | (low & 0x7fffffffU);
-            return far ^ (y >> 1) ^ ((0U - (y & 1U)) & 0x9908b0dfU);
+            return ahead ^ (y >> 1) ^ ((0U - (y & 1U)) & 0x9908b0dfU);
         };
         int kk = 0;
         for (; kk < N - M; kk++)
