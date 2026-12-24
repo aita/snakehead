@@ -222,7 +222,7 @@ a hand-written driver as `main`); `tests/hosts/counter` is a program against a h
 A prototype, for microcontrollers first: [design/microcontroller.md](design/microcontroller.md).
 
 - `snakehead vm FILE` compiles FILE to an image for the register VM (FILE.shbc, or `-o PATH`).
-  With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a typed subset;
+  With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a subset;
   anything else is an error saying "not supported by the VM yet".
 - `snakehead repl` is the REPL. Each chunk you type is compiled on the host, with what is defined so
   far as context, and runs on the device, which keeps the definitions and the globals. A chunk is a

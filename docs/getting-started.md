@@ -1,7 +1,7 @@
 # Getting started
 
-Snakehead compiles a typed subset of Python to C++20 and builds it into a native or WebAssembly
-program. A program it accepts also runs under CPython, with the same results apart from the
+Snakehead compiles Python to C++20 and builds it into a native or WebAssembly program. Type hints are
+optional: it infers the types, and code that has none to infer can be compiled as dynamic code. A program it accepts also runs under CPython, with the same results apart from the
 [listed differences](differences.md). It is experimental.
 
 ## What you need

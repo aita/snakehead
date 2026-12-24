@@ -2,8 +2,9 @@
 
 **Python at native speed.**
 
-Snakehead compiles a typed subset of Python to C++20 and builds it into a native or WebAssembly
-program. The same `.py` file runs under CPython, with the same results.
+Snakehead compiles Python to C++20 and builds it into a native or WebAssembly program. Type hints are
+optional: it infers the types, and code that has none to infer can be compiled as dynamic code.
+The same `.py` file runs under CPython, with the same results.
 
 > **Experimental.** The language, the command line and the host API may change between releases.
 
@@ -42,7 +43,8 @@ $ snakehead run primes.py --release
 - **Ordinary Python.** Classes, dataclasses, generics, closures, generators, `async`, `match`, exceptions
   with CPython's tracebacks, integers of any size, and part of the standard library.
 - **Hints where you want them.** Types are inferred for code without hints, and
-  `snakehead annotate` writes them into the source.
+  `snakehead annotate` writes them into the source. A module marked `# snakehead: dynamic` may use values
+  of any type, as in CPython.
 - **No silent differences.** What Snakehead does not support is an error that says so when the
   program is compiled. The few places where results differ from CPython's are
   [listed](docs/differences.md).
