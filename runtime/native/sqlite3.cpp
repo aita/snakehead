@@ -479,9 +479,12 @@ Int bind(const Any& statement, Int position, const Any& value)
     std::int64_t number = 0;
     if (value.kind() == Kind::Int) {
         const Int v = value.int_value();
-        if (!bigint::to_i64(v.word(), number)) {
+#if SNAKEHEAD_INT_BITS == 0
+        if (!bigint::to_i64(v.word(), number))
             return Int(std::int64_t{2});
-        }
+#else   // (of a fixed size: the word is the number)
+        number = v.value();
+#endif
     }
     else if (value.kind() == Kind::Bool)
         number = value.bool_value() ? 1 : 0;
