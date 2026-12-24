@@ -119,6 +119,7 @@ INTERP_GAPS = {
     "tests/cases/set_constant_long.py": "a set's order",
     "tests/cases/set_constants_shared.py": "a set's order",
     "tests/cases/set_order.py": "a set's order",
+    "tests/cases/display_tables.py": "a set's order",
     "tests/cases/set_constants_long.py": "a set's order",
     # the interpreter's text and containers, of a runtime that has since learned more of CPython's
     "tests/cases/bytearray_loop_changes.py": "a bytearray that grows while a loop goes over it: the loop ends at the old length",
@@ -508,7 +509,7 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
 # inference finds the value's own, narrower type; a method of each class of a hierarchy, whose own is
 # the narrower one; a __repr__ that only raises, which the compiler takes to give a str.
 NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_cast.py", "widen"), ("typing_cast.py", "describe"),
-            ("class_level_final.py", "Shape.another"), ("override_wider.py", "Square.__add__"), ("exception_in_args_text.py", "Bad.__repr__"),
+            ("class_level_final.py", "Shape.another"), ("override_wider.py", "Square.__add__"), ("eq_declined_super.py", "Named.__eq__"), ("exception_in_args_text.py", "Bad.__repr__"),
             # the instances of a function without hints, one for each call's types
             ("int_text_pieces.py", "loc[str]"), ("int_text_pieces.py", "loc[int]"), ("int_text_pieces.py", "h[D]"), ("int_text_pieces.py", "h[str]"),
             # a field only a function outside the slice fills: any element type fits what is left

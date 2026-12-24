@@ -208,6 +208,34 @@ greater_reflected reads: A_greater_reflected_reads: frame
 greater_reflected reads: C_greater_reflected_reads: frame
 equal_refused keeps: not taken: == of A_equal_refused_keeps and C_equal_refused_keeps asks C_equal_refused_keeps.__eq__, which is not known to answer NotImplemented or False for a value of another type: not supported yet (begin it with `if not isinstance(other, C_equal_refused_keeps): return NotImplemented`)
 equal_refused reads: not taken: == of A_equal_refused_reads and C_equal_refused_reads asks C_equal_refused_reads.__eq__, which is not known to answer NotImplemented or False for a value of another type: not supported yet (begin it with `if not isinstance(other, C_equal_refused_reads): return NotImplemented`)
+equal_declined_base_self keeps: B_equal_declined_base_self_keeps: heap (it escapes: passed to f_equal_declined_base_self_keeps, which keeps it at line 66)
+equal_declined_base_self keeps: C_equal_declined_base_self_keeps: heap (it escapes: passed to f_equal_declined_base_self_keeps, which keeps it at line 66)
+equal_declined_base_self reads: B_equal_declined_base_self_reads: frame
+equal_declined_base_self reads: C_equal_declined_base_self_reads: frame
+equal_declined_base_other keeps: B_equal_declined_base_other_keeps: heap (it escapes: passed to f_equal_declined_base_other_keeps, which keeps it at line 66)
+equal_declined_base_other keeps: C_equal_declined_base_other_keeps: heap (it escapes: passed to f_equal_declined_base_other_keeps, which keeps it at line 66)
+equal_declined_base_other reads: B_equal_declined_base_other_reads: frame
+equal_declined_base_other reads: C_equal_declined_base_other_reads: frame
+equal_declined_reflected keeps: C_equal_declined_reflected_keeps: heap (it escapes: compared by an __eq__ or __ne__ that keeps it at line 55)
+equal_declined_reflected keeps: C_equal_declined_reflected_keeps: heap (it escapes: compared by an __eq__ or __ne__ that keeps it at line 55)
+equal_declined_reflected reads: C_equal_declined_reflected_reads: frame
+equal_declined_reflected reads: C_equal_declined_reflected_reads: frame
+equal_declined_reflected_other keeps: C_equal_declined_reflected_other_keeps: heap (it escapes: compared by an __eq__ or __ne__ that keeps it at line 55)
+equal_declined_reflected_other keeps: C_equal_declined_reflected_other_keeps: heap (it escapes: compared by an __eq__ or __ne__ that keeps it at line 55)
+equal_declined_reflected_other reads: C_equal_declined_reflected_other_reads: frame
+equal_declined_reflected_other reads: C_equal_declined_reflected_other_reads: frame
+less_subclass_first keeps: B_less_subclass_first_keeps: frame
+less_subclass_first keeps: C_less_subclass_first_keeps: heap (it escapes: passed to f_less_subclass_first_keeps, which keeps it at line 65)
+less_subclass_first reads: B_less_subclass_first_reads: frame
+less_subclass_first reads: C_less_subclass_first_reads: frame
+less_subclass_first_other keeps: B_less_subclass_first_other_keeps: heap (it escapes: passed to f_less_subclass_first_other_keeps, which keeps it at line 65)
+less_subclass_first_other keeps: C_less_subclass_first_other_keeps: frame
+less_subclass_first_other reads: B_less_subclass_first_other_reads: frame
+less_subclass_first_other reads: C_less_subclass_first_other_reads: frame
+less_sorted_family keeps: B_less_sorted_family_keeps: heap (it escapes: stored in a literal at line 61)
+less_sorted_family keeps: C_less_sorted_family_keeps: heap (it escapes: stored in a literal at line 61)
+less_sorted_family reads: B_less_sorted_family_reads: heap (it escapes: stored in a literal at line 61)
+less_sorted_family reads: C_less_sorted_family_reads: heap (it escapes: stored in a literal at line 61)
 equal_optional keeps: C_equal_optional_keeps: heap (it escapes: compared by an __eq__ or __ne__ that keeps it at line 55)
 equal_optional keeps: C_equal_optional_keeps: heap (it escapes: compared by an __eq__ or __ne__ that keeps it at line 55)
 equal_optional reads: C_equal_optional_reads: frame
@@ -851,6 +879,34 @@ equal_refused keeps (dynamic): A_equal_refused_keeps: heap (it escapes: passed t
 equal_refused keeps (dynamic): C_equal_refused_keeps: heap (it escapes: passed to a built-in at line 57)
 equal_refused reads (dynamic): A_equal_refused_reads: heap (it escapes: passed to a built-in at line 57)
 equal_refused reads (dynamic): C_equal_refused_reads: heap (it escapes: passed to a built-in at line 57)
+equal_declined_base_self keeps (dynamic): B_equal_declined_base_self_keeps: heap (it escapes: passed to f_equal_declined_base_self_keeps, which keeps it at line 62)
+equal_declined_base_self keeps (dynamic): C_equal_declined_base_self_keeps: heap (it escapes: passed to f_equal_declined_base_self_keeps, which keeps it at line 62)
+equal_declined_base_self reads (dynamic): B_equal_declined_base_self_reads: heap (it escapes: passed to f_equal_declined_base_self_reads, which keeps it at line 62)
+equal_declined_base_self reads (dynamic): C_equal_declined_base_self_reads: heap (it escapes: passed to f_equal_declined_base_self_reads, which keeps it at line 62)
+equal_declined_base_other keeps (dynamic): B_equal_declined_base_other_keeps: heap (it escapes: passed to f_equal_declined_base_other_keeps, which keeps it at line 62)
+equal_declined_base_other keeps (dynamic): C_equal_declined_base_other_keeps: heap (it escapes: passed to f_equal_declined_base_other_keeps, which keeps it at line 62)
+equal_declined_base_other reads (dynamic): B_equal_declined_base_other_reads: heap (it escapes: passed to f_equal_declined_base_other_reads, which keeps it at line 62)
+equal_declined_base_other reads (dynamic): C_equal_declined_base_other_reads: heap (it escapes: passed to f_equal_declined_base_other_reads, which keeps it at line 62)
+equal_declined_reflected keeps (dynamic): C_equal_declined_reflected_keeps: heap (it escapes: passed to a built-in at line 52)
+equal_declined_reflected keeps (dynamic): C_equal_declined_reflected_keeps: heap (it escapes: passed to a built-in at line 52)
+equal_declined_reflected reads (dynamic): C_equal_declined_reflected_reads: heap (it escapes: passed to a built-in at line 52)
+equal_declined_reflected reads (dynamic): C_equal_declined_reflected_reads: heap (it escapes: passed to a built-in at line 52)
+equal_declined_reflected_other keeps (dynamic): C_equal_declined_reflected_other_keeps: heap (it escapes: passed to a built-in at line 52)
+equal_declined_reflected_other keeps (dynamic): C_equal_declined_reflected_other_keeps: heap (it escapes: passed to a built-in at line 52)
+equal_declined_reflected_other reads (dynamic): C_equal_declined_reflected_other_reads: heap (it escapes: passed to a built-in at line 52)
+equal_declined_reflected_other reads (dynamic): C_equal_declined_reflected_other_reads: heap (it escapes: passed to a built-in at line 52)
+less_subclass_first keeps (dynamic): B_less_subclass_first_keeps: heap (it escapes: passed to f_less_subclass_first_keeps, which keeps it at line 61)
+less_subclass_first keeps (dynamic): C_less_subclass_first_keeps: heap (it escapes: passed to f_less_subclass_first_keeps, which keeps it at line 61)
+less_subclass_first reads (dynamic): B_less_subclass_first_reads: heap (it escapes: passed to f_less_subclass_first_reads, which keeps it at line 61)
+less_subclass_first reads (dynamic): C_less_subclass_first_reads: heap (it escapes: passed to f_less_subclass_first_reads, which keeps it at line 61)
+less_subclass_first_other keeps (dynamic): B_less_subclass_first_other_keeps: heap (it escapes: passed to f_less_subclass_first_other_keeps, which keeps it at line 61)
+less_subclass_first_other keeps (dynamic): C_less_subclass_first_other_keeps: heap (it escapes: passed to f_less_subclass_first_other_keeps, which keeps it at line 61)
+less_subclass_first_other reads (dynamic): B_less_subclass_first_other_reads: heap (it escapes: passed to f_less_subclass_first_other_reads, which keeps it at line 61)
+less_subclass_first_other reads (dynamic): C_less_subclass_first_other_reads: heap (it escapes: passed to f_less_subclass_first_other_reads, which keeps it at line 61)
+less_sorted_family keeps (dynamic): B_less_sorted_family_keeps: heap (it escapes: stored in a literal at line 58)
+less_sorted_family keeps (dynamic): C_less_sorted_family_keeps: heap (it escapes: stored in a literal at line 58)
+less_sorted_family reads (dynamic): B_less_sorted_family_reads: heap (it escapes: stored in a literal at line 58)
+less_sorted_family reads (dynamic): C_less_sorted_family_reads: heap (it escapes: stored in a literal at line 58)
 equal_optional keeps (dynamic): C_equal_optional_keeps: heap (it escapes: passed to a built-in at line 53)
 equal_optional keeps (dynamic): C_equal_optional_keeps: heap (it escapes: passed to a built-in at line 52)
 equal_optional reads (dynamic): C_equal_optional_reads: heap (it escapes: passed to a built-in at line 53)
