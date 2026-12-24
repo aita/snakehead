@@ -380,8 +380,11 @@ module Oracle = struct
           | None -> List.for_all (fun ((e : F.st), sub) -> List.exists (F.lterm_eqb (F.lsubst (F.sub_of sub) f)) e.facts) subs) h.facts in
       if List.compare_lengths kept h.facts = 0 && sints = h.sints && slens = h.slens && apart0 = h.apart0 then (F.top0, [])
       else
-        let h' = { F.sints; slens; apart0; facts = kept; next = !next } in
-        (h', values h' a)
+        let h' = { F.sints; slens; apart0; facts = []; next = !next } in
+        let sub = values h' a in
+        (* (of an atom no slot has any more nothing can be said before the loop) *)
+        let said (t : F.lterm) = List.for_all (fun (p, _) -> p < a.next || List.mem_assoc p sub) t.lparts in
+        ({ h' with F.facts = List.filter said kept }, sub)
     end
 
   let make slots : F.oracle =

@@ -1418,6 +1418,9 @@ let rec expr env ctx (pre : pre) (x : expr) : F.expr =
     | None -> expr env ctx pre k.kvalue)
   | Self -> (match ctx.self with Some i -> F.Local i | None -> outside "self outside a method")
   | Field (o, c, _) when (match (canon c).ckind with CKErased _ -> true | (CKPlain | CKNamedTuple | CKTypedDict _ | CKProtocol) -> false) -> expr env ctx pre o
+  (* a field the host's own code sets (its constructor does): in no event of the trace *)
+  | Field (_, c, f) when !host_on && List.exists (fun (k : cls) -> k.chost <> None && List.exists (fun (g : field) -> g.fname = f.fname) k.fields) (canon c :: strict_ancestors (canon c)) ->
+    outside "a host class's field"
   | Field (o, c, f) -> (
     let i = field_index c f in
     match exprs env ctx pre [ o ] with
