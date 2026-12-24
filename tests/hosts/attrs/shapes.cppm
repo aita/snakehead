@@ -5,6 +5,7 @@
 //   themselves (Point.x, Point.hits, Point.cell);
 // - each class's constructor as its __init__, with the C++ default values (nullptr as None);
 //   a script subclass's super().__init__(...) calls init(...);
+//   (Tag's constructor and init() refuse an id below 0);
 // - a variable of the API holding one of its objects as a module variable (counter);
 // - a method named with property=True as a read-only attribute (Point.area, Labeled.label), one
 //   with optional=True returning `T | None` (Labeled.label), and a std::string_view
@@ -39,8 +40,20 @@ struct Tag : snakehead::Object {
 
     snakehead::Int id = 0;
 
-    Tag(snakehead::Int id = 0) noexcept : id(id) {}
-    void init(snakehead::Int id_) noexcept { id = id_; }
+    // The constructor and init() report a ValueError for an id below 0.
+    Tag(snakehead::Int id = 0) noexcept : id(id) { check(); }
+    void init(snakehead::Int id_) noexcept
+    {
+        id = id_;
+        check();
+    }
+
+private:
+    void check() const noexcept
+    {
+        if (id < 0)
+            snakehead_host_fault("ValueError", "a tag's id is not negative", 26);
+    }
 };
 
 struct Point : snakehead::Object {

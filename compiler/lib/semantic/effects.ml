@@ -216,6 +216,7 @@ let host_exceptions () =
    of its own. *)
 let host_raised () = Exceptions.exc :: List.filter (fun c -> not (subclass c Exceptions.exc)) (host_exceptions ())
 let host_own_raises (m : meth) = if m.mnoraise <> None then m.mraises else union m.mraises (host_raised ())
+let own_raises (m : meth) = if m.mhost <> None then host_own_raises m else m.mraises
 
 (* What a job's result() may raise: what any function the program submits as a job raises
    (their union, kept by the fixed point of [run] with the generators' set). *)
@@ -389,12 +390,12 @@ and callee_raises_raw = function
   | Func { extern = Some _; _ } | Generic ({ extern = Some _; _ }, _) -> host_raised ()   (* what the host raised *)
   | Func f | Generic (f, _) -> f.raises
   | Method m ->
-    let own = if m.mhost <> None then host_own_raises m else m.mraises in   (* what the host raised *)
+    let own = own_raises m in
     let own = List.fold_left (fun acc o -> union acc (callee_raises_raw (Method o))) own m.moverrides in
     (* a default __format__ or __str__: what it runs, with that method's overrides *)
     List.fold_left (fun acc n -> match n with Callgraph.V r when r != m -> union acc (callee_raises_raw (Method r)) | _ -> acc) own (default_runs m)
-  | GenericMethod (m, _) | Super m -> m.mraises   (* never virtual *)
-  | Ctor (c, _) -> ( match ctor_meth c with Some m -> m.mraises | None -> [])
+  | GenericMethod (m, _) | Super m -> own_raises m   (* never virtual *)
+  | Ctor (c, _) -> ( match ctor_meth c with Some m -> own_raises m | None -> [])   (* (a host class's too) *)
   (* each may find the generator running (ValueError) *)
   | Builtin { bk = GenOp "send"; _ } ->   (* a value sent to a just-started generator *)
     union !any_generator_raises (union [ Exceptions.stop_iteration; Exceptions.type_error ] (resumption_errors ()))

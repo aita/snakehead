@@ -611,7 +611,11 @@ implemented and tested.
   (`Effects.claims_and_rules`; `tests/rejects/host/override_host_raises.py`,
   `override_host_noraise_call.py`; a host function claimed `@noraise` in a stub is rejected,
   `host_noraise_function.py`). The effects count what a host function or method may raise
-  as `Exception` and the host's own classes under `BaseException` (its stubs').
+  as `Exception` and the host's own classes under `BaseException` (its stubs'). A host class's
+  constructor and its `init()` are such methods too: what they report is raised where the object is
+  made (`Lexpr.host_make`; `Tag` in tests/hosts/attrs), unless the stub claims `@noraise` on
+  `__init__`. A class whose stub has no `__init__` is made with its default constructor, which must
+  report nothing.
 - **Host code never faults by `longjmp`** (SPEC.md 5.2 B4, B6, B7). **A host function raises any
   exception class** through the C API in `snakehead/host.h` (which needs no module import):
   `snakehead_host_fault("PermissionError", text, size)` names a built-in class (any of
