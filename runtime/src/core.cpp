@@ -777,3 +777,7 @@ extern "C" void snakehead_memory_figures(unsigned long long* live_bytes, unsigne
     *in_use = f.in_use;
     *limit = f.limit;
 }
+
+#ifdef SNAKEHEAD_INT_SIZE_NAME   // the int's size for the linker (int.hpp)
+extern "C" const char SNAKEHEAD_INT_SIZE_NAME = 0;
+#endif

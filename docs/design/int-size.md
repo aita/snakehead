@@ -64,9 +64,10 @@ whether one fits goes through its `wrap` and `fits`: OCaml's own 64-bit wrap is 
   constructor from `std::int64_t` is explicit, since it would drop bits in silence: code says
   `Int::fit(v)` (`OverflowError`) or `Int::wrapped(v)`.
 - **One size a program.** It is part of the build key of every object, the runtime's included, and the
-  generated `main` has `static_assert(snakehead::int_bits == N)`. A runtime or a host library
-  compiled apart, for another size, is not noticed by the linker: who compiles by hand gives each file
-  the same `SNAKEHEAD_INT_BITS`.
+  generated `main` has `static_assert(snakehead::int_bits == N)`. **A runtime or a host library compiled apart,
+  for another size, does not link:** the runtime defines a name that says its size
+  (`snakehead_int_has_32_bits`), and each object of the header form refers to its own (`int.hpp`; under
+  MSVC `detect_mismatch`). A microcontroller's build compiles everything at once and leaves that out.
 - **Hosts** see no difference: an `int` crosses as `std::int64_t`. One that does not fit raises
   `OverflowError` on its way into the program. `snakehead.ffi` does the same for `long long` and `size_t`.
 - `snakehead cpp` alone does not know its target: `--native-bits 32` says what `native` is, and a
@@ -85,9 +86,9 @@ whether one fits goes through its `wrap` and `fits`: OCaml's own 64-bit wrap is 
 ## 5. Tests
 
 - `tests/int_size_test.py`: each operation on values around the edges, computed, folded and in place,
-  against CPython's result modulo 2\*\*N; the conversions, wide widths, `hash()`; the errors.
+  against CPython's result modulo 2\*\*N; the conversions, wide widths, `hash()`; the errors; that sizes do not link together.
 - `tests/int_fuzz_test.py --int 32` (and `64`): random programs, against CPython with each operation's result
   taken modulo 2\*\*N. With no proof of the ranges for 32 bits, it is what tests them.
-- `tests/corpus_test.py --int 32` (and `64`): the corpus with that size. `tests/int32_not_run.txt` lists the
-  programs whose output needs more than 32 bits, each with its reason.
+- `tests/corpus_test.py --int 32` (and `64`): the corpus with that size. `tests/int32_not_run.txt` and
+  `int64_not_run.txt` list the programs whose output needs more than that many bits, each with its reason.
 - `tests/mcu_build_test.py`: a GBA and a PlayStation build with an int of 32 bits.

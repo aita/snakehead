@@ -1712,3 +1712,34 @@ SNAKEHEAD_INLINE std::int64_t proven(Int v, std::int64_t lo, std::int64_t hi, in
 }
 
 }  // namespace snakehead
+
+// The int's size for the linker: a name that says it, which the runtime defines (core.cpp) and each object of
+// the header form refers to, so that a runtime or a host library compiled for another size does not link.
+// (Not in the module form, whose main has a static_assert, nor on a microcontroller, whose build compiles
+// everything at once.)
+#if defined(SNAKEHEAD_NO_MODULES) && !defined(SNAKEHEAD_MCU)
+#if SNAKEHEAD_INT_BITS == 0
+#define SNAKEHEAD_INT_SIZE_NAME snakehead_int_is_of_any_size
+#elif SNAKEHEAD_INT_BITS == 64
+#define SNAKEHEAD_INT_SIZE_NAME snakehead_int_has_64_bits
+#else
+#define SNAKEHEAD_INT_SIZE_NAME snakehead_int_has_32_bits
+#endif
+extern "C" const char SNAKEHEAD_INT_SIZE_NAME;
+#if defined(_MSC_VER)
+#if SNAKEHEAD_INT_BITS == 0
+#pragma detect_mismatch("snakehead int", "of any size")
+#elif SNAKEHEAD_INT_BITS == 64
+#pragma detect_mismatch("snakehead int", "64 bits")
+#else
+#pragma detect_mismatch("snakehead int", "32 bits")
+#endif
+#else
+#if defined(__ELF__) && defined(__has_attribute)
+#if __has_attribute(retain)
+[[gnu::retain]]   // (or --gc-sections drops it, and with it the check)
+#endif
+#endif
+[[gnu::used]] static const char* const snakehead_int_size_wanted = &SNAKEHEAD_INT_SIZE_NAME;
+#endif
+#endif

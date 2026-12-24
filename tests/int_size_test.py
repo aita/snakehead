@@ -177,6 +177,28 @@ REFUSED = [
 ]
 
 
+def linked(cc: str, tmp: Path) -> str | None:
+    """An object compiled for another size than the runtime does not link (int.hpp's name of the size); None
+    where that is so. The runtime here is its name alone."""
+    names = {0: "snakehead_int_is_of_any_size", 64: "snakehead_int_has_64_bits", 32: "snakehead_int_has_32_bits"}
+    compiler = {"clang": "clang++", "gcc": "g++"}.get(cc)
+    if compiler is None:
+        return None
+    (tmp / "host.cpp").write_text('#include "snakehead/snakehead.hpp"\nint main() { return 0; }\n', encoding="utf-8")
+    for bits, name in names.items():
+        (tmp / f"runtime{bits}.cpp").write_text(f'extern "C" const char {name} = 0;\n', encoding="utf-8")
+        cmd = [compiler, "-std=c++20", "-fno-exceptions", "-fno-rtti", "-DSNAKEHEAD_NO_MODULES", f"-DSNAKEHEAD_INT_BITS={bits}",
+               f"-I{ROOT / 'runtime' / 'include'}", "-c", str(tmp / "host.cpp"), "-o", str(tmp / f"host{bits}.o")]
+        subprocess.run(cmd, check=True, capture_output=True)
+    for host, name in names.items():
+        for runtime in names:
+            r = subprocess.run([compiler, str(tmp / f"host{host}.o"), str(tmp / f"runtime{runtime}.cpp"), "-Wl,--gc-sections", "-o", str(tmp / "linked")],
+                               capture_output=True, text=True)
+            if (name in r.stderr) != (host != runtime):
+                return f"a host of {host} bits with a runtime of {runtime} (0: any size): {r.stderr[-600:]}"
+    return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe"))
@@ -215,6 +237,9 @@ def main() -> int:
                     failed += 1
                     print(f"FAIL refused_{i}: not refused with {why!r}:\n{r.stderr}")
             print("ok   refusals" if failed == 0 else "")
+        why = linked(a.cc, Path(tmp)) if sys.platform == "linux" else None
+        failed += why is not None
+        print(f"FAIL link: {why}" if why else "ok   link")
     print("ALL OK" if failed == 0 else f"{failed} failed")
     return 0 if failed == 0 else 1
 
