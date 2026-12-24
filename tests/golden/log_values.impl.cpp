@@ -89,7 +89,7 @@ SNK_SMALL void Named::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "log_values.py", 46};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -170,7 +170,7 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> optional(snakehead::Int n
 {
     static constexpr snakehead::Function fn_{"optional", "log_values.py", 63};
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n > 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                 n} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
@@ -180,7 +180,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> either(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"either", "log_values.py", 67};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n > 0 ? std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                                                                 n} : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "none"};
 }
@@ -1459,11 +1459,11 @@ void cycles()
     snakehead::ValueError* tmp_2 = snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("b")));
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
     snakehead::shadow::safe_point();
-    auto snk_held_39 = std::pair<snakehead::ValueError*, snakehead::ValueError*>{tmp_1, tmp_2};
-    snakehead::shadow::root<8>(snk_roots_, snk_held_39);
+    auto snk_held_47 = std::pair<snakehead::ValueError*, snakehead::ValueError*>{tmp_1, tmp_2};
+    snakehead::shadow::root<8>(snk_roots_, snk_held_47);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
-    auto& [a, b] = snk_held_39;
+    auto& [a, b] = snk_held_47;
     ::snk::log_values::linked(a, b);
     SNK_CHECK(160);
     ::snk::log_values::linked(b, a);

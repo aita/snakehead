@@ -706,9 +706,45 @@ std::size_t to_escape(std::string_view s, std::size_t at)
     return at;
 }
 
+// A text of 1 to 16 bytes with nothing to escape, quoted: most keys, names and values. Two pieces that overlap where it is not
+// 8 or 16 long are looked at and stored.
+template <class Piece>
+bool append_short(Line& out, std::string_view s)
+{
+    Piece first, last;
+    const std::size_t at = s.size() - sizeof(Piece);
+    std::memcpy(&first, s.data(), sizeof first);
+    std::memcpy(&last, s.data() + at, sizeof last);
+    if constexpr (sizeof(Piece) == 8) {
+        if (escapes(first) || escapes(last))
+            return false;
+    } else {
+        // (the bytes neither has are no character that is escaped)
+        constexpr std::uint64_t blank = sizeof(Piece) == 4 ? 0 : 0x2020202000000000;
+        constexpr int shift = 8 * static_cast<int>(sizeof(Piece));
+        std::uint64_t both = blank | std::uint64_t{first} | std::uint64_t{last} << shift;
+        if constexpr (sizeof(Piece) == 1)
+            both |= 0x20200000;
+        if (escapes(both))
+            return false;
+    }
+    char* to = out.more(s.size() + 2);
+    to[0] = '"';
+    std::memcpy(to + 1, &first, sizeof first);
+    std::memcpy(to + 1 + at, &last, sizeof last);
+    to[s.size() + 1] = '"';
+    return true;
+}
+
 void append_json(Line& out, std::string_view s)
 {
     static constexpr char hex[] = "0123456789abcdef";
+    if (const std::size_t n = s.size(); n <= 16 && n > 0)
+        if (n >= 8   ? append_short<std::uint64_t>(out, s)
+            : n >= 4 ? append_short<std::uint32_t>(out, s)
+            : n >= 2 ? append_short<std::uint16_t>(out, s)
+                     : append_short<std::uint8_t>(out, s))
+            return;
     out += '"';
     std::size_t kept = 0;   // where what is copied as it is begins
     for (std::size_t at = 0; at < s.size(); ++at) {
@@ -1317,7 +1353,9 @@ void Values::add(std::string_view key, const Value& v)
     const Reading reading;
     const Config& c = config();
     items_[2 * size_] = Value::of(key);
-    items_[2 * size_ + 1] = is_secret(c, key) ? Value::of(std::string_view("***")) : redacted(c, store_, v);
+    items_[2 * size_ + 1] = is_secret(c, key)                                             ? Value::of(std::string_view("***"))
+                            : v.kind == Value::Kind::list || v.kind == Value::Kind::dict ? redacted(c, store_, v)
+                                                                                          : v;
     ++size_;
 }
 

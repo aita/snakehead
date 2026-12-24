@@ -24,7 +24,7 @@ SNK_SMALL void Out::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "log_sinks.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -55,7 +55,7 @@ SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "log_sinks.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 0;
 }
 
@@ -103,7 +103,7 @@ void lambda_closure_0::operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnake
 {
     static constexpr snakehead::Function fn_{"<lambda>", "log_sinks.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snk_u_ZuZusnakehead_self.append(snk_u_ZuZusnakehead_a0);
 }
 
@@ -279,7 +279,7 @@ void lambda_closure_3::operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnake
 {
     static constexpr snakehead::Function fn_{"<lambda>", "log_sinks.py", 49};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snk_u_ZuZusnakehead_self.append(snk_u_ZuZusnakehead_a0);
 }
 
@@ -524,7 +524,7 @@ void lambda_closure_5::operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnake
 {
     static constexpr snakehead::Function fn_{"<lambda>", "log_sinks.py", 71};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snk_u_ZuZusnakehead_self.append(snk_u_ZuZusnakehead_a0);
 }
 

@@ -594,15 +594,28 @@ two runs share (times, thread and span ids).
 | Off, module function | 2 | 4 |
 | Off for every name, on a `Logger` | 2 | 5 |
 | On a `Logger`, the byte on and the name's level off | 4 | 96: a call that looks the name up, and counts its thread as a reader (13) |
-| On, three scalars, JSON to stderr | 400 | 3,400 |
-| Three scalars more | 120 | 1,480 |
-| On, three scalars, to a function of the program's | 1,500 | 3,940 |
+| On, three scalars, JSON to stderr | 400 | 3,020 |
+| Three scalars more | 120 | 1,230 |
+| On, three scalars, to a function of the program's | 1,500 | 3,810 |
 | `bind` of two values | 150 | 1,450 |
 
 What is off meets its goal but for two or three instructions. What is on does not, and the goals were wrong for
-it: the shortest digits of one float alone are 470 instructions, the 200 bytes of the line and their check for
-what JSON escapes about as many again. It is about a microsecond, as the write itself. A `Logger` that keeps its
-name's level, and the conversion of `bind` without a dict, are what is left to gain.
+it. Where a record's go, three scalars as JSON (callgrind; about a microsecond, as the write itself):
+
+| Part | Instructions |
+|---|---|
+| The shortest digits of the one float (`repr(x)`'s) | 500 |
+| The texts of the line, each looked at for what JSON escapes, and quoted | 550 |
+| The rest of the line: its fixed parts, the time, the level, two ints | 640 |
+| The values: converted, their keys looked at for `redact`, a key twice | 720 |
+| The route, the time read, the thread's number | 240 |
+| The write: the stream's lock and `fwrite` | 350 |
+
+The numbers and the texts are written straight into the line's buffer, a piece of the stack. A key is known when
+the program is compiled, so its quoted text and whether it is the first of its name could be made then; that and
+a `Logger` that keeps its name's level are what is left to gain. `bind` is its objects: two keys, two boxes, a
+dict with its table and the `Logger`, about 1,300 of the 1,450 with their collection. To gain there it would keep
+the converted values without a dict until one is asked for.
 
 The goals, as they were set before the code:
 

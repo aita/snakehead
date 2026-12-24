@@ -46,11 +46,11 @@ Logger.error: noraise; may allocate: line 451 allocates a dict
 Logger.log: noraise; may allocate: line 454 allocates a dict
 Logger.enabled: noraise; noalloc
 Logger.bind: may raise RuntimeError; may allocate: line 461 allocates a dict
-Logger._bind: may raise RuntimeError; may allocate: line 464 allocates a dict
-_logger: noraise; may allocate: line 474 allocates a Logger object (it escapes: returned at line 474)
-error: noraise; may allocate: line 490 allocates a dict
-log: noraise; may allocate: line 494 allocates a dict
-logger: noraise; may allocate: line 506 allocates a dict
+Logger._bind: may raise RuntimeError; may allocate: line 467 stores into a dict, which can allocate
+_logger: noraise; may allocate: line 472 allocates a Logger object (it escapes: returned at line 472)
+error: noraise; may allocate: line 488 allocates a dict
+log: noraise; may allocate: line 492 allocates a dict
+logger: noraise; may allocate: line 504 allocates a dict
 $init: may raise IndexError, KeyError, ValueError; may allocate: line 171 allocates a list
 [log_colors.py]
 Out.write: noraise; may allocate: line 8 allocates a str

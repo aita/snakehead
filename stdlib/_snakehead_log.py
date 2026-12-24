@@ -461,13 +461,11 @@ class Logger:
         return self._bind({})
 
     def _bind(self, values: dict[str, Any]) -> Logger:
-        merged: dict[str, Any] = {}
-        for k, v in values.items():
-            merged[k] = v
+        # (the call's own dict, which nothing else has)
         for k, v in self._values.items():
-            if k not in merged:
-                merged[k] = v
-        return Logger(self._name, merged)
+            if k not in values:
+                values[k] = v
+        return Logger(self._name, values)
 
 
 def _logger(name: str, values: dict[str, Any]) -> Logger:

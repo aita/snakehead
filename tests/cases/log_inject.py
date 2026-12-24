@@ -35,6 +35,23 @@ def main() -> None:
     for line in json.text.split("\n"):
         if line:
             print(ascii_only(line[line.index(",") + 1:]))
+    short_texts()
+
+
+def short_texts() -> None:
+    """A character that JSON escapes, and one that it keeps, at each place of a text of each length up to 18 bytes."""
+    out = Out()
+    log.configure(sink=log.Json(out))
+    for n in range(19):
+        whole = "abcdefghijklmnopqr"[:n]
+        log.info(whole, v=whole)
+        for at in range(n):
+            for c in ("\n", '"', "\\", "\x1f", " ", "\x7f"):
+                s = whole[:at] + c + whole[at + 1:]
+                log.info(s, v=[s])
+    for line in out.text.split("\n"):
+        if line:
+            print(ascii_only(line[line.index("msg"):line.index(",\"file")]))
 
 
 def ascii_only(s: str) -> str:

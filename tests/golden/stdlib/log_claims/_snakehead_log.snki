@@ -103,7 +103,7 @@ class Logger: heap
   def log(level: int, msg: str) -> None: may raise RecursionError, KeyboardInterrupt; may allocate; escapes level, msg
   def enabled(level: int) -> bool: noalloc
   def bind() -> Logger: may raise RuntimeError; may allocate
-  def _bind(values: dict[str, Any]) -> Logger: may raise RuntimeError; may allocate
+  def _bind(values: dict[str, Any]) -> Logger: may raise RuntimeError; may allocate; escapes values
 def _logger(name: str, values: dict[str, Any]) -> Logger: may allocate; escapes name, values
 def debug(msg: str) -> None: may raise RecursionError, KeyboardInterrupt; may allocate; escapes msg
 def info(msg: str) -> None: may raise RecursionError, KeyboardInterrupt; may allocate; escapes msg

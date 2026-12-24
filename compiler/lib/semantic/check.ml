@@ -510,7 +510,8 @@ and literal loc (c : A.constant) =
       | Some b -> mk (BigInt b) TInt loc
       | None -> error loc "invalid integer literal")
     | _ when Syntax.Int_mode.narrow () && Stdmods.is_std_module !cur_mod ->
-      error loc "the standard module %s needs ints past 32 bits: it is not for a program built with --int 32" !cur_mod
+      error loc "the standard module %s needs ints past 32 bits: it is not for a program built with --int 32"
+        (if Log_calls.is_log_module !cur_mod then "snakehead.log" else !cur_mod)
     | _ when Syntax.Int_mode.narrow () ->
       error loc "integer literal beyond 32 bits (int has 32 bits: --int 32); in a fixed width, u32(...) or i64(...), it may stand"
     | _ -> error loc "integer literal beyond 64 bits (int has 64 bits: --int 64)")

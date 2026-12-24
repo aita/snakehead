@@ -118,11 +118,11 @@ Logger.error: noraise; may allocate: line 451 allocates a dict
 Logger.log: noraise; may allocate: line 454 allocates a dict
 Logger.enabled: noraise; noalloc
 Logger.bind: may raise RuntimeError; may allocate: line 461 allocates a dict
-Logger._bind: may raise RuntimeError; may allocate: line 464 allocates a dict
-_logger: noraise; may allocate: line 474 allocates a Logger object (it escapes: returned at line 474)
-info: noraise; may allocate: line 482 allocates a dict
-bind: noraise; may allocate: line 502 allocates a dict
-logger: noraise; may allocate: line 506 allocates a dict
+Logger._bind: may raise RuntimeError; may allocate: line 467 stores into a dict, which can allocate
+_logger: noraise; may allocate: line 472 allocates a Logger object (it escapes: returned at line 472)
+info: noraise; may allocate: line 480 allocates a dict
+bind: noraise; may allocate: line 500 allocates a dict
+logger: noraise; may allocate: line 504 allocates a dict
 $init: may raise IndexError, KeyError, ValueError; may allocate: line 171 allocates a list
 [threads_log.py]
 Lines.__init__: noraise; may allocate: line 10 allocates a list

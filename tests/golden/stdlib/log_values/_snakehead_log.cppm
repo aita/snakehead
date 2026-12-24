@@ -441,17 +441,17 @@ void _deliver(snakehead::dict<snakehead::str, snakehead::Any> values, snakehead:
               snakehead::Int level, snakehead::str msg, snakehead::str file, snakehead::Int line,
               snakehead::str func);
 
-// L473: def _logger(name: str, values: dict[str, Any]) -> Logger:
+// L471: def _logger(name: str, values: dict[str, Any]) -> Logger:
 SNK_SMALL Logger* _logger(snakehead::str name, snakehead::dict<snakehead::str,
                           snakehead::Any> values);
 
-// L481: def info(msg: str, /) -> None:
+// L479: def info(msg: str, /) -> None:
 SNK_SMALL void info(snakehead::str msg);
 
-// L489: def error(msg: str, /) -> None:
+// L487: def error(msg: str, /) -> None:
 SNK_SMALL void error(snakehead::str msg);
 
-// L505: def logger(name: str, /) -> Logger:
+// L503: def logger(name: str, /) -> Logger:
 SNK_SMALL Logger* logger(snakehead::str name);
 
 // The module variables that hold references: roots of the collector.

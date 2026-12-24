@@ -513,17 +513,17 @@ export namespace snk::_snakehead_log {
 // with log.capture() as cap: this thread's records are kept in cap.records.
 SNK_SMALL Capturing_* capture();
 
-// L473: def _logger(name: str, values: dict[str, Any]) -> Logger:
+// L471: def _logger(name: str, values: dict[str, Any]) -> Logger:
 SNK_SMALL Logger* _logger(snakehead::str name, snakehead::dict<snakehead::str,
                           snakehead::Any> values);
 
-// L477: def debug(msg: str, /) -> None:
+// L475: def debug(msg: str, /) -> None:
 SNK_SMALL void debug(snakehead::str msg);
 
-// L481: def info(msg: str, /) -> None:
+// L479: def info(msg: str, /) -> None:
 SNK_SMALL void info(snakehead::str msg);
 
-// L505: def logger(name: str, /) -> Logger:
+// L503: def logger(name: str, /) -> Logger:
 SNK_SMALL Logger* logger(snakehead::str name);
 
 // The module variables that hold references: roots of the collector.

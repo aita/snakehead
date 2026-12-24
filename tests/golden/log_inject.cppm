@@ -18,6 +18,7 @@ import snakehead;
 
 export namespace snk::log_inject {
 
+void short_texts();
 snakehead::str ascii_only(snakehead::str s);
 
 // L6: class Out:
@@ -40,7 +41,11 @@ inline snakehead::list<snakehead::str> BAD = snakehead::list<snakehead::str>::of
 // L18: def main() -> None:
 void main();
 
-// L40: def ascii_only(s: str) -> str:
+// L41: def short_texts() -> None:
+// A character that JSON escapes, and one that it keeps, at each place of a text of each length up to 18 bytes.
+void short_texts();
+
+// L57: def ascii_only(s: str) -> str:
 snakehead::str ascii_only(snakehead::str s);
 
 // The module variables that hold references: roots of the collector.

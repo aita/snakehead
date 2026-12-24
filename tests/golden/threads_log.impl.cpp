@@ -38,7 +38,7 @@ SNK_SMALL snakehead::Int Lines::write(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"write", "threads_log.py", 12};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::load(lines).append(s);
     return snakehead::len(s);
 }
@@ -291,7 +291,7 @@ void lambda_closure_0::operator()(::snk::_snakehead_log::Record* snk_u_ZuZusnake
 {
     static constexpr snakehead::Function fn_{"<lambda>", "threads_log.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snk_u_ZuZusnakehead_self.append(snk_u_ZuZusnakehead_a0);
 }
 
