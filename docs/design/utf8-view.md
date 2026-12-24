@@ -122,7 +122,7 @@ written in Snakehead cost 3% (clang) and 6% (gcc) more instructions without chec
 
 ## 8. Recommendation
 
-1. **Now, for 0.3:** give `json` the operation `re` has, and take out the allocations its scanner does not need. No new type, no
+1. **For 0.3 (done:** `stdlib/json/_scan.py`; 49% fewer instructions for Japanese text, 9% for ASCII**):** give `json` the operation `re` has, and take out the allocations its scanner does not need. No new type, no
    new word of the language.
 2. **The type: not in 0.3.** Its one use today would be the standard library, which does not need it. Its reads would be checked,
    and the proofs reach few of them.

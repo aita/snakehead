@@ -1,0 +1,31 @@
+snakehead-interface 1
+module json._scan (../../stdlib/json/_scan.py)
+imports 
+def _part_of(s: str, a: i64, b: i64) -> str: may allocate
+class ScanError(Exception): heap
+  field msg: str
+  field pos: int
+  def __init__(msg: str, pos: int) -> None: may allocate; escapes msg, pos
+def _hex_digit(c: int) -> int: noalloc
+class Scanner: heap
+  field text: str
+  field data: bytes
+  field strict: bool
+  field ascii: bool
+  field size: int
+  field keys: dict[str, str]
+  field end: int
+  def __init__(text: str, strict: bool) -> None: may raise UnicodeEncodeError, LookupError, ValueError; may allocate; escapes text, strict
+  def place(pos: int) -> int: may raise IndexError; may allocate; escapes pos
+  def byte_at(place: int) -> int: may raise IndexError; may allocate; escapes place
+  def slice(start: int, stop: int) -> str: may allocate; escapes start, stop
+  def space(pos: int) -> int: may raise IndexError; may allocate; escapes pos
+  def value(pos: int, missing: str) -> Any: may raise json._scan.ScanError, IndexError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes pos, missing
+  def digits(pos: int) -> int: may raise IndexError; may allocate; escapes pos
+  def number(start: int, missing: str) -> Any: may raise IndexError, ValueError, json._scan.ScanError; may allocate; escapes start, missing
+  def string(pos: int) -> str: may raise IndexError, json._scan.ScanError, ValueError; may allocate; escapes pos
+  def escape(pos: int, begin: int) -> str: may raise json._scan.ScanError, IndexError, ValueError; may allocate; escapes pos, begin
+  def hex4(pos: int) -> int: may raise json._scan.ScanError, IndexError; may allocate; escapes pos
+  def array(pos: int) -> list[Any]: may raise IndexError, json._scan.ScanError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes pos
+  def object(pos: int) -> dict[str, Any]: may raise IndexError, json._scan.ScanError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes pos
+cpp-interface 1d766035620f11f1a368b57adcfbf71a
