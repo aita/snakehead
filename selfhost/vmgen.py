@@ -334,7 +334,10 @@ def compile_program(p: Program) -> bytearray:
 
 
 def file_of(p: Program, is_root: bool, file: str) -> str:
-    return file.split("/")[-1] if is_root else file
+    if is_root:
+        return file.split("/")[-1]
+    # (none for a module of stdlib/, whose frames a traceback does not show)
+    return "" if "stdlib" in file.split("/")[:-1] else file
 
 
 def main() -> None:

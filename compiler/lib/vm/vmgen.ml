@@ -3974,6 +3974,11 @@ let shown_meth (m : meth) =
 (* the file of what is being compiled, for the instances it asks for *)
 let cur_file = ref ""
 (* each module's file (an instance's lines are its definition's) *)
+(* A module's file as a traceback names it; none for one of stdlib/, whose frames a traceback does not
+   show, as the C++ path's does not (SPEC.md 4.8): its path is one of the machine that compiles *)
+let shown_file (m : module_) =
+  if Semantic.Stdmods.is_std_module m.mod_name then ""
+  else m.file
 let module_files : (string, string) Hashtbl.t = Hashtbl.create 8
 let file_of_module m = match Hashtbl.find_opt module_files m with Some f -> f | None -> !cur_file
 
@@ -4707,7 +4712,7 @@ let compile (p : program) : string =
   Queue.clear pending_instances;
   Hashtbl.reset requested_instances;
   register_closures p;
-  let file_of (m : module_) = if m == p.root then Filename.basename m.file else m.file in
+  let file_of (m : module_) = if m == p.root then Filename.basename m.file else shown_file m in
   Hashtbl.reset file_paths;
   Hashtbl.reset file_lines;
   Hashtbl.reset src_lines;
