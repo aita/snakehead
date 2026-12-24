@@ -404,7 +404,9 @@ whole program from what threads run: the functions given to a `Thread`, `run()` 
 they call, and the dunder methods of the classes whose values they may hold. Each module variable met on the way is shared.
 What the walk cannot see through widens it: a function value from elsewhere may be any that the program makes, an `Any`
 may run any dunder method, a Protocol's method is that name in any class, and dynamic code, reflection and the host's API
-may do anything, so that every variable is shared.
+may do anything, so that every variable is shared. `snakehead check --opts` says of each variable whether it is
+shared and which function on the walk names it, or what shares them all ("every module variable is shared at the first
+start(): load runs dynamic code").
 
 - *A variable left to the main thread* is a root of its region for good, and a store into it publishes nothing
   (`stored_own_global`).

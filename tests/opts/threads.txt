@@ -1,3 +1,5 @@
+threads: threads.COUNTS: shared, named by Box.add
+threads: threads.STEP: shared, named by Box.add
 [threads.py]
 15: probe: a value got, added to and stored
 16: probe: a value got, added to and stored
