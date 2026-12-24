@@ -95,6 +95,7 @@ note and the sections above disagree about what is built, the sections above are
 | Large displays of literals as constant tables, not temporaries in one frame | [docs/design/displays.md](docs/design/displays.md) |
 | Game consoles without an operating system: Game Boy Advance, PlayStation (experiment) | [docs/design/consoles.md](docs/design/consoles.md) |
 | Decorators | [docs/design/decorators.md](docs/design/decorators.md) |
+| `snakehead.log`: a log library, and `logging` over it (its first step built) | [docs/design/log.md](docs/design/log.md) |
 | The host API: containers, operators, parameters (built, 0.3) | [docs/design/host-api.md](docs/design/host-api.md) |
 | A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |
 | A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |

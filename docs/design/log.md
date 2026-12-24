@@ -2,7 +2,9 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided; step 1 is being built.** A design for Snakehead 0.3 and after. Every point is
+**Status: decided; step 1 is built**, but for `logging` on it and `adopt_logging()`, which wait for the
+port of `logging` to be in 0.3. What a program and a host write is in [stdlib.md](../stdlib.md) ("The log
+library") and [hosts.md](../hosts.md) ("A host's log"). A design for Snakehead 0.3 and after. Every point is
 decided here, with what it gives up; section 14 lists what was refused.
 
 `snakehead.log` is a log library of Snakehead's own: a message and typed values, to stderr without
@@ -125,7 +127,7 @@ def to(sink: Sink, /) -> AbstractContextManager[None]: ...
 def capture() -> AbstractContextManager[Capture]: ...
 
 class SupportsWrite(Protocol):                         # sys.stdout, sys.stderr, an io.StringIO, a class of one's own
-    def write(self, s: str, /) -> object: ...
+    def write(self, s: str, /) -> int: ...             # (what csv's writers take, and io's streams have)
 
 def stderr() -> Sink: ...                              # what a program has before any configure
 def Text(stream: SupportsWrite, /, *, color: bool = False, time: bool = True) -> Sink: ...
@@ -182,7 +184,8 @@ def test_load() -> None:
     with log.capture() as cap:
         load("a.txt")
     assert cap.messages() == ["loaded"]
-    assert cap.records[0].values["items"] == 3
+    items = cap.records[0].values["items"]       # an Any: narrowed before it is used, as any
+    assert isinstance(items, int) and items == 3
 ```
 
 ```python
@@ -247,6 +250,7 @@ def parse(body: bytes) -> Tree: ...
   default, which is where secrets and megabytes get into logs. What is wanted is written as
   `with log.span(name, key=value):`. Not on a generator or an `async def` until step 3 (a
   compile error; under CPython a `TypeError` when the function is decorated).
+- **The level is INFO** until something says otherwise.
 - **Precedence of equal keys**: the call's, then the logger's bound ones, then the spans' from
   the inside out, then those of `configure(values=)`. The first wins and the others are not
   written. A key of a record's own
@@ -299,6 +303,11 @@ so that the two agree.
   it: a lexer logs tokens. It holds before a record reaches any sink or any function of a
   `pipe` (section 5). Given up: redaction by type or by pattern in the text, which costs
   on every record and still misses.
+- **What the compiler does not take yet**, each a compile error where CPython's side converts it: a
+  `TypedDict` (write the dict out), an object known only by a Protocol, an Enum with a `__repr__` of
+  its own (pass `x.name`), a value of a type parameter's type, and an object whose class has no
+  `__repr__` that prints here. A subclass of `list`, `dict` or `tuple` (a `NamedTuple`, a
+  `defaultdict`) is shown by its `repr()`, in both.
 - **Depth and size are not limited.** A list of a million ints is written. Given up: a guard
   against the mistake; a limit that cuts silently is worse than the long line.
 - **A value that holds itself ends.** The conversion keeps the lists, dicts and exceptions it
@@ -322,6 +331,21 @@ only a box (`Any`) holds a value of any type, with a short list of what may be b
 (types.md, "Any"). A log call fits none of it, and should not: its keys are constants and its
 values' types are known where it is written. Three additions, all for standard modules only
 (`Stdmods.in_std_module`), as `Iterable[T]` parameters and `@cpp` are today.
+
+**As built**, the three are one form of the checker's (`Log_calls`, `Check.log_call`), over nodes the
+HIR has already, so its JSON and the VM's image keep their versions:
+
+```cpp
+if (snakehead::log::on<"app", 20>()) {
+    auto made = snakehead::log::emit("app", 20, "loaded", "path items", "app.py", 12, "load", path, n);
+    if (made.index() != 1)                       // a sink of the program's is to see it
+        ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made), "app", 20, "loaded", "app.py", 12, "load");
+}
+```
+
+A site is one of the logger's name and the level, not one of the call: every `info` of a module tests the
+same byte, and there is a byte for each pair. The call's place goes to `emit` as arguments, which cost
+nothing where the record is off. The text below is the design this came from.
 
 **C1. The call site as a parameter.** A function of a standard module may end its parameters
 with `_site: Site = site()` (`snakehead.site`, a marker). A call that leaves it out passes the
@@ -398,7 +422,9 @@ whole by `configure`.
   once, at the first record or `configure`, and a process made by `fork` keeps what its parent
   read. Under a host nothing reads the environment; the host decides (section 11). On
   WebAssembly and a microcontroller there is none. Its levels are applied over every
-  `configure`: the person who runs the program decides last. A word that is not understood is one line on stderr at start
+  `configure`: the person who runs the program decides last. What the variable says of a name holds
+  for every name under it (`app=debug` over a program's `app.db=error`), and a level alone for all,
+  so that `SNAKEHEAD_LOG=debug` shows everything. A word that is not understood is one line on stderr at start
   (`snakehead.log: SNAKEHEAD_LOG: unknown level 'inf'`), and the rest is used. Given up: a
   program that forbids being turned to DEBUG.
 - **One sink for the process, and a stack per thread.** `configure(sink=...)` sets the first.
@@ -460,13 +486,16 @@ Text, for a person:
 ```
 09:57:16.123 INFO    app: loaded path=/tmp/a.txt items=3
 09:57:16.130 WARNING app.db[request>query]: slow answer ms=412.5 peer=10.0.0.7 id=17
-09:57:16.131 ERROR   app: load failed path="my file.txt" error=FileNotFoundError: [Errno 2] ...
+09:57:16.131 ERROR   app: load failed path='my file.txt' error=FileNotFoundError: [Errno 2] ...
   Traceback (most recent call last):
     File "app.py", line 31, in main
 ```
 
 Local time to the millisecond without the date, the level padded to seven, the logger, the
-spans in brackets, the message, then `key=value` in the precedence order of 2.3.
+spans in brackets, the message, then `key=value` in the precedence order of 2.3. Below them, for each
+exception that is a value: its frames, a line `note: ...` for each note, and its cause as `caused by
+KeyError: 'k'` (or what it was raised while handling, `while handling KeyError: 'k'`) with its own
+frames. The exception a person looks for is so on the first line, where CPython's traceback puts it last.
 
 **Colours** (`log.stderr()` on a terminal, `Text(..., color=True)`): the level's name, DEBUG grey
 (`90`), INFO green (`32`), WARNING yellow (`33`), ERROR and above bold red (`1;31`), a level
@@ -557,8 +586,25 @@ two runs share (times, thread and span ids).
 
 ## 9. Cost
 
-Goals, to be measured as `bench/host_frames` is, in instructions (x86-64, the release build),
-against stored figures in the CI's "speed" job.
+**Measured** (`bench/log/cost.py`, instructions a call in a loop, x86-64, the release build; the CI's
+"speed" job compares them with stored figures):
+
+| | Goal | Step 1 |
+|---|---|---|
+| Off, module function | 2 | 3 |
+| Off for every name, on a `Logger` | 2 | 4 |
+| On a `Logger`, the byte on and the name's level off | 4 | 60: a call that looks the name up |
+| On, three scalars, JSON to stderr | 400 | 3,340 |
+| Three scalars more | 120 | 1,450 |
+| On, three scalars, to a function of the program's | 1,500 | 3,880 |
+| `bind` of two values | 150 | 1,450 |
+
+What is off meets its goal but for an instruction or two. What is on does not, and the goals were wrong for
+it: the shortest digits of one float alone are 470 instructions, the 200 bytes of the line and their check for
+what JSON escapes about as many again. It is about a microsecond, as the write itself. A `Logger` that keeps its
+name's level, and the conversion of `bind` without a dict, are what is left to gain.
+
+The goals, as they were set before the code:
 
 | | Goal |
 |---|---|
@@ -593,10 +639,11 @@ against stored figures in the CI's "speed" job.
 
 ## 10. The register VM
 
-- The image has a table of sites (file, line, function, module, level, keys), and one
-  instruction, `log site, first, count`: it tests the site's byte and otherwise hands the
-  registers to the same `emit`, each converted by its register's type, or by its tag where it
-  is an `Any`. A record that is off is one instruction dispatched.
+- **As built: natives, no instruction.** `log.on`, `log.emit` and the others are natives as `len` of a dict
+  is, so the image's version stays. `log.emit` takes each value with its type's index, as `print` does, and
+  converts it to the same `Value`; everything after that is the C++ path's code. A record that is off is a
+  native's call and a look at the levels, not one instruction: a table of sites and an instruction for it are
+  there to be added when a program's debug lines are measured to cost it.
 - On a microcontroller: the text writer to the board's output, no JSON unless the build asks,
   no environment, no colour, no `File`. Levels are set by `configure` or by the REPL.
 - Threads are not in the VM (SPEC.md 5.3), so the stacks are single.
@@ -622,7 +669,8 @@ void emit(int level, std::string_view logger, std::string_view msg,
 }
 ```
 
-`host.h` has the same in C (`snakehead_log_set_sink`, ...).
+`host.h` has the same in C (`snakehead_log_set_sink`, ...; a record's values there through its line, as JSON or
+text). In the VM the host's own records reach the built-in sinks alone.
 
 - **The environment is the host's.** Under a host `SNAKEHEAD_LOG` is not read (section 5). A
   host that wants it calls `apply(std::getenv("SNAKEHEAD_LOG"))`, or gives `apply` a text from

@@ -142,17 +142,81 @@ void write_out(std::int64_t stream, std::string_view line)
     snakehead::detail::write_whole(stream == 2, line);
 }
 
-void append_escaped(std::string& out, std::string_view s);
+// A line put together: on the stack while it is short.
+class Line {
+public:
+    Line() = default;
+    Line(const Line&) = delete;
+    Line& operator=(const Line&) = delete;
+    ~Line()
+    {
+        if (begin_ != here_)
+            std::free(begin_);
+    }
+    // n bytes more to write to, which count as written
+    char* more(std::size_t n)
+    {
+        if (static_cast<std::size_t>(end_ - at_) < n) [[unlikely]]
+            grow(n);
+        char* p = at_;
+        at_ += n;
+        return p;
+    }
+    void append(const char* s, std::size_t n) { std::memcpy(more(n), s, n); }
+    void append(std::size_t n, char c) { std::memset(more(n), c, n); }
+    Line& operator+=(char c)
+    {
+        *more(1) = c;
+        return *this;
+    }
+    Line& operator+=(std::string_view s)
+    {
+        append(s.data(), s.size());
+        return *this;
+    }
+    // what write(buffer) writes, n bytes at most, and says how many
+    template <class Write>
+    void put(std::size_t n, Write write)
+    {
+        char* p = more(n);
+        at_ = p + write(p);
+    }
+    std::size_t size() const { return static_cast<std::size_t>(at_ - begin_); }
+    bool empty() const { return at_ == begin_; }
+    std::string_view view() const { return {begin_, size()}; }
+
+private:
+    void grow(std::size_t n)
+    {
+        const std::size_t used = size(), room = std::max(2 * static_cast<std::size_t>(end_ - begin_), used + n);
+        auto* bigger = static_cast<char*>(std::malloc(room));
+        if (bigger == nullptr)
+            std::abort();
+        std::memcpy(bigger, begin_, used);
+        if (begin_ != here_)
+            std::free(begin_);
+        begin_ = bigger;
+        at_ = bigger + used;
+        end_ = bigger + room;
+    }
+    char here_[1024];
+    char* begin_ = here_;
+    char* at_ = here_;
+    char* end_ = here_ + sizeof here_;
+};
+
+void append_escaped(Line& out, std::string_view s);
 
 void complain_once(int kind, std::string_view text)
 {
     const std::uint32_t bit = std::uint32_t{1} << kind;
     if ((complained.fetch_or(bit, std::memory_order_relaxed) & bit) != 0)
         return;
-    std::string line = "snakehead.log: ";
+    Line line;
+    line += "snakehead.log: ";
     append_escaped(line, text);
     line += '\n';
-    write_out(2, line);
+    write_out(2, line.view());
 }
 
 // -- SNAKEHEAD_LOG --------------------------------------------------------------------------------
@@ -183,7 +247,7 @@ bool level_named(std::string_view word, std::int64_t& level)
     return false;
 }
 
-void parse(Environment& e, std::string_view spec, std::string& problems)
+void parse(Environment& e, std::string_view spec, Line& problems)
 {
     while (!spec.empty()) {
         const std::size_t end = spec.find(',');
@@ -259,7 +323,7 @@ void publish(const Config* c)
 }
 
 // The settings, made at the first record or configure(). (under settings_lock)
-const Config& settings(std::string& problems)
+const Config& settings(Line& problems)
 {
     const Config* c = current.load(std::memory_order_acquire);
     if (c != nullptr)
@@ -283,14 +347,14 @@ const Config& config()
 {
     if (const Config* c = current.load(std::memory_order_acquire); c != nullptr) [[likely]]
         return *c;
-    std::string problems;
+    Line problems;
     const Config* c;
     {
         std::lock_guard<snakehead::os::mutex> hold(settings_lock);
         c = &settings(problems);
     }
     if (!problems.empty())
-        write_out(2, problems);
+        write_out(2, problems.view());
     return *c;
 }
 
@@ -298,7 +362,7 @@ template <class Change>
 void change(Change how)
 {
     (void)config();
-    std::string none;
+    Line none;
     std::lock_guard<snakehead::os::mutex> hold(settings_lock);
     auto* next = new Config(settings(none));
     how(*next);
@@ -309,7 +373,7 @@ void change(Change how)
 // -- lines ---------------------------------------------------------------------------------------
 
 // s in a line of text: what str.isprintable() refuses is written as repr() writes it.
-void append_escaped(std::string& out, std::string_view s)
+void append_escaped(Line& out, std::string_view s)
 {
     for (std::size_t at = 0; at < s.size();) {
         const auto c = static_cast<unsigned char>(s[at]);
@@ -319,11 +383,9 @@ void append_escaped(std::string& out, std::string_view s)
         }
         const snk_utf8_point p = snk_utf8_decode(s.data(), s.size(), at);
         if (snk_unicode_is_printable(p.code))
-            out.append(s, at, p.next - at);
-        else {
-            char esc[snk_escape_max];
-            out.append(esc, snk_escape(esc, p.code));
-        }
+            out.append(s.data() + at, p.next - at);
+        else
+            out.put(snk_escape_max, [&](char* to) { return snk_escape(to, p.code); });
         at = p.next;
     }
 }
@@ -348,7 +410,7 @@ bool plain(std::string_view s)
     return true;
 }
 
-void append_word(std::string& out, std::string_view s)
+void append_word(Line& out, std::string_view s)
 {
     if (plain(s))
         out += s;
@@ -356,27 +418,23 @@ void append_word(std::string& out, std::string_view s)
         out += repr(str(s)).view();
 }
 
-void append_int(std::string& out, std::int64_t v)
+void append_int(Line& out, std::int64_t v)
 {
-    char buf[snk_int_text_max];
-    out.append(buf, snk_i64_text(buf, v));
+    out.put(snk_int_text_max, [&](char* to) { return snk_i64_text(to, v); });
 }
 
-void append_padded(std::string& out, std::int64_t v, int width)
+// v in `width` digits (at least 0, and below 10 ** width)
+void append_padded(Line& out, std::int64_t v, int width)
 {
-    char digits[20];
-    int n = 0;
-    do {
-        digits[n++] = static_cast<char>('0' + v % 10);
-        v /= 10;
-    } while (v > 0);
-    for (int i = n; i < width; ++i)
-        out += '0';
-    while (n > 0)
-        out += digits[--n];
+    char* p = out.more(static_cast<std::size_t>(width));
+    auto left = static_cast<std::uint32_t>(v);
+    while (width > 0) {
+        p[--width] = static_cast<char>('0' + left % 10);
+        left /= 10;
+    }
 }
 
-void append_level(std::string& out, std::int64_t level)
+void append_level(Line& out, std::int64_t level)
 {
     static constexpr const char* names[] = {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"};
     const std::int64_t k = level < level_debug ? 0 : level >= level_critical ? 4 : level / 10 - 1;
@@ -406,18 +464,14 @@ const Value* find(const Value& dict, std::string_view key)
 }
 
 // A value as repr() shows it, inside a list
-void append_repr(std::string& out, const Value& v)
+void append_repr(Line& out, const Value& v)
 {
     switch (v.kind) {
     case Value::Kind::none: out += "None"; break;
     case Value::Kind::boolean: out += v.b ? "True" : "False"; break;
     case Value::Kind::integer: append_int(out, v.i); break;
     case Value::Kind::digits: out += v.text(); break;
-    case Value::Kind::real: {
-        char buf[snk_float_repr_max];
-        out.append(buf, snk_float_repr(buf, v.f));
-        break;
-    }
+    case Value::Kind::real: out.put(snk_float_repr_max, [&](char* to) { return snk_float_repr(to, v.f); }); break;
     case Value::Kind::text: out += repr(str(v.text())).view(); break;
     case Value::Kind::list:
         out += '[';
@@ -443,9 +497,9 @@ void append_repr(std::string& out, const Value& v)
 }
 
 struct TextLine {
-    std::string& out;
+    Line& out;
     bool color;
-    std::string below;   // the tracebacks' lines
+    Line below = {};   // the tracebacks' lines
 
     void paint(const char* code)
     {
@@ -457,7 +511,7 @@ struct TextLine {
     }
     void plain_again() { paint("0"); }
 
-    void headline(const Value& e, std::string& to)
+    void headline(const Value& e, Line& to)
     {
         if (color)
             to += "\x1b[31m";
@@ -524,13 +578,15 @@ struct TextLine {
             }
     }
 
-    void pair(const std::string& key, const Value& v)
+    void pair(std::string_view key, const Value& v)
     {
         if (v.kind == Value::Kind::dict && v.size > 0 && !is_exception(v)) {
             for (std::uint32_t i = 0; i < v.size; ++i) {
-                std::string inner = key + ".";
+                Line inner;
+                inner += key;
+                inner += '.';
                 append_word(inner, v.items[2 * i].text());
-                pair(inner, v.items[2 * i + 1]);
+                pair(inner.view(), v.items[2 * i + 1]);
             }
             return;
         }
@@ -550,15 +606,17 @@ struct TextLine {
     }
 };
 
-std::string text_line(const Record& r, bool color, bool time)
+void text_line(Line& out, const Record& r, bool color, bool time)
 {
-    std::string out;
-    out.reserve(256);
-    TextLine line{out, color, {}};
+    TextLine line{out, color};
     if (time) {
         const std::int64_t second = r.time_ns / 1'000'000'000 - (r.time_ns % 1'000'000'000 < 0 ? 1 : 0);
-        std::int64_t offset = 0;
-        (void)snakehead::time::local_offset_of(second, offset);
+        // (a zone's offset changes on a quarter of an hour at the earliest)
+        static thread_local std::int64_t quarter = INT64_MIN, offset = 0;
+        if (quarter != second / 900) {
+            quarter = second / 900;
+            (void)snakehead::time::local_offset_of(second, offset);
+        }
         const std::int64_t day = ((second + offset) % 86400 + 86400) % 86400;
         line.paint("2");
         append_padded(out, day / 3600, 2);
@@ -589,27 +647,64 @@ std::string text_line(const Record& r, bool color, bool time)
     out += ' ';
     append_escaped(out, r.msg);
     for (std::size_t i = 0; i < r.values->size(); ++i) {
-        std::string key;
+        Line key;
         append_word(key, r.values->key(i));
-        line.pair(key, r.values->value(i));
+        line.pair(key.view(), r.values->value(i));
     }
-    out += line.below;
+    out += line.below.view();
     out += '\n';
-    return out;
 }
 
-void append_json(std::string& out, std::string_view s)
+// Whether one of eight bytes is a control character, a quote, a backslash or 0xED (which begins a lone surrogate)
+bool escapes(std::uint64_t eight)
+{
+    constexpr std::uint64_t ones = 0x0101010101010101, highs = 0x8080808080808080;
+    const auto has = [&](std::uint64_t c) {
+        const std::uint64_t x = eight ^ (ones * c);
+        return (x - ones) & ~x;
+    };
+    return ((((eight - ones * 0x20) & ~eight) | has('"') | has('\\') | has(0xED)) & highs) != 0;
+}
+
+struct Escaped {
+    bool is[256] = {};
+    constexpr Escaped()
+    {
+        for (int c = 0; c < 0x20; ++c)
+            is[c] = true;
+        is[static_cast<int>('"')] = is[static_cast<int>('\\')] = is[0xED] = true;
+    }
+};
+constexpr Escaped escaped;
+
+// The first such byte at or after `at`, or the end
+std::size_t to_escape(std::string_view s, std::size_t at)
+{
+    for (std::uint64_t eight; at + 8 <= s.size(); at += 8) {
+        std::memcpy(&eight, s.data() + at, 8);
+        if (escapes(eight))
+            break;
+    }
+    while (at < s.size() && !escaped.is[static_cast<unsigned char>(s[at])])
+        ++at;
+    return at;
+}
+
+void append_json(Line& out, std::string_view s)
 {
     static constexpr char hex[] = "0123456789abcdef";
     out += '"';
     std::size_t kept = 0;   // where what is copied as it is begins
     for (std::size_t at = 0; at < s.size(); ++at) {
+        at = to_escape(s, at);
+        if (at == s.size())
+            break;
         const auto c = static_cast<unsigned char>(s[at]);
         // (a lone surrogate: ED A0..BF and one more byte)
         const bool surrogate = c == 0xED && at + 2 < s.size() && static_cast<unsigned char>(s[at + 1]) >= 0xA0;
         if (c >= 0x20 && c != '"' && c != '\\' && !surrogate)
             continue;
-        out.append(s, kept, at - kept);
+        out.append(s.data() + kept, at - kept);
         out += '\\';
         std::uint32_t code = c;
         switch (c) {
@@ -631,11 +726,11 @@ void append_json(std::string& out, std::string_view s)
         }
         kept = at + 1;
     }
-    out.append(s, kept, s.size() - kept);
+    out.append(s.data() + kept, s.size() - kept);
     out += '"';
 }
 
-void append_json(std::string& out, const Value& v)
+void append_json(Line& out, const Value& v)
 {
     switch (v.kind) {
     case Value::Kind::none: out += "null"; break;
@@ -676,9 +771,21 @@ void append_json(std::string& out, const Value& v)
 }
 
 // 2026-12-24T09:57:16.123456Z
-void append_utc(std::string& out, std::int64_t time_ns)
+void append_utc(Line& out, std::int64_t time_ns)
 {
     const std::int64_t second = time_ns / 1'000'000'000 - (time_ns % 1'000'000'000 < 0 ? 1 : 0);
+    // the last second's text, up to the dot: most records come many to a second
+    static thread_local struct {
+        std::int64_t second = INT64_MIN;
+        char text[20];
+    } last;
+    if (last.second == second) {
+        out.append(last.text, sizeof last.text);
+        append_padded(out, (time_ns - second * 1'000'000'000) / 1000, 6);
+        out += 'Z';
+        return;
+    }
+    const std::size_t start = out.size();
     const std::int64_t days = second / 86400 - (second % 86400 < 0 ? 1 : 0), day = second - days * 86400;
     // (the proleptic Gregorian calendar, years from March)
     const std::int64_t z = days + 719468, era = (z >= 0 ? z : z - 146096) / 146097, doe = z - era * 146097;
@@ -696,14 +803,16 @@ void append_utc(std::string& out, std::int64_t time_ns)
     out += ':';
     append_padded(out, day % 60, 2);
     out += '.';
+    if (out.size() - start == sizeof last.text) {
+        std::memcpy(last.text, out.view().data() + start, sizeof last.text);
+        last.second = second;
+    }
     append_padded(out, (time_ns - second * 1'000'000'000) / 1000, 6);
     out += 'Z';
 }
 
-std::string json_line(const Record& r)
+void json_line(Line& out, const Record& r)
 {
-    std::string out;
-    out.reserve(384);
     out += "{\"time\":\"";
     append_utc(out, r.time_ns);
     out += "\",\"level\":\"";
@@ -737,7 +846,6 @@ std::string json_line(const Record& r)
     out += ",\"func\":";
     append_json(out, r.func);
     out += "}\n";
-    return out;
 }
 
 // -- the built-in sinks ----------------------------------------------------------------------------
@@ -769,6 +877,16 @@ bool colored_error()
     return true;
 #endif
 #endif
+}
+
+void write_line(std::int64_t stream, int kind, const Record& r, bool color, bool time)
+{
+    Line line;
+    if (kind == 2)
+        text_line(line, r, color, time);
+    else
+        json_line(line, r);
+    write_out(stream, line.view());
 }
 
 void to_host(const Host& h, const Record& r)
@@ -804,7 +922,7 @@ void write_plan(std::int64_t number, const Record& r)
         static const bool terminal = terminal_error();
         const int kind = environment.format != 0 ? environment.format : terminal ? 2 : 3;
         static const bool color = terminal && colored_error();
-        write_out(2, kind == 2 ? text_line(r, color, true) : json_line(r));
+        write_line(2, kind, r, color, true);
         return;
     }
     if (p->kind == 4) {
@@ -813,7 +931,7 @@ void write_plan(std::int64_t number, const Record& r)
                 write_plan(part.plan, r);
         return;
     }
-    write_out(p->stream, p->kind == 2 ? text_line(r, p->color, p->time) : json_line(r));
+    write_line(p->stream, static_cast<int>(p->kind), r, p->color, p->time);
 }
 
 const Route& route(const Config& c)
@@ -1214,7 +1332,7 @@ dict<str, Any> to_dict(const Value& v)
 bool settle(Site& s)
 {
     (void)config();
-    std::string none;
+    Line none;
     std::lock_guard<snakehead::os::mutex> hold(settings_lock);
     if (s.on.load(std::memory_order_relaxed) == 2) {
         s.next = sites;
@@ -1428,7 +1546,12 @@ std::string format(Int kind, bool color, bool time, Record r, const Value& value
     out.add_all(values);
     r.values = &out;
     r.main_thread = r.thread == 1;
-    return kind.value() == 2 ? text_line(r, color, time) : json_line(r);
+    Line line;
+    if (kind.value() == 2)
+        text_line(line, r, color, time);
+    else
+        json_line(line, r);
+    return std::string(line.view());
 }
 
 void write(Int plan, Int time_ns, Int level, Text logger, Text msg, const dict<str, Any>& values, Text file, Int line, Text func, Int thread, Text span,
@@ -1454,12 +1577,21 @@ str format(Int kind, bool color, bool time, Int time_ns, Int level, Text logger,
 
 // -- a host's ---------------------------------------------------------------------------------------
 
-void set_host_sink(HostSink sink, void* data) { host.store(new Host{sink, data}, std::memory_order_release); }
+// A host that uses what follows has the program's log in its hands: SNAKEHEAD_LOG is not read then,
+// whoever has main()
+static void host_decides() { snakehead::detail::stand_alone = false; }
+
+void set_host_sink(HostSink sink, void* data)
+{
+    host_decides();
+    host.store(new Host{sink, data}, std::memory_order_release);
+}
 
 void set_deliver(Deliver f) { deliver.store(f, std::memory_order_relaxed); }
 
 void set_level(std::string_view prefix, int level)
 {
+    host_decides();
     change([&](Config& c) {
         if (prefix.empty()) {
             c.level = level;
@@ -1472,8 +1604,9 @@ void set_level(std::string_view prefix, int level)
 
 void apply(std::string_view spec)
 {
+    host_decides();
     (void)config();
-    std::string problems;
+    Line problems;
     {
         std::lock_guard<snakehead::os::mutex> hold(settings_lock);
         environment = {};
@@ -1482,7 +1615,7 @@ void apply(std::string_view spec)
     }
     change([](Config&) {});
     if (!problems.empty())
-        write_out(2, problems);
+        write_out(2, problems.view());
 }
 
 namespace {
@@ -1494,8 +1627,12 @@ std::size_t host_line(const HostRecord& r, bool json, char* out, std::size_t siz
     for (std::size_t i = 0; i < r.keys.size(); ++i)
         values.add(r.keys[i], r.values[i]);
     const Record record{r.time_ns, r.level, r.logger, r.msg, r.file, r.func, r.span, r.trace_id, r.span_id, r.line, r.thread, r.main_thread, &values};
-    const std::string line = json ? json_line(record) : text_line(record, false, true);
-    std::memcpy(out, line.data(), std::min(size, line.size()));
+    Line line;
+    if (json)
+        json_line(line, record);
+    else
+        text_line(line, record, false, true);
+    std::memcpy(out, line.view().data(), std::min(size, line.size()));
     return line.size();
 }
 
