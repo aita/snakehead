@@ -69,7 +69,7 @@ bool W::eq_(W* other)
     give("eq");
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
-    return true && snakehead::load(n) == snakehead::load(other->n);
+    return snakehead::load(n) == snakehead::load(other->n);
 }
 
 // L37: def __hash__(self) -> int:

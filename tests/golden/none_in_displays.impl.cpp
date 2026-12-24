@@ -8,6 +8,7 @@
 // joins them, where nothing says the type.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -83,8 +84,8 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
-              snakehead::list<std::variant<snakehead::Int, std::monostate>>,
-              snakehead::list<snakehead::Int>, std::variant<snakehead::Int, std::monostate>,
+              snakehead::list<std::variant<snakehead::Int, std::monostate>>, snakehead::Int,
+              std::variant<snakehead::Int, std::monostate>,
               snakehead::list<std::tuple<snakehead::str, std::variant<snakehead::Int,
               std::monostate>, std::variant<snakehead::str, std::monostate>>>,
               snakehead::list<std::variant<snakehead::str, std::monostate>>,
@@ -92,11 +93,6 @@ void main()
               std::variant<snakehead::str, std::monostate>>,
               snakehead::list<std::pair<snakehead::str, std::pair<std::variant<snakehead::Int,
               std::monostate>, std::variant<snakehead::bytes, std::monostate>>>>,
-              snakehead::list<std::variant<std::pair<snakehead::str, std::variant<snakehead::Int,
-              std::monostate>>, std::monostate>>,
-              snakehead::list<std::variant<std::pair<snakehead::str, std::variant<snakehead::Int,
-              std::monostate>>, std::monostate>>, std::variant<std::pair<snakehead::str,
-              std::variant<snakehead::Int, std::monostate>>, std::monostate>,
               snakehead::list<std::pair<snakehead::str, Shape*>>,
               snakehead::list<std::pair<snakehead::str, snakehead::Int>>,
               snakehead::shadow::ErasedWide);
@@ -129,21 +125,21 @@ void main()
                                                                      std::monostate>{std::in_place_index<0>, 4}};
     snakehead::shadow::root<2>(snk_roots_, xs);
     // L26: print(xs, sum([x for x in xs if x is not None]))
-    snakehead::list<snakehead::Int> snk_h_comp_26_18;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_26_18);
+    snakehead::Int snk_h_sum_of_comp_26_18 = 0;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_sum_of_comp_26_18);
     for (std::variant<snakehead::Int, std::monostate> snk_h_v_x_26_18 : xs) {
         snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_26_18);
         SNK_SAFEPOINT(26);
         if (snk_h_v_x_26_18.index() != 1) {
             snakehead::shadow::safe_point();
-            snk_h_comp_26_18.append(*std::get_if<0>(&snk_h_v_x_26_18));
+            snakehead::shadow::root<3>(snk_roots_,
+                                       snk_h_sum_of_comp_26_18 += *std::get_if<0>(&snk_h_v_x_26_18));
             snakehead::shadow::root<4>(snk_roots_, snk_h_v_x_26_18);
         }
     }
-    snakehead::print(xs, snakehead::list_sum(snk_h_comp_26_18));
-    snakehead::shadow::root<3>(snk_roots_, snk_h_comp_26_18);
+    snakehead::print(xs, snk_h_sum_of_comp_26_18);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_sum_of_comp_26_18);
     snakehead::shadow::root<2>(snk_roots_, xs);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<std::variant<snakehead::str, std::monostate>> words{std::variant<snakehead::str,
@@ -208,7 +204,7 @@ void main()
                                                                                                                                                                std::pair<std::variant<snakehead::Int,
                                                                                                                                                                std::monostate>,
                                                                                                                                                                std::variant<snakehead::bytes,
-                                                                                                                                                               std::monostate>>>{"q", std::pair<std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::bytes, std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>, snakehead::bytes(std::string_view("2", 1))}}}};
+                                                                                                                                                               std::monostate>>>{"q", std::pair<std::variant<snakehead::Int, std::monostate>, std::variant<snakehead::bytes, std::monostate>>{std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>, snakehead::bytes_literal<"2">()}}}};
     snakehead::shadow::root<8>(snk_roots_, nested);
     snakehead::shadow::safe_point();
     snakehead::print(nested);
@@ -227,23 +223,16 @@ void main()
                                                                                                                                 std::variant<snakehead::Int,
                                                                                                                                 std::monostate>>,
                                                                                                                                 std::monostate>{std::in_place_index<0>, std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>{"n", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}}}};
-    snakehead::shadow::root<9>(snk_roots_, gaps);
     // L40: print(gaps, len([g for g in gaps if g is None]))
-    snakehead::list<std::variant<std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>, std::monostate>> snk_h_comp_40_20;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_40_20);
+    std::int64_t snk_h_len_of_comp_40_20 = 0;
     for (std::variant<std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>,
          std::monostate> snk_h_v_g_40_20 : gaps) {
-        snakehead::shadow::root<11>(snk_roots_, snk_h_v_g_40_20);
         SNK_SAFEPOINT(40);
         if (snk_h_v_g_40_20.index() == 1) {
-            snakehead::shadow::safe_point();
-            snk_h_comp_40_20.append(snk_h_v_g_40_20);
+            snk_h_len_of_comp_40_20 += 1;
         }
     }
-    snakehead::print(gaps, snakehead::len(snk_h_comp_40_20));
-    snakehead::shadow::root<9>(snk_roots_, gaps);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::print(gaps, snk_h_len_of_comp_40_20);
     snakehead::shadow::safe_point();
     // L41: shapes = [("s", Square(2)), ("none", None), ("c", Circle(3))]
     Shape* square_1 = snakehead::init(snakehead::make<Square>(), 2);
@@ -255,12 +244,12 @@ void main()
     snakehead::list<std::pair<snakehead::str, Shape*>> shapes{tmp_1, tmp_2,
                                                               std::pair<snakehead::str,
                                                               Shape*>{"c", circle_1}};
-    snakehead::shadow::root<12>(snk_roots_, shapes);
+    snakehead::shadow::root<9>(snk_roots_, shapes);
     // L42: print([(name, area(s)) for name, s in shapes])
     snakehead::list<std::pair<snakehead::str, snakehead::Int>> snk_h_comp_42_10;
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_42_10);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_42_10);
     for (auto snk_held_4 : shapes) {
-        snakehead::shadow::root<14>(snk_roots_, snk_held_4);
+        snakehead::shadow::root<11>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
         auto& [snk_h_v_name_42_10, snk_h_v_s_42_10] = snk_held_4;
         SNK_SAFEPOINT(42);
@@ -270,10 +259,10 @@ void main()
         snk_h_comp_42_10.append(std::pair<snakehead::str,
                                 snakehead::Int>{snk_h_v_name_42_10, area_1});
     }
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::print(snk_h_comp_42_10);
-    snakehead::shadow::root<13>(snk_roots_, snk_h_comp_42_10);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_42_10);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<std::pair<snakehead::str, std::variant<snakehead::list<snakehead::Int>, std::monostate>>> lists{std::pair<snakehead::str,
                                                                                                                     std::variant<snakehead::list<snakehead::Int>,

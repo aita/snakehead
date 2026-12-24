@@ -63,7 +63,7 @@ struct Y : snakehead::Object {
     SNK_SMALL void init_(X* x);
 
     // L27: def go(self) -> str:
-    snakehead::str go();
+    SNK_SMALL snakehead::str go();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -71,7 +71,7 @@ struct Y : snakehead::Object {
 inline snakehead::list<Y*> SHARED = snakehead::list<Y*>::of_object(nullptr);
 
 // L40: def run() -> None:
-SNK_SMALL void run();
+void run();
 
 // L44: def main() -> None:
 void main();

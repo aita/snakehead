@@ -91,7 +91,7 @@ SNK_SMALL void Y::init_(X* x)
 }
 
 // L27: def go(self) -> str:
-snakehead::str Y::go()
+SNK_SMALL snakehead::str Y::go()
 {
     static constexpr snakehead::Function fn_{"go", "threads_match_field.py", 27};
     SNK_FRAME(snakehead::str);
@@ -106,7 +106,7 @@ snakehead::str Y::go()
         snakehead::shadow::root<1>(snk_roots_, value_1);
         SNK_REQUIRE(snakehead::holds_member<0>(value_1, "field 'e' of 'X'", "A", "A|B"), 30);
         B* b_1 = snakehead::init(snakehead::make<B>(),
-                                 "from " + snakehead::to_str(snakehead::load((*std::get_if<0>(&value_1))->n)));
+                                 snakehead::format("from ", snakehead::load((*std::get_if<0>(&value_1))->n)));
         snakehead::shadow::root<2>(snk_roots_, b_1);
         snakehead::shadow::root<1>(snk_roots_, value_1);
         snakehead::shadow::unroot<1>(snk_roots_);
@@ -146,7 +146,7 @@ const snakehead::Descriptor Y::descriptor{"Y", nullptr, &Y::gc_type, "__main__",
                                           snakehead::object_offset_of<Y>};
 
 // L40: def run() -> None:
-SNK_SMALL void run()
+void run()
 {
     static constexpr snakehead::Function fn_{"run", "threads_match_field.py", 40};
     SNK_FRAME(void);

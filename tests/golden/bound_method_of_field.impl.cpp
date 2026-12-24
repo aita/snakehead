@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -99,28 +100,26 @@ snakehead::Int Outer::count(snakehead::list<snakehead::Int> xs)
     static constexpr snakehead::Function fn_{"count", "bound_method_of_field.py", 29};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::fn<bool(snakehead::Int)>,
-              snakehead::list<snakehead::Int>, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::fn<bool(snakehead::Int)>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::fn<bool(snakehead::Int)> ask = snakehead::bind_method(inner, &Inner::ask);
     snakehead::shadow::root<1>(snk_roots_, ask);
     snakehead::shadow::safe_point();
     // L31: return len([x for x in xs if ask(x)])
-    snakehead::list<snakehead::Int> snk_h_comp_31_19;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_31_19);
+    std::int64_t snk_h_len_of_comp_31_19 = 0;
     for (snakehead::Int snk_h_v_x_31_19 : xs) {
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_31_19);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_31_19);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(31);
         // L31: [x for x in xs if ask(x)])
         bool result_1 = ask(snk_h_v_x_31_19);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_31_19);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_x_31_19);
         SNK_CHECK(31);
         if (result_1) {
-            snk_h_comp_31_19.append(snk_h_v_x_31_19);
+            snk_h_len_of_comp_31_19 += 1;
         }
     }
-    return snakehead::len(snk_h_comp_31_19);
+    return snakehead::small(snk_h_len_of_comp_31_19);
 }
 
 // L33: def test(self) -> Callable[[int], bool]:

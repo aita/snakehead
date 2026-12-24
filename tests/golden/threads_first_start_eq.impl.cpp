@@ -41,7 +41,7 @@ bool W::eq_(W* other)
     ::snk::threads_first_start_eq::start();
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
-    return true && snakehead::load(n) == snakehead::load(other->n);
+    return snakehead::load(n) == snakehead::load(other->n);
 }
 
 void W::trace_fields(snakehead::Tracer& t) const
