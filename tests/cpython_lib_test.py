@@ -327,7 +327,7 @@ SUITES: dict[str, Suite] = {
         (r"\.format\(\*\*format_\)\.encode\(res\)", ".format(**format_)"),
         (r"\bdatetime\.MAXYEAR\b", "9999"), (r"\bsys\.getdefaultencoding\(\)", "'utf-8'"),
         (r"(?ms)^class CommandLineTestCase.*?(?=^class MiscTestCase)", "")], not_run={
-        "OutputTestCase.test_yeardatescalendar": "needs datetime", "OutputTestCase.test_illegal_month_error_bases": "a class of two bases",
+        "OutputTestCase.test_yeardatescalendar": "stores a list of lists of lists where an Any is taken", "OutputTestCase.test_illegal_month_error_bases": "a class of two bases",
         **{f"OutputTestCase.test_{t}": "captures what print() writes" for t in ("prweek", "prmonth", "pryear", "format")},
         "CalendarTestCase.test_deprecation_warning": "the module's __getattr__",
         "CalendarTestCase.test_days": "a module as a value", "CalendarTestCase.test_months": "a module as a value",
@@ -362,7 +362,7 @@ SUITES: dict[str, Suite] = {
         **{f"{t}": "a private function of the module" for t in (
             "TestSFbugs.test_mdiff_catch_stop_iteration", "TestOutputFormat.test_range_format_unified", "TestOutputFormat.test_range_format_context")},
         "TestSFpatches.test_html_diff": "reads a file",
-        "TestBytes.*": BYTES, "TestInputTypes.test_mixed_types_content": BYTES, "TestInputTypes.test_mixed_types_filenames": BYTES,
+        "TestInputTypes.test_mixed_types_content": BYTES, "TestInputTypes.test_mixed_types_filenames": BYTES,
         "TestInputTypes.test_mixed_types_dates": BYTES,
     }),
     "fractions": Suite(["test_fractions.py"], changes=[
@@ -446,8 +446,6 @@ SUITES: dict[str, Suite] = {
             "enabled_then_disabled", "explicit_then_disabled", "enabled_ctx_mgr", "disabled_ctx_mgr", "compat_ctx_mgr",
             "enabled_executescript", "disabled_executescript", "compat_executescript", "disabled_implicit_shutdown")},
         "ConnectionTests.test_connection_config": "needs setconfig()",
-        "TransactionTests.test_toggle_auto_commit": "a store of None into isolation_level commits at the connection's next use",
-        "ConnectionTests.test_connection_init_bad_isolation_level": "a store into isolation_level is checked at the connection's next use",
         **{f"{t}": "a connection as a function, or the exceptions as its attributes" for t in (
             "ConnectionTests.test_exceptions", "ClosedConTests.test_closed_call", "RegressionTests.test_surrogates", "RegressionTests.test_large_sql")},
         **{f"{t}": "a module as a value" for t in ("ModuleTests.test_module_constants", "ConnectionTests.test_connection_exceptions")},
@@ -804,6 +802,12 @@ class Pieces:
             "TestArrayWrites.test_char_write",
         ], "needs array"),
     }),
+    "quopri": Suite(["test_quopri.py"], changes=[
+        # (the decorator runs each test a second time with CPython's Python functions)
+        (r"(?ms)^def withpythonimplementation.*?(?=^class )", ""), (r"(?m)^\s*@withpythonimplementation\n", ""),
+        (r"(?m)^import sys, io, subprocess$", "")], not_run={
+        **dict.fromkeys(["QuopriTestCase.test_encode", "QuopriTestCase.test_decode"], "needs io (files)"),
+        **dict.fromkeys(["QuopriTestCase.test_scriptencode", "QuopriTestCase.test_scriptdecode"], "runs the script")}),
     "posixpath": Suite(["test_posixpath.py"], rewrite=of_str),
     "getopt": Suite(["test_getopt.py"], changes=[
         # a program has no environment, and no option string of the module begins with '-'
@@ -832,6 +836,7 @@ class Pieces:
     "binascii": Suite(["test_binascii.py"], changes=[
         (r"(?m)^import array$", ""), (r"(?ms)^class ArrayBinASCIITest.*?(?=^class ChecksumBigBufferTestCase)", ""),
         (r"self\.type2test\(", "bytes("), (r"(?m)^    type2test = bytes$", ""),
+        (r"(?m)^        type2test = self\.type2test$", ""), (r"\btype2test\(", "bytes("),
         (r"\n    rawdata \+= ", " + ")], rewrite=typed_asserts, not_run={
         **{f"BinASCIITest.test_{name}": RE for name in ("base64_strict_mode", "base64_excess_data", "base64errors")},
         **{f"BinASCIITest.test_{name}": "uses the module as a value" for name in (
@@ -840,8 +845,9 @@ class Pieces:
         "BinASCIITest.test_exceptions": "the unittest of these tests has no assertIsSubclass",
         "BinASCIITest.test_c_contiguity": "memoryview",
         "ChecksumBigBufferTestCase.test_big_buffer": "needs gigabytes",
-        **{f"BinASCIITest.test_{name}": "uu, quoted-printable and crc_hqx are not in the module" for name in (
-            "uu", "b2a_roundtrip", "crc_hqx", "qp", "b2a_qp_a2b_qp_round_trip", "empty_string")}}),
+        "BinASCIITest.test_b2a_qp_a2b_qp_round_trip": "needs hypothesis",
+        **{f"BinASCIITest.test_{name}": "uu and crc_hqx are not in the module" for name in (
+            "uu", "b2a_roundtrip", "crc_hqx", "empty_string")}}),
     "keyword": Suite(["test_keyword.py"], {
         "Test_iskeyword.test_none_value_is_not_a_keyword": "a call that is an error when compiling (a str is taken)",
         **dict.fromkeys(("Test_iskeyword.test_changing_the_kwlist_does_not_affect_iskeyword",
@@ -877,22 +883,19 @@ class Pieces:
         ), "reads the module's private constants"),
         **dict.fromkeys((
             "MersenneTwister_TestBasicOps.test_choices_algorithms", "MersenneTwister_TestBasicOps.test_sample_counts_equivalence",
-            "MersenneTwister_TestBasicOps.test_sample", "MersenneTwister_TestBasicOps.test_sample_distribution",
-            "MersenneTwister_TestBasicOps.test_sample_inputs", "MersenneTwister_TestBasicOps.test_sample_on_dicts",
+            "MersenneTwister_TestBasicOps.test_sample_on_dicts",
             "MersenneTwister_TestBasicOps.test_sample_on_sets", "MersenneTwister_TestBasicOps.test_sample_with_counts",
-            "MersenneTwister_TestBasicOps.test_choices", "MersenneTwister_TestBasicOps.test_choices_subnormal",
+            "MersenneTwister_TestBasicOps.test_choices",
             "MersenneTwister_TestBasicOps.test_choices_with_all_zero_weights", "MersenneTwister_TestBasicOps.test_choices_negative_total",
             "MersenneTwister_TestBasicOps.test_choices_infinite_total", "MersenneTwister_TestBasicOps.test_randrange_errors",
             "TestDistributions.test_binomialvariate",
-        ), 'needs sample() or choices() from dynamic code (no generic methods there), partial, Fraction or Counter'),
+        ), 'gives choices() a str or a range, or sample() counts, a set or a dict, from dynamic code; or needs partial, Fraction or Counter'),
         **dict.fromkeys((
             "MersenneTwister_TestBasicOps.test_seed_when_randomness_source_not_found", "MersenneTwister_TestBasicOps.test_bug_1727780",
             "TestDistributions.test_zeroinputs", "TestDistributions.test_avg_std", "TestDistributions.test_gammavariate_alpha_greater_one",
             "TestDistributions.test_gammavariate_alpha_equal_one", "TestDistributions.test_gammavariate_alpha_equal_one_equals_expovariate",
             "TestDistributions.test_betavariate_return_zero", "TestModule.test_after_fork",
         ), 'needs unittest.mock or a part of test.support'),
-        **dict.fromkeys(("MersenneTwister_TestBasicOps.test_shuffle", "MersenneTwister_TestBasicOps.test_choice"),
-                        "needs shuffle() or choice() from dynamic code (no generic methods there)"),
         "MersenneTwister_TestBasicOps.test_setstate_first_arg": "tests setstate()",
         **dict.fromkeys(("MersenneTwister_TestBasicOps.test_getrandbits", "MersenneTwister_TestBasicOps.test_randbytes"),
                         "calls the mixin's method through super(), which the cut writes into the class"),
@@ -942,11 +945,8 @@ class Pieces:
             "TestDateTimeTZ.test_microsecond_rounding", "TestDateTimeTZ.test_harmless_mixed_comparison", "Oddballs.test_extra_attributes",
         ), "needs a part of unittest or test.support the tests' own does not have"),
         **dict.fromkeys((
-            "TestTZInfo.test_normal", "*.test_isoformat", "*.test_mixed_compare", "*.test_extract", "*.test_combine",
-            "TestTimeTZ.test_hash_edge_cases", "TestTimeTZ.test_more_bool", "TestDateTimeTZ.test_even_more_compare",
-            "TestDateTimeTZ.test_extreme_hashes", "TestDateTimeTZ.test_zones", "TestDateTimeTZ.test_tzinfo_isoformat",
             "TestDateTimeTZ.test_more_astimezone",
-        ), "a tzinfo subclass of dynamic code: datetime's __eq__ and __repr__ call it, which may raise"),
+        ), "a tzinfo subclass of dynamic code whose method gives another type than the base's"),
         **dict.fromkeys((
             "TestTZInfo.test_pickling_base", "TestTZInfo.test_pickling_subclass", "TestTimeZone.test_pickle", "*.test_pickling",
             "*.test_isocalendar_pickling", "*.test_compat_unpickle", "*.test_pickling_subclass_date", "*.test_more_pickling",
@@ -983,6 +983,7 @@ class Pieces:
             "*.test_computations", "TestDateOnly.test_delta_non_days_ignored", "*.test_extreme_ordinals", "TestDate.test_overflow",
             "TestDate.test_extreme_timedelta", "*.test_fromtimestamp_limits", "TestDateTime.test_overflow", "TestSubclassDateTime.test_overflow",
             "TestDateTimeTZ.test_overflow", "Oddballs.test_date_datetime_comparison",
+            "TestDateTime.test_combine", "TestSubclassDateTime.test_combine",
         ), "d - delta, or a date and a datetime mixed: methods cannot be overloaded yet, and datetime is no date"),
         **dict.fromkeys((
             "TestTimeDelta.test_disallowed_computations", "TestTimeDelta.test_disallowed_special", "TestTimeDelta.test_overflow",

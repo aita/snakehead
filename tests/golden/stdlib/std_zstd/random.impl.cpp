@@ -847,6 +847,103 @@ snakehead::list<snakehead::Int> Random::_weighted(snakehead::Int n,
     return out_;
 }
 
+// L301: def choice[T](self, seq: list[T]) -> T:
+SNK_SMALL snakehead::Any Random::snk_h_own_6_choice_Random(snakehead::list<snakehead::Any> seq)
+{
+    SNK_LIB_FRAME(snakehead::Any);
+    // L301: def choice[T](self, seq: list[T]) -> T:
+    //           """Choose a random element from a non-empty sequence."""
+    //           return seq[self._index_below(len(seq))]
+    snakehead::Any choice_1 = choice<snakehead::Any>(seq);
+    SNK_CHECK(301);
+    return choice_1;
+}
+
+// L305: def shuffle[T](self, x: list[T]) -> None:
+SNK_SMALL void Random::snk_h_own_7_shuffle_Random(snakehead::list<snakehead::Any> x)
+{
+    SNK_LIB_FRAME(void);
+    shuffle<snakehead::Any>(x);
+    SNK_CHECK(305);
+}
+
+// L312: def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+SNK_SMALL snakehead::list<snakehead::Any> Random::snk_h_own_6_sample_Random(snakehead::Any population,
+                                                                            snakehead::Int k)
+{
+    SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
+    // L312: def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+    //           """Chooses k unique random elements from a population sequence."""
+    //           pool = list(population)
+    //           return [pool[j] for j in self._sample_indices(len(pool), k)]
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(population), decltype(k),
+              snakehead::list<snakehead::Any>);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, population);
+    snakehead::shadow::root<2>(snk_roots_, k);
+    snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*1", {population});
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(312);
+    snakehead::list<snakehead::Any> tmp_2 = snakehead::dyn::to_list(tmp_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    SNK_CHECK(312);
+    snakehead::list<snakehead::Any> sample_1 = sample<snakehead::Any>(snakehead::iter_list(tmp_2),
+                                                                      k);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    SNK_CHECK(312);
+    return sample_1;
+}
+
+// L317: def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *, cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
+snakehead::list<snakehead::Any> Random::snk_h_own_7_choices_Random(snakehead::list<snakehead::Any> population,
+                                                                   snakehead::Any weights,
+                                                                   snakehead::Any cum_weights,
+                                                                   snakehead::Int k)
+{
+    SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
+    // L317: def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+    //                      cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
+    //           """Return a k sized list of population elements chosen with replacement."""
+    //           w = None if weights is None else list(weights)
+    //           c = None if cum_weights is None else list(cum_weights)
+    //           return [population[j] for j in self._weighted(len(population), w, c, k)]
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(population), decltype(weights),
+              decltype(cum_weights), decltype(k), snakehead::Iterator<double>*,
+              snakehead::Iterator<double>*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, population);
+    snakehead::shadow::root<2>(snk_roots_, weights);
+    snakehead::shadow::root<3>(snk_roots_, cum_weights);
+    snakehead::shadow::root<4>(snk_roots_, k);
+    snakehead::Iterator<double>* value_1;
+    if (weights.is_none()) {
+        snakehead::shadow::root<5>(snk_roots_, value_1 = nullptr);
+    } else {
+        snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*1", {weights});
+        SNK_CHECK(317);
+        snakehead::list<double> tmp_2 = snakehead::dyn::to_list_float(tmp_1);
+        SNK_CHECK(317);
+        snakehead::shadow::root<5>(snk_roots_, value_1 = snakehead::iter_list(tmp_2));
+    }
+    snakehead::Iterator<double>* value_2;
+    if (cum_weights.is_none()) {
+        snakehead::shadow::root<6>(snk_roots_, value_2 = nullptr);
+    } else {
+        snakehead::Any tmp_3 = snakehead::dyn::eval(snakehead::dyn::Op(49), "list*1",
+                                                    {cum_weights});
+        SNK_CHECK(317);
+        snakehead::list<double> tmp_4 = snakehead::dyn::to_list_float(tmp_3);
+        SNK_CHECK(317);
+        snakehead::shadow::root<6>(snk_roots_, value_2 = snakehead::iter_list(tmp_4));
+    }
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::list<snakehead::Any> choices_1 = choices<snakehead::Any>(population, value_1,
+                                                                        value_2, k);
+    SNK_CHECK(317);
+    return choices_1;
+}
+
 // L326: def uniform(self, a: float, b: float) -> float:
 // Get a random number in the range [a, b) or [a, b] depending on rounding.
 SNK_SMALL double Random::uniform(double a, double b)

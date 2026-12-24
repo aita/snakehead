@@ -47,8 +47,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `any()` and `all()` of a generator expression whose element is an `and`, an `or` or a comparison: they call the
   `__bool__` of the element's value outside the generator, and a StopIteration from that call goes on
   as it is in CPython; here it becomes the RuntimeError of one raised inside the generator.
-- `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits) prints nothing; CPython
-  has written `a ` by then.
+- `print("a", n, "b")` where the text of `n` raises (an int past 4300 digits, a `__str__` or
+  `__repr__` that raises) prints nothing; CPython has written `a ` by then.
 - The repr of values nested in one another, exceptions in exceptions' args included, raises
   RecursionError where more than 2000 of them are under way (400 on WebAssembly); CPython's ends where
   its stack does, several times deeper (`tests/cases/exception_text_deep.py`).
@@ -129,6 +129,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   a field of its object, a list of dynamic code passed as a `list[int]`. No error says so, but for a
   typed list read from an object's field, whose change through the copy is a `TypeError`. A
   `list[Any]` is not copied.
+- `xs.sort()` whose elements' `__lt__` raises leaves the list as it was; CPython leaves it partly sorted.
+- `__radd__ = __add__` in a class body: a traceback names the method `__radd__` where CPython's says
+  `__add__`, the function's own name.
+- `a += b` whose class's `__add__` returns NotImplemented (it has no `__iadd__`) raises the TypeError of
+  `a + b`, "unsupported operand type(s) for +: ...", where CPython's names `+=`.
 - An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
   taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
   where CPython raises `TypeError` (the class has none).
@@ -141,6 +146,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **`print()` takes the text of every argument before it writes any**; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints, or
   raises: then the arguments before it are not written.
+- **A `sqlite3` cursor dropped in the middle of its rows** (`con.execute("select v from t").fetchone()`) holds its
+  lock on the database until a collection finds it, where CPython's count of references ends it at once. A call in this
+  program that such a lock stops (`drop table`, `vacuum`, a write or a commit of another connection) makes a collection
+  and is tried again, so it goes through; another *process* waits until this one collects or closes the
+  connection. `Cursor.close()`, or reading the rows to the end, lets it go at once. On the register VM and in a build with
+  `--gc mini`, whose collector scans the stack, a leftover word there may keep one for longer.
 
 ### The REPL
 

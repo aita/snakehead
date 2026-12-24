@@ -1152,6 +1152,11 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
        defines them (Toolchain.link ~undefined) *)
     let undefined = List.sort_uniq compare (List.concat_map (fun (m : Semantic.Ffi.cmod) ->
         if Semantic.Ffi.looked_up m then List.map (fun (f : Semantic.Cdef.fn) -> f.name) m.fns else []) (Semantic.Ffi.used ())) in
+    (* and the libraries themselves, for what the C translation units call by name (a macro of the
+       header's, set_source's own code): the program needs one only if something does *)
+    let as_needed = if !Semantic.Ffi.web then [] else
+        List.sort_uniq compare (List.concat_map (fun (m : Semantic.Ffi.cmod) ->
+            List.map (fun (l : Semantic.Ffi.lib) -> (l.beside, l.path)) (Semantic.Ffi.libs m)) (Semantic.Ffi.used ())) in
     let root_deps = deps_of (g.root_name :: closure g.root_name) in
     let main_pch = if modules then None else pch in
     let main_obj = match (main_cpp, project.main) with
@@ -1165,13 +1170,13 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     let compiled = !compiled || runtime_jobs <> [] || native_jobs <> [] in
     let objs = scripts @ (main_obj :: host_interfaces) @ host_others @ ffi_objs @ native_objs @ runtime_objs in
     Syntax.Timing.phase "link" (fun () ->
-        let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t ~libraries ~undefined :: String.concat " " undefined
+        let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t ~libraries ~undefined ~as_needed :: String.concat " " undefined
                                                              :: List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
                                                              @ List.map (fun l -> l ^ " " ^ file_digest l) (libraries @ archives))) in
         if compiled || not (up_to_date exe link_key) then begin
           if explain then print_endline ("link " ^ Filename.basename exe);
           unmark exe;
-          Toolchain.link t ~libraries ~undefined objs exe;
+          Toolchain.link t ~libraries ~undefined ~as_needed objs exe;
           mark_built exe link_key
         end);
     let record_start = Syntax.Timing.now () in

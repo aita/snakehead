@@ -152,6 +152,9 @@ struct Random : snakehead::Object {
         return seq[_index_below_1];
     }
 
+    // L301: def choice[T](self, seq: list[T]) -> T:
+    SNK_SMALL snakehead::Any snk_h_own_6_choice_Random(snakehead::list<snakehead::Any> seq);
+
     // L305: def shuffle[T](self, x: list[T]) -> None:
     // Shuffle list x in place, and return None.
     template <class T> void shuffle(snakehead::list<T> x)
@@ -169,6 +172,9 @@ struct Random : snakehead::Object {
             x.set(j, snk_h_unpacked310_18_1);
         }
     }
+
+    // L305: def shuffle[T](self, x: list[T]) -> None:
+    SNK_SMALL void snk_h_own_7_shuffle_Random(snakehead::list<snakehead::Any> x);
 
     // L312: def sample[T](self, population: Iterable[T], k: int) -> list[T]:
     // Chooses k unique random elements from a population sequence.
@@ -209,6 +215,10 @@ struct Random : snakehead::Object {
         }
         return snk_h_comp_315_15;
     }
+
+    // L312: def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+    SNK_SMALL snakehead::list<snakehead::Any> snk_h_own_6_sample_Random(snakehead::Any population,
+                                                                        snakehead::Int k);
 
     // L317: def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *, cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
     // Return a k sized list of population elements chosen with replacement.
@@ -292,6 +302,12 @@ struct Random : snakehead::Object {
         }
         return snk_h_comp_322_15;
     }
+
+    // L317: def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *, cum_weights: Iterable[float] | None = None, k: int = 1) -> list[T]:
+    snakehead::list<snakehead::Any> snk_h_own_7_choices_Random(snakehead::list<snakehead::Any> population,
+                                                               snakehead::Any weights = snakehead::Any(),
+                                                               snakehead::Any cum_weights = snakehead::Any(),
+                                                               snakehead::Int k = 1);
 
     // L326: def uniform(self, a: float, b: float) -> float:
     // Get a random number in the range [a, b) or [a, b] depending on rounding.
@@ -471,10 +487,10 @@ inline const snakehead::dyn::Method snk_dyn_Random_methods_[] = {
     {"_index_below", snk_dyn_Random_params10_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Random*>(o)->_index_below(snakehead::dyn::to_int(a[0]))); }},
     {"_sample_indices", snk_dyn_Random_params11_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::box_copy(static_cast<Random*>(o)->_sample_indices(snakehead::dyn::to_int(a[0]), snakehead::dyn::to_int(a[1]))); }},
     {"_weighted", snk_dyn_Random_params12_, 4, nullptr},
-    {"choice", snk_dyn_Random_params13_, 1, nullptr},
-    {"shuffle", snk_dyn_Random_params14_, 1, nullptr},
-    {"sample", snk_dyn_Random_params15_, 2, nullptr},
-    {"choices", snk_dyn_Random_params16_, 4, nullptr},
+    {"choice", snk_dyn_Random_params13_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Random*>(o)->snk_h_own_6_choice_Random(snakehead::dyn::to_list(a[0])); }},
+    {"shuffle", snk_dyn_Random_params14_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Random*>(o)->snk_h_own_7_shuffle_Random(snakehead::dyn::to_list(a[0])); return snakehead::Any(); }},
+    {"sample", snk_dyn_Random_params15_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Random*>(o)->snk_h_own_6_sample_Random(a[0], snakehead::dyn::to_int(a[1]))); }},
+    {"choices", snk_dyn_Random_params16_, 4, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Random*>(o)->snk_h_own_7_choices_Random(snakehead::dyn::to_list(a[0]), (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[1]), (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]), (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(1) : snakehead::dyn::to_int(a[3])))); }},
     {"uniform", snk_dyn_Random_params17_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Random*>(o)->uniform(snakehead::dyn::to_float(a[0]), snakehead::dyn::to_float(a[1]))); }},
     {"triangular", snk_dyn_Random_params18_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Random*>(o)->triangular((snakehead::dyn::missing(a[0]) ? static_cast<double>(0.0) : snakehead::dyn::to_float(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<double>(1.0) : snakehead::dyn::to_float(a[1])), (snakehead::dyn::missing(a[2]) ? static_cast<std::variant<double, std::monostate>>(std::variant<double, std::monostate>{std::in_place_index<1>}) : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[2], "float | None")))); }},
     {"normalvariate", snk_dyn_Random_params19_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Random*>(o)->normalvariate((snakehead::dyn::missing(a[0]) ? static_cast<double>(0.0) : snakehead::dyn::to_float(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<double>(1.0) : snakehead::dyn::to_float(a[1])))); }},

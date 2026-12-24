@@ -1,0 +1,37 @@
+[../../stdlib/heapq.py]
+heappush: may raise IndexError; may allocate: line 34 appends to a list, which can allocate
+heappop: may raise IndexError, KeyError, ValueError; may allocate: line 46 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 306)
+heapreplace: may raise IndexError; may allocate: line 66 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 306)
+heappushpop: may raise IndexError; may allocate: line 79 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 306)
+heapify: may raise IndexError; may allocate: line 88 calls _siftup, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 306)
+_siftdown: may raise IndexError; may allocate: line 292 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_siftup: may raise IndexError; may allocate: line 306 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_heappush_objects: may raise IndexError, ValueError, TypeError, RuntimeError; may allocate: line 397 appends to a list, which can allocate
+_heappop_objects: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError; may allocate: line 408 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 466)
+_heapreplace_objects: may raise IndexError, ValueError, TypeError, RuntimeError; may allocate: line 418 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 466)
+_heappushpop_objects: may raise IndexError, ValueError, TypeError, RuntimeError; may allocate: line 423 calls a function value, which may do anything
+_heapify_objects: may raise IndexError, ValueError, TypeError, RuntimeError; may allocate: line 436 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 466)
+_siftdown_objects: may raise IndexError, ValueError, TypeError, RuntimeError; may allocate: line 448 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_siftup_objects: may raise IndexError, ValueError, TypeError, RuntimeError; may allocate: line 466 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+[heapq_raising.py]
+Job.__init__: noraise; noalloc
+Job.__lt__: may raise ValueError, TypeError; noalloc
+Grows.__init__: noraise; noalloc
+Grows.__lt__: noraise; may allocate: line 27 allocates a list
+names: noraise; may allocate: line 36 allocates a list
+jobs: noraise; may allocate: line 40 allocates a Job object (its field pri is a int | None)
+tried: may raise IndexError, RuntimeError, KeyError, TypeError; may allocate: line 44 calls jobs, which allocates a Job object (its field pri is a int | None) (line 40)
+grown: may raise ValueError, IndexError, KeyError, TypeError; may allocate: line 65 allocates a list
+main: may raise IndexError, RuntimeError, KeyError, TypeError, ValueError; may allocate: line 86 allocates a list
+$init: may raise IndexError, RuntimeError, KeyError, TypeError, ValueError; may allocate: line 18 allocates a list
+$start: may raise IndexError, RuntimeError, KeyError, TypeError, ValueError; may allocate: line 4 calls $init, which allocates a list (line 18)
+lambda (line 47): may raise ValueError, TypeError; noalloc
+lambda (line 51): may raise ValueError, TypeError; noalloc
+lambda (line 54): may raise ValueError, TypeError; noalloc
+lambda (line 56): may raise ValueError, TypeError; noalloc
+lambda (line 58): may raise ValueError, TypeError; noalloc
+lambda (line 67): noraise; may allocate: line 67 calls Grows.__lt__, which allocates a list (line 27)
+lambda (line 74): noraise; may allocate: line 74 calls Grows.__lt__, which allocates a list (line 27)
+lambda (line 80): noraise; may allocate: line 80 calls Grows.__lt__, which allocates a list (line 27)
+lambda (line 92): may raise ValueError, TypeError; noalloc
+lambda (line 94): may raise ValueError, TypeError; noalloc

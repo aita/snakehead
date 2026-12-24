@@ -268,12 +268,16 @@ the compiler found.
 | `selfhost/small.py` | the functions the C++ compiler is told to inline (`small.ml`) |
 | `selfhost/cpp_shape.py` | how an expression's C++ is written: tables of literals, what is stable, whether statements come before it (`cpp_shape.ml`) |
 | `selfhost/cpp_place.py` | where each local is declared, the locals that are machine integers, what a generator closes, the order of generators and classes (`cpp_shape.ml`) |
-| not yet | the claims of `effects.ml` (`@noalloc`, `@noraise`); what `cpp_shape.ml` compares C++ names for, with `names.ml` and its table of C's macros; `restrictions.ml`, `passes.ml`; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document |
+| `selfhost/restrictions.py` | what the lowering cannot write (`restrictions.ml`), and a call of None used as a value (`passes.ml`) |
+| not yet | the claims of `effects.ml` (`@noalloc`, `@noraise`); what `cpp_shape.ml` and `restrictions.ml` compare C++ names for, with `names.ml` and its table of C's macros; the rest of `passes.ml`; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document |
 
-**The same result.** `tests/analyses_test.py` compares 246,244 lines of 801 programs, under CPython and compiled: each class's fields; each
-function's level, size, escaping parameters and locals; where each of 6,174 objects lives and why; and eight answers about every expression. No program that compiles
+**The same result.** `tests/analyses_test.py` compares 247,535 lines of 802 programs, under CPython and compiled: each class's fields; each
+function's level, size, escaping parameters and locals; where each of 6,200 objects lives and why; and eight answers about every expression. No program that compiles
 has instances without an end, so `instances.py` is also asked about 3,835 documents whose generic calls are changed at random; 113 have none, and the
 error and its place are the same.
+
+What the lowering cannot write is asked of each definition: of those programs, of the 126 of `tests/rejects` that the analyses reject (as
+they were then), and of 1,742 documents with statements and expressions moved: 35,783 answers, 68 of them errors, the same.
 
 The port found a fault of the compiler: a method of an object in a field as a value (`ask = self.inner.ask`) gave C++ that does not
 compile (`tests/cases/bound_method_of_field.py`).

@@ -93,7 +93,8 @@ checks and exceptions are Python in `stdlib/zlib.py`.
 - **Two threads with one stream**: a mutex beside it, taken inside `Blocked` and let go before its end.
 - **SQLite** is one call a function. A statement is in the connection's cache or a cursor's, never both, so no two
   cursors share one, and one whose cursor was dropped in the middle of its rows is finalized once the collector finds
-  it; the finalizer only lists it, as it may wait for no lock. `Connection.close()` finalizes them all.
+  it; the finalizer only lists it, as it may wait for no lock. `Connection.close()` finalizes them all. A call that fails on a
+  lock such a statement may hold (`SQLITE_BUSY`, `SQLITE_LOCKED`, `VACUUM`) makes a collection, and is made again if that ended one.
 - **`stdlib/sqlite3.py` is dynamic code** (`# snakehead: dynamic`), so that parameters may be any tuple, list or dict.
 - **Ctrl+C** is seen when the call returns, as in CPython.
 

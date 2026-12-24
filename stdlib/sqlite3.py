@@ -126,8 +126,16 @@ def _reset(statement: Any) -> None: ...
 def _bind(statement: Any, position: int, value: Any) -> int: ...
 
 
-@cpp("snakehead::sqlite3::row", waits=True, allocates="allocates a row")
-def _row(statement: Any) -> Any: ...
+@cpp("snakehead::sqlite3::next", waits=True, allocates="allocates a row")
+def _next(statement: Any) -> Any: ...
+
+
+@cpp("snakehead::sqlite3::status", waits=True, allocates=None)
+def _status(statement: Any) -> int: ...
+
+
+@cpp("snakehead::sqlite3::data", allocates=None)
+def _data(reply: Any) -> bytes: ...
 
 
 @cpp("snakehead::sqlite3::undecodable", waits=True, allocates="allocates a str")
@@ -160,6 +168,18 @@ def _limit(connection: Any, category: int, value: int) -> int: ...
 
 @cpp("snakehead::sqlite3::interrupt", allocates=None)
 def _interrupt(connection: Any) -> None: ...
+
+
+@cpp("snakehead::sqlite3::hold", waits=True, allocates=None)
+def _hold(connection: Any) -> None: ...
+
+
+@cpp("snakehead::sqlite3::let_go", allocates=None)
+def _let_go(connection: Any) -> None: ...
+
+
+@cpp("snakehead::sqlite3::tidy", raises=False, waits=True, allocates=None)
+def _tidy() -> bool: ...
 
 
 @cpp("snakehead::sqlite3::version", raises=False, allocates="allocates a str")
@@ -416,6 +436,23 @@ def _check(reply: Any) -> None:
     raise e
 
 
+def _waits_for_dropped(reply: Any) -> bool:
+    """whether a call failed on a lock that a cursor dropped in the middle of its rows may hold, and those are gone now"""
+    if _failure(reply) != 1:
+        return False
+    if _number(reply) & 255 not in [SQLITE_BUSY, SQLITE_LOCKED] and _message(reply) != "cannot VACUUM - SQL statements in progress":
+        return False
+    return _tidy()
+
+
+def _run_sql(connection: Any, sql: str) -> None:
+    """a statement of the module's own (BEGIN, COMMIT, ROLLBACK)"""
+    reply = _exec(connection, sql)
+    if _waits_for_dropped(reply):
+        reply = _exec(connection, sql)
+    _check(reply)
+
+
 class _Statement:
     def __init__(self, sql: str, handle: Any, flags: int) -> None:
         self.sql: str = sql
@@ -476,21 +513,44 @@ class Cursor:
         self.rowcount: int = -1
         self.lastrowid: int | None = None
         self.description: tuple[Any, ...] | None = None
-        self.row_factory: Any = connection.row_factory
+        self.row_factory: Any = None
         self._statement: _Statement | None = None
         self._closed: bool = False
+        self._locked: bool = False   # execute() runs, which may call the program's code: an iterator of parameters
 
     def _check(self) -> None:
         if self._closed:
             raise ProgrammingError("Cannot operate on a closed cursor.")
         self.connection._check_thread()
         self.connection._check_open()
+        if self._locked:
+            raise ProgrammingError("Recursive use of cursors not allowed.")
+
+    # What threads that share a connection may both do is done under _hold(): a statement is taken from a cursor
+    # once, and the cache changes whole. (No code of the program's runs there.)
 
     def _drop(self) -> None:
-        statement = self._statement
-        if statement is not None:
-            self._statement = None
-            self.connection._give_back(statement)
+        if self._statement is None:
+            return
+        handle = self.connection._handle
+        _hold(handle)
+        try:
+            statement = self._statement
+            if statement is not None:
+                self._statement = None
+                self.connection._give_back(statement)
+        finally:
+            _let_go(handle)
+
+    def _lock(self) -> None:
+        """the cursor for one execute() at a time"""
+        handle = self.connection._handle
+        _hold(handle)
+        locked = self._locked
+        self._locked = True
+        _let_go(handle)
+        if locked:
+            raise ProgrammingError("Recursive use of cursors not allowed.")
 
     def _bind_one(self, statement: _Statement, position: int, value: Any) -> None:
         trouble = _bind(statement.handle, position, value)
@@ -538,6 +598,13 @@ class Cursor:
 
     def _run(self, sql: str, sets: Any, many: bool) -> None:
         self._check()
+        self._lock()
+        try:
+            self._run_locked(sql, sets, many)
+        finally:
+            self._locked = False
+
+    def _run_locked(self, sql: str, sets: Any, many: bool) -> None:
         connection = self.connection
         self.description = None
         self._drop()
@@ -549,16 +616,22 @@ class Cursor:
             self.rowcount = 0 if statement.is_dml else -1
             # We start a transaction implicitly before a DML statement.
             # SELECT is the only exception. See #9924.
-            connection._see_level()
             level = connection._level
             if level is not None and statement.is_dml and not connection.in_transaction:
-                _check(_exec(connection._handle, "BEGIN " + level))
+                _run_sql(connection._handle, "BEGIN " + level)
             row = False
             for parameters in sets:
                 self._bind_all(statement, parameters)
                 status = _step(statement.handle)
                 if status < 0:
-                    _check(_error(statement.handle))
+                    reply = _error(statement.handle)
+                    if _waits_for_dropped(reply):
+                        _reset(statement.handle)
+                        status = _step(statement.handle)
+                        if status < 0:
+                            reply = _error(statement.handle)
+                    if status < 0:
+                        _check(reply)
                 row = status > 0
                 if self.description is None:
                     columns = _column_count(statement.handle)
@@ -598,33 +671,47 @@ class Cursor:
             raise DataError("query string is too large")
         # Commit if needed
         if connection.in_transaction:
-            _check(_exec(connection._handle, "COMMIT"))
-        _check(_script(connection._handle, sql_script))
+            _run_sql(connection._handle, "COMMIT")
+        reply = _script(connection._handle, sql_script)
+        if _waits_for_dropped(reply):
+            reply = _script(connection._handle, _data(reply).decode())   # (from the statement that failed on)
+        _check(reply)
         return self
 
-    def fetchone(self) -> Any:
-        """Fetches one row from the resultset."""
+    def _raw(self) -> tuple[Any, ...] | None:
+        """the next row, before row_factory; None: there is none"""
         self._check()
         statement = self._statement
         if statement is None:
             return None
         handle = statement.handle
-        row: Any = _row(handle)
+        row: Any = _next(handle)
         if row is None:
-            raise OperationalError(_undecodable(handle))
-        status = _step(handle)
-        if status < 0:
-            reply = _error(handle)
-            self._drop()
-            _check(reply)
-        if status == 0:
+            text = _undecodable(handle)
+            self.connection._check_open()   # (another thread's close() in the meantime)
+            if not text:   # (another thread took the last row)
+                return None
+            raise OperationalError(text)
+        status = _status(handle)
+        if status <= 0:
+            if status < 0:
+                reply = _error(handle)
+                self._drop()
+                _check(reply)
             if statement.is_dml:
                 self.rowcount = _figure(self.connection._handle, _CHANGES)
             self._drop()
+        return row
+
+    def _given(self, row: tuple[Any, ...]) -> Any:
+        """a row as row_factory makes it, which may be None"""
         factory = self.row_factory
-        if factory is None:
-            return row
-        return factory(self, row)
+        return row if factory is None else factory(self, row)
+
+    def fetchone(self) -> Any:
+        """Fetches one row from the resultset."""
+        row: tuple[Any, ...] | None = self._raw()
+        return None if row is None else self._given(row)
 
     def fetchmany(self, size: int | None = None) -> list[Any]:
         """Fetches several rows from the resultset.
@@ -639,10 +726,10 @@ class Cursor:
             raise OverflowError("Python int too large for C uint32_t")
         rows: list[Any] = []
         while left > 0:
-            row: Any = self.fetchone()
+            row: tuple[Any, ...] | None = self._raw()
             if row is None:
                 break
-            rows.append(row)
+            rows.append(self._given(row))
             left -= 1
         return rows
 
@@ -650,26 +737,28 @@ class Cursor:
         """Fetches all rows from the resultset."""
         rows: list[Any] = []
         while True:
-            row: Any = self.fetchone()
+            row: tuple[Any, ...] | None = self._raw()
             if row is None:
                 return rows
-            rows.append(row)
+            rows.append(self._given(row))
 
     def __iter__(self) -> Iterator[Any]:
         while True:
-            row: Any = self.fetchone()
+            row: tuple[Any, ...] | None = self._raw()
             if row is None:
                 return
-            yield row
+            yield self._given(row)
 
     def __next__(self) -> Any:
-        row: Any = self.fetchone()
+        row: tuple[Any, ...] | None = self._raw()
         if row is None:
             raise StopIteration
-        return row
+        return self._given(row)
 
     def close(self) -> None:
         """Closes the cursor."""
+        if self._locked:
+            raise ProgrammingError("Recursive use of cursors not allowed.")
         self.connection._check_thread()
         self.connection._check_open()
         self._drop()
@@ -697,7 +786,6 @@ class Connection:
     def __init__(self, database: str, *, timeout: float = 5.0, isolation_level: str | None = "",
                  check_same_thread: bool = True, cached_statements: int = 128, uri: bool = False) -> None:
         self._level: str | None = _level_of(isolation_level)
-        self.isolation_level: str | None = self._level
         self._same_thread: bool = check_same_thread
         self._thread: int = _get_ident()
         self._cache: dict[str, Any] = {}
@@ -737,7 +825,7 @@ class Connection:
         return _Statement(sql, _made(reply), flags)
 
     def _give_back(self, statement: _Statement) -> None:
-        """a cursor is done with a statement: into the cache, as the one used last. (One of a cursor that was
+        """(under _hold()) a cursor is done with a statement: into the cache, as the one used last. (One of a cursor that was
         dropped in the middle of its rows is in no cache, so the collector finalizes it.)"""
         _reset(statement.handle)
         if self._cache_size > 0 and self._is_open:
@@ -745,17 +833,23 @@ class Connection:
             if len(self._cache) >= self._cache_size:
                 for oldest in self._cache:
                     break
-                del self._cache[oldest]
+                self._cache.pop(oldest, None)
             self._cache[statement.sql] = statement
 
-    def _see_level(self) -> None:
-        """what a store into isolation_level does in CPython, done at the connection's next use"""
-        level = _level_of(self.isolation_level)
-        if level != self._level:
-            self._level = level
-            if level is None and self.in_transaction:
-                # Execute a COMMIT to re-enable autocommit mode
-                _check(_exec(self._handle, "COMMIT"))
+    @property
+    def isolation_level(self) -> str | None:
+        self._check_open()
+        return self._level
+
+    @isolation_level.setter
+    def isolation_level(self, level: str | None) -> None:
+        new = _level_of(level)
+        if new is None:
+            # Execute a COMMIT to re-enable autocommit mode
+            self._check_open()
+            if self.in_transaction:
+                _run_sql(self._handle, "COMMIT")
+        self._level = new
 
     @property
     def in_transaction(self) -> bool:
@@ -780,7 +874,9 @@ class Connection:
         """Return a cursor for the connection."""
         self._check_thread()
         self._check_open()
-        return Cursor(self)
+        cursor = Cursor(self)
+        cursor.row_factory = self.row_factory
+        return cursor
 
     def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
         """Executes an SQL statement."""
@@ -801,7 +897,7 @@ class Connection:
         """
         self._check_thread()
         if self.in_transaction:
-            _check(_exec(self._handle, "COMMIT"))
+            _run_sql(self._handle, "COMMIT")
 
     def rollback(self) -> None:
         """Roll back to the start of any pending transaction.
@@ -810,7 +906,7 @@ class Connection:
         """
         self._check_thread()
         if self.in_transaction:
-            _check(_exec(self._handle, "ROLLBACK"))
+            _run_sql(self._handle, "ROLLBACK")
 
     def close(self) -> None:
         """Close the database connection.
@@ -818,7 +914,9 @@ class Connection:
         Any pending transaction is not committed implicitly.
         """
         self._check_thread()
+        _hold(self._handle)
         self._cache = {}
+        _let_go(self._handle)
         if self._is_open:
             self._is_open = False
             _close(self._handle)
