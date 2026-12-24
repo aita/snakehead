@@ -98,6 +98,27 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
     | Self -> self_member fx n
     | _ -> (match objh.ty with TClass c when c.value -> C.Dot (obj, n) | _ -> C.Arrow (obj, n))
 
+(* In a program with threads (T7, SPEC.md 5.3) each read of a field, a module variable or a cell a
+   closure shares is one atomic read (snakehead::load), and each store one atomic store
+   (snakehead::store): of a word, or under the object's lock. A read gives a value, so that what
+   was tested is what is used. Otherwise the member itself, and an assignment. *)
+let loaded (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load", [ c ]) else c
+let loaded_global (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load_global", [ c ]) else c
+
+let stores (target : C.expr) (cv : C.expr) =
+  if not (Syntax.Threads.atomic_fields ()) then C.ExprS (C.Bin ("=", target, cv))
+  else match target with
+    | C.Call (C.Id "snakehead::set_field", args) -> C.ExprS (C.Call (C.Id "snakehead::store_set_field", cv :: args))
+    | _ -> C.ExprS (C.Call (C.Id "snakehead::store", [ target; cv ]))
+let stores_global (target : C.expr) (cv : C.expr) =
+  if Syntax.Threads.atomic_fields () then C.ExprS (C.Call (C.Id "snakehead::store_global", [ target; cv ])) else C.ExprS (C.Bin ("=", target, cv))
+
+(* A field as a value read ([field_cpp]'s member): of a value class's value, which is this
+   thread's copy, the member. *)
+let field_read fx (obj : C.expr) (objh : expr) (f : field) =
+  let c = field_cpp fx obj objh f in
+  match objh.ty with TClass c' when c'.value -> c | _ -> loaded c
+
 (* The test before a read of a field that may be unset (Effects.checked, as field_cpp's): set,
    or given its class default; through a Protocol, its set bit. False leaves CPython's
    AttributeError pending. [obj] is read again by field_cpp. *)
@@ -316,6 +337,21 @@ let unchecked_index (l : expr) (_ : expr) = An.unchecked l
 let unchecked_arg (ci : C.expr) k = if k = KInt then C.Call (C.Dot (ci, "value"), []) else ci
 let unchecked_at (cl : C.expr) (ci : C.expr) k = C.Call (C.Dot (cl, "unchecked"), [ unchecked_arg ci k ])
 
+(* The local that says whether no other thread reaches the list l here, asked once before the
+   loop around (Analysis.find_asks: a program with threads). *)
+let asked fx (l : expr) =
+  match (An.asks_for l, l.e) with
+  | Some loop, Local v -> Hashtbl.find_opt fx.asked (loop, v.vid)
+  | _ -> None
+
+(* xs[i] of such a list: list<T>::at_asked, or unchecked_asked for an index proven in range of a
+   list that no other thread changes. *)
+let asked_arg own = C.Braced (Some "snakehead::Asked", [ C.Id own ])
+let asked_at (l : expr) own (cl : C.expr) (ci : C.expr) k =
+  if (match l.ty with TDict _ -> true | _ -> false) then C.Call (C.Dot (cl, "at_asked"), [ asked_arg own; ci ])
+  else if An.unchecked_unshared l then C.Call (C.Dot (cl, "unchecked_asked"), [ C.Id own; unchecked_arg ci k ])
+  else C.Call (C.Dot (cl, "at_asked"), [ C.Id own; ci ])
+
 (* xs[i] = v as a call: containers take values, never give references into their storage
    (SPEC.md 5.3 T7). set() and set_unchecked() run the write barrier themselves. *)
 (* T7's store entry (SPEC.md 5.3; snakehead::stored): the value cv stored into a holder, given
@@ -351,6 +387,8 @@ let field_holder (objh : expr) (co : C.expr) (target : C.expr) =
   | _ -> C.Un ("&", target)
 
 let set_at (cl : C.expr) (ci : C.expr) (cv : C.expr) = C.ExprS (C.Call (C.Dot (cl, "set"), [ ci; cv ]))
+let set_asked_at own (cl : C.expr) (ci : C.expr) (cv : C.expr) =
+  C.ExprS (C.Call (C.Dot (cl, "set_asked"), [ C.Id own; ci; cv ]))
 let set_unchecked_at (cl : C.expr) (ci : C.expr) k (cv : C.expr) =
   C.ExprS (C.Call (C.Dot (cl, "set_unchecked"), [ unchecked_arg ci k; cv ]))
 
@@ -992,9 +1030,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Local v when narrowed_class v.vty e.ty <> None ->
     (* narrowed to a subclass by isinstance() or `type(x) is C`, which tested it: a static_cast *)
     let d = Option.get (narrowed_class v.vty e.ty) in
-    let c = if v.boxed then C.Arrow (C.Id v.cname_, "value") else C.Id (var_id v) in
+    let c = if v.boxed then loaded (C.Arrow (C.Id v.cname_, "value"))
+      else if v.vglobal <> None then loaded_global (C.Id (var_id v)) else C.Id (var_id v) in
     ([], C.Call (C.Id ("static_cast<" ^ desc_owner d ^ "*>"), [ c ]), KNone)
-  | Local v when v.boxed -> ([], C.Arrow (C.Id v.cname_, "value"), int_k e)   (* in its cell *)
+  | Local v when v.boxed -> ([], loaded (C.Arrow (C.Id v.cname_, "value")), int_k e)   (* in its cell *)
+  | Local v when Semantic.Effects.optional_global e ->
+    ([], C.Call (C.Id "snakehead::still_object", [ loaded_global (C.Id (var_id v)); C.Id (c_string v.vname) ]), KNone)
   | Local ({ vmaybe = true; vglobal = Some md; _ } as v) when !init_of <> Some md ->
     (* a module variable the top may leave unassigned: its flag tested (Check.flag_var) *)
     let flag = module_var_cpp md (Semantic.Names.cpp (Semantic.Check.flag_name v)) in
@@ -1002,8 +1043,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
       if md = fx.m.mod_name then ("NameError", Printf.sprintf "name '%s' is not defined" v.vname)
       else ("AttributeError", Printf.sprintf "module '%s' has no attribute '%s'"
                                 (Option.value (Hashtbl.find_opt mod_pynames md) ~default:md) v.vname) in
-    ([], C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); C.Id flag; C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ]),
+    ([], loaded_global (C.Call (C.Id "snakehead::module_var", [ C.Id (var_id v); loaded_global (C.Id flag); C.Id ("snakehead::FaultKind::" ^ kind); C.Id (c_string message) ])),
      if v.raw then KRaw else int_k e)
+  | Local v when v.vglobal <> None -> ([], loaded_global (C.Id (var_id v)), if v.raw then KRaw else int_k e)
   | Local v when Eager.room v <> None && not (Eager.lends v e) ->
     (* a str that grows in place (Eager), read where its object may be kept *)
     ([], C.Call (C.Id "snakehead::own::share", [ C.Id (var_id v); C.Id (Option.get (Eager.room v)) ]), KNone)
@@ -1034,7 +1076,7 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
   | Self -> ([], self_expr fx, KNone)
   | Field (obj, _, f) ->
     let pre, o = lexpr fx sx obj in
-    (pre, field_cpp fx o obj f, int_k e)
+    (pre, field_read fx o obj f, int_k e)
   | Call (Builtin { bk = (EnumOf en | EnumNamed en) as b; _ }, [ x ], _) ->
     (* Color(value), Color[name]: the error is raised here, so that it is reported at this line *)
     let by_name = (match b with EnumNamed _ -> true | _ -> false) in
@@ -1150,6 +1192,9 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     | TFixed U64 when !Syntax.Int_mode.bigint -> (pre, C.Call (C.Id "snakehead::Int::from_u64", [ c ]), KInt)   (* above 2**63 - 1 too *)
     | TFixed U64 -> internal "line %d: a u64 read as an int is tested (tested_read)" e.loc.line
     | _ -> need "cstdint"; (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw))
+  | Call (Builtin { bk = Len; _ }, [ l ], _) when asked fx l <> None ->
+    let pre, c = lexpr fx sx l in
+    (pre, C.Call (C.Dot (c, "size_asked"), [ C.Id (Option.get (asked fx l)) ]), KInt)
   | Call (callee, args, order) -> lcall_k fx sx ~top:false e callee args order
   | Arith (op, a, b) when fixed_int_ty e.ty ->
     (* wraps modulo the width (Check.fixed_binop) *)
@@ -1538,7 +1583,8 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
     let pre, xs = seq_k fx sx [ (l, "", false); (i, "", false) ] in
     let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
     let cl = as_str_object l cl in
-    (pre, (if unchecked_index l i then unchecked_at cl ci ki else C.Index (cl, ci)), int_k e)
+    (pre, (if unchecked_index l i then unchecked_at cl ci ki
+           else match asked fx l with Some own -> asked_at l own cl ci ki | None -> C.Index (cl, ci)), int_k e)
   | ListLit xs ->
     let pre, cs = seq fx sx (List.map (fun x -> (x, "", false)) xs) in
     (pre, (if cs = [] then C.Call (C.Id (cty e.ty), []) else C.Braced (Some (cty e.ty), cs)), KNone)
@@ -1758,7 +1804,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
   | Field (obj, _, f) ->
     (* a field that may be unset: CPython's AttributeError *)
     let pre, o = operand obj in
-    (test pre (field_test o obj f), field_cpp fx o obj f, int_k e)
+    (test pre (field_test o obj f), field_read fx o obj f, int_k e)
   | _ -> internal "line %d: a tested read of no such operation" e.loc.line
 
 (* An operation that may raise (Effects.arith_tested), as lowered plainly ([c], an operator or
@@ -1990,7 +2036,15 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       (* an exception class without an __init__ of its own: its arguments, boxed, are its args *)
       C.Call (C.Id ("snakehead::exception_with<" ^ cls_cpp c ^ ">"), cargs)
     | Ctor (c, site) -> ctor_call ~boxed fx c site cargs
-    | Builtin b -> builtin_call e b args cargs kargs
+    | Builtin b -> (
+      let c = builtin_call e b args cargs kargs in
+      match args with
+      | l :: _ when An.asked_method b l.ty -> (
+        match (asked fx l, c) with
+        | Some own, C.Call (C.Dot _ as f, xs) -> C.Call (f, xs @ [ asked_arg own ])
+        | Some own, C.Un ("!", C.Call (C.Dot _ as f, xs)) -> C.Un ("!", C.Call (f, xs @ [ asked_arg own ]))
+        | _ -> c)
+      | _ -> c)
   in
   checked_call fx sx ~top e callee pre ce
 

@@ -811,8 +811,9 @@ list<str> str::split_on(const str& separator) const
     return out;
 }
 
-str str::join(const list<str>& parts) const
+str str::join(const list<str>& given) const
 {
+    const list<str> parts = given.stable();   // (walked twice: the sizes, then the text)
     // (one part may stand in the list many times: the sum can pass what a size holds)
     constexpr auto most = static_cast<std::size_t>(PTRDIFF_MAX);
     std::size_t size = 0;
@@ -1708,14 +1709,20 @@ std::string g_form(double a, int p, bool alt, bool none_type)
     return out;
 }
 
-// the sign (and prefix) and the body, padded to the width as the spec says
-std::string padded(const Spec& p, const std::string& sign, const std::string& body, char default_align)
+// the sign (and prefix) and the body, padded to the width as the spec says. Both are given over
+// (moved in): the refusal of a padding past what a str can hold is a fault, whose longjmp may skip
+// no string that holds memory (4.3)
+std::string padded(const Spec& p, std::string sign, std::string body, char default_align)
 {
     const std::int64_t n = code_points(sign) + code_points(body);
     const std::int64_t total = p.width - n;
     if (total <= 0)
         return sign + body;
-    check_padding(total, p.fill.size());
+    if (request_bytes(p.fill.size(), static_cast<std::uint64_t>(total)) > detail::max_own_bytes) [[unlikely]] {
+        std::string().swap(sign);
+        std::string().swap(body);
+        check_padding(total, p.fill.size());
+    }
     const char align = p.align ? p.align : default_align;
     switch (align) {
     case '<':
@@ -1813,7 +1820,7 @@ str format_float(double v, std::string_view spec_text)
         const std::string sign = sign_of(p, negative);
         body = (p.group ? grouped(digits, p.group, 3, zero_group_width(p, code_points(sign) + code_points(rest))) : digits) + rest;
     }
-    return str(padded(p, sign_of(p, negative), body, '>'));
+    return str(padded(p, sign_of(p, negative), std::move(body), '>'));
 }
 
 // As the compiler builds a written-out % conversion's spec (Format_parse.percent).
@@ -1883,10 +1890,10 @@ str format_digits(const Spec& p, bool negative, std::string digits)
     std::string prefix;
     if (p.alt && base != 10)
         prefix = std::string("0") + (p.type == 'X' ? 'X' : p.type);
-    const std::string sign = sign_of(p, negative) + prefix;
+    std::string sign = sign_of(p, negative) + prefix;
     if (p.group)
         digits = grouped(digits, p.group, base == 10 ? 3 : 4, zero_group_width(p, code_points(sign)));
-    return str(padded(p, sign, digits, '>'));
+    return str(padded(p, std::move(sign), std::move(digits), '>'));
 }
 
 }   // namespace

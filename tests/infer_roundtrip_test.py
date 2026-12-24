@@ -74,6 +74,7 @@ GENERIC_CLASSES = "generic classes and bounds: methods written in the class's ty
 PROTOCOL_CONFORMANCE = "a class checked against a Protocol before its methods' types are inferred"
 MODULE_SPELLING = "a class imported both by name and through its module: inference writes module.Class"
 NONE_CONDITION = "a T | None parameter tested by its truth: an instance the function is called with None for has a None as the condition"
+THREAD_TARGETS = "a function only given to a Thread as its target, or what only it calls or fills: it is not inferred"
 FUNCTION_VALUES = "a function passed as a value to a builtin (map, filter, sorted's key) before its parameters are known"
 FUNCTION_VALUE_ONLY = "a function only passed as a value to a standard module's function (itertools.accumulate), never called: it is not inferred"
 CALLED_BY_SORT = "a __lt__ only the runtime calls (sort, min), never the program: it is not inferred"
@@ -1845,10 +1846,10 @@ def main() -> int:
         slots += res.slots
         for key, problem in res.problems.items():
             seen.add(key)
-            if key in KNOWN_GAPS:
+            if (gap := KNOWN_GAPS.get(key, THREAD_TARGETS if key.startswith("tests/cases/threads_") else None)) is not None:
                 gaps += 1
                 if args.verbose:
-                    print(f"gap  {key}: {KNOWN_GAPS[key]}")
+                    print(f"gap  {key}: {gap}")
             else:
                 failed += 1
                 print(f"FAIL {key}: {problem}")

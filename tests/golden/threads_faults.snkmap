@@ -1,0 +1,150 @@
+snakehead-sourcemap 1
+file threading.cppm ../../stdlib/threading.py
+47 88 class Lock:
+86 410 class Thread:
+185 491 def run() -> None:
+197 492 function(a)
+208 490 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+210 491 def run() -> None:
+211 493 return run
+file threading.impl.cpp ../../stdlib/threading.py
+37 93 def __init__(self) -> None:
+39 94 self._state: int = 0
+46 96 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+49 101 _check_timeout(blocking, timeout)
+52 102 return _lock_acquire(self, blocking, timeout)
+61 104 def release(self) -> None:
+64 109 _lock_release(self)
+70 111 def locked(self) -> bool:
+72 113 return _lock_locked(self)
+76 115 def __enter__(self) -> bool:
+80 116 return _lock_acquire(self, True, -1.0)
+86 118 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+89 119 _lock_release(self)
+112 418 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+116 426 self._target = target
+118 428 self.name = _newname(_target_name) if name is None or name == "" else name
+136 429 self._ident: int = 0  # set before the thread runs
+137 430 self._started: int = 0
+138 431 self._done: int = 0
+146 433 def start(self) -> None:
+151 439 _thread_start(self, self.name, self.run)
+162 441 def run(self) -> None:
+166 448 target = self._target
+169 449 if target is not None:
+170 450 target()
+182 452 def join(self, timeout: float | None = None) -> None:
+187 459 if self._started == 0:
+189 460 raise RuntimeError("cannot join thread before it is started")
+192 461 if self._ident == get_ident():
+194 462 raise RuntimeError("cannot join current thread")
+197 463 if timeout is None:
+198 464 _thread_join(self, -1.0)
+201 466 _check_range(timeout)
+203 467 _thread_join(self, max(timeout, 0.0))
+211 470 def ident(self) -> int | None:
+213 472 ident = self._ident
+214 473 return ident if ident != 0 else None
+220 475 def is_alive(self) -> bool:
+222 477 return self._started != 0 and not _thread_done(self)
+245 34 def get_ident() -> int:
+255 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+265 49 def _lock_release(lock: Lock) -> None: ...
+273 53 def _lock_locked(lock: Lock) -> bool: ...
+279 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+287 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+297 70 def _thread_done(thread: Thread) -> bool: ...
+303 73 def _check_range(timeout: float) -> None:
+306 74 if timeout != timeout:
+308 75 raise ValueError("Invalid value NaN (not a number)")
+311 76 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+313 77 raise OverflowError("timestamp out of range for platform time_t")
+319 80 def _check_timeout(blocking: bool, timeout: float) -> None:
+322 81 _check_range(timeout)
+324 82 if not blocking and timeout != -1.0:
+326 83 raise ValueError("can't specify a timeout for a non-blocking call")
+329 84 if timeout < 0 and timeout != -1.0:
+331 85 raise ValueError("timeout value must be a non-negative number")
+337 400 def _newname(target: str) -> str:
+344 402 with _counter_lock:
+348 403 _counter += 1
+350 404 n = _counter
+l 347 352
+354 402 with _counter_lock:
+355 405 if target != "":
+356 406 return f"Thread-{n} ({target})"
+359 407 return f"Thread-{n}"
+367 30 TIMEOUT_MAX: float = 9223372036.0
+370 396 _counter_lock = Lock()
+372 397 _counter: int = 0
+376 30 TIMEOUT_MAX: float = 9223372036.0
+file threads_faults.cppm threads_faults.py
+0 73 main()
+file threads_faults.impl.cpp threads_faults.py
+0 73 main()
+23 9 def refuse(k: int) -> None:
+29 10 big = 1 << (70 + k % 2)
+36 11 if k == 0:
+37 12 LIST.insert(big, 1)
+40 13 elif k == 1:
+41 14 LIST.pop(big)
+45 15 elif k == 2:
+46 16 LIST[big] = 1
+47 17 elif k == 3:
+48 18 print(LIST[-big])
+50 19 elif k == 4:
+51 20 del LIST[big]
+55 21 elif k == 5:
+57 22 print(LIST[:: big - big])
+67 23 elif k == 6:
+68 24 BYTES.insert(big, 1)
+72 25 elif k == 7:
+73 26 BYTES.pop(-big)
+76 27 elif k == 8:
+77 28 BYTES[big] = 1
+78 29 elif k == 9:
+79 30 print(BYTES[big])
+81 31 elif k == 10:
+82 32 del BYTES[big]
+86 33 elif k == 11:
+87 34 LIST.pop(100)
+90 35 elif k == 12:
+91 36 BYTES[0] = 300
+92 37 elif k == 13:
+93 38 LIST[::2] = [1]
+98 40 LIST.remove(1000)
+f 24 102 9 refuse
+105 43 def work(out: list[str]) -> None:
+112 44 big = 1 << 80
+117 45 for k in range(15):
+123 46 try:
+126 47 refuse(k)
+128 48 out.append(f"{k} went on")
+l 124 129
+131 50 out.append(f"{k} refused")
+l 130 132
+133 46 try:
+134 51 LIST.append(k)
+135 52 BYTES.append(k)
+137 53 if len(LIST[big:]) != 0 or len(BYTES[-big:]) == 0:
+140 54 out.append("a slice")
+f 106 146 43 work
+149 57 def main() -> None:
+154 58 outs: list[list[str]] = [[] for _ in range(3)]
+170 59 ts = [Thread(target=work, args=(out,)) for out in outs]
+189 60 for t in ts:
+194 61 t.start()
+197 62 for t in ts:
+202 63 t.join()
+207 64 print(outs[0])
+214 65 print(
+215 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+218 65 print(
+f 150 228 57 main
+231 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+238 5 LIST: list[int] = [1, 2, 3]
+240 6 BYTES = bytearray(b"abc")
+f 232 243 1 <module>
+246 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+262 57 def main() -> None:
+267 73 main()

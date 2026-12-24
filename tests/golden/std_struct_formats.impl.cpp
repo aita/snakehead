@@ -287,8 +287,10 @@ void main()
     snakehead::shadow::safe_point();
     bool snk_h_part_struct_struct_31_4 = true;
     // L32: print(buf, struct.unpack_from("<h", buf))
-    snakehead::bytearray snk_h_part_struct_buffer_32_15 = buf;
+    snakehead::bytearray snk_h_part_struct_buffer_32_15 = snakehead::structs::snapshot(buf);
     snakehead::shadow::root<25>(snk_roots_, snk_h_part_struct_buffer_32_15);
+    snakehead::shadow::root<20>(snk_roots_, buf);
+    snakehead::shadow::safe_point();
     snakehead::Int snk_h_part_struct_at_32_15 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_32_15),
                                                                        0, 2);
     snakehead::shadow::root<26>(snk_roots_, snk_h_part_struct_at_32_15);

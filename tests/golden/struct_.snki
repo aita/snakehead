@@ -2,6 +2,7 @@ snakehead-interface 1
 module struct_ (../../stdlib/struct.py)
 imports 
 class error(Exception): heap
+def _snapshot(buffer: bytearray) -> bytearray: noalloc
 def _read_uint(buffer: bytes, at: int, size: int, little: bool) -> int: noalloc
 def _read_int(buffer: bytes, at: int, size: int, little: bool) -> int: noalloc
 def _read_bool(buffer: bytes, at: int) -> bool: noalloc
@@ -48,4 +49,4 @@ class Struct: heap
   def iter_unpack(buffer: bytearray | bytes) -> Iterator[tuple[Any, ...]]: may raise IndexError, TypeError, struct.error, ZeroDivisionError; may allocate; escapes buffer
   def pack(values: tuple[Any, ...]) -> bytes: may raise IndexError, TypeError, struct.error, ZeroDivisionError, ValueError, MemoryError, AttributeError, OverflowError, Exception; may allocate
   def pack_into(buffer: bytearray, offset: int, values: tuple[Any, ...]) -> None: may raise IndexError, TypeError, struct.error, ZeroDivisionError, AttributeError, OverflowError, Exception, ValueError; may allocate; escapes offset
-cpp-interface 8196f8ce021641c62005bdfff633c0f7
+cpp-interface 3f867601a37444f2f7ee01a4298afb0e

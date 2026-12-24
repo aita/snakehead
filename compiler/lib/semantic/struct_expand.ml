@@ -135,6 +135,9 @@ let buffer what (b : expr) =
   | TBytes | TByteArray -> b
   | t -> error b.loc "%s takes a bytes or a bytearray, not %s" what (ty_name t)
 
+(* What the items are read from: a bytearray as it is at one moment, other threads or not *)
+let snapshot h loc (b : expr) = if b.ty = TByteArray then h.call "_snapshot" [ b ] else b
+
 let index what (x : expr) =
   let x = Builtins.bool_int (widen x) in
   if x.ty <> TInt then error x.loc "%s takes an int as its offset, not %s" what (ty_name x.ty);
@@ -159,12 +162,12 @@ let expand h loc name (l : layout) (args : expr list) =
   match name, args with
   | "unpack", _ ->
     arity loc name 1 1 n;
-    let b, s = hold "buffer" (buffer name (List.hd args)) in
+    let b, s = hold "buffer" (snapshot h loc (buffer name (List.hd args))) in
     let at, t = hold "at" (h.call "_exact" [ len loc b; int loc l.total ]) in
     whole h loc [ s; t ] (tuple h loc l b at)
   | "unpack_from", _ ->
     arity loc name 1 2 n;
-    let b, s = hold "buffer" (buffer name (List.hd args)) in
+    let b, s = hold "buffer" (snapshot h loc (buffer name (List.hd args))) in
     let off, more = match args with
       | [ _; o ] -> let o, s = hold "offset" (index name o) in (o, [ s ])
       | _ -> (int loc 0, []) in

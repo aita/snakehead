@@ -350,6 +350,10 @@ Int word();                  // the generator's next 32 bits (getrandbits, stdli
 // a float too large for its format.
 SNAKEHEAD_EXPORT namespace snakehead::structs {
 
+// What a format is read from: the bytearray itself, or a copy where another thread may change it,
+// so that the bounds tested once hold for every read (T7), and the items are of one moment.
+SNAKEHEAD_INLINE bytearray snapshot(const bytearray& b) { return b.stable(); }
+
 // the size bytes at `at`, least significant first where little
 SNAKEHEAD_INLINE std::uint64_t load(ByteView b, Int at, Int size, bool little)
 {
@@ -516,7 +520,8 @@ double perf_counter();
 Int perf_counter_ns();
 double time();
 Int time_ns();
-void sleep_seconds(double seconds);
+// False when a request to interrupt (Ctrl+C) ended it before its time.
+bool sleep_seconds(double seconds);
 
 // The C library's local time at a POSIX time (snakehead/stdlib/datetime.py declares the two below
 // with @cpp): how many seconds it is east of UTC there, and the zone's name. False where the C
@@ -546,7 +551,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep_float(double seconds)
         return raise_kind(FaultKind::OverflowError, "timestamp out of range for platform time_t");
     if (seconds < 0.0) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "sleep length must be non-negative");
-    sleep_seconds(seconds);
+    if (!sleep_seconds(seconds)) [[unlikely]]
+        (void)detail::safepoint_slow();   // KeyboardInterrupt
 }
 
 // time.sleep(secs) of an int: not through a float, whose text for an overflow differs. A count
@@ -560,7 +566,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep_int(Int seconds)
         return raise_kind(FaultKind::OverflowError, "timestamp too large to convert to C PyTime_t");
     if (s < 0) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "sleep length must be non-negative");
-    sleep_seconds(static_cast<double>(s));
+    if (!sleep_seconds(static_cast<double>(s))) [[unlikely]]
+        (void)detail::safepoint_slow();   // KeyboardInterrupt
 }
 
 // time.sleep(secs), declared `secs: int | float`, which lowers to std::variant<double, Int>

@@ -42,7 +42,7 @@ from typing import Any, Final
 from snakehead import cpp
 
 __all__ = ["Struct", "calcsize", "error", "pack", "pack_into", "unpack", "unpack_from", "iter_unpack",
-           "_exact", "_start", "_into_start", "_multiple", "_count",
+           "_exact", "_start", "_snapshot", "_into_start", "_multiple", "_count",
            "_int", "_char", "_read_uint", "_read_int", "_read_bool", "_read_float",
            "_read_bytes", "_read_pascal", "_write_int", "_write_float", "_write_bytes",
            "_write_pascal"]
@@ -53,6 +53,10 @@ class error(Exception):
 
 
 # -- the reads and writes of one item (the runtime's; offsets checked before) ----------------
+
+@cpp("snakehead::structs::snapshot", raises=False)
+def _snapshot(buffer: bytearray, /) -> bytearray: ...
+
 
 @cpp("snakehead::structs::read_uint", raises=False)
 def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
@@ -354,7 +358,7 @@ def _expected(format: str) -> int:
 
 
 def _held(buffer: bytes | bytearray) -> bytes:
-    return buffer if isinstance(buffer, bytes) else bytes(buffer)
+    return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
 
 
 def unpack(format: str, buffer: bytes | bytearray, /) -> tuple[Any, ...]:

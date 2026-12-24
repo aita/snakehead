@@ -302,8 +302,10 @@ void t0()
         [&] {
             SNK_FRAME(void);
             // L47: print(repr(struct.unpack_from('@ b2sH2Q0x', buf, -24)))
-            snakehead::bytearray snk_h_part_struct_buffer_47_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_47_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<25>(snk_roots_, snk_h_part_struct_buffer_47_19);
+            snakehead::shadow::root<21>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_47_19 = -24;
             snakehead::Int snk_h_part_struct_at_47_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_47_19),
                                                                                snakehead::small(snk_h_part_struct_offset_47_19),
@@ -691,8 +693,10 @@ void t1()
         [&] {
             SNK_FRAME(void);
             // L72: print(repr(struct.unpack_from('@s1d', buf, -1)))
-            snakehead::bytearray snk_h_part_struct_buffer_72_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_72_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<15>(snk_roots_, snk_h_part_struct_buffer_72_19);
+            snakehead::shadow::root<12>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_72_19 = -1;
             snakehead::Int snk_h_part_struct_at_72_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_72_19),
                                                                                snakehead::small(snk_h_part_struct_offset_72_19),
@@ -1034,8 +1038,10 @@ void t2()
         [&] {
             SNK_FRAME(void);
             // L97: print(repr(struct.unpack_from('>I1p', buf, 1)))
-            snakehead::bytearray snk_h_part_struct_buffer_97_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_97_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<17>(snk_roots_, snk_h_part_struct_buffer_97_19);
+            snakehead::shadow::root<14>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_97_19 = 1;
             snakehead::Int snk_h_part_struct_at_97_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_97_19),
                                                                                snakehead::small(snk_h_part_struct_offset_97_19),
@@ -1440,8 +1446,10 @@ void t3()
         [&] {
             SNK_FRAME(void);
             // L122: print(repr(struct.unpack_from('>2qp 0Ql', buf, -21)))
-            snakehead::bytearray snk_h_part_struct_buffer_122_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_122_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<21>(snk_roots_, snk_h_part_struct_buffer_122_19);
+            snakehead::shadow::root<18>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_122_19 = -21;
             snakehead::Int snk_h_part_struct_at_122_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_122_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_122_19),
@@ -1925,8 +1933,10 @@ void t4()
         [&] {
             SNK_FRAME(void);
             // L147: print(repr(struct.unpack_from('< d3L2f', buf, -1)))
-            snakehead::bytearray snk_h_part_struct_buffer_147_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_147_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<19>(snk_roots_, snk_h_part_struct_buffer_147_19);
+            snakehead::shadow::root<16>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_147_19 = -1;
             snakehead::Int snk_h_part_struct_at_147_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_147_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_147_19),
@@ -2303,8 +2313,10 @@ void t5()
         [&] {
             SNK_FRAME(void);
             // L172: print(repr(struct.unpack_from('h0h', buf, 1)))
-            snakehead::bytearray snk_h_part_struct_buffer_172_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_172_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<14>(snk_roots_, snk_h_part_struct_buffer_172_19);
+            snakehead::shadow::root<11>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_172_19 = 1;
             snakehead::Int snk_h_part_struct_at_172_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_172_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_172_19),
@@ -2695,8 +2707,10 @@ void t6()
         [&] {
             SNK_FRAME(void);
             // L197: print(repr(struct.unpack_from('=2fil1d', buf, 0)))
-            snakehead::bytearray snk_h_part_struct_buffer_197_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_197_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<17>(snk_roots_, snk_h_part_struct_buffer_197_19);
+            snakehead::shadow::root<14>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_197_19 = 0;
             snakehead::Int snk_h_part_struct_at_197_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_197_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_197_19),
@@ -3086,8 +3100,10 @@ void t7()
         [&] {
             SNK_FRAME(void);
             // L222: print(repr(struct.unpack_from('!0f0cHb 0I', buf, 3)))
-            snakehead::bytearray snk_h_part_struct_buffer_222_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_222_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<17>(snk_roots_, snk_h_part_struct_buffer_222_19);
+            snakehead::shadow::root<14>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_222_19 = 3;
             snakehead::Int snk_h_part_struct_at_222_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_222_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_222_19),
@@ -3469,8 +3485,10 @@ void t8()
         [&] {
             SNK_FRAME(void);
             // L247: print(repr(struct.unpack_from('<q 3d', buf, 3)))
-            snakehead::bytearray snk_h_part_struct_buffer_247_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_247_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<15>(snk_roots_, snk_h_part_struct_buffer_247_19);
+            snakehead::shadow::root<12>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_247_19 = 3;
             snakehead::Int snk_h_part_struct_at_247_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_247_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_247_19),
@@ -3993,8 +4011,10 @@ void t9()
         [&] {
             SNK_FRAME(void);
             // L272: print(repr(struct.unpack_from('=? 0i3Q2L L', buf, 1)))
-            snakehead::bytearray snk_h_part_struct_buffer_272_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_272_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<27>(snk_roots_, snk_h_part_struct_buffer_272_19);
+            snakehead::shadow::root<23>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_272_19 = 1;
             snakehead::Int snk_h_part_struct_at_272_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_272_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_272_19),
@@ -4426,8 +4446,10 @@ void t10()
         [&] {
             SNK_FRAME(void);
             // L297: print(repr(struct.unpack_from('@fQ', buf, 1)))
-            snakehead::bytearray snk_h_part_struct_buffer_297_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_297_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<17>(snk_roots_, snk_h_part_struct_buffer_297_19);
+            snakehead::shadow::root<13>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_297_19 = 1;
             snakehead::Int snk_h_part_struct_at_297_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_297_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_297_19),
@@ -4748,8 +4770,10 @@ void t11()
         [&] {
             SNK_FRAME(void);
             // L322: print(repr(struct.unpack_from('=1c', buf, 40)))
-            snakehead::bytearray snk_h_part_struct_buffer_322_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_322_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<16>(snk_roots_, snk_h_part_struct_buffer_322_19);
+            snakehead::shadow::root<12>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_322_19 = 40;
             snakehead::Int snk_h_part_struct_at_322_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_322_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_322_19),
@@ -5053,8 +5077,10 @@ void t12()
         [&] {
             SNK_FRAME(void);
             // L347: print(repr(struct.unpack_from('1e d', buf, 1)))
-            snakehead::bytearray snk_h_part_struct_buffer_347_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_347_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<13>(snk_roots_, snk_h_part_struct_buffer_347_19);
+            snakehead::shadow::root<10>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_347_19 = 1;
             snakehead::Int snk_h_part_struct_at_347_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_347_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_347_19),
@@ -5498,8 +5524,10 @@ void t13()
         [&] {
             SNK_FRAME(void);
             // L372: print(repr(struct.unpack_from('<3I p f0I2s', buf, -20)))
-            snakehead::bytearray snk_h_part_struct_buffer_372_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_372_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<23>(snk_roots_, snk_h_part_struct_buffer_372_19);
+            snakehead::shadow::root<20>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_372_19 = -20;
             snakehead::Int snk_h_part_struct_at_372_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_372_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_372_19),
@@ -5885,8 +5913,10 @@ void t14()
         [&] {
             SNK_FRAME(void);
             // L397: print(repr(struct.unpack_from('<f', buf, -1)))
-            snakehead::bytearray snk_h_part_struct_buffer_397_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_397_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<14>(snk_roots_, snk_h_part_struct_buffer_397_19);
+            snakehead::shadow::root<11>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_397_19 = -1;
             snakehead::Int snk_h_part_struct_at_397_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_397_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_397_19),
@@ -6309,8 +6339,10 @@ void t15()
         [&] {
             SNK_FRAME(void);
             // L422: print(repr(struct.unpack_from('@3Bb 2e', buf, 3)))
-            snakehead::bytearray snk_h_part_struct_buffer_422_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_422_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<21>(snk_roots_, snk_h_part_struct_buffer_422_19);
+            snakehead::shadow::root<18>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_422_19 = 3;
             snakehead::Int snk_h_part_struct_at_422_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_422_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_422_19),
@@ -6712,8 +6744,10 @@ void t16()
         [&] {
             SNK_FRAME(void);
             // L447: print(repr(struct.unpack_from('@ fI', buf, -8)))
-            snakehead::bytearray snk_h_part_struct_buffer_447_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_447_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<15>(snk_roots_, snk_h_part_struct_buffer_447_19);
+            snakehead::shadow::root<12>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_447_19 = -8;
             snakehead::Int snk_h_part_struct_at_447_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_447_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_447_19),
@@ -7163,8 +7197,10 @@ void t17()
         [&] {
             SNK_FRAME(void);
             // L472: print(repr(struct.unpack_from('= Le1s3i', buf, 3)))
-            snakehead::bytearray snk_h_part_struct_buffer_472_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_472_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<23>(snk_roots_, snk_h_part_struct_buffer_472_19);
+            snakehead::shadow::root<20>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_472_19 = 3;
             snakehead::Int snk_h_part_struct_at_472_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_472_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_472_19),
@@ -7634,8 +7670,10 @@ void t18()
         [&] {
             SNK_FRAME(void);
             // L497: print(repr(struct.unpack_from('>ep3f0i', buf, -1)))
-            snakehead::bytearray snk_h_part_struct_buffer_497_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_497_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<15>(snk_roots_, snk_h_part_struct_buffer_497_19);
+            snakehead::shadow::root<12>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_497_19 = -1;
             snakehead::Int snk_h_part_struct_at_497_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_497_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_497_19),
@@ -8191,8 +8229,10 @@ void t19()
         [&] {
             SNK_FRAME(void);
             // L522: print(repr(struct.unpack_from('! 1b3l?2c', buf, 40)))
-            snakehead::bytearray snk_h_part_struct_buffer_522_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_522_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<29>(snk_roots_, snk_h_part_struct_buffer_522_19);
+            snakehead::shadow::root<24>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_522_19 = 40;
             snakehead::Int snk_h_part_struct_at_522_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_522_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_522_19),
@@ -8741,8 +8781,10 @@ void t20()
         [&] {
             SNK_FRAME(void);
             // L547: print(repr(struct.unpack_from('=3?H2LI', buf, 100)))
-            snakehead::bytearray snk_h_part_struct_buffer_547_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_547_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<21>(snk_roots_, snk_h_part_struct_buffer_547_19);
+            snakehead::shadow::root<18>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_547_19 = 100;
             snakehead::Int snk_h_part_struct_at_547_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_547_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_547_19),
@@ -9243,8 +9285,10 @@ void t21()
         [&] {
             SNK_FRAME(void);
             // L572: print(repr(struct.unpack_from('>2p3HH', buf, -1)))
-            snakehead::bytearray snk_h_part_struct_buffer_572_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_572_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<23>(snk_roots_, snk_h_part_struct_buffer_572_19);
+            snakehead::shadow::root<20>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_572_19 = -1;
             snakehead::Int snk_h_part_struct_at_572_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_572_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_572_19),
@@ -9611,8 +9655,10 @@ void t22()
         [&] {
             SNK_FRAME(void);
             // L597: print(repr(struct.unpack_from('0s', buf, 40)))
-            snakehead::bytearray snk_h_part_struct_buffer_597_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_597_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<14>(snk_roots_, snk_h_part_struct_buffer_597_19);
+            snakehead::shadow::root<11>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_597_19 = 40;
             snakehead::Int snk_h_part_struct_at_597_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_597_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_597_19),
@@ -9957,8 +10003,10 @@ void t23()
         [&] {
             SNK_FRAME(void);
             // L622: print(repr(struct.unpack_from('@x2H0d 0IH', buf, 0)))
-            snakehead::bytearray snk_h_part_struct_buffer_622_19 = buf;
+            snakehead::bytearray snk_h_part_struct_buffer_622_19 = snakehead::structs::snapshot(buf);
             snakehead::shadow::root<19>(snk_roots_, snk_h_part_struct_buffer_622_19);
+            snakehead::shadow::root<16>(snk_roots_, buf);
+            snakehead::shadow::safe_point();
             std::int64_t snk_h_part_struct_offset_622_19 = 0;
             snakehead::Int snk_h_part_struct_at_622_19 = ::snk::struct_::_start(snakehead::len(snk_h_part_struct_buffer_622_19),
                                                                                 snakehead::small(snk_h_part_struct_offset_622_19),
