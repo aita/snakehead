@@ -8697,6 +8697,9 @@ and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
   (* with a spec, !s and !r format the converted str, not the value: f"{True!s:>5}" is " True",
      f"{5!r:3}" is left-aligned *)
   let v' = match (spec, v'.ty) with
+    (* (and without a spec, where the value may be an object, whose own __format__ is not asked then) *)
+    | `None, (TClass _ | TVar _ | TUnion _ | TOptional _) when conv = 115 -> str_builtin loc v'
+    | `None, TOptional _ when conv = 114 -> repr_of loc v'
     | `None, _ | _, TStr -> v'
     | _ when conv = 115 -> str_builtin loc v'
     | _ when conv = 114 -> repr_of loc v'
