@@ -9,9 +9,10 @@ method, a property, a field, a generator and a module variable, called by name a
   TypeError that says dynamic code does not do it yet;
 - never an error of the C++ compiler, and never another output.
 
-    python tests/dynamic_signatures_test.py [--cc clang|gcc] [--shvm EXE] [-j N] [--shard K/N] [-k FORM]
+    python tests/dynamic_signatures_test.py [--cc clang|gcc] [--shvm EXE] [-j N] [--shard K/N] [--sample] [-k FORM]
 
-About 930 programs: 10 minutes on 4 cores.
+About 930 programs: 10 minutes on 4 cores. --sample: a fixed seventh of them, about a minute, in which every
+form and every type is met.
 """
 from __future__ import annotations
 
@@ -300,10 +301,15 @@ def main() -> int:
     ap.add_argument("-j", "--jobs", type=int, default=os.cpu_count() or 1)
     ap.add_argument("-k", help="only the forms whose name has this in it")
     ap.add_argument("--shard", type=shard.parse, default=shard.Shard(), metavar="K/N", help="run only the K-th of N parts (tests/shard.py)")
+    ap.add_argument("--sample", action="store_true", help="run a fixed seventh of them")
     args = ap.parse_args()
     args.snakehead = args.snakehead.resolve()
     args.shvm = args.shvm.resolve() if args.shvm else None
-    cases = args.shard.of([(form, t, v) for form in FORMS if not args.k or args.k in form.__name__ for t, v in TYPES])
+    cases = [(form, t, v) for form in FORMS if not args.k or args.k in form.__name__ for t, v in TYPES]
+    if args.sample:   # (7 has no factor of the number of types, so each type is met with other forms)
+        assert len(TYPES) % 7 != 0
+        cases = cases[::7]
+    cases = args.shard.of(cases)
     counts = {"ok": 0, "refused": 0, "FAIL": 0}
     with tempfile.TemporaryDirectory(prefix="snakehead-signatures-") as tmp, concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         for (form, t, _), (status, text) in zip(cases, pool.map(lambda c: check(args, Path(tmp), *c), cases), strict=True):
