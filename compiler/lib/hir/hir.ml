@@ -478,7 +478,7 @@ and bkind =
   | DynTo of ty
       (** an Any of dynamic code where a T is expected: read as a T, or TypeError("expected T,
           got U"); a float takes an int, an Optional None *)
-  | AnyBox  (** a value stored as Any (a snakehead::Any): no allocation, the box is a value *)
+  | AnyBox  (** a value stored as Any (a snakehead::Any): the box is a value; what it makes: Effects.boxed_anew *)
   | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class) *)
   | AnyGet of ty
       (** an Any narrowed to T, read as a T: checked again (a TypeError where it holds
