@@ -389,6 +389,10 @@ def controls(exe: Path, update: bool) -> int:
     return failed
 
 
+# How many programs the interpreter runs as they are written and not rewritten (a form of lib/opt's it does
+# not know): each is a NOTE, more than this fails. Teach interp.ml the form, or say the number here.
+REWRITTEN_NOT_RUN = 0
+
 # What the check says of a claim that does not hold
 BROKEN = ("REJECTED", "RAISES", "FRAME", "A FIELD MAY", "AN OBJECT MAY", "AN INT ", "beyond the compiler's word")
 
@@ -710,8 +714,11 @@ def main() -> int:
               f"the int ranges of {n['ranged']} functions verified ({n['range_locals']} locals with a range, {n['range_exprs']} expressions; {n['ranged_wrapping']} functions with --no-bigint), {n['runs']} programs run by the verified interpreter "
               f"({n['by_expect']} of them held to their `# expect:` line, {n['slow']} out of time), {n['same']} functions typed the same by the verified "
               f"inference ({n['holes']} with something to infer, {n['whole']} of them with no part typed by the compiler), {n['left']} definitions with types left to the compiler's inference")
+        if n["rewritten_not_run"] > REWRITTEN_NOT_RUN:
+            print(f"FAIL {n['rewritten_not_run']} programs are no longer run by the verified interpreter once rewritten, {REWRITTEN_NOT_RUN} are expected (REWRITTEN_NOT_RUN)")
+            failed += 1
         print(f"rewritten (lib/opt): {n['rewritten']} programs checked again; {n['rewritten_runs']} run by the verified interpreter and held to their run "
-              f"without the rewrites, {n['rewritten_not_run']} no longer run by it" if opt else "rewritten: no lib/opt in this compiler")
+              f"without the rewrites, {n['rewritten_not_run']} no longer run by it ({REWRITTEN_NOT_RUN} expected)" if opt else "rewritten: no lib/opt in this compiler")
         print(f"tests/cases: {n['cases']} programs, {n['cases_whole']} with every function in the slice and every claim verified, "
               f"{n['cases_alone']} of them with none given the compiler's word for an opaque part, {n['cases_plain']} with no opaque part")
         if args.reasons:
