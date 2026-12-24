@@ -1,6 +1,0 @@
-snakehead-interface 1
-module std_urllib_parse (std_urllib_parse.py)
-imports urllib urllib.parse
-def $init() -> None: may raise UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError, UnicodeDecodeError, KeyboardInterrupt, RuntimeError, KeyError, RecursionError; may allocate
-def $start() -> None: may raise UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError, UnicodeDecodeError, KeyboardInterrupt, RuntimeError, KeyError, RecursionError; may allocate
-cpp-interface 9120eba7927c79c8608f76bc0f68430e

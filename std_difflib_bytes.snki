@@ -1,6 +1,0 @@
-snakehead-interface 1
-module std_difflib_bytes (std_difflib_bytes.py)
-imports difflib
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface cd5fcde69dbd28a4cb1d36ca76596c78

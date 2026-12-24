@@ -1,6 +1,0 @@
-snakehead-interface 1
-module std_calendar_dates (std_calendar_dates.py)
-imports calendar datetime
-def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, KeyboardInterrupt, StopIteration; may allocate
-def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, AttributeError, KeyError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, KeyboardInterrupt, StopIteration; may allocate
-cpp-interface 6ba6a9f4b5e35393e2ecb9c0c92a34fa

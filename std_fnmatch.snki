@@ -1,7 +1,0 @@
-snakehead-interface 1
-module std_fnmatch (std_fnmatch.py)
-imports fnmatch
-def main() -> None: may raise KeyboardInterrupt, IndexError, KeyError, ValueError, RecursionError; may allocate
-def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, KeyError, ValueError; may allocate
-cpp-interface 1bde6fb5fabbccc6f4fe5d490d1f2e26

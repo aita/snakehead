@@ -1,7 +1,0 @@
-snakehead-interface 1
-module std_html (std_html.py)
-imports html html.entities
-def main() -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError; may allocate
-def $init() -> None: may raise RuntimeError, ValueError, RecursionError; may allocate
-def $start() -> None: may raise RuntimeError, ValueError, RecursionError, IndexError, KeyError, KeyboardInterrupt; may allocate
-cpp-interface 555ae3444884bff26da343ea79f5d727

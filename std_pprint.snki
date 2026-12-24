@@ -1,7 +1,0 @@
-snakehead-interface 1
-module std_pprint (std_pprint.py)
-imports pprint
-def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-def $init() -> None: may raise RecursionError; noalloc
-def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-cpp-interface 0bb2baf3823793a19cbebc3725b1f4e6

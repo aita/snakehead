@@ -1,8 +1,0 @@
-snakehead-interface 1
-module std_counter (std_counter.py)
-imports collections
-def show(c: Counter[str]) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, RuntimeError, IndexError, KeyError; may allocate
-def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, RuntimeError, IndexError, KeyError; may allocate
-def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, RuntimeError, IndexError, KeyError; may allocate
-cpp-interface b3323fe90a4f6ce3698d15e98c687916

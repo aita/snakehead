@@ -1,4 +1,0 @@
-snakehead-interface 1
-module stat (../../stdlib/stat.py)
-imports 
-cpp-interface ddcd6e71072e046d59dc9e543ab521b5

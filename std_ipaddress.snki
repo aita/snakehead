@@ -1,7 +1,0 @@
-snakehead-interface 1
-module std_ipaddress (std_ipaddress.py)
-imports ipaddress
-def flags(a: IPv4Address | IPv6Address) -> None: may raise ValueError, NotImplementedError, ipaddress.AddressValueError, RecursionError; may allocate
-def $init() -> None: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, OverflowError, MemoryError, RecursionError, TypeError, KeyboardInterrupt, IndexError, KeyError; may allocate
-def $start() -> None: may raise NotImplementedError, ipaddress.AddressValueError, ValueError, OverflowError, MemoryError, RecursionError, TypeError, KeyboardInterrupt, IndexError, KeyError; may allocate
-cpp-interface 7b6f17a92aa267a875c53fe35cddb03c

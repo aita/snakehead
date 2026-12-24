@@ -1,6 +1,0 @@
-snakehead-interface 1
-module std_bisect (std_bisect.py)
-imports bisect
-def grade(score: int) -> str: may raise ValueError, IndexError, RecursionError; may allocate
-def main() -> None: may raise ValueError, IndexError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface af06b87fcf234d68970eb9e5684583c7

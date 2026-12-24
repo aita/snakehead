@@ -1,7 +1,0 @@
-snakehead-interface 1
-module std_heapq (std_heapq.py)
-imports heapq
-def drain(h: list[int]) -> list[int]: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise KeyboardInterrupt, IndexError, RecursionError, ValueError, KeyError; may allocate
-def sevens(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
-cpp-interface 840b8c3106f5ced0a034246590e6cf19
