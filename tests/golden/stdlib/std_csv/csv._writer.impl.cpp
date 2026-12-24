@@ -34,10 +34,12 @@ snakehead::Any Writer::writerow(snakehead::Any row)
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(row), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::list<snakehead::str>,
-              snakehead::list<bool>, snakehead::list<bool>, snakehead::Any,
-              snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
-              snakehead::str, snakehead::Any, ::snk::csv::_core::Dialect*, snakehead::str,
-              snakehead::Any);
+              snakehead::Any, snakehead::Iterator<snakehead::Any>*,
+              snakehead::Iterator<snakehead::Any>*, snakehead::str, snakehead::str, snakehead::Any,
+              ::snk::csv::_core::Dialect*, snakehead::str, snakehead::Any, snakehead::list<bool>,
+              snakehead::list<bool>, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
+              snakehead::Iterator<snakehead::Any>*, snakehead::str, snakehead::Any,
+              ::snk::csv::_core::Dialect*, snakehead::str, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, row);
     snakehead::Any how = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
@@ -60,18 +62,107 @@ snakehead::Any Writer::writerow(snakehead::Any row)
     SNK_CHECK(26);
     snakehead::list<snakehead::str> fields;
     snakehead::shadow::root<7>(snk_roots_, fields);
+    // L28: if how == 0 or how == 1 or how == 3:
+    //          # (these quotings ask nothing of a value's type)
+    //          for value in row:
+    //              fields.append(value if isinstance(value, str) else "" if value is None else str(value))
+    //          return self._file.write(join_strs(fields, self._dialect))
+    bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
+                                                              {how, snakehead::box(snakehead::Int(0))}));
+    SNK_CHECK(28);
+    bool or_1 = tmp_1;
+    if (!or_1) {
+        bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
+                                                                  {how, snakehead::box(snakehead::Int(1))}));
+        SNK_CHECK(28);
+        or_1 = tmp_2;
+    }
+    if (!or_1) {
+        bool tmp_3 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
+                                                                  {how, snakehead::box(snakehead::Int(3))}));
+        SNK_CHECK(28);
+        or_1 = tmp_3;
+    }
+    if (or_1) {
+        snakehead::Any _dyn_value_30_12;
+        snakehead::shadow::root<8>(snk_roots_, _dyn_value_30_12);
+        // L30: for value in row:
+        //          fields.append(value if isinstance(value, str) else "" if value is None else str(value))
+        snakehead::Iterator<snakehead::Any>* tmp_4 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+                                                                                                  "",
+                                                                                                  {row}));
+        snakehead::shadow::root<9>(snk_roots_, tmp_4);
+        SNK_CHECK(30);
+        snakehead::Iterator<snakehead::Any>* generator_1 = tmp_4;
+        snakehead::shadow::root<10>(snk_roots_, generator_1);
+        while (generator_1->next(_dyn_value_30_12)) {
+            snakehead::shadow::root<8>(snk_roots_, _dyn_value_30_12);
+            snakehead::shadow::root<3>(snk_roots_, value = _dyn_value_30_12);
+            // L31: fields.append(value if isinstance(value, str) else "" if value is None else str(value))
+            snakehead::str value_1;
+            snakehead::shadow::root<11>(snk_roots_, value_1);
+            if (snakehead::any_is_str(value)) {
+                snakehead::shadow::root<3>(snk_roots_, value);
+                snakehead::str tmp_5 = snakehead::unbox_str(value, nullptr);
+                snakehead::shadow::root<3>(snk_roots_, value);
+                SNK_CHECK(31);
+                snakehead::shadow::root<11>(snk_roots_, value_1 = tmp_5);
+            } else {
+                snakehead::shadow::root<3>(snk_roots_, value);
+                snakehead::str value_2;
+                snakehead::shadow::root<12>(snk_roots_, value_2);
+                if (value.is_none()) {
+                    snakehead::shadow::root<12>(snk_roots_, value_2 = "");
+                } else {
+                    snakehead::str tmp_6 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29),
+                                                                                       "",
+                                                                                       {value}));
+                    SNK_CHECK(31);
+                    snakehead::shadow::root<12>(snk_roots_, value_2 = tmp_6);
+                }
+                snakehead::shadow::root<11>(snk_roots_, value_1 = value_2);
+                snakehead::shadow::unroot<12>(snk_roots_);
+            }
+            fields.append(value_1);
+            snakehead::shadow::unroot<11>(snk_roots_);
+        }
+        snakehead::shadow::root<8>(snk_roots_, _dyn_value_30_12);
+        SNK_CHECK(30);
+        // L32: return self._file.write(join_strs(fields, self._dialect))
+        snakehead::Any snk_u = _file;
+        snakehead::shadow::root<13>(snk_roots_, snk_u);
+        ::snk::csv::_core::Dialect* tmp_7 = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(_dialect,
+                                                                                                  false);
+        snakehead::shadow::root<14>(snk_roots_, tmp_7);
+        SNK_CHECK(32);
+        snakehead::str join_strs_1 = ::snk::csv::_core::join_strs(fields, tmp_7);
+        snakehead::shadow::root<15>(snk_roots_, join_strs_1);
+        SNK_CHECK(32);
+        snakehead::Any snk_u_1 = snakehead::box(join_strs_1);
+        snakehead::shadow::root<16>(snk_roots_, snk_u_1);
+        snakehead::shadow::root<15>(snk_roots_, join_strs_1);
+        snakehead::Any tmp_8 = snakehead::dyn::eval(snakehead::dyn::Op(36), "write",
+                                                    {snk_u, snk_u_1});
+        snakehead::shadow::unroot<8>(snk_roots_);
+        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::unroot<15>(snk_roots_);
+        snakehead::shadow::unroot<13>(snk_roots_);
+        snakehead::shadow::unroot<16>(snk_roots_);
+        snakehead::shadow::unroot<9>(snk_roots_);
+        snakehead::shadow::unroot<14>(snk_roots_);
+        SNK_CHECK(32);
+        return tmp_8;
+    }
     snakehead::list<bool> quoted;
-    snakehead::shadow::root<8>(snk_roots_, quoted);
+    snakehead::shadow::root<17>(snk_roots_, quoted);
     snakehead::list<bool> nulls;
-    snakehead::shadow::root<9>(snk_roots_, nulls);
-    snakehead::Any _dyn_value_30_8;
-    snakehead::shadow::root<10>(snk_roots_, _dyn_value_30_8);
-    // L30: for value in row:
+    snakehead::shadow::root<18>(snk_roots_, nulls);
+    snakehead::Any _dyn_value_35_8;
+    snakehead::shadow::root<19>(snk_roots_, _dyn_value_35_8);
+    // L35: for value in row:
     //          null = value is None
     //          text = "" if null else str(value)
-    //          if how == 1:
-    //              wrap = True
-    //          elif how == 2:
+    //          if how == 2:
     //              wrap = not isinstance(value, (int, float))
     //          elif how == 4:
     //              wrap = isinstance(value, str)
@@ -82,36 +173,34 @@ snakehead::Any Writer::writerow(snakehead::Any row)
     //          fields.append(text)
     //          quoted.append(wrap)
     //          nulls.append(null)
-    snakehead::Iterator<snakehead::Any>* tmp_1 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
+    snakehead::Iterator<snakehead::Any>* tmp_9 = snakehead::dyn::iterate(snakehead::dyn::eval(snakehead::dyn::Op(43),
                                                                                               "",
                                                                                               {row}));
-    snakehead::shadow::root<11>(snk_roots_, tmp_1);
-    SNK_CHECK(30);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;
-    snakehead::shadow::root<12>(snk_roots_, generator_1);
-    while (generator_1->next(_dyn_value_30_8)) {
-        snakehead::shadow::root<10>(snk_roots_, _dyn_value_30_8);
-        snakehead::shadow::root<3>(snk_roots_, value = _dyn_value_30_8);
+    snakehead::shadow::root<20>(snk_roots_, tmp_9);
+    SNK_CHECK(35);
+    snakehead::Iterator<snakehead::Any>* generator_2 = tmp_9;
+    snakehead::shadow::root<21>(snk_roots_, generator_2);
+    while (generator_2->next(_dyn_value_35_8)) {
+        snakehead::shadow::root<19>(snk_roots_, _dyn_value_35_8);
+        snakehead::shadow::root<3>(snk_roots_, value = _dyn_value_35_8);
         snakehead::shadow::root<4>(snk_roots_, null = snakehead::box(value.is_none()));
-        // L32: text = "" if null else str(value)
-        bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
-                                                                  {null}));
-        SNK_CHECK(32);
-        snakehead::str value_1;
-        snakehead::shadow::root<13>(snk_roots_, value_1);
-        if (tmp_2) {
-            snakehead::shadow::root<13>(snk_roots_, value_1 = "");
+        // L37: text = "" if null else str(value)
+        bool tmp_10 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27), "",
+                                                                   {null}));
+        SNK_CHECK(37);
+        snakehead::str value_3;
+        snakehead::shadow::root<22>(snk_roots_, value_3);
+        if (tmp_10) {
+            snakehead::shadow::root<22>(snk_roots_, value_3 = "");
         } else {
-            snakehead::str tmp_3 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29),
-                                                                               "", {value}));
-            SNK_CHECK(32);
-            snakehead::shadow::root<13>(snk_roots_, value_1 = tmp_3);
+            snakehead::str tmp_11 = snakehead::dyn::as_str(snakehead::dyn::eval(snakehead::dyn::Op(29),
+                                                                                "", {value}));
+            SNK_CHECK(37);
+            snakehead::shadow::root<22>(snk_roots_, value_3 = tmp_11);
         }
-        snakehead::shadow::root<5>(snk_roots_, text = snakehead::box(value_1));
-        snakehead::shadow::root<13>(snk_roots_, value_1);
-        // L33: if how == 1:
-        //          wrap = True
-        //      elif how == 2:
+        snakehead::shadow::root<5>(snk_roots_, text = snakehead::box(value_3));
+        snakehead::shadow::root<22>(snk_roots_, value_3);
+        // L38: if how == 2:
         //          wrap = not isinstance(value, (int, float))
         //      elif how == 4:
         //          wrap = isinstance(value, str)
@@ -119,119 +208,131 @@ snakehead::Any Writer::writerow(snakehead::Any row)
         //          wrap = not null
         //      else:
         //          wrap = False
-        bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                  {how, snakehead::box(snakehead::Int(1))}));
-        SNK_CHECK(33);
-        if (tmp_4) {
-            snakehead::shadow::root<6>(snk_roots_, wrap = snakehead::box(true));
+        bool tmp_12 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
+                                                                   {how, snakehead::box(snakehead::Int(2))}));
+        SNK_CHECK(38);
+        if (tmp_12) {
+            snakehead::shadow::root<6>(snk_roots_,
+                                       wrap = snakehead::box(!(snakehead::any_is_int(value) || snakehead::any_is_float(value))));
+            snakehead::shadow::root<3>(snk_roots_, value);
         } else {
-            // L35: elif how == 2:
-            //          wrap = not isinstance(value, (int, float))
-            //      elif how == 4:
+            // L40: elif how == 4:
             //          wrap = isinstance(value, str)
             //      elif how == 5:
             //          wrap = not null
             //      else:
             //          wrap = False
-            bool tmp_5 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
-                                                                      {how, snakehead::box(snakehead::Int(2))}));
-            SNK_CHECK(35);
-            if (tmp_5) {
+            bool tmp_13 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13), "",
+                                                                       {how, snakehead::box(snakehead::Int(4))}));
+            SNK_CHECK(40);
+            if (tmp_13) {
                 snakehead::shadow::root<6>(snk_roots_,
-                                           wrap = snakehead::box(!(snakehead::any_is_int(value) || snakehead::any_is_float(value))));
+                                           wrap = snakehead::box(snakehead::any_is_str(value)));
                 snakehead::shadow::root<3>(snk_roots_, value);
             } else {
-                // L37: elif how == 4:
-                //          wrap = isinstance(value, str)
-                //      elif how == 5:
+                // L42: elif how == 5:
                 //          wrap = not null
                 //      else:
                 //          wrap = False
-                bool tmp_6 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
-                                                                          "",
-                                                                          {how, snakehead::box(snakehead::Int(4))}));
-                SNK_CHECK(37);
-                if (tmp_6) {
-                    snakehead::shadow::root<6>(snk_roots_,
-                                               wrap = snakehead::box(snakehead::any_is_str(value)));
-                    snakehead::shadow::root<3>(snk_roots_, value);
+                bool tmp_14 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
+                                                                           "",
+                                                                           {how, snakehead::box(snakehead::Int(5))}));
+                SNK_CHECK(42);
+                if (tmp_14) {
+                    // L43: wrap = not null
+                    bool tmp_15 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
+                                                                               "", {null}));
+                    SNK_CHECK(43);
+                    snakehead::shadow::root<6>(snk_roots_, wrap = snakehead::box(!tmp_15));
                 } else {
-                    // L39: elif how == 5:
-                    //          wrap = not null
-                    //      else:
-                    //          wrap = False
-                    bool tmp_7 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(13),
-                                                                              "",
-                                                                              {how, snakehead::box(snakehead::Int(5))}));
-                    SNK_CHECK(39);
-                    if (tmp_7) {
-                        // L40: wrap = not null
-                        bool tmp_8 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(27),
-                                                                                  "", {null}));
-                        SNK_CHECK(40);
-                        snakehead::shadow::root<6>(snk_roots_, wrap = snakehead::box(!tmp_8));
-                    } else {
-                        snakehead::shadow::root<6>(snk_roots_, wrap = snakehead::box(false));
-                    }
+                    snakehead::shadow::root<6>(snk_roots_, wrap = snakehead::box(false));
                 }
             }
         }
-        snakehead::shadow::unroot<13>(snk_roots_);
-        // L43: fields.append(text)
-        snakehead::str tmp_9 = snakehead::dyn::to_str(text);
+        snakehead::shadow::unroot<22>(snk_roots_);
+        // L46: fields.append(text)
+        snakehead::str tmp_16 = snakehead::dyn::to_str(text);
         snakehead::shadow::root<5>(snk_roots_, text);
-        SNK_CHECK(43);
-        fields.append(tmp_9);
-        // L44: quoted.append(wrap)
-        bool tmp_10 = snakehead::dyn::to_bool(wrap);
+        SNK_CHECK(46);
+        fields.append(tmp_16);
+        // L47: quoted.append(wrap)
+        bool tmp_17 = snakehead::dyn::to_bool(wrap);
         snakehead::shadow::root<6>(snk_roots_, wrap);
-        SNK_CHECK(44);
-        quoted.append(tmp_10);
-        // L45: nulls.append(null)
-        bool tmp_11 = snakehead::dyn::to_bool(null);
+        SNK_CHECK(47);
+        quoted.append(tmp_17);
+        // L48: nulls.append(null)
+        bool tmp_18 = snakehead::dyn::to_bool(null);
         snakehead::shadow::root<4>(snk_roots_, null);
-        SNK_CHECK(45);
-        nulls.append(tmp_11);
+        SNK_CHECK(48);
+        nulls.append(tmp_18);
     }
-    snakehead::shadow::root<10>(snk_roots_, _dyn_value_30_8);
-    SNK_CHECK(30);
-    // L46: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-    snakehead::Any snk_u = _file;
-    snakehead::shadow::root<14>(snk_roots_, snk_u);
-    ::snk::csv::_core::Dialect* tmp_12 = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(_dialect,
+    snakehead::shadow::root<19>(snk_roots_, _dyn_value_35_8);
+    SNK_CHECK(35);
+    // L49: return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+    snakehead::Any snk_u_2 = _file;
+    snakehead::shadow::root<23>(snk_roots_, snk_u_2);
+    ::snk::csv::_core::Dialect* tmp_19 = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(_dialect,
                                                                                                false);
-    snakehead::shadow::root<15>(snk_roots_, tmp_12);
-    SNK_CHECK(46);
-    snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, tmp_12);
-    snakehead::shadow::root<16>(snk_roots_, join_row_1);
-    SNK_CHECK(46);
-    snakehead::Any snk_u_1 = snakehead::box(join_row_1);
-    snakehead::shadow::root<17>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<16>(snk_roots_, join_row_1);
-    snakehead::Any tmp_13 = snakehead::dyn::eval(snakehead::dyn::Op(36), "write", {snk_u, snk_u_1});
-    SNK_CHECK(46);
-    return tmp_13;
+    snakehead::shadow::root<24>(snk_roots_, tmp_19);
+    SNK_CHECK(49);
+    snakehead::str join_row_1 = ::snk::csv::_core::join_row(fields, quoted, nulls, tmp_19);
+    snakehead::shadow::root<25>(snk_roots_, join_row_1);
+    SNK_CHECK(49);
+    snakehead::Any snk_u_3 = snakehead::box(join_row_1);
+    snakehead::shadow::root<26>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<25>(snk_roots_, join_row_1);
+    snakehead::Any tmp_20 = snakehead::dyn::eval(snakehead::dyn::Op(36), "write",
+                                                 {snk_u_2, snk_u_3});
+    SNK_CHECK(49);
+    return tmp_20;
 }
 
-// L48: def writerows(self, rows: list[list[str]]) -> None:
+// L51: def writerows(self, rows: list[list[str]]) -> None:
 void Writer::writerows(snakehead::list<snakehead::list<snakehead::str>> rows)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(rows), snakehead::Any,
-              snakehead::list<snakehead::str>);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(rows), snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+              ::snk::csv::_core::Dialect*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, rows);
+    snakehead::Any write = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::shadow::root<2>(snk_roots_, write);
+    SNK_CHECK(52);
+    snakehead::Any dialect = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
+    snakehead::shadow::root<3>(snk_roots_, dialect);
+    SNK_CHECK(52);
     snakehead::Any row = snakehead::dyn::eval(snakehead::dyn::Op(49), "unbound", {});
-    snakehead::shadow::root<2>(snk_roots_, row);
-    SNK_CHECK(49);
-    for (snakehead::list<snakehead::str> _dyn_row_50_8 : rows) {
-        snakehead::shadow::root<3>(snk_roots_, _dyn_row_50_8);
-        snakehead::shadow::root<2>(snk_roots_,
-                                   row = snakehead::dyn::eval(snakehead::dyn::Op(41), "", {snakehead::dyn::box_copy(_dyn_row_50_8)}));
-        snakehead::shadow::root<3>(snk_roots_, _dyn_row_50_8);
-        SNK_CHECK(50);
-        writerow(row);
-        SNK_CHECK(51);
+    snakehead::shadow::root<4>(snk_roots_, row);
+    SNK_CHECK(52);
+    snakehead::shadow::root<2>(snk_roots_,
+                               write = snakehead::dyn::eval(snakehead::dyn::Op(34), "write", {_file}));
+    SNK_CHECK(53);
+    snakehead::shadow::root<3>(snk_roots_, dialect = _dialect);
+    for (snakehead::list<snakehead::str> _dyn_row_55_8 : rows) {
+        snakehead::shadow::root<5>(snk_roots_, _dyn_row_55_8);
+        snakehead::shadow::root<4>(snk_roots_,
+                                   row = snakehead::dyn::eval(snakehead::dyn::Op(41), "", {snakehead::dyn::box_copy(_dyn_row_55_8)}));
+        snakehead::shadow::root<5>(snk_roots_, _dyn_row_55_8);
+        SNK_CHECK(55);
+        // L56: write(join_strs(row, dialect))
+        snakehead::list<snakehead::str> tmp_1 = snakehead::dyn::to_list_str(row);
+        snakehead::shadow::root<6>(snk_roots_, tmp_1);
+        snakehead::shadow::root<4>(snk_roots_, row);
+        SNK_CHECK(56);
+        ::snk::csv::_core::Dialect* tmp_2 = snakehead::dyn::to_object<::snk::csv::_core::Dialect>(dialect,
+                                                                                                  false);
+        snakehead::shadow::root<7>(snk_roots_, tmp_2);
+        SNK_CHECK(56);
+        snakehead::str join_strs_1 = ::snk::csv::_core::join_strs(tmp_1, tmp_2);
+        snakehead::shadow::root<8>(snk_roots_, join_strs_1);
+        SNK_CHECK(56);
+        snakehead::dyn::eval(snakehead::dyn::Op(37), "", {write, snakehead::box(join_strs_1)});
+        snakehead::shadow::root<8>(snk_roots_, join_strs_1);
+        snakehead::shadow::unroot<8>(snk_roots_);
+        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<7>(snk_roots_);
+        SNK_CHECK(56);
     }
 }
 
@@ -250,7 +351,7 @@ const snakehead::Descriptor Writer::descriptor{"csv._writer.Writer", nullptr, &W
                                                snakehead::Kind::Class, 0,
                                                snakehead::object_offset_of<Writer>};
 
-// L54: def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Writer:
+// L59: def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Writer:
 // Return a writer object that writes rows of data to f.
 SNK_SMALL Writer* writer(snakehead::Any f, snakehead::str dialect, std::variant<snakehead::str,
                          std::monostate> delimiter, std::variant<snakehead::str,
@@ -262,7 +363,7 @@ SNK_SMALL Writer* writer(snakehead::Any f, snakehead::str dialect, std::variant<
                          std::monostate> strict)
 {
     SNK_LIB_FRAME(Writer*);
-    // L58: return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+    // L63: return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
     //                                    lineterminator, quoting, strict))
     SNK_ROOTS(snakehead::ctx(), decltype(f));
     snakehead::shadow::root<0>(snk_roots_, f);
@@ -273,7 +374,7 @@ SNK_SMALL Writer* writer(snakehead::Any f, snakehead::str dialect, std::variant<
                                                                                  skipinitialspace,
                                                                                  lineterminator,
                                                                                  quoting, strict);
-    SNK_CHECK(58);
+    SNK_CHECK(63);
     return snakehead::init(snakehead::make<Writer>(), f, make_dialect_1);
 }
 

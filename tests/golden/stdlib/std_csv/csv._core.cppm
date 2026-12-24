@@ -19,6 +19,12 @@ export module csv._core;
 
 import snakehead;
 
+export namespace snk::csv::_core {
+
+struct Dialect;
+
+}  // namespace snk::csv::_core
+
 namespace snk::csv::_core {
 
 void _check_char(snakehead::str name, snakehead::str c, snakehead::str terminator,
@@ -27,6 +33,9 @@ void _check_char(snakehead::str name, snakehead::str c, snakehead::str terminato
 }  // namespace snk::csv::_core
 
 export namespace snk::csv::_core {
+
+snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<bool> quoted,
+                        snakehead::list<bool> nulls, Dialect* d);
 
 constexpr std::int64_t QUOTE_ALL = 1;
 constexpr std::int64_t QUOTE_NONNUMERIC = 2;
@@ -145,7 +154,11 @@ SNK_SMALL snakehead::Int field_size_limit(std::variant<snakehead::Int,
                                           std::monostate> new_limit = std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<1>});
 
-// L141: def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str:
+// L141: def join_strs(row: list[str], d: Dialect) -> str:
+// the line of a row of strs
+SNK_SMALL snakehead::str join_strs(snakehead::list<snakehead::str> row, Dialect* d);
+
+// L149: def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str:
 // the line of a row: each field's text, whether the quoting asks for quotes around it, and
 // whether it was None
 snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<bool> quoted,
