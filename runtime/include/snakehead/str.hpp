@@ -1067,6 +1067,8 @@ void print_stderr(const Args&... args)
 // is to the stream; a line sink (set_line_sink) gets each line once its newline is written,
 // the start of a line written by an earlier call put before it.
 void write_text(std::FILE* stream, const std::string& text);
+// print(..., flush=True): what was printed to stdout (or stderr) handed on now
+void flush_output(bool err);
 
 // The start of a line this thread wrote with print(end=...) and never ended, given to the sink as
 // a line of its own (a job's thread calls it when the job ends).

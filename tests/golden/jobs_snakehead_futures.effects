@@ -1,0 +1,4 @@
+Tally.__init__: noraise; noalloc
+tally: may raise Refused; may allocate: line 23 allocates a list
+show: may raise RuntimeError; may allocate: line 28 waits for a job and takes in its heap
+main: may raise ValueError, Refused, RuntimeError; may allocate: line 35 makes an executor, which allocates
