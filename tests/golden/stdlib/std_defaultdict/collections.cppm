@@ -926,7 +926,7 @@ template <class T> T deque<T>::popleft()
 template <class T> void deque<T>::extend(snakehead::Iterator<T>* iterable)
 {
     SNK_LIB_FRAME(void);
-    T x;
+    T x{};
     // L137: for x in iterable:
     //           self.append(x)
     snakehead::Iterator<T>* generator_1 = iterable;
@@ -947,7 +947,7 @@ template <class T> void deque<T>::extend(snakehead::Iterator<T>* iterable)
 template <class T> void deque<T>::extendleft(snakehead::Iterator<T>* iterable)
 {
     SNK_LIB_FRAME(void);
-    T x;
+    T x{};
     // L142: for x in iterable:
     //           self.appendleft(x)
     snakehead::Iterator<T>* generator_1 = iterable;

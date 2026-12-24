@@ -146,7 +146,7 @@ differs from itself, as for a dataclass.
 as "not zero"), a record, `Annotated[Array[T], n]` of any of these. Not `int` (it has no width:
 write `i64`), not `str`, `bytes`, a list, a class or `T | None`: C has no place for them, and
 without them the collector never looks inside. An `Enum` of small ints, a C pointer (a cdata) and a
-`char[n]` text are open (section 9).
+`char[n]` text are open (section 10).
 
 **No inheritance between records, no `__init__` of the program's, no `__eq__` or `__hash__` of
 its own; methods and properties are fine.** A record with a subclass has two layouts behind one
@@ -279,7 +279,7 @@ fields declare limits, and whose `validate` and `from_dict` are written by the c
 
 ## 10. Open, for the owner
 
-1. **Base class or decorator**: `class P(Record, frozen=True)` here, for typed `copy()` and `array()`.
+1. **Base class or decorator**: decided, `class P(Record, frozen=True)`, for typed `copy()` and `array()`.
 2. **The `__set__` in the stub of the fixed-width types.** It is what lets mypy accept a
    literal or a float stored into a field, and it also makes mypy quieter about ordinary classes
    (the compiler stays strict). Without it every store is `f32(...)`. Only mypy was tried. With

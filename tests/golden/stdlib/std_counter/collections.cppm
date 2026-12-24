@@ -183,7 +183,7 @@ struct Counter_elements final : snakehead::Generator<K, snakehead::NoneType, sna
     using snakehead::Generator<K, snakehead::NoneType, snakehead::NoneType>::returned;
     Counter<K>* self = nullptr;
     std::pair<K, snakehead::Int> snk_h_item816_12;
-    K elem;
+    K elem{};
     snakehead::Int count;
     snakehead::Int _;
     typename snakehead::dict<K, snakehead::Int>::template view<typename snakehead::dict<K, snakehead::Int>::Item> snk_h_item816_12_seq_1;
@@ -692,7 +692,7 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
                                                 std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<1>(snk_roots_, result);
     SNK_CHECK(898);
-    K elem;
+    K elem{};
     snakehead::shadow::root<2>(snk_roots_, elem);
     snakehead::Int count;
     snakehead::shadow::root<3>(snk_roots_, count);
@@ -753,7 +753,7 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
                                                 std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<1>(snk_roots_, result);
     SNK_CHECK(910);
-    K elem;
+    K elem{};
     snakehead::shadow::root<2>(snk_roots_, elem);
     snakehead::Int count;
     snakehead::shadow::root<3>(snk_roots_, count);
@@ -812,7 +812,7 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
                                                 std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<1>(snk_roots_, result);
     SNK_CHECK(922);
-    K elem;
+    K elem{};
     snakehead::shadow::root<2>(snk_roots_, elem);
     snakehead::Int count;
     snakehead::shadow::root<3>(snk_roots_, count);

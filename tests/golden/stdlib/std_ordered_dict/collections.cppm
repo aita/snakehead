@@ -1124,7 +1124,7 @@ template <class K, class V> snakehead::dict<K, V> OrderedDict<K, V>::_as_dict()
 {
     SNK_LIB_FRAME(snakehead::dict<K, V>);
     snakehead::dict<K, V> snk_h_comp_576_15;
-    K snk_h_v_key_576_15;
+    K snk_h_v_key_576_15{};
     ::snk::collections::_links<K, V>* _links_1 = snakehead::make<::snk::collections::_links<K, V>>(this,
                                                                                                    _first,
                                                                                                    _state);
@@ -1515,7 +1515,7 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
     if (and_1) {
         snakehead::list<K> snk_h_comp_743_44;
         snakehead::shadow::root<1>(snk_roots_, snk_h_comp_743_44);
-        K snk_h_elt_743_44;
+        K snk_h_elt_743_44{};
         snakehead::shadow::root<2>(snk_roots_, snk_h_elt_743_44);
         // L743: self) == list(other)
         snakehead::Iterator<K>* generator_1 = snk_u_ZuZuiter_Zu();
@@ -1537,7 +1537,7 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
         SNK_CHECK(743);
         snakehead::list<K> snk_h_comp_743_58;
         snakehead::shadow::root<4>(snk_roots_, snk_h_comp_743_58);
-        K snk_h_elt_743_58;
+        K snk_h_elt_743_58{};
         snakehead::shadow::root<5>(snk_roots_, snk_h_elt_743_58);
         // L743: other)
         snakehead::Iterator<K>* generator_2 = other->snk_u_ZuZuiter_Zu();

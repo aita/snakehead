@@ -492,7 +492,7 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     }
     snakehead::list<T> snk_h_comp_104_12;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_104_12);
-    T snk_h_v_x_104_12;
+    T snk_h_v_x_104_12{};
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_104_12);
     // L104: [x for x in iterable]
     snakehead::Iterator<T>* generator_1 = iterable;
@@ -670,7 +670,7 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     }
     snakehead::list<T> snk_h_comp_139_12;
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_139_12);
-    T snk_h_v_x_139_12;
+    T snk_h_v_x_139_12{};
     snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_139_12);
     // L139: [x for x in iterable]
     snakehead::Iterator<T>* generator_1 = iterable;
@@ -1075,7 +1075,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it)
 {
     SNK_LIB_FRAME(snakehead::list<T>);
-    T x;
+    T x{};
     // L391: for x in it:
     //           return [x]
     snakehead::Iterator<T>* generator_1 = it;
