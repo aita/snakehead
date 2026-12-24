@@ -43,6 +43,7 @@ import shard  # noqa: E402
 
 FULL_BRANCHES = ("0.2", "0.3")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 FAST, FULL = "fast", "full"      # the fast set is part of the full one
+BY_HAND = "by hand"              # in no set: runs only where its name is asked for
 
 LINUX, WINDOWS = "ubuntu-24.04", "windows-2022"
 
@@ -63,6 +64,7 @@ FFI = Tools(LINUX, ("llvm", "pip"))
 GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld and llvm-symbolizer
 WASM = Tools(LINUX, ("emsdk", "pip"))
 MSVC = Tools(WINDOWS, ("pip",))
+BOARDS = Tools(LINUX, ("arm",))                     # GCC for ARM, FreeRTOS's kernel
 ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
 
 
@@ -237,6 +239,8 @@ JOBS = [
     ]),
     expect("wasm", FULL, WASM, "--cc", "wasm"),
     corpus("wasm", FULL, WASM, "--cc", "wasm", machines=4),
+    # the microcontroller boards still build (gba, qemu-mps2; not the PlayStation's or the Pico's): nothing is run
+    Job("boards", BY_HAND, BOARDS, [py("tests/mcu_build_test.py")]),
 ]
 assert len({j.name for j in JOBS}) == len(JOBS)
 
@@ -251,7 +255,7 @@ def select(words: str) -> tuple[list[Job], int]:
             repeat = max(1, int(w[1:]))
             continue
         found = {j.name for j in JOBS
-                 if w == FULL or (w == FAST and j.set == FAST) or fnmatch.fnmatchcase(j.name, w)}
+                 if (w == FULL and j.set != BY_HAND) or (w == FAST and j.set == FAST) or fnmatch.fnmatchcase(j.name, w)}
         if not found:
             raise SystemExit(f"no CI job is named {w!r}: python .github/ci/ci.py list")
         chosen |= found

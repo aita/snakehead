@@ -29,6 +29,7 @@ concurrency:
 
 env:
   EMSDK_VERSION: "7.0.5"
+  FREERTOS_VERSION: "V11.3.3"
   UV_VERSION: "0.14.0"
   CPYTHON_VERSION: "3.14.6"   # (Linux)
   # (the proofs' only: exact, as another Rocq may refuse a proof or extract other OCaml)
@@ -175,6 +176,14 @@ jobs:
       - name: valgrind
         if: contains(matrix.tools, 'valgrind')
         run: command -v valgrind || { sudo apt-get update; sudo apt-get install -y --no-install-recommends valgrind; }
+
+      - name: GCC for ARM, FreeRTOS's kernel
+        if: contains(matrix.tools, 'arm')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+          git clone --depth 1 --branch "$FREERTOS_VERSION" https://github.com/FreeRTOS/FreeRTOS-Kernel ~/FreeRTOS-Kernel
+          echo "FREERTOS_KERNEL_PATH=$HOME/FreeRTOS-Kernel" >> "$GITHUB_ENV"
 
       # the SDK and the system libraries it builds on first use, both fixed by its version
       - name: Emscripten's cache
