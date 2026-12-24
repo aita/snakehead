@@ -729,7 +729,8 @@ class Matching:
                 if derives(c, d):
                     here: list[Step] = [Test(compare_at(path, "IsNot", none_at(l), l))] if isinstance(t, TOptional) else []
                     return (here, c)
-                if subclass(d, c) or subclass(d, generic_of(c)):
+                # (a Protocol's value: the object's class asked)
+                if subclass(d, c) or subclass(d, generic_of(c)) or (generic_of(c).kind == "protocol" and not d.value):
                     return (tested, d)
                 if derives(d, c) and (len(c.tparams) > 0 or any(types.has_type_var(u) for u in c.targs)):
                     what = f"{n}() on a {self.name(t)}, whose type arguments are type parameters, is not supported yet"

@@ -602,7 +602,7 @@ let quiet_checks (body : C.stmt list) : C.stmt list =
     let around x k =
       incr n;
       let v = Printf.sprintf "snk_quiet_%d" !n in
-      let read = C.s (C.Decl ("const std::uint64_t", v, C.Eq (C.Call (C.Id "snakehead::shadow::allocations", [])))) in
+      let read = C.s (C.Decl ("const auto", v, C.Eq (C.Call (C.Id "snakehead::shadow::allocations", [])))) in
       let test = C.s (C.ExprS (C.Call (C.Id "snakehead::shadow::said_quiet", [ C.Id v; C.Id "__func__"; C.Id "__LINE__" ]))) in
       ignore x; read :: k test in
     let quiet (x : C.stmt) = List.exists calls (own_exprs x) && not (own_allocates x) in
