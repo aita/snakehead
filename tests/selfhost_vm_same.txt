@@ -70,6 +70,7 @@ class_features
 class_level_final
 class_level_methods
 class_make_types
+class_slots
 classattrs
 classconsts
 classes
@@ -764,7 +765,9 @@ shadow_super_init
 shelf
 shift_constants
 skipped
+slice_annotation
 slice_big
+slice_objects
 sort_key_fault
 sort_listsort
 sort_modified_empty
