@@ -10,6 +10,7 @@
 // methods as values; the order arguments are evaluated in.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 module features_params_calls;
@@ -117,9 +118,10 @@ snakehead::Int sum_all(snakehead::tuple_of<snakehead::Int> xs, snakehead::Int st
     snakehead::shadow::root<1>(snk_roots_, total);
     for (snakehead::Int x : xs) {
         snakehead::shadow::root<2>(snk_roots_, x);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(25);
         snakehead::shadow::root<1>(snk_roots_, total += x);
+        snakehead::shadow::safe_point_big(total);
+        snakehead::shadow::root<1>(snk_roots_, total);
     }
     return total;
 }
@@ -275,8 +277,8 @@ snakehead::Int inner_closure_3::operator()(snakehead::Int x)
 
 void inner_closure_3::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::trace(t, this->n);
     snakehead::trace(t, this->acc);
+    snakehead::trace(t, this->n);
 }
 
 // L60: def outer(n: int) -> int:
@@ -287,7 +289,7 @@ snakehead::Int outer(snakehead::Int n)
     SNK_ENTER();
     snakehead::Cell<snakehead::Int>* acc = snakehead::make<snakehead::Cell<snakehead::Int>>();
     acc->value = 0;
-    snakehead::fn<snakehead::Int(snakehead::Int)> inner = inner_closure_3{n, acc};
+    snakehead::fn<snakehead::Int(snakehead::Int)> inner = inner_closure_3{acc, n};
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Int>*,
               snakehead::fn<snakehead::Int(snakehead::Int)>, snakehead::shadow::ErasedWide,
               snakehead::Int);

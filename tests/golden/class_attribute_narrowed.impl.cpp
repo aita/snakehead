@@ -669,7 +669,7 @@ void snk_h_top()
     // L74: for x, y in zip(nodes, nodes[1:]):
     //          x.next = y
     snakehead::Iterator<std::pair<Node*, Node*>>* generator_1 = snakehead::zip_iter(snakehead::iter_list(::snk::class_attribute_narrowed::nodes),
-                                                                                    snakehead::iter_list(::snk::class_attribute_narrowed::nodes.slice(1, std::int64_t{9223372036854775807})));
+                                                                                    snakehead::iter_list(::snk::class_attribute_narrowed::nodes.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>())));
     snakehead::shadow::root<16>(snk_roots_, generator_1);
     snakehead::shadow::safe_point();
     while (generator_1->next(snk_h_item74_4)) {
@@ -696,19 +696,19 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::class_attribute_narrowed::t = snakehead::stored_global<Temp*>(snakehead::make<Temp>());
     // L88: t.value += 1.0
-    double snk_h_attribute_value_31;
+    double snk_h_attribute_value_32;
     if (snakehead::field_is_set(::snk::class_attribute_narrowed::t, &Temp::fields_set_, 1)) {
         // L88: t.value += 1.0
         SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::t, &Temp::fields_set_, 1, "value"),
                     88);
-        snk_h_attribute_value_31 = snakehead::get_field(::snk::class_attribute_narrowed::t,
+        snk_h_attribute_value_32 = snakehead::get_field(::snk::class_attribute_narrowed::t,
                                                         &Temp::value, &Temp::fields_set_, 1,
                                                         "value");
     } else {
-        snk_h_attribute_value_31 = snk_h_class_Temp_value;
+        snk_h_attribute_value_32 = snk_h_class_Temp_value;
     }
     snakehead::set_field(::snk::class_attribute_narrowed::t, &Temp::value, &Temp::fields_set_,
-                         1) = snk_h_attribute_value_31 + 1.0;
+                         1) = snk_h_attribute_value_32 + 1.0;
     snakehead::set_field(::snk::class_attribute_narrowed::t, &Temp::unit, &Temp::fields_set_,
                          0) = snakehead::stored<snakehead::str>(::snk::class_attribute_narrowed::t, "F");
     ::snk::class_attribute_narrowed::u = snakehead::stored_global<Temp*>(snakehead::make<Temp>());
@@ -718,29 +718,29 @@ void snk_h_top()
     Temp* snk_h_print_arg1_91_0 = ::snk::class_attribute_narrowed::u;
     snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg1_91_0);
     // L91: print(t, u, t.unit == u.unit)
-    snakehead::str snk_h_attribute_value_33;
-    snakehead::shadow::root<19>(snk_roots_, snk_h_attribute_value_33);
+    snakehead::str snk_h_attribute_value_34;
+    snakehead::shadow::root<19>(snk_roots_, snk_h_attribute_value_34);
     if (snakehead::field_is_set(::snk::class_attribute_narrowed::t, &Temp::fields_set_, 0)) {
         // L91: t.unit == u.unit)
         SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::t, &Temp::fields_set_, 0, "unit"),
                     91);
         snakehead::shadow::root<19>(snk_roots_,
-                                    snk_h_attribute_value_33 = snakehead::get_field(::snk::class_attribute_narrowed::t, &Temp::unit, &Temp::fields_set_, 0, "unit"));
+                                    snk_h_attribute_value_34 = snakehead::get_field(::snk::class_attribute_narrowed::t, &Temp::unit, &Temp::fields_set_, 0, "unit"));
     } else {
-        snakehead::shadow::root<19>(snk_roots_, snk_h_attribute_value_33 = "C");
+        snakehead::shadow::root<19>(snk_roots_, snk_h_attribute_value_34 = "C");
     }
-    snakehead::str snk_h_attribute_value_34;
-    snakehead::shadow::root<20>(snk_roots_, snk_h_attribute_value_34);
+    snakehead::str snk_h_attribute_value_35;
+    snakehead::shadow::root<20>(snk_roots_, snk_h_attribute_value_35);
     if (snakehead::field_is_set(::snk::class_attribute_narrowed::u, &Temp::fields_set_, 0)) {
         // L91: u.unit)
         SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::u, &Temp::fields_set_, 0, "unit"),
                     91);
         snakehead::shadow::root<20>(snk_roots_,
-                                    snk_h_attribute_value_34 = snakehead::get_field(::snk::class_attribute_narrowed::u, &Temp::unit, &Temp::fields_set_, 0, "unit"));
+                                    snk_h_attribute_value_35 = snakehead::get_field(::snk::class_attribute_narrowed::u, &Temp::unit, &Temp::fields_set_, 0, "unit"));
     } else {
-        snakehead::shadow::root<20>(snk_roots_, snk_h_attribute_value_34 = "C");
+        snakehead::shadow::root<20>(snk_roots_, snk_h_attribute_value_35 = "C");
     }
-    bool snk_h_print_arg2_91_0 = snk_h_attribute_value_33 == snk_h_attribute_value_34;
+    bool snk_h_print_arg2_91_0 = snk_h_attribute_value_34 == snk_h_attribute_value_35;
     snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::str snk_h_print_text0_91_0 = snk_h_print_arg0_91_0->str_();

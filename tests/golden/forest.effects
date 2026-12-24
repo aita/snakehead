@@ -1,6 +1,6 @@
 Payload.__init__: noraise; may allocate: line 19 allocates a list
 Item.__init__: noraise; may allocate: line 27 allocates a str
-Item.weight: noraise; may allocate: line 31 makes an int that has no range (`sum(self.payload.values)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Item.weight: may raise OverflowError; may allocate: line 31 makes an int that has no range (`sum(self.payload.values)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Item.show: may raise Exception; may allocate: line 34 allocates a str
 Marker.__init__: noraise; noalloc
 Marker.weight: noraise; noalloc

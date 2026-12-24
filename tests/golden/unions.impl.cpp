@@ -292,12 +292,13 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, total);
     for (std::variant<snakehead::Int, snakehead::str> it : items) {
         snakehead::shadow::root<13>(snk_roots_, it);
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(84);
         if (it.index() == 0) {
+            snakehead::shadow::safe_point();
             snakehead::shadow::root<12>(snk_roots_, total += *std::get_if<0>(&it));
             snakehead::shadow::root<13>(snk_roots_, it);
         } else {
+            snakehead::shadow::safe_point();
             snakehead::print("skip", *std::get_if<1>(&it));
             snakehead::shadow::root<13>(snk_roots_, it);
         }

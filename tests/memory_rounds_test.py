@@ -54,7 +54,70 @@ def main() -> None:
 main()
 '''
 
+# A thread waits in a with statement while another makes shared objects: the collector goes on meanwhile.
+WAITING = '''
+import sys
+from threading import Condition, Event, Lock, RLock, Thread
+
+
+class Node:
+    def __init__(self, v: int) -> None:
+        self.v = v
+
+
+class Box:
+    def __init__(self) -> None:
+        self.held: list[Node] = []
+
+
+GATE = Lock()
+AGAIN = RLock()
+CHANGED = Condition()
+KEEP: list[Box] = []
+
+
+def held_up(started: Event, size: int, rounds: int) -> None:
+    with GATE:
+        with AGAIN:
+            with CHANGED:
+                started.set()
+                b = Box()
+                KEEP.append(b)
+                for i in range(rounds):
+                    b.held = [Node(i + j) for j in range(size)]
+
+
+def main() -> None:
+    how = sys.argv[1]
+    size = int(sys.argv[2])
+    rounds = int(sys.argv[3])
+    started = Event()
+    t = Thread(target=held_up, args=(started, size, rounds))
+    t.start()
+    started.wait()
+    if how == "acquire":
+        GATE.acquire()
+        GATE.release()
+    elif how == "lock":
+        with GATE:
+            pass
+    elif how == "rlock":
+        with AGAIN:
+            pass
+    else:
+        with CHANGED:
+            pass
+    t.join()
+    print(size * rounds)
+
+
+main()
+'''
+
 # (what, size, rounds, the bound in MB)
+WAITS = [(how, 200, 20_000, 30) for how in ("acquire", "lock", "rlock", "condition")]
+
+# (the same of SOURCE's)
 PROGRAMS = [
     ("copy", 100_000, 4000, 40),
     ("copy", 2_000_000, 100, 350),
@@ -72,24 +135,25 @@ def main() -> int:
         return 0
     failed = 0
     with tempfile.TemporaryDirectory() as tmp:
-        source = Path(tmp) / "rounds.py"
-        source.write_text(SOURCE, encoding="utf-8")
-        built = subprocess.run([str(SNAKEHEAD), "build", str(source), "--cc", args.cc, "--release", "--no-debug", "-o", tmp],
-                               capture_output=True, text=True)
-        if built.returncode != 0:
-            print(built.stderr)
-            return 1
-        exe = built.stdout.strip().split("\n")[-1]
-        for what, size, rounds, bound in PROGRAMS:
-            run = subprocess.Popen([exe, what, str(size), str(rounds)], stdout=subprocess.PIPE, text=True)
-            assert run.stdout is not None
-            out = run.stdout.read().strip()
-            _, status, usage = os.wait4(run.pid, 0)
-            peak = usage.ru_maxrss // 1024
-            ok = status == 0 and out == str(size * rounds) and peak <= bound
-            failed += not ok
-            print(f"{'ok' if ok else 'FAIL'}: {what} of {size}, {rounds} rounds: {peak} MB (at most {bound})")
-    print(f"{len(PROGRAMS) - failed} of {len(PROGRAMS)} programs within their bound")
+        for name, text, programs in (("rounds", SOURCE, PROGRAMS), ("waits", WAITING, WAITS)):
+            source = Path(tmp) / f"{name}.py"
+            source.write_text(text, encoding="utf-8")
+            built = subprocess.run([str(SNAKEHEAD), "build", str(source), "--cc", args.cc, "--release", "--no-debug", "-o", str(Path(tmp) / name)],
+                                   capture_output=True, text=True)
+            if built.returncode != 0:
+                print(built.stderr)
+                return 1
+            exe = built.stdout.strip().split("\n")[-1]
+            for what, size, rounds, bound in programs:
+                run = subprocess.Popen([exe, what, str(size), str(rounds)], stdout=subprocess.PIPE, text=True)
+                assert run.stdout is not None
+                out = run.stdout.read().strip()
+                _, status, usage = os.wait4(run.pid, 0)
+                peak = usage.ru_maxrss // 1024
+                ok = status == 0 and out == str(size * rounds) and peak <= bound
+                failed += not ok
+                print(f"{'ok' if ok else 'FAIL'}: {what} of {size}, {rounds} rounds: {peak} MB (at most {bound})")
+    print(f"{len(PROGRAMS) + len(WAITS) - failed} of {len(PROGRAMS) + len(WAITS)} programs within their bound")
     return 1 if failed else 0
 
 

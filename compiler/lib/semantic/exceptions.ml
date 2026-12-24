@@ -61,6 +61,10 @@ let attribute_error = find "AttributeError"
    a name every module sees: `from dataclasses import FrozenInstanceError` binds it. *)
 let frozen_instance_error = builtin_class "FrozenInstanceError" (Some attribute_error)
 let runtime_error = find "RuntimeError"
+
+(* The classes the verified interpreter numbers (formal/theories/Syntax.v's builtin_bases):
+   every one a module sees by name, then FrozenInstanceError. *)
+let numbered = classes @ [ ("FrozenInstanceError", frozen_instance_error) ]
 let recursion_error = find "RecursionError"
 let keyboard_interrupt = find "KeyboardInterrupt"
 let assertion_error = find "AssertionError"

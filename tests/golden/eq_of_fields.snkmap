@@ -1,0 +1,78 @@
+snakehead-sourcemap 1
+file eq_of_fields.cppm eq_of_fields.py
+21 7 class Node:
+38 13 class P:
+54 18 class Q(P):
+69 22 class Own:
+86 32 class Sub(Own):
+97 38 class L:
+file eq_of_fields.impl.cpp eq_of_fields.py
+g 27
+g 53
+g 78
+99 23 def __init__(self, k: int, o: "Own | None" = None) -> None:
+104 24 self.k = k
+105 25 self.o = o
+f 100 106 23 __init__
+109 27 def __eq__(self, other: object) -> bool:
+115 28 print("eq", self.k)
+116 29 return isinstance(other, Own) and other.k == self.k
+f 110 117 27 __eq__
+133 33 def __eq__(self, other: object) -> bool:
+139 34 print("sub", self.k)
+141 35 return super().__eq__(other)
+f 134 144 33 __eq__
+160 39 def __init__(self) -> None:
+165 40 self.head: Node | None = None
+168 41 self.p = P(1)
+170 42 self.q: P = Q(1)
+172 43 self.qq = Q(1, 2)
+174 44 self.op: P | None = P(1)
+176 45 self.items = [Node(1), Node(2)]
+180 46 self.own: Own | None = Sub(1)
+184 47 self.sub = Sub(1)
+f 161 187 39 __init__
+190 49 def has(self, n: Node) -> str:
+198 50 return f"{n == self.head} {self.head != n} {n != self.head} {self.head == None} {None == self.head} {self.head == self.head} {n in self.items} {n not in self.items} {n in [self.head]}"
+f 191 214 49 has
+236 53 def go(l: L, b: P, ob: P | None) -> None:
+242 54 print(
+243 55 l.p == b,
+244 56 l.p == l.p,
+245 57 b == l.p,
+246 58 l.p != ob,
+247 59 ob == l.p,
+248 60 l.op == b,
+249 61 b == l.op,
+250 62 l.op == ob,
+251 63 l.op == l.p,
+252 64 l.p == l.op,
+253 66 print(l.q == l.p, l.p == l.q, l.q == l.qq, l.qq == l.q, l.qq == b)
+255 67 o = Own(1)
+258 68 print(o == l.sub, l.sub == o, l.sub == l.sub, l.sub != o, o != l.sub)
+f 237 273 53 go
+276 71 l = L()
+297 72 n = Node(1, Node(2, Node(1)))
+302 73 print(l.has(n))
+306 74 l.head = Node(1, Node(2, Node(1)))
+310 75 print(l.has(n), l.has(Node(1)))
+324 76 nn = n.next
+325 77 assert nn is not None
+331 78 print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
+343 79 go(l, P(1), None)
+347 80 go(l, Q(1), P(1))
+351 81 t = (n, l.p)
+359 82 print(
+360 83 t == (l.head, l.p),
+362 82 print(
+363 83 t == (l.head, l.p),
+365 82 print(
+366 84 (l.p, 1) == (P(1), 1),
+369 82 print(
+370 85 [l.p] == [P(1)],
+372 82 print(
+373 86 {"a": l.head} == {"a": n},
+376 82 print(
+377 86 {"a": l.head} == {"a": n},
+f 277 380 1 <module>
+383 71 l = L()

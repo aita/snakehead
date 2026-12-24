@@ -99,6 +99,8 @@ struct Card {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Card& o) { return snakehead::hash_fields(o.rank, o.suit); }
+inline std::int64_t tuple_hash(const Card& o) { return snakehead::detail::hash_of_fields(o.rank,
+                                                                                         o.suit); }
 inline bool key_equal(const Card& a, const Card& b) { return snakehead::py_eq(a, b); }
 
 // L20: @dataclass(frozen=True)
@@ -119,6 +121,8 @@ struct Cell {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Cell& o) { return snakehead::hash_fields(o.row, o.col); }
+inline std::int64_t tuple_hash(const Cell& o) { return snakehead::detail::hash_of_fields(o.row,
+                                                                                         o.col); }
 inline bool key_equal(const Cell& a, const Cell& b) { return snakehead::py_eq(a, b); }
 
 // L27: @dataclass(frozen=True)
@@ -138,6 +142,8 @@ struct Move {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(const Move& o) { return snakehead::hash_fields(o.start, o.end); }
+inline std::int64_t tuple_hash(const Move& o) { return snakehead::detail::hash_of_fields(o.start,
+                                                                                         o.end); }
 inline bool key_equal(const Move& a, const Move& b) { return snakehead::py_eq(a, b); }
 
 // L33: @dataclass(unsafe_hash=True)
@@ -162,6 +168,7 @@ struct Tag : snakehead::Object {
 };
 // (the __hash__ @dataclass generates)
 inline std::uint64_t hash_key(Tag* o) { if (o == nullptr) return snakehead::hash_key(std::monostate{}); return snakehead::hash_fields(o->name); }
+inline std::int64_t tuple_hash(Tag* o) { if (o == nullptr) return snakehead::detail::hash_of_none; return snakehead::detail::hash_of_fields(o->name); }
 inline bool key_equal(Tag* a, Tag* b) { return snakehead::py_eq(a, b); }
 
 // L40: @dataclass(order=True)

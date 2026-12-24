@@ -43,6 +43,7 @@ void main()
         snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
         })));
     snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     ::snk::reraise_nothing::rethrow();
     SNK_CHECK(14);
 }
@@ -55,6 +56,7 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::reraise_nothing::main();
     SNK_CHECK(17);
+    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (reraise_nothing.py's top): it runs once, at the first import of the module (again after one that raised).

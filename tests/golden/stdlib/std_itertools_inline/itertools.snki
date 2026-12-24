@@ -14,4 +14,4 @@ def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generato
 def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError; may allocate; escapes r
 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterator[tuple[A, B]]) -> Iterator[R]: generator; may raise ValueError, IndexError, RecursionError, MemoryError, OverflowError; may allocate; escapes function, iterable
-cpp-interface 952ef352e78a86b2c6dbf6df521eb9e9
+cpp-interface b7488ef5a939cd48c116b3c5500d3cbb

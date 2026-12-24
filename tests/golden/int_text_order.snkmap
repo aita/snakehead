@@ -1,0 +1,42 @@
+snakehead-sourcemap 1
+file int_text_order.cppm int_text_order.py
+file int_text_order.impl.cpp int_text_order.py
+19 4 def note(s: str) -> str:
+24 5 log.append(s)
+25 6 return s
+f 20 26 4 note
+29 9 def bad() -> int:
+34 10 log.append("bad")
+36 11 raise KeyError("k")
+f 30 38 9 bad
+41 14 def f(k: int, n: int, z: int) -> str:
+52 15 if k == 0:
+54 16 return f"{n}{note('b')}"
+62 17 if k == 1:
+64 18 return f"{note('a')}{n + 1}{bad()}"
+75 19 if k == 2:
+77 20 return f"{n}{1 // z}"
+85 21 if k == 3:
+87 22 return f"{[n]}{bad()}"
+94 23 if k == 4:
+96 24 return f"{1 // z}{n}"
+100 25 if k == 5:
+102 26 return "{}{}".format(n, bad())
+113 27 if k == 6:
+115 28 return f"{n:>5}{bad()}"
+123 29 if k == 7:
+125 30 return f"{(n, 1)!r}{note('c')}{n}"
+134 31 return f"{n}{z}"
+f 42 135 14 f
+138 1 log: list[str] = []
+146 34 for big in (3, 10**5000):
+156 35 for k in range(9):
+164 36 log.clear()
+165 37 try:
+169 38 print(k, f(k, big, 0), log)
+l 166 175
+177 40 print(k, type(e).__name__, str(e)[:20], log)
+l 176 181
+182 37 try:
+f 139 187 1 <module>
+190 1 log: list[str] = []

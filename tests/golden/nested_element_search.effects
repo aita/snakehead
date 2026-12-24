@@ -1,0 +1,4 @@
+nested: may raise ValueError; may allocate: line 7 allocates a list
+long_text: noraise; may allocate: line 26 allocates a str
+$init: may raise ValueError; may allocate: line 31 calls nested, which allocates a list (line 7)
+$start: may raise ValueError; may allocate: line 31 calls $init, which calls nested, which allocates a list (line 7)

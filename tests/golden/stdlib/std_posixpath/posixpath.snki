@@ -1,0 +1,16 @@
+snakehead-interface 1
+module posixpath (../../stdlib/posixpath.py)
+imports 
+def normcase(s: str) -> str: noalloc; escapes s
+def isabs(s: str) -> bool: noalloc
+def join(a: str, p: tuple[str, ...]) -> str: may allocate; escapes a
+def splitroot(p: str) -> tuple[str, str, str]: may allocate; escapes p
+def splitdrive(p: str) -> tuple[str, str]: noalloc; escapes p
+def split(p: str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
+def splitext(p: str) -> tuple[str, str]: may allocate; escapes p
+def basename(p: str) -> str: may allocate; escapes p
+def dirname(p: str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
+def normpath(path: str) -> str: may raise ValueError; may allocate; escapes path
+def commonpath(paths: list[str]) -> str: may raise ValueError, IndexError; may allocate
+def commonprefix(m: list[str]) -> str: may raise ValueError, IndexError; may allocate; escapes m
+cpp-interface f63adcd1f221902932b6ed7b3de57188

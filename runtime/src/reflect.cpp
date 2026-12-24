@@ -150,28 +150,25 @@ std::uint16_t order_stamp(const Object* o, const TypeTable* t, const Member& m)
 // A write of a field that may be read before it is set records it, as snakehead::set_field does,
 // and a write of any field of an object that keeps the order of first assignments stamps it
 // there, as the generated writes do.
+// (In a program with threads the words are read without the lock: load() and store().)
 void mark_set(Object* o, const Member& m)
 {
+    const Locked hold(o);
     const TypeTable* t = descriptor_of(o)->members;
     if (t != nullptr && t->order_offset >= 0 && m.order != Member::no_order) {
-        std::uint16_t words[2];
+        const auto word = [](char* at) -> std::uint16_t& { return *reinterpret_cast<std::uint16_t*>(at); };
         char* at_order = reinterpret_cast<char*>(o) + t->order_offset;
         char* at_stamp = at_order + 2 * (1 + m.order);
-        std::memcpy(&words[1], at_stamp, sizeof words[1]);
-        if (words[1] == 0) {
-            std::memcpy(&words[0], at_order, sizeof words[0]);
-            ++words[0];
-            std::memcpy(at_order, &words[0], sizeof words[0]);
-            std::memcpy(at_stamp, &words[0], sizeof words[0]);
+        if (::snakehead::detail::load_word(word(at_stamp)) == 0) {
+            const auto next = static_cast<std::uint16_t>(::snakehead::detail::load_word(word(at_order)) + 1);
+            ::snakehead::detail::store_word(word(at_order), next);
+            ::snakehead::detail::store_word(word(at_stamp), next);
         }
     }
     if (m.set_bit < 0)
         return;
-    std::uint64_t bits;
-    char* at_bits = reinterpret_cast<char*>(o) + m.set_offset;
-    std::memcpy(&bits, at_bits, sizeof bits);
-    bits |= std::uint64_t(1) << m.set_bit;
-    std::memcpy(at_bits, &bits, sizeof bits);
+    std::uint64_t& bits = *reinterpret_cast<std::uint64_t*>(reinterpret_cast<char*>(o) + m.set_offset);
+    ::snakehead::detail::store_word(bits, ::snakehead::detail::load_word(bits) | std::uint64_t(1) << m.set_bit);
 }
 
 // An int as a fixed-width integer of this width reads it back: modulo the width, as i32(x) keeps it.
@@ -198,21 +195,21 @@ Status read_value(const FieldType* t, const char* p, bool enum_value, Any* out)
         return Status::unreadable;
     switch (t->kind) {
     case snakehead::Kind::None: *out = Any(); return Status::ok;
-    case snakehead::Kind::Bool: *out = Any::of_bool(*reinterpret_cast<const bool*>(p)); return Status::ok;
-    case snakehead::Kind::Int: *out = Any::of_int(*reinterpret_cast<const Int*>(p)); return Status::ok;
-    case snakehead::Kind::Float: *out = Any::of_float(*reinterpret_cast<const double*>(p)); return Status::ok;
-    case snakehead::Kind::Str: *out = box(*reinterpret_cast<const str*>(p)); return Status::ok;
+    case snakehead::Kind::Bool: *out = Any::of_bool(load(*reinterpret_cast<const bool*>(p))); return Status::ok;
+    case snakehead::Kind::Int: *out = Any::of_int(load(*reinterpret_cast<const Int*>(p))); return Status::ok;
+    case snakehead::Kind::Float: *out = Any::of_float(load(*reinterpret_cast<const double*>(p))); return Status::ok;
+    case snakehead::Kind::Str: *out = box(load(*reinterpret_cast<const str*>(p))); return Status::ok;
     case snakehead::Kind::Fixed:
         switch (t->width) {
-        case 0: *out = Any::of_int(*reinterpret_cast<const std::int8_t*>(p)); return Status::ok;
-        case 1: *out = Any::of_int(*reinterpret_cast<const std::int16_t*>(p)); return Status::ok;
-        case 2: *out = Any::of_int(std::int64_t{*reinterpret_cast<const std::int32_t*>(p)}); return Status::ok;
-        case 3: *out = Any::of_int(*reinterpret_cast<const std::int64_t*>(p)); return Status::ok;
-        case 4: *out = Any::of_int(*reinterpret_cast<const std::uint8_t*>(p)); return Status::ok;
-        case 5: *out = Any::of_int(*reinterpret_cast<const std::uint16_t*>(p)); return Status::ok;
-        case 6: *out = Any::of_int(static_cast<std::int64_t>(*reinterpret_cast<const std::uint32_t*>(p))); return Status::ok;
+        case 0: *out = Any::of_int(load(*reinterpret_cast<const std::int8_t*>(p))); return Status::ok;
+        case 1: *out = Any::of_int(load(*reinterpret_cast<const std::int16_t*>(p))); return Status::ok;
+        case 2: *out = Any::of_int(std::int64_t{load(*reinterpret_cast<const std::int32_t*>(p))}); return Status::ok;
+        case 3: *out = Any::of_int(load(*reinterpret_cast<const std::int64_t*>(p))); return Status::ok;
+        case 4: *out = Any::of_int(load(*reinterpret_cast<const std::uint8_t*>(p))); return Status::ok;
+        case 5: *out = Any::of_int(load(*reinterpret_cast<const std::uint16_t*>(p))); return Status::ok;
+        case 6: *out = Any::of_int(static_cast<std::int64_t>(load(*reinterpret_cast<const std::uint32_t*>(p)))); return Status::ok;
         case 7: {
-            const std::uint64_t v = *reinterpret_cast<const std::uint64_t*>(p);
+            const std::uint64_t v = load(*reinterpret_cast<const std::uint64_t*>(p));
             if (v > static_cast<std::uint64_t>(INT64_MAX)) {
                 last_value_type = nullptr;
                 return Status::overflow;   // no int holds it (a u64 read as an int: OverflowError)
@@ -220,31 +217,31 @@ Status read_value(const FieldType* t, const char* p, bool enum_value, Any* out)
             *out = Any::of_int(static_cast<std::int64_t>(v));
             return Status::ok;
         }
-        case 8: *out = Any::of_float(*reinterpret_cast<const float*>(p)); return Status::ok;
-        default: *out = Any::of_float(*reinterpret_cast<const double*>(p)); return Status::ok;
+        case 8: *out = Any::of_float(load(*reinterpret_cast<const float*>(p))); return Status::ok;
+        default: *out = Any::of_float(load(*reinterpret_cast<const double*>(p))); return Status::ok;
         }
     case snakehead::Kind::Enum:
         if (!enum_value)
             return Status::unreadable;
-        *out = Any::of_int(t->width == 8 ? *reinterpret_cast<const std::int64_t*>(p) : *reinterpret_cast<const int*>(p));
+        *out = Any::of_int(t->width == 8 ? load(*reinterpret_cast<const std::int64_t*>(p)) : load(*reinterpret_cast<const int*>(p)));
         return Status::ok;
     case snakehead::Kind::Class: {
         // a member<C>: the C* (C the field's class), whose Object part is at C's offset
-        const char* c = *reinterpret_cast<const char* const*>(p);
+        const char* c = load(*reinterpret_cast<const char* const*>(p));
         *out = c == nullptr ? Any() : box(reinterpret_cast<const Object*>(c + t->cls->object_offset));
         return Status::ok;
     }
     case snakehead::Kind::List:
         if ((t->flags & FieldType::any_elems) == 0)
             return Status::unreadable;
-        *out = box(*reinterpret_cast<const list<Any>*>(p));
+        *out = box(load(*reinterpret_cast<const list<Any>*>(p)));
         return Status::ok;
     case snakehead::Kind::Dict:
         if ((t->flags & FieldType::any_elems) == 0)
             return Status::unreadable;
-        *out = box(*reinterpret_cast<const dict<str, Any>*>(p));
+        *out = box(load(*reinterpret_cast<const dict<str, Any>*>(p)));
         return Status::ok;
-    case snakehead::Kind::Any: *out = *reinterpret_cast<const Any*>(p); return Status::ok;
+    case snakehead::Kind::Any: *out = load(*reinterpret_cast<const Any*>(p)); return Status::ok;
     default: return Status::unreadable;
     }
 }
@@ -257,6 +254,16 @@ bool is_float(const Any& v) { return v.type() == &float_type; }
 // field's own: the write barrier for references, the range check for fixed-width ints.
 Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
 {
+    // (a member<C>: the C*, whose Object part is at C's offset)
+    const auto store_object = [&](char* at, char* c) {
+#if defined(SNAKEHEAD_THREADS)
+        const char* const old = ::snakehead::detail::word_ref(*reinterpret_cast<char**>(at)).exchange(c, std::memory_order_acq_rel);
+        if (old != nullptr)
+            ::snakehead::detail::dropping(reinterpret_cast<const Object*>(old + t->cls->object_offset));
+#else
+        *reinterpret_cast<char**>(at) = c;
+#endif
+    };
     last_value_type = v.type();
     if ((t->flags & (FieldType::opaque | FieldType::literal)) != 0)
         return Status::unwritable;
@@ -268,25 +275,25 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
     case snakehead::Kind::Bool:
         if (v.type() != &bool_type)
             return Status::wrong_type;
-        *reinterpret_cast<bool*>(p) = v.bool_value();
+        store(*reinterpret_cast<bool*>(p), v.bool_value());
         return Status::ok;
     case snakehead::Kind::Int:
         if (!is_int(v))
             return Status::wrong_type;
-        *reinterpret_cast<Int*>(p) = Int(v.int_value());
+        store(*reinterpret_cast<Int*>(p), stored(p, Int(v.int_value())));
         return Status::ok;
     case snakehead::Kind::Float:
         if (is_float(v))
-            *reinterpret_cast<double*>(p) = v.float_value();
+            store(*reinterpret_cast<double*>(p), v.float_value());
         else if (convert && is_int(v))
-            *reinterpret_cast<double*>(p) = to_float(v.int_value());
+            store(*reinterpret_cast<double*>(p), to_float_pending(v.int_value()));
         else
             return Status::wrong_type;
         return Status::ok;
     case snakehead::Kind::Str:
         if (v.type() != &StrObject::descriptor)
             return Status::wrong_type;
-        *reinterpret_cast<str*>(p) = stored(p, str::of_object(static_cast<StrObject*>(v.object())));
+        store(*reinterpret_cast<str*>(p), stored(p, str::of_object(static_cast<StrObject*>(v.object()))));
         return Status::ok;
     case snakehead::Kind::Fixed: {
         if (t->width >= 8) {
@@ -294,11 +301,11 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
             if (is_float(v))
                 x = v.float_value();
             else if (convert && is_int(v))
-                x = to_float(v.int_value());
+                x = to_float_pending(v.int_value());
             else
                 return Status::wrong_type;
             if (t->width == 9) {
-                *reinterpret_cast<double*>(p) = x;
+                store(*reinterpret_cast<double*>(p), x);
                 return Status::ok;
             }
             const float f = static_cast<float>(x);
@@ -309,21 +316,21 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
             }
             if (!convert && static_cast<double>(f) != x && !std::isnan(x))
                 return Status::not_float32;   // CPython would keep the double; compiled would round
-            *reinterpret_cast<float*>(p) = f;
+            store(*reinterpret_cast<float*>(p), f);
             return Status::ok;
         }
         if (!is_int(v))
             return Status::wrong_type;
         const auto x = static_cast<std::int64_t>(v.int_value().low_bits());   // stored modulo the width, as i32(x) is
         switch (t->width) {
-        case 0: *reinterpret_cast<std::int8_t*>(p) = static_cast<std::int8_t>(x); break;
-        case 1: *reinterpret_cast<std::int16_t*>(p) = static_cast<std::int16_t>(x); break;
-        case 2: *reinterpret_cast<std::int32_t*>(p) = static_cast<std::int32_t>(x); break;
-        case 3: *reinterpret_cast<std::int64_t*>(p) = x; break;
-        case 4: *reinterpret_cast<std::uint8_t*>(p) = static_cast<std::uint8_t>(x); break;
-        case 5: *reinterpret_cast<std::uint16_t*>(p) = static_cast<std::uint16_t>(x); break;
-        case 6: *reinterpret_cast<std::uint32_t*>(p) = static_cast<std::uint32_t>(x); break;
-        default: *reinterpret_cast<std::uint64_t*>(p) = static_cast<std::uint64_t>(x); break;
+        case 0: store(*reinterpret_cast<std::int8_t*>(p), static_cast<std::int8_t>(x)); break;
+        case 1: store(*reinterpret_cast<std::int16_t*>(p), static_cast<std::int16_t>(x)); break;
+        case 2: store(*reinterpret_cast<std::int32_t*>(p), static_cast<std::int32_t>(x)); break;
+        case 3: store(*reinterpret_cast<std::int64_t*>(p), x); break;
+        case 4: store(*reinterpret_cast<std::uint8_t*>(p), static_cast<std::uint8_t>(x)); break;
+        case 5: store(*reinterpret_cast<std::uint16_t*>(p), static_cast<std::uint16_t>(x)); break;
+        case 6: store(*reinterpret_cast<std::uint32_t*>(p), static_cast<std::uint32_t>(x)); break;
+        default: store(*reinterpret_cast<std::uint64_t*>(p), static_cast<std::uint64_t>(x)); break;
         }
         return Status::ok;
     }
@@ -332,31 +339,31 @@ Status write_value(const FieldType* t, char* p, const Any& v, bool convert)
         if (v.is_none()) {
             if (!t->optional)
                 return Status::wrong_type;
-            *reinterpret_cast<char**>(p) = nullptr;
+            store_object(p, nullptr);
             return Status::ok;
         }
         if (o == nullptr || v.kind() != snakehead::Kind::Class || !is_subtype(v.type(), t->cls))
             return Status::wrong_type;
         (void)stored(p, o);
-        *reinterpret_cast<char**>(p) = reinterpret_cast<char*>(o) - t->cls->object_offset;
+        store_object(p, reinterpret_cast<char*>(o) - t->cls->object_offset);
         return Status::ok;
     }
     case snakehead::Kind::List:
         if ((t->flags & FieldType::any_elems) == 0)
             return Status::unwritable;
-        if (v.type() != &ListObject<Any>::descriptor)
+        if (!any_is_list(v))
             return Status::wrong_type;
-        *reinterpret_cast<list<Any>*>(p) = stored(p, list<Any>::of_object(static_cast<ListObject<Any>*>(v.object())));
+        store(*reinterpret_cast<list<Any>*>(p), stored(p, unbox_list(v)));
         return Status::ok;
     case snakehead::Kind::Dict:
         if ((t->flags & FieldType::any_elems) == 0)
             return Status::unwritable;
         if (v.type() != &DictObject<str, Any>::descriptor)
             return Status::wrong_type;
-        *reinterpret_cast<dict<str, Any>*>(p) = stored(p, dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(v.object())));
+        store(*reinterpret_cast<dict<str, Any>*>(p), stored(p, dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(v.object()))));
         return Status::ok;
     case snakehead::Kind::Any:
-        *reinterpret_cast<Any*>(p) = stored(p, v);
+        store(*reinterpret_cast<Any*>(p), stored(p, v));
         return Status::ok;
     default:
         return Status::unwritable;
@@ -584,7 +591,7 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
         if (is_float(v) && (any || t->kind == snakehead::Kind::Float || t->kind == snakehead::Kind::Fixed))
             *out = v;
         else if (is_int(v) && (any || t->kind == snakehead::Kind::Int || t->kind == snakehead::Kind::Fixed))
-            *out = Any::of_float(to_float(v.int_value()));   // float(x), on both sides
+            *out = Any::of_float(to_float_pending(v.int_value()));   // float(x), on both sides
         else
             return Status::not_wanted;
         return Status::ok;
@@ -609,7 +616,7 @@ Status get_status(const Object* o, const str& name, Want want, bool optional, An
             if (is_float(v))
                 x = v.float_value();
             else if (is_int(v) && t->kind != snakehead::Kind::Bool)
-                x = to_float(v.int_value());
+                x = to_float_pending(v.int_value());
             else
                 return Status::not_wanted;
             if (want.width == 8) {

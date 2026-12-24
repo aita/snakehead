@@ -1,0 +1,81 @@
+snakehead-sourcemap 1
+file display_tables.cppm display_tables.py
+0 139 main()
+25 62 class Table:
+file display_tables.impl.cpp display_tables.py
+0 139 main()
+25 63 def __init__(self) -> None:
+30 64 self.primes = [2, 3, 5, 7, 11, 13, 17, 19]
+43 65 self.names = {"x": 1, "y": 2, "z": 3, "u": 4, "v": 5, "w": 6, "s": 7, "t": 8}
+f 26 56 63 __init__
+72 28 def points() -> list[tuple[int, str, tuple[float, bool]]]:
+77 29 return [
+f 73 90 28 points
+93 41 def grid() -> dict[tuple[int, int], str]:
+98 42 return {
+f 94 111 41 grid
+114 54 def fixed() -> tuple[list[i32], list[u8], list[u64]]:
+120 55 return (
+f 115 152 54 fixed
+155 68 def noisy(n: int) -> int:
+160 69 print("noisy", n)
+161 70 return n
+f 156 162 68 noisy
+165 73 def total(xs: list[int], start: int) -> int:
+170 74 return sum(xs) + start
+f 166 171 73 total
+174 77 def rows_of_words() -> list[list[str]]:
+179 78 return [
+f 175 205 77 rows_of_words
+208 85 def main() -> None:
+221 86 print(CODES, len(CODES))
+223 87 print(WIDE, BIG)
+226 88 print(RATIOS, [x / 2 for x in MIXED], FLAGS)
+241 89 print(LIMITS)
+244 90 print([len(s) for s in NUL])
+261 91 print(points())
+266 92 print(grid(), list(grid())[0])
+278 93 print(fixed())
+283 94 a, b = Table(), Table()
+296 95 a.primes.append(23)
+297 96 a.names["x"] = 0
+298 97 print(a.primes, b.primes, a.names["x"], b.names["x"])
+300 99 seen: list[list[int]] = []
+302 100 for i in range(3):
+304 101 row = [1, 2, 3, 4, 5, 6, 7, 8]
+317 102 row[i] = 0
+318 103 seen.append(row)
+320 104 print(seen)
+325 106 print(total([1, 2, 3, 4, 5, 6, 7, 8], noisy(5)), [noisy(1), 2, 3, 4, 5, 6, 7, 8])
+347 107 print(
+374 111 print(
+402 114 for n, name in [
+422 124 if n % 3 == 0:
+423 125 print(n, name)
+427 126 print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}["d"])
+442 127 print(rows_of_words())
+446 128 try:
+450 129 raise ValueError([1, 2, 3, 4, 5, 6, 7, 8])
+l 447 452
+454 131 print(e)
+l 453 456
+457 128 try:
+459 132 try:
+463 133 print([1, 2, 3, 4, 5, 6, 7, 8][noisy(9)])
+l 460 483
+485 135 print(e)
+l 484 487
+488 132 try:
+f 209 489 85 main
+492 7 CODES = {
+500 19 WIDE: list[int] = [0, 1, -1, 2**31 - 1, 2**31, -(2**31), 2**62, 2**63 - 1, -(2**63)]
+510 20 BIG: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 2**64, -(2**70)]
+520 21 RATIOS = [0.5, -0.0, 1e300, float(3), -2.5, 1e-7, 3.0, 100000.0]
+533 22 MIXED: list[float] = [1, 2.5, -3, 4, 5, 6, 7, 8]
+541 23 LIMITS = [float("inf"), float("-inf"), float("nan"), 0.0, 1.0, 2.0, 3.0, 4.0]
+554 24 FLAGS = [True, False, True, True, False, False, True, False]
+567 25 NUL = ["a\0b", "c", "d", "e", "f", "g", "h", "i"]
+f 493 576 1 <module>
+579 7 CODES = {
+598 85 def main() -> None:
+603 139 main()

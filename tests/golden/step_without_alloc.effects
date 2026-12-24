@@ -22,7 +22,7 @@ by_type: noraise; noalloc
 by_protocol: noraise; noalloc
 Inner.__init__: noraise; noalloc
 Post.__post_init__: noraise; noalloc
-Failed.__init__: noraise; noalloc
+Failed.__init__: noraise; may allocate: line 114 allocates the exception's args
 Base.__init__: noraise; noalloc
 Derived.__init__: noraise; noalloc
 Below.__init__: noraise; may allocate: line 139 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates

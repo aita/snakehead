@@ -14,7 +14,7 @@ class Bag: heap
   def __len__() -> int: may raise RecursionError; noalloc
   def __getitem__(i: int) -> int: may raise IndexError, RecursionError; noalloc
   def __setitem__(i: int, v: int) -> None: may raise IndexError, RecursionError; noalloc; escapes v
-  def __iadd__(other: list[int]) -> Bag: may raise RecursionError; noalloc; escapes self, other
+  def __iadd__(other: list[int]) -> Bag: may raise RecursionError; may allocate; escapes self, other
 class Holder: heap
   field v: V
   field c: Counter[str]

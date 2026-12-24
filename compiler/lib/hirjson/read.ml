@@ -358,6 +358,7 @@ and expr r j : expr =
       let meth () = get o "method" (meth r) and type_args () = get o "type_args" (list (ty r)) in
       let binop () = get o "op" (named "operator" Format.binop Format.binops) in
       let cmpop = named "operator" Format.cmpop Format.cmpops in
+      let overflows () = ignore (get o "overflows" bool) in   (* (for other readers: the analyses find it again) *)
       let e = match k with
         | "int" -> Int (get o "value" int64)
         | "big_int" ->
@@ -373,7 +374,7 @@ and expr r j : expr =
         | "self" -> Self
         | "field" -> Field (one "object", cls (), field ())
         | "call" -> Call (get o "callee" (callee r), many "args", order ())
-        | "arith" -> Arith (binop (), one "left", one "right")
+        | "arith" -> overflows (); Arith (binop (), one "left", one "right")
         | "neg" -> Neg (value ())
         | "not" -> Not (value ())
         | "compare" -> Compare (get o "op" cmpop, one "left", one "right")
@@ -386,7 +387,7 @@ and expr r j : expr =
         | "tuple" -> TupleLit (many "items")
         | "pack" -> Pack (get o "items" (list (fun j -> obj j (fun o -> (get o "value" (expr r), get o "spread" bool)))))
         | "format" -> Format (get o "parts" (list (fpart r)))
-        | "to_float" -> ToFloat (value ())
+        | "to_float" -> overflows (); ToFloat (value ())
         | "widen" -> Widen (value ())
         | "to_union" -> ToUnion (member (), value ())
         | "widen_union" -> WidenUnion (value ())
@@ -663,7 +664,8 @@ let fill_method r (m : meth) o =
   get o "host" (fun j -> ignore (opt (fun j -> obj j (fun o ->
       let h = extern o in
       made_from o [ "property" ];
-      Option.iter (Hashtbl.replace host_setters h.cpp) (get o "setter" (opt (meth r))))) j));
+      Option.iter (Hashtbl.replace host_setters h.cpp) (get o "setter" (opt (meth r)));
+      Option.iter (Hashtbl.replace host_unchecked h.cpp) (get o "unchecked" (opt (meth r))))) j));
   m.mvirtual <- get o "virtual" bool;
   m.moverrides <- get o "overridden_by" (list (meth r));
   m.mmono <- get o "instances" (list (fun j -> obj j (fun o -> (get o "type_args" (list (ty r)), get o "method" (meth r)))));
@@ -718,7 +720,7 @@ let module_ r j : module_ =
 (* The tables of one program (as Front.load_program resets them) *)
 let reset () =
   Hashtbl.reset mod_files; Hashtbl.reset mod_private; Hashtbl.reset mod_pynames; Hashtbl.reset rebound_vars; Hashtbl.reset instance_attributes;
-  Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset nt_order_used;
+  Hashtbl.reset host_pymods; Hashtbl.reset host_properties; Hashtbl.reset host_setters; Hashtbl.reset host_unchecked; Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset exception_sites; Hashtbl.reset Semantic.Context.mod_inits;
   Hashtbl.reset Semantic.Types.dynamic_mods; Hashtbl.reset Semantic.Check.flags; Hashtbl.reset Syntax.Ctxmgr.source_names; Hashtbl.reset Syntax.Ctxmgr.passes_on;
   Semantic.Ffi.reset ();
@@ -770,6 +772,8 @@ let of_string s : string * program =
           Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())) j));
       Semantic.Type_args.classes := get o "type_arguments" (list cls);
       let modules = get o "modules" (list (module_ r)) in
+      (* (as Front.load_program: the module's presence says it) *)
+      Syntax.Threads.on := List.exists (fun (m : module_) -> m.mod_name = "threading") modules;
       List.iter (fun (m, name, line, shown) ->
           Syntax.Ctxmgr.name_source ?file:(Hashtbl.find_opt mod_files (m ())) name line shown) r.shown;
       List.iter (fun (m, at) -> Hashtbl.replace Syntax.Ctxmgr.passes_on (Option.value (Hashtbl.find_opt mod_files m) ~default:"", at) ()) r.passing;

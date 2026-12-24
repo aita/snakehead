@@ -13,6 +13,7 @@ module;
 #include <cfloat>
 #include <charconv>
 #include <chrono>
+#include <climits>
 #include <cmath>
 #include <csetjmp>
 #include <csignal>
@@ -20,6 +21,7 @@ module;
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <bit>
 #include <cstring>
 #include <functional>
@@ -28,10 +30,12 @@ module;
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <thread>
 #include <tuple>
+#include <unordered_map>
 #include <unordered_set>
 #include <variant>
 #include <vector>
@@ -54,6 +58,8 @@ module;
 #elif defined(__linux__)
 #include <dlfcn.h>
 #include <execinfo.h>
+#include <sys/resource.h>   // errors.cpp: the bounds of the native stack
+#include <sys/syscall.h>
 #include <unistd.h>
 #include <unwind.h>
 #elif !defined(_WIN32)
@@ -63,6 +69,7 @@ module;
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <corecrt_startup.h>  // _configure_wide_argv (modules.cpp)
 #include <dbghelp.h>
 #include <malloc.h>
 #endif
@@ -76,6 +83,9 @@ module;
 #define SNAKEHEAD_GC_DEBUG 1
 #endif
 #include "snakehead/gc/gc.hpp"
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)   // (as core.hpp: a program with threads, gc.hpp)
+#include "snakehead/gc/shared.hpp"
+#endif
 #include "../include/snakehead/host.h"   // the C entries core.cpp defines
 #include "snakehead/gc/ref.hpp"
 #include "snakehead/os.hpp"   // the runtime's mutex (text.cpp, report.cpp)
@@ -89,9 +99,12 @@ extern "C++" {
 #endif
 #include "../src/bigint.cpp"
 #include "../src/builtins.cpp"
+#include "../src/array.cpp"
 #include "../src/bytes.cpp"
 #include "../src/core.cpp"
 #include "../src/dynamic.cpp"
+#include "../src/dynamic_bytes.cpp"
+#include "../src/dynamic_str.cpp"
 #include "../src/errors.cpp"
 #include "../src/interrupt.cpp"
 #include "../src/math.cpp"
@@ -103,6 +116,10 @@ extern "C++" {
 #include "../src/report.cpp"
 #include "../src/str.cpp"
 #include "../src/text.cpp"
+#include "../src/threads.cpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
+#include "../src/trace.cpp"
+#endif
 #include "../src/unicode_data.cpp"
 #if defined(__clang__) && (__clang_major__ == 19 || __clang_major__ == 20)
 }

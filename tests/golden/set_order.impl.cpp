@@ -218,7 +218,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                     snakehead::range_bounds(k_from_3, k_to_3, 1, k_a_3, k_b_3, nullptr, &k_cut_3);
                     snakehead::shadow::root<14>(snk_roots_, k_from_3);
                     snakehead::shadow::root<15>(snk_roots_, k_to_3);
-                    if (k_cut_3) {
+                    {
                         snakehead::RangeLoop<true> k_range_3 = snakehead::RangeLoop<true>(k_from_3,
                                                                                           k_to_3,
                                                                                           1);
@@ -237,28 +237,15 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                             SNK_CHECK(35);
                             a.add(below_6);
                         }
-                    } else {
-                        for (std::int64_t k = k_a_3; k < k_b_3; ) {
-                            snakehead::shadow::safe_point();
-                            SNK_SAFEPOINT(34);
-                            const std::int64_t k_end_3 = snakehead::range_block_end(k, k_b_3, 1);
-                            for (; k < k_end_3; k++) {
-                                snakehead::shadow::safe_point();
-                                // L35: a.add(r.below(span))
-                                snakehead::Int below_7 = r->below(span);
-                                SNK_CHECK(35);
-                                a.add(below_7);
-                            }
-                        }
                     }
                 } else if (op == 8) {
                     // L37: for k in range(r.below(60)):
                     //          a.discard(r.below(span))
                     snakehead::Int k_from_4 = snakehead::Int(0);
                     snakehead::shadow::root<18>(snk_roots_, k_from_4);
-                    snakehead::Int below_8 = r->below(60);
+                    snakehead::Int below_7 = r->below(60);
                     SNK_CHECK(37);
-                    snakehead::Int k_to_4 = below_8;
+                    snakehead::Int k_to_4 = below_7;
                     snakehead::shadow::root<19>(snk_roots_, k_to_4);
                     std::int64_t k_a_4 = 0;
                     std::int64_t k_b_4 = 0;
@@ -266,7 +253,7 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                     snakehead::range_bounds(k_from_4, k_to_4, 1, k_a_4, k_b_4, nullptr, &k_cut_4);
                     snakehead::shadow::root<18>(snk_roots_, k_from_4);
                     snakehead::shadow::root<19>(snk_roots_, k_to_4);
-                    if (k_cut_4) {
+                    {
                         snakehead::RangeLoop<true> k_range_4 = snakehead::RangeLoop<true>(k_from_4,
                                                                                           k_to_4,
                                                                                           1);
@@ -281,32 +268,19 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                             snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(37);
                             // L38: a.discard(r.below(span))
-                            snakehead::Int below_9 = r->below(span);
+                            snakehead::Int below_8 = r->below(span);
                             SNK_CHECK(38);
-                            a.discard(below_9);
-                        }
-                    } else {
-                        for (std::int64_t k = k_a_4; k < k_b_4; ) {
-                            snakehead::shadow::safe_point();
-                            SNK_SAFEPOINT(37);
-                            const std::int64_t k_end_4 = snakehead::range_block_end(k, k_b_4, 1);
-                            for (; k < k_end_4; k++) {
-                                snakehead::shadow::safe_point();
-                                // L38: a.discard(r.below(span))
-                                snakehead::Int below_10 = r->below(span);
-                                SNK_CHECK(38);
-                                a.discard(below_10);
-                            }
+                            a.discard(below_8);
                         }
                     }
                 } else if (op == 9) {
                     sets.set(i, a | b);
                 } else if (op == 10) {
                     // L42: sets[i] = a & b if r.below(4) == 0 else a - b
-                    snakehead::Int below_11 = r->below(4);
-                    snakehead::shadow::root<22>(snk_roots_, below_11);
+                    snakehead::Int below_9 = r->below(4);
+                    snakehead::shadow::root<22>(snk_roots_, below_9);
                     SNK_CHECK(42);
-                    sets.set(i, below_11 == 0 ? a & b : a - b);
+                    sets.set(i, below_9 == 0 ? a & b : a - b);
                 } else if (op == 11) {
                     sets.set(i, a ^ b);
                 } else if (op == 12) {
@@ -317,10 +291,10 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                     //          a &= b
                     //      else:
                     //          a ^= b
-                    snakehead::Int below_12 = r->below(3);
-                    snakehead::shadow::root<23>(snk_roots_, below_12);
+                    snakehead::Int below_10 = r->below(3);
+                    snakehead::shadow::root<23>(snk_roots_, below_10);
                     SNK_CHECK(48);
-                    if (below_12 == 0) {
+                    if (below_10 == 0) {
                         a &= b;
                         snakehead::shadow::root<11>(snk_roots_, snk_held_3);
                     } else {
@@ -332,12 +306,12 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                     snakehead::shadow::root<11>(snk_roots_, snk_held_3);
                 } else {
                     // L55: sets[i] = set(b) if r.below(2) else set(sorted(b))
-                    snakehead::Int below_13 = r->below(2);
-                    snakehead::shadow::root<24>(snk_roots_, below_13);
+                    snakehead::Int below_11 = r->below(2);
+                    snakehead::shadow::root<24>(snk_roots_, below_11);
                     SNK_CHECK(55);
                     snakehead::set<snakehead::Int> value_1;
                     snakehead::shadow::root<25>(snk_roots_, value_1);
-                    if (below_13 != 0) {
+                    if (below_11 != 0) {
                         snakehead::set<snakehead::Int> tmp_1 = snakehead::set_of(b);
                         SNK_CHECK(55);
                         snakehead::shadow::root<25>(snk_roots_, value_1 = tmp_1);
@@ -369,11 +343,11 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
             for (; step < step_end_1; step++) {
                 snakehead::shadow::safe_point();
                 // L25: i, j = r.below(4), r.below(4)
-                snakehead::Int below_14 = r->below(4);
+                snakehead::Int below_12 = r->below(4);
                 SNK_CHECK(25);
-                snakehead::Int below_15 = r->below(4);
+                snakehead::Int below_13 = r->below(4);
                 SNK_CHECK(25);
-                auto snk_held_4 = std::pair<snakehead::Int, snakehead::Int>{below_14, below_15};
+                auto snk_held_4 = std::pair<snakehead::Int, snakehead::Int>{below_12, below_13};
                 snakehead::shadow::root<26>(snk_roots_, snk_held_4);
                 auto& [i, j] = snk_held_4;
                 auto snk_held_5 = std::pair<snakehead::set<snakehead::Int>, snakehead::set<snakehead::Int>>{sets[i],
@@ -384,12 +358,12 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                 snakehead::shadow::root<12>(snk_roots_, op);
                 SNK_CHECK(27);
                 // L28: v = r.below(span) * (1 if r.below(3) else -4099)
-                snakehead::Int below_16 = r->below(span);
+                snakehead::Int below_14 = r->below(span);
                 SNK_CHECK(28);
-                snakehead::Int below_17 = r->below(3);
+                snakehead::Int below_15 = r->below(3);
                 SNK_CHECK(28);
-                snakehead::Int v = below_16 *
-                                   (below_17 != 0 ? snakehead::Int(1) : snakehead::Int(-4099));
+                snakehead::Int v = below_14 *
+                                   (below_15 != 0 ? snakehead::Int(1) : snakehead::Int(-4099));
                 snakehead::shadow::root<13>(snk_roots_, v);
                 if (op < 5) {
                     a.add(v);
@@ -404,9 +378,9 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                         //          a.add(r.below(span))
                         snakehead::Int k_from_1 = snakehead::Int(0);
                         snakehead::shadow::root<28>(snk_roots_, k_from_1);
-                        snakehead::Int below_18 = r->below(40);
+                        snakehead::Int below_16 = r->below(40);
                         SNK_CHECK(34);
-                        snakehead::Int k_to_1 = below_18;
+                        snakehead::Int k_to_1 = below_16;
                         snakehead::shadow::root<29>(snk_roots_, k_to_1);
                         std::int64_t k_a_1 = 0;
                         std::int64_t k_b_1 = 0;
@@ -430,9 +404,9 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                                 snakehead::shadow::safe_point();
                                 SNK_SAFEPOINT(34);
                                 // L35: a.add(r.below(span))
-                                snakehead::Int below_19 = r->below(span);
+                                snakehead::Int below_17 = r->below(span);
                                 SNK_CHECK(35);
-                                a.add(below_19);
+                                a.add(below_17);
                             }
                         } else {
                             for (std::int64_t k = k_a_1; k < k_b_1; ) {
@@ -443,9 +417,9 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                                 for (; k < k_end_1; k++) {
                                     snakehead::shadow::safe_point();
                                     // L35: a.add(r.below(span))
-                                    snakehead::Int below_20 = r->below(span);
+                                    snakehead::Int below_18 = r->below(span);
                                     SNK_CHECK(35);
-                                    a.add(below_20);
+                                    a.add(below_18);
                                 }
                             }
                         }
@@ -454,9 +428,9 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                         //          a.discard(r.below(span))
                         snakehead::Int k_from_2 = snakehead::Int(0);
                         snakehead::shadow::root<32>(snk_roots_, k_from_2);
-                        snakehead::Int below_21 = r->below(60);
+                        snakehead::Int below_19 = r->below(60);
                         SNK_CHECK(37);
-                        snakehead::Int k_to_2 = below_21;
+                        snakehead::Int k_to_2 = below_19;
                         snakehead::shadow::root<33>(snk_roots_, k_to_2);
                         std::int64_t k_a_2 = 0;
                         std::int64_t k_b_2 = 0;
@@ -480,9 +454,9 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                                 snakehead::shadow::safe_point();
                                 SNK_SAFEPOINT(37);
                                 // L38: a.discard(r.below(span))
-                                snakehead::Int below_22 = r->below(span);
+                                snakehead::Int below_20 = r->below(span);
                                 SNK_CHECK(38);
-                                a.discard(below_22);
+                                a.discard(below_20);
                             }
                         } else {
                             for (std::int64_t k = k_a_2; k < k_b_2; ) {
@@ -493,9 +467,9 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                                 for (; k < k_end_2; k++) {
                                     snakehead::shadow::safe_point();
                                     // L38: a.discard(r.below(span))
-                                    snakehead::Int below_23 = r->below(span);
+                                    snakehead::Int below_21 = r->below(span);
                                     SNK_CHECK(38);
-                                    a.discard(below_23);
+                                    a.discard(below_21);
                                 }
                             }
                         }
@@ -503,10 +477,10 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                         sets.set(i, a | b);
                     } else if (op == 10) {
                         // L42: sets[i] = a & b if r.below(4) == 0 else a - b
-                        snakehead::Int below_24 = r->below(4);
-                        snakehead::shadow::root<36>(snk_roots_, below_24);
+                        snakehead::Int below_22 = r->below(4);
+                        snakehead::shadow::root<36>(snk_roots_, below_22);
                         SNK_CHECK(42);
-                        sets.set(i, below_24 == 0 ? a & b : a - b);
+                        sets.set(i, below_22 == 0 ? a & b : a - b);
                     } else if (op == 11) {
                         sets.set(i, a ^ b);
                     } else if (op == 12) {
@@ -517,10 +491,10 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                         //          a &= b
                         //      else:
                         //          a ^= b
-                        snakehead::Int below_25 = r->below(3);
-                        snakehead::shadow::root<37>(snk_roots_, below_25);
+                        snakehead::Int below_23 = r->below(3);
+                        snakehead::shadow::root<37>(snk_roots_, below_23);
                         SNK_CHECK(48);
-                        if (below_25 == 0) {
+                        if (below_23 == 0) {
                             a &= b;
                             snakehead::shadow::root<27>(snk_roots_, snk_held_5);
                         } else {
@@ -532,12 +506,12 @@ void run(snakehead::Int seed, snakehead::Int span, snakehead::Int steps)
                         snakehead::shadow::root<27>(snk_roots_, snk_held_5);
                     } else {
                         // L55: sets[i] = set(b) if r.below(2) else set(sorted(b))
-                        snakehead::Int below_26 = r->below(2);
-                        snakehead::shadow::root<38>(snk_roots_, below_26);
+                        snakehead::Int below_24 = r->below(2);
+                        snakehead::shadow::root<38>(snk_roots_, below_24);
                         SNK_CHECK(55);
                         snakehead::set<snakehead::Int> value_2;
                         snakehead::shadow::root<39>(snk_roots_, value_2);
-                        if (below_26 != 0) {
+                        if (below_24 != 0) {
                             snakehead::set<snakehead::Int> tmp_3 = snakehead::set_of(b);
                             SNK_CHECK(55);
                             snakehead::shadow::root<39>(snk_roots_, value_2 = tmp_3);

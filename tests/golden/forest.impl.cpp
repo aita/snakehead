@@ -791,9 +791,9 @@ void boundary()
         snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         for (snakehead::Int s : snk_held_1) {
             snakehead::shadow::root<3>(snk_roots_, s);
-            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(186);
             if (snakehead::len(sizes) < 6) {
+                snakehead::shadow::safe_point();
                 // L188: measure([kind_name(s % 3), "é" * s], sizes)
                 snakehead::str kind_name_2 = snakehead::str(snakehead::host_call(tree::kind_name,
                                                                                  snakehead::host_int(s % 3)));

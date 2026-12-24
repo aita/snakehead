@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/lib/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 8**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 12**. The writer is `compiler/lib/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -55,9 +55,11 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 5: a function has `exceptions_pass`.
 - Version 6: `typing.Self`, and what a class body binds. Of a class: `is_self`, `self_type`, `class_values`,
   `final_names`, `object_values`; the built-in `class_object`.
-- Version 8: the document has `host_threads`.
+- Version 7: the parameter kind `var_keywords` (`**kwargs`, of dynamic code).
+- Version 8: `arith` and `to_float` have `overflows`.
+- Version 12: the document has `host_threads`.
 
-A number is taken when a change is made, on its branch, so one may be missing here until the change that took it is merged.
+A number is taken when a change is made, on its branch, so one may be missing here.
 
 ## The document
 
@@ -67,7 +69,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `8` |
+| `version` | `12` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`: 64 bits that wrap (`--no-bigint`) |
@@ -225,7 +227,7 @@ In both:
 | Key | Value | |
 |---|---|---|
 | `name`, `loc`, `doc` | str, place, str? | a name beginning with `$` is the compiler's own |
-| `params` | [parameter] | `{name, type, kind, default, var}`: `kind` is `positional`, `positional_only`, `keyword_only` or `var_args`; `default`: expression?; `var`: the variable it is in the body. A method's `self` is not among them |
+| `params` | [parameter] | `{name, type, kind, default, var}`: `kind` is `positional`, `positional_only`, `keyword_only`, `var_args` or `var_keywords` (dynamic code only); `default`: expression?; `var`: the variable it is in the body. A method's `self` is not among them |
 | `result` | type | |
 | `async` | bool | |
 | `type_params` | [type parameter] | `{name, bound, loc}`; `bound`: syntax?, as written |
@@ -248,8 +250,10 @@ into the program (`reenters`), and whether it `allocates` on the program's heap;
 `captures_self`: class?, the class whose `self` it reads.
 
 A method also has `traceback_name`, as a function; `class`: class; `virtual`: bool; `overridden_by`: [method], in direct subclasses or below;
-`host`: as a function's with `property`: bool (read as an attribute) and `setter`: method?, called when
-the attribute is stored.
+`host`: as a function's with `property`: bool (read as an attribute), `setter`: method?, called when
+the attribute is stored, and `unchecked`: method?, of a host container's `__getitem__`: the C++ method itself,
+which a loop calls with an index it knows to be in range (`__getitem__` tests the index first). A host class's
+special method (`__len__`) has the name of its C++ method in `cpp`.
 
 ### `variables`
 
@@ -330,7 +334,7 @@ place needs.
 | `call` | `callee`; `args`; `order` | the arguments by parameter, defaults filled in, a method's receiver first |
 | `call_value` | `function`: expression; `args`; `order` | a function value, evaluated first |
 | `operator` | `name`: str (`__add__`); `class`; `method`; `left`; `right` | an operator of a value struct |
-| `arith` | `op`, `left`, `right` | two ints, two floats, or two of one fixed-width type |
+| `arith` | `op`, `left`, `right`, `overflows` | two ints, two floats, or two of one fixed-width type; `overflows`: `/` of two ints whose left one may be past a float's range, by the ranges of the function's ints (OverflowError) |
 | `neg`, `not`, `truth` | `value` | `truth`: the truth of a value that is no bool |
 | `compare` | `op`, `left`, `right` | |
 | `chain` | `operands`; `ops` | `a < b < c` |
@@ -339,7 +343,8 @@ place needs.
 | `list`, `tuple` | `items` | |
 | `pack` | `items`: `{value, spread}` | the value of a `*args` parameter; `spread`: a `*xs` |
 | `format` | `parts`: `text` (`value`: str), `value` (`value`: expression), `fixed` (`value`; `digits`: `:.2f`) | an f-string |
-| `to_float`, `widen` | `value` | an int as a float; a fixed-width or Literal value as its plain type |
+| `to_float` | `value`, `overflows` | an int as a float; `overflows`: as `arith`'s, of the int |
+| `widen` | `value` | a fixed-width or Literal value as its plain type |
 | `to_union` | `member`: position; `value` | a value as a union's member |
 | `widen_union`, `union_cast` | `value` | a union as a wider one; as a narrower one |
 | `union_get`, `is_instance` | `value`, `member` | the member a union is known to hold; whether it holds it |
@@ -352,7 +357,7 @@ place needs.
 | `closure`, `func_ref` | `function` | a nested function or lambda; a module's function as a value |
 | `generic_ref` | `function`; `type_args` | |
 | `bound_method` | `object`; `method` | |
-| `comp` | `body`: block; `result`: variable | a comprehension: statements, then the variable's value |
+| `comp` | `body`: block; `result`: variable | a comprehension or an assignment expression (`x := e`): statements, then the variable's value |
 
 - `order` lists positions in `args`: the first is evaluated first (Python's order in the source).
 - `use` says which error a failed test is: `passed` (TypeError), `attr` or `attr_store` (`name`: str;

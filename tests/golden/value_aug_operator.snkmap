@@ -32,10 +32,10 @@ f 77 87 28 step
 121 39 print(a, same)
 127 40 b = Body()
 131 41 for _ in range(3):
-137 42 b.step()
-141 43 print(b.pos, b.vel)
-144 44 vs = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
-146 45 vs[1] += vs[0]
-153 46 print(vs)
-157 47 print(u64(1180591620717411303429), u64(0x1FFFFFFFFFFFFFFFF), u64(2**70 + 5), i64(2**64 + 7))
-f 104 162 33 main
+135 42 b.step()
+139 43 print(b.pos, b.vel)
+142 44 vs = [Vec(1.0, 1.0), Vec(2.0, 2.0)]
+144 45 vs[1] += vs[0]
+151 46 print(vs)
+155 47 print(u64(1180591620717411303429), u64(0x1FFFFFFFFFFFFFFFF), u64(2**70 + 5), i64(2**64 + 7))
+f 104 160 33 main

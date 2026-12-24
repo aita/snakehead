@@ -56,6 +56,9 @@ type fctx = {
   mutable tail_guard : int option;
   self_via : string option;  (** in a closure in a method: the field holding the captured self *)
   frames : (int, string) Hashtbl.t;  (** an object in the frame: its site (Hir.Ctor) -> its storage *)
+  asked : (int * int, string) Hashtbl.t;
+      (** a loop's id and a list's vid -> the local that says no other thread reaches the list
+          (Analysis.find_asks) *)
   frame_decls : Cppgen.Cpp.stmt list ref;  (** the storage, declared first in the body *)
   framed : bool;
       (** its tests are snakehead/check.hpp's macros under a frame (Decls.with_frame): a function, a
@@ -78,6 +81,10 @@ type sctx = {
 (* Lowering the body of an __init__ (Decls.lower_method): a write of self's field there stamps
    it in the object's order of first assignments, where the class keeps one (Semantic.Unset). *)
 let in_init = ref false
+
+(* snakehead-formal build: host calls through snakehead::trace's, and each function and method of the
+   program noting where host code calls it (runtime trace.hpp), for `snakehead-formal interp` *)
+let host_trace = ref false
 
 (* Lowering a module's initialisation (Decls.lower_init): the module. Its own variables are
    read there directly; elsewhere one the top may leave unassigned is read through its flag
@@ -111,7 +118,8 @@ let fresh fx base =
 
 let fresh_plain fx base =
   let base = fresh_stem base in
-  if Hashtbl.mem fx.names base then fresh fx base else (Hashtbl.replace fx.names base (); base)
+  (* (a C++ keyword, of a parameter named default: numbered) *)
+  if Hashtbl.mem fx.names base || Semantic.Names.cpp base = base ^ "_" then fresh fx base else (Hashtbl.replace fx.names base (); base)
 
 let raised = C.Call (C.Id "snakehead::raised", [])
 

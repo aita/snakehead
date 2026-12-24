@@ -43,7 +43,10 @@ template <> inline double halved<snakehead::Int>(snakehead::Int a)
     static constexpr snakehead::Function fn_{"halved", "claims_generic.py", 17};
     SNK_FRAME(double);
     SNK_ENTER();
-    return snakehead::truediv(a, 2);
+    // L18: return a / 2
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(a, 2, truediv_1), 18);
+    return truediv_1;
 }
 
 template <> inline double halved<double>(double a)

@@ -1,0 +1,140 @@
+snakehead-sourcemap 1
+file assignment_expr_uses.cppm assignment_expr_uses.py
+0 165 main()
+119 18 class V:
+131 23 class Base:
+142 28 class Sub(Base):
+156 36 class Box[T]:
+176 37 def __init__(self, v: T) -> None:
+181 38 self.v = v
+182 39 self.mode = Mode.A
+f 177 183 37 __init__
+186 41 def swap(self, w: T) -> T:
+191 42 old = self.v
+193 43 print(len([old, (old := w), old]))
+201 44 return old
+f 187 202 41 swap
+205 46 def total(self) -> int:
+210 47 n = 1
+212 48 return n + (n := 5) + n
+f 206 215 46 total
+234 64 def chunks(xs: list[int]) -> Iterator[int]:
+258 51 def ident[T](a: T, b: T) -> list[T]:
+263 52 c = a
+265 53 return [c, (c := b), c]
+f 259 268 51 ident
+286 111 def show() -> None:
+297 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
+file assignment_expr_uses.impl.cpp assignment_expr_uses.py
+0 165 main()
+g 26
+41 24 def name(self) -> str:
+46 25 return "base"
+f 42 47 24 name
+59 29 def name(self) -> str:
+64 30 return "sub"
+f 60 65 29 name
+68 32 def only(self) -> int:
+73 33 return 7
+f 69 74 32 only
+105 65 i = 0
+109 66 while len(part := xs[i : i + 2]) > 0:
+118 67 i += 2
+120 68 yield sum(part)
+c 93 133 64 chunks
+174 56 def make(k: int) -> Base | None:
+179 57 return None if k == 0 else Sub() if k == 1 else Base()
+f 175 180 56 make
+183 60 def lit(k: int) -> Literal["a", "b"]:
+188 61 return "a" if k else "b"
+f 184 189 60 lit
+192 71 def matcher(v: int) -> str:
+199 73 case 1 if (w := v + 10) > 5:
+208 74 return f"one {w}"
+211 75 case _ if (w := v) > 3:
+213 76 return f"big {w}"
+215 78 return f"small {w}"
+f 193 218 71 matcher
+221 81 def early(xs: list[int]) -> int:
+229 82 if (n := len(xs)) == 0:
+231 83 return n
+233 84 i = 0
+239 85 try:
+242 86 q = xs[(i := n + 1)]
+l 240 244
+246 88 print(e, i)
+248 89 q = -1
+l 245 249
+251 91 q = 0
+l 250 252
+255 93 print("fin", (n := n + 1))
+l 253 259
+261 85 try:
+266 94 assert (r := q) == -1, f"bad {r}"
+273 95 return n + r
+f 222 274 81 early
+277 98 def loop_else(xs: list[int], want: int) -> str:
+282 99 it, got = 0, 0
+284 100 while (it := it + 1) < len(xs):
+297 101 if (got := xs[it]) == want:
+299 102 break
+305 100 while (it := it + 1) < len(xs):
+306 104 return f"no {it}"
+308 105 return f"yes {it} {got}"
+f 278 309 98 loop_else
+311 111 def show() -> None:
+316 112 print("n", n)
+f 312 317 111 show
+325 108 def fwd() -> None:
+330 109 n: int = 0
+331 111 def show() -> None:
+334 114 show()
+f 326 338 108 fwd
+340 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
+f 341 353 146 <lambda>
+358 117 def main() -> None:
+380 118 b: Box[int] = Box((k := 3))
+386 119 print(k, b.swap(4), b.total(), ident(1, 2), ident("a", "b"))
+409 120 if (m := b.mode) == Mode.A:
+411 121 print("A", m == Mode.A)
+417 122 v = V((a := 1), a + 1)
+421 123 print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
+434 124 if isinstance((o := make(1)), Sub):
+438 125 print(o.only())
+445 126 if (o := make(2)) is not None and not isinstance(o, Sub):
+449 127 print(o.name())
+455 128 h: Base | None = None
+458 129 print((h := Sub()).only(), h is not None)
+468 130 z: Any = None
+473 131 z = (y := 4)
+476 132 print(z is not None, y)
+479 133 print(list(chunks([1, 2, 3, 4, 5])), matcher(1), matcher(9), matcher(2))
+515 134 print(early([]), early([1, 2]))
+526 135 print(loop_else([1, 2, 3], 3), loop_else([1, 2, 3], 9))
+541 136 if (t := lit(1)) == "a":
+544 137 print(t)
+549 138 u: int | str = "x"
+553 139 print((u := 5) + 1, u)
+559 140 if isinstance(u, int):
+560 141 print(u + 1)
+568 142 tup = (p := 1, q := 2)
+575 143 print(tup, p, q, (pair := (1, "a"))[1], pair)
+585 144 c, d = (e := 3), e + 1
+589 145 print(c, d, e)
+591 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
+594 147 print(f(2))
+602 148 fwd()
+604 149 fl: float = 0.5
+606 150 print(fl + (fl := 1.5), (fl := 2.5) * 2)
+614 151 by = b"ab"
+618 152 print(by + (by := b"c") + by)
+626 153 st = {1, 2}
+629 154 print(sorted(st | (st := {5}) | st))
+636 155 dd = {"a": 1}
+640 156 dd["b"] = (dd := {"z": 0})["z"]
+646 157 print(dd)
+652 158 print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
+673 159 print(not (g := False), g, (g := True) and g)
+685 160 print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
+699 161 print(en == "!\n")
+f 359 702 117 main

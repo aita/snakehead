@@ -107,9 +107,10 @@ double mixed(snakehead::Int n)
             snakehead::shadow::root<3>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(25);
-            acc += snakehead::truediv(i_big_1,
-                                      n) + snakehead::to_float(i_big_1 * snakehead::Int(STEP));
-            snakehead::shadow::root<0>(snk_roots_, n);
+            // L26: acc += i / n + float(i * STEP)
+            double truediv_1{};
+            SNK_REQUIRE(snakehead::truediv(i_big_1, n, truediv_1), 26);
+            acc += truediv_1 + snakehead::to_float(i_big_1 * snakehead::Int(STEP));
         }
         snakehead::shadow::safe_point();
     } else {

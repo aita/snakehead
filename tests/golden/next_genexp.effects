@@ -1,0 +1,9 @@
+seen: noraise; noalloc
+find: noraise; may allocate: line 18 allocates a list
+first_over: may raise StopIteration; may allocate: line 22 allocates a list
+pair: noraise; may allocate: line 26 allocates a list
+bump: noraise; may allocate: line 34 makes an int that has no range (`total` is a module variable), which may be a big int, which allocates
+main: may raise StopIteration; may allocate: line 41 makes a function value, which allocates
+$init: noraise; noalloc
+$start: may raise StopIteration; may allocate: line 71 calls main, which makes a function value, which allocates (line 41)
+inc (line 41): noraise; may allocate: line 43 makes an int that has no range (`n` is shared with a closure that assigns it), which may be a big int, which allocates

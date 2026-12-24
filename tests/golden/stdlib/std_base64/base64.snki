@@ -1,0 +1,24 @@
+snakehead-interface 1
+module base64 (../../stdlib/base64.py)
+imports binascii
+def _swap(s: bytes, a: int, b: int, to_a: int, to_b: int) -> bytes: may raise ValueError; may allocate; escapes to_a, to_b
+def b64encode(s: bytes, altchars: bytes) -> bytes: may raise IndexError, ValueError, AssertionError; may allocate
+def b64decode(s: bytes, altchars: bytes, validate: bool) -> bytes: may raise AssertionError, ValueError, binascii.Error, IndexError; may allocate
+def standard_b64encode(s: bytes) -> bytes: may raise IndexError, ValueError, AssertionError; may allocate
+def urlsafe_b64encode(s: bytes) -> bytes: may raise IndexError, ValueError, AssertionError; may allocate
+def urlsafe_b64decode(s: bytes) -> bytes: may raise ValueError, AssertionError, binascii.Error, IndexError; may allocate
+def _b32encode(alphabet: bytes, s: bytes) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate
+def _b32decode(alphabet: bytes, s: bytes, casefold: bool, map01: bytes) -> bytes: may raise IndexError, binascii.Error, AssertionError, ValueError, KeyError; may allocate
+def b32encode(s: bytes) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate
+def b32decode(s: bytes, casefold: bool, map01: bytes) -> bytes: may raise IndexError, binascii.Error, AssertionError, ValueError, KeyError; may allocate
+def b32hexencode(s: bytes) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError; may allocate
+def b32hexdecode(s: bytes, casefold: bool) -> bytes: may raise IndexError, binascii.Error, AssertionError, ValueError, KeyError; may allocate
+def b16encode(s: bytes) -> bytes: may raise ValueError, TypeError, IndexError; may allocate
+def b16decode(s: bytes, casefold: bool) -> bytes: may raise binascii.Error, IndexError, ValueError; may allocate
+def b85encode(b: bytes, pad: bool) -> bytes: may raise MemoryError, OverflowError, IndexError, ValueError, KeyError; may allocate
+def b85decode(b: bytes) -> bytes: may raise IndexError, MemoryError, OverflowError, ValueError, KeyError; may allocate
+const _MAXBINSIZE: int = 57
+def encodebytes(s: bytes) -> bytes: may raise IndexError, ValueError; may allocate; escapes s
+def decodebytes(s: bytes) -> bytes: may raise binascii.Error, IndexError, ValueError; may allocate
+def $init() -> None: may allocate
+cpp-interface a47d78dc25b8454269e87c6f99a4cd6b

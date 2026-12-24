@@ -131,7 +131,7 @@ void main()
                 {
                     auto&& snk_held_2 = snakehead::list<snakehead::str>{"ignore", "replace",
                                                                         "backslashreplace",
-                                                                        "strict"};
+                                                                        "surrogatepass", "strict"};
                     snakehead::shadow::root<6>(snk_roots_, snk_held_2);
                     for (snakehead::str errors_item_1 : snk_held_2) {
                         snakehead::shadow::root<7>(snk_roots_, errors_item_1);
@@ -148,7 +148,7 @@ void main()
     snakehead::shadow::unroot<0>(snk_roots_);
     // L26: for s in ["caf\xe9", "a" + chr(0xD800) + "b", "caf€"]:
     //          for enc in ["utf-8", "ascii", "latin-1"]:
-    //              for errors in ["ignore", "replace", "backslashreplace", "strict"]:
+    //              for errors in ["ignore", "replace", "backslashreplace", "surrogatepass", "strict"]:
     //                  encoded(s, enc, errors)
     snakehead::str tmp_1 = snakehead::chr(55296);
     snakehead::shadow::root<8>(snk_roots_, tmp_1);
@@ -173,6 +173,7 @@ void main()
                     {
                         auto&& snk_held_5 = snakehead::list<snakehead::str>{"ignore", "replace",
                                                                             "backslashreplace",
+                                                                            "surrogatepass",
                                                                             "strict"};
                         snakehead::shadow::root<13>(snk_roots_, snk_held_5);
                         for (snakehead::str errors_item_2 : snk_held_5) {

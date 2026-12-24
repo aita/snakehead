@@ -32,7 +32,7 @@ is a C++ module must then be rejected with the error that says so, and is skippe
 builds only the header form, so it is tested as with --no-modules.
 
 --stress (clang or GCC) builds them with the shadow stack's frames and safe points, a whole
-collection at each (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=live and
+collection at each (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=check and
 SNAKEHEAD_GC_STRESS, as tests/corpus_test.py --stress), without the cache, in a directory of
 their own.
 """
@@ -111,7 +111,7 @@ def main() -> int:
     helpers = 0
     files = args.shard.of(sorted((ROOT / "tests" / "expect").glob("*/*.py")))
     if args.stress:
-        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "live")
+        os.environ["SNAKEHEAD_SHADOW_STACK"] = os.environ.get("SNAKEHEAD_SHADOW_STACK", "check")
         os.environ["SNAKEHEAD_NO_CACHE"] = "1"
         os.environ["SNAKEHEAD_CLANG_FLAGS"] = " ".join([os.environ.get("SNAKEHEAD_CLANG_FLAGS", ""), "-DSNAKEHEAD_GC_STRESS"]).strip()
     env = dict(os.environ)
@@ -147,6 +147,9 @@ def main() -> int:
         b = subprocess.run([str(args.snakehead), "build", str(f), "--cc", args.cc, "-o", str(out), *form], capture_output=True, text=True)
         headers = not args.modules or args.cc.split("=")[0] == "gcc"
         if headers and b.returncode != 0 and "needs its host API as a header (__cpp_header__)" in b.stderr:
+            skipped += 1
+            continue
+        if args.cc == "wasm" and b.returncode != 0 and "import of threading: a WebAssembly build has no threads" in b.stderr:
             skipped += 1
             continue
         if b.returncode != 0:
@@ -192,7 +195,7 @@ def main() -> int:
                     failed += 1
                     break
                 cpython_checks += 1
-    note = f" ({skipped} skipped: host APIs that are C++ modules)" if skipped else ""
+    note = f" ({skipped} skipped: host APIs that are C++ modules, threads on WebAssembly)" if skipped else ""
     programs = len(files) - helpers
     print(f"{programs - skipped - failed} of {programs - skipped} expected stops{note}; {cpython_checks} CPython stops alike")
     return 1 if failed else 0

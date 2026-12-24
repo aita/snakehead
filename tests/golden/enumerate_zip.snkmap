@@ -62,59 +62,59 @@ f 428 434 54 bump
 488 60 for i, v in enumerate(bump(), n):
 f 443 489 51 start_cell
 492 64 def main() -> None:
-540 65 names = ["ann", "bob", "cy"]
-542 66 scores = [3.5, 1.0, 2.25, 9.0]
-544 67 for i, name in enumerate(names):
-559 68 print(i, name)
-563 69 for i, name in enumerate(names, start=10):
-574 70 if i == 11:
-575 71 continue
-577 72 print(i, name)
-581 73 for pair in enumerate("ab"):
-593 74 print(pair)
-600 75 for name, score in zip(names, scores):
-614 76 print(name, score)
-620 75 for name, score in zip(names, scores):
-625 77 for a, b, c in zip(names, scores, "xyzw"):
-639 78 print(a, b, c)
-644 77 for a, b, c in zip(names, scores, "xyzw"):
-645 79 for k, ns in enumerate(zip(names, scores)):
-666 80 print(k, ns[0], ns[1])
-671 79 for k, ns in enumerate(zip(names, scores)):
-672 81 d = {"x": 1, "y": 2}
-675 82 for i, key in enumerate(d):
-686 83 print(i, key)
-689 84 for i, kv in enumerate(d.items()):
-704 85 print(i, kv)
-708 86 for i, n in enumerate(countdown(3)):
-726 87 print("got", i, n)
-732 86 for i, n in enumerate(countdown(3)):
-737 90 for n, name in zip(countdown(5), names):
-757 91 print(n, name)
-l 747 762
-l 763 767
-771 90 for n, name in zip(countdown(5), names):
-773 92 print([i * s for i, s in enumerate(scores)])
-791 93 print({name: i for i, name in enumerate(names)})
-810 94 print(list(zip(names, scores)))
-836 95 print(list(enumerate(names, 1)))
-853 96 print(dict(zip(names, scores)))
-882 97 print(dict(enumerate(names)))
-901 98 print(sorted(set(zip([2, 1, 2], [0, 0, 0]))))
-925 99 print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
-951 100 it = zip(names, scores)
-959 101 print(next(it), next(it))
-979 102 for rest in it:
-986 103 print("rest", rest)
-992 102 for rest in it:
-993 104 e = enumerate(names)
-999 105 print(next(e))
-1009 106 print(list(e))
-1032 107 print(list(zip(names)))
-1057 108 print(Grid().total())
-1066 109 pairs = [(1, "a"), (2, "b")]
-1072 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
-1094 111 print(list(zip(nums, letters, nums)))
-1118 112 closing()
-1120 113 start_cell()
-f 493 1122 64 main
+541 65 names = ["ann", "bob", "cy"]
+543 66 scores = [3.5, 1.0, 2.25, 9.0]
+545 67 for i, name in enumerate(names):
+560 68 print(i, name)
+564 69 for i, name in enumerate(names, start=10):
+575 70 if i == 11:
+576 71 continue
+578 72 print(i, name)
+582 73 for pair in enumerate("ab"):
+594 74 print(pair)
+601 75 for name, score in zip(names, scores):
+615 76 print(name, score)
+621 75 for name, score in zip(names, scores):
+626 77 for a, b, c in zip(names, scores, "xyzw"):
+640 78 print(a, b, c)
+645 77 for a, b, c in zip(names, scores, "xyzw"):
+646 79 for k, ns in enumerate(zip(names, scores)):
+667 80 print(k, ns[0], ns[1])
+672 79 for k, ns in enumerate(zip(names, scores)):
+673 81 d = {"x": 1, "y": 2}
+676 82 for i, key in enumerate(d):
+687 83 print(i, key)
+690 84 for i, kv in enumerate(d.items()):
+705 85 print(i, kv)
+709 86 for i, n in enumerate(countdown(3)):
+727 87 print("got", i, n)
+733 86 for i, n in enumerate(countdown(3)):
+738 90 for n, name in zip(countdown(5), names):
+758 91 print(n, name)
+l 748 763
+l 764 768
+772 90 for n, name in zip(countdown(5), names):
+774 92 print([i * s for i, s in enumerate(scores)])
+792 93 print({name: i for i, name in enumerate(names)})
+811 94 print(list(zip(names, scores)))
+837 95 print(list(enumerate(names, 1)))
+854 96 print(dict(zip(names, scores)))
+883 97 print(dict(enumerate(names)))
+902 98 print(sorted(set(zip([2, 1, 2], [0, 0, 0]))))
+926 99 print(sum(a * b for a, b in zip([1, 2, 3], [4, 5, 6])))
+952 100 it = zip(names, scores)
+960 101 print(next(it), next(it))
+980 102 for rest in it:
+987 103 print("rest", rest)
+993 102 for rest in it:
+994 104 e = enumerate(names)
+1000 105 print(next(e))
+1010 106 print(list(e))
+1033 107 print(list(zip(names)))
+1058 108 print(Grid().total())
+1067 109 pairs = [(1, "a"), (2, "b")]
+1073 110 nums, letters = [n for n, _ in pairs], [s for _, s in pairs]
+1099 111 print(list(zip(nums, letters, nums)))
+1123 112 closing()
+1125 113 start_cell()
+f 493 1127 64 main

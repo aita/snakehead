@@ -1,17 +1,17 @@
-scaled: may raise TypeError, ValueError; may allocate: line 9 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
-first_two: may raise TypeError, ValueError; may allocate: line 21 makes a function value, which allocates
+scaled: may raise OverflowError, TypeError, ValueError; may allocate: line 9 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+first_two: may raise OverflowError, TypeError, ValueError; may allocate: line 21 makes a function value, which allocates
 make_counter: noraise; may allocate: line 37 makes a function value, which allocates
-outer: may raise TypeError, ValueError; may allocate: line 47 makes a function value, which allocates
-averages: may raise TypeError, StopIteration, ValueError; may allocate: line 61 makes a function value, which allocates
-main: may raise ValueError, StopIteration, TypeError; may allocate: line 76 allocates a list
+outer: may raise OverflowError, TypeError, ValueError; may allocate: line 47 makes a function value, which allocates
+averages: may raise OverflowError, TypeError, StopIteration, ValueError; may allocate: line 61 makes a function value, which allocates
+main: may raise OverflowError, TypeError, ValueError, StopIteration; may allocate: line 76 allocates a list
 each_gen: noraise; may allocate: line 11 is a generator, whose call allocates its frame
 walk_gen: noraise; may allocate: line 21 is a generator, whose call allocates its frame
 count_gen: noraise; may allocate: line 37 is a generator, whose call allocates its frame
 inner_gen: noraise; may allocate: line 48 is a generator, whose call allocates its frame
-avg_gen: may raise TypeError; may allocate: line 61 is a generator, whose call allocates its frame
+avg_gen: may raise OverflowError, TypeError; may allocate: line 61 is a generator, whose call allocates its frame
 each (line 11): noraise; may allocate: line 11 creates a generator, which allocates its frame
 walk (line 21): noraise; may allocate: line 21 creates a generator, which allocates its frame
 count (line 37): noraise; may allocate: line 37 creates a generator, which allocates its frame
 inner (line 48): noraise; may allocate: line 48 creates a generator, which allocates its frame
-middle (line 47): may raise TypeError, ValueError; may allocate: line 48 makes a function value, which allocates
+middle (line 47): may raise OverflowError, TypeError, ValueError; may allocate: line 48 makes a function value, which allocates
 avg (line 61): noraise; may allocate: line 61 creates a generator, which allocates its frame

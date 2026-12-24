@@ -19,6 +19,13 @@
 
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/core.hpp"
+#if defined(SNAKEHEAD_HOST_TRACE)
+// trace.hpp's two this file calls (its header, through str.hpp, does not stand <windows.h>'s min)
+namespace snakehead::host_trace {
+void safepoint_seen();
+void interrupted();
+}
+#endif
 #endif
 
 #if defined(__EMSCRIPTEN__)
@@ -67,6 +74,7 @@ void raise_keyboard_interrupt([[maybe_unused]] void* at)
 }  // namespace
 
 void set_takes_interrupts(bool takes) noexcept { interrupt_taker = takes; }
+bool takes_interrupts() noexcept { return interrupt_taker; }
 
 void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every)
 {
@@ -90,11 +98,17 @@ bool detail::safepoint_slow()
 #else
     void* const at = __builtin_return_address(0);
 #endif
+#if defined(SNAKEHEAD_HOST_TRACE)
+    host_trace::safepoint_seen();
+#endif
     const std::uint32_t state = interrupt_state.load(std::memory_order_acquire);
     // the request is taken by one safe point of a thread that takes them: the first to clear the
     // bit raises
     if ((state & interrupt_requested) != 0 && interrupt_taker
         && (interrupt_state.fetch_and(~interrupt_requested, std::memory_order_acq_rel) & interrupt_requested) != 0) {
+#if defined(SNAKEHEAD_HOST_TRACE)
+        host_trace::interrupted();
+#endif
         raise_keyboard_interrupt(at);
         return false;
     }
@@ -103,6 +117,9 @@ bool detail::safepoint_slow()
         interrupt_poll_count = 0;
         const interrupt_poll poll = interrupt_poll_fn.load(std::memory_order_acquire);
         if (poll != nullptr && poll(interrupt_poll_data.load(std::memory_order_relaxed))) {
+#if defined(SNAKEHEAD_HOST_TRACE)
+            host_trace::interrupted();
+#endif
             raise_keyboard_interrupt(at);
             return false;
         }
@@ -127,7 +144,7 @@ void catch_sigint() { SetConsoleCtrlHandler(on_console_ctrl, TRUE); }
 #else
 namespace {
 // A request; a second SIGINT while the first still waits for a safe point (the program is
-// blocked: input(), a sleep, a C function, a wait, a deadlock) ends the process by SIGINT's
+// blocked: input(), a C function, a wait, a deadlock) ends the process by SIGINT's
 // default action. Only async-signal-safe calls.
 void on_sigint(int)
 {

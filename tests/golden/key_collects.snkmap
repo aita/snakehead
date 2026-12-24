@@ -1,0 +1,121 @@
+snakehead-sourcemap 1
+file key_collects.cppm key_collects.py
+0 104 main()
+21 9 class Item:
+46 35 return lambda x: table[x.rank % len(table)] + str(junk(2))
+60 45 def ordered[T](xs: list[T], key: Callable[[T], str]) -> list[T]:
+68 46 return sorted(xs, key=key)
+f 62 73 45 ordered
+76 50 def key(x: Item) -> str:
+87 68 ys = sorted(xs, key=lambda x: (str(x.rank % 5) + "k", -x.rank))
+98 79 print(names(sorted(fresh(9), key=lambda x: (x.name[1:] + "z", x.rank))))
+105 82 print(sorted([5, 3, 9, 1 << 70, -(1 << 70)], key=lambda v: (v % 7) * (1 << 65) + junk(2)))
+112 84 print(min(fresh(10), key=with_capture("q", 3)).rank, max(["b", "aa", "c"], key=lambda s: s * 3 + str(junk(2))))
+119 85 print(min("x" + str(junk(1)), "a" + str(junk(2)), "m" + str(junk(3)), key=lambda s: s + str(junk(2))))
+126 98 nested = sorted([[3, 1, 2], [9, 8], [0]], key=lambda v: "".join([str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))]))
+file key_collects.impl.cpp key_collects.py
+0 104 main()
+22 10 def __init__(self, name: str, rank: int) -> None:
+27 11 self.name = name
+28 12 self.rank = rank
+f 23 29 10 __init__
+45 15 def junk(n: int) -> int:
+50 16 made = [str(i) + "-junk" for i in range(n)]
+97 17 return len(made)
+f 46 98 15 junk
+101 20 def text_key(x: Item) -> str:
+108 21 junk(3)
+111 22 return x.name + "/" + str(x.rank)
+f 102 112 20 text_key
+115 25 def fresh(n: int) -> list[Item]:
+120 26 return [Item("n" + str((i * 7) % n), i) for i in range(n)]
+f 116 179 25 fresh
+182 29 def names(xs: list[Item]) -> str:
+188 30 return " ".join([x.name + str(x.rank) for x in xs])
+f 183 200 29 names
+202 35 return lambda x: table[x.rank % len(table)] + str(junk(2))
+f 203 222 35 <lambda>
+230 33 def with_capture(prefix: str, n: int) -> Callable[[Item], str]:
+235 34 table = [prefix + str(i) for i in range(n)]
+283 35 return lambda x: table[x.rank % len(table)] + str(junk(2))
+f 231 284 33 with_capture
+287 38 def raising(x: Item) -> str:
+294 39 junk(2)
+297 40 if x.rank == 5:
+299 41 raise ValueError("rank " + str(x.rank))
+302 42 return x.name + "!"
+f 288 303 38 raising
+305 50 def key(x: Item) -> str:
+312 51 if x.rank == 3:
+314 52 xs.append(Item("late" + str(junk(2)), 99))
+327 53 return x.name + "?"
+f 306 328 50 key
+336 49 def adding(xs: list[Item]) -> str:
+343 50 def key(x: Item) -> str:
+349 55 try:
+352 56 xs.sort(key=key)
+l 350 356
+360 58 return str(e) + " " + names(xs)
+l 357 371
+372 55 try:
+375 59 return "sorted"
+f 337 376 49 adding
+378 68 ys = sorted(xs, key=lambda x: (str(x.rank % 5) + "k", -x.rank))
+f 379 386 68 <lambda>
+392 62 def rounds(n: int) -> int:
+397 64 total = 0
+403 65 for i in range(n):
+428 66 xs = fresh(40)
+431 67 xs.sort(key=text_key, reverse=i % 2 == 0)
+434 68 ys = sorted(xs, key=lambda x: (str(x.rank % 5) + "k", -x.rank))
+438 69 total += len(xs[0].name) + ys[0].rank + min(ys, key=text_key).rank + max(xs, key=text_key).rank
+457 65 for i in range(n):
+461 66 xs = fresh(40)
+464 67 xs.sort(key=text_key, reverse=i % 2 == 0)
+467 68 ys = sorted(xs, key=lambda x: (str(x.rank % 5) + "k", -x.rank))
+471 69 total += len(xs[0].name) + ys[0].rank + min(ys, key=text_key).rank + max(xs, key=text_key).rank
+488 70 return total
+f 393 489 62 rounds
+491 79 print(names(sorted(fresh(9), key=lambda x: (x.name[1:] + "z", x.rank))))
+f 492 500 79 <lambda>
+504 82 print(sorted([5, 3, 9, 1 << 70, -(1 << 70)], key=lambda v: (v % 7) * (1 << 65) + junk(2)))
+f 505 518 82 <lambda>
+522 84 print(min(fresh(10), key=with_capture("q", 3)).rank, max(["b", "aa", "c"], key=lambda s: s * 3 + str(junk(2))))
+f 523 540 84 <lambda>
+544 85 print(min("x" + str(junk(1)), "a" + str(junk(2)), "m" + str(junk(3)), key=lambda s: s + str(junk(2))))
+f 545 557 85 <lambda>
+561 98 nested = sorted([[3, 1, 2], [9, 8], [0]], key=lambda v: "".join([str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))]))
+f 562 577 98 <lambda>
+f 582 605 98 <lambda>
+610 73 def main() -> None:
+622 74 xs = fresh(12)
+626 75 xs.sort(key=text_key)
+630 76 print(names(xs))
+634 77 xs.sort(key=text_key, reverse=True)
+638 78 print(names(xs))
+644 79 print(names(sorted(fresh(9), key=lambda x: (x.name[1:] + "z", x.rank))))
+656 80 print(names(sorted(fresh(9), key=with_capture("p", 4))))
+673 81 print(names(ordered(fresh(8), text_key)))
+683 82 print(sorted([5, 3, 9, 1 << 70, -(1 << 70)], key=lambda v: (v % 7) * (1 << 65) + junk(2)))
+696 83 print(min(fresh(10), key=text_key).rank, max(fresh(10), key=text_key).rank)
+717 84 print(min(fresh(10), key=with_capture("q", 3)).rank, max(["b", "aa", "c"], key=lambda s: s * 3 + str(junk(2))))
+743 85 print(min("x" + str(junk(1)), "a" + str(junk(2)), "m" + str(junk(3)), key=lambda s: s + str(junk(2))))
+774 86 print(max(Item("p" + str(junk(1)), 1), Item("q" + str(junk(1)), 2), Item("o", 3), key=text_key).name)
+803 87 ys = fresh(10)
+806 88 try:
+809 89 ys.sort(key=raising)
+l 807 812
+816 91 print(e, names(ys))
+l 813 828
+829 88 try:
+830 92 try:
+834 93 print(min(ys, key=raising).name)
+l 831 842
+844 95 print("min:", e)
+l 843 846
+848 92 try:
+850 96 print(adding(fresh(8)))
+857 98 nested = sorted([[3, 1, 2], [9, 8], [0]], key=lambda v: "".join([str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))]))
+866 99 print(nested)
+871 100 print(rounds(60))
+f 611 875 73 main

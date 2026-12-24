@@ -570,6 +570,7 @@ snakehead::Int values()
         SNK_SAFEPOINT(121);
         const std::int64_t i_end_2 = snakehead::range_block_end(i, 3, 1);
         for (; i < i_end_2; i++) {
+            snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, w = {w.y, V{w.x, w.y}.x});
         }
     }

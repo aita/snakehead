@@ -84,9 +84,21 @@ void main()
     snakehead::str s;
     snakehead::shadow::root<1>(snk_roots_, s);
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"42", " -7 ", "+3", "1_000", "0", "-0",
-                                                            "007", "9223372036854775807",
-                                                            "-9223372036854775808", "\t5\n"};
+        auto&& snk_held_1 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "42",
+                " -7 ",
+                "+3",
+                "1_000",
+                "0",
+                "-0",
+                "007",
+                "9223372036854775807",
+                "-9223372036854775808",
+                "\t5\n",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         for (snakehead::str s_item_1 : snk_held_1) {
             snakehead::shadow::root<3>(snk_roots_, s_item_1);

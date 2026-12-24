@@ -1,0 +1,21 @@
+[../../stdlib/textwrap.py]
+_is_word: noraise; noalloc
+_is_letter: noraise; noalloc
+_is_word_punct: noraise; noalloc
+_dashes_then_word: may raise IndexError; may allocate: line 48 allocates a str
+_hyphen_break: may raise IndexError; may allocate: line 56 makes an int that has no range (`j` is a parameter of plain int), which may be a big int, which allocates
+_chunk_end: may raise IndexError; may allocate: line 73 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+TextWrapper.__init__: noraise; noalloc
+TextWrapper._split: may raise OverflowError, IndexError; may allocate: line 165 allocates a str
+TextWrapper._fix_sentence_endings: noraise; may allocate: line 186 allocates a str
+TextWrapper._handle_long_word: may raise IndexError, KeyError, ValueError; may allocate: line 199 makes an int that has no range (`width` is a parameter of plain int), which may be a big int, which allocates
+TextWrapper._wrap_chunks: may raise ValueError, IndexError, KeyError; may allocate: line 218 allocates a list
+TextWrapper.wrap: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 279 calls TextWrapper._split, which allocates a str (line 165)
+TextWrapper.fill: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 289 calls TextWrapper.wrap, which calls TextWrapper._split, which allocates a str (line 165)
+wrap: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 297 allocates a TextWrapper object (its field max_lines is a int | None)
+fill: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 308 allocates a TextWrapper object (its field max_lines is a int | None)
+shorten: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 329 allocates a TextWrapper object (its field max_lines is a int | None)
+indent: noraise; may allocate: line 374 allocates a list
+[std_textwrap_wrap.py]
+$init: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 7 allocates a list
+$start: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 2 calls $init, which allocates a list (line 7)

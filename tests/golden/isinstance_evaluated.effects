@@ -1,0 +1,4 @@
+Node.__init__: noraise; noalloc
+made: noraise; may allocate: line 15 allocates a Leaf object (it escapes: returned at line 15)
+$init: noraise; may allocate: line 18 calls made, which allocates a Leaf object (it escapes: returned at line 15) (line 15)
+$start: noraise; may allocate: line 18 calls $init, which calls made, which allocates a Leaf object (it escapes: returned at line 15) (line 15)

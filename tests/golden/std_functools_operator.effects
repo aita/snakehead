@@ -8,7 +8,7 @@ gt: noraise; noalloc
 add: noraise; may allocate: line 58 allocates a str where T is str
 sub: noraise; may allocate: line 63 makes an int that has no range where T is int, which may be a big int, which allocates
 mul: noraise; may allocate: line 68 makes an int that has no range where T is int, which may be a big int, which allocates
-truediv: may raise ZeroDivisionError; noalloc
+truediv: may raise OverflowError, ZeroDivisionError; noalloc
 floordiv: may raise ZeroDivisionError; may allocate: line 78 makes an int that has no range where T is int, which may be a big int, which allocates
 mod: may raise ZeroDivisionError; may allocate: line 83 makes an int that has no range where T is int, which may be a big int, which allocates
 neg: noraise; may allocate: line 88 makes an int that has no range where T is int, which may be a big int, which allocates
@@ -36,5 +36,5 @@ _take: may raise ValueError; may allocate: line 63 resumes a generator, which ma
 accumulate: may raise ValueError; may allocate: line 91 is a generator, whose call allocates its frame
 _take: may raise ValueError; may allocate: line 365 resumes a generator, which may do anything
 [std_functools_operator.py]
-main: may raise TypeError, ValueError, ZeroDivisionError, IndexError, KeyError; may allocate: line 11 allocates a list
+main: may raise TypeError, ValueError, OverflowError, ZeroDivisionError, IndexError, KeyError; may allocate: line 11 allocates a list
 lambda (line 12): noraise; noalloc

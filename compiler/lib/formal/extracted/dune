@@ -1,0 +1,8 @@
+; What the proofs of formal/ extract to, generated (formal/README.md): not edited, and not held to
+; the warnings of the code written here.
+(library
+ (name formal_hir)
+ (optional)
+ (libraries zarith)
+ (flags
+  (:standard -w -a)))

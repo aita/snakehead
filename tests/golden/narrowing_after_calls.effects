@@ -1,0 +1,24 @@
+A.__init__: noraise; noalloc
+A.clear: noraise; noalloc
+A.name: noraise; noalloc
+B.name: noraise; may allocate: line 24 allocates a str
+B.only: noraise; noalloc
+H.__init__: noraise; noalloc
+val: noraise; noalloc
+uni: noraise; noalloc
+n1: may raise TypeError; may allocate: line 45 makes an int that has no range (`a.v` is an int out of a union), which may be a big int, which allocates
+n2: may raise TypeError; may allocate: line 54 makes an int that has no range (`a.u` is an int out of a union), which may be a big int, which allocates
+n3: noraise; may allocate: line 65 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+nm: noraise; may allocate: line 71 calls B.name, which allocates a str (line 24)
+n4: may raise TypeError, AttributeError; may allocate: line 77 calls a function value, which may do anything
+n5: noraise; may allocate: line 88 allocates a str
+n6: noraise; may allocate: line 101 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+n7: may raise TypeError; may allocate: line 107 is a generator, whose call allocates its frame
+n8: may raise KeyError; may allocate: line 115 allocates a list
+n9: noraise; may allocate: line 130 makes an int that has no range (`a` is an int out of a union), which may be a big int, which allocates
+n10: noraise; may allocate: line 139 allocates a str
+main: may raise TypeError, AttributeError, StopIteration, ValueError, KeyError; may allocate: line 148 allocates a A object (its field v is a int | None)
+$init: may raise TypeError, AttributeError, StopIteration, ValueError, KeyError; may allocate: line 182 calls main, which allocates a A object (its field v is a int | None) (line 148)
+$start: may raise TypeError, AttributeError, StopIteration, ValueError, KeyError; may allocate: line 182 calls $init, which calls main, which allocates a A object (its field v is a int | None) (line 148)
+swap (line 156): noraise; may allocate: line 157 allocates a B object (its field v is a int | None)
+swap2 (line 172): noraise; may allocate: line 173 allocates a A object (its field v is a int | None)

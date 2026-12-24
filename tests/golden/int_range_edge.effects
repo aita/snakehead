@@ -2,7 +2,7 @@ walk: noraise; may allocate: line 13 makes an int that has no range (`total` has
 down: noraise; may allocate: line 20 allocates a list
 nested: noraise; may allocate: line 29 makes an int that has no range (`m` is a parameter of plain int), which may be a big int, which allocates
 gen: noraise; may allocate: line 34 is a generator, whose call allocates its frame
-early: noraise; may allocate: line 41 may make an int outside the small range ([2**63, 2**63]), a big int, which allocates
-main: noraise; may allocate: line 47 may make an int outside the small range ([2**63, 2**63]), a big int, which allocates
-$init: noraise; may allocate: line 56 calls main, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 47)
-$start: noraise; may allocate: line 56 calls $init, which calls main, which may make an int outside the small range ([2**63, 2**63]), a big int, which allocates (line 47)
+early: noraise; noalloc
+main: noraise; may allocate: line 48 may make an int outside the small range ([2**63 - 5, 2**63 - 5]), a big int, which allocates
+$init: noraise; may allocate: line 56 calls main, which may make an int outside the small range ([2**63 - 5, 2**63 - 5]), a big int, which allocates (line 48)
+$start: noraise; may allocate: line 56 calls $init, which calls main, which may make an int outside the small range ([2**63 - 5, 2**63 - 5]), a big int, which allocates (line 48)

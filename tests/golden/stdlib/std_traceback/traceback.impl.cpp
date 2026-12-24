@@ -224,7 +224,7 @@ snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb, std::variant
     snakehead::shadow::unroot<0>(snk_roots_);
     if (limit.index() != 1) {
         snakehead::shadow::root<2>(snk_roots_,
-                                   frames = *std::get_if<0>(&limit) >= 0 ? frames.slice(0, *std::get_if<0>(&limit)) : frames.slice(*std::get_if<0>(&limit), std::int64_t{9223372036854775807}));
+                                   frames = *std::get_if<0>(&limit) >= 0 ? frames.slice(0, *std::get_if<0>(&limit)) : frames.slice(*std::get_if<0>(&limit), snakehead::int_constant<std::int64_t{9223372036854775807}>()));
         snakehead::shadow::root<1>(snk_roots_, limit);
     }
     return frames;
@@ -266,7 +266,9 @@ SNK_SMALL snakehead::str _format_frame(FrameSummary* frame)
 SNK_SMALL snakehead::str _repeated(snakehead::Int count)
 {
     count -= ::snk::traceback::RECURSIVE_CUTOFF_;
-    return snakehead::format("  [Previous line repeated ", count, " more time",
+    SNK_ROOTS(snakehead::ctx(), decltype(count));
+    snakehead::shadow::root<0>(snk_roots_, count);
+    return snakehead::format("  [Previous line repeated ", snakehead::int_text(count), " more time",
                              count > 1 ? "s" : "", "]\n");
 }
 

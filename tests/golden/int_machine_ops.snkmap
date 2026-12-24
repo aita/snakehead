@@ -5,7 +5,7 @@ file int_machine_ops.impl.cpp int_machine_ops.py
 29 11 total = 0
 32 12 for a in range(-7, 8):
 38 13 for b in range(-3, 4):
-40 14 if b != 0:
+39 14 if b != 0:
 42 15 total = total * 3 + a // b + 7 * (a % b)
 50 16 total %= 1000003
 58 17 return total
@@ -121,16 +121,16 @@ l 483 487
 490 121 return out
 f 398 491 83 updates
 494 124 def main() -> None:
-503 125 print(floors())
-511 126 print(by_constant())
-518 127 print(hashing("the quick brown fox jumps over the lazy dog" * 3))
-526 128 print(shifts())
-533 129 print(powers())
-540 130 print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
-555 131 print(zero(3))
-562 132 print(negative_count(3))
-569 133 print(updates(10**30))
-583 134 print(updates(-17))
-f 495 587 124 main
-590 137 main()
-f 591 598 1 <module>
+501 125 print(floors())
+509 126 print(by_constant())
+514 127 print(hashing("the quick brown fox jumps over the lazy dog" * 3))
+522 128 print(shifts())
+527 129 print(powers())
+532 130 print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
+541 131 print(zero(3))
+546 132 print(negative_count(3))
+551 133 print(updates(10**30))
+559 134 print(updates(-17))
+f 495 563 124 main
+566 137 main()
+f 567 574 1 <module>

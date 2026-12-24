@@ -17,6 +17,11 @@ type expr =
   | Index of expr * expr
   | Cond of expr * expr * expr
   | Braced of string option * expr list  (** T{a, b} or {a, b} *)
+  | Rows of string * string * expr list
+      (** a container of literals, made from a constant table in a loop: the function of the
+          runtime's that makes it, the C++ type of a row, the rows. Printed as a lambda that holds the table
+          and is called at once, so that a large display has no temporaries in its function's frame. A
+          leaf to every pass: the rows are constants *)
   | Post of string * expr  (** i++ *)
   | Lined of int * expr
       (** an operand on a later Python line of its statement (a continuation line), with the
@@ -35,6 +40,9 @@ let mark_steps = -3
 let mark_bulk = -4
 (* On an operand of an int operator whose result may be a big int, no call in the tree either. *)
 let mark_int = -5
+(* On the manager of a with statement whose __enter__ a collection may run in (a program with threads,
+   where it may wait: Lock.__enter__): with_ calls it. *)
+let mark_enter = -6
 
 type init = NoInit | Eq of expr | Brace of expr list
 

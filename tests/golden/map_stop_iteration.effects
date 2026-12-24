@@ -1,0 +1,9 @@
+f: may raise StopIteration; noalloc
+p: may raise StopIteration; noalloc
+source: noraise; may allocate: line 18 is a generator, whose call allocates its frame
+nexts: may raise StopIteration, ValueError, RuntimeError; may allocate: line 24 makes a function value, which allocates
+inside: may raise ValueError, RuntimeError; may allocate: line 34 is a generator, whose call allocates its frame
+main: may raise StopIteration, ValueError, RuntimeError; may allocate: line 43 calls nexts, which makes a function value, which allocates (line 24)
+$init: may raise StopIteration, ValueError, RuntimeError; may allocate: line 73 calls main, which calls nexts, which makes a function value, which allocates (line 24)
+$start: may raise StopIteration, ValueError, RuntimeError; may allocate: line 73 calls $init, which calls main, which calls nexts, which makes a function value, which allocates (line 24)
+lambda (line 30): may raise StopIteration; may allocate: line 30 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates

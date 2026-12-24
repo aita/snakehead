@@ -1,0 +1,44 @@
+snakehead-sourcemap 1
+file dict_pop_none_calls.cppm dict_pop_none_calls.py
+49 5 class K:
+68 31 def grow() -> None:
+76 38 def empty() -> None:
+file dict_pop_none_calls.impl.cpp dict_pop_none_calls.py
+33 6 def __init__(self, x: int) -> None:
+38 7 self.x = x
+f 34 39 6 __init__
+42 9 def __hash__(self) -> int:
+48 10 print("hash", self.x, end="; ")
+49 11 return 1
+f 43 50 9 __hash__
+53 13 def __eq__(self, other: object) -> bool:
+60 14 if not isinstance(other, K):
+61 15 return False
+65 16 print("eq", self.x, other.x, end="; ")
+67 17 if ACT:
+68 18 ACT.pop()()
+72 19 return self.x == other.x
+f 54 73 13 __eq__
+75 31 def grow() -> None:
+80 32 for i in range(10, 20):
+87 33 d[K(i)] = i
+f 76 93 31 grow
+100 38 def empty() -> None:
+105 39 d.clear()
+f 101 106 38 empty
+114 25 def main() -> None:
+129 26 d: dict[K, int] = {}
+133 27 print(d.pop(K(1), None), d.pop(K(1), 5))
+154 28 d = {K(1): 1, K(2): 2, K(3): 3}
+163 29 print(d.pop(K(2), None), d.pop(K(2), None), len(d))
+187 31 def grow() -> None:
+188 35 ACT.append(grow)
+190 36 print(d.pop(K(3), None), len(d))
+204 38 def empty() -> None:
+205 41 ACT.append(empty)
+207 42 print(d.pop(K(15), None), len(d))
+f 115 222 25 main
+225 22 ACT: list[Callable[[], None]] = []
+232 45 main()
+f 226 234 1 <module>
+237 22 ACT: list[Callable[[], None]] = []

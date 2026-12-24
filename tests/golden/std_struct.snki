@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_struct (std_struct.py)
+imports struct_
+def $init() -> None: may raise TypeError, struct.error, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise TypeError, struct.error, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface c4b5ca1bcbc27fe2786b7c6cfcf5e4d2

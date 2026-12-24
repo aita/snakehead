@@ -335,9 +335,11 @@ let rec fstring_parts st start qt ~raw ~in_spec =
       | '{' when peek st 1 = '{' && not in_spec -> Buffer.add_char buf '{'; st.i <- st.i + 2
       | '}' when peek st 1 = '}' && not in_spec -> Buffer.add_char buf '}'; st.i <- st.i + 2
       | '{' ->
-        flush ();
         st.i <- st.i + 1;
-        parts := replacement_field st start qt ~raw :: !parts
+        let shown, field = replacement_field st start qt ~raw in
+        Buffer.add_string buf shown;
+        flush ();
+        parts := field :: !parts
       | '}' -> err st start "f-string: single '}' is not allowed"
       (* in a raw f-string a backslash does not escape a brace: rf"\{x}" is a backslash, then a field *)
       | '\\' when raw && (peek st 1 = '{' || peek st 1 = '}') -> Buffer.add_char buf '\\'; st.i <- st.i + 1
@@ -346,10 +348,12 @@ let rec fstring_parts st start qt ~raw ~in_spec =
   flush ();
   List.rev !parts
 
+(* A replacement field, and the text `=` shows before it (f"{x=}": "x=", then repr(x)) *)
 and replacement_field st start qt ~raw =
   let e_start = st.i and e_line = st.line and e_bol = st.bol in
   let depth = ref 0 in
   let stop = ref false in
+  let debug = ref None in   (* where the expression before `=` ends *)
   while not !stop do
     if st.i >= st.stop then
       err st start "f-string: expecting '}'";
@@ -374,14 +378,18 @@ and replacement_field st start qt ~raw =
     | '!' when !depth = 0 && peek st 1 <> '=' -> stop := true
     | ':' when !depth = 0 -> stop := true
     | '=' when !depth = 0 && peek st 1 <> '=' && (st.i = e_start || not (String.contains "=!<>" st.src.[st.i - 1])) ->
-      err st start "f-string debug specifiers ('=') are not supported"
+      debug := Some st.i;
+      st.i <- st.i + 1;
+      while st.i < st.stop && (peek st 0 = ' ' || peek st 0 = '\t') do st.i <- st.i + 1 done;
+      stop := true
     | '#' -> err st start "f-string: comments are not allowed in replacement fields"
     | _ -> (
       match newline_at st with
       | Some n -> consume_newline st n
       | None -> st.i <- st.i + 1)
   done;
-  let e_stop = st.i in
+  let shown = match !debug with Some _ -> String.sub st.src e_start (st.i - e_start) | None -> "" in
+  let e_stop = Option.value !debug ~default:st.i in
   let value = st.parse_expr st.src e_start e_stop e_line e_bol in
   let conversion =
     if peek st 0 = '!' then begin
@@ -403,7 +411,8 @@ and replacement_field st start qt ~raw =
   in
   if peek st 0 <> '}' then err st start "f-string: expecting '}'";
   st.i <- st.i + 1;
-  Ast.mk (Ast.FormattedValue (value, conversion, spec)) Ast.no_loc
+  let conversion = if !debug <> None && conversion = -1 && spec = None then 114 else conversion in
+  (shown, Ast.mk (Ast.FormattedValue (value, conversion, spec)) Ast.no_loc)
 
 (* The field of an f-string whose { is just before [start] in [src] (the string is [qt]'s, its body
    ends before [stop]): where its expression ends and where the field does, after its }. *)
@@ -546,6 +555,7 @@ let rec scan st =
        let word = String.sub st.src i0 (st.i - i0) in
        if String.exists (fun c -> Char.code c >= 0x80) word then
          err st start "non-ASCII identifiers are not supported";
+       let emit_word () = emit st (match List.assoc_opt word keywords with Some k -> k | None -> NAME word) start in
        let q = peek st 0 in
        if (q = '\'' || q = '"') && String.length word <= 2 then begin
          match String.lowercase_ascii word with
@@ -556,9 +566,8 @@ let rec scan st =
          | "f" -> read_fstring st start ~raw:false
          | "fr" | "rf" -> read_fstring st start ~raw:true
          | "t" | "tr" | "rt" -> err st start "template strings are not supported"
-         | _ -> emit st (NAME word) start
-       end else
-         emit st (match List.assoc_opt word keywords with Some k -> k | None -> NAME word) start
+         | _ -> emit_word ()   (* no prefix: `x if"a"else y`, `"a"in"abc"` *)
+       end else emit_word ()
      | _ -> read_operator st);
     scan st
   end

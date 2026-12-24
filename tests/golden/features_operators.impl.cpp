@@ -37,8 +37,11 @@ void arithmetic()
     SNK_FRAME(void);
     SNK_ENTER();
     auto [a, b] = std::pair<snakehead::Int, snakehead::Int>{17, 5};
-    snakehead::print(a.value() + b.value(), a.value() - b.value(), a.value() * b.value(),
-                     snakehead::truediv(a, b), snakehead::floordiv64(a.value(), b.value()),
+    // L15: print(a + b, a - b, a * b, a / b, a // b, a % b, a ** 2, -a, abs(-a))
+    double truediv_1{};
+    SNK_REQUIRE(snakehead::truediv(a, b, truediv_1), 15);
+    snakehead::print(a.value() + b.value(), a.value() - b.value(), a.value() * b.value(), truediv_1,
+                     snakehead::floordiv64(a.value(), b.value()),
                      snakehead::mod64(a.value(), b.value()), snakehead::pow64(a.value(), 2),
                      -a.value(), snakehead::abs_int(-a.value()));
     // L16: print(7 // -2, 7 % -2, -7 // 2, -7 % 2, 7.5 // 2.0, 7.5 % 2.0, 7.5 % -2.0, 2 ** -2, 2.0 ** 0.5)
@@ -110,8 +113,9 @@ void slices()
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
-    snakehead::print(snk_u, tmp_1, tmp_2, xs.slice(-2, std::int64_t{9223372036854775807}),
-                     xs.slice(10, std::int64_t{9223372036854775807}));
+    snakehead::print(snk_u, tmp_1, tmp_2,
+                     xs.slice(-2, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                     xs.slice(10, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
     snakehead::shadow::root<1>(snk_roots_, snk_u);
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);

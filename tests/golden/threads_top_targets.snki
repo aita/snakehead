@@ -1,0 +1,14 @@
+snakehead-interface 1
+module threads_top_targets (threads_top_targets.py)
+imports threading
+class Node: heap
+  field next: Node | None
+  field text: str
+  def __init__(n: int) -> None: may raise RecursionError; may allocate
+  def __enter__() -> Node: may raise RecursionError; may allocate
+  def __exit__(a: Any, b: Any, c: Any) -> None: may raise RecursionError; noalloc
+def churn(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def seen() -> str: may raise RecursionError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RecursionError, AttributeError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError, AttributeError; may allocate
+cpp-interface 5b39d80a631ce2401a9c6bbba5db0602

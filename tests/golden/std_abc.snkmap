@@ -44,6 +44,6 @@ f 179 184 49 label
 210 54 shapes: list[Shape] = [Square(2.0), Circle(1.0)]
 218 55 for s in shapes:
 223 56 print(s.describe())
-229 57 print(Tag().label())
-237 58 print(isinstance(shapes[0], ABC))
+228 57 print(Tag().label())
+236 58 print(isinstance(shapes[0], ABC))
 f 201 239 53 main

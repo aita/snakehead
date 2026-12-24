@@ -18,30 +18,30 @@ file lists.impl.cpp lists.py
 74 19 ys = xs.copy()
 77 20 ys.sort()
 79 21 print(ys, xs[1:4], xs[:2], xs[-3:], xs[2:], xs[5:1], xs[:])
-85 22 ys.reverse()
-87 23 print(ys, sorted(xs), sorted(xs, reverse=True))
-91 24 del ys[0]
-94 25 del ys[-1]
-97 26 print(ys)
-101 27 words = ["pear", "fig", "apple", "fig"]
-103 28 words.sort()
-106 29 print(words, min(words), max(words), words.index("fig"))
-129 30 fs = [2.5, -1.0, 0.0, -0.0, 3.25]
-131 31 fs.sort(reverse=True)
-134 32 print(fs, min(fs), max(fs), min(3, 1, 2), max(1.5, 2.5), min("b", "a"))
-149 33 print(sum([1, 2, 3]), sum(xs), [1, 2] + [3], [0] * 3, 2 * ["ab"], [1] * -1)
-158 34 flags = [True, False, True]
-160 35 flags[1] = True
-161 36 flags.append(False)
-162 37 print(flags, flags[0], flags.count(True), True in flags)
-166 38 grow = [1, 2]
-168 39 alias = grow
-170 40 grow += [3]
-172 41 grow += grow
-174 42 alias *= 2
-176 43 print(grow, alias, len(alias))
-182 44 zs: list[int] = []
-184 45 zs.clear()
-186 46 if len(sys.argv) > 0:
-188 47 print(zs.pop())
-f 23 196 7 main
+86 22 ys.reverse()
+88 23 print(ys, sorted(xs), sorted(xs, reverse=True))
+92 24 del ys[0]
+95 25 del ys[-1]
+98 26 print(ys)
+102 27 words = ["pear", "fig", "apple", "fig"]
+104 28 words.sort()
+107 29 print(words, min(words), max(words), words.index("fig"))
+130 30 fs = [2.5, -1.0, 0.0, -0.0, 3.25]
+132 31 fs.sort(reverse=True)
+135 32 print(fs, min(fs), max(fs), min(3, 1, 2), max(1.5, 2.5), min("b", "a"))
+150 33 print(sum([1, 2, 3]), sum(xs), [1, 2] + [3], [0] * 3, 2 * ["ab"], [1] * -1)
+159 34 flags = [True, False, True]
+161 35 flags[1] = True
+162 36 flags.append(False)
+163 37 print(flags, flags[0], flags.count(True), True in flags)
+167 38 grow = [1, 2]
+169 39 alias = grow
+171 40 grow += [3]
+173 41 grow += grow
+175 42 alias *= 2
+177 43 print(grow, alias, len(alias))
+183 44 zs: list[int] = []
+185 45 zs.clear()
+187 46 if len(sys.argv) > 0:
+189 47 print(zs.pop())
+f 23 197 7 main

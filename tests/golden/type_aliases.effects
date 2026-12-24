@@ -6,4 +6,4 @@ first: noraise; noalloc
 describe: noraise; noalloc
 show: noraise; may allocate: line 54 allocates a str
 mode_name: noraise; noalloc
-main: may raise KeyError; may allocate: line 64 allocates a list
+main: may raise KeyError; may allocate: line 63 makes the text it prints, which allocates

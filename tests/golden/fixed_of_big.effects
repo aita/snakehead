@@ -1,0 +1,4 @@
+big: noraise; may allocate: line 7 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+low: noraise; may allocate: line 11 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+$init: may raise ValueError, ZeroDivisionError; may allocate: line 14 calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)
+$start: may raise ValueError, ZeroDivisionError; may allocate: line 14 calls $init, which calls big, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 7)

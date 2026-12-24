@@ -621,7 +621,8 @@ template <class T> snakehead::list<T> nsmallest(snakehead::Int n, snakehead::Ite
     snakehead::Int order = n;
     snakehead::shadow::root<24>(snk_roots_, order);
     {
-        auto&& snk_held_1 = items.slice(n, std::int64_t{9223372036854775807});
+        auto&& snk_held_1 = items.slice(n,
+                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
         snakehead::shadow::root<25>(snk_roots_, snk_held_1);
         snakehead::shadow::root<0>(snk_roots_, n);
         for (T elem : snk_held_1) {
@@ -797,7 +798,8 @@ template <class T> snakehead::list<T> nlargest(snakehead::Int n, snakehead::Iter
     snakehead::shadow::root<23>(snk_roots_, top);
     std::int64_t order = -n.value();
     {
-        auto&& snk_held_2 = items.slice(n, std::int64_t{9223372036854775807});
+        auto&& snk_held_2 = items.slice(n,
+                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
         snakehead::shadow::root<24>(snk_roots_, snk_held_2);
         snakehead::shadow::root<0>(snk_roots_, n);
         for (T elem : snk_held_2) {

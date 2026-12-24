@@ -60,6 +60,8 @@ let resolve dir p = if Filename.is_relative p then Filename.concat dir p else p
 (* -- .snkstub -------------------------------------------------------------------- *)
 
 type fnspec = { reenters : bool; allocates : bool; rename : string option;
+                args : string option;  (** the parameter that is *args, a std::span<const T> *)
+                keyword_only : string option;  (** the first parameter passed only by keyword *)
                 optional : bool;  (** its result, a class pointer, may be null: `T | None` *)
                 property : bool;  (** a method read as an attribute (it takes no arguments) *)
                 setter : string option;
@@ -108,9 +110,11 @@ let read_snkstub path : stubspec =
         List.map (fun (name, v) ->
             match v with
             | VCall ("function", ks) ->
-              List.iter (fun (k, _) -> if not (List.mem k [ "reenters"; "allocates"; "name"; "optional"; "property"; "setter"; "no_override"; "noraise" ]) then error loc "unknown function argument %s" k) ks;
+              List.iter (fun (k, _) -> if not (List.mem k [ "reenters"; "allocates"; "name"; "optional"; "property"; "setter"; "no_override"; "noraise"; "args"; "keyword_only" ]) then error loc "unknown function argument %s" k) ks;
               (name, { reenters = (match List.assoc_opt "reenters" ks with Some b -> bool_ loc "reenters" b | None -> false);
                        allocates = (match List.assoc_opt "allocates" ks with Some b -> bool_ loc "allocates" b | None -> false);
+                       args = Option.map (str loc "args") (List.assoc_opt "args" ks);
+                       keyword_only = Option.map (str loc "keyword_only") (List.assoc_opt "keyword_only" ks);
                        rename = Option.map (str loc "name") (List.assoc_opt "name" ks);
                        optional = (match List.assoc_opt "optional" ks with Some b -> bool_ loc "optional" b | None -> false);
                        property = (match List.assoc_opt "property" ks with Some b -> bool_ loc "property" b | None -> false);

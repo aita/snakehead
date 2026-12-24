@@ -86,7 +86,7 @@ let builtin (b : builtin) (args : expr list) : t =
       match args with
       | { ty = TList _; _ } :: rest when List.mem name list_moves || b.bk = DelItem -> not (List.exists (fun (x : expr) -> runs_when_used x.ty) rest)
       (* a dict hashes and compares its keys, never its values *)
-      | { ty = TDict (k, _); _ } :: _ when b.bk = DictSet || b.bk = DelItem || List.mem name [ "get"; "get_or_none"; "pop"; "setdefault"; "clear"; "copy" ] -> plain k
+      | { ty = TDict (k, _); _ } :: _ when b.bk = DictSet || b.bk = DelItem || List.mem name [ "get"; "get_or_none"; "pop"; "pop_or_none"; "setdefault"; "clear"; "copy" ] -> plain k
       | _ -> plain_all () in
     if not quiet then all
     else if b.info.writes_receiver then resized

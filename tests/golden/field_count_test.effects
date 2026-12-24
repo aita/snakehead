@@ -1,0 +1,12 @@
+Timer.__init__: noraise; may allocate: line 12 allocates a list
+Holder.__init__: noraise; noalloc
+tests: noraise; may allocate: line 25 makes an int that has no range (`t.left` is a field of plain int), which may be a big int, which allocates
+nested: noraise; may allocate: line 51 makes an int that has no range (`h.t.left` is a field of plain int), which may be a big int, which allocates
+across: noraise; may allocate: line 61 allocates a list
+count_only: noraise; may allocate: line 77 makes an int that has no range (`t.left` is a field of plain int), which may be a big int, which allocates
+Clock.__init__: noraise; noalloc
+Clock.tick: noraise; may allocate: line 89 makes an int that has no range (`self.ticks` is a field of plain int), which may be a big int, which allocates
+drip: noraise; may allocate: line 97 is a generator, whose call allocates its frame
+main: noraise; may allocate: line 106 makes an int that has no range (`EDGE` is a module variable), which may be a big int, which allocates
+$init: noraise; noalloc
+$start: noraise; may allocate: line 123 calls main, which makes an int that has no range (`EDGE` is a module variable), which may be a big int, which allocates (line 106)

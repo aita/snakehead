@@ -39,7 +39,7 @@ import snakehead;
 
 namespace snk::math {
 
-// L636: def factorial(n: int, /) -> int:
+// L671: def factorial(n: int, /) -> int:
 // Find n!.
 snakehead::Int factorial(snakehead::Int n)
 {
@@ -48,13 +48,13 @@ snakehead::Int factorial(snakehead::Int n)
               snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     if (n < 0) {
-        // L639: raise ValueError("factorial() not defined for negative values")
+        // L674: raise ValueError("factorial() not defined for negative values")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("factorial() not defined for negative values"))),
-                  639);
+                  674);
     }
     snakehead::Int r = 1;
     snakehead::shadow::root<1>(snk_roots_, r);
-    // L641: for i in range(2, n + 1):
+    // L676: for i in range(2, n + 1):
     //           r *= i
     snakehead::Int i_from_1 = snakehead::Int(2);
     snakehead::shadow::root<2>(snk_roots_, i_from_1);
@@ -92,7 +92,7 @@ snakehead::Int factorial(snakehead::Int n)
 
 namespace snk::math {
 
-// L647: def _gcd2(a: int, b: int, /) -> int:
+// L682: def _gcd2(a: int, b: int, /) -> int:
 SNK_SMALL snakehead::Int _gcd2(snakehead::Int a, snakehead::Int b)
 {
     return snakehead::math::gcd2(a, b);
@@ -102,18 +102,24 @@ SNK_SMALL snakehead::Int _gcd2(snakehead::Int a, snakehead::Int b)
 
 namespace snk::math {
 
-// L650: def gcd(*integers: int) -> int:
+// L685: def gcd(*integers: int) -> int:
 // Greatest Common Divisor.
 snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers)
 {
     snakehead::Int g = 0;
+    SNK_ROOTS(snakehead::ctx(), decltype(integers), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, integers);
+    snakehead::shadow::root<1>(snk_roots_, g);
     for (snakehead::Int a : integers) {
-        g = snakehead::math::gcd2(g, a);
+        snakehead::shadow::root<2>(snk_roots_, a);
+        snakehead::shadow::root<1>(snk_roots_, g = snakehead::math::gcd2(g, a));
+        snakehead::shadow::root<2>(snk_roots_, a);
+        snakehead::shadow::root<1>(snk_roots_, g);
     }
     return g;
 }
 
-// L659: def lcm(*integers: int) -> int:
+// L694: def lcm(*integers: int) -> int:
 // Least Common Multiple.
 snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
 {
@@ -126,14 +132,22 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
         }
     }
     snakehead::Int r = 1;
+    SNK_ROOTS(snakehead::ctx(), decltype(integers), snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, integers);
+    snakehead::shadow::root<1>(snk_roots_, a);
+    snakehead::shadow::root<2>(snk_roots_, r);
     for (snakehead::Int a_item_2 : integers) {
-        a = a_item_2;
-        // L670: q = r // gcd(r, a)
+        snakehead::shadow::root<3>(snk_roots_, a_item_2);
+        snakehead::shadow::root<1>(snk_roots_, a = a_item_2);
+        // L705: q = r // gcd(r, a)
         snakehead::Int floordiv_1{};
+        snakehead::shadow::root<4>(snk_roots_, floordiv_1);
         SNK_REQUIRE(snakehead::floordiv(r, ::snk::math::gcd(snakehead::tuple_of<snakehead::Int>{r, a}), floordiv_1),
-                    670);
+                    705);
+        snakehead::shadow::root<4>(snk_roots_, floordiv_1);
         snakehead::Int q = floordiv_1;
-        r = (q < 0 ? -q : q) * snakehead::abs_int(a);
+        snakehead::shadow::root<2>(snk_roots_, r = (q < 0 ? -q : q) * snakehead::abs_int(a));
     }
     return r;
 }
@@ -142,7 +156,7 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers)
 
 namespace snk::math {
 
-// L675: def _bit_length(n: int) -> int:
+// L710: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL snakehead::Int _bit_length(snakehead::Int n)
 {
@@ -153,18 +167,19 @@ SNK_SMALL snakehead::Int _bit_length(snakehead::Int n)
 
 namespace snk::math {
 
-// L680: def isqrt(n: int, /) -> int:
+// L715: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
 snakehead::Int isqrt(snakehead::Int n)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(n), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<false>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, n);
     if (n < 0) {
-        // L683: raise ValueError("isqrt() argument must be nonnegative")
+        // L718: raise ValueError("isqrt() argument must be nonnegative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("isqrt() argument must be nonnegative"))),
-                  683);
+                  718);
     }
     if (n == 0) {
         return 0;
@@ -178,7 +193,7 @@ snakehead::Int isqrt(snakehead::Int n)
     snakehead::shadow::root<3>(snk_roots_, d);
     snakehead::Int prev;
     snakehead::shadow::root<4>(snk_roots_, prev);
-    // L689: for s in reversed(range(_bit_length(c))):
+    // L724: for s in reversed(range(_bit_length(c))):
     //           prev = d
     //           d = c >> s
     //           a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
@@ -188,36 +203,74 @@ snakehead::Int isqrt(snakehead::Int n)
     snakehead::shadow::root<6>(snk_roots_, s_to_1);
     snakehead::Int s_by_1 = snakehead::Int(1);
     snakehead::shadow::root<7>(snk_roots_, s_by_1);
-    std::uint64_t s_left_1 = snakehead::range_count(s_from_1, s_to_1, s_by_1);
+    const bool s_past_1 = snakehead::range_past(s_from_1, s_to_1, s_by_1);
     snakehead::shadow::root<5>(snk_roots_, s_from_1);
     snakehead::shadow::root<6>(snk_roots_, s_to_1);
     snakehead::shadow::root<7>(snk_roots_, s_by_1);
-    for (std::int64_t s = snakehead::range_last(s_from_1, s_to_1,
-                                                s_by_1).value(); s_left_1-- != 0; s = snakehead::range_next(s, -1)) {
-        snakehead::replace(prev, d);
-        snakehead::shadow::root<3>(snk_roots_, d);
-        snakehead::shadow::root<4>(snk_roots_, prev);
-        snakehead::shadow::root<3>(snk_roots_, d = snakehead::Int());
-        snakehead::replace(d, snakehead::rshift(c, snakehead::Int(s)));
-        snakehead::shadow::root<3>(snk_roots_, d);
-        // L692: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-        snakehead::Int lshift_1{};
-        SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)), lshift_1),
-                    692);
-        snakehead::Int rshift_1{};
-        SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_1),
-                    692);
-        snakehead::Int floordiv_1{};
-        SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_1, a, floordiv_1), 692);
-        snakehead::shadow::root<2>(snk_roots_, a = snakehead::own::add<3>(lshift_1, floordiv_1));
+    if (s_past_1) {
+        snakehead::RangeLoop<false> s_range_1 = snakehead::RangeLoop<false>(snakehead::range_last(s_from_1, s_to_1, s_by_1),
+                                                                            s_from_1 - s_by_1, -1);
+        snakehead::shadow::root<8>(snk_roots_, s_range_1);
+        snakehead::shadow::root<5>(snk_roots_, s_from_1);
+        snakehead::shadow::root<6>(snk_roots_, s_to_1);
+        snakehead::shadow::root<7>(snk_roots_, s_by_1);
+        snakehead::Int s_big_1;
+        snakehead::shadow::root<9>(snk_roots_, s_big_1);
+        for (; s_range_1.next(s_big_1); ) {
+            snakehead::shadow::root<9>(snk_roots_, s_big_1);
+            snakehead::shadow::root<8>(snk_roots_, s_range_1);
+            snakehead::replace(prev, d);
+            snakehead::shadow::root<3>(snk_roots_, d);
+            snakehead::shadow::root<4>(snk_roots_, prev);
+            snakehead::shadow::root<3>(snk_roots_, d = snakehead::Int());
+            snakehead::replace(d, snakehead::rshift(c, s_big_1));
+            snakehead::shadow::root<3>(snk_roots_, d);
+            snakehead::shadow::root<9>(snk_roots_, s_big_1);
+            // L727: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+            snakehead::Int lshift_1{};
+            SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)), lshift_1),
+                        727);
+            snakehead::Int rshift_1{};
+            SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_1),
+                        727);
+            snakehead::Int floordiv_1{};
+            SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_1, a, floordiv_1), 727);
+            snakehead::shadow::root<2>(snk_roots_,
+                                       a = snakehead::own::add<3>(lshift_1, floordiv_1));
+        }
+    } else {
+        std::uint64_t s_left_1 = snakehead::range_count(s_from_1, s_to_1, s_by_1);
+        snakehead::shadow::root<5>(snk_roots_, s_from_1);
+        snakehead::shadow::root<6>(snk_roots_, s_to_1);
+        snakehead::shadow::root<7>(snk_roots_, s_by_1);
+        for (std::int64_t s = snakehead::range_last(s_from_1, s_to_1,
+                                                    s_by_1).value(); s_left_1-- != 0; s = snakehead::range_next(s, -1)) {
+            snakehead::replace(prev, d);
+            snakehead::shadow::root<3>(snk_roots_, d);
+            snakehead::shadow::root<4>(snk_roots_, prev);
+            snakehead::shadow::root<3>(snk_roots_, d = snakehead::Int());
+            snakehead::replace(d, snakehead::rshift(c, snakehead::Int(s)));
+            snakehead::shadow::root<3>(snk_roots_, d);
+            // L727: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+            snakehead::Int lshift_2{};
+            SNK_REQUIRE(snakehead::lshift(a, snakehead::own::sub<1>(d - prev, snakehead::Int(1)), lshift_2),
+                        727);
+            snakehead::Int rshift_2{};
+            SNK_REQUIRE(snakehead::rshift(n, snakehead::own::add<1>(snakehead::own::sub<1>(snakehead::own::sub<1>(2 * c, prev), d), snakehead::Int(1)), rshift_2),
+                        727);
+            snakehead::Int floordiv_2{};
+            SNK_REQUIRE(snakehead::own::floordiv<1>(rshift_2, a, floordiv_2), 727);
+            snakehead::shadow::root<2>(snk_roots_,
+                                       a = snakehead::own::add<3>(lshift_2, floordiv_2));
+        }
     }
-    // L694: return a - 1 if a > n // a else a
-    snakehead::Int floordiv_2{};
-    SNK_REQUIRE(snakehead::floordiv(n, a, floordiv_2), 694);
-    return a > floordiv_2 ? a - 1 : a;
+    // L729: return a - 1 if a > n // a else a
+    snakehead::Int floordiv_3{};
+    SNK_REQUIRE(snakehead::floordiv(n, a, floordiv_3), 729);
+    return a > floordiv_3 ? a - 1 : a;
 }
 
-// L697: def comb(n: int, k: int, /) -> int:
+// L732: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates
@@ -240,54 +293,54 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, k);
     if (n < 0) {
-        // L711: raise ValueError("n must be a non-negative integer")
+        // L746: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("n must be a non-negative integer"))),
-                  711);
+                  746);
     }
     if (k < 0) {
-        // L713: raise ValueError("k must be a non-negative integer")
+        // L748: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("k must be a non-negative integer"))),
-                  713);
+                  748);
     }
     if (k > n) {
         return 0;
     }
     snakehead::shadow::root<1>(snk_roots_, k = snakehead::min_of<snakehead::Int>(k, n - k));
-    snakehead::list<snakehead::Int> snk_h_comp_721_14;
-    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_721_14);
-    // L721: [n - k + j for j in range(1, k + 1)]
-    snakehead::Int snk_h_v_j_721_14_from_1 = snakehead::Int(1);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_j_721_14_from_1);
-    snakehead::Int snk_h_v_j_721_14_to_1 = k + 1;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_v_j_721_14_to_1);
-    std::int64_t snk_h_v_j_721_14_a_1 = 0;
-    std::int64_t snk_h_v_j_721_14_b_1 = 0;
-    bool snk_h_v_j_721_14_cut_1 = false;
-    snakehead::range_bounds(snk_h_v_j_721_14_from_1, snk_h_v_j_721_14_to_1, 1, snk_h_v_j_721_14_a_1,
-                            snk_h_v_j_721_14_b_1, nullptr, &snk_h_v_j_721_14_cut_1);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_v_j_721_14_from_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_v_j_721_14_to_1);
-    if (snk_h_v_j_721_14_cut_1) {
-        snakehead::RangeLoop<true> snk_h_v_j_721_14_range_1 = snakehead::RangeLoop<true>(snk_h_v_j_721_14_from_1,
-                                                                                         snk_h_v_j_721_14_to_1,
+    snakehead::list<snakehead::Int> snk_h_comp_756_14;
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_756_14);
+    // L756: [n - k + j for j in range(1, k + 1)]
+    snakehead::Int snk_h_v_j_756_14_from_1 = snakehead::Int(1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_j_756_14_from_1);
+    snakehead::Int snk_h_v_j_756_14_to_1 = k + 1;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_v_j_756_14_to_1);
+    std::int64_t snk_h_v_j_756_14_a_1 = 0;
+    std::int64_t snk_h_v_j_756_14_b_1 = 0;
+    bool snk_h_v_j_756_14_cut_1 = false;
+    snakehead::range_bounds(snk_h_v_j_756_14_from_1, snk_h_v_j_756_14_to_1, 1, snk_h_v_j_756_14_a_1,
+                            snk_h_v_j_756_14_b_1, nullptr, &snk_h_v_j_756_14_cut_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_j_756_14_from_1);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_v_j_756_14_to_1);
+    if (snk_h_v_j_756_14_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_j_756_14_range_1 = snakehead::RangeLoop<true>(snk_h_v_j_756_14_from_1,
+                                                                                         snk_h_v_j_756_14_to_1,
                                                                                          1);
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_j_721_14_range_1);
-        snakehead::shadow::root<3>(snk_roots_, snk_h_v_j_721_14_from_1);
-        snakehead::shadow::root<4>(snk_roots_, snk_h_v_j_721_14_to_1);
-        snakehead::Int snk_h_v_j_721_14_big_1;
-        snakehead::shadow::root<6>(snk_roots_, snk_h_v_j_721_14_big_1);
-        for (; snk_h_v_j_721_14_range_1.next(snk_h_v_j_721_14_big_1); ) {
-            snakehead::shadow::root<6>(snk_roots_, snk_h_v_j_721_14_big_1);
-            snakehead::shadow::root<5>(snk_roots_, snk_h_v_j_721_14_range_1);
-            snk_h_comp_721_14.append(snakehead::own::add<1>(n - k, snk_h_v_j_721_14_big_1));
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_j_756_14_range_1);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_j_756_14_from_1);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_v_j_756_14_to_1);
+        snakehead::Int snk_h_v_j_756_14_big_1;
+        snakehead::shadow::root<6>(snk_roots_, snk_h_v_j_756_14_big_1);
+        for (; snk_h_v_j_756_14_range_1.next(snk_h_v_j_756_14_big_1); ) {
+            snakehead::shadow::root<6>(snk_roots_, snk_h_v_j_756_14_big_1);
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_j_756_14_range_1);
+            snk_h_comp_756_14.append(snakehead::own::add<1>(n - k, snk_h_v_j_756_14_big_1));
         }
     } else {
-        for (std::int64_t snk_h_v_j_721_14 = snk_h_v_j_721_14_a_1; snk_h_v_j_721_14 < snk_h_v_j_721_14_b_1; snk_h_v_j_721_14++) {
-            snk_h_comp_721_14.append(snakehead::own::add<1>(n - k,
-                                                            snakehead::small(snk_h_v_j_721_14)));
+        for (std::int64_t snk_h_v_j_756_14 = snk_h_v_j_756_14_a_1; snk_h_v_j_756_14 < snk_h_v_j_756_14_b_1; snk_h_v_j_756_14++) {
+            snk_h_comp_756_14.append(snakehead::own::add<1>(n - k,
+                                                            snakehead::small(snk_h_v_j_756_14)));
         }
     }
-    snakehead::list<snakehead::Int> factors = snk_h_comp_721_14;
+    snakehead::list<snakehead::Int> factors = snk_h_comp_756_14;
     snakehead::shadow::root<7>(snk_roots_, factors);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::list<bool> composite = snakehead::list<bool>{false} * (k + 1);
@@ -297,7 +350,7 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Int e;
     snakehead::shadow::root<10>(snk_roots_, e);
-    // L724: for p in range(2, k + 1):
+    // L759: for p in range(2, k + 1):
     //           if composite[p]:
     //               continue
     //           m = 2 * p

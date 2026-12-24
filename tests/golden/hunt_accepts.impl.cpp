@@ -126,26 +126,36 @@ snakehead::Int parse(snakehead::str s)
     snakehead::Int result = 0;
     bool returning = false;
     snakehead::Int v;
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::Int, snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::root<1>(snk_roots_, result);
+    snakehead::shadow::root<2>(snk_roots_, v);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L51: v = int(s)
             snakehead::Int tmp_1 = snakehead::parse_int(s);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::root<0>(snk_roots_, s);
             SNK_CHECK(51);
-            v = tmp_1;
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<2>(snk_roots_, v = tmp_1);
         },
         snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
-            result = -1;
+            snakehead::shadow::root<1>(snk_roots_, result = -1);
             returning = true;
         })),
         snakehead::otherwise([&] {
-            result = v;
+            snakehead::shadow::root<1>(snk_roots_, result = v);
             returning = true;
         }));
+    snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::onward_if_raised();
     if (returning)
         return result;
+    snakehead::shadow::safe_point();
     snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
 snakehead::Int get_closure_3::operator()(snakehead::Int i)
@@ -267,7 +277,7 @@ void snk_h_top()
               snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::fn<snakehead::Int()>>, snakehead::fn<snakehead::Int()>,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide,
-              snakehead::fn<snakehead::Int()>, snakehead::Int);
+              snakehead::fn<snakehead::Int()>, snakehead::Int, snakehead::Int);
     ::snk::hunt_accepts::late = snakehead::stored_global<snakehead::list<snakehead::fn<snakehead::Int()>>>(snakehead::list<snakehead::fn<snakehead::Int()>>());
     snakehead::shadow::safe_point();
     for (std::int64_t n_value = 0; n_value < 3; n_value++) {
@@ -402,10 +412,12 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     // L91: print(parse("3"), parse("x"))
     snakehead::Int parse_1 = ::snk::hunt_accepts::parse("3");
+    snakehead::shadow::root<12>(snk_roots_, parse_1);
     SNK_CHECK(91);
     snakehead::Int parse_2 = ::snk::hunt_accepts::parse("x");
     SNK_CHECK(91);
     snakehead::print(parse_1, parse_2);
+    snakehead::shadow::root<12>(snk_roots_, parse_1);
     snakehead::shadow::safe_point();
     snakehead::print(true, true, false);
     snakehead::shadow::safe_point();

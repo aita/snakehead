@@ -425,12 +425,13 @@ type st = {
   mutable reads : (expr * info) list;  (** reads cut by facts, for the report *)
   mutable convs : (expr * range) list;
   text : loc -> string;
+  mutable unsure : int list;  (** the locals a := in the statement walked binds: no facts about them *)
 }
 
 let new_st ?(report = false) ~text () =
   { env = Hashtbl.create 16; lheld = Hashtbl.create 16; locals = Hashtbl.create 16; params = Hashtbl.create 8;
     defs = Hashtbl.create 16; frames = []; report; exprs = Hashtbl.create 64; augs = Hashtbl.create 16; reads = [];
-    convs = []; text }
+    convs = []; text; unsure = [] }
 
 let record st (x : expr) i =
   if st.report then
@@ -626,12 +627,12 @@ and cond st facts (c : expr) : fact list * fact list =
   match c.e with
   | Compare (op, a, b) ->
     let ia = ev st facts a and ib = ev st facts b in
-    pair_facts op a ia b ib
+    pair_facts st op a ia b ib
   | Chain (xs, ops) ->
     let is = List.map (fun y -> (y, ev st facts y)) xs in
     let rec pairs acc = function
       | (a, ia) :: ((b, ib) :: _ as rest), op :: ops ->
-        let h, _ = pair_facts op a ia b ib in
+        let h, _ = pair_facts st op a ia b ib in
         pairs (acc @ h) (rest, ops)
       | _ -> acc
     in
@@ -649,7 +650,7 @@ and cond st facts (c : expr) : fact list * fact list =
     ignore (ev st facts c);
     ([], [])
 
-and pair_facts op (a : expr) ia (b : expr) ib =
+and pair_facts st op (a : expr) ia (b : expr) ib =
   let rel = match op with A.Lt -> Some Lt | A.LtE -> Some Le | A.Gt -> Some Gt | A.GtE -> Some Ge | A.Eq -> Some Eq | A.NotEq -> Some Eq | _ -> None in
   let side (x : expr) o (other : expr) (io : info) =
     match x.e with
@@ -657,7 +658,7 @@ and pair_facts op (a : expr) ia (b : expr) ib =
       [ { fv = v.vid; fop = o; flo = io.range.lo; fhi = io.range.hi; fvars = v.vid :: locals_in other } ]
     | _ -> []
   in
-  let facts o = side a o b ib @ side b (turned o) a ia in
+  let facts o = drop_all st.unsure (side a o b ib @ side b (turned o) a ia) in
   match (op, rel) with
   | A.NotEq, Some o -> ([], facts o)
   | _, Some o -> (facts o, match opposite o with Some p -> facts p | None -> [])
@@ -699,7 +700,22 @@ and walk_loop st facts frame (b : stmt list) =
   ignore (List.fold_left (fun (i, facts) s -> frame.fpos <- i; (i + 1, walk_stmt st facts s)) (0, facts) b);
   st.frames <- List.tl st.frames
 
+(* A local that a `:=` in the statement binds: no fact about it holds in the statement or after
+   it, whose operands may stand on either side of the binding. *)
 and walk_stmt st facts (s : stmt) : fact list =
+  let bound =
+    List.concat_map (List.concat_map (fold_stmt (fun acc (s : stmt) -> match s.s with
+        | Assign (v, _) when factable v -> v.vid :: acc
+        | _ -> acc) [])) (List.concat_map comp_blocks (stmt_exprs s)) in
+  if bound = [] then walk_stmt_ st facts s
+  else begin
+    let saved = st.unsure in
+    st.unsure <- bound @ saved;
+    let facts = Fun.protect ~finally:(fun () -> st.unsure <- saved) (fun () -> walk_stmt_ st (drop_all bound facts) s) in
+    drop_all bound facts
+  end
+
+and walk_stmt_ st facts (s : stmt) : fact list =
   match s.s with
   | Assign (v, e) ->
     let i = ev st facts e in

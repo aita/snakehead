@@ -71,7 +71,7 @@ same value, wrapped or not. With `--no-bigint` an `int` follows the same rule as
 
 ## 3. What ends a binding
 
-- **An assignment** ends the local's. A local a closure assigns (`Hir.var.boxed`) has never one,
+- **An assignment**, `x := e` inside an expression too, ends the local's. A local a closure assigns (`Hir.var.boxed`) has never one,
   nor has a module variable some function rebinds, after a call.
 - **Aliases.** Two object numbers may be the same object, unless one was made in this function
   after the other was already there. So where `xs` grows by one, every other container that may be
@@ -86,7 +86,7 @@ same value, wrapped or not. With `--no-bigint` an `int` follows the same rule as
   it keep their bindings.
 - **`yield`, `await`**, a `with`'s entry and exit are such calls of anything. A suspended
   generator's locals keep theirs: nothing else reaches them.
-- **Threads.** With 0.3's threads another thread may change a shared object at any moment
+- **Threads.** Another thread may change a shared object at any moment
   (SPEC.md 5.3, T7), not only at a call. In a program with threads a length, a field or an element
   of an object is a value only where the object was made in the function and never let out of it, or
   cannot change (`str`, `bytes`, `tuple`); a module variable has none; each other read is a new
@@ -113,16 +113,19 @@ A list the function made and never let out of it stands across all of these but 
 `Relations.program` has looked, and it is set only for a program in which
 
 1. no module is `threading` or `_thread`, whoever imports it, a standard module too: the front end loads
-   what is imported, so the program's modules say it and nothing else has to; and
+   what is imported, so the program's modules say it (and `--threads=always` says it of any program); and
 2. the host has not declared that threads of its own run the program's code: `build(host_threads=True)`
    in the project file, or `--host-threads`. The program's HIR as JSON carries the declaration.
 
-`--threads=racy` (SPEC.md 5.3, T2) changes nothing here: a program that races would else read outside a
-list. A job has a heap of its own, which no other thread changes. A host that lets a second thread in without
+`--threads=racy` (SPEC.md 5.3, T2) changes nothing in these proofs: a list other code may reach keeps no
+relation there either. In a program with threads the lowering has a second proof beside them, for a loop's
+counter below the length of a list that nothing in the loop resizes (`Analysis.prove_indices`): by default
+the loop asks once, before it starts, whether the list is unshared, and reads without a check only then;
+under `--threads=racy` it does not ask, as T2 allows. A job has a heap of its own, which no other thread changes. A host that lets a second thread in without
 the declaration breaks SPEC.md 9.3 rule 1, today as before.
 
 **The declaration is for the proofs only.** It does not make the runtime safe for threads: neither the
-containers, nor the collector, nor the module variables. That is the threads' work.
+containers, nor the collector, nor the module variables. `import threading` does that (SPEC.md 5.3).
 
 ## 4. The prover
 
@@ -237,7 +240,7 @@ statement may end.
 - **Bounds checks.** For `xs[i]` of a list, a str, a bytes or a bytearray, and a store into a list:
   `0 <= i < len(xs)` proven compiles to `xs.unchecked(i)`. `-len(xs) <= i < len(xs)` proven keeps the
   checked form, which cannot fail. This replaces the proofs of the lowering, which knew `range()`
-  counters and `n = len(xs)`. They kept the check of a list in a field, for the threads to come;
+  counters and `n = len(xs)`. They kept the check of a list in a field, for the threads;
   here a field is as good as a local, in a program without threads (section 3).
 - **The raise sets**, and with them `@noraise`: a proven index raises no `IndexError`, a `//`,
   `/` or `%` by a value proven not to be 0 no `ZeroDivisionError`, a shift by a count proven not

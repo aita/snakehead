@@ -1,5 +1,5 @@
 starter_items: noraise; may allocate: line 23 allocates a Item object (it escapes: stored in a literal at line 23)
 Inventory.add: noraise; may allocate: line 42 allocates a str
-Account.__post_init__: may raise ValueError, OverflowError; may allocate: line 75 makes an int that has no range (`int(self.cents * rate)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-Size.scaled: noraise; noalloc
-main: may raise IndexError, ValueError, OverflowError; may allocate: line 29 allocates a list
+Account.__post_init__: may raise OverflowError, ValueError; may allocate: line 75 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+Size.scaled: may raise OverflowError; noalloc
+main: may raise IndexError, OverflowError, ValueError; may allocate: line 29 allocates a list

@@ -5,6 +5,6 @@ Shape.describe: noraise; may allocate: line 19 makes an int that has no range (`
 Shape.reset: noraise; noalloc
 Shape.double: noraise; may allocate: line 26 makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates
 Square.area: noraise; may allocate: line 31 makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates
-Square.diagonal: noraise; noalloc
+Square.diagonal: may raise OverflowError; noalloc
 call0: noraise; may allocate: line 39 makes a function value, which allocates
-main: may raise TypeError, AttributeError; may allocate: line 48 allocates a Square object (it escapes: passed to call0, which keeps it at line 54)
+main: may raise TypeError, AttributeError, OverflowError; may allocate: line 48 allocates a Square object (it escapes: passed to call0, which keeps it at line 54)

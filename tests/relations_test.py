@@ -454,6 +454,8 @@ class Maker:
         if r < 0.6:
             return f"0 <= {self.var()} < len({self.lst()})"
         op = self.r.choices(["<", "<=", ">", ">=", "==", "!="], [6, 4, 3, 3, 1, 2])[0]
+        if self.r.random() < 0.08:
+            return f"({self.r.choice(['i', 'j', 'k'])} := {self.expr()}) {op} {self.expr()}"
         return f"{self.var()} {op} {self.expr()}"
 
     def line(self, depth: int, text: str) -> None:
@@ -821,9 +823,9 @@ def one(job: tuple[int, str, str, bool, bool]) -> tuple[int, str, int, int, int]
 
 
 def with_threads(snakehead: Path) -> int:
-    """What makes a program one with threads, whose lists in fields keep their checks: a module threading among
-    its modules, build(host_threads=True), --host-threads, and the HIR of such a program read back. threading is
-    refused by the front end so far, so its name is written into the HIR of a program with a module as long."""
+    """What makes a program one with threads, whose lists in fields keep their checks: threading among its
+    modules, --threads=always, build(host_threads=True), --host-threads, and the HIR of such a program read back
+    (also one where only the HIR names threading)."""
     failed = 0
     source = "import {}\n\n\nclass Box:\n    def __init__(self, xs: list[int]) -> None:\n        self.xs = xs\n\n\ndef total(b: Box) -> int:\n    t = 0\n    for i in range(len(b.xs)):\n        t += b.xs[i]\n    return t\n\n\nprint(total(Box([1, 2])), {}.one())\n"
     with tempfile.TemporaryDirectory() as tmp:
@@ -842,6 +844,7 @@ def with_threads(snakehead: Path) -> int:
             snk("cpp", "--from-hir", "p.json", "-o", "out")
             return any(".unchecked(" in f.read_text(encoding="utf-8") for f in (t / "out").rglob("*.cpp"))
 
+        (t / "q.py").write_text(source.format("threading", "threading").replace("threading.one()", "threading.get_ident() > 0"), encoding="utf-8")
         plain = snk("hir", "p.py")
         declared = snk("hir", "p.py", "--host-threads")
         kept = "1 of 1 list indexes keep their bounds check"
@@ -850,6 +853,9 @@ def with_threads(snakehead: Path) -> int:
             "--host-threads": kept in snk("check", "--checks", "--host-threads", "p.py"),
             "no threads, from its HIR: proven": unchecked(plain),
             "--host-threads, from its HIR": not unchecked(declared),
+            "import threading": kept in snk("check", "--checks", "q.py"),
+            "import threading, --threads=racy": kept in snk("check", "--checks", "--threads=racy", "q.py"),
+            "--threads=always": kept in snk("check", "--checks", "--threads=always", "p.py"),
             "a module threading": not unchecked(plain.replace("stand_ins", "threading")),
         }
         (t / "snakehead.build").write_text("build(host_threads=True)\n", encoding="utf-8")

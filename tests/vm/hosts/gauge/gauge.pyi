@@ -40,6 +40,13 @@ class Panel:
     def dial(self) -> Dial | None: ...
 
 
+@cpp("gauge::Plate")
+class Plate:
+    def __init__(self, name: str = "", number: int = 0) -> None: ...
+
+    def text(self) -> str: ...
+
+
 @cpp("gauge::make_dial")
 @allocates
 def make_dial(level: float) -> Dial: ...

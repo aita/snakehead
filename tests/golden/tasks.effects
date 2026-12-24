@@ -4,7 +4,7 @@ Span.__enter__: may raise Exception, TaskCancelled; may allocate: line 31 makes 
 Span.__exit__: may raise Exception, TaskCancelled; may allocate: line 35 makes an int that has no range (`frame()` is a call's result of plain int), which may be a big int, which allocates
 Counter.__init__: noraise; may allocate: line 40 allocates a list
 Counter.tick: noraise; may allocate: line 42 creates a generator, which allocates its frame
-Counter.double: noraise; may allocate: line 48 calls Counter_double, which calls the host function sleep, which allocates (@allocates) (line 50)
+Counter.double: noraise; may allocate: line 48 creates a generator, which allocates its frame
 nap: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 55 is a generator, whose call allocates its frame
 load_all: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 60 is a generator, whose call allocates its frame
 child: may raise Exception, TaskCancelled, FetchError, ValueError, Oops, IndexError; may allocate: line 68 is a generator, whose call allocates its frame

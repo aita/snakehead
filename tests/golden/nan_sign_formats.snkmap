@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-46 409 def copysign(x: float, y: float, /) -> float:
+46 444 def copysign(x: float, y: float, /) -> float:
 52 46 inf: Final = float("inf")
 61 47 nan: Final = float("nan")
 68 46 inf: Final = float("inf")

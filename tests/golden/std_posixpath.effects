@@ -1,0 +1,16 @@
+[../../stdlib/posixpath.py]
+normcase: noraise; noalloc
+isabs: noraise; noalloc
+join: noraise; may allocate: line 51 allocates a str
+splitroot: noraise; may allocate: line 63 allocates a str
+splitdrive: noraise; noalloc
+split: may raise MemoryError, OverflowError; may allocate: line 75 makes an int that has no range (`p.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+splitext: noraise; may allocate: line 93 allocates a str
+basename: noraise; may allocate: line 101 makes an int that has no range (`p.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+dirname: may raise MemoryError, OverflowError; may allocate: line 106 calls split, which makes an int that has no range (`p.rfind("/")` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 75)
+normpath: may raise ValueError; may allocate: line 113 calls splitroot, which allocates a str (line 63)
+commonpath: may raise ValueError, IndexError; may allocate: line 131 allocates a list
+commonprefix: may raise ValueError, IndexError; may allocate: line 153 allocates a list
+[std_posixpath.py]
+$init: may raise MemoryError, OverflowError, ValueError, IndexError; may allocate: line 5 allocates a list
+$start: may raise MemoryError, OverflowError, ValueError, IndexError; may allocate: line 2 calls $init, which allocates a list (line 5)

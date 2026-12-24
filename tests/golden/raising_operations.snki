@@ -1,0 +1,10 @@
+snakehead-interface 1
+module raising_operations (raising_operations.py)
+imports math
+def op(k: int, n: int, z: int, s: str, xs: list[int], f: float) -> str: may raise OverflowError, ZeroDivisionError, IndexError, KeyError, ValueError, MemoryError, TypeError, UnicodeEncodeError, UnicodeDecodeError, KeyboardInterrupt, RecursionError; may allocate; escapes n, z, s, xs, f
+def mid(k: int, n: int) -> str: may raise OverflowError, ZeroDivisionError, IndexError, KeyError, ValueError, MemoryError, TypeError, UnicodeEncodeError, UnicodeDecodeError, KeyboardInterrupt, RecursionError; may allocate; escapes n
+def direct(k: int, n: int, z: int) -> float: may raise OverflowError, ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes n
+def main() -> None: may raise KeyError, KeyboardInterrupt, RecursionError, ValueError; may allocate
+def $init() -> None: may raise ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface 031321d89b98ac74d80d612d59370ee5

@@ -1281,7 +1281,7 @@ and call fn (x : expr) c (xs : expr list) order any : value =
     | Runtime, "sort" when list0 && not eff.all -> mutates (fun o -> resize fn o ~lo:(const 0) ~hi:(const 0) ~since:changes); Unknown
     | (DictSet, _ | Runtime, ("setdefault" | "add")) when (dict0 || set0) && not eff.all ->
       mutates (fun o -> resize fn o ~lo:(const 0) ~hi:(const 1) ~since:changes); any ()
-    | (DelItem, _ | Runtime, ("pop" | "remove" | "discard")) when (dict0 || set0) && not eff.all ->
+    | (DelItem, _ | Runtime, ("pop" | "pop_or_none" | "remove" | "discard")) when (dict0 || set0) && not eff.all ->
       mutates (fun o -> resize fn o ~lo:(const (-1)) ~hi:(const 0) ~since:changes); any ()
     | _ when b.info.writes_receiver ->
       (match recv with
@@ -2048,7 +2048,9 @@ let owned_vars ~(params : var list) (body : stmt list) =
   let out = Hashtbl.create 8 and bad = Hashtbl.create 8 in
   let spoil (v : var) = Hashtbl.replace bad v.vid () in
   let rec makes (x : expr) = match x.e with
-    | ListLit _ | Comp _ -> true
+    | ListLit _ -> true
+    (* a comprehension's list; not what an assignment expression gives (`x := e`), an e that may be anyone's *)
+    | Comp (b, v) -> List.exists (fun (s : stmt) -> match s.s with Assign (w, x) -> w.vid = v.vid && makes x | _ -> false) b
     | Arith ((A.Add | Mult), _, _) -> true
     | Call (Builtin { bk = DictLit | SetLit | Sorted; _ }, _, _) -> true
     | Call (Builtin { bk = Runtime; info = { bcall = (CMethod ("copy" | "slice") | CFunc "snakehead::sorted"); _ } }, _, _) -> true
@@ -2069,7 +2071,7 @@ let owned_vars ~(params : var list) (body : stmt list) =
     | Call (Builtin b, { e = Local v; _ } :: rest, _) when quiet b && Touches.plain v.vty -> List.iter e rest
     | Call (Builtin { bk = Len | Append; _ }, { e = Local _; _ } :: rest, _) -> List.iter e rest
     | Closure f -> List.iter spoil f.captures
-    | Comp (b, _) -> List.iter st b
+    | Comp (b, v) -> List.iter st b; spoil v   (* its value goes where the expression's does *)
     | _ -> List.iter e (children x)
   and st (s : stmt) =
     (match s.s with
@@ -2257,7 +2259,7 @@ let program ~(text : string -> loc -> string) (p : program) =
   Hashtbl.reset aug_bounds;
   proofs := [];
   C.funcs := [];
-  alone := not (!host_threads || starts_threads p);
+  alone := not (!host_threads || !Syntax.Threads.on || starts_threads p);
   if not !off then begin
   Touches.compute p;
   let vars (sg : signature) = List.map (fun (p : param) -> p.pvar) sg.params in

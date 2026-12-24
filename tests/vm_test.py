@@ -6,8 +6,9 @@
 Each program in tests/vm/cases is compiled to bytecode (`snakehead vm FILE --run`) and run on
 shvm; its stdout, its exit status and the last line of its stderr (the exception, when one
 escapes) must be CPython's. Then the tethered REPL (`snakehead repl`) is fed tests/vm/repl.txt and
-its output compared with tests/vm/repl.expected (--device runs the REPL against another device:
-the QEMU board, for instance). It also checks that the compiler's opcode list is
+its output compared with tests/vm/repl.expected, and the sessions of tests/vm/repl_sessions.txt,
+whose output must be what CPython's own prompt gives (--device runs the REPL against another
+device: the QEMU board, for instance). It also checks that the compiler's opcode list is
 runtime/vm/opcodes.def's, in its order, and that its list of natives is runtime/vm/vm.cpp's.
 --corpus also runs corpus_test's programs (not its host programs, which have their own list)
 on the VM, each against CPython.
@@ -56,7 +57,9 @@ def last_line(text: str) -> str:
 # Programs of corpus_test the VM runs differently, for a reason the design note gives (none now).
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
-CORPUS_KNOWN: set[str] = set()
+CORPUS_KNOWN: set[str] = {
+    "recursion_limit_deep",   # sys.setrecursionlimit() past 1000: the VM has 1001 frames (SPEC.md 8.1 item 3)
+}
 
 
 # (programs whose hosts the VM can call: free functions, host classes of a header and of a module,
@@ -67,6 +70,9 @@ CORPUS_KNOWN: set[str] = set()
 # stack conservatively, so that pointer keeps the object and there is no freed cell to see.)
 HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/meter.py",) * 2,
                  ("tests/vm/hosts/gauge/values.py",) * 2,
+                 ("tests/hosts/pads/players.py",) * 2, ("tests/hosts/vectors/motion.py",) * 2,
+                 ("tests/hosts/controls/presses.py",) * 2,
+                 ("tests/hosts/arena/run.py", "tests/hosts/arena/bounce.py"),
                  ("tests/hosts/attrs/points.py",) * 2, ("tests/hosts/attrs/optionals.py",) * 2,
                  ("tests/hosts/attrs/attrs.py",) * 2,
                  ("tests/vm/hosts/driven/run.py", "tests/vm/hosts/driven/driven.py"),
@@ -81,6 +87,17 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/tree/run.py", "tests/hosts/tree/forest.py"),
                  ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
+HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares")]
+
+
+# Programs whose uncaught exception's traceback is compared too: a decorated function's frames, and
+# another module's function of its name on its line
+FRAMES = {"decorplaces"}
+
+
+def frames(err: str) -> list[tuple[str, str, str]]:
+    """A traceback's frames: each one's file, line and function."""
+    return [(Path(f).name, line, function) for f, line, function in re.findall(r'^\s*File "([^"]*)", line (\d+), in (.*)$', err, flags=re.M)]
 
 
 def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
@@ -128,6 +145,9 @@ def corpus(snakehead: Path, shvm: Path, out: Path) -> int:
         elif name not in CORPUS_KNOWN:
             failures += 1
             print(f"FAIL corpus {name}: exit status {vm_rc}, CPython {py.returncode}")
+        if name in FRAMES and vm_rc != "timeout" and frames(vm.stderr) != frames(py.stderr):
+            failures += 1
+            print(f"FAIL corpus {name}: the traceback's frames {frames(vm.stderr)}, CPython {frames(py.stderr)}")
     print(f"corpus: {compiled} of {total} programs compiled, {same} the same as CPython, "
           f"{len(CORPUS_KNOWN)} known to differ")
     return failures
@@ -177,6 +197,76 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
         return 1
     print("ok   verify (a register written with a value of another kind is refused at load)")
     return 0
+
+
+TYPED_DICT_PROGRAM = """# snakehead: dynamic
+class A:
+    def __init__(self) -> None:
+        self.d: dict[KEY, VALUE] = {}
+
+    def m(self) -> dict[KEY, VALUE]:
+        return self.d
+
+    @property
+    def p(self) -> list[dict[KEY, VALUE]]:
+        return [self.d]
+
+
+def f(a):
+    for read in (lambda: a.d, lambda: a.m(), lambda: a.p):
+        try:
+            print(read())
+        except TypeError as e:
+            print(e)
+
+
+f(A())
+"""
+
+
+def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
+    """A typed dict of plain words read by dynamic code (a field, a result, a property): a
+    TypeError, where the values were shown wrongly before."""
+    src = out / "typed_dict.py"
+    for key, value in (("int", "int"), ("str", "int"), ("str", "float"), ("str", "bool"), ("bool", "str")):
+        src.write_text(TYPED_DICT_PROGRAM.replace("KEY", key).replace("VALUE", value))
+        r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(out / "typed_dict.shbc"), "--run"],
+                           capture_output=True, text=True, env=env, timeout=300)
+        want = f"a dict[{key}, {value}] read by dynamic code is not supported yet: make it a dict[str, Any]\n" * 3
+        if r.stdout != want:
+            print(f"FAIL typed dict: a dict[{key}, {value}] read by dynamic code gives {r.stdout!r}\n{r.stderr[-500:]}")
+            return 1
+    print("ok   typed dict (one of plain words read by dynamic code is an error)")
+    return 0
+
+
+def prompt_output(r: subprocess.CompletedProcess[str]) -> tuple[list[str], list[str]]:
+    """What a session printed, and its errors: without the prompts, and of a traceback its last line."""
+    def lines(text: str) -> list[str]:
+        return [l for l in re.sub(r"(>>> |\.\.\. )", "", text.replace("\r\n", "\n")).splitlines() if l.strip()]
+    # (nor the compiler's warnings, which CPython has none of)
+    errors = [l for l in lines(r.stderr) if not l.startswith((" ", "Traceback ")) and ": warning: " not in l]
+    return lines(r.stdout), errors
+
+
+def repl_sessions(cmd: list[str], env: dict[str, str], out: Path) -> int:
+    """tests/vm/repl_sessions.txt: each session typed at the REPL and at CPython's prompt."""
+    failures = 0
+    sessions = re.split(r"^=== ", (ROOT / "tests" / "vm" / "repl_sessions.txt").read_text(), flags=re.M)[1:]
+    for session in sessions:
+        name, text = session.split("\n", 1)
+        typed = ["--typed"] if name.startswith("typed: ") else []
+        vm = subprocess.run(cmd + typed, input=text, capture_output=True, text=True, cwd=out, env=env, timeout=600)
+        py = subprocess.run([sys.executable, "-i", "-q", "-I"], input=text, capture_output=True, text=True, cwd=out, timeout=60)
+        printed, errors = prompt_output(vm)
+        printed = printed[1:]   # (its first line says what it is)
+        if vm.returncode != 0 or (printed, errors) != prompt_output(py):
+            failures += 1
+            print(f"FAIL repl session: {name} (exit {vm.returncode})")
+            print(f"  got     {printed} {errors}\n  CPython {' '.join(map(str, prompt_output(py)))}")
+    if failures == 0:
+        print(f"ok   repl sessions ({len(sessions)}, as CPython's prompt)")
+    return failures
 
 
 def main() -> int:
@@ -236,6 +326,14 @@ def main() -> int:
         else:
             print(f"ok   {case.name} ({image.stat().st_size} bytes of image)")
 
+    # a host program the VM refuses, with why
+    for prog, why in HOST_REFUSED:
+        src = ROOT / prog
+        vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(out / "refused.shbc")], capture_output=True, text=True, cwd=src.parent)
+        ok = vm.returncode != 0 and why in vm.stderr
+        failures += not ok
+        print(f"ok   refused {prog}" if ok else f"FAIL refused {prog}: exit status {vm.returncode}, {vm.stderr!r}")
+
     # host programs: the VM calls their C++ through the glue `snakehead vm` generates and builds
     # into a shvm of their own; CPython runs them with the host's Python twin beside them
     for twin, prog in HOST_PROGRAMS:
@@ -260,6 +358,7 @@ def main() -> int:
         failures += corpus(args.snakehead, shvm, out)
 
     failures += verify_check(args.snakehead, shvm, out, defs)
+    failures += typed_dict_check(args.snakehead.resolve(), env, out)
 
     # the tethered REPL
     cmd = [str(args.snakehead), "repl"] + (["--device", args.device] if args.device else [])
@@ -278,6 +377,8 @@ def main() -> int:
         print(got)
     else:
         print(f"ok   repl ({len(want_lines)} lines)")
+
+    failures += repl_sessions(cmd, env, out)
 
     print("ALL OK" if failures == 0 else f"{failures} FAILED")
     return 0 if failures == 0 else 1
