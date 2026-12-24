@@ -274,9 +274,9 @@ type decl =
 and cls = { qname : string; name : string; bases : string list; methods : cmethod list; complete : bool;
             fields : (string * string) list;  (** name, C++ type *)
             public_fields : string list;  (** the names of its public fields *)
-            ctors : ((string * string) list * string option list * bool) list;
+            ctors : ((string * string) list * string option list * bool * bool) list;
                 (** its public constructors (not copying or moving): parameters, their default values
-                    (Python literals) and whether it is noexcept *)
+                    (Python literals), whether it is noexcept, and whether it is annotated @noraise *)
             statics : string list;  (** its static data members' names (gc_type, descriptor) *)
             marker_off : bool;  (** its snakehead_operators is not `= true` *)
             trace_decl : [ `None | `Declared | `Defined ]  (** its trace_fields, which stubgen generates *) }
@@ -417,7 +417,7 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
                   let copying = match ps with
                     | [ (_, t) ] -> contains t (name ^ " &") || contains t (name ^ "&")
                     | _ -> false in
-                  if not copying then ctors := (ps, defaults m, contains (qual_type m) "noexcept") :: !ctors
+                  if not copying then ctors := (ps, defaults m, contains (qual_type m) "noexcept", has_annotation "snakehead::noraise" m) :: !ctors
                 | _ -> ()) (inner j);
             let public_fields = List.rev !public_fields and ctors = List.rev !ctors in
             let statics = List.filter_map (fun f ->
@@ -455,7 +455,7 @@ let collect (root : Yojson.Safe.t) ~(module_mode : bool) ~(namespace : string op
       | Class c ->
         Class { c with methods = List.map (fun m -> { m with m_ret = ty m.m_ret; m_params = List.map (fun (n, t) -> (n, ty t)) m.m_params }) c.methods;
                        fields = List.map (fun (n, t) -> (n, ty t)) c.fields;
-                       ctors = List.map (fun (ps, ds, ne) -> (List.map (fun (n, t) -> (n, ty t)) ps, ds, ne)) c.ctors }
+                       ctors = List.map (fun (ps, ds, ne, nr) -> (List.map (fun (n, t) -> (n, ty t)) ps, ds, ne, nr)) c.ctors }
       | Var v -> Var { v with vty = ty v.vty }) !out in
   List.rev decls
 
@@ -780,7 +780,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
               skip "a host method cannot re-enter script code: make it a host function marked @reenters (SPEC.md 5.2 B19)"
             else
               (* the property's setter: `void set_x(T) noexcept` of the same class, T the
-                 property's type *)
+                 property's type (with optional=True it takes None too, a null pointer) *)
               let setter_lines =
                 match setter with
                 | None -> ""
@@ -794,6 +794,7 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                   | Some s -> (
                     match (ty (snd (List.hd s.m_params)), ty m.m_ret) with
                     | Ok p, Ok r when p = r ->
+                      let p = if optional then p ^ " | None" else p in
                       let allocates = s.m_allocates_attr
                                       || (match List.assoc_opt sq spec.functions with Some f -> f.allocates | None -> false) in
                       Printf.sprintf "\n    @%s.setter\n    @cpp(%S)\n%s    def %s(self, value: %s) -> None: ...\n" m.m_name sq
@@ -845,11 +846,17 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
               | Ok _ -> skipped := Printf.sprintf "%s::%s (a field of a reference type: give it a method)" c.qname f :: !skipped; None
               | Error e -> skipped := Printf.sprintf "%s::%s (%s)" c.qname f e :: !skipped; None) c.fields in
         let init = if not spec.attributes then [] else
-            match List.sort (fun (a, _, _) (b, _, _) -> compare (List.length b) (List.length a)) c.ctors with
+            match List.sort (fun (a, _, _, _) (b, _, _, _) -> compare (List.length b) (List.length a)) c.ctors with
             | [] -> []
-            | (ps, ds, noexcept) :: _ when ps <> [] -> (
+            | (ps, ds, noexcept, claimed) :: _ when ps <> [] -> (
               let has_init = List.exists (fun m -> m.m_name = "init" && List.length m.m_params = List.length ps) c.methods in
               let init = c.qname ^ "::init" in   (* (what the .snkstub says of init() is the constructor's) *)
+              let ctor = c.qname ^ "::" ^ c.name in
+              (match List.assoc_opt ctor spec.functions with
+               | Some f when f.reenters || f.allocates || f.rename <> None || f.args <> None || f.keyword_only <> None || f.optional || f.property
+                             || f.setter <> None || f.no_override <> None ->
+                 failwith (Printf.sprintf "%s: %s: of a constructor only noraise=True is said: say the rest of %s" spec.spfile ctor init)
+               | _ -> ());
               match signature ~defaults:ds ~who:init ?spec_fn:(List.assoc_opt init spec.functions) ~self:true ps "void" with
               | Ok _ when not noexcept ->
                 skipped := Printf.sprintf "%s's constructor (not noexcept)" c.qname :: !skipped; []
@@ -860,9 +867,17 @@ let render (spec : P.stubspec) (decls : decl list) : string * string option =
                    super().__init__() is a call of init(), checked as any other) *)
                 let allocates = List.exists (fun m -> m.m_name = "init" && m.m_allocates_attr) c.methods
                                 || (match List.assoc_opt init spec.functions with Some f -> f.allocates | None -> false) in
-                [ Printf.sprintf "%s    def __init__%s: ...\n" (if allocates then "    @allocates\n" else "") s ]
+                (* the claim is of both, the constructor and init(): they are the stub's one __init__ *)
+                let noraise = claimed || List.exists (fun m -> m.m_name = "init" && m.m_noraise_attr) c.methods
+                              || List.exists (fun q -> match List.assoc_opt q spec.functions with Some f -> f.noraise | None -> false) [ init; ctor ] in
+                if noraise then Hashtbl.replace uses "noraise" ();
+                [ Printf.sprintf "%s%s    def __init__%s: ...\n" (if allocates then "    @allocates\n" else "")
+                    (if noraise then "    @noraise\n" else "") s ]
               | Error e -> skipped := Printf.sprintf "%s's constructor (%s)" c.qname e :: !skipped; [])
             | _ -> [] in
+        if init = [] && List.mem_assoc (c.qname ^ "::" ^ c.name) spec.functions then
+          failwith (Printf.sprintf "%s: %s::%s: the stub has no __init__ to say this of (attributes=True, and a public noexcept constructor with parameters and its init())"
+                      spec.spfile c.qname c.name);
         let methods = List.filter (fun s -> not (spec.attributes && contains s "    def init(")) methods in
         let lines = (if fields = [] then [] else [ String.concat "" fields ]) @ init @ methods in
         if lines = [] then Buffer.add_string body "    ...\n"

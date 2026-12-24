@@ -32,7 +32,7 @@ void K::init_(snakehead::Int n, snakehead::Int act)
 {
     static constexpr snakehead::Function fn_{"__init__", "set_eq_changes_table.py", 4};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->act = snakehead::stored<snakehead::Int>(this, act);
 }
@@ -43,7 +43,7 @@ snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "set_eq_changes_table.py", 8};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 7;
 }
 

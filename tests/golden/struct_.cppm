@@ -57,7 +57,7 @@ constexpr std::int64_t MAX_ = std::int64_t{9223372036854775807};
 
 export namespace snk::struct_ {
 
-// L47: class error(Exception):
+// L48: class error(Exception):
 struct error : snakehead::Exception {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -65,7 +65,7 @@ struct error : snakehead::Exception {
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L232: class Struct:
+// L234: class Struct:
 // Struct(format) --> compiled struct object
 struct Struct : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -73,7 +73,7 @@ struct Struct : snakehead::Object {
     snakehead::str format{};
     snakehead::Int size{};
 
-    // L235: def __init__(self, format: str) -> None:
+    // L237: def __init__(self, format: str) -> None:
     SNK_SMALL void init_(snakehead::str format);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -83,13 +83,13 @@ struct Struct : snakehead::Object {
 
 namespace snk::struct_ {
 
-// L94: def _native_long() -> int:
+// L95: def _native_long() -> int:
 SNK_SMALL snakehead::Int _native_long();
 
-// L98: def _native_pointer() -> int:
+// L99: def _native_pointer() -> int:
 SNK_SMALL snakehead::Int _native_pointer();
 
-// L178: def _item_size(code: str, native: bool) -> int:
+// L179: def _item_size(code: str, native: bool) -> int:
 // the size of one item of code (0: no such code here)
 snakehead::Int _item_size(snakehead::str code, bool native);
 
@@ -97,7 +97,7 @@ snakehead::Int _item_size(snakehead::str code, bool native);
 
 export namespace snk::struct_ {
 
-// L195: def calcsize(format: str, /) -> int:
+// L196: def calcsize(format: str, /) -> int:
 // Return size in bytes of the struct described by the format string.
 snakehead::Int calcsize(snakehead::str format);
 

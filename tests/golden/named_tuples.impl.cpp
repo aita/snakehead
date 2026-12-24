@@ -260,7 +260,7 @@ SNK_SMALL Point shift(const Point& p, snakehead::Int dx)
 {
     static constexpr snakehead::Function fn_{"shift", "named_tuples.py", 35};
     SNK_FRAME(Point);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {p.x + dx, p.y};
 }
 

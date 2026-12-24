@@ -34,7 +34,7 @@ snakehead::Int _hex_digit(snakehead::Int c);
 
 export namespace snk::json::_scan {
 
-// L22: class ScanError(Exception):
+// L27: class ScanError(Exception):
 // The document is not JSON at place pos (a byte's): msg as CPython says it. msg is "" where no
 // value starts at pos (CPython's StopIteration, whose message its caller gives).
 struct ScanError : snakehead::Exception {
@@ -43,13 +43,13 @@ struct ScanError : snakehead::Exception {
     snakehead::str msg{};
     snakehead::Int pos{};
 
-    // L26: def __init__(self, msg: str, pos: int) -> None:
+    // L31: def __init__(self, msg: str, pos: int) -> None:
     SNK_SMALL void init_(snakehead::str msg, snakehead::Int pos);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L42: class Scanner:
+// L47: class Scanner:
 struct Scanner : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -61,70 +61,61 @@ struct Scanner : snakehead::Object {
     snakehead::dict<snakehead::str, snakehead::str> keys{};
     snakehead::Int end{};
 
-    // L43: def __init__(self, text: str, strict: bool) -> None:
     void init_(snakehead::str text, bool strict);
 
-    // L54: def place(self, pos: int) -> int:
-    // The character at byte pos: how many start before it.
     snakehead::Int place(snakehead::Int pos);
 
-    // L64: def byte_at(self, place: int) -> int:
-    // The byte where character `place` starts.
     snakehead::Int byte_at(snakehead::Int place);
 
-    // L76: def slice(self, start: int, stop: int) -> str:
-    // The characters of the bytes from start to stop.
     SNK_SMALL snakehead::str slice(snakehead::Int start, snakehead::Int stop);
 
-    // L82: def space(self, pos: int) -> int:
-    // The first place from pos on that holds no white space.
     snakehead::Int space(snakehead::Int pos);
 
-    // L92: def value(self, pos: int) -> Any:
-    // The value that starts at pos; self.end is then the place after it.
     snakehead::Any value(snakehead::Int pos);
 
-    // L122: def digits(self, pos: int) -> int:
     snakehead::Int digits(snakehead::Int pos);
 
-    // L128: def number(self, start: int) -> Any:
     snakehead::Any number(snakehead::Int start);
 
-    // L163: def string(self, pos: int) -> str:
-    // The string whose first character is at pos, after its quote.
     snakehead::str string(snakehead::Int pos);
 
-    // L197: def escape(self, pos: int, begin: int) -> str:
-    // What the escape sequence after the backslash before pos is; self.end is after it.
     snakehead::str escape(snakehead::Int pos, snakehead::Int begin);
 
-    // L232: def hex4(self, pos: int) -> int:
-    // The four hexadecimal digits after the u at pos, which are not the document's end.
     snakehead::Int hex4(snakehead::Int pos);
 
-    // L244: def item(self, pos: int) -> Any:
-    // A value inside an array or an object: one must start at pos.
     snakehead::Any item(snakehead::Int pos);
 
-    // L253: def array(self, pos: int) -> list[Any]:
     snakehead::list<snakehead::Any> array(snakehead::Int pos);
 
-    // L282: def object(self, pos: int) -> dict[str, Any]:
     snakehead::dict<snakehead::str, snakehead::Any> object(snakehead::Int pos);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
+inline snakehead::Int DIGITS_{};
+
 }  // namespace snk::json::_scan
 
 namespace snk::json::_scan {
 
-// L32: def _hex_digit(c: int) -> int:
+// L37: def _hex_digit(c: int) -> int:
 SNK_SMALL snakehead::Int _hex_digit(snakehead::Int c);
 
 }  // namespace snk::json::_scan
 
 export namespace snk::json::_scan {
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+{
+    snakehead::trace(snk_h_tracer, DIGITS_);
+}
+
+// ../../stdlib/json/_scan.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/json/_scan.py's top): it runs once, at the first import of the module (again after one that raised).
+void snk_h_init();
 
 // the names of class ScanError for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_ScanError_fields_[] = {

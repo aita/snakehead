@@ -39,7 +39,7 @@ template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "generics.py", 16};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs[0];
 }
 
@@ -48,7 +48,7 @@ template <class T> T last(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"last", "generics.py", 20};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs[snakehead::len(xs).value() - 1];
 }
 

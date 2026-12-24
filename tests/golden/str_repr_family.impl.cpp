@@ -52,7 +52,7 @@ SNK_SMALL snakehead::str Shown::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "str_repr_family.py", 14};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "Shown()";
 }
 
@@ -74,7 +74,7 @@ SNK_SMALL snakehead::str Three::str_()
     static constexpr snakehead::Function fn_{"__str__", "str_repr_family.py", 19};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "three";
 }
 
@@ -103,7 +103,7 @@ snakehead::str Named::str_()
     static constexpr snakehead::Function fn_{"__str__", "str_repr_family.py", 29};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "named";
 }
 
@@ -122,7 +122,7 @@ SNK_SMALL snakehead::str Tagged::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "str_repr_family.py", 34};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "Tagged()";
 }
 
@@ -145,7 +145,7 @@ SNK_SMALL snakehead::str Labelled::str_()
     static constexpr snakehead::Function fn_{"__str__", "str_repr_family.py", 39};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "labelled";
 }
 
@@ -182,7 +182,7 @@ snakehead::str Root::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "str_repr_family.py", 53};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "Root()";
 }
 
@@ -201,7 +201,7 @@ SNK_SMALL snakehead::str Middle::str_()
     static constexpr snakehead::Function fn_{"__str__", "str_repr_family.py", 58};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "middle";
 }
 
@@ -224,7 +224,7 @@ SNK_SMALL snakehead::str Leaf::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "str_repr_family.py", 63};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "Leaf()";
 }
 
@@ -258,7 +258,7 @@ SNK_SMALL void Money::init_(snakehead::Int cents)
 {
     static constexpr snakehead::Function fn_{"__init__", "str_repr_family.py", 78};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->cents = snakehead::stored<snakehead::Int>(this, cents);
 }
 
@@ -991,7 +991,7 @@ SNK_SMALL snakehead::str Shade_str_(Shade self)
 {
     static constexpr snakehead::Function fn_{"Shade_str_", "str_repr_family.py", 131};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "dark shade";
 }
 

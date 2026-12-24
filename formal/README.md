@@ -112,8 +112,8 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 772 programs, 13282 functions are typed the same, 6667 of them with something to infer and
-2578 of those with no part typed by the compiler; 109 are not inferred; 185 definitions (356 types) are left to the
+Over 806 programs, 14702 functions are typed the same, 7154 of them with something to infer and
+2722 of those with no part typed by the compiler; 117 are not inferred; 193 definitions (371 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). The
 functions that are typed otherwise are named in the test with why (`NARROWER`, `DISPLAYS`): `typing.cast`, which
@@ -312,8 +312,8 @@ method that names an instance of a larger type (the slice takes every method of 
 called or not, so these would have no end). A union with a parameter in it (`T | None`, a `Callable[[],
 T] | None` field) is a union of an abstract type; where an instance's is another type of the core HIR
 than that one with `T`'s type put in (`T` a class, or a union itself), the function is translated
-once more with the union a parameter of its own, and a member read from it is an opaque part. Of the test programs' 1416 generic functions and methods
-of this kind, 1305 are checked once. (Where the slice leaves out an instance by itself, its signature is
+once more with the union a parameter of its own, and a member read from it is an opaque part. Of the test programs' 1517 generic functions and methods
+of this kind, 1371 are checked once. (Where the slice leaves out an instance by itself, its signature is
 compared with nothing; the report counts those, and names what is beyond the limits of 64 instances and four levels.) The instances' own checks stay: raise sets, frame
 placements and the rest are verified on them.
 
@@ -439,15 +439,34 @@ range: each definition alone, or the counted ones together. Theorem `ranges_soun
 check accepts, no run gives an int local a value outside its range, and each expression has, whenever
 it is computed, a value in its range. Both hold with big integers and without them (`--no-bigint`),
 where an int wraps modulo 2^64 and a result that may leave 64 bits has no range (`op_range_sound`). `compiler/lib/formal/range_bridge.ml` states each function in these terms
-and runs the check: every function of the test programs passes (7596 functions, 73774 expressions; 7540 functions
+and runs the check: every function of the test programs passes (8507 functions, 83311 expressions; 8396 functions
 without big integers, where the literals of one program are errors), and a range narrower by one is refused
 (a control in the tree: one end of one local passes, where the compiler's range is wider than the rules'). The mode was brought to light
 by a review, not by the proof, which first knew ints of any size alone; the check then refused what the compiler said in it. A function with an
-assignment expression (`x := e`), which gives a local a value in the middle of an expression, is not checked (94
+assignment expression (`x := e`), which gives a local a value in the middle of an expression, is not checked (153
 functions). Taken as given: the bridge; that
 a value read by its type (a fixed width, a `bool`, `len()`, `ord()`) is in the type's range; that a
 container has at most 2^60 elements. A comprehension's loops are placed before the statement that
 has it, whose locals they do not touch. What the C++ then does with a range is not modelled.
+
+`theories/Linear.v` checks a proof that one inequality between ints follows from others (`i < len(xs)` from
+`i <= mid` and `mid < len(xs)`): a list of sums of earlier lines, each divided and rounded down, that ends in a
+constant below 0. Theorem `proof_ok_sound`: where the facts and bounds it names hold, so does its goal, for ints of any size;
+`edge_sound` says it of a fact kept where paths meet, `bits_sound` of `a | b` and `a ^ b` of numbers of `n` bits.
+Such a proof does not show that a fact holds at the place that uses it (one of the other branch does not, nor
+one found after the loop), nor that a term is the value `i` or `len(xs)` has there. `theories/Relations.v` is the walk that
+does: it follows a function's int locals and the lengths of the objects its locals name, each as a term over values that
+never change, and the facts of the tests on the way. Two locals may name one object. Joins, loops (what holds at the head must
+hold again at the end of the body), `break`, `continue` and `try` are in it. Theorem `walk_sound`: whenever a run of the
+function comes to a claim (`i` is inside `xs`, a divisor is not 0, an int is between two bounds), the claim is true or the walk
+has named it as not proven. Any statement may raise in these runs, so that one cut short anywhere is a run too.
+What holds in a loop, and the proofs, are found by an oracle of which the theorem assumes nothing (`Oracle` in
+`compiler/lib/formal/relations_bridge.ml`, by the compiler's own prover): a wrong guess is a claim not proven. The bridge
+gives the walk each place where the compiler leaves a check out by relations between values, and reads nothing of the
+compiler's proofs. Not in it: fields, elements and what a call leaves as it was (every length may change in a call), so a claim that rests on
+those is reported as not proven; and programs with threads, which are reported as not checked. Taken as given: the
+bridge, and that a container has at most 2^48 items. **The bridge is not built in this tree yet**, which has no relations
+between values to check.
 
 Two rules of the lowering are proved as rules. **No output of the compiler is checked against them
 yet**: that it follows them is read from its code.
@@ -583,13 +602,13 @@ reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
-module as plain Python), as `tests/corpus_test.py` does. The corpus (1037
-programs) gives: 764 identical to CPython, 32 stopping as their
+module as plain Python), as `tests/corpus_test.py` does. The corpus (1075
+programs) gives: 782 identical to CPython, 32 stopping as their
 `# expect:` line and the compiled program do (some of them replaying a host), 20 rejected by the
 compiler's checker (programs the compiler refuses, exit 1), 24 different, named with why in the test
 (`INTERP_GAPS`: five print a set, which the interpreter keeps in insertion order and the runtime in CPython's
 table order; the others meet what the runtime has learned since, such as the limit of 4300 digits or an
-`__eq__` that changes the list being searched), 7 that take more than its 60 s, and 190 not run: they
+`__eq__` that changes the list being searched), 8 that take more than its 60 s, and 209 not run: they
 use what the interpreter does not model (dynamic code, type objects as values, reflection of
 properties and containers, a class attribute read through an object, a set or dict of what has the program's
 own `__eq__`, threads, host code beyond the trace), reach a value it cannot use, or are the demos, which are only checked. In a program built with 64-bit ints
@@ -703,14 +722,14 @@ Not modelled: that an int whose range fits a machine word allocates nothing (`Ra
 range, not what the C++ does with it); that a str is an allocation (the check refuses what makes one, no theorem says so); and all that
 comes after the HIR, the C++ and the collector.
 
-How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 755 programs of
-`tests/cases`, 376 have every function in the slice and every raise set and frame placement verified, 359 of
+How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 789 programs of
+`tests/cases`, 385 have every function in the slice and every raise set and frame placement verified, 368 of
 them given the compiler's word for some opaque part and 17 without it. In the
-others the theorems speak of a part of the program, with the rest as opaque parts. Over all 1037 test
-programs, 13459 functions are accepted, 8152 of them with opaque parts, and 1242 are outside the slice; 3802
-raise sets are verified and 9657 given the compiler's; 11809 frame placements are verified and 1650 given the
+others the theorems speak of a part of the program, with the rest as opaque parts. Over all 1075 test
+programs, 14844 functions are accepted, 9097 of them with opaque parts, and 1382 are outside the slice; 4059
+raise sets are verified and 10785 given the compiler's; 12979 frame placements are verified and 1865 given the
 compiler's; none of either is not verified. Of the programs about class
-attributes, inherited generic classes and decorators, 502 functions are accepted and 76 left out: mostly a
+attributes, inherited generic classes and decorators, 502 functions were accepted and 76 left out when they came (not counted again since): mostly a
 decorator's wrapper (27, a closure that captures a function value) and a class whose base is outside the slice.
 
 ## Plan
@@ -725,7 +744,9 @@ decorator's wrapper (27, a closure that captures a function value) and a class w
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`),
    side-effect levels and `@noalloc` (done, `Effects.v`), unset fields (done, `Unset.v`), integers given
    back early (done, `Owner.v`), the shadow stack's frames (the rule, `Frames.v`; left: the generated C++
-   in its terms), the ranges of ints (done, `Bounds.v` and `Ranges.v`).
+   in its terms), the ranges of ints (done, `Bounds.v` and `Ranges.v`),
+   inequalities between ints and lengths (`Linear.v`, `Relations.v`; left: fields, and what a
+   call leaves as it was).
 5. Soundness of type inference: when inference succeeds, the program it annotates is well typed
    (done, `Inference.v`: unannotated locals, list and dict displays, parameters from their calls,
    return types, class fields, nested functions; what is only compared is under "Type

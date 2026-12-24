@@ -896,7 +896,7 @@ template <class T> void Bag<T>::init_(snakehead::list<T> items)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_generic.py", 42};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->items = snakehead::stored<snakehead::list<T>>(this, items);
 }
 

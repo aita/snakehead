@@ -22,7 +22,7 @@ SNK_SMALL void Quiet::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_literal.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L10: def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
@@ -30,7 +30,7 @@ SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "exit_literal.py", 10};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -48,7 +48,7 @@ SNK_SMALL void Loud::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_literal.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L18: def __exit__(self, a: object, b: object, c: object) -> Literal[False]:

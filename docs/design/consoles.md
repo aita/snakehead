@@ -79,9 +79,9 @@ What differs:
 
 | | GBA | PlayStation |
 |---|---|---|
-| `print("hi")`, code and constants | 77 KB | 121 KB |
-| the measurements' program (`bench/ops.py`) | 105 KB | 176 KB |
-| the same on the VM: firmware with its image | 655 KB | 1,062 KB |
+| `print("hi")`, code and constants | 78 KB | 124 KB |
+| the measurements' program (`bench/ops.py`) | 107 KB | 180 KB |
+| the same on the VM: firmware with its image | 697 KB | 1,132 KB |
 | data and bss beside the arena | 5 KB | 11 KB, 4 of them the output's ring |
 | stack used by `bench/ops.py` | 1.9 KB | 1.5 KB |
 
@@ -106,37 +106,35 @@ lists them, before equal strings are merged). The VM adds 318 KB of its own.
 - **The source map's reader, 15 KB,** and libstdc++, 4 KB: section 8.
 - **The unwinder, 5 KB:** newlib's `setjmp` names one of its routines, and nothing calls it
   (`bare/syscalls.c`).
-- **Big integers** (`--no-bigint`), 2 KB of `print("hi")` and 21 KB of a test of classes, lists and dicts.
-
-A build without big integers is worth it for speed more than for size: a loop's
-iteration takes 5.0 µs instead of 10.1 and a `dict[str, int]` read 100 instead of 141, while list,
-attribute and float operations hardly change. On the PlayStation it saves 3 KB and 37 KB.
+- **Big integers** (`--int 32` or `64`), 2 KB of `print("hi")` and 18 KB of `bench/ops.py`; on the
+  PlayStation 3 KB and 34. Section 6 has what that does for speed.
 
 Microseconds an operation, a loop's own cost (the first row, which also makes an int of the
 counter) taken off; the smallest are within what that hides:
 
 | | GBA, C++ | GBA, VM | PlayStation, C++ | PlayStation, VM |
 |---|---|---|---|---|
-| an iteration with an int `^` | 10.1 | 35.4 | 2.3 | 11.5 |
-| `list[int]` write | 2.1 | 34.8 | 1.2 | 15.6 |
-| two list reads and an int `*` | 12.4 | 114 | 1.4 | 36.7 |
-| list read and `// 7` | 69.4 | 144 | 8.5 | 40.3 |
-| function call with an int `+` | 9.4 | 97.0 | 2.7 | 30.7 |
-| method call, `self.x += n` | 10.0 | 123 | 3.5 | 44.0 |
-| object of two fields made | 24.8 | 189 | 9.5 | 84.9 |
-| `dict[int, int]` read | 35.2 | 74.9 | 12.7 | 26.1 |
-| `dict[str, int]` read | 141 | 203 | 34.4 | 59.5 |
-| float `+` | 7.9 | 22.5 | 3.7 | 12.6 |
-| float `*` | 8.7 | 22.7 | 7.6 | 16.3 |
-| float `/` | 37.2 | 67.7 | 17.3 | 23.2 |
-| `str(int)` | 576 | 662 | 151 | 176 |
-| f-string of two ints | 610 | 900 | 185 | 319 |
+| an iteration with an int `^` | 9.7 | 34.2 | 2.3 | 10.9 |
+| `list[int]` write | 2.1 | 33.3 | 0.7 | 12.5 |
+| two list reads and an int `*` | 12.4 | 110 | 1.0 | 33.4 |
+| list read and `// 7` | 69.4 | 142 | 6.6 | 30.9 |
+| function call with an int `+` | 8.4 | 95.0 | 3.2 | 31.0 |
+| method call, `self.x += n` | 10.2 | 120 | 3.4 | 42.6 |
+| object of two fields made | 25.0 | 186 | 14.1 | 83.2 |
+| `dict[int, int]` read | 35.7 | 74.3 | 11.1 | 25.5 |
+| `dict[str, int]` read | 142 | 202 | 33.0 | 57.3 |
+| float `+` | 7.9 | 21.6 | 4.1 | 9.8 |
+| float `*` | 8.7 | 21.8 | 7.6 | 17.4 |
+| float `/` | 37.2 | 67.0 | 14.8 | 22.6 |
+| `str(int)` | 370 | 454 | 97.7 | 143 |
+| f-string of two ints | 559 | 854 | 147 | 309 |
 
 - **Floats cost less than feared:** in software, an addition or a multiplication is 130 to 150
   cycles on the GBA with the helpers in the fast RAM. From the cartridge they took 19 and 15 µs,
   and a division 136.
-- **64-bit ints are felt in division,** some 1,100 cycles on the GBA, and in `str()`, which
-  divides for each digit. Additions and comparisons are pairs of instructions.
+- **64-bit ints are felt in division,** some 1,100 cycles on the GBA, and in `str()`
+  of one past 32 bits, which divides for each two digits. Additions and comparisons are pairs of
+  instructions.
 - **The bus is most of the GBA's cost.** An instruction from the cartridge waits; what is worth
   the fast RAM has to be chosen, and 14 KiB is about what is left of it.
 - **On the GBA the VM is 2 to 17 times slower than C++** on calls, objects, lists and ints, and 1.1 to 2.9
@@ -179,7 +177,31 @@ that knows its quiet moments can choose them (`console.collect()`).
 
 ## 6. An int of 32 bits
 
-An `Int` is a 64-bit word on every target. Cycles an operation on arrays of 64 (a copy taken off),
+`--int 32` (here also `--int native`; [int-size.md](int-size.md)) makes `int` 32 bits that wrap. The
+measurements' program with each size, in microseconds as in section 4:
+
+| | GBA: `big` | `64` | `32` | PlayStation: `big` | `64` | `32` |
+|---|---|---|---|---|---|---|
+| code and constants, KB | 107 | 91 | 89 | 180 | 151 | 146 |
+| an iteration with an int `^` | 9.7 | 4.7 | 4.0 | 2.3 | 0.9 | 0.8 |
+| two list reads and an int `*` | 12.4 | 11.3 | 4.1 | 1.0 | 2.8 | 1.6 |
+| list read and `// 7` | 69.4 | 63.1 | 21.7 | 6.6 | 11.8 | 2.4 |
+| function call with an int `+` | 8.4 | 9.1 | 7.1 | 3.2 | 5.5 | 3.2 |
+| method call, `self.x += n` | 10.2 | 10.1 | 7.3 | 3.4 | 7.3 | 3.5 |
+| object of two fields made | 25.0 | 26.7 | 23.8 | 14.1 | 12.0 | 9.0 |
+| `list.append` | 9.6 | 9.1 | 6.6 | 6.5 | 7.3 | 3.9 |
+| `dict[int, int]` read | 35.7 | 30.9 | 31.6 | 11.1 | 13.0 | 7.4 |
+| `dict[str, int]` read | 142 | 101 | 101 | 33.0 | 23.5 | 22.2 |
+
+**In a game,** `shooter.py` with an arena of 64 KiB works 7% of a frame
+instead of 11, and its code is 89 KB instead of 123. The loop's own cost is taken off every row but its
+own, so what the loop gains comes on top; the PlayStation's rows of a few microseconds also move with where the code falls in its 4 KiB cache.
+
+**What it costs** is what wraps: a 16.16 product, a linear congruential random number. Those are
+written in `i64` or `u32`, which keep their width.
+
+**Why not a tagged word of 32 bits,** which would keep Python's int? The word of an int of any size has
+64 bits on every target. Cycles an operation on arrays of 64 (a copy taken off),
 against a machine integer and against a hand-written 32-bit word: a small integer of 31 bits
 with a tag, whose overflow leaves for a slow path:
 
@@ -201,9 +223,9 @@ which tell an address from a small integer; host functions, which take `std::int
 linear congruential random number (`shooter.py`'s stars) and the sines of `spinner.py` (28 bits of
 fraction) all pass 2**30, and each would then be a heap object.
 
-**It does not pay.** It halves `+` and saves RAM in lists, but multiplication hardly gains, and a
-program that multiplies would allocate where it does not today. `i32` in a hot loop is 19 times
-faster than `Int` at `+` on the GBA and 50 times at `*`, today.
+**A tagged word does not pay.** It halves `+` and saves RAM in lists, but multiplication hardly gains, and a
+program that multiplies would allocate where it does not today. `i32` in a hot loop, or
+`--int 32` for the whole program, is 19 times faster than `Int` at `+` on the GBA and 50 times at `*`.
 
 ## 7. What the runtime needs
 

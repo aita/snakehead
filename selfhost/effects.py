@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from callgraph import Graph, NFunc, NMeth, Node, NSet, NVirtual, Readers, Worklist, dispatch, func_key, meth_key, on_cycle
 from folding import Folding, Ints, masked_shift
+from hidden import is_made
 from hir import (
     Arith,
     Assign,
@@ -51,6 +52,7 @@ from hir import (
     If,
     Index,
     IntLit,
+    Items,
     Leaf,
     ListLit,
     Local,
@@ -440,6 +442,8 @@ class Effects:
         for m in p.modules:
             self.funcs.extend(m.method_closures)
         self.meths = [me for m in p.modules for c in m.classes for me in c.methods]
+        # the C++ names of the methods that give a host container's items: an index is tested against the length
+        self.items = {m.cpp for m in p.methods if m.host and m.name == "__getitem__" and not m.cpp.endswith("::__getitem__")}
         self.inits: dict[int, bool] = {}
         self.library: dict[str, bool] = {}
         for m in p.modules:
@@ -550,7 +554,7 @@ class Effects:
         return self.library.get(module, False)
 
     def counts_func(self, f: Func) -> bool:
-        if f.host or (f.name.startswith("$") and not f.name.startswith("$ov") and f.index not in self.inits):
+        if f.host or (is_made(f.name) and f.index not in self.inits):
             return False
         return not self.is_library(f.module) or func_key(f) in self.recursive
 
@@ -775,7 +779,28 @@ class Effects:
 
     def own_raises(self, m: Meth) -> list[Cls]:
         """What m itself raises: a host's method what the host reports, unless its stub claims @noraise."""
-        return union(m.raises, self.host_raised()) if m.host and not m.noraise else m.raises
+        if m.host and not m.noraise:
+            return union(m.raises, self.host_raised())
+        return union(m.raises, self.err("OverflowError")) if self.claimed_overflow(m) else m.raises
+
+    def claimed_overflow(self, m: Meth) -> bool:
+        """Whether a call of m, a host's claimed @noraise, converts an int, which may be past 64 bits."""
+        if not m.host or not m.noraise or m.is_virtual or m.cpp in self.items:
+            return False
+        return any(converts_int(p.ty) for p in m.params)
+
+    def cannot_raise(self, c: Callee, xs: list[Expr]) -> bool:
+        """A call whose arguments show that what the callee may raise it does not."""
+        match c:
+            case CMethod(m) | CSuper(m) if m.host:
+                return self.claimed_overflow(m) and len(m.raises) == 0 and all(fits_host(x) for x in xs[1:])
+            case CCtor(k):
+                made = ctor_meth(k)
+                if made is None or not made.host:
+                    return False
+                return self.claimed_overflow(made) and len(made.raises) == 0 and all(fits_host(x) for x in xs)
+            case _:
+                return cannot_raise(c, xs)
 
     def meth_raises(self, m: Meth) -> list[Cls]:
         """What a virtual call of m raises."""
@@ -1029,7 +1054,7 @@ class Effects:
                 # (the exception thrown may come back)
                 rest = union(self.exprs_raise(xs), union(self.callee_raises(throw), [self.cls(t)]))
             case Call(c, xs):
-                rest = union(self.exprs_raise(xs), [] if cannot_raise(c, xs) else self.callee_raises(c))
+                rest = union(self.exprs_raise(xs), [] if self.cannot_raise(c, xs) else self.callee_raises(c))
             case Operator(m, a, b):
                 rest = union(self.exprs_raise([a, b]), self.meth_raises(m))
             case CallValue(value, xs):
@@ -1051,7 +1076,7 @@ class Effects:
             case ToFloat(y, over):
                 return self.float_overflows(y, over) or self.expr_fails(y)
             case Call(c, xs):
-                return (self.callee_fails(c) and not cannot_raise(c, xs)) or self.any_fails(xs)
+                return (self.callee_fails(c) and not self.cannot_raise(c, xs)) or self.any_fails(xs)
             case Compare("eq" | "ne" as op, Expr(ty=TClass(k)) as a, b):
                 g = self.program.classes[k]
                 own = generated_by(g, "__eq__") is not None or find_method(g, "__eq__") is not None or (op == "ne" and find_method(g, "__ne__") is not None)
@@ -1715,6 +1740,46 @@ def generated_key(c: Cls, name: str) -> str:
     maker = generated_by(c, name)
     g = generic_of(c) if maker is None else maker
     return f"g:{g.module}:{g.name}.{name}"
+
+
+def converts_int(t: Ty) -> bool:
+    """Whether a host's parameter of type t takes an int as a std::int64_t."""
+    match t:
+        case TInt():
+            return True
+        case TOptional(x) | TList(x) | TTupleOf(x):
+            return converts_int(x)
+        case TUnion(ts):
+            return any(converts_int(x) for x in ts)
+        case _:
+            return False
+
+
+def fits_host(x: Expr) -> bool:
+    """Whether the form alone of a host call's argument shows that its ints fit 64 bits."""
+    if not converts_int(x.ty):
+        return True
+    match x.e:
+        case IntLit(n):
+            return FOLDING.ints.fits(n)
+        case Call(CBuiltin(Builtin("len" | "ord")), _):
+            return True
+        case Local(v):
+            return v.raw
+        case ConstRef(k):
+            return fits_host(k.value)
+        case Neg(Expr(e=IntLit(n))):
+            return FOLDING.ints.fits(n) and n != -(2**63)
+        case Widen(Expr(ty=TFixed(name))):
+            return name != "u64"
+        case Test("to_union", y):
+            return fits_host(y)
+        case Items(xs, True, spread):
+            return not any(spread) and all(fits_host(y) for y in xs)
+        case ListLit(xs):
+            return all(fits_host(y) for y in xs)
+        case _:
+            return False
 
 
 def cannot_raise(c: Callee, xs: list[Expr]) -> bool:

@@ -33,7 +33,7 @@ double Rect::area()
 {
     static constexpr snakehead::Function fn_{"area", "reflect_properties.py", 17};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return w * h;
 }
 
@@ -97,7 +97,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "reflect_properties.py", 38};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 100.0;
 }
 

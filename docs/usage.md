@@ -26,7 +26,7 @@ snakehead run tests/modules/zoo/zoo.py --modules        # ... or a .cppm and a .
 snakehead run tests/modules/arcade/arcade               # a whole package, as `python -m arcade` runs it
 snakehead run tests/modules/zoo/zoo.py --no-modules     # the header form explicitly (the default; below)
 snakehead run app.py --cc gcc                 # g++ on PATH (Linux): always the header form
-snakehead run app.py --no-bigint              # int as 64 bits that wrap: no big integers (below)
+snakehead run app.py --int 64                 # int as 64 bits that wrap: no big integers (below); 32, native
 snakehead run app.py --assert-ranges          # check every proven int range where it runs (a test mode)
 snakehead run app.py --no-eager-free          # leave every big int to the collector (none given back at once)
 snakehead run app.py --no-opt                 # without the rewrites of the checked program (below)
@@ -43,11 +43,16 @@ Neither the output of a program nor whether it is accepted (`@noalloc` and `@nor
 written) depends on them. `snakehead check` reports each with `--opts`; its other reports are of the program
 as written. The tethered REPL rewrites nothing.
 
-`--no-bigint` (or `build(bigint=False)` in `snakehead.build`) builds the whole program, its
-modules and the runtime, with `int` as Snakehead 0.1's 64-bit integer that wraps
-(`SNAKEHEAD_BIGINT=0`): no tag test, no promotion and no allocation, so `@noalloc` accepts
-int arithmetic it would otherwise reject; results past 64 bits are not CPython's (SPEC.md 3.3,
-8.1 item 20). Arbitrary precision is the default (docs/design/integers.md).
+`--int 64` or `--int 32` (`build(int=64)` in `snakehead.build`) builds the whole program, its
+modules and the runtime, with `int` as an integer of that many bits that wraps
+(`SNAKEHEAD_INT_BITS`): no tag test, no promotion and no allocation, so `@noalloc` accepts
+int arithmetic it would otherwise reject; results past that size are not CPython's (SPEC.md 3.3,
+8.1 item 20). `--int native` is the target's: 32 where pointers have 32 bits, 64 elsewhere and on
+WebAssembly; `--no-bigint` and `build(bigint=False)` say the same. With 32, a literal past
+2**31 - 1 is a compile-time error (`u32(...)` and `i64(...)` hold it), as are `time.time_ns()` and
+the other clocks in nanoseconds, and the modules `datetime`, `base64` and `binascii`; `statistics` and
+`ipaddress` are with 64 too. The register
+VM has `big` only, the default (docs/design/integers.md, docs/design/int-size.md).
 
 Where the range rules prove an `int` fits 64 bits, the compiler computes it as a machine integer
 (docs/design/integers.md, C9b); `--assert-ranges` instead computes each such value as an int of
@@ -259,7 +264,7 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 
   These builds are for small memories and link no libstdc++, only its headers are used: the few
   functions they need are the runtime's own, and the end of the C heap is a fatal error with a
-  message. `--libstdcxx` links the library instead. `--no-bigint` makes `int` 64 bits that wrap.
+  message. `--libstdcxx` links the library instead. `--int 32` or `64` makes `int` that many bits that wrap (`native`: 32).
 - `python tests/vm_test.py` compares the VM with CPython (tests/vm/cases), replays a REPL
   transcript, and types sessions at the REPL and at CPython's prompt (tests/vm/repl_sessions.txt).
   `--device CMD` runs the transcript and the sessions against another device.

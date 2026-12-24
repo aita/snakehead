@@ -23,7 +23,7 @@ SNK_SMALL void Noisy::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "unpack_same_name.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -65,7 +65,7 @@ SNK_SMALL std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> ints()
 {
     static constexpr snakehead::Function fn_{"ints", "unpack_same_name.py", 15};
     SNK_FRAME(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {1, 2, 3};
 }
 

@@ -72,7 +72,7 @@ public:
         a.i_ = v;
         return a;
     }
-    static inline Any of_int(std::int64_t v) { return of_int(Int(v)); }
+    static inline Any of_int(std::int64_t v) { return of_int(Int::fit(v)); }
     static inline Any of_int(int v) { return of_int(Int(v)); }
     static inline Any of_float(double v)
     {

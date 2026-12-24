@@ -22,7 +22,7 @@ void add_closure_0::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"add", "generator_closures.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     total->value += k;
 }
 
@@ -129,7 +129,7 @@ snakehead::Int lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generator_closures.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return seen->value * 10;
 }
 

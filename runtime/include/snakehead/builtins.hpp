@@ -35,13 +35,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int round_float(double x)
         return raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"), Int{};
     // the default rounding mode rounds a half to even, as CPython's round_half_even does
     const double r = std::nearbyint(x);
-    if (!(r >= -9223372036854775808.0 && r < 9223372036854775808.0)) [[unlikely]]
+    if (!detail::word_holds(r)) [[unlikely]]
 #if SNAKEHEAD_BIGINT
         return Int::of_word(bigint::from_double(r));
 #else
-        fault_overflow();
+        return raise_kind(FaultKind::OverflowError, snakehead::detail::float_past_int), Int{};
 #endif
-    return static_cast<std::int64_t>(r);
+    return Int(static_cast<std::int64_t>(r));
 }
 
 // The work of the functions below, out of line; the checks stay inline.
@@ -49,6 +49,7 @@ namespace detail {
 double round_digits(double x, std::int64_t ndigits);   // an infinity where it is beyond double
 std::int64_t round_int_digits(std::int64_t v, std::int64_t ndigits);   // wrapped modulo 2**64
 bool pow_mod(std::int64_t base, std::int64_t exp, std::int64_t mod, std::int64_t& out);   // false: no inverse
+int hash_double_32(double v);          // a float's hash() on a 32-bit machine (hash_whole_32); not a nan
 }  // namespace detail
 
 // round(x, ndigits) of a float: x correctly rounded to ndigits decimal places (a half to
@@ -82,7 +83,7 @@ inline Int round_int_digits(Int n, Int ndigits)
     return q * p;
 }
 #else
-SNAKEHEAD_INLINE Int round_int_digits(Int n, Int ndigits) { return detail::round_int_digits(n.value(), ndigits.value()); }
+SNAKEHEAD_INLINE Int round_int_digits(Int n, Int ndigits) { return Int::wrapped(detail::round_int_digits(n.value(), ndigits.value())); }
 #endif
 
 // -- divmod and pow ------------------------------------------------------------------------
@@ -119,7 +120,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int pow_mod(Int base, Int exp, Int mod)
     std::int64_t out;
     if (!detail::pow_mod(base.value(), exp.value(), mod.value(), out)) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "base is not invertible for the given modulus"), Int{};
-    return out;
+    return Int(out);
 }
 
 // -- id ------------------------------------------------------------------------------------
@@ -136,7 +137,15 @@ inline std::uint64_t identity_of(const snakehead::gc::Object* o)
         gc_failed(status);
     return n;
 }
-inline Int id_number(const snakehead::gc::Object* o) { return Int(static_cast<std::int64_t>(identity_of(o))); }
+inline Int id_number(const snakehead::gc::Object* o)
+{
+    const std::uint64_t n = identity_of(o);
+    // (an even one is the address of an object in a function's frame, whose low bits say which)
+    if constexpr (detail::word_bits == 32)
+        if ((n & 1) == 0)
+            return Int::wrapped(static_cast<std::int64_t>(n & 0x7fffffff));
+    return Int::fit(static_cast<std::int64_t>(n));
+}
 
 // object.__hash__ of an object whose class has no __hash__ (dynamic code, both paths): from its
 // identity, as CPython's is from its id(): of a number (odd), its half, so that consecutive
@@ -180,22 +189,44 @@ Int id_of(const set<T>& s)
 // with the key CPython uses under PYTHONHASHSEED=0 (CPython's default key is random per
 // process); of a tuple, CPython's xxHash-based combination; of a frozenset, CPython's
 // shuffled exclusive or. -1 is never a hash: CPython gives -2 instead.
+namespace detail {
+// A whole number's hash() with an int of 32 bits: CPython's on a 32-bit machine, modulo 2**31 - 1
+inline Int hash_whole_32(bool negative, std::uint64_t magnitude)
+{
+    const auto h = static_cast<int>(magnitude % 0x7fffffffu);
+    return Int(!negative ? h : h == 1 ? -2 : -h);
+}
+}  // namespace detail
 inline Int hash_int(Int v)
 {
 #if SNAKEHEAD_BIGINT
     if (!v.is_small()) [[unlikely]]
         return bigint::hash(v.word());
 #endif
-    return snk_hash_i64(v.value());
+    if constexpr (detail::word_bits == 32)
+        return detail::hash_whole_32(v.value() < 0, static_cast<std::uint64_t>(v.value() < 0 ? -v.value() : v.value()));
+    return Int(snk_hash_i64(v.value()));
 }
 // hash(x) of a u64: its value modulo 2 ** 61 - 1, above 2**63 - 1 too (never -1)
-inline Int hash_u64(std::uint64_t v) { return snk_hash_u64(v); }
+inline Int hash_u64(std::uint64_t v)
+{
+    if constexpr (detail::word_bits == 32)
+        return detail::hash_whole_32(false, v);
+    return Int(snk_hash_u64(v));
+}
+// ... of an i64 beside an int of 32 bits
+inline Int hash_i64(std::int64_t v)
+{
+    if constexpr (detail::word_bits == 32)
+        return detail::hash_whole_32(v < 0, v < 0 ? 0 - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v));
+    return Int(snk_hash_i64(v));
+}
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int hash_float(double v)
 {
     expect_clear();
     if (std::isnan(v)) [[unlikely]]
         return raise_kind(FaultKind::ValueError, "cannot hash a nan"), Int{};
-    return snk_hash_double(v);
+    return detail::word_bits == 32 ? Int(detail::hash_double_32(v)) : Int(snk_hash_double(v));
 }
 Int hash_str(const str& s);
 class bytes;
@@ -221,19 +252,20 @@ inline std::int64_t hash_word(Int h)
     return v == -1 ? -2 : v;
 }
 }  // namespace detail
-SNAKEHEAD_INLINE Int hash_result(Int h) { return detail::hash_word(h); }
+SNAKEHEAD_INLINE Int hash_result(Int h) { return Int(detail::hash_word(h)); }
 
 namespace detail {
 inline std::int64_t hash_of(Int v) { return hash_int(v).value(); }
 inline std::int64_t hash_of(double v) { return hash_float(v).value(); }
 inline std::int64_t hash_of(bool v) { return v ? 1 : 0; }
-inline std::int64_t hash_of(const str& s) { return hash_text(s); }
+inline std::int64_t hash_of(const str& s) { return hash_seen_word(hash_text(s)); }
 template <class A, class B>
 std::int64_t hash_of(const std::pair<A, B>& p);
 template <class... Ts>
 std::int64_t hash_of(const std::tuple<Ts...>& t);
 
-inline constexpr std::int64_t hash_of_none = snk_hash_none;   // (generated code names it)
+// None's hash as the program sees it (generated code names it)
+inline constexpr std::int64_t hash_of_none = hash_seen_word(snk_hash_none);
 // The __hash__ @dataclass generates: of the fields as a tuple hashes
 template <class T>
 std::int64_t field_hash(const T& v)
@@ -272,12 +304,12 @@ std::int64_t hash_of(const std::tuple<Ts...>& t)
 template <class A, class B>
 Int hash_tuple(const std::pair<A, B>& p)
 {
-    return detail::hash_of(p);
+    return Int(detail::hash_of(p));
 }
 template <class... Ts>
 Int hash_tuple(const std::tuple<Ts...>& t)
 {
-    return detail::hash_of(t);
+    return Int(detail::hash_of(t));
 }
 
 // -- frozenset -----------------------------------------------------------------------------
@@ -486,13 +518,13 @@ std::int64_t element_hash(const T& v)
     if constexpr (std::is_same_v<T, bool>)
         return v ? 1 : 0;
     else if constexpr (std::is_same_v<T, std::uint64_t>)
-        return snk_hash_u64(v);
+        return hash_u64(v).value();
     else if constexpr (std::is_integral_v<T>)
-        return snk_hash_i64(static_cast<std::int64_t>(v));
+        return hash_i64(static_cast<std::int64_t>(v)).value();
     else if constexpr (std::is_floating_point_v<T>)
-        return hash_float(static_cast<double>(v)).value();   // (a nan raises: hash() of a tuple)
+        return hash_of(static_cast<double>(v));   // (a nan raises: hash() of a tuple)
     else if constexpr (std::is_same_v<T, bytes>)
-        return hash_binary(v);
+        return hash_seen_word(hash_binary(v));
     else if constexpr (std::is_same_v<T, std::monostate>)
         return snk_hash_none;
     else if constexpr (requires { tuple_hash(v); })   // a dataclass with a generated __hash__
@@ -515,7 +547,7 @@ std::int64_t element_hash(const T& v)
 template <class T>
 Int hash_frozenset(const frozenset<T>& s)
 {
-    return detail::hash_of(s);
+    return detail::hash_seen(detail::hash_of(s));
 }
 
 // a is b of two objects (either may be None): the same object. The checker passes classes one

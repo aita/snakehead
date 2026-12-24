@@ -54,7 +54,7 @@ SNK_SMALL void Tag::init_(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_classes.py", 106};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->s = snakehead::stored<snakehead::str>(this, s);
 }
 
@@ -74,7 +74,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_classes.py", 70};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 10;
 }
 

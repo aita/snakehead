@@ -74,7 +74,7 @@ SNK_SMALL void C::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "int_constants.py", 32};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -83,7 +83,7 @@ SNK_SMALL snakehead::Int C::snk_h_get0_k()
 {
     static constexpr snakehead::Function fn_{"$get0_k", "int_constants.py", 29};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::int_constant<C::k>();
 }
 
@@ -197,7 +197,7 @@ SNK_SMALL snakehead::Int ret()
 {
     static constexpr snakehead::Function fn_{"ret", "int_constants.py", 36};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::int_constant<std::int64_t{9223372036854775807}>();
 }
 
@@ -206,7 +206,7 @@ SNK_SMALL snakehead::Int ret_const()
 {
     static constexpr snakehead::Function fn_{"ret_const", "int_constants.py", 40};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::int_constant<MID>();
 }
 
@@ -215,7 +215,7 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> opt(bool b)
 {
     static constexpr snakehead::Function fn_{"opt", "int_constants.py", 44};
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return b ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                             snakehead::int_constant<TOP>()} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
@@ -225,7 +225,7 @@ SNK_SMALL snakehead::Int either(bool b, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"either", "int_constants.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int x = b ? snakehead::int_constant<TOP>() : n;
     return x;
 }
@@ -235,7 +235,7 @@ SNK_SMALL snakehead::Int default_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"default", "int_constants.py", 53};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -244,7 +244,7 @@ SNK_SMALL snakehead::Int aug(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"aug", "int_constants.py", 57};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n += snakehead::int_constant<std::int64_t{9223372036854775807}>();
     n -= snakehead::int_constant<LOW>();
     n *= snakehead::int_constant<MID>();
@@ -417,7 +417,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int a)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "int_constants.py", 96};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a + snakehead::int_constant<TOP>();
 }
 
@@ -427,7 +427,7 @@ snakehead::Int lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "int_constants.py", 97};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::int_constant<LOW>();
 }
 
@@ -511,7 +511,7 @@ SNK_SMALL bool held(C* c, snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"held", "int_constants.py", 120};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     c->n = snakehead::stored<snakehead::Int>(c,
                                              snakehead::int_constant<std::int64_t{9223372036854775807}>());
     xs.set(0,

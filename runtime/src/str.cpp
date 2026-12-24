@@ -1347,14 +1347,31 @@ str format_u64(std::uint64_t v, std::string_view spec_text)
     case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
         return format_float(static_cast<double>(v), spec_text);
     case 'c':
-        return format_int(widen_u64(v), spec_text);   // a code point is far below 2**63
+        return format_int(Int(widen_u64(v)), spec_text);   // a code point is far below 2**31
     default:
         break;
     }
     return format_magnitude(p, spec_text, false, v);
 }
 
+str format_i64(std::int64_t v, std::string_view spec_text)
+{
+    if (detail::word_holds(v))
+        return format_int(Int(v), spec_text);
+    const snk_spec p = read_spec(spec_text);
+    switch (p.type) {
+    case 'e': case 'E': case 'f': case 'F': case 'g': case 'G': case '%':
+        return format_float(static_cast<double>(v), spec_text);
+    case 'c':
+        return format_int(Int(-1), spec_text);   // (no code point: its OverflowError)
+    default:
+        break;
+    }
+    return format_magnitude(p, spec_text, v < 0, v < 0 ? std::uint64_t(0) - static_cast<std::uint64_t>(v) : static_cast<std::uint64_t>(v));
+}
+
 str format_int(Int v, const char* spec) { return format_int(v, std::string_view(spec)); }
+str format_i64(std::int64_t v, const char* spec) { return format_i64(v, std::string_view(spec)); }
 str format_u64(std::uint64_t v, const char* spec) { return format_u64(v, std::string_view(spec)); }
 str format_float(double v, const char* spec) { return format_float(v, std::string_view(spec)); }
 str format_str(const str& s, const char* spec) { return format_str(s, std::string_view(spec)); }

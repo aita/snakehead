@@ -61,7 +61,7 @@ template <class T> snakehead::Int Box<T>::size()
 {
     static constexpr snakehead::Function fn_{"size", "generic_base_members.py", 13};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(items);
 }
 
@@ -70,7 +70,7 @@ template <class T> Box<T>* Box<T>::me()
 {
     static constexpr snakehead::Function fn_{"me", "generic_base_members.py", 16};
     SNK_FRAME(Box<T>*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -79,7 +79,7 @@ template <class T> Box<T>* Box<T>::when(bool k)
 {
     static constexpr snakehead::Function fn_{"when", "generic_base_members.py", 19};
     SNK_FRAME(Box<T>*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k ? this : nullptr;
 }
 
@@ -88,7 +88,7 @@ template <class T> Box<T>* Box<T>::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "generic_base_members.py", 22};
     SNK_FRAME(Box<T>*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -195,7 +195,7 @@ template <class U> void Below<U>::set(U item)
 {
     static constexpr snakehead::Function fn_{"set", "generic_base_members.py", 55};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->item = snakehead::stored<U>(this, item);
 }
 
@@ -288,7 +288,7 @@ template <class T> T swap_in(Box<T>* c, T x)
 {
     static constexpr snakehead::Function fn_{"swap_in", "generic_base_members.py", 69};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     T old = c->item;
     c->item = snakehead::stored<T>(c, x);
     return old;
@@ -299,7 +299,7 @@ template <class T> T first(snakehead::list<Box<T>*> cs)
 {
     static constexpr snakehead::Function fn_{"first", "generic_base_members.py", 75};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return cs[0]->item;
 }
 
@@ -308,7 +308,7 @@ template <class T> T value_or(Box<T>* c, T d)
 {
     static constexpr snakehead::Function fn_{"value_or", "generic_base_members.py", 79};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return c != nullptr ? c->item : d;
 }
 

@@ -121,7 +121,7 @@ template <class T> void Box<T>::init_(T x)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_closure.py", 34};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<T>(this, x);
 }
 

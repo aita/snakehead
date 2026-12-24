@@ -22,7 +22,7 @@ SNK_SMALL void A::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_other_types.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -32,7 +32,7 @@ SNK_SMALL bool A::eq_(A* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_other_types.py", 12};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -53,7 +53,7 @@ SNK_SMALL void B::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_other_types.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -63,7 +63,7 @@ SNK_SMALL bool B::eq_(B* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_other_types.py", 22};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n == other->n;
 }
 
@@ -85,7 +85,7 @@ SNK_SMALL bool C::eq_(C* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_other_types.py", 27};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 

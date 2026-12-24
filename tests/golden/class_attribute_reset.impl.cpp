@@ -23,7 +23,7 @@ SNK_SMALL void N::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "class_attribute_reset.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -62,7 +62,7 @@ SNK_SMALL snakehead::Int a()
 {
     static constexpr snakehead::Function fn_{"a", "class_attribute_reset.py", 18};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (::snk::class_attribute_reset::snk_h_class_C_lim.index() != 1) {
         // L20: C.lim += 1
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::class_attribute_reset::snk_h_class_C_lim, nullptr, "int", "int|NoneType"),

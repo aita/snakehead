@@ -351,6 +351,7 @@ and check_expr_ fs ?expected (e : A.expr) : expr =
     builtin_next fs ~float:true loc [ g; d ] []
   | A.Call (f, args, kws) -> check_call fs ?expected loc f args kws
   | A.BinOp (a, op, b) -> check_binop_expr fs ?expected loc a op b
+  | A.UnaryOp (A.USub, { desc = A.Constant (A.Int s); _ }) when least_literal s -> mk (Int (Syntax.Int_mode.min_value ())) TInt loc
   | A.UnaryOp (op, a) -> check_unary fs loc op a
   | A.BoolOp (op, vs) ->
     let dyn_vs = if dynamic_now () then Some (List.map (fun v -> as_bound (check_expr fs v)) vs) else None in
@@ -500,15 +501,19 @@ and literal loc (c : A.constant) =
   match c with
   | A.Int s -> (
     match Int64.of_string_opt s with
-    | Some n -> mk (Int n) TInt loc
-    | None when !Syntax.Int_mode.bigint -> (
+    | Some n when Syntax.Int_mode.fits n -> mk (Int n) TInt loc
+    | _ when !Syntax.Int_mode.bigint -> (
       (* past 64 bits: exact (CPython's SyntaxError past 4300 decimal digits is the lexer's) *)
       match Syntax.Bigint.of_literal_opt s with
       | Some _ when String.length s > 4300 && not (String.length s > 1 && s.[0] = '0') ->
         error loc "Exceeds the limit (4300 digits) for integer string conversion: value has %d digits; use sys.set_int_max_str_digits() to increase the limit - Consider hexadecimal for huge integer literals to avoid decimal conversion limits." (String.length s)
       | Some b -> mk (BigInt b) TInt loc
       | None -> error loc "invalid integer literal")
-    | None -> error loc "integer literal beyond 64 bits (big integers are off: --no-bigint)")
+    | _ when Syntax.Int_mode.narrow () && Stdmods.is_std_module !cur_mod ->
+      error loc "the standard module %s needs ints past 32 bits: it is not for a program built with --int 32" !cur_mod
+    | _ when Syntax.Int_mode.narrow () ->
+      error loc "integer literal beyond 32 bits (int has 32 bits: --int 32); in a fixed width, u32(...) or i64(...), it may stand"
+    | _ -> error loc "integer literal beyond 64 bits (int has 64 bits: --int 64)")
   | A.Float (f, text) -> mk (Float (f, text)) TFloat loc
   | A.Str s -> mk (Str s) TStr loc
   | A.Bytes s -> mk (Bytes s) TBytes loc
@@ -549,6 +554,8 @@ and reflected_binop fs loc op (a : expr) (b : expr) (cb : cls) =
     r
   | _ -> (
     match right () with
+    | Error _ when Dunders.host_special a.ty n <> None || Dunders.host_special b.ty rn <> None ->
+      host_operands_error loc op a.ty b.ty
     | Error e -> (match left with Some (Error e') when script -> raise e' | _ -> raise e)
     | Ok r ->
       (* CPython asks a's __op__ first: it must be one that declines *)
@@ -859,7 +866,7 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
     let bound d = function
       | None -> mk (Int d) TInt loc
       | Some (x : A.expr) -> let x' = check_expr fs x in if x'.ty <> TInt then error x.loc "a slice bound must be an int"; x' in
-    Bytes_check.slice loc v (bound 0L lo) (bound Int64.max_int hi)
+    Bytes_check.slice loc v (bound 0L lo) (bound (Syntax.Int_mode.max_value ()) hi)
   | (TBytes | TByteArray), A.Slice (lo, hi, Some st) ->
     let st' = check_expr fs st in
     if st'.ty <> TInt then error st.loc "a slice step must be an int";
@@ -881,13 +888,13 @@ and check_subscript fs loc (v : A.expr) (i : A.expr) =
     let lo = bound 0L lo in
     let hi = match (hi, v.e) with
       | None, (Local _ | Str _ | Const _) -> call_builtin_ Len TInt loc [ v ] [ 0 ]
-      | _ -> bound Int64.max_int hi in
+      | _ -> bound (Syntax.Int_mode.max_value ()) hi in
     call_builtin_ StrSlice TStr loc [ v; lo; hi ] [ 0; 1; 2 ]
   | (TList _ | TTupleOf _), A.Slice (lo, hi, None) ->
     let bound d = function
       | None -> mk (Int d) TInt loc
       | Some (x : A.expr) -> let x' = check_expr fs x in if x'.ty <> TInt then error x.loc "a slice bound must be an int"; x' in
-    call_rt_ (runtime ~allocates:(Some "allocates a list") (CMethod "slice")) v.ty loc [ v; bound 0L lo; bound Int64.max_int hi ] [ 0; 1; 2 ]
+    call_rt_ (runtime ~allocates:(Some "allocates a list") (CMethod "slice")) v.ty loc [ v; bound 0L lo; bound (Syntax.Int_mode.max_value ()) hi ] [ 0; 1; 2 ]
   | (TStr | TList _ | TTupleOf _), A.Slice (lo, hi, Some st) ->
     (* xs[a:b:c]: omitted bounds are None (their meaning depends on the step's sign) *)
     let st' = check_expr fs st in
@@ -1951,9 +1958,9 @@ and check_attribute fs loc (base : A.expr) attr =
     | Some (GModule MArray) when attr = "typecodes" -> mk (Str "bBuwhHiIlLqQfd") TStr loc
     | Some (GModule MSys) when attr = "argv" -> builtin_const SysArgv (TList TStr) loc (mk None_ TNone loc)
     | Some (GModule MSys) when attr = "maxsize" ->
-      (* an int is 64 bits (SPEC.md 3.3), so the largest list index and int is 2**63 - 1, as
+      (* an int is N bits (SPEC.md 3.3), so the largest list index and int is 2**(N - 1) - 1, as
          CPython's sys.maxsize is on a 64-bit build *)
-      mk (Int Int64.max_int) TInt loc
+      mk (Int (Syntax.Int_mode.max_value ())) TInt loc
     | Some (GModule (MCffi (cm, true))) when Hashtbl.mem cffi_funcs (!cur_mod, cm, attr) ->
       error loc "the C function %s.%s can only be called here (a C function as a value comes later)" m attr
     | Some (GModule (MCffi (cm, true))) -> (
@@ -2279,6 +2286,25 @@ and field_of_implicit_init (c : cls) attr =
                 c.cname attr init init))
   | _ -> None
 
+(* -2147483648 with an int of 32 bits, -2**63 written out with 64: the most negative int, whose digits alone an
+   int does not hold *)
+and least_literal s = (not !Syntax.Int_mode.bigint) && Int64.of_string_opt s = None && Int64.of_string_opt ("-" ^ s) = Some Int64.min_int && not (Syntax.Int_mode.narrow ())
+                      || (Syntax.Int_mode.narrow () && Int64.of_string_opt s = Some 2147483648L)
+
+(* u32(0xFFFFFFFF), i64(10**10 written out): a literal an int of 32 bits does not hold, in a width: held as the
+   width's own value *)
+and wide_literal s = Syntax.Int_mode.narrow () && (match Int64.of_string_opt s with Some v -> not (Syntax.Int_mode.fits v) | None -> false)
+and fixed_name_is_int n = match fixed_of_name n, wrap_of_name n with
+  | Some k, _ | None, Some k -> not (fixed_is_float k)
+  | None, None -> false
+and fixed_literal loc n v =
+  let k = match fixed_of_name n with Some k -> k | None -> Option.get (wrap_of_name n) in
+  let bits = match k with I8 | U8 -> 8 | I16 | U16 -> 16 | I32 | U32 -> 32 | _ -> 64 in
+  let signed = match k with I8 | I16 | I32 | I64 -> true | _ -> false in
+  let shift = 64 - bits in
+  let up = Int64.shift_left v shift in
+  mk (Int (if signed then Int64.shift_right up shift else Int64.shift_right_logical up shift)) (TFixed k) loc
+
 (* x where a value of [target] is only read: compared (`n in xs`, xs.remove(n), a dict key looked
    up) or taken as an index or a count (xs.pop(n)). A fixed-width int reads as an int there, and
    CPython's == and __index__ give the same as an int's, so int(x) is not asked for: nothing
@@ -2288,8 +2314,9 @@ and expect_read loc ~target (x : expr) =
   | TInt, Widen { ty = TFixed k; _ } when not (fixed_is_float k) -> x
   | _ -> expect_ty loc ~target x
 
-(* A u64 read as an int (where ints are compared: expect_read), not one of a u64 container *)
-and u64_as_int (x : expr) = match x.e with Widen { ty = TFixed U64; _ } -> x.ty = TInt | _ -> false
+(* A u64 (with an int of 32 bits an i64 or a u32 too: past_int) read as an int (where ints are compared:
+   expect_read), not one of a u64 container *)
+and u64_as_int (x : expr) = match x.e with Widen { ty = TFixed k; _ } -> x.ty = TInt && past_int k | _ -> false
 
 (* An integer of a fixed width (i8 ... u64) read where an operator takes it: its kind. *)
 and fixed_int_of (x : expr) =
@@ -2321,6 +2348,11 @@ and fixed_binop loc op (a : expr) (b : expr) =
     let operand (x : expr) = if u64 x then unwiden x else widen x in
     let f = match (u64 a, u64 b) with true, true -> "snakehead::truediv_u64" | true, false -> "snakehead::truediv_u64_int" | _ -> "snakehead::truediv_int_u64" in
     Some (call_rt (runtime ~allocates:nothing ~fails:true (CFunc f)) TFloat loc [ operand a; operand b ])
+  | _ when op = A.Div && int_like a && int_like b
+           && List.exists (fun x -> match fixed_int_of x with Some k -> past_int k | None -> false) [ a; b ] ->
+    (* (an i64 or a u32 beside an int of 32 bits: the quotient of the values themselves) *)
+    let operand (x : expr) = match fixed_int_of x with Some _ -> unwiden x | None -> widen x in
+    Some (call_rt (runtime ~allocates:nothing ~fails:true (CFunc "snakehead::truediv_wide")) TFloat loc [ operand a; operand b ])
   | _ when not (List.mem op [ A.Add; A.Sub; A.Mult; A.FloorDiv; A.Mod; A.BitAnd; A.BitOr; A.BitXor ]) -> None
   | _ when not (int_like a && int_like b) -> None
   | Some k, Some k' when k <> k' ->
@@ -2336,21 +2368,15 @@ and tuple_of_operand loc target (x : expr) =
   | TTupleOf t, TTuple us when List.for_all (equal_ty t) us -> expect_ty loc ~target x
   | _ -> error loc "unsupported operand types %s and %s: a tuple[T, ...] combines with a tuple of Ts here" (ty_name target) (ty_name x.ty)
 
-(* Whether a op b is a call of the reflected method of b's class, a host's (as mypy chooses: the left
-   operand's method where it takes the right one, else the right one's) *)
-and reflects fs loc op (a : expr) (b : expr) =
-  match Option.bind (Dunders.binop op) (fun n -> List.assoc_opt n Dunders.host_reflected) with
-  | Some r when Dunders.host_special b.ty r <> None -> (
-    let takes (t : ty) name (x : expr) =
-      match (t, Dunders.find t name) with
-      | TClass c, Some ({ msig = { params = [ p ]; _ }; _ } as m) when not (implicit_meth m) ->
-        let target = member_ty c p.pty in
-        assignable ~target x.ty || (target = TFloat && x.ty = TInt)
-      | _, Some _ -> true
-      | _, None -> false in
-    ignore (fs, loc);
-    not (takes a.ty (Option.get (Dunders.binop op)) (unwiden b)))
-  | _ -> false
+(* No method takes `a op b` of a host's class: the operands, as mypy names them, and what the methods
+   CPython would ask take (two objects of one class: __op__ alone) *)
+and host_operands_error : 'a. A.loc -> A.binop -> ty -> ty -> 'a = fun loc op a b ->
+  let method_ t name other = match (t, Option.bind name (Dunders.find t)) with
+    | TClass c, Some { msig = { params = [ p ]; _ }; mname; _ } -> [ Printf.sprintf "%s.%s takes %s" c.cname mname (ty_name p.pty) ]
+    | TClass c, _ when c.chost <> None -> [ Printf.sprintf "%s has no %s" c.cname (Option.value name ~default:other) ]
+    | _ -> [] in
+  error loc "unsupported operand types %s and %s for %s: %s" (ty_name a) (ty_name b) (Dunders.op_text op)
+    (String.concat ", " (method_ a (Dunders.binop op) "operator" @ (if equal_ty a b then [] else method_ b (Dunders.reflected op) "operator")))
 
 and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
   if (of_dynamic_class a || of_dynamic_class b) && a.ty <> TAny && b.ty <> TAny && for_dynamic (fun () -> dyn_boxable [ a; b ]) then
@@ -2366,10 +2392,7 @@ and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
   let a = widen a and b = widen b in   (* an aug-assigned target is not widened yet *)
   match (a.ty, b.ty) with
   | _ when Cdata_check.is_cdata a.ty || Cdata_check.is_cdata b.ty -> Cdata_check.binop loc op a b
-  | _, TClass c when c.chost <> None && reflects fs loc op a b ->
-    (* a's class does not take b, and b's has the reflected method: b.__radd__(a), a evaluated first *)
-    dunder_of fs loc b c (List.assoc (Option.get (Dunders.binop op)) Dunders.host_reflected) [ (loc, unwiden a) ] ~order:[ 1; 0 ]
-  | _, TClass cb when (not direct) && cb.chost = None && has_reflected a b op -> reflected_binop fs loc op a b cb
+  | _, TClass cb when (not direct) && has_reflected a b op -> reflected_binop fs loc op a b cb
   | TVar n, TVar m when n = m && (match bound_of n with Some (TConstraints _) -> true | _ -> false) ->
     (* a constrained type parameter: the operator must give that type for each of its types *)
     let cs = match bound_of n with Some (TConstraints cs) -> cs | _ -> assert false in
@@ -2454,7 +2477,10 @@ and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
         mk (Operator (sym, c, m, a, b)) (member_ty c m.msig.ret) loc))
   | TClass c, _ when (match Dunders.binop op with Some n -> Dunders.find a.ty n <> None | None -> false) ->
     Dunders.check_reflected_first loc a.ty b.ty op;
-    dunder_of fs loc a c (Option.get (Dunders.binop op)) [ (loc, unwiden b) ] ~order:[ 0; 1 ]
+    let n = Option.get (Dunders.binop op) in
+    (try dunder_of fs loc a c n [ (loc, unwiden b) ] ~order:[ 0; 1 ]
+     with Syntax.Diag.Error _ when Dunders.host_special a.ty n <> None && not direct -> host_operands_error loc op a.ty b.ty)
+  | TClass c, _ when c.chost <> None -> host_operands_error loc op a.ty b.ty
   | TClass c, _ -> error loc "operators on %s objects are not supported yet (only on frozen value dataclasses, and those the class defines: %s)" c.cname
                      (Option.value (Dunders.binop op) ~default:"none")
   | TStr, TStr when op = A.Add -> mk (Arith (A.Add, a, b)) TStr loc
@@ -2698,7 +2724,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
     error c.loc "`in` on a %s is not supported: its Any values must be narrowed before they are compared" (ty_name c'.ty);
   let c' = as_seq c' in
   let in_fixed_tuple = match c'.ty with TTuple _ -> true | _ -> false in
-  if in_fixed_tuple && u64_as_int x then
+  if in_fixed_tuple && u64_as_int x && fixed_int_of x = Some U64 then
     error c.loc "`in` on a tuple with a u64 is not supported yet: compare int(x)";
   let x = expect_read a.loc ~target:elt x in
   let memo_key = match x.e with Local v -> v.vname = Syntax.Memo.key | _ -> false in
@@ -2715,7 +2741,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   end;
   compared_by_identity elt (fun () ->
       error c.loc "`in` on a %s is not supported yet: a class below the elements' defines __eq__, which would compare them" (ty_name c'.ty));
-  if in_fixed_tuple then begin
+  if in_fixed_tuple && not (u64_as_int (expect_read a.loc ~target:elt x)) then begin
     (* x in (a, b): compared with each item by ==, as CPython's tuple containment does *)
     let has = call_rt_ (runtime ~allocates:nothing (CFunc "snakehead::py_contains")) TBool loc [ c'; x ] [ 1; 0 ] in
     raise (Flag_in (if op = A.NotIn then mk (Not has) TBool loc else has))
@@ -3509,6 +3535,9 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
       (match Int64.of_string_opt ("0u" ^ s) with
        | Some v -> mk (Int v) (TFixed U64) loc
        | None -> error loc "integer literal beyond 64 bits")
+    | [ { desc = A.Constant (A.Int s); _ } ], [] when wide_literal s && fixed_name_is_int n -> fixed_literal loc n (Int64.of_string s)
+    | [ { desc = A.UnaryOp (A.USub, { desc = A.Constant (A.Int s); _ }); _ } ], [] when wide_literal s && fixed_name_is_int n ->
+      fixed_literal loc n (Int64.neg (Int64.of_string s))
     | _ ->
       let x = match simple_args fs loc n args kws 1 with [ x ] -> x | _ -> assert false in
       fixed_cast loc n x)
@@ -4509,9 +4538,10 @@ and builtin_hash fs loc args kws =
     | TFrozenSet t -> ok t
     | _ -> false in
   match x.ty with
-  | _ when fixed_int_of x = Some U64 ->
+  | _ when (match fixed_int_of x with Some k -> past_int k | None -> false) ->
     (* the u64 itself, above 2**63 - 1 too *)
-    call_rt (runtime ~allocates:nothing (CFunc "snakehead::hash_u64")) TInt loc [ unwiden x ]
+    let f = if fixed_int_of x = Some I64 then "snakehead::hash_i64" else "snakehead::hash_u64" in
+    call_rt (runtime ~allocates:nothing (CFunc f)) TInt loc [ unwiden x ]
   | TEnum { ekind = EPlain; _ } ->
     (* Enum.__hash__ is the hash of the member's name *)
     call_builtin (Hash TStr) TInt loc [ call_builtin EnumName TStr loc [ x ] ]
@@ -5799,6 +5829,9 @@ and call_global fs ?expected loc n args kws =
     | Some r -> r
     | None -> overload_call fs loc fn args kws)
   | Some (GFunc fn) -> (
+    if Syntax.Int_mode.narrow () && fn.fmod = "time" && String.ends_with ~suffix:"_ns" fn.name && Stdmods.is_std_module "time" then
+      error loc "time.%s() passes 32 bits within seconds, and int has 32 bits (--int 32): use time.%s()" fn.name
+        (String.sub fn.name 0 (String.length fn.name - 3));
     traceback_call loc fn args kws;
     let xs, order = bind_args ~floats:(Stdmods.is_std_module fn.fmod) fs loc fn.fsig.params args kws in
     match Stdmods.extern_of fn with
@@ -7308,9 +7341,9 @@ and format_field (loc : A.loc) (v' : expr) conv spec : fpart =
   (* with a spec an IntEnum or StrEnum member formats as its value, as in CPython *)
   let v' = if spec <> `None then enum_as_value v' else v' in
   (* a u64 with a spec: formatted as itself, its whole range *)
-  let as_u64 (v : expr) = match v.e with Widen ({ ty = TFixed U64; _ } as x) -> x | _ -> v in
+  let as_u64 (v : expr) = match v.e with Widen ({ ty = TFixed k; _ } as x) when past_int k -> x | _ -> v in
   let fn () = match v'.ty with
-    | TInt when as_u64 v' != v' -> "snakehead::format_u64"
+    | TInt when as_u64 v' != v' -> if (as_u64 v').ty = TFixed I64 then "snakehead::format_i64" else "snakehead::format_u64"
     | TInt -> "snakehead::format_int" | TFloat -> "snakehead::format_float"
     | TStr -> "snakehead::format_str" | TBool -> "snakehead::format_bool"
     | t -> error loc "a format spec on a %s is not supported yet" (ty_name t) in
@@ -9792,9 +9825,29 @@ and computed_range fs loc (target : A.expr) rloc ~back a b k body =
   let count = bin (bin (bin (bin (name "range_stop") A.Sub start) A.Add step) A.Sub (at (A.IfExp (positive, int 1, bin (int 0) A.Sub (int 1))))) A.FloorDiv step in
   let place = if back then bin (bin n A.Sub (int 1)) A.Sub i else i in
   let zero = at (A.Call (at (A.Name (Hidden.builtin "ValueError")), [ at (A.Constant (A.Str "range() arg 3 must not be zero")) ], [])) in
-  check_block fs [
+  let bounds = check_block fs [
     set "range_start" a; set "range_stop" b; set "range_step" k;
-    stmt (A.If (at (A.Compare (step, [ A.Eq ], [ int 0 ])), [ stmt (A.Raise (Some zero, None)) ], []));
+    stmt (A.If (at (A.Compare (step, [ A.Eq ], [ int 0 ])), [ stmt (A.Raise (Some zero, None)) ], [])) ] in
+  bounds @
+  if not !Syntax.Int_mode.bigint then begin
+    (* an int of a fixed size: the count, on 64 unsigned bits (range_count), counted down; what is added to
+       the place after the last value wraps, and is not read *)
+    let part p = check_expr fs (name p) in
+    let count = call_rt (runtime ~allocates:nothing ~level:Pure (CFunc "snakehead::range_count")) (TFixed U64) rloc [ part "range_start"; part "range_stop"; part "range_step" ] in
+    let left = declare_var fs rloc (Hidden.part "range_count" rloc) (TFixed U64) in
+    let counted = mk_stmt (Assign (left, count)) loc in   (* (before the loop: their ids are their order) *)
+    let n = name "range_count" in
+    let last = if not back then [] else
+        (match (part "range_start").e with
+         | Local v -> [ mk_stmt (Assign (v, call_builtin RangeLast TInt rloc [ part "range_start"; part "range_stop"; part "range_step" ])) loc ]
+         | _ -> assert false) in
+    let loop = check_block fs [ stmt (A.While (at (A.Compare (n, [ A.NotEq ], [ int 0 ])),
+                                      { A.s = A.Assign ([ target ], start); sloc = target.loc }
+                                      :: stmt (A.AugAssign (start, (if back then A.Sub else A.Add), step))
+                                      :: stmt (A.AugAssign (n, A.Sub, int 1)) :: body, [])) ] in
+    (counted :: last) @ loop
+  end
+  else check_block fs [
     set "range_count" count;
     stmt (A.For (i, at (A.Call (at (A.Name "range"), [ n ], [])),
                  { A.s = A.Assign ([ target ], bin start A.Add (bin place A.Mult step)); sloc = target.loc } :: body, [])) ]
@@ -10040,7 +10093,7 @@ and for_iterate fs (iter : A.expr) loop (it : expr) =
     Hashtbl.replace pctx.stmt_ids id l;
     let loops = loop at.msig.ret (fun var b ->
         let item = { (mk_stmt (Assign (var, mk (Call (Method at, [ o; i ], [ 0; 1 ])) at.msig.ret l)) l) with id } in
-        ForRange (k, mk (Int 0L) TInt l, mk (Int Int64.max_int) TInt l, 1L, left :: item :: b)) in
+        ForRange (k, mk (Int 0L) TInt l, mk (Int (Syntax.Int_mode.max_value ())) TInt l, 1L, left :: item :: b)) in
     hold :: loops
   | TClass c when Dunders.find it.ty "__iter__" <> None -> for_iterate fs iter loop (dunder_iter fs iter.loc it c)
   | t -> error iter.loc "iterating a %s is not supported yet" (ty_name t)

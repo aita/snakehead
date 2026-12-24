@@ -944,6 +944,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/override_default_dropped.py::A.g": OVERRIDE_DEFAULTS_UNHINTED,
     "tests/cases/functools_reduce_initial.py::add": FUNCTION_VALUES,
     "tests/cases/functools_reduce_initial.py::main:ys": PARTIAL_INTO_BOUND,
+    "tests/cases/generator_method_later.py::Tagged.__init__": GENERIC_CLASSES,
+    "tests/cases/generator_method_later.py::Tagged.tags": GENERIC_CLASSES,
     "tests/cases/std_counted_args.py::add": FUNCTION_VALUES,
     "tests/cases/std_counted_args.py::main:empty": PARTIAL_INTO_BOUND,
     "tests/cases/type_checking_annotations.py::first": NEVER_CALLED,

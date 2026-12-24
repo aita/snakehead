@@ -25,7 +25,7 @@ SNK_SMALL void E::init_(::snk::collections::deque<E*>* d)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_deque.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->d = d;
 }
 

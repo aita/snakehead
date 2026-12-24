@@ -21,7 +21,7 @@ SNK_SMALL void Tag::init_(snakehead::str name, snakehead::list<snakehead::str> l
 {
     static constexpr snakehead::Function fn_{"__init__", "contains_eq.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->log = snakehead::stored<snakehead::list<snakehead::str>>(this, log);
 }

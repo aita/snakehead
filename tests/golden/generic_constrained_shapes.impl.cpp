@@ -43,7 +43,7 @@ template <> void Box<snakehead::Int>::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 39};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x * 2);
 }
 
@@ -52,7 +52,7 @@ template <> void Box<double>::init_(double x)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_constrained_shapes.py", 39};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<double>(this, x * 2.0);
 }
 

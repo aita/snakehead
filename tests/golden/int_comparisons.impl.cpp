@@ -23,7 +23,7 @@ SNK_SMALL bool same(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"same", "int_comparisons.py", 12};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n == std::int64_t{9007199254740993};
 }
 

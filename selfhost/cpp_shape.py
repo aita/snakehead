@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from defassign import unbound_reads
-from effects import FOLDING, Effects, cannot_raise
+from effects import FOLDING, Effects
 from hir import (
     Arith,
     BoolOp,
@@ -401,7 +401,7 @@ class Shape:
         return self.pres[id(x)]
 
     def call(self, x: Expr, c: Callee, args: list[Expr], order: list[int]) -> bool:
-        raises = x.ty != TNone() and not cannot_raise(c, args) and len(self.effects.callee_raises(c)) > 0
+        raises = x.ty != TNone() and not self.effects.cannot_raise(c, args) and len(self.effects.callee_raises(c)) > 0
         return self.args(c, args, order) or raises
 
     def asks_pre(self, x: Expr) -> bool:

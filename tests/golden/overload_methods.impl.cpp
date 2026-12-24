@@ -28,7 +28,7 @@ SNK_SMALL void Delta::init_(snakehead::Int days)
 {
     static constexpr snakehead::Function fn_{"__init__", "overload_methods.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->days = snakehead::stored<snakehead::Int>(this, days);
 }
 
@@ -99,7 +99,7 @@ SNK_SMALL void Date::init_(snakehead::Int day)
 {
     static constexpr snakehead::Function fn_{"__init__", "overload_methods.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->day = snakehead::stored<snakehead::Int>(this, day);
 }
 
@@ -257,7 +257,7 @@ SNK_SMALL std::variant<Vec, double> Vec::operator*(std::variant<Vec, double> k) 
     static constexpr snakehead::Function fn_{"__mul__", "overload_methods.py", 86};
     SNK_FRAME(std::variant<Vec, double>);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (k.index() == 0) {
         return std::variant<Vec, double>{std::in_place_index<1>,
                                          x * (*std::get_if<0>(&k)).x + y * (*std::get_if<0>(&k)).y};

@@ -87,7 +87,7 @@ SNK_SMALL void nothing()
 {
     static constexpr snakehead::Function fn_{"nothing", "threads_thread.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L23: def one(x: str) -> None:
@@ -95,7 +95,7 @@ SNK_SMALL void one(snakehead::str x)
 {
     static constexpr snakehead::Function fn_{"one", "threads_thread.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L27: def said(e: BaseException) -> str:

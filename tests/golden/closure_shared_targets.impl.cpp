@@ -23,7 +23,7 @@ SNK_SMALL void Box::init_(snakehead::str label)
 {
     static constexpr snakehead::Function fn_{"__init__", "closure_shared_targets.py", 60};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->label = snakehead::stored<snakehead::str>(this, label);
 }
 
@@ -88,7 +88,7 @@ snakehead::Int lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return i->value * 10;
 }
 
@@ -157,7 +157,7 @@ snakehead::str lambda_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 23};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "none";
 }
 
@@ -210,7 +210,7 @@ snakehead::Int peek_closure_4::operator()()
 {
     static constexpr snakehead::Function fn_{"peek", "closure_shared_targets.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return i->value;
 }
 
@@ -254,7 +254,7 @@ snakehead::Int bump_closure_5::operator()()
 {
     static constexpr snakehead::Function fn_{"bump", "closure_shared_targets.py", 39};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n->value += 1;
     return n->value;
 }
@@ -280,7 +280,7 @@ snakehead::Int lambda_closure_6::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 47};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value * 2;
 }
 
@@ -306,7 +306,7 @@ snakehead::Int lambda_closure_7::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 54};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a->value + b->value;
 }
 
@@ -343,7 +343,7 @@ snakehead::str lambda_closure_8::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 73};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "none";
 }
 
@@ -353,7 +353,7 @@ snakehead::str lambda_closure_9::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_shared_targets.py", 76};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return b->value->label;
 }
 
@@ -482,7 +482,7 @@ void add_closure_11::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"add", "closure_shared_targets.py", 103};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     total->value += k;
 }
 

@@ -67,7 +67,7 @@ snakehead::Int W::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "int_text_limit.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -76,7 +76,7 @@ bool W::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "int_text_limit.py", 18};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     ::snk::int_text_limit::log.append("exit");
     return false;
@@ -226,7 +226,7 @@ SNK_SMALL snakehead::str note(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"note", "int_text_limit.py", 22};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::int_text_limit::log.append(s);
     return s;
 }
@@ -357,7 +357,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::str x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "int_text_limit.py", 90};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(x);
 }
 

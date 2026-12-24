@@ -16,6 +16,7 @@ class Vec:
     x: float
     y: float
 
+    @noraise
     def __init__(self, x: float = 0.0, y: float = 0.0) -> None: ...
 
     @cpp("vectors::Vec::add")
@@ -120,6 +121,20 @@ class Body:
 
     @property
     def sets(self) -> int: ...
+
+    @property
+    def goal(self) -> Vec | None: ...
+
+    @goal.setter
+    @cpp("vectors::Body::set_goal")
+    def goal(self, value: Vec | None) -> None: ...
+
+    @property
+    def cap(self) -> float | None: ...
+
+    @cap.setter
+    @cpp("vectors::Body::set_cap")
+    def cap(self, value: float | None) -> None: ...
 
 
 @cpp("vectors::Track")

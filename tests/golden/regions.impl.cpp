@@ -102,7 +102,7 @@ SNK_SMALL void Scope::init_(Payload* payload)
 {
     static constexpr snakehead::Function fn_{"__init__", "regions.py", 33};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->payload = payload;
 }
 

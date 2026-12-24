@@ -31,7 +31,7 @@ SNK_SMALL void Money::init_(snakehead::Int amount, snakehead::str unit)
 {
     static constexpr snakehead::Function fn_{"__init__", "operator_raises.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->amount = snakehead::stored<snakehead::Int>(this, amount);
     this->unit = snakehead::stored<snakehead::str>(this, unit);
 }

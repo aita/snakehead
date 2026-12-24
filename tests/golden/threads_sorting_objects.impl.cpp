@@ -23,7 +23,7 @@ SNK_SMALL void V::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_sorting_objects.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
@@ -33,7 +33,7 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(V* o)
     static constexpr snakehead::Function fn_{"__lt__", "threads_sorting_objects.py", 11};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::load(n) < snakehead::load(o->n);
 }
 

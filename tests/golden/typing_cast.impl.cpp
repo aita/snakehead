@@ -25,7 +25,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "typing_cast.py", 10};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -43,7 +43,7 @@ SNK_SMALL void Square::init_(double side)
 {
     static constexpr snakehead::Function fn_{"__init__", "typing_cast.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->side = side;
 }
 
@@ -52,7 +52,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "typing_cast.py", 18};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -75,7 +75,7 @@ SNK_SMALL void Circle::init_(double r)
 {
     static constexpr snakehead::Function fn_{"__init__", "typing_cast.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->r = r;
 }
 
@@ -98,7 +98,7 @@ SNK_SMALL Shape* pick(Square* s)
 {
     static constexpr snakehead::Function fn_{"pick", "typing_cast.py", 27};
     SNK_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return static_cast<Shape*>(s);
 }
 
@@ -107,7 +107,7 @@ SNK_SMALL Shape* maybe(Square* s)
 {
     static constexpr snakehead::Function fn_{"maybe", "typing_cast.py", 31};
     SNK_FRAME(Shape*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return s;
 }
 
@@ -116,7 +116,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> widen(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"widen", "typing_cast.py", 35};
     SNK_FRAME(std::variant<snakehead::Int, snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, n};
 }
 

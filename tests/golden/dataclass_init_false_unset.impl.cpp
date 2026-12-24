@@ -56,7 +56,7 @@ SNK_SMALL void Temp::init_(double celsius)
 {
     static constexpr snakehead::Function fn_{"__init__", "dataclass_init_false_unset.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(this->celsius, this->fields_order_, 0) = celsius;
 }
 
