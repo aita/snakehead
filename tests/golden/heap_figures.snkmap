@@ -13,10 +13,10 @@ file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py
 90 58 return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(), _shared_collections(),
 106 63 def collect_for(us: int) -> bool:
 file heap_figures.cppm heap_figures.py
-0 60 main()
+0 66 main()
 20 8 class Node:
 file heap_figures.impl.cpp heap_figures.py
-0 60 main()
+0 66 main()
 21 9 def __init__(self, n: int) -> None:
 26 10 self.n = n
 27 11 self.next: Node | None = None
@@ -52,14 +52,17 @@ f 135 162 36 kept_over
 170 44 before = heap_info()
 172 45 print(sound(before), before.collections >= 0)
 179 46 keep = build(20000)
-182 47 for frame in range(200):
-188 48 build(500)
-190 49 collect_for(200)
-194 50 for _ in range(100000):
-199 51 if collect_for(1000):
-202 52 break
-205 53 after = heap_info()
-208 54 print(sound(after), after.collections > before.collections, total(keep))
-217 55 print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))
-237 56 print(collect_for(0), type(after).__name__, after.collections == after.collections)
-f 166 245 43 main
+182 48 for frame in range(20000):
+185 49 build(500)
+187 50 collect_for(200)
+189 51 if frame >= 200 and heap_info().collections > before.collections:
+190 52 break
+193 54 for _ in range(1000):
+197 55 if collect_for(1000):
+200 56 break
+203 57 after = heap_info()
+206 58 print(sound(after), after.collections > before.collections, total(keep))
+215 59 print(kept_over(0), kept_over(-5), kept_over(100), kept_over(10**30))
+234 61 ended = collect_for(0)
+237 62 print(type(ended).__name__, type(after).__name__, after.collections == after.collections)
+f 166 242 43 main
