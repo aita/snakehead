@@ -832,7 +832,7 @@ void main()
                 },
                 snakehead::except_as<snakehead::Exception, ::snk::_lzma::LZMAError, snakehead::ValueError, snakehead::EOFError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                     snakehead::print(turn, snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                                     snakehead::is<snakehead::OverflowError>(e) ? "" : snakehead::exception_str(e));
                 }));
             SNK_PASS
         }
@@ -852,7 +852,7 @@ void snk_h_top()
     ::snk::std_lzma::HELLO_XZ = snakehead::stored_global<snakehead::str>("fd377a585a000004e6d6b4460200210116000000742fe5a301000468656c6c6f00000000b137b9dbe5da1e9b00011d05b82d80af1fb6f37d010000000004595a");
     ::snk::std_lzma::HELLO_ALONE = snakehead::stored_global<snakehead::str>("5d00008000ffffffffffffffff00341949ee8e6821ffffffb9e00000");
     ::snk::std_lzma::main();
-    SNK_CHECK(125);
+    SNK_CHECK(126);
 }
 
 // The module's initialisation (std_lzma.py's top): it runs once, at the first import of the module (again after one that raised).

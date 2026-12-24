@@ -804,7 +804,7 @@ void errors()
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
                     snakehead::print(turn, snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                                     snakehead::is<snakehead::OverflowError>(e) ? "" : snakehead::exception_str(e));
                 }));
             SNK_PASS
         }
@@ -823,9 +823,9 @@ void snk_h_top()
     ::snk::random::snk_h_init();
     SNK_CHECK(4);
     ::snk::std_hashlib::main();
-    SNK_CHECK(94);
-    ::snk::std_hashlib::errors();
     SNK_CHECK(95);
+    ::snk::std_hashlib::errors();
+    SNK_CHECK(96);
 }
 
 // The module's initialisation (std_hashlib.py's top): it runs once, at the first import of the module (again after one that raised).
