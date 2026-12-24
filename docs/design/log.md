@@ -201,8 +201,12 @@ def parse(body: bytes) -> Tree: ...
   Given up: a sentence with the values in it. An f-string still works as a message; its values
   are then text.
 - **The logger's name is the calling module's**, taken from the call site (section 4), with no
-  `getLogger(__name__)` line. The main module is `__main__`, as under CPython. `log.logger(name)`
-  is for a name that is not a module's. Given up: nothing.
+  `getLogger(__name__)` line. **The main module is named after its file**: `app.py` logs as
+  `app`, `pkg/__main__.py` as `pkg`, not as `__main__`: the name is for people and for
+  `SNAKEHEAD_LOG=app=debug`, and `__main__` says nothing in a line. Only a program without a
+  file (the REPL's input) is `__main__`. `log.logger(name)` is for a name that is not a
+  module's. Given up: the name is not always `__name__`; `logging.getLogger(__name__)` keeps
+  giving `__main__`, as CPython's does.
 - **Four levels have functions**: `debug`, `info`, `warning`, `error`. The numbers are
   `logging`'s (10 to 50), so the wrapper and `log.log(level, ...)` need no table; `CRITICAL` is
   a number without a function, since a program that is about to die writes an error and dies.
@@ -238,7 +242,7 @@ so that the two agree.
 | The value | In a record | Text | JSON |
 |---|---|---|---|
 | `None`, `bool`, `str` | itself | `None`, `True`, the text (quoted with `repr()` when empty or holding a space, `=`, a quote or a control character) | `null`, `true`, a string |
-| `int`, the fixed-width integers | an `int` | digits | a number of any length |
+| `int`, the fixed-width integers | an `int` | digits | a number, all its digits (below) |
 | `float`, `f32`, `f64` | a `float` | `repr()` | a number; `"nan"`, `"inf"`, `"-inf"` as strings, which JSON has no numbers for |
 | `list[T]`, `tuple`, `tuple[T, ...]` | a `list[Any]` of converted items | `[1, 2]` | an array |
 | `dict[str, T]`, a dict display with str keys, a `TypedDict` | a `dict[str, Any]` of converted items | `http.method=GET http.status=200` | an object |
@@ -268,6 +272,19 @@ so that the two agree.
   on every record and still misses.
 - **Depth and size are not limited.** A list of a million ints is written. Given up: a guard
   against the mistake; a limit that cuts silently is worse than the long line.
+- **A value that holds itself ends.** The conversion keeps the lists, dicts and exceptions it
+  is inside of, by identity; one met again on that path becomes the str `<cycle>` (`xs` that
+  holds itself is `["<cycle>"]`; an exception whose `__cause__` or `__context__` leads back to
+  it has `"cause": "<cycle>"`). An exception's chain past 8 deep ends with the str `<more>` in
+  the same place. The same object twice side by side is no cycle and is written twice. Both
+  sides use the same rule, so the bytes are the same.
+- **Ints of any length** are a record's ints, and are written as all their digits, in text and
+  as a JSON number (which JSON allows; a reader that holds numbers as doubles loses digits
+  past 2\*\*53, and that is the reader's). CPython's limit of 4300 digits on `str(int)` holds
+  here too: a larger int is written as the str `<int of N bits>`, in both.
+- **A str is written as UTF-8.** In JSON: `"`, `\` and the characters below U+0020 escaped
+  (`\n`, `\t`, `\r`, `\b`, `\f`, else `\u00XX`), a lone surrogate as `\udXXX` (it has no
+  UTF-8), everything else as itself. In text: section 6.
 
 ## 4. What the compiler does
 
@@ -314,10 +331,21 @@ tests the site, then the logger's own name's level inside `emit`.
 
 What follows from these, with nothing more to build:
 
-- **Effects.** A log call is `noraise` (a sink's error is caught, below). It counts as an
-  allocation, so it is not accepted under `@noalloc`: a sink of the program's may allocate, and
-  `repr()` does. Given up: debug lines in `@noalloc` code. A record that is off allocates
-  nothing, but the claim is not about the common path.
+- **Effects.** A log call in typed code is `noraise` (a sink's error is caught, section 5;
+  the errors of sections 2.3 and 3 are compile errors there), so it is accepted in a
+  `@noraise` function. In dynamic code it may raise those two errors, as any call there may.
+- **A log call is a call of the program's code.** A sink may be a class of the program, so for
+  every analysis `emit` is a call that allocates, runs script code and is a safe point: the
+  collector may run there (its values are held in the frame's shadow stack like any call's
+  arguments), a field narrowed before the call is checked again after it (SPEC.md 4.3 row 10),
+  and it is not accepted under `@noalloc`. Given up: debug lines in `@noalloc` code, and a
+  narrowing kept across a log line; read the field into a local. A record that is off does
+  none of it, but the analyses are about what may happen.
+- **Where no script code may run, no record is written.** The subset has no `__del__`
+  (SPEC.md 3.4). A generator's `finally` run when the collector drops it (5.2 A8) is ordinary
+  script code at an idle point, and may log. After a fatal error no sink of the program's is
+  called (4.4): what `on_error` kept is written by the C++ sinks alone. A host's finalizer,
+  root tracer and interrupt poll must not call the host's `emit` (section 11).
 - **`with log.span(...)`** without `as` is an object in its function's frame (SPEC.md 5.1): the
   manager is a `@final` class whose `__enter__` and `__exit__` borrow `self`.
 - **`@log.traced`** is a `ParamSpec` decorator of another module, which docs/design/decorators.md
@@ -336,9 +364,12 @@ whole by `configure`.
   the longest prefix wins; `level=` is for the rest. There are no logger objects in a tree, no
   handlers on them and no `propagate`: a name is a str.
 - **The environment wins.** `SNAKEHEAD_LOG=info,app.db=debug,json`: a level alone for all, a
-  name with a level, and `json` or `text` for the format of `log.stderr()`. It is read once, at
-  the first record, and its levels are applied over every `configure`: the person who runs the
-  program decides last. A word that is not understood is one line on stderr at start
+  name with a level, and `json` or `text` for the format of `log.stderr()`. **Only a
+  stand-alone program reads it** (a generated `main`, `snakehead run`, the twin under CPython):
+  once, at the first record or `configure`, and a process made by `fork` keeps what its parent
+  read. Under a host nothing reads the environment; the host decides (section 11). On
+  WebAssembly and a microcontroller there is none. Its levels are applied over every
+  `configure`: the person who runs the program decides last. A word that is not understood is one line on stderr at start
   (`snakehead.log: SNAKEHEAD_LOG: unknown level 'inf'`), and the rest is used. Given up: a
   program that forbids being turned to DEBUG.
 - **One sink for the process, and a stack per thread.** `configure(sink=...)` sets the first.
@@ -384,6 +415,19 @@ Text, for a person:
 
 Local time to the millisecond without the date, the level padded to seven, the logger, the
 spans in brackets, the message, then `key=value` in the precedence order of 2.3.
+
+**A record is one line of text, whatever its strs hold.** A message built from input
+(`log.info(f"hello {name}")`) must not start a second line that looks like a record, nor send
+escape sequences to a terminal. So in the message, a logger's and a span's name, an exception's
+message and a traceback's file and function names, every character for which `str.isprintable()`
+is false, but the space, is written as `repr()` writes it inside a str (`\n`, `\x1b`, `\x7f`,
+`\u2028`, a lone surrogate `\udc80`); a str value is quoted by `repr()` already (section 3),
+which does the same. A backslash is left as it is in the unquoted parts, so `\n` typed as two
+characters and an escaped newline read alike there: text is for reading, and JSON is exact.
+The only newlines of a text record are its own: the one at its end and those before the
+traceback's lines, each of which starts with two spaces. Keys are Python identifiers. The
+twin uses `str.isprintable()` and `repr()` themselves; the runtime has both from its Unicode
+tables of CPython 3.14.
 
 JSON, one object a line, keys in this order: `time` (UTC, RFC 3339, microseconds, `Z`), `level`,
 `logger`, `msg`, the values, then `span`, `trace_id`, `span_id` (inside a span), `thread` (not
@@ -432,7 +476,9 @@ what SPEC.md 8.1 lists already (paths and library frames in a traceback, item 4)
 two runs share (times, thread and span ids).
 
 - The site is `sys._getframe(1)`: its `f_globals["__name__"]`, `co_filename` as the build
-  names files (relative to the program's directory), `f_lineno`, `co_qualname`.
+  names files (relative to the program's directory), `f_lineno`, `co_qualname`. For
+  `__main__` the name is `__spec__.name` less a final `.__main__` where the program was started
+  with `-m`, else the file's name without `.py`, else `__main__` (2.3).
 - A value is converted by `type(x)` in the table's order: an Enum before `int` (an `IntEnum`
   is an int for CPython), `bool` before `int`, an exception before the rest.
 - JSON is written by the twin's own code, not `json.dumps`: key order, floats as `repr()`, the
@@ -451,7 +497,8 @@ against stored figures in the CI's "speed" job.
 | | Goal |
 |---|---|
 | A record that is off, module function | 2 instructions: a byte loaded and compared, a branch not taken. No call, no store |
-| A record that is off, on a `Logger` of another name | the same, plus 1 compare of the logger's own level once inside |
+| A record that is off for every name, on a `Logger` | the same 2 instructions |
+| A record on a `Logger` whose site's byte is on and whose name's level is off | 2 more: 1 load and 2 compares in all after the byte, inline; no call, no conversion (below) |
 | A record that is on, three scalar values, to `stderr()` or `File` as JSON | at most 400 instructions before the `write`, no allocation, one lock (the stream's) |
 | Each further scalar value | at most 40 |
 | The same to a sink of the program's | at most 1,500, and the `Record`, its dict and its strs |
@@ -463,6 +510,18 @@ against stored figures in the CI's "speed" job.
   site finds 2, registers the site in a list and sets the byte from the configuration; a
   `configure` sets every registered site's byte again. This is `tracing`'s interest cache.
   `log.to()` does not touch it: levels are the process's.
+- **What the byte means depends on the site.** A module function's site knows its name: the
+  byte is on exactly when the site's level reaches that name's level. A method's site
+  (`net.info(...)`) does not know which `Logger` it will be called on, so its byte is on when
+  the site's level reaches **the lowest level any name has** in the configuration (`level=`,
+  every entry of `levels=`, the environment's): with `levels={"app.db": DEBUG}` every method
+  site at DEBUG is on, and no record of `app.db` is lost. `emit` then decides for the logger's
+  own name: a `Logger` keeps its name's level beside the configuration it was looked up in,
+  so that is a load and two compares, and it comes before any value is converted: on a
+  method's site the generated test is `if (site.on && logger->wants(site))`, with C3's
+  conversion and `emit` inside it. `log.log(level, ...)` and `enabled(level)` with a level that
+  is not a constant have no byte and take the same path. `logger(name)` with a name known
+  only when the program runs is why this cannot be static.
 - Arguments are still evaluated for a record that is off unless C3 moves them. The figure is
   the cost of the log call itself.
 
@@ -488,7 +547,8 @@ struct HostRecord {            // views, valid during the call only
 };
 using HostSink = void (*)(const HostRecord&, void* data);
 void set_host_sink(HostSink sink, void* data);       // takes the place of stderr()
-void set_level(std::string_view prefix, int level);  // "" for all; as configure's, under the environment's
+void set_level(std::string_view prefix, int level);  // "" for all; as configure's
+void apply(std::string_view spec);                   // SNAKEHEAD_LOG's syntax; wins over configure, as the variable does
 std::size_t to_json(const HostRecord&, char* out, std::size_t size);
 std::size_t to_text(const HostRecord&, char* out, std::size_t size);
 void emit(int level, std::string_view logger, std::string_view msg,
@@ -498,9 +558,20 @@ void emit(int level, std::string_view logger, std::string_view msg,
 
 `host.h` has the same in C (`snakehead_log_set_sink`, ...).
 
-- The sink is called on the thread that logs, with no lock of the library's held, and must not
-  run script code. It replaces the process's sink only: a program's own `configure(sink=)`
-  still wins, since a program that names a sink means it.
+- **The environment is the host's.** Under a host `SNAKEHEAD_LOG` is not read (section 5). A
+  host that wants it calls `apply(std::getenv("SNAKEHEAD_LOG"))`, or gives `apply` a text from
+  its own settings; one that does not call it has turned it off. Under CPython a host's twin
+  removes the variable before the program's first record, or leaves it.
+- **The sink** is called on the thread that logs, with no lock of the library's held, inside
+  the script's call: it must not run script code, enter the runtime again or collect, and it
+  may allocate memory of its own. The thread still counts as running script code, so a sink
+  that waits (a socket, a full pipe) holds up the other threads' collections: it should copy
+  the record to a queue of the host's and return. It replaces the process's sink only: a
+  program's own `configure(sink=)` still wins, since a program that names a sink means it.
+- **`emit` from the host** may reach a sink of the program's, so it is a call into script code:
+  inside a host entry only, on the thread that runs script code (SPEC.md 9.3 rule 1), and never
+  from a finalizer, a root tracer, the interrupt poll or a signal handler. A debug build stops
+  there with the fatal error "a host broke its contract".
 - `emit` lets a host write its own records through the same sinks, so that one file holds both.
 - Under CPython the host's twin is a class with `handle`, given to `configure`.
 - `print`'s `LineSink` stays what it is: text printed is not a record.
@@ -611,7 +682,11 @@ Each is useful alone and is tested against CPython on the same source.
 - The runtime: `log.hpp`, `log.cpp`; `stderr()` over today's stream.
 - `stdlib/snakehead/log.py` and the twin: the functions, `Logger`, `Record`, `Sink`, `Text`,
   `Json`, `Capture`, `configure`, `to`, `capture`, `enabled`.
-- `tests/cases/log_values.py` (every row of section 3, text and JSON), `log_bind.py`,
+- `tests/cases/log_values.py` (every row of section 3, text and JSON; a list and an exception
+  that hold themselves; ints of 30 and of 5,000 digits; a lone surrogate), `log_inject.py`
+  (newlines, escape sequences and U+2028 in a message, a logger's name and a value: one line
+  each), `log_main_name.py` (the main module's name, as a file and as a package), `log_bind.py`
+  (with a `Logger` of a name whose level is lower than the module's),
   `log_levels.py` (prefixes, `configure`), `log_sinks.py` (a program's sink, a sink that
   raises, one that logs), `threads_log.py` (lines whole, a new thread's empty stack);
   `tests/log_env_test.py` runs a built program and CPython under several `SNAKEHEAD_LOG`
