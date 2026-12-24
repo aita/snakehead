@@ -7,7 +7,8 @@
 // bisect: bisection on sorted lists, CPython 3.14's algorithm.
 //
 // The values are compared with < only, as CPython's bisect compares them: the types snakehead.Ordered
-// admits (those sorted() orders). Not yet (COMPILER.md, Not yet): key= (the value searched for is
+// admits (those sorted() orders), and objects whose class defines __lt__, for which the compiler calls the
+// functions at the end, `less` being `lambda a, b: a < b` (Check.objects_function). Not yet (COMPILER.md, Not yet): key= (the value searched for is
 // of the key's type, not the elements': generic overloads), and sequences other than lists.
 //
 // Adapted from CPython 3.14's Lib/bisect.py (the loops, their order and message) and
@@ -27,7 +28,7 @@ import snakehead;
 
 export namespace snk::bisect {
 
-// L21: def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+// L24: def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
 // Return the index where to insert item x in list a, assuming a is sorted.
 //
 // The return value i is such that all e in a[:i] have e <= x, and all e in
@@ -53,9 +54,9 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
     snakehead::shadow::root<2>(snk_roots_, lo);
     snakehead::shadow::root<3>(snk_roots_, hi);
     if (lo < 0) {
-        // L36: raise ValueError("lo must be non-negative")
+        // L39: raise ValueError("lo must be non-negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
-                  36);
+                  39);
     }
     snakehead::Int end = hi.index() == 1 ||
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
@@ -66,13 +67,13 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
         if (x < a[mid]) {
             snakehead::shadow::root<4>(snk_roots_, end = mid);
         } else {
-            snakehead::shadow::root<2>(snk_roots_, lo = mid + 1);
+            snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         }
     }
     return lo;
 }
 
-// L47: def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+// L50: def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
 // Return the index where to insert item x in list a, assuming a is sorted.
 //
 // The return value i is such that all e in a[:i] have e < x, and all e in
@@ -98,9 +99,9 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
     snakehead::shadow::root<2>(snk_roots_, lo);
     snakehead::shadow::root<3>(snk_roots_, hi);
     if (lo < 0) {
-        // L62: raise ValueError("lo must be non-negative")
+        // L65: raise ValueError("lo must be non-negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lo must be non-negative"))),
-                  62);
+                  65);
     }
     snakehead::Int end = hi.index() == 1 ||
                          *std::get_if<0>(&hi) == -1 ? snakehead::len(a) : *std::get_if<0>(&hi);
@@ -109,7 +110,7 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
         if (a[mid] < x) {
-            snakehead::shadow::root<2>(snk_roots_, lo = mid + 1);
+            snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         } else {
             snakehead::shadow::root<4>(snk_roots_, end = mid);
         }
@@ -117,7 +118,7 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
     return lo;
 }
 
-// L73: def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+// L76: def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
 // Insert item x in list a, and keep it sorted assuming a is sorted.
 //
 // If x is already in a, insert it to the right of the rightmost x.
@@ -134,17 +135,17 @@ template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int l
                                      std::monostate>{std::in_place_index<1>})
 {
     SNK_LIB_FRAME(void);
-    // L85: a.insert(bisect_right(a, x, lo, hi), x)
+    // L88: a.insert(bisect_right(a, x, lo, hi), x)
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::Int bisect_right_1 = ::snk::bisect::bisect_right<T>(a, x, lo, hi);
-    SNK_CHECK(85);
+    SNK_CHECK(88);
     a.insert(bisect_right_1, x);
     snakehead::shadow::root<1>(snk_roots_, x);
 }
 
-// L88: def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+// L91: def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
 // Insert item x in list a, and keep it sorted assuming a is sorted.
 //
 // If x is already in a, insert it to the left of the leftmost x.
@@ -161,17 +162,17 @@ template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo
                                     std::monostate>{std::in_place_index<1>})
 {
     SNK_LIB_FRAME(void);
-    // L100: a.insert(bisect_left(a, x, lo, hi), x)
+    // L103: a.insert(bisect_left(a, x, lo, hi), x)
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::Int bisect_left_1 = ::snk::bisect::bisect_left<T>(a, x, lo, hi);
-    SNK_CHECK(100);
+    SNK_CHECK(103);
     a.insert(bisect_left_1, x);
     snakehead::shadow::root<1>(snk_roots_, x);
 }
 
-// L103: def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+// L106: def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
 // Return the index where to insert item x in list a, assuming a is sorted.
 //
 // The return value i is such that all e in a[:i] have e <= x, and all e in
@@ -190,13 +191,13 @@ template <class T> snakehead::Int bisect(snakehead::list<T> a, T x, snakehead::I
                                          std::monostate>{std::in_place_index<1>})
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L117: return bisect_right(a, x, lo, hi)
+    // L120: return bisect_right(a, x, lo, hi)
     snakehead::Int bisect_right_1 = ::snk::bisect::bisect_right<T>(a, x, lo, hi);
-    SNK_CHECK(117);
+    SNK_CHECK(120);
     return bisect_right_1;
 }
 
-// L120: def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+// L123: def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
 // Insert item x in list a, and keep it sorted assuming a is sorted.
 //
 // If x is already in a, insert it to the right of the rightmost x.
@@ -214,7 +215,7 @@ template <class T> void insort(snakehead::list<T> a, T x, snakehead::Int lo = 0,
 {
     SNK_LIB_FRAME(void);
     ::snk::bisect::insort_right<T>(a, x, lo, hi);
-    SNK_CHECK(132);
+    SNK_CHECK(135);
 }
 
 }  // namespace snk::bisect

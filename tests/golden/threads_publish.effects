@@ -15,7 +15,7 @@ Lock.__exit__: may raise RuntimeError; noalloc
 $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
 [threads_publish.py]
 Box.__init__: noraise; may allocate: line 11 allocates a list
-churn: may raise IndexError; may allocate: line 20 allocates a str
-main: may raise AttributeError, TypeError, OverflowError, IndexError; may allocate: line 29 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
-$init: may raise AttributeError, TypeError, OverflowError, IndexError; may allocate: line 4 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
-$start: may raise AttributeError, TypeError, OverflowError, IndexError; may allocate: line 4 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+churn: noraise; may allocate: line 20 allocates a str
+main: may raise AttributeError, TypeError, OverflowError; may allocate: line 29 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+$init: may raise AttributeError, TypeError, OverflowError; may allocate: line 4 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
+$start: may raise AttributeError, TypeError, OverflowError; may allocate: line 4 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

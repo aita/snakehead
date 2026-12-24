@@ -20,7 +20,7 @@ SNK_SMALL void U::init_(snakehead::Any a, snakehead::Any b)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_hash_of_large.py", 4};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->a = snakehead::stored<snakehead::Any>(this, a);
     this->b = snakehead::stored<snakehead::Any>(this, b);
 }
@@ -118,7 +118,7 @@ SNK_SMALL void W::init_(snakehead::Any h)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_hash_of_large.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->h = snakehead::stored<snakehead::Any>(this, h);
 }
 

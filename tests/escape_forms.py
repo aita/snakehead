@@ -8,12 +8,14 @@ with no `@` does one thing alone.
 """
 
 HEAD = '''\
+import bisect
 import copy
+import heapq
 from collections import deque
 from collections.abc import Callable, Generator, Iterator
 from dataclasses import dataclass
 from functools import reduce
-from typing import Any, Protocol, Self, cast
+from typing import Any, Protocol, Self, cast, overload
 
 
 class N:
@@ -158,6 +160,17 @@ FORMS: dict[str, str] = {
     "method_super_self": "\nclass B§(N):\n    def m(self) -> int:\n        @ self\n        return self.n\n\n\nclass C§(B§):\n    def m(self) -> int:\n        return super().m()\n\n\ndef use§(k: int) -> int:\n    b = C§(k + 1)\n    return b.m()\n",
     "method_bound": method("m(self) -> int", "f = b.m\n    f()"),
     "method_bound_passed": method("m(self) -> int", "call§(b.m)", body="\n\ndef call§(f: Callable[[], int]) -> int:\n    return f()\n"),
+    "override_wider": '\nclass B§(N):\n    def m(self, o: N) -> int:\n        return o.n\n\n\nclass C§(B§):\n    def m(self, o: N, more: int = 4) -> int:\n        @ o\n        return more\n\n\ndef f§(x: B§, o: N) -> int:\n    return x.m(o)\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    c = C§(k + 2)\n    SEEN.append(f§(c, b))\n    return b.n + c.n\n',
+    "override_wider_self": '\nclass B§(N):\n    def m(self, o: N) -> int:\n        return o.n\n\n\nclass C§(B§):\n    def m(self, o: N, more: int = 4) -> int:\n        @ self\n        return more\n\n\ndef f§(x: B§, o: N) -> int:\n    return x.m(o)\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    c = C§(k + 2)\n    SEEN.append(f§(c, b))\n    return b.n + c.n\n',
+    "override_wider_own": '\nclass B§(N):\n    def m(self, o: N) -> int:\n        return o.n\n\n\nclass C§(B§):\n    def m(self, o: N, more: int = 4) -> int:\n        @ o\n        return more\n\n\ndef f§(x: B§, o: N) -> int:\n    return x.m(o)\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    c = C§(k + 2)\n    SEEN.append(c.m(b, 5))\n    return b.n + c.n\n',
+    "override_wider_below": '\nclass B§(N):\n    def m(self, o: N) -> int:\n        return o.n\n\n\nclass C§(B§):\n    def m(self, o: N, more: int = 4) -> int:\n        return more\n\n\nclass D§(C§):\n    def m(self, o: N, more: int = 6) -> int:\n        @ o\n        return more\n\n\ndef f§(x: B§, o: N) -> int:\n    return x.m(o)\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    c = D§(k + 2)\n    SEEN.append(f§(c, b))\n    return b.n + c.n\n',
+    "override_wider_twice": '\nclass B§(N):\n    def m(self, o: N) -> int:\n        return o.n\n\n\nclass C§(B§):\n    def m(self, o: N, more: int = 4) -> int:\n        return more\n\n\nclass D§(C§):\n    def m(self, o: N, more: int = 6, most: int = 7) -> int:\n        @ o\n        return more + most\n\n\ndef f§(x: B§, o: N) -> int:\n    return x.m(o)\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    c = D§(k + 2)\n    SEEN.append(f§(c, b))\n    return b.n + c.n\n',
+    "override_wider_super": '\nclass B§(N):\n    def m(self, o: N) -> int:\n        @ o\n        return 1\n\n\nclass C§(B§):\n    def m(self, o: N, more: int = 4) -> int:\n        return super().m(o) + more\n\n\ndef f§(x: B§, o: N) -> int:\n    return x.m(o)\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    c = C§(k + 2)\n    SEEN.append(f§(c, b))\n    return b.n + c.n\n',
+    "override_wider_parameter": '\nclass B§(N):\n    def m(self, o: N) -> int:\n        return o.n\n\n\nclass C§(B§):\n    def m(self, o: N | None) -> int:\n        if o is not None:\n            @ o\n        return 1\n\n\ndef f§(x: B§, o: N) -> int:\n    return x.m(o)\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    c = C§(k + 2)\n    SEEN.append(f§(c, b))\n    return b.n + c.n\n',
+    "override_wider_bound": '\nclass B§(N):\n    def m(self, o: N) -> int:\n        return o.n\n\n\nclass C§(B§):\n    def m(self, o: N, more: int = 4) -> int:\n        @ o\n        return more\n\n\ndef f§(x: B§, o: N) -> int:\n    return x.m(o)\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    c = C§(k + 2)\n    g = c.m\n    SEEN.append(g(b, 1))\n    return b.n + c.n\n',
+    "override_narrower_result": '\nclass B§(N):\n    def m(self, o: N) -> N:\n        return N(1)\n\n\nclass C§(B§):\n    def m(self, o: N) -> C§:\n        @ o\n        return self\n\n\ndef f§(x: B§, o: N) -> N:\n    return x.m(o)\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    c = C§(k + 2)\n    SEEN.append(f§(c, b).n)\n    return b.n + c.n\n',
+    "override_gives_self": '\nclass B§(N):\n    def m(self, o: N) -> N:\n        return N(o.n)\n\n\nclass C§(B§):\n    def m(self, o: N) -> C§:\n        return self\n\n\ndef f§(x: B§, o: N) -> N:\n    return x.m(o)\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    c = C§(k + 2)\n    d = f§(c, b)\n    @ d\n    return b.n + c.n\n',
+    "override_operator": '\nclass B§(N):\n    def __add__(self, o: N) -> N:\n        return N(1)\n\n\nclass C§(B§):\n    def __add__(self, o: N) -> C§:\n        @ o\n        return self\n\n\ndef f§(x: B§, o: N) -> N:\n    return x + o\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    c = C§(k + 2)\n    SEEN.append(f§(c, b).n)\n    return b.n + c.n\n',
     "property": "\nclass C§(N):\n    @property\n    def p(self) -> int:\n        @ self\n        return 1\n\n\ndef use§(k: int) -> int:\n    b = C§(k + 1)\n    return b.p\n",
     "constructor": called("class C§:\n    def __init__(self, o: N) -> None:\n        @ o\n        self.m = o.n", "c = C§(b)\n    SEEN.append(c.m)"),
     "constructor_self": "\nclass C§(N):\n    def __init__(self, n: int) -> None:\n        super().__init__(n)\n        @ self\n\n\ndef use§(k: int) -> int:\n    b = C§(k + 1)\n    return b.n\n",
@@ -178,9 +191,37 @@ FORMS: dict[str, str] = {
     "value_add_gives_back": "\n@dataclass(frozen=True)\nclass V§:\n    x: int\n\n    def __sub__(self, o: N) -> N:\n        return o\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    d = V§(k) - b\n    @ d\n    return d.n\n",
     "value_method": called("@dataclass(frozen=True)\nclass V§:\n    x: int\n\n    def m(self, o: N) -> int:\n        @ o\n        return 1", "SEEN.append(V§(k).m(b))"),
     "value_equal": called("@dataclass(frozen=True)\nclass V§:\n    x: int\n\n    def __eq__(self, o: object) -> bool:\n        if isinstance(o, N):\n            @ o\n        return True", "SEEN.append(1 if V§(k) == b else 2)"),
+    "sub_reflected_self": '\nclass A§(N):\n    def __sub__(self, o: N) -> int:\n        return NotImplemented\n\n\nclass C§(N):\n    def __rsub__(self, o: N) -> int:\n        @ self\n        return 1\n\n\ndef use§(k: int) -> int:\n    b = A§(k + 1)\n    c = C§(k + 2)\n    SEEN.append(b - c)\n    return b.n + c.n\n',
+    "sub_reflected_other": '\nclass A§(N):\n    def __sub__(self, o: N) -> int:\n        return NotImplemented\n\n\nclass C§(N):\n    def __rsub__(self, o: N) -> int:\n        @ o\n        return 1\n\n\ndef use§(k: int) -> int:\n    b = A§(k + 1)\n    c = C§(k + 2)\n    SEEN.append(b - c)\n    return b.n + c.n\n',
+    "sub_reflected_only": '\nclass A§(N):\n    pass\n\n\nclass C§(N):\n    def __rsub__(self, o: N) -> int:\n        @ o\n        return 1\n\n\ndef use§(k: int) -> int:\n    b = A§(k + 1)\n    c = C§(k + 2)\n    SEEN.append(b - c)\n    return b.n + c.n\n',
+    "sub_refused_keeps": '\nclass A§(N):\n    def __sub__(self, o: N) -> int:\n        @ o\n        return NotImplemented\n\n\nclass C§(N):\n    def __rsub__(self, o: N) -> int:\n        return 1\n\n\ndef use§(k: int) -> int:\n    b = A§(k + 1)\n    c = C§(k + 2)\n    SEEN.append(b - c)\n    return b.n + c.n\n',
+    "sub_in_place_reflected": '\nclass C§(N):\n    def __rsub__(self, o: int) -> int:\n        @ self\n        return o\n\n\ndef use§(k: int) -> int:\n    b = C§(k + 1)\n    x = 5\n    x -= b\n    return b.n + x\n',
+    "alias_reflected": '\nclass C§(N):\n    def __mul__(self, o: int) -> int:\n        @ self\n        return o\n\n    __rmul__ = __mul__\n\n\ndef use§(k: int) -> int:\n    b = C§(k + 1)\n    return 3 * b\n',
+    "greater_reflected": '\nclass A§(N):\n    pass\n\n\nclass C§(N):\n    def __gt__(self, o: N) -> bool:\n        @ o\n        return True\n\n\ndef use§(k: int) -> int:\n    b = A§(k + 1)\n    c = C§(k + 2)\n    SEEN.append(1 if b < c else 2)\n    return b.n + c.n\n',
+    "equal_refused": '\nclass A§(N):\n    def __eq__(self, o: object) -> bool:\n        return NotImplemented\n\n\nclass C§(N):\n    def __eq__(self, o: object) -> bool:\n        if not isinstance(o, (A§, C§)):\n            return NotImplemented\n        @ o\n        return True\n\n\ndef use§(k: int) -> int:\n    b = A§(k + 1)\n    c = C§(k + 2)\n    SEEN.append(1 if b == c else 2)\n    return b.n + c.n\n',
+    "equal_declined_base_self": '\nclass B§(N):\n    def __eq__(self, o: object) -> bool:\n        if not isinstance(o, B§):\n            return NotImplemented\n        @ self\n        return True\n\n\nclass C§(B§):\n    def __eq__(self, o: object) -> bool:\n        if not isinstance(o, C§):\n            return NotImplemented\n        return True\n\n\ndef f§(x: B§, y: B§) -> int:\n    return 1 if x == y else 2\n\n\ndef use§(k: int) -> int:\n    b = B§(k + 1)\n    c = C§(k + 2)\n    SEEN.append(f§(b, c))\n    SEEN.append(f§(c, b))\n    return b.n + c.n\n',
+    "equal_declined_base_other": '\nclass B§(N):\n    def __eq__(self, o: object) -> bool:\n        if not isinstance(o, B§):\n            return NotImplemented\n        @ o\n        return True\n\n\nclass C§(B§):\n    def __eq__(self, o: object) -> bool:\n        if not isinstance(o, C§):\n            return NotImplemented\n        return True\n\n\ndef f§(x: B§, y: B§) -> int:\n    return 1 if x == y else 2\n\n\ndef use§(k: int) -> int:\n    b = B§(k + 1)\n    c = C§(k + 2)\n    SEEN.append(f§(b, c))\n    SEEN.append(f§(c, b))\n    return b.n + c.n\n',
+    "equal_declined_reflected": '\nclass C§(N):\n    def __eq__(self, o: object) -> bool:\n        if not isinstance(o, C§) or self.n % 2 == 0:\n            return NotImplemented\n        @ self\n        return True\n\n\ndef use§(k: int) -> int:\n    b = C§(k)\n    c = C§(k + 1)\n    SEEN.append(1 if b == c else 2)\n    return b.n + c.n\n',
+    "equal_declined_reflected_other": '\nclass C§(N):\n    def __eq__(self, o: object) -> bool:\n        if not isinstance(o, C§) or self.n % 2 == 0:\n            return NotImplemented\n        @ o\n        return True\n\n\ndef use§(k: int) -> int:\n    b = C§(k)\n    c = C§(k + 1)\n    SEEN.append(1 if b == c else 2)\n    return b.n + c.n\n',
+    "less_subclass_first": '\nclass B§(N):\n    def __lt__(self, o: "B§") -> bool:\n        return self.n < o.n\n\n    def __gt__(self, o: "B§") -> bool:\n        return self.n > o.n\n\n\nclass C§(B§):\n    def __gt__(self, o: "B§") -> bool:\n        @ self\n        return True\n\n\ndef f§(x: B§, y: B§) -> int:\n    return 1 if x < y else 2\n\n\ndef use§(k: int) -> int:\n    b = B§(k + 1)\n    c = C§(k + 2)\n    return f§(b, c)\n',
+    "less_subclass_first_other": '\nclass B§(N):\n    def __lt__(self, o: "B§") -> bool:\n        return self.n < o.n\n\n    def __gt__(self, o: "B§") -> bool:\n        return self.n > o.n\n\n\nclass C§(B§):\n    def __gt__(self, o: "B§") -> bool:\n        @ o\n        return True\n\n\ndef f§(x: B§, y: B§) -> int:\n    return 1 if x < y else 2\n\n\ndef use§(k: int) -> int:\n    b = B§(k + 1)\n    c = C§(k + 2)\n    return f§(b, c)\n',
+    "less_sorted_family": '\nclass B§(N):\n    def __lt__(self, o: "B§") -> bool:\n        return self.n < o.n\n\n    def __gt__(self, o: "B§") -> bool:\n        return self.n > o.n\n\n\nclass C§(B§):\n    def __gt__(self, o: "B§") -> bool:\n        @ self\n        return True\n\n\ndef use§(k: int) -> int:\n    b = B§(k + 1)\n    c = C§(k + 2)\n    xs: list[B§] = [b, c]\n    xs.sort()\n    return xs[0].n\n',
+    "equal_optional": '\nclass C§(N):\n    def __eq__(self, o: object) -> bool:\n        if not isinstance(o, C§):\n            return NotImplemented\n        @ self\n        return False\n\n\ndef use§(k: int) -> int:\n    b = C§(k + 1)\n    c: C§ | None = b if k > 0 else None\n    SEEN.append(1 if c == C§(k) else 2)\n    return b.n\n',
+    "value_floordiv": '\n@dataclass(frozen=True)\nclass V§:\n    x: int\n\n    def __floordiv__(self, o: N) -> int:\n        @ o\n        return 1\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    return V§(k) // b\n',
+    "value_mod": '\n@dataclass(frozen=True)\nclass V§:\n    x: int\n\n    def __mod__(self, o: N) -> int:\n        @ o\n        return 1\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    return V§(k) % b\n',
+    "value_pow": '\n@dataclass(frozen=True)\nclass V§:\n    x: int\n\n    def __pow__(self, o: N) -> int:\n        @ o\n        return 1\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    return V§(k) ** b\n',
+    "value_matmul": '\n@dataclass(frozen=True)\nclass V§:\n    x: int\n\n    def __matmul__(self, o: N) -> int:\n        @ o\n        return 1\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    return V§(k) @b\n',
+    "value_and": '\n@dataclass(frozen=True)\nclass V§:\n    x: int\n\n    def __and__(self, o: N) -> int:\n        @ o\n        return 1\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    return V§(k) & b\n',
+    "value_lshift": '\n@dataclass(frozen=True)\nclass V§:\n    x: int\n\n    def __lshift__(self, o: N) -> int:\n        @ o\n        return 1\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    return V§(k) << b\n',
+    "value_reflected": '\n@dataclass(frozen=True)\nclass V§:\n    x: int\n\n    def __rsub__(self, o: N) -> int:\n        @ o\n        return 1\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    return b - V§(k)\n',
     "negate": method("__neg__(self) -> int", "SEEN.append(-b)"),
     "invert": method("__invert__(self) -> int", "SEEN.append(~b)"),
     "absolute": method("__abs__(self) -> int", "SEEN.append(abs(b))"),
+    "round": method("__round__(self) -> int", "SEEN.append(round(b))"),
+    "to_int": method("__int__(self) -> int", "SEEN.append(int(b))"),
+    "to_float": method("__float__(self) -> float", "SEEN.append(int(float(b)))", ret="return 1.5"),
+    "divide_modulo": method("__divmod__(self, o: N) -> tuple[int, int]", "SEEN.append(divmod(c, b)[0])", "o", "return 1, 2"),
+    "overloaded": "\nclass C§(N):\n    @overload\n    def m(self, o: N) -> int: ...\n    @overload\n    def m(self, o: int) -> str: ...\n    def m(self, o: N | int) -> int | str:\n        if isinstance(o, N):\n            @ o\n            return 1\n        return \"s\"\n\n\ndef use§(k: int) -> int:\n    b = N(k + 1)\n    c = C§(k + 2)\n    return c.m(b)\n",
     "less_left": method("__lt__(self, o: N) -> bool", "SEEN.append(1 if b < c else 2)", ret="return True"),
     "less_right": method("__lt__(self, o: N) -> bool", "SEEN.append(1 if c < b else 2)", "o", "return True"),
     "less_chain": method("__lt__(self, o: N) -> bool", "SEEN.append(1 if c < b < c else 2)", ret="return True"),
@@ -244,6 +285,13 @@ FORMS: dict[str, str] = {
     "sorted_key": called("def key§(o: N) -> int:\n    @ o\n    return o.n", "SEEN.append(sorted([b, b], key=key§)[0].n)"),
     "sorted_less": method("__lt__(self, o: N) -> bool", "SEEN.append(sorted([b, c])[0].n)", ret="return False"),
     "maximum": method("__lt__(self, o: N) -> bool", "SEEN.append(min(b, c).n)", ret="return self.n < o.n", body="\n    def __gt__(self, o: N) -> bool:\n        return self.n > o.n\n"),
+    "sort_less": method("__lt__(self, o: N) -> bool", "xs = [b, c]\n    xs.sort()\n    SEEN.append(xs[0].n)", "o", "return False"),
+    "heap_less": method("__lt__(self, o: N) -> bool", "xs: list[C§] = []\n    heapq.heappush(xs, b)\n    heapq.heappush(xs, c)\n    SEEN.append(xs[0].n)", ret="return False"),
+    "bisect_less": method("__lt__(self, o: N) -> bool", "SEEN.append(bisect.bisect_left([c], b))", "o", "return False"),
+    "maximum_greater": method("__gt__(self, o: N) -> bool", "SEEN.append(max(b, c).n)", "o", "return False"),
+    "or_value": "\nclass M§:\n    def __init__(self, n: int) -> None:\n        self.n = n\n\n\nMS§: list[M§] = []\n\n\ndef use§(k: int) -> int:\n    b = M§(k + 1)\n    m: M§ | None = None if k > 0 else M§(1)\n    x = m or b\n    MS§.append(x)\n    return b.n\n\n\ndef after§() -> None:\n    for x in MS§:\n        SEEN.append(x.n)\n",
+    "or_value_read": "\nclass M§:\n    def __init__(self, n: int) -> None:\n        self.n = n\n\n\ndef use§(k: int) -> int:\n    b = M§(k + 1)\n    m: M§ | None = None if k > 0 else M§(1)\n    x = m or b\n    return x.n\n",
+    "protocol_narrowed": "\nclass P§(Protocol):\n    def m(self) -> int: ...\n\n\nclass C§(N):\n    def m(self) -> int:\n        return 1\n\n\ndef f§(o: P§) -> int:\n    if isinstance(o, C§):\n        @ o\n    return o.m()\n\n\ndef use§(k: int) -> int:\n    b = C§(k + 1)\n    return f§(b)\n",
     "map_function": called("def g§(o: N) -> int:\n    @ o\n    return o.n", "for x in map(g§, [b]):\n        SEEN.append(x)"),
     "zip_items": plain("for x, y in zip([b], [1]):\n        @ x"),
     "enumerate_items": plain("for i, x in enumerate([b]):\n        @ x"),

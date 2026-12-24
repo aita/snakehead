@@ -26,16 +26,33 @@ snakehead run tests/modules/zoo/zoo.py --modules        # ... or a .cppm and a .
 snakehead run tests/modules/arcade/arcade               # a whole package, as `python -m arcade` runs it
 snakehead run tests/modules/zoo/zoo.py --no-modules     # the header form explicitly (the default; below)
 snakehead run app.py --cc gcc                 # g++ on PATH (Linux): always the header form
-snakehead run app.py --no-bigint              # int as 64 bits that wrap: no big integers (below)
+snakehead run app.py --int 64                 # int as 64 bits that wrap: no big integers (below); 32, native
 snakehead run app.py --assert-ranges          # check every proven int range where it runs (a test mode)
 snakehead run app.py --no-eager-free          # leave every big int to the collector (none given back at once)
+snakehead run app.py --no-opt                 # without the rewrites of the checked program (below)
+snakehead check --opts app.py                 # what they rewrite, and what they leave and why
 ```
 
-`--no-bigint` (or `build(bigint=False)` in `snakehead.build`) builds the whole program, its
-modules and the runtime, with `int` as Snakehead 0.1's 64-bit integer that wraps
-(`SNAKEHEAD_BIGINT=0`): no tag test, no promotion and no allocation, so `@noalloc` accepts
-int arithmetic it would otherwise reject; results past 64 bits are not CPython's (SPEC.md 3.3,
-8.1 item 20). Arbitrary precision is the default (docs/design/integers.md).
+Before it writes C++ or bytecode, the compiler rewrites the checked program where that is cheaper and
+does the same ([design/hir-opt.md](design/hir-opt.md)), in every profile: `sum([x * x for x in xs])`
+builds no list, a branch no constant condition reaches is dropped. `--no-opt` turns the rewrites off,
+`--no-opt=NAME,...` the named ones (`simplify`, `fuse`, `concat`, `probe`); `SNAKEHEAD_NO_OPT=1` (or `=NAME,...`) does the
+same in the environment, and `build(opt=False)`, or `build(opt=["simplify"])` for some alone, in
+`snakehead.build`. The command line is over the environment, which is over the project file.
+Neither the output of a program nor whether it is accepted (`@noalloc` and `@noraise` judge it as
+written) depends on them. `snakehead check` reports each with `--opts`; its other reports are of the program
+as written. The tethered REPL rewrites nothing.
+
+`--int 64` or `--int 32` (`build(int=64)` in `snakehead.build`) builds the whole program, its
+modules and the runtime, with `int` as an integer of that many bits that wraps
+(`SNAKEHEAD_INT_BITS`): no tag test, no promotion and no allocation, so `@noalloc` accepts
+int arithmetic it would otherwise reject; results past that size are not CPython's (SPEC.md 3.3,
+8.1 item 20). `--int native` is the target's: 32 where pointers have 32 bits, 64 elsewhere and on
+WebAssembly; `--no-bigint` and `build(bigint=False)` say the same. With 32, a literal past
+2**31 - 1 is a compile-time error (`u32(...)` and `i64(...)` hold it), as are `time.time_ns()` and
+the other clocks in nanoseconds, and the modules `datetime`, `base64` and `binascii`; `statistics` and
+`ipaddress` are with 64 too. The register
+VM has `big` only, the default (docs/design/integers.md, docs/design/int-size.md).
 
 Where the range rules prove an `int` fits 64 bits, the compiler computes it as a machine integer
 (docs/design/integers.md, C9b); `--assert-ranges` instead computes each such value as an int of
@@ -48,8 +65,8 @@ section 7); `--no-eager-free` turns that off. gdb, lldb and Visual Studio show a
 `runtime/debug/` (`source runtime/debug/snakehead_gdb.py`, `command script import
 runtime/debug/snakehead_lldb.py`, `snakehead.natvis`).
 
-`--cc gcc` builds with g++ on PATH (`--cc gcc=PATH` another, as GCC 14 in
-`~/bc314/gcc14` here) into `build/gcc-<major>-linux-dev/`. GCC builds only the header form:
+`--cc gcc` builds with g++ on PATH (`--cc gcc=PATH` another, such as a GCC 14
+beside the system's) into `build/gcc-<major>-linux-dev/`. GCC builds only the header form:
 `--cc gcc` chooses it (Snakehead's module build passes Clang's and MSVC's
 module flags, and GCC 13 crashed on the runtime module). Its flags are clang's (`-std=c++20
 -ffp-contract=off -fno-exceptions -fno-rtti` and the profile's `-O0` or `-O2`, without
@@ -89,14 +106,13 @@ line at a NUL byte.
 
 ### Build profiles
 
-`snakehead build` and `snakehead run` build one of two profiles (decision under
-"Build speed (planned)", step S1). **`dev`**, the default, is the build to edit and test with;
+`snakehead build` and `snakehead run` build one of two profiles. **`dev`**, the default, is the build to edit and test with;
 **`release`** (`--release`, or `build(release=True)` in snakehead.build, which `--dev` overrides) is
 the optimised build, the one to ship and to time:
 
 | toolchain | dev | release |
 |---|---|---|
-| clang (Linux) | `-O0`; linked by ld.lld (`-fuse-ld=lld`) when found | `-O2 -flto=thin`, linked by lld with ThinLTO (`-O2`, a ThinLTO cache beside the executable) |
+| clang (Linux) | `-O0` (a standard module that is an engine `-O1`: stdlib.md); linked by ld.lld (`-fuse-ld=lld`) when found | `-O2 -flto=thin`, linked by lld with ThinLTO (`-O2`, a ThinLTO cache beside the executable) |
 | clang (Windows) | `-O0`; linked by link.exe, incremental (`-Wl,/INCREMENTAL`) | as on Linux, with lld-link |
 | clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O2` without link-time optimisation, with a note |
 | MSVC | `/Od /Ob1`; `link.exe /INCREMENTAL` | `/O2 /GL`; `link.exe /LTCG` |
@@ -111,10 +127,29 @@ the optimised build, the one to ship and to time:
   created with a stack size of 0 (`std::thread`, `CreateThread(..., 0, ...)`) takes the same
   8 MiB reserve, from the executable's header. The link options are part of the executable's cache key, so one
   linked without them is linked again.
-- Debug information is a separate choice, `--no-debug`, in both profiles: `-g -DSNAKEHEAD_DEBUG`
-  (and on Windows `-gcodeview`) by default, as before.
 - `--static-cxx` (or `build(static_cxx=True)` in snakehead.build) links the C++ standard library
   into the program, in both profiles: "A program without libstdc++.so" in [build.md](build.md).
+- **Debug information is a separate choice**, `--no-debug`, in both profiles: `-g` (and on Windows
+  `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a traceback its line numbers, in the
+  release profile as in dev; it costs no instruction a program runs, but the size of the executable.
+- **The runtime's debug checks** (`SNAKEHEAD_DEBUG`) are the dev profile's. `--release` leaves them
+  out; **`--release --debug-checks`** has the optimiser and the checks together, for a host's own
+  tests of an optimised build. (`--no-debug` leaves them out of a dev build too, unless
+  `--debug-checks` is given.) They look for mistakes of a host, of the runtime and of the compiler,
+  never of a script, and stop the program with the fatal error "a host broke its contract" or the
+  like:
+
+  | only with the debug checks | in every build |
+  |---|---|
+  | an exception still pending at a function's entry, before an operation that can raise, or where a host function raises (its caller did not test for it) | what CPython raises: an index past the end, a missing key, a division by zero, an attribute not set, recursion too deep, ... |
+  | a host function that raises twice before it returns | a `@noraise` host function that raises |
+  | a finalizer that allocates, raises, makes a handle or runs script code | a host function that allocates although its stub does not say so (`allocates=True`) |
+  | an object whose type the runtime was not told of, a descriptor without its base classes | |
+  | a heap destroyed while it is the current one | |
+  | freed objects filled with 0xdb, so that a pointer kept with no root reads the pattern | |
+
+  A release build that breaks one of the left column goes on, and what it does then is undefined.
+  So test a host in the dev profile, or with `--debug-checks`, before it is shipped.
 - `--gc mini` builds with the mini conservative collector, the microcontroller's, instead of the
   precise one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md).
@@ -164,16 +199,16 @@ the optimised build, the one to ship and to time:
   (`-Wl,-mllvm,...`, or `/mllvm:` for lld-link; clang's driver does not pass `-mllvm` on to
   lld-link). `tests/corpus_test.py --release` checks the fault lines of every program in the
   release profile, as the plain run checks them in dev, until a traceback's frames come from
-  constants the compiler writes (P1). The ThinLTO cache (`thinlto-cache/` beside the
-  executable) keeps a link after a body edit from generating the runtime's code again.
+  constants the compiler writes (P1). The ThinLTO cache (in the shared cache,
+  [build.md](build.md)) keeps a link from generating again the code of what did not change, the runtime's most of all.
 - **Each profile builds in its own directory**, `<toolchain>-dev` or `<toolchain>-release` under
   `-o` (`build/clang-18-dev`, `build/msvc-release`), with its own runtime objects and cache, so
   switching profiles throws neither cache away. The profile, its optimisation flags, whether the
   build uses link-time optimisation and the lld found are also among the options every object's key and
   `<program>.inputs` hold ("The build cache"). The runtime's objects are keyed by the same
   flags (`<object>.key` beside each, with the runtime's newest file): a runtime built as LLVM
-  bitcode is not linked by GNU ld once lld is gone, nor one built without `SNAKEHEAD_DEBUG` with a
-  program built with it. `--explain` prints their compiles as `compile (runtime) NAME`.
+  bitcode is not linked by GNU ld once lld is gone, nor one built without the debug checks with a
+  program built with them. `--explain` prints their compiles as `compile (runtime) NAME`.
 - Run times are measured on `release`: the build commands of `tools/bench_drafts` pass `--release`
   (with `--no-debug`).
 
@@ -187,7 +222,7 @@ a hand-written driver as `main`); `tests/hosts/counter` is a program against a h
 A prototype, for microcontrollers first: [design/microcontroller.md](design/microcontroller.md).
 
 - `snakehead vm FILE` compiles FILE to an image for the register VM (FILE.shbc, or `-o PATH`).
-  With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a typed subset;
+  With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a subset;
   anything else is an error saying "not supported by the VM yet".
 - `snakehead repl` is the REPL. Each chunk you type is compiled on the host, with what is defined so
   far as context, and runs on the device, which keeps the definitions and the globals. A chunk is a
@@ -196,7 +231,17 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
   default. `--device CMD` names another: any command that speaks the protocol on its stdin and
   stdout, such as a board's serial line. A name typed again (`def f` a second time) means the new
   definition in the functions typed before too, as in CPython; what differs from CPython's prompt is
-  in [differences.md](differences.md), "The REPL".
+  in [differences.md](differences.md), "The REPL". `_` is the last value shown; Ctrl-C stops what
+  runs; `exit()`, `quit()` and Ctrl-D leave, `sys.exit(n)` with the status n. An `import` finds the
+  modules of the current directory; `%reload mod` loads one again after its file changed.
+- `snakehead repl FILE ARGS` runs the program and then prompts, with its names, as `python -i` does.
+- In a terminal the REPL's prompt is an editor with the keys of CPython's (Emacs's): a block is edited
+  as a whole, Up and Down go through its lines and then through the history, Ctrl-R searches it, a
+  pasted block stays as it is, empty lines too, and shows its last statement's value. Tab completes
+  names, a value's attributes, modules after `import`; a second Tab lists the choices. The history is
+  in `$XDG_STATE_HOME/snakehead/repl_history` (`~/.local/state/...` without it, `%LOCALAPPDATA%` on
+  Windows); `SNAKEHEAD_HISTORY` names another file, or none when it is empty. `TERM=dumb` turns the
+  editor off.
 - `shvm` is found through `SNAKEHEAD_SHVM`; otherwise `runtime/vm/build.py` builds it into
   `build/vm/shvm`. The VM's options (where the image lives, quickening, caches) have profiles
   for a desktop and for a microcontroller: `build(vm_profile="mcu")` in `snakehead.build`, and
@@ -228,7 +273,7 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 
   These builds are for small memories and link no libstdc++, only its headers are used: the few
   functions they need are the runtime's own, and the end of the C heap is a fatal error with a
-  message. `--libstdcxx` links the library instead. `--no-bigint` makes `int` 64 bits that wrap.
+  message. `--libstdcxx` links the library instead. `--int 32` or `64` makes `int` that many bits that wrap (`native`: 32).
 - `python tests/vm_test.py` compares the VM with CPython (tests/vm/cases), replays a REPL
   transcript, and types sessions at the REPL and at CPython's prompt (tests/vm/repl_sessions.txt).
   `--device CMD` runs the transcript and the sessions against another device.

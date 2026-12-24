@@ -45,7 +45,7 @@ void Base::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "escape_kept_operands.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -57,11 +57,8 @@ bool Base::eq_(Base* o)
     snakehead::runtime_called snk_onward_;
     SNK_ENTER_POLL();
     snakehead::Unrooted unrooted_;
-    if (true) {
-        ::snk::escape_kept_operands::KEPT.append(o);
-        return n == o->n;
-    }
-    return false;
+    ::snk::escape_kept_operands::KEPT.append(o);
+    return n == o->n;
 }
 
 // L22: def __hash__(self) -> int:
@@ -82,7 +79,7 @@ bool Base::snk_u_ZuZult_Zu(Base* o)
     static constexpr snakehead::Function fn_{"__lt__", "escape_kept_operands.py", 26};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     ::snk::escape_kept_operands::KEPT.append(this);
     return n < o->n;
@@ -97,7 +94,7 @@ snakehead::str Base::format_(snakehead::str spec)
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     ::snk::escape_kept_operands::KEPT.append(this);
-    return "F" + snakehead::to_str(n);
+    return snakehead::format("F", n);
 }
 
 // L34: def __str__(self) -> str:
@@ -108,7 +105,7 @@ snakehead::str Base::str_()
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    return "S" + snakehead::to_str(n);
+    return snakehead::format("S", n);
 }
 
 // L37: def name(self) -> str:
@@ -116,7 +113,7 @@ snakehead::str Base::name()
 {
     static constexpr snakehead::Function fn_{"name", "escape_kept_operands.py", 37};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -129,7 +126,7 @@ snakehead::str Derived::str_()
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
     ::snk::escape_kept_operands::KEPT.append(this);
-    return "D" + snakehead::to_str(n);
+    return snakehead::format("D", n);
 }
 
 // L46: def name(self) -> str:
@@ -137,7 +134,7 @@ snakehead::str Derived::name()
 {
     static constexpr snakehead::Function fn_{"name", "escape_kept_operands.py", 46};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::escape_kept_operands::KEPT.append(this);
     return "derived";
 }
@@ -236,7 +233,7 @@ SNK_SMALL bool lt()
 {
     static constexpr snakehead::Function fn_{"lt", "escape_kept_operands.py", 63};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true;
 }
 

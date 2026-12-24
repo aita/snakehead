@@ -1,10 +1,10 @@
 classify: noraise; noalloc
 color: noraise; noalloc
 shape: noraise; may allocate: line 63 allocates a str
-seq: may raise IndexError; may allocate: line 79 allocates a str
+seq: noraise; may allocate: line 79 allocates a str
 mapping: may raise KeyError, RuntimeError; may allocate: line 91 allocates a dict
 pair: noraise; may allocate: line 104 allocates a str
 mode: noraise; noalloc
-main: may raise IndexError, KeyError, RuntimeError; may allocate: line 122 allocates a list
-$init: may raise IndexError, KeyError, RuntimeError; may allocate: line 147 calls main, which allocates a list (line 122)
-$start: may raise IndexError, KeyError, RuntimeError; may allocate: line 147 calls $init, which calls main, which allocates a list (line 122)
+main: may raise KeyError, RuntimeError; may allocate: line 122 allocates a list
+$init: may raise KeyError, RuntimeError; may allocate: line 147 calls main, which allocates a list (line 122)
+$start: may raise KeyError, RuntimeError; may allocate: line 147 calls $init, which calls main, which allocates a list (line 122)

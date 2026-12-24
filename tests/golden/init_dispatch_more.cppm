@@ -126,7 +126,7 @@ template <class T> snakehead::str Box<T>::show()
 {
     static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 50};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "box";
 }
 
@@ -194,7 +194,7 @@ template <class T> snakehead::str GBox<T>::show()
     static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 68};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "gbox of " + snakehead::to_str(snakehead::len(items));
+    return snakehead::format("gbox of ", snakehead::len(items));
 }
 
 template <class T> void GBox<T>::trace_fields(snakehead::Tracer& t) const

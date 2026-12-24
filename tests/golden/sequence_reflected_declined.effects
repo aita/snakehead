@@ -1,0 +1,6 @@
+M.__radd__: may raise TypeError; may allocate: line 7 allocates a str
+Tail.__radd__: may raise TypeError; may allocate: line 21 allocates a str
+Num.__radd__: may raise TypeError; may allocate: line 35 allocates a str
+Num.__rmul__: may raise TypeError; may allocate: line 40 allocates a str
+$init: may raise TypeError; may allocate: line 11 calls M.__radd__, which allocates a str (line 7)
+$start: may raise TypeError; may allocate: line 11 calls $init, which allocates a str (line 15)

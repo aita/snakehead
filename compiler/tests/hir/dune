@@ -1,4 +1,5 @@
 ; dune test: Hir.children and the statement walkers reach every HIR constructor
+
 (test
  (name hir_children)
  (libraries syntax hir)

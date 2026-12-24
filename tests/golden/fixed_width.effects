@@ -2,7 +2,7 @@ Unit.__init__: may raise OverflowError; noalloc
 Unit.hit: noraise; noalloc
 channel: noraise; may allocate: line 41 makes an int that has no range (`by` is a parameter of plain int), which may be a big int, which allocates
 brighter: noraise; may allocate: line 46 calls channel, which makes an int that has no range (`by` is a parameter of plain int), which may be a big int, which allocates (line 41)
-total: noraise; may allocate: line 52 may make an int outside the small range ([-2**91, 2**91 - 2**60]), a big int, which allocates
-halve: may raise ZeroDivisionError; noalloc
+total: noraise; may allocate: line 52 may make an int outside the small range ([-2**79, 2**79 - 2**48]), a big int, which allocates
+halve: noraise; noalloc
 big: noraise; may allocate: line 61 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-main: may raise OverflowError, IndexError, ZeroDivisionError; may allocate: line 68 calls brighter, which calls channel, which makes an int that has no range (`by` is a parameter of plain int), which may be a big int, which allocates (line 41)
+main: may raise OverflowError; may allocate: line 68 calls brighter, which calls channel, which makes an int that has no range (`by` is a parameter of plain int), which may be a big int, which allocates (line 41)

@@ -17,9 +17,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "runtime" / "vm"))
+
+import system  # noqa: E402 (runtime/vm/system.py: it reads the cdef)
 
 
 def mypy(files: list[Path], cwd: Path, extra_path: list[Path]) -> tuple[bool, str]:
@@ -35,6 +39,18 @@ def is_dynamic(path: Path) -> bool:
     """A module of dynamic code: the marker line among its first lines, as the compiler reads it."""
     head = path.read_text(encoding="utf-8").splitlines()[:10]
     return any(line.strip() == "# snakehead: dynamic" for line in head)
+
+
+def system_stub() -> str:
+    """mypy's view of snakehead_system, the C functions of the system that stdlib/ calls."""
+    cdef, _ = system.read(ROOT / "stdlib" / "snakehead_system_build.py")
+    lines = ["from typing import Any", "from _ffi_types import FFI", "", "class _Lib:"]
+    for ret, name, params in system.functions(cdef):
+        types = ["bytes" if "char" in p else "Any" if "*" in p else "int" for p in params]
+        given = "".join(f", a{i}: {t}" for i, t in enumerate(types)) + (", /" if types else "")
+        result = "None" if ret == "void" else "Any" if "*" in ret else "int"
+        lines.append(f"    def {name}(self{given}) -> {result}: ...")
+    return "\n".join([*lines, "", "lib: _Lib", "ffi = FFI", ""])
 
 
 def main() -> int:
@@ -65,6 +81,7 @@ def main() -> int:
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, []))
     groups.append(("tests/cache/farm", sorted((ROOT / "tests" / "cache" / "farm").glob("*.py")), ROOT / "tests" / "cache" / "farm", []))
     groups.append(("tests/escapes", sorted((ROOT / "tests" / "escapes").glob("*.py")), ROOT / "tests" / "escapes", []))
+    groups.append(("tests/relations", sorted((ROOT / "tests" / "relations").glob("*.py")), ROOT / "tests" / "relations", []))
     groups.append(("tests/ranges", sorted((ROOT / "tests" / "ranges").glob("*.py")), ROOT / "tests" / "ranges", []))
     # snakehead.ffi's programs, against stubs of the modules cffi generates (tests/ffi/stubs;
     # the build files are CPython's, read by the compiler, not programs)
@@ -86,8 +103,9 @@ def main() -> int:
             if t.exists():
                 groups.append((f"{t.relative_to(ROOT).as_posix()} (CPython twin)", [t], d, []))
     failed = 0
-    for name, files, cwd, extra in groups:
-        ok, out = mypy(files, cwd, extra)
+    with ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
+        results = list(pool.map(lambda g: mypy(g[1], g[2], g[3]), groups))
+    for (name, _, _, _), (ok, out) in zip(groups, results):
         print(f"{'ok  ' if ok else 'FAIL'} {name}")
         if not ok:
             failed += 1
@@ -99,9 +117,17 @@ def main() -> int:
         pkg = Path(tmp) / "snakehead_stdlib"
         shutil.copytree(ROOT / "stdlib", pkg)
         (pkg / "__init__.py").write_text("", encoding="utf-8")
-        # (not those of dynamic code, as for tests/cases above)
-        ok, out = mypy(sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
-                       Path(tmp), [])
+        # (their cffi build file is CPython's to run; its module, a stub made of its cdef)
+        (pkg / "snakehead_system_build.py").unlink()
+        stubs = Path(tmp) / "stubs"
+        stubs.mkdir()
+        shutil.copy(ROOT / "tests" / "ffi" / "stubs" / "_ffi_types.pyi", stubs)
+        (stubs / "snakehead_system.pyi").write_text(system_stub(), encoding="utf-8")
+        # (the modules of its own that no CPython has, which the others import by name)
+        for p in pkg.glob("snakehead_*.py"):
+            shutil.move(p, stubs)
+        ok, out = mypy(sorted(stubs.glob("*.py")) + sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
+                       Path(tmp), [stubs])
         print(f"{'ok  ' if ok else 'FAIL'} stdlib")
         if not ok:
             failed += 1

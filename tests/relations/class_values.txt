@@ -1,0 +1,4 @@
+line 28, in a: xs[C.n]: neither `C.n >= 0` nor `C.n < len(xs)` is proven
+line 35, in b: C.xs[i]: `i < len(C.xs)` is not proven
+line 42, in c: xs[d.k]: neither `d.k >= 0` nor `d.k < len(xs)` is proven
+3 of 3 list indexes keep their bounds check

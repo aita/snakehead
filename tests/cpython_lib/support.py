@@ -21,3 +21,11 @@ def exceeds_recursion_limit():
 
 def gc_collect():
     pass
+
+
+def absent(name, *args):
+    raise NotImplementedError(name)
+
+
+class swap_attr:
+    pass

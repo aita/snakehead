@@ -65,13 +65,12 @@ let codec_suffix = function Utf8 -> "utf8" | Ascii -> "ascii" | Latin1 -> "latin
    name and errors as str values (runtime: encode_named, decode_named), for a computed name or
    errors (a computed errors is warned of: cpython-may-diff). A literal name the runtime does not
    have is an error (CPython may have the codec: telling its names apart would need its list),
-   and so is a literal errors naming a handler the runtime does not have ("strict", "ignore",
-   "replace", "backslashreplace" and "surrogatepass" since). *)
+   and so is a literal errors naming a handler the runtime does not have. *)
 type choice = Known of codec | Named of expr * expr
 
 (* The error handlers the runtime applies *)
 let handler_supported = function
-  | "strict" | "ignore" | "replace" | "backslashreplace" | "surrogatepass" -> true
+  | "strict" | "ignore" | "replace" | "backslashreplace" | "surrogateescape" | "surrogatepass" -> true
   | _ -> false
 
 let codec_choice (chk : chk) what loc (enc : A.expr option) (errs : A.expr option) =
@@ -80,11 +79,11 @@ let codec_choice (chk : chk) what loc (enc : A.expr option) (errs : A.expr optio
     | None | Some { desc = A.Constant (A.Str "strict"); _ } -> true
     | Some { desc = A.Constant (A.Str s); loc } ->
       if handler_supported s then false
-      else error loc "errors='%s' is not supported yet (Snakehead has 'strict', 'ignore', 'replace', 'backslashreplace' and 'surrogatepass')" s
+      else error loc "errors='%s' is not supported yet (Snakehead has 'strict', 'ignore', 'replace', 'backslashreplace', 'surrogateescape' and 'surrogatepass')" s
     | Some (e : A.expr) ->
       Syntax.Diag.warn Syntax.Diag.May_diff e.loc
-        ~hint:"pass one of \"strict\", \"ignore\", \"replace\", \"backslashreplace\" or \"surrogatepass\" as a literal, or handle the error with try/except"
-        "errors given when the program runs: Snakehead has the handlers \"strict\", \"ignore\", \"replace\", \"backslashreplace\" and \"surrogatepass\", so a CPython handler such as \"surrogateescape\" raises LookupError where CPython applies it";
+        ~hint:"pass one of \"strict\", \"ignore\", \"replace\", \"backslashreplace\", \"surrogateescape\" or \"surrogatepass\" as a literal, or handle the error with try/except"
+        "errors given when the program runs: Snakehead has the handlers \"strict\", \"ignore\", \"replace\", \"backslashreplace\", \"surrogateescape\" and \"surrogatepass\", so a CPython handler such as \"xmlcharrefreplace\" raises LookupError where CPython applies it";
       false in
   let known =
     match enc with
@@ -215,6 +214,34 @@ let fromhex (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword list)
     if x.ty <> TStr then error a.loc "%s.fromhex() takes a str here, not %s" (ty_name t) (ty_name x.ty);
     call_rt (runtime ~fails:true ~allocates:(Some (alloc_of t)) (CFunc (class_cpp t ^ "::fromhex"))) t loc [ x ]
   | _ -> error loc "%s.fromhex() takes exactly one argument" (ty_name t)
+
+(* int.from_bytes(bytes, byteorder="big", *, signed=False) of a bytes-like object or of ints, which are
+   made a bytes first as CPython does; the arguments are evaluated as written *)
+let int_from_bytes (chk : chk) loc (args : A.expr list) (kws : A.keyword list) =
+  let what = "int.from_bytes()" in
+  if List.length args > 2 then error loc "%s takes at most 2 positional arguments" what;
+  let slots = bind loc what [ "bytes"; "byteorder"; "signed" ] args kws in
+  let written = List.filter_map Fun.id (List.mapi (fun i a -> Option.map (fun (a : A.expr) -> ((a.loc.line, a.loc.col), i)) a) slots) in
+  let order = List.map snd (List.sort compare written) in
+  let typed i ty default = match List.nth slots i with
+    | None -> mk default ty loc
+    | Some (a : A.expr) ->
+      let x = chk ~expected:ty a in
+      no_any x ("passing it to " ^ what);
+      expect_ty a.loc ~target:ty x in
+  let source = match List.nth slots 0 with
+    | None -> error loc "%s missing required argument 'bytes' (CPython raises TypeError)" what
+    | Some a -> (
+      let x = widen (chk a) in
+      no_any x ("passing it to " ^ what);
+      if is_byte_seq x.ty then x
+      else match int_list x with
+        | Some xs -> call_rt (runtime ~fails:true ~allocates:(Some (alloc_of TBytes)) (CFunc "snakehead::bytes::of_ints")) TBytes a.loc [ xs ]
+        | None -> error a.loc "%s of a %s is not supported (bytes, bytearray or a list of ints is)" what (ty_name x.ty)) in
+  let byteorder = typed 1 TStr (Str "big") in
+  let signed = typed 2 TBool (Bool false) in
+  call_rt_ (runtime ~fails:true ~allocates:(Some "may allocate a big int") (CFunc "snakehead::int_from_bytes")) TInt loc
+    [ source; byteorder; signed ] (order @ List.filter (fun i -> not (List.mem i order)) [ 0; 1; 2 ])
 
 (* -- methods ------------------------------------------------------------------------- *)
 

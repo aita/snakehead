@@ -10,9 +10,10 @@ module C = Cppgen.Cpp
 let internal fmt = Printf.ksprintf (fun msg -> failwith ("internal error: " ^ msg)) fmt
 
 (* The other operand [o] of a call of the eq_ of class [k]'s objects: boxed where its __eq__
-   takes `other: Any`; as is otherwise (a generated eq_, or other: object or a class). *)
+   takes `other: Any`; as is otherwise (a generated eq_, or other: object or a class). (eq_ is a
+   bridge where there is one: Hir.bridges) *)
 let eq_other (k : cls) o =
-  match find_method k "__eq__" with
+  match plain_method k "__eq__" with
   | Some { msig = { params = [ { pty = TAny; _ } ]; _ }; _ } -> C.Call (C.Id "snakehead::box", [ o ])
   | _ -> o
 
@@ -21,12 +22,19 @@ let eq_other (k : cls) o =
    Snakehead asks so at run time (snakehead::reflected_first: one descriptor compare) for
    objects of a class with subclasses whose __eq__ (or __ne__) is the program's own; elsewhere
    the left operand's is called, with nothing to ask. *)
+(* Whether values of [c], a value class, go into an Any, in a snakehead::ValueBox *)
+let value_boxes (c : cls) = c.value && Semantic.Types.unboxable (TClass c) = None
+
 let reflecting (c : cls) = (not c.value) && c.chost = None && (generic_of c).subclasses <> []
 
 let own_method (c : cls) name = match find_method c name with Some m -> m.mcls.chost = None | None -> false
 
 (* == of [c]'s objects: their __eq__ is a class's own (not one @dataclass generates) *)
 let reflects_eq (c : cls) = reflecting c && own_method c "__eq__"
+
+(* == of [c]'s objects may meet a __eq__ that returns NotImplemented for one of them: the other's is
+   asked then (snakehead::asked) *)
+let eq_declines (c : cls) = Semantic.Dunders.eq_may_decline c
 
 (* != of [c]'s objects: a class's own __ne__, the default one a __ne__ below overrides
    (Hir.ne_defaults), or not eq_ of a class's own __eq__ *)
@@ -39,6 +47,9 @@ let need h = Hashtbl.replace includes h ()
 
 (* what taking a tuple of type [t] apart needs, where the module does not name the type: another
    module's function gave it *)
+(* The machine integer that holds an int the compiler proves a range of: a range() counter, a constant *)
+let raw_int () = need "cstdint"; if Syntax.Int_mode.narrow () then "std::int32_t" else "std::int64_t"
+
 let need_parts (t : ty) = match t with TTuple [ _; _ ] -> need "utility" | TTuple _ -> need "tuple" | _ -> ()
 
 (* whether the module calls fixed_overflow_ (i32(x) and the like) *)
@@ -59,12 +70,19 @@ let hidden_cpp s = Semantic.Names.cpp (Semantic.Names.hidden s)
    makes it unique in the module. *)
 let closure_names : (func * string) list ref = ref []
 
+(* the name a closure's C++ name starts with: without the underscore at the end of one that is a C++
+   keyword (double_), as C++ keeps names with two in a row for itself *)
+let closure_base (f : func) =
+  let n = Semantic.Context.func_cname f in
+  let rec stop i = if i > 0 && n.[i - 1] = '_' then stop (i - 1) else i in
+  String.sub n 0 (stop (String.length n))
+
 let set_closure_names xs = closure_names := xs
 
 let closure_struct (f : func) =
   match List.find_opt (fun (g, _) -> g == f) !closure_names with
   | Some (_, n) -> n
-  | None -> Printf.sprintf "%s_closure_%d_%d" (Semantic.Context.func_cname f) f.floc_.line f.floc_.col
+  | None -> Printf.sprintf "%s_closure_%d_%d" (closure_base f) f.floc_.line f.floc_.col
 
 (* A closure's ordinal within the module, if it has one: a stable identity for the facts its
    lowering reads (B6). *)
@@ -222,6 +240,7 @@ and cty ?(q = "") (t : ty) =
   | TAny -> "snakehead::Any"
   | TType _ -> "const snakehead::Descriptor*"
   | TLiteral (b, _) -> cty ~q b   (* a Literal is held as its type *)
+  | TMaybe t -> cty ~q (or_none t)
   | TUnion ts ->
     need "variant";
     "std::variant<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"
@@ -249,6 +268,13 @@ let desc_owner (c : cls) =
   | Some q -> q
   | None when c.cbuiltin -> "snakehead::" ^ c.cname
   | None -> cls_cpp c
+
+(* [c], a value of type [ty], as the object isinstance() asks and a narrowing casts: of a Protocol's
+   value, the object it wraps *)
+let object_of ty c =
+  match ty with
+  | TClass p | TOptional (TClass p) when is_protocol p -> C.Call (C.Id "snakehead::proto_object", [ c ])
+  | _ -> c
 
 (* A local of type [vty] read as [ty]: the subclass an isinstance() or `type(x) is C` narrowed
    it to, which its C++ reads through a static_cast. *)
@@ -284,7 +310,7 @@ let type_desc (t : ty) =
   | t -> internal "type() of a %s (the checker rejects it)" (ty_name t)
 
 let param_ty ?(q = "") (t : ty) =
-  match t with TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
+  match t with TNone -> "snakehead::NoneType" | TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
 
 (* A field type held in a snakehead::member<T>: a reference to an object, which the member shades
    when it is stored. *)
@@ -297,9 +323,9 @@ let field_ty (t : ty) =
   | TClass c | TOptional (TClass c) when is_member_field t -> "snakehead::member<" ^ cls_cpp c ^ ">"
   | _ -> cty t
 
-(* A raw local's std::int64_t (the header form's header always includes <cstdint>: Build) *)
+(* A raw local's machine integer (the header form's header always includes <cstdint>: Build) *)
 let var_ty (v : var) =
-  if v.raw then (need "cstdint"; "std::int64_t")
+  if v.raw then raw_int ()
   else if v.vty = TNone then "snakehead::NoneType"   (* what a loop over an Iterator[None] assigns: not a function's void *)
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
   else cty v.vty
@@ -313,6 +339,7 @@ let rec error_value (t : ty) : C.expr option =
   | TClass c when not c.value -> Some (C.Id "nullptr")
   | TOptional _ | TType _ -> Some (C.Id "nullptr")
   | TLiteral (b, _) -> error_value b
+  | TMaybe t -> error_value (or_none t)
   | _ -> Some (C.Braced (None, []))
 
 (* -- literals --------------------------------------------------------------------- *)
@@ -365,8 +392,9 @@ let text_with_nul s =
   need "string_view";
   C.Call (C.Id "std::string_view", [ C.Id (c_string s); C.Id (string_of_int (String.length s)) ])
 
-(* A bytes literal: snakehead::bytes of its bytes with their length (a NUL may be among them),
-   each byte outside printable ASCII an octal escape (no source encoding is assumed). *)
+(* A bytes literal: its one object, in the program's data (snakehead::bytes_literal; a NUL may be among
+   its bytes), each byte outside printable ASCII an octal escape (no source encoding is assumed). The
+   header is for MSVC's module form, which finds std::string_view's operators only where it is. *)
 let bytes_literal s =
   need "string_view";
   let b = Buffer.create (String.length s + 2) in
@@ -379,10 +407,11 @@ let bytes_literal s =
       | c when Char.code c < 0x20 || Char.code c >= 0x7F -> Buffer.add_string b (Printf.sprintf "\\%03o" (Char.code c))
       | c -> Buffer.add_char b c) s;
   Buffer.add_char b '"';
-  C.Call (C.Id "snakehead::bytes", [ C.Call (C.Id "std::string_view", [ C.Id (Buffer.contents b); C.Id (string_of_int (String.length s)) ]) ])
+  C.Call (C.Id (Printf.sprintf "snakehead::bytes_literal<%s>" (Buffer.contents b)), [])
 
 let int_literal n =
-  if Int64.compare n 2147483647L <= 0 && Int64.compare n (-2147483647L) >= 0 then Int64.to_string n
+  if Syntax.Int_mode.narrow () && n = -2147483648L then "(-2147483647 - 1)"
+  else if Int64.compare n 2147483647L <= 0 && Int64.compare n (-2147483647L) >= 0 then Int64.to_string n
   else if n = Int64.min_int then
     (* C++ has no literal of it: -9223372036854775808 negates a literal beyond int64 *)
     (need "cstdint"; "(-std::int64_t{9223372036854775807} - 1)")
@@ -406,6 +435,7 @@ let rec holds_references = function
   | TClass c when c.value -> List.exists (fun (f : field) -> holds_references f.fty) c.fields
   | TTuple ts | TUnion ts -> List.exists holds_references ts
   | TLiteral (b, _) -> holds_references b
+  | TMaybe t -> holds_references (or_none t)
   | _ -> true
 
 (* A value stored into the heap or a root, through the write barrier when its type holds

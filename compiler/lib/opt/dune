@@ -1,0 +1,4 @@
+; The rewrites of the HIR between the analyses and the back ends (docs/design/hir-opt.md)
+(library
+ (name opt)
+ (libraries syntax hir semantic))

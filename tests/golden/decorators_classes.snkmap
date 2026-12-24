@@ -25,27 +25,27 @@ g 77
 g 83
 112 25 def deco(cls: type[Base]) -> type[Base]:
 117 26 order.append(tag + " " + cls.__name__)
-119 27 return cls
-f 113 120 25 deco
-128 22 def tagged(tag: str) -> Callable[[type[Base]], type[Base]]:
-135 23 order.append("make " + tag)
-137 25 def deco(cls: type[Base]) -> type[Base]:
-138 29 return deco
-f 129 139 22 tagged
-142 32 def plain(cls: type[Base]) -> type[Base]:
-147 33 order.append("plain " + cls.__name__)
-149 34 return cls
-f 143 150 32 plain
-153 13 registry: dict[str, type[Base]] = {}
-182 14 order: list[str] = []
-184 38 @plain
-186 37 @register
-188 44 @register
-190 54 @named
-193 60 @tagged("t")
-199 61 @tagged("u")
-206 60 @tagged("t")
-209 66 print(sorted(registry), [registry[k]().hi() for k in sorted(registry)], order)
-257 67 print(A().hi(), P(2), P().x)
-f 154 274 1 <module>
-277 13 registry: dict[str, type[Base]] = {}
+120 27 return cls
+f 113 121 25 deco
+129 22 def tagged(tag: str) -> Callable[[type[Base]], type[Base]]:
+136 23 order.append("make " + tag)
+138 25 def deco(cls: type[Base]) -> type[Base]:
+139 29 return deco
+f 130 140 22 tagged
+143 32 def plain(cls: type[Base]) -> type[Base]:
+148 33 order.append("plain " + cls.__name__)
+150 34 return cls
+f 144 151 32 plain
+154 13 registry: dict[str, type[Base]] = {}
+183 14 order: list[str] = []
+185 38 @plain
+187 37 @register
+189 44 @register
+191 54 @named
+194 60 @tagged("t")
+200 61 @tagged("u")
+207 60 @tagged("t")
+210 66 print(sorted(registry), [registry[k]().hi() for k in sorted(registry)], order)
+258 67 print(A().hi(), P(2), P().x)
+f 155 275 1 <module>
+278 13 registry: dict[str, type[Base]] = {}

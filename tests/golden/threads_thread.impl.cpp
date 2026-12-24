@@ -31,7 +31,7 @@ SNK_SMALL void Selfish::init_()
                                     std::monostate>{std::in_place_index<1>}, "");
     SNK_CHECK(8);
     snakehead::shadow::safe_point();
-    snakehead::store(said,
+    snakehead::store(this, said,
                      snakehead::stored<snakehead::list<snakehead::str>>(this, snakehead::list<snakehead::str>()));
     snakehead::shadow::safe_point();
 }
@@ -87,7 +87,7 @@ SNK_SMALL void nothing()
 {
     static constexpr snakehead::Function fn_{"nothing", "threads_thread.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L23: def one(x: str) -> None:
@@ -95,7 +95,7 @@ SNK_SMALL void one(snakehead::str x)
 {
     static constexpr snakehead::Function fn_{"one", "threads_thread.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L27: def said(e: BaseException) -> str:
@@ -186,7 +186,8 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, c);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    snakehead::store(b->name, snakehead::stored<snakehead::str>(b, snakehead::load(b->name) + "!"));
+    snakehead::store(b, b->name,
+                     snakehead::stored<snakehead::str>(b, snakehead::load(b->name) + "!"));
     snakehead::shadow::safe_point();
     // L45: print(a.name.split(" ")[-1], b.name, c.name.split(" ")[-1])
     snakehead::list<snakehead::str> tmp_1 = snakehead::load(a->name).split(" ");

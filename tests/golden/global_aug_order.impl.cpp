@@ -21,7 +21,7 @@ SNK_SMALL void C::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "global_aug_order.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -42,7 +42,7 @@ SNK_SMALL snakehead::Int bump()
 {
     static constexpr snakehead::Function fn_{"bump", "global_aug_order.py", 13};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::global_aug_order::gx = 100;
     return 1;
 }
@@ -108,11 +108,11 @@ void snk_h_top()
     // L43: gl[0] += rebind_list()
     snakehead::list<snakehead::Int> target_2 = ::snk::global_aug_order::gl;
     snakehead::shadow::root<2>(snk_roots_, target_2);
-    snakehead::Int old_3 = target_2[0];
+    snakehead::Int old_3 = target_2.unchecked(0);
     snakehead::shadow::root<3>(snk_roots_, old_3);
     snakehead::Int rebind_list_1 = ::snk::global_aug_order::rebind_list();
     SNK_CHECK(43);
-    target_2.set(0, old_3 + rebind_list_1);
+    target_2.set_unchecked(0, old_3 + rebind_list_1);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(::snk::global_aug_order::gl[0]);
     snakehead::shadow::safe_point();

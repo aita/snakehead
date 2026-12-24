@@ -2,18 +2,18 @@
 [identity_keys.py]
 Repo.__init__: noraise; noalloc
 Repo._cached_identity_keys_4_Repo_load: noraise; may allocate: line 14 makes an int that has no range (`self.loads` is a field of plain int), which may be a big int, which allocates
-Repo.load: may raise KeyError; may allocate: line 12 calls $cached_method_4_Repo_load, which makes an int that has no range (`$hits_method_4_Repo_load` is a module variable), which may be a big int, which allocates (line 12)
+Repo.load: may raise KeyError; may allocate: line 12 calls $cached_Repo$_load, which makes an int that has no range (`$hits_Repo$_load` is a module variable), which may be a big int, which allocates (line 12)
 Repo._cached_identity_keys_4_Repo_note: noraise; noalloc
-Repo.note: noraise; may allocate: line 17 calls $cached_method_4_Repo_note, which makes an int that has no range (`$hits_method_4_Repo_note` is a module variable), which may be a big int, which allocates (line 17)
-Repo.forget: noraise; may allocate: line 22 calls $cached_method_4_Repo_note, which makes an int that has no range (`$hits_method_4_Repo_note` is a module variable), which may be a big int, which allocates (line 17)
-$cached_method_4_Repo_load: may raise KeyError; may allocate: line 12 makes an int that has no range (`$hits_method_4_Repo_load` is a module variable), which may be a big int, which allocates
-$value_method_4_Repo_load: may raise KeyError; may allocate: line 12 calls $cached_method_4_Repo_load, which makes an int that has no range (`$hits_method_4_Repo_load` is a module variable), which may be a big int, which allocates (line 12)
-$info_method_4_Repo_load: noraise; may allocate: line 12 allocates a CacheInfo object (its field maxsize is a int | None)
-$clear_method_4_Repo_load: noraise; noalloc
-$cached_method_4_Repo_note: noraise; may allocate: line 17 makes an int that has no range (`$hits_method_4_Repo_note` is a module variable), which may be a big int, which allocates
-$value_method_4_Repo_note: noraise; may allocate: line 17 calls $cached_method_4_Repo_note, which makes an int that has no range (`$hits_method_4_Repo_note` is a module variable), which may be a big int, which allocates (line 17)
-$info_method_4_Repo_note: noraise; may allocate: line 17 allocates a CacheInfo object (its field maxsize is a int | None)
-$clear_method_4_Repo_note: noraise; noalloc
+Repo.note: noraise; may allocate: line 17 calls $cached_Repo$_note, which makes an int that has no range (`$hits_Repo$_note` is a module variable), which may be a big int, which allocates (line 17)
+Repo.forget: noraise; may allocate: line 22 calls $cached_Repo$_note, which makes an int that has no range (`$hits_Repo$_note` is a module variable), which may be a big int, which allocates (line 17)
+$cached_Repo$_load: may raise KeyError; may allocate: line 12 makes an int that has no range (`$hits_Repo$_load` is a module variable), which may be a big int, which allocates
+$value_Repo$_load: may raise KeyError; may allocate: line 12 calls $cached_Repo$_load, which makes an int that has no range (`$hits_Repo$_load` is a module variable), which may be a big int, which allocates (line 12)
+$info_Repo$_load: noraise; may allocate: line 12 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_Repo$_load: noraise; noalloc
+$cached_Repo$_note: noraise; may allocate: line 17 makes an int that has no range (`$hits_Repo$_note` is a module variable), which may be a big int, which allocates
+$value_Repo$_note: noraise; may allocate: line 17 calls $cached_Repo$_note, which makes an int that has no range (`$hits_Repo$_note` is a module variable), which may be a big int, which allocates (line 17)
+$info_Repo$_note: noraise; may allocate: line 17 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_Repo$_note: noraise; noalloc
 Box.__init__: noraise; noalloc
 main: may raise KeyError, IndexError, ValueError; may allocate: line 43 allocates a Repo object (it escapes: stored in a literal at line 43)
 $init: may raise KeyError, IndexError, ValueError; may allocate: line 12 allocates a dict

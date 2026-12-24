@@ -50,6 +50,7 @@ NO_OBJECT = {
 # Forms of dynamic code left out of what --build builds and compares
 NOT_BUILT = {
     "function_protocol": "a Protocol's table of attributes makes an object of an abstract class: the C++ does not compile",
+    "protocol_narrowed": "as function_protocol",
     "thread_method": "an Any given as a Callable is not in the C++ yet, as the compiler says",
 }
 

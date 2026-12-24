@@ -21,7 +21,7 @@ snakehead::str Base::hi()
 {
     static constexpr snakehead::Function fn_{"hi", "decorators_classes.py", 9};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -39,7 +39,7 @@ SNK_SMALL snakehead::str A::hi()
 {
     static constexpr snakehead::Function fn_{"hi", "decorators_classes.py", 40};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "a";
 }
 
@@ -114,7 +114,8 @@ const snakehead::Descriptor* deco_closure_0::operator()(const snakehead::Descrip
     static constexpr snakehead::Function fn_{"deco", "decorators_classes.py", 25};
     SNK_FRAME(const snakehead::Descriptor*);
     SNK_ENTER();
-    ::snk::decorators_classes::order.append(tag + " " + snakehead::type_attr_name(cls));
+    ::snk::decorators_classes::order.append(snakehead::format(tag, " ",
+                                                              snakehead::type_attr_name(cls)));
     snakehead::shadow::safe_point();
     return cls;
 }
@@ -199,9 +200,9 @@ void snk_h_top()
     snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> tagged_2 = ::snk::decorators_classes::tagged("u");
     snakehead::shadow::root<8>(snk_roots_, tagged_2);
     SNK_CHECK(61);
-    ::snk::decorators_classes::_decorated_Q_2 = snakehead::stored_global<snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)>>(tagged_2);
+    ::snk::decorators_classes::snk_u_Zudecorated_QZd_2 = snakehead::stored_global<snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)>>(tagged_2);
     SNK_CHECK(61);
-    ::snk::decorators_classes::_decorated_Q_2(&Q::descriptor);
+    ::snk::decorators_classes::snk_u_Zudecorated_QZd_2(&Q::descriptor);
     SNK_CHECK(61);
     ::snk::decorators_classes::_decorated_Q(&Q::descriptor);
     SNK_CHECK(60);

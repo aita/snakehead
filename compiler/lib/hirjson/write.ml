@@ -209,6 +209,7 @@ let rec ty w t : json =
     | TUnion ts -> node "union" [ ("members", list ty ts) ]
     | TAny -> node "any" []
     | TType t -> node "type" [ ("of", ty t) ]
+    | TMaybe t -> node "maybe" [ ("item", ty t) ]
     | TLiteral (t, ls) -> node "literal" [ ("base", ty t); ("values", list literal ls) ] in
   intern w.types v
 
@@ -314,7 +315,7 @@ and meth_row w
           @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files mcls.cmod) mname mloc.line));
               ("host", opt host mhost); ("virtual", bool mvirtual); ("overridden_by", list (meth w) moverrides);
               ("instances", list (fun (ts, m) -> obj [ ("type_args", list (ty w) ts); ("method", meth w m) ]) mmono);
-              ("noalloc", opt loc mnoalloc); ("noraise", opt loc mnoraise); ("raises", list (cls w) mraises);
+              ("noalloc", opt loc mnoalloc); ("noraise", opt loc mnoraise); ("raises", list (cls w) (Semantic.Effects.settled mraises));
               ("fails", bool mfails); ("allocation", opt unsafe munsafe); ("body", ranged w msig.params mbody) ])
 
 and func w f : json = entry w w.functions func_row f
@@ -329,7 +330,7 @@ and func_row w
               ("host", opt (fun h -> obj (extern h)) host); ("captures", list (var w) captures);
               ("captures_self", opt (cls w) captures_self);
               ("instances", list (fun (ts, f) -> obj [ ("type_args", list (ty w) ts); ("function", func w f) ]) mono);
-              ("noalloc", opt loc noalloc); ("noraise", opt loc noraise); ("raises", list (cls w) raises); ("fails", bool fails);
+              ("noalloc", opt loc noalloc); ("noraise", opt loc noraise); ("raises", list (cls w) (Semantic.Effects.settled raises)); ("fails", bool fails);
               ("allocation", opt unsafe why); ("body", ranged w fsig.params body) ])
 
 and var w v : json = entry w w.variables var_row v
@@ -417,6 +418,8 @@ and none_use : none_use -> json = function
   | Passed -> node "passed" []
   | Attr a -> node "attr" [ ("name", str a) ]
   | AttrStore a -> node "attr_store" [ ("name", str a) ]
+  | KeyOf -> node "key" []
+  | Raises s -> node "raises" [ ("text", str s) ]
 
 and callee w : callee -> json = function
   | Func f -> node "function" [ ("function", func w f) ]
@@ -429,7 +432,7 @@ and callee w : callee -> json = function
     node "constructor" [ ("class", cls w c); ("site", int site); ("exception_args", opt args (Hashtbl.find_opt exception_sites site)) ]
   | Builtin b -> node "builtin" [ ("builtin", builtin w b) ]
 
-and builtin w { bk; info = { bcall; bfails; balloc; level; writes_receiver; args_escape } } : json =
+and builtin w { bk; info = { bcall; bfails; balloc; bwaits; level; writes_receiver; args_escape } } : json =
   let call = match bcall with
     | CFunc n -> node "function" [ ("name", str n) ]
     | CMethod n -> node "method" [ ("name", str n) ]
@@ -439,7 +442,7 @@ and builtin w { bk; info = { bcall; bfails; balloc; level; writes_receiver; args
     | ArgsStored why -> node "stored" [ ("why", str why) ]
     | ArgsPassed -> node "passed" [] in
   intern w.builtins
-    (obj [ ("op", bkind w bk); ("cpp", call); ("fails", bool bfails); ("allocates", opt str balloc);
+    (obj [ ("op", bkind w bk); ("cpp", call); ("fails", bool bfails); ("allocates", opt str balloc); ("waits", bool bwaits);
               ("effect", name Format.level level); ("writes_receiver", bool writes_receiver); ("args", args) ])
 
 and bkind w : bkind -> json =
@@ -570,8 +573,10 @@ let sorted_keys t = List.sort compare (Hashtbl.fold (fun k _ acc -> k :: acc) t 
 let rec index_of p i = function [] -> failwith "Hirjson: the root is not among the modules" | x :: r -> if p x then i else index_of p (i + 1) r
 
 (* The text: a line for each key, and for each entry of a table, so that two versions of a
-   program compare line by line. [source]: the file it was compiled from, as given. *)
-let to_string ~source ({ name = pname; root; modules } as p : program) =
+   program compare line by line. [source]: the file it was compiled from, as given. [beside]: more
+   keys, whose records join the tables (the tests of the checker's port; no reader of this format
+   sees them). *)
+let to_string ?(beside : w -> (string * json) list = fun _ -> []) ~source ({ name = pname; root; modules } as p : program) =
   let by_loc n (l : loc) = Hashtbl.hash (n, l.line, l.col) in
   let w = {
     classes = table (fun c -> by_loc c.cname c.cloc); enums = table (fun e -> by_loc e.ename e.eloc);
@@ -591,7 +596,8 @@ let to_string ~source ({ name = pname; root; modules } as p : program) =
   key false "version" (int Format.version);
   key false "name" (str pname);
   key false "source" (str source);
-  key false "int" (string (if !Syntax.Int_mode.bigint then "big" else "wrap64"));
+  key false "int" (string (if !Syntax.Int_mode.bigint then "big" else if Syntax.Int_mode.narrow () then "wrap32" else "wrap64"));
+  key false "host_threads" (bool !Semantic.Relations.host_threads);
   key false "root" (int (index_of (( == ) root) 0 modules));
   key false "modules" (rows (module_ w) modules);
   (* the facts on the whole program the checker keeps beside the HIR *)
@@ -607,6 +613,7 @@ let to_string ~source ({ name = pname; root; modules } as p : program) =
   key false "tuple_orders" (rows (fun (md, c, m) -> obj [ ("module", str md); ("class", str c); ("method", str m) ])
                               (sorted_keys nt_order_used));
   key false "type_arguments" (list (cls w) !Semantic.Type_args.classes);
+  List.iter (fun (k, v) -> key false k v) (beside w);
   while not (Queue.is_empty w.todo) do (Queue.pop w.todo) () done;
   let table k t = key false k (rows raw (List.map snd (List.sort (fun (a, _) (b, _) -> compare (a : int) b) t.rows))) in
   let values k seen =

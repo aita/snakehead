@@ -228,14 +228,15 @@ let rec expr_names acc (e : A.expr) =
    Callable[[int], None], Optional[Ship]) or of a generic class of [body], a union (Ship | None)
    of such types, None and names of the builtin types and of classes and aliases of [body], or
    such a name alone (`Vec = tuple[float, float]`, `Target = Ship`). Anything else stays a
-   module variable. *)
-let type_alias (body : A.stmt list) (s : A.stmt) : (string * A.expr) option =
+   module variable. [imported]: whether a name an import binds is another module's class or
+   alias (the loader knows: Front.imported_aliases). *)
+let type_alias ?(imported = fun (_ : string) -> false) (body : A.stmt list) (s : A.stmt) : (string * A.expr) option =
   let classes = List.filter_map (fun (st : A.stmt) -> match st.s with A.ClassDef c -> Some c | _ -> None) body in
   let generic n = List.exists (fun (c : A.classdef) -> c.cname = n && c.ctype_params <> []) classes in
   let rec named ~aliases (v : A.expr) =
     match v.desc with
     | A.Name ("int" | "float" | "str" | "bool") -> true
-    | A.Name n -> List.exists (fun (c : A.classdef) -> c.cname = n) classes || List.mem n aliases
+    | A.Name n -> List.exists (fun (c : A.classdef) -> c.cname = n) classes || List.mem n aliases || imported n
     | _ -> form ~aliases v
   and form ~aliases (v : A.expr) =
     match v.desc with
@@ -801,6 +802,17 @@ let rec contains_yield (body : A.stmt list) =
       | A.Assign (_, { desc = A.Yield _ | A.YieldFrom _; _ }) | A.AnnAssign (_, _, Some { desc = A.Yield _ | A.YieldFrom _; _ }, _) -> true
       | A.Return (Some { desc = A.YieldFrom _; _ }) -> true
       | _ -> List.exists contains_yield (blocks s)) body
+
+(* A yield inside a try with a finally block, or inside a with: what dropping the generator unfinished
+   leaves to run *)
+let rec yield_in_cleanup (body : A.stmt list) =
+  List.exists (fun (s : A.stmt) ->
+      match s.s with
+      | A.Try (b, hs, o, fin) ->
+        (fin <> [] && List.exists contains_yield (b :: o :: List.map (fun (h : A.handler) -> h.hbody) hs))
+        || List.exists yield_in_cleanup (blocks s)
+      | A.With (_, b) -> contains_yield b
+      | _ -> List.exists yield_in_cleanup (blocks s)) body
 
 (* The value of the one `:=` of [n] in the expressions [es], none in a comprehension or a lambda. *)
 let walrus_value n (es : A.expr list) =

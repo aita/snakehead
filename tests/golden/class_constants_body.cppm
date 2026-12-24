@@ -44,28 +44,28 @@ struct B : A {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline snakehead::list<snakehead::Int> snk_h_class_A_c = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> snk_h_class_A_d = snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>::of_object(nullptr);
-inline snakehead::Int snk_h_class_A_e{};
-inline snakehead::str snk_h_class_A_f{};
-inline snakehead::Int snk_h_class_A_h{};
-inline snakehead::str snk_h_class_A_u{};
-inline snakehead::list<snakehead::Int> snk_h_class_A_v = snakehead::list<snakehead::Int>::of_object(nullptr);
-inline snakehead::list<snakehead::Int> snk_h_class_B_c = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> snk_h_class_AZd_c = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> snk_h_class_AZd_d = snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>::of_object(nullptr);
+inline snakehead::Int snk_h_class_AZd_e{};
+inline snakehead::str snk_h_class_AZd_f{};
+inline snakehead::Int snk_h_class_AZd_h{};
+inline snakehead::str snk_h_class_AZd_u{};
+inline snakehead::list<snakehead::Int> snk_h_class_AZd_v = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> snk_h_class_BZd_c = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline A* o{};
 inline bool snk_h_set_o{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_class_A_c);
-    snakehead::trace(snk_h_tracer, snk_h_class_A_d);
-    snakehead::trace(snk_h_tracer, snk_h_class_A_e);
-    snakehead::trace(snk_h_tracer, snk_h_class_A_f);
-    snakehead::trace(snk_h_tracer, snk_h_class_A_h);
-    snakehead::trace(snk_h_tracer, snk_h_class_A_u);
-    snakehead::trace(snk_h_tracer, snk_h_class_A_v);
-    snakehead::trace(snk_h_tracer, snk_h_class_B_c);
+    snakehead::trace(snk_h_tracer, snk_h_class_AZd_c);
+    snakehead::trace(snk_h_tracer, snk_h_class_AZd_d);
+    snakehead::trace(snk_h_tracer, snk_h_class_AZd_e);
+    snakehead::trace(snk_h_tracer, snk_h_class_AZd_f);
+    snakehead::trace(snk_h_tracer, snk_h_class_AZd_h);
+    snakehead::trace(snk_h_tracer, snk_h_class_AZd_u);
+    snakehead::trace(snk_h_tracer, snk_h_class_AZd_v);
+    snakehead::trace(snk_h_tracer, snk_h_class_BZd_c);
     snakehead::trace(snk_h_tracer, o);
 }
 

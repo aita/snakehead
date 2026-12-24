@@ -162,6 +162,44 @@ def blocks(s: Stmt) -> list[list[Stmt]]:
             return []
 
 
+def is_yield(x: Expr | None) -> bool:
+    return x is not None and isinstance(x.e, (Yield, YieldFrom))
+
+
+def contains_yield(body: list[Stmt]) -> bool:
+    """Whether a body yields (a generator's), not counting nested definitions."""
+    for s in body:
+        match s.s:
+            case ExprStmt(x) | Assign(_, x) if is_yield(x):
+                return True
+            case AnnAssign(_, _, v) if is_yield(v):
+                return True
+            case Return(v) if v is not None and isinstance(v.e, YieldFrom):
+                return True
+            case _:
+                if any(contains_yield(b) for b in blocks(s)):
+                    return True
+    return False
+
+
+def yield_in_cleanup(body: list[Stmt]) -> bool:
+    """A yield inside a try with a finally block, or inside a with: what dropping the generator unfinished leaves to run."""
+    for s in body:
+        match s.s:
+            case With(_, b):
+                if contains_yield(b):
+                    return True
+            case Try(b, hs, o, final):
+                if len(final) > 0 and any(contains_yield(part) for part in [b, o] + [h.body for h in hs]):
+                    return True
+                if any(yield_in_cleanup(part) for part in blocks(s)):
+                    return True
+            case _:
+                if any(yield_in_cleanup(part) for part in blocks(s)):
+                    return True
+    return False
+
+
 def own_exprs(s: Stmt) -> list[Expr]:
     """Every expression a statement evaluates when it runs, not those of its blocks (nor a nested def's or class's, nor
     annotations or del targets); an assignment's value before its targets."""

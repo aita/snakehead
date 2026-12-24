@@ -67,7 +67,7 @@ SNK_SMALL void Unit::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "enums.py", 84};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     state_ = START;
     hp = 3;
@@ -78,7 +78,7 @@ SNK_SMALL void Unit::hit()
 {
     static constexpr snakehead::Function fn_{"hit", "enums.py", 89};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (state_ == State::DEAD) {
         return;
     }
@@ -105,7 +105,7 @@ SNK_SMALL snakehead::Int weight(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"weight", "enums.py", 60};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * 100;
 }
 
@@ -114,7 +114,7 @@ SNK_SMALL snakehead::str greet(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"greet", "enums.py", 64};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     return "hi " + s;
@@ -125,7 +125,7 @@ SNK_SMALL State next_state(State s)
 {
     static constexpr snakehead::Function fn_{"next_state", "enums.py", 96};
     SNK_FRAME(State);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (s == State::IDLE) {
         return State::WALKING;
     }
@@ -226,7 +226,7 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::shadow::root<2>(snk_roots_, s = s_item_2);
             SNK_SAFEPOINT(119);
-            counts.set(s, counts.get(s, 0) + 1);
+            counts.add_or(s, 0, 1);
             snakehead::shadow::root<2>(snk_roots_, s);
         }
     }

@@ -15,7 +15,8 @@ def on_condition() -> None: may raise ValueError, OverflowError, KeyboardInterru
 def on_event() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError; may allocate
 def on_join() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
 def on_result() -> None: may raise ValueError, OverflowError, RecursionError, RuntimeError; may allocate
-def during(wait: Callable[[], None], replace: Callable[[], None]) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate; escapes wait
+def begin(wait: Callable[[], None]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, RecursionError, TypeError; may allocate
+def during(wait: Callable[[], None], replace: Callable[[], None]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError, IndexError; may allocate; escapes wait
 def new_lock() -> None: may raise RecursionError; may allocate
 def let_go_and_new_lock() -> None: may raise RuntimeError, RecursionError; may allocate
 def new_rlock() -> None: may raise RecursionError; may allocate
@@ -23,7 +24,7 @@ def new_condition() -> None: may raise RecursionError; may allocate
 def new_event() -> None: may raise RecursionError; may allocate
 def new_thread() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
 def new_future() -> None: may raise ValueError, OverflowError, RecursionError, RuntimeError; may allocate
-def main() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, RuntimeError, RecursionError, AssertionError, TypeError, KeyError, IndexError; may allocate
+def main() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError, IndexError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
-def $start() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, AssertionError, TypeError, KeyError, IndexError; may allocate
-cpp-interface 8f7c49b940f848cf8c4656af0ead3397
+def $start() -> None: may raise ValueError, OverflowError, RecursionError, RuntimeError, KeyboardInterrupt, AssertionError, TypeError, KeyError, IndexError; may allocate
+cpp-interface 09b35b92a3cee142d6b0ea37d837dd05

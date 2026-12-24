@@ -22,7 +22,7 @@ SNK_SMALL void Counter::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "zero_products.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -64,7 +64,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Counter>, snakehead::list<snakehead::Int>,
-              Counter*);
+              Counter*, snakehead::Int);
     snakehead::stack<Counter> counter_obj;
     snakehead::shadow::root<0>(snk_roots_, counter_obj);
     snakehead::list<snakehead::Int> xs{3, 4, 5};
@@ -76,8 +76,11 @@ void main()
     snakehead::shadow::safe_point();
     // L21: print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
     snakehead::Int total_1 = ::snk::zero_products::total(xs);
+    snakehead::shadow::root<3>(snk_roots_, total_1);
     SNK_CHECK(21);
-    snakehead::print(total_1, xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c->n * 0, 0 * c->n);
+    snakehead::print(total_1, xs.unchecked(1) * 0, 0 * xs.unchecked(2), n * 0, 0 * n, c->n * 0,
+                     0 * c->n);
+    snakehead::shadow::root<3>(snk_roots_, total_1);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();

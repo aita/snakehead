@@ -83,7 +83,7 @@ SNK_SMALL void FrameSummary::init_(snakehead::str filename, std::variant<snakehe
         snakehead::shadow::root<2>(snk_roots_, line);
         SNK_CHECK(111);
         snakehead::shadow::root<3>(snk_roots_, text = std::variant<snakehead::str,
-                                   std::monostate>{std::in_place_index<0>, tmp_1[0].strip()});
+                                   std::monostate>{std::in_place_index<0>, tmp_1.unchecked(0).strip()});
     } else if (lineno.index() != 1) {
         snakehead::shadow::root<3>(snk_roots_, text = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, ""});
@@ -96,9 +96,6 @@ SNK_SMALL void FrameSummary::init_(snakehead::str filename, std::variant<snakehe
 // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
 SNK_SMALL bool FrameSummary::eq_(FrameSummary* other)
 {
-    if (!true) {
-        return false;
-    }
     return filename == other->filename && lineno == other->lineno && name == other->name;
 }
 
@@ -499,7 +496,7 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
     snakehead::list<snakehead::str> out_;
     snakehead::shadow::root<7>(snk_roots_, out_);
     for (std::int64_t k = snakehead::len(links).value() - 1; k > -1; k--) {
-        snakehead::BaseException* exc_k = std::get<1>(links[k]);
+        snakehead::BaseException* exc_k = std::get<1>(links.unchecked(k));
         snakehead::shadow::root<8>(snk_roots_, exc_k);
         // L292: frames = _format_frames(extract_tb(exc_k.__traceback__, limit))
         snakehead::list<FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(snakehead::exception_traceback_read(exc_k),
@@ -522,7 +519,7 @@ snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
         SNK_CHECK(296);
         out_.extend(_exception_only_1);
         if (k > 0) {
-            out_.append(std::get<0>(links[k]));
+            out_.append(std::get<0>(links.unchecked(k)));
         }
     }
     return out_;

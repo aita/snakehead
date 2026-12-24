@@ -28,8 +28,9 @@ let usage =
                      formats (the one mode for now)
   vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
                      run it with shvm (docs/design/microcontroller.md)
-  repl               the tethered REPL: each chunk is compiled here and runs on the device
-                     (shvm --repl, or --device CMD: a command speaking its protocol on stdin/stdout);
+  repl [FILE [ARGS]] the REPL, after FILE has run, if one is given, with its names: each chunk is
+                     compiled here and runs on the device (shvm --repl, or --device CMD: a command
+                     speaking its protocol on stdin/stdout); %reload MODULE loads a changed module again;
                      what is typed is dynamic code (unannotated names are Any), --typed: checked
                      as a typed module
   stubgen [FILE.snkstub ...] [--check]
@@ -45,7 +46,8 @@ options:
                      --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form)
   --runtime DIR      the snakehead runtime (default: found from the executable or the current directory)
   --release          build, run: the release profile, optimised (-O2, /O2) with link-time
-                     optimisation (ThinLTO with clang and lld, /GL /LTCG with MSVC); also
+                     optimisation (ThinLTO with clang and lld, /GL /LTCG with MSVC), without the
+                     runtime's debug checks (--debug-checks keeps them); also
                      build(release=True) in snakehead.build. The default is the dev profile: no
                      optimisation (-O0, /Od), linked by lld where it is found (MSVC: link.exe
                      /INCREMENTAL). Each profile builds in its own directory
@@ -61,13 +63,21 @@ options:
                      cpp: also write the C++ trees of the program, before they are printed, to
                      FILE as JSON (docs/design/self-hosting.md)
   --no-debug         build without debug information (error reports then lack the Python line)
+  --debug-checks     build, run: the runtime's debug checks (a host that breaks its contract, a
+                     missing test of an exception, freed objects filled with a pattern) in the
+                     release profile too, which leaves them out; the dev profile has them unless
+                     --no-debug is given
   --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world,
                      scans RAM conservatively; docs/design/microcontroller.md) instead of the
                      default one; the same as SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MINI
   --threads=racy     a program that imports threading: no lock and no atomic read, for one that
                      synchronises its shared use itself (SPEC.md 5.3 T2: a data race has no guarantee)
-  --no-bigint        int is 64 bits that wrap (SPEC.md 3.3), not Python's int of any size; the
-                     project file's build(bigint=False) is the same
+  --int big|native|64|32
+                     the size of int (SPEC.md 3.3): Python's, of any size (big, the default), or so many
+                     bits that wrap; native: 32 where the target's pointers are 32 bits (a board's
+                     build), 64 elsewhere, WebAssembly too. The project file's build(int=...) is the same
+  --no-bigint        --int native; build(bigint=False)
+  --native-bits 32   cpp: what native is, from the build of a board
   --assert-ranges    cpp, build, run: check each range the compiler proved and computes on as a
                      machine integer when the program runs (a fault where one does not hold)
   --no-eager-free    cpp, build, run: leave every big integer to the collector, none given back
@@ -89,9 +99,27 @@ options:
   --ranges           check: print each int local's range and each int expression's, or why it has
                      none (SPEC.md 3.3; docs/design/integers.md section 2), whether it is held in
                      64 bits, 128 bits or tagged, and the conversions to a plain int that may allocate
+  --opts             check: print each rewrite of the program the compiler makes before it writes C++ or
+                     bytecode (docs/design/hir-opt.md), and each candidate it leaves, and why
+  --no-opt, --no-opt=NAME[,NAME]
+                     check --opts, cpp, vm, build, run: none of those rewrites, or all but the named; also
+                     SNAKEHEAD_NO_OPT=1 or =NAME,..., and build(opt=...) in snakehead.build
   --escapes          check: print each object made, and whether it lives in its function's frame
   --checks           check: print each list index that keeps its bounds check, and why (the others
                      are proven in range and compile unchecked)
+  --relations        check: print each proof about an index, a divisor, a shift's count or a pop():
+                     the goal, the inequalities it takes and how they add up to it
+                     (docs/design/relations.md)
+  --certificates FILE
+                     check: write every proof about relations between values to FILE as JSON, for a
+                     checker outside the compiler (docs/design/relations.md, section 8)
+  --no-relations     prove nothing by relations between values (for tests: a pass compared with one
+                     that has no prover)
+  --host-threads     check, cpp, build, run: threads of the host's run the program's code, so
+                     nothing is proven of an object another thread may change (a program that
+                     imports threading is compiled so by itself); the project file's
+                     build(host_threads=True) is the same. For the proofs only: it does not make
+                     the runtime safe for threads
   --show-inferred    check: print each signature and annotation type inference filled in, with its line
   --emit-annotated   check: print FILE with the inferred hints written in (for tests, until snakehead fmt)
   --record FILE      the record of hints written by inference (D6): a recorded hint unchanged in
@@ -118,6 +146,7 @@ type opts = {
   mutable cc : string;
   mutable runtime : string option;
   mutable debug : bool;
+  mutable debug_checks : bool;  (** --debug-checks: the runtime's debug checks in the release profile too *)
   mutable release : bool option;
   mutable static_cxx : bool;  (** --static-cxx, or the project's build(static_cxx=True) *)
   mutable shipping : bool;
@@ -125,7 +154,10 @@ type opts = {
   mutable effects : bool;
   mutable escapes : bool;
   mutable checks : bool;
+  mutable relations : bool;
   mutable ranges : bool;
+  mutable opts : bool;
+  mutable no_opt : string option;  (** --no-opt (""), --no-opt=NAMES *)
   mutable args : string list;
   mutable project : string option;
   mutable explain : bool;
@@ -137,7 +169,7 @@ type opts = {
   mutable vm_run : bool;  (** vm --run *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
-  mutable bigint : bool option;  (** --no-bigint; the project's build(bigint=...) otherwise *)
+  mutable int_size : Syntax.Int_mode.size option;  (** --int, --no-bigint; the project's build(int=...) otherwise *)
   mutable from_hir : bool;  (** cpp, vm, hir --from-hir *)
   mutable analyse : bool;  (** hir --from-hir --analyse *)
 }
@@ -150,11 +182,22 @@ let jobs_count n =
 (* An image does not say which int it was made for, and the VM's is Python's: it would give another
    result where 64 bits wrap. *)
 let vm_without_bigint =
-  "the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) is of programs compiled to C++"
+  "the register VM has Python's int only: --int 64, 32 or native (--no-bigint; build(int=...) in the project file) is of programs compiled to C++"
+
+(* Two options that disagree are an error: --no-bigint and --int. *)
+let with_size (was : Syntax.Int_mode.size option) size =
+  match was with
+  | Some s when s <> size -> prerr_endline "--int and --no-bigint (which is --int native) say different sizes"; exit 2
+  | _ -> Some size
+
+let int_size s =
+  match Syntax.Int_mode.size_of_text s with
+  | Some size -> size
+  | None -> prerr_endline ("--int takes big, native, 64 or 32, not " ^ s); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; release = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
-            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
+  let o = { file = None; out = None; cc = "clang"; runtime = None; debug = true; debug_checks = false; release = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
+            modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; int_size = None;
             vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let rec go = function
     | [] -> ()
@@ -164,13 +207,16 @@ let parse_opts args =
     | "--cc" :: c :: rest -> o.cc <- c; go rest
     | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
     | "--no-debug" :: rest -> o.debug <- false; go rest
+    | "--debug-checks" :: rest -> o.debug_checks <- true; go rest
     | "--dump-cpp-tree" :: f :: rest -> Driver.Tree_dump.path := Some f; go rest
     | "--run" :: rest -> o.vm_run <- true; go rest
     | "--device" :: d :: rest -> o.device <- Some d; go rest
     | "--from-hir" :: rest -> o.from_hir <- true; go rest
     | "--analyse" :: rest -> o.analyse <- true; go rest
     | "--typed" :: rest -> o.typed_repl <- true; go rest
-    | "--no-bigint" :: rest -> o.bigint <- Some false; go rest
+    | "--int" :: s :: rest -> o.int_size <- with_size o.int_size (int_size s); go rest
+    | "--no-bigint" :: rest -> o.int_size <- with_size o.int_size Syntax.Int_mode.Native; go rest
+    | "--native-bits" :: (("32" | "64") as n) :: rest -> Syntax.Int_mode.native_bits := int_of_string n; go rest
     | "--threads=racy" :: rest -> Syntax.Threads.racy := true; go rest
     | "--threads=atomic" :: rest -> Syntax.Threads.racy := false; go rest
     | "--threads=always" :: rest -> Syntax.Threads.always := true; go rest   (* (a test's: Syntax.Threads.always) *)
@@ -192,7 +238,17 @@ let parse_opts args =
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
     | "--checks" :: rest -> o.checks <- true; go rest
+    | "--no-relations" :: rest -> Semantic.Relations.off := true; go rest
+    | "--host-threads" :: rest -> Semantic.Relations.host_threads := true; go rest
+    | "--relations" :: rest -> o.relations <- true; Semantic.Relations.keep_proofs := true; go rest
+    | "--certificates" :: f :: rest -> Semantic.Certificates.file := Some f; go rest
     | "--ranges" :: rest -> o.ranges <- true; go rest
+    | "--opts" :: rest -> o.opts <- true; go rest
+    | "--no-opt" :: rest -> o.no_opt <- Some ""; go rest
+    | x :: rest when String.starts_with ~prefix:"--no-opt=" x ->
+      let names = String.sub x 9 (String.length x - 9) in
+      if names = "" then (prerr_endline "--no-opt= takes the rewrites' names, or --no-opt alone"; exit 2);
+      o.no_opt <- Some names; go rest
     | "--explain" :: rest -> o.explain <- true; go rest
     | "--timings" :: rest -> Syntax.Timing.enabled := true; go rest
     | ("-j" | "--jobs") :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
@@ -215,12 +271,12 @@ let toolchain ?(release = false) ?(static_cxx = false) o ~build_dir =
   (fun t -> if o.static_cxx || static_cxx then Driver.Toolchain.with_static_cxx t else t) @@
   let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
   match String.split_on_char '=' o.cc with
-  | [ "clang" ] -> Driver.Toolchain.clang ~profile ~debug:o.debug ()
-  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~profile ~debug:o.debug ()
-  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~profile ~debug:o.debug ()
-  | [ "gcc" ] -> Driver.Toolchain.gcc ~profile ~debug:o.debug ()
-  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~profile ~debug:o.debug ()
-  | [ ("wasm" | "emscripten") ] -> Driver.Toolchain.emscripten ~profile ~debug:o.debug ()
+  | [ "clang" ] -> Driver.Toolchain.clang ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | "clang" :: rest -> Driver.Toolchain.clang ~exe:(String.concat "=" rest) ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | [ "msvc" ] -> Driver.Toolchain.msvc ~build_dir ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | [ "gcc" ] -> Driver.Toolchain.gcc ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | "gcc" :: rest -> Driver.Toolchain.gcc ~exe:(String.concat "=" rest) ~profile ~checks:o.debug_checks ~debug:o.debug ()
+  | [ ("wasm" | "emscripten") ] -> Driver.Toolchain.emscripten ~profile ~checks:o.debug_checks ~debug:o.debug ()
   | _ -> failwith ("unknown toolchain " ^ o.cc)
 
 let () =
@@ -344,11 +400,24 @@ let () =
     | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
   if cmd = "repl" then begin
-    let o = parse_opts rest in
+    (* the options end where the file is: what is after it is the program's (python -i FILE ARGS) *)
+    let rec split options = function
+      | "-i" :: rest -> split options rest
+      | ("--device" | "--project" | "--runtime" as o) :: v :: rest -> split (v :: o :: options) rest
+      | o :: rest when String.starts_with ~prefix:"-" o && o <> "--" -> split (o :: options) rest
+      | "--" :: rest | rest -> (List.rev options, rest) in
+    let options, program = split [] rest in
+    let o = parse_opts options in
     try
-      let project = Semantic.Project.load ?project:o.project (Filename.concat (Sys.getcwd ()) "repl.py") in
-      if not (Option.value o.bigint ~default:project.bigint) then failwith vm_without_bigint;
-      Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ()
+      (match program with
+       | f :: _ when not (Sys.file_exists f) || Sys.is_directory f -> failwith ("can't open file '" ^ f ^ "'")
+       | _ -> ());
+      let near = match program with f :: _ -> f | [] -> Filename.concat (Sys.getcwd ()) "repl.py" in
+      let project = Semantic.Project.load ?project:o.project near in
+      (match o.int_size, project.int_size with
+       | (Some (Native | Bits _), _ | None, Some (Native | Bits _)) -> failwith vm_without_bigint
+       | _ -> ());
+      Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ~program ()
     with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
   let o = parse_opts rest in
@@ -369,8 +438,8 @@ let () =
     prerr_endline ("snakehead " ^ cmd ^ ": --from-hir reads a program for cpp, vm or hir");
     exit 2
   end;
-  if o.from_hir && o.bigint <> None then begin
-    prerr_endline "--no-bigint is of a program's check: its HIR says what int is";
+  if o.from_hir && o.int_size <> None then begin
+    prerr_endline "--int and --no-bigint are of a program's check: its HIR says what int is";
     exit 2
   end;
   if o.analyse && not (cmd = "hir" && o.from_hir) then begin
@@ -384,10 +453,17 @@ let () =
       else
         let json = Syntax.Parse.read_file file in
         let source, p = try Hirjson.Read.of_string json with Failure m -> failwith (file ^ ": " ^ m) in
-        if cmd <> "hir" || o.analyse then Hirjson.Read.analyse p;
+        if cmd <> "hir" || o.analyse then Hirjson.Read.analyse p
+        else Semantic.Relations.program p ~text:Semantic.Ranges.source_text;   (* the ranges, which the writer asks, read them *)
         (Some p, source) in
     let project = Semantic.Project.load ?project:o.project file in
-    if program = None then Syntax.Int_mode.bigint := Option.value o.bigint ~default:project.bigint;
+    if program = None then begin
+      if project.host_threads then Semantic.Relations.host_threads := true;
+      match o.int_size, project.int_size with
+      | Some s, _ | None, Some s -> Syntax.Int_mode.set s
+      | None, None -> Syntax.Int_mode.set Syntax.Int_mode.Big
+    end;
+    Opt.configure ~command:o.no_opt ~project:project.opt;
     match cmd with
     | "check" ->
       (* every restriction is decided before the lowering (Semantic.Restrictions): check does
@@ -413,6 +489,10 @@ let () =
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");
             List.iter print_endline (Lowering.Analysis.checks_report m)) p.modules;
+      if o.relations then
+        List.iter (fun (m : Hir.module_) ->
+            if several then print_endline ("[" ^ m.file ^ "]");
+            List.iter print_endline (Semantic.Relations.report m)) p.modules;
       if o.ranges then
         List.iter (fun (m : Hir.module_) ->
             if several then print_endline ("[" ^ m.file ^ "]");
@@ -420,10 +500,26 @@ let () =
       if o.escapes then
         print_string (String.concat "" (List.map (fun l -> l ^ "\n")
           (Semantic.Escape.report (List.map (fun (m : Hir.module_) -> (m.mod_name, if m == p.root then Filename.basename file else m.file)) p.modules))));
+      if o.opts then begin
+        (* after the other reports, which are of the program as written *)
+        let met = Opt.run p in
+        List.iter (fun (m : Hir.module_) ->
+            match Opt.lines (Option.value (List.assoc_opt m.mod_name met) ~default:[]) with
+            | [] -> ()
+            | ls -> if several then print_endline ("[" ^ m.file ^ "]"); List.iter print_endline ls) p.modules
+      end;
+      Option.iter (fun f ->
+          (* of the code that is compiled: after the rewrites of the HIR, and with every int's range asked *)
+          if not o.opts then ignore (Opt.run p);
+          List.iter (fun m -> ignore (Semantic.Ranges.report m)) p.modules;
+          Semantic.Certificates.write f ~answers:(Semantic.Relations.relied_on ()) (List.map (fun (m : Hir.module_) -> (m.mod_name, m.file)) p.modules))
+        !Semantic.Certificates.file;
       (* every module's file *)
       (if o.ast_compare then
          let root = Filename.dirname (Driver.Build.find_runtime ?runtime:o.runtime ()) in
-         let files = List.map (fun (m : Hir.module_) -> Hashtbl.find Hir.mod_files m.mod_name) p.modules in
+         (* (but a module made here, which is in no file: Enum_twins) *)
+         let made = Hashtbl.fold (fun _ (path, _) acc -> path :: acc) Semantic.Enum_twins.made [] in
+         let files = List.filter (fun f -> not (List.mem f made)) (List.map (fun (m : Hir.module_) -> Hashtbl.find Hir.mod_files m.mod_name) p.modules) in
          let note why = prerr_endline ("note: not compared with CPython's ast (" ^ why ^ ")") in
          (* CPython's dumps of every file, from one process *)
          match Driver.Astcheck.cpython_dumps ~root files with

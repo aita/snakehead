@@ -1,0 +1,5 @@
+shifted: noraise; may allocate: line 9 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+raised: noraise; may allocate: line 13 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+main: noraise; may allocate: line 18 calls shifted, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 9)
+$init: noraise; may allocate: line 22 calls main, which calls shifted, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 9)
+$start: noraise; may allocate: line 22 calls $init, which calls main, which calls shifted, which makes an int that has no range (leaves 128 bits), which may be a big int, which allocates (line 9)

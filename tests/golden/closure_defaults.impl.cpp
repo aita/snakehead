@@ -31,7 +31,7 @@ snakehead::Int g_closure_0::operator()(snakehead::Int k, snakehead::Int m)
 {
     static constexpr snakehead::Function fn_{"g", "closure_defaults.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k + m;
 }
 
@@ -44,24 +44,20 @@ snakehead::Int computed_defaults(snakehead::list<snakehead::Int> xs)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     std::int64_t n = snakehead::len(xs).value();
-    SNK_ROOTS(depth_.context(), snakehead::Int,
-              snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>, snakehead::Int,
-              snakehead::Int);
-    snakehead::Int g_m_default = snakehead::Int::from_i128(snakehead::i128(n) * 10);
-    snakehead::shadow::root<0>(snk_roots_, g_m_default);
-    snakehead::shadow::safe_point();
+    std::int64_t g_m_default = n * 10;
     snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> g = g_closure_0{};
-    snakehead::shadow::root<1>(snk_roots_, g);
     n = 100;
     // L19: return g(1) + g(2, 3)
-    snakehead::Int result_1 = g(snakehead::Int(1), g_m_default);
-    snakehead::shadow::root<2>(snk_roots_, result_1);
-    snakehead::shadow::root<0>(snk_roots_, g_m_default);
+    SNK_ROOTS(depth_.context(), snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)>,
+              snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, g);
+    snakehead::Int result_1 = g(snakehead::Int(1), snakehead::Int(g_m_default));
+    snakehead::shadow::root<1>(snk_roots_, result_1);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     snakehead::Int result_2 = g(snakehead::Int(2), snakehead::Int(3));
-    snakehead::shadow::root<3>(snk_roots_, result_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_, result_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     return result_1 + result_2;
@@ -71,7 +67,7 @@ snakehead::Int scaled_closure_1::operator()(snakehead::Int x, snakehead::Int by)
 {
     static constexpr snakehead::Function fn_{"scaled", "closure_defaults.py", 25};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * by;
 }
 
@@ -111,7 +107,7 @@ snakehead::Int add_closure_2::operator()(snakehead::Int k, snakehead::Int extra)
 {
     static constexpr snakehead::Function fn_{"add", "closure_defaults.py", 32};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k + extra;
 }
 
@@ -153,7 +149,7 @@ snakehead::Int three_closure_4::operator()(snakehead::Int a, snakehead::Int b, s
 {
     static constexpr snakehead::Function fn_{"three", "closure_defaults.py", 42};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(snakehead::own::add<3>(a * 100, b * 10), c);
 }
 

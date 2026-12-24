@@ -20,7 +20,7 @@ SNK_SMALL void K::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "dataclass_key_no_repr.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -30,7 +30,7 @@ SNK_SMALL snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "dataclass_key_no_repr.py", 9};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -40,8 +40,8 @@ SNK_SMALL bool K::eq_(K* o)
     static constexpr snakehead::Function fn_{"__eq__", "dataclass_key_no_repr.py", 12};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
-    return true && x == o->x;
+    SNK_ENTER_LEAF();
+    return x == o->x;
 }
 
 void K::trace_fields(snakehead::Tracer& t) const

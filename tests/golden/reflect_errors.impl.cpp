@@ -46,7 +46,7 @@ SNK_SMALL void Packed::bump()
 {
     static constexpr snakehead::Function fn_{"bump", "reflect_errors.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n += 1;
 }
 
@@ -78,7 +78,7 @@ SNK_SMALL void Plain::post_init_(snakehead::str tag, std::variant<snakehead::Int
 {
     static constexpr snakehead::Function fn_{"__post_init__", "reflect_errors.py", 32};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n += raw;
 }
 
@@ -108,7 +108,7 @@ SNK_SMALL snakehead::str Label::show()
 {
     static constexpr snakehead::Function fn_{"show", "reflect_errors.py", 41};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return name;
 }
 
@@ -186,7 +186,7 @@ snakehead::str text(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(59);
         snakehead::shadow::safe_point();
-        return "bool " + snakehead::to_str(tmp_1);
+        return snakehead::format("bool ", tmp_1);
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
     }
@@ -199,7 +199,7 @@ snakehead::str text(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(61);
         snakehead::shadow::safe_point();
-        return "int " + snakehead::to_str(tmp_2);
+        return snakehead::format("int ", tmp_2);
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
     }
@@ -211,7 +211,7 @@ snakehead::str text(snakehead::Any v)
         snakehead::shadow::root<0>(snk_roots_, v);
         SNK_CHECK(63);
         snakehead::shadow::safe_point();
-        return "float " + snakehead::to_str(tmp_3);
+        return snakehead::format("float ", tmp_3);
     } else {
         snakehead::shadow::root<0>(snk_roots_, v);
     }

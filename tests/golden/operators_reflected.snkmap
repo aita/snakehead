@@ -1,0 +1,116 @@
+snakehead-sourcemap 1
+file operators_reflected.cppm operators_reflected.py
+52 9 class Delta:
+89 45 class Date:
+113 63 class Scale:
+128 72 class Vec:
+file operators_reflected.impl.cpp operators_reflected.py
+g 24
+30 10 def __init__(self, days: int) -> None:
+35 11 self.days = days
+f 31 36 10 __init__
+39 13 def __repr__(self) -> str:
+48 14 return f"Delta({self.days})"
+f 40 49 13 __repr__
+52 16 def __mul__(self, k: int) -> "Delta":
+61 17 print("mul", k)
+65 18 return Delta(self.days * k)
+f 53 68 16 __mul__
+71 20 def __rmul__(self, k: int) -> "Delta":
+78 21 print("rmul", k)
+82 22 return Delta(k * self.days)
+f 72 85 20 __rmul__
+88 24 def __radd__(self, other: int) -> "Delta":
+96 26 return self + other
+f 89 102 24 __radd__
+105 29 def __rsub__(self, other: "int | str") -> str:
+113 30 return f"{other} - {self.days}"
+f 107 114 29 __rsub__
+117 32 def __add__(self, other: "Delta | int") -> "Delta":
+128 33 if isinstance(other, Delta):
+130 34 return Delta(self.days + other.days)
+138 35 if other > 0:
+141 36 return Delta(self.days + other)
+151 37 return NotImplemented
+f 118 167 32 __add__
+170 39 def __floordiv__(self, other: "Delta | int | None") -> int:
+180 40 if isinstance(other, Delta) and other.days != 0:
+183 41 return self.days // other.days
+194 42 return NotImplemented
+f 172 212 39 __floordiv__
+g 227
+233 46 def __init__(self, day: int) -> None:
+238 47 self.day = day
+f 234 239 46 __init__
+242 49 def __repr__(self) -> str:
+251 50 return f"Date({self.day})"
+f 243 252 49 __repr__
+255 52 def __add__(self, other: Delta) -> "Date":
+264 54 print("add")
+267 55 return Date(self.day + other.days)
+f 256 270 52 __add__
+273 58 def __radd__(self, other: Delta) -> "Date":
+280 59 print("radd")
+283 60 return Date(self.day + other.days)
+f 274 286 58 __radd__
+301 64 def __rmul__(self, d: Date) -> int:
+306 65 return d.day * 100
+f 302 307 64 __rmul__
+310 67 def __radd__(self, d: "Date | float") -> str:
+317 68 return "scaled " + (repr(d) if isinstance(d, Date) else str(d))
+f 311 319 67 __radd__
+g 331
+337 76 def __mul__(self, k: float) -> "Vec":
+343 77 return Vec(self.x * k, self.y * k)
+f 338 344 76 __mul__
+347 79 def __rmul__(self, k: float) -> "Vec":
+352 80 return Vec(k * self.x, k * self.y)
+f 348 353 79 __rmul__
+356 82 def __rmatmul__(self, k: list[int]) -> float:
+361 83 return k[0] * self.x + k[1] * self.y
+f 357 362 82 __rmatmul__
+374 86 def num(n: int) -> int:
+379 87 print("num", n)
+380 88 return n
+f 375 381 86 num
+384 91 def delta(n: int) -> Delta:
+391 92 print("delta", n)
+395 93 return Delta(n)
+f 385 398 91 delta
+401 96 print(num(2) * delta(3))
+469 97 print(delta(3) * num(2))
+484 98 print(5 + Delta(2), 5 - Delta(2), "x" - Delta(3))
+519 99 print(Date(1) + Delta(2))
+539 100 print(Date(4) * Scale(), Date(4) + Scale(), 1.5 + Scale())
+571 101 print(2.0 * Vec(1.0, 2.0), Vec(1.0, 2.0) * 3.0, [1, 2] @ Vec(3.0, 4.0))
+577 102 n = 7
+579 103 n2 = n * Delta(2)
+589 104 print(n2, Delta(1) + Delta(2), Delta(1) + 4)
+628 105 for bad in (0, 1):
+637 106 try:
+641 107 print(Delta(1) + (bad - 1))
+l 638 651
+653 109 print(e)
+l 652 654
+655 106 try:
+663 110 for d in [Delta(2), Delta(0)]:
+678 111 try:
+682 112 print(Delta(4) // d)
+l 679 691
+693 114 print(e)
+l 692 694
+695 111 try:
+698 115 try:
+702 116 print(Delta(4) // None)
+l 699 713
+715 118 print(e)
+l 714 717
+718 115 try:
+719 119 try:
+723 120 print(Delta(4) // 2)
+l 720 734
+736 122 print(e)
+l 735 738
+739 119 try:
+f 402 740 1 <module>
+743 96 print(num(2) * delta(3))

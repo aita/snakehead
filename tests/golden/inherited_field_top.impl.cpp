@@ -21,7 +21,7 @@ SNK_SMALL void B::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "inherited_field_top.py", 4};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -55,7 +55,7 @@ SNK_SMALL snakehead::str D::label()
     static constexpr snakehead::Function fn_{"label", "inherited_field_top.py", 13};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return "d" + snakehead::to_str(n);
+    return snakehead::format("d", n);
 }
 
 void D::trace_fields(snakehead::Tracer& t) const

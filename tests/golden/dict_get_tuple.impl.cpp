@@ -235,7 +235,7 @@ void main()
         (*std::get_if<0>(&o)).append(std::pair<snakehead::Int, bool>{4, false});
         snakehead::shadow::root<19>(snk_roots_, o);
         snakehead::shadow::safe_point();
-        snakehead::print(std::get<0>((*std::get_if<0>(&o))[0]) + 1,
+        snakehead::print(std::get<0>((*std::get_if<0>(&o)).unchecked(0)) + 1,
                          std::get<1>((*std::get_if<0>(&o))[1]), l);
         snakehead::shadow::root<18>(snk_roots_, l);
         snakehead::shadow::root<19>(snk_roots_, o);
@@ -269,7 +269,7 @@ void main()
                                                                                      bool>,
                                                                                      std::monostate>{std::in_place_index<1>}};
     snakehead::shadow::root<22>(snk_roots_, f);
-    std::variant<std::pair<snakehead::Int, bool>, std::monostate> g = f[0];
+    std::variant<std::pair<snakehead::Int, bool>, std::monostate> g = f.unchecked(0);
     snakehead::shadow::root<23>(snk_roots_, g);
     if (g.index() != 1) {
         snakehead::print(std::get<1>(*std::get_if<0>(&g)), std::get<0>(*std::get_if<0>(&g)), f);

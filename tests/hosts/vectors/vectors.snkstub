@@ -10,8 +10,12 @@ stubgen(
     module="vectors",
     exclude=["vectors::compared"],
     functions={
+        # (making one reports nothing: no test after `Vec(x, y)`)
+        "vectors::Vec::Vec": function(noraise=True),
         "vectors::Body::pos": function(property=True, setter="set_pos"),
         "vectors::Body::sets": function(property=True),
+        "vectors::Body::goal": function(property=True, optional=True, setter="set_goal"),
+        "vectors::Body::cap": function(property=True, setter="set_cap"),
         "vectors::Track::init": function(allocates=True),
         "vectors::Row::at": function(allocates=True),
     },

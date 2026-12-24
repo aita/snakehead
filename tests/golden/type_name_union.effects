@@ -1,0 +1,9 @@
+f: noraise; may allocate: line 17 allocates a str
+g: may raise TypeError; may allocate: line 25 allocates a str
+h: noraise; noalloc
+Holder.__init__: noraise; noalloc
+Holder.kind: noraise; may allocate: line 54 allocates a str
+names: noraise; may allocate: line 61 allocates a list
+first: may raise IndexError; noalloc
+$init: may raise IndexError; may allocate: line 20 calls f, which allocates a str (line 17)
+$start: may raise IndexError; may allocate: line 20 calls $init, which calls f, which allocates a str (line 17)

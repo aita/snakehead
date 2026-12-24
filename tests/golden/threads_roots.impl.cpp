@@ -27,8 +27,8 @@ SNK_SMALL void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_roots.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::store(this->v, snakehead::stored<snakehead::Int>(this, v));
+    SNK_ENTER_LEAF();
+    snakehead::store(this, this->v, snakehead::stored<snakehead::Int>(this, v));
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -51,7 +51,7 @@ SNK_SMALL void Box::init_()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::store(held,
+    snakehead::store(this, held,
                      snakehead::stored<snakehead::list<Node*>>(this, snakehead::list<Node*>()));
     snakehead::shadow::safe_point();
 }
@@ -73,7 +73,7 @@ void Base::wait()
 {
     static constexpr snakehead::Function fn_{"wait", "threads_roots.py", 39};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 void Base::trace_fields(snakehead::Tracer&) const {}
@@ -154,7 +154,7 @@ void Spins::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_roots.py", 50};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(sum, 0.0);
 }
 
@@ -166,7 +166,6 @@ void Spins::wait()
     SNK_ENTER();
     double t = 0.0;
     while (snakehead::load_global(::snk::threads_roots::GATE)->locked()) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(55);
         t += 0.5;
     }
@@ -547,7 +546,7 @@ void churn(snakehead::Int n)
             // L155: b.held = make(200, i)
             snakehead::list<Node*> make_1 = ::snk::threads_roots::make(200, i_big_1);
             SNK_CHECK(155);
-            snakehead::store(b->held, snakehead::stored<snakehead::list<Node*>>(b, make_1));
+            snakehead::store(b, b->held, snakehead::stored<snakehead::list<Node*>>(b, make_1));
         }
         snakehead::shadow::safe_point();
     } else {
@@ -560,7 +559,7 @@ void churn(snakehead::Int n)
                 // L155: b.held = make(200, i)
                 snakehead::list<Node*> make_2 = ::snk::threads_roots::make(200, i);
                 SNK_CHECK(155);
-                snakehead::store(b->held, snakehead::stored<snakehead::list<Node*>>(b, make_2));
+                snakehead::store(b, b->held, snakehead::stored<snakehead::list<Node*>>(b, make_2));
             }
         }
     }

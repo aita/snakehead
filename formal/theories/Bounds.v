@@ -975,67 +975,76 @@ Proof.
   - apply below_bleb in U. apply below_bleb. eapply bleb_trans; eassumption.
 Qed.
 
-(** ** Without big integers
+(** ** Ints of a fixed size
 
-    An int is then one of 64 bits, whose arithmetic wraps modulo 2^64 ([--no-bigint], SPEC.md 3.3). A
-    result that is not proven inside 64 bits has no range, nor one bound of one ([wrapping]).
-    [big]: whether ints are of any size. *)
-Definition in64 (z : Z) : bool := (- 2 ^ 63 <=? z) && (z <? 2 ^ 63).
-Definition int64 : range := mkrange (Fin (- 2 ^ 63)) (Fin (2 ^ 63 - 1)).
+    An int is then one of [n] bits, whose arithmetic wraps modulo 2^n ([--int 64], [--int 32], SPEC.md 3.3): the size
+    is a parameter, and what is proved holds of every one. A result that is not proven inside the [n] bits has no range,
+    nor one bound of one ([wrapping]). *)
+Inductive intsize : Type := AnySize | Bits (n : positive).
 
-Definition held (big : bool) (z : Z) : Z := if big then z else signed 64 z.
+Definition any_size (s : intsize) : bool := match s with AnySize => true | Bits _ => false end.
+(** Half the values of an int: those not below 0. *)
+Definition half (n : positive) : Z := 2 ^ (Zpos n - 1).
+Definition in_word (s : intsize) (z : Z) : bool := match s with AnySize => true | Bits n => (- half n <=? z) && (z <? half n) end.
+Definition word (s : intsize) : range := match s with AnySize => none | Bits n => mkrange (Fin (- half n)) (Fin (half n - 1)) end.
+
+Definition held (s : intsize) (z : Z) : Z := match s with AnySize => z | Bits n => signed (Zpos n) z end.
 
 (** the operations whose result may pass its operands' bounds *)
 Definition wraps (o : iop) : bool := match o with OAdd | OSub | OMul | ODiv | OShl => true | _ => false end.
 
-Definition wrapping (big : bool) (r : range) : range := if big || inside_of r int64 then r else none.
+Definition wrapping (size : intsize) (r : range) : range := if any_size size || inside_of r (word size) then r else none.
 
-Definition op_val (big : bool) (o : iop) (x y : Z) : option Z := option_map (if wraps o then held big else fun z => z) (pyop o x y).
-Definition un_val (big : bool) (u : uop) (x : Z) : option Z := option_map (held big) (pyun u x).
-Definition op_range (big : bool) (o : iop) (a b : range) : range := if wraps o then wrapping big (binop o a b) else binop o a b.
-Definition un_range (big : bool) (u : uop) (a : range) : range := wrapping big (unop u a).
+Definition op_val (size : intsize) (o : iop) (x y : Z) : option Z := option_map (if wraps o then held size else fun z => z) (pyop o x y).
+Definition un_val (size : intsize) (u : uop) (x : Z) : option Z := option_map (held size) (pyun u x).
+Definition op_range (size : intsize) (o : iop) (a b : range) : range := if wraps o then wrapping size (binop o a b) else binop o a b.
+Definition un_range (size : intsize) (u : uop) (a : range) : range := wrapping size (unop u a).
 
-Lemma held_in big z : big = true \/ in64 z = true -> held big z = z.
+Lemma held_in size z : in_word size z = true -> held size z = z.
 Proof.
-  unfold held, in64. destruct big; [reflexivity |]. intros [H | H]; [discriminate |]. bools. unfold signed.
-  change (2 ^ (64 - 1)) with (2 ^ 63). rewrite Z.mod_small; [lia |]. change (2 ^ 64) with (2 ^ 63 + 2 ^ 63). lia.
+  destruct size as [| n]; [reflexivity |]. unfold held, in_word, signed, half. intros H. bools.
+  assert (E : 2 ^ Zpos n = 2 ^ (Zpos n - 1) + 2 ^ (Zpos n - 1)).
+  { replace (2 ^ Zpos n) with (2 ^ (Zpos n - 1 + 1)) by (f_equal; lia). rewrite Z.pow_add_r by lia. lia. }
+  rewrite Z.mod_small; lia.
 Qed.
 
-Lemma int64_in64 z : within int64 z <-> in64 z = true.
+Lemma word_in size z : within (word size) z <-> in_word size z = true.
 Proof.
-  unfold within, in64. simpl. rewrite andb_true_iff, Z.leb_le, Z.ltb_lt. lia.
+  destruct size as [| n]; [split; [reflexivity | intros _; split; exact I] |].
+  unfold within, in_word. simpl. rewrite andb_true_iff, Z.leb_le, Z.ltb_lt. lia.
 Qed.
 
 Lemma none_within z : within none z. Proof. split; exact I. Qed.
 
-Lemma wrapping_sound big r z : within r z -> within (wrapping big r) (held big z).
+Lemma wrapping_sound size r z : within r z -> within (wrapping size r) (held size z).
 Proof.
-  intros W. unfold wrapping. destruct big; [exact W |]. cbn [orb]. destruct (inside_of r int64) eqn:E; [| apply none_within].
-  rewrite held_in; [exact W |]. right. apply int64_in64. eapply inside_within; eassumption.
+  intros W. unfold wrapping. destruct (any_size size) eqn:A; [destruct size; [exact W | discriminate] |]. cbn [orb].
+  destruct (inside_of r (word size)) eqn:E; [| apply none_within]. rewrite held_in; [exact W |]. apply word_in. eapply inside_within; eassumption.
 Qed.
 
-Theorem op_range_sound big o a b x y z : fits a -> within a x -> within b y -> op_val big o x y = Some z -> within (op_range big o a b) z.
+Theorem op_range_sound size o a b x y z : fits a -> within a x -> within b y -> op_val size o x y = Some z -> within (op_range size o a b) z.
 Proof.
   intros F Hx Hy. unfold op_val, op_range. destruct (pyop o x y) as [w |] eqn:E; [| discriminate]. simpl. intros [= <-].
   pose proof (binop_sound o a b x y w F Hx Hy E) as W. destruct (wraps o); [apply wrapping_sound, W | exact W].
 Qed.
 
-Theorem un_range_sound big u a x z : within a x -> un_val big u x = Some z -> within (un_range big u a) z.
+Theorem un_range_sound size u a x z : within a x -> un_val size u x = Some z -> within (un_range size u a) z.
 Proof.
   intros Hx. unfold un_val, un_range. destruct (pyun u x) as [w |] eqn:E; [| discriminate]. simpl. intros [= <-].
   apply wrapping_sound. eapply unop_sound; eassumption.
 Qed.
 
-Lemma wrapping_fits big r : fits r -> fits (wrapping big r).
+Lemma wrapping_fits size r : fits r -> fits (wrapping size r).
 Proof. intros F. unfold wrapping. destruct (_ || _); [exact F | apply none_fits]. Qed.
-Lemma op_range_fits big o a b : fits a -> fits (op_range big o a b).
+Lemma op_range_fits size o a b : fits a -> fits (op_range size o a b).
 Proof. intros F. unfold op_range. destruct (wraps o); [apply wrapping_fits |]; apply binop_fits, F. Qed.
-Lemma un_range_fits big u a : fits a -> fits (un_range big u a).
+Lemma un_range_fits size u a : fits a -> fits (un_range size u a).
 Proof. intros F. apply wrapping_fits, unop_fits, F. Qed.
 
 (** [min(x + 1, 2)] of an [x] at least 0: at most 2, and not at least 1, as [x + 1] of 2^63 - 1 is -2^63. *)
 Example wrapped_min :
-  op_range false OMin (op_range false OAdd (mkrange (Fin 0) PosInf) (point 1)) (point 2) = mkrange NegInf (Fin 2) /\
-  op_range true OMin (op_range true OAdd (mkrange (Fin 0) PosInf) (point 1)) (point 2) = mkrange (Fin 1) (Fin 2) /\
-  op_val false OAdd (2 ^ 63 - 1) 1 = Some (- 2 ^ 63).
+  op_range (Bits 64) OMin (op_range (Bits 64) OAdd (mkrange (Fin 0) PosInf) (point 1)) (point 2) = mkrange NegInf (Fin 2) /\
+  op_range AnySize OMin (op_range AnySize OAdd (mkrange (Fin 0) PosInf) (point 1)) (point 2) = mkrange (Fin 1) (Fin 2) /\
+  op_val (Bits 64) OAdd (2 ^ 63 - 1) 1 = Some (- 2 ^ 63) /\
+  op_range (Bits 32) OAdd (mkrange (Fin 0) (Fin (2 ^ 31 - 1))) (point 1) = none /\ op_val (Bits 32) OAdd (2 ^ 31 - 1) 1 = Some (- 2 ^ 31).
 Proof. repeat split; reflexivity. Qed.

@@ -23,7 +23,7 @@ SNK_SMALL void P::init_(snakehead::Int v, P* nxt)
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_idioms.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
     this->nxt = nxt;
 }
@@ -46,7 +46,7 @@ SNK_SMALL void Lexer::init_(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_idioms.py", 36};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->s = snakehead::stored<snakehead::str>(this, s);
     i = 0;
     cur = nullptr;
@@ -57,7 +57,7 @@ SNK_SMALL snakehead::str Lexer::next()
 {
     static constexpr snakehead::Function fn_{"next", "assignment_expr_idioms.py", 41};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (i >= snakehead::len(s)) {
         return "";
     }

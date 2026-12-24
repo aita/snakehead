@@ -22,7 +22,7 @@ SNK_SMALL void Strict::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_raises_checked.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -33,9 +33,6 @@ bool Strict::eq_(Strict* other)
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
     SNK_ENTER();
-    if (!true) {
-        return false;
-    }
     if (other->v < 0) {
         // L15: raise ValueError("negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("negative"))),

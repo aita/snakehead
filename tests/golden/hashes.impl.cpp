@@ -199,8 +199,7 @@ void groups()
               snakehead::frozenset<snakehead::Int>, snakehead::Int,
               snakehead::frozenset<snakehead::Int>, snakehead::dict<std::pair<snakehead::Int,
               snakehead::str>, snakehead::Int>, snakehead::dict<std::pair<snakehead::Int,
-              snakehead::str>, snakehead::Int>, snakehead::list<snakehead::Int>,
-              std::pair<snakehead::Int, snakehead::str>);
+              snakehead::str>, snakehead::Int>, std::pair<snakehead::Int, snakehead::str>);
     snakehead::Int snk_u = snakehead::hash_tuple(std::pair<snakehead::Int, snakehead::Int>{1, 2});
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
@@ -275,19 +274,16 @@ void groups()
     snakehead::shadow::root<11>(snk_roots_, seen);
     snakehead::shadow::unroot<10>(snk_roots_);
     // L32: print(sum(hash(k) % 1000 for k in seen))
-    snakehead::list<snakehead::Int> snk_h_comp_32_13;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_32_13);
+    std::int64_t snk_h_sum_of_comp_32_13 = 0;
     for (std::pair<snakehead::Int, snakehead::str> snk_h_v_k_32_13 : seen) {
-        snakehead::shadow::root<13>(snk_roots_, snk_h_v_k_32_13);
+        snakehead::shadow::root<12>(snk_roots_, snk_h_v_k_32_13);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(32);
-        snk_h_comp_32_13.append(snakehead::hash_tuple(snk_h_v_k_32_13) % 1000);
-        snakehead::shadow::root<13>(snk_roots_, snk_h_v_k_32_13);
+        snk_h_sum_of_comp_32_13 += (snakehead::hash_tuple(snk_h_v_k_32_13) % 1000).value();
+        snakehead::shadow::root<12>(snk_roots_, snk_h_v_k_32_13);
     }
     snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::print(snakehead::list_sum(snk_h_comp_32_13));
-    snakehead::shadow::root<12>(snk_roots_, snk_h_comp_32_13);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::print(snk_h_sum_of_comp_32_13);
     snakehead::shadow::safe_point();
 }
 

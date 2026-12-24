@@ -30,7 +30,7 @@ SNK_SMALL void C::init_(snakehead::Any n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_genexp_reads.py", 108};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Any>(this, n);
 }
 
@@ -126,7 +126,7 @@ snakehead::Any lambda_closure_45::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 112};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k->value;
 }
 
@@ -145,7 +145,7 @@ snakehead::Any lambda_closure_38::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 148};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -171,7 +171,7 @@ snakehead::Any lambda_closure_40::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 151};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -3973,7 +3973,7 @@ snakehead::Any lambda_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 14};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4072,7 +4072,7 @@ snakehead::Any lambda_closure_4::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 22};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4207,7 +4207,7 @@ snakehead::Any lambda_closure_6::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 31};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a->value;
 }
 
@@ -4312,7 +4312,7 @@ snakehead::Any lambda_closure_9::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 44};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4338,7 +4338,7 @@ snakehead::Any lambda_closure_11::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 46};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4512,7 +4512,7 @@ snakehead::Any lambda_closure_13::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 54};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return i->value;
 }
 
@@ -4525,7 +4525,7 @@ snakehead::Any lambda_closure_14::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 54};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k->value;
 }
 
@@ -4677,7 +4677,7 @@ snakehead::Any lambda_closure_16::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 61};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return lo->value;
 }
 
@@ -4690,7 +4690,7 @@ snakehead::Any lambda_closure_17::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 61};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return m->value;
 }
 
@@ -4799,7 +4799,7 @@ snakehead::Any lambda_closure_18::operator()(snakehead::Any n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 70};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -4846,7 +4846,7 @@ snakehead::Any lambda_closure_21::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 69};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4870,7 +4870,7 @@ snakehead::Any lambda_closure_23::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 73};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -4894,7 +4894,7 @@ snakehead::Any lambda_closure_25::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 74};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -5064,7 +5064,7 @@ snakehead::Any lambda_closure_27::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 81};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -5153,7 +5153,7 @@ snakehead::Any lambda_closure_29::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 87};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L87: (x + late for x in [1])
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "free",
                                                 {late->value, snakehead::box(snakehead::str("late"))});
@@ -5245,7 +5245,7 @@ snakehead::Any lambda_closure_31::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 94};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a->value;
 }
 
@@ -5258,7 +5258,7 @@ snakehead::Any lambda_closure_32::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 94};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return b->value;
 }
 
@@ -5586,7 +5586,7 @@ snakehead::Any lambda_closure_35::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 120};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 
@@ -5752,7 +5752,7 @@ snakehead::Any lambda_closure_43::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "dynamic_genexp_reads.py", 163};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n->value;
 }
 

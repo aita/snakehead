@@ -25,12 +25,10 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            if (!false) {
-                snakehead::raise_assertion(snakehead::str(snakehead::str(std::string_view("a\000b",
-                                                                                          3))));
-                SNK_CHECK(7);
-                snakehead::shadow::safe_point();
-            }
+            snakehead::raise_assertion(snakehead::str(snakehead::str(std::string_view("a\000b",
+                                                                                      3))));
+            SNK_CHECK(7);
+            snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AssertionError>([&](snakehead::AssertionError* e) {
             snakehead::print(snakehead::repr(snakehead::exception_str(e)));

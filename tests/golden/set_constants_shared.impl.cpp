@@ -250,8 +250,8 @@ void snk_h_top()
     //          {2**53 / 2, 8.0, 16.0},
     //          {16.0, 8.0, 4503599627370496.0},
     //      )
-    snakehead::set<double> snk_u_1 = snakehead::set_constant<double>({static_cast<double>(std::int64_t{1152921504606846976}) + 1.0,
-                                                                      8.0, 16.0});
+    snakehead::set<double> snk_u_1 = snakehead::set_constant<double>({
+            static_cast<double>(std::int64_t{1152921504606846976}) + 1.0, 8.0, 16.0});
     snakehead::shadow::root<8>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     snakehead::set<double> snk_u_2 = snakehead::set_constant<double>({static_cast<double>(std::int64_t{1152921504606846976}) + 1.0,
@@ -259,14 +259,15 @@ void snk_h_top()
     snakehead::shadow::root<9>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     double truediv_1{};
-    SNK_REQUIRE(snakehead::truediv(std::int64_t{9007199254740992}, 2, truediv_1), 72);
-    snakehead::set<double> snk_u_3 = snakehead::set_constant<double>({truediv_1, 8.0, 16.0});
+    SNK_REQUIRE(snakehead::truediv(std::int64_t{9007199254740992}, 2, truediv_1), 75);
+    snakehead::set<double> snk_u_3 = snakehead::set_constant<double>({
+            truediv_1, 8.0, 16.0});
     snakehead::shadow::root<10>(snk_roots_, snk_u_3);
     snakehead::shadow::safe_point();
     double truediv_2{};
-    SNK_REQUIRE(snakehead::truediv(std::int64_t{9007199254740992}, 2, truediv_2), 72);
-    snakehead::print(snk_u_1, snk_u_2, snk_u_3,
-                     snakehead::set_constant<double>({truediv_2, 8.0, 16.0}));
+    SNK_REQUIRE(snakehead::truediv(std::int64_t{9007199254740992}, 2, truediv_2), 76);
+    snakehead::print(snk_u_1, snk_u_2, snk_u_3, snakehead::set_constant<double>({
+            truediv_2, 8.0, 16.0}));
     snakehead::shadow::root<8>(snk_roots_, snk_u_1);
     snakehead::shadow::root<9>(snk_roots_, snk_u_2);
     snakehead::shadow::root<10>(snk_roots_, snk_u_3);
@@ -297,10 +298,9 @@ void snk_h_top()
                      snakehead::set_constant<snakehead::Int>({std::get<1>(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1, 2, 3}), 4, 5}));
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::set_constant<snakehead::Int>({
-            snakehead::bytes(std::string_view("ab",
-                                              2))[0], 8, 16}), snakehead::set_constant<snakehead::Int>({
-            snakehead::bytes(std::string_view("ab",
-                                              2))[0], 8, 16}), snakehead::py_eq(snakehead::set<snakehead::str>{snakehead::str("a") * 5000, "b", "c"}, snakehead::set<snakehead::str>{"c", "b"}), snakehead::set_constant<snakehead::str>({
+            snakehead::bytes_literal<"ab">()[0], 8, 16}), snakehead::set_constant<snakehead::Int>({
+            snakehead::bytes_literal<"ab">()[0], 8, 16}), snakehead::py_eq(snakehead::set<snakehead::str>{snakehead::str("a") * 5000, "b", "c"},
+                                                                           snakehead::set<snakehead::str>{"c", "b"}), snakehead::set_constant<snakehead::str>({
             snakehead::str("éa")[0], "b", "c"}), snakehead::set_constant<snakehead::str>({
             snakehead::str("éa")[0], "b", "c"}));
     snakehead::shadow::safe_point();
@@ -354,10 +354,13 @@ void snk_h_top()
             snakehead::str("hé")[1], "x", "y"}), snakehead::set_constant<snakehead::str>({
             snakehead::str("hé")[1], "x", "y"}));
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::set_constant<snakehead::Int>({std::int64_t{-3074457345618258603}, 16, 8}),
-                     snakehead::set_constant<snakehead::Int>({std::int64_t{-3074457345618258603}, 16, 8}),
-                     snakehead::set_constant<double>({snakehead::to_float(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }())) * 1.0, 16.0, 8.0}),
-                     snakehead::set_constant<double>({snakehead::to_float(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }())) * 1.0, 16.0, 8.0}));
+    snakehead::print(snakehead::set_constant<snakehead::Int>({std::int64_t{-3074457345618258603},
+                                                              16,
+                                                              8}), snakehead::set_constant<snakehead::Int>({std::int64_t{-3074457345618258603}, 16, 8}), snakehead::set_constant<double>({
+            snakehead::to_float(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
+                                                                                                   3,
+                                                                                                   3,
+                                                                                                   {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }())) * 1.0, 16.0, 8.0}), snakehead::set_constant<double>({snakehead::to_float(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }())) * 1.0, 16.0, 8.0}));
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::set_constant<snakehead::Int>({([]() noexcept { static constexpr snakehead::bigint::Constant<5> k{&snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 128u}}; return snakehead::bigint::constant_int(k); }()), 16, 8}),
                      snakehead::set<snakehead::Int>{1, 16, 8},

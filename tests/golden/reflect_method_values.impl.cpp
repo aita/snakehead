@@ -18,7 +18,7 @@ SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_method_values.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 0;
 }
 
@@ -27,7 +27,7 @@ SNK_SMALL snakehead::Int Counter::bump(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"bump", "reflect_method_values.py", 8};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n += k;
     return n;
 }
@@ -37,7 +37,7 @@ SNK_SMALL snakehead::str Counter::name()
 {
     static constexpr snakehead::Function fn_{"name", "reflect_method_values.py", 12};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "counter";
 }
 
@@ -81,15 +81,15 @@ void run(Counter* c, snakehead::list<snakehead::str> ops)
             snakehead::shadow::root<4>(snk_roots_, snk_h_rmeth_obj_18_12);
         } else if (snk_h_rmeth_name_18_12 == "n") {
             // L18: reflect.method(c, op, int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'n' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_18_12)) + "' is not a method")),
+            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'n' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_18_12)), "' is not a method"))),
                       18);
         } else if (snk_h_rmeth_name_18_12 == "name") {
             // L18: reflect.method(c, op, int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'name' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_18_12)) + "' is not a (int) -> int")),
+            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'name' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_18_12)), "' is not a (int) -> int"))),
                       18);
         } else {
             // L18: reflect.method(c, op, int, int)
-            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_18_12)) + "' object has no attribute '" + snk_h_rmeth_name_18_12 + "'")),
+            SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_18_12)), "' object has no attribute '", snk_h_rmeth_name_18_12, "'"))),
                       18);
         }
         snakehead::shadow::unroot<5>(snk_roots_);
@@ -140,11 +140,11 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, snk_h_rmeth_name_29_54);
     if (snk_h_rmeth_name_29_54 == "bump") {
         // L29: reflect.method(c, "name", str)}
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("method 'bump' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_29_54)) + "' is not a () -> str")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("method 'bump' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_29_54)), "' is not a () -> str"))),
                   29);
     } else if (snk_h_rmeth_name_29_54 == "n") {
         // L29: reflect.method(c, "name", str)}
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box("'n' of '" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_29_54)) + "' is not a method")),
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("'n' of '", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_29_54)), "' is not a method"))),
                   29);
     } else if (snk_h_rmeth_name_29_54 == "name") {
         snakehead::shadow::root<1>(snk_roots_,
@@ -153,7 +153,7 @@ void main()
         snakehead::shadow::safe_point();
     } else {
         // L29: reflect.method(c, "name", str)}
-        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box("'" + snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_29_54)) + "' object has no attribute '" + snk_h_rmeth_name_29_54 + "'")),
+        SNK_RAISE(snakehead::exception_with<snakehead::AttributeError>(snakehead::box(snakehead::format("'", snakehead::type_attr_name(snakehead::type_of(snk_h_rmeth_obj_29_54)), "' object has no attribute '", snk_h_rmeth_name_29_54, "'"))),
                   29);
     }
     snakehead::shadow::unroot<0>(snk_roots_);

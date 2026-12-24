@@ -1,4 +1,5 @@
 ; dune test: Callgraph's components, cycles and worklist on small graphs
+
 (test
  (name callgraph_test)
  (libraries semantic))

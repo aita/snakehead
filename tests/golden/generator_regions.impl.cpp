@@ -61,7 +61,7 @@ SNK_SMALL void Scope::init_(snakehead::str name, bool swallow)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_regions.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->swallow = swallow;
 }
@@ -738,7 +738,7 @@ bool in_clauses::body_1(snakehead::str& out)
             e = snakehead::take_raised<Stop>();
             snakehead::generator_handle(this, e, hprev_2);
             // L84: yield "except " + str(e.code)
-            out = "except " + snakehead::to_str(e->code);
+            out = snakehead::format("except ", e->code);
             tstate_1 = 2;
             return true;
         case 2:;

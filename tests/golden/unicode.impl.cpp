@@ -106,8 +106,10 @@ snakehead::Int block(snakehead::Int start, snakehead::Int stop)
             SNK_CHECK(32);
             {
                 auto&& snk_held_2 = snakehead::list<snakehead::str>{ch, "A" + ch, ch + "Σ",
-                                                                    "AΣ" + ch, "a" + ch + "b"};
+                                                                    "AΣ" + ch,
+                                                                    snakehead::format("a", ch, "b")};
                 snakehead::shadow::root<4>(snk_roots_, snk_held_2);
+                snakehead::shadow::root<3>(snk_roots_, ch);
                 for (snakehead::str s : snk_held_2) {
                     snakehead::shadow::root<5>(snk_roots_, s);
                     snakehead::shadow::safe_point();
@@ -377,9 +379,10 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(77);
             // L78: print(starts[k], block(starts[k], stops[k]))
-            snakehead::Int snk_u_5 = starts[k_big_1];
+            snakehead::Int snk_u_5 = starts.unchecked(k_big_1.value());
             snakehead::shadow::root<11>(snk_roots_, snk_u_5);
-            snakehead::Int block_1 = ::snk::unicode::block(starts[k_big_1], stops[k_big_1]);
+            snakehead::Int block_1 = ::snk::unicode::block(starts.unchecked(k_big_1.value()),
+                                                           stops.unchecked(k_big_1.value()));
             SNK_CHECK(78);
             snakehead::print(snk_u_5, block_1);
             snakehead::shadow::root<11>(snk_roots_, snk_u_5);
@@ -393,9 +396,10 @@ void main()
             for (; k < k_end_1; k++) {
                 snakehead::shadow::safe_point();
                 // L78: print(starts[k], block(starts[k], stops[k]))
-                snakehead::Int snk_u_6 = starts[k];
+                snakehead::Int snk_u_6 = starts.unchecked(k);
                 snakehead::shadow::root<12>(snk_roots_, snk_u_6);
-                snakehead::Int block_2 = ::snk::unicode::block(starts[k], stops[k]);
+                snakehead::Int block_2 = ::snk::unicode::block(starts.unchecked(k),
+                                                               stops.unchecked(k));
                 SNK_CHECK(78);
                 snakehead::print(snk_u_6, block_2);
                 snakehead::shadow::root<12>(snk_roots_, snk_u_6);

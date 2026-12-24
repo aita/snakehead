@@ -26,7 +26,7 @@ SNK_SMALL void Manager::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "int_eager.py", 49};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L52: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
@@ -339,7 +339,7 @@ SNK_SMALL bool chained(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"chained", "int_eager.py", 64};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0 < a * b && a * b < ::snk::int_eager::BIG * ::snk::int_eager::BIG;
 }
 
@@ -412,7 +412,7 @@ snakehead::Int f_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"f", "int_eager.py", 102};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + 1;
 }
 
@@ -468,7 +468,7 @@ SNK_SMALL snakehead::Int squares(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"squares", "int_eager.py", 117};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::sub<3>(snakehead::own::mul<3>(a * b, a * b),
                                   snakehead::own::mul<3>(snakehead::own::add<1>(a * b, snakehead::Int(1)), snakehead::own::sub<1>(a * b, snakehead::Int(1))));
 }
@@ -676,7 +676,7 @@ SNK_SMALL snakehead::Int moved_then_read(snakehead::Int k, bool flag)
 {
     static constexpr snakehead::Function fn_{"moved_then_read", "int_eager.py", 162};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Int b = ::snk::int_eager::BIG * k;
     snakehead::Int a = b;
     if (flag) {
@@ -877,7 +877,7 @@ SNK_SMALL snakehead::Int divided(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"divided", "int_eager.py", 203};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L205: q = (BIG * k + 1) // (BIG + k)
     snakehead::Int floordiv_1{};
     SNK_REQUIRE(snakehead::own::floordiv<3>(snakehead::own::add<1>(::snk::int_eager::BIG * k, snakehead::Int(1)), ::snk::int_eager::BIG + k, floordiv_1),

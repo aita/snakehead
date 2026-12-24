@@ -19,7 +19,7 @@ SNK_SMALL void K::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_objects.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -40,7 +40,7 @@ SNK_SMALL snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "exception_args_objects.py", 14};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n;
 }
 
@@ -50,8 +50,8 @@ SNK_SMALL bool K::eq_(K* o)
     static constexpr snakehead::Function fn_{"__eq__", "exception_args_objects.py", 17};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
-    return true && o->n == n;
+    SNK_ENTER_LEAF();
+    return o->n == n;
 }
 
 void K::trace_fields(snakehead::Tracer& t) const
@@ -99,7 +99,7 @@ SNK_SMALL void T::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_objects.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -201,7 +201,7 @@ SNK_SMALL snakehead::str Deep::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "exception_args_objects.py", 62};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "Deep";
 }
 
@@ -225,7 +225,7 @@ SNK_SMALL void Own::init_(K* k, snakehead::Int m)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_objects.py", 67};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->m = snakehead::stored<snakehead::Int>(this, m);
 }
 
@@ -248,7 +248,7 @@ void Bad::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_args_objects.py", 48};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 

@@ -1,12 +1,12 @@
 floors: may raise ZeroDivisionError; may allocate: line 15 makes an int that has no range (`total` has no range), which may be a big int, which allocates
 by_constant: noraise; noalloc
 hashing: may raise TypeError; may allocate: line 31 allocates a list
-shifts: may raise ValueError; noalloc
+shifts: noraise; noalloc
 powers: noraise; may allocate: line 48 makes an int that has no range (`total` has no range), which may be a big int, which allocates
 divide: may raise ZeroDivisionError; may allocate: line 58 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 zero: noraise; may allocate: line 66 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 negative_count: noraise; may allocate: line 77 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-updates: may raise ZeroDivisionError, ValueError; may allocate: line 95 allocates a str
-main: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 125 calls floors, which makes an int that has no range (`total` has no range), which may be a big int, which allocates (line 15)
-$init: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 137 calls main, which calls floors, which makes an int that has no range (`total` has no range), which may be a big int, which allocates (line 15)
-$start: may raise ZeroDivisionError, TypeError, ValueError; may allocate: line 137 calls $init, which calls main, which calls floors, which makes an int that has no range (`total` has no range), which may be a big int, which allocates (line 15)
+updates: may raise ZeroDivisionError; may allocate: line 95 allocates a str
+main: may raise ZeroDivisionError, TypeError; may allocate: line 125 calls floors, which makes an int that has no range (`total` has no range), which may be a big int, which allocates (line 15)
+$init: may raise ZeroDivisionError, TypeError; may allocate: line 137 calls main, which calls floors, which makes an int that has no range (`total` has no range), which may be a big int, which allocates (line 15)
+$start: may raise ZeroDivisionError, TypeError; may allocate: line 137 calls $init, which calls main, which calls floors, which makes an int that has no range (`total` has no range), which may be a big int, which allocates (line 15)

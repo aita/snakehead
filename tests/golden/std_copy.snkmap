@@ -102,11 +102,11 @@ file copy.impl.cpp ../../stdlib/copy.py
 1214 203 key = ("field", id(held))
 1221 204 first = memo.get(key)
 1224 205 if first is None:
-1225 206 setattr(y, name, [])
+1225 206 __put__(y, name, [])
 1228 207 memo[key] = (y, name)
 1232 208 __fill__(y, name, [_deepcopy(value, memo) for value in held])
 1266 210 __alias__(y, name, first[0], first[1])
-1284 212 setattr(y, name, _deepcopy(held, memo))
+1284 212 __put__(y, name, _deepcopy(held, memo))
 1295 197 for name in __fields__(y):
 1296 213 return y
 1308 216 def _keep_alive(x, memo):
@@ -133,11 +133,11 @@ l 1328 1338
 1541 251 slotstate = None
 1544 252 if state is not None:
 1549 253 for key, value in state.items():
-1574 254 setattr(y, key, value)
+1574 254 __put__(y, key, value)
 1582 253 for key, value in state.items():
 1585 255 if slotstate is not None:
 1590 256 for key, value in slotstate.items():
-1615 257 setattr(y, key, value)
+1615 257 __put__(y, key, value)
 1623 256 for key, value in slotstate.items():
 1630 259 if listiter is not None:
 1638 260 if deep:
@@ -204,29 +204,29 @@ g 145
 176 49 a.next = b
 177 50 b.next = a
 189 51 s = copy.copy(a)
-198 52 s.tags.append("shared")
-199 53 s.name = "s"
-201 54 print(a.name, a.tags, s.name, s.tags, s.next.name if s.next is not None else None, s.color, s.at)
-227 55 d = copy.deepcopy(a)
-236 56 d.tags.append("own")
-237 57 if d.next is not None:
-239 58 d.next.name = "b2"
-245 59 if d.next.next is not None:
-248 60 d.next.next.name = "the copy itself"
-259 61 print(a.tags, d.tags, b.name, d.name, d.color, d.at)
-262 62 leaf = copy.deepcopy(Leaf("leaf"))
-275 63 print(leaf.name, leaf.weight, leaf.tags, type(leaf).__name__)
-279 64 print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
-311 65 f = Frozen(1, ["x"])
-316 66 g = copy.deepcopy(f)
-325 67 g.names.append("y")
-327 68 print(f, g, f == copy.copy(f))
-341 69 numbers = [3, 1, 2]
-344 70 more = copy.copy(numbers)
-382 71 more.sort()
-385 72 print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
-f 168 413 46 main
-416 4 import copy
-f 417 422 1 <module>
-439 46 def main() -> None:
-444 76 main()
+199 52 s.tags.append("shared")
+200 53 s.name = "s"
+202 54 print(a.name, a.tags, s.name, s.tags, s.next.name if s.next is not None else None, s.color, s.at)
+228 55 d = copy.deepcopy(a)
+238 56 d.tags.append("own")
+239 57 if d.next is not None:
+241 58 d.next.name = "b2"
+247 59 if d.next.next is not None:
+250 60 d.next.next.name = "the copy itself"
+261 61 print(a.tags, d.tags, b.name, d.name, d.color, d.at)
+264 62 leaf = copy.deepcopy(Leaf("leaf"))
+278 63 print(leaf.name, leaf.weight, leaf.tags, type(leaf).__name__)
+282 64 print(copy.copy(Counted(1)).n, copy.deepcopy(Counted(1)).n)
+316 65 f = Frozen(1, ["x"])
+321 66 g = copy.deepcopy(f)
+331 67 g.names.append("y")
+333 68 print(f, g, f == copy.copy(f))
+348 69 numbers = [3, 1, 2]
+351 70 more = copy.copy(numbers)
+389 71 more.sort()
+392 72 print(numbers, more, copy.deepcopy(4) + 1, copy.copy("text").upper())
+f 168 420 46 main
+423 4 import copy
+f 424 429 1 <module>
+446 46 def main() -> None:
+451 76 main()

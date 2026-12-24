@@ -1,0 +1,72 @@
+[../../stdlib/ipaddress.py]
+_from_bytes: noraise; may allocate: line 89 makes an int that has no range (`value` has no range), which may be a big int, which allocates
+_inside: may raise ValueError; may allocate: line 95 makes an int that has no range (`bits` is a parameter of plain int), which may be a big int, which allocates
+_BaseAddress.__init__: noraise; noalloc
+_BaseAddress.version: may raise NotImplementedError; noalloc
+_BaseAddress.max_prefixlen: may raise NotImplementedError; noalloc
+_BaseAddress._zone: noraise; noalloc
+_BaseAddress._make: may raise NotImplementedError; noalloc
+_BaseAddress._check_int_address: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 123 makes an int that has no range (`address` is a parameter of plain int), which may be a big int, which allocates
+_BaseAddress._check_packed_address: may raise NotImplementedError, AddressValueError; noalloc
+_BaseAddress.__eq__: may raise NotImplementedError; noalloc
+_BaseAddress._order: may raise NotImplementedError, TypeError; noalloc
+_BaseAddress.__lt__: may raise NotImplementedError, TypeError; noalloc
+_BaseAddress.__le__: may raise NotImplementedError, TypeError; noalloc
+_BaseAddress.__gt__: may raise NotImplementedError, TypeError; noalloc
+_BaseAddress.__ge__: may raise NotImplementedError, TypeError; noalloc
+_BaseAddress.__add__: may raise NotImplementedError, AddressValueError, ValueError, IndexError; may allocate: line 158 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
+_BaseAddress.__sub__: may raise NotImplementedError, AddressValueError, ValueError, IndexError; may allocate: line 161 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
+_BaseAddress.__hash__: noraise; noalloc
+_BaseAddress.__str__: may raise NotImplementedError; noalloc
+_BaseAddress.compressed: may raise NotImplementedError; may allocate: line 171 calls IPv4Address.__str__, which calls _v4_to_string, which makes an int that has no range (`ip` is a parameter of plain int), which may be a big int, which allocates (line 213)
+_BaseAddress.exploded: may raise NotImplementedError; may allocate: line 175 calls IPv4Address.__str__, which calls _v4_to_string, which makes an int that has no range (`ip` is a parameter of plain int), which may be a big int, which allocates (line 213)
+_BaseAddress.packed: may raise NotImplementedError, ValueError, OverflowError, MemoryError; may allocate: line 179 makes an int that has no range (`self.max_prefixlen` is a call's result of plain int), which may be a big int, which allocates
+_parse_octet: may raise ValueError; may allocate: line 189 allocates a str
+_v4_from_string: may raise AddressValueError, ValueError; may allocate: line 200 allocates a list
+_v4_to_string: noraise; may allocate: line 213 makes an int that has no range (`ip` is a parameter of plain int), which may be a big int, which allocates
+IPv4Address.__init__: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 222 calls _BaseAddress._check_int_address, which makes an int that has no range (`address` is a parameter of plain int), which may be a big int, which allocates (line 123)
+IPv4Address.version: noraise; noalloc
+IPv4Address.max_prefixlen: noraise; noalloc
+IPv4Address._make: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 241 allocates a IPv4Address object (it escapes: returned at line 241)
+IPv4Address.__str__: noraise; may allocate: line 244 calls _v4_to_string, which makes an int that has no range (`ip` is a parameter of plain int), which may be a big int, which allocates (line 213)
+IPv4Address.__repr__: may raise NotImplementedError; may allocate: line 247 calls _BaseAddress.__format__, which allocates a str (line 100)
+IPv4Address.reverse_pointer: may raise ValueError; may allocate: line 251 calls IPv4Address.__str__, which calls _v4_to_string, which makes an int that has no range (`ip` is a parameter of plain int), which may be a big int, which allocates (line 213)
+IPv4Address.is_reserved: noraise; may allocate: line 256 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
+IPv4Address.is_private: may raise ValueError; may allocate: line 262 calls _inside, which makes an int that has no range (`bits` is a parameter of plain int), which may be a big int, which allocates (line 95)
+IPv4Address.is_global: may raise ValueError; may allocate: line 267 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
+IPv4Address.is_multicast: noraise; may allocate: line 271 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
+IPv4Address.is_unspecified: noraise; noalloc
+IPv4Address.is_loopback: noraise; may allocate: line 279 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
+IPv4Address.is_link_local: noraise; may allocate: line 283 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
+IPv4Address.ipv6_mapped: may raise NotImplementedError, AddressValueError, ValueError, IndexError; may allocate: line 287 calls _BaseAddress.__format__, which allocates a str (line 100)
+_parse_hextet: may raise ValueError; may allocate: line 294 allocates a list
+_v6_from_string: may raise AddressValueError, ValueError, NotImplementedError, IndexError; may allocate: line 308 allocates a str
+_v6_to_string: noraise; may allocate: line 367 allocates a list
+IPv6Address.__init__: may raise NotImplementedError, AddressValueError, ValueError, IndexError; may allocate: line 402 calls _BaseAddress._check_int_address, which makes an int that has no range (`address` is a parameter of plain int), which may be a big int, which allocates (line 123)
+IPv6Address.version: noraise; noalloc
+IPv6Address.max_prefixlen: noraise; noalloc
+IPv6Address._zone: noraise; noalloc
+IPv6Address._make: may raise NotImplementedError, AddressValueError, ValueError, IndexError; may allocate: line 429 allocates a IPv6Address object (its field scope_id is a str | None)
+IPv6Address.__str__: noraise; may allocate: line 432 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
+IPv6Address.__repr__: may raise NotImplementedError; may allocate: line 441 calls _BaseAddress.__format__, which allocates a str (line 100)
+IPv6Address.__hash__: may raise TypeError; noalloc
+IPv6Address._full: may raise AddressValueError, ValueError, NotImplementedError, IndexError; may allocate: line 448 calls IPv6Address.__str__, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 432)
+IPv6Address.exploded: may raise AddressValueError, ValueError, IndexError, NotImplementedError; may allocate: line 454 calls IPv6Address.ipv4_mapped, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 525)
+IPv6Address.reverse_pointer: may raise AddressValueError, ValueError, IndexError, NotImplementedError; may allocate: line 461 calls IPv6Address.ipv4_mapped, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 525)
+IPv6Address.is_multicast: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 470 calls IPv6Address.ipv4_mapped, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 525)
+IPv6Address.is_reserved: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 477 calls IPv6Address.ipv4_mapped, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 525)
+IPv6Address.is_link_local: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 484 calls IPv6Address.ipv4_mapped, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 525)
+IPv6Address.is_site_local: noraise; may allocate: line 491 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
+IPv6Address.is_private: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 497 calls IPv6Address.ipv4_mapped, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 525)
+IPv6Address.is_global: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 504 calls IPv6Address.ipv4_mapped, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 525)
+IPv6Address.is_unspecified: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 511 calls IPv6Address.ipv4_mapped, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 525)
+IPv6Address.is_loopback: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 518 calls IPv6Address.ipv4_mapped, which makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates (line 525)
+IPv6Address.ipv4_mapped: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 525 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
+IPv6Address.teredo: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 531 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
+IPv6Address.sixtofour: may raise NotImplementedError, AddressValueError, ValueError; may allocate: line 537 makes an int that has no range (`self._ip` is a field of plain int), which may be a big int, which allocates
+ip_address: may raise NotImplementedError, ValueError, IndexError; may allocate: line 559 allocates a IPv4Address object (it escapes: returned at line 559)
+$init: noraise; may allocate: line 26 allocates a list
+[std_ipaddress.py]
+flags: may raise ValueError, NotImplementedError, AddressValueError; may allocate: line 12 calls IPv4Address.is_private, which calls _inside, which makes an int that has no range (`bits` is a parameter of plain int), which may be a big int, which allocates (line 95)
+$init: may raise NotImplementedError, AddressValueError, ValueError, OverflowError, MemoryError, TypeError, IndexError, KeyError; may allocate: line 2 calls $init, which allocates a list (line 26)
+$start: may raise NotImplementedError, AddressValueError, ValueError, OverflowError, MemoryError, TypeError, IndexError, KeyError; may allocate: line 2 calls $init, which calls $init, which allocates a list (line 26)

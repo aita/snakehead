@@ -21,6 +21,8 @@ struct Goes : snakehead::Object {
 
     // L7: def go(self, n: int) -> int:
     virtual snakehead::Int go(snakehead::Int n) = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Goes, stored as a Goes (type erasure): its functions call the object's
@@ -33,6 +35,8 @@ struct Goes_of final : Goes {
     explicit Goes_of(T obj);
 
     snakehead::Int go(snakehead::Int n) override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -69,6 +73,8 @@ struct Named : snakehead::Object {
 
     // L11: def label(self) -> str:
     virtual snakehead::str label() = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -81,6 +87,8 @@ struct Named_of final : Named {
     explicit Named_of(T obj);
 
     snakehead::str label() override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -163,9 +171,7 @@ template <Goes_protocol Goes_o, Named_protocol Named_n> snakehead::str both(Goes
     SNK_CHECK(19);
     snakehead::Int distance_1 = ::snk::protocol_prototype::distance<Goes_o>(o);
     SNK_CHECK(19);
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, label_1);
-    return label_1 + snakehead::to_str(distance_1);
+    return snakehead::format(label_1, distance_1);
 }
 
 // L36: def main() -> None:

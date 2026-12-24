@@ -1,0 +1,21 @@
+snakehead-interface 1
+module threads_first_start (threads_first_start.py)
+imports threading
+class Node: heap
+  field n: int
+  field below: Node | None
+  field more: dict[str, list[int]]
+  classvar count: int = 0
+  def __init__(n: int, below: Node | None) -> None: may raise RecursionError; may allocate; escapes n, below
+def chain(n: int) -> Node | None: may raise KeyboardInterrupt, RecursionError; may allocate
+def adder(start: Node) -> Callable[[int], int]: may raise RecursionError; may allocate; escapes start
+def counting(node: Node) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes node
+def listed(value: Node | int | list[Node]) -> list[Node]: may raise RecursionError; may allocate; escapes value
+def length() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def work(k: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError; may allocate; escapes k
+def garbage() -> int: may raise KeyboardInterrupt, RecursionError; may allocate
+def run(threads: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, KeyError, IndexError, ValueError, OverflowError; may allocate
+def main() -> None: may raise KeyError, KeyboardInterrupt, RecursionError, IndexError, StopIteration, ValueError, RuntimeError, OverflowError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RecursionError, KeyError, IndexError, StopIteration, ValueError, RuntimeError, OverflowError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError, KeyError, IndexError, StopIteration, ValueError, RuntimeError, OverflowError; may allocate
+cpp-interface df1db308e19599afaf1c1c8e6c95b30d

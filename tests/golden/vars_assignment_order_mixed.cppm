@@ -39,6 +39,8 @@ struct HasTag : snakehead::Object {
     HasTag(snakehead::str& tag, snakehead::SetBit tag_set);
 
     snakehead::SetBit tag_set_bit_() const { return tag_set_; }
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // HasTag.tag of a T that conforms, with its set bit where T's object may not have set it (item 6)
@@ -60,6 +62,8 @@ struct HasTag_of final : HasTag {
     T obj;
 
     explicit HasTag_of(T obj);
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

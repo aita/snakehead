@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
+import type_names
 from defassign import unbound_reads
 from hir import (
     Cls,
@@ -238,8 +239,8 @@ def resolve(g: Gen, t: Ty, ask: bool = True) -> Ty:
             return TSet(resolve(g, e, ask))
         case TFrozenSet(e):
             return TFrozenSet(resolve(g, e, ask))
-        case TOptional(e):
-            return TOptional(resolve(g, e, ask))
+        case TOptional(e, maybe):
+            return TOptional(resolve(g, e, ask), maybe)
         case TIter(e):
             return TIter(resolve(g, e, ask))
         case TTupleOf(e):
@@ -252,8 +253,8 @@ def resolve(g: Gen, t: Ty, ask: bool = True) -> Ty:
             return TType(resolve(g, e, ask))
         case TTuple(ts):
             return TTuple(tuple([resolve(g, u, ask) for u in ts]))
-        case TUnion(ts):
-            return TUnion(tuple([resolve(g, u, ask) for u in ts]))
+        case TUnion(ts, maybe):
+            return TUnion(tuple([resolve(g, u, ask) for u in ts]), maybe)
         case TDict(k, v):
             value = resolve(g, v, ask)
             return TDict(resolve(g, k, ask), value)
@@ -641,7 +642,7 @@ def union_member_ok(g: Gen, t: Ty) -> bool:
     match t:
         case TInt() | TFloat() | TBool() | TNone() | TStr() | TList() | TDict() | TAny() | TSet() | TFrozenSet():
             return True
-        case TBytes() | TByteArray():
+        case TBytes() | TByteArray() | TFunc():
             return True
         case TUnion(ts) | TTuple(ts):
             return all(union_member_ok(g, u) for u in ts)
@@ -721,6 +722,15 @@ def tuple_desc(g: Gen, ts: list[int]) -> int:
     return g.image.add_type("t" + commas(ts), [9, len(ts)] + ts)
 
 
+def twin_name(module: str) -> str:
+    """The module that has the Enums of this one for dynamic code (Enum_twins.twin_cname)."""
+    package, dot, last = module.rpartition(".")
+    name = f"{package}{dot}_dyn_enums_{last}"
+    while "__" in name:
+        name = name.replace("__", "_")
+    return name
+
+
 def enum_desc(g: Gen, e: Enum, line: int) -> int:
     im = g.image
     strs = any(isinstance(v, str) for _, v in e.members)
@@ -731,6 +741,10 @@ def enum_desc(g: Gen, e: Enum, line: int) -> int:
             raise Unsupported("an enum of int and str values in the VM", line)
         kind = (1 if e.kind == "int_enum" else 2 if e.kind == "str_enum" else 0) | (16 if strs else 0)
     # (in the OCaml's order of evaluation, from the last part to the first)
+    twin = 0
+    if not is_flag(e) and any(m.name == twin_name(e.module) for m in g.program.modules):
+        # what dynamic code's members of a typed module's Enum are known by (Enum_twins)
+        twin = im.str_const(f"{e.module}.{e.name}".encode("utf-8")) + 1
     own_repr = 0 if e.own_repr is None else im.funcrefs.intern(f"{e.own_repr.module}.{e.own_repr.name}") + 1
     own_str = 0 if e.own_str is None else im.funcrefs.intern(f"{e.own_str.module}.{e.own_str.name}") + 1
     members: list[int] = []
@@ -739,8 +753,8 @@ def enum_desc(g: Gen, e: Enum, line: int) -> int:
         members.append(im.str_const(name.encode("utf-8")))
         members.append(v)
     n = im.str_const(e.name.encode("utf-8"))
-    key = f"E{n},{kind},{own_str},{own_repr}:{commas(members)}"
-    return im.add_type(key, [15, n, kind, len(e.members)] + members + [own_str, own_repr])
+    key = f"E{n},{kind},{own_str},{own_repr},{twin}:{commas(members)}"
+    return im.add_type(key, [15, n, kind, len(e.members)] + members + [own_str, own_repr, twin])
 
 
 def type_index(g: Gen, t: Ty, line: int) -> int:
@@ -826,6 +840,8 @@ def describe(g: Gen, raw: Ty, line: int) -> int:
 def class_desc(g: Gen, c: Cls) -> int:
     if c.builtin:
         return g.image.add_type("e", [10])
+    if c.host and c.cpp.startswith("snakehead::ffi::"):
+        return g.image.add_type("a", [13])  # (a host's object, which an Any word holds as it is)
     k = classref(g, c)
     return g.image.add_type(f"c{k}", [7, k])
 
@@ -916,6 +932,8 @@ def global_index(g: Gen, v: Var, line: int) -> int:
 def class_link(g: Gen, c: Cls) -> str:
     if c.builtin:
         return c.name
+    if c.host and c.cpp.startswith("snakehead::ffi::"):
+        return "host:" + c.cpp  # a cdata of stdlib/'s own C functions
     if c.host:
         raise NotPorted("hosts")
     d = c.origin
@@ -934,110 +952,11 @@ def classref(g: Gen, c: Cls) -> int:
 
 
 def ty_name(g: Gen, t: Ty) -> str:
-    """A type as the compiler's messages write it (Hir.ty_name)."""
-    match t:
-        case TInt():
-            return "int"
-        case TFloat():
-            return "float"
-        case TBool():
-            return "bool"
-        case TStr():
-            return "str"
-        case TBytes():
-            return "bytes"
-        case TByteArray():
-            return "bytearray"
-        case TArray(item):
-            return f"array[{ty_name(g, item)}]"
-        case TNone():
-            return "None"
-        case TAny():
-            return "Any"
-        case TPlain(name):
-            return {"executor": "InterpreterPoolExecutor", "exception_type": "type[BaseException]"}.get(name, "TracebackType")
-        case TList(e):
-            return f"list[{ty_name(g, e)}]"
-        case TSet(e):
-            return f"set[{ty_name(g, e)}]"
-        case TFrozenSet(e):
-            return f"frozenset[{ty_name(g, e)}]"
-        case TOptional(e):
-            return f"{ty_name(g, e)} | None"
-        case TIter(e):
-            return f"Iterator[{ty_name(g, e)}]"
-        case TTupleOf(e):
-            return f"tuple[{ty_name(g, e)}, ...]"
-        case TTuple(ts):
-            return f"tuple[{ty_names(g, ts)}]"
-        case TUnion(ts):
-            return " | ".join([ty_name(g, u) for u in ts])
-        case TDict(key, value):
-            return f"dict[{ty_name(g, key)}, {ty_name(g, value)}]"
-        case TDictView(view, key, value):
-            return f"dict_{view}[{ty_name(g, key)}, {ty_name(g, value)}]"
-        case TClass(i):
-            c = g.program.classes[i]
-            d = c.origin
-            if c.is_self:
-                return "Self"
-            if d is not None:
-                return f"{d.name}[{ty_names(g, tuple(c.targs))}]"
-            return c.name if len(c.tparams) == 0 else f"{c.name}[{', '.join(c.tparams)}]"
-        case TEnum(i):
-            return g.program.enums[i].name
-        case TFixed(name):
-            return name
-        case TFunc(ps, r):
-            return f"Callable[[{ty_names(g, ps)}], {ty_name(g, r)}]"
-        case TGen(y, s, r):
-            return f"Generator[{ty_name(g, y)}, {ty_name(g, s)}, {ty_name(g, r)}]"
-        case TCoro(r):
-            return f"Coroutine[None, None, {ty_name(g, r)}]"
-        case TJob(r):
-            return f"Future[{ty_name(g, r)}]"
-        case TVar(name):
-            proto = g.program.protocols.get(name)
-            return name.split("'")[0] if proto is None else proto.name
-        case TType(e):
-            return f"type[{ty_name(g, e)}]"
-        case TLiteral(_, ()):
-            return "Never"
-        case TLiteral(b, values):
-            return f"Literal[{', '.join([literal_name(g, b, v) for v in values])}]"
+    return type_names.ty_name(g.program, t)
 
 
 def ty_names(g: Gen, ts: tuple[Ty, ...]) -> str:
-    return ", ".join([ty_name(g, t) for t in ts])
-
-
-def literal_name(g: Gen, b: Ty, value: str) -> str:
-    kind, _, text = value.partition(" ")
-    if kind == "str":
-        return "'" + "".join([escaped(ch) for ch in text]) + "'"
-    match b:
-        case TEnum(i) if kind == "enum":
-            e = g.program.enums[i]
-            return f"{e.name}.{e.members[int(text)][0]}"
-        case _:
-            return text
-
-
-def escaped(ch: str) -> str:
-    """As OCaml's String.escaped writes it, a byte at a time."""
-    if ch in '\\"':
-        return "\\" + ch
-    if ch == "\n":
-        return "\\n"
-    if ch == "\t":
-        return "\\t"
-    if ch == "\r":
-        return "\\r"
-    if ch == "\b":
-        return "\\b"
-    if " " <= ch <= "~":
-        return ch
-    return "".join([f"\\{x:03d}" for x in ch.encode("utf-8")])
+    return type_names.ty_names(g.program, ts)
 
 
 KINDS = [
