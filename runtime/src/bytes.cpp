@@ -551,6 +551,21 @@ std::string bytes_hex(std::string_view s)
     return out;
 }
 
+std::string bytes_translate(std::string_view s, const char* table, std::string_view deleted)
+{
+    bool drop[256] = {};
+    for (const char c : deleted)
+        drop[static_cast<unsigned char>(c)] = true;
+    std::string out;
+    out.reserve(s.size());
+    for (const char c : s) {
+        const auto b = static_cast<unsigned char>(c);
+        if (!drop[b])
+            out += table != nullptr ? table[b] : c;
+    }
+    return out;
+}
+
 // CPython's _PyBytes_FromHex, a position in code points
 std::string bytes_fromhex(std::string_view text)
 {

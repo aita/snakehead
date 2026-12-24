@@ -116,6 +116,8 @@ std::string_view bytes_strip(std::string_view s, std::string_view chars, bool le
 std::string bytes_upper(std::string_view s);
 std::string bytes_lower(std::string_view s);
 std::string bytes_hex(std::string_view s);
+// each byte outside `deleted`, through a table of 256 bytes or (null) as it is
+std::string bytes_translate(std::string_view s, const char* table, std::string_view deleted);
 std::string bytes_fromhex(std::string_view text);   // a str's UTF-8: ValueError at a non-hex digit
 std::vector<std::string_view> bytes_split_whitespace(std::string_view s, std::int64_t maxsplit);
 std::vector<std::string_view> bytes_split(std::string_view s, std::string_view separator, std::int64_t maxsplit);
@@ -190,6 +192,15 @@ public:
     Self rstrip(ByteView chars) const { return Self::from(detail::bytes_strip(self().view(), chars.view(), false, true)); }
     Self upper() const { return Self::from(detail::bytes_upper(self().view())); }
     Self lower() const { return Self::from(detail::bytes_lower(self().view())); }
+
+    // translate(table), translate(table, deleted) and, delete_bytes(deleted), translate(None, deleted)
+    SNAKEHEAD_INLINE Self translate(ByteView table, ByteView deleted = {}) const
+    {
+        if (table.size != 256) [[unlikely]]
+            fault(FaultKind::ValueError, "translation table must be 256 characters long");
+        return Self::from(detail::bytes_translate(self().view(), table.view().data(), deleted.view()));
+    }
+    Self delete_bytes(ByteView deleted) const { return Self::from(detail::bytes_translate(self().view(), nullptr, deleted.view())); }
 
     // split() on runs of ASCII whitespace; split(sep), split(sep, maxsplit): an empty separator
     // is CPython's ValueError
@@ -970,5 +981,17 @@ Int flush_output(Int which);
 SNAKEHEAD_RAISES bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed);
 // int.from_bytes(b, byteorder, signed=...): ValueError for another byteorder
 SNAKEHEAD_RAISES Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed);
+// bytes.maketrans(from, to): the table of 256 bytes that translate() takes
+SNAKEHEAD_INLINE bytes bytes_maketrans(ByteView from, ByteView to)
+{
+    if (from.size != to.size) [[unlikely]]
+        fault(FaultKind::ValueError, "maketrans arguments must have same length");
+    char table[256];
+    for (int i = 0; i < 256; ++i)
+        table[i] = static_cast<char>(i);
+    for (std::size_t i = 0; i < from.size; ++i)
+        table[from.data[i]] = static_cast<char>(to.data[i]);
+    return bytes(std::string(table, sizeof table));
+}
 
 }  // namespace snakehead

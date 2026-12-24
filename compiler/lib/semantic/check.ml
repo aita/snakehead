@@ -6632,6 +6632,8 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   | A.Name "str" when attr = "maketrans" && builtin_name fs "str" && not (dynamic_now ()) -> str_maketrans fs loc args kws
   | A.Name (("bytes" | "bytearray") as n) when attr = "fromhex" && builtin_name fs n ->
     Bytes_check.fromhex (fun ?expected a -> check_expr fs ?expected a) loc (if n = "bytes" then TBytes else TByteArray) args kws
+  | A.Name (("bytes" | "bytearray") as n) when attr = "maketrans" && builtin_name fs n && not (dynamic_now ()) ->
+    Bytes_check.maketrans (fun ?expected a -> check_expr fs ?expected a) loc (if n = "bytes" then TBytes else TByteArray) args kws
   | A.Name "int" when attr = "from_bytes" && builtin_name fs "int" && not (dynamic_now ()) ->
     Bytes_check.int_from_bytes (fun ?expected a -> check_expr fs ?expected a) loc
       (List.mapi (fun i a -> if i = 0 then ints_source fs a else a) args)

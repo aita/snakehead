@@ -376,7 +376,9 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   with `start` and `end`, positions adjusted as CPython adjusts them; a part may be an int),
   `split` (whitespace, or a separator; `maxsplit`), `join` of a `list[bytes]` or
   `list[bytearray]`, `replace` (a count; an empty `old`), `strip`, `lstrip` and `rstrip` (with
-  bytes to strip or none), `upper` and `lower` (ASCII only, as CPython). `str.encode`.
+  bytes to strip or none), `upper` and `lower` (ASCII only, as CPython),
+  `translate` (a table of 256 bytes, or a literal `None`, and the bytes to delete; its table by
+  `bytes.maketrans` or `bytearray.maketrans`). `str.encode`.
 - **Sizes**: `bytes(n)`, `bytearray(n)`, `b * n`, `ba * n` and `ba *= n` follow SPEC.md 4.3's
   memory rule (`check_request`, "Memory" under "Exceptions"): `b * n` past 2**63 - 1 bytes is
   CPython's `OverflowError: repeated bytes are too long`, `bytes(n)` within 33 bytes of it

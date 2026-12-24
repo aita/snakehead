@@ -45,6 +45,7 @@ bytes_codec_handlers
 bytes_codec_names
 bytes_literals
 bytes_methods
+bytes_translate
 bytes_unions
 c_macro_names
 cachemain

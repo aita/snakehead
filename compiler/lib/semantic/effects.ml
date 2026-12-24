@@ -409,7 +409,7 @@ and runtime_raises_ (call : bcpp) =
   let unicode_decode = find "UnicodeDecodeError" and unicode_encode = find "UnicodeEncodeError" in
   match name with
   | "snakehead::parse_int" | "snakehead::parse_float" | "snakehead::chr" | "snakehead::pow_mod"
-  | "snakehead::str_maketrans" | "snakehead::str_translate" | "index" | "py_index" | "snakehead::py_index"
+  | "snakehead::str_maketrans" | "snakehead::str_translate" | "snakehead::bytes_maketrans" | "translate" | "index" | "py_index" | "snakehead::py_index"
   | "snakehead::py_remove" | "split" | "slice" | "set_slice" | "erase_slice" | "append" | "insert"
   | "snakehead::list_min" | "snakehead::list_max" | "snakehead::list_min_by" | "snakehead::list_max_by"
   | "snakehead::list_min_less" | "snakehead::list_max_less"

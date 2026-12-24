@@ -62,6 +62,7 @@ b.decode_ascii
 b.decode_latin1
 b.decode_named
 b.decode_utf8
+b.delete_bytes
 b.endswith
 b.eq
 b.erase
@@ -95,6 +96,7 @@ b.split_whitespace
 b.startswith
 b.strip
 b.to_list
+b.translate
 b.upper
 bit_count = enum_bit_count_
 bytearray.fromhex
@@ -103,6 +105,7 @@ bytearray.of_count
 bytearray.of_ints
 bytearray.of_view
 bytes.fromhex
+bytes.maketrans = snakehead::bytes_maketrans
 bytes.new = snakehead::bytes
 bytes.of_count
 bytes.of_ints
