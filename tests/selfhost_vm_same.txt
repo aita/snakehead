@@ -222,6 +222,7 @@ dynamic_sort_changed
 dynamic_type_values
 dynamic_typed_list_changes
 dynamic_typed_list_places
+dynamic_typed_list_raises
 dynamic_typed_list_reads
 dynamic_typed_place_keeps
 dynamic_when_run

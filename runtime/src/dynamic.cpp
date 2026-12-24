@@ -3874,6 +3874,13 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
             splice(self, Bound(Int(size)), nullptr, Int(1), list_of(args[0]).stable());
             return Any();
         }
+        if (name == "extend" && n == 1 && args[0].kind() != Kind::Str && !is_set(args[0]) && !is_dict(args[0]) && view_kind(args[0]) < 0) {
+            const FieldList* const f = field_list(self);
+            const Any it = make_iter(args[0]);   // each value appended as it comes
+            for (Any x; !raised() && next_of(it, x);)
+                f->kind->append(f->of, item_for(self, x));
+            return Any();
+        }
         if (name == "insert" && n == 2 && is_index(args[0])) {
             const Bound at(args[0].int_value());
             splice(self, at, at, Int(1), list<Any>{args[1]});

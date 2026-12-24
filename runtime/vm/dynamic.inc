@@ -3358,6 +3358,13 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             splice_typed(v, snakehead::Bound(Int(size)), nullptr, Int(1), list_at<Word>(any_list_of(args[1].p)));
             return wp(nullptr);
         }
+        if (name == "extend" && n == 2 && kws.empty() && (is_dyniter(args[1]) || is_gen(args[1]) || script_class(args[1]) != nullptr)) {
+            const auto* f = static_cast<const FieldListW*>(v.p);
+            auto* it = static_cast<DynIter*>(dyn_iter(args[1], true).p);   // each value appended as it comes
+            for (Word x; dyn_step(it, &x);)
+                list_append(f->of, item_for(f, x));
+            return wp(nullptr);
+        }
         if (name == "insert" && n == 3 && kws.empty() && any_kind(args[1]) == A_INT) {
             const snakehead::Bound at = slice_bound(args[1]);
             list<Word> one;
