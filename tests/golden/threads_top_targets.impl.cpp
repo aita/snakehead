@@ -53,9 +53,6 @@ SNK_SMALL Node* Node::enter_()
 // L18: def __exit__(self, a: object, b: object, c: object) -> None:
 SNK_SMALL bool Node::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "threads_top_targets.py", 18};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return false;
 }
 

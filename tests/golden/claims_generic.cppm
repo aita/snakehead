@@ -30,9 +30,6 @@ template <class T> bool smaller(T a, T b)
 // L12: def squared[T: float](a: T) -> float:
 template <class T> double squared(T a)
 {
-    static constexpr snakehead::Function fn_{"squared", "claims_generic.py", 12};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return a * a;
 }
 
@@ -42,7 +39,6 @@ template <> inline double halved<snakehead::Int>(snakehead::Int a)
 {
     static constexpr snakehead::Function fn_{"halved", "claims_generic.py", 17};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     // L18: return a / 2
     double truediv_1{};
     SNK_REQUIRE(snakehead::truediv(a, 2, truediv_1), 18);
@@ -52,8 +48,6 @@ template <> inline double halved<snakehead::Int>(snakehead::Int a)
 template <> inline double halved<double>(double a)
 {
     static constexpr snakehead::Function fn_{"halved", "claims_generic.py", 17};
-    SNK_FRAME(double);
-    SNK_ENTER_LEAF();
     return a / 2.0;
 }
 

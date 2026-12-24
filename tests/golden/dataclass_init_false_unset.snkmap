@@ -7,49 +7,48 @@ file dataclass_init_false_unset.impl.cpp dataclass_init_false_unset.py
 g 35
 g 45
 55 16 def __init__(self, celsius: float) -> None:
-60 17 self.celsius = celsius
-f 56 61 16 __init__
-64 19 def describe(self) -> str:
-70 20 return "temp " + str(self.celsius) + " " + self.label
-f 65 76 19 describe
-95 23 def main() -> None:
-111 24 t = Temp(20.0)
-115 25 print(t.celsius, t.label, t.count, t.describe())
-135 26 try:
-139 27 print(t.tags)
-l 136 142
-144 29 print("read:", e)
-l 143 146
-147 26 try:
-149 30 try:
-151 31 print(repr(t))
-l 150 154
-156 33 print("repr:", e)
-l 155 158
-159 30 try:
-161 34 keys: list[str] = []
-169 35 for k, val in vars(t).items():
-186 36 keys.append(k)
-189 37 print(keys)
-193 38 t.label = "z"
-195 39 keys2: list[str] = []
-199 40 for k, val in vars(t).items():
-216 41 keys2.append(k)
-221 42 print(keys2)
-225 43 t.tags = ["a", "b"]
-228 44 print(t.tags, repr(t))
-233 45 v = Temp(20.0)
-237 46 v.label = "z"
-239 47 v.tags = ["a", "b"]
-241 48 print(t == v)
-245 49 u = Temp(1.0)
-249 50 try:
-251 51 print(u == t)
-l 250 254
-256 53 print("eq:", e)
-l 255 258
-259 50 try:
-261 54 u.label = "z"
-263 55 u.tags = ["a", "b"]
-265 56 print(u == t, repr(u))
-f 96 271 23 main
+57 17 self.celsius = celsius
+61 19 def describe(self) -> str:
+67 20 return "temp " + str(self.celsius) + " " + self.label
+f 62 73 19 describe
+92 23 def main() -> None:
+108 24 t = Temp(20.0)
+111 25 print(t.celsius, t.label, t.count, t.describe())
+131 26 try:
+135 27 print(t.tags)
+l 132 138
+140 29 print("read:", e)
+l 139 142
+143 26 try:
+145 30 try:
+147 31 print(repr(t))
+l 146 150
+152 33 print("repr:", e)
+l 151 154
+155 30 try:
+157 34 keys: list[str] = []
+165 35 for k, val in vars(t).items():
+182 36 keys.append(k)
+185 37 print(keys)
+189 38 t.label = "z"
+191 39 keys2: list[str] = []
+195 40 for k, val in vars(t).items():
+212 41 keys2.append(k)
+217 42 print(keys2)
+221 43 t.tags = ["a", "b"]
+224 44 print(t.tags, repr(t))
+229 45 v = Temp(20.0)
+232 46 v.label = "z"
+234 47 v.tags = ["a", "b"]
+236 48 print(t == v)
+240 49 u = Temp(1.0)
+243 50 try:
+245 51 print(u == t)
+l 244 248
+250 53 print("eq:", e)
+l 249 252
+253 50 try:
+255 54 u.label = "z"
+257 55 u.tags = ["a", "b"]
+259 56 print(u == t, repr(u))
+f 93 265 23 main

@@ -24,9 +24,6 @@ namespace snk::identity_keys {
 // L8: def __init__(self, name: str) -> None:
 SNK_SMALL void Repo::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "identity_keys.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     loads = 0;
 }
@@ -256,20 +253,15 @@ void main()
               snakehead::list<Node*>, Node*, snakehead::shadow::ErasedWide, Node*,
               snakehead::shadow::ErasedWide, snakehead::set<Node*>,
               snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>,
-              snakehead::set<Repo*>, snakehead::Int, Repo*, snakehead::dict<Box<snakehead::Int>*,
-              snakehead::str>, snakehead::shadow::ErasedWide);
+              snakehead::set<Repo*>, snakehead::dict<Box<snakehead::Int>*, snakehead::str>,
+              snakehead::shadow::ErasedWide);
     snakehead::stack<Node> node_obj;
     snakehead::shadow::root<0>(snk_roots_, node_obj);
     snakehead::stack<Repo> repo_obj;
     snakehead::shadow::root<1>(snk_roots_, repo_obj);
-    // L43: a, b, c = Repo("a"), Repo("a"), Sub("s")
-    Repo* repo_1 = snakehead::init(snakehead::make<Repo>(), "a");
-    SNK_CHECK(43);
-    Repo* repo_2 = snakehead::init(snakehead::make<Repo>(), "a");
-    SNK_CHECK(43);
-    Sub* sub_1 = snakehead::init(snakehead::make<Sub>(), "s");
-    SNK_CHECK(43);
-    auto snk_held_1 = std::tuple<Repo*, Repo*, Sub*>{repo_1, repo_2, sub_1};
+    auto snk_held_1 = std::tuple<Repo*, Repo*, Sub*>{snakehead::init(snakehead::make<Repo>(), "a"),
+                                                     snakehead::init(snakehead::make<Repo>(), "a"),
+                                                     snakehead::init(snakehead::make<Sub>(), "s")};
     snakehead::shadow::root<2>(snk_roots_, snk_held_1);
     auto& [a, b, c] = snk_held_1;
     // L44: print(
@@ -384,36 +376,21 @@ void main()
     snakehead::shadow::root<19>(snk_roots_, t);
     snakehead::set<Repo*> pairs = snakehead::set<Repo*>{a, b, c};
     snakehead::shadow::root<20>(snk_roots_, pairs);
-    // L58: print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
-    snakehead::Int snk_u_4 = snakehead::len(pairs);
-    snakehead::shadow::root<21>(snk_roots_, snk_u_4);
-    bool snk_u_5 = pairs.contains(a);
-    snakehead::shadow::safe_point();
-    Repo* repo_3 = snakehead::init(repo_obj.make(), "a");
-    snakehead::shadow::root<22>(snk_roots_, repo_3);
-    SNK_CHECK(58);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_u_4, snk_u_5, pairs.contains(repo_3),
+    snakehead::print(snakehead::len(pairs), pairs.contains(a),
+                     pairs.contains(snakehead::init(repo_obj.make(), "a")),
                      t[std::pair<snakehead::Int, snakehead::str>{1, "a"}]);
-    snakehead::shadow::root<22>(snk_roots_, repo_3);
-    snakehead::shadow::root<21>(snk_roots_, snk_u_4);
     snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<Box<snakehead::Int>*, snakehead::str> boxes;
-    snakehead::shadow::root<23>(snk_roots_, boxes);
-    // L60: x, y = Box(1), Box(1)
-    Box<snakehead::Int>* box_1 = snakehead::init(snakehead::make<Box<snakehead::Int>>(), 1);
-    SNK_CHECK(60);
-    Box<snakehead::Int>* box_2 = snakehead::init(snakehead::make<Box<snakehead::Int>>(), 1);
-    SNK_CHECK(60);
-    auto snk_held_4 = std::pair<Box<snakehead::Int>*, Box<snakehead::Int>*>{box_1, box_2};
-    snakehead::shadow::root<24>(snk_roots_, snk_held_4);
+    snakehead::shadow::root<21>(snk_roots_, boxes);
+    auto snk_held_4 = std::pair<Box<snakehead::Int>*, Box<snakehead::Int>*>{snakehead::init(snakehead::make<Box<snakehead::Int>>(), 1),
+                                                                            snakehead::init(snakehead::make<Box<snakehead::Int>>(), 1)};
+    snakehead::shadow::root<22>(snk_roots_, snk_held_4);
     auto& [x, y] = snk_held_4;
     boxes.set(x, "x");
     snakehead::print(boxes.contains(x), boxes.contains(y), boxes.get(y, "none"));
-    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {

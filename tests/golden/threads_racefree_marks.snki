@@ -4,14 +4,14 @@ imports threading
 class Node: heap
   field n: int
   field next: Node | None
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def whole() -> int: may raise RecursionError; may allocate
+  def __init__(n: int) -> None: noalloc; escapes n
+  def whole() -> int: may allocate
 def pair(n: int) -> Node: may raise RecursionError; may allocate; escapes n
 class Key: heap
   field n: int
-  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
-  def __eq__(other: Key) -> bool: may raise RecursionError; noalloc
-  def __hash__() -> int: may raise RecursionError; may allocate
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __eq__(other: Key) -> bool: noalloc
+  def __hash__() -> int: may allocate
 class Store: heap
   field lock: Lock
   field items: list[Node]

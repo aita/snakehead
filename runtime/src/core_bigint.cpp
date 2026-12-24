@@ -1599,6 +1599,17 @@ int64_t snk_int_bit_length(snk_word w)
     return bit_length_mag(view_span(v.d, v.small, v.n));
 }
 
+int64_t snk_int_bit_count(snk_word w)
+{
+    const view v = view_of(w);
+    const span m = view_span(v.d, v.small, v.n);
+    int64_t ones = 0;
+    for (size_t i = 0; i < m.n; ++i)
+        for (digit d = get(m.d, i); d != 0; d &= d - 1)
+            ++ones;
+    return ones;
+}
+
 snk_word snk_int_add(snk_word a, snk_word b)
 {
     if (both_small(a, b))   // |a + b| < 2**63: no overflow

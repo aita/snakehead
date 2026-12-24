@@ -5,38 +5,37 @@ file dict_pop_none_calls.cppm dict_pop_none_calls.py
 76 38 def empty() -> None:
 file dict_pop_none_calls.impl.cpp dict_pop_none_calls.py
 33 6 def __init__(self, x: int) -> None:
-38 7 self.x = x
-f 34 39 6 __init__
-42 9 def __hash__(self) -> int:
-48 10 print("hash", self.x, end="; ")
-49 11 return 1
-f 43 50 9 __hash__
-53 13 def __eq__(self, other: object) -> bool:
-62 16 print("eq", self.x, other.x, end="; ")
-64 17 if ACT:
-65 18 ACT.pop()()
-69 19 return self.x == other.x
-f 54 70 13 __eq__
-72 31 def grow() -> None:
-77 32 for i in range(10, 20):
-84 33 d[K(i)] = i
-f 73 90 31 grow
-97 38 def empty() -> None:
-102 39 d.clear()
-f 98 103 38 empty
-111 25 def main() -> None:
-126 26 d: dict[K, int] = {}
-130 27 print(d.pop(K(1), None), d.pop(K(1), 5))
-151 28 d = {K(1): 1, K(2): 2, K(3): 3}
-160 29 print(d.pop(K(2), None), d.pop(K(2), None), len(d))
-184 31 def grow() -> None:
-185 35 ACT.append(grow)
-187 36 print(d.pop(K(3), None), len(d))
-201 38 def empty() -> None:
-202 41 ACT.append(empty)
-204 42 print(d.pop(K(15), None), len(d))
-f 112 219 25 main
-222 22 ACT: list[Callable[[], None]] = []
-229 45 main()
-f 223 231 1 <module>
-234 22 ACT: list[Callable[[], None]] = []
+35 7 self.x = x
+39 9 def __hash__(self) -> int:
+45 10 print("hash", self.x, end="; ")
+46 11 return 1
+f 40 47 9 __hash__
+50 13 def __eq__(self, other: object) -> bool:
+59 16 print("eq", self.x, other.x, end="; ")
+61 17 if ACT:
+62 18 ACT.pop()()
+66 19 return self.x == other.x
+f 51 67 13 __eq__
+69 31 def grow() -> None:
+74 32 for i in range(10, 20):
+80 33 d[K(i)] = i
+f 70 83 31 grow
+90 38 def empty() -> None:
+95 39 d.clear()
+f 91 96 38 empty
+104 25 def main() -> None:
+116 26 d: dict[K, int] = {}
+120 27 print(d.pop(K(1), None), d.pop(K(1), 5))
+131 28 d = {K(1): 1, K(2): 2, K(3): 3}
+134 29 print(d.pop(K(2), None), d.pop(K(2), None), len(d))
+150 31 def grow() -> None:
+151 35 ACT.append(grow)
+153 36 print(d.pop(K(3), None), len(d))
+163 38 def empty() -> None:
+164 41 ACT.append(empty)
+166 42 print(d.pop(K(15), None), len(d))
+f 105 177 25 main
+180 22 ACT: list[Callable[[], None]] = []
+187 45 main()
+f 181 189 1 <module>
+192 22 ACT: list[Callable[[], None]] = []

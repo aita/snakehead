@@ -124,6 +124,13 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_listdir)(cons
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_write_fd)(std::int64_t,
                                                                              const char *,
                                                                              std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_pread)(std::int64_t,
+                                                                          std::int64_t,
+                                                                          std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_pwrite)(std::int64_t,
+                                                                           const char *,
+                                                                           std::int64_t,
+                                                                           std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_fsync)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_dup)(std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_pipe)(void);
@@ -650,6 +657,49 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(sna
     return snakehead::ffi::result([&] { const snakehead::threading::Blocked waiting; return snakehead_ffi_snakehead_system_sys_write_fd(static_cast<std::int64_t>(a0.low_bits()),
                                                                                                                                         reinterpret_cast<const char *>(a1->data),
                                                                                                                                         static_cast<std::int64_t>(a2.low_bits())); }());
+}
+
+// snakehead_system.lib.sys_pread (linked): sys_pread(int64_t, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(snakehead::Int a0,
+                                                                          snakehead::Int a1,
+                                                                          snakehead::Int a2) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pread(static_cast<std::int64_t>(a0.low_bits()),
+                                                                           static_cast<std::int64_t>(a1.low_bits()),
+                                                                           static_cast<std::int64_t>(a2.low_bits())));
+}
+
+// snakehead_system.lib.sys_pwrite (linked): sys_pwrite(int64_t, const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(snakehead::Int a0,
+                                                                           const snakehead::ffi::CData* a1,
+                                                                           snakehead::Int a2,
+                                                                           snakehead::Int a3) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_pwrite(static_cast<std::int64_t>(a0.low_bits()),
+                                                                            reinterpret_cast<const char *>(a1->data),
+                                                                            static_cast<std::int64_t>(a2.low_bits()),
+                                                                            static_cast<std::int64_t>(a3.low_bits())));
 }
 
 // snakehead_system.lib.sys_fsync (linked): sys_fsync(int64_t) -> int64_t
@@ -1339,19 +1389,36 @@ const snakehead::Descriptor SubprocessError::descriptor{"subprocess.SubprocessEr
                                                         snakehead::Exception>};
 
 // L125: def __init__(self, cmd: _Command, timeout: float, output: _Output = None, stderr: _Output = None) -> None:
-SNK_SMALL void TimeoutExpired::init_(std::variant<snakehead::list<snakehead::str>,
-                                     snakehead::str> cmd, double timeout,
-                                     std::variant<snakehead::bytes, snakehead::str,
-                                     std::monostate> output, std::variant<snakehead::bytes,
-                                     snakehead::str, std::monostate> stderr_)
+void TimeoutExpired::init_(std::variant<snakehead::list<snakehead::str>, snakehead::str> cmd,
+                           double timeout, std::variant<snakehead::bytes, snakehead::str,
+                           std::monostate> output, std::variant<snakehead::bytes, snakehead::str,
+                           std::monostate> stderr_)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(cmd), decltype(output), decltype(stderr_));
+    SNK_LIB_FRAME(void);
+    // L126: super().__init__(_argument(cmd), int(timeout) if timeout == int(timeout) else timeout)
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(cmd), decltype(output), decltype(stderr_),
+              snakehead::Any, snakehead::Int, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, cmd);
     snakehead::shadow::root<2>(snk_roots_, output);
     snakehead::shadow::root<3>(snk_roots_, stderr_);
-    snakehead::set_exception_args(this, snakehead::box(::snk::subprocess::_shown(cmd)),
-                                  snakehead::box(timeout));
+    snakehead::Any _argument_1 = ::snk::subprocess::_argument(cmd);
+    snakehead::shadow::root<4>(snk_roots_, _argument_1);
+    snakehead::Int tmp_1 = snakehead::to_int(timeout);
+    snakehead::shadow::root<5>(snk_roots_, tmp_1);
+    SNK_CHECK(126);
+    snakehead::Any value_1;
+    snakehead::shadow::root<6>(snk_roots_, value_1);
+    if (timeout == tmp_1) {
+        snakehead::Int tmp_2 = snakehead::to_int(timeout);
+        SNK_CHECK(126);
+        snakehead::shadow::root<6>(snk_roots_, value_1 = snakehead::box(tmp_2));
+    } else {
+        snakehead::shadow::root<6>(snk_roots_, value_1 = snakehead::box(timeout));
+    }
+    snakehead::set_exception_args(this, _argument_1, value_1);
+    snakehead::shadow::root<4>(snk_roots_, _argument_1);
+    snakehead::shadow::root<6>(snk_roots_, value_1);
     snakehead::store(this, this->cmd,
                      snakehead::stored<std::variant<snakehead::list<snakehead::str>,
                      snakehead::str>>(this, cmd));
@@ -1425,7 +1492,7 @@ static const bool TimeoutExpired_str_registered_ = snakehead::register_exception
 
 namespace snk::subprocess {
 
-// L276: def __init__(self) -> None:
+// L284: def __init__(self) -> None:
 SNK_SMALL void Pipes_::init_()
 {
     snakehead::store(this, p2cread, snakehead::stored<snakehead::Int>(this, -1));
@@ -1441,24 +1508,76 @@ SNK_SMALL void Pipes_::init_()
                      snakehead::stored<snakehead::list<snakehead::Int>>(this, snakehead::list<snakehead::Int>()));
 }
 
-// L286: def null(self) -> int:
+// L294: def take_input(self) -> io.FileIO:
+// The parent's end of the child's input as a file, which closes it from here on.
+SNK_SMALL ::snk::io::FileIO* Pipes_::take_input()
+{
+    SNK_LIB_FRAME(::snk::io::FileIO*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), ::snk::io::FileIO*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    ::snk::io::FileIO* raw = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
+                                                    std::variant<::snk::snakehead_files::PathLike*,
+                                                    snakehead::Int,
+                                                    snakehead::str>{std::in_place_index<1>, snakehead::load(p2cwrite)},
+                                                    "wb", true);
+    snakehead::shadow::root<1>(snk_roots_, raw);
+    SNK_CHECK(296);
+    snakehead::store(this, p2cwrite, snakehead::stored<snakehead::Int>(this, -1));
+    return raw;
+}
+
+// L300: def take_output(self) -> io.FileIO:
+SNK_SMALL ::snk::io::FileIO* Pipes_::take_output()
+{
+    SNK_LIB_FRAME(::snk::io::FileIO*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), ::snk::io::FileIO*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    ::snk::io::FileIO* raw = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
+                                                    std::variant<::snk::snakehead_files::PathLike*,
+                                                    snakehead::Int,
+                                                    snakehead::str>{std::in_place_index<1>, snakehead::load(c2pread)},
+                                                    "rb", true);
+    snakehead::shadow::root<1>(snk_roots_, raw);
+    SNK_CHECK(301);
+    snakehead::store(this, c2pread, snakehead::stored<snakehead::Int>(this, -1));
+    return raw;
+}
+
+// L305: def take_errors(self) -> io.FileIO:
+SNK_SMALL ::snk::io::FileIO* Pipes_::take_errors()
+{
+    SNK_LIB_FRAME(::snk::io::FileIO*);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), ::snk::io::FileIO*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    ::snk::io::FileIO* raw = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
+                                                    std::variant<::snk::snakehead_files::PathLike*,
+                                                    snakehead::Int,
+                                                    snakehead::str>{std::in_place_index<1>, snakehead::load(errread)},
+                                                    "rb", true);
+    snakehead::shadow::root<1>(snk_roots_, raw);
+    SNK_CHECK(306);
+    snakehead::store(this, errread, snakehead::stored<snakehead::Int>(this, -1));
+    return raw;
+}
+
+// L310: def null(self) -> int:
 SNK_SMALL snakehead::Int Pipes_::null()
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     if (snakehead::load(devnull) == -1) {
-        // L288: self.devnull = os.open(os.devnull, os.O_RDWR)
+        // L312: self.devnull = os.open(os.devnull, os.O_RDWR)
         snakehead::Int open_1 = ::snk::os::open(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str>{std::in_place_index<1>, snakehead::load_global(::snk::os::path::devnull)},
                                                 snakehead::load_global(::snk::os::O_RDWR_), 511);
-        SNK_CHECK(288);
+        SNK_CHECK(312);
         snakehead::store(this, devnull, snakehead::stored<snakehead::Int>(this, open_1));
     }
     return snakehead::load(devnull);
 }
 
-// L291: def open(self, stdin: _File, stdout: _File, stderr: _File) -> None:
+// L315: def open(self, stdin: _File, stdout: _File, stderr: _File) -> None:
 void Pipes_::open(std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdin_,
                   std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdout_,
                   std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stderr_)
@@ -1477,20 +1596,20 @@ void Pipes_::open(std::variant<::snk::io::IOBase*, snakehead::Int, std::monostat
             snakehead::shadow::root<1>(snk_roots_, stdin_);
             auto snk_held_19 = ::snk::os::pipe();
             snakehead::shadow::root<4>(snk_roots_, snk_held_19);
-            auto& [snk_h_unpacked296_16_0, snk_h_unpacked296_30_1] = snk_held_19;
-            SNK_CHECK(296);
+            auto& [snk_h_unpacked320_16_0, snk_h_unpacked320_30_1] = snk_held_19;
+            SNK_CHECK(320);
             snakehead::store(this, p2cread,
-                             snakehead::stored<snakehead::Int>(this, snk_h_unpacked296_16_0));
+                             snakehead::stored<snakehead::Int>(this, snk_h_unpacked320_16_0));
             snakehead::store(this, p2cwrite,
-                             snakehead::stored<snakehead::Int>(this, snk_h_unpacked296_30_1));
+                             snakehead::stored<snakehead::Int>(this, snk_h_unpacked320_30_1));
             snakehead::load(pipes).append(snakehead::load(p2cread));
         } else {
             snakehead::shadow::root<1>(snk_roots_, stdin_);
             if (*std::get_if<1>(&stdin_) == DEVNULL) {
                 snakehead::shadow::root<1>(snk_roots_, stdin_);
-                // L299: self.p2cread = self.null()
+                // L323: self.p2cread = self.null()
                 snakehead::Int null_1 = null();
-                SNK_CHECK(299);
+                SNK_CHECK(323);
                 snakehead::store(this, p2cread, snakehead::stored<snakehead::Int>(this, null_1));
             } else {
                 snakehead::shadow::root<1>(snk_roots_, stdin_);
@@ -1500,10 +1619,10 @@ void Pipes_::open(std::variant<::snk::io::IOBase*, snakehead::Int, std::monostat
             }
         }
     } else {
-        // L303: self.p2cread = stdin.fileno()
+        // L327: self.p2cread = stdin.fileno()
         snakehead::Int fileno_1 = (*std::get_if<0>(&stdin_))->fileno();
         snakehead::shadow::root<1>(snk_roots_, stdin_);
-        SNK_CHECK(303);
+        SNK_CHECK(327);
         snakehead::store(this, p2cread, snakehead::stored<snakehead::Int>(this, fileno_1));
     }
     if (stdout_.index() == 2) {
@@ -1512,20 +1631,20 @@ void Pipes_::open(std::variant<::snk::io::IOBase*, snakehead::Int, std::monostat
             snakehead::shadow::root<2>(snk_roots_, stdout_);
             auto snk_held_20 = ::snk::os::pipe();
             snakehead::shadow::root<5>(snk_roots_, snk_held_20);
-            auto& [snk_h_unpacked308_16_0, snk_h_unpacked308_30_1] = snk_held_20;
-            SNK_CHECK(308);
+            auto& [snk_h_unpacked332_16_0, snk_h_unpacked332_30_1] = snk_held_20;
+            SNK_CHECK(332);
             snakehead::store(this, c2pread,
-                             snakehead::stored<snakehead::Int>(this, snk_h_unpacked308_16_0));
+                             snakehead::stored<snakehead::Int>(this, snk_h_unpacked332_16_0));
             snakehead::store(this, c2pwrite,
-                             snakehead::stored<snakehead::Int>(this, snk_h_unpacked308_30_1));
+                             snakehead::stored<snakehead::Int>(this, snk_h_unpacked332_30_1));
             snakehead::load(pipes).append(snakehead::load(c2pwrite));
         } else {
             snakehead::shadow::root<2>(snk_roots_, stdout_);
             if (*std::get_if<1>(&stdout_) == DEVNULL) {
                 snakehead::shadow::root<2>(snk_roots_, stdout_);
-                // L311: self.c2pwrite = self.null()
+                // L335: self.c2pwrite = self.null()
                 snakehead::Int null_2 = null();
-                SNK_CHECK(311);
+                SNK_CHECK(335);
                 snakehead::store(this, c2pwrite, snakehead::stored<snakehead::Int>(this, null_2));
             } else {
                 snakehead::shadow::root<2>(snk_roots_, stdout_);
@@ -1535,10 +1654,10 @@ void Pipes_::open(std::variant<::snk::io::IOBase*, snakehead::Int, std::monostat
             }
         }
     } else {
-        // L315: self.c2pwrite = stdout.fileno()
+        // L339: self.c2pwrite = stdout.fileno()
         snakehead::Int fileno_2 = (*std::get_if<0>(&stdout_))->fileno();
         snakehead::shadow::root<2>(snk_roots_, stdout_);
-        SNK_CHECK(315);
+        SNK_CHECK(339);
         snakehead::store(this, c2pwrite, snakehead::stored<snakehead::Int>(this, fileno_2));
     }
     if (stderr_.index() == 2) {
@@ -1547,12 +1666,12 @@ void Pipes_::open(std::variant<::snk::io::IOBase*, snakehead::Int, std::monostat
             snakehead::shadow::root<3>(snk_roots_, stderr_);
             auto snk_held_21 = ::snk::os::pipe();
             snakehead::shadow::root<6>(snk_roots_, snk_held_21);
-            auto& [snk_h_unpacked320_16_0, snk_h_unpacked320_30_1] = snk_held_21;
-            SNK_CHECK(320);
+            auto& [snk_h_unpacked344_16_0, snk_h_unpacked344_30_1] = snk_held_21;
+            SNK_CHECK(344);
             snakehead::store(this, errread,
-                             snakehead::stored<snakehead::Int>(this, snk_h_unpacked320_16_0));
+                             snakehead::stored<snakehead::Int>(this, snk_h_unpacked344_16_0));
             snakehead::store(this, errwrite,
-                             snakehead::stored<snakehead::Int>(this, snk_h_unpacked320_30_1));
+                             snakehead::stored<snakehead::Int>(this, snk_h_unpacked344_30_1));
             snakehead::load(pipes).append(snakehead::load(errwrite));
         } else {
             snakehead::shadow::root<3>(snk_roots_, stderr_);
@@ -1564,9 +1683,9 @@ void Pipes_::open(std::variant<::snk::io::IOBase*, snakehead::Int, std::monostat
                 snakehead::shadow::root<3>(snk_roots_, stderr_);
                 if (*std::get_if<1>(&stderr_) == DEVNULL) {
                     snakehead::shadow::root<3>(snk_roots_, stderr_);
-                    // L325: self.errwrite = self.null()
+                    // L349: self.errwrite = self.null()
                     snakehead::Int null_3 = null();
-                    SNK_CHECK(325);
+                    SNK_CHECK(349);
                     snakehead::store(this, errwrite,
                                      snakehead::stored<snakehead::Int>(this, null_3));
                 } else {
@@ -1578,15 +1697,15 @@ void Pipes_::open(std::variant<::snk::io::IOBase*, snakehead::Int, std::monostat
             }
         }
     } else {
-        // L329: self.errwrite = stderr.fileno()
+        // L353: self.errwrite = stderr.fileno()
         snakehead::Int fileno_3 = (*std::get_if<0>(&stderr_))->fileno();
         snakehead::shadow::root<3>(snk_roots_, stderr_);
-        SNK_CHECK(329);
+        SNK_CHECK(353);
         snakehead::store(this, errwrite, snakehead::stored<snakehead::Int>(this, fileno_3));
     }
 }
 
-// L331: def close_childs(self) -> None:
+// L355: def close_childs(self) -> None:
 // The child has its ends: the parent's copies of them.
 void Pipes_::close_childs()
 {
@@ -1604,7 +1723,30 @@ void Pipes_::close_childs()
     for (snakehead::Int fd : ends) {
         snakehead::shadow::root<2>(snk_roots_, fd);
         ::snk::subprocess::_close(fd);
-        SNK_CHECK(339);
+        SNK_CHECK(363);
+    }
+}
+
+// L365: def close(self) -> None:
+// There is no child: every end that no file has.
+void Pipes_::close()
+{
+    SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), snakehead::shadow::ErasedWide, snakehead::Int);
+    close_childs();
+    SNK_CHECK(367);
+    {
+        auto snk_held_22 = snakehead::list<snakehead::Int>{snakehead::load(p2cwrite),
+                                                           snakehead::load(c2pread),
+                                                           snakehead::load(errread)};
+        snakehead::shadow::root<0>(snk_roots_, snk_held_22);
+        for (snakehead::Int fd : snk_held_22) {
+            snakehead::shadow::root<1>(snk_roots_, fd);
+            if (fd != -1) {
+                ::snk::subprocess::_close(fd);
+                SNK_CHECK(370);
+            }
+        }
     }
 }
 
@@ -1632,7 +1774,7 @@ const snakehead::Descriptor Pipes_::descriptor{"subprocess._Pipes", nullptr, &Pi
 
 namespace snk::subprocess {
 
-// L683: def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath | None, stdin: _File, stdout: _File, stderr: _File, close_fds: bool, shell: bool, cwd: StrPath | None, env: dict[str, str] | None, restore_signals: bool, start_new_session: bool, pass_fds: list[int], umask: int, process_group: int | None) -> None:
+// L714: def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath | None, stdin: _File, stdout: _File, stderr: _File, close_fds: bool, shell: bool, cwd: StrPath | None, env: dict[str, str] | None, restore_signals: bool, start_new_session: bool, pass_fds: list[int], umask: int, process_group: int | None) -> None:
 void _snk_class_Popen_bytes::init_(std::variant<::snk::snakehead_files::PathLike*,
                                    snakehead::list<snakehead::str>, snakehead::str> args,
                                    snakehead::Int bufsize,
@@ -1670,12 +1812,12 @@ void _snk_class_Popen_bytes::init_(std::variant<::snk::snakehead_files::PathLike
     snakehead::shadow::root<11>(snk_roots_, process_group);
     snakehead::stack<Pipes_> _pipes_obj;
     snakehead::shadow::root<12>(snk_roots_, _pipes_obj);
-    // L687: super().__init__(_command(args, shell), "", "")
+    // L718: super().__init__(_command(args, shell), "", "")
     std::variant<snakehead::list<snakehead::str>, snakehead::str> _command_1 = ::snk::subprocess::_command(args,
                                                                                                            shell);
-    SNK_CHECK(687);
+    SNK_CHECK(718);
     Popen<snakehead::bytes>::init_(_command_1, "", "");
-    SNK_CHECK(687);
+    SNK_CHECK(718);
     snakehead::store(this, this->stdin_, nullptr);
     snakehead::store(this, this->stdout_, nullptr);
     snakehead::store(this, this->stderr_, nullptr);
@@ -1685,17 +1827,13 @@ void _snk_class_Popen_bytes::init_(std::variant<::snk::snakehead_files::PathLike
         [&] {
             SNK_LIB_FRAME(void);
             pipes->open(stdin_, stdout_, stderr_);
-            SNK_CHECK(693);
+            SNK_CHECK(724);
             ::snk::io::FileIO* raw;
             if (snakehead::load(pipes->p2cwrite) != -1) {
-                // L695: raw = io.FileIO(pipes.p2cwrite, "wb")
-                ::snk::io::FileIO* fileio_1 = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
-                                                                     std::variant<::snk::snakehead_files::PathLike*,
-                                                                     snakehead::Int,
-                                                                     snakehead::str>{std::in_place_index<1>, snakehead::load(pipes->p2cwrite)},
-                                                                     "wb", true);
-                SNK_CHECK(695);
-                snakehead::shadow::root<14>(snk_roots_, raw = fileio_1);
+                // L726: raw = pipes.take_input()
+                ::snk::io::FileIO* take_input_1 = pipes->take_input();
+                SNK_CHECK(726);
+                snakehead::shadow::root<14>(snk_roots_, raw = take_input_1);
                 if (bufsize == 0) {
                     snakehead::store(this, this->stdin_, raw);
                     snakehead::store(this, _in, raw);
@@ -1704,53 +1842,45 @@ void _snk_class_Popen_bytes::init_(std::variant<::snk::snakehead_files::PathLike
                                                                       raw,
                                                                       bufsize > 1 ? bufsize : snakehead::Int(131072));
                     snakehead::shadow::root<15>(snk_roots_, into);
-                    SNK_CHECK(700);
+                    SNK_CHECK(731);
                     snakehead::store(this, this->stdin_, into);
                     snakehead::store(this, _in, into);
                 }
             }
             ::snk::io::BufferedReader* outof;
             if (snakehead::load(pipes->c2pread) != -1) {
-                // L704: raw = io.FileIO(pipes.c2pread, "rb")
-                ::snk::io::FileIO* fileio_2 = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
-                                                                     std::variant<::snk::snakehead_files::PathLike*,
-                                                                     snakehead::Int,
-                                                                     snakehead::str>{std::in_place_index<1>, snakehead::load(pipes->c2pread)},
-                                                                     "rb", true);
-                SNK_CHECK(704);
-                snakehead::shadow::root<14>(snk_roots_, raw = fileio_2);
+                // L735: raw = pipes.take_output()
+                ::snk::io::FileIO* take_output_1 = pipes->take_output();
+                SNK_CHECK(735);
+                snakehead::shadow::root<14>(snk_roots_, raw = take_output_1);
                 if (bufsize == 0) {
                     snakehead::store(this, this->stdout_, raw);
                     snakehead::store(this, _out, raw);
                 } else {
-                    // L709: outof = io.BufferedReader(raw, bufsize if bufsize > 1 else 131072)
+                    // L740: outof = io.BufferedReader(raw, bufsize if bufsize > 1 else 131072)
                     ::snk::io::BufferedReader* bufferedreader_1 = snakehead::init(snakehead::make<::snk::io::BufferedReader>(),
                                                                                   raw,
                                                                                   bufsize > 1 ? bufsize : snakehead::Int(131072));
-                    SNK_CHECK(709);
+                    SNK_CHECK(740);
                     snakehead::shadow::root<16>(snk_roots_, outof = bufferedreader_1);
                     snakehead::store(this, this->stdout_, outof);
                     snakehead::store(this, _out, outof);
                 }
             }
             if (snakehead::load(pipes->errread) != -1) {
-                // L713: raw = io.FileIO(pipes.errread, "rb")
-                ::snk::io::FileIO* fileio_3 = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
-                                                                     std::variant<::snk::snakehead_files::PathLike*,
-                                                                     snakehead::Int,
-                                                                     snakehead::str>{std::in_place_index<1>, snakehead::load(pipes->errread)},
-                                                                     "rb", true);
-                SNK_CHECK(713);
-                snakehead::shadow::root<14>(snk_roots_, raw = fileio_3);
+                // L744: raw = pipes.take_errors()
+                ::snk::io::FileIO* take_errors_1 = pipes->take_errors();
+                SNK_CHECK(744);
+                snakehead::shadow::root<14>(snk_roots_, raw = take_errors_1);
                 if (bufsize == 0) {
                     snakehead::store(this, this->stderr_, raw);
                     snakehead::store(this, _err, raw);
                 } else {
-                    // L718: outof = io.BufferedReader(raw, bufsize if bufsize > 1 else 131072)
+                    // L749: outof = io.BufferedReader(raw, bufsize if bufsize > 1 else 131072)
                     ::snk::io::BufferedReader* bufferedreader_2 = snakehead::init(snakehead::make<::snk::io::BufferedReader>(),
                                                                                   raw,
                                                                                   bufsize > 1 ? bufsize : snakehead::Int(131072));
-                    SNK_CHECK(718);
+                    SNK_CHECK(749);
                     snakehead::shadow::root<16>(snk_roots_, outof = bufferedreader_2);
                     snakehead::store(this, this->stderr_, outof);
                     snakehead::store(this, _err, outof);
@@ -1761,14 +1891,14 @@ void _snk_class_Popen_bytes::init_(std::variant<::snk::snakehead_files::PathLike
                      process_group.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&process_group),
                      pipes);
             snakehead::shadow::root<11>(snk_roots_, process_group);
-            SNK_CHECK(721);
+            SNK_CHECK(752);
         },
         snakehead::except<snakehead::BaseException>([&](snakehead::BaseException*) {
             SNK_LIB_FRAME(void);
             _failed(pipes);
-            SNK_CHECK(724);
-            // L725: raise
-            SNK_REQUIRE(snakehead::reraise(), 725);
+            SNK_CHECK(755);
+            // L756: raise
+            SNK_REQUIRE(snakehead::reraise(), 756);
             SNK_PASS
         }));
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -1778,38 +1908,38 @@ void _snk_class_Popen_bytes::init_(std::variant<::snk::snakehead_files::PathLike
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_PASS
     pipes->close_childs();
-    SNK_CHECK(726);
+    SNK_CHECK(757);
 }
 
-// L729: def text_mode(self) -> bool:
+// L760: def text_mode(self) -> bool:
 SNK_SMALL bool _snk_class_Popen_bytes::text_mode()
 {
     return false;
 }
 
-// L733: def universal_newlines(self) -> bool:
+// L764: def universal_newlines(self) -> bool:
 SNK_SMALL bool _snk_class_Popen_bytes::universal_newlines()
 {
     return false;
 }
 
-// L736: def __enter__(self) -> "Popen[bytes]":
+// L767: def __enter__(self) -> "Popen[bytes]":
 SNK_SMALL _snk_class_Popen_bytes* _snk_class_Popen_bytes::enter_()
 {
     return this;
 }
 
-// L739: def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
+// L770: def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
 SNK_SMALL bool _snk_class_Popen_bytes::exit_(snakehead::BaseException* value)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Unrooted unrooted_;
     snk_u_Zuleave(snakehead::is<snakehead::KeyboardInterrupt>(value));
-    SNK_CHECK(740);
+    SNK_CHECK(771);
     return false;
 }
 
-// L742: def communicate(self, input: bytes | None = None, timeout: float | None = None) -> tuple[bytes, bytes]:
+// L773: def communicate(self, input: bytes | None = None, timeout: float | None = None) -> tuple[bytes, bytes]:
 // Interact with process: Send data to stdin and close it.
 // Read data from stdout and stderr, until end-of-file is
 // reached.  Wait for process to terminate.
@@ -1835,7 +1965,7 @@ std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicat
     SNK_LIB_FRAME(std::pair<snakehead::bytes, snakehead::bytes>);
     std::variant<snakehead::bytes, std::monostate> out_ = std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>};
     std::variant<snakehead::bytes, std::monostate> err = std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>};
-    // L763: if self._simple(input is not None and len(input) > 0, timeout):
+    // L794: if self._simple(input is not None and len(input) > 0, timeout):
     //           if self.stdin is not None:
     //               if input is not None and len(input) > 0:
     //                   try:
@@ -1864,7 +1994,7 @@ std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicat
     bool _simple_1 = _simple(input.index() != 1 && snakehead::len(*std::get_if<0>(&input)) > 0,
                              timeout);
     snakehead::shadow::root<0>(snk_roots_, input);
-    SNK_CHECK(763);
+    SNK_CHECK(794);
     if (_simple_1) {
         if (snakehead::load(stdin_) != nullptr) {
             if (input.index() != 1 && snakehead::len(*std::get_if<0>(&input)) > 0) {
@@ -1872,14 +2002,14 @@ std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicat
                 snakehead::try_(
                     [&] {
                         SNK_LIB_FRAME(void);
-                        // L767: self.stdin.write(input)
+                        // L798: self.stdin.write(input)
                         ::snk::io::BinaryBase_* value_1 = snakehead::load(stdin_);
                         snakehead::shadow::root<3>(snk_roots_, value_1);
-                        SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "write"), 767);
+                        SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "write"), 798);
                         snakehead::not_none(value_1)->write(*std::get_if<0>(&input));
                         snakehead::shadow::root<0>(snk_roots_, input);
                         snakehead::shadow::unroot<3>(snk_roots_);
-                        SNK_CHECK(767);
+                        SNK_CHECK(798);
                     },
                     snakehead::quiet(snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
                     })));
@@ -1888,53 +2018,53 @@ std::pair<snakehead::bytes, snakehead::bytes> _snk_class_Popen_bytes::communicat
                 snakehead::shadow::root<0>(snk_roots_, input);
             }
             _close_in();
-            SNK_CHECK(770);
+            SNK_CHECK(801);
         }
         if (snakehead::load(stdout_) != nullptr) {
-            // L772: out = self.stdout.read()
+            // L803: out = self.stdout.read()
             ::snk::io::BinaryBase_* value_2 = snakehead::load(stdout_);
             snakehead::shadow::root<4>(snk_roots_, value_2);
-            SNK_REQUIRE(snakehead::not_none_attr_ok(value_2, "read"), 772);
+            SNK_REQUIRE(snakehead::not_none_attr_ok(value_2, "read"), 803);
             snakehead::bytes read_1 = snakehead::not_none(value_2)->read(std::variant<snakehead::Int,
                                                                          std::monostate>{std::in_place_index<0>, -1});
             snakehead::shadow::unroot<4>(snk_roots_);
-            SNK_CHECK(772);
+            SNK_CHECK(803);
             snakehead::shadow::root<1>(snk_roots_, out_ = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<0>, read_1});
-            // L773: self.stdout.close()
+            // L804: self.stdout.close()
             ::snk::io::BinaryBase_* value_3 = snakehead::load(stdout_);
             snakehead::shadow::root<5>(snk_roots_, value_3);
-            SNK_REQUIRE(snakehead::not_none_attr_ok(value_3, "close"), 773);
+            SNK_REQUIRE(snakehead::not_none_attr_ok(value_3, "close"), 804);
             snakehead::not_none(value_3)->close();
             snakehead::shadow::unroot<5>(snk_roots_);
-            SNK_CHECK(773);
+            SNK_CHECK(804);
         }
         if (snakehead::load(stderr_) != nullptr) {
-            // L775: err = self.stderr.read()
+            // L806: err = self.stderr.read()
             ::snk::io::BinaryBase_* value_4 = snakehead::load(stderr_);
             snakehead::shadow::root<6>(snk_roots_, value_4);
-            SNK_REQUIRE(snakehead::not_none_attr_ok(value_4, "read"), 775);
+            SNK_REQUIRE(snakehead::not_none_attr_ok(value_4, "read"), 806);
             snakehead::bytes read_2 = snakehead::not_none(value_4)->read(std::variant<snakehead::Int,
                                                                          std::monostate>{std::in_place_index<0>, -1});
             snakehead::shadow::unroot<6>(snk_roots_);
-            SNK_CHECK(775);
+            SNK_CHECK(806);
             snakehead::shadow::root<2>(snk_roots_, err = std::variant<snakehead::bytes,
                                        std::monostate>{std::in_place_index<0>, read_2});
-            // L776: self.stderr.close()
+            // L807: self.stderr.close()
             ::snk::io::BinaryBase_* value_5 = snakehead::load(stderr_);
             snakehead::shadow::root<7>(snk_roots_, value_5);
-            SNK_REQUIRE(snakehead::not_none_attr_ok(value_5, "close"), 776);
+            SNK_REQUIRE(snakehead::not_none_attr_ok(value_5, "close"), 807);
             snakehead::not_none(value_5)->close();
             snakehead::shadow::unroot<7>(snk_roots_);
-            SNK_CHECK(776);
+            SNK_CHECK(807);
         }
         wait(std::variant<double, std::monostate>{std::in_place_index<1>});
-        SNK_CHECK(777);
+        SNK_CHECK(808);
     } else {
         _exchange(input.index() == 1 ? snakehead::bytes_literal<"">() : *std::get_if<0>(&input),
                   timeout);
         snakehead::shadow::root<0>(snk_roots_, input);
-        SNK_CHECK(779);
+        SNK_CHECK(810);
         snakehead::shadow::root<1>(snk_roots_, out_ = std::variant<snakehead::bytes,
                                    std::monostate>{std::in_place_index<0>, snakehead::bytes_literal<"">().join(snakehead::load(_outs))});
         snakehead::shadow::root<2>(snk_roots_, err = std::variant<snakehead::bytes,
@@ -1968,7 +2098,7 @@ const snakehead::Descriptor _snk_class_Popen_bytes::descriptor{"subprocess._snk_
                                                                1,
                                                                snakehead::ancestors<Popen<snakehead::bytes>>};
 
-// L786: def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath | None, stdin: _File, stdout: _File, stderr: _File, close_fds: bool, shell: bool, cwd: StrPath | None, env: dict[str, str] | None, restore_signals: bool, start_new_session: bool, pass_fds: list[int], umask: int, process_group: int | None, encoding: str | None = None, errors: str | None = None) -> None:
+// L817: def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath | None, stdin: _File, stdout: _File, stderr: _File, close_fds: bool, shell: bool, cwd: StrPath | None, env: dict[str, str] | None, restore_signals: bool, start_new_session: bool, pass_fds: list[int], umask: int, process_group: int | None, encoding: str | None = None, errors: str | None = None) -> None:
 void _snk_class_Popen_str::init_(std::variant<::snk::snakehead_files::PathLike*,
                                  snakehead::list<snakehead::str>, snakehead::str> args,
                                  snakehead::Int bufsize,
@@ -2011,11 +2141,11 @@ void _snk_class_Popen_str::init_(std::variant<::snk::snakehead_files::PathLike*,
     snakehead::shadow::root<13>(snk_roots_, errors);
     snakehead::stack<Pipes_> _pipes_obj;
     snakehead::shadow::root<14>(snk_roots_, _pipes_obj);
-    // L790: super().__init__(_command(args, shell), encoding or "utf-8", errors or "strict")
+    // L821: super().__init__(_command(args, shell), encoding or "utf-8", errors or "strict")
     std::variant<snakehead::list<snakehead::str>, snakehead::str> _command_1 = ::snk::subprocess::_command(args,
                                                                                                            shell);
     snakehead::shadow::root<15>(snk_roots_, _command_1);
-    SNK_CHECK(790);
+    SNK_CHECK(821);
     Popen<snakehead::str>::init_(_command_1,
                                  encoding.index() != 1 && snakehead::len(*std::get_if<0>(&encoding)) != 0 ? *std::get_if<0>(&encoding) : "utf-8",
                                  errors.index() != 1 && snakehead::len(*std::get_if<0>(&errors)) != 0 ? *std::get_if<0>(&errors) : "strict");
@@ -2025,7 +2155,7 @@ void _snk_class_Popen_str::init_(std::variant<::snk::snakehead_files::PathLike*,
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(790);
+    SNK_CHECK(821);
     snakehead::store(this, this->stdin_, nullptr);
     snakehead::store(this, this->stdout_, nullptr);
     snakehead::store(this, this->stderr_, nullptr);
@@ -2035,20 +2165,16 @@ void _snk_class_Popen_str::init_(std::variant<::snk::snakehead_files::PathLike*,
         [&] {
             SNK_LIB_FRAME(void);
             pipes->open(stdin_, stdout_, stderr_);
-            SNK_CHECK(796);
+            SNK_CHECK(827);
             if (snakehead::load(pipes->p2cwrite) != -1) {
-                // L798: raw = io.BufferedWriter(io.FileIO(pipes.p2cwrite, "wb"), bufsize if bufsize > 1 else 131072)
-                ::snk::io::FileIO* fileio_1 = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
-                                                                     std::variant<::snk::snakehead_files::PathLike*,
-                                                                     snakehead::Int,
-                                                                     snakehead::str>{std::in_place_index<1>, snakehead::load(pipes->p2cwrite)},
-                                                                     "wb", true);
-                SNK_CHECK(798);
+                // L829: raw = io.BufferedWriter(pipes.take_input(), bufsize if bufsize > 1 else 131072)
+                ::snk::io::FileIO* take_input_1 = pipes->take_input();
+                SNK_CHECK(829);
                 ::snk::io::BufferedWriter* raw = snakehead::init(snakehead::make<::snk::io::BufferedWriter>(),
-                                                                 fileio_1,
+                                                                 take_input_1,
                                                                  bufsize > 1 ? bufsize : snakehead::Int(131072));
                 snakehead::shadow::root<17>(snk_roots_, raw);
-                SNK_CHECK(798);
+                SNK_CHECK(829);
                 ::snk::io::TextIOWrapper* into = snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(),
                                                                         raw,
                                                                         std::variant<snakehead::str,
@@ -2059,25 +2185,27 @@ void _snk_class_Popen_str::init_(std::variant<::snk::snakehead_files::PathLike*,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         bufsize == 1, bufsize == 0);
                 snakehead::shadow::root<18>(snk_roots_, into);
-                SNK_CHECK(799);
+                SNK_CHECK(830);
                 snakehead::store(this, this->stdin_, into);
                 snakehead::store(this, _in, into);
             }
             ::snk::io::TextIOWrapper* outof;
             if (snakehead::load(pipes->c2pread) != -1) {
-                // L803: outof = self._reader(pipes.c2pread, bufsize)
-                ::snk::io::TextIOWrapper* _reader_1 = _reader(snakehead::load(pipes->c2pread),
-                                                              bufsize);
-                SNK_CHECK(803);
+                // L834: outof = self._reader(pipes.take_output(), bufsize)
+                ::snk::io::FileIO* take_output_1 = pipes->take_output();
+                SNK_CHECK(834);
+                ::snk::io::TextIOWrapper* _reader_1 = _reader(take_output_1, bufsize);
+                SNK_CHECK(834);
                 snakehead::shadow::root<19>(snk_roots_, outof = _reader_1);
                 snakehead::store(this, this->stdout_, outof);
                 snakehead::store(this, _out, outof);
             }
             if (snakehead::load(pipes->errread) != -1) {
-                // L807: outof = self._reader(pipes.errread, bufsize)
-                ::snk::io::TextIOWrapper* _reader_2 = _reader(snakehead::load(pipes->errread),
-                                                              bufsize);
-                SNK_CHECK(807);
+                // L838: outof = self._reader(pipes.take_errors(), bufsize)
+                ::snk::io::FileIO* take_errors_1 = pipes->take_errors();
+                SNK_CHECK(838);
+                ::snk::io::TextIOWrapper* _reader_2 = _reader(take_errors_1, bufsize);
+                SNK_CHECK(838);
                 snakehead::shadow::root<19>(snk_roots_, outof = _reader_2);
                 snakehead::store(this, this->stderr_, outof);
                 snakehead::store(this, _err, outof);
@@ -2087,14 +2215,14 @@ void _snk_class_Popen_str::init_(std::variant<::snk::snakehead_files::PathLike*,
                      process_group.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&process_group),
                      pipes);
             snakehead::shadow::root<11>(snk_roots_, process_group);
-            SNK_CHECK(810);
+            SNK_CHECK(841);
         },
         snakehead::except<snakehead::BaseException>([&](snakehead::BaseException*) {
             SNK_LIB_FRAME(void);
             _failed(pipes);
-            SNK_CHECK(813);
-            // L814: raise
-            SNK_REQUIRE(snakehead::reraise(), 814);
+            SNK_CHECK(844);
+            // L845: raise
+            SNK_REQUIRE(snakehead::reraise(), 845);
             SNK_PASS
         }));
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -2104,30 +2232,22 @@ void _snk_class_Popen_str::init_(std::variant<::snk::snakehead_files::PathLike*,
     snakehead::shadow::unroot<10>(snk_roots_);
     SNK_PASS
     pipes->close_childs();
-    SNK_CHECK(815);
+    SNK_CHECK(846);
 }
 
-// L817: def _reader(self, fd: int, bufsize: int) -> io.TextIOWrapper:
-SNK_SMALL ::snk::io::TextIOWrapper* _snk_class_Popen_str::_reader(snakehead::Int fd,
+// L848: def _reader(self, raw: io.FileIO, bufsize: int) -> io.TextIOWrapper:
+SNK_SMALL ::snk::io::TextIOWrapper* _snk_class_Popen_str::_reader(::snk::io::FileIO* raw,
                                                                   snakehead::Int bufsize)
 {
     SNK_LIB_FRAME(::snk::io::TextIOWrapper*);
     snakehead::Int size = bufsize == 0 ? snakehead::Int(1) : bufsize > 1 ? bufsize : snakehead::Int(131072);
-    // L820: return io.TextIOWrapper(io.BufferedReader(io.FileIO(fd, "rb"), size), self.encoding, self.errors)
-    SNK_ROOTS(snakehead::ctx(), decltype(fd), snakehead::Int, ::snk::io::BufferedReader*);
-    snakehead::shadow::root<0>(snk_roots_, fd);
-    snakehead::shadow::root<1>(snk_roots_, size);
-    ::snk::io::FileIO* fileio_1 = snakehead::init_rooted(snakehead::make<::snk::io::FileIO>(),
-                                                         std::variant<::snk::snakehead_files::PathLike*,
-                                                         snakehead::Int,
-                                                         snakehead::str>{std::in_place_index<1>, fd},
-                                                         "rb", true);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(820);
+    // L851: return io.TextIOWrapper(io.BufferedReader(raw, size), self.encoding, self.errors)
     ::snk::io::BufferedReader* bufferedreader_1 = snakehead::init(snakehead::make<::snk::io::BufferedReader>(),
-                                                                  fileio_1, size);
-    snakehead::shadow::root<2>(snk_roots_, bufferedreader_1);
-    SNK_CHECK(820);
+                                                                  raw, size);
+    SNK_CHECK(851);
+    SNK_ROOTS(snakehead::ctx(), decltype(raw), ::snk::io::BufferedReader*);
+    snakehead::shadow::root<0>(snk_roots_, raw);
+    snakehead::shadow::root<1>(snk_roots_, bufferedreader_1);
     ::snk::io::TextIOWrapper* textiowrapper_1 = snakehead::init_rooted(snakehead::make<::snk::io::TextIOWrapper>(),
                                                                        bufferedreader_1,
                                                                        std::variant<snakehead::str,
@@ -2137,45 +2257,45 @@ SNK_SMALL ::snk::io::TextIOWrapper* _snk_class_Popen_str::_reader(snakehead::Int
                                                                        std::variant<snakehead::str,
                                                                        std::monostate>{std::in_place_index<1>},
                                                                        false, false);
-    SNK_CHECK(820);
+    SNK_CHECK(851);
     return textiowrapper_1;
 }
 
-// L823: def text_mode(self) -> bool:
+// L854: def text_mode(self) -> bool:
 SNK_SMALL bool _snk_class_Popen_str::text_mode()
 {
     return true;
 }
 
-// L827: def universal_newlines(self) -> bool:
+// L858: def universal_newlines(self) -> bool:
 SNK_SMALL bool _snk_class_Popen_str::universal_newlines()
 {
     return true;
 }
 
-// L830: def __enter__(self) -> "Popen[str]":
+// L861: def __enter__(self) -> "Popen[str]":
 SNK_SMALL _snk_class_Popen_str* _snk_class_Popen_str::enter_()
 {
     return this;
 }
 
-// L833: def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
+// L864: def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
 SNK_SMALL bool _snk_class_Popen_str::exit_(snakehead::BaseException* value)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Unrooted unrooted_;
     snk_u_Zuleave(snakehead::is<snakehead::KeyboardInterrupt>(value));
-    SNK_CHECK(834);
+    SNK_CHECK(865);
     return false;
 }
 
-// L836: def _text(self, parts: list[bytes]) -> str:
+// L867: def _text(self, parts: list[bytes]) -> str:
 // The parts decoded, with universal newlines.
 snakehead::str _snk_class_Popen_str::_text(snakehead::list<snakehead::bytes> parts)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::str result = {};
-    // L838: with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
+    // L869: with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
     //           return f.read()
     SNK_ROOTS(snakehead::ctx(), decltype(parts), snakehead::str, ::snk::io::TextIOWrapper*,
               ::snk::io::TextIOWrapper*);
@@ -2193,21 +2313,21 @@ snakehead::str _snk_class_Popen_str::_text(snakehead::list<snakehead::bytes> par
     snakehead::shadow::root<2>(snk_roots_, textiowrapper_1);
     snakehead::shadow::root<0>(snk_roots_, parts);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(838);
-    snakehead::with_(snk_fn_, 838, textiowrapper_1, [&](::snk::io::TextIOWrapper* f) {
+    SNK_CHECK(869);
+    snakehead::with_(snk_fn_, 869, textiowrapper_1, [&](::snk::io::TextIOWrapper* f) {
         SNK_LIB_FRAME(void);
         snakehead::shadow::root<3>(snk_roots_, f);
-        // L839: return f.read()
+        // L870: return f.read()
         snakehead::str read_1 = f->read(std::variant<snakehead::Int,
                                         std::monostate>{std::in_place_index<0>, -1});
-        SNK_CHECK(839);
+        SNK_CHECK(870);
         snakehead::shadow::root<1>(snk_roots_, result = read_1);
     });
     SNK_PASS
     return result;
 }
 
-// L841: def communicate(self, input: str | None = None, timeout: float | None = None) -> tuple[str, str]:
+// L872: def communicate(self, input: str | None = None, timeout: float | None = None) -> tuple[str, str]:
 // Interact with process: Send data to stdin and close it.
 // Read data from stdout and stderr, until end-of-file is
 // reached.  Wait for process to terminate.
@@ -2233,7 +2353,7 @@ std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(std:
     SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
     std::variant<snakehead::str, std::monostate> out_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     std::variant<snakehead::str, std::monostate> err = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-    // L862: if self._simple(input is not None and len(input) > 0, timeout):
+    // L893: if self._simple(input is not None and len(input) > 0, timeout):
     //           if self.stdin is not None:
     //               if input is not None and len(input) > 0:
     //                   try:
@@ -2263,7 +2383,7 @@ std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(std:
     bool _simple_1 = _simple(input.index() != 1 && snakehead::len(*std::get_if<0>(&input)) > 0,
                              timeout);
     snakehead::shadow::root<0>(snk_roots_, input);
-    SNK_CHECK(862);
+    SNK_CHECK(893);
     if (_simple_1) {
         if (snakehead::load(stdin_) != nullptr) {
             if (input.index() != 1 && snakehead::len(*std::get_if<0>(&input)) > 0) {
@@ -2271,14 +2391,14 @@ std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(std:
                 snakehead::try_(
                     [&] {
                         SNK_LIB_FRAME(void);
-                        // L866: self.stdin.write(input)
+                        // L897: self.stdin.write(input)
                         ::snk::io::TextIOBase* value_1 = snakehead::load(stdin_);
                         snakehead::shadow::root<3>(snk_roots_, value_1);
-                        SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "write"), 866);
+                        SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "write"), 897);
                         snakehead::not_none(value_1)->write(*std::get_if<0>(&input));
                         snakehead::shadow::root<0>(snk_roots_, input);
                         snakehead::shadow::unroot<3>(snk_roots_);
-                        SNK_CHECK(866);
+                        SNK_CHECK(897);
                     },
                     snakehead::quiet(snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
                     })));
@@ -2287,50 +2407,50 @@ std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(std:
                 snakehead::shadow::root<0>(snk_roots_, input);
             }
             _close_in();
-            SNK_CHECK(869);
+            SNK_CHECK(900);
         }
         if (snakehead::load(stdout_) != nullptr) {
-            // L871: out = self.stdout.read()
+            // L902: out = self.stdout.read()
             ::snk::io::TextIOBase* value_2 = snakehead::load(stdout_);
             snakehead::shadow::root<4>(snk_roots_, value_2);
-            SNK_REQUIRE(snakehead::not_none_attr_ok(value_2, "read"), 871);
+            SNK_REQUIRE(snakehead::not_none_attr_ok(value_2, "read"), 902);
             snakehead::str read_1 = snakehead::not_none(value_2)->read(std::variant<snakehead::Int,
                                                                        std::monostate>{std::in_place_index<0>, -1});
             snakehead::shadow::unroot<4>(snk_roots_);
-            SNK_CHECK(871);
+            SNK_CHECK(902);
             snakehead::shadow::root<1>(snk_roots_, out_ = std::variant<snakehead::str,
                                        std::monostate>{std::in_place_index<0>, read_1});
-            // L872: self.stdout.close()
+            // L903: self.stdout.close()
             ::snk::io::TextIOBase* value_3 = snakehead::load(stdout_);
             snakehead::shadow::root<5>(snk_roots_, value_3);
-            SNK_REQUIRE(snakehead::not_none_attr_ok(value_3, "close"), 872);
+            SNK_REQUIRE(snakehead::not_none_attr_ok(value_3, "close"), 903);
             snakehead::not_none(value_3)->close();
             snakehead::shadow::unroot<5>(snk_roots_);
-            SNK_CHECK(872);
+            SNK_CHECK(903);
         }
         if (snakehead::load(stderr_) != nullptr) {
-            // L874: err = self.stderr.read()
+            // L905: err = self.stderr.read()
             ::snk::io::TextIOBase* value_4 = snakehead::load(stderr_);
             snakehead::shadow::root<6>(snk_roots_, value_4);
-            SNK_REQUIRE(snakehead::not_none_attr_ok(value_4, "read"), 874);
+            SNK_REQUIRE(snakehead::not_none_attr_ok(value_4, "read"), 905);
             snakehead::str read_2 = snakehead::not_none(value_4)->read(std::variant<snakehead::Int,
                                                                        std::monostate>{std::in_place_index<0>, -1});
             snakehead::shadow::unroot<6>(snk_roots_);
-            SNK_CHECK(874);
+            SNK_CHECK(905);
             snakehead::shadow::root<2>(snk_roots_, err = std::variant<snakehead::str,
                                        std::monostate>{std::in_place_index<0>, read_2});
-            // L875: self.stderr.close()
+            // L906: self.stderr.close()
             ::snk::io::TextIOBase* value_5 = snakehead::load(stderr_);
             snakehead::shadow::root<7>(snk_roots_, value_5);
-            SNK_REQUIRE(snakehead::not_none_attr_ok(value_5, "close"), 875);
+            SNK_REQUIRE(snakehead::not_none_attr_ok(value_5, "close"), 906);
             snakehead::not_none(value_5)->close();
             snakehead::shadow::unroot<7>(snk_roots_);
-            SNK_CHECK(875);
+            SNK_CHECK(906);
         }
         wait(std::variant<double, std::monostate>{std::in_place_index<1>});
-        SNK_CHECK(876);
+        SNK_CHECK(907);
     } else {
-        // L878: data = b"" if input is None else input.encode(self.encoding, self.errors)  # snakehead: ignore[cpython-may-diff]
+        // L909: data = b"" if input is None else input.encode(self.encoding, self.errors)  # snakehead: ignore[cpython-may-diff]
         snakehead::bytes value_6;
         snakehead::shadow::root<8>(snk_roots_, value_6);
         if (input.index() == 1) {
@@ -2340,21 +2460,21 @@ std::pair<snakehead::str, snakehead::str> _snk_class_Popen_str::communicate(std:
                                                              snakehead::load(encoding),
                                                              snakehead::load(errors));
             snakehead::shadow::root<0>(snk_roots_, input);
-            SNK_CHECK(878);
+            SNK_CHECK(909);
             snakehead::shadow::root<8>(snk_roots_, value_6 = tmp_1);
         }
         snakehead::bytes data = value_6;
         snakehead::shadow::unroot<8>(snk_roots_);
         _exchange(data, timeout);
-        SNK_CHECK(879);
-        // L880: out = self._text(self._outs)
+        SNK_CHECK(910);
+        // L911: out = self._text(self._outs)
         snakehead::str _text_1 = _text(snakehead::load(_outs));
-        SNK_CHECK(880);
+        SNK_CHECK(911);
         snakehead::shadow::root<1>(snk_roots_, out_ = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, _text_1});
-        // L881: err = self._text(self._errs)
+        // L912: err = self._text(self._errs)
         snakehead::str _text_2 = _text(snakehead::load(_errs));
-        SNK_CHECK(881);
+        SNK_CHECK(912);
         snakehead::shadow::root<2>(snk_roots_, err = std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, _text_2});
     }
@@ -2403,7 +2523,38 @@ void _snk_on_this_system()
 
 namespace snk::subprocess {
 
-// L143: def _shown(cmd: _Command) -> str:
+// L143: def _argument(cmd: _Command) -> Any:
+// The command as an exception's args hold it.
+snakehead::Any _argument(std::variant<snakehead::list<snakehead::str>, snakehead::str> cmd)
+{
+    SNK_ROOTS(snakehead::ctx(), decltype(cmd), snakehead::list<snakehead::Any>,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::list<snakehead::Any>);
+    snakehead::shadow::root<0>(snk_roots_, cmd);
+    if (cmd.index() == 1) {
+        return snakehead::box(*std::get_if<1>(&cmd));
+    }
+    snakehead::list<snakehead::Any> snk_h_comp_147_23;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_147_23);
+    const bool snk_h_comp_147_23_own_1 = snk_h_comp_147_23.unshared();
+    {
+        auto snk_held_27 = *std::get_if<0>(&cmd);
+        snakehead::shadow::root<2>(snk_roots_, snk_held_27);
+        snakehead::shadow::root<0>(snk_roots_, cmd);
+        for (snakehead::str snk_h_v_word_147_23 : snk_held_27) {
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_word_147_23);
+            snk_h_comp_147_23.append(snakehead::box(snk_h_v_word_147_23),
+                                     snakehead::Asked{snk_h_comp_147_23_own_1});
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_word_147_23);
+        }
+    }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::list<snakehead::Any> words = snk_h_comp_147_23;
+    snakehead::shadow::root<4>(snk_roots_, words);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    return snakehead::box(words);
+}
+
+// L151: def _shown(cmd: _Command) -> str:
 SNK_SMALL snakehead::str _shown(std::variant<snakehead::list<snakehead::str>, snakehead::str> cmd)
 {
     SNK_ROOTS(snakehead::ctx(), decltype(cmd));
@@ -2411,7 +2562,7 @@ SNK_SMALL snakehead::str _shown(std::variant<snakehead::list<snakehead::str>, sn
     return cmd.index() == 1 ? *std::get_if<1>(&cmd) : snakehead::str(repr_text(*std::get_if<0>(&cmd)));
 }
 
-// L342: def _close(fd: int) -> None:
+// L373: def _close(fd: int) -> None:
 SNK_SMALL void _close(snakehead::Int fd)
 {
     SNK_LIB_FRAME(void);
@@ -2419,10 +2570,10 @@ SNK_SMALL void _close(snakehead::Int fd)
     snakehead::shadow::root<0>(snk_roots_, fd);
     snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_sys_close_, fd));
     snakehead::shadow::root<0>(snk_roots_, fd);
-    SNK_CHECK(343);
+    SNK_CHECK(374);
 }
 
-// L346: def _part(fd: int) -> bytes:
+// L377: def _part(fd: int) -> bytes:
 // What a pipe has now, once it is known to have something, or its end.
 snakehead::bytes _part(snakehead::Int fd)
 {
@@ -2435,20 +2586,20 @@ snakehead::bytes _part(snakehead::Int fd)
     snakehead::shadow::root<1>(snk_roots_, r);
     snakehead::shadow::root<0>(snk_roots_, fd);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(348);
+    SNK_CHECK(379);
     if (r < 0) {
-        // L350: raise os_error(r)
+        // L381: raise os_error(r)
         snakehead::OSError* os_error_1 = ::snk::snakehead_files::os_error(r);
-        SNK_CHECK(350);
-        SNK_RAISE(os_error_1, 350);
+        SNK_CHECK(381);
+        SNK_RAISE(os_error_1, 381);
     }
-    // L351: return taken(r)
+    // L382: return taken(r)
     snakehead::bytes taken_1 = ::snk::snakehead_files::taken(r);
-    SNK_CHECK(351);
+    SNK_CHECK(382);
     return taken_1;
 }
 
-// L354: def _joined(texts: list[bytes]) -> bytes:
+// L385: def _joined(texts: list[bytes]) -> bytes:
 // The texts one after another with a NUL after each, as C reads them.
 snakehead::bytes _joined(snakehead::list<snakehead::bytes> texts)
 {
@@ -2458,15 +2609,15 @@ snakehead::bytes _joined(snakehead::list<snakehead::bytes> texts)
     for (snakehead::bytes t : texts) {
         snakehead::shadow::root<1>(snk_roots_, t);
         if (t.contains(snakehead::bytes_literal<"\000">())) {
-            // L358: raise ValueError("embedded null byte")
+            // L389: raise ValueError("embedded null byte")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("embedded null byte"))),
-                      358);
+                      389);
         }
     }
     return snakehead::bytes_literal<"\000">().join(texts) + snakehead::bytes_literal<"\000">();
 }
 
-// L362: def _exec_path(env: dict[str, str] | None) -> list[str]:
+// L393: def _exec_path(env: dict[str, str] | None) -> list[str]:
 snakehead::list<snakehead::str> _exec_path(std::variant<snakehead::dict<snakehead::str,
                                            snakehead::str>, std::monostate> env)
 {
@@ -2479,41 +2630,41 @@ snakehead::list<snakehead::str> _exec_path(std::variant<snakehead::dict<snakehea
     snakehead::shadow::root<1>(snk_roots_, path);
     snakehead::shadow::root<0>(snk_roots_, env);
     snakehead::shadow::unroot<0>(snk_roots_);
-    // L364: return (os.defpath if path is None else path).split(os.pathsep)
+    // L395: return (os.defpath if path is None else path).split(os.pathsep)
     snakehead::list<snakehead::str> tmp_1 = (path.index() == 1 ? snakehead::load_global(::snk::os::path::defpath) : *std::get_if<0>(&path)).split(snakehead::load_global(::snk::os::path::pathsep));
     snakehead::shadow::root<1>(snk_roots_, path);
-    SNK_CHECK(364);
+    SNK_CHECK(395);
     return tmp_1;
 }
 
-// L667: def _checked(stdout: _File, startupinfo: int | None, creationflags: int) -> None:
+// L698: def _checked(stdout: _File, startupinfo: int | None, creationflags: int) -> None:
 void _checked(std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdout_,
               std::variant<snakehead::Int, std::monostate> startupinfo,
               snakehead::Int creationflags)
 {
     SNK_LIB_FRAME(void);
     if (stdout_.index() == 1 && *std::get_if<1>(&stdout_) == STDOUT) {
-        // L669: raise ValueError("STDOUT can only be used for stderr")
+        // L700: raise ValueError("STDOUT can only be used for stderr")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("STDOUT can only be used for stderr"))),
-                  669);
+                  700);
     }
     if (creationflags != 0 && snakehead::load_global(::snk::os::name) != "nt") {
-        // L671: raise ValueError("creationflags is only supported on Windows platforms")
+        // L702: raise ValueError("creationflags is only supported on Windows platforms")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("creationflags is only supported on Windows platforms"))),
-                  671);
+                  702);
     }
 }
 
-// L674: def _text_mode(encoding: str | None, errors: str | None, text: bool | None, universal_newlines: bool | None) -> bool:
+// L705: def _text_mode(encoding: str | None, errors: str | None, text: bool | None, universal_newlines: bool | None) -> bool:
 bool _text_mode(std::variant<snakehead::str, std::monostate> encoding, std::variant<snakehead::str,
                 std::monostate> errors, std::variant<bool, std::monostate> text, std::variant<bool,
                 std::monostate> universal_newlines)
 {
     SNK_LIB_FRAME(bool);
     if (text.index() != 1 && universal_newlines.index() != 1 && *std::get_if<0>(&universal_newlines) != *std::get_if<0>(&text)) {
-        // L676: raise SubprocessError("Cannot disambiguate when both text and universal_newlines are supplied but different. Pass one or the other.")
+        // L707: raise SubprocessError("Cannot disambiguate when both text and universal_newlines are supplied but different. Pass one or the other.")
         SNK_RAISE(snakehead::exception_with<SubprocessError>(snakehead::box(snakehead::str("Cannot disambiguate when both text and universal_newlines are supplied but different. Pass one or the other."))),
-                  676);
+                  707);
     }
     if (encoding.index() != 1 && *std::get_if<0>(&encoding) != "" || errors.index() != 1 && *std::get_if<0>(&errors) != "") {
         return true;
@@ -2522,7 +2673,7 @@ bool _text_mode(std::variant<snakehead::str, std::monostate> encoding, std::vari
            *std::get_if<0>(&universal_newlines);
 }
 
-// L885: def _command(args: _Command | os.PathLike[str], shell: bool) -> _Command:
+// L916: def _command(args: _Command | os.PathLike[str], shell: bool) -> _Command:
 // args, a path as its text.
 std::variant<snakehead::list<snakehead::str>, snakehead::str> _command(std::variant<::snk::snakehead_files::PathLike*,
                                                                        snakehead::list<snakehead::str>,
@@ -2539,9 +2690,9 @@ std::variant<snakehead::list<snakehead::str>, snakehead::str> _command(std::vari
                                                                              *std::get_if<1>(&args)};
     }
     if (shell) {
-        // L892: raise TypeError("path-like args is not allowed when shell is true")
+        // L923: raise TypeError("path-like args is not allowed when shell is true")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("path-like args is not allowed when shell is true"))),
-                  892);
+                  923);
     }
     return std::variant<snakehead::list<snakehead::str>, snakehead::str>{std::in_place_index<1>,
                                                                          ::snk::snakehead_files::fspath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<0>, *std::get_if<0>(&args)})};
@@ -2551,7 +2702,7 @@ std::variant<snakehead::list<snakehead::str>, snakehead::str> _command(std::vari
 
 namespace snk::subprocess {
 
-// L950: def _snk_new_Popen(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None, stdin: _File = None, stdout: _File = None, stderr: _File = None, preexec_fn: int | None = None, close_fds: bool = True, shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None, universal_newlines: bool | None = None, startupinfo: int | None = None, creationflags: int = 0, restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *, text: bool | None = None, encoding: str | None = None, errors: str | None = None, user: int | None = None, group: int | None = None, extra_groups: int | None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> Popen[str] | Popen[bytes]:
+// L981: def _snk_new_Popen(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None, stdin: _File = None, stdout: _File = None, stderr: _File = None, preexec_fn: int | None = None, close_fds: bool = True, shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None, universal_newlines: bool | None = None, startupinfo: int | None = None, creationflags: int = 0, restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *, text: bool | None = None, encoding: str | None = None, errors: str | None = None, user: int | None = None, group: int | None = None, extra_groups: int | None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> Popen[str] | Popen[bytes]:
 // What a call of Popen(...) is: its arguments choose the class, as typeshed's overloads do.
 std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(std::variant<::snk::snakehead_files::PathLike*,
                                                                             snakehead::list<snakehead::str>,
@@ -2607,12 +2758,12 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(std:
 {
     SNK_LIB_FRAME(std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*>);
     ::snk::subprocess::_checked(stdout_, startupinfo, creationflags);
-    SNK_CHECK(959);
-    // L960: if _text_mode(encoding, errors, text, universal_newlines):
+    SNK_CHECK(990);
+    // L991: if _text_mode(encoding, errors, text, universal_newlines):
     //           return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
     //                                       start_new_session, pass_fds or [], umask, process_group, encoding, errors)
     bool _text_mode_1 = ::snk::subprocess::_text_mode(encoding, errors, text, universal_newlines);
-    SNK_CHECK(960);
+    SNK_CHECK(991);
     SNK_ROOTS(snakehead::ctx(), decltype(args), decltype(bufsize), decltype(executable),
               decltype(stdin_), decltype(stdout_), decltype(stderr_), decltype(cwd), decltype(env),
               decltype(pass_fds), decltype(encoding), decltype(errors), decltype(umask),
@@ -2631,7 +2782,7 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(std:
     snakehead::shadow::root<11>(snk_roots_, umask);
     snakehead::shadow::root<12>(snk_roots_, process_group);
     if (_text_mode_1) {
-        // L961: return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+        // L992: return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
         //                                   start_new_session, pass_fds or [], umask, process_group, encoding, errors)
         _snk_class_Popen_str* _snk_class_popen_str_1 = snakehead::init_rooted(snakehead::make<_snk_class_Popen_str>(),
                                                                               args, bufsize,
@@ -2644,13 +2795,13 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(std:
                                                                               umask, process_group,
                                                                               encoding, errors);
         snakehead::shadow::root<8>(snk_roots_, pass_fds);
-        SNK_CHECK(961);
+        SNK_CHECK(992);
         return std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*>{std::in_place_index<1>,
                                                                             _snk_class_popen_str_1};
     }
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
-    // L963: return _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+    // L994: return _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
     //                                     start_new_session, pass_fds or [], umask, process_group)
     _snk_class_Popen_bytes* _snk_class_popen_bytes_1 = snakehead::init_rooted(snakehead::make<_snk_class_Popen_bytes>(),
                                                                               args, bufsize,
@@ -2662,12 +2813,12 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(std:
                                                                               pass_fds.index() != 1 && snakehead::len(*std::get_if<0>(&pass_fds)) != 0 ? *std::get_if<0>(&pass_fds) : snakehead::list<snakehead::Int>(),
                                                                               umask, process_group);
     snakehead::shadow::root<8>(snk_roots_, pass_fds);
-    SNK_CHECK(963);
+    SNK_CHECK(994);
     return std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*>{std::in_place_index<0>,
                                                                         _snk_class_popen_bytes_1};
 }
 
-// L1132: def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None, stdin: _File = None, stdout: _File = None, stderr: _File = None, preexec_fn: int | None = None, close_fds: bool = True, shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None, universal_newlines: bool | None = None, startupinfo: int | None = None, creationflags: int = 0, restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *, timeout: float | None = None, text: bool | None = None, encoding: str | None = None, errors: str | None = None, user: int | None = None, group: int | None = None, extra_groups: int | None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> int:
+// L1163: def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None, stdin: _File = None, stdout: _File = None, stderr: _File = None, preexec_fn: int | None = None, close_fds: bool = True, shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None, universal_newlines: bool | None = None, startupinfo: int | None = None, creationflags: int = 0, restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *, timeout: float | None = None, text: bool | None = None, encoding: str | None = None, errors: str | None = None, user: int | None = None, group: int | None = None, extra_groups: int | None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> int:
 // Run command with arguments.  Wait for command to complete or
 // for timeout seconds, then return the returncode attribute.
 //
@@ -2700,10 +2851,10 @@ snakehead::Int call(std::variant<::snk::snakehead_files::PathLike*, snakehead::l
     snakehead::Int result = 0;
     bool returning = false;
     ::snk::subprocess::_checked(stdout_, startupinfo, creationflags);
-    SNK_CHECK(1147);
+    SNK_CHECK(1178);
     ::snk::subprocess::_text_mode(encoding, errors, text, universal_newlines);
-    SNK_CHECK(1148);
-    // L1149: with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+    SNK_CHECK(1179);
+    // L1180: with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
     //                                    start_new_session, pass_fds or [], umask, process_group) as p:
     //            try:
     //                return p.wait(timeout)
@@ -2743,16 +2894,16 @@ snakehead::Int call(std::variant<::snk::snakehead_files::PathLike*, snakehead::l
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(1149);
-    snakehead::with_(snk_fn_, 1149, _snk_class_popen_bytes_1, [&](_snk_class_Popen_bytes* p) {
+    SNK_CHECK(1180);
+    snakehead::with_(snk_fn_, 1180, _snk_class_popen_bytes_1, [&](_snk_class_Popen_bytes* p) {
         SNK_LIB_FRAME(void);
         snakehead::shadow::root<13>(snk_roots_, p);
         snakehead::try_(
             [&] {
                 SNK_LIB_FRAME(void);
-                // L1152: return p.wait(timeout)
+                // L1183: return p.wait(timeout)
                 snakehead::Int wait_1 = p->wait(timeout);
-                SNK_CHECK(1152);
+                SNK_CHECK(1183);
                 snakehead::shadow::root<11>(snk_roots_, result = wait_1);
                 returning = true;
             },
@@ -2760,9 +2911,9 @@ snakehead::Int call(std::variant<::snk::snakehead_files::PathLike*, snakehead::l
                 SNK_LIB_FRAME(void);
                 returning = false;
                 p->kill();
-                SNK_CHECK(1154);
-                // L1156: raise
-                SNK_REQUIRE(snakehead::reraise(), 1156);
+                SNK_CHECK(1185);
+                // L1187: raise
+                SNK_REQUIRE(snakehead::reraise(), 1187);
                 SNK_PASS
             }));
         SNK_PASS

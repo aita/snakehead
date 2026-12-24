@@ -13,18 +13,18 @@ class Point: heap dataclass
   dataclass eq repr; init(x: int, password: str)
 class Named: heap
   field name: str
-  def __init__(name: str) -> None: may raise RecursionError; noalloc; escapes name
+  def __init__(name: str) -> None: noalloc; escapes name
   def __repr__() -> str: may raise RecursionError; may allocate
 class Broken: heap
   def __repr__() -> str: may raise ValueError, RecursionError; noalloc
 class Quiet: heap
   def __repr__() -> str: may raise KeyError, RecursionError; noalloc
-def optional(n: int) -> int | None: may raise RecursionError; noalloc; escapes n
-def either(n: int) -> int | str: may raise RecursionError; noalloc; escapes n
+def optional(n: int) -> int | None: noalloc; escapes n
+def either(n: int) -> int | str: noalloc; escapes n
 def fail(depth: int) -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def scalars() -> None: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
 def containers() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-def objects() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, OverflowError, ZeroDivisionError; may allocate
+def objects() -> None: may raise ValueError, KeyboardInterrupt, IndexError, OverflowError, ZeroDivisionError, RecursionError; may allocate
 def held(x: Any) -> None: may raise KeyboardInterrupt, RecursionError; may allocate; escapes x
 def anys() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def exceptions() -> None: may raise RecursionError, KeyboardInterrupt; may allocate

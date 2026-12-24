@@ -101,9 +101,9 @@ file binascii.impl.cpp ../../stdlib/binascii.py
 295 29 _HEX = b"0123456789abcdef"
 298 30 _HEX_UPPER = b"0123456789ABCDEF"
 299 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-300 42 _BASE64_VALUES = _values(_BASE64)
-301 183 _CRC = _crc_table()
-305 29 _HEX = b"0123456789abcdef"
+301 42 _BASE64_VALUES = _values(_BASE64)
+304 183 _CRC = _crc_table()
+309 29 _HEX = b"0123456789abcdef"
 file quopri.cppm ../../stdlib/quopri.py
 file quopri.impl.cpp ../../stdlib/quopri.py
 29 18 def encodestring(s: bytes, quotetabs: bool = False, header: bool = False) -> bytes:

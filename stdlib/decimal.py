@@ -28,6 +28,8 @@ import math
 from collections.abc import Iterator
 from typing import NamedTuple, overload
 
+from snakehead_rational import Rational
+
 from snakehead.pragma import cpp
 
 __all__ = ["BasicContext", "Clamped", "Context", "Decimal", "DecimalException", "DefaultContext",
@@ -1020,6 +1022,13 @@ class Decimal:
         elif isinstance(other, float):
             getcontext().flags[FloatOperation] = True
             right = _exact_float(other)
+        elif isinstance(other, Rational):
+            # self == n / d is self * d == n
+            n, d = other._snakehead_ratio()
+            right = _from_int(n)
+            if not self._special:
+                left = _make(self._sign, _to_str(_to_int(self._int) * d), self._exp, "")
+                return left._cmp(right) == 0
         else:
             return NotImplemented
         if self.is_snan() or right.is_snan():

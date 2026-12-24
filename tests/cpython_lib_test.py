@@ -72,6 +72,17 @@ BYTES = "needs more of bytes than the module, or dynamic code, takes yet"
 COLLECTIONS = "gives dynamic code an object of collections' generic classes, or a namedtuple (no Any holds one yet)"
 RE = "needs re"
 PICKLE = "uses the pickle protocol"
+# of the files of gzip, bz2, lzma and compression.zstd
+PATH_ANY = "an object with __fspath__ held as an Any: no Any becomes a Protocol"
+BYTES_NAME = "a file's name given as bytes"
+FD_NAME = "a file opened by its descriptor, whose name is an int"
+WRONG_TYPE = "an argument of a wrong type is an error of the compiler's"
+NOT_VALUE_ERROR = "io.UnsupportedOperation is an OSError alone, not a ValueError too"
+PRIVATE_READER = "the private reader of CPython's file class"
+SET_METHOD = "sets a method of an object"
+ARRAYS = "an array or a memoryview where bytes are expected"
+LINES_ANY = "writelines() of a list held as an Any"
+UTF16 = "an encoding Snakehead does not have yet (utf-16)"
 
 # the operator module's functions as values, which its generic functions are not yet
 OPERATORS = "class _Operators:\n    pass\n\n\noperator = _Operators()\n" + "".join(
@@ -205,7 +216,7 @@ def set_up_at_top(text: str) -> str:
         text = text.replace(old, new)
     text = text.replace("b'%s = %d' % (", "b' = '.join((").replace("i * j % 100)", "str(i * j % 100).encode()))")
     a, b = text.index("def setUpModule():"), text.index("class FunctionsTestCase")
-    body = re.sub(r"(?ms)^    with io\.open.*?^$", '    THIS_FILE_BYTES = "".join([f"line {i * i % 977} of the text" for i in range(4000)]).encode()\n', text[a:b].split("\n", 1)[1])
+    body = re.sub(r"(?ms)^    with io\.open.*?^$", '    THIS_FILE_BYTES = "".join([f"line {i * i % 977} of the text" for i in range(4000)]).encode()\n    THIS_FILE_STR = THIS_FILE_BYTES.decode("utf-8")\n', text[a:b].split("\n", 1)[1])
     return text[:a] + textwrap.dedent(re.sub(r"(?m)^    global .*$", "", body)) + "\n\n" + text[b:]
 
 
@@ -484,40 +495,78 @@ SUITES: dict[str, Suite] = {
             "test_bind_mutating_list", "test_set_isolation_level", "test_str_subclass", "test_recursive_cursor_use",
             "test_invalid_isolation_level_type", "test_bpo31770")},
     }),
-    "gzip": Suite(["test_gzip.py"], changes=[
-        (r"(?m)^(gzip|zlib) = import_helper\..*$", r"import \1"), (r"(?ms)^TEMPDIR = .*?(?=^class TestGzip)", ""),
-        (r"\(BaseTest\)", "(unittest.TestCase)"),
-        (r"(?m)^from test\.support.*$", ""), (r"(?m)^    @(requires_subprocess|bigmemtest|create_and_remove).*\n", "")], not_run={
-        "TestOpen.*": "gzip.open() (its file class is not written yet)", "TestCommandLine.*": "the command line",
-        **{f"TestGzip.test_{t}": "GzipFile (its file class is not written yet)" for t in (
-            "write", "write_read_with_pathlike_file", "write_memoryview", "write_bytearray", "write_array", "write_incompatible_type", "read",
-            "read1", "readinto", "readinto1", "read_large", "io_on_closed_object", "append", "many_append", "exclusive_write", "buffered_reader",
-            "readline", "readlines", "seek_read", "seek_whence", "seek_write", "mode", "1647484", "paddedfile_getattr", "mtime", "metadata",
-            "metadata_ascii_name", "compresslevel_metadata", "with_open", "zero_padded_file", "gzip_BadGzipFile_exception", "bad_gzip_file",
-            "non_seekable_file", "peek", "textio_readlines", "fileobj_with_name", "fileobj_from_fdopen", "fileobj_mode", "bytes_filename",
-            "fileobj_without_name", "fileobj_and_filename", "decompress_limited", "compress", "compress_mtime", "compress_mtime_default",
-            "decompress", "read_truncated", "read_with_extra", "prepend_error", "issue44439", "flush_flushes_compressor", "flush_modes",
-            "write_seek_write", "refloop_unraisable")},
+    "gzip": Suite(["test_gzip.py"], keep={"io", "os", "tempfile"}, decorators=("os_helper.",), beside=["os_helper.py"], changes=[
+        (r"(?m)^(gzip|zlib) = import_helper\..*$", r"import \1"), (r"(?m)^TEMPDIR = .*$", ""),
+        (r"\bgzip\.READ\b", '"rb"'), (r"\bgzip\.WRITE\b", '"wb"'), (r"self\.assertHasAttr\(([\w.]+), (.*?)\)", r"self.assertTrue(hasattr(\1, \2))"),
+        (r"\bself\.test_write\(\)", 'with gzip.GzipFile(self.filename, "wb") as written: written.write(data1 * 50)'),
+        (r"(?m)^from test\.support import os_helper$", "import os_helper"), (r"(?m)^from test\.support.*$", ""), (r"(?m)^    @(requires_subprocess|bigmemtest|create_and_remove).*\n", "")], not_run={
+        **{f"TestGzip.test_{t}": ARRAYS for t in (
+            "write_memoryview write_bytearray write_array readinto1 issue44439").split()},
+        **{f"TestGzip.test_{t}": PRIVATE_READER for t in (
+            "mode peek decompress_limited prepend_error flush_flushes_compressor flush_modes").split()},
+        **{f"TestGzip.test_{t}": "an assertion the tests' unittest does not have" for t in (
+            "gzip_BadGzipFile_exception fileobj_mode refloop_unraisable").split()},
+        "TestGzip.test_write": "a module as a value",
+        "TestGzip.test_write_read_with_pathlike_file": PATH_ANY,
+        "TestGzip.test_read_large": "asks for 4 GiB of a test decorator's",
+        "TestGzip.test_buffered_reader": "io.BufferedReader of a file that is no FileIO",
+        "TestGzip.test_metadata_ascii_name": "os_helper's names of files",
+        "TestGzip.test_non_seekable_file": "a class whose seek(*args) overrides BytesIO's",
+        "TestGzip.test_fileobj_from_fdopen": FD_NAME,
+        "TestGzip.test_bytes_filename": BYTES_NAME,
+        "TestGzip.test_fileobj_and_filename": "a with statement in parentheses",
+        "TestGzip.test_compress_mtime": "an int where a float or None is expected, in a call with *args: the VM does not convert it",
+        "TestOpen.test_pathlike_file": PATH_ANY,
+        "TestOpen.test_bad_params": WRONG_TYPE,
+        "TestOpen.test_encoding": UTF16,
+        "TestCommandLine.*": "the command line",
     }),
-    "bz2": Suite(["test_bz2.py"], changes=[
-        (r"(?m)^bz2 = import_helper\..*$", "import bz2"), (r"(?m)^from bz2 import .*$", "from bz2 import BZ2Compressor, BZ2Decompressor"),
-        (r"(?m)^(from test|import glob|import shutil|from compression).*$", ""),
+    "bz2": Suite(["test_bz2.py"], keep={"io", "os", "tempfile"}, decorators=("os_helper.",), beside=["os_helper.py"], changes=[
+        (r"(?m)^bz2 = import_helper\..*$", "import bz2"), (r"(?m)^from bz2 import .*$", "from bz2 import BZ2File, BZ2Compressor, BZ2Decompressor"),
+        (r"(?m)^from test\.support\.os_helper import .*$", "from os_helper import unlink, FakePath"),
+        (r"(?m)^(from test|import glob|import shutil|from compression).*$", ""), (r"\(len\(bomb\), _streams\.BUFFER_SIZE\)", "(len(bomb), DEFAULT_BUFFER_SIZE)"),
         (r"(?ms)^has_cmdline_bunzip2 = .*?(?=^class )", "def ext_decompress(data):\n    return bz2.decompress(data)\n\n\n", 1), (r"(?m)^    @(bigmemtest|support)\b.*\n", ""),
+        (r"(?m)^    def open\(self, \*args.*\n.*\n", ""), (r"\bself\.open\b", "bz2.open"), (r"\bbz2\.name\b", "bz2f.name"), (r"\bfloat\(\)", "1.5"),
+        (r"(self\.assertRaises\(OSError), BZ2File, (.*)\)", r"with \1): BZ2File(\2)"),
         # (more than two blocks of text, which the file gathers from the tests' own files)
-        (r"(?ms)^    test_size = .*?(?=^class )", '    BIG_TEXT = "".join([f"line {i * i} of the text|" for i in range(20000)]).encode()\n    BIG_DATA = bz2.compress(BIG_TEXT, 1)\n\n\n', 1)], not_run={
-        "BZ2FileTest.*": "BZ2File (its file class is not written yet)", "OpenTest.*": "bz2.open() (its file class is not written yet)",
+        (r"(?ms)^    test_size = .*?(?=^    def setUp)", '    BIG_TEXT = "".join([f"line {i * i} of the text|" for i in range(20000)]).encode()\n    BIG_DATA = bz2.compress(BIG_TEXT, 1)\n\n', 1)], not_run={
+        **{f"BZ2FileTest.test{t}": PRIVATE_READER for t in (
+            "ReadMonkeyMultiStream DecompressLimited").split()},
+        **{f"BZ2FileTest.test{t}": LINES_ANY for t in (
+            "WriteLines WriteMethodsOnReadOnlyFile").split()},
+        "BZ2FileTest.testBadArgs": "a wrong argument of a class made through a value, where a union is expected: the VM does not check it",
+        "BZ2FileTest.testSeekable": SET_METHOD, "BZ2FileTest.testOpenDel": "del of a name", "BZ2FileTest.testThreading": "threads in dynamic code",
+        "BZ2FileTest.testOpenFileWithIntName": FD_NAME, "BZ2FileTest.testOpenBytesFilename": BYTES_NAME,
+        "BZ2FileTest.testOpenPathLikeFilename": PATH_ANY, "BZ2FileTest.test_issue44439": ARRAYS, "OpenTest.test_encoding": UTF16,
         "BZ2CompressorTest.testPickle": PICKLE, "BZ2DecompressorTest.testPickle": PICKLE,
         "BZ2CompressorTest.testCompress4G": "makes a bytes of 4 GiB", "BZ2DecompressorTest.testDecompress4G": "makes a bytes of 4 GiB",
         "BZ2DecompressorTest.test_refleaks_in___init__": "counts references",
         "BZ2DecompressorTest.test_uninitialized_BZ2Decompressor_crash": "a class made without its __init__()"}),
-    "lzma": Suite(["test_lzma.py"], changes=[
-        (r"(?ms)^from test\.support\.os_helper import \(.*?\)$", ""), (r"(?m)^lzma = import_module\(.*$", "import lzma"),
-        (r"(?m)^from lzma import .*$", "from lzma import LZMACompressor, LZMADecompressor, LZMAError"),
-        (r"(?m)^(from test|import os|from compression|from io).*$", ""), (r"(?m)^    @(bigmemtest|support)\b.*\n", ""),
-        # (the one test of that class that is of no file)
-        (r"(?m)^    def test_issue21872", "class FileTestCase2(unittest.TestCase):\n    def test_issue21872")], not_run={
-        "FileTestCase.*": "LZMAFile (its file class is not written yet)", "FileTestCase2.test_issue44439": "LZMAFile (its file class is not written yet)",
-        "OpenTestCase.*": "lzma.open() (its file class is not written yet)",
+    "lzma": Suite(["test_lzma.py"], keep={"io", "os", "tempfile"}, decorators=("os_helper.",), beside=["os_helper.py"], changes=[
+        (r"(?ms)^from test\.support\.os_helper import \(.*?\)$", "from os_helper import FakePath, TESTFN, unlink"), (r"(?m)^lzma = import_module\(.*$", "import lzma"),
+        (r"(?m)^from lzma import .*$", "from lzma import LZMACompressor, LZMADecompressor, LZMAError, LZMAFile"),
+        (r"\(len\(bomb\), _streams\.BUFFER_SIZE\)", "(len(bomb), DEFAULT_BUFFER_SIZE)"), (r"\bfloat\(\)", "1.5"),
+        (r"(?m)^(from test|from compression).*$", ""), (r"(?m)^    @(bigmemtest|support)\b.*\n", "")], not_run={
+        **{f"FileTestCase.test_{t}": WRONG_TYPE for t in (
+            "init_bad_mode init_bad_check init_bad_preset").split()},
+        **{f"FileTestCase.test_{t}": NOT_VALUE_ERROR for t in (
+            "read_bad_args read1_bad_args peek_bad_args write_bad_args seek_bad_args").split()},
+        **{f"FileTestCase.test_{t}": PRIVATE_READER for t in (
+            "read_multistream_buffer_size_aligned decompress_limited").split()},
+        **{f"FileTestCase.test_{t}": BYTES_NAME for t in (
+            "read_from_file_with_bytes_filename write_to_file_with_bytes_filename").split()},
+        **{f"FileTestCase.test_{t}": FD_NAME for t in (
+            "read_from_fileobj_with_int_name write_to_fileobj_with_int_name").split()},
+        **{f"FileTestCase.test_{t}": "b\"\".join() of an Any" for t in (
+            "write_append write_append_to_file").split()},
+        "FileTestCase.test_init_with_PathLike_filename": PATH_ANY,
+        "FileTestCase.test_seekable": SET_METHOD,
+        "FileTestCase.test_write": "needs more memory than the VM's test build has (each stream keeps 100 MB)",
+        "FileTestCase.test_writelines": LINES_ANY,
+        "FileTestCase.test_issue44439": ARRAYS,
+        "OpenTestCase.test_with_pathlike_filename": PATH_ANY,
+        "OpenTestCase.test_format_and_filters": "**kwargs of a call of an overloaded function",
+        "OpenTestCase.test_encoding": UTF16,
         "CompressorDecompressorTestCase.test_simple_bad_args": "an argument of a wrong type is an error of the compiler's",
         "CompressDecompressFunctionTestCase.test_bad_args": "an argument of a wrong type is an error of the compiler's",
         "CompressorDecompressorTestCase.test_compressor_bigmem": "makes a bytes of 4 GiB",
@@ -527,10 +576,10 @@ SUITES: dict[str, Suite] = {
         "CompressorDecompressorTestCase.test_uninitialized_LZMADecompressor_crash": "a class made without its __init__()",
         **{"MiscellaneousTestCase." + n: "private functions of CPython's module" for n in (
             "test__encode_filter_properties", "test__decode_filter_properties", "test_filter_properties_roundtrip")}}),
-    "zstd": Suite(["test_zstd.py"], rewrite=set_up_at_top, changes=[
-        (r"(?m)^import (array|gc|io|pathlib|re|os|tempfile|threading)$", ""), (r"(?m)^from test\..*$", ""),
+    "zstd": Suite(["test_zstd.py"], keep={"io", "os", "random", "tempfile"}, decorators=("os_helper.",), beside=["os_helper.py"], rewrite=set_up_at_top, changes=[
+        (r"(?m)^import (array|gc|pathlib|re|threading)$", ""), (r"(?m)^from test\..*$", ""),
         (r'(?m)^_zstd = import_module.*$', ""), (r'(?m)^zstd = import_module.*$', "from compression import zstd"),
-        (r"(?m)^    (open|ZstdFile),$", ""), (r"\b_1M\b", "1048576"),
+        (r"\b_1M\b", "1048576"), (r"\bfloat\(\)", "1.5"), (r"\bpathlib\.Path\((tmp_f\.name)\)", r"\1"),
         (r"(?m)^_1K = 1024$", """_1K = 1024
 
 
@@ -548,7 +597,23 @@ class Pieces:
         (r"(?m)^    @classmethod\n    def setUpClass", "    def setUp"), (r"\bcls\b", "self"),
         (r"\bSAMPLES, ", "[bytes(s) for s in SAMPLES], "),
         (r"options = \{CompressionParameter.checksum_flag:1\}\n        c = ZstdCompressor\(options=options\)", "c = ZstdCompressor(options={201: 1})")], not_run={
-        "FileTestCase.*": "ZstdFile (its file class is not written yet)", "OpenTestCase.*": "zstd.open() (its file class is not written yet)",
+        **{f"FileTestCase.test_{t}": WRONG_TYPE for t in (
+            "init_bad_mode init_bad_check").split()},
+        **{f"FileTestCase.test_{t}": "a class of the test's own as the file, which is no file of io's" for t in (
+            "init_close_fp fileno name read_exception UnsupportedOperation zstdfile_flush").split()},
+        **{f"FileTestCase.test_{t}": NOT_VALUE_ERROR for t in (
+            "read_bad_args read1_bad_args peek_bad_args write_bad_args seek_bad_args").split()},
+        **{f"FileTestCase.test_{t}": "a member of an Enum as a dynamic value" for t in (
+            "write").split()},
+        "FileTestCase.test_seekable": SET_METHOD,
+        "FileTestCase.test_readinto": ARRAYS,
+        "FileTestCase.test_decompress_limited": PRIVATE_READER,
+        "FileTestCase.test_write_append": "b\"\".join() of an Any",
+        "FileTestCase.test_writelines": LINES_ANY,
+        "FileTestCase.test_zstdfile_flush_mode": "a regular expression",
+        "OpenTestCase.test_option": "a member of an Enum as a dynamic value",
+        "OpenTestCase.test_encoding": UTF16,
+        "OpenTestCase.test_buffer_protocol": ARRAYS,
         "FreeThreadingMethodTests.*": "threads in dynamic code",
         "FunctionsTestCase.test_version": "iterates a tuple of typed code",
         **{"CompressorTestCase.test_" + n: "a member of an Enum as a dynamic value, or a regular expression" for n in (
@@ -591,12 +656,27 @@ class Pieces:
         "TestError.test_deprecated_tomldecodeerror": "assertWarns",
     }, changes=[
         (r"(?m)^from \. import tomllib$", "import tomllib"), (r"  # type: ignore\S*", "")]),
+    "mimetypes": Suite(["test_mimetypes.py"], not_run={
+        "MimeTypesTestCase.test_file_parsing": "the file's import of io",
+        "MimeTypesTestCase.test_filename_with_url_delimiters": "the file's import of os",
+        "MimeTypesTestCase.test_path_like_ob": "the file's import of os_helper",
+        "MimeTypesTestCase.test_read_mime_types": "the module as a value",
+        "MiscTestCase.test__all__": "the module as a value",
+        "MimeTypesTestCase.test_encoding": "support.findfile",
+        "MimeTypesTestCase.test_guess_known_extensions": "a from-import of a global the module assigns again",
+        "MimeTypesTestCase.test_init_stability": "a dict[str, str] stored as Any",
+        "MimeTypesTestCase.test_bytes_path": "bytes paths",
+        "MimeTypesTestCase.test_add_type_with_undotted_extension_deprecated": "assertWarns",
+        "MiscTestCase.test_lazy_import": "a method decorator",
+    }, changes=[
+        # the classes of the registry and of the command line are not taken: there is neither
+        (r"(?m)^import unittest\.mock$", ""), (r"(?ms)^@unittest\.skipUnless.*?(?=^class MiscTestCase)", ""),
+        (r"(?ms)^class CommandLineTest.*(?=^if __name__)", "")]),
     "decimal": Suite(["test_decimal.py"], rewrite=of_decimal, not_run={
         "ExplicitConstructionTest.test_explicit_from_tuples": "dynamic code's tuple is not taken for a union of tuple types",
         "FormatTest.test_decimal_from_float_argument_type": "from_float() of a subclass gives a Decimal",
         "UsabilityTest.test_as_integer_ratio": "a method of a class as a value",
         "PythonAPItests.test_create_decimal_from_float": "dynamic code cannot pass a signal class to a typed parameter",
-        "Coverage.test_radix": "dynamic code's == of a Decimal and another type",
         "ExplicitConstructionTest.test_explicit_from_string": "the str of a test",
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_from_list", "Coverage.test_create_decimal"], "Decimal() of a list"),
         "ExplicitConstructionTest.test_explicit_from_bool": "Decimal(True) in dynamic code",
@@ -604,20 +684,18 @@ class Pieces:
         **dict.fromkeys(["ExplicitConstructionTest.test_explicit_context_create_decimal", "ExplicitConstructionTest.test_explicit_context_create_from_float", "UsabilityTest.test_comparison_operators", "UsabilityTest.test_copy_and_deepcopy_methods"], "the file's imports of copy and random"),
         **dict.fromkeys(["ExplicitConstructionTest.test_from_number", "ExplicitConstructionTest.test_from_number_subclass", "UsabilityTest.test_decimal_complex_comparison", "PythonAPItests.test_complex"], "complex numbers"),
         **dict.fromkeys(["ImplicitConstructionTest.test_implicit_from_None", "ImplicitConstructionTest.test_implicit_from_string", "ImplicitConstructionTest.test_implicit_from_float", "UsabilityTest.test_eval_round_trip"], "eval()"),
-        **dict.fromkeys(["ImplicitConstructionTest.test_implicit_from_int", "UsabilityTest.test_decimal_float_comparison", "UsabilityTest.test_nan_to_float", "Coverage.test_canonical"], "dynamic code's == of a Decimal and another type"),
+        **dict.fromkeys(["ImplicitConstructionTest.test_implicit_from_int", "UsabilityTest.test_nan_to_float"], "dynamic code's == of a Decimal and another type"),
         **dict.fromkeys(["ImplicitConstructionTest.test_rop", "Coverage.test_rop"], "assertTrue of a str"),
         **dict.fromkeys(["FormatTest.test_formatting", "FormatTest.test_negative_zero_bad_format"], "format(), __format__"),
-        "FormatTest.test_negative_zero_format_directed_rounding": "__format__",
         "FormatTest.test_n_format": "an import inside a with",
         **dict.fromkeys(["FormatTest.test_deprecated_N_format", "UsabilityTest.test_decimal_fraction_comparison", "PythonAPItests.test_pickle", "ContextFlags.test_flags_irrelevant", "Coverage.test_context_repr", "Coverage.test_implicit_context"], "the module as a value"),
-        
         "ArithmeticOperatorsTest.test_nan_comparisons": "a generic function of operator as a value",
-        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize", "Coverage.test_int"], "dynamic code cannot pass a signal class to a typed parameter"),
+        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "ContextFlags.test_float_operation_default", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize"], "dynamic code cannot pass a signal class to a typed parameter"),
         **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
         "UsabilityTest.test_tonum_methods": "math.floor as a value",
         **dict.fromkeys(["PythonAPItests.test_abc", "PythonAPItests.test_exception_hierarchy"], "assertIsSubclass"),
         "PythonAPItests.test_trunc": "math.trunc",
-        **dict.fromkeys(["PythonAPItests.test_named_parameters", "Coverage.test_copy"], "dynamic code cannot set a typed property (ctx.prec)"),
+        **dict.fromkeys(["PythonAPItests.test_named_parameters"], "dynamic code cannot set a typed property (ctx.prec)"),
         **dict.fromkeys(["ContextWithStatement.test_nested_with_statements", "ContextWithStatement.test_with_statements_gc1", "ContextWithStatement.test_with_statements_gc2", "ContextWithStatement.test_with_statements_gc3"], "del of a name"),
         **dict.fromkeys(["SpecialContexts.test_context_templates", "SpecialContexts.test_default_context"], "a context attribute set to a signal dict"),
         "ContextInputValidation.test_invalid_context": "setattr()",
@@ -636,7 +714,7 @@ class Pieces:
         "TestNormalDist.test_slots": "vars() of an object",
         "TestNormalDist.test_alternative_constructor": "a class made in a method",
         "TestNormalDist.test_sample_generation": "a str as a seed",
-        "TestNormalDist.test_translation_and_scaling": "a number left of a NormalDist (typed classes have no __radd__ yet), or an int right of one in dynamic code",
+        "TestNormalDist.test_translation_and_scaling": "an int right of a NormalDist in dynamic code",
         "TestNormalDist.test_equality": "NormalDist's __eq__ is given no other class that answers it",
         "TestNormalDist.test_copy": "copy of a typed object",
         "TestNormalDist.test_pickle": "no pickle"}),
@@ -733,36 +811,37 @@ class Pieces:
         (r"(?m)^import (copy|gc|pickle)$", "")], not_run={
         **dict.fromkeys([
             "Test_Csv.test_reader_arg_valid",
-            "Test_Csv.test_reader_kw_attrs",
-            "Test_Csv.test_reader_dialect_attrs",
-            "Test_Csv.test_read_oddinputs",
-            "Test_Csv.test_read_quoting",
-            "Test_Csv.test_read_skipinitialspace",
-            "Test_Csv.test_read_bigfield",
-        ], "dynamic code cannot pass a list to a typed Iterable parameter"),
-        **dict.fromkeys([
             "Test_Csv.test_writer_arg_valid",
+            "Test_Csv.test_read_bigfield",
+            "TestDialectRegistry.test_incomplete_dialect",
+        ], "a check of a setting's type, or of the field size, that typed code has when compiling"),
+        **dict.fromkeys([
             "Test_Csv.test_reader_attrs",
             "Test_Csv.test_writer_attrs",
-            "Test_Csv.test_reader_reentrant_iterator",
-            "TestLeaks.test_create_read",
-            "TestLeaks.test_create_write",
-            "TestLeaks.test_read",
-            "TestLeaks.test_write",
-            "MiscTestCase.test__all__",
-            "MiscTestCase.test_lazy_import",
-            "MiscTestCase.test_disallow_instantiation",
-        ], "uses parts of CPython's test support or behaviour the module does not have"),
+        ], "delattr()"),
+        "Test_Csv.test_writer_kw_attrs": "Writer has no dialect attribute",
         **dict.fromkeys([
-            "Test_Csv.test_writer_kw_attrs",
-            "TestDialectRegistry.test_registry_badargs",
+            "Test_Csv.test_reader_dialect_attrs",
+            "Test_Csv.test_writer_dialect_attrs",
             "TestDialectRegistry.test_registry",
             "TestDialectRegistry.test_register_kwargs_override",
-            "TestDialectRegistry.test_incomplete_dialect",
+        ], "a Dialect class given as the dialect: an instance is taken"),
+        **dict.fromkeys([
+            "Test_Csv.test_write_arg_valid",
+            "Test_Csv.test_write_bigfield",
+            "Test_Csv.test_write_quoting",
+            "Test_Csv.test_write_escape",
+            "Test_Csv.test_write_lineterminator",
+            "Test_Csv.test_write_iterable",
+            "Test_Csv.test_writerows",
+            "Test_Csv.test_writerows_with_none",
+            "Test_Csv.test_write_empty_fields",
+            "Test_Csv.test_write_empty_fields_space_delimiter",
+            "Test_Csv.test_writerows_errors",
+            "Test_Csv.test_roundtrip_quoteed_newlines",
+            "Test_Csv.test_roundtrip_escaped_unquoted_newlines",
             "TestDialectRegistry.test_space_dialect",
             "TestDialectRegistry.test_dialect_apply",
-            "TestDialectRegistry.test_copy",
-            "TestDialectRegistry.test_pickle",
             "TestDialectExcel.test_single",
             "TestDialectExcel.test_simple",
             "TestDialectExcel.test_blankline",
@@ -794,53 +873,9 @@ class Pieces:
             "TestDialectUnix.test_simple_reader",
             "TestQuotedEscapedExcel.test_write_escape_fieldsep",
             "TestQuotedEscapedExcel.test_read_escape_fieldsep",
-            "TestDialectValidity.test_quoting",
-            "TestDialectValidity.test_delimiter",
-            "TestDialectValidity.test_escapechar",
-            "TestDialectValidity.test_lineterminator",
-            "TestDialectValidity.test_invalid_chars",
-            "TestSniffer.test_issue43625",
-            "TestSniffer.test_has_header_strings",
-            "TestSniffer.test_has_header",
-            "TestSniffer.test_has_header_regex_special_delimiter",
-            "TestSniffer.test_has_header_checks_20_rows",
-            "TestSniffer.test_guess_quote_and_delimiter",
-            "TestSniffer.test_sniff",
-            "TestSniffer.test_delimiters",
-            "TestSniffer.test_doublequote",
-        ], "no Dialect classes and no Sniffer"),
-        **dict.fromkeys([
-            "Test_Csv.test_writer_dialect_attrs",
-            "TestDictFields.test_write_multiple_dict_rows",
-            "TestDictFields.test_write_field_not_in_field_names_raise",
-            "TestDictFields.test_write_field_not_in_field_names_ignore",
-            "TestDictFields.test_dict_reader_fieldnames_accepts_iter",
-            "TestDictFields.test_dict_reader_fieldnames_accepts_list",
-            "TestDictFields.test_dict_writer_fieldnames_rejects_iter",
-            "TestDictFields.test_dict_writer_fieldnames_accepts_list",
-            "KeyOrderingTest.test_ordering_for_the_dict_reader_and_writer",
-            "KeyOrderingTest.test_ordered_dict_reader",
-        ], "passes a value whose type the typed signatures do not take"),
-        **dict.fromkeys([
-            "Test_Csv.test_write_arg_valid",
-            "Test_Csv.test_write_bigfield",
-            "Test_Csv.test_write_quoting",
-            "Test_Csv.test_write_escape",
-            "Test_Csv.test_write_lineterminator",
-            "Test_Csv.test_write_iterable",
-            "Test_Csv.test_writerows",
-            "Test_Csv.test_writerows_with_none",
-            "Test_Csv.test_write_empty_fields",
-            "Test_Csv.test_write_empty_fields_space_delimiter",
-            "Test_Csv.test_writerows_errors",
-            "Test_Csv.test_roundtrip_quoteed_newlines",
-            "Test_Csv.test_roundtrip_escaped_unquoted_newlines",
             "TestDictFields.test_writeheader_return_value",
             "TestDictFields.test_write_simple_dict",
             "TestDictFields.test_write_fields_not_in_fieldnames",
-            "TestDictFields.test_typo_in_extrasaction_raises_error",
-            "TestDictFields.test_dict_reader_set_fieldnames",
-            "TestDictFields.test_dict_reader_fieldnames_is_optional",
             "TestDictFields.test_read_dict_fields",
             "TestDictFields.test_read_dict_no_fieldnames",
             "TestDictFields.test_read_dict_fieldnames_from_file",
@@ -851,16 +886,66 @@ class Pieces:
             "TestDictFields.test_read_short",
             "TestUnicode.test_unicode_read",
             "TestUnicode.test_unicode_write",
-        ], "needs a fuller file object than the tests' StringIO"),
+            "KeyOrderingTest.test_ordering_for_the_dict_reader_and_writer",
+        ], "the file's TemporaryFile, a StringIO here that is no context manager"),
+        "Test_Csv.test_read_oddinputs": "an int for a bool setting",
         **dict.fromkeys([
-            "Test_Csv.test_read_linenum",
-        ], "reader() is a generator, with no line_num"),
+            "Test_Csv.test_read_quoting",
+            "Test_Csv.test_read_skipinitialspace",
+        ], "reading gives strs alone"),
+        "Test_Csv.test_reader_reentrant_iterator": "a reader over an object that is its own iterable",
+        "TestDialectRegistry.test_registry_badargs": "None where a str is expected",
+        "TestDialectRegistry.test_copy": "the file's import of copy",
+        "TestDialectRegistry.test_pickle": "the file's import of pickle",
+        **dict.fromkeys([
+            "TestDictFields.test_write_multiple_dict_rows",
+            "TestDictFields.test_typo_in_extrasaction_raises_error",
+            "TestDictFields.test_write_field_not_in_field_names_raise",
+            "TestDictFields.test_write_field_not_in_field_names_ignore",
+            "TestDictFields.test_dict_writer_fieldnames_rejects_iter",
+            "TestDictFields.test_dict_writer_fieldnames_accepts_list",
+        ], "dynamic code cannot pass a writer's file to DictWriter"),
+        **dict.fromkeys([
+            "TestDictFields.test_dict_reader_fieldnames_accepts_iter",
+            "TestDictFields.test_dict_reader_fieldnames_accepts_list",
+            "TestDictFields.test_dict_reader_set_fieldnames",
+            "TestDictFields.test_dict_reader_fieldnames_is_optional",
+            "TestDictFields.test_read_multi",
+            "KeyOrderingTest.test_ordered_dict_reader",
+        ], "dynamic code cannot iterate or pass what a typed signature gives"),
         **dict.fromkeys([
             "TestArrayWrites.test_int_write",
             "TestArrayWrites.test_double_write",
             "TestArrayWrites.test_float_write",
             "TestArrayWrites.test_char_write",
-        ], "needs array"),
+        ], "an import inside a method"),
+        "TestDialectValidity.test_quoting": "sets an attribute a class gives an instance",
+        **dict.fromkeys([
+            "TestDialectValidity.test_delimiter",
+            "TestDialectValidity.test_escapechar",
+            "TestDialectValidity.test_lineterminator",
+        ], "Dialect's placeholders are '' and -1, not None"),
+        "TestDialectValidity.test_invalid_chars": "a class in a class",
+        **dict.fromkeys([
+            "TestSniffer.test_issue43625",
+            "TestSniffer.test_has_header_strings",
+            "TestSniffer.test_has_header",
+            "TestSniffer.test_has_header_regex_special_delimiter",
+            "TestSniffer.test_has_header_checks_20_rows",
+            "TestSniffer.test_guess_quote_and_delimiter",
+            "TestSniffer.test_sniff",
+            "TestSniffer.test_delimiters",
+            "TestSniffer.test_doublequote",
+        ], "a class body with more than definitions"),
+        **dict.fromkeys([
+            "TestLeaks.test_create_read",
+            "TestLeaks.test_create_write",
+            "TestLeaks.test_read",
+            "TestLeaks.test_write",
+        ], "unittest.skipUnless"),
+        "MiscTestCase.test__all__": "the module as a value",
+        "MiscTestCase.test_lazy_import": "a method decorator",
+        "MiscTestCase.test_disallow_instantiation": "test.support",
     }),
     "quopri": Suite(["test_quopri.py"], changes=[
         # (the decorator runs each test a second time with CPython's Python functions)
@@ -1147,9 +1232,6 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         **{f"PosixPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "realpath_curdir realpath_pardir realpath_deep_recursion"
         ).split()},
-        **{f"PosixCommonTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "exists_fd"
-        ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
         ).split()},
@@ -1174,10 +1256,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
         ).split()},
         **{f"TestNtpath.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "realpath_curdir realpath_curdir_strict realpath_curdir_missing_ok realpath_pardir realpath_pardir_strict "
-            "realpath_pardir_missing_ok commonpath isfile_anonymous_pipe"
-        ).split()},
-        **{f"NtCommonTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "exists_fd"
+            "realpath_pardir_missing_ok commonpath"
         ).split()},
         **{f"PathLikeTests.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "path_commonpath"
@@ -1273,7 +1352,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "concrete_parser different_parsers_unequal different_parsers_unordered"
         ).split()},
         **{f"PureWindowsPathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "constructor_nested_foreign_flavour fspath_common"
+            "fspath_common"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
@@ -1347,7 +1426,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "copy_file_preserve_metadata_xattrs copy_link_preserve_metadata copy_dir_preserve_metadata_xattrs delete_on_named_pipe is_fifo_true"
         ).split()},
         **{f"PathTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
-            "resolve_nonexist_relative_issue38671 glob_pathlike glob_dot rglob_pathlike fspath_common"
+            "glob_pathlike glob_dot rglob_pathlike fspath_common"
         ).split()},
         **{f"PathWalkTest.test_{t}": "passes an Any to a parameter of a union, a function or an iterable" for t in (
             "walk_bad_dir walk_many_open_files walk_symlink_location"
@@ -1823,6 +1902,10 @@ def run(cmd: list[str], cwd: Path) -> tuple[int, str, str]:
 
 def fresh(d: Path) -> Path:
     """An empty directory for a program to run in"""
+    for at, dirs, _ in os.walk(d):   # (a test that failed may leave a directory nobody may list or change)
+        for name in dirs:
+            if not os.path.islink(os.path.join(at, name)):
+                os.chmod(os.path.join(at, name), 0o700)
     shutil.rmtree(d, ignore_errors=True)
     d.mkdir()
     return d

@@ -62,6 +62,7 @@ b.decode_ascii
 b.decode_latin1
 b.decode_named
 b.decode_utf8
+b.delete_bytes
 b.endswith
 b.eq
 b.erase
@@ -95,6 +96,7 @@ b.split_whitespace
 b.startswith
 b.strip
 b.to_list
+b.translate
 b.upper
 bit_count = enum_bit_count_
 bytearray.fromhex
@@ -103,6 +105,7 @@ bytearray.of_count
 bytearray.of_ints
 bytearray.of_view
 bytes.fromhex
+bytes.maketrans = snakehead::bytes_maketrans
 bytes.new = snakehead::bytes
 bytes.of_count
 bytes.of_ints
@@ -179,8 +182,11 @@ free_var
 gen.check_sent
 hash
 hash_result = snakehead::hash_result
+heap.collect = snakehead::heap::collect
 heap.collect_for = snakehead::collect_for
 heap.collections = snakehead::heap::collections
+heap.held = snakehead::heap::held
+heap.hold = snakehead::heap::hold
 heap.last_pause = snakehead::heap::last_pause
 heap.live_bytes = snakehead::heap::live_bytes
 heap.longest_pause = snakehead::heap::longest_pause
@@ -188,6 +194,7 @@ heap.shared_bytes = snakehead::heap::shared_bytes
 heap.shared_collections = snakehead::heap::shared_collections
 heap.used_bytes = snakehead::heap::used_bytes
 id
+int.bit_count = snakehead::int_bit_count
 int.bit_length = snakehead::int_bit_length
 int.from_bytes = snakehead::int_from_bytes
 int.to_bytes = snakehead::int_to_bytes
@@ -487,7 +494,9 @@ sys:$check_signals = snakehead::check_signals
 sys:$fill = snakehead::ffi::memmove
 sys:$flush_output = snakehead::flush_output
 sys:$of_bytes = snakehead::ffi::of_bytes
+sys:$output_lines = snakehead::output_lines
 sys:$platform = snakehead::sys_platform
+sys:$program_file = snakehead::program_file
 sys:$write_output = snakehead::write_output
 tb.filename = snakehead::traceback_filename
 tb.lineno = snakehead::traceback_lineno

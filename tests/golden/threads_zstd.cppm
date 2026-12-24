@@ -12,8 +12,7 @@ module;
 export module threads_zstd;
 
 import snakehead;
-import compression;
-import compression.zstd;
+import _zstd;
 import threading;
 
 export namespace snk::threads_zstd {
@@ -23,9 +22,8 @@ inline snakehead::list<bool> found = snakehead::list<bool>::of_object(nullptr);
 inline ::snk::threading::Lock* lock{};
 
 // L12: def work(i: int, dictionary: zstd.ZstdDict, shared: zstd.ZstdCompressor, frames: list[bytes]) -> None:
-void work(snakehead::Int i, ::snk::compression::zstd::ZstdDict* dictionary,
-          ::snk::compression::zstd::ZstdCompressor* shared,
-          snakehead::list<snakehead::bytes> frames);
+void work(snakehead::Int i, ::snk::_zstd::ZstdDict* dictionary,
+          ::snk::_zstd::ZstdCompressor* shared, snakehead::list<snakehead::bytes> frames);
 
 // L23: def main() -> None:
 void main();

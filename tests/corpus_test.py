@@ -83,7 +83,7 @@ against that range where it runs (snakehead build --assert-ranges, snakehead::pr
 proof is a fatal error naming its line. The soundness test of the range rules (C9b).
 
 The programs are built in Snakehead's default profile, dev (no optimisation). With --release they are
-built in the release profile (`snakehead build --release`: -O2 with link-time optimisation), whose
+built in the release profile (`snakehead build --release`: -O3 with link-time optimisation), whose
 fault locations come from optimised code: until a traceback's frames come from constants the
 compiler writes (P1), the fault lines are checked in both profiles. With --require-lld a
 build whose executable was not linked with link-time optimisation fails, so that a release run
@@ -250,6 +250,7 @@ PROGRAMS += [
     ("shelf", "tests/modules/shelf/shelf.py", "tests/modules/shelf/shelf.py", []),
     # a program without files (snakehead.build's files=False)
     ("nofiles", "tests/modules/nofiles/nofiles.py", "tests/modules/nofiles/nofiles.py", []),
+    ("nofiles_compressed", "tests/modules/nofiles_compressed/nofiles_compressed.py", "tests/modules/nofiles_compressed/nofiles_compressed.py", []),
     # a first module named main.py (its C++ module is snk_u_main)
     ("entry", "tests/modules/entry/main.py", "tests/modules/entry/main.py", []),
     # a module of the program named time_ beside the standard module time (once both were the C++ module time_)
@@ -369,6 +370,8 @@ PROGRAMS += [
     ("classlevel", "tests/modules/classlevel/classlevel.py", "tests/modules/classlevel/classlevel.py", []),
     # classes deriving from another module's generic classes
     ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
+    ("std_decimal_rational", "tests/modules/std_decimal_rational/std_decimal_rational.py", "tests/modules/std_decimal_rational/std_decimal_rational.py", []),
+    ("std_decimal_rational_dynamic", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", []),
     ("numdecimal", "tests/modules/numdecimal/numdecimal.py", "tests/modules/numdecimal/numdecimal.py", []),
     ("std_decimal_eq_other", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", []),
     ("std_decimal_eq_dynamic", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", []),
@@ -376,6 +379,7 @@ PROGRAMS += [
     # class constants another module's subclasses give other values, read in the base's methods
     ("classconsts", "tests/modules/classconsts/classconsts.py", "tests/modules/classconsts/classconsts.py", []),
     ("classattrs", "tests/modules/classattrs/classattrs.py", "tests/modules/classattrs/classattrs.py", []),
+    ("threadpool", "tests/modules/threadpool/threadpool.py", "tests/modules/threadpool/threadpool.py", []),
     ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
 ]
 
@@ -755,7 +759,7 @@ WINDOWS_NOT_RUN = {
 
 # Programs that start child processes, which Snakehead does not on Windows and WebAssembly yet (some_systems.py
 # runs there)
-CHILDREN = {"std_subprocess", "std_subprocess_types", "threads_children"}
+CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "threads_children"}
 
 # Programs that --all-threads does not run, and why
 ALL_THREADS_NOT_RUN = {
@@ -896,8 +900,14 @@ def main() -> int:
                     help="fail a build that links without lld (no link-time optimisation with clang)")
     shard.add_option(ap)
     ap.add_argument("--only", metavar="TEXT", help="only the programs whose name holds TEXT")
+    ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names, one a line (tests/affected.py)")
     args = ap.parse_args()
     programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
+    if args.programs:
+        names = set(shard.named(args.programs))
+        if unknown := names - {p[0] for p in PROGRAMS}:
+            ap.error(f"--programs: no program is named {', '.join(sorted(unknown))}")
+        programs = [p for p in programs if p[0] in names]
     if args.threads:
         programs = [p for p in programs if uses_threads(p[1])]
     if args.racy:   # (with --all-threads, the programs of one thread as well, which races with nobody)
@@ -940,6 +950,8 @@ def main() -> int:
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
     clang_tested = any(cc == "clang" or cc.startswith("clang=") for cc in toolchains)
     for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.build")) if clang_tested and args.shard.k == 1 else []:
+        if args.programs and not any((ROOT / p[2]).is_relative_to(project.parent) for p in programs):
+            continue   # (--programs: the projects of the programs it names)
         r = run([str(args.snakehead), "stubgen", "--check", "--project", str(project)])
         if r.returncode != 0:
             ok = False

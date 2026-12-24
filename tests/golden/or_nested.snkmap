@@ -2,12 +2,9 @@ snakehead-sourcemap 1
 file or_nested.cppm or_nested.py
 file or_nested.impl.cpp or_nested.py
 17 2 def pick(s: str) -> str:
-22 3 return s
-f 18 23 2 pick
-26 6 def main() -> None:
-34 8 pick("x39" and pick("" or pick("x37" and pick("" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
-348 7 print(
-349 8 pick("x39" and pick("" or pick("x37" and pick("" or pick("x35" and pick("" or pick("x33" and pick("" or pick("x31" and pick("" or pick("x29" and pick("" or pick("x27" and pick("" or pick("x25" and pick("" or pick("x23" and pick("" or pick("x21" and pick("" or pick("x19" and pick("" or pick("x17" and pick("" or pick("x15" and pick("" or pick("x13" and pick("" or pick("x11" and pick("" or pick("x9" and pick("" or pick("x7" and pick("" or pick("x5" and pick("" or pick("x3" and pick("" or pick("x1" and pick("" or "z"))))))))))))))))))))))))))))))))))))))))
-f 27 350 6 main
-353 12 main()
-f 354 360 1 <module>
+19 3 return s
+23 6 def main() -> None:
+28 7 print(
+f 24 29 6 main
+32 12 main()
+f 33 39 1 <module>

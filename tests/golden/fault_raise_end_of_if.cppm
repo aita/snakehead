@@ -48,9 +48,6 @@ struct Pair : snakehead::Object {
 // L16: def __init__(self, a: T, n: int) -> None:
 template <class T> void Pair<T>::init_(T a, snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "fault_raise_end_of_if.py", 16};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->a = snakehead::stored<T>(this, a);
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }

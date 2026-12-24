@@ -4,32 +4,32 @@ file threading.cppm ../../stdlib/threading.py
 87 126 class RLock:
 136 192 class Condition:
 214 349 class Event:
-261 414 class Thread:
-369 489 def run() -> None:
-381 490 function()
-392 488 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-394 489 def run() -> None:
-395 491 return run
-399 495 def run() -> None:
-411 496 function(a)
-422 494 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-424 495 def run() -> None:
-425 497 return run
-429 501 def run() -> None:
-442 502 function(a, b)
-454 500 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-457 501 def run() -> None:
-458 503 return run
-462 507 def run() -> None:
-476 508 function(a, b, c)
-489 506 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
-492 507 def run() -> None:
-493 509 return run
-497 513 def run() -> None:
-512 514 function(a, b, c, d)
-526 512 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
-529 513 def run() -> None:
-530 515 return run
+261 577 class Thread:
+369 652 def run() -> None:
+381 653 function()
+392 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+394 652 def run() -> None:
+395 654 return run
+399 658 def run() -> None:
+411 659 function(a)
+422 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+424 658 def run() -> None:
+425 660 return run
+429 664 def run() -> None:
+442 665 function(a, b)
+454 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+457 664 def run() -> None:
+458 666 return run
+462 670 def run() -> None:
+476 671 function(a, b, c)
+489 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+492 670 def run() -> None:
+493 672 return run
+497 676 def run() -> None:
+512 677 function(a, b, c, d)
+526 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
+529 676 def run() -> None:
+530 678 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -207,32 +207,32 @@ l 605 607
 637 397 return signaled
 l 628 638
 640 393 with self._cond:
-663 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-667 430 self._target = target
-669 432 self.name = _newname(_target_name) if name is None or name == "" else name
-687 433 self._ident: int = 0  # set before the thread runs
-688 434 self._started: int = 0
-689 435 self._done: int = 0
-697 437 def start(self) -> None:
-702 443 _thread_start(self, self.name, self.run)
-713 445 def run(self) -> None:
-717 452 target = self._target
-720 453 if target is not None:
-721 454 target()
-733 456 def join(self, timeout: float | None = None) -> None:
-738 463 if self._started == 0:
-740 464 raise RuntimeError("cannot join thread before it is started")
-743 465 if self._ident == get_ident():
-745 466 raise RuntimeError("cannot join current thread")
-748 467 if timeout is None:
-749 468 _thread_join(self, -1.0)
-752 470 _check_range(timeout)
-754 471 _thread_join(self, max(timeout, 0.0))
-762 474 def ident(self) -> int | None:
-764 476 ident = self._ident
-765 477 return ident if ident != 0 else None
-771 479 def is_alive(self) -> bool:
-773 481 return self._started != 0 and not _thread_done(self)
+663 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+667 593 self._target = target
+669 595 self.name = _newname(_target_name) if name is None or name == "" else name
+687 596 self._ident: int = 0  # set before the thread runs
+688 597 self._started: int = 0
+689 598 self._done: int = 0
+697 600 def start(self) -> None:
+702 606 _thread_start(self, self.name, self.run)
+713 608 def run(self) -> None:
+717 615 target = self._target
+720 616 if target is not None:
+721 617 target()
+733 619 def join(self, timeout: float | None = None) -> None:
+738 626 if self._started == 0:
+740 627 raise RuntimeError("cannot join thread before it is started")
+743 628 if self._ident == get_ident():
+745 629 raise RuntimeError("cannot join current thread")
+748 630 if timeout is None:
+749 631 _thread_join(self, -1.0)
+752 633 _check_range(timeout)
+754 634 _thread_join(self, max(timeout, 0.0))
+762 637 def ident(self) -> int | None:
+764 639 ident = self._ident
+765 640 return ident if ident != 0 else None
+771 642 def is_alive(self) -> bool:
+773 644 return self._started != 0 and not _thread_done(self)
 796 34 def get_ident() -> int:
 806 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 816 49 def _lock_release(lock: Lock) -> None: ...
@@ -254,15 +254,15 @@ l 628 638
 892 88 if timeout < 0 and timeout != -1.0:
 894 89 raise ValueError("timeout value must be a non-negative number")
 900 346 def _time() -> float: ...
-906 404 def _newname(target: str) -> str:
-913 406 with _counter_lock:
-917 407 _counter += 1
-919 408 n = _counter
+906 567 def _newname(target: str) -> str:
+913 569 with _counter_lock:
+917 570 _counter += 1
+919 571 n = _counter
 l 916 921
-923 406 with _counter_lock:
-924 409 if target != "":
-925 410 return f"Thread-{n} ({target})"
-928 411 return f"Thread-{n}"
+923 569 with _counter_lock:
+924 572 if target != "":
+925 573 return f"Thread-{n} ({target})"
+928 574 return f"Thread-{n}"
 936 30 TIMEOUT_MAX: float = 9223372036.0
 939 400 _counter_lock = Lock()
 941 401 _counter: int = 0
@@ -276,160 +276,157 @@ file threads_races.cppm threads_races.py
 file threads_races.impl.cpp threads_races.py
 0 158 main()
 25 13 def __init__(self, n: int) -> None:
-30 14 self.n = n
-f 26 31 13 __init__
-34 16 def __eq__(self, other: object) -> bool:
-40 17 return isinstance(other, Key) and self.n == other.n
-f 35 41 16 __eq__
-44 19 def __hash__(self) -> int:
-50 20 return self.n % 7
-f 45 51 19 __hash__
-92 31 def push(xs: list[int], table: dict[Key, int], names: dict[str, list[int]], who: int) -> None:
-103 32 for i in range(ROUNDS):
-130 33 xs.append(who * ROUNDS + i)
-133 34 table[Key(i % 50)] = i % 50
-136 35 names.setdefault(f"n{i % 20}", []).append(1)
-143 32 for i in range(ROUNDS):
-147 33 xs.append(who * ROUNDS + i)
-150 34 table[Key(i % 50)] = i % 50
-153 35 names.setdefault(f"n{i % 20}", []).append(1)
-f 95 158 31 push
-161 38 def take(xs: list[int], got: list[int]) -> None:
-166 39 mine: list[int] = []
-167 40 while True:
-177 41 try:
-181 42 mine.append(xs.pop())
-l 178 184
-186 44 break
-l 185 187
-188 41 try:
-193 45 got.extend(mine)
-f 162 198 38 take
-201 48 def write(c: Cell, who: int, stop: Event) -> None:
-206 49 n = 0
-212 50 while not stop.is_set():
-215 51 n += 1
-216 52 c.value = who * 1000 if n % 3 == 0 else None if n % 3 == 1 else f"v{who}"
-219 53 c.pair = (f"p{who}", who)
-222 54 c.text = f"text {who}" * (n % 3 + 1)
-225 55 c.link = Cell(n, (f"q{n}", n), "leaf")
-f 202 229 48 write
-232 58 def read(c: Cell, bad: list[str]) -> None:
-237 59 for _ in range(ROUNDS * 3):
-283 60 v = c.value
-285 61 if isinstance(v, str):
-286 62 if v not in ("v1", "v2"):
-288 63 bad.append(v)
-293 64 elif v is not None and v not in (0, 1000, 2000):
-296 65 bad.append(str(v))
-302 66 s, n = c.pair
-305 67 if s != f"p{n}":
-306 68 bad.append(f"{s} {n}")
-308 69 if not c.text.startswith("text "):
-309 70 bad.append(c.text)
-311 71 link = c.link
-313 72 if link is not None:
-314 73 q, m = link.pair
-317 74 if q != f"q{m}" or link.value != m or link.text != "leaf":
-320 75 bad.append(f"link {q} {m}")
-329 59 for _ in range(ROUNDS * 3):
-333 60 v = c.value
-335 61 if isinstance(v, str):
-336 62 if v not in ("v1", "v2"):
-338 63 bad.append(v)
-343 64 elif v is not None and v not in (0, 1000, 2000):
-346 65 bad.append(str(v))
-352 66 s, n = c.pair
-355 67 if s != f"p{n}":
-356 68 bad.append(f"{s} {n}")
-358 69 if not c.text.startswith("text "):
-359 70 bad.append(c.text)
-361 71 link = c.link
-363 72 if link is not None:
-364 73 q, m = link.pair
-367 74 if q != f"q{m}" or link.value != m or link.text != "leaf":
-370 75 bad.append(f"link {q} {m}")
-f 233 378 58 read
-381 78 def spin(flag: list[bool], out: list[int]) -> None:
-386 79 n = 0
-387 80 while not flag[0]:   # (no allocation, no call: the loop's own check lets the collector stop it)
-395 81 n += 1
-397 82 out.append(1 if n >= 0 else 0)
-f 382 398 78 spin
-401 85 def churn(n: int) -> int:
-406 86 keep: list[list[int]] = []
-407 87 for i in range(n):
-437 88 keep.append([i, i + 1])
-439 89 if len(keep) > 50:
-440 90 keep.pop(0)
-448 87 for i in range(n):
-452 88 keep.append([i, i + 1])
-454 89 if len(keep) > 50:
-455 90 keep.pop(0)
-462 91 return sum(a[0] for a in keep)
-f 402 473 85 churn
-475 97 def add(k: int) -> None:
-482 99 for _ in range(k):
-516 101 total = total * 1 + k
-f 476 518 97 add
-525 106 u = Thread(target=lambda: add(6))
-f 526 533 106 <lambda>
-541 94 def counted() -> None:
-547 95 total = 0
-548 97 def add(k: int) -> None:
-554 103 t = Thread(target=add, args=(5,))
-562 104 t.start()
-564 105 t.join()
-567 106 u = Thread(target=lambda: add(6))
-576 107 u.start()
-578 108 u.join()
-581 109 print("closure", total)
-f 542 584 94 counted
-587 112 def main() -> None:
-592 113 xs: list[int] = []
-593 114 table: dict[Key, int] = {}
-594 115 names: dict[str, list[int]] = {}
-595 116 ts = [Thread(target=push, args=(xs, table, names, w)) for w in range(4)]
-647 117 for t in ts:
-652 118 t.start()
-655 119 for t in ts:
-660 120 t.join()
-664 121 print(len(xs), sum(xs), len(table), sorted(table.values())[:5], sum(len(v) for v in names.values()))
-701 122 got: list[int] = []
-703 123 ts = [Thread(target=take, args=(xs, got)) for _ in range(4)]
-725 124 for t in ts:
-730 125 t.start()
-733 126 for t in ts:
-738 127 t.join()
-743 128 print(len(got), sorted(got) == [i for i in range(4 * ROUNDS)], xs)
-809 130 c = Cell(0, ("p0", 0), "text 0")
-815 131 stop = Event()
-818 132 bad: list[str] = []
-820 133 writers = [Thread(target=write, args=(c, w, stop)) for w in (1, 2)]
-844 134 readers = [Thread(target=read, args=(c, bad)) for _ in range(2)]
-868 135 for t in writers + readers:
-877 136 t.start()
-881 137 for t in readers:
-886 138 t.join()
-890 139 stop.set()
-893 140 for t in writers:
-898 141 t.join()
-902 142 print("torn", bad)
-906 144 flag = [False]
-908 145 out: list[int] = []
-910 146 spinning = [Thread(target=spin, args=(flag, out)) for _ in range(2)]
-933 147 for t in spinning:
-938 148 t.start()
-942 149 print(churn(3000))
-946 150 flag[0] = True
-948 151 for t in spinning:
-953 152 t.join()
-958 153 print(out)
-962 154 counted()
-f 588 964 112 main
-967 1 """T7: threads that race on the same objects with no lock of their own. Each operation is atomic:
-974 7 ROUNDS = 400
-f 968 975 1 <module>
-978 1 """T7: threads that race on the same objects with no lock of their own. Each operation is atomic:
-994 112 def main() -> None:
-999 158 main()
+27 14 self.n = n
+31 16 def __eq__(self, other: object) -> bool:
+33 17 return isinstance(other, Key) and self.n == other.n
+37 19 def __hash__(self) -> int:
+39 20 return self.n % 7
+81 31 def push(xs: list[int], table: dict[Key, int], names: dict[str, list[int]], who: int) -> None:
+92 32 for i in range(ROUNDS):
+119 33 xs.append(who * ROUNDS + i)
+121 34 table[Key(i % 50)] = i % 50
+122 35 names.setdefault(f"n{i % 20}", []).append(1)
+129 32 for i in range(ROUNDS):
+133 33 xs.append(who * ROUNDS + i)
+135 34 table[Key(i % 50)] = i % 50
+137 35 names.setdefault(f"n{i % 20}", []).append(1)
+f 84 142 31 push
+145 38 def take(xs: list[int], got: list[int]) -> None:
+150 39 mine: list[int] = []
+151 40 while True:
+161 41 try:
+165 42 mine.append(xs.pop())
+l 162 168
+170 44 break
+l 169 171
+172 41 try:
+177 45 got.extend(mine)
+f 146 182 38 take
+185 48 def write(c: Cell, who: int, stop: Event) -> None:
+190 49 n = 0
+196 50 while not stop.is_set():
+199 51 n += 1
+200 52 c.value = who * 1000 if n % 3 == 0 else None if n % 3 == 1 else f"v{who}"
+203 53 c.pair = (f"p{who}", who)
+206 54 c.text = f"text {who}" * (n % 3 + 1)
+209 55 c.link = Cell(n, (f"q{n}", n), "leaf")
+f 186 213 48 write
+216 58 def read(c: Cell, bad: list[str]) -> None:
+221 59 for _ in range(ROUNDS * 3):
+267 60 v = c.value
+269 61 if isinstance(v, str):
+270 62 if v not in ("v1", "v2"):
+272 63 bad.append(v)
+277 64 elif v is not None and v not in (0, 1000, 2000):
+280 65 bad.append(str(v))
+286 66 s, n = c.pair
+289 67 if s != f"p{n}":
+290 68 bad.append(f"{s} {n}")
+292 69 if not c.text.startswith("text "):
+293 70 bad.append(c.text)
+295 71 link = c.link
+297 72 if link is not None:
+298 73 q, m = link.pair
+301 74 if q != f"q{m}" or link.value != m or link.text != "leaf":
+304 75 bad.append(f"link {q} {m}")
+313 59 for _ in range(ROUNDS * 3):
+317 60 v = c.value
+319 61 if isinstance(v, str):
+320 62 if v not in ("v1", "v2"):
+322 63 bad.append(v)
+327 64 elif v is not None and v not in (0, 1000, 2000):
+330 65 bad.append(str(v))
+336 66 s, n = c.pair
+339 67 if s != f"p{n}":
+340 68 bad.append(f"{s} {n}")
+342 69 if not c.text.startswith("text "):
+343 70 bad.append(c.text)
+345 71 link = c.link
+347 72 if link is not None:
+348 73 q, m = link.pair
+351 74 if q != f"q{m}" or link.value != m or link.text != "leaf":
+354 75 bad.append(f"link {q} {m}")
+f 217 362 58 read
+365 78 def spin(flag: list[bool], out: list[int]) -> None:
+370 79 n = 0
+371 80 while not flag[0]:   # (no allocation, no call: the loop's own check lets the collector stop it)
+379 81 n += 1
+381 82 out.append(1 if n >= 0 else 0)
+f 366 382 78 spin
+385 85 def churn(n: int) -> int:
+390 86 keep: list[list[int]] = []
+391 87 for i in range(n):
+421 88 keep.append([i, i + 1])
+423 89 if len(keep) > 50:
+424 90 keep.pop(0)
+432 87 for i in range(n):
+436 88 keep.append([i, i + 1])
+438 89 if len(keep) > 50:
+439 90 keep.pop(0)
+446 91 return sum(a[0] for a in keep)
+f 386 457 85 churn
+459 97 def add(k: int) -> None:
+466 99 for _ in range(k):
+500 101 total = total * 1 + k
+f 460 502 97 add
+509 106 u = Thread(target=lambda: add(6))
+f 510 517 106 <lambda>
+525 94 def counted() -> None:
+531 95 total = 0
+532 97 def add(k: int) -> None:
+539 103 t = Thread(target=add, args=(5,))
+550 104 t.start()
+552 105 t.join()
+556 106 u = Thread(target=lambda: add(6))
+567 107 u.start()
+569 108 u.join()
+572 109 print("closure", total)
+f 526 575 94 counted
+578 112 def main() -> None:
+583 113 xs: list[int] = []
+584 114 table: dict[Key, int] = {}
+585 115 names: dict[str, list[int]] = {}
+586 116 ts = [Thread(target=push, args=(xs, table, names, w)) for w in range(4)]
+640 117 for t in ts:
+645 118 t.start()
+648 119 for t in ts:
+653 120 t.join()
+657 121 print(len(xs), sum(xs), len(table), sorted(table.values())[:5], sum(len(v) for v in names.values()))
+694 122 got: list[int] = []
+696 123 ts = [Thread(target=take, args=(xs, got)) for _ in range(4)]
+722 124 for t in ts:
+727 125 t.start()
+730 126 for t in ts:
+735 127 t.join()
+740 128 print(len(got), sorted(got) == [i for i in range(4 * ROUNDS)], xs)
+806 130 c = Cell(0, ("p0", 0), "text 0")
+812 131 stop = Event()
+815 132 bad: list[str] = []
+817 133 writers = [Thread(target=write, args=(c, w, stop)) for w in (1, 2)]
+845 134 readers = [Thread(target=read, args=(c, bad)) for _ in range(2)]
+873 135 for t in writers + readers:
+882 136 t.start()
+886 137 for t in readers:
+891 138 t.join()
+895 139 stop.set()
+898 140 for t in writers:
+903 141 t.join()
+907 142 print("torn", bad)
+911 144 flag = [False]
+913 145 out: list[int] = []
+915 146 spinning = [Thread(target=spin, args=(flag, out)) for _ in range(2)]
+942 147 for t in spinning:
+947 148 t.start()
+951 149 print(churn(3000))
+955 150 flag[0] = True
+957 151 for t in spinning:
+962 152 t.join()
+967 153 print(out)
+971 154 counted()
+f 579 973 112 main
+976 1 """T7: threads that race on the same objects with no lock of their own. Each operation is atomic:
+983 7 ROUNDS = 400
+f 977 984 1 <module>
+987 1 """T7: threads that race on the same objects with no lock of their own. Each operation is atomic:
+1003 112 def main() -> None:
+1008 158 main()

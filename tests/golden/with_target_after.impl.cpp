@@ -20,27 +20,18 @@ namespace snk::with_target_after {
 // L10: def __init__(self) -> None:
 SNK_SMALL void Res::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "with_target_after.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     n = 1;
 }
 
 // L13: def __enter__(self) -> "Res":
 SNK_SMALL Res* Res::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "with_target_after.py", 13};
-    SNK_FRAME(Res*);
-    SNK_ENTER_LEAF();
     return this;
 }
 
 // L16: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
 SNK_SMALL bool Res::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "with_target_after.py", 16};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -59,18 +50,12 @@ const snakehead::Descriptor Res::descriptor{"Res", nullptr, &Res::gc_type, "__ma
 // L22: def __enter__(self) -> int:
 SNK_SMALL snakehead::Int N::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "with_target_after.py", 22};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 1;
 }
 
 // L25: def __exit__(self, et: type[BaseException] | None, ev: BaseException | None, tb: Any) -> bool:
 SNK_SMALL bool N::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "with_target_after.py", 25};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return true;
 }
 
@@ -184,20 +169,20 @@ snakehead::Int plain()
     static constexpr snakehead::Function fn_{"plain", "with_target_after.py", 29};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Res*, Res*, Res*);
+    SNK_ROOTS(depth_.context(), Res*, snakehead::shadow::ErasedWide, Res*);
     Res* r;
-    // L30: with Res() as r:
-    //          print(1)
-    Res* res_1 = snakehead::init(snakehead::make<Res>());
-    snakehead::shadow::root<1>(snk_roots_, res_1);
-    SNK_CHECK(30);
-    snakehead::with_(snk_fn_, 30, res_1, [&](Res* r_1) {
-        snakehead::shadow::root<2>(snk_roots_, r_1);
-        snakehead::shadow::root<0>(snk_roots_, r = r_1);
-        snakehead::print(1);
-        snakehead::shadow::safe_point();
-    });
-    SNK_PASS
+    {
+        auto&& snk_held_2 = snakehead::init(snakehead::make<Res>());
+        snakehead::shadow::root<1>(snk_roots_, snk_held_2);
+        snakehead::with_(snk_held_2, [&](Res* r_1) {
+            snakehead::shadow::root<2>(snk_roots_, r_1);
+            snakehead::shadow::root<0>(snk_roots_, r = r_1);
+            snakehead::print(1);
+            snakehead::shadow::safe_point();
+        });
+    }
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     return r->n;
 }
 
@@ -214,10 +199,10 @@ snakehead::Int swallowed()
     snakehead::Int n;
     snakehead::shadow::root<1>(snk_roots_, n);
     {
-        auto&& snk_held_2 = n_obj.make();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        auto&& snk_held_3 = n_obj.make();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_3);
         snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 36, snk_held_2, [&](snakehead::Int n_1) {
+        snakehead::with_(snk_fn_, 36, snk_held_3, [&](snakehead::Int n_1) {
             SNK_FRAME(void);
             snakehead::shadow::root<3>(snk_roots_, n_1);
             snakehead::shadow::root<1>(snk_roots_, n = n_1);
@@ -243,10 +228,10 @@ snakehead::Int maybe(bool flag)
     snakehead::Int n;
     snakehead::shadow::root<1>(snk_roots_, n);
     {
-        auto&& snk_held_3 = n_obj.make();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_3);
+        auto&& snk_held_4 = n_obj.make();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 42, snk_held_3, [&](snakehead::Int n_1) {
+        snakehead::with_(snk_fn_, 42, snk_held_4, [&](snakehead::Int n_1) {
             SNK_FRAME(void);
             snakehead::shadow::root<3>(snk_roots_, n_1);
             snakehead::shadow::root<1>(snk_roots_, n = n_1);
@@ -265,9 +250,6 @@ snakehead::Int maybe(bool flag)
 
 snakehead::Int get_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"get", "with_target_after.py", 51};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return r->n * 3;
 }
 
@@ -282,29 +264,29 @@ snakehead::Int shared()
     static constexpr snakehead::Function fn_{"shared", "with_target_after.py", 49};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), Res*, snakehead::fn<snakehead::Int()>, Res*, snakehead::Int);
+    SNK_ROOTS(depth_.context(), Res*, snakehead::fn<snakehead::Int()>,
+              snakehead::shadow::ErasedWide, Res*, snakehead::Int);
     Res* r;
     snakehead::fn<snakehead::Int()> get;
     snakehead::shadow::root<1>(snk_roots_, get);
-    // L50: with Res() as r:
-    //          def get() -> int:
-    //              return r.n * 3
-    Res* res_1 = snakehead::init(snakehead::make<Res>());
-    SNK_CHECK(50);
-    snakehead::with_(snk_fn_, 50, res_1, [&](Res* r_1) {
-        snakehead::shadow::root<2>(snk_roots_, r_1);
-        snakehead::shadow::root<0>(snk_roots_, r = r_1);
-        snakehead::shadow::root<1>(snk_roots_, get = get_closure_0{r});
-    });
-    SNK_PASS
+    {
+        auto&& snk_held_5 = snakehead::init(snakehead::make<Res>());
+        snakehead::shadow::root<2>(snk_roots_, snk_held_5);
+        snakehead::with_(snk_held_5, [&](Res* r_1) {
+            snakehead::shadow::root<3>(snk_roots_, r_1);
+            snakehead::shadow::root<0>(snk_roots_, r = r_1);
+            snakehead::shadow::root<1>(snk_roots_, get = get_closure_0{r});
+        });
+    }
+    snakehead::onward_if_raised();
+    snakehead::shadow::safe_point();
     r->n = 5;
     // L54: return get() + r.n
-    snakehead::Int result_1 = get();
-    snakehead::shadow::root<3>(snk_roots_, result_1);
+    snakehead::Int tmp_1 = get();
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(54);
     snakehead::shadow::safe_point();
-    return result_1 + r->n;
+    return tmp_1 + r->n;
 }
 
 // with_target_after.py's top, which the initialisation runs.

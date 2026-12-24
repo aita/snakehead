@@ -1518,7 +1518,8 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
         K snk_h_elt_743_44 = snakehead::unset<K>();
         snakehead::shadow::root<2>(snk_roots_, snk_h_elt_743_44);
         // L743: self) == list(other)
-        snakehead::Iterator<K>* generator_1 = snk_u_ZuZuiter_Zu();
+        snakehead::Iterator<K>* _iter_1 = snk_u_ZuZuiter_Zu();
+        snakehead::Iterator<K>* generator_1 = _iter_1;
         snakehead::shadow::root<3>(snk_roots_, generator_1);
         snakehead::try_(
             [&] {
@@ -1540,7 +1541,8 @@ template <class K, class V> bool OrderedDict<K, V>::eq_(OrderedDict<K, V>* other
         K snk_h_elt_743_58 = snakehead::unset<K>();
         snakehead::shadow::root<5>(snk_roots_, snk_h_elt_743_58);
         // L743: other)
-        snakehead::Iterator<K>* generator_2 = other->snk_u_ZuZuiter_Zu();
+        snakehead::Iterator<K>* _iter_2 = other->snk_u_ZuZuiter_Zu();
+        snakehead::Iterator<K>* generator_2 = _iter_2;
         snakehead::shadow::root<6>(snk_roots_, generator_2);
         snakehead::try_(
             [&] {

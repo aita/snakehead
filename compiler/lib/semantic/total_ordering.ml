@@ -100,6 +100,11 @@ let answer loc root name (me : string) (other : string) : A.expr =
 (* Whether [m] is one of the methods made here (the call of the order it is made from is the compiler's) *)
 let makes (m : meth) = Hashtbl.find_opt marked (key m.mcls) = Some m.mloc
 
+(* The order the class has, which those made here ask *)
+let roots : (string * string, string) Hashtbl.t = Hashtbl.create 8
+let () = Dunders.order_root := fun m ->
+    if makes m then Option.bind (Hashtbl.find_opt roots (key m.mcls)) (find_method m.mcls) else None
+
 (* The classes of a module, before their members are declared *)
 let note classes = List.iter (fun ((cls : cls), (c : A.classdef), (_ : A.stmt)) -> Hashtbl.replace written (key cls) c) classes
 
@@ -119,6 +124,7 @@ let expand ~md (ordered : A.stmt list) classes =
         match List.find_opt have orders with
         | None -> error loc "%s must define at least one ordering operation: < > <= >= (CPython raises ValueError)" cls.cname
         | Some root ->
+          Hashtbl.replace roots (key cls) root;
           if not (has_eq cls) then
             error loc "functools.total_ordering of %s, which has no __eq__, is not supported yet: the orders it adds compare with ==, so write one" cls.cname;
           match operand cls root with

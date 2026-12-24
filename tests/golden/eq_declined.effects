@@ -1,9 +1,9 @@
 Animal.__init__: noraise; noalloc
 Animal.__eq__: noraise; noalloc
-Animal.__hash__: noraise; noalloc
+Animal.__hash__: noraise; may allocate: line 17 makes an int that has no range (`hash(self.name)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Dog.__init__: noraise; noalloc
 Dog.__eq__: noraise; noalloc
-Dog.__hash__: noraise; noalloc
+Dog.__hash__: noraise; may allocate: line 31 makes an int that has no range (`hash(self.name)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Draft.__init__: noraise; noalloc
 Draft.__eq__: may raise TypeError; may allocate: line 43 makes the text it prints, which allocates
 Odd.__init__: noraise; noalloc

@@ -6,7 +6,7 @@ class Node: heap
   field text: str
   def __init__(n: int) -> None: may raise RecursionError; may allocate
   def __enter__() -> Node: may raise RecursionError; may allocate
-  def __exit__(a: Any, b: Any, c: Any) -> None: may raise RecursionError; noalloc
+  def __exit__(a: Any, b: Any, c: Any) -> None: noalloc
 def churn(n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def seen() -> str: may raise RecursionError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError, AttributeError; may allocate

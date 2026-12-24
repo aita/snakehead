@@ -18,9 +18,6 @@ namespace snk::eq_asked {
 // L4: def __init__(self, n: int) -> None:
 SNK_SMALL void V::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "eq_asked.py", 4};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -30,7 +27,7 @@ SNK_SMALL bool V::eq_(V* other)
     static constexpr snakehead::Function fn_{"__eq__", "eq_asked.py", 7};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::print_with(" ", " ", "eq");
     return n == other->n;
 }
@@ -41,7 +38,7 @@ SNK_SMALL snakehead::Int V::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "eq_asked.py", 17};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     return snakehead::hash_int(n);
 }
 
@@ -101,11 +98,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "eq_asked.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L21: v = V(1)
-    V* v_1 = snakehead::init(snakehead::make<V>(), 1);
-    SNK_CHECK(21);
-    ::snk::eq_asked::v = snakehead::stored_global<V*>(v_1);
-    SNK_CHECK(21);
+    ::snk::eq_asked::v = snakehead::stored_global<V*>(snakehead::init(snakehead::make<V>(), 1));
     // L22: print(
     //          v == 1,
     //          1 == v,

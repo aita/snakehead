@@ -1932,6 +1932,9 @@ class TextIOWrapper(TextIOBase):
         self.flush()
         if line_buffering is not None:
             self.line_buffering = line_buffering
+            buffer = self.buffer
+            if isinstance(buffer, _Standard):   # (print() writes to it past this text layer)
+                _output_lines(buffer._which, line_buffering)
         if write_through is not None:
             self.write_through = write_through
 
@@ -2478,6 +2481,12 @@ def _write_output(which: int, data: bytes, /) -> int:
 
 @cpp("snakehead::flush_output", raises=False, allocates=None, waits=True)
 def _flush_output(which: int, /) -> int: ...
+
+
+@cpp("snakehead::output_lines", raises=False, allocates=None, waits=True)
+def _output_lines(which: int, on: bool, /) -> None:
+    """Whether what is printed goes out at the end of each line."""
+    ...
 
 
 class _Standard(BufferedIOBase):

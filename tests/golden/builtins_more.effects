@@ -8,7 +8,7 @@ generator_values: may raise ValueError, StopIteration; may allocate: line 61 cre
 rounding: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 73 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
 arithmetic: may raise ZeroDivisionError, OverflowError, ValueError; may allocate: line 82 makes an int that has no range (no rule gives it one), which may be a big int, which allocates
 text: may raise ValueError; may allocate: line 92 allocates a str
-hashing: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 104 allocates a list
+hashing: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 102 makes an int that has no range (`hash((1, 2))` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 classes: noraise; noalloc
 iterators: may raise ValueError, StopIteration, IndexError, KeyError; may allocate: line 114 allocates a list
 frozensets: may raise ValueError, KeyError; may allocate: line 172 allocates a list

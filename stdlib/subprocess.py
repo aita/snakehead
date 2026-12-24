@@ -47,7 +47,7 @@ from __future__ import annotations
 import io
 import os
 from time import monotonic as _time
-from typing import IO, Final, Literal, TypeAlias, overload
+from typing import IO, Any, Final, Literal, TypeAlias, overload
 
 from snakehead_files import EINTR, StrPath, check_signals, encode_path, fspath, os_error, path_error, taken
 from snakehead_system import ffi, lib
@@ -94,7 +94,7 @@ class CalledProcessError(SubprocessError):
     """
 
     def __init__(self, returncode: int, cmd: _Command, output: _Output = None, stderr: _Output = None) -> None:
-        super().__init__(returncode, _shown(cmd))
+        super().__init__(returncode, _argument(cmd))
         self.returncode = returncode
         self.cmd = cmd
         self.output = output
@@ -123,7 +123,7 @@ class TimeoutExpired(SubprocessError):
     """
 
     def __init__(self, cmd: _Command, timeout: float, output: _Output = None, stderr: _Output = None) -> None:
-        super().__init__(_shown(cmd), timeout)
+        super().__init__(_argument(cmd), int(timeout) if timeout == int(timeout) else timeout)
         self.cmd = cmd
         self.timeout = timeout
         self.output = output
@@ -138,6 +138,14 @@ class TimeoutExpired(SubprocessError):
     @property
     def stdout(self) -> _Output:
         return self.output
+
+
+def _argument(cmd: _Command) -> Any:
+    """The command as an exception's args hold it."""
+    if isinstance(cmd, str):
+        return cmd
+    words: list[Any] = [word for word in cmd]
+    return words
 
 
 def _shown(cmd: _Command) -> str:
@@ -283,6 +291,22 @@ class _Pipes:
         self.devnull = -1
         self.pipes: list[int] = []   # the child's ends, which the parent closes
 
+    def take_input(self) -> io.FileIO:
+        """The parent's end of the child's input as a file, which closes it from here on."""
+        raw = io.FileIO(self.p2cwrite, "wb")
+        self.p2cwrite = -1
+        return raw
+
+    def take_output(self) -> io.FileIO:
+        raw = io.FileIO(self.c2pread, "rb")
+        self.c2pread = -1
+        return raw
+
+    def take_errors(self) -> io.FileIO:
+        raw = io.FileIO(self.errread, "rb")
+        self.errread = -1
+        return raw
+
     def null(self) -> int:
         if self.devnull == -1:
             self.devnull = os.open(os.devnull, os.O_RDWR)
@@ -337,6 +361,13 @@ class _Pipes:
             self.devnull = -1
         for fd in ends:
             _close(fd)
+
+    def close(self) -> None:
+        """There is no child: every end that no file has."""
+        self.close_childs()
+        for fd in [self.p2cwrite, self.c2pread, self.errread]:
+            if fd != -1:
+                _close(fd)
 
 
 def _close(fd: int) -> None:
@@ -486,7 +517,7 @@ class Popen[T]:
                     f.close()
                 except OSError:
                     pass
-        pipes.close_childs()
+        pipes.close()
 
     def __repr__(self) -> str:
         shown = f"<Popen: returncode: {self.returncode} args: {self.args!r}>"
@@ -692,7 +723,7 @@ class _snk_class_Popen_bytes(Popen[bytes]):
         try:
             pipes.open(stdin, stdout, stderr)
             if pipes.p2cwrite != -1:
-                raw = io.FileIO(pipes.p2cwrite, "wb")
+                raw = pipes.take_input()
                 if bufsize == 0:
                     self.stdin = raw
                     self._in = raw
@@ -701,7 +732,7 @@ class _snk_class_Popen_bytes(Popen[bytes]):
                     self.stdin = into
                     self._in = into
             if pipes.c2pread != -1:
-                raw = io.FileIO(pipes.c2pread, "rb")
+                raw = pipes.take_output()
                 if bufsize == 0:
                     self.stdout = raw
                     self._out = raw
@@ -710,7 +741,7 @@ class _snk_class_Popen_bytes(Popen[bytes]):
                     self.stdout = outof
                     self._out = outof
             if pipes.errread != -1:
-                raw = io.FileIO(pipes.errread, "rb")
+                raw = pipes.take_errors()
                 if bufsize == 0:
                     self.stderr = raw
                     self._err = raw
@@ -795,16 +826,16 @@ class _snk_class_Popen_str(Popen[str]):
         try:
             pipes.open(stdin, stdout, stderr)
             if pipes.p2cwrite != -1:
-                raw = io.BufferedWriter(io.FileIO(pipes.p2cwrite, "wb"), bufsize if bufsize > 1 else 131072)
+                raw = io.BufferedWriter(pipes.take_input(), bufsize if bufsize > 1 else 131072)
                 into = io.TextIOWrapper(raw, self.encoding, self.errors, None, bufsize == 1, bufsize == 0)
                 self.stdin = into
                 self._in = into
             if pipes.c2pread != -1:
-                outof = self._reader(pipes.c2pread, bufsize)
+                outof = self._reader(pipes.take_output(), bufsize)
                 self.stdout = outof
                 self._out = outof
             if pipes.errread != -1:
-                outof = self._reader(pipes.errread, bufsize)
+                outof = self._reader(pipes.take_errors(), bufsize)
                 self.stderr = outof
                 self._err = outof
             self._execute(self.args, executable, close_fds, shell, cwd, env, restore_signals, start_new_session, pass_fds, umask,
@@ -814,10 +845,10 @@ class _snk_class_Popen_str(Popen[str]):
             raise
         pipes.close_childs()
 
-    def _reader(self, fd: int, bufsize: int) -> io.TextIOWrapper:
+    def _reader(self, raw: io.FileIO, bufsize: int) -> io.TextIOWrapper:
         # (without a buffer: one of 1 byte, past which every piece goes)
         size = 1 if bufsize == 0 else bufsize if bufsize > 1 else 131072
-        return io.TextIOWrapper(io.BufferedReader(io.FileIO(fd, "rb"), size), self.encoding, self.errors)
+        return io.TextIOWrapper(io.BufferedReader(raw, size), self.encoding, self.errors)
 
     @property
     def text_mode(self) -> bool:
@@ -1240,7 +1271,7 @@ def check_output(args: _Command | os.PathLike[str], bufsize: int = -1, executabl
                  shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
                  universal_newlines: bool | None = None, startupinfo: int | None = None, creationflags: int = 0,
                  restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-                 input: str | bytes | None = None, timeout: float | None = None, text: bool | None = None,
+                 input: str | bytes | int | None = 0, timeout: float | None = None, text: bool | None = None,
                  encoding: str | None = None, errors: str | None = None, user: int | None = None, group: int | None = None,
                  extra_groups: int | None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> str | bytes:
     r"""Run command with arguments and return its output.
@@ -1277,23 +1308,29 @@ def check_output(args: _Command | os.PathLike[str], bufsize: int = -1, executabl
     decoded according to locale encoding, or by "encoding" if set. Text mode
     is triggered by setting any of text, encoding, errors or universal_newlines.
     """
-    if input is not None:
+    # (0: not given. An explicit None is an empty input, as CPython's, not the caller's own standard input)
+    given: str | bytes | None = None
+    if input is None:
+        given = "" if _text_mode(encoding, errors, text, universal_newlines) else b""
+    elif not isinstance(input, int):
+        given = input
+    if given is not None:
         if stdin is not None:
             raise ValueError("stdin and input arguments may not both be used.")
         stdin = PIPE
     stdout: _File = PIPE
     _checked(stdout, startupinfo, creationflags)
     if _text_mode(encoding, errors, text, universal_newlines):
-        if isinstance(input, bytes):
+        if isinstance(given, bytes):
             raise TypeError("input is bytes, and the files are of text")
         return _run_str(_snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
                                              start_new_session, pass_fds or [], umask, process_group, encoding, errors),
-                        input, timeout, True).stdout
-    if isinstance(input, str):
+                        given, timeout, True).stdout
+    if isinstance(given, str):
         raise TypeError("a bytes-like object is required, not 'str'")
     return _run_bytes(_snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
                                              start_new_session, pass_fds or [], umask, process_group),
-                      input, timeout, True).stdout
+                      given, timeout, True).stdout
 
 
 def getstatusoutput(cmd: _Command, *, encoding: str | None = None, errors: str | None = None) -> tuple[int, str]:

@@ -1,14 +1,17 @@
 # SPDX-License-Identifier: MIT
 """snakehead.log under CPython: what the compiler refuses when compiling and this side raises, and the values of the
 standard library's classes that compiled code has not yet. What both sides do: tests/cases/log_*.py."""
+import sys
 import unittest
 from collections import defaultdict
 from decimal import Decimal
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import Any, NamedTuple
 from uuid import UUID
 
-from snakehead import log
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cpython-compat"))
+
+from snakehead import log  # noqa: E402
 
 
 class Pair(NamedTuple):

@@ -4,7 +4,7 @@ imports _snakehead_log
 class Out: heap
   def write(s: str) -> int: may raise RecursionError; noalloc
 def unchanged(r: Record) -> Record | None: may raise RecursionError; may allocate; escapes r
-def no_heartbeat(r: Record) -> Record | None: may raise RecursionError; noalloc; escapes r
+def no_heartbeat(r: Record) -> Record | None: noalloc; escapes r
 def adds(r: Record) -> Record | None: may raise RuntimeError, RecursionError; may allocate
 def no_peer(r: Record) -> Record | None: may raise RuntimeError, RecursionError; may allocate; escapes r
 def breaks(r: Record) -> Record | None: may raise ValueError, RecursionError; noalloc; escapes r

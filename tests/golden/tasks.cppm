@@ -233,7 +233,6 @@ struct walker final : snakehead::Generator<snakehead::Awaitable*, snakehead::Non
     std::int64_t frame_1;
     std::int64_t frame_2;
     std::int64_t frame_3;
-    Span* span_1 = nullptr;
     Counter* counter_1 = nullptr;
     std::int64_t frame_4;
     mockcore::Sleep* sleep_1 = nullptr;

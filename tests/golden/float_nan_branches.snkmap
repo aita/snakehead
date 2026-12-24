@@ -5,59 +5,56 @@ file float_nan_branches.cppm float_nan_branches.py
 file float_nan_branches.impl.cpp float_nan_branches.py
 0 67 main()
 20 8 def __init__(self, x: float) -> None:
-25 9 self.x = x
-f 21 26 8 __init__
-40 12 def kind(x: float) -> str:
-45 13 if x != x:
-46 14 return "nan"
-48 15 if x > BIG or x < -BIG:
-49 16 return "out of range"
-51 17 return "a number"
-f 41 52 12 kind
-55 20 def raises(x: float) -> None:
-60 21 if x != x:
-62 22 raise ValueError("nan")
-65 23 if x > BIG or x < -BIG:
-67 24 raise OverflowError("range")
-f 56 70 20 raises
-73 27 def answers(x: float, y: float) -> list[bool]:
-78 28 out: list[bool] = []
-79 29 if x == x:
-80 30 out.append(True)
-82 32 out.append(False)
-84 33 out.append(True if x < y else False)
-85 34 out.append(True if x <= y else False)
-86 35 out.append(True if x > y else False)
-87 36 out.append(True if x >= y else False)
-88 37 out.append(True if not x < y else False)
-89 38 out.append(True if not (x == y or x < y) else False)
-90 39 out.append(True if x != y and y == y else False)
-91 40 return out
-f 74 92 27 answers
-95 43 def steps(x: float) -> int:
-100 44 n = 0
-103 45 while not x > 3.0 and n < 5:
-106 46 x += 1.0
-107 47 n += 1
-109 48 return n
-f 96 110 43 steps
-113 51 def main() -> None:
-122 52 nan = float("nan")
-136 53 for x in [0.0, -1e30, 1e30, float("inf"), nan, -nan, float("-inf"), BIG]:
-150 54 print(x, kind(x), steps(x))
-158 55 b = Box(x)
-161 56 if b.x != b.x:
-162 57 print("a nan field")
-165 58 try:
-168 59 raises(x)
-l 166 170
-172 61 print(type(e).__name__, e)
-l 171 174
-175 58 try:
-176 62 for y in [0.0, nan]:
-183 63 print(answers(x, y))
-f 114 190 51 main
-193 4 BIG = 9223372036.0
-f 194 199 1 <module>
-216 51 def main() -> None:
-221 67 main()
+22 9 self.x = x
+37 12 def kind(x: float) -> str:
+39 13 if x != x:
+40 14 return "nan"
+42 15 if x > BIG or x < -BIG:
+43 16 return "out of range"
+45 17 return "a number"
+49 20 def raises(x: float) -> None:
+54 21 if x != x:
+56 22 raise ValueError("nan")
+59 23 if x > BIG or x < -BIG:
+61 24 raise OverflowError("range")
+f 50 64 20 raises
+67 27 def answers(x: float, y: float) -> list[bool]:
+72 28 out: list[bool] = []
+73 29 if x == x:
+74 30 out.append(True)
+76 32 out.append(False)
+78 33 out.append(True if x < y else False)
+79 34 out.append(True if x <= y else False)
+80 35 out.append(True if x > y else False)
+81 36 out.append(True if x >= y else False)
+82 37 out.append(True if not x < y else False)
+83 38 out.append(True if not (x == y or x < y) else False)
+84 39 out.append(True if x != y and y == y else False)
+85 40 return out
+f 68 86 27 answers
+89 43 def steps(x: float) -> int:
+94 44 n = 0
+97 45 while not x > 3.0 and n < 5:
+100 46 x += 1.0
+101 47 n += 1
+103 48 return n
+f 90 104 43 steps
+107 51 def main() -> None:
+116 52 nan = float("nan")
+130 53 for x in [0.0, -1e30, 1e30, float("inf"), nan, -nan, float("-inf"), BIG]:
+144 54 print(x, kind(x), steps(x))
+151 55 b = Box(x)
+153 56 if b.x != b.x:
+154 57 print("a nan field")
+157 58 try:
+160 59 raises(x)
+l 158 162
+164 61 print(type(e).__name__, e)
+l 163 166
+167 58 try:
+168 62 for y in [0.0, nan]:
+175 63 print(answers(x, y))
+f 108 182 51 main
+185 4 BIG = 9223372036.0
+205 51 def main() -> None:
+209 67 main()

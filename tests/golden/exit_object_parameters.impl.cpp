@@ -78,12 +78,7 @@ const snakehead::Descriptor Below::descriptor{"Below", &Base::descriptor, &Below
                                               snakehead::ancestors<Base>};
 
 // L46: def __enter__(self) -> None:
-SNK_SMALL void First::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "exit_object_parameters.py", 46};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void First::enter_() {}
 
 // L49: def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
 bool First::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b,
@@ -131,12 +126,7 @@ void lambda_closure_1::trace_fields(snakehead::Tracer& t) const
 }
 
 // L57: def __enter__(self) -> None:
-SNK_SMALL void Assigned::enter_()
-{
-    static constexpr snakehead::Function fn_{"__enter__", "exit_object_parameters.py", 57};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Assigned::enter_() {}
 
 // L60: def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
 bool Assigned::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_arg,
@@ -151,28 +141,20 @@ bool Assigned::exit_(const snakehead::Descriptor* a_given, snakehead::BaseExcept
     snakehead::Cell<snakehead::BaseException*>* b = snakehead::make<snakehead::Cell<snakehead::BaseException*>>();
     b->value = snakehead::shaded(b_arg);
     snakehead::fn<bool()> f = lambda_closure_1{b};
-    // L62: print(f(), a is None)
     SNK_ROOTS(depth_.context(), decltype(a), decltype(c),
               snakehead::Cell<snakehead::BaseException*>*, snakehead::fn<bool()>);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, c);
     snakehead::shadow::root<2>(snk_roots_, b);
     snakehead::shadow::root<3>(snk_roots_, f);
-    bool result_1 = f();
-    SNK_CHECK(62);
-    snakehead::shadow::safe_point();
-    snakehead::print(result_1, a.is_none());
+    snakehead::print(f(), a.is_none());
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::BaseException*>(b, nullptr);
     snakehead::shadow::unroot<2>(snk_roots_);
-    // L64: print(f(), c is None)
-    bool result_2 = f();
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(64);
-    snakehead::shadow::safe_point();
-    snakehead::print(result_2, c.is_none());
+    snakehead::print(f(), c.is_none());
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::safe_point();
     return false;
 }
@@ -201,7 +183,7 @@ bool Below::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException
     snakehead::Cell<snakehead::Any>* b = snakehead::make<snakehead::Cell<snakehead::Any>>();
     b->value = snakehead::shaded(b_arg);
     SNK_ROOTS(depth_.context(), decltype(a), decltype(c), snakehead::Cell<snakehead::Any>*,
-              snakehead::fn<snakehead::Any()>, snakehead::Any, snakehead::list<snakehead::str>,
+              snakehead::fn<snakehead::Any()>, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, c);
@@ -211,29 +193,24 @@ bool Below::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException
     snakehead::shadow::safe_point();
     snakehead::fn<snakehead::Any()> f = lambda_closure_0{b};
     snakehead::shadow::root<3>(snk_roots_, f);
-    // L35: show(f())
-    snakehead::Any result_1 = f();
-    snakehead::shadow::root<4>(snk_roots_, result_1);
+    ::snk::exit_object_parameters::show(f());
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
-    ::snk::exit_object_parameters::show(result_1);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(35);
     snakehead::shadow::root<0>(snk_roots_, a = snakehead::box(snakehead::str("changed")));
     snakehead::shadow::safe_point();
     b->value = snakehead::stored<snakehead::Any>(b,
                                                  snakehead::box(snakehead::format("b", snakehead::len(::snk::exit_object_parameters::kept))));
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> snk_h_comp_38_15;
-    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_38_15);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_38_15);
     for (std::int64_t snk_h_v_i_38_15 = 0; snk_h_v_i_38_15 < 3000; snk_h_v_i_38_15++) {
         snakehead::shadow::safe_point();
         snk_h_comp_38_15.append(snakehead::to_str(snakehead::Int(snk_h_v_i_38_15)));
     }
     snakehead::list<snakehead::str> junk = snk_h_comp_38_15;
-    snakehead::shadow::root<6>(snk_roots_, junk);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::root<5>(snk_roots_, junk);
+    snakehead::shadow::unroot<4>(snk_roots_);
     ::snk::exit_object_parameters::show(a);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(39);
@@ -242,7 +219,7 @@ bool Below::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException
     snakehead::shadow::root<1>(snk_roots_, c);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::safe_point();
     // L41: print(super().__exit__(None, None, c))
     bool _exit_1 = Base::exit_(nullptr, nullptr, c_given);
@@ -255,18 +232,12 @@ bool Below::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException
 // L34: lambda:
 snakehead::Any lambda_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "exit_object_parameters.py", 34};
-    SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     return b->value;
 }
 
 // L61: lambda:
 bool lambda_closure_1::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "exit_object_parameters.py", 61};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return b->value == nullptr;
 }
 

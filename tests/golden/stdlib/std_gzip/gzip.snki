@@ -1,17 +1,5 @@
 snakehead-interface 1
 module gzip (../../stdlib/gzip.py)
-imports struct_ time zlib
-const FHCRC: int = 2
-const FEXTRA: int = 4
-const FNAME: int = 8
-const FCOMMENT: int = 16
-const _COMPRESS_LEVEL_BEST: int = 9
-class BadGzipFile(OSError): heap
-def _past(data: bytes, start: int, n: int) -> int: may raise EOFError; may allocate
-def _number(data: bytes, at: int) -> int: may raise IndexError; noalloc
-def _past_text(data: bytes, start: int) -> int: may allocate; escapes start
-def _header_end(data: bytes) -> int: may raise gzip.BadGzipFile, EOFError, IndexError; may allocate; escapes data
-def compress(data: bytes, compresslevel: int, mtime: float | None) -> bytes: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, struct.error; may allocate; escapes compresslevel, mtime
-def decompress(data: bytes) -> bytes: may raise gzip.BadGzipFile, EOFError, IndexError, OverflowError, Exception, zlib.error, ValueError, MemoryError; may allocate; escapes data
-def $init() -> None: may allocate
-cpp-interface c9303429897d9549a9bc82acb4c72318
+imports io os struct_ time zlib errno_ _gzip compression compression._streams snakehead_files os.path
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+cpp-interface e43e8114ae1bb33540f1d300658ed741

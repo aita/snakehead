@@ -28,8 +28,8 @@ class Random: heap
   def _weighted(n: int, weights: list[float] | None, cum_weights: list[float] | None, k: int) -> list[int]: may raise OverflowError, IndexError, ValueError, TypeError; may allocate
   def choice(seq: list[T]) -> T: may raise IndexError, OverflowError, ValueError; may allocate
   def shuffle(x: list[T]) -> None: may raise OverflowError, ValueError, IndexError; may allocate
-  def sample(population: Iterator[T], k: int) -> list[T]: may raise ValueError, ZeroDivisionError, OverflowError, IndexError; may allocate
-  def choices(population: list[T], weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[T]: may raise ValueError, OverflowError, IndexError, TypeError; may allocate
+  def sample(population: Iterator[T], k: int) -> list[T]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, ZeroDivisionError; may allocate
+  def choices(population: list[T], weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[T]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate
   def uniform(a: float, b: float) -> float: may raise IndexError; may allocate
   def triangular(low: float, high: float, mode: float | None) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate; escapes low, high
   def normalvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
@@ -48,4 +48,4 @@ class _Shared(Random): heap
   def _next() -> u32: may allocate
   def random() -> float: noalloc
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface 5e516b43a1f3b6605eaa5c0dc25f729f
+cpp-interface f6816d2fdf8aea958d7647fc3b1691ef

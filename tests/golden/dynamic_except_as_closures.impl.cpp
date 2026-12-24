@@ -18,7 +18,6 @@ snakehead::Any rd_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"rd", "dynamic_except_as_closures.py", 5};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER_LEAF();
     // L6: return s
     snakehead::Any tmp_1 = snakehead::dyn::eval(snakehead::dyn::Op(49), "free",
                                                 {s->value, snakehead::box(snakehead::str("s"))});

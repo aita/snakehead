@@ -20,27 +20,18 @@ namespace snk::threads_given_with_as {
 // L20: def __init__(self, f: Callable[[], None]) -> None:
 SNK_SMALL void Gives::init_(snakehead::fn<void()> f)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_given_with_as.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->f, snakehead::stored<snakehead::fn<void()>>(this, f));
 }
 
 // L23: def __enter__(self) -> Callable[[], None]:
 SNK_SMALL snakehead::fn<void()> Gives::enter_()
 {
-    static constexpr snakehead::Function fn_{"__enter__", "threads_given_with_as.py", 23};
-    SNK_FRAME(snakehead::fn<void()>);
-    SNK_ENTER_LEAF();
     return snakehead::load(f);
 }
 
 // L26: def __exit__(self, kind: object, value: object, trace: object) -> None:
 SNK_SMALL bool Gives::exit_(snakehead::BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "threads_given_with_as.py", 26};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -59,18 +50,12 @@ const snakehead::Descriptor Gives::descriptor{"Gives", nullptr, &Gives::gc_type,
 // L11: def touch() -> None:
 SNK_SMALL void touch()
 {
-    static constexpr snakehead::Function fn_{"touch", "threads_given_with_as.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_with_as::SEEN).append("touched");
 }
 
 // L15: def other() -> None:
 SNK_SMALL void other()
 {
-    static constexpr snakehead::Function fn_{"other", "threads_given_with_as.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_with_as::SEEN).append("other");
 }
 
@@ -98,7 +83,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "threads_given_with_as.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::threading::Thread*);
+    SNK_ROOTS(depth_.context(), snakehead::fn<void()>, ::snk::threading::Thread*);
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_given_with_as::SEEN,
@@ -106,24 +91,24 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_given_with_as::MINE,
                             snakehead::stored_own_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"main"}));
-    // L35: GIVES = Gives(touch)
-    Gives* gives_1 = snakehead::init(snakehead::make<Gives>(), ::snk::threads_given_with_as::touch);
-    SNK_CHECK(35);
     snakehead::store_global(::snk::threads_given_with_as::GIVES,
-                            snakehead::stored_global<Gives*>(gives_1));
-    SNK_CHECK(35);
+                            snakehead::stored_global<Gives*>(snakehead::init(snakehead::make<Gives>(), ::snk::threads_given_with_as::touch)));
     // L36: t = Thread(target=enters, args=(GIVES,))
+    snakehead::fn<void()> _call1_1 = ::snk::threading::_call1<Gives*>(::snk::threads_given_with_as::enters,
+                                                                      snakehead::load_global(::snk::threads_given_with_as::GIVES));
+    snakehead::shadow::root<0>(snk_roots_, _call1_1);
     ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                ::snk::threading::_call1<Gives*>(::snk::threads_given_with_as::enters, snakehead::load_global(::snk::threads_given_with_as::GIVES)),
+                                                                _call1_1,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "enters");
-    snakehead::shadow::root<0>(snk_roots_, thread_1);
+    snakehead::shadow::root<1>(snk_roots_, thread_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_given_with_as::t,
                             snakehead::stored_own_global<::snk::threading::Thread*>(thread_1));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(36);
     snakehead::load_own_global(::snk::threads_given_with_as::t)->start();
     SNK_CHECK(37);

@@ -20,18 +20,12 @@ namespace snk::threads_given_dict {
 // L11: def touch() -> None:
 SNK_SMALL void touch()
 {
-    static constexpr snakehead::Function fn_{"touch", "threads_given_dict.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_dict::SEEN).append("touched");
 }
 
 // L15: def other() -> None:
 SNK_SMALL void other()
 {
-    static constexpr snakehead::Function fn_{"other", "threads_given_dict.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_dict::SEEN).append("other");
 }
 
@@ -41,7 +35,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "threads_given_dict.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::threading::Thread*);
+    SNK_ROOTS(depth_.context(), snakehead::fn<void()>, ::snk::threading::Thread*);
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_given_dict::SEEN,
@@ -53,17 +47,21 @@ void snk_h_top()
                             snakehead::stored_global<snakehead::dict<snakehead::str,
                             snakehead::fn<void()>>>(snakehead::dict<snakehead::str, snakehead::fn<void()>>{{"a", ::snk::threads_given_dict::touch}, {"b", ::snk::threads_given_dict::other}}));
     // L20: t = Thread(target=CALLBACKS["a"])
+    snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(snakehead::load_global(::snk::threads_given_dict::CALLBACKS)["a"],
+                                                                    false);
+    snakehead::shadow::root<0>(snk_roots_, _call0_1);
     ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                ::snk::threading::_call0<bool>(snakehead::load_global(::snk::threads_given_dict::CALLBACKS)["a"], false),
+                                                                _call0_1,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "");
-    snakehead::shadow::root<0>(snk_roots_, thread_1);
+    snakehead::shadow::root<1>(snk_roots_, thread_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_given_dict::t,
                             snakehead::stored_own_global<::snk::threading::Thread*>(thread_1));
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(20);
     snakehead::load_own_global(::snk::threads_given_dict::t)->start();
     SNK_CHECK(21);

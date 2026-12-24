@@ -26,12 +26,7 @@ SNK_SMALL snakehead::Int Out::write(snakehead::str s)
 }
 
 // L10: def flush(self) -> None:
-SNK_SMALL void Out::flush()
-{
-    static constexpr snakehead::Function fn_{"flush", "std_logging.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
-}
+SNK_SMALL void Out::flush() {}
 
 void Out::trace_fields(snakehead::Tracer&) const {}
 
@@ -44,9 +39,6 @@ const snakehead::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__ma
 // L15: def __init__(self, x: int) -> None:
 SNK_SMALL void Point::init_(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "std_logging.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -56,7 +48,7 @@ SNK_SMALL snakehead::str Point::str_()
     static constexpr snakehead::Function fn_{"__str__", "std_logging.py", 18};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -83,7 +75,7 @@ void use(snakehead::Int n, snakehead::str name)
     static constexpr snakehead::Function fn_{"use", "std_logging.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), decltype(name), snakehead::Any, Point*);
+    SNK_ROOTS(depth_.context(), decltype(n), decltype(name));
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, name);
     ::snk::std_logging::log->debug(snakehead::box(snakehead::str("not shown %s")),
@@ -99,17 +91,9 @@ void use(snakehead::Int n, snakehead::str name)
     snakehead::shadow::root<1>(snk_roots_, name);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
-    // L31: log.warning("point %s and %d%%", Point(n), 50)
-    snakehead::Any msg = snakehead::box(snakehead::str("point %s and %d%%"));
-    snakehead::shadow::root<2>(snk_roots_, msg);
-    snakehead::shadow::safe_point();
-    Point* point_1 = snakehead::init(snakehead::make<Point>(), n);
-    snakehead::shadow::root<3>(snk_roots_, point_1);
-    SNK_CHECK(31);
-    ::snk::std_logging::log->warning(msg,
-                                     snakehead::tuple_of<snakehead::Any>{snakehead::box(point_1), snakehead::box(snakehead::Int(50))},
+    ::snk::std_logging::log->warning(snakehead::box(snakehead::str("point %s and %d%%")),
+                                     snakehead::tuple_of<snakehead::Any>{snakehead::box(snakehead::init(snakehead::make<Point>(), n)), snakehead::box(snakehead::Int(50))},
                                      snakehead::dict<snakehead::str, snakehead::Any>());
-    snakehead::shadow::root<3>(snk_roots_, point_1);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     ::snk::std_logging::log->error(snakehead::box(snakehead::str("%(a)s-%(b)s")),
@@ -117,10 +101,8 @@ void use(snakehead::Int n, snakehead::str name)
                                    snakehead::dict<snakehead::str, snakehead::Any>());
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, name);
-    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     ::snk::std_logging::log->critical(snakehead::box(snakehead::str("no args 100%")),

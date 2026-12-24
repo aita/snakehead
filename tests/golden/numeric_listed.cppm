@@ -56,7 +56,7 @@ template <> inline snakehead::Int poly<snakehead::Int>(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"poly", "numeric_listed.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     return snakehead::own::add<1>(x * x, snakehead::Int(1));
 }
 
@@ -64,7 +64,7 @@ template <> inline double poly<double>(double x)
 {
     static constexpr snakehead::Function fn_{"poly", "numeric_listed.py", 6};
     SNK_FRAME(double);
-    SNK_ENTER_LEAF();
+    SNK_ENTER();
     return x * x + 1.0;
 }
 
@@ -95,12 +95,7 @@ template <class T> T made(T x)
     static constexpr snakehead::Function fn_{"made", "numeric_listed.py", 22};
     SNK_FRAME(T);
     SNK_ENTER();
-    // L23: return Vec(x).twice()
-    Vec<T>* vec_1 = snakehead::init(snakehead::make<Vec<T>>(), x);
-    SNK_CHECK(23);
-    T twice_1 = vec_1->twice();
-    SNK_CHECK(23);
-    return twice_1;
+    return snakehead::init(snakehead::make<Vec<T>>(), x)->twice();
 }
 
 // numeric_listed.py's top, which the initialisation runs.

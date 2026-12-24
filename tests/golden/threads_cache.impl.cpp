@@ -26,18 +26,12 @@ namespace snk::threads_cache {
 // L19: def __init__(self, side: int) -> None:
 SNK_SMALL void Shape::init_(snakehead::Int side)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_cache.py", 19};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->side, snakehead::stored<snakehead::Int>(this, side));
 }
 
 // L22: @cache def area(self, times: int) -> int:
 SNK_SMALL snakehead::Int Shape::_cached_threads_cache_5_Shape_area(snakehead::Int times)
 {
-    static constexpr snakehead::Function fn_{"area", "threads_cache.py", 22};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     snakehead::kept_t<decltype(side)> snk_kept_1 = snakehead::load(side);
     return snakehead::own::mul<1>(snk_kept_1 * snk_kept_1, times);
 }
@@ -48,15 +42,7 @@ SNK_SMALL snakehead::Int Shape::area(snakehead::Int times)
     static constexpr snakehead::Function fn_{"area", "threads_cache.py", 22};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    // L22: cache
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int snk_h_cached_ShapeZd_area_1 = ::snk::threads_cache::snk_h_cached_ShapeZd_area(3,
-                                                                                                 this,
-                                                                                                 times);
-    snakehead::shadow::root<0>(snk_roots_, snk_h_cached_ShapeZd_area_1);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    return snk_h_cached_ShapeZd_area_1;
+    return ::snk::threads_cache::snk_h_cached_ShapeZd_area(3, this, times);
 }
 
 void Shape::trace_fields(snakehead::Tracer& t) const
@@ -302,7 +288,6 @@ void snk_h_clear_every()
 snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, Shape* snk_h_self,
                                          snakehead::Int times)
 {
-    SNK_LIB_FRAME(snakehead::Int);
     snakehead::Int result = 0;
     bool returning = false;
     std::tuple<snakehead::Int, Shape*, snakehead::Int> snk_h_key = std::tuple<snakehead::Int, Shape*, snakehead::Int>{snk_h_how,
@@ -334,7 +319,6 @@ snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, Shape* snk_h_
     }
     snakehead::count_lookup(::snk::threads_cache::snk_h_misses_ShapeZd_area);
     snakehead::Int snk_h_result = snk_h_self->_cached_threads_cache_5_Shape_area(times);
-    SNK_CHECK(22);
     snakehead::load_global(::snk::threads_cache::snk_h_cache_ShapeZd_area).set(snk_h_key,
                                                                                snk_h_result);
     return snk_h_result;
@@ -343,13 +327,7 @@ snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, Shape* snk_h_
 // L22: def area(self, times: int) -> int:
 snakehead::Int snk_h_value_ShapeZd_area(Shape* snk_h_self, snakehead::Int times)
 {
-    SNK_LIB_FRAME(snakehead::Int);
-    // L22: cache
-    snakehead::Int snk_h_cached_ShapeZd_area_1 = ::snk::threads_cache::snk_h_cached_ShapeZd_area(3,
-                                                                                                 snk_h_self,
-                                                                                                 times);
-    SNK_CHECK(22);
-    return snk_h_cached_ShapeZd_area_1;
+    return ::snk::threads_cache::snk_h_cached_ShapeZd_area(3, snk_h_self, times);
 }
 
 // L22: def area(self, times: int) -> int:
@@ -415,7 +393,6 @@ void work(snakehead::Int seed, snakehead::list<snakehead::str> bad)
             snakehead::Int snk_h_cached_ShapeZd_area_1 = ::snk::threads_cache::snk_h_cached_ShapeZd_area(3,
                                                                                                          s,
                                                                                                          snakehead::small(n));
-            SNK_CHECK(38);
             snakehead::kept_t<decltype(s->side)> snk_kept_1 = snakehead::load(s->side);
             if (snk_h_cached_ShapeZd_area_1 != snakehead::own::mul<1>(snk_kept_1 * snk_kept_1,
                                                                       snakehead::small(n))) {
@@ -436,8 +413,9 @@ void main()
     snakehead::list<::snk::threading::Thread*> snk_h_comp_44_9;
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>,
               snakehead::list<::snk::threading::Thread*>, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::list<::snk::threading::Thread*>, ::snk::threading::Thread*,
-              ::snk::threading::Thread*, ::snk::threading::Thread*, ::snk::functools::CacheInfo*);
+              snakehead::Int, snakehead::fn<void()>, snakehead::list<::snk::threading::Thread*>,
+              ::snk::threading::Thread*, ::snk::threading::Thread*, ::snk::threading::Thread*,
+              ::snk::functools::CacheInfo*);
     snakehead::shadow::root<0>(snk_roots_, bad);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_44_9);
     {
@@ -448,47 +426,51 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(44);
             // L44: [Thread(target=work, args=(k, bad)) for k in (1, 3, 5, 7)]
+            snakehead::fn<void()> _call2_1 = ::snk::threading::_call2<snakehead::Int, snakehead::list<snakehead::str>>(::snk::threads_cache::work,
+                                                                                                                       snk_h_v_k_44_9,
+                                                                                                                       bad);
+            snakehead::shadow::root<4>(snk_roots_, _call2_1);
             ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call2<snakehead::Int,
-                                                                        snakehead::list<snakehead::str>>(::snk::threads_cache::work, snk_h_v_k_44_9, bad),
+                                                                        _call2_1,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "work");
+            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(44);
             snk_h_comp_44_9.append(thread_1);
         }
     }
     snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_44_9;
-    snakehead::shadow::root<4>(snk_roots_, ts);
+    snakehead::shadow::root<5>(snk_roots_, ts);
     snakehead::shadow::unroot<1>(snk_roots_);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {
-        snakehead::shadow::root<6>(snk_roots_, t_item_1);
+        snakehead::shadow::root<7>(snk_roots_, t_item_1);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<5>(snk_roots_, t = t_item_1);
+        snakehead::shadow::root<6>(snk_roots_, t = t_item_1);
         SNK_SAFEPOINT(45);
         t->start();
         SNK_CHECK(46);
     }
     for (::snk::threading::Thread* t_item_2 : ts) {
-        snakehead::shadow::root<7>(snk_roots_, t_item_2);
+        snakehead::shadow::root<8>(snk_roots_, t_item_2);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<5>(snk_roots_, t = t_item_2);
+        snakehead::shadow::root<6>(snk_roots_, t = t_item_2);
         SNK_SAFEPOINT(47);
         t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
         SNK_CHECK(48);
     }
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
     ::snk::functools::CacheInfo* info = ::snk::threads_cache::snk_h_info_small();
-    snakehead::shadow::root<8>(snk_roots_, info);
+    snakehead::shadow::root<9>(snk_roots_, info);
     snakehead::shadow::safe_point();
     snakehead::print(bad, snakehead::load(info->currsize) <= 8,
                      snakehead::load(info->hits) + snakehead::load(info->misses),
                      snakehead::load(::snk::threads_cache::snk_h_info_every()->currsize));
     snakehead::shadow::root<0>(snk_roots_, bad);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -531,11 +513,8 @@ void snk_h_top()
                                                                               1);
         for (; snk_h_v_i_27_22 < snk_h_v_i_27_22_end_1; snk_h_v_i_27_22++) {
             snakehead::shadow::safe_point();
-            // L27: [Shape(i) for i in range(20)]
-            Shape* shape_1 = snakehead::init(snakehead::make<Shape>(),
-                                             snakehead::small(snk_h_v_i_27_22));
-            SNK_CHECK(27);
-            snk_h_comp_27_22.append(shape_1);
+            snk_h_comp_27_22.append(snakehead::init(snakehead::make<Shape>(),
+                                                    snakehead::small(snk_h_v_i_27_22)));
         }
     }
     snakehead::store_global(::snk::threads_cache::SHAPES,

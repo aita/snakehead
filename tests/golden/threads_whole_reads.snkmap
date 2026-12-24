@@ -4,17 +4,17 @@ file threading.cppm ../../stdlib/threading.py
 87 126 class RLock:
 136 192 class Condition:
 214 349 class Event:
-261 414 class Thread:
-369 495 def run() -> None:
-381 496 function(a)
-392 494 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-394 495 def run() -> None:
-395 497 return run
-399 501 def run() -> None:
-412 502 function(a, b)
-424 500 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-427 501 def run() -> None:
-428 503 return run
+261 577 class Thread:
+369 658 def run() -> None:
+381 659 function(a)
+392 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+394 658 def run() -> None:
+395 660 return run
+399 664 def run() -> None:
+412 665 function(a, b)
+424 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+427 664 def run() -> None:
+428 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 37 97 def __init__(self) -> None:
 39 98 self._state: int = 0
@@ -192,32 +192,32 @@ l 605 607
 637 397 return signaled
 l 628 638
 640 393 with self._cond:
-663 422 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-667 430 self._target = target
-669 432 self.name = _newname(_target_name) if name is None or name == "" else name
-687 433 self._ident: int = 0  # set before the thread runs
-688 434 self._started: int = 0
-689 435 self._done: int = 0
-697 437 def start(self) -> None:
-702 443 _thread_start(self, self.name, self.run)
-713 445 def run(self) -> None:
-717 452 target = self._target
-720 453 if target is not None:
-721 454 target()
-733 456 def join(self, timeout: float | None = None) -> None:
-738 463 if self._started == 0:
-740 464 raise RuntimeError("cannot join thread before it is started")
-743 465 if self._ident == get_ident():
-745 466 raise RuntimeError("cannot join current thread")
-748 467 if timeout is None:
-749 468 _thread_join(self, -1.0)
-752 470 _check_range(timeout)
-754 471 _thread_join(self, max(timeout, 0.0))
-762 474 def ident(self) -> int | None:
-764 476 ident = self._ident
-765 477 return ident if ident != 0 else None
-771 479 def is_alive(self) -> bool:
-773 481 return self._started != 0 and not _thread_done(self)
+663 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+667 593 self._target = target
+669 595 self.name = _newname(_target_name) if name is None or name == "" else name
+687 596 self._ident: int = 0  # set before the thread runs
+688 597 self._started: int = 0
+689 598 self._done: int = 0
+697 600 def start(self) -> None:
+702 606 _thread_start(self, self.name, self.run)
+713 608 def run(self) -> None:
+717 615 target = self._target
+720 616 if target is not None:
+721 617 target()
+733 619 def join(self, timeout: float | None = None) -> None:
+738 626 if self._started == 0:
+740 627 raise RuntimeError("cannot join thread before it is started")
+743 628 if self._ident == get_ident():
+745 629 raise RuntimeError("cannot join current thread")
+748 630 if timeout is None:
+749 631 _thread_join(self, -1.0)
+752 633 _check_range(timeout)
+754 634 _thread_join(self, max(timeout, 0.0))
+762 637 def ident(self) -> int | None:
+764 639 ident = self._ident
+765 640 return ident if ident != 0 else None
+771 642 def is_alive(self) -> bool:
+773 644 return self._started != 0 and not _thread_done(self)
 796 34 def get_ident() -> int:
 806 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
 816 49 def _lock_release(lock: Lock) -> None: ...
@@ -239,15 +239,15 @@ l 628 638
 892 88 if timeout < 0 and timeout != -1.0:
 894 89 raise ValueError("timeout value must be a non-negative number")
 900 346 def _time() -> float: ...
-906 404 def _newname(target: str) -> str:
-913 406 with _counter_lock:
-917 407 _counter += 1
-919 408 n = _counter
+906 567 def _newname(target: str) -> str:
+913 569 with _counter_lock:
+917 570 _counter += 1
+919 571 n = _counter
 l 916 921
-923 406 with _counter_lock:
-924 409 if target != "":
-925 410 return f"Thread-{n} ({target})"
-928 411 return f"Thread-{n}"
+923 569 with _counter_lock:
+924 572 if target != "":
+925 573 return f"Thread-{n} ({target})"
+928 574 return f"Thread-{n}"
 936 30 TIMEOUT_MAX: float = 9223372036.0
 939 400 _counter_lock = Lock()
 941 401 _counter: int = 0
@@ -272,59 +272,55 @@ file threads_whole_reads.impl.cpp threads_whole_reads.py
 105 28 done.set()
 f 26 109 13 change
 112 31 def count(*items: int) -> int:
-117 32 return len(items)
-f 113 118 31 count
-121 35 def look(done: Event, torn: list[str]) -> None:
-126 36 none: list[int] = []
-127 37 no_keys: set[int] = set()
-128 38 no_table: dict[int, int] = {}
-129 39 while not done.is_set():
-152 40 more: list[int] = []
-154 41 more.extend(ONES)
-155 42 more += ONES
-183 43 sizes = [
-192 47 ("spread", count(*ONES)),
-194 43 sizes = [
-195 47 ("spread", count(*ONES)),
-197 48 ("display", len([*ONES])),
-200 43 sizes = [
-226 56 ("bytes", len(bytes(ONES))),
+114 32 return len(items)
+118 35 def look(done: Event, torn: list[str]) -> None:
+123 36 none: list[int] = []
+124 37 no_keys: set[int] = set()
+125 38 no_table: dict[int, int] = {}
+126 39 while not done.is_set():
+149 40 more: list[int] = []
+151 41 more.extend(ONES)
+152 42 more += ONES
+180 43 sizes = [
+192 48 ("display", len([*ONES])),
+195 43 sizes = [
+221 56 ("bytes", len(bytes(ONES))),
+223 43 sizes = [
+224 56 ("bytes", len(bytes(ONES))),
+226 57 ("bytearray", len(bytearray(ONES))),
 228 43 sizes = [
-229 56 ("bytes", len(bytes(ONES))),
-231 57 ("bytearray", len(bytearray(ONES))),
-233 43 sizes = [
-234 57 ("bytearray", len(bytearray(ONES))),
-236 43 sizes = [
-243 60 ("repr", len(repr(ONES)) - 2 + 2 if ONES else 0),
-245 61 ("set", len(set(KEYS))),
+229 57 ("bytearray", len(bytearray(ONES))),
+231 43 sizes = [
+238 60 ("repr", len(repr(ONES)) - 2 + 2 if ONES else 0),
+240 61 ("set", len(set(KEYS))),
+242 43 sizes = [
+243 61 ("set", len(set(KEYS))),
+245 62 ("frozenset", len(frozenset(KEYS))),
 247 43 sizes = [
-248 61 ("set", len(set(KEYS))),
-250 62 ("frozenset", len(frozenset(KEYS))),
-252 43 sizes = [
-253 62 ("frozenset", len(frozenset(KEYS))),
-255 43 sizes = [
-291 69 for name, n in sizes:
-297 70 if name == "repr":
-298 71 n = n // 3
-301 72 if n % 64 != 0:
-302 73 torn.append(name)
-f 122 307 35 look
-310 76 def main() -> None:
-319 77 done = Event()
-322 78 torn: list[str] = []
-325 79 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
-361 80 for t in ts:
-366 81 t.start()
-369 82 for t in ts:
-374 83 t.join()
-380 84 print(sorted(set(torn)))
-f 311 389 76 main
-392 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
-399 6 ONES: list[int] = []
-402 7 WORDS: list[str] = []
-405 8 BYTES: list[bytes] = []
-408 9 KEYS: set[int] = set()
-411 10 TABLE: dict[int, int] = {}
-415 87 main()
-f 393 417 1 <module>
-420 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
+248 62 ("frozenset", len(frozenset(KEYS))),
+250 43 sizes = [
+286 69 for name, n in sizes:
+292 70 if name == "repr":
+293 71 n = n // 3
+296 72 if n % 64 != 0:
+297 73 torn.append(name)
+f 119 302 35 look
+305 76 def main() -> None:
+315 77 done = Event()
+318 78 torn: list[str] = []
+321 79 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
+365 80 for t in ts:
+370 81 t.start()
+373 82 for t in ts:
+378 83 t.join()
+384 84 print(sorted(set(torn)))
+f 306 393 76 main
+396 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
+403 6 ONES: list[int] = []
+406 7 WORDS: list[str] = []
+409 8 BYTES: list[bytes] = []
+412 9 KEYS: set[int] = set()
+415 10 TABLE: dict[int, int] = {}
+419 87 main()
+f 397 421 1 <module>
+424 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment

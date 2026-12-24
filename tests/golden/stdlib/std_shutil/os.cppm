@@ -183,6 +183,17 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(sna
                                                                              const snakehead::ffi::CData* a1,
                                                                              snakehead::Int a2) noexcept;
 
+// snakehead_system.lib.sys_pread (linked): sys_pread(int64_t, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(snakehead::Int a0,
+                                                                          snakehead::Int a1,
+                                                                          snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.sys_pwrite (linked): sys_pwrite(int64_t, const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(snakehead::Int a0,
+                                                                           const snakehead::ffi::CData* a1,
+                                                                           snakehead::Int a2,
+                                                                           snakehead::Int a3) noexcept;
+
 // snakehead_system.lib.sys_fsync (linked): sys_fsync(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fsync_(snakehead::Int a0) noexcept;
 
@@ -484,7 +495,7 @@ struct Place_ : snakehead::Object {
 
 export namespace snk::os {
 
-// L654: class terminal_size:
+// L687: class terminal_size:
 // A tuple of (columns, lines) for holding terminal window size
 struct terminal_size : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -495,10 +506,10 @@ struct terminal_size : snakehead::Object {
     // (object.__str__: its __repr__)
     snakehead::str str_();
 
-    // L657: def __init__(self, size: tuple[int, int]) -> None:
+    // L690: def __init__(self, size: tuple[int, int]) -> None:
     SNK_SMALL void init_(std::pair<snakehead::Int, snakehead::Int> size);
 
-    // L660: def __repr__(self) -> str:
+    // L693: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -764,7 +775,7 @@ SNK_SMALL snakehead::Int _nanoseconds(double seconds);
 
 export namespace snk::os {
 
-// L664: def get_terminal_size(fd: int = 1, /) -> terminal_size:
+// L697: def get_terminal_size(fd: int = 1, /) -> terminal_size:
 // Return the size of the terminal window as (columns, lines).
 terminal_size* get_terminal_size(snakehead::Int fd = 1);
 

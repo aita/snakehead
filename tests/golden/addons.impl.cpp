@@ -18,9 +18,6 @@ namespace snk::addons {
 // L6: def __init__(self, n: int) -> None:
 SNK_SMALL void Plugin::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "addons.py", 6};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -99,9 +96,6 @@ const snakehead::Descriptor Settings::descriptor{"addons.Settings", nullptr, &Se
 // addons.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "addons.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::addons::DEFAULT = 2;
 }
 

@@ -92,9 +92,6 @@ struct Box : snakehead::Object {
 // L38: def __init__(self, x: T) -> None:
 template <class T> void Box<T>::init_(T x)
 {
-    static constexpr snakehead::Function fn_{"__init__", "identity_keys.py", 38};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->x = snakehead::stored<T>(this, x);
 }
 

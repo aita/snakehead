@@ -3,33 +3,30 @@ file set_difference_sizes.cppm set_difference_sizes.py
 18 2 class K:
 file set_difference_sizes.impl.cpp set_difference_sizes.py
 31 3 def __init__(self, x: int, h: int) -> None:
-36 4 self.x = x
-37 5 self.h = h
-f 32 38 3 __init__
-41 7 def __hash__(self) -> int:
-48 8 LOG.append(1000 + self.x)
-49 9 return self.h
-f 42 50 7 __hash__
-53 11 def __eq__(self, o: object) -> bool:
-60 13 LOG.append(self.x * 100 + o.x)
-61 14 return self.x == o.x
-f 54 62 11 __eq__
-65 21 def main() -> None:
-77 22 for n in [15, 16, 17, 24, 33]:
-84 23 for m in [2, 3, 4]:
-91 24 for spread in [1, 2, 5]:
-98 25 s = {K(i, i % spread) for i in range(m)}
-159 26 t = {K(i, i % spread) for i in range(1, n)}
-221 27 LOG.clear()
-222 28 s -= t
-223 29 print(len(s), LOG)
-224 30 LOG.clear()
-225 31 s = {K(i, i % spread) for i in range(m)}
-286 32 LOG.clear()
-287 33 t -= s
-289 34 print(len(t), LOG)
-f 66 297 21 main
-300 18 LOG: list[int] = []
-307 37 main()
-f 301 309 1 <module>
-312 18 LOG: list[int] = []
+33 4 self.x = x
+34 5 self.h = h
+38 7 def __hash__(self) -> int:
+41 8 LOG.append(1000 + self.x)
+42 9 return self.h
+46 11 def __eq__(self, o: object) -> bool:
+49 13 LOG.append(self.x * 100 + o.x)
+50 14 return self.x == o.x
+54 21 def main() -> None:
+67 22 for n in [15, 16, 17, 24, 33]:
+74 23 for m in [2, 3, 4]:
+81 24 for spread in [1, 2, 5]:
+88 25 s = {K(i, i % spread) for i in range(m)}
+151 26 t = {K(i, i % spread) for i in range(1, n)}
+215 27 LOG.clear()
+216 28 s -= t
+217 29 print(len(s), LOG)
+218 30 LOG.clear()
+219 31 s = {K(i, i % spread) for i in range(m)}
+282 32 LOG.clear()
+283 33 t -= s
+285 34 print(len(t), LOG)
+f 55 293 21 main
+296 18 LOG: list[int] = []
+303 37 main()
+f 297 305 1 <module>
+308 18 LOG: list[int] = []

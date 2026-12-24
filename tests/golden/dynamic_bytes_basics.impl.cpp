@@ -17,9 +17,6 @@ namespace snk::dynamic_bytes_basics {
 // L22: def f(x: bytes) -> int:
 SNK_SMALL snakehead::Int f(snakehead::bytes x)
 {
-    static constexpr snakehead::Function fn_{"f", "dynamic_bytes_basics.py", 22};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return snakehead::len(x);
 }
 
@@ -254,9 +251,8 @@ void snk_h_top()
     snakehead::shadow::root<21>(snk_roots_, tmp_26);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
-    snakehead::Int f_1 = ::snk::dynamic_bytes_basics::f(tmp_26);
-    snakehead::shadow::root<22>(snk_roots_, f_1);
-    SNK_CHECK(30);
+    snakehead::Int snk_u = ::snk::dynamic_bytes_basics::f(tmp_26);
+    snakehead::shadow::root<22>(snk_roots_, snk_u);
     bool tmp_27 = snakehead::dyn::as_bool(snakehead::dyn::eval(snakehead::dyn::Op(49),
                                                                "isinstance_builtin",
                                                                {::snk::dynamic_bytes_basics::name, snakehead::box(snakehead::str("bytes"))}));
@@ -272,8 +268,8 @@ void snk_h_top()
                                                                {::snk::dynamic_bytes_basics::ba, snakehead::box(snakehead::str("bytearray"))}));
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
-    snakehead::print(f_1, tmp_27, tmp_28, tmp_29);
-    snakehead::shadow::root<22>(snk_roots_, f_1);
+    snakehead::print(snk_u, tmp_27, tmp_28, tmp_29);
+    snakehead::shadow::root<22>(snk_roots_, snk_u);
     snakehead::shadow::safe_point();
     // L31: g(ba)
     snakehead::bytearray tmp_30 = snakehead::dyn::to_bytearray(::snk::dynamic_bytes_basics::ba);
@@ -343,9 +339,9 @@ void snk_h_top()
                                                                {::snk::dynamic_bytes_basics::e, snakehead::box(snakehead::bytes_literal<"">())}));
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
-    snakehead::Any snk_u = snakehead::box(snakehead::list<snakehead::Any>{::snk::dynamic_bytes_basics::e,
-                                                                          ::snk::dynamic_bytes_basics::e});
-    snakehead::shadow::root<30>(snk_roots_, snk_u);
+    snakehead::Any snk_u_1 = snakehead::box(snakehead::list<snakehead::Any>{::snk::dynamic_bytes_basics::e,
+                                                                            ::snk::dynamic_bytes_basics::e});
+    snakehead::shadow::root<30>(snk_roots_, snk_u_1);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_42 = snakehead::dyn::eval(snakehead::dyn::Op(49), "dict_of",
                                                  {::snk::dynamic_bytes_basics::e, snakehead::box(snakehead::Int(1))});
@@ -353,8 +349,8 @@ void snk_h_top()
     SNK_CHECK(35);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dynamic_bytes_basics::e, tmp_39, tmp_40, tmp_41,
-                     ::snk::dynamic_bytes_basics::e.is_none(), snk_u, tmp_42);
-    snakehead::shadow::root<30>(snk_roots_, snk_u);
+                     ::snk::dynamic_bytes_basics::e.is_none(), snk_u_1, tmp_42);
+    snakehead::shadow::root<30>(snk_roots_, snk_u_1);
     snakehead::shadow::root<29>(snk_roots_, tmp_39);
     snakehead::shadow::root<31>(snk_roots_, tmp_42);
     snakehead::shadow::safe_point();

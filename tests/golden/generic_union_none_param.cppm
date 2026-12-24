@@ -64,9 +64,6 @@ struct Node : snakehead::Object {
 // L8: def opt[T](x: T | None, d: T) -> T:
 template <class T> T opt(std::variant<T, std::monostate> x, T d)
 {
-    static constexpr snakehead::Function fn_{"opt", "generic_union_none_param.py", 8};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     if (x.index() == 1) {
         return d;
     }
@@ -76,9 +73,6 @@ template <class T> T opt(std::variant<T, std::monostate> x, T d)
 // L14: def lst[T](xs: list[T] | None, d: T) -> T:
 template <class T> T lst(std::variant<snakehead::list<T>, std::monostate> xs, T d)
 {
-    static constexpr snakehead::Function fn_{"lst", "generic_union_none_param.py", 14};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     if (xs.index() == 1 || snakehead::len(*std::get_if<0>(&xs)) == 0) {
         return d;
     }
@@ -91,18 +85,12 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> maybe(snakehead::Int n);
 // L26: def first[T](x: T | None) -> T | None:
 template <class T> std::variant<T, std::monostate> first(std::variant<T, std::monostate> x)
 {
-    static constexpr snakehead::Function fn_{"first", "generic_union_none_param.py", 26};
-    SNK_FRAME(std::variant<T, std::monostate>);
-    SNK_ENTER_LEAF();
     return x;
 }
 
 // L30: def later[T](d: T, x: T | None) -> T:
 template <class T> T later(T d, std::variant<T, std::monostate> x)
 {
-    static constexpr snakehead::Function fn_{"later", "generic_union_none_param.py", 30};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     if (x.index() == 1) {
         return d;
     }

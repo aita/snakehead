@@ -27,9 +27,6 @@ struct told_closure_0 {
 template <class T> bool told_closure_0<T>::operator()(std::variant<snakehead::Int,
                                                       snakehead::str> y)
 {
-    static constexpr snakehead::Function fn_{"told", "overload_shadowed.py", 17};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return y.index() == 1;
 }
 
@@ -59,7 +56,7 @@ template <class T> snakehead::Int count(snakehead::list<T> x, snakehead::Int y)
               std::variant<snakehead::Int, snakehead::str>, snakehead::shadow::ErasedWide,
               snakehead::dict<snakehead::Int, bool>,
               snakehead::fn<bool(std::variant<snakehead::Int, snakehead::str>)>, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int);
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::shadow::root<2>(snk_roots_, mixed);
@@ -127,11 +124,11 @@ template <class T> snakehead::Int count(snakehead::list<T> x, snakehead::Int y)
     snakehead::Int tmp_3 = snakehead::own::add<1>(snakehead::own::add<1>(tmp_1, snakehead::small(tmp_2)),
                                                   any_int ? snakehead::Int(1) : snakehead::Int(0));
     snakehead::shadow::root<13>(snk_roots_, tmp_3);
-    bool result_1 = told(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"});
+    snakehead::Int tmp_4 = told(std::variant<snakehead::Int,
+                                snakehead::str>{std::in_place_index<1>, "a"}) ? snakehead::Int(5) : snakehead::Int(0);
+    snakehead::shadow::root<14>(snk_roots_, tmp_4);
     snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_4 = result_1 ? snakehead::Int(5) : snakehead::Int(0);
     snakehead::Int tmp_5 = snakehead::own::add<1>(tmp_3, tmp_4);
     return snakehead::own::add<1>(tmp_5, snakehead::len(x));
 }
@@ -147,9 +144,6 @@ struct told_closure_1 {
 template <class T> bool told_closure_1<T>::operator()(std::variant<snakehead::Int,
                                                       snakehead::str> y)
 {
-    static constexpr snakehead::Function fn_{"told", "overload_shadowed.py", 17};
-    SNK_FRAME(bool);
-    SNK_ENTER_LEAF();
     return y.index() == 1;
 }
 
@@ -180,7 +174,7 @@ template <class T> snakehead::Int snk_h_ov1_count(snakehead::dict<snakehead::str
               std::variant<snakehead::Int, snakehead::str>, snakehead::shadow::ErasedWide,
               snakehead::dict<snakehead::Int, bool>,
               snakehead::fn<bool(std::variant<snakehead::Int, snakehead::str>)>, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::Int);
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, y);
     snakehead::shadow::root<2>(snk_roots_, mixed);
@@ -248,11 +242,11 @@ template <class T> snakehead::Int snk_h_ov1_count(snakehead::dict<snakehead::str
     snakehead::Int tmp_3 = snakehead::own::add<1>(snakehead::own::add<1>(tmp_1, snakehead::small(tmp_2)),
                                                   any_int ? snakehead::Int(1) : snakehead::Int(0));
     snakehead::shadow::root<13>(snk_roots_, tmp_3);
-    bool result_1 = told(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"});
+    snakehead::Int tmp_4 = told(std::variant<snakehead::Int,
+                                snakehead::str>{std::in_place_index<1>, "a"}) ? snakehead::Int(5) : snakehead::Int(0);
+    snakehead::shadow::root<14>(snk_roots_, tmp_4);
     snakehead::shadow::unroot<10>(snk_roots_);
-    SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_4 = result_1 ? snakehead::Int(5) : snakehead::Int(0);
     snakehead::Int tmp_5 = snakehead::own::add<1>(tmp_3, tmp_4);
     return snakehead::own::add<1>(tmp_5, snakehead::len(x));
 }

@@ -69,9 +69,6 @@ const snakehead::Descriptor Maybe::descriptor{"Maybe", &::snk::parts::Part::desc
 // L20: def __init__(self) -> None:
 SNK_SMALL void Own::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "skipped.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::set_field(this, &::snk::parts::Part::n, &::snk::parts::Part::fields_set_, 0) = 3;
 }
 
@@ -143,7 +140,6 @@ void main()
     snakehead::shadow::safe_point();
     Own* o = snakehead::init(own_obj.make());
     snakehead::shadow::root<8>(snk_roots_, o);
-    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     // L32: print(o.n)
     SNK_REQUIRE(snakehead::field_set_ok(o, &::snk::parts::Part::fields_set_, 0, "n"), 32);

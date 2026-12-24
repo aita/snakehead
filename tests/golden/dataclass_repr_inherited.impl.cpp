@@ -139,10 +139,6 @@ snakehead::str V::repr_() const
 // L29: def __repr__(self) -> str:
 SNK_SMALL snakehead::str V::repr_()
 {
-    static constexpr snakehead::Function fn_{"__repr__", "dataclass_repr_inherited.py", 29};
-    SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return "V!";
 }
 
@@ -193,15 +189,11 @@ void show(P* p)
     snakehead::shadow::safe_point();
     snakehead::list<P*> snk_h_print_arg2_39_4{p};
     snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_39_4);
-    // L39: print(p, repr(p), [p], f"{p}")
-    snakehead::str _format_1 = p->format_("");
-    SNK_CHECK(39);
-    snakehead::str snk_h_print_arg3_39_4 = snakehead::format(_format_1);
+    snakehead::str snk_h_print_arg3_39_4 = snakehead::format(p->format_(""));
     snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg3_39_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_39_4 = p->str_();
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(39);
     snakehead::print(snk_h_print_text0_39_4, snk_h_print_arg1_39_4, snk_h_print_arg2_39_4,
                      snk_h_print_arg3_39_4);
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_39_4);

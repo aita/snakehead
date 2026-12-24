@@ -36,8 +36,17 @@ let view_list (x : expr) =
       (TList (dview_elt w k v)) x.loc [ x ]
   | _ -> x
 
+let is_pool_future (c : cls) =
+  (match c.origin with Some g -> g | None -> c).cname = "Future" && Hashtbl.find_opt mod_pynames c.cmod = Some "concurrent.futures._base"
+
 (* The same for a dict view: its elements as a list (view_list). *)
-let as_seq (x : expr) = match x.ty with TDictView _ -> view_list x | _ -> as_seq_tuple x
+let as_seq (x : expr) = match x.ty with
+  | TDictView _ -> view_list x
+  (* a set of a thread pool's Futures (what wait() gives), which has no other order: CPython's is that of their
+     addresses, another at each run *)
+  | TSet (TClass c as t) when is_pool_future c ->
+    Builtin_facts.call_rt (Builtin_facts.method_fact ~allocates:(Some "allocates a list") ~writes:false ~fails:false "items") (TList t) x.loc [ x ]
+  | _ -> as_seq_tuple x
 
 (* A dict where its keys are taken at once (list(d), sorted(d), tuple(d), set(d), min(d)...): the
    list of its keys, as iterating the dict gives them (its keys view's list, view_list). *)
@@ -425,6 +434,10 @@ let require_hashable ?(decl = false) what loc t =
     | TClass c when (generic_of c).dhash && find_method c "__hash__" = None ->
       if not (generic_of c).hashed then Implicit.touch ();
       (generic_of c).hashed <- true
+    (* a __hash__ of its own beside the __eq__ @dataclass generates, which finds the key (Passes.check_hashed) *)
+    | TClass c when find_method c "__hash__" <> None && has_gen_eq c ->
+      if not (generic_of c).hashed then Implicit.touch ();
+      (generic_of c).hashed <- true
     | TClass c when find_method c "__hash__" = None && identity_root c <> None ->
       let root = Option.get (identity_root c) in
       if not root.hashed then Implicit.touch ();
@@ -566,6 +579,8 @@ let rec ann_ty menv (e : A.expr) : ty =
       error e.loc "%s takes %d type argument(s), not %d" n (List.length g.tparams) (List.length args);
     let tys = List.map (fun (a : A.expr) ->
         let t = ann_ty menv a in
+        (* (a thread pool's Future[None]: a Future[Any], which gives None) *)
+        let t = if t = TNone && is_pool_future g then TAny else t in
         if t = TNone then error a.loc "None as a type argument is not supported yet";
         t) args in
     (* each argument meets its parameter's bound or constraints (a type parameter of the code
@@ -814,9 +829,6 @@ let member_of_union ~target (t : ty) =
 
 (* -- Protocols ------------------------------------------------------------------------ *)
 
-(* Whether two default values are the same constant (Decl.const_same) *)
-let same_default : (expr -> expr -> bool) ref = ref (fun _ _ -> false)
-
 (* Why class [c] does not conform to Protocol [p] (None when it does): every attribute of p is
    one of c's of the same type (mypy's invariance), every method of p one of c's taking the same
    types and giving the same type (or a subclass of a class). A class conforms by its members
@@ -846,16 +858,14 @@ let rec conform_error (c : cls) (p : cls) : string option =
         let pps = List.map (fun q -> q.pty) pm.msig.params in
         let ret_ok = equal_ty cr pm.msig.ret
                      || (match (pm.msig.ret, cr) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
-        (* (a call through p that leaves an argument out gives p's default, where CPython's gives c's) *)
+        (* (whether the values are the same: Decl.check_protocol_calls, of the calls that leave one out) *)
         let other_default = if List.length cps <> List.length pps then None else
             List.find_opt (fun ((q : param), (r : param)) -> match q.pdefault, r.pdefault with
-                | Some d, Some e -> not (!same_default d e)
                 | Some _, None -> true
-                | None, _ -> false) (List.combine pm.msig.params cm.msig.params) in
+                | _ -> false) (List.combine pm.msig.params cm.msig.params) in
         if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then
           Option.map (fun ((q : param), (r : param)) ->
-              if r.pdefault = None then Printf.sprintf "the parameter %s of its method %s has no default value, where %s's %s has one" r.pname pm.mname p.cname q.pname
-              else Printf.sprintf "the default value of %s in its method %s is not %s's, which a call through %s gives" r.pname pm.mname p.cname p.cname) other_default
+              Printf.sprintf "the parameter %s of its method %s has no default value, where %s's %s has one" r.pname pm.mname p.cname q.pname) other_default
         else Some (Printf.sprintf "its method %s is %s, where %s's is %s" pm.mname (sig_text cps cr) p.cname (sig_text pps pm.msig.ret)) in
     match List.find_map field_err p.fields with
     | Some e -> Some e
@@ -1445,10 +1455,12 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* CPython would keep the object, an int whose arithmetic wraps, where Snakehead keeps an int *)
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
-  (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str *)
+  (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str, or what else
+     it takes (a file, None), but no object of the Protocol, which could not be tested *)
   | TUnion ts, _ when e.ty = TAny && dynamic_now () && List.mem TStr ts
                       && List.exists (function TClass c -> c.cname = "PathLike" && Stdmods.is_std_module c.cmod | _ -> false) ts ->
-    expect_ty loc ~target (dyn_to loc ~target:TStr e)
+    let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
+    expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) e)
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   (* an IntEnum's or a StrEnum's member of a dynamic module where an int or a str is expected *)
   | (TInt | TFloat | TStr), _ when (match e.ty with TClass c -> Hashtbl.mem dynamic_mods c.cmod && Dynamic.is_value_enum c | _ -> false) ->

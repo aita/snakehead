@@ -18,9 +18,6 @@ namespace snk::isinstance_evaluated {
 // L5: def __init__(self, n: int) -> None:
 SNK_SMALL void Node::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "isinstance_evaluated.py", 5};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -60,18 +57,8 @@ SNK_SMALL Node* made(snakehead::Int n)
     snakehead::print("made", n);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::safe_point();
-    // L15: return Leaf(n) if n > 1 else Node(n)
-    Node* value_1;
-    if (n > 1) {
-        Leaf* leaf_1 = snakehead::init(snakehead::make<Leaf>(), n);
-        SNK_CHECK(15);
-        value_1 = static_cast<Node*>(leaf_1);
-    } else {
-        Node* node_1 = snakehead::init(snakehead::make<Node>(), n);
-        SNK_CHECK(15);
-        value_1 = node_1;
-    }
-    return value_1;
+    return n > 1 ? static_cast<Node*>(snakehead::init(snakehead::make<Leaf>(),
+                                                      n)) : snakehead::init(snakehead::make<Node>(), n);
 }
 
 // isinstance_evaluated.py's top, which the initialisation runs.

@@ -3,10 +3,10 @@ module log_inject (log_inject.py)
 imports _snakehead_log
 class Out: heap
   field text: str
-  def __init__() -> None: may raise RecursionError; noalloc
-  def write(s: str) -> int: may raise RecursionError; may allocate; escapes s
-def main() -> None: may raise RecursionError, IndexError, KeyError, ValueError, RuntimeError, KeyboardInterrupt, TypeError; may allocate
-def short_texts() -> None: may raise RecursionError, IndexError, KeyError, ValueError, RuntimeError, KeyboardInterrupt, TypeError; may allocate
+  def __init__() -> None: noalloc
+  def write(s: str) -> int: may allocate; escapes s
+def main() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, KeyboardInterrupt, TypeError, RecursionError; may allocate
+def short_texts() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, KeyboardInterrupt, TypeError, RecursionError; may allocate
 def ascii_only(s: str) -> str: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, IndexError, KeyError, RuntimeError, KeyboardInterrupt, TypeError; may allocate

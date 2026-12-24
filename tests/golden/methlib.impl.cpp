@@ -18,9 +18,6 @@ namespace snk::methlib {
 // L15: @log def m(self, x: int) -> int:
 SNK_SMALL snakehead::Int C::_decorated_methlib_1_C_m(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"m", "methlib.py", 15};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x + 1;
 }
 
@@ -31,10 +28,7 @@ snakehead::Int C::m(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("lib", "m");
-    // L9: return f(*args, **kwargs)
-    snakehead::Int _decorated_methlib_1_C_m_1 = _decorated_methlib_1_C_m(x);
-    SNK_CHECK(9);
-    return _decorated_methlib_1_C_m_1;
+    return _decorated_methlib_1_C_m(x);
 }
 
 // L19: @log def n(self, x: int) -> int:

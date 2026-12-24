@@ -141,12 +141,12 @@ let candidates st pyname = candidates_in (search_path st) pyname
 (* The modules a file of the program's (or of the user's paths) cannot shadow:
    exactly CPython 3.14's built-in and frozen modules that Snakehead provides. Its
    import machinery finds those before sys.path (BuiltinImporter, FrozenImporter, or sys.modules
-   from startup): sys (built in, in sys.modules from startup), math, time and itertools (built
+   from startup): sys (built in, in sys.modules from startup), math, time, itertools and gc (built
    in), abc (frozen). A sibling math.py or sys.py never stands for `import math` or `import sys`,
    whether the program or a standard module imports it; it is ignored, as CPython ignores it.
    Every other standard module stays shadowable, as CPython's sys.path[0] shadows it (a
    random.py), with a warning (shadow_warning). *)
-let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "_snakehead_heap"; "_snakehead_protocols"; "_snakehead_log" ]
+let unshadowable = [ "sys"; "math"; "time"; "itertools"; "abc"; "gc"; "_snakehead_heap"; "_snakehead_protocols"; "_snakehead_log"; "snakehead_rational" ]
 
 (* The names of snakehead.runtime (and of snakehead, where 0.2 had them) that are a standard module's, written in Python: importing them imports
    that module (rewritten where imports are read). *)
@@ -178,7 +178,7 @@ let rec heap_imports (body : A.stmt list) =
 (* Those that Snakehead does not provide, built in or frozen in every CPython 3.14: `import gc`
    is never the program's gc.py there, so importing one here is an error (require). *)
 let cpythons_own =
-  [ "atexit"; "builtins"; "codecs"; "errno"; "faulthandler"; "gc"; "genericpath"; "io"; "marshal"; "ntpath"; "os"; "posix"; "posixpath";
+  [ "atexit"; "builtins"; "codecs"; "errno"; "faulthandler"; "genericpath"; "io"; "marshal"; "ntpath"; "os"; "posix"; "posixpath";
     "runpy"; "site"; "stat"; "zipimport"; "_abc"; "_ast"; "_codecs"; "_collections"; "_collections_abc"; "_functools"; "_imp"; "_io"; "_locale";
     "_operator"; "_signal"; "_sitebuiltins"; "_sre"; "_stat"; "_string"; "_symtable"; "_thread"; "_tokenize"; "_tracemalloc"; "_types";
     "_typing"; "_warnings"; "_weakref" ]
@@ -238,8 +238,13 @@ let is_namespace st pyname =
    modules only when no module of the program's own has that name: a random.py beside the program
    shadows the standard random, as CPython's sys.path[0] does; never for an import made by
    a standard module (std_importer). *)
-let is_builtin st n =
+let rec is_builtin st n =
   let first = List.hd (String.split_on_char '.' n) in
+  (* concurrent.futures: stdlib/'s package in a program with thread pools, else the checker's (Pools); the program's own
+     package of that name before both *)
+  if first = "concurrent" && not (Pools.own_package (fun m -> find_file st m)) then not !Pools.on else is_builtin_ st n first
+
+and is_builtin_ st n first =
   let reserved = first = "sys" || first = "snakehead" in
   (List.mem first builtin_modules && (reserved || (find_file st n = None && not (is_namespace st n))))
   || List.exists (fun (sp : Project.stubspec) -> sp.module_name = n) st.stubs
@@ -403,9 +408,21 @@ let no_name loc m x =
       ("local", "keep what is a thread's own in an object made by its function");
       ("Timer", "a Thread that waits on an Event with a timeout (event.wait(interval)) and then calls the function");
       ("Semaphore", "a Condition and a count"); ("BoundedSemaphore", "a Condition and a count");
-      ("Barrier", "a Condition and a count"); ("excepthook", "catch the exception in the thread's function");
+      ("excepthook", "catch the exception in the thread's function");
       ("enumerate", "keep the Threads in a list"); ("active_count", "keep the Threads in a list") ] in
+  (* gc's, which say how CPython's own collector works *)
+  let gc =
+    [ ("freeze", "there is no permanent generation"); ("unfreeze", "there is no permanent generation");
+      ("get_freeze_count", "there is no permanent generation");
+      ("get_count", "there are no generations; snakehead.heap_info() has the heap's figures");
+      ("get_stats", "there are no generations; snakehead.heap_info() has the heap's figures");
+      ("get_threshold", "there are no generations, and the collector paces itself");
+      ("set_threshold", "there are no generations, and the collector paces itself; disable() and enable() hold it off for a while") ] in
   match List.assoc_opt m not_yet with
+  | _ when m = "concurrent.futures" -> Pools.no_name loc x
+  | _ when m = "gc" && List.mem_assoc x gc -> error loc "gc.%s is not supported: %s" x (List.assoc x gc)
+  | _ when m = "gc" && List.mem x [ "callbacks"; "garbage"; "get_debug"; "set_debug"; "get_objects"; "get_referents"; "get_referrers"; "is_finalized"; "is_tracked"; "DEBUG_COLLECTABLE"; "DEBUG_LEAK"; "DEBUG_SAVEALL"; "DEBUG_STATS"; "DEBUG_UNCOLLECTABLE" ] ->
+    error loc "gc.%s is not supported: Snakehead's gc has collect, enable, disable and isenabled" x
   | _ when m = "threading" && List.mem_assoc x threading ->
     error loc "threading.%s is not supported by Snakehead yet (SPEC.md 5.3): %s" x (List.assoc x threading)
   | Some names when List.mem x names -> error loc "%s.%s is not supported by Snakehead yet (SPEC.md 4.2)" m x
@@ -724,11 +741,14 @@ and load_unit ?(again = false) st (u : unit_) =
       (* open(), input() and sys.stdin, which every module sees, are io's *)
       let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
       let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Implicit_import.on_some_systems parsed in
+      let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
       let parsed = decided_imports st u parsed in
       if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
       let ast = Syntax.Suspend.module_ parsed in
       let ast = { A.body = strip_future ast.body } in
       let ast = { A.body = heap_imports ast.body } in
+      if not (Stdmods.in_dir u.path) && not (Pools.own_package (fun m -> find_file st m)) then Pools.check ~dynamic ast.body;
+      let ast = if Stdmods.in_dir u.path then ast else Pools.module_ ast in
       (* @contextmanager and nullcontext() (Syntax.Ctxmgr), before the imports are resolved:
          the rewrite imports what it uses *)
       let ast = Syntax.Ctxmgr.module_ ast in
@@ -764,6 +784,9 @@ and load_unit ?(again = false) st (u : unit_) =
             (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.unpacked ast))
         end
         else
+          (* the built-in slice as a name (a parameter's type, isinstance(k, slice), slice(1, 2)): stdlib/'s class *)
+          let ast = if u.pyname <> "snakehead_slice" && Syntax.Implicit_import.(reads "slice" ast.body || annotates "slice" ast.body) && not (Syntax.Implicit_import.binds "slice" ast.body) then
+              { A.body = Syntax.Implicit_import.add ~m:"snakehead_slice" "slice" ast.body } else ast in
           (* __exit__(self, *exc: object) (Syntax.Exit_args) *)
           let ast = Syntax.Exit_args.module_ ast in
           Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
@@ -1647,6 +1670,20 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
     List.iter (fun (u : unit_) ->
         if List.mem u.pyname [ "bisect"; "heapq" ] then
           List.iter (fun n -> if Hashtbl.mem seen (u.pyname, n) then visit u (objects_variant n)) (List.of_seq (Hashtbl.to_seq_keys u.defs))) st.order;
+  (* the functions that a thread pool's submit(f, a) and map(f, xs) are calls of (Check.pool_call) *)
+  (match Hashtbl.find_opt st.units "concurrent.futures.thread" with
+   | None -> ()
+   | Some pool ->
+     let asks (e : A.expr) = match e.desc with
+       | A.Call ({ desc = A.Attribute (_, (("submit" | "map") as m)); _ }, args, _) -> let n = List.length args - 1 in
+         visit pool (Printf.sprintf "_%s%d" m n); visit pool (Printf.sprintf "_none%d" n); false
+       | A.Call ({ desc = A.Attribute (_, "add_done_callback"); _ }, _, _) -> visit pool "_done1"; visit pool "_none1"; false
+       | _ -> false in
+     let rec look (s : A.stmt) =
+       List.iter (fun e -> ignore (W.exists_expr asks e)) (W.stmt_exprs s);
+       List.iter (List.iter look) (W.blocks s);
+       match s.s with A.FunctionDef f -> List.iter look f.body | A.ClassDef c -> List.iter look c.cbody | _ -> () in
+     List.iter (fun (u : unit_) -> if not (Stdmods.in_dir u.path) then List.iter look u.ast.body) st.order);
   fun (u : unit_) -> List.sort compare (Hashtbl.fold (fun (m, n) () acc -> if m = u.pyname then n :: acc else acc) seen [])
 
 (* -- reads of a module still initialising (PR 4b, 4c) ------------------------- *)
@@ -2590,13 +2627,20 @@ let search_dirs ~(project : Project.t) source =
   (root_dir :: List.filter (fun d -> not (List.mem d std)) project.paths) @ env_paths @ std
 
 let rec load_program ?(again = false) ?(project : Project.t = Project.empty) source : program =
-  try load_program_once ~again ~project source with Class_consts.Load_again -> load_program ~again:true ~project source
+  if not again then Pools.on := false;
+  let rec from again =
+    try load_program_once ~again ~project source with
+    | Class_consts.Load_again -> load_program ~again:true ~project source
+    | Pools.Load_again -> from again in
+  from again
 
 and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
   Log_calls.reset ();
   Class_consts.reset ~again;
   Def_defaults.reset ~again;
+  Syntax.Place.named := [];
+  Syntax.Place.project_dir := Option.map Filename.dirname project.pfile;
   closing := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []; not_there := [];
   cycle_rejected := None;
   Guards.reset ();
@@ -2636,7 +2680,7 @@ and load_program_once ~again ~project source : program =
   Check.reflect_checks := [];
   program_reflects := false;
   ne_defaults := [];
-  Type_args.reset (); Numeric_args.reset (); Eq_object.reset (); Closed_world.reset ();
+  Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset ();
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
   let st = { root_dir; root_py = pyname; dirs = search_dirs ~project source; stubs = project.stubs; units = Hashtbl.create 8;
              order = []; stack = []; hoisted = []; provisional = Hashtbl.create 8; incomplete = Hashtbl.create 8; strict = false } in
@@ -2698,7 +2742,7 @@ and load_program_once ~again ~project source : program =
       Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hir.bridges := []; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
       Context.match_narrowing := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
-      all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
+      all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;
     fresh := false in
   (* each module's source, read once: every run of the checker takes it *)
@@ -2765,6 +2809,7 @@ and load_program_once ~again ~project source : program =
         | Some _ -> ()) st.order;
     let modules = List.map (fun (u : unit_) -> Hashtbl.find checked u.pyname) st.order in
     Check.recheck_attributes ();
+    Decl.check_protocol_calls ();
     Check.recheck_closed_world ();
     Check.check_type_ids ();
     modules in

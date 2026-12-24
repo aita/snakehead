@@ -20,18 +20,12 @@ namespace snk::threads_given_optional {
 // L11: def touch() -> None:
 SNK_SMALL void touch()
 {
-    static constexpr snakehead::Function fn_{"touch", "threads_given_optional.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_optional::SEEN).append("touched");
 }
 
 // L15: def other() -> None:
 SNK_SMALL void other()
 {
-    static constexpr snakehead::Function fn_{"other", "threads_given_optional.py", 15};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::load_global(::snk::threads_given_optional::SEEN).append("other");
 }
 
@@ -43,26 +37,37 @@ SNK_SMALL ::snk::threading::Thread* make()
     SNK_ENTER();
     snakehead::store_global(::snk::threads_given_optional::CALLBACK_,
                             snakehead::stored_global<snakehead::fn<void()>>(::snk::threads_given_optional::touch));
-    SNK_ROOTS(depth_.context(), ::snk::threading::Thread*, ::snk::threading::Thread*);
+    SNK_ROOTS(depth_.context(), snakehead::fn<void()>, ::snk::threading::Thread*,
+              snakehead::fn<void()>, ::snk::threading::Thread*);
     if (snakehead::load_global(::snk::threads_given_optional::CALLBACK_) != nullptr) {
         // L26: return Thread(target=CALLBACK)
+        snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(snakehead::still_object(snakehead::load_global(::snk::threads_given_optional::CALLBACK_), "CALLBACK"),
+                                                                        false);
+        snakehead::shadow::root<0>(snk_roots_, _call0_1);
+        snakehead::shadow::safe_point();
         ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                    ::snk::threading::_call0<bool>(snakehead::still_object(snakehead::load_global(::snk::threads_given_optional::CALLBACK_), "CALLBACK"), false),
+                                                                    _call0_1,
                                                                     std::variant<snakehead::str,
                                                                     std::monostate>{std::in_place_index<1>},
                                                                     "CALLBACK");
-        snakehead::shadow::root<0>(snk_roots_, thread_1);
+        snakehead::shadow::root<1>(snk_roots_, thread_1);
+        snakehead::shadow::unroot<0>(snk_roots_);
         SNK_CHECK(26);
         snakehead::shadow::safe_point();
         return thread_1;
     }
     // L27: return Thread(target=other)
+    snakehead::fn<void()> _call0_2 = ::snk::threading::_call0<bool>(::snk::threads_given_optional::other,
+                                                                    false);
+    snakehead::shadow::root<2>(snk_roots_, _call0_2);
+    snakehead::shadow::safe_point();
     ::snk::threading::Thread* thread_2 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                ::snk::threading::_call0<bool>(::snk::threads_given_optional::other, false),
+                                                                _call0_2,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "other");
-    snakehead::shadow::root<1>(snk_roots_, thread_2);
+    snakehead::shadow::root<3>(snk_roots_, thread_2);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(27);
     snakehead::shadow::safe_point();
     return thread_2;

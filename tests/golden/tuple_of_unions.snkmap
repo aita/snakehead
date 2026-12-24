@@ -10,48 +10,44 @@ file tuple_of_unions.impl.cpp tuple_of_unions.py
 g 25
 g 45
 63 19 def name(self) -> str:
-68 20 return "base"
-f 64 69 19 name
-80 24 def name(self) -> str:
-85 25 return "sub"
-f 81 86 24 name
-102 28 def pair(k: int) -> tuple[str, int | None]:
-107 29 if k == 0:
-108 30 return ("a", None)
-110 31 return "b", k
-f 103 111 28 pair
-114 34 def show(t: tuple[str, A | B | None]) -> str:
-119 35 name, v = t
-123 36 return f"{name}: {v}"
-f 115 124 34 show
-127 39 def maybe(k: int) -> tuple[A | B, str] | None:
-134 40 return None if k == 0 else (B("q"), "s") if k == 1 else (A(k), "t")
-f 128 140 39 maybe
-143 43 def main() -> None:
-149 44 print(pair(0), pair(3), show(("n", None)), show(("a", A(1))), show(("b", B("z"))))
-200 45 xs: list[tuple[int, A | B]] = [(1, A(2))]
-204 46 xs.append((2, B("w")))
-207 47 ys: list[tuple[str, str | None]] = [("k", None), ("l", "v")]
-214 48 ys.append(("m", None))
-216 49 ys.insert(0, ("i", None))
-219 50 d: dict[str, tuple[int, A | None]] = {"x": (1, None)}
-223 51 d["y"] = (2, A(5))
-225 52 d["z"] = (3, None)
-227 53 print(xs, ys, d)
-232 54 print(maybe(0), maybe(1), maybe(2))
-248 55 again = maybe(1)
-252 56 print(None if again is None else again[1], None if len(xs) > 0 else pair(3)[1])
-275 57 t: tuple[int | None, tuple[str, None | float]] = (None, ("n", None))
-281 58 print(t)
-284 59 t = (4, ("n", 2.5))
-287 60 print(t, t == (4, ("n", 2.5)))
-292 61 o: tuple[Base, list[A | B]] = (Sub(), [A(1), B("b")])
-298 62 print(o[0].name(), o[1])
-309 63 ob: list[tuple[int, Base | None]] = [(1, None), (2, Sub())]
-314 64 ob.append((3, Base()))
-315 65 ob.append((4, None))
-317 66 print([(n, None if b is None else b.name()) for n, b in ob])
-341 67 for a, c in ys:
-345 68 if c is None:
-347 69 print(a, "none")
-f 144 350 43 main
+65 20 return "base"
+77 24 def name(self) -> str:
+79 25 return "sub"
+96 28 def pair(k: int) -> tuple[str, int | None]:
+98 29 if k == 0:
+99 30 return ("a", None)
+101 31 return "b", k
+105 34 def show(t: tuple[str, A | B | None]) -> str:
+110 35 name, v = t
+114 36 return f"{name}: {v}"
+f 106 115 34 show
+118 39 def maybe(k: int) -> tuple[A | B, str] | None:
+122 40 return None if k == 0 else (B("q"), "s") if k == 1 else (A(k), "t")
+131 43 def main() -> None:
+137 44 print(pair(0), pair(3), show(("n", None)), show(("a", A(1))), show(("b", B("z"))))
+182 45 xs: list[tuple[int, A | B]] = [(1, A(2))]
+186 46 xs.append((2, B("w")))
+189 47 ys: list[tuple[str, str | None]] = [("k", None), ("l", "v")]
+196 48 ys.append(("m", None))
+198 49 ys.insert(0, ("i", None))
+201 50 d: dict[str, tuple[int, A | None]] = {"x": (1, None)}
+205 51 d["y"] = (2, A(5))
+207 52 d["z"] = (3, None)
+209 53 print(xs, ys, d)
+213 54 print(maybe(0), maybe(1), maybe(2))
+217 55 again = maybe(1)
+219 56 print(None if again is None else again[1], None if len(xs) > 0 else pair(3)[1])
+225 57 t: tuple[int | None, tuple[str, None | float]] = (None, ("n", None))
+231 58 print(t)
+234 59 t = (4, ("n", 2.5))
+237 60 print(t, t == (4, ("n", 2.5)))
+242 61 o: tuple[Base, list[A | B]] = (Sub(), [A(1), B("b")])
+248 62 print(o[0].name(), o[1])
+258 63 ob: list[tuple[int, Base | None]] = [(1, None), (2, Sub())]
+263 64 ob.append((3, Base()))
+264 65 ob.append((4, None))
+266 66 print([(n, None if b is None else b.name()) for n, b in ob])
+289 67 for a, c in ys:
+293 68 if c is None:
+295 69 print(a, "none")
+f 132 298 43 main

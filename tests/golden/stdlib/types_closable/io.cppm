@@ -189,6 +189,17 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(sna
                                                                              const snakehead::ffi::CData* a1,
                                                                              snakehead::Int a2) noexcept;
 
+// snakehead_system.lib.sys_pread (linked): sys_pread(int64_t, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pread_(snakehead::Int a0,
+                                                                          snakehead::Int a1,
+                                                                          snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.sys_pwrite (linked): sys_pwrite(int64_t, const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_pwrite_(snakehead::Int a0,
+                                                                           const snakehead::ffi::CData* a1,
+                                                                           snakehead::Int a2,
+                                                                           snakehead::Int a3) noexcept;
+
 // snakehead_system.lib.sys_fsync (linked): sys_fsync(int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_fsync_(snakehead::Int a0) noexcept;
 
@@ -1173,7 +1184,7 @@ struct TextIOWrapper : TextIOBase {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L2294: class StringIO(TextIOBase):
+// L2297: class StringIO(TextIOBase):
 // Text I/O implementation using an in-memory buffer.
 //
 // The initial_value argument sets the value of object.  The newline
@@ -1190,41 +1201,41 @@ struct StringIO : TextIOBase {
     snakehead::Int _at{};
     snakehead::Int _seen{};
 
-    // L2303: def __init__(self, initial_value: str | None = "", newline: str | None = "\n") -> None:
+    // L2306: def __init__(self, initial_value: str | None = "", newline: str | None = "\n") -> None:
     void init_(std::variant<snakehead::str,
                std::monostate> initial_value = std::variant<snakehead::str,
                std::monostate>{std::in_place_index<0>, ""}, std::variant<snakehead::str,
                std::monostate> newline = std::variant<snakehead::str,
                std::monostate>{std::in_place_index<0>, "\n"});
 
-    // L2318: def __enter__(self) -> "StringIO":
+    // L2321: def __enter__(self) -> "StringIO":
     SNK_SMALL StringIO* enter_();
 
-    // L2322: def _check_closed(self) -> None:
+    // L2325: def _check_closed(self) -> None:
     void _check_closed() override;
 
-    // L2326: def _join(self) -> None:
+    // L2329: def _join(self) -> None:
     SNK_SMALL void _join();
 
-    // L2332: def line_buffering(self) -> bool:
+    // L2335: def line_buffering(self) -> bool:
     SNK_SMALL bool line_buffering();
 
-    // L2337: def newlines(self) -> str | None:
+    // L2340: def newlines(self) -> str | None:
     SNK_SMALL std::variant<snakehead::str, std::monostate> newlines();
 
-    // L2341: def readable(self) -> bool:
+    // L2344: def readable(self) -> bool:
     // Returns True if the IO object can be read.
     SNK_SMALL bool readable() override;
 
-    // L2346: def writable(self) -> bool:
+    // L2349: def writable(self) -> bool:
     // Returns True if the IO object can be written.
     SNK_SMALL bool writable() override;
 
-    // L2351: def seekable(self) -> bool:
+    // L2354: def seekable(self) -> bool:
     // Returns True if the IO object can be seeked.
     SNK_SMALL bool seekable() override;
 
-    // L2356: def close(self) -> None:
+    // L2359: def close(self) -> None:
     // Close the IO object.
     //
     // Attempting any further operation after the object is closed
@@ -1233,26 +1244,26 @@ struct StringIO : TextIOBase {
     // This method has no effect if the file is already closed.
     SNK_SMALL void close() override;
 
-    // L2368: def getvalue(self) -> str:
+    // L2371: def getvalue(self) -> str:
     // Retrieve the entire contents of the object.
     SNK_SMALL snakehead::str getvalue();
 
-    // L2374: def read(self, size: int | None = -1, /) -> str:
+    // L2377: def read(self, size: int | None = -1, /) -> str:
     snakehead::str read(std::variant<snakehead::Int,
                         std::monostate> size = std::variant<snakehead::Int,
                         std::monostate>{std::in_place_index<0>, -1}) override;
 
-    // L2381: def readline(self, size: int = -1, /) -> str:
+    // L2384: def readline(self, size: int = -1, /) -> str:
     snakehead::str readline(snakehead::Int size = -1) override;
 
-    // L2400: def write(self, s: str, /) -> int:
+    // L2403: def write(self, s: str, /) -> int:
     snakehead::Int write(snakehead::str s) override;
 
-    // L2425: def tell(self) -> int:
+    // L2428: def tell(self) -> int:
     // Tell the current file position.
     SNK_SMALL snakehead::Int tell() override;
 
-    // L2430: def seek(self, pos: int, whence: int = 0, /) -> int:
+    // L2433: def seek(self, pos: int, whence: int = 0, /) -> int:
     // Change stream position.
     //
     // Seek to character offset pos relative to position indicated by whence:
@@ -1262,7 +1273,7 @@ struct StringIO : TextIOBase {
     // Returns the new absolute position.
     snakehead::Int seek(snakehead::Int pos, snakehead::Int whence = 0) override;
 
-    // L2452: def truncate(self, pos: int | None = None, /) -> int:
+    // L2455: def truncate(self, pos: int | None = None, /) -> int:
     // Truncate size to pos.
     //
     // The pos argument defaults to the current file position, as
@@ -1279,32 +1290,32 @@ struct StringIO : TextIOBase {
 
 namespace snk::io {
 
-// L2483: class _Standard(BufferedIOBase):
+// L2492: class _Standard(BufferedIOBase):
 // What sys.stdout and sys.stderr write to: the runtime's output, as print() does.
 struct Standard_ : BufferedIOBase {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int _which{};
 
-    // L2486: def __init__(self, which: int) -> None:
+    // L2495: def __init__(self, which: int) -> None:
     SNK_SMALL void init_(snakehead::Int which);
 
-    // L2491: def name(self) -> str:
+    // L2500: def name(self) -> str:
     SNK_SMALL snakehead::str name();
 
-    // L2494: def fileno(self) -> int:
+    // L2503: def fileno(self) -> int:
     SNK_SMALL snakehead::Int fileno() override;
 
-    // L2497: def isatty(self) -> bool:
+    // L2506: def isatty(self) -> bool:
     SNK_SMALL bool isatty() override;
 
-    // L2500: def writable(self) -> bool:
+    // L2509: def writable(self) -> bool:
     SNK_SMALL bool writable() override;
 
-    // L2503: def write(self, data: bytes, /) -> int:
+    // L2512: def write(self, data: bytes, /) -> int:
     snakehead::Int write(snakehead::bytes data) override;
 
-    // L2510: def flush(self) -> None:
+    // L2519: def flush(self) -> None:
     void flush() override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -1546,7 +1557,7 @@ struct TextIOBase_Zusnk_iterate final : snakehead::Generator<snakehead::str, sna
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L2127: def __iter__(self) -> Iterator[str]:
+// L2130: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOWrapper_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1573,7 +1584,7 @@ struct TextIOWrapper_ZuZuiter_Zu final : snakehead::Generator<snakehead::str, sn
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L2147: def __next__(self) -> str:
+// L2150: def __next__(self) -> str:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOWrapper_Zusnk_iterate final : snakehead::Generator<snakehead::str, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -1644,12 +1655,16 @@ std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int see
 // L1809: def _check_newline(newline: str | None) -> None:
 void _check_newline(std::variant<snakehead::str, std::monostate> newline);
 
-// L2474: def _write_output(which: int, data: bytes, /) -> int:
+// L2477: def _write_output(which: int, data: bytes, /) -> int:
 // Bytes to the output print() writes to (1) or the errors' (2), after what was printed.
 SNK_SMALL snakehead::Int _write_output(snakehead::Int which, snakehead::bytes data);
 
-// L2480: def _flush_output(which: int, /) -> int:
+// L2483: def _flush_output(which: int, /) -> int:
 SNK_SMALL snakehead::Int _flush_output(snakehead::Int which);
+
+// L2487: def _output_lines(which: int, on: bool, /) -> None:
+// Whether what is printed goes out at the end of each line.
+SNK_SMALL void _output_lines(snakehead::Int which, bool on);
 
 }  // namespace snk::io
 

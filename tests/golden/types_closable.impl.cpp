@@ -23,9 +23,6 @@ namespace snk::types_closable {
 // L10: def __init__(self, name: str) -> None:
 SNK_SMALL void Door::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "types_closable.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     shut = false;
 }
@@ -56,18 +53,12 @@ const snakehead::Descriptor Door::descriptor{"Door", nullptr, &Door::gc_type, "_
 // L20: def __init__(self) -> None:
 SNK_SMALL void Tape::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "types_closable.py", 20};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     at = 0;
 }
 
 // L23: def seek(self, pos: int, whence: int = 0, /) -> int:
 SNK_SMALL snakehead::Int Tape::seek(snakehead::Int pos, snakehead::Int whence)
 {
-    static constexpr snakehead::Function fn_{"seek", "types_closable.py", 23};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     at = snakehead::stored<snakehead::Int>(this, whence == 0 ? pos : at + pos);
     return at;
 }
@@ -75,9 +66,6 @@ SNK_SMALL snakehead::Int Tape::seek(snakehead::Int pos, snakehead::Int whence)
 // L27: def tell(self) -> int:
 SNK_SMALL snakehead::Int Tape::tell()
 {
-    static constexpr snakehead::Function fn_{"tell", "types_closable.py", 27};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return at;
 }
 
@@ -125,9 +113,6 @@ const snakehead::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "_
 // L48: def __init__(self, held: Closable) -> None:
 SNK_SMALL void Owner::init_(::snk::_snakehead_protocols::Closable* held)
 {
-    static constexpr snakehead::Function fn_{"__init__", "types_closable.py", 48};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->held = held;
 }
 
@@ -168,10 +153,8 @@ void main()
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::stack<Owner>, snakehead::stack<Greeter_of<Loud*>>,
               ::snk::io::StringIO*, ::snk::io::BytesIO*, snakehead::str, ::snk::io::StringIO*,
-              snakehead::str, ::snk::io::BytesIO*, Tape*, Door*,
-              ::snk::_snakehead_protocols::Closable*, ::snk::_snakehead_protocols::Closable*,
-              ::snk::_snakehead_protocols::Closable*, ::snk::_snakehead_protocols::Closable*, Door*,
-              Owner*, Greeter*, snakehead::str, snakehead::str);
+              snakehead::str, ::snk::io::BytesIO*, Tape*, Tape*, Door*, Greeter*, snakehead::str,
+              snakehead::str);
     snakehead::stack<Owner> owner_obj;
     snakehead::shadow::root<0>(snk_roots_, owner_obj);
     snakehead::stack<Greeter_of<Loud*>> greeter_of_obj;
@@ -225,42 +208,23 @@ void main()
     snakehead::shadow::safe_point();
     Tape* t = snakehead::init(snakehead::make<Tape>());
     snakehead::shadow::root<8>(snk_roots_, t);
-    SNK_CHECK(80);
     ::snk::types_closable::finish<Tape*>(t);
     SNK_CHECK(81);
     // L82: print(rewound(t).tell())
     Tape* rewound_3 = ::snk::types_closable::rewound<Tape*>(t);
+    snakehead::shadow::root<9>(snk_roots_, rewound_3);
     SNK_CHECK(82);
-    snakehead::Int tell_2 = rewound_3->tell();
-    SNK_CHECK(82);
-    snakehead::print(tell_2);
+    snakehead::print(rewound_3->tell());
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::safe_point();
     Door* d = snakehead::init(snakehead::make<Door>(), "a");
-    snakehead::shadow::root<9>(snk_roots_, d);
-    SNK_CHECK(83);
-    // L84: close_all([d, s, b, t, Door("b")])
-    ::snk::_snakehead_protocols::Closable* closable_of_1 = snakehead::make<::snk::_snakehead_protocols::Closable_of<Door*>>(d);
-    snakehead::shadow::root<10>(snk_roots_, closable_of_1);
-    ::snk::_snakehead_protocols::Closable* closable_of_2 = snakehead::make<::snk::_snakehead_protocols::Closable_of<::snk::io::StringIO*>>(s);
-    snakehead::shadow::root<11>(snk_roots_, closable_of_2);
-    ::snk::_snakehead_protocols::Closable* closable_of_3 = snakehead::make<::snk::_snakehead_protocols::Closable_of<::snk::io::BytesIO*>>(b);
-    snakehead::shadow::root<12>(snk_roots_, closable_of_3);
-    ::snk::_snakehead_protocols::Closable* closable_of_4 = snakehead::make<::snk::_snakehead_protocols::Closable_of<Tape*>>(t);
-    snakehead::shadow::root<13>(snk_roots_, closable_of_4);
+    snakehead::shadow::root<10>(snk_roots_, d);
+    ::snk::types_closable::close_all(snakehead::list<::snk::_snakehead_protocols::Closable*>{snakehead::make<::snk::_snakehead_protocols::Closable_of<Door*>>(d),
+                                                                                             snakehead::make<::snk::_snakehead_protocols::Closable_of<::snk::io::StringIO*>>(s),
+                                                                                             snakehead::make<::snk::_snakehead_protocols::Closable_of<::snk::io::BytesIO*>>(b),
+                                                                                             snakehead::make<::snk::_snakehead_protocols::Closable_of<Tape*>>(t),
+                                                                                             snakehead::make<::snk::_snakehead_protocols::Closable_of<Door*>>(snakehead::init(snakehead::make<Door>(), "b"))});
     snakehead::shadow::unroot<8>(snk_roots_);
-    Door* door_1 = snakehead::init(snakehead::make<Door>(), "b");
-    snakehead::shadow::root<14>(snk_roots_, door_1);
-    SNK_CHECK(84);
-    ::snk::types_closable::close_all(snakehead::list<::snk::_snakehead_protocols::Closable*>{closable_of_1,
-                                                                                             closable_of_2,
-                                                                                             closable_of_3,
-                                                                                             closable_of_4,
-                                                                                             snakehead::make<::snk::_snakehead_protocols::Closable_of<Door*>>(door_1)});
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(84);
     // L85: print(d.shut, s.closed, b.closed)
     bool snk_u = d->shut;
@@ -272,33 +236,28 @@ void main()
     SNK_CHECK(85);
     snakehead::print(snk_u, closed_1, closed_2);
     snakehead::shadow::safe_point();
-    // L86: Owner(d).held.close()
-    Owner* owner_1 = snakehead::init(owner_obj.make(),
-                                     snakehead::make<::snk::_snakehead_protocols::Closable_of<Door*>>(d));
-    snakehead::shadow::root<15>(snk_roots_, owner_1);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::init(owner_obj.make(),
+                    snakehead::make<::snk::_snakehead_protocols::Closable_of<Door*>>(d))->held->close();
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
-    owner_1->held->close();
-    snakehead::shadow::unroot<15>(snk_roots_);
-    SNK_CHECK(86);
     Greeter* g = greeter_of_obj.make(snakehead::make<Loud>());
-    snakehead::shadow::root<16>(snk_roots_, g);
+    snakehead::shadow::root<11>(snk_roots_, g);
     snakehead::shadow::safe_point();
     // L88: print(g.greet(), g.greet("me"), g.greet(times=2))
     snakehead::str greet_1 = g->greet("you", 1);
-    snakehead::shadow::root<17>(snk_roots_, greet_1);
+    snakehead::shadow::root<12>(snk_roots_, greet_1);
     SNK_CHECK(88);
     snakehead::str greet_2 = g->greet("me", 1);
-    snakehead::shadow::root<18>(snk_roots_, greet_2);
+    snakehead::shadow::root<13>(snk_roots_, greet_2);
     SNK_CHECK(88);
     snakehead::str greet_3 = g->greet("you", 2);
     SNK_CHECK(88);
     snakehead::print(greet_1, greet_2, greet_3);
-    snakehead::shadow::root<17>(snk_roots_, greet_1);
-    snakehead::shadow::root<18>(snk_roots_, greet_2);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::root<12>(snk_roots_, greet_1);
+    snakehead::shadow::root<13>(snk_roots_, greet_2);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

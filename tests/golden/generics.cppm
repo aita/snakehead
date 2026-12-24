@@ -38,8 +38,6 @@ struct Unit : snakehead::Object {
 template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "generics.py", 16};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return xs[0];
 }
 
@@ -47,8 +45,6 @@ template <class T> T first(snakehead::list<T> xs)
 template <class T> T last(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"last", "generics.py", 20};
-    SNK_FRAME(T);
-    SNK_ENTER_LEAF();
     return xs[snakehead::len(xs).value() - 1];
 }
 
@@ -92,13 +88,11 @@ template <class T> snakehead::list<T> keep(snakehead::list<T> xs, snakehead::fn<
         snakehead::shadow::root<3>(snk_roots_, x);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(33);
-        // L34: if test(x):
-        //          out.append(x)
-        bool result_1 = test(x);
-        snakehead::shadow::root<3>(snk_roots_, x);
-        SNK_CHECK(34);
-        if (result_1) {
+        if (test(x)) {
+            snakehead::shadow::root<3>(snk_roots_, x);
             out_.append(x);
+        } else {
+            snakehead::shadow::root<3>(snk_roots_, x);
         }
     }
     return out_;

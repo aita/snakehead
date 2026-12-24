@@ -44,9 +44,11 @@ struct Writer : snakehead::Object {
 
 inline snakehead::Any snk_u_ZuZuall_Zu{};
 
-// L59: def writer(f: Any, dialect: str = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Writer:
+// L59: def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool | None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int | None = None, strict: bool | None = None) -> Writer:
 // Return a writer object that writes rows of data to f.
-SNK_SMALL Writer* writer(snakehead::Any f, snakehead::str dialect = "excel",
+SNK_SMALL Writer* writer(snakehead::Any f, std::variant<::snk::csv::_core::Dialect*,
+                         snakehead::str> dialect = std::variant<::snk::csv::_core::Dialect*,
+                         snakehead::str>{std::in_place_index<1>, "excel"},
                          std::variant<snakehead::str,
                          std::monostate> delimiter = std::variant<snakehead::str,
                          std::monostate>{std::in_place_index<1>}, std::variant<snakehead::str,

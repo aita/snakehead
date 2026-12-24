@@ -22,9 +22,6 @@ namespace snk::threads_vars {
 // L10: def __init__(self, text: str) -> None:
 SNK_SMALL void Note::init_(snakehead::str text)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_vars.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->text, snakehead::stored<snakehead::str>(this, text));
 }
 
@@ -43,9 +40,6 @@ const snakehead::Descriptor Note::descriptor{"Note", nullptr, &Note::gc_type, "_
 // L50: def act(self) -> str:
 snakehead::str Base::act()
 {
-    static constexpr snakehead::Function fn_{"act", "threads_vars.py", 50};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -97,9 +91,6 @@ const snakehead::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__ma
 // L87: def __init__(self, act: Callable[[], str]) -> None:
 SNK_SMALL void Holder::init_(snakehead::fn<snakehead::str()> act)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_vars.py", 87};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->act,
                      snakehead::stored<snakehead::fn<snakehead::str()>>(this, act));
 }
@@ -157,29 +148,20 @@ snakehead::str Below::act()
     static constexpr snakehead::Function fn_{"act", "threads_vars.py", 55};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    // L56: BY_OVERRIDE.append(Note("more"))
-    Note* note_1 = snakehead::init(snakehead::make<Note>(), "more");
-    SNK_CHECK(56);
-    snakehead::load_global(::snk::threads_vars::BY_OVERRIDE).append(note_1);
+    snakehead::load_global(::snk::threads_vars::BY_OVERRIDE).append(snakehead::init(snakehead::make<Note>(),
+                                                                                    "more"));
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_OVERRIDE)[0]->text);
 }
 
 // L61: def __init__(self, n: int) -> None:
 void Key::init_(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_vars.py", 61};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
 }
 
 // L64: def __hash__(self) -> int:
 snakehead::Int Key::hash_()
 {
-    static constexpr snakehead::Function fn_{"__hash__", "threads_vars.py", 64};
-    SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -189,12 +171,10 @@ bool Key::eq_(Key* other)
     static constexpr snakehead::Function fn_{"__eq__", "threads_vars.py", 67};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
-    // L68: BY_EQ.append(Note("more"))
-    Note* note_1 = snakehead::init(snakehead::make<Note>(), "more");
-    SNK_CHECK(68);
-    snakehead::load_global(::snk::threads_vars::BY_EQ).append(note_1);
+    snakehead::load_global(::snk::threads_vars::BY_EQ).append(snakehead::init(snakehead::make<Note>(),
+                                                                              "more"));
     return snakehead::load(n) == snakehead::load(other->n);
 }
 
@@ -202,9 +182,7 @@ bool Key::eq_(Key* other)
 snakehead::str Key::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "threads_vars.py", 71};
-    SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_REPR)[0]->text);
 }
 
@@ -212,8 +190,6 @@ snakehead::str Key::repr_()
 snakehead::str Key::shown()
 {
     static constexpr snakehead::Function fn_{"shown", "threads_vars.py", 75};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_PROPERTY)[0]->text);
 }
 
@@ -223,10 +199,8 @@ Key* Key::enter_()
     static constexpr snakehead::Function fn_{"__enter__", "threads_vars.py", 78};
     SNK_FRAME(Key*);
     SNK_ENTER();
-    // L79: BY_WITH.append(Note("more"))
-    Note* note_1 = snakehead::init(snakehead::make<Note>(), "more");
-    SNK_CHECK(79);
-    snakehead::load_global(::snk::threads_vars::BY_WITH).append(note_1);
+    snakehead::load_global(::snk::threads_vars::BY_WITH).append(snakehead::init(snakehead::make<Note>(),
+                                                                                "more"));
     return this;
 }
 
@@ -247,17 +221,12 @@ bool Key::exit_(snakehead::BaseException*)
 snakehead::str Dog::speak()
 {
     static constexpr snakehead::Function fn_{"speak", "threads_vars.py", 96};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_PROTOCOL)[0]->text);
 }
 
 // L101: def __init__(self) -> None:
 void Worker::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "threads_vars.py", 101};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     snakehead::store(this, n, 0);
 }
 
@@ -330,8 +299,6 @@ SNK_SMALL void called()
 SNK_SMALL snakehead::str by_field()
 {
     static constexpr snakehead::Function fn_{"by_field", "threads_vars.py", 117};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_FIELD)[0]->text);
 }
 
@@ -339,8 +306,6 @@ SNK_SMALL snakehead::str by_field()
 SNK_SMALL snakehead::str by_argument()
 {
     static constexpr snakehead::Function fn_{"by_argument", "threads_vars.py", 121};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_ARGUMENT)[0]->text);
 }
 
@@ -348,8 +313,6 @@ SNK_SMALL snakehead::str by_argument()
 SNK_SMALL snakehead::str by_list()
 {
     static constexpr snakehead::Function fn_{"by_list", "threads_vars.py", 125};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_LIST)[0]->text);
 }
 
@@ -357,8 +320,6 @@ SNK_SMALL snakehead::str by_list()
 SNK_SMALL snakehead::str by_held()
 {
     static constexpr snakehead::Function fn_{"by_held", "threads_vars.py", 129};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return snakehead::load(snakehead::load_global(::snk::threads_vars::BY_HELD)[0]->text);
 }
 
@@ -413,10 +374,7 @@ void objects(Base* b, snakehead::dict<Key*, snakehead::Int> d, Key* k)
     ::snk::threads_vars::say(act_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(143);
-    // L144: d[Key(2)] = 5
-    Key* key_1 = snakehead::init(snakehead::make<Key>(), 2);
-    SNK_CHECK(144);
-    d.set(key_1, 5);
+    d.set(snakehead::init(snakehead::make<Key>(), 2), 5);
     ::snk::threads_vars::say(snakehead::to_str(d.get(k, 0)));
     snakehead::shadow::root<2>(snk_roots_, k);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -520,9 +478,6 @@ snakehead::Int counted()
 
 snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "threads_vars.py", 172};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return x * snakehead::len(snakehead::load_global(::snk::threads_vars::BY_KEY));
 }
 
@@ -568,7 +523,7 @@ void tick()
     static constexpr snakehead::Function fn_{"tick", "threads_vars.py", 176};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, Note*, Note*);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, Note*);
     {
         auto snk_held_4 = snakehead::load_own_global(::snk::threads_vars::WORLD);
         snakehead::shadow::root<0>(snk_roots_, snk_held_4);
@@ -582,21 +537,14 @@ void tick()
                                     snakehead::stored_own_global<Note*>(note));
         }
     }
-    // L181: WORLD.append(Note(str(TICKS)))
-    Note* note_1 = snakehead::init(snakehead::make<Note>(),
-                                   snakehead::to_str(snakehead::load_own_global(::snk::threads_vars::TICKS)));
-    snakehead::shadow::root<2>(snk_roots_, note_1);
-    SNK_CHECK(181);
+    snakehead::load_own_global(::snk::threads_vars::WORLD).append(snakehead::init(snakehead::make<Note>(),
+                                                                                  snakehead::to_str(snakehead::load_own_global(::snk::threads_vars::TICKS))));
     snakehead::shadow::safe_point();
-    snakehead::load_own_global(::snk::threads_vars::WORLD).append(note_1);
 }
 
 // L184: def last() -> str:
 SNK_SMALL snakehead::str last()
 {
-    static constexpr snakehead::Function fn_{"last", "threads_vars.py", 184};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     Note* note = snakehead::load_own_global(::snk::threads_vars::LAST);
     return note != nullptr ? snakehead::load(note->text) : "";
 }
@@ -620,15 +568,15 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     Worker* worker = snakehead::init(snakehead::make<Worker>());
-    SNK_CHECK(190);
     Holder* holder = snakehead::init(snakehead::make<Holder>(), ::snk::threads_vars::by_held);
-    SNK_CHECK(191);
-    SNK_ROOTS(depth_.context(), Worker*, Holder*, snakehead::Int, ::snk::threading::Thread*,
-              snakehead::fn<void(Base*, snakehead::dict<Key*, snakehead::Int>, Key*)>, Below*, Key*,
-              snakehead::dict<Key*, snakehead::Int>, Key*, ::snk::threading::Thread*,
-              snakehead::fn<void(Holder*, snakehead::fn<snakehead::str()>, snakehead::list<snakehead::fn<snakehead::str()>>)>,
-              Holder*, ::snk::threading::Thread*, ::snk::threading::Thread*,
-              ::snk::threading::Thread*, ::snk::threading::Thread*, ::snk::threading::Thread*,
+    SNK_ROOTS(depth_.context(), Worker*, Holder*, snakehead::Int, snakehead::fn<void()>,
+              ::snk::threading::Thread*,
+              snakehead::fn<void(Base*, snakehead::dict<Key*, snakehead::Int>, Key*)>, Below*,
+              snakehead::dict<Key*, snakehead::Int>, snakehead::fn<void()>,
+              ::snk::threading::Thread*, snakehead::fn<void()>, ::snk::threading::Thread*,
+              snakehead::fn<void()>, ::snk::threading::Thread*, snakehead::fn<void()>,
+              ::snk::threading::Thread*, snakehead::fn<void()>, ::snk::threading::Thread*,
+              snakehead::fn<void()>, ::snk::threading::Thread*, snakehead::fn<void()>,
               ::snk::threading::Thread*, snakehead::list<::snk::threading::Thread*>,
               ::snk::threading::Thread*, ::snk::threading::Thread*, ::snk::threading::Thread*,
               snakehead::shadow::ErasedWide);
@@ -655,95 +603,109 @@ void main()
             //           Thread(target=held, args=(holder,)),
             //           Runs(),
             //       ]
+            snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(::snk::threads_vars::direct,
+                                                                            false);
+            snakehead::shadow::root<3>(snk_roots_, _call0_1);
             ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call0<bool>(::snk::threads_vars::direct, false),
+                                                                        _call0_1,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "direct");
-            snakehead::shadow::root<3>(snk_roots_, thread_1);
+            snakehead::shadow::root<4>(snk_roots_, thread_1);
             SNK_CHECK(195);
             snakehead::fn<void(Base*, snakehead::dict<Key*, snakehead::Int>,
                                Key*)> function = ::snk::threads_vars::objects;
-            snakehead::shadow::root<4>(snk_roots_, function);
+            snakehead::shadow::root<5>(snk_roots_, function);
             Below* a = snakehead::make<Below>();
-            snakehead::shadow::root<5>(snk_roots_, a);
-            Key* key_1 = snakehead::init(snakehead::make<Key>(), 1);
-            snakehead::shadow::root<6>(snk_roots_, key_1);
-            SNK_CHECK(196);
-            snakehead::dict<Key*, snakehead::Int> b = snakehead::dict<Key*, snakehead::Int>{{key_1,
+            snakehead::shadow::root<6>(snk_roots_, a);
+            snakehead::dict<Key*, snakehead::Int> b = snakehead::dict<Key*, snakehead::Int>{{snakehead::init(snakehead::make<Key>(), 1),
                                                                                              4}};
             snakehead::shadow::root<7>(snk_roots_, b);
-            Key* key_2 = snakehead::init(snakehead::make<Key>(), 1);
-            snakehead::shadow::root<8>(snk_roots_, key_2);
-            SNK_CHECK(196);
+            snakehead::fn<void()> _call3_1 = ::snk::threading::_call3<Base*, snakehead::dict<Key*, snakehead::Int>, Key*>(function,
+                                                                                                                          a,
+                                                                                                                          b,
+                                                                                                                          snakehead::init(snakehead::make<Key>(), 1));
+            snakehead::shadow::root<8>(snk_roots_, _call3_1);
             ::snk::threading::Thread* thread_2 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call3<Base*,
-                                                                        snakehead::dict<Key*,
-                                                                        snakehead::Int>,
-                                                                        Key*>(function, a, b, key_2),
+                                                                        _call3_1,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "objects");
             snakehead::shadow::root<9>(snk_roots_, thread_2);
             SNK_CHECK(196);
-            snakehead::fn<void(Holder*, snakehead::fn<snakehead::str()>,
-                               snakehead::list<snakehead::fn<snakehead::str()>>)> function_1 = ::snk::threads_vars::callbacks;
-            snakehead::shadow::root<10>(snk_roots_, function_1);
-            Holder* holder_1 = snakehead::init(snakehead::make<Holder>(),
-                                               ::snk::threads_vars::by_field);
-            snakehead::shadow::root<11>(snk_roots_, holder_1);
-            SNK_CHECK(197);
+            snakehead::fn<void()> _call3_2 = ::snk::threading::_call3<Holder*, snakehead::fn<snakehead::str()>, snakehead::list<snakehead::fn<snakehead::str()>>>(::snk::threads_vars::callbacks,
+                                                                                                                                                                  snakehead::init(snakehead::make<Holder>(), ::snk::threads_vars::by_field),
+                                                                                                                                                                  ::snk::threads_vars::by_argument,
+                                                                                                                                                                  snakehead::list<snakehead::fn<snakehead::str()>>{::snk::threads_vars::by_list});
+            snakehead::shadow::root<10>(snk_roots_, _call3_2);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
             ::snk::threading::Thread* thread_3 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call3<Holder*,
-                                                                        snakehead::fn<snakehead::str()>,
-                                                                        snakehead::list<snakehead::fn<snakehead::str()>>>(function_1, holder_1, ::snk::threads_vars::by_argument, snakehead::list<snakehead::fn<snakehead::str()>>{::snk::threads_vars::by_list}),
+                                                                        _call3_2,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "callbacks");
-            snakehead::shadow::root<12>(snk_roots_, thread_3);
-            snakehead::shadow::unroot<5>(snk_roots_);
-            snakehead::shadow::unroot<7>(snk_roots_);
-            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::root<11>(snk_roots_, thread_3);
             snakehead::shadow::unroot<10>(snk_roots_);
-            snakehead::shadow::unroot<11>(snk_roots_);
-            snakehead::shadow::unroot<6>(snk_roots_);
-            snakehead::shadow::unroot<8>(snk_roots_);
             SNK_CHECK(197);
+            snakehead::fn<void()> _call0_2 = ::snk::threading::_call0<bool>(lambda_closure_1{},
+                                                                            false);
+            snakehead::shadow::root<12>(snk_roots_, _call0_2);
             ::snk::threading::Thread* thread_4 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call0<bool>(lambda_closure_1{}, false),
+                                                                        _call0_2,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "<lambda>");
             snakehead::shadow::root<13>(snk_roots_, thread_4);
+            snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(198);
+            snakehead::fn<void()> _call0_3 = ::snk::threading::_call0<bool>(snakehead::bind_method(worker, &Worker::go),
+                                                                            false);
+            snakehead::shadow::root<14>(snk_roots_, _call0_3);
+            snakehead::shadow::root<0>(snk_roots_, worker);
             ::snk::threading::Thread* thread_5 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call0<bool>(snakehead::bind_method(worker, &Worker::go), false),
+                                                                        _call0_3,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "go");
-            snakehead::shadow::root<14>(snk_roots_, thread_5);
-            snakehead::shadow::root<0>(snk_roots_, worker);
+            snakehead::shadow::root<15>(snk_roots_, thread_5);
+            snakehead::shadow::unroot<14>(snk_roots_);
             SNK_CHECK(199);
+            snakehead::fn<void()> _call1_1 = ::snk::threading::_call1<Dog*>(::snk::threads_vars::speaks<Dog*>,
+                                                                            snakehead::make<Dog>());
+            snakehead::shadow::root<16>(snk_roots_, _call1_1);
             ::snk::threading::Thread* thread_6 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call1<Dog*>(::snk::threads_vars::speaks<Dog*>, snakehead::make<Dog>()),
+                                                                        _call1_1,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "speaks");
-            snakehead::shadow::root<15>(snk_roots_, thread_6);
+            snakehead::shadow::root<17>(snk_roots_, thread_6);
+            snakehead::shadow::unroot<16>(snk_roots_);
             SNK_CHECK(200);
+            snakehead::fn<void()> _call0_4 = ::snk::threading::_call0<bool>(::snk::threads_vars::sorts,
+                                                                            false);
+            snakehead::shadow::root<18>(snk_roots_, _call0_4);
             ::snk::threading::Thread* thread_7 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call0<bool>(::snk::threads_vars::sorts, false),
+                                                                        _call0_4,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "sorts");
-            snakehead::shadow::root<16>(snk_roots_, thread_7);
+            snakehead::shadow::root<19>(snk_roots_, thread_7);
+            snakehead::shadow::unroot<18>(snk_roots_);
             SNK_CHECK(201);
+            snakehead::fn<void()> _call1_2 = ::snk::threading::_call1<Holder*>(::snk::threads_vars::held,
+                                                                               holder);
+            snakehead::shadow::root<20>(snk_roots_, _call1_2);
             ::snk::threading::Thread* thread_8 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                        ::snk::threading::_call1<Holder*>(::snk::threads_vars::held, holder),
+                                                                        _call1_2,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "held");
-            snakehead::shadow::root<17>(snk_roots_, thread_8);
+            snakehead::shadow::root<21>(snk_roots_, thread_8);
+            snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(202);
             Runs* runs_1 = snakehead::init_rooted(snakehead::make<Runs>());
             SNK_CHECK(203);
@@ -757,20 +719,20 @@ void main()
                     thread_7,
                     thread_8,
                     runs_1};
-            snakehead::shadow::root<18>(snk_roots_, threads);
-            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::root<22>(snk_roots_, threads);
+            snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::unroot<9>(snk_roots_);
-            snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::unroot<11>(snk_roots_);
             snakehead::shadow::unroot<13>(snk_roots_);
-            snakehead::shadow::unroot<14>(snk_roots_);
             snakehead::shadow::unroot<15>(snk_roots_);
-            snakehead::shadow::unroot<16>(snk_roots_);
             snakehead::shadow::unroot<17>(snk_roots_);
+            snakehead::shadow::unroot<19>(snk_roots_);
+            snakehead::shadow::unroot<21>(snk_roots_);
             ::snk::threading::Thread* t;
             for (::snk::threading::Thread* t_item_1 : threads) {
-                snakehead::shadow::root<20>(snk_roots_, t_item_1);
+                snakehead::shadow::root<24>(snk_roots_, t_item_1);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<19>(snk_roots_, t = t_item_1);
+                snakehead::shadow::root<23>(snk_roots_, t = t_item_1);
                 SNK_SAFEPOINT(205);
                 t->start();
                 SNK_CHECK(206);
@@ -787,18 +749,18 @@ void main()
                 }
             }
             for (::snk::threading::Thread* t_item_2 : threads) {
-                snakehead::shadow::root<21>(snk_roots_, t_item_2);
+                snakehead::shadow::root<25>(snk_roots_, t_item_2);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<19>(snk_roots_, t = t_item_2);
+                snakehead::shadow::root<23>(snk_roots_, t = t_item_2);
                 SNK_SAFEPOINT(209);
                 t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
                 SNK_CHECK(210);
             }
-            snakehead::shadow::unroot<19>(snk_roots_);
-            snakehead::shadow::unroot<18>(snk_roots_);
+            snakehead::shadow::unroot<23>(snk_roots_);
+            snakehead::shadow::unroot<22>(snk_roots_);
             {
                 auto snk_held_5 = snakehead::load_global(::snk::threads_vars::LOCK);
-                snakehead::shadow::root<22>(snk_roots_, snk_held_5);
+                snakehead::shadow::root<26>(snk_roots_, snk_held_5);
                 snakehead::with_(snk_fn_, 211, snk_held_5, [&](bool) {
                     snakehead::print(snakehead::sorted(snakehead::load_global(::snk::threads_vars::OUT_),
                                                        false));
@@ -809,12 +771,9 @@ void main()
         }
     }
     snakehead::shadow::unroot<1>(snk_roots_);
-    // L214: print(TICKS, len(WORLD), last(), worker.n)
-    snakehead::Int snk_u = snakehead::load_own_global(::snk::threads_vars::TICKS);
-    snakehead::Int snk_u_1 = snakehead::len(snakehead::load_own_global(::snk::threads_vars::WORLD));
-    snakehead::str last_1 = ::snk::threads_vars::last();
-    SNK_CHECK(214);
-    snakehead::print(snk_u, snk_u_1, last_1, snakehead::load(worker->n));
+    snakehead::print(snakehead::load_own_global(::snk::threads_vars::TICKS),
+                     snakehead::len(snakehead::load_own_global(::snk::threads_vars::WORLD)),
+                     ::snk::threads_vars::last(), snakehead::load(worker->n));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
 }
@@ -828,91 +787,40 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), snakehead::list<Note*>);
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
-    // L15: DIRECT = [Note("direct")]
-    Note* note_1 = snakehead::init(snakehead::make<Note>(), "direct");
-    SNK_CHECK(15);
     snakehead::store_global(::snk::threads_vars::DIRECT,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_1}));
-    // L16: BY_CALL = [Note("call")]
-    Note* note_2 = snakehead::init(snakehead::make<Note>(), "call");
-    SNK_CHECK(16);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "direct")}));
     snakehead::store_global(::snk::threads_vars::BY_CALL,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_2}));
-    // L17: BY_OVERRIDE = [Note("override")]
-    Note* note_3 = snakehead::init(snakehead::make<Note>(), "override");
-    SNK_CHECK(17);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "call")}));
     snakehead::store_global(::snk::threads_vars::BY_OVERRIDE,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_3}));
-    // L18: BY_EQ = [Note("eq")]
-    Note* note_4 = snakehead::init(snakehead::make<Note>(), "eq");
-    SNK_CHECK(18);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "override")}));
     snakehead::store_global(::snk::threads_vars::BY_EQ,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_4}));
-    // L19: BY_REPR = [Note("repr")]
-    Note* note_5 = snakehead::init(snakehead::make<Note>(), "repr");
-    SNK_CHECK(19);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "eq")}));
     snakehead::store_global(::snk::threads_vars::BY_REPR,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_5}));
-    // L20: BY_FIELD = [Note("field")]
-    Note* note_6 = snakehead::init(snakehead::make<Note>(), "field");
-    SNK_CHECK(20);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "repr")}));
     snakehead::store_global(::snk::threads_vars::BY_FIELD,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_6}));
-    // L21: BY_ARGUMENT = [Note("argument")]
-    Note* note_7 = snakehead::init(snakehead::make<Note>(), "argument");
-    SNK_CHECK(21);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "field")}));
     snakehead::store_global(::snk::threads_vars::BY_ARGUMENT,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_7}));
-    // L22: BY_LAMBDA = [Note("lambda")]
-    Note* note_8 = snakehead::init(snakehead::make<Note>(), "lambda");
-    SNK_CHECK(22);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "argument")}));
     snakehead::store_global(::snk::threads_vars::BY_LAMBDA,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_8}));
-    // L23: BY_BOUND = [Note("bound")]
-    Note* note_9 = snakehead::init(snakehead::make<Note>(), "bound");
-    SNK_CHECK(23);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "lambda")}));
     snakehead::store_global(::snk::threads_vars::BY_BOUND,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_9}));
-    // L24: BY_RUN = [Note("run")]
-    Note* note_10 = snakehead::init(snakehead::make<Note>(), "run");
-    SNK_CHECK(24);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "bound")}));
     snakehead::store_global(::snk::threads_vars::BY_RUN,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_10}));
-    // L25: BY_PROTOCOL = [Note("protocol")]
-    Note* note_11 = snakehead::init(snakehead::make<Note>(), "protocol");
-    SNK_CHECK(25);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "run")}));
     snakehead::store_global(::snk::threads_vars::BY_PROTOCOL,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_11}));
-    // L26: BY_PROPERTY = [Note("property")]
-    Note* note_12 = snakehead::init(snakehead::make<Note>(), "property");
-    SNK_CHECK(26);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "protocol")}));
     snakehead::store_global(::snk::threads_vars::BY_PROPERTY,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_12}));
-    // L27: BY_WITH = [Note("with")]
-    Note* note_13 = snakehead::init(snakehead::make<Note>(), "with");
-    SNK_CHECK(27);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "property")}));
     snakehead::store_global(::snk::threads_vars::BY_WITH,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_13}));
-    // L28: BY_LIST = [Note("list")]
-    Note* note_14 = snakehead::init(snakehead::make<Note>(), "list");
-    SNK_CHECK(28);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "with")}));
     snakehead::store_global(::snk::threads_vars::BY_LIST,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_14}));
-    // L29: BY_HELD = [Note("held")]
-    Note* note_15 = snakehead::init(snakehead::make<Note>(), "held");
-    SNK_CHECK(29);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "list")}));
     snakehead::store_global(::snk::threads_vars::BY_HELD,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_15}));
-    // L30: BY_KEY = [Note("key")]
-    Note* note_16 = snakehead::init(snakehead::make<Note>(), "key");
-    SNK_CHECK(30);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "held")}));
     snakehead::store_global(::snk::threads_vars::BY_KEY,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_16}));
-    // L31: BY_GENERATOR = [Note("generator")]
-    Note* note_17 = snakehead::init(snakehead::make<Note>(), "generator");
-    SNK_CHECK(31);
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "key")}));
     snakehead::store_global(::snk::threads_vars::BY_GENERATOR,
-                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{note_17}));
+                            snakehead::stored_global<snakehead::list<Note*>>(snakehead::list<Note*>{snakehead::init(snakehead::make<Note>(), "generator")}));
     snakehead::store_global(::snk::threads_vars::LOCK,
                             snakehead::stored_global<::snk::threading::Lock*>(snakehead::init(snakehead::make<::snk::threading::Lock>())));
     snakehead::store_global(::snk::threads_vars::OUT_,
@@ -926,11 +834,8 @@ void snk_h_top()
         const std::int64_t snk_h_v_i_35_8_end_1 = snakehead::range_block_end(snk_h_v_i_35_8, 50, 1);
         for (; snk_h_v_i_35_8 < snk_h_v_i_35_8_end_1; snk_h_v_i_35_8++) {
             snakehead::shadow::safe_point();
-            // L35: [Note(str(i)) for i in range(50)]
-            Note* note_18 = snakehead::init(snakehead::make<Note>(),
-                                            snakehead::to_str(snakehead::Int(snk_h_v_i_35_8)));
-            SNK_CHECK(35);
-            snk_h_comp_35_8.append(note_18);
+            snk_h_comp_35_8.append(snakehead::init(snakehead::make<Note>(),
+                                                   snakehead::to_str(snakehead::Int(snk_h_v_i_35_8))));
         }
     }
     snakehead::store_global(::snk::threads_vars::WORLD,

@@ -67,7 +67,7 @@ snakehead::str caught()
             SNK_CHECK(19);
         },
         snakehead::except<snakehead::ImportError>([&](snakehead::ImportError* e) {
-            snakehead::shadow::root<0>(snk_roots_, result = snakehead::exception_str(e));
+            snakehead::shadow::root<0>(snk_roots_, result = snakehead::exception_own_str(e));
             snakehead::shadow::safe_point();
             returning = true;
         }));
@@ -167,7 +167,7 @@ snakehead::str told()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ImportError>([&](snakehead::ImportError* e) {
-            snakehead::shadow::root<1>(snk_roots_, result = snakehead::exception_str(e));
+            snakehead::shadow::root<1>(snk_roots_, result = snakehead::exception_own_str(e));
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -232,7 +232,7 @@ void snk_h_top()
             ::snk::some_systems::missing = snakehead::stored_global<snakehead::str>("");
         },
         snakehead::except<snakehead::ImportError>([&](snakehead::ImportError* e) {
-            ::snk::some_systems::missing = snakehead::stored_global<snakehead::str>(snakehead::exception_str(e));
+            ::snk::some_systems::missing = snakehead::stored_global<snakehead::str>(snakehead::exception_own_str(e));
             snakehead::shadow::safe_point();
         }),
         snakehead::finally([&] {

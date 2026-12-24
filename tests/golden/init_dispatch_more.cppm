@@ -115,18 +115,12 @@ template <class T> void Box<T>::init_(T item)
     SNK_ENTER();
     this->item = snakehead::stored<T>(this, item);
     text = snakehead::stored<snakehead::str>(this, "");
-    // L48: self.text = self.show()
-    snakehead::str show_1 = show();
-    SNK_CHECK(48);
-    text = snakehead::stored<snakehead::str>(this, show_1);
+    text = snakehead::stored<snakehead::str>(this, show());
 }
 
 // L50: def show(self) -> str:
 template <class T> snakehead::str Box<T>::show()
 {
-    static constexpr snakehead::Function fn_{"show", "init_dispatch_more.py", 50};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER_LEAF();
     return "box";
 }
 

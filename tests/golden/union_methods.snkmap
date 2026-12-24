@@ -1,0 +1,95 @@
+snakehead-sourcemap 1
+file union_methods.cppm union_methods.py
+51 5 class A:
+73 20 class B:
+96 36 class C:
+111 110 class Pair:
+file union_methods.impl.cpp union_methods.py
+24 6 def __init__(self) -> None:
+26 7 self.n = 1
+27 8 self.tag: int | str = "a"
+33 10 def m(self, k: int) -> int:
+35 11 return k
+39 13 def show(self, *xs: int, sep: str = "-") -> None:
+45 14 print("A", sep.join([str(x) for x in xs]))
+f 40 64 13 show
+67 16 def kind(self) -> str:
+69 17 return "A"
+86 21 def __init__(self) -> None:
+88 22 self.n = 2
+89 23 self.tag = 5
+93 25 def m(self, k: int, times: int = 2) -> int:
+95 26 return k * times
+99 28 def show(self, *xs: int, sep: str = "+") -> None:
+105 29 print("B", sep.join([str(x) for x in xs]))
+f 100 124 28 show
+127 31 def kind(self) -> int:
+129 32 return 7
+152 39 def kind(self) -> float:
+154 40 return 1.5
+170 111 def __init__(self, left: A | B) -> None:
+172 112 self.left = left
+176 114 def step(self) -> int:
+181 115 self.left.n += 1
+204 116 self.left.show(self.left.n)
+240 117 return self.left.m(self.left.m(2))
+f 177 274 114 step
+289 43 def noisy(k: int) -> int:
+294 44 print("arg", k)
+295 45 return k
+f 290 296 43 noisy
+299 48 def make(b: bool) -> A | B:
+304 49 print("make")
+306 50 return B() if b else A()
+f 300 308 48 make
+311 53 def f(x: A | B) -> int:
+316 54 x.n += 1
+338 55 x.n = x.n * 10
+362 56 x.tag = x.n
+388 57 x.show(1, noisy(2), sep="/")
+408 58 return x.m(4) + x.n
+f 312 410 53 f
+413 61 def kinds(xs: list[A | B | C]) -> None:
+421 62 for x in xs:
+425 63 k = x.kind()
+429 64 print(k, x.n)
+433 65 if isinstance(x, (A, B)):
+434 66 print(x.m(3), x.tag)
+438 67 if not isinstance(x, A):
+439 68 x.n -= 5
+451 69 print(x.n)
+f 414 455 61 kinds
+458 72 def text(x: str | bytes) -> bool:
+463 73 return x.startswith("a") if isinstance(x, str) else x.startswith(b"a")
+f 459 464 72 text
+467 76 def both(x: str | bytes) -> str:
+477 77 y = x.strip().upper()
+493 78 return y if isinstance(y, str) else y.decode()
+f 468 508 76 both
+511 81 def emptied(x: dict[str, int] | list[int] | set[int]) -> bool:
+520 82 x.clear()
+534 83 return not isinstance(x, list) or not x
+f 513 535 81 emptied
+538 86 def last(x: dict[int, str] | list[str]) -> str:
+545 87 return x.pop(0)
+f 540 556 86 last
+559 90 def one(x: A | B | None) -> int:
+564 91 if x is None:
+565 92 return 0
+567 93 x.n = 3
+576 94 return x.n + x.m(1)
+f 560 578 90 one
+581 97 print(f(A()), f(B()))
+612 98 make(True).show(noisy(1), noisy(2))
+647 99 print(make(False).m(noisy(3)))
+674 100 make(True).n = noisy(9)
+698 101 kinds([A(), B(), C(9)])
+703 102 print(text("abc"), text(b"b"), both(" ab c "), both(b" x "), emptied({"a": 1}), emptied([1, 2]), emptied({1, 2, 3}))
+739 103 top: A | B = make(True)
+743 104 top.n += 5
+761 105 print(top.n, top.kind())
+765 106 print(last({0: "d"}), last(["l", "m"]))
+776 107 print(one(None), one(A()), one(B()))
+795 120 print(Pair(A()).step(), Pair(B()).step())
+f 582 805 1 <module>
+808 97 print(f(A()), f(B()))

@@ -23,7 +23,6 @@ SNK_SMALL snakehead::list<snakehead::Int> made()
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
     ::snk::registry::log("lazy");
-    SNK_CHECK(6);
     snakehead::shadow::safe_point();
     return snakehead::list<snakehead::Int>();
 }

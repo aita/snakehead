@@ -88,12 +88,9 @@ template <class T> T reduce(snakehead::fn<T(T, T)> function, snakehead::Iterator
     snakehead::shadow::unroot<3>(snk_roots_);
     while (generator_1->next(element)) {
         snakehead::shadow::root<6>(snk_roots_, element);
-        // L58: value = function(value, element)
-        T result_1 = function(value, element);
-        snakehead::shadow::root<4>(snk_roots_, value);
+        snakehead::shadow::root<4>(snk_roots_, value = function(value, element));
         snakehead::shadow::root<6>(snk_roots_, element);
-        SNK_CHECK(58);
-        snakehead::shadow::root<4>(snk_roots_, value = result_1);
+        snakehead::shadow::root<4>(snk_roots_, value);
     }
     snakehead::shadow::root<6>(snk_roots_, element);
     SNK_CHECK(57);

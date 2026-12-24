@@ -10,44 +10,42 @@ file object_part_after_vtable.impl.cpp object_part_after_vtable.py
 g 81
 g 119
 145 33 def __init__(self) -> None:
-150 34 self.extra = 3
-f 146 151 33 __init__
-172 38 def __init__(self, n: int) -> None:
-177 39 self.n = n
-178 40 self.w = 1.25
-f 173 179 38 __init__
-182 42 def area(self) -> float:
-187 43 return self.n * self.w
-f 183 188 42 area
-206 47 def area(self) -> float:
-211 48 return self.n * self.n * self.w
-f 207 212 47 area
-229 51 def names(p: Point) -> list[str]:
-234 52 out: list[str] = []
-240 53 for k, v in vars(p).items():
-253 54 out.append(k)
-256 55 return out
-f 230 257 51 names
-260 58 def main() -> None:
-265 59 kept: list[Labelled] = []
-267 60 shapes: list[Shape] = [Shape(0)]
-276 61 for i in range(200):
-282 62 kept.append(Labelled(i, i * 0.25, "l" + str(i)))
-285 63 if i % 3 != 2:
-287 64 kept.append(Skipping())
-291 66 kept.append(Tagged(i))
-294 67 if i % 2 == 0:
-296 68 shapes.append(Square(i))
-301 70 shapes.append(Shape(i))
-308 71 print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
-333 72 s = kept[3]
-335 73 label = getattr(s, ["label"][0], "?")
-343 74 print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
-377 75 print(sum((sh.area() for sh in shapes), 0.0))
-401 76 total = 0
-403 77 for p in kept:
-407 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
-422 79 print(total)
-f 261 425 58 main
-428 82 main()
-f 429 436 1 <module>
+147 34 self.extra = 3
+169 38 def __init__(self, n: int) -> None:
+171 39 self.n = n
+172 40 self.w = 1.25
+176 42 def area(self) -> float:
+179 43 return self.n * self.w
+f 177 180 42 area
+198 47 def area(self) -> float:
+201 48 return self.n * self.n * self.w
+f 199 202 47 area
+219 51 def names(p: Point) -> list[str]:
+224 52 out: list[str] = []
+230 53 for k, v in vars(p).items():
+243 54 out.append(k)
+246 55 return out
+f 220 247 51 names
+250 58 def main() -> None:
+255 59 kept: list[Labelled] = []
+256 60 shapes: list[Shape] = [Shape(0)]
+263 61 for i in range(200):
+269 62 kept.append(Labelled(i, i * 0.25, "l" + str(i)))
+272 63 if i % 3 != 2:
+273 64 kept.append(Skipping())
+275 66 kept.append(Tagged(i))
+278 67 if i % 2 == 0:
+279 68 shapes.append(Square(i))
+281 70 shapes.append(Shape(i))
+286 71 print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
+311 72 s = kept[3]
+313 73 label = getattr(s, ["label"][0], "?")
+321 74 print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
+355 75 print(sum((sh.area() for sh in shapes), 0.0))
+379 76 total = 0
+381 77 for p in kept:
+385 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
+400 79 print(total)
+f 251 403 58 main
+406 82 main()
+f 407 414 1 <module>

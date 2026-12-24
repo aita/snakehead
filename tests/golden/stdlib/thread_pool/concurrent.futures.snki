@@ -1,0 +1,5 @@
+snakehead-interface 1
+module concurrent.futures (../../stdlib/concurrent/futures/__init__.py)
+imports concurrent concurrent.futures._base concurrent.futures.thread
+def $init() -> None: may allocate
+cpp-interface 6b45baea7e409b5032b927585fffc0e8

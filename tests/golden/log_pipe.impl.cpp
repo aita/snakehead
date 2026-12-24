@@ -51,9 +51,6 @@ SNK_SMALL ::snk::_snakehead_log::Record* unchanged(::snk::_snakehead_log::Record
 // L17: def no_heartbeat(r: log.Record) -> log.Record | None:
 SNK_SMALL ::snk::_snakehead_log::Record* no_heartbeat(::snk::_snakehead_log::Record* r)
 {
-    static constexpr snakehead::Function fn_{"no_heartbeat", "log_pipe.py", 17};
-    SNK_FRAME(::snk::_snakehead_log::Record*);
-    SNK_ENTER_LEAF();
     return r->msg == "heartbeat" ? nullptr : r;
 }
 

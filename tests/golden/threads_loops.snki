@@ -10,7 +10,7 @@ class Gate: heap
   field n: int
   field inside: int
   def __init__(n: int) -> None: may raise RecursionError; may allocate; escapes n
-  def __enter__() -> int: may raise RecursionError; may allocate
+  def __enter__() -> int: may allocate
   def __exit__(t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None: may raise AssertionError, RecursionError; may allocate
 def items(k: int) -> list[Item]: may raise KeyboardInterrupt, RecursionError; may allocate
 class State: heap

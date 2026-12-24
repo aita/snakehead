@@ -105,6 +105,7 @@ constexpr std::uint64_t type_id(const char* module, const char* name)
     return type_id_step((type_id_step(0xcbf29ce484222325ull, module) ^ static_cast<unsigned char>('.')) * 0x100000001b3ull, name);
 }
 
+class Any;
 struct TypeTable;   // a type's members by name (reflection, step 1b: null until then)
 
 // What kind of value a type's values are: what isinstance(v, list) of an Any and
@@ -197,6 +198,8 @@ struct Descriptor {
     // its ancestors, root first: display[i] is the one of depth i, for i < depth
     const Descriptor* const* display = nullptr;
     const TypeTable* members = nullptr;   // its members by name (step 1b; null: none yet)
+    // of a NamedTuple class: an object's fields as a tuple of Anys, boxed (any.hpp); null for any other
+    Any (*tuple_items)(const Object* o) = nullptr;
 };
 
 namespace detail {
@@ -2016,7 +2019,28 @@ Int shared_bytes();
 Int shared_collections();
 double last_pause();
 double longest_pause();
+// The program's own word on its collections (stdlib/gc.py). While they are held, no safe point takes a step
+// of the collector's; what is asked for still collects: collect(), collect_for(), a host's calls and
+// request_collection(). For all the threads of the program, not for its jobs, whose heaps are their own
+// (the compiler refuses these in a job).
+void hold(bool held) noexcept;
+bool held() noexcept;
+// A whole collection. Where a reference may be in no root (as collect_for()) it is made at the next safe
+// point where none may.
+SNAKEHEAD_RAISES void collect();
 }  // namespace heap
+namespace detail {
+// While one lives, the thread runs a job: held() is false there.
+class JobCollections {
+public:
+    JobCollections() noexcept;
+    ~JobCollections();
+    JobCollections(const JobCollections&) = delete;
+    JobCollections& operator=(const JobCollections&) = delete;
+private:
+    bool was_in_job_;
+};
+}  // namespace detail
 // limit 0 or fn null: no warning. fraction is kept in (0, 1]. Set it before script code or jobs
 // run (one setting for the process, not synchronised). The callback runs on the thread that
 // called collect_step(), collect() or check_low_memory(), for that thread's heap; a collection it
@@ -2471,7 +2495,9 @@ bool asked(const A& a, const B& b, F op)
                 return reflected_first(a, b) ? b->MIRRORED_USER(a) : a->USER(b);            \
             else   /* @dataclass(order=True)'s, a NamedTuple's */                           \
                 return a->OWN(b);                                                           \
-        } else if constexpr (requires { a.OWN(b); })                                        \
+        } else if constexpr (requires { a.USER(b); })   /* a value class's own */           \
+            return a.USER(b);                                                               \
+        else if constexpr (requires { a.OWN(b); })                                          \
             return a.OWN(b);                                                                \
         else                                                                                \
             return a OP b;                                                                  \

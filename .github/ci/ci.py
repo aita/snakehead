@@ -43,6 +43,7 @@ import shard  # noqa: E402
 
 FULL_BRANCHES = ("0.2", "0.3")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 FAST, FULL = "fast", "full"      # the fast set is part of the full one
+BY_HAND = "by hand"              # in no set: runs only where its name is asked for
 
 LINUX, WINDOWS = "ubuntu-24.04", "windows-2022"
 
@@ -58,12 +59,14 @@ FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test
 FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal and the test programs in OCaml, which the compiler's job builds
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
 DEBUG = Tools(LINUX, ("llvm", "gdb", "libs"))       # (libs: the system's zlib, sqlite3..., which native_test takes)
+SHIP = Tools(LINUX, ("llvm", "squashfs", "libs"))
 DOCS = Tools(LINUX, ("docs",))
 SPEED = Tools(LINUX, ("llvm", "valgrind"))
 FFI = Tools(LINUX, ("llvm", "pip"))
 GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld and llvm-symbolizer
 WASM = Tools(LINUX, ("emsdk", "pip"))
 MSVC = Tools(WINDOWS, ("pip",))
+BOARDS = Tools(LINUX, ("arm",))                     # GCC for ARM, FreeRTOS's kernel
 ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
 
 
@@ -107,7 +110,7 @@ JOBS = [
     Job("front-end", FAST, FORMAL, [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
-            "spdx_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
+            "spdx_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         # every check relations removed and every range they cut has its certificate, checked outside the compiler
         py("tests/certificates.py", "--programs"),
@@ -154,6 +157,8 @@ JOBS = [
         py("tests/io_test.py"),
         py("tests/repl_tty_test.py"),
     ]),
+    # the forms to distribute, and what they are packed in: one shvm for both (AppImage's runtime is fetched)
+    Job("ship-linux", FULL, SHIP, [py("tests/build_kinds_test.py", "--pack")]),
     # the documentation as Sphinx builds it: links, anchors, tables of contents
     Job("docs", FAST, DOCS, [py("tests/docs_test.py")]),
     # stdlib/re against CPython's re, compiled and on the register VM
@@ -250,6 +255,8 @@ JOBS = [
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),
         py("tests/io_test.py", "--cc", "msvc", "--no-vm"),
+        # (shvm with the image's clang++, which finds MSVC's libraries; not the whole vm_test)
+        py("tests/build_kinds_test.py", "--kind", "bytecode", "--kind", "bundle", "--vm-cases"),
     ]),
     Job("modules-msvc", FULL, MSVC, [
         py("tests/cache_test.py", "--cc", "msvc", "--modules"),
@@ -268,9 +275,12 @@ JOBS = [
         py("tests/ffi_test.py", "--cc", "wasm"),
         py("tests/system_profile_test.py", "--cc", "emscripten"),
         py("tests/notices_test.py", "--cc", "wasm"),
+        py("tests/build_kinds_test.py", "--kind", "wasm"),
     ]),
     expect("wasm", FULL, WASM, "--cc", "wasm"),
     corpus("wasm", FULL, WASM, "--cc", "wasm", machines=4),
+    # the microcontroller boards still build (gba, qemu-mps2; not the PlayStation's or the Pico's): nothing is run
+    Job("boards", BY_HAND, BOARDS, [py("tests/mcu_build_test.py")]),
 ]
 assert len({j.name for j in JOBS}) == len(JOBS)
 
@@ -285,7 +295,7 @@ def select(words: str) -> tuple[list[Job], int]:
             repeat = max(1, int(w[1:]))
             continue
         found = {j.name for j in JOBS
-                 if w == FULL or (w == FAST and j.set == FAST) or fnmatch.fnmatchcase(j.name, w)}
+                 if (w == FULL and j.set != BY_HAND) or (w == FAST and j.set == FAST) or fnmatch.fnmatchcase(j.name, w)}
         if not found:
             raise SystemExit(f"no CI job is named {w!r}: python .github/ci/ci.py list")
         chosen |= found

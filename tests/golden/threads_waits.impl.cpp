@@ -251,20 +251,24 @@ void during(snakehead::fn<void()> wait, snakehead::fn<void()> replace)
     static constexpr snakehead::Function fn_{"during", "threads_waits.py", 87};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(wait), decltype(replace), ::snk::threading::Thread*,
-              snakehead::Int, snakehead::Int, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(wait), decltype(replace), snakehead::fn<void()>,
+              ::snk::threading::Thread*, snakehead::Int, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, wait);
     snakehead::shadow::root<1>(snk_roots_, replace);
     snakehead::load_global(::snk::threads_waits::STARTED)->clear();
     SNK_CHECK(88);
     snakehead::shadow::safe_point();
+    // L89: waiter = Thread(target=begin, args=(wait,))
+    snakehead::fn<void()> _call1_1 = ::snk::threading::_call1<snakehead::fn<void()>>(::snk::threads_waits::begin,
+                                                                                     wait);
+    snakehead::shadow::root<2>(snk_roots_, _call1_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     ::snk::threading::Thread* waiter = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                              ::snk::threading::_call1<snakehead::fn<void()>>(::snk::threads_waits::begin, wait),
-                                                              std::variant<snakehead::str,
+                                                              _call1_1, std::variant<snakehead::str,
                                                               std::monostate>{std::in_place_index<1>},
                                                               "begin");
-    snakehead::shadow::root<2>(snk_roots_, waiter);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::root<3>(snk_roots_, waiter);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
     waiter->start();
@@ -281,24 +285,24 @@ void during(snakehead::fn<void()> wait, snakehead::fn<void()> replace)
     snakehead::shadow::safe_point();
     // L94: n = garbage() + garbage()
     snakehead::Int garbage_1 = ::snk::threads_waits::garbage();
-    snakehead::shadow::root<3>(snk_roots_, garbage_1);
+    snakehead::shadow::root<4>(snk_roots_, garbage_1);
     SNK_CHECK(94);
     snakehead::Int garbage_2 = ::snk::threads_waits::garbage();
     SNK_CHECK(94);
     snakehead::Int n = garbage_1 + garbage_2;
-    snakehead::shadow::root<4>(snk_roots_, n);
+    snakehead::shadow::root<5>(snk_roots_, n);
     waiter->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(95);
     // L96: print(OUT.pop(), n)
     snakehead::str tmp_1 = snakehead::load_global(::snk::threads_waits::OUT_).pop();
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
+    snakehead::shadow::root<6>(snk_roots_, tmp_1);
     SNK_CHECK(96);
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1, n);
-    snakehead::shadow::root<4>(snk_roots_, n);
-    snakehead::shadow::root<5>(snk_roots_, tmp_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::root<5>(snk_roots_, n);
+    snakehead::shadow::root<6>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 
@@ -365,13 +369,18 @@ SNK_SMALL void new_thread()
     SNK_FRAME(void);
     SNK_ENTER();
     // L128: THREAD = Thread(target=nap)
-    SNK_ROOTS(depth_.context(), ::snk::threading::Thread*);
+    SNK_ROOTS(depth_.context(), snakehead::fn<void()>, ::snk::threading::Thread*);
+    snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(::snk::threads_waits::nap,
+                                                                    false);
+    snakehead::shadow::root<0>(snk_roots_, _call0_1);
+    snakehead::shadow::safe_point();
     ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                ::snk::threading::_call0<bool>(::snk::threads_waits::nap, false),
+                                                                _call0_1,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "nap");
-    snakehead::shadow::root<0>(snk_roots_, thread_1);
+    snakehead::shadow::root<1>(snk_roots_, thread_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(128);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_waits::THREAD,
@@ -459,8 +468,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "threads_waits.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::threading::Thread*, snakehead::Executor*,
-              snakehead::Future<snakehead::Int>*);
+    SNK_ROOTS(depth_.context(), snakehead::fn<void()>, ::snk::threading::Thread*,
+              snakehead::Executor*, snakehead::Future<snakehead::Int>*);
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_waits::LOCK,
@@ -475,12 +484,15 @@ void snk_h_top()
                             snakehead::stored_global<::snk::threading::Event*>(snakehead::init_rooted(snakehead::make<::snk::threading::Event>())));
     snakehead::shadow::safe_point();
     // L30: THREAD = Thread(target=nap)
+    snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(::snk::threads_waits::nap,
+                                                                    false);
+    snakehead::shadow::root<0>(snk_roots_, _call0_1);
     ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                                                                ::snk::threading::_call0<bool>(::snk::threads_waits::nap, false),
+                                                                _call0_1,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "nap");
-    snakehead::shadow::root<0>(snk_roots_, thread_1);
+    snakehead::shadow::root<1>(snk_roots_, thread_1);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_waits::THREAD,
@@ -488,7 +500,7 @@ void snk_h_top()
     SNK_CHECK(30);
     // L31: POOL = InterpreterPoolExecutor(2)
     snakehead::Executor* tmp_1 = snakehead::make_executor(2);
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_waits::POOL,
@@ -498,14 +510,15 @@ void snk_h_top()
     snakehead::Future<snakehead::Int>* tmp_2 = snakehead::submit_job(snakehead::load_global(::snk::threads_waits::POOL),
                                                                      +[](snakehead::Int a0) -> snakehead::Int { return ::snk::threads_waits::slow(a0); },
                                                                      0);
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(32);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_waits::FUTURE,
                             snakehead::stored_global<snakehead::Future<snakehead::Int>*>(tmp_2));
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(32);
     snakehead::store_global(::snk::threads_waits::OUT_,
                             snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>()));

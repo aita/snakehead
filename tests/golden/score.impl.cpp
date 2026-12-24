@@ -122,9 +122,6 @@ const snakehead::Descriptor ticker::descriptor{"ticker", nullptr, &ticker::gc_ty
 // L10: def add(n: int) -> None:
 SNK_SMALL void add(snakehead::Int n)
 {
-    static constexpr snakehead::Function fn_{"add", "score.py", 10};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::score::SCORE += n;
     ::snk::score::SCORE = snakehead::stored_global<snakehead::Int>(::snk::score::SCORE);
     ::snk::score::HISTORY.append(::snk::score::SCORE);
@@ -133,17 +130,11 @@ SNK_SMALL void add(snakehead::Int n)
 // L16: def rename(s: str) -> None:
 SNK_SMALL void rename(snakehead::str s)
 {
-    static constexpr snakehead::Function fn_{"rename", "score.py", 16};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::score::NAME = snakehead::stored_global<snakehead::str>(s);
 }
 
 void bump_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"bump", "score.py", 29};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     ::snk::score::TICKS += 10;
     ::snk::score::TICKS = snakehead::stored_global<snakehead::Int>(::snk::score::TICKS);
 }
@@ -161,7 +152,6 @@ snakehead::Int counter()
     snakehead::shadow::root<0>(snk_roots_, bump);
     bump();
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(33);
     snakehead::shadow::safe_point();
     return ::snk::score::TICKS;
 }

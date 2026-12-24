@@ -29,9 +29,6 @@ const snakehead::Descriptor Mismatch::descriptor{"Mismatch", &snakehead::Excepti
 // L9: def __init__(self, amount: int, unit: str) -> None:
 SNK_SMALL void Money::init_(snakehead::Int amount, snakehead::str unit)
 {
-    static constexpr snakehead::Function fn_{"__init__", "operator_raises.py", 9};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->amount = snakehead::stored<snakehead::Int>(this, amount);
     this->unit = snakehead::stored<snakehead::str>(this, unit);
 }
@@ -42,7 +39,7 @@ Money* Money::operator+(Money* other)
     static constexpr snakehead::Function fn_{"__add__", "operator_raises.py", 13};
     SNK_FRAME(Money*);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
@@ -51,10 +48,7 @@ Money* Money::operator+(Money* other)
         SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::format(unit, " + ", other->unit))),
                   15);
     }
-    // L16: return Money(self.amount + other.amount, self.unit)
-    Money* money_1 = snakehead::init(snakehead::make<Money>(), amount + other->amount, unit);
-    SNK_CHECK(16);
-    return money_1;
+    return snakehead::init(snakehead::make<Money>(), amount + other->amount, unit);
 }
 
 // L18: def __sub__(self, other: "Money") -> "Money":
@@ -63,7 +57,7 @@ Money* Money::operator-(Money* other)
     static constexpr snakehead::Function fn_{"__sub__", "operator_raises.py", 18};
     SNK_FRAME(Money*);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
@@ -72,10 +66,7 @@ Money* Money::operator-(Money* other)
         SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::format(unit, " - ", other->unit))),
                   20);
     }
-    // L21: return Money(self.amount - other.amount, self.unit)
-    Money* money_1 = snakehead::init(snakehead::make<Money>(), amount - other->amount, unit);
-    SNK_CHECK(21);
-    return money_1;
+    return snakehead::init(snakehead::make<Money>(), amount - other->amount, unit);
 }
 
 // L23: def __mul__(self, other: "Money") -> int:
@@ -84,7 +75,7 @@ snakehead::Int Money::operator*(Money* other)
     static constexpr snakehead::Function fn_{"__mul__", "operator_raises.py", 23};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     if (unit != "") {
         // L25: raise Mismatch("*")
         SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::str("*"))), 25);
@@ -111,7 +102,7 @@ Money* Tagged::operator+(Money* other)
     static constexpr snakehead::Function fn_{"__add__", "operator_raises.py", 30};
     SNK_FRAME(Money*);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_CALLED();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, other);
@@ -120,10 +111,7 @@ Money* Tagged::operator+(Money* other)
         SNK_RAISE(snakehead::exception_with<Mismatch>(snakehead::box(snakehead::str("nothing to add"))),
                   32);
     }
-    // L33: return Money(self.amount + other.amount, "tagged")
-    Money* money_1 = snakehead::init(snakehead::make<Money>(), amount + other->amount, "tagged");
-    SNK_CHECK(33);
-    return money_1;
+    return snakehead::init(snakehead::make<Money>(), amount + other->amount, "tagged");
 }
 
 void Tagged::trace_fields(snakehead::Tracer& t) const
@@ -212,58 +200,22 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "operator_raises.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L53: yen = Money(100, "JPY")
-    Money* money_1 = snakehead::init(snakehead::make<Money>(), 100, "JPY");
-    SNK_CHECK(53);
-    ::snk::operator_raises::yen = snakehead::stored_global<Money*>(money_1);
-    SNK_CHECK(53);
-    // L54: show([yen, Money(5, "JPY"), Money(7, "JPY")])
-    Money* money_2 = snakehead::init(snakehead::make<Money>(), 5, "JPY");
-    SNK_CHECK(54);
-    Money* money_3 = snakehead::init(snakehead::make<Money>(), 7, "JPY");
-    SNK_CHECK(54);
-    SNK_ROOTS(depth_.context(), Money*, Money*, Money*, Money*, Tagged*, Money*, Tagged*, Money*);
-    snakehead::shadow::root<0>(snk_roots_, money_2);
-    snakehead::shadow::root<1>(snk_roots_, money_3);
-    ::snk::operator_raises::show(snakehead::list<Money*>{::snk::operator_raises::yen, money_2,
-                                                         money_3});
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    ::snk::operator_raises::yen = snakehead::stored_global<Money*>(snakehead::init(snakehead::make<Money>(),
+                                                                                   100, "JPY"));
+    ::snk::operator_raises::show(snakehead::list<Money*>{::snk::operator_raises::yen,
+                                                         snakehead::init(snakehead::make<Money>(), 5, "JPY"),
+                                                         snakehead::init(snakehead::make<Money>(), 7, "JPY")});
     SNK_CHECK(54);
     snakehead::shadow::safe_point();
-    // L55: show([yen, Money(5, "USD"), Money(7, "JPY")])
-    Money* money_4 = snakehead::init(snakehead::make<Money>(), 5, "USD");
-    snakehead::shadow::root<2>(snk_roots_, money_4);
+    ::snk::operator_raises::show(snakehead::list<Money*>{::snk::operator_raises::yen,
+                                                         snakehead::init(snakehead::make<Money>(), 5, "USD"),
+                                                         snakehead::init(snakehead::make<Money>(), 7, "JPY")});
     SNK_CHECK(55);
-    Money* money_5 = snakehead::init(snakehead::make<Money>(), 7, "JPY");
-    snakehead::shadow::root<3>(snk_roots_, money_5);
-    SNK_CHECK(55);
-    ::snk::operator_raises::show(snakehead::list<Money*>{::snk::operator_raises::yen, money_4,
-                                                         money_5});
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    SNK_CHECK(55);
-    // L56: show([Tagged(1, "JPY"), Money(0, "JPY")])
-    Tagged* tagged_1 = snakehead::init(snakehead::make<Tagged>(), 1, "JPY");
-    snakehead::shadow::root<4>(snk_roots_, tagged_1);
+    ::snk::operator_raises::show(snakehead::list<Money*>{snakehead::init(snakehead::make<Tagged>(), 1, "JPY"),
+                                                         snakehead::init(snakehead::make<Money>(), 0, "JPY")});
     SNK_CHECK(56);
-    Money* money_6 = snakehead::init(snakehead::make<Money>(), 0, "JPY");
-    snakehead::shadow::root<5>(snk_roots_, money_6);
-    SNK_CHECK(56);
-    ::snk::operator_raises::show(snakehead::list<Money*>{tagged_1, money_6});
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    SNK_CHECK(56);
-    // L57: show([Tagged(1, "JPY"), Money(2, "USD")])
-    Tagged* tagged_2 = snakehead::init(snakehead::make<Tagged>(), 1, "JPY");
-    snakehead::shadow::root<6>(snk_roots_, tagged_2);
-    SNK_CHECK(57);
-    Money* money_7 = snakehead::init(snakehead::make<Money>(), 2, "USD");
-    snakehead::shadow::root<7>(snk_roots_, money_7);
-    SNK_CHECK(57);
-    ::snk::operator_raises::show(snakehead::list<Money*>{tagged_2, money_7});
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    ::snk::operator_raises::show(snakehead::list<Money*>{snakehead::init(snakehead::make<Tagged>(), 1, "JPY"),
+                                                         snakehead::init(snakehead::make<Money>(), 2, "USD")});
     SNK_CHECK(57);
     snakehead::try_(
         [&] {

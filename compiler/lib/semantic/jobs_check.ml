@@ -11,6 +11,7 @@
      host class made, its methods and operators, a host object used as a context manager, and
      any value of a host class: not thread-safe yet;
    - the random module's functions: one stream for the process;
+   - gc's: they are of the program's own heap;
    - another job's submission (not supported yet), and a thread.
 
    The walk follows calls, constructors, methods with their overrides, and the function values
@@ -139,6 +140,8 @@ let check_job (site : loc) (root : func) =
     | Builtin { bk = RandomRandom | RandomSeed; _ } -> fail path loc "uses the random module"
     | Builtin { info = { bcall = CFunc n; _ }; _ } when String.length n > 19 && String.sub n 0 19 = "snakehead::random::" ->
       fail path loc "uses the random module"
+    | Builtin { info = { bcall = CFunc ("snakehead::heap::collect" | "snakehead::heap::hold" | "snakehead::heap::held"); _ }; _ } ->
+      fail path loc "uses the gc module"
     | Builtin { info = { bcall = CFunc n; _ }; _ } when Ffi.programs_destructor n -> fail path loc "calls ffi.gc, whose destructor is a host function"
     | Builtin { bk = JobSubmit; _ } -> fail path loc "submits a job (a job inside a job is not supported yet)"
     | Builtin _ -> ()

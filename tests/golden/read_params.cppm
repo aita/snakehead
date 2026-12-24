@@ -605,8 +605,6 @@ template <class T> T snk_h_ov1_middle(snakehead::tuple_of<T> xs)
 template <class T> std::pair<T, T> ends(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"ends", "read_params.py", 41};
-    SNK_FRAME(std::pair<T, T>);
-    SNK_ENTER_LEAF();
     return {xs[0], xs[-1]};
 }
 
@@ -614,8 +612,6 @@ template <class T> std::pair<T, T> ends(snakehead::list<T> xs)
 template <class T> std::pair<T, T> snk_h_ov1_ends(snakehead::tuple_of<T> xs)
 {
     static constexpr snakehead::Function fn_{"ends", "read_params.py", 41};
-    SNK_FRAME(std::pair<T, T>);
-    SNK_ENTER_LEAF();
     return {xs[0], xs[-1]};
 }
 

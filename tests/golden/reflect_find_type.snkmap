@@ -7,35 +7,32 @@ file reflect_find_type.cppm reflect_find_type.py
 file reflect_find_type.impl.cpp reflect_find_type.py
 0 50 main()
 22 8 def __init__(self, n: int) -> None:
-27 9 self.n = n
-f 23 28 8 __init__
-31 11 def run(self) -> str:
-36 12 return "plugin " + str(self.n)
-f 32 37 11 run
-52 16 def run(self) -> str:
-57 17 return "echo " + str(self.n)
-f 53 58 16 run
-83 27 def helper() -> int:
-88 28 return 1
-f 84 89 27 helper
-92 31 def load(name: str) -> None:
-107 32 try:
-112 33 t = reflect.find_type(name, Plugin)
-l 108 189
-191 35 print("TypeError:", e)
-193 36 return
-l 190 194
-195 32 try:
-199 37 if t is None:
-200 38 print(name, "not found")
-206 40 p = t(7)
-229 41 print(name, t.__name__, p.run())
-f 93 242 31 load
-245 44 def main() -> None:
-251 45 for name in ["Echo", "__main__.Plugin", "Other", "helper", "LIMIT", "Missing", "nomodule.Echo", "__name__", "typing.Any", "Plugin"]:
-272 46 load(name)
-f 246 276 44 main
-279 24 LIMIT = 3
-f 280 285 1 <module>
-307 44 def main() -> None:
-312 50 main()
+24 9 self.n = n
+28 11 def run(self) -> str:
+33 12 return "plugin " + str(self.n)
+f 29 34 11 run
+49 16 def run(self) -> str:
+54 17 return "echo " + str(self.n)
+f 50 55 16 run
+80 27 def helper() -> int:
+82 28 return 1
+86 31 def load(name: str) -> None:
+101 32 try:
+106 33 t = reflect.find_type(name, Plugin)
+l 102 183
+185 35 print("TypeError:", e)
+187 36 return
+l 184 188
+189 32 try:
+193 37 if t is None:
+194 38 print(name, "not found")
+200 40 p = t(7)
+221 41 print(name, t.__name__, p.run())
+f 87 234 31 load
+237 44 def main() -> None:
+243 45 for name in ["Echo", "__main__.Plugin", "Other", "helper", "LIMIT", "Missing", "nomodule.Echo", "__name__", "typing.Any", "Plugin"]:
+264 46 load(name)
+f 238 268 44 main
+271 24 LIMIT = 3
+296 44 def main() -> None:
+300 50 main()

@@ -27,7 +27,7 @@ Base.__init__: noraise; noalloc
 Derived.__init__: noraise; noalloc
 Below.__init__: noraise; may allocate: line 139 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
 PostBelow.__init__: noraise; noalloc
-Operators.__init__: may raise ValueError; noalloc
+Operators.__init__: may raise ValueError; may allocate: line 154 makes an int that has no range (`hash(o)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Calls.__init__: noraise; may allocate: line 168 makes a function value, which allocates
 Withs.__init__: noraise; noalloc
 Runtime.__init__: may raise ValueError; may allocate: line 182 makes a function value, which allocates

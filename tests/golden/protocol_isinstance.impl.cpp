@@ -37,9 +37,6 @@ SNK_SMALL void Square::init_(snakehead::Int side)
 // L22: def area(self) -> int:
 snakehead::Int Square::area()
 {
-    static constexpr snakehead::Function fn_{"area", "protocol_isinstance.py", 22};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return side * side;
 }
 
@@ -59,9 +56,6 @@ const snakehead::Descriptor Square::descriptor{"Square", nullptr, &Square::gc_ty
 // L27: def area(self) -> int:
 SNK_SMALL snakehead::Int Tile::area()
 {
-    static constexpr snakehead::Function fn_{"area", "protocol_isinstance.py", 27};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -81,18 +75,12 @@ const snakehead::Descriptor Tile::descriptor{"Tile", &Square::descriptor, &Tile:
 // L32: def __init__(self) -> None:
 SNK_SMALL void Dot::init_()
 {
-    static constexpr snakehead::Function fn_{"__init__", "protocol_isinstance.py", 32};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     name = snakehead::stored<snakehead::str>(this, "dot");
 }
 
 // L35: def area(self) -> int:
 SNK_SMALL snakehead::Int Dot::area()
 {
-    static constexpr snakehead::Function fn_{"area", "protocol_isinstance.py", 35};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -111,9 +99,6 @@ const snakehead::Descriptor Dot::descriptor{"Dot", nullptr, &Dot::gc_type, "__ma
 // L40: def __init__(self, item: HasArea, spare: HasArea | None) -> None:
 SNK_SMALL void Box::init_(HasArea* item, HasArea* spare)
 {
-    static constexpr snakehead::Function fn_{"__init__", "protocol_isinstance.py", 40};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->item = item;
     this->spare = spare;
 }
@@ -273,10 +258,8 @@ SNK_SMALL snakehead::str both(HasArea* s)
         snakehead::shadow::root<0>(snk_roots_, s);
     }
     snakehead::shadow::safe_point();
-    // L92: s = Dot()
-    Dot* dot_1 = snakehead::init(snakehead::make<Dot>());
-    SNK_CHECK(92);
-    snakehead::shadow::root<0>(snk_roots_, s = hasarea_of_obj.make(dot_1));
+    snakehead::shadow::root<0>(snk_roots_,
+                               s = hasarea_of_obj.make(snakehead::init(snakehead::make<Dot>())));
     snakehead::shadow::safe_point();
     return snakehead::is<Dot>(snakehead::proto_object(s)) ? snakehead::str("a dot now") : snakehead::str("?");
 }
@@ -294,12 +277,12 @@ void main()
               snakehead::stack<Box>, snakehead::stack<Box>, snakehead::stack<HasArea_of<Square*>>,
               snakehead::stack<HasArea_of<Square*>>, snakehead::stack<HasArea_of<Square*>>,
               snakehead::stack<HasArea_of<Dot*>>, snakehead::stack<HasArea_of<Tile*>>, Square*,
-              snakehead::Int, Tile*, snakehead::Int, Dot*, snakehead::Int, HasArea*, HasArea*,
-              Tile*, snakehead::list<snakehead::Int>, snakehead::str, Tile*, snakehead::str, Dot*,
+              snakehead::Int, Tile*, snakehead::Int, snakehead::Int, HasArea*, HasArea*, Tile*,
+              snakehead::list<snakehead::Int>, snakehead::str, Tile*, snakehead::str,
               snakehead::str, snakehead::list<snakehead::str>, Square*, Tile*,
-              snakehead::shadow::ErasedWide, Square*, Box*, Dot*, Box*, Dot*, Box*, snakehead::Int,
-              snakehead::Int, Box*, snakehead::Int, snakehead::Int, Square*, snakehead::str, Dot*,
-              snakehead::str, Tile*, snakehead::str, HasArea*, HasArea*, Tile*,
+              snakehead::shadow::ErasedWide, Square*, snakehead::str, Box*, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, Square*,
+              snakehead::str, snakehead::str, Tile*, snakehead::str, HasArea*, HasArea*, Tile*,
               snakehead::list<HasArea*>, HasArea*, HasArea*);
     snakehead::stack<HasArea_of<Square*>> hasarea_of_obj;
     snakehead::shadow::root<0>(snk_roots_, hasarea_of_obj);
@@ -351,245 +334,210 @@ void main()
     snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(98);
     snakehead::shadow::safe_point();
-    Dot* dot_1 = snakehead::init(snakehead::make<Dot>());
-    snakehead::shadow::root<19>(snk_roots_, dot_1);
-    SNK_CHECK(98);
-    snakehead::Int side_3 = ::snk::protocol_isinstance::side(hasarea_of_obj_2.make(dot_1));
-    snakehead::shadow::root<20>(snk_roots_, side_3);
-    snakehead::shadow::root<19>(snk_roots_, dot_1);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::Int side_3 = ::snk::protocol_isinstance::side(hasarea_of_obj_2.make(snakehead::init(snakehead::make<Dot>())));
+    snakehead::shadow::root<19>(snk_roots_, side_3);
     SNK_CHECK(98);
     snakehead::shadow::safe_point();
     snakehead::print(side_1, side_2, side_3);
     snakehead::shadow::root<16>(snk_roots_, side_1);
     snakehead::shadow::root<18>(snk_roots_, side_2);
-    snakehead::shadow::root<20>(snk_roots_, side_3);
+    snakehead::shadow::root<19>(snk_roots_, side_3);
     snakehead::shadow::safe_point();
     // L99: print(many(sq, Dot(), Tile(7)), pattern(sq), pattern(Tile(1)), pattern(Dot()))
     HasArea* hasarea_of_1 = snakehead::make<HasArea_of<Square*>>(sq);
-    snakehead::shadow::root<21>(snk_roots_, hasarea_of_1);
-    Dot* dot_2 = snakehead::init(snakehead::make<Dot>());
-    SNK_CHECK(99);
-    HasArea* hasarea_of_2 = snakehead::make<HasArea_of<Dot*>>(dot_2);
-    snakehead::shadow::root<22>(snk_roots_, hasarea_of_2);
+    snakehead::shadow::root<20>(snk_roots_, hasarea_of_1);
+    HasArea* hasarea_of_2 = snakehead::make<HasArea_of<Dot*>>(snakehead::init(snakehead::make<Dot>()));
+    snakehead::shadow::root<21>(snk_roots_, hasarea_of_2);
     Tile* tile_2 = snakehead::init_rooted(snakehead::make<Tile>(), 7);
-    snakehead::shadow::root<23>(snk_roots_, tile_2);
+    snakehead::shadow::root<22>(snk_roots_, tile_2);
     SNK_CHECK(99);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> many_1 = ::snk::protocol_isinstance::many(snakehead::tuple_of<HasArea*>{hasarea_of_1,
                                                                                                             hasarea_of_2,
                                                                                                             snakehead::make<HasArea_of<Tile*>>(tile_2)});
-    snakehead::shadow::root<24>(snk_roots_, many_1);
+    snakehead::shadow::root<23>(snk_roots_, many_1);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(99);
     snakehead::str pattern_1 = ::snk::protocol_isinstance::pattern(hasarea_of_obj_3.make(sq));
-    snakehead::shadow::root<25>(snk_roots_, pattern_1);
+    snakehead::shadow::root<24>(snk_roots_, pattern_1);
     snakehead::shadow::root<15>(snk_roots_, sq);
     SNK_CHECK(99);
     snakehead::shadow::safe_point();
     Tile* tile_3 = snakehead::init_rooted(snakehead::make<Tile>(), 1);
-    snakehead::shadow::root<26>(snk_roots_, tile_3);
+    snakehead::shadow::root<25>(snk_roots_, tile_3);
     SNK_CHECK(99);
     snakehead::shadow::safe_point();
     snakehead::str pattern_2 = ::snk::protocol_isinstance::pattern(hasarea_of_obj_4.make(tile_3));
-    snakehead::shadow::root<27>(snk_roots_, pattern_2);
-    snakehead::shadow::root<26>(snk_roots_, tile_3);
-    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::root<26>(snk_roots_, pattern_2);
+    snakehead::shadow::root<25>(snk_roots_, tile_3);
+    snakehead::shadow::unroot<25>(snk_roots_);
     SNK_CHECK(99);
     snakehead::shadow::safe_point();
-    Dot* dot_3 = snakehead::init(snakehead::make<Dot>());
-    snakehead::shadow::root<28>(snk_roots_, dot_3);
-    SNK_CHECK(99);
-    snakehead::str pattern_3 = ::snk::protocol_isinstance::pattern(hasarea_of_obj_5.make(dot_3));
-    snakehead::shadow::root<29>(snk_roots_, pattern_3);
-    snakehead::shadow::root<28>(snk_roots_, dot_3);
-    snakehead::shadow::unroot<28>(snk_roots_);
+    snakehead::str pattern_3 = ::snk::protocol_isinstance::pattern(hasarea_of_obj_5.make(snakehead::init(snakehead::make<Dot>())));
+    snakehead::shadow::root<27>(snk_roots_, pattern_3);
     SNK_CHECK(99);
     snakehead::shadow::safe_point();
     snakehead::print(many_1, pattern_1, pattern_2, pattern_3);
-    snakehead::shadow::root<24>(snk_roots_, many_1);
-    snakehead::shadow::root<25>(snk_roots_, pattern_1);
-    snakehead::shadow::root<27>(snk_roots_, pattern_2);
-    snakehead::shadow::root<29>(snk_roots_, pattern_3);
+    snakehead::shadow::root<23>(snk_roots_, many_1);
+    snakehead::shadow::root<24>(snk_roots_, pattern_1);
+    snakehead::shadow::root<26>(snk_roots_, pattern_2);
+    snakehead::shadow::root<27>(snk_roots_, pattern_3);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::unroot<27>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::safe_point();
     // L100: print([Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
     snakehead::list<snakehead::str> snk_h_comp_100_10;
-    snakehead::shadow::root<30>(snk_roots_, snk_h_comp_100_10);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_comp_100_10);
     // L100: [Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
     Square* square_1 = snakehead::init_rooted(snakehead::make<Square>(), 5);
-    snakehead::shadow::root<31>(snk_roots_, square_1);
+    snakehead::shadow::root<29>(snk_roots_, square_1);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
     Tile* tile_4 = snakehead::init_rooted(snakehead::make<Tile>(), 6);
-    snakehead::shadow::root<32>(snk_roots_, tile_4);
+    snakehead::shadow::root<30>(snk_roots_, tile_4);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<Square*>{square_1, tile_4};
-        snakehead::shadow::root<33>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<31>(snk_roots_, snk_held_1);
         for (Square* snk_h_v_x_100_10 : snk_held_1) {
-            snakehead::shadow::root<34>(snk_roots_, snk_h_v_x_100_10);
+            snakehead::shadow::root<32>(snk_roots_, snk_h_v_x_100_10);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(100);
             // L100: [Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
-            Box* box_1 = snakehead::init(box_obj.make(),
-                                         snakehead::make<HasArea_of<Square*>>(snk_h_v_x_100_10),
-                                         nullptr);
-            snakehead::shadow::root<35>(snk_roots_, box_1);
-            SNK_CHECK(100);
-            snakehead::str kind_1 = box_1->kind();
-            snakehead::shadow::unroot<35>(snk_roots_);
+            snakehead::str kind_1 = snakehead::init(box_obj.make(),
+                                                    snakehead::make<HasArea_of<Square*>>(snk_h_v_x_100_10),
+                                                    nullptr)->kind();
             SNK_CHECK(100);
             snk_h_comp_100_10.append(kind_1);
         }
     }
-    Dot* dot_4 = snakehead::init(snakehead::make<Dot>());
-    snakehead::shadow::root<36>(snk_roots_, dot_4);
-    SNK_CHECK(100);
-    Box* box_2 = snakehead::init(box_obj_1.make(), snakehead::make<HasArea_of<Dot*>>(dot_4),
-                                 snakehead::make<HasArea_of<Square*>>(sq));
-    snakehead::shadow::root<37>(snk_roots_, box_2);
-    snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::str kind_2 = snakehead::init(box_obj_1.make(),
+                                            snakehead::make<HasArea_of<Dot*>>(snakehead::init(snakehead::make<Dot>())),
+                                            snakehead::make<HasArea_of<Square*>>(sq))->kind();
+    snakehead::shadow::root<33>(snk_roots_, kind_2);
     SNK_CHECK(100);
     snakehead::shadow::safe_point();
-    snakehead::str kind_2 = box_2->kind();
-    snakehead::shadow::unroot<37>(snk_roots_);
-    SNK_CHECK(100);
     snakehead::print(snk_h_comp_100_10, kind_2);
-    snakehead::shadow::root<30>(snk_roots_, snk_h_comp_100_10);
-    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::root<33>(snk_roots_, kind_2);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_comp_100_10);
+    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::shadow::safe_point();
-    // L101: box = Box(Dot(), sq)
-    Dot* dot_5 = snakehead::init(snakehead::make<Dot>());
-    snakehead::shadow::root<38>(snk_roots_, dot_5);
-    SNK_CHECK(101);
-    Box* box = snakehead::init(box_obj_2.make(), snakehead::make<HasArea_of<Dot*>>(dot_5),
+    Box* box = snakehead::init(box_obj_2.make(),
+                               snakehead::make<HasArea_of<Dot*>>(snakehead::init(snakehead::make<Dot>())),
                                snakehead::make<HasArea_of<Square*>>(sq));
-    snakehead::shadow::root<39>(snk_roots_, box);
-    snakehead::shadow::unroot<38>(snk_roots_);
-    SNK_CHECK(101);
+    snakehead::shadow::root<34>(snk_roots_, box);
     snakehead::shadow::safe_point();
     // L102: print(box.spare_side(), sq.side, Box(sq, None).spare_side())
     snakehead::Int spare_side_1 = box->spare_side();
-    snakehead::shadow::root<40>(snk_roots_, spare_side_1);
-    snakehead::shadow::unroot<39>(snk_roots_);
+    snakehead::shadow::root<35>(snk_roots_, spare_side_1);
+    snakehead::shadow::unroot<34>(snk_roots_);
     SNK_CHECK(102);
     snakehead::Int snk_u = sq->side;
-    snakehead::shadow::root<41>(snk_roots_, snk_u);
-    Box* box_3 = snakehead::init(box_obj_3.make(), snakehead::make<HasArea_of<Square*>>(sq),
-                                 nullptr);
-    snakehead::shadow::root<42>(snk_roots_, box_3);
+    snakehead::shadow::root<36>(snk_roots_, snk_u);
+    snakehead::Int spare_side_2 = snakehead::init(box_obj_3.make(),
+                                                  snakehead::make<HasArea_of<Square*>>(sq),
+                                                  nullptr)->spare_side();
+    snakehead::shadow::root<37>(snk_roots_, spare_side_2);
     SNK_CHECK(102);
     snakehead::shadow::safe_point();
-    snakehead::Int spare_side_2 = box_3->spare_side();
-    snakehead::shadow::unroot<42>(snk_roots_);
-    SNK_CHECK(102);
     snakehead::print(spare_side_1, snk_u, spare_side_2);
-    snakehead::shadow::root<41>(snk_roots_, snk_u);
-    snakehead::shadow::root<40>(snk_roots_, spare_side_1);
+    snakehead::shadow::root<36>(snk_roots_, snk_u);
+    snakehead::shadow::root<35>(snk_roots_, spare_side_1);
+    snakehead::shadow::root<37>(snk_roots_, spare_side_2);
     snakehead::shadow::safe_point();
     // L103: print(again(sq), again(Dot()), same(sq, sq), same(Square(4), sq))
     snakehead::Int again_1 = ::snk::protocol_isinstance::again<Square*>(sq);
-    snakehead::shadow::root<43>(snk_roots_, again_1);
+    snakehead::shadow::root<38>(snk_roots_, again_1);
     SNK_CHECK(103);
-    Dot* dot_6 = snakehead::init(snakehead::make<Dot>());
-    SNK_CHECK(103);
-    snakehead::Int again_2 = ::snk::protocol_isinstance::again<Dot*>(dot_6);
-    snakehead::shadow::root<44>(snk_roots_, again_2);
+    snakehead::Int again_2 = ::snk::protocol_isinstance::again<Dot*>(snakehead::init(snakehead::make<Dot>()));
+    snakehead::shadow::root<39>(snk_roots_, again_2);
     SNK_CHECK(103);
     bool same_1 = ::snk::protocol_isinstance::same(hasarea_of_obj_6.make(sq), sq);
     snakehead::shadow::root<15>(snk_roots_, sq);
     SNK_CHECK(103);
     snakehead::shadow::safe_point();
     Square* square_2 = snakehead::init_rooted(snakehead::make<Square>(), 4);
-    snakehead::shadow::root<45>(snk_roots_, square_2);
+    snakehead::shadow::root<40>(snk_roots_, square_2);
     SNK_CHECK(103);
     snakehead::shadow::safe_point();
     bool same_2 = ::snk::protocol_isinstance::same(hasarea_of_obj_7.make(square_2), sq);
-    snakehead::shadow::root<45>(snk_roots_, square_2);
-    snakehead::shadow::unroot<45>(snk_roots_);
+    snakehead::shadow::root<40>(snk_roots_, square_2);
+    snakehead::shadow::unroot<40>(snk_roots_);
     SNK_CHECK(103);
     snakehead::shadow::safe_point();
     snakehead::print(again_1, again_2, same_1, same_2);
-    snakehead::shadow::root<43>(snk_roots_, again_1);
-    snakehead::shadow::root<44>(snk_roots_, again_2);
+    snakehead::shadow::root<38>(snk_roots_, again_1);
+    snakehead::shadow::root<39>(snk_roots_, again_2);
     snakehead::shadow::safe_point();
     // L104: print(both(sq), both(Dot()), both(Tile(2)))
     snakehead::str both_1 = ::snk::protocol_isinstance::both(hasarea_of_obj_8.make(sq));
-    snakehead::shadow::root<46>(snk_roots_, both_1);
+    snakehead::shadow::root<41>(snk_roots_, both_1);
     snakehead::shadow::root<15>(snk_roots_, sq);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
-    Dot* dot_7 = snakehead::init(snakehead::make<Dot>());
-    snakehead::shadow::root<47>(snk_roots_, dot_7);
-    SNK_CHECK(104);
-    snakehead::str both_2 = ::snk::protocol_isinstance::both(hasarea_of_obj_9.make(dot_7));
-    snakehead::shadow::root<48>(snk_roots_, both_2);
-    snakehead::shadow::root<47>(snk_roots_, dot_7);
-    snakehead::shadow::unroot<47>(snk_roots_);
+    snakehead::str both_2 = ::snk::protocol_isinstance::both(hasarea_of_obj_9.make(snakehead::init(snakehead::make<Dot>())));
+    snakehead::shadow::root<42>(snk_roots_, both_2);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
     Tile* tile_5 = snakehead::init_rooted(snakehead::make<Tile>(), 2);
-    snakehead::shadow::root<49>(snk_roots_, tile_5);
+    snakehead::shadow::root<43>(snk_roots_, tile_5);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
     snakehead::str both_3 = ::snk::protocol_isinstance::both(hasarea_of_obj_10.make(tile_5));
-    snakehead::shadow::root<50>(snk_roots_, both_3);
-    snakehead::shadow::root<49>(snk_roots_, tile_5);
-    snakehead::shadow::unroot<49>(snk_roots_);
+    snakehead::shadow::root<44>(snk_roots_, both_3);
+    snakehead::shadow::root<43>(snk_roots_, tile_5);
+    snakehead::shadow::unroot<43>(snk_roots_);
     SNK_CHECK(104);
     snakehead::shadow::safe_point();
     snakehead::print(both_1, both_2, both_3);
-    snakehead::shadow::root<46>(snk_roots_, both_1);
-    snakehead::shadow::root<48>(snk_roots_, both_2);
-    snakehead::shadow::root<50>(snk_roots_, both_3);
-    snakehead::shadow::unroot<46>(snk_roots_);
-    snakehead::shadow::unroot<48>(snk_roots_);
-    snakehead::shadow::unroot<50>(snk_roots_);
+    snakehead::shadow::root<41>(snk_roots_, both_1);
+    snakehead::shadow::root<42>(snk_roots_, both_2);
+    snakehead::shadow::root<44>(snk_roots_, both_3);
+    snakehead::shadow::unroot<41>(snk_roots_);
+    snakehead::shadow::unroot<42>(snk_roots_);
+    snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::shadow::safe_point();
     // L105: held: list[HasArea] = [sq, Dot(), Tile(8)]
     HasArea* hasarea_of_3 = snakehead::make<HasArea_of<Square*>>(sq);
-    snakehead::shadow::root<51>(snk_roots_, hasarea_of_3);
+    snakehead::shadow::root<45>(snk_roots_, hasarea_of_3);
     snakehead::shadow::unroot<15>(snk_roots_);
-    Dot* dot_8 = snakehead::init(snakehead::make<Dot>());
-    SNK_CHECK(105);
-    HasArea* hasarea_of_4 = snakehead::make<HasArea_of<Dot*>>(dot_8);
-    snakehead::shadow::root<52>(snk_roots_, hasarea_of_4);
+    HasArea* hasarea_of_4 = snakehead::make<HasArea_of<Dot*>>(snakehead::init(snakehead::make<Dot>()));
+    snakehead::shadow::root<46>(snk_roots_, hasarea_of_4);
     Tile* tile_6 = snakehead::init_rooted(snakehead::make<Tile>(), 8);
-    snakehead::shadow::root<53>(snk_roots_, tile_6);
+    snakehead::shadow::root<47>(snk_roots_, tile_6);
     SNK_CHECK(105);
     snakehead::shadow::safe_point();
     snakehead::list<HasArea*> held{hasarea_of_3, hasarea_of_4,
                                    snakehead::make<HasArea_of<Tile*>>(tile_6)};
-    snakehead::shadow::root<54>(snk_roots_, held);
-    snakehead::shadow::unroot<51>(snk_roots_);
-    snakehead::shadow::unroot<52>(snk_roots_);
-    snakehead::shadow::unroot<53>(snk_roots_);
+    snakehead::shadow::root<48>(snk_roots_, held);
+    snakehead::shadow::unroot<45>(snk_roots_);
+    snakehead::shadow::unroot<46>(snk_roots_);
+    snakehead::shadow::unroot<47>(snk_roots_);
     for (HasArea* h : held) {
-        snakehead::shadow::root<55>(snk_roots_, h);
+        snakehead::shadow::root<49>(snk_roots_, h);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(106);
         if (snakehead::is<Square>(snakehead::proto_object(h)) && static_cast<Square*>(snakehead::proto_object(h))->side > 2) {
-            snakehead::shadow::root<55>(snk_roots_, h);
+            snakehead::shadow::root<49>(snk_roots_, h);
             snakehead::print(static_cast<Square*>(snakehead::proto_object(h))->name);
-            snakehead::shadow::root<55>(snk_roots_, h);
+            snakehead::shadow::root<49>(snk_roots_, h);
         } else {
-            snakehead::shadow::root<55>(snk_roots_, h);
+            snakehead::shadow::root<49>(snk_roots_, h);
         }
     }
     HasArea* maybe = snakehead::len(held) > 1 ? held.unchecked(0) : nullptr;
-    snakehead::shadow::root<56>(snk_roots_, maybe);
-    snakehead::shadow::unroot<54>(snk_roots_);
+    snakehead::shadow::root<50>(snk_roots_, maybe);
+    snakehead::shadow::unroot<48>(snk_roots_);
     snakehead::print(snakehead::is<Square>(snakehead::proto_object(maybe)),
                      snakehead::is<Dot>(snakehead::proto_object(maybe)));
-    snakehead::shadow::root<56>(snk_roots_, maybe);
-    snakehead::shadow::unroot<56>(snk_roots_);
+    snakehead::shadow::root<50>(snk_roots_, maybe);
+    snakehead::shadow::unroot<50>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

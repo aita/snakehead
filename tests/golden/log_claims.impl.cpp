@@ -21,9 +21,6 @@ namespace snk::log_claims {
 // L11: def __init__(self, name: str) -> None:
 SNK_SMALL void Node::init_(snakehead::str name)
 {
-    static constexpr snakehead::Function fn_{"__init__", "log_claims.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     shown = 0;
 }
@@ -34,7 +31,7 @@ snakehead::str Node::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "log_claims.py", 15};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER_POLL();
+    SNK_ENTER_POLL_CALLED();
     snakehead::Unrooted unrooted_;
     shown += 1;
     snakehead::str name_17_41_ = name;
@@ -402,7 +399,6 @@ void main()
     SNK_CHECK(44);
     Node* n = snakehead::init(snakehead::make<Node>(), "n");
     snakehead::shadow::root<1>(snk_roots_, n);
-    SNK_CHECK(45);
     if (snakehead::log::on<"log_claims", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_46_24_ = snakehead::log::emit("log_claims",
                                                                                                                          20,
