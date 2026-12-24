@@ -184,10 +184,38 @@ struct Unlink {
     snakehead::shadow::Unlink snk_unlink_{snk_roots_ctx_, snk_roots_.prev}
 #endif
 
+#if defined(SNAKEHEAD_GC_STRESS)
+// A local goes into a slot with a value: a declaration that leaves a pointer unset (T x; with T a raw
+// pointer) would give the collector what the stack held. In the stress mode it holds a pattern
+// (detail::is_unset), and stops the program here, naming the function and the line of its C++.
+[[noreturn]] void unset_local(const char* function, int line) noexcept;   // core.cpp
+template <class T>
+void refuse_unset(const T& v, const char* function, int line) noexcept
+{
+    if constexpr (rooted<T> && !is_stack<T>::value) {
+        struct Where {
+            const char* function;
+            int line;
+        } where{function, line};
+        Tracer t(+[](const gc::Object* o, void* data) noexcept {
+            if (snakehead::detail::is_unset(o))
+                unset_local(static_cast<const Where*>(data)->function, static_cast<const Where*>(data)->line);
+        }, &where);
+        trace(t, v);
+    }
+}
+#endif
+
 // The store of a local into its slot k; gives the value back.
 template <std::size_t K, class F, class T>
+#if defined(SNAKEHEAD_GC_STRESS)
+SNAKEHEAD_INLINE T&& root(F& f, T&& v, const char* function = __builtin_FUNCTION(), int line = __builtin_LINE()) noexcept
+{
+    refuse_unset<std::remove_cvref_t<T>>(v, function, line);
+#else
 SNAKEHEAD_INLINE T&& root(F& f, T&& v) noexcept
 {
+#endif
     std::get<K>(f.slots).set(v);
     return std::forward<T>(v);
 }
