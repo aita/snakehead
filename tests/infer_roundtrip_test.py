@@ -130,6 +130,11 @@ STAR_ARGUMENT = "a function called with a * argument: how many arguments a call 
 
 # key (see the docstring) -> why inference cannot recover it yet
 KNOWN_GAPS: dict[str, str] = {
+    "tests/cases/order_reflected.py::made": "a conditional expression of a class and its base, which only the result's hint joins",
+    "tests/cases/order_reflected.py::main:heap": PARTIAL_INTO_BOUND,
+    "tests/cases/heapq_raising.py::Job.__init__": INIT_CALLED_LATER,
+    "tests/cases/overload_shadowed.py::count.told": NARROWED_UNIONS,
+    "tests/cases/eq_declined.py::Draft.__init__": PARTIAL_TYPES,
     "tests/cases/dynamic_typed_place_keeps.py::keep": DYNAMIC_MODULE,
     "tests/cases/star_args_derived.py::chorus": STAR_ARGUMENT,
     "tests/cases/star_args_derived.py::kept": STAR_ARGUMENT,

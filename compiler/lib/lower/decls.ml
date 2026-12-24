@@ -1071,6 +1071,10 @@ let default_ne_method (c : cls) : C.member list =
    objects with CPython's reflected operand (Cnames.reflects_eq): on the topmost class it
    holds for, the classes below inheriting it. *)
 let reflects_marker (c : cls) : C.member list =
+  (if eq_declines c && not (match c.base with Some b -> eq_declines b | None -> false) then
+     [ C.MText "static constexpr bool snk_eq_declines_ = true;   // (snakehead::py_eq: a __eq__ may return NotImplemented)" ]
+   else [])
+  @
   if reflects_eq c && not (match c.base with Some b -> reflects_eq b | None -> false) then
     [ C.MText "static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)" ]
   else []
@@ -1101,7 +1105,7 @@ let field_eq (c : cls) (f : field) =
   match f.fty with
   | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c n ])
   (* (py_eq: the other operand's method first where its class is a proper subclass:) *)
-  | TClass k when reflects_eq k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
+  | TClass k when reflects_eq k || eq_declines k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
   | TClass k when Semantic.Types.has_gen_eq k || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c n) ])
   (* containers, other objects (identity), optional ones, unions, a type parameter's value:
      as Python compares them *)

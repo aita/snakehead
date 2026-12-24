@@ -1427,10 +1427,12 @@ and lexpr_shape fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list * 
         let eq = call "eq_" (plain_method c "__eq__") in
         if op = NotEq then C.Un ("!", eq) else eq in
     let r =
-      if (if op = NotEq then reflects_ne c else reflects_eq c) then
+      let declines = eq_declines c in
+      if declines || (if op = NotEq then reflects_ne c else reflects_eq c) then
         (* (the lambda's parameters in the compiler's own prefix: no program's name meets them) *)
         let body = Cppgen.Emit.expr (compare (C.Id "snk_l") (C.Id "snk_r")) in
-        C.Call (C.Id "snakehead::reflected", [ ca; cb; C.Id (Printf.sprintf "[](auto* snk_l, auto* snk_r) { return %s; }" body) ])
+        let by = if not declines then "snakehead::reflected" else if op = NotEq then "snakehead::asked<true>" else "snakehead::asked<false>" in
+        C.Call (C.Id by, [ ca; cb; C.Id (Printf.sprintf "[](auto* snk_l, auto* snk_r) { return %s; }" body) ])
       else compare ca cb in
     if Semantic.Effects.compare_raises op a <> [] then begin
       let t = fresh_temp fx (if op = NotEq then "ne" else "eq") in

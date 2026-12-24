@@ -210,6 +210,7 @@ NATIVES = {
     "snakehead::exception_report_str": "exc.report_str",
     "snakehead::len_result": "len_result",
     "snakehead::reflected_first": "reflected_first",
+    "snakehead::decline": "decline",
     "snakehead::hash_result": "hash_result",
     "snakehead::exception_args": "exc.args",
     "snakehead::to_tuple": "list.copy",

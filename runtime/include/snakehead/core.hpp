@@ -1927,6 +1927,26 @@ SNAKEHEAD_INLINE bool reflected(const A& a, const B& b, F op)
     return reflected_first(x, y) ? op(y, x) : op(x, y);
 }
 
+// The same where a method may return NotImplemented (decline): the other operand's is asked then,
+// and where both decline the objects are compared by identity. Ne: op answers a != b.
+template <bool Ne, class A, class B, class F>
+bool asked(const A& a, const B& b, F op)
+{
+    auto* x = detail::raw_object(a);
+    auto* y = detail::raw_object(b);
+    const bool swap = reflected_first(x, y);
+    declined = false;
+    const bool first = swap ? op(y, x) : op(x, y);
+    if (!declined) [[likely]]
+        return first;
+    declined = false;
+    const bool second = swap ? op(x, y) : op(y, x);
+    if (!declined)
+        return second;
+    declined = false;
+    return (static_cast<const Object*>(x) == static_cast<const Object*>(y)) != Ne;
+}
+
 // -- runtime type information for host code (COMPILER.md, "Runtime type information") ---
 //
 // For a pointer to any heap object (a host class's, a generated class's, an exception):

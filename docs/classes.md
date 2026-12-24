@@ -265,7 +265,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     rejected with that reason. `fields()` reads the class's member table (Reflection).
 - `__eq__` and `__hash__` of one's own: `def __eq__(self, other: object) -> bool` (mypy wants
   `object`; `==` only compares the class with itself, so `other` is of the class there,
-  `isinstance(other, C)` is true and `NotImplemented` reads as False) and
+  `isinstance(other, C)` is true there; an override takes what its base's does, and where it returns
+  `NotImplemented` for another of the family the other operand's method is asked, then identity, as in
+  CPython: `Dunders.eq_may_decline`, `snakehead::asked`, `tests/cases/eq_declined.py`) and
   `def __hash__(self) -> int`. Without either in a class, its bases and its
   subclasses, its objects are dict keys and set elements by their identity, as in CPython
   (`Types.identity_root`; where only a subclass has one it is an error for now:

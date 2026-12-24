@@ -371,6 +371,15 @@ inline constinit thread_local Context context = {
 };
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
+// `return NotImplemented` of a method whose result is a bool (__eq__, __lt__): false, and this mark, which
+// the comparison clears before it calls the method and reads after it (asked, dyn::said_no).
+inline constinit thread_local bool declined = false;
+SNAKEHEAD_INLINE bool decline()
+{
+    declined = true;
+    return false;
+}
+
 #if defined(SNAKEHEAD_THREADS)
 namespace detail {
 // The Context whose references the root tracers of the main thread's heap trace, while another

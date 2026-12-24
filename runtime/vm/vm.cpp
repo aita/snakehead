@@ -2468,6 +2468,7 @@ const NativeEntry native_table[] = {
         if (iv(a[0]) < Int(0))
             return raise_text<ValueError>("__len__() should return >= 0");
         *r = a[0]; NE},
+    {"decline", NV(x) *r = wi(snakehead::decline() ? 1 : 0); NE},   // `return NotImplemented` of a __eq__
     {"reflected_first", NV(x) *r = wi(snakehead::reflected_first(a[0].p, a[1].p) ? 1 : 0); NE},
     {"reflect.tag", NV(x) reflect_native(7, a, r); NE},
     {"reflect.tags", NV(x) reflect_native(8, a, r); NE},
@@ -2994,7 +2995,8 @@ bool is_script_object(const Object* o) { return o->type->trace == trace_vobj && 
 // a == b (name "__eq__") or a != b ("__ne__") of objects by a class's own method: a's, or b's
 // first where b's class is a proper subclass of a's (CPython's reflected order, which asks the
 // subclass first whether it overrides the method or inherits it), or b's where a's class has
-// none. 1 or 0; -1 where neither class has the method.
+// none. The other's where the first returns NotImplemented (snakehead::declined), and identity where
+// both do. 1 or 0; -1 where neither class has the method.
 //
 // A typed __eq__'s `other: object` is the class (SPEC.md 8.1 item 28): it is not asked about an
 // object of another one, or None.
@@ -3011,6 +3013,7 @@ int user_compare(Object* a, Object* b, const char* name)
     const Func* fb = b_obj ? find_method(class_of(b), name) : nullptr;
     if (fb != nullptr && !eq_takes(fb, wp(a)))
         fb = nullptr;
+    bool any = false;   // (one was asked, and declined)
     auto call = [](const Func* f, Object* self, Object* other) {
         Word args[2] = {wp(self), wp(other)};
         const Word r = call_function(f, args, 2);
@@ -3018,15 +3021,24 @@ int user_compare(Object* a, Object* b, const char* name)
             return 0;
         return (f->rtype != 0 && f->image->types[f->rtype - 1].tag == T_ANY ? any_truth(r) : r.i != 0) ? 1 : 0;
     };
-    if (fb != nullptr && class_of(b) != ca && is_instance(b, ca->descp))
-        return call(fb, b, a);
-    if (fa != nullptr)
-        return call(fa, a, b);
+    const bool eq = name[2] == 'e';
+    const bool b_first = fb != nullptr && class_of(b) != ca && is_instance(b, ca->descp);
     // (b's __eq__ reflected where a's class has none; a __ne__ is not: object's __ne__ is a's
     // __eq__ negated, which the caller makes)
-    if (fb != nullptr && name[2] == 'e')
-        return call(fb, b, a);
-    return -1;
+    if (!b_first && fa == nullptr && !eq)
+        return -1;
+    for (const bool of_b : {b_first, !b_first}) {
+        const Func* f = of_b ? fb : fa;
+        if (f == nullptr)
+            continue;
+        snakehead::declined = false;
+        const int r = of_b ? call(f, b, a) : call(f, a, b);
+        if (!snakehead::declined || raised())
+            return r;
+        snakehead::declined = false;
+        any = true;
+    }
+    return any ? ((a == b) == eq ? 1 : 0) : -1;
 }
 
 // two objects of script classes (or None): by the class's __eq__, the same one, or dataclasses

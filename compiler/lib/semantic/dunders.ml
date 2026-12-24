@@ -304,6 +304,17 @@ let check_order loc (ca : cls) (b : ty) op ~swapped =
      | _ -> ())
   | _ -> ()
 
+(* The runtime function `return NotImplemented` of a __eq__ or a __ne__ is: false, and the thread's mark
+   that says why. A method that never declines an operand of its parameter's type has none. *)
+let decline = "snakehead::decline"
+let may_decline_eq (m : meth) =
+  (m.mname = "__eq__" || m.mname = "__ne__") && m.mcls.chost = None && not m.mcls.value && declines m
+
+(* Whether == or != of two objects of class [c] may meet a method that declines: the comparison then reads
+   that mark (snakehead::asked) *)
+let eq_may_decline (c : cls) =
+  c.chost = None && (not c.value) && List.exists (fun (_, m) -> may_decline_eq m) (rop_methods c "__eq__" @ rop_methods c "__ne__")
+
 (* Whether `a == b` of an [a] and a [b], of types no object has both of, is False as CPython finds it:
    each class's __eq__, its own, inherited or below, answers NotImplemented or False for the other
    (as the one @dataclass makes does, and the one every object has). The class of a __eq__ that may

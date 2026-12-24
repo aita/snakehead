@@ -2947,7 +2947,9 @@ bool py_eq(T* a, T* b)
     // b's method first where its class is a proper subclass of a's, in a class with subclasses
     // and an __eq__ of its own (the compiler marks it: Decls.reflects_marker). The
     // containers pass the stored element as a, as CPython compares.
-    if constexpr (requires { T::snk_reflects_eq_; })
+    if constexpr (requires { T::snk_eq_declines_; })
+        return asked<false>(a, b, eq);
+    else if constexpr (requires { T::snk_reflects_eq_; })
         if (reflected_first(a, b))
             return eq(b, a);
     return eq(a, b);

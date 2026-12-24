@@ -76,6 +76,7 @@ NATIVES_KNOWN = {
     "bytes.of_ints": True,
     "bytes.of_view": True,
     "chr": True,
+    "decline": True,
     "dict.clear": True,
     "dict.copy": True,
     "dict.end_pos": True,
