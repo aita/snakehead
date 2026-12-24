@@ -85,10 +85,17 @@ New is one more record, the **exceptions**, a set that only grows:
 largest set, and every step towards it
 is a mode that exists already.
 
-**How it runs** (`Front.load_program`, `Anys`). A module is first checked as an ordinary one. If that fails it is loaded
-again as a dynamic one whose exceptions are none, and then with more of them until it passes. In such a module an error leaves its
-statement out and the run goes on, so one run finds many; a statement that reads what a failed one would have
-set is left out too, and blames nothing. `SNAKEHEAD_DYNAMIC_WHY=1` prints each error with the names it added.
+**How it runs** (`Front.load_program`, `Anys`). The modules are first checked as ordinary ones. If one does not pass,
+the program is loaded again with all the marked modules as dynamic ones whose exceptions are none, and then with more of
+them until it passes. In such a module an error does not end the run. The names it adds (below) become `Any`s where the
+run stands, and the statement is checked again (`Anys.in_run`, `Check.take_any`), so what follows from them is found in the
+same run; a statement that still fails is left out, and one that reads what it would have set is left out too and blames
+nothing. A function that no call reaches is checked as one that anything calls (`Implicit.run_unseen`), one after the
+other, since each may call others with types. The next load writes the set into the trees.
+
+While the set grows (`Anys.trial`) a load takes what the inference of the one before settled, the parsed files, and which
+names are reached, and runs only the analyses that can add to the set. The load whose result counts starts from nothing, so the result
+depends on the set alone. `SNAKEHEAD_DYNAMIC_WHY=1` prints each error with the names it added.
 
 **A type error adds to the set.** Where the checker knows the name a value goes to (a parameter, a field) it is that one.
 Else the first of these that adds any (`Anys.widen`):

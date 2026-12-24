@@ -397,6 +397,7 @@ let apply (r : result) (u : unit_in) : A.module_ =
 (* -- the type of a hint ------------------------------------------------------------------- *)
 
 exception Unwritable of string
+let writing : string list ref = ref []   (* the function values whose types are being written, by key *)
 
 (* The names of the type aliases of the last module body aliases_in read (type_alias reads the
    whole body, and hint is called many times per module). *)
@@ -481,7 +482,11 @@ and hint_spelled (u : unit_in) (t : ty) : string =
   | TAny when Hashtbl.mem Types.mixed_mods u.cname -> "Any"
   | TAny -> raise (Unwritable "it would be Any, which inference never writes")
   | TDictView (w, _, _) -> raise (Unwritable (Printf.sprintf "it would be %s, which typing has no name for (write list(...) for a list, or the hint)" (dview_name w)))
-  | TVar n when String.length n > 4 && String.sub n 0 4 = "?fn:" -> h (function_type (String.sub n 4 (String.length n - 4)))
+  | TVar n when String.length n > 4 && String.sub n 0 4 = "?fn:" ->
+    let key = String.sub n 4 (String.length n - 4) in
+    if List.mem key !writing then raise (Unwritable "it is a function that takes or gives itself");
+    writing := key :: !writing;
+    Fun.protect ~finally:(fun () -> writing := List.tl !writing) (fun () -> h (function_type key))
   | TVar n when String.length n > 0 && n.[0] = '?' -> raise (Unwritable "nothing decided it")
   | t -> ty_name t
 
@@ -881,7 +886,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
     let units = List.map (fun u -> { u with ast = apply pre u }) units in
     let fns = functions units in
     (* the runs *)
-    Implicit.reset_all ();
+    Implicit.reset_all ~keep:!Anys.trial ();
     let runs = ref 0 and t0 = Sys.time () in
     (* Each run checks the program, reusing (when [reuse]) the instances of the run before that
        read no record it wrote (Implicit, "instances reused across runs"). A run that reused
@@ -891,7 +896,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
       incr runs;
       Implicit.start_run ~reuse;
       Implicit.active := true;
-      let again () = !Implicit.reused > 0 in
+      let again () = !Implicit.reused > 0 && not !Anys.trial in
       match (try check (List.map (fun (u : unit_in) -> u.ast) units)
              with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
       | () when !Implicit.settled_some -> Implicit.active := false; loop (n + 1) reuse
@@ -911,6 +916,11 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
         if n > 500 then failwith "type inference did not settle";
         loop (n + 1) reuse
       | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
+      (* (no function of that name was under way: what checked it stopped before its end) *)
+      | exception Implicit.Pending k when not (again ()) ->
+        Implicit.active := false;
+        let name = match String.index_opt k '(' with Some i -> String.sub k 0 i | None -> k in
+        raise (Syntax.Diag.Error (A.no_loc, "cannot infer the result of " ^ Implicit.short name ^ ": add a hint"))
       | exception ((Class_consts.Load_again | Anys.Widened) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then loop n false else raise e in
     loop 0 (Implicit.reuse_enabled ());
@@ -927,8 +937,10 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
                                && fi.istmt.sloc.line > fj.istmt.sloc.line && fi.istmt.sloc.end_line <= fj.istmt.sloc.end_line) fns
       else true in
     let uncalled = List.filter (fun fi -> unannotated fi && reached fi && not (Hashtbl.mem Implicit.called fi.ikey)) fns in
-    (* in a dynamic module something the compiler does not see may call it, with anything *)
-    List.iter (fun fi -> if Hashtbl.mem Types.mixed_mods fi.iu.cname then Anys.fail fi.iu.display fi.istmt.sloc "is never called") uncalled;
+    (* in a dynamic module something the compiler does not see may call it, with anything (not a function
+       of the module's top that nothing names: it is not compiled) *)
+    let named fi = fi.icls <> None || String.contains fi.ikey '@' || List.mem fi.idef.fname fi.iu.reachable in
+    List.iter (fun fi -> if Hashtbl.mem Types.mixed_mods fi.iu.cname && named fi then Anys.fail fi.iu.display fi.istmt.sloc "is never called") uncalled;
     Anys.finish_run ();
     List.iter (fun fi ->
         (* a module a host drives: its callers are not in the program (R1) *)
@@ -951,7 +963,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
                fi.iqual
          | _ -> ());
         (* (dynamic code runs without its types: nothing to tell) *)
-        if not (Hashtbl.mem Types.marked_mods fi.iu.cname) then
+        if not (Hashtbl.mem Types.marked_mods fi.iu.cname || Hashtbl.mem Types.mixed_mods fi.iu.cname) then
         notes := !notes @ [ Printf.sprintf "%s:%d:%d: warning: %s is never called, so its types are not inferred: it is not compiled (add hints, or call it)"
                          fi.iu.display fi.istmt.sloc.line (fi.istmt.sloc.col + 1) fi.iqual ]) uncalled;
     (* each function's hints *)

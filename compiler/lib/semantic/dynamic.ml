@@ -283,6 +283,20 @@ and stmt_returns ~only_yield (s : A.stmt) =
   | A.Match (_, cases) -> List.exists (fun (c : A.match_case) -> returns_value c.mbody) cases
   | _ -> false
 
+(* Whether a generator's body has a `return x`, or reads what is sent to it *)
+let rec gives_value (body : A.stmt list) =
+  let rec yields (e : A.expr) = match e.desc with
+    | A.Yield _ | A.YieldFrom _ -> true
+    | A.Lambda _ -> false
+    | _ -> List.exists yields (Ast_walk.children e) in
+  List.exists (fun (s : A.stmt) -> match s.s with
+      | A.Return (Some { desc = A.Constant A.None_; _ }) -> false
+      | A.Return (Some _) -> true
+      | A.Expr { desc = A.Yield _ | A.YieldFrom _; _ } -> false
+      | A.FunctionDef _ | A.ClassDef _ -> false
+      | _ when List.exists yields (Ast_walk.own_exprs s) -> true
+      | _ -> List.exists gives_value (Ast_walk.blocks s)) body
+
 (* The hidden parameter of a `*args` or `**kwargs` *)
 let packed_name n = "_dyn_" ^ n
 
@@ -315,7 +329,7 @@ let rec func ~at ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A
       let loc = { A.no_loc with line = 0 } in
       let t = match (if is_method then dunder_ret f.fname else None) with
         | Some t -> t
-        | None -> if returns_value ~only_yield:true f.body then "Iterator" else if returns_value f.body then "Any" else "None" in
+        | None -> if returns_value ~only_yield:true f.body then (if gives_value f.body then "Generator" else "Iterator") else if returns_value f.body then "Any" else "None" in
       (* a path past the end of a function that returns values elsewhere returns None *)
       (match List.rev f.body with
        | [] | { A.s = A.Return _ | A.Raise _; _ } :: _ -> ()
@@ -323,6 +337,7 @@ let rec func ~at ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A
       Some (match t with
           | "None" -> none loc
           | "Iterator" -> A.mk (A.Subscript (A.mk (A.Name "Iterator") loc, any_ann loc)) loc   (* a generator *)
+          | "Generator" -> A.mk (A.Subscript (A.mk (A.Name "Generator") loc, A.mk (A.Tuple [ any_ann loc; any_ann loc; any_ann loc ]) loc)) loc
           | t -> A.mk (A.Name t) loc) in
   let params = List.map (fun (x : A.arg) -> x.name) (fargs.posonlyargs @ fargs.args @ fargs.kwonlyargs)
                @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
@@ -469,7 +484,7 @@ let module_ ~path:p ?(known = []) (m : A.module_) : A.module_ =
   let loc = { (match rest with s :: _ -> s.sloc | [] -> A.no_loc) with line = 0; end_line = 0 } in
   let import modname name =
     if imports ~modname name m.body then [] else [ { A.s = A.ImportFrom (Some modname, [ { A.aname = name; asname = None; alias_loc = loc } ], 0); sloc = loc } ] in
-  let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" else [])
+  let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" @ import "collections.abc" "Generator" else [])
                @ (if has_genexp m then import "collections.abc" "Callable" else []) in
   { A.body = head @ import @ List.map (declaration loc) declared @ rest }
 

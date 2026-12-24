@@ -524,10 +524,13 @@ namespace jit { struct FnCode; }
 // (laid out as the image writes it: read where the image is, open point 10)
 struct Handler {
     std::uint32_t start, end, target;
-    std::int32_t cls;   // a classref, or -1 for any exception
+    std::int32_t cls;   // a classref, -1 for any exception, or goes_on
     std::uint16_t reg;
     std::uint16_t pad_;
 };
+// Not a handler: an exception from the call it covers leaves the generator of an iterator built-in (map(),
+// zip()) without ending it: it goes on at the target (image version 24)
+constexpr std::int32_t goes_on = -2;
 static_assert(sizeof(Handler) == 20 && alignof(Handler) == 4, "a handler as the image writes it");
 
 // A table of a function's, read where the image is (in flash, on a microcontroller): its
@@ -4102,6 +4105,14 @@ void finish_gen(GenObj* g)
     std::memset(static_cast<void*>(g->regs()), 0, g->nregs * sizeof(Word));
 }
 
+void suspend_gen(GenObj* g, const Word* regs, std::uint32_t pc)
+{
+    std::memcpy(static_cast<void*>(g->regs()), regs, g->nregs * sizeof(Word));
+    g->pc = pc;
+    g->send_reg = 0xffff;
+    g->state = G_SUSPENDED;
+}
+
 void set_handling(BaseException* e)  // (vm_handling's)
 {
     vm_handling = e;
@@ -4603,7 +4614,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     Reader r{bytes, bytes + size};
     if (r.u32() != magic)
         return "not an image (no SHBC header)";
-    if (r.u16() != 23)
+    if (r.u16() != 24)
         return "an image of another version";
     r.u16();
     auto* im = new Image;
@@ -6257,10 +6268,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             if (g == nullptr)
                 vm_fatal("the register VM met a yield outside a generator");
             const Word v = R[a];
-            std::memcpy(static_cast<void*>(g->regs()), R, g->nregs * sizeof(Word));
-            g->pc = static_cast<std::uint32_t>(ip - fr->fn->code);
+            suspend_gen(g, R, static_cast<std::uint32_t>(ip - fr->fn->code));
             g->send_reg = opC(ins) != 0 ? static_cast<std::uint16_t>(opB(ins)) : 0xffff;
-            g->state = G_SUSPENDED;
             gen_left(g);
             const ResumeMode mode = fr->mode;
             const std::uint16_t ret = fr->ret;
@@ -6801,9 +6810,17 @@ bool unwind(int stop)
         if (!top && pc > 0)
             pc -= 1;   // a caller's ip is past its call: the call's last word
         top = false;
+        const Handler* resume_at = nullptr;
         for (const Handler& h : f.fn->handlers) {
             if (pc < h.start || pc >= h.end)
                 continue;
+            if (h.cls == goes_on) {
+                // (in a loop, the handler after this one lets go of the generators it owns)
+                resume_at = &h;
+                if (f.mode == M_NEXT)
+                    break;
+                continue;
+            }
             const Image* im = f.fn->image;
             if (h.cls >= 0 && (e == nullptr || !is_instance(e, im->classrefs[static_cast<std::size_t>(h.cls)].desc)))
                 continue;
@@ -6822,7 +6839,10 @@ bool unwind(int stop)
             // an exception leaving a generator finishes it; a StopIteration becomes
             // RuntimeError (PEP 479), a GeneratorExit close() raised ends close()
             gen_left(f.gen);
-            finish_gen(f.gen);
+            if (resume_at != nullptr)
+                suspend_gen(f.gen, f.base, resume_at->target);   // map()'s goes on with the next item, as CPython's
+            else
+                finish_gen(f.gen);
             const ResumeMode mode = f.mode;
             const std::uint16_t ret = f.ret;
             nframes -= 1;

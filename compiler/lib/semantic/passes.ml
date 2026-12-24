@@ -397,12 +397,14 @@ let cpython_diffs (p : program) =
       List.iter (fun ((fn : func), _) -> f fn) m.closures;
       List.iter (fun ((fn : func), _) -> f fn) m.method_closures) (List.filter (fun (m : module_) -> not (Stdmods.is_std_module m.mod_name)) p.modules)
 
-let analyse (p : program) =
+(* [trial]: a program whose set of Anys is still being looked for (Anys.trial): what may add to it *)
+let analyse ?(trial = false) (p : program) =
   Instances.check p;   (* first: what follows the instances ends *)
   hashed_type_args p;
   check_hashed p;
   check_type_args p;
   definite_assignment p;
+  if not trial then begin
   Jobs_check.program p;
   Unset.classes p;
   Effects.raises_and_fails p;
@@ -417,3 +419,4 @@ let analyse (p : program) =
   Restrictions.program p;
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
   cpython_diffs p
+  end

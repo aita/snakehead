@@ -2,7 +2,7 @@ U.__init__: noraise; noalloc
 U.__hash__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 runs a dynamic operation, which may do anything
 U.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
 W.__init__: noraise; noalloc
-W.__hash__: may raise TypeError; noalloc
+W.__hash__: noraise; noalloc
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 allocates a U object (it escapes: passed to a built-in at line 24)
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 calls main, which allocates a U object (it escapes: passed to a built-in at line 24) (line 24)
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 calls $init, which calls main, which allocates a U object (it escapes: passed to a built-in at line 24) (line 24)

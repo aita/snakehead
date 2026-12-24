@@ -54,14 +54,14 @@ let root f =
 (* The roots put off, until none is left or none gets further: then the first one's error, or with dynamic
    modules ([go_on]) each one's, noted where it is met (Check.check_stmt_counted). *)
 let last_chance = ref false
-let rec run_postponed ~go_on =
+let rec run_postponed ?(last = true) ~go_on () =
   match List.rev !postponed with
   | [] -> ()
   | fs ->
     postponed := [];
     List.iter root fs;
-    if List.length !postponed < List.length fs then run_postponed ~go_on
-    else begin
+    if List.length !postponed < List.length fs then run_postponed ~last ~go_on ()
+    else if last then begin
       let first = List.hd fs in
       postponed := [];
       if go_on then begin
@@ -70,6 +70,10 @@ let rec run_postponed ~go_on =
       end
       else first ()
     end
+
+(* In dynamic modules, the functions a call has to fill whose types: each by its key, with what makes its
+   names Anys and checks it as one that anything calls (Check.check_bodies); in the modules' order *)
+let unseen : (string * (unit -> unit)) list ref = ref []
 
 (* One instance of an implicit template: its function, its argument types (by parameter), its
    result once checked. *)
@@ -263,7 +267,16 @@ let replayed key (e : entry) ~(fields : (cls * field) list) ~(done_ : cls list) 
     p.fdone <- List.rev_append done_ p.fdone
   | [] -> ()
 
+(* Those no call reached: one after the other, as each may call others with types *)
+let rec run_unseen () =
+  run_postponed ~last:false ~go_on:true ();
+  if !Anys.failures = [] && not !settled_some then
+    match List.partition (fun (k, _) -> Hashtbl.mem called k) (List.rev !unseen) with
+    | _, [] -> ()
+    | _, (_, f) :: rest -> unseen := List.rev rest; root f; run_unseen ()
+
 let reset_run () =
+  unseen := [];
   Hashtbl.reset wanted;
   Hashtbl.reset instances; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues;
   Hashtbl.reset called; postponed := []; unresolved := 0; swallowed := None; hints := []
@@ -278,8 +291,10 @@ let start_run ~reuse:r =
   reuse := r;
   recording := reuse_enabled ()
 
-let reset_all () =
-  reset_run (); Hashtbl.reset ret_guess; Hashtbl.reset partial_res;
+(* [keep]: but the records *)
+let reset_all ?(keep = false) () =
+  reset_run ();
+  if not keep then (Hashtbl.reset ret_guess; Hashtbl.reset partial_res);
   Hashtbl.reset prev_entries; Hashtbl.reset entries; Hashtbl.reset prev_writes; Hashtbl.reset writes;
   diverged := false; reused := 0; reused_total := 0; frames := []; reuse := false; recording := false
 

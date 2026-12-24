@@ -26,12 +26,12 @@ void lambda_closure_46::trace_fields(snakehead::Tracer& t) const
 }
 
 // L108: def __init__(self, n):
-SNK_SMALL void C::init_(snakehead::Any n)
+SNK_SMALL void C::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_genexp_reads.py", 108};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->n = snakehead::stored<snakehead::Any>(this, n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L111: def go(self, k):
@@ -74,8 +74,7 @@ snakehead::Any C::go(snakehead::Int k_arg)
     snakehead::shadow::safe_point();
     snakehead::Any g = genexpr_112_12;
     snakehead::shadow::root<7>(snk_roots_, g);
-    n = snakehead::stored<snakehead::Any>(this, snakehead::box(snakehead::Int(50)));
-    snakehead::shadow::safe_point();
+    n = 50;
     k->value = 500;
     // L115: return list(g)
     snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {g});
@@ -5662,10 +5661,9 @@ void snk_h_top()
     ::snk::dynamic_genexp_reads::used_at_once();
     SNK_CHECK(140);
     // L141: print(C(1).go(2))
-    C* c_1 = snakehead::init(snakehead::make<C>(), snakehead::box(snakehead::Int(1)));
+    C* c_1 = snakehead::init(snakehead::make<C>(), 1);
     snakehead::shadow::root<5>(snk_roots_, c_1);
     SNK_CHECK(141);
-    snakehead::shadow::safe_point();
     snakehead::Any go_1 = c_1->go(2);
     snakehead::shadow::root<6>(snk_roots_, go_1);
     SNK_CHECK(141);

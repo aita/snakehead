@@ -41,12 +41,24 @@ int arithmetic it would otherwise reject; results past 64 bits are not CPython's
 `--dynamic` (`check`, `build`, `run`, `vm`, `cpp`, `hir`, `annotate`; or `build(dynamic=True)` in
 `snakehead.build`) takes every module of the program as dynamic code (SPEC.md 3.2), as if each had the
 line `# snakehead: dynamic`, so that a program written for CPython need not be changed. A module that would
-compile without the option is the same program with it, its types inferred; one that would be refused is taken
-again with its unhinted names as `Any`s, and `SNAKEHEAD_DYNAMIC_WHY=1` prints which error did that, which a
-hint often settles (typed code is several times faster). The standard
+compile without the option is the same program with it, its types inferred. One that would be refused keeps the types
+of what does have one, and the names that do not (a variable that holds an int here and a str there, and what is
+computed from it) are `Any`s, which hold any value and are looked at when the program runs. The standard
 library's modules and those of installed packages (in a `site-packages` or `dist-packages` directory) are
 left as they are. `--dynamic=NAME[,NAME]` (`build(dynamic=["NAME", ...])`) takes those modules alone, named as
 Python imports them; the option replaces the project file's.
+
+`check --show-inferred` prints the types found, and for each module how many of its names without hints are `Any`s;
+`SNAKEHEAD_DYNAMIC_WHY=1` prints each error that made names `Any`s, and which. A hint on such a name, a parameter above all,
+often gives the code after it its types back. Five small programs without hints (`bench/dynamic`), in seconds; every
+name of them has a type:
+
+| | fib | loop | lists | floats | attrs |
+|---|---:|---:|---:|---:|---:|
+| CPython 3.14 | 0.0132 | 0.0618 | 0.0173 | 0.0710 | 0.0526 |
+| `snakehead vm --run` | 0.0099 | 0.0193 | 0.0075 | 0.0298 | 0.0228 |
+| `snakehead build --release --no-debug` | 0.0020 | 0.0095 | 0.0011 | 0.0033 | 0.0014 |
+| the same with every name an `Any` | 0.0031 | 0.0087 | 0.0085 | 0.0100 | 0.0186 |
 
 Where the range rules prove an `int` fits 64 bits, the compiler computes it as a machine integer
 (docs/design/integers.md, C9b); `--assert-ranges` instead computes each such value as an int of

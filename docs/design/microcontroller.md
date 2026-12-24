@@ -973,8 +973,8 @@ a typed module instead). Other modules keep today's checks.
 
 - **First as an ordinary module** (`Front.load_program`), its types inferred (dynamic-speed.md, 1): one that
   passes is no more dynamic than any other. What follows is of one that does not, and of the REPL's.
-- **The rewrite** (`compiler/lib/semantic/dynamic.ml`, before the checker): every name the module
-  leaves unannotated becomes an `Any`:
+- **The rewrite** (`compiler/lib/semantic/dynamic.ml`, before the checker): each name without a hint that inference
+  finds no type for (dynamic-speed.md, 2), and every one in the REPL, becomes an `Any`:
   - parameters get `: Any` (a method's `self` excepted);
   - a function without a return annotation gets `-> Any`, `-> None` where it returns no value,
     `-> Iterator[Any]` where it yields, and the protocol's type for `__str__`, `__len__`,

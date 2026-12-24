@@ -2446,6 +2446,7 @@ and check_in fs loc op (a : A.expr) (c : A.expr) =
   let c' = match c'.ty with
     | TList TAny | TTupleOf TAny when dynamic_now () -> to_any c.loc c'
     | TTuple (_ :: _) when dyn_boxable [ x; c' ] -> to_any c.loc c'
+    | TStr when mixed_now () && dyn_any [ x ] -> to_any c.loc c'
     | _ -> c' in
   if dyn_any [ c' ] then dyn (if op = A.NotIn then "notcontains" else "contains") TBool loc [ as_bound x; c' ] else
   let () = if Dunders.find c'.ty "__contains__" <> None then begin
@@ -2611,6 +2612,10 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
   match (ops, xs) with
   | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) as op ], [ x; y ] when Cdata_check.is_cdata x.ty || Cdata_check.is_cdata y.ty ->
     Cdata_check.compare loc op x y
+  | [ (A.Is | A.IsNot) ], [ x; y ]
+    when mixed_now () && (let typed (x : expr) = match (x.ty, x.e) with (TTuple _ | TTupleOf _), TupleLit _ -> false | (TTuple _ | TTupleOf _), _ -> true | _ -> false in
+                          typed x || typed y) ->
+    error loc "`is` of a tuple with a type, which is no object"   (* (made into an Any it is a new one each time) *)
   | [ (A.Is | A.IsNot) as op ], [ x; y ] when x.ty = TAny || y.ty = TAny ->
     (* x is obj of an Any and an object: whether the box holds that very object *)
     let other = if x.ty = TAny then y else x in
@@ -7884,7 +7889,7 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
    the types), its result what its returns give. A recursive call before any return is known
    waits (Implicit.Pending): the statement is left out, and the run starts over with the result
    of the returns that did not wait. *)
-and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen (tys : ty list) : ty =
+and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen ?declared (tys : ty list) : ty =
   let key = fkey ^ "(" ^ String.concat ", " (List.map ty_name tys) ^ ")" in
   Implicit.note_called fkey;
   if Anys.lost ("result:" ^ key) then error loc "%s" Anys.cascade;
@@ -7897,11 +7902,11 @@ and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~
   | None -> (
     match reuse_instance key with
     | Some r -> r
-    | None when not !Implicit.recording -> fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~self_cls ~in_init ~body ~params ~is_gen tys
+    | None when not !Implicit.recording -> fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~self_cls ~in_init ~body ~params ~is_gen ?declared tys
     | None ->
       let fr = Implicit.push_frame () in
       let mark = reuse_mark () and order0 = !Implicit.order in
-      let r = (try fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~self_cls ~in_init ~body ~params ~is_gen tys
+      let r = (try fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~self_cls ~in_init ~body ~params ~is_gen ?declared tys
                with ex -> Implicit.pop_frame fr; raise ex) in
       Implicit.pop_frame fr;
       record_instance key fr ~mark ~order0 r;
@@ -7911,9 +7916,9 @@ and no_end : 'a. A.loc -> string -> 'a = fun loc name ->
   error loc "this call, on a cycle of calls, passes %s an ever larger type: each type is a function of its own when compiled, and there is no end of them" name
 
 (* The instance's body checked (template_instance). *)
-and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen (tys : ty list) : ty =
+and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~in_init ~(body : A.stmt list) ~(params : param list) ~is_gen ?declared (tys : ty list) : ty =
     if endless fkey tys then no_end loc name;
-    let i = { Implicit.key; fkey; args = List.map2 (fun p t -> (p.pname, t)) params tys; call_line = loc.A.line; binding = None;
+    let i = { Implicit.key; fkey; args = List.map2 (fun p t -> (p.pname, t)) params tys; call_line = loc.A.line; binding = (if mixed_now () && declared = Some TAny then declared else None);
               ret = None; done_ = false; skipped = false; yields = None; partials = Hashtbl.create 2 } in
     Hashtbl.replace Implicit.instances key i;
     Implicit.order := i :: !Implicit.order;
@@ -8061,7 +8066,7 @@ and reuse_instance key : ty option =
 and implicit_call fs loc (fn : func) args kws =
   let tys = implicit_args ~fkey:(fn.fmod ^ "." ^ fn.name) fs loc fn.name fn.fsig.params args kws in
   let r = template_instance loc ~fkey:(fn.fmod ^ "." ^ fn.name) ~name:fn.name ~menv:(module_menv fs fn.fmod) ~mod_name:fn.fmod ~self_cls:None
-      ~in_init:false ~body:fn.fast.body ~params:fn.fsig.params ~is_gen:(fn.generator <> None) tys in
+      ~in_init:false ~body:fn.fast.body ~params:fn.fsig.params ~is_gen:(fn.generator <> None) ~declared:fn.fsig.ret tys in
   mk (Call (Func fn, [], [])) r loc
 
 and instantiate_method fs loc (m : meth) tys =
@@ -8071,7 +8076,7 @@ and instantiate_method fs loc (m : meth) tys =
   with_self_type (m.mname <> "__init__" && signature_names_self m.msig) @@ fun () ->
   template_instance loc ~fkey:(md ^ "." ^ c.cname ^ "." ^ m.mname) ~name:(c.cname ^ "." ^ m.mname)
     ~menv:(module_menv fs md) ~mod_name:md ~self_cls:(Some c) ~in_init:(m.mname = "__init__") ~body:m.mast.body
-    ~params:m.msig.params ~is_gen:false tys
+    ~params:m.msig.params ~is_gen:false ~declared:m.msig.ret tys
 
 (* A call of an implicit method: its instance, and the same instance of each override (an
    override family shares one signature). *)
@@ -8253,11 +8258,16 @@ and check_stmt_counted fs (st : A.stmt) : stmt list =
     let waits_for_none = function
       | Implicit.Pending k -> not (List.exists (fun (i : Implicit.inst) -> i.key = k) !Implicit.stack)   (* (it failed) *)
       | _ -> false in
+    let rec attempt k =
     try check_stmt_settled fs st with (Syntax.Diag.Error _ | Implicit.Pending _ | Implicit.Settled | Implicit.Unfilled _) as ex
       when (match ex with Implicit.Pending _ -> waits_for_none ex | Implicit.Unfilled _ -> !Implicit.last_chance | _ -> true) ->
       (match ex with Implicit.Unfilled (_, _, f) -> Syntax.Diag.file := f | _ -> ());
       incr Implicit.impure;   (* (an instance used again would not tell what failed in it) *)
       let l, msg = match ex with Syntax.Diag.Error (l, m) | Implicit.Unfilled (l, m, _) -> (l, m) | _ -> (st.sloc, Anys.cascade) in
+      let where, at = if !Anys.suspect <> None || Anys.ours !Syntax.Diag.file then (!Syntax.Diag.file, l) else (file, st.sloc) in
+      match if k < 8 then Anys.in_run ~again:(k > 0) where at msg else None with
+      | Some keys -> Syntax.Diag.file := file; List.iter (take_any fs st.sloc) keys; attempt (k + 1)
+      | None ->
       if !Anys.suspect <> None || Anys.ours !Syntax.Diag.file then Anys.fail !Syntax.Diag.file l msg
       else Anys.fail file st.sloc msg;
       Syntax.Diag.file := file;
@@ -8274,7 +8284,40 @@ and check_stmt_counted fs (st : A.stmt) : stmt list =
       (match Implicit.current () with
        | Some i when !Implicit.active && returns st -> Hashtbl.replace Anys.lost_names ("result:" ^ i.key) ()
        | _ -> ());
-      []
+      [] in
+    attempt 0
+
+(* A name that became an Any in this run (Anys.in_run), for the statements after: the run's own types are
+   thrown away with it *)
+and take_any fs loc =
+  let is_any t = match t with TAny -> true | _ -> false in
+  function
+  | Anys.Local (_, _, n) ->
+    let rec at_home (f : fscope) =
+      if Hashtbl.mem f.vars n || Hashtbl.mem f.local_names n then Some f else Option.bind f.outer at_home in
+    Option.iter (fun f -> match Hashtbl.find_opt f.vars n with
+        | Some v when is_any v.vty -> ()
+        | before ->
+          Hashtbl.remove f.vars n;
+          let now = declare_var { f with comp_state = None } loc n TAny in
+          let rec captured (g : fscope) =
+            if g != f then begin
+              g.captures <- List.map (fun v -> match before with Some b when b == v -> now | _ -> v) g.captures;
+              Option.iter captured g.outer
+            end in
+          captured fs) (at_home fs)
+  | Anys.Global (_, n) -> (
+    (match !top_scope with
+     | Some t when t.menv.globals == fs.menv.globals && Hashtbl.mem t.vars n -> Hashtbl.replace t.vars n (new_var n TAny)
+     | _ -> ());
+    match Hashtbl.find_opt fs.menv.globals n with
+    | Some (GVar v) when not (is_any v.vty) -> Hashtbl.replace fs.menv.globals n (GVar { v with vty = TAny })
+    | _ -> ())
+  | Anys.Field x ->
+    List.iter (fun (c : cls) ->
+        if Hashtbl.mem mixed_mods c.cmod then
+          c.fields <- List.map (fun (f : field) -> if f.fname = x && not (is_any f.fty) then { f with fty = TAny } else f) c.fields) !all_classes
+  | Anys.Result _ -> Option.iter (fun (i : Implicit.inst) -> i.binding <- Some TAny) (Implicit.current ())
 
 and check_stmt_settled fs (st : A.stmt) : stmt list =
   if not !Implicit.active then check_stmt_ fs st
@@ -8439,7 +8482,7 @@ and comp_statement fs (st : A.stmt) =
 (* Whether an assignment's target is an Any already *)
 and takes_any fs (t : A.expr) = match t.desc with
   | A.Name n -> (match lookup_local fs n with Some v -> v.vty = TAny | None -> false)
-  | A.Attribute _ -> (try (check_expr_ fs t).ty = TAny with Syntax.Diag.Error _ -> false)
+  | A.Attribute _ -> (try (check_expr_ fs t).ty = TAny with Syntax.Diag.Error _ | Implicit.Unfilled _ -> false)
   | _ -> false
 
 (* The append of any() or all(): the first true element ends the loops with True; for all(),
@@ -8642,6 +8685,8 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
     | Some fld when !mono_init && (generic_of c).fields |> List.memq fld && equal_ty (member_ty c fld.fty) ty ->
       (* a combination of a constrained generic class's __init__: the class's field *)
       one (SetField (mk Self (TClass c) b.loc, c, fld, x))
+    | Some fld when !Implicit.active && mixed_now () && equal_ty (member_ty c fld.fty) ty ->
+      one (SetField (mk Self (TClass c) b.loc, c, fld, x))   (* (another instance of the __init__) *)
     | Some _ -> error loc "field %s is already declared" f
     | None ->
     if const_owner c f <> None then error loc "%s is a constant of the class %s: assigning it is not supported" f (Option.get (const_owner c f)).cname;
@@ -9358,6 +9403,8 @@ and check_return fs loc (v : A.expr option) =
   (* what return gives: in a generator its return type, in an async def its result *)
   into (hinted_ret fs) @@ fun () ->
   let target = match fs.ret with
+    | TVar n when mixed_now () && (match Hashtbl.find_opt Implicit.placeholders n with
+        | Some (Implicit.PRet { binding = Some TAny; _ }) -> true | _ -> false) -> TAny   (* (an Any whatever this one gives) *)
     | _ when fs.gen_elt = None -> fs.ret
     | TGen (_, _, r) -> r
     | TCoro t -> t
@@ -12034,7 +12081,7 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
     List.iter (fun fn ->
         if implicit_func fn && written fn.fsig.params then root @@ fun () ->
           ignore (template_instance fn.floc_ ~fkey:(fn.fmod ^ "." ^ fn.name) ~name:fn.name ~menv ~mod_name:fn.fmod ~self_cls:None
-                    ~in_init:false ~body:fn.fast.body ~params:fn.fsig.params ~is_gen:(fn.generator <> None)
+                    ~in_init:false ~body:fn.fast.body ~params:fn.fsig.params ~is_gen:(fn.generator <> None) ~declared:fn.fsig.ret
                     (List.map (fun p -> p.pty) fn.fsig.params))) funcs;
     let fs0 = make_scope menv ~self_cls:None ~ret:TNone ~in_init:false ~gen_elt:None [] [] in
     List.iter (fun (cls, _, _) ->
@@ -12044,6 +12091,25 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
                 ignore (instantiate_method fs0 m.mloc m (List.map (fun p -> p.pty) m.msig.params))
               else if m.mname <> "__init__" && not (implicit_meth m) && made_implicitly cls && cls.ckind <> CKProtocol then root @@ fun () ->
                 m.mbody <- check_method menv cls m) cls.methods) classes;
+    if mixed_now () then begin
+      let file = !Syntax.Diag.file and md = !cur_mod in
+      let anything ps = List.map (fun p -> if Implicit.is_placeholder p.pty then TAny else p.pty) ps in
+      let unseen key loc check =
+        Implicit.unseen := (key, fun () ->
+            Syntax.Diag.file := file; enter_mod md;
+            if Anys.unseen file loc then check ()) :: !Implicit.unseen in
+      List.iter (fun (cls, _, _) ->
+          if cls.tparams = [] && cls.ckind <> CKProtocol then
+            List.iter (fun m ->
+                if implicit_meth m && not (written m.msig.params) then
+                  unseen (cls.cmod ^ "." ^ cls.cname ^ "." ^ m.mname) m.mloc (fun () -> ignore (instantiate_method fs0 m.mloc m (anything m.msig.params))))
+              (List.stable_sort (fun (a : meth) (b : meth) -> compare (a.mname <> "__init__") (b.mname <> "__init__")) cls.methods)) classes;
+      List.iter (fun fn ->
+          if implicit_func fn && not (written fn.fsig.params) then
+            unseen (fn.fmod ^ "." ^ fn.name) fn.floc_ (fun () ->
+                ignore (template_instance fn.floc_ ~fkey:(fn.fmod ^ "." ^ fn.name) ~name:fn.name ~menv ~mod_name:fn.fmod ~self_cls:None
+                          ~in_init:false ~body:fn.fast.body ~params:fn.fsig.params ~is_gen:(fn.generator <> None) ~declared:fn.fsig.ret (anything fn.fsig.params)))) funcs
+    end;
     mctx.closures <- []
   end;
   (!closures, method_closures)

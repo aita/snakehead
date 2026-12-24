@@ -23,11 +23,11 @@ export namespace snk::dynamic_equal_raises {
 struct E : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    snakehead::Any n{};
+    snakehead::Int n{};
     snakehead::Any dyn_attrs_{};
 
     // L7: def __init__(self, n):
-    SNK_SMALL void init_(snakehead::Any n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L10: def __eq__(self, other):
     bool eq_(snakehead::Any other);
@@ -160,7 +160,7 @@ struct lambda_closure_12 {
 
 // L62: lambda:
 struct lambda_closure_13 {
-    snakehead::Any deep;
+    snakehead::Cell<snakehead::Any>* deep;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -168,7 +168,7 @@ struct lambda_closure_13 {
 
 // L62: lambda:
 struct lambda_closure_14 {
-    snakehead::Any deep;
+    snakehead::Cell<snakehead::Any>* deep;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -188,7 +188,7 @@ void snk_h_start();
 
 // the names of class E for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_E_fields_[] = {
-    snakehead::dyn::any_field("n", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<E*>(o)->n; }),
+    {"n", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<E*>(o)->n); }, [](snakehead::Object* o, const snakehead::Any& v) { static_cast<E*>(o)->n = snakehead::stored<snakehead::Int>(o, snakehead::dyn::to_int(v)); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_E_params0_[] = {{"other", 0, false}};
 inline const snakehead::dyn::Method snk_dyn_E_methods_[] = {
@@ -196,7 +196,7 @@ inline const snakehead::dyn::Method snk_dyn_E_methods_[] = {
     {"__hash__", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<E*>(o)->hash_()); }},
 };
 inline const snakehead::dyn::Param snk_dyn_E_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 1, snk_dyn_E_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<E*>(o)->dyn_attrs_; }, snk_dyn_E_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<E>(), a[0]))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<E>};
+inline const snakehead::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 1, snk_dyn_E_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<E*>(o)->dyn_attrs_; }, snk_dyn_E_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<E>(), snakehead::dyn::to_int(a[0])))); }, 0, nullptr, 0, &snakehead::dyn::clone_object<E>};
 inline const bool snk_dyn_E_registered_ = snakehead::dyn::register_class(&snk_dyn_E_);
 
 }  // namespace snk::dynamic_equal_raises

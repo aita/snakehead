@@ -15,12 +15,12 @@ import snakehead;
 namespace snk::dynamic_fall_off {
 
 // L26: def __init__(self, v):
-SNK_SMALL void Box::init_(snakehead::Any v)
+SNK_SMALL void Box::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_fall_off.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->v = snakehead::stored<snakehead::Any>(this, v);
+    this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
 // L29: def get(self, want):
@@ -30,7 +30,7 @@ SNK_SMALL snakehead::Any Box::get(snakehead::Int want)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     if (want != 0) {
-        return v;
+        return snakehead::box(v);
     }
     return snakehead::Any();
 }
@@ -220,7 +220,7 @@ void snk_h_top()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     // L45: print(Box(5).get(1), Box(5).get(0), outer(3))
-    Box* box_1 = snakehead::init(box_obj.make(), snakehead::box(snakehead::Int(5)));
+    Box* box_1 = snakehead::init(box_obj.make(), 5);
     snakehead::shadow::root<3>(snk_roots_, box_1);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();
@@ -228,7 +228,7 @@ void snk_h_top()
     snakehead::shadow::root<4>(snk_roots_, get_1);
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(45);
-    Box* box_2 = snakehead::init(box_obj_1.make(), snakehead::box(snakehead::Int(5)));
+    Box* box_2 = snakehead::init(box_obj_1.make(), 5);
     snakehead::shadow::root<5>(snk_roots_, box_2);
     SNK_CHECK(45);
     snakehead::shadow::safe_point();

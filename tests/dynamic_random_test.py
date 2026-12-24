@@ -5,7 +5,10 @@
 
 Each program has two classes, some functions, methods and module variables, and values of several types
 (int, float, bool, None, str, objects, functions, dicts, lists that two names share) that reach the same names on some paths.
-Every statement that may raise prints the exception's type. The register VM runs each; with --cpp the C++ path
+Every statement that may raise prints the exception's type. Every other seed is a program of two or three modules
+instead, whose names keep one type until a few statements mix them: the modules share lists, dicts, tuples and
+objects, change them through names of either side, through iterators and through functions that take anything, compare
+them with `is` and id(), and print them from each module. The register VM runs each; with --cpp the C++ path
 too. A program the compiler refuses is counted, and is a failure only if it says so of a type.
 """
 
@@ -198,6 +201,164 @@ class Gen:
         return "".join(out)
 
 
+LIB = '''# snakehead: dynamic
+class Box:
+    def __init__(self, n):
+        self.count = n
+        self.xs = [n, n + 1]
+        self.rows = [[n], [n + 1]]
+        self.pair = (n, n + 1)
+
+    def push(self, v):
+        self.xs.append(v)
+        return self.xs
+
+
+nums = [1, 2]
+rows = [[1], [2, 3]]
+table = {"k": [4], "j": [5]}
+pair = (1, 2)
+words = ["a", "b"]
+total = 0
+box = Box(3)
+
+
+def get():
+    return nums
+
+
+def last():
+    return rows[-1]
+
+
+def walk():
+    for r in rows:
+        yield r
+
+
+def show(who):
+    print(who, nums, rows, table, pair, words, total)
+    print(who, box.count, box.xs, box.rows, box.pair)
+
+
+'''
+
+SHARED = '''def first(it):
+    return next(it)
+
+
+def either(a, b, c):
+    return a if c else b
+
+
+def push(l, v):
+    l.append(v)
+    return l
+
+
+def same(a, b):
+    return a is b
+
+
+'''
+
+
+class Shared:
+    """Modules that share what they change."""
+
+    def __init__(self, seed: int) -> None:
+        self.r = random.Random(seed)
+        self.n = 0
+
+    def value(self) -> str:
+        return self.r.choice(["7", "8", "9", "7", "8", "0.5", '"t"', "None", "True", "[6]"])
+
+    def items(self) -> str:
+        m, r = self.module(), self.r
+        return r.choice([f"{m}nums", f"{m}box.xs", f"{m}table['k']", f"{m}rows[0]", f"{m}rows[-1]", f"{m}box.rows[1]", f"{m}get()", f"{m}last()", f"{m}box.push(1)",
+                         *self.names, *self.names])
+
+    def rows(self) -> str:
+        return self.module() + self.r.choice(["rows", "box.rows"])
+
+    def pair(self) -> str:
+        return self.module() + self.r.choice(["pair", "box.pair"])
+
+    def module(self) -> str:
+        return self.r.choice(self.modules)
+
+    def iterator(self) -> str:
+        rows = self.rows()
+        return self.r.choice([f"iter({rows})", f"(y for y in {rows})", f"map(lambda y: y, {rows})", f"reversed({rows})", f"{self.module()}walk()",
+                              f"filter(None, {rows})", f"iter({self.module()}table.values())"])
+
+    def fresh(self) -> str:
+        self.n += 1
+        return f"a{self.n}"
+
+    def statement(self) -> list[str]:
+        r = self.r
+        kind = r.randrange(14)
+        if kind < 2:
+            line, name = self.items(), self.fresh()
+            self.names.append(name)
+            return [f"{name} = {line}"]
+        if kind < 5:
+            return [f"{self.items()}{r.choice(['.append(' + self.value() + ')', '[0] = ' + self.value(), '.extend([' + self.value() + '])', '.insert(0, 1)', '.reverse()'])}"]
+        if kind == 5:
+            return [f"for l in [{self.items()}, {r.choice([chr(34) + 's' + chr(34), 'None', self.items()])}]:",
+                    "    if l is not None and not isinstance(l, str):", f"        l.append({self.value()})"]
+        if kind == 6:
+            return [f"push({self.items()}, {self.value()})"]
+        if kind == 7:
+            name, taken = self.fresh(), r.choice([f"either({self.items()}, {self.value()}, True)", f"either({self.items()}, {self.items()}, {r.randrange(2)})"])
+            self.names.append(name)
+            return [f"{name} = {taken}"]
+        if kind == 8:
+            name, it = self.fresh(), self.iterator()
+            self.names.append(name)
+            return ['print(first(iter("ab")))'] * r.randrange(2) + [f"{name} = first({it})", f"{name}.append({self.value()})"]
+        if kind == 9:
+            i, it = self.fresh(), r.choice([f"zip({self.rows()}, {self.rows()})", f"enumerate({self.rows()})"])
+            return [f"{i} = first({it})", f"{i}[1].append({self.value()})"]
+        if kind == 10:
+            a, b = r.choice([(self.items(), self.items()), (self.pair(), self.pair()), (self.rows(), self.rows())])
+            name = self.fresh()
+            return [f"{name} = {a}", f"print({name} is {b}, {name} is {a}, same({name}, {a}), same({a}, {b}), id({name}) == id({a}))"]
+        if kind == 11:
+            return [f"{self.module()}{r.choice(['box.count', 'box.pair', 'box.xs'])} = {r.choice([self.value(), self.items(), self.pair()])}"]
+        if kind == 12:
+            return [f"for y in {r.choice([self.iterator(), self.rows()])}:", f"    y.append({self.value()})"]
+        return [f"print({self.items()}, {self.pair()}, len({self.items()}))"]
+
+    def body(self, modules: list[str]) -> list[str]:
+        self.modules, self.names = modules, []
+        out: list[str] = []
+        for _ in range(self.r.randrange(3, 7)):
+            out += ["try:", *("    " + s for s in self.statement()), "except Exception as e:", "    print(type(e).__name__)"]
+        return out
+
+    def program(self) -> dict[str, str]:
+        r = self.r
+        n = r.randrange(1, 3)
+        files: dict[str, str] = {}
+        for k in range(n):
+            others = [f"lib{j}." for j in range(k)]
+            head = "# snakehead: dynamic\n" + "".join(f"import lib{j}\n" for j in range(k))
+            steps = "".join(f"def step{i}():\n" + "\n".join("    " + s for s in self.body(["", *others])) + "\n\n\n" for i in range(2))
+            files[f"lib{k}.py"] = head + LIB.split("\n", 1)[1] + SHARED + steps
+        libs = [f"lib{j}." for j in range(n)]
+        # (names the main module imports are the same objects)
+        taken = r.sample(["nums", "rows", "box", "get"], r.randrange(3))
+        main = "# snakehead: dynamic\n" + "".join(f"import lib{j}\n" for j in range(n)) + "".join(f"from lib0 import {t}\n" for t in taken) + "\n\n" + SHARED
+        calls = [f"lib{j}.step{i}()" for j in range(n) for i in range(2)]
+        lines: list[str] = []
+        for call in r.sample(calls, len(calls)):
+            lines += [*self.body(libs), call, *(f"lib{j}.show({j})" for j in range(n)), *(f"print({t})" for t in taken if t in ("nums", "rows"))]
+        files["main.py"] = main + "def main():\n" + "\n".join("    " + s for s in lines) + "\n\n\nmain()\n"
+        return files
+
+
 def run(command: list[str], cwd: Path) -> tuple[int, str, str]:
     try:
         r = subprocess.run(command, capture_output=True, text=True, cwd=cwd, timeout=60)
@@ -208,11 +369,13 @@ def run(command: list[str], cwd: Path) -> tuple[int, str, str]:
 
 def one(shvm: Path, seed: int, cpp: bool, keep: Path | None) -> tuple[str, str]:
     """'same', 'refused', 'skipped' (CPython fails, takes too long or recurses) or 'FAIL', and why."""
-    text = Gen(seed).program()
+    files = Shared(seed).program() if seed % 2 else {f"r{seed}.py": Gen(seed).program()}
+    main = "main.py" if seed % 2 else f"r{seed}.py"
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        path = d / f"r{seed}.py"
-        path.write_text(text, encoding="utf-8")
+        path = d / main
+        for name, text in files.items():
+            (d / name).write_text(text, encoding="utf-8")
         code, want, _ = run([sys.executable, str(path)], d)
         # (print() writes what comes before the argument whose repr() recurses; here it writes nothing)
         if code or len(want) > 100_000 or "RecursionError" in want:
@@ -231,7 +394,9 @@ def one(shvm: Path, seed: int, cpp: bool, keep: Path | None) -> tuple[str, str]:
             else:
                 state, why = "FAIL", f"{way}: exit {code}, {err.strip().splitlines()[-1:] or ''}"
             if keep:
-                (keep / path.name).write_text(text, encoding="utf-8")
+                (keep / str(seed)).mkdir(exist_ok=True)
+                for name, text in files.items():
+                    (keep / str(seed) / name).write_text(text, encoding="utf-8")
             break
         return state, why
 

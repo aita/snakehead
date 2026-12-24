@@ -934,16 +934,24 @@ let rec dyn_tuple_item (t : ty) =
   | t -> unboxable t = None
 
 (* [e] stored where an Any is expected: boxed. *)
-let rec copied (t : ty) = match t with
+(* Whether that makes a copy, of it or of what is taken out of it: a change of the one is then not one of the
+   other. (A function has a rule of its own, to_any; one held in another value is called through it.) *)
+let rec copied (t : ty) =
+  let held t = copied t || (match t with TFunc _ -> true | _ -> false) in
+  match t with
   | TList t -> t <> TAny
   | TDict (k, v) -> not (k = TStr && v = TAny)
-  | TTuple ts | TUnion ts -> List.exists copied ts
-  | TTupleOf t | TOptional t -> copied t
-  | _ -> false
+  | TDictView _ -> true
+  | TTuple ts | TUnion ts -> List.exists held ts
+  | TTupleOf t | TOptional t | TIter t | TCoro t | TJob t | TSet t | TFrozenSet t -> held t
+  | TGen (y, s, r) -> held y || held s || held r
+  | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TClass _ | TExecutor | TExcType | TTraceback | TEnum _ | TFixed _
+  | TFunc _ | TVar _ | TAny | TType _ | TLiteral _ -> false
 (* made here, so that nothing else holds it, nor a list in it *)
 let rec fresh (e : expr) =
   let flat = match e.ty with TList t | TDict (_, t) -> not (copied t) | _ -> false in
   match e.e with
+  | _ when (match e.ty with TIter _ | TGen _ | TDictView _ -> true | _ -> false) -> false   (* (it gives what another list holds) *)
   | ListLit xs -> flat || List.for_all fresh xs
   | Comp _ | Arith _ -> flat
   | Or xs | And xs -> List.for_all (fun (x : expr) -> fresh x || not (copied x.ty)) xs
