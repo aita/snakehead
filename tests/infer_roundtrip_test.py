@@ -132,6 +132,7 @@ OVERRIDDEN_OPERATOR = "an operator applied where its override further down has n
 
 STAR_ARGUMENT = "a function called with a * argument: how many arguments a call of it gives is known only when it runs, so inference does not follow the call"
 
+SLICE_HINT = "the hint is what names slice in the module: without it no slice object is made for o[a:b]"
 BY_DESIGN_CALLABLE = "by design: a Callable parameter that the calls pass an object with a __call__ for: inference writes the object's class"
 
 # key (see the docstring) -> why inference cannot recover it yet
@@ -153,6 +154,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/match_object_sequences.py::walk": BY_DESIGN_ANY,
     "tests/cases/namedtuple_as_object.py::n": OBJECT_PARAMETER,
     "tests/cases/namedtuple_as_object.py::first": OBJECT_PARAMETER,
+    "tests/cases/slice_annotation.py::Row.__getitem__": SLICE_HINT,
     "tests/cases/slice_objects.py::Row.__getitem__": NARROWED_UNIONS,
     "tests/cases/slice_objects.py::Row.__setitem__": NARROWED_UNIONS,
     "tests/cases/union_methods.py::A.show": VARARGS,
