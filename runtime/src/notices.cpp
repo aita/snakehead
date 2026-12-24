@@ -49,7 +49,7 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/struct.py: the format layout, checks and messages of Modules/_struct.c. Changes: written in the Snakehead subset; the reads and writes of one item are the runtime's.
 - snakehead/stdlib/colorsys.py: Lib/colorsys.py. Changes: type annotations.
 - snakehead/stdlib/keyword.py: Lib/keyword.py (the lists). Changes: type annotations; iskeyword() and issoftkeyword() as functions.
-- snakehead/stdlib/binascii.py: the behaviour and messages of Modules/binascii.c. Changes: written in the Snakehead subset; hex, base64 and crc32 of bytes only.
+- snakehead/stdlib/binascii.py: the behaviour and messages of Modules/binascii.c. Changes: written in the Snakehead subset; hex, base64, quoted-printable and crc32 of bytes only.
 - snakehead/stdlib/base64.py: Lib/base64.py. Changes: type annotations; bytes only; no a85 or z85 and no command line.
 - snakehead/stdlib/nofiles/posixpath.py: Lib/posixpath.py and Lib/genericpath.py. Changes: type annotations; the functions that read the string alone, of str.
 - snakehead/stdlib/getopt.py: Lib/getopt.py. Changes: type annotations; no gettext, no environment, no return in order.
@@ -58,7 +58,9 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/csv/_core.py: the behaviour and messages of Modules/_csv.c and Lib/csv.py. Changes: written in the Snakehead subset; named dialects only, no Sniffer.
 - snakehead/stdlib/csv/_writer.py: the behaviour and messages of Modules/_csv.c and Lib/csv.py. Changes: written in the Snakehead subset; named dialects only, no Sniffer.
 - snakehead/stdlib/ipaddress.py: Lib/ipaddress.py (Copyright 2007 Google Inc.; the addresses). Changes: type annotations; the constant networks written as numbers; no networks or interfaces.
-- snakehead/stdlib/difflib.py: Lib/difflib.py. Changes: dynamic code with typeshed's types on the public signatures; Match as a class; no regular expressions; _mdiff's inner functions at the module's top; no color and no diff_bytes().
+- snakehead/stdlib/queue.py: Lib/queue.py. Changes: type annotations; each class written out; no PriorityQueue.
+- snakehead/stdlib/quopri.py: Lib/quopri.py. Changes: type annotations; encodestring() and decodestring() over binascii alone.
+- snakehead/stdlib/difflib.py: Lib/difflib.py. Changes: dynamic code with typeshed's types on the public signatures; Match as a class; no regular expressions; _mdiff's inner functions at the module's top; no color; diff_bytes() reads latin-1.
 - snakehead/stdlib/fractions.py: Lib/fractions.py. Changes: dynamic code with typeshed's types on the public signatures; strings and format specifications read by hand, with no regular expressions; the operators written out; no complex numbers and no pickling.
 - snakehead/stdlib/calendar.py: Lib/calendar.py. Changes: dynamic code with typeshed's types on the public signatures; weekdays computed without datetime; no locales and no command line.
 - snakehead/stdlib/pprint.py: Lib/pprint.py. Changes: dynamic code with typeshed's types on the public signatures; what is laid out told by the type; dataclasses and the types of collections not laid out; no regular expressions.
@@ -80,7 +82,8 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/io.py: Lib/_pyio.py and Modules/_io/ (fileio.c, bufferedio.c, bytesio.c, textio.c, stringio.c, iobase.c, _iomodule.c: the behaviour, the messages and the public docstrings). Changes: written in the Snakehead subset, with type annotations; the buffers; the system's calls through snakehead.ffi.
 - snakehead/stdlib/errno.py: Modules/errnomodule.c (the docstring). Changes: the numbers read through snakehead.ffi; those that Linux, macOS and Windows all have.
 - snakehead/stdlib/ntpath.py: Lib/ntpath.py and Lib/genericpath.py. Changes: type annotations; strs alone; expandvars() by hand; realpath() asks the system for the final path; no isdevdrive.
-- snakehead/stdlib/os/__init__.py: Lib/os.py and Modules/posixmodule.c (the behaviour and the docstrings). Changes: type annotations; str paths alone; walk() by a list of what is left; scandir() reads the directory whole; no processes, users or dir_fd.
+)notice",
+R"notice(- snakehead/stdlib/os/__init__.py: Lib/os.py and Modules/posixmodule.c (the behaviour and the docstrings). Changes: type annotations; str paths alone; walk() by a list of what is left; scandir() reads the directory whole; no processes, users or dir_fd.
 - snakehead/stdlib/os/path.py: Lib/posixpath.py (the docstrings). Changes: none.
 - snakehead/stdlib/posixpath.py: Lib/posixpath.py and Lib/genericpath.py. Changes: type annotations; strs alone; expandvars() by hand; no home directories of other users.
 - snakehead/stdlib/snakehead_files.py: Lib/os.py (PathLike's and fspath()'s docstrings). Changes: a Protocol of strs alone.
@@ -96,8 +99,7 @@ What is used, from where, and what was changed:
 - snakehead/runtime/src/math.cpp: Modules/mathmodule.c (vector_norm with DoubleLength, dl_mul and dl_fast_sum; math_nextafter_impl's steps; math_ulp). Changes: C++ over a std::vector<double>; the steps a uint64_t already checked; std::fma and std::nextafter.
 - snakehead/runtime/include/snakehead/modules.hpp: Modules/mathmodule.c (math_1, is_error, loghelper's check of a float, m_tgamma's and m_lgamma's errors, math_fmod_impl, math_2 with m_remainder, math_pow_impl, math_fma_impl, math_ldexp_impl, math_frexp_impl, math_modf_impl) and Objects/longobject.c (PyLong_FromDouble's errors). Changes: C++ on doubles and 64-bit ints; an error a fault; libm's results (std::tgamma, std::lgamma), not CPython's m_tgamma and m_lgamma; frexp and modf as two functions each.
 - snakehead/runtime/src/core_hash.cpp: Python/pyhash.c (_Py_HashDouble, siphash13). Changes: a float by its bits, without a loop; words read whole; a key of zeros.
-)notice",
-R"notice(- snakehead/runtime/include/snakehead/core/hash.hpp: Python/pyhash.c, Objects/tupleobject.c (tuple_hash), Include/internal/pycore_tuple.h, Objects/setobject.c (frozenset_hash). Changes: functions of one element's hash; 64-bit constants only; live entries alone.
+- snakehead/runtime/include/snakehead/core/hash.hpp: Python/pyhash.c, Objects/tupleobject.c (tuple_hash), Include/internal/pycore_tuple.h, Objects/setobject.c (frozenset_hash). Changes: functions of one element's hash; 64-bit constants only; live entries alone.
 - snakehead/runtime/include/snakehead/listsort.hpp: Objects/listobject.c of CPython 3.14.0 (binarysort, count_run, gallop_left, gallop_right, merge_lo, merge_hi, merge_at, powerloop, found_new_run, merge_force_collapse, merge_compute_minrun, the run loop of list_sort_impl). Changes: C++ templates over the key type, an optional value type and a less-than callable; elements moved; the merge area a std::vector; no error paths; the emptied list, the keys and the reversals for reverse=True in list.hpp.
 - snakehead/runtime/include/snakehead/int.hpp: Objects/floatobject.c (float_rem, _float_div_mod). Changes: two C++ functions; a zero divisor a fault.
 - snakehead/runtime/include/snakehead/bigint.hpp: Objects/longobject.c (the digit of 30 bits and the limits its functions keep). Changes: C++ declarations over the tagged word.
@@ -223,7 +225,8 @@ breach of its terms and conditions.
 7. Nothing in this License Agreement shall be deemed to create any
 relationship of agency, partnership, or joint venture between PSF and
 Licensee.  This License Agreement does not grant permission to use PSF
-trademarks or trade name in a trademark sense to endorse or promote
+)notice",
+R"notice(trademarks or trade name in a trademark sense to endorse or promote
 products or services of Licensee, or any third party.
 
 8. By copying, installing or otherwise using Python, Licensee
@@ -290,8 +293,7 @@ Reston, VA 20191 ("CNRI"), and the Individual or Organization
 ("Licensee") accessing and otherwise using Python 1.6.1 software in
 source or binary form and its associated documentation.
 
-)notice",
-R"notice(2. Subject to the terms and conditions of this License Agreement, CNRI
+2. Subject to the terms and conditions of this License Agreement, CNRI
 hereby grants Licensee a nonexclusive, royalty-free, world-wide
 license to reproduce, analyze, test, perform and/or display publicly,
 prepare derivative works, distribute, and otherwise use Python 1.6.1
@@ -463,7 +465,8 @@ copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
+)notice",
+R"notice(all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -525,8 +528,7 @@ https://github.com/fastfloat/fast_float
 ==============================================================================
 
 float() of a text rounds as fast_float's compute_float does, after Daniel Lemire's "Number parsing at
-)notice",
-R"notice(a gigabyte per second". fast_float is used under its MIT License:
+a gigabyte per second". fast_float is used under its MIT License:
 
 What is used, from where, and what was changed:
 - snakehead/runtime/src/core_number.cpp: compute_float (nearest_bits). Changes: written anew in mini-C++ for double alone; the power of ten rebuilt from a smaller table.

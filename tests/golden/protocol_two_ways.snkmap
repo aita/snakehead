@@ -2,20 +2,20 @@ snakehead-sourcemap 1
 file protocol_two_ways.cppm protocol_two_ways.py
 18 6 class Bag:
 34 15 class Rope:
-102 31 def measure(xs: list[Sized2], extra: Sized2) -> int:
-109 32 return sum(x.size() for x in xs) + extra.size()
-f 104 127 31 measure
-130 35 def units(xs: list[Sized2], extra: Sized2) -> str:
-140 36 for x in xs:
-144 37 x.unit += "s"
-147 38 return " ".join([x.unit for x in xs] + [extra.unit])
-f 132 157 35 units
-160 41 def first(xs: list[Sized2], extra: Sized2) -> tuple[int, str]:
-167 42 return (xs[0].size(), xs[0].unit)
-f 162 170 41 first
-173 45 def larger[T: Sized2](xs: list[T], extra: Sized2) -> int:
-180 46 return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
-f 175 188 45 larger
+106 31 def measure(xs: list[Sized2], extra: Sized2) -> int:
+113 32 return sum(x.size() for x in xs) + extra.size()
+f 108 131 31 measure
+134 35 def units(xs: list[Sized2], extra: Sized2) -> str:
+144 36 for x in xs:
+148 37 x.unit += "s"
+151 38 return " ".join([x.unit for x in xs] + [extra.unit])
+f 136 161 35 units
+164 41 def first(xs: list[Sized2], extra: Sized2) -> tuple[int, str]:
+171 42 return (xs[0].size(), xs[0].unit)
+f 166 174 41 first
+177 45 def larger[T: Sized2](xs: list[T], extra: Sized2) -> int:
+184 46 return max(xs[0].size(), xs[-1].size()) * 100 + extra.size()
+f 179 192 45 larger
 file protocol_two_ways.impl.cpp protocol_two_ways.py
 18 7 def __init__(self, items: list[int]) -> None:
 23 8 self.items = items

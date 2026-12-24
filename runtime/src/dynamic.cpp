@@ -1576,7 +1576,7 @@ const char* method_class(const Any& self, const Method* m)
 {
     for (const Descriptor* d = self.type(); d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && m >= t->methods && m < t->methods + t->nmethods)
-            return d->name;
+            return type_short_name(d);
     return type_name(self);
 }
 
@@ -1783,9 +1783,9 @@ bool dunder(const Any& v, const char* name, const Any* rest, std::size_t n, Any&
     const ClassMember c = find_member(v, name);
     if (c.method == nullptr)
         return false;
-    declined = false;
+    Asking asking;
     out = call_bound(v, c.method, rest, n, nullptr, 0);
-    return !said_no(out);
+    return !said_no(asking, out);
 }
 
 // whether v is an object of a class of dynamic code with the method `name`
@@ -1814,10 +1814,21 @@ const char* binary_dunder(Op op, bool reflected)
     return names[static_cast<int>(op)][reflected ? 1 : 0];
 }
 
-// a op b by a dunder method of either operand's class (a.__add__(b), then b.__radd__(a))
+// a op b by a dunder method of either operand's class (a.__add__(b), then b.__radd__(a)); two objects of
+// one class have a's asked alone, and b's goes first where its class derives from a's and has another
+// __radd__ than a's (CPython's binary_op1 and slot functions)
 bool binary_dunder_call(Op op, const Any& a, const Any& b, Any& out)
 {
-    return dunder(a, binary_dunder(op, false), &b, 1, out) || dunder(b, binary_dunder(op, true), &a, 1, out);
+    const char* const name = binary_dunder(op, false);
+    const char* const reflected = binary_dunder(op, true);
+    if (has_table(a) && has_table(b)) {
+        if (a.type() == b.type())
+            return dunder(a, name, &b, 1, out);
+        const auto* theirs = find_member(b, reflected).method;
+        if (theirs != nullptr && theirs != find_member(a, reflected).method && is_subtype(b.type(), a.type()))
+            return dunder(b, reflected, &a, 1, out) || dunder(a, name, &b, 1, out);
+    }
+    return dunder(a, name, &b, 1, out) || dunder(b, reflected, &a, 1, out);
 }
 
 // a op b by __eq__ ... __ge__ (the reflected one of b: __eq__, __ne__, __gt__ ...); != by __eq__
@@ -5000,7 +5011,6 @@ const GcType PlainObject::gc_type = heap_type<PlainObject>();
 const Descriptor PlainObject::descriptor = detail::runtime_descriptor<PlainObject>("object");
 
 const Descriptor not_implemented{"NotImplementedType", nullptr, nullptr, "builtins", type_id("builtins", "NotImplementedType"), Kind::Class};
-thread_local bool declined = false;
 
 Any pow_mod(const Any& b, const Any& e, const Any& m)
 {

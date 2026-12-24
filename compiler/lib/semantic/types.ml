@@ -489,6 +489,7 @@ let rec ann_ty menv (e : A.expr) : ty =
     | Some (GAlias t) -> t
     | Some (GTyping "TracebackType") -> TTraceback
     | Some (GTyping "Any") -> TAny
+    | None when n = Syntax.Exit_args.traceback -> TTraceback
     | None when n = "object" -> TAny   (* SPEC.md 8.1 item 30: the Any-like top type *)
     | _ when List.mem_assoc n bare_generics ->
       (* mypy --strict (disallow_any_generics): a bare generic type would have Any arguments *)
@@ -605,6 +606,8 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript (({ desc = A.Attribute _; _ } as f), args) when W.dotted_name f <> None ->
     (* module.Class[T], as inference may write a generic class that `import module` gives *)
     ann_ty menv { e with desc = A.Subscript ({ f with desc = A.Name (Option.get (W.dotted_name f)) }, args) }
+  | A.List [ _ ] -> error e.loc "[...] is not a type: write list[T] for a list"
+  | A.List _ -> error e.loc "[...] is not a type: write list[T] for a list, tuple[A, B] for a tuple"
   | _ -> error e.loc "unsupported type annotation"
 
 (* Literal[v, ...]: ints, strs, bools or members of one Enum, all of one type (mypy would

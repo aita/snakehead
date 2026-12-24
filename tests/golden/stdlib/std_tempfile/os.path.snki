@@ -8,6 +8,6 @@ def basename(p: PathLike | str) -> str: may raise IndexError; may allocate; esca
 def dirname(p: PathLike | str) -> str: may raise IndexError, MemoryError, OverflowError; may allocate; escapes p
 def expanduser(path: PathLike | str) -> str: may raise IndexError; may allocate; escapes path
 def expandvars(path: PathLike | str) -> str: may raise IndexError; may allocate; escapes path
-def abspath(path: PathLike | str) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
-def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError; may allocate; escapes path
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
 cpp-interface b4d0bcca62d8dc2832d44937092e046a

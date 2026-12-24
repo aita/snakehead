@@ -10,7 +10,7 @@ def split(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may alloc
 def splitext(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
 def basename(p: PathLike | str) -> str: may raise IndexError; may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise IndexError; may allocate; escapes p
-def ismount(path: PathLike | str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
+def ismount(path: PathLike | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError; may allocate; escapes path
 def isreserved(path: PathLike | str) -> bool: may raise ValueError; may allocate; escapes path
 def _isreservedname(name: str) -> bool: may raise ValueError; may allocate
 def _profile() -> str: may raise IndexError; may allocate
@@ -18,9 +18,9 @@ def expanduser(path: PathLike | str) -> str: may raise IndexError; may allocate;
 def _is_word(c: str) -> bool: noalloc
 def expandvars(path: PathLike | str) -> str: may raise IndexError; may allocate; escapes path
 def normpath(path: PathLike | str) -> str: may raise ValueError, IndexError, KeyError; may allocate; escapes path
-def abspath(path: PathLike | str) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
-def realpath(path: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate; escapes path
-def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, KeyError, MemoryError; may allocate; escapes path, start
-def commonpath(paths: Iterator[str]) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, MemoryError, OverflowError, UnicodeDecodeError, LookupError, OSError, BaseException, RuntimeError, UnicodeEncodeError, IndexError; may allocate
-def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError; may allocate; escapes path
+def realpath(path: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate; escapes path
+def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError; may allocate; escapes path, start
+def commonpath(paths: Iterator[str]) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
 cpp-interface 8950b0cefa3977c07505650007cbfe62

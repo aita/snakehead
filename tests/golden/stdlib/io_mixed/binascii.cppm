@@ -7,8 +7,8 @@
 // Conversion between binary data and ASCII.
 //
 // Snakehead: hexlify(), b2a_hex(), unhexlify(), a2b_hex(), b2a_base64(), a2b_base64() and crc32() of
-// bytes (not a str or a bytearray), sep= a str; Error and Incomplete. Not there: uu, qp and the
-// other CRCs.
+// bytes (not a str or a bytearray), sep= a str; Error and Incomplete. a2b_qp() and b2a_qp()
+// (quoted-printable). Not there: uu and the other CRCs.
 //
 // The behaviour and the messages are CPython 3.14's Modules/binascii.c.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
@@ -26,6 +26,7 @@ import snakehead;
 export namespace snk::binascii {
 
 inline snakehead::bytes HEX_{};
+inline snakehead::bytes HEX_UPPER_{};
 inline snakehead::bytes BASE64_{};
 inline snakehead::list<snakehead::Int> BASE64_VALUES_ = snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::list<snakehead::Int> CRC_ = snakehead::list<snakehead::Int>::of_object(nullptr);
@@ -34,18 +35,18 @@ inline snakehead::list<snakehead::Int> CRC_ = snakehead::list<snakehead::Int>::o
 
 namespace snk::binascii {
 
-// L31: def _values(alphabet: bytes) -> list[int]:
+// L34: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 snakehead::list<snakehead::Int> _values(snakehead::bytes alphabet);
 
-// L170: def _crc_table() -> list[int]:
+// L173: def _crc_table() -> list[int]:
 snakehead::list<snakehead::Int> _crc_table();
 
 }  // namespace snk::binascii
 
 export namespace snk::binascii {
 
-// L183: def crc32(data: bytes, value: int = 0, /) -> int:
+// L186: def crc32(data: bytes, value: int = 0, /) -> int:
 // Compute CRC-32 incrementally.
 snakehead::Int crc32(snakehead::bytes data, snakehead::Int value = 0);
 
@@ -53,6 +54,7 @@ snakehead::Int crc32(snakehead::bytes data, snakehead::Int value = 0);
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, HEX_);
+    snakehead::trace(snk_h_tracer, HEX_UPPER_);
     snakehead::trace(snk_h_tracer, BASE64_);
     snakehead::trace(snk_h_tracer, BASE64_VALUES_);
     snakehead::trace(snk_h_tracer, CRC_);

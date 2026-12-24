@@ -625,7 +625,7 @@ let static_cxx_flags t =
    symbol nothing defines is a link error with lld. snakehead.ffi's looked-up functions
    (Ffi.c_unit) are weak references, which GNU ld and lld never resolve from an archive member
    alone. ELF only: Windows' /alternatename pulls the member from a .lib already. *)
-let link_command ?(note = false) t ~libraries ~undefined objs exe =
+let link_command ?(note = false) ?(as_needed = []) t ~libraries ~undefined objs exe =
   let debug = if t.debug then [ "-g" ] else [] in
   match t.kind with
   | Clang c | Gcc c ->
@@ -650,10 +650,25 @@ let link_command ?(note = false) t ~libraries ~undefined objs exe =
       else
         let defined = List.concat_map archive_symbols (List.filter Sys.file_exists libraries) in
         List.filter_map (fun f -> if List.mem f defined then Some ("-Wl,-u," ^ f) else None) undefined in
+    (* [as_needed]: the shared libraries that snakehead.ffi opens (whether each is a file, which the build
+       copies next to the executable, or a name): the program is linked with one only if a C translation
+       unit refers to a function of it (not weakly, as the slots do). A name the compiler does not find is
+       left out: such a reference is then a link error that names the function. ELF only. *)
+    let shared =
+      if as_needed = [] || not (Lazy.force elf) then []
+      else
+        let one (beside, path) =
+          if beside then [ "-L" ^ Filename.dirname path; "-l:" ^ Filename.basename path ]
+          else
+            let found = String.trim (try capture c [ "-print-file-name=" ^ path ] with _ -> path) in
+            if Filename.is_relative found || not (Sys.file_exists found) then [] else [ found ] in
+        match List.concat_map one as_needed with
+        | [] -> []
+        | ls -> (if List.exists fst as_needed then [ "-Wl,-rpath,$ORIGIN" ] else []) @ ("-Wl,--push-state,--as-needed" :: ls) @ [ "-Wl,--pop-state" ] in
     (* the fault report's DbgHelp calls on Windows: MSVC's headers carry
        #pragma comment(lib, "dbghelp.lib"), which MinGW's GCC does not read *)
     let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp" ] | _ -> [] in
-    (c, None, true, extra_clang_flags () @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ pulls @ extra_link_flags () @ objs @ libraries @ platform_libs @ [ "-o"; exe ])
+    (c, None, true, extra_clang_flags () @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ pulls @ extra_link_flags () @ objs @ libraries @ shared @ platform_libs @ [ "-o"; exe ])
   | Emscripten e ->
     (* release: from -O2 emcc's link optimises the WebAssembly too (Binaryen's wasm-opt), and
        rewrites the DWARF as it goes, losing where inlined functions start and end: a traceback
@@ -683,17 +698,17 @@ let write_manifest exe =
 |} in
   Out_channel.with_open_bin (manifest_file exe) (fun oc -> Out_channel.output_string oc text)
 
-let link t ?(libraries = []) ?(undefined = []) objs exe =
+let link t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
   (match t.kind with Msvc _ -> write_manifest exe | _ -> ());
-  let prog, env, loud, args = link_command ~note:true t ~libraries ~undefined objs exe in
+  let prog, env, loud, args = link_command ~note:true ~as_needed t ~libraries ~undefined objs exe in
   run_exn ?env ~quiet:(not loud) prog args
 
 (* What decides how [link] links, besides the objects' own keys and the libraries' contents: the
    whole command line (every flag, the libraries as named, the symbols pulled) and the identity
    of the linker driver and the toolchain, so that a changed link flag (here, or a new Snakehead's)
    links again. The objects and the executable stand for themselves, not by path. *)
-let link_flags_key t ~libraries ~undefined =
-  let prog, _, _, args = link_command t ~libraries ~undefined [ "<objects>" ] "<exe>" in
+let link_flags_key ?as_needed t ~libraries ~undefined =
+  let prog, _, _, args = link_command ?as_needed t ~libraries ~undefined [ "<objects>" ] "<exe>" in
   String.concat "\n" [ "link"; t.name; prog; String.concat " " args ]
 
 (* A runtime module whose entities are attached to the global module (snakehead.cppm, with

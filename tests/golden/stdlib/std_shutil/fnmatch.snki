@@ -2,6 +2,6 @@ snakehead-interface 1
 module fnmatch (../../stdlib/fnmatch.py)
 imports snakehead_sys snakehead_pattern
 def _normcase(s: str) -> str: may allocate; escapes s
-def filter(names: Iterator[str], pat: str) -> list[str]: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, UnicodeDecodeError, LookupError, OSError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError, BaseException, UnicodeEncodeError; may allocate; escapes pat
+def filter(names: Iterator[str], pat: str) -> list[str]: may raise IndexError, KeyError, ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, Exception, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError; may allocate; escapes pat
 def $init() -> None: may allocate
 cpp-interface 4cbd3aadcd39dede7686d9c00bb26615

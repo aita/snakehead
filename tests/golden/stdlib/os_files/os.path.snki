@@ -5,6 +5,6 @@ def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may raise Ind
 def split(p: PathLike | str) -> tuple[str, str]: may raise RecursionError, KeyboardInterrupt, IndexError, MemoryError, OverflowError; may allocate; escapes p
 def basename(p: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt, IndexError; may allocate; escapes p
 def expandvars(path: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt, IndexError; may allocate; escapes path
-def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, KeyError, MemoryError; may allocate; escapes path, start
-def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError; may allocate; escapes path, start
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
 cpp-interface de9c1a393388133ceccf353fec6d65d9

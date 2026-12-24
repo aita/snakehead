@@ -25,15 +25,15 @@ class stat_result: heap
   def __hash__() -> int: may allocate
   def __repr__() -> str: may allocate
 def _seconds(ns: int) -> float: may raise OverflowError; may allocate
-def _stat(path: str, follow: int) -> stat_result: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, OverflowError; may allocate; escapes path, follow
-def stat(path: PathLike | int | str, follow_symlinks: bool) -> stat_result: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, OverflowError, UnicodeEncodeError; may allocate; escapes path
+def _stat(path: str, follow: int) -> stat_result: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path, follow
+def stat(path: PathLike | int | str, follow_symlinks: bool) -> stat_result: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes path
 class Environ: heap
   field _data: dict[str, str]
-  def __init__() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+  def __init__() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
   def _key(key: str) -> str: may allocate; escapes key
   def __getitem__(key: str) -> str: may raise KeyError; may allocate; escapes key
-  def __setitem__(key: str, value: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes key, value
-  def __delitem__(key: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyError, IndexError; may allocate; escapes key
+  def __setitem__(key: str, value: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes key, value
+  def __delitem__(key: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate; escapes key
   def __contains__(key: str) -> bool: may allocate; escapes key
   def __len__() -> int: noalloc
   def __iter__() -> Iterator[str]: may allocate; escapes self
@@ -43,11 +43,11 @@ class Environ: heap
   def values() -> list[str]: may allocate
   def items() -> list[tuple[str, str]]: may allocate
   def copy() -> dict[str, str]: may allocate
-  def setdefault(key: str, value: str) -> str: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyError; may allocate; escapes key, value
-  def pop(key: str, default: str | None) -> str | None: may raise KeyError, Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError; may allocate; escapes key, default
-  def update(other: dict[str, str]) -> None: may raise RuntimeError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate
-def put(name: str, value: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes name, value
-def remove(name: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes name
+  def setdefault(key: str, value: str) -> str: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate; escapes key, value
+  def pop(key: str, default: str | None) -> str | None: may raise KeyError, Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes key, default
+  def update(other: dict[str, str]) -> None: may raise RuntimeError, ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate
+def put(name: str, value: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes name, value
+def remove(name: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes name
 def Environ___iter__(self: Environ) -> Iterator[str]: generator; may allocate; escapes self
-def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
 cpp-interface b54c2087d6ba8a200db4eb3cc6f1b1cb

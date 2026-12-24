@@ -6,10 +6,10 @@ class PathLike: heap
   def __fspath__() -> str: noalloc
 def fspath(path: PathLike | str) -> str: noalloc; escapes path
 def check_signals() -> None: may raise Exception; may allocate
-def taken(n: int) -> bytes: may raise Exception; may allocate; escapes n
-def _text(code: int) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate; escapes code
-def os_error(code: int) -> OSError: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate; escapes code
-def path_error(code: int, path: str) -> OSError: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate; escapes code, path
+def taken(n: int) -> bytes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError; may allocate; escapes n
+def _text(code: int) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate; escapes code
+def os_error(code: int) -> OSError: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate; escapes code
+def path_error(code: int, path: str) -> OSError: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate; escapes code, path
 def encode_path(path: str) -> bytes: may raise Exception, ValueError, UnicodeEncodeError, LookupError; may allocate; escapes path
 def decode_name(name: bytes) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 0b5038c9d9a415b9e97ea89e87e46b81
+cpp-interface 2ba56894db73b9862bf3d3ad239cbffe

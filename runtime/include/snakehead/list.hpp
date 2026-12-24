@@ -172,6 +172,18 @@ const GcType SortScratch<T, K>::gc_type = heap_type<SortScratch<T, K>>();
 template <class T, class K>
 const Descriptor SortScratch<T, K>::descriptor = runtime_descriptor<SortScratch<T, K>>("sort scratch");
 
+// less(a, b) of a sort, whose merge area is no collector's block: an exception stays pending here
+// (one that would leave by a jump too), and from then on nothing is compared.
+template <class F, class T>
+bool less_or_stop(F& less, const T& a, const T& b)
+{
+    if (raised()) [[unlikely]]
+        return false;
+    bool r = false;
+    try_finally([&] { r = less(a, b); }, [] {});
+    return r && !raised();
+}
+
 // Whether a slot of the shadow stack keeps all that a key function refers to: a closure's struct and a function
 // value are traced, a plain function and a closure without captures refer to nothing. A host's lambda
 // that captures anything is none of these: the frame that calls it counts as unrooted.
@@ -662,6 +674,68 @@ public:
             fault(FaultKind::ValueError, error);
     }
 
+    // xs.sort() of objects ordered by a method of their class (__lt__): less(a, b) runs code of the
+    // program's, which may raise, collect or change the list. As in CPython the list is empty while
+    // it runs, and a list it changed is a ValueError after the sort. The sort moves the elements in
+    // a block of its own beside theirs, which stays as it was: so each is in a root whatever the
+    // sort has moved, and a comparison that raises leaves the list as it was (CPython's is left
+    // partly sorted), its exception pending; no comparison runs after it.
+    template <class F>
+    void sort_less(F less, bool descending = false) const
+    {
+        const Unrooted held;
+        if (const char* error = sort_less_(less, descending)) [[unlikely]]
+            fault(FaultKind::ValueError, error);
+    }
+    template <class F>
+    const char* sort_less_(F& less, bool descending) const
+    {
+        using E = typename Slot::type;
+        auto* scratch = make<detail::SortScratch<T, E>>();
+        auto& items = scratch->items;
+        auto& sorted = scratch->keys;
+        {
+            const LockedWrite hold(o_);
+            if (o_->items.size() < 2)   // (nothing to compare; the list may be empty because another thread sorts it)
+                return nullptr;
+            snakehead::gc::before_move(o_);
+            items.swap(o_->items);
+        }
+        // `block` as the list's elements: whether a comparison changed the list, as in sort_keyed_
+        const auto put_back = [&](auto& block) {
+            (void)stored(o_, static_cast<Object*>(scratch));
+            const LockedPairWrite hold(o_, scratch);
+            const bool modified = o_->items.capacity() != 0;
+            o_->items.swap(block);
+            return modified;
+        };
+        sorted.reserve(items.size());
+        for (const auto& x : items)
+            sorted.push_back(x);
+        bool done = false;
+        try_finally(
+            [&] {
+                if (descending)
+                    std::reverse(sorted.begin(), sorted.end());
+                if (sorted.size() >= 2)
+                    detail::listsort(&*sorted.begin(), static_cast<std::ptrdiff_t>(sorted.size()), [&](const E& a, const E& b) {
+                        return detail::less_or_stop(less, Slot::get(a), Slot::get(b));
+                    });
+                if (raised()) [[unlikely]]
+                    return;
+                if (descending)
+                    std::reverse(sorted.begin(), sorted.end());
+                done = true;
+            },
+            [&] {
+                if (!done)
+                    (void)put_back(items);
+            });
+        if (!done)
+            return nullptr;
+        return put_back(sorted) ? "list modified during sort" : nullptr;
+    }
+
     // Dynamic code's sort: every element taken out of the list, which is left empty and with no block; and
     // the elements of `from` put into it, whether something came into it meanwhile.
     list set_aside() const
@@ -1096,6 +1170,59 @@ list<T> sorted_by(const list<T>& xs, F key, bool descending = false)
     list<T> out = xs.copy();
     out.sort_by(key, descending);
     return out;
+}
+
+// sorted(xs) of objects ordered by a method of their class
+template <class T, class F>
+list<T> sorted_less(const list<T>& xs, F less, bool descending = false)
+{
+    list<T> out = xs.copy();
+    out.sort_less(less, descending);
+    return out;
+}
+
+// min(xs) (first(a, b) is a < b) and max(xs) (a > b) of such objects: a later element replaces the
+// best where first(it, best); the exception of one that raises is pending
+template <class T, class F>
+T list_first(const list<T>& given, F first)
+{
+    const list<T> xs = given.stable();
+    const shadow::Kept<list<T>> kept(xs);
+    const Unrooted held;   // (best may be in no root while first runs: it may change the list)
+    T best = xs.unchecked(0);
+    for (std::int64_t i = 1; i < xs.size().value(); ++i) {
+        T x = xs.unchecked(i);
+        const bool replaces = first(x, best);
+        if (raised()) [[unlikely]]
+            return best;
+        if (replaces)
+            best = x;
+    }
+    return best;
+}
+template <class T, class F>
+T list_min_less(const list<T>& xs, F less)
+{
+    if (xs.size().value() == 0) [[unlikely]]
+        fault(FaultKind::ValueError, "min() iterable argument is empty");
+    return list_first(xs, less);
+}
+template <class T, class F>
+T list_max_less(const list<T>& xs, F greater)
+{
+    if (xs.size().value() == 0) [[unlikely]]
+        fault(FaultKind::ValueError, "max() iterable argument is empty");
+    return list_first(xs, greater);
+}
+template <class T, class F>
+T list_min_less(const list<T>& xs, F less, std::type_identity_t<T> fallback)
+{
+    return xs.size().value() == 0 ? fallback : list_first(xs, less);
+}
+template <class T, class F>
+T list_max_less(const list<T>& xs, F greater, std::type_identity_t<T> fallback)
+{
+    return xs.size().value() == 0 ? fallback : list_first(xs, greater);
 }
 
 // min(xs) and max(xs) as CPython's min_max walks them: the first element, replaced by a

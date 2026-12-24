@@ -322,6 +322,8 @@ struct PathLike : snakehead::Object {
 
     // L26: def __fspath__(self) -> str:
     virtual snakehead::str snk_u_ZuZufspath_Zu() = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to PathLike, stored as a PathLike (type erasure): its functions call the object's
@@ -334,6 +336,8 @@ struct PathLike_of final : PathLike {
     explicit PathLike_of(T obj);
 
     snakehead::str snk_u_ZuZufspath_Zu() override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

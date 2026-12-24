@@ -182,7 +182,7 @@ let quiet_calls = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace quiet_calls ("snakehead::" ^ f) ())
     [ "len"; "small"; "abs"; "div"; "truediv"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
       "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "stamp_field"; "holds_member"; "not_none"; "not_none_attr_ok";
-      "narrowed_ok"; "narrowed_cast"; "same_object"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_bounds";
+      "narrowed_ok"; "narrowed_cast"; "same_object"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps"; "range_bounds";
       "floordiv64"; "mod64"; "lshift64"; "rshift64"; "pow64"; "own::low_bits"; "drop"; "hash_int"; "hash_float"; "line_arg";
       "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
@@ -195,7 +195,7 @@ let no_room = Hashtbl.create 64
 let () = List.iter (fun f -> Hashtbl.replace no_room ("snakehead::" ^ f) ())
     [ "len"; "small"; "div"; "to_float"; "raised"; "raised_is"; "stored"; "stored_global"; "stored_new"; "shaded"; "set_field"; "get_field"; "get_field_d";
       "field_is_set"; "field_set_ok"; "field_readable_ok"; "field_is_readable"; "holds_member"; "not_none"; "not_none_attr_ok";
-      "narrowed_ok"; "narrowed_cast"; "same_object"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps";
+      "narrowed_ok"; "narrowed_cast"; "same_object"; "reflected_first"; "decline"; "undeclined"; "put_aside"; "put_back"; "is"; "type_of"; "ord"; "range_block_end"; "range_block_steps";
       "floordiv64"; "mod64"; "rshift64"; "own::low_bits"; "min_of<double>"; "max_of<double>"; "min_of<snakehead::Int>"; "max_of<snakehead::Int>";
       "math::sqrt"; "math::sin"; "math::cos"; "math::tan"; "math::atan2"; "math::fabs"; "math::isnan"; "math::isinf"; "math::pow"; "math::hypot"; "math::exp";
       "fixed_add"; "fixed_sub"; "fixed_mul"; "fixed_and"; "fixed_or"; "fixed_xor"; "fixed_neg"; "fixed_lshift"; "fixed_rshift"; "fixed_floordiv"; "fixed_mod" ]
@@ -656,7 +656,7 @@ let quiet_checks (body : C.stmt list) : C.stmt list =
     let around x k =
       incr n;
       let v = Printf.sprintf "snk_quiet_%d" !n in
-      let read = C.s (C.Decl ("const std::uint64_t", v, C.Eq (C.Call (C.Id "snakehead::shadow::allocations", [])))) in
+      let read = C.s (C.Decl ("const auto", v, C.Eq (C.Call (C.Id "snakehead::shadow::allocations", [])))) in
       let test = C.s (C.ExprS (C.Call (C.Id "snakehead::shadow::said_quiet", [ C.Id v; C.Id "__func__"; C.Id "__LINE__" ]))) in
       ignore x; read :: k test in
     let quiet (x : C.stmt) = List.exists calls (own_exprs x) && not (own_allocates x) in

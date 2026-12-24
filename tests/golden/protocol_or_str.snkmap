@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file protocol_or_str.cppm protocol_or_str.py
-67 10 class Here:
-82 18 class There(Here):
+71 10 class Here:
+86 18 class There(Here):
 file protocol_or_str.impl.cpp protocol_or_str.py
 20 11 def __init__(self, name: str) -> None:
 25 12 self.name = name

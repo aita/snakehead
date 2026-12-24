@@ -1,0 +1,5 @@
+Shape.__init__: noraise; noalloc
+area: noraise; may allocate: line 19 makes an int that has no range (`s.n` is a field of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 23 allocates a list
+$init: noraise; may allocate: line 47 calls main, which allocates a list (line 23)
+$start: noraise; may allocate: line 47 calls $init, which calls main, which allocates a list (line 23)

@@ -1,7 +1,7 @@
 snakehead-interface 1
 module os_path (os_path.py)
 imports ntpath os posixpath os.path
-def main() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, OverflowError, IndexError, KeyError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, BaseException, RuntimeError; may allocate
-def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError, OSError, MemoryError, OverflowError, IndexError, KeyError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, BaseException, RuntimeError; may allocate
-def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError, OSError, MemoryError, OverflowError, IndexError, KeyError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, BaseException, RuntimeError; may allocate
+def main() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, BaseException; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, OSError, KeyError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, BaseException; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, OSError, KeyError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, BaseException; may allocate
 cpp-interface 204ae2fba3d9fdcb4776a14388acf1c4

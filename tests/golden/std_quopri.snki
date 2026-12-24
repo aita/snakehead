@@ -1,0 +1,6 @@
+snakehead-interface 1
+module std_quopri (std_quopri.py)
+imports binascii quopri
+def $init() -> None: may raise IndexError, UnicodeEncodeError, ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise IndexError, UnicodeEncodeError, ValueError, KeyError, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface ffe46e461f6a79d09177fbcff0588c8b

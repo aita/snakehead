@@ -1,0 +1,64 @@
+[bases.py]
+Item.__init__: noraise; noalloc
+Item.__repr__: noraise; may allocate: line 14 allocates a str
+Base.ident: noraise; noalloc
+Base.count: noraise; may allocate: line 22 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Base.name: noraise; noalloc
+Base.note: noraise; noalloc
+Base.maybe: noraise; noalloc
+Base.size: noraise; noalloc
+run: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 40 allocates a Item object (it escapes: passed to Base.ident, which keeps it at line 40)
+named: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 53 allocates a Item object (it escapes: passed to Base.name, which keeps it at line 53)
+T.off: noraise; noalloc
+T.f: noraise; noalloc
+T.pair: noraise; noalloc
+T.names: noraise; may allocate: line 71 allocates a list
+U.off: may raise TypeError; noalloc
+U.$own_3_off_U: noraise; noalloc
+U.__eq__: noraise; noalloc
+U.__hash__: noraise; noalloc
+U.__repr__: noraise; noalloc
+U.__lt__: may raise TypeError; noalloc
+U.__add__: may raise TypeError; may allocate: line 91 makes an int that has no range (`self.off()` is a call's result of plain int), which may be a big int, which allocates
+show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 95 calls X.off, which runs a dynamic operation, which may do anything (line 102)
+same: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 100 calls V.__eq__, which calls V.$own_6___eq___V, which runs a dynamic operation, which may do anything (line 78)
+lambda (line 100): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 100 calls V.__lt__, which calls V.$own_6___lt___V, which runs a dynamic operation, which may do anything (line 89)
+[dynoverride.py]
+A.ident: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 10 calls A.$own_5_ident_A, which runs a dynamic operation, which may do anything (line 11)
+A.$own_5_ident_A: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 11 runs a dynamic operation, which may do anything
+A.count: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 13 calls A.$own_5_count_A, which runs a dynamic operation, which may do anything (line 14)
+A.$own_5_count_A: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 14 runs a dynamic operation, which may do anything
+A.name: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 16 calls A.$own_4_name_A, which runs a dynamic operation, which may do anything (line 17)
+A.$own_4_name_A: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 17 runs a dynamic operation, which may do anything
+A.note: noraise; may allocate: line 19 calls A.$own_4_note_A, which makes the text it prints, which allocates (line 20)
+A.$own_4_note_A: noraise; may allocate: line 20 makes the text it prints, which allocates
+A.maybe: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 23 calls A.$own_5_maybe_A, which runs a dynamic operation, which may do anything (line 24)
+A.$own_5_maybe_A: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 24 runs a dynamic operation, which may do anything
+A.size: may raise TypeError; noalloc
+A.$own_4_size_A: noraise; noalloc
+B.$own_5_count_A: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 33 calls A.$own_5_count_A, which runs a dynamic operation, which may do anything (line 14)
+B.$own_4_name_A: may raise ValueError; noalloc
+B.$own_4_name_B: may raise ValueError; noalloc
+C.ident: may raise TypeError; noalloc
+C.$own_5_ident_C: noraise; noalloc
+C.name: may raise TypeError; noalloc
+C.$own_4_name_C: noraise; noalloc
+V.__init__: noraise; noalloc
+V.$own_3_off_U: may raise TypeError; noalloc
+V.$own_3_off_V: noraise; noalloc
+V.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 77 calls V.$own_6___eq___V, which runs a dynamic operation, which may do anything (line 78)
+V.$own_6___eq___V: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 78 runs a dynamic operation, which may do anything
+V.__hash__: may raise TypeError; noalloc
+V.__repr__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 86 runs a dynamic operation, which may do anything
+V.__lt__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 88 calls V.$own_6___lt___V, which runs a dynamic operation, which may do anything (line 89)
+V.$own_6___lt___V: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 89 runs a dynamic operation, which may do anything
+V.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 91 calls V.$own_7___add___V, which runs a dynamic operation, which may do anything (line 92)
+V.$own_7___add___V: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 92 runs a dynamic operation, which may do anything
+X.pair: may raise TypeError; noalloc
+X.$own_4_pair_X: noraise; noalloc
+X.names: may raise TypeError; may allocate: line 99 calls X.$own_5_names_X, which allocates a list (line 100)
+X.$own_5_names_X: noraise; may allocate: line 100 allocates a list
+X.off: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 102 runs a dynamic operation, which may do anything
+X.$own_3_off_X: noraise; noalloc
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 47 allocates a A object (it escapes: passed to run, which keeps it at line 47)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Bad; may allocate: line 6 calls $init, which allocates a A object (it escapes: passed to run, which keeps it at line 47) (line 47)

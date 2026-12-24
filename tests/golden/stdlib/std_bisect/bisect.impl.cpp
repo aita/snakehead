@@ -7,7 +7,8 @@
 // bisect: bisection on sorted lists, CPython 3.14's algorithm.
 //
 // The values are compared with < only, as CPython's bisect compares them: the types snakehead.Ordered
-// admits (those sorted() orders). Not yet (COMPILER.md, Not yet): key= (the value searched for is
+// admits (those sorted() orders), and objects whose class defines __lt__, for which the compiler calls the
+// functions at the end, `less` being `lambda a, b: a < b` (Check.objects_function). Not yet (COMPILER.md, Not yet): key= (the value searched for is
 // of the key's type, not the elements': generic overloads), and sequences other than lists.
 //
 // Adapted from CPython 3.14's Lib/bisect.py (the loops, their order and message) and

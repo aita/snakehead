@@ -7,5 +7,5 @@ def splitdrive(p: PathLike | str) -> tuple[str, str]: may allocate; escapes p
 def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
 def split(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise IndexError; may allocate; escapes p
-def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
 cpp-interface 31e9cca4a7c2e4344266a312fea68dd6

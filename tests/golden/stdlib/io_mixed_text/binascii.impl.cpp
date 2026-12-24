@@ -7,8 +7,8 @@
 // Conversion between binary data and ASCII.
 //
 // Snakehead: hexlify(), b2a_hex(), unhexlify(), a2b_hex(), b2a_base64(), a2b_base64() and crc32() of
-// bytes (not a str or a bytearray), sep= a str; Error and Incomplete. Not there: uu, qp and the
-// other CRCs.
+// bytes (not a str or a bytearray), sep= a str; Error and Incomplete. a2b_qp() and b2a_qp()
+// (quoted-printable). Not there: uu and the other CRCs.
 //
 // The behaviour and the messages are CPython 3.14's Modules/binascii.c.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
@@ -26,7 +26,7 @@ import snakehead;
 
 namespace snk::binascii {
 
-// L31: def _values(alphabet: bytes) -> list[int]:
+// L34: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 snakehead::list<snakehead::Int> _values(snakehead::bytes alphabet)
 {
@@ -35,7 +35,7 @@ snakehead::list<snakehead::Int> _values(snakehead::bytes alphabet)
     snakehead::shadow::root<0>(snk_roots_, alphabet);
     snakehead::list<snakehead::Int> table = snakehead::list<snakehead::Int>{64} * 256;
     snakehead::shadow::root<1>(snk_roots_, table);
-    // L34: for i in range(len(alphabet)):
+    // L37: for i in range(len(alphabet)):
     //          table[alphabet[i]] = i
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::shadow::root<2>(snk_roots_, i_from_1);
@@ -67,7 +67,7 @@ snakehead::list<snakehead::Int> _values(snakehead::bytes alphabet)
     return table;
 }
 
-// L170: def _crc_table() -> list[int]:
+// L173: def _crc_table() -> list[int]:
 snakehead::list<snakehead::Int> _crc_table()
 {
     snakehead::list<snakehead::Int> table;
@@ -86,12 +86,12 @@ snakehead::list<snakehead::Int> _crc_table()
 
 namespace snk::binascii {
 
-// L183: def crc32(data: bytes, value: int = 0, /) -> int:
+// L186: def crc32(data: bytes, value: int = 0, /) -> int:
 // Compute CRC-32 incrementally.
 snakehead::Int crc32(snakehead::bytes data, snakehead::Int value)
 {
     snakehead::Int crc = snakehead::small(static_cast<std::int64_t>(value.low_bits() & 4294967295ULL) ^ std::int64_t{4294967295});
-    // L186: for i in range(len(data)):
+    // L189: for i in range(len(data)):
     //           crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
     snakehead::Int i_from_1 = snakehead::Int(0);
     snakehead::Int i_to_1 = snakehead::len(data);
@@ -134,12 +134,13 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
     ::snk::binascii::HEX_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789abcdef">());
+    ::snk::binascii::HEX_UPPER_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"0123456789ABCDEF">());
     ::snk::binascii::BASE64_ = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/">());
-    // L39: _BASE64_VALUES = _values(_BASE64)
+    // L42: _BASE64_VALUES = _values(_BASE64)
     snakehead::list<snakehead::Int> _values_1 = ::snk::binascii::_values(::snk::binascii::BASE64_);
-    SNK_CHECK(39);
+    SNK_CHECK(42);
     ::snk::binascii::BASE64_VALUES_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(_values_1);
-    SNK_CHECK(39);
+    SNK_CHECK(42);
     ::snk::binascii::CRC_ = snakehead::stored_global<snakehead::list<snakehead::Int>>(::snk::binascii::_crc_table());
 }
 

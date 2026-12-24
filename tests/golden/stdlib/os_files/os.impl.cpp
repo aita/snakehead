@@ -174,6 +174,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_windows_()
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(const snakehead::ffi::CData* a0,
                                                                                snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -185,6 +188,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utf8_whole_(c
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_(const snakehead::ffi::CData* a0,
                                                                          snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -197,6 +203,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_open_as_(cons
                                                                             snakehead::Int a1,
                                                                             snakehead::Int a2) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -281,6 +290,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_read_to_(snak
     if (!snakehead::ffi::fits<std::int64_t>(a0)) {
         return {};
     }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
@@ -344,6 +356,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_getcwd_() noe
 // snakehead_system.lib.sys_chdir (linked): sys_chdir(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chdir_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_chdir(reinterpret_cast<const char *>(a0->data)));
 }
 
@@ -351,6 +366,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chdir_(const 
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_mkdir_(const snakehead::ffi::CData* a0,
                                                                           snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -361,12 +379,18 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_mkdir_(const 
 // snakehead_system.lib.sys_rmdir (linked): sys_rmdir(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmdir_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_rmdir(reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_unlink (linked): sys_unlink(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_unlink_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_unlink(reinterpret_cast<const char *>(a0->data)));
 }
 
@@ -375,6 +399,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rename_(const
                                                                            const snakehead::ffi::CData* a1,
                                                                            snakehead::Int a2) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
@@ -387,6 +417,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rename_(const
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_link_(const snakehead::ffi::CData* a0,
                                                                          const snakehead::ffi::CData* a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_link(reinterpret_cast<const char *>(a0->data),
                                                                           reinterpret_cast<const char *>(a1->data)));
 }
@@ -396,6 +432,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_symlink_(cons
                                                                             const snakehead::ffi::CData* a1,
                                                                             snakehead::Int a2) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
@@ -407,6 +449,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_symlink_(cons
 // snakehead_system.lib.sys_readlink (linked): sys_readlink(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_readlink_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_readlink(reinterpret_cast<const char *>(a0->data)));
 }
 
@@ -414,6 +459,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_readlink_(con
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chmod_(const snakehead::ffi::CData* a0,
                                                                           snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -425,6 +473,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_chmod_(const 
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_access_(const snakehead::ffi::CData* a0,
                                                                            snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -438,6 +489,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utime_(const 
                                                                           snakehead::Int a2,
                                                                           snakehead::Int a3) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -457,6 +511,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_utime_(const 
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_(const snakehead::ffi::CData* a0,
                                                                          snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -485,6 +542,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_stat_field_(s
 // snakehead_system.lib.sys_listdir (linked): sys_listdir(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_listdir_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_listdir(reinterpret_cast<const char *>(a0->data)));
 }
 
@@ -494,6 +554,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_write_fd_(sna
                                                                              snakehead::Int a2) noexcept
 {
     if (!snakehead::ffi::fits<std::int64_t>(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
         return {};
     }
     if (!snakehead::ffi::fits<std::int64_t>(a2)) {
@@ -569,6 +632,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_setenv_(const
                                                                            const snakehead::ffi::CData* a1,
                                                                            snakehead::Int a2) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
@@ -595,12 +664,18 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_terminal_(sna
 // snakehead_system.lib.sys_final_path (linked): sys_final_path(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_final_path_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_final_path(reinterpret_cast<const char *>(a0->data)));
 }
 
 // snakehead_system.lib.sys_is_junction (linked): sys_is_junction(const char *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_is_junction_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_sys_is_junction(reinterpret_cast<const char *>(a0->data)));
 }
 
@@ -622,6 +697,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_copy_(snakehe
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const snakehead::ffi::CData* a0,
                                                                            snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -633,6 +711,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_rmtree_(const
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_sys_disk_(const snakehead::ffi::CData* a0,
                                                                          snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -670,6 +751,9 @@ snakehead::ffi::CData* ffi_fn_snakehead_system_file_new_(snakehead::Int a0, snak
 // snakehead_system.lib.file_free (linked): file_free(sys_file *) -> void
 void ffi_fn_snakehead_system_file_free_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return;
+    }
     snakehead_ffi_snakehead_system_file_free(reinterpret_cast<void *>(a0->data));
 }
 
@@ -683,6 +767,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_crowded_() n
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_buffer_(const snakehead::ffi::CData* a0,
                                                                             snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -693,6 +780,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_buffer_(cons
 // snakehead_system.lib.file_pending (linked): file_pending(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_pending_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_pending(reinterpret_cast<void *>(a0->data)));
 }
 
@@ -702,6 +792,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(const s
                                                                          snakehead::Int a2,
                                                                          snakehead::Int a3) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
@@ -719,6 +815,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_now_(con
                                                                              const snakehead::ffi::CData* a1,
                                                                              snakehead::Int a2) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
@@ -731,6 +833,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_now_(con
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_buffer_(const snakehead::ffi::CData* a0,
                                                                               snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -741,12 +846,18 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_buffer_(co
 // snakehead_system.lib.random_ahead (linked): random_ahead(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_ahead_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_ahead(reinterpret_cast<void *>(a0->data)));
 }
 
 // snakehead_system.lib.random_line (linked): random_line(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_line_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_line(reinterpret_cast<void *>(a0->data)));
 }
 
@@ -754,6 +865,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_line_(cons
 snakehead::ffi::CData* ffi_fn_snakehead_system_random_take_(const snakehead::ffi::CData* a0,
                                                             snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -764,6 +878,9 @@ snakehead::ffi::CData* ffi_fn_snakehead_system_random_take_(const snakehead::ffi
 // snakehead_system.lib.random_fill (linked): random_fill(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_fill_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_fill(reinterpret_cast<void *>(a0->data)));
 }
 
@@ -771,6 +888,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_fill_(cons
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_settle_(const snakehead::ffi::CData* a0,
                                                                               snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -783,6 +903,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_near_(cons
                                                                             snakehead::Int a1,
                                                                             snakehead::Int a2) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -799,6 +922,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_seek_(cons
                                                                             snakehead::Int a1,
                                                                             snakehead::Int a2) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -813,6 +939,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_seek_(cons
 // snakehead_system.lib.random_tell (linked): random_tell(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_tell_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_tell(reinterpret_cast<void *>(a0->data)));
 }
 
@@ -821,6 +950,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_now_(c
                                                                                const snakehead::ffi::CData* a1,
                                                                                snakehead::Int a2) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
@@ -835,6 +970,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_(const
                                                                            snakehead::Int a2,
                                                                            snakehead::Int a3) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
@@ -853,6 +994,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(const
                                                                            snakehead::Int a2,
                                                                            snakehead::Int a3) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a2)) {
         return {};
     }
@@ -868,6 +1015,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(const
 // snakehead_system.lib.file_flush (linked): file_flush(sys_file *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(const snakehead::ffi::CData* a0) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_flush(reinterpret_cast<void *>(a0->data)));
 }
 
@@ -875,6 +1025,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_flush_(const
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_close_(const snakehead::ffi::CData* a0,
                                                                            snakehead::Int a1) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
         return {};
     }
@@ -887,6 +1040,12 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(const 
                                                                           const snakehead::ffi::CData* a1,
                                                                           snakehead::Int a2) noexcept
 {
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::in_use(a1)) {
+        return {};
+    }
     if (!snakehead::ffi::fits<std::int64_t>(a2)) {
         return {};
     }

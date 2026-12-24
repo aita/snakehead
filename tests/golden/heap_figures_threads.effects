@@ -40,7 +40,7 @@ _longest_pause: noraise; noalloc
 heap_info: noraise; noalloc
 collect_for: noraise; noalloc
 [../../stdlib/bisect.py]
-bisect_left: may raise ValueError, IndexError; may allocate: line 65 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
+bisect_left: may raise ValueError, IndexError; may allocate: line 68 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
 [heap_figures_threads.py]
 Node.__init__: noraise; may allocate: line 14 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 work: may raise IndexError, KeyError, ValueError; may allocate: line 23 allocates a list

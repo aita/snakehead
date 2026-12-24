@@ -51,6 +51,8 @@ struct Named : snakehead::Object {
 
     // L90: def path(self) -> str:
     virtual snakehead::str path() = 0;
+
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -63,6 +65,8 @@ struct Named_of final : Named {
     explicit Named_of(T obj);
 
     snakehead::str path() override;
+
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
     void trace_fields(snakehead::Tracer& t) const;
 };

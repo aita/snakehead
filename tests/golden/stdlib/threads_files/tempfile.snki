@@ -2,11 +2,11 @@ snakehead-interface 1
 module tempfile (../../stdlib/tempfile.py)
 imports os io shutil snakehead_files os.path
 const TMP_MAX: int = 20
-def _random_name() -> str: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError; may allocate
-def _candidate_tempdir_list() -> list[str]: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-def _usable(directory: str) -> bool: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, UnicodeEncodeError; may allocate; escapes directory
-def gettempdir() -> str: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError; may allocate
-def _place(dir: PathLike | str | None) -> str: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError; may allocate; escapes dir
-def mkdtemp(suffix: str | None, prefix: str | None, dir: PathLike | str | None) -> str: may raise IndexError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError; may allocate; escapes dir
-def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+def _random_name() -> str: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate
+def _candidate_tempdir_list() -> list[str]: may raise IndexError, Exception, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+def _usable(directory: str) -> bool: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError; may allocate; escapes directory
+def gettempdir() -> str: may raise IndexError, Exception, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError; may allocate
+def _place(dir: PathLike | str | None) -> str: may raise IndexError, Exception, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError; may allocate; escapes dir
+def mkdtemp(suffix: str | None, prefix: str | None, dir: PathLike | str | None) -> str: may raise IndexError, Exception, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError; may allocate; escapes dir
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
 cpp-interface 11f98282443fed458a477fe6ebb80e0f
