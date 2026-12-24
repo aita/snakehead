@@ -516,8 +516,8 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   before it, or right after it, which is what bounds the bytes allocated between two (`tests/memory_test.py`:
   garbage made in fifty-one ways). An int operator is no call in the C++, so the lowering marks it (`Cpp.mark_int`).
   A function with such a try steps, for its callers too. What `Effects` says rests on what each built-in is registered
-  with: `Builtin_facts.fact` has no default for what it allocates, nor has a standard module's `@cpp` that takes or gives more than
-  numbers (`allocates=`), and an int it gives may be a big one unless `Effects.int_held_or_small` lists it.
+  with: `Builtin_facts.fact` has no default for what it allocates, nor has a standard module's `@cpp`
+  (`allocates=`), and an int it gives may be a big one unless `Effects.int_held_or_small` lists it.
   Two ints are made where there is no operator: one past 2**62 of a machine integer, where a store or a call takes it
   (`Effects.boxed_local`), and those of a loop over a range past 2**62 (`Effects.range_makes`).
   The claim is tested: in the code `SNAKEHEAD_SHADOW_STACK=check` makes, each statement said to allocate nothing is put

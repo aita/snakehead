@@ -2026,8 +2026,7 @@ let extern_shape loc (f : A.funcdef) (fn : func) d =
     error loc "a @cpp function takes no *args or **kwargs";
   if not (List.for_all (fun (st : A.stmt) -> match st.s with A.Expr { desc = A.Constant (A.Str _ | A.Ellipsis); _ } -> true | _ -> false) f.body) then
     error loc "a @cpp function's body is `...` (its C++ is the runtime's)";
-  let rec number = function TInt | TFloat | TBool | TNone -> true | TUnion ts -> List.for_all number ts | _ -> false in
-  Stdmods.cpp_info ~numbers_only:(number fn.fsig.ret && List.for_all (fun p -> number p.pty) fn.fsig.params) d
+  Stdmods.cpp_info d
 
 (* The module's functions, declared (their signatures). *)
 let declare_functions menv ~const mod_name (ordered : A.stmt list) =

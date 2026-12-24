@@ -90,11 +90,11 @@ def _write_bytes(out: bytearray, at: int, n: int, value: bytes, /) -> None: ...
 def _write_pascal(out: bytearray, at: int, n: int, value: bytes, /) -> None: ...
 
 
-@cpp("snakehead::structs::native_long", raises=False, pure=True)
+@cpp("snakehead::structs::native_long", raises=False, pure=True, allocates=None)
 def _native_long() -> int: ...
 
 
-@cpp("snakehead::structs::native_pointer", raises=False, pure=True)
+@cpp("snakehead::structs::native_pointer", raises=False, pure=True, allocates=None)
 def _native_pointer() -> int: ...
 
 

@@ -67,7 +67,7 @@ let extern_of (f : Hir.func) = Hashtbl.find_opt externs (Hir.func_key f)
 let is_cpp_decorator (d : A.expr) = match d.desc with A.Call ({ desc = A.Name "cpp"; _ }, _, _) -> true | _ -> false
 
 (* The facts a `@cpp(...)` decorator of a standard module's function gives. *)
-let cpp_info ~numbers_only (d : A.expr) : Hir.builtin_info =
+let cpp_info (d : A.expr) : Hir.builtin_info =
   match d.desc with
   | A.Call ({ desc = A.Name "cpp"; _ }, [ { desc = A.Constant (A.Str name); _ } ], kws) ->
     let flag k default =
@@ -75,12 +75,13 @@ let cpp_info ~numbers_only (d : A.expr) : Hir.builtin_info =
       | None -> default
       | Some { value = { desc = A.Constant (A.Bool b); _ }; _ } -> b
       | Some kw -> Syntax.Diag.error kw.kloc "@cpp's %s takes True or False" k in
-    (* what it allocates, as Builtin_facts.fact's ~allocates: allocates="allocates a str", or None *)
+    (* what it allocates, as Builtin_facts.fact's ~allocates: allocates="allocates a str", or None. Always said: one
+       that takes and gives numbers only may make big ints inside (random.seed). An int it gives is not to be said
+       (Effects.makes_int). *)
     let allocates =
       match List.find_opt (fun (kw : A.keyword) -> kw.arg = Some "allocates") kws with
       | None ->
-        if numbers_only then None
-        else Syntax.Diag.error d.loc "@cpp of a function that takes or gives more than numbers says what it allocates (allocates=\"allocates a str\", or None)"
+        Syntax.Diag.error d.loc "@cpp of a standard module's function says what it allocates (allocates=\"allocates a str\", or None: nothing but the int it gives)"
       | Some { value = { desc = A.Constant (A.Str what); _ }; _ } -> Some what
       | Some { value = { desc = A.Constant A.None_; _ }; _ } -> None
       | Some kw -> Syntax.Diag.error kw.kloc "@cpp's allocates takes a str or None" in

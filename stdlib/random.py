@@ -73,13 +73,13 @@ _RECIP_BPF: Final = 1.0 / 9007199254740992.0  # 2 ** -_BPF
 def _seed(n: int, /) -> None: ...
 
 
-@cpp("snakehead::random::random", raises=False)
+@cpp("snakehead::random::random", raises=False, allocates=None)
 def random() -> float:
     """random() -> x in the interval [0, 1)."""
     ...
 
 
-@cpp("snakehead::random::word", raises=False)
+@cpp("snakehead::random::word", raises=False, allocates=None)
 def _word() -> int: ...
 
 

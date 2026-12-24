@@ -30,7 +30,7 @@ __all__ = ["Condition", "Event", "Lock", "RLock", "TIMEOUT_MAX", "Thread", "get_
 TIMEOUT_MAX: float = 9223372036.0
 
 
-@cpp("snakehead::threading::get_ident", raises=False)
+@cpp("snakehead::threading::get_ident", raises=False, allocates=None)
 def get_ident() -> int:
     """Return a non-zero integer that uniquely identifies the current thread
     amongst other threads that exist simultaneously.
@@ -338,7 +338,7 @@ class Condition:
         self.notify(len(self._waiters))
 
 
-@cpp("snakehead::time::perf_counter", raises=False)
+@cpp("snakehead::time::perf_counter", raises=False, allocates=None)
 def _time() -> float: ...
 
 
