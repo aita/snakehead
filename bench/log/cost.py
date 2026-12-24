@@ -26,6 +26,8 @@ ROOT = HERE.parent.parent
 FIGURES = HERE / "figures.json"
 KINDS = ("off", "logger_off", "name_off", "json3", "json6", "text3", "program", "bind")
 FEW, MANY = 1000, 11000
+# (these make objects: a run has one collection more or less by chance, so the least of several counts)
+ALLOCATING, RUNS = ("program", "bind"), 6
 TOLERANCE = 0.05
 
 
@@ -36,6 +38,10 @@ def count(exe: Path, kind: str, n: int) -> int:
         if r.returncode != 0 or m is None:
             raise SystemExit(f"{kind}: exit status {r.returncode}\n{r.stderr[-2000:].decode(errors='replace')}")
         return int(m.group(1))
+
+
+def least(exe: Path, kind: str, n: int) -> int:
+    return min(count(exe, kind, n) for _ in range(RUNS if kind in ALLOCATING else 1))
 
 
 def main() -> int:
@@ -49,7 +55,7 @@ def main() -> int:
         raise SystemExit(built.stderr)
     exe = next(p for p in out.rglob("calls*") if p.name in ("calls", "calls.exe"))
     with ThreadPoolExecutor() as pool:
-        jobs = {k: (pool.submit(count, exe, k, FEW), pool.submit(count, exe, k, MANY)) for k in ("nothing", *KINDS)}
+        jobs = {k: (pool.submit(least, exe, k, FEW), pool.submit(least, exe, k, MANY)) for k in ("nothing", *KINDS)}
         each = {k: (many.result() - few.result()) / (MANY - FEW) for k, (few, many) in jobs.items()}
     now = {k: round(each[k] - each["nothing"], 1) for k in KINDS}
     if a.update:
