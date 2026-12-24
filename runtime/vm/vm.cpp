@@ -2469,6 +2469,8 @@ const NativeEntry native_table[] = {
             return raise_text<ValueError>("__len__() should return >= 0");
         *r = a[0]; NE},
     {"decline", NV(x) *r = wi(snakehead::decline() ? 1 : 0); NE},   // `return NotImplemented` of a __eq__
+    {"put_aside", NV(x) *r = wi(snakehead::put_aside() ? 1 : 0); NE},
+    {"put_back", NV(x) *r = wi(snakehead::put_back(a[0].i != 0) ? 1 : 0); NE},
     {"undeclined", NV(x) *r = wi(snakehead::undeclined(a[0].i != 0) ? 1 : 0); NE},
     {"reflected_first", NV(x) *r = wi(snakehead::reflected_first(a[0].p, a[1].p) ? 1 : 0); NE},
     {"reflect.tag", NV(x) reflect_native(7, a, r); NE},

@@ -3896,6 +3896,9 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
         xp (if fn = "snakehead::max_by" then F.PMaxBy else F.PMinBy) [ ks; a ]
       | "snakehead::same_object", [ a; b ] -> xp F.PIs [ a; b ]
       | "snakehead::decline", [] -> declined   (* (rich_eq asks the other operand then) *)
+      (* (a declined answer is a value here, which nothing a finally clause does can reach) *)
+      | "snakehead::put_aside", [] -> F.Bool false
+      | "snakehead::put_back", [ a ] -> a
       | "snakehead::undeclined", [ a ] ->
         let r = spill ctx pre a in
         F.IfExp (has_declined r, F.Bool false, r)

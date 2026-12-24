@@ -269,6 +269,8 @@ NATIVES_KNOWN = {
     "percent_chr": True,
     "percent_spec": True,
     "pow_mod": True,
+    "put_aside": True,
+    "put_back": True,
     "random.random": True,
     "random.seed": True,
     "random.word": True,

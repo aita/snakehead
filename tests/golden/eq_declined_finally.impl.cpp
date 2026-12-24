@@ -148,6 +148,7 @@ bool Tried::eq_(K* other)
         },
         snakehead::finally([&] {
             SNK_FRAME(void);
+            bool snk_h_declined39_8_1 = snakehead::put_aside();
             // L42: if self.tag == Tag("a"):
             //          print("same tag")
             Tag* tmp_1 = tag;
@@ -159,6 +160,7 @@ bool Tried::eq_(K* other)
             if (eq_1) {
                 snakehead::print("same tag");
             }
+            snakehead::put_back(snk_h_declined39_8_1);
         }));
     SNK_PASS
     return result;
@@ -193,6 +195,7 @@ bool Told::eq_(K* other)
         },
         snakehead::finally([&] {
             SNK_FRAME(void);
+            bool snk_h_declined48_8_2 = snakehead::put_aside();
             // L51: print(self.tag == self.tag, Tag("") == Tag(""))
             bool eq_1 = snakehead::asked<false>(tag, tag,
                                                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -205,6 +208,7 @@ bool Told::eq_(K* other)
                                                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_CHECK(51);
             snakehead::print(eq_1, eq_2);
+            snakehead::put_back(snk_h_declined48_8_2);
         }));
     SNK_PASS
     return result;
@@ -237,9 +241,11 @@ bool Raising::eq_(K* other)
         },
         snakehead::finally([&] {
             SNK_FRAME(void);
+            bool snk_h_declined56_8_3 = snakehead::put_aside();
             // L59: raise ValueError("late")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("late"))),
                       59);
+            snakehead::put_back(snk_h_declined56_8_3);
         }));
     SNK_PASS
     return result;
@@ -365,172 +371,296 @@ const snakehead::Descriptor Branch::descriptor{"Branch", &K::descriptor, &Branch
                                                snakehead::object_offset_of<Branch>, 1,
                                                snakehead::ancestors<K>};
 
-// L82: def main() -> None:
-void main()
+// L83: def __eq__(self, other: object) -> bool:
+bool Late::eq_(K* other)
 {
-    static constexpr snakehead::Function fn_{"main", "eq_declined_finally.py", 82};
+    static constexpr snakehead::Function fn_{"__eq__", "eq_declined_finally.py", 83};
+    SNK_FRAME(bool);
+    snakehead::runtime_called snk_onward_;
+    SNK_ENTER();
+    snakehead::Unrooted unrooted_;
+    bool result = false;
+    SNK_ROOTS(depth_.context(), decltype(other));
+    snakehead::shadow::root<0>(snk_roots_, other);
+    snakehead::try_(
+        [&] {
+            result = snakehead::decline();
+        },
+        snakehead::finally([&] {
+            SNK_FRAME(void);
+            bool snk_h_declined84_8_4 = snakehead::put_aside();
+            // L87: super().__eq__(other)
+            bool _eq_1 = K::eq_(other);
+            SNK_CHECK(87);
+            snakehead::shadow::safe_point();
+            snakehead::undeclined(_eq_1);
+            checked();
+            SNK_CHECK(88);
+            snakehead::put_back(snk_h_declined84_8_4);
+        }));
+    SNK_PASS
+    return result;
+}
+
+// L90: def checked(self) -> None:
+void Late::checked()
+{
+    static constexpr snakehead::Function fn_{"checked", "eq_declined_finally.py", 90};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L83: a: list[K] = [L(None), L(None)]
+    // L91: super().__eq__(self)
+    SNK_ROOTS(depth_.context(), decltype(this), Raising*, Raising*);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    bool _eq_1 = K::eq_(this);
+    SNK_CHECK(91);
+    snakehead::shadow::safe_point();
+    snakehead::undeclined(_eq_1);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L93: print(Raising(1) == Raising(1))
+            Raising* raising_1 = snakehead::init_rooted(snakehead::make<Raising>(),
+                                                        std::variant<snakehead::Int,
+                                                        std::monostate>{std::in_place_index<0>, 1});
+            snakehead::shadow::root<1>(snk_roots_, raising_1);
+            SNK_CHECK(93);
+            snakehead::shadow::safe_point();
+            Raising* raising_2 = snakehead::init_rooted(snakehead::make<Raising>(),
+                                                        std::variant<snakehead::Int,
+                                                        std::monostate>{std::in_place_index<0>, 1});
+            snakehead::shadow::root<2>(snk_roots_, raising_2);
+            SNK_CHECK(93);
+            snakehead::shadow::safe_point();
+            bool eq_1 = snakehead::asked<false>(raising_1, raising_2,
+                                                [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+            snakehead::shadow::root<1>(snk_roots_, raising_1);
+            snakehead::shadow::root<2>(snk_roots_, raising_2);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(93);
+            snakehead::shadow::safe_point();
+            snakehead::print(eq_1);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            snakehead::print("caught", snakehead::exception_str(e));
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
+}
+
+void Late::trace_fields(snakehead::Tracer& t) const
+{
+    K::trace_fields(t);
+}
+
+const snakehead::GcType Late::gc_type{sizeof(Late), &snakehead::trace_object<Late>,
+                                      K::gc_type.finalize, false, 0, &Late::descriptor};
+const snakehead::Descriptor Late::descriptor{"Late", &K::descriptor, &Late::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Late"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Late>, 1,
+                                             snakehead::ancestors<K>};
+
+// L98: def main() -> None:
+void main()
+{
+    static constexpr snakehead::Function fn_{"main", "eq_declined_finally.py", 98};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L99: a: list[K] = [L(None), L(None)]
     SNK_ROOTS(depth_.context(), L*, L*, snakehead::list<K*>, Tried*, Tried*, Tried*,
               snakehead::list<K*>, Told*, Told*, snakehead::list<K*>, Caught*, Caught*,
-              snakehead::list<K*>, Branch*, Branch*, K*, snakehead::list<K*>);
+              snakehead::list<K*>, Late*, Late*, snakehead::list<K*>, Branch*, Branch*, K*,
+              snakehead::list<K*>);
     L* l_1 = snakehead::init_rooted(snakehead::make<L>(), std::variant<snakehead::Int,
                                     std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<0>(snk_roots_, l_1);
-    SNK_CHECK(83);
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
     L* l_2 = snakehead::init_rooted(snakehead::make<L>(), std::variant<snakehead::Int,
                                     std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<1>(snk_roots_, l_2);
-    SNK_CHECK(83);
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
     snakehead::list<K*> a{l_1, l_2};
     snakehead::shadow::root<2>(snk_roots_, a);
-    // L84: print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
+    // L100: print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
     bool eq_1 = snakehead::asked<false>(a[0], a[1],
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    SNK_CHECK(84);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
     bool ne_1 = snakehead::asked<true>(a[0], a[1],
                                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-    SNK_CHECK(84);
+    SNK_CHECK(100);
     snakehead::shadow::safe_point();
     snakehead::print(eq_1, ne_1, snakehead::py_contains(snakehead::list<K*>{a[1]}, a[0]));
     snakehead::shadow::safe_point();
-    // L85: t: list[K] = [Tried(None), Tried(None), Tried(1)]
+    // L101: t: list[K] = [Tried(None), Tried(None), Tried(1)]
     Tried* tried_1 = snakehead::init_rooted(snakehead::make<Tried>(), std::variant<snakehead::Int,
                                             std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<3>(snk_roots_, tried_1);
-    SNK_CHECK(85);
+    SNK_CHECK(101);
     snakehead::shadow::safe_point();
     Tried* tried_2 = snakehead::init_rooted(snakehead::make<Tried>(), std::variant<snakehead::Int,
                                             std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<4>(snk_roots_, tried_2);
-    SNK_CHECK(85);
+    SNK_CHECK(101);
     snakehead::shadow::safe_point();
     Tried* tried_3 = snakehead::init_rooted(snakehead::make<Tried>(), std::variant<snakehead::Int,
                                             std::monostate>{std::in_place_index<0>, 1});
     snakehead::shadow::root<5>(snk_roots_, tried_3);
-    SNK_CHECK(85);
+    SNK_CHECK(101);
     snakehead::shadow::safe_point();
     snakehead::list<K*> t{tried_1, tried_2, tried_3};
     snakehead::shadow::root<6>(snk_roots_, t);
-    // L86: print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
+    // L102: print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
     bool eq_2 = snakehead::asked<false>(t[0], t[0],
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    SNK_CHECK(86);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     bool eq_3 = snakehead::asked<false>(t[0], t[1],
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    SNK_CHECK(86);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     bool eq_4 = snakehead::asked<false>(t[2], t[2],
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    SNK_CHECK(86);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     bool ne_2 = snakehead::asked<true>(t[0], t[0],
                                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-    SNK_CHECK(86);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     snakehead::print(eq_2, eq_3, eq_4, ne_2);
     snakehead::shadow::safe_point();
-    // L87: u: list[K] = [Told(None), Told(None)]
+    // L103: u: list[K] = [Told(None), Told(None)]
     Told* told_1 = snakehead::init_rooted(snakehead::make<Told>(), std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<7>(snk_roots_, told_1);
-    SNK_CHECK(87);
+    SNK_CHECK(103);
     snakehead::shadow::safe_point();
     Told* told_2 = snakehead::init_rooted(snakehead::make<Told>(), std::variant<snakehead::Int,
                                           std::monostate>{std::in_place_index<1>});
     snakehead::shadow::root<8>(snk_roots_, told_2);
-    SNK_CHECK(87);
+    SNK_CHECK(103);
     snakehead::shadow::safe_point();
     snakehead::list<K*> u{told_1, told_2};
     snakehead::shadow::root<9>(snk_roots_, u);
-    // L88: print(u[0] == u[0], u[0] == u[1], u[0] in u)
+    // L104: print(u[0] == u[0], u[0] == u[1], u[0] in u)
     bool eq_5 = snakehead::asked<false>(u[0], u[0],
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    SNK_CHECK(88);
+    SNK_CHECK(104);
     snakehead::shadow::safe_point();
     bool eq_6 = snakehead::asked<false>(u[0], u[1],
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    SNK_CHECK(88);
+    SNK_CHECK(104);
     snakehead::shadow::safe_point();
     snakehead::print(eq_5, eq_6, snakehead::py_contains(u, u[0]));
     snakehead::shadow::root<9>(snk_roots_, u);
     snakehead::shadow::safe_point();
-    // L89: c: list[K] = [Caught(1), Caught(2)]
+    // L105: c: list[K] = [Caught(1), Caught(2)]
     Caught* caught_1 = snakehead::init_rooted(snakehead::make<Caught>(),
                                               std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<0>, 1});
     snakehead::shadow::root<10>(snk_roots_, caught_1);
-    SNK_CHECK(89);
+    SNK_CHECK(105);
     snakehead::shadow::safe_point();
     Caught* caught_2 = snakehead::init_rooted(snakehead::make<Caught>(),
                                               std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<0>, 2});
     snakehead::shadow::root<11>(snk_roots_, caught_2);
-    SNK_CHECK(89);
+    SNK_CHECK(105);
     snakehead::shadow::safe_point();
     snakehead::list<K*> c{caught_1, caught_2};
     snakehead::shadow::root<12>(snk_roots_, c);
-    // L90: print(c[0] == c[1], c[0] != c[1])
+    // L106: print(c[0] == c[1], c[0] != c[1])
     bool eq_7 = snakehead::asked<false>(c[0], c[1],
                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    SNK_CHECK(90);
+    SNK_CHECK(106);
     snakehead::shadow::safe_point();
     bool ne_3 = snakehead::asked<true>(c[0], c[1],
                                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-    SNK_CHECK(90);
+    SNK_CHECK(106);
     snakehead::shadow::safe_point();
     snakehead::print(eq_7, ne_3);
     snakehead::shadow::safe_point();
-    // L91: b: list[K] = [Branch(None), Branch(7), K(None)]
+    // L107: f: list[K] = [Late(None), Late(1)]
+    Late* late_1 = snakehead::init_rooted(snakehead::make<Late>(), std::variant<snakehead::Int,
+                                          std::monostate>{std::in_place_index<1>});
+    snakehead::shadow::root<13>(snk_roots_, late_1);
+    SNK_CHECK(107);
+    snakehead::shadow::safe_point();
+    Late* late_2 = snakehead::init_rooted(snakehead::make<Late>(), std::variant<snakehead::Int,
+                                          std::monostate>{std::in_place_index<0>, 1});
+    snakehead::shadow::root<14>(snk_roots_, late_2);
+    SNK_CHECK(107);
+    snakehead::shadow::safe_point();
+    snakehead::list<K*> f{late_1, late_2};
+    snakehead::shadow::root<15>(snk_roots_, f);
+    // L108: print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
+    bool eq_8 = snakehead::asked<false>(f[0], f[0],
+                                        [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    SNK_CHECK(108);
+    snakehead::shadow::safe_point();
+    bool eq_9 = snakehead::asked<false>(f[0], f[1],
+                                        [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    SNK_CHECK(108);
+    snakehead::shadow::safe_point();
+    bool ne_4 = snakehead::asked<true>(f[1], f[1],
+                                       [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
+    SNK_CHECK(108);
+    snakehead::shadow::safe_point();
+    snakehead::print(eq_8, eq_9, ne_4, snakehead::py_contains(f, f[1]));
+    snakehead::shadow::root<15>(snk_roots_, f);
+    snakehead::shadow::safe_point();
+    // L109: b: list[K] = [Branch(None), Branch(7), K(None)]
     Branch* branch_1 = snakehead::init_rooted(snakehead::make<Branch>(),
                                               std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<13>(snk_roots_, branch_1);
-    SNK_CHECK(91);
+    snakehead::shadow::root<16>(snk_roots_, branch_1);
+    SNK_CHECK(109);
     snakehead::shadow::safe_point();
     Branch* branch_2 = snakehead::init_rooted(snakehead::make<Branch>(),
                                               std::variant<snakehead::Int,
                                               std::monostate>{std::in_place_index<0>, 7});
-    snakehead::shadow::root<14>(snk_roots_, branch_2);
-    SNK_CHECK(91);
+    snakehead::shadow::root<17>(snk_roots_, branch_2);
+    SNK_CHECK(109);
     snakehead::shadow::safe_point();
     K* k_1 = snakehead::init_rooted(snakehead::make<K>(), std::variant<snakehead::Int,
                                     std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<15>(snk_roots_, k_1);
-    SNK_CHECK(91);
+    snakehead::shadow::root<18>(snk_roots_, k_1);
+    SNK_CHECK(109);
     snakehead::shadow::safe_point();
     snakehead::list<K*> b{branch_1, branch_2, k_1};
-    snakehead::shadow::root<16>(snk_roots_, b);
-    // L92: print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
-    bool eq_8 = snakehead::asked<false>(b[0], b[1],
-                                        [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    SNK_CHECK(92);
-    snakehead::shadow::safe_point();
-    bool eq_9 = snakehead::asked<false>(b[1], b[0],
-                                        [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    SNK_CHECK(92);
-    snakehead::shadow::safe_point();
-    bool eq_10 = snakehead::asked<false>(b[0], b[2],
+    snakehead::shadow::root<19>(snk_roots_, b);
+    // L110: print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
+    bool eq_10 = snakehead::asked<false>(b[0], b[1],
                                          [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-    SNK_CHECK(92);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
-    bool ne_4 = snakehead::asked<true>(b[0], b[1],
+    bool eq_11 = snakehead::asked<false>(b[1], b[0],
+                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    SNK_CHECK(110);
+    snakehead::shadow::safe_point();
+    bool eq_12 = snakehead::asked<false>(b[0], b[2],
+                                         [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
+    SNK_CHECK(110);
+    snakehead::shadow::safe_point();
+    bool ne_5 = snakehead::asked<true>(b[0], b[1],
                                        [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
     snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
@@ -538,9 +668,9 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(92);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
-    snakehead::print(eq_8, eq_9, eq_10, ne_4);
+    snakehead::print(eq_10, eq_11, eq_12, ne_5);
     snakehead::shadow::safe_point();
 }
 
@@ -551,7 +681,7 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::eq_declined_finally::main();
-    SNK_CHECK(95);
+    SNK_CHECK(113);
     snakehead::shadow::safe_point();
 }
 
@@ -569,12 +699,12 @@ void snk_h_init()
     }
 }
 
-// L95: main()
+// L113: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
     ::snk::eq_declined_finally::snk_h_init();
-    SNK_CHECK(95);
+    SNK_CHECK(113);
 }
 
 }  // namespace snk::eq_declined_finally

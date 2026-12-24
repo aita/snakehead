@@ -79,6 +79,22 @@ class Branch(K):
         return isinstance(other, Branch) or super().__eq__(other)
 
 
+class Late(K):
+    def __eq__(self, other: object) -> bool:
+        try:
+            return NotImplemented
+        finally:
+            super().__eq__(other)
+            self.checked()
+
+    def checked(self) -> None:
+        super().__eq__(self)
+        try:
+            print(Raising(1) == Raising(1))
+        except ValueError as e:
+            print("caught", e)
+
+
 def main() -> None:
     a: list[K] = [L(None), L(None)]
     print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
@@ -88,6 +104,8 @@ def main() -> None:
     print(u[0] == u[0], u[0] == u[1], u[0] in u)
     c: list[K] = [Caught(1), Caught(2)]
     print(c[0] == c[1], c[0] != c[1])
+    f: list[K] = [Late(None), Late(1)]
+    print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
     b: list[K] = [Branch(None), Branch(7), K(None)]
     print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])
 

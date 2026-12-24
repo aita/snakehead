@@ -1256,7 +1256,6 @@ namespace {
     }
     snakehead::gc::set_unrooted_frames(r->script_depth);
     c.raised = nullptr;   // a fault replaces a pending user exception (specification 4.3)
-    declined = false;
     std::longjmp(r->jump, 1);
 }
 
@@ -1429,7 +1428,6 @@ void raise(BaseException* e)
     }
     set_context(e, c.handling);
     c.raised = e;
-    declined = false;   // (a method that raises answers nothing, and the way out runs no destructor of Asking)
     if (load(e->raised_at) != nullptr)
         return;   // raised again (a bare raise, or after a finally): CPython's frame stays the first
 #if defined(__EMSCRIPTEN__)

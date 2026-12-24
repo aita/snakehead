@@ -212,6 +212,8 @@ NATIVES = {
     "snakehead::reflected_first": "reflected_first",
     "snakehead::decline": "decline",
     "snakehead::undeclined": "undeclined",
+    "snakehead::put_aside": "put_aside",
+    "snakehead::put_back": "put_back",
     "snakehead::hash_result": "hash_result",
     "snakehead::exception_args": "exc.args",
     "snakehead::to_tuple": "list.copy",

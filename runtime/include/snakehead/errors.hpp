@@ -385,6 +385,14 @@ SNAKEHEAD_INLINE bool undeclined(bool answer)
     declined = false;
     return answer;
 }
+// Around a finally clause that runs after a method declined (Hold.declining): the mark put aside, then back.
+SNAKEHEAD_INLINE bool put_aside()
+{
+    const bool kept = declined;
+    declined = false;
+    return kept;
+}
+SNAKEHEAD_INLINE bool put_back(bool kept) { return declined = kept; }
 
 #if defined(SNAKEHEAD_THREADS)
 namespace detail {
@@ -788,15 +796,14 @@ SNAKEHEAD_NOINLINE void raise(BaseException* e);
 inline bool raised() { return ctx().raised != nullptr; }
 
 // One comparison's calls of methods that may decline: no() after each says whether it did (not where it
-// raised). The mark is then as it was: the comparison may run in the finally clause of a method that
-// declined.
+// raised). The mark is then as it was.
 class Asking {
 public:
-    Asking() : outer_(declined) { declined = false; }
-    ~Asking() { declined = outer_; }
+    SNAKEHEAD_INLINE Asking() : outer_(declined) { declined = false; }
+    SNAKEHEAD_INLINE ~Asking() { declined = outer_; }
     Asking(const Asking&) = delete;
     Asking& operator=(const Asking&) = delete;
-    bool no()
+    SNAKEHEAD_INLINE bool no()
     {
         const bool said = declined;
         declined = false;

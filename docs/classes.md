@@ -268,9 +268,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `isinstance(other, C)` is true there; an override takes what its base's does, and where it returns
   `NotImplemented` for another of the family the other operand's method is asked, then identity, as in
   CPython: `Dunders.eq_may_decline`, `snakehead::asked`, `tests/cases/eq_declined.py`. An override
-  that returns `super().__eq__(other)` returns its `NotImplemented` too; anywhere else that call's
-  answer is a bool, False where CPython has `NotImplemented`, whose truth raises TypeError there:
-  `Dunders.undeclined`, `tests/cases/eq_declined_dropped.py`) and
+  that returns `super().__eq__(other)` returns its `NotImplemented` too; any other use of an answer that may be one
+  is a compile-time error, as is `return NotImplemented` inside a `with` (`Hold.declining`,
+  `tests/cases/eq_declined_dropped.py`, `tests/cases/eq_declined_finally.py`,
+  `tests/rejects/eq_declined_*.py`)) and
   `def __hash__(self) -> int`. Without either in a class, its bases and its
   subclasses, its objects are dict keys and set elements by their identity, as in CPython
   (`Types.identity_root`; where only a subclass has one it is an error for now:
@@ -330,8 +331,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     operands' classes (`Check.operator_declined`). Compile-time errors where the objects or their
     values would decide the method: a class below a's with another `__rop__`, which CPython calls first;
     an `__op__` that may decline where b's `__rop__` takes a; an `__op__` that does not take b and never
-    declines, which CPython calls first. Tests: `tests/cases/operators_reflected.py`,
-    `tests/rejects/operator_*.py`. Which operands a method declines is read from its isinstance()
+    declines, which CPython calls first; `super().__lt__(other)`, or another order's, that may decline
+    (`Dunders.order_declines`). Tests: `tests/cases/operators_reflected.py`,
+    `tests/rejects/operator_*.py`, `order_declined_super.py`. Which operands a method declines is read from its isinstance()
     tests (`Dunders.declines`, `declines_type`). `x op= b` where b's class alone has the method is
     `x = x op b`, a list's too (`tests/cases/aug_reflected.py`). `__radd__ = __add__` in a class body is a def of the
     second name with the first's body (`Syntax.Overloads.aliases`; `tests/cases/operators_dates.py`).

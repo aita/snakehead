@@ -1513,13 +1513,15 @@ and check_name fs loc n =
         match n with
         | "NotImplemented" when dynamic_now () ->
           (* the operators' dispatch goes on to the other operand's method *)
-          if fs.ret = TBool then dyn "builtin:declined" TBool loc [] else dyn "builtin:notimplemented" TAny loc []
+          if fs.ret = TBool then (Dunders.any_decline := true; dyn "builtin:declined" TBool loc []) else dyn "builtin:notimplemented" TAny loc []
         | "NotImplemented" when fs.ret = TBool ->
           (* __eq__'s answer for another type: never reached, `other` is of this class; or for one of its
              family (an override's `isinstance(other, Dog)` where the base's takes any Animal): the == that
              called it then asks the other operand, and compares by identity where that declines too *)
           (match Context.fctx.meth with
-           | Some m when Dunders.may_decline_eq m -> call_rt (runtime ~allocates:nothing ~level:Pure (CFunc Dunders.decline)) TBool loc []
+           | Some m when Dunders.may_decline_eq m ->
+             Dunders.any_decline := true;
+             call_rt (runtime ~allocates:nothing ~level:Pure (CFunc Dunders.decline)) TBool loc []
            | _ -> mk (Bool false) TBool loc)
         | "NotImplemented" ->
           error loc "NotImplemented is supported only as `return NotImplemented` in the methods of the binary operators (__add__, __radd__...), of < <= > >= and in __eq__"
@@ -6151,7 +6153,11 @@ and base_method_call fs loc (b : cls) (m : meth) _attr args kws =
     let xs, order = bind_args ~floats:(Stdmods.is_std_module m.mcls.cmod) fs loc params args kws in
     let call t = mk (Call (Super m, self :: xs, 0 :: List.map (fun i -> i + 1) order)) t loc in
     if mentions_self m.msig.ret then self_result fs loc sc m.mcls m.msig.ret call
+    else if Dunders.order_declines m then
+      error loc "super().%s() may give NotImplemented, which %s.%s raises TypeError for where it is called by name: not supported (test here what it declines, or give the comparison a method of its own that both call)"
+        m.mname m.mcls.cname m.mname
     else if m.msig.ret = TBool && Dunders.settles m then
+      let () = Dunders.any_decline := true in
       call_rt (runtime ~allocates:nothing ~level:Pure (CFunc Dunders.undeclined)) TBool loc [ call TBool ]
     else call (member_ty b m.msig.ret)
 
