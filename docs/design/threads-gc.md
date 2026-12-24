@@ -446,8 +446,41 @@ With the World of a load in a module variable, one thread having been started an
 `bench/host_frames` take the instructions of the table's first case again, but for
 `churn` (1.30 for 1.19; why was not looked into).
 
-What is left after the first `start()` is, for what threads do share, a list's shared read of some 35 instructions, and the promotion of what is
-stored into shared objects. `bench/host_frames/speed.py` counts all three cases for each load.
+**The uncontended shared operation. Built.** After the first `start()` a container's operation needs its lock's word, for
+a read without the lock too. The word was in a table of the object's page: some ten instructions to find it, in a
+function apart. A list, a dict, a set and a bytearray now have it in the object, right after the header
+(`ContainerObject`, core.hpp). `gc::Type::own_lock` tells the collector, and `lock_byte()` gives the same word whichever
+way it is asked, so there is still one lock an object. The other objects keep the page's. With that a list's length,
+its element at an index and its iterator's step read in place: the word, the block, the length, the word again, the
+element, the word again. Only a read that meets a change goes to the function apart.
+
+Instructions a frame of `bench/host_frames`, one thread at work after another was started and has ended, the World in a
+module variable, against the same load without threads:
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| the lock's word in the page's table | 3.20 | 1.91 | 3.83 | 3.59 | 3.36 |
+| in the container, read in place | 1.79 | 1.54 | 1.76 | 3.44 | 2.20 |
+
+`churn` is promotion: each object it makes goes into a shared list. `bench/host_frames/speed.py` counts the
+loads with nothing shared, before the first `start()` and after it.
+
+- *The order of the read in place, on ARM64 as well.* It is the read of section 10, written out in the caller: the word
+  (acquire), the block and the length (acquire each), the word again (acquire, as the element is read after it), the element
+  (acquire), the word (relaxed: nothing is read after it). Each acquire load comes before all that follow it, and
+  a change stores everything it writes with release after it took the word, so a read that saw any of it
+  sees the word taken or raised. x86-64 orders all of these by itself and would hide a mistake.
+- *A block that a change replaced* may still be in the hands of a read in place, as of one apart: it holds the pointer between two looks
+  at the word, with no safe point between. The collector alone frees blocks, in a sweep that begins at a stop, so not
+  before the read is over (section 10).
+- *Elements of more than one word* (a tuple, a union) are not read in place. They go to the function apart and take the lock, as before.
+- *A dict's and a set's lookup* stays in a function of its own: the probe is long, and may compare strings. It finds the word with
+  no look at the page, and that is all it gains.
+- *The marking* takes the same word: `shared_mark_some()` asks the object's type where its lock is, and
+  `lock_byte()`, for an address inside an object of any type, does too.
+- *The room.* 8 bytes with the alignment, in a program with threads alone. A list and a bytearray have 48 bytes for 40, in the
+  same cell of 48. A dict and a set have 104 for 96, a cell of 112 for 96. A small list made, stored and dropped takes 486
+  instructions (498 before), a dict of one entry 750 (742). The word of the cell in the page's table is there still, unused.
 
 ## 10. Reads without the lock
 

@@ -632,6 +632,12 @@ using LockWakeFn = void (*)(std::atomic<LockWord> &byte) noexcept;
 void set_lock_waits(LockWaitFn wait, LockWakeFn wake) noexcept;
 
 namespace detail {
+/* The lock of an object whose type has it in the object itself. */
+SNAKEHEAD_GC_INLINE std::atomic<LockWord> *own_lock(const Object *o) noexcept
+{
+    static_assert(sizeof(Object) % alignof(std::atomic<LockWord>) == 0);
+    return reinterpret_cast<std::atomic<LockWord> *>(reinterpret_cast<std::uintptr_t>(o) + sizeof(Object));
+}
 std::atomic<LockWord> *lock_byte_slow(const void *p, std::uint16_t entry) noexcept;
 }  // namespace detail
 
@@ -649,6 +655,8 @@ SNAKEHEAD_GC_INLINE std::atomic<LockWord> *lock_byte(const T *o) noexcept
 {
     if (!shared_at(o)) [[likely]]
         return nullptr;
+    if constexpr (requires { o->lock_word; })
+        return &o->lock_word;  /* (Type::own_lock) */
     /* (the lock of its cell, from its page's Bits, whose first member the locks are: shared.inc) */
     const std::uintptr_t a = reinterpret_cast<std::uintptr_t>(static_cast<const Object *>(o));
     const auto *pg = reinterpret_cast<const detail::PageHeader *>(a & ~std::uintptr_t{page_size - 1});

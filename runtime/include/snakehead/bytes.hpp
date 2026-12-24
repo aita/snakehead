@@ -39,7 +39,7 @@ struct BytesObject : Object {
 };
 
 // A bytearray's object: its bytes in a block of the script heap, as a list keeps its elements.
-struct ByteArrayObject : Object {
+struct ByteArrayObject : ContainerObject {
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::HeapVec<std::uint8_t> items;

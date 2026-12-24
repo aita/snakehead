@@ -146,6 +146,9 @@ std::int64_t used_unlocked(const T& table)
 
 template <class K, class V>
 struct Table {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    using in_container = void;   // (container_of)
+#endif
     // Whether d[k], k in d and len(d) of a shared dict look without its lock: keys of one word.
     static constexpr bool reads_unlocked = atomic_operations && one_word<K>;
     struct Entry {
@@ -455,6 +458,9 @@ std::int64_t element_hash(const T& v);
 // the set's lock, as Table's do: locked(), `version`.
 template <class K>
 struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVersion, NoVersion> {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    using in_container = void;   // (container_of)
+#endif
     static constexpr std::uint64_t linear_probes = 9;
     static constexpr std::int64_t unused = -1, dummy = -2;
     struct Entry {
@@ -979,6 +985,9 @@ bool same_key(const K& a, const K& b)
 // without it: locked_hashed().
 template <class K, class V>
 struct HashedTable {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+    using in_container = void;   // (container_of)
+#endif
     static constexpr bool reads_unlocked = false;
     static constexpr std::int64_t unused = -1, dummy = -2;
     struct Entry {
@@ -1339,10 +1348,10 @@ using DictTable = std::conditional_t<plain_key<K>, Table<K, V>, HashedTable<K, V
 }  // namespace detail
 
 template <class K, class V>
-struct DictObject : Object {
+struct DictObject : ContainerObject {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    detail::DictTable<K, V> table;
+    detail::DictTable<K, V> table;   // (the first member: detail::container_of)
     std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.index, t, from, max_marks); }
     void trace_fields(Tracer& t) const
     {
@@ -2397,10 +2406,10 @@ bool view_eq(const Other& a, const dict_items<K, V>& b)
 }
 
 template <class T>
-struct SetObject : Object {
+struct SetObject : ContainerObject {
     static const GcType gc_type;
     static const Descriptor descriptor;
-    detail::SetTable<T> table;
+    detail::SetTable<T> table;   // (the first member: detail::container_of)
     void trace_fields(Tracer& t) const { table.trace_table(t); }
     std::size_t trace_from(Tracer& t, std::size_t from, std::uint64_t max_marks) const { return detail::trace_entries(table.entries, table.slots, t, from, max_marks); }
 };

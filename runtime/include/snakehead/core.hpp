@@ -139,6 +139,25 @@ struct Object : snakehead::gc::Object {
     using snakehead::gc::Object::Object;
 };
 
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+// A container's object (a list, a dict, a set, a bytearray): with the word of its own lock right after its header,
+// where an operation finds it with no look at its page (snakehead::gc::Type::own_lock).
+struct ContainerObject : Object {
+    mutable std::atomic<detail::LockWord> lock_word{0};
+};
+namespace detail {
+// The container of a table, its first member (DictObject, SetObject): what a table's operations lock.
+template <class T>
+    requires requires { typename T::in_container; }
+SNAKEHEAD_INLINE const ContainerObject* container_of(const T* table) noexcept
+{
+    return reinterpret_cast<const ContainerObject*>(reinterpret_cast<const char*>(table) - sizeof(ContainerObject));
+}
+}  // namespace detail
+#else
+using ContainerObject = Object;
+#endif
+
 // The tracer a trace function marks with, and the functions a descriptor names: a trace
 // function, which the collector calls, and a finalizer.
 using Tracer = snakehead::gc::Tracer;
@@ -603,7 +622,12 @@ constexpr GcType heap_type(bool rescan = false)
     snakehead::gc::TraceRangeFn range = nullptr;
     if constexpr (requires(const T& x, Tracer& t, std::size_t i, std::uint64_t m) { x.trace_from(t, i, m); })
         range = &trace_range_object<T>;
-    return GcType{sizeof(T), trace, finalize, rescan, 0, &T::descriptor, range};
+    GcType type{sizeof(T), trace, finalize, rescan, 0, &T::descriptor, range};
+    if constexpr (requires(const T& x) { x.lock_word; }) {
+        static_assert(sizeof(ContainerObject) == 2 * sizeof(Object) && detail::object_offset<T> == 0, "a container's lock is right after its header");
+        type.own_lock = true;
+    }
+    return type;
 }
 
 // Roots the host keeps: a Handle holds one value (an object pointer, a list...) for as long as
@@ -789,6 +813,20 @@ SNAKEHEAD_INLINE const T& shaded(const T& v)
     return detail::only_shaded(v);
 }
 
+#if defined(SNAKEHEAD_GC_STORE_ENTRY)
+namespace detail {
+// Whether the object holder points to, or into, may be shared.
+template <class H>
+SNAKEHEAD_INLINE bool holder_shared(const H* holder) noexcept
+{
+    if constexpr (requires { typename H::in_container; })
+        return snakehead::gc::shared_at(container_of(holder));
+    else
+        return snakehead::gc::shared_at(holder);
+}
+}  // namespace detail
+#endif
+
 // T7's store entry (SPEC.md 5.3), built with SNAKEHEAD_GC_STORE_ENTRY (otherwise the barrier alone): v,
 // stored into `holder` (the address of the holder object or of anything inside it: a field, a
 // container's member), has each object it refers to published (snakehead::gc::promote_graph:
@@ -855,7 +893,7 @@ SNAKEHEAD_INLINE const T& stored(const H* holder, const T& v)
         if (v.is_small()) [[likely]]
             return v;
 #endif
-    if (snakehead::gc::shared_at(holder)) [[unlikely]]
+    if (detail::holder_shared(holder)) [[unlikely]]
         detail::publish(v);
     return detail::only_shaded(v);
 }
@@ -918,7 +956,7 @@ template <class T, class H>
 SNAKEHEAD_INLINE const T& stored_new([[maybe_unused]] const H* holder, const T& v)
 {
 #if defined(SNAKEHEAD_GC_STORE_ENTRY) && (defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS))
-    if (snakehead::gc::shared_at(holder)) [[unlikely]]
+    if (detail::holder_shared(holder)) [[unlikely]]
         detail::new_holder_shared();
 #endif
     return detail::only_shaded(v);

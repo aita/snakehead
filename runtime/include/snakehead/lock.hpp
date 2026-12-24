@@ -119,7 +119,9 @@ inline void drop_held_locks() noexcept
 template <class T>
 SNAKEHEAD_INLINE std::atomic<LockWord>* lock_of(const T* p) noexcept
 {
-    if constexpr (std::is_base_of_v<snakehead::gc::Object, T>) {
+    if constexpr (requires { typename T::in_container; }) {
+        return snakehead::gc::lock_byte(container_of(p));
+    } else if constexpr (std::is_base_of_v<snakehead::gc::Object, T>) {
         if (!snakehead::gc::shared_at(p)) [[likely]]
             return nullptr;
     } else if (one_thread_yet()) {
@@ -132,7 +134,9 @@ SNAKEHEAD_INLINE std::atomic<LockWord>* lock_of(const T* p) noexcept
 template <class T>
 SNAKEHEAD_INLINE bool shared_now(const T* p) noexcept
 {
-    if constexpr (!std::is_base_of_v<snakehead::gc::Object, T>)
+    if constexpr (requires { typename T::in_container; })
+        return snakehead::gc::shared_at(container_of(p));
+    else if constexpr (!std::is_base_of_v<snakehead::gc::Object, T>)
         if (one_thread_yet())
             return false;
     return snakehead::gc::shared_at(p);

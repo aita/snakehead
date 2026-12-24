@@ -381,7 +381,7 @@ bool shared_mark_some(std::uint32_t objects, std::uint64_t marks) noexcept
         Bits *b = bits_of(c.page);
         if (test_bit(b->traced, c))
             continue;
-        std::atomic<LockWord> &lock = b->locks[c.index];
+        std::atomic<LockWord> &lock = type->own_lock ? *detail::own_lock(o) : b->locks[c.index];
         if (!take_lock(lock)) {
             if (from != 0)
                 push_partway(&stalled, o, from);
@@ -533,6 +533,9 @@ std::atomic<LockWord> *detail::lock_byte_slow(const void *p, std::uint16_t e) no
     Bits *b = bits_of(c.page);
     if (b == nullptr || !test_bit(b->shared, c))
         return nullptr;
+    const auto *o = reinterpret_cast<const Object *>(cell_start(c));  /* (one with its own lock has no vtable pointer) */
+    if ((b->offset[c.word()].load(std::memory_order_acquire) & c.bit()) == 0 && o->type != nullptr && o->type->own_lock)
+        return detail::own_lock(o);
     return &b->locks[c.index];
 }
 

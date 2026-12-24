@@ -75,7 +75,7 @@ struct Adopt {};
 }  // namespace detail
 
 template <class T>
-struct ListObject : Object {
+struct ListObject : ContainerObject {
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::HeapVec<typename detail::ListSlot<T>::type> items;
@@ -204,9 +204,19 @@ public:
     Int size() const
     {
         if constexpr (atomic_operations)
-            if (detail::shared_now(o_)) [[unlikely]]
-                return itself().size_shared();
+            if (detail::shared_now(o_))
+                return size_read();
         return Int::of_size(o_->items.size());
+    }
+    // The length of a list that another thread may change: the read without the lock in place, as at_read()
+    SNAKEHEAD_INLINE Int size_read() const
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        std::int64_t n;
+        if (read_once<false>(o_->lock_word, 0, n, nullptr) == Read::found) [[likely]]
+            return Int::of_size(static_cast<std::size_t>(n));
+#endif
+        return itself().size_shared();
     }
     SNAKEHEAD_NOINLINE Int size_shared() const
     {
@@ -265,15 +275,29 @@ public:
     SNAKEHEAD_INLINE T element_asked(bool unshared, std::int64_t at) const
     {
         if constexpr (atomic_operations)
-            if (!unshared) [[unlikely]]
-                return itself().at_shared(at);
+            if (!unshared)
+                return at_read(at);
         const auto n = static_cast<std::int64_t>(o_->items.size());
         const std::int64_t i = at < 0 ? at + n : at;
         if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
             fault_index(at, n);
         return Slot::get(o_->items[static_cast<std::size_t>(i)]);
     }
-    // The same of a list that another thread may change. (Apart: inline, the calls on the way to a lock
+    // The same of a list that another thread may change: one read without the lock in place, which goes well where
+    // no thread is changing the list, and what else there is to do apart.
+    SNAKEHEAD_INLINE T at_read(std::int64_t at) const
+    {
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (detail::one_word<typename Slot::type>) {
+            std::int64_t n;
+            alignas(typename Slot::type) unsigned char bytes[sizeof(typename Slot::type)];
+            if (read_once<true>(o_->lock_word, at, n, bytes) == Read::found) [[likely]]
+                return Slot::get(*std::launder(reinterpret_cast<const typename Slot::type*>(bytes)));
+        }
+#endif
+        return itself().at_shared(at);
+    }
+    // (Apart: inline, the calls on the way to a lock
     // made what the loop around it computes be kept in memory.)
     SNAKEHEAD_NOINLINE T at_shared(std::int64_t at) const
     {
@@ -334,14 +358,14 @@ public:
     }
     SNAKEHEAD_INLINE T unchecked_asked(bool unshared, std::int64_t i) const
     {
-        if (!unshared) [[unlikely]]
-            return itself().at_shared(i);
+        if (!unshared)
+            return at_read(i);
         return Slot::get(o_->items[static_cast<std::size_t>(i)]);
     }
     SNAKEHEAD_INLINE Int size_asked(bool unshared) const
     {
-        if (!unshared) [[unlikely]]
-            return itself().size_shared();
+        if (!unshared)
+            return size_read();
         return Int::of_size(o_->items.size());
     }
     SNAKEHEAD_INLINE void set_asked(bool unshared, Int index, T value) const { set_element(index.index(), std::move(value), Asked{unshared}); }
@@ -938,8 +962,15 @@ public:
         }
         SNAKEHEAD_INLINE bool operator!=(const iterator&)
         {
-            if (!unshared_ && detail::shared_now(o_)) [[unlikely]]
+            if (!unshared_ && detail::shared_now(o_)) {
+                if constexpr (detail::one_word<typename Slot::type>) {
+                    std::int64_t n;
+                    const Read r = list(o_, detail::Adopt{}).template read_once<true>(o_->lock_word, static_cast<std::int64_t>(i_), n, at_);
+                    if (r != Read::not_now) [[likely]]
+                        return filled_ = r == Read::found;
+                }
                 return next_apart();
+            }
             return next();
         }
         // (a generator's: a collection may come between the test and *it, and the list have let go of

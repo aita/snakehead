@@ -290,6 +290,9 @@ struct Type {
      * called): an unreached one it answers true for is kept, with what it
      * reaches, and handed over (take_kept()). */
     KeepFn keep = nullptr;
+    /* T7's lock of an object of it (shared.hpp, LockWord) is a word of its own right after its header, not
+     * its cell's in the page's table: a container, whose every operation looks at it. */
+    bool own_lock = false;
 };
 
 /* The heap's layout. */
