@@ -213,6 +213,7 @@ dynamic_item_equality
 dynamic_list_of_tuples
 dynamic_map_function_stops
 dynamic_object_identity
+dynamic_operator_order
 dynamic_properties
 dynamic_repr_cycles
 dynamic_set_changed_by_eq
@@ -233,6 +234,10 @@ enumerate_zip
 enums
 eq_any_dunder
 eq_changes_container
+eq_declined
+eq_declined_dropped
+eq_declined_finally
+eq_declined_super
 eq_none_container
 eq_of_fields
 eq_optional
@@ -720,6 +725,7 @@ std_traceback
 std_traceback_frames
 std_traceback_generators
 std_traceback_text
+std_urllib_parse
 step_without_alloc
 stop_iteration_value
 storage_given_back
