@@ -1958,6 +1958,8 @@ and check_attribute fs loc (base : A.expr) attr =
       | Some x -> x
       | None -> cffi_unknown loc cm m attr)
     | Some (GModule (MCffi (cm, false))) -> Cdata_check.ffi_attribute (Ffi.find cm) loc m attr
+    | Some (GModule MSys) when not !Stdmods.files_allowed && List.mem attr [ "stdin"; "stdout"; "stderr" ] ->
+      error loc "%s" (Stdmods.no_files (Printf.sprintf "%s.%s" m attr))
     | Some (GModule _) -> error loc "%s.%s is not supported" m attr
     | Some (GClass c) when lookup_local fs m = None && List.mem attr [ "__name__"; "__qualname__"; "__module__" ] ->
       (* a class's names, known when compiling *)
@@ -2005,6 +2007,16 @@ and field_access fs loc (b : expr) attr =
     if attr = "code" then
       call_rt (runtime ~allocates:nothing ~fails:true ~escape:ArgsPrinted (CFunc "snakehead::exception_code")) (TUnion [ TInt; TStr; TNone ]) loc [ b ]
     else call_rt (runtime ~allocates:nothing ~escape:ArgsPrinted (CFunc "snakehead::exception_value")) TAny loc [ b ]
+  (* OSError's own, as typeshed types them (winerror is Windows') *)
+  | TClass c when List.mem attr [ "errno"; "strerror"; "filename"; "filename2"; "winerror" ]
+                  && subclass c (Exceptions.find "OSError")
+                  && (ensure_fields fs.menv c ~reader:fs; find_field c attr = None) ->
+    let fails, ty = match attr with
+      | "errno" -> (true, TUnion [ TInt; TNone ])
+      | "strerror" -> (true, TUnion [ TStr; TNone ])
+      | "winerror" -> (true, TInt)
+      | _ -> (false, TAny) in
+    call_rt (runtime ~allocates:nothing ~fails ~escape:ArgsPrinted (CFunc ("snakehead::os_error_" ^ attr))) ty loc [ b ]
   (* UnicodeDecodeError's and UnicodeEncodeError's own: encoding, object, start, end and reason, as
      typeshed types them (object: the bytes decoded, the str encoded), from the codec that raised it *)
   | TClass c when List.mem attr [ "encoding"; "object"; "start"; "end"; "reason" ]
@@ -2034,7 +2046,10 @@ and field_access fs loc (b : expr) attr =
          error loc "%s.%s, a function, read through an object is not supported: CPython binds it to the object, as a method; read it on the class (%s.%s)" c.cname attr c.cname attr
        | _ -> x)
     | None -> (
-      match find_method c attr with
+      (* (a property of a class of stdlib/ that a subclass there gives a narrower type, which an override
+         cannot have: pathlib's Path.parents, of Paths) *)
+      let narrower = find_method c ("_snk_narrow_" ^ attr) in
+      match (match narrower with Some _ -> narrower | None -> find_method c attr) with
       | Some m when is_property m && implicit_meth m ->
         (* a getter without hints: inferred as a call of it with no arguments is (its result
            from its body) *)
@@ -2518,6 +2533,12 @@ and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
       (ty_name a.ty) (ty_name b.ty)
   (* 1 + "a" in dynamic code: CPython's TypeError, when it runs *)
   | _ when dyn_boxable [ a; b ] -> dyn (dyn_binop op) TAny loc [ a; b ]
+  (* "dir" / path: a built-in value on the left, which knows nothing of the class, then the
+     class's reflected method (the left operand is still evaluated first) *)
+  | (TStr | TInt | TFloat | TBool), TClass c
+    when (match Dunders.binop op with Some n -> Dunders.find b.ty ("__r" ^ String.sub n 2 (String.length n - 2)) <> None | None -> false) ->
+    let n = Option.get (Dunders.binop op) in
+    dunder_of fs loc b c ("__r" ^ String.sub n 2 (String.length n - 2)) [ (loc, unwiden a) ] ~order:[ 1; 0 ]
   | _ -> error loc "unsupported operand types %s and %s%s" (ty_name a.ty) (ty_name b.ty) (nonlocal_note fs [ a; b ])
 
 (* Why an operand that a test or an assignment narrowed is read as its whole union: a nested
@@ -3672,7 +3693,9 @@ and snakehead_narrow fs loc args kws =
           | TInt | TFloat | TBool | TStr | TNone | TClass _ -> ()
           | _ -> unsupported m') ts;
       (match (m, cls) with
-       | TClass _, Some d -> narrowed (TClass d)
+       | TClass c, Some d ->
+         may_be_hidden ~what:"narrow()" t.A.loc ts c;
+         narrowed (TClass d)
        | _ -> narrowed m)
     | [] -> always x.ty
     | m :: _ -> error a.loc "narrow() of a %s with %s, which several of its members may hold (%s ...), is not supported yet" (ty_name x.ty) n (ty_name m))
@@ -4051,7 +4074,8 @@ and call_builtin_fn fs loc n args kws =
   | "hasattr" | "getattr" -> attr_builtin fs loc n args kws
   | "vars" -> builtin_vars fs loc args kws
   | "setattr" -> error loc "setattr() is supported only as a statement of its own"
-  | "open" -> error loc "%s" Stdmods.open_message
+  | "open" -> error loc "%s" (Stdmods.open_message ())
+  | "input" when not !Stdmods.files_allowed -> error loc "%s" (Stdmods.no_files "input()")
   | "eval" | "exec"
   | "list" | "dict" | "set" | "tuple" ->
     error loc "%s() is not supported yet" n
@@ -4107,6 +4131,35 @@ and int_base_call fs loc (args : A.expr list) (kws : A.keyword list) =
     | t, _ -> error b.loc "int(s, base): base must be an int, not a %s" (ty_name t) in
   int_base_of loc base x
 
+(* print(..., file=f) of a file of the program's: f.write() of the text, made by an f-string *)
+and print_to_file fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list) =
+  let text a default =
+    match List.filter (fun (k : A.keyword) -> k.arg = Some a) kws with
+    | [] | { value = { desc = A.Constant A.None_; _ }; _ } :: _ -> A.mk (A.Constant (A.Str default)) loc
+    | { value = { desc = A.Constant (A.Str _); _ } as v; _ } :: _ -> v
+    | k :: _ ->
+      if a = "sep" && List.length args > 2 && (match k.value.desc with A.Name _ -> false | _ -> true) then
+        error k.value.loc "print()'s sep= is a literal or a variable here: assign it to a variable first";
+      ignore (expect_ty k.value.loc ~target:TStr (check_expr fs k.value));
+      A.mk (A.FormattedValue (k.value, 115, None)) k.value.loc in
+  List.iter (fun (k : A.keyword) ->
+      match k.arg with
+      | Some ("sep" | "end" | "file") -> ()
+      | Some a -> error k.kloc "print(%s=...) is not supported yet" a
+      | None -> error k.kloc "** arguments are not supported") kws;
+  let sep = text "sep" " " in
+  let shown (a : A.expr) = match a.desc with
+    | A.Constant (A.Str _) -> a
+    | A.Starred _ -> error a.loc "print(*xs, file=f) is not supported yet: write the values out, or f.write() of their text"
+    | _ -> A.mk (A.FormattedValue (a, 115, None)) a.loc in
+  let values = List.concat (List.mapi (fun i a -> if i = 0 then [ shown a ] else [ sep; shown a ]) args) in
+  let line = A.mk (A.JoinedStr (values @ [ text "end" "\n" ])) loc in
+  let call = check_expr fs (A.mk (A.Call (A.mk (A.Attribute (f, "write")) f.loc, [ line ], [])) loc) in
+  (* the values before the file, as print()'s arguments are written *)
+  match call.e with
+  | Call (Method m, [ file; text ], _) -> { call with e = Call (Method m, [ file; text ], [ 1; 0 ]) }
+  | _ -> call
+
 (* Whether [v] is a module variable: one the module's top assigns too, while the top is checked
    (it is the module's, Hir.var.vglobal, only after: module_init) *)
 and module_var fs (v : var) =
@@ -4114,6 +4167,10 @@ and module_var fs (v : var) =
   || (match !top_scope with Some t -> t == fs && Hashtbl.fold (fun _ (w : var) found -> found || w == v) t.vars false | None -> false)
 
 and builtin_print fs loc args (kws : A.keyword list) =
+  match List.find_opt (fun (k : A.keyword) -> k.arg = Some "file" && (match k.value.desc with
+      | A.Attribute ({ desc = A.Name "sys"; _ }, ("stderr" | "stdout")) -> false | _ -> true)) kws with
+  | Some k -> print_to_file fs loc k.value args kws
+  | None ->
   let stderr = ref false in
   (* sep= and end=: strs (None is the default), evaluated after the values in their own order *)
   let seps = ref [] in
@@ -4232,10 +4289,21 @@ and builtin_next fs ?(float = false) loc args kws =
   | A.GeneratorExp (x, gens) -> next_of_genexp fs ~float loc g x gens d
   | _ ->
   let g' = check_expr fs g in
+  match (g'.ty, d) with
+  | TClass c, None when Dunders.find g'.ty "__next__" <> None ->
+    let twin = then_close "__next__" in
+    dunder_of fs loc g' c (if unnamed_file g' && Dunders.find g'.ty twin <> None then twin else "__next__") [] ~order:[ 0 ]
+  | _ ->
+  let g' = match g'.ty with
+    (* next(open(p), d): its first line, the file closed before it is given *)
+    | TClass c when unnamed_file g' && find_method c (then_close "first") <> None ->
+      let m = Option.get (find_method c (then_close "first")) in
+      mk (Call (Method m, [ g' ], [ 0 ])) (member_ty c m.msig.ret) g'.loc
+    | _ -> Option.value (iterate_object g') ~default:g' in
   if dyn_any [ g' ] || (match g'.ty with TClass _ -> dyn_boxable [ g' ] | _ -> false) then dyn "next" TAny loc (g' :: List.map (fun d -> as_bound (check_expr fs d)) (Option.to_list d)) else
   let y = match g'.ty with
     | TIter y | TGen (y, _, _) -> y
-    | t -> error g.loc "next() of a %s is not supported (only of a generator)" (ty_name t) in
+    | t -> error g.loc "next() of a %s is not supported (only of a generator or an object with __next__)" (ty_name t) in
   match d with
   | None -> call_builtin (GenOp "next") y loc [ g' ]
   | Some d ->
@@ -4808,6 +4876,18 @@ and frozenset_method fs loc (b : expr) t attr (args : A.expr list) kws =
   | "copy" when args = [] -> b
   | _ -> error loc "frozenset.%s() is not supported" attr
 
+(* A class of stdlib/ whose objects sort by a key (pathlib's paths, by their parts): sorted() and
+   sort() without one take its method _snk_sort_key, the order its __lt__ has *)
+and own_sort_key loc (t : ty) (kws : A.keyword list) =
+  match t with
+  | TClass c when not (List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws) && find_method c "_snk_sort_key" <> None ->
+    let at desc = A.mk desc loc in
+    let x = { A.name = Hidden.key; annotation = None; aloc = loc } in
+    let args = { A.posonlyargs = []; args = [ x ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+    { A.arg = Some "key"; kloc = loc;
+      value = at (A.Lambda (args, at (A.Call (at (A.Attribute (at (A.Name Hidden.key), "_snk_sort_key")), [], [])))) } :: kws
+  | _ -> kws
+
 (* Whether [a] and [b] are objects of one class with an __eq__ of its own (or of one below the
    other), one of them maybe None (or None) *)
 and optional_eq (a : ty) (b : ty) =
@@ -4895,8 +4975,8 @@ and sorted_of fs loc args kws =
   | [ ({ ty = TSet t | TFrozenSet t; _ } as x) ] when set_sortable t ->
     if kws <> [] then error loc "sorted() of a set takes no keyword arguments yet";
     call_builtin Sorted (TList t) loc [ x ]
-  | [ ({ ty = TList t; _ } as x) ] when List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
-    let key, reverse, order = sort_kws fs loc t kws in
+  | [ ({ ty = TList t; _ } as x) ] when List.exists (fun (k : A.keyword) -> k.arg = Some "key") (own_sort_key loc t kws) ->
+    let key, reverse, order = sort_kws fs loc t (own_sort_key loc t kws) in
     call_rt_ (runtime ~fails:true ~allocates:(Some "allocates a list") (CFunc "snakehead::sorted_by")) (TList t) loc [ x; Option.get key; reverse ] (0 :: order)
   | [ ({ ty = TList t; _ } as x) ] when object_order t ->
     let less = order_fn fs loc t A.Lt in
@@ -5088,7 +5168,9 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
       | ty -> error a.loc "isinstance() is supported only on an object or a union yet (this is %s)" (ty_name ty) in
     if ts = [] then mk (Bool true) TBool loc else
     (match List.filter_map (fun (i, m) -> if matches m then Some i else None) (List.mapi (fun i m -> (i, m)) ts) with
-     | [ k ] -> mk (IsInstance (x, k)) TBool loc
+     | [ k ] ->
+       (match List.nth ts k with TClass c -> may_be_hidden t.A.loc ts c | _ -> ());
+       mk (IsInstance (x, k)) TBool loc
      | _ :: _ :: _ as ks ->
        (* several instances of a generic class (Box[int] | Box[str]): any of them *)
        if not (plain_read x) then error a.loc "isinstance() of a %s with a generic class several of its members are instances of is supported on a name or a field yet" (ty_name x.ty);
@@ -5103,6 +5185,7 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
          | None -> [] in
        match d, above with
        | Some d, [ (k, c) ] when plain_read x ->
+         may_be_hidden t.A.loc ts c;
          mk (And [ mk (IsInstance (x, k)) TBool loc; mk (InstanceOf (mk (UnionGet (x, k)) (TClass c) loc, d)) TBool loc ]) TBool loc
        | Some _, [ _ ] -> error a.loc "isinstance() of a %s with a subclass of a member is supported on a name or a field yet" (ty_name x.ty)
        | Some _, _ :: _ :: _ -> error t.A.loc "isinstance() of a %s with a class derived from several of its members is not supported yet" (ty_name x.ty)
@@ -5728,6 +5811,7 @@ and std_float fs target (x : expr) =
     fst (iter_source fs (call_rt (runtime ~allocates:(Some "allocates a list") ~escape:ArgsPrinted (CFunc "snakehead::list_as_floats")) (TList TFloat) x.loc [ x ]))
   | TIter t, TList _ -> fst (iter_source fs (expect_ty x.loc ~target:(TList t) x))   (* a list still being inferred too *)
   | TIter _, (TTupleOf _ | TStr) -> fst (iter_source fs x)
+  | TIter _, TClass _ when Dunders.find x.ty "__iter__" <> None -> fst (iter_source fs x)
   | TIter t, TAny when dynamic_now () && dyn_reads_as (TList t) ->   (* any iterable of dynamic code: its values *)
     fst (iter_source fs (dyn_to x.loc ~target:(TList t) (dyn "builtin:list" TAny x.loc [ x ])))
   | TIter t, TTuple ts -> (
@@ -6048,7 +6132,9 @@ and call_module_fn fs loc m attr args kws =
           (List.find (fun (f : Cdef.fn) -> f.name = attr) cmod.fns) fn args (fun ps xs -> fst (bind_args fs loc ps xs [])) in
       mk (Call (Func fn, xs, List.init n Fun.id)) fn.fsig.ret loc
     | None -> cffi_unknown loc cm m attr)
-  | GModule (MCffi (cm, false)), _ -> Cdata_check.ffi_call (fun ?expected a -> check_expr fs ?expected a) (Ffi.find cm) loc m attr args kws
+  | GModule (MCffi (cm, false)), _ -> 
+    let lib_module n = match Hashtbl.find_opt fs.menv.globals n with Some (GModule (MCffi (cm, true))) -> Some (Ffi.find cm) | _ -> None in
+    Cdata_check.ffi_call (fun ?expected a -> check_expr fs ?expected a) ~lib_module (Ffi.find cm) loc m attr args kws
   | _ -> error loc "%s.%s() is not supported" m attr
 
 (* lib.name of a generated module whose cdef has no function [attr] *)
@@ -6098,9 +6184,9 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
       let x = expect_ty a.loc ~target:t (check_expr fs ~expected:t a) in
       call_builtin Append TNone loc [ b; x ]
     | _ -> error loc "append() takes one argument")
-  | TList t when attr = "sort" && List.exists (fun (k : A.keyword) -> k.arg = Some "key") kws ->
+  | TList t when attr = "sort" && List.exists (fun (k : A.keyword) -> k.arg = Some "key") (own_sort_key loc t kws) ->
     if args <> [] then error loc "sort() takes no positional arguments";
-    let key, reverse, order = sort_kws fs loc t kws in
+    let key, reverse, order = sort_kws fs loc t (own_sort_key loc t kws) in
     call_rt_ (method_fact ~allocates:(Some "sorts a list by a key, which allocates the keys") ~writes:true ~fails:true "sort_by") TNone loc
       [ b; Option.get key; reverse ] (0 :: order)
   | TList t when attr = "sort" ->
@@ -6265,7 +6351,16 @@ and base_method_call fs loc (b : cls) (m : meth) _attr args kws =
 
 (* A call of a method of an object of class [c] (or of a field holding a function) *)
 and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
+  (* an overloaded method of a class of stdlib/ (pathlib's Path.open): the module's overloaded
+     function _snk_method_NAME, whose first parameter is the object *)
+  let attr = if unnamed_file b && find_method c (then_close attr) <> None then then_close attr else attr in
+  let rec overloaded (k : cls) =
+    match Hashtbl.find_opt pctx.module_globals k.cmod with
+    | Some g when Stdmods.is_std_module k.cmod && (match Hashtbl.find_opt g ("_snk_method_" ^ attr) with Some (GFunc _) -> true | _ -> false) ->
+      (match Hashtbl.find_opt g ("_snk_method_" ^ attr) with Some (GFunc fn) -> Some fn | _ -> None)
+    | _ -> Option.bind k.base overloaded in
   match find_method c attr with
+  | None when overloaded c <> None -> overload_call ~self:b ~name:attr fs loc (Option.get (overloaded c)) args kws
   | None when is_namedtuple c && attr = "_replace" -> nt_replace fs loc b c args kws
   | None when is_typeddict c && attr = "get" -> td_get fs loc b c args kws
   | None when is_typeddict c -> error loc "a TypedDict's %s() is not supported yet (d[k], d.get(k), `k in d`, len(d) and del d[k] are)" attr
@@ -6281,7 +6376,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
 and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth option) attr args kws =
   match found with
   | Some m when implicit_meth m ->
-    if String.length attr > 4 && String.sub attr 0 2 = "__" then
+    if String.length attr > 4 && String.sub attr 0 2 = "__" && not (List.mem attr [ "__next__"; "__fspath__" ]) then
       error loc "calling %s directly is not supported" attr;
     implicit_method_call fs loc b m args kws
   | Some m when method_overloads c m <> None && not (String.starts_with ~prefix:"__" attr) ->
@@ -6289,7 +6384,7 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
     method_overload_call fs loc c m (Option.get (method_overloads c m)) pos named (fun xs order ->
         mk (Call (Method m, b :: xs, 0 :: List.map (fun i -> i + 1) order)))
   | Some m ->
-    if String.length attr > 4 && String.sub attr 0 2 = "__" then
+    if String.length attr > 4 && String.sub attr 0 2 = "__" && not (List.mem attr [ "__next__"; "__fspath__" ]) then
       error loc "calling %s directly is not supported" attr;
     (* a generic class's method on an instance: in its type arguments *)
     let params = List.map (fun p -> { p with pty = member_ty c p.pty }) m.msig.params in
@@ -6452,10 +6547,12 @@ and dunder_truth fs loc (b : expr) (c : cls) =
 
 (* iter(o) and reversed(o): the iterator __iter__ (__reversed__) gives *)
 and dunder_iter fs ?(name = "__iter__") loc (b : expr) (c : cls) =
+  if name = "__iter__" && unnamed_file b && iterate_object b <> None then Option.get (iterate_object b) else
   let it = dunder_of fs loc b c name [] ~order:[ 0 ] in
-  match it.ty with
-  | TIter _ | TGen _ -> it
-  | _ -> error loc "%s of %s must give an Iterator[T] (a generator, or iter() of something): an iterator class (__next__) is not supported yet" name c.cname
+  match (it.ty, iterate_object it) with
+  | (TIter _ | TGen _), _ -> it
+  | _, Some it -> it
+  | _ -> error loc "%s of %s must give an iterator: an Iterator[T] (a generator, or iter() of something), or an object of a class with __next__" name c.cname
 
 (* x op= v where x's class has the in-place method (__iadd__): what x becomes *)
 and dunder_iop fs loc (x : expr) op (v : expr) =
@@ -6695,10 +6792,35 @@ and overload_by_kind fs loc (fn : func) (args : A.expr list) kws =
    overloads in order, as mypy does; the first that takes them is the call's, which gives its
    result type. The call is the implementation's, each argument converted to its parameter and
    the result from the implementation's type to the overload's. *)
-and overload_call fs loc (fn : func) (args : A.expr list) kws =
+and overload_call ?self ?name fs loc (fn : func) (args : A.expr list) kws =
+  let std = Stdmods.is_std_module fn.fmod in
   let pos, named = overload_args fs args kws in
-  overload_pick fs loc fn.name ~std:(Stdmods.is_std_module fn.fmod) (List.map fst (Hashtbl.find overloads (func_key fn))) fn.fsig pos named
-    (fun slots order -> mk (Call (Func fn, slots, order)) fn.fsig.ret loc)
+  let pos = Option.to_list self @ pos in
+  (* dynamic code's open(p): the path, an Any, is a str, so that a literal mode chooses the class *)
+  let pos = match pos with
+    | x :: rest when x.ty = TAny && dynamic_now () && fn.name = "open" && std ->
+      expect_ty x.loc ~target:TStr x :: rest
+    | _ -> pos in
+  let picked () =
+    overload_pick ~skip:(if self = None then 0 else 1) fs loc (Option.value name ~default:fn.name) ~std (List.map fst (Hashtbl.find overloads (func_key fn))) fn.fsig pos named
+      (fun slots order -> mk (Call (Func fn, slots, order)) fn.fsig.ret loc) in
+  (* dynamic code's open(): the mode, any str, chooses the class when the program runs, and the file is
+     an Any *)
+  let dynamic = if self = None && dynamic_now () && fn.name = "open" && std
+                   && (match Syntax.Diag.quietly picked with _ -> false | exception Syntax.Diag.Error _ -> true)
+    then Option.bind (Hashtbl.find_opt pctx.module_globals fn.fmod) (fun g -> Hashtbl.find_opt g "open_dynamic") else None in
+  match dynamic with
+  | Some (GFunc any) ->
+    let params = any.fsig.params in
+    if List.length pos > List.length params then error loc "open() takes at most %d arguments here" (List.length params);
+    List.iter (fun (n, _) -> if not (List.exists (fun p -> p.pname = n) params) then error loc "open() has no parameter %s" n) named;
+    let slots = List.mapi (fun i p ->
+        match (List.nth_opt pos i, List.assoc_opt p.pname named, p.pdefault) with
+        | Some x, _, _ | None, Some x, _ -> expect_ty x.loc ~target:p.pty x
+        | None, None, Some d -> d
+        | None, None, None -> error loc "missing argument %s" p.pname) params in
+    to_any loc (mk (Call (Func any, slots, List.init (List.length params) Fun.id)) any.fsig.ret loc)
+  | _ -> picked ()
 
 (* The defs of the other overloads of [fn], where one is generic (Syntax.Overloads.variants) *)
 and func_variants fs (fn : func) =
@@ -6742,10 +6864,10 @@ and method_overloads (c : cls) (m : meth) =
 
 (* The call of the overloads [sigs] of an implementation of signature [impl] with the arguments
    [pos] and [named]; [call] makes it of the implementation's arguments and their order. *)
-and overload_pick fs loc name ~std (sigs : signature list) (impl : signature) (pos : expr list) (named : (string * expr) list) call =
+and overload_pick ?(skip = 0) fs loc name ~std (sigs : signature list) (impl : signature) (pos : expr list) (named : (string * expr) list) call =
   (* the arguments by the overload's parameters, converted to them, in source order *)
   let try_sig (sg : signature) =
-    let n = List.length sg.params in
+    let n = List.length (List.filter (fun p -> p.pkind <> KwOnly) sg.params) in
     if List.length pos > n then None else
     try
       let given = List.mapi (fun i x -> (List.nth sg.params i, x)) pos
@@ -6760,9 +6882,13 @@ and overload_pick fs loc name ~std (sigs : signature list) (impl : signature) (p
           (p.pname, expect_ty x.loc ~target:p.pty (if std then std_float fs p.pty x else x))) given)
     with Not_found | Syntax.Diag.Error _ -> None in
   let rec pick = function
+    | [] when name = "open" && std
+              && (match List.nth_opt pos 1 with Some x -> x.ty = TStr && lit_of_expr x = None
+                                              | None -> (match List.assoc_opt "mode" named with Some x -> x.ty = TStr && lit_of_expr x = None | None -> false)) ->
+      error loc "open()'s mode is not known when compiling, and it chooses the class of the file: write it as a literal (an `if` with an open() for each mode), or give the parameter a Literal type"
     | [] ->
       error loc "no overload of %s takes (%s)%s" name
-        (String.concat ", " (List.map (fun (x : expr) -> ty_name x.ty) pos @ List.map (fun (n, (x : expr)) -> n ^ "=" ^ ty_name x.ty) named))
+        (String.concat ", " (List.map (fun (x : expr) -> ty_name x.ty) (List.filteri (fun i _ -> i >= skip) pos) @ List.map (fun (n, (x : expr)) -> n ^ "=" ^ ty_name x.ty) named))
         (if List.exists (fun (x : expr) -> x.ty = TAny) (pos @ List.map snd named)
          then ": an Any argument must be narrowed first (isinstance(x, T)), as for object" else "")
     | sg :: rest -> (match try_sig sg with Some g -> (sg, g) | None -> pick rest) in
@@ -7025,6 +7151,8 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
           (* (random.choices' weights given as ints: a copy of them as floats) *)
           fst (iter_source fs (call_rt (runtime ~allocates:(Some "allocates a list") ~escape:ArgsPrinted (CFunc "snakehead::list_as_floats")) (TList TFloat) x.loc [ x ]))
         | (TIter _ | TOptional (TIter _)), (TList _ | TTupleOf _ | TStr) when how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
+          fst (iter_source fs x)
+        | TIter _, TClass _ when how <> `Spread && Dunders.find x.ty "__iter__" <> None && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           fst (iter_source fs x)
         | TIter _, TAny when dynamic_now () && how <> `Spread && Option.fold ~none:false ~some:Stdmods.is_std_module home ->
           any_items a.loc x
@@ -8849,7 +8977,23 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   | A.Expr { desc = A.Call (({ desc = A.Name "print"; _ } as f), args, kws); loc = ploc }
     when builtin_name fs "print" && List.exists (fun (k : A.keyword) -> k.arg = Some "flush") kws ->
     flushed_print fs loc f ploc args kws
-  | A.Expr e -> one (ExprStmt (check_expr fs e))
+  (* open(p, "w").write(f(x)) of a file without a name: an argument that raises closes it too *)
+  | A.Expr ({ desc = A.Call (({ desc = A.Attribute (({ desc = A.Call ({ desc = A.Name o; _ }, _, _); _ } as file), m); _ } as f), args, kws); _ } as e)
+    when (match Hashtbl.find_opt fs.menv.globals o with
+        | Some (GFunc g) -> g.name = "open" && Stdmods.is_std_module g.fmod | _ -> false)
+      && not (dynamic_now ())
+      && List.exists (W.exists_expr (fun (x : A.expr) -> match x.desc with A.Call _ | A.Subscript _ | A.BinOp _ | A.Await _ -> true | _ -> false))
+        (args @ List.map (fun (k : A.keyword) -> k.value) kws) ->
+    let name = A.mk (A.Name (Hidden.file file.loc)) file.loc in
+    let call = { e with desc = A.Call ({ f with desc = A.Attribute (name, m) }, args, kws) } in
+    check_stmt fs { st with s = A.With ([ { A.context_expr = file; optional_vars = Some name } ], [ { st with s = A.Expr call } ]) }
+  | A.Expr e ->
+    let x = check_expr fs e in
+    (match x.ty with
+     | TClass c when unnamed_file x && find_method c "close" <> None ->
+       let m = Option.get (find_method c "close") in
+       one (ExprStmt (mk (Call (Method m, [ x ], [ 0 ])) TNone x.loc))   (* open(p, "w") alone *)
+     | _ -> one (ExprStmt x))
   | A.Assign ([ ({ desc = A.Attribute _ | A.Subscript _; _ } as target) ], value) when mentions (bound_by [ target; value ]) target && not (match value.desc with A.Name n -> n = Hidden.stored value.loc | _ -> false) ->
     (* `o.x = v` where a := of the statement binds a name the target reads: v first, on its own *)
     let v = Hidden.stored value.loc in
@@ -9653,7 +9797,7 @@ and flushed_print fs loc f ploc args (kws : A.keyword list) =
     | [] -> assert false in
   let stderr = List.exists (fun (k : A.keyword) -> k.arg = Some "file" && (match k.value.desc with A.Attribute (_, "stderr") -> true | _ -> false)) others in
   (* (each statement made in its place: their ids are their order) *)
-  let flushed () = mk_stmt (ExprStmt Builtin_facts.(call_rt (runtime ~allocates:nothing ~level:Heap (CFunc "snakehead::flush_output")) TNone loc [ mk (Bool stderr) TBool loc ])) loc in
+  let flushed () = mk_stmt (ExprStmt Builtin_facts.(call_rt (runtime ~allocates:nothing ~level:Heap (CFunc "snakehead::flush_printed")) TNone loc [ mk (Bool stderr) TBool loc ])) loc in
   let print () = mk_stmt (ExprStmt (check_expr fs (A.mk (A.Call (f, args, others)) ploc))) loc in
   match value.desc with
   | A.Constant (A.Bool false | A.None_) -> [ print () ]
@@ -12575,6 +12719,9 @@ let import_names menv modname (names : A.alias list) =
           if a.aname = "cpp" then
             error a.alias_loc "from snakehead import cpp: cpp is for a standard module's own code only (a program's host functions come from snakehead.build)"
           else error a.alias_loc "from snakehead import %s: the support package has no %s" a.aname a.aname
+        else if not !Stdmods.files_allowed
+             && ((modname = "sys" && List.mem a.aname [ "stdin"; "stdout"; "stderr" ]) || (modname = "typing" && List.mem a.aname [ "TextIO"; "BinaryIO"; "IO" ])) then
+          error a.alias_loc "%s" (Stdmods.no_files (Printf.sprintf "from %s import %s" modname a.aname))
         else if builtin then error a.alias_loc "from %s import %s is not supported (a host API needs its stub in snakehead.build)" modname a.aname
         else error a.alias_loc "from %s import %s: no module %s beside the program, and no host API stub for it in snakehead.build" modname a.aname modname
       end;

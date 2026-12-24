@@ -30,7 +30,7 @@ SNK_SMALL void Out::flush()
 {
     static constexpr snakehead::Function fn_{"flush", "std_logging.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 void Out::trace_fields(snakehead::Tracer&) const {}
@@ -47,7 +47,7 @@ SNK_SMALL void Point::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "std_logging.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -296,9 +296,9 @@ void snk_h_top()
     SNK_CHECK(57);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_35 = snakehead::list<snakehead::Int>{35, 7};
-        snakehead::shadow::root<6>(snk_roots_, snk_held_35);
-        for (snakehead::Int level_item_1 : snk_held_35) {
+        auto&& snk_held_37 = snakehead::list<snakehead::Int>{35, 7};
+        snakehead::shadow::root<6>(snk_roots_, snk_held_37);
+        for (snakehead::Int level_item_1 : snk_held_37) {
             snakehead::shadow::root<7>(snk_roots_, level_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_logging::level = level_item_1;

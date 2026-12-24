@@ -41,7 +41,7 @@ Of the modules that need neither `re` nor files:
 | `reprlib` | it dispatches on the name of a value's type |
 | `errno`, `stat` | what a program has no use for without an operating system; CPython's own `stat` is frozen into it |
 
-Of `posixpath` only the functions that read the string are there: a program has no file system.
+Of `posixpath` a program without files has only the functions that read the string (`stdlib/nofiles/`).
 
 A module of bytes (`binascii`, `base64`) takes bytes only for now; a str or a bytearray beside
 it (a union) is not yet written.

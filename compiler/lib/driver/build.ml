@@ -168,6 +168,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   let owner name = List.find_map (fun (u, ms) -> if List.exists (fun (m : Hir.module_) -> m.mod_name = name) ms then Some u else None) cycles in
   let members_of u = List.map (fun (m : Hir.module_) -> m.mod_name) (List.assoc u cycles) in
   Lowering.Cnames.note_hidden_types ~host:(project.main <> None || project.entry <> None) p;
+  Lowering.Shadow.note_finalized !Hir.all_classes;
   let lowered = List.map (fun (m : Hir.module_) ->
       let root = m == p.root in
       if root && project.main = None then Semantic.Restrictions.entry_point ~has_entry:(project.entry <> None) m;
@@ -1099,6 +1100,9 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
         obj) (Semantic.Ffi.used ()) in
     (* a WebAssembly build links the libraries of snakehead.ffi statically (their web= entries) *)
     let libraries = project.libraries @ (if !Semantic.Ffi.web then Semantic.Ffi.files () else []) in
+    (* a program with files (stdlib/'s functions of the system) has node's own file system, which the
+       C library's calls reach through this; it does not start in a browser (docs/design/files.md) *)
+    let libraries = libraries @ (if !Semantic.Ffi.web && Semantic.Ffi.std_files () <> [] then [ "-sNODERAWFS=1" ] else []) in
     (* the looked-up functions, pulled from a static archive of the project's libraries when one
        defines them (Toolchain.link ~undefined) *)
     let undefined = List.sort_uniq compare (List.concat_map (fun (m : Semantic.Ffi.cmod) ->
@@ -1139,7 +1143,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
          (* the record of written hints: which of them are inferred again *)
          @ List.filter Sys.file_exists project.libraries
          (* snakehead.ffi's build files and library files *)
-         @ project.cffi_modules @ List.filter Sys.file_exists (Semantic.Ffi.files ())
+         @ project.cffi_modules @ Semantic.Ffi.std_files () @ List.filter Sys.file_exists (Semantic.Ffi.files ())
          @ List.concat_map (fun o -> List.map fst (dep_files o)) !all_objs
          @ Option.to_list !Semantic.Infer.record_used) in
     let dirs = List.sort_uniq compare (Semantic.Front.search_dirs ~project file @ List.map Filename.dirname module_files) in

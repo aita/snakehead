@@ -236,7 +236,12 @@ let () =
         | [ json; out ] ->
           let _, p = Hirjson.Read.of_string (read json) in
           Syntax.Int_mode.bigint := bigint;
-          write out (constants p ^ jobs p ^ ranges p ^ type_answers p)
+          (* in this order: a question of type_answers that passes makes a class's methods
+             implementations of a Protocol's, which a job then reaches *)
+          let told = constants p in
+          let told = told ^ jobs p in
+          let told = told ^ ranges p in
+          write out (told ^ type_answers p)
         | _ -> failwith job) (lines (read list))
   | [ questions; out ] ->
     Syntax.Int_mode.bigint := bigint;

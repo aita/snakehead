@@ -65,7 +65,12 @@ let def_id (m : module_) (loc : Syntax.Ast.loc) =
   Hashtbl.replace m.stmt_locs id loc;
   id
 
-let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : stmt list) ~gen ~is_exit =
+(* Whether the generator [name] of [m] has no frame in a traceback: a module of stdlib/, and the
+   method that walks an iterator class (Syntax.Iterclass), which CPython has none of *)
+let frameless (m : module_) name =
+  Semantic.Stdmods.is_std_module m.mod_name || String.ends_with ~suffix:Syntax.Iterclass.iterate_name name
+
+let make_fctx ?(captured = []) ?(frameless = false) (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : stmt list) ~gen ~is_exit =
   let names = Hashtbl.create 32 and shadow = Hashtbl.create 8 in
   let pvars = List.map (fun p -> p.pvar) params in
   let vars = collect_vars pvars body in
@@ -91,7 +96,7 @@ let make_fctx ?(captured = []) (m : module_) src ~ret ~self_cls ~(params : param
   let fx = { m; src; ret; self_cls; names; shadow; temps = Hashtbl.create 8; place; gen; is_exit;
              need_result = false; need_returning = false; result_name = "result"; returning_name = "returning";
              tail_guard; self_via = None; frames = Hashtbl.create 4; asked = Hashtbl.create 4; frame_decls = ref []; framed = gen = None;
-             entries = gen <> None && not (Semantic.Stdmods.is_std_module m.mod_name) } in
+             entries = gen <> None && not frameless } in
   let fx = { fx with result_name = fresh_plain fx "result" } in
   let fx = { fx with returning_name = fresh_plain fx "returning" } in
   (* the strs that grow in place, each with its room *)
@@ -299,14 +304,15 @@ let template_prefix (f : func) = template_head f.fast.type_params
 (* The shadow stack's frame, when the measurement asks for one (Shadow): the parameters that
    are references (not a boxed one, whose cell is a local), and `this` in a method of a class
    that is not a value. *)
-let shadow_frame ?(this = false) ~recursive ~allocates ~enter (params : param list) body =
+let shadow_frame ?(this = false) ~recursive ~allocates ~enter ~(hir : stmt list) (params : param list) body =
   if not (Shadow.enabled ()) then body
   else
     (* SNK_ROOTS is a macro of snakehead/check.hpp too, which a module then includes *)
     let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
-    Fuse.statements (Shadow.frame ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body)
+    let owned = Shadow.kept_vars (collect_vars (List.map (fun (p : param) -> p.pvar) params) hir) in
+    Fuse.statements (Shadow.frame ~owned ~recursive ~allocates ~enter ~params:((if this then [ ("this", "decltype(this)") ] else []) @ ps) body)
 
 (* SNK_SMALL before a function the C++ compiler is told to inline (Small) *)
 let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SMALL ")
@@ -315,7 +321,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope ~body:(func_key f) (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
+  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) ~hir:f.body f.fsig.params body in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_made f.name in
   let body = with_frame ~hidden ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) ~leaf:(Semantic.Effects.leaf_func f) m ~name ~line ~ret:(cty f.fsig.ret) body in
@@ -389,7 +395,7 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
   (* in a method: self is the field self_ *)
   let fx = if f.captures_self <> None then { fx with self_via = Some "self_" } else fx in
   let body = finish_body fx (lblock fx top_sx f.body) in
-  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) f.fsig.params body in
+  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) ~hir:f.body f.fsig.params body in
   let body = with_frame ~enter:(Semantic.Effects.counts_func f) ~poll:(Semantic.Effects.polls_at_entry_func f) ~leaf:(Semantic.Effects.leaf_func f) m ~name:(if f.name = "lambda" then "<lambda>" else f.name) ~line:f.floc_.line ~ret:(cty f.fsig.ret) body in
   let name = closure_struct f in
   (* in a generic function: a template of its type parameters *)
@@ -442,7 +448,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
   let base = Printf.sprintf "snakehead::Generator<%s, %s, %s>" (targ base_y) (targ base_s) (targ base_r) in
   let shared = { regions = 0; members = []; closes; sends = base_s <> TNone; elt_ty = targ elt; send_ty = base_s; handles = false } in
   let g = { next_state = 0; state_var = "state"; exit_value = "-1"; top = true; shared } in
-  let fx = make_fctx m src ~ret:TNone ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:(Some g) ~is_exit:false in
+  let fx = make_fctx ~frameless:(frameless m f.name) m src ~ret:TNone ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:(Some g) ~is_exit:false in
   let fx = { fx with tail_guard = None } in
   let body = lblock fx top_sx f.body in
   (* the cells of the locals a closure shares: made when the generator starts *)
@@ -476,7 +482,7 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
      the tests' traceback entries name (Lctx.tb_entry) and which marks the function in the source
      map as part of the generator's frame ([[maybe_unused]]: Cppgen.Emit.fn_constant); none in a
      module of stdlib/, whose frames a traceback does not show (4.8) *)
-  let gfn = if Semantic.Stdmods.is_std_module m.mod_name then []
+  let gfn = if frameless m f.name then []
     else [ C.s (C.Decl ("[[maybe_unused]] static constexpr snakehead::Function", "fn_",
                         C.Brace [ C.Id (c_string (Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:f.name));
                                   C.Id (c_string m.file); C.Line f.floc_.line ])) ] in
@@ -753,7 +759,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
     else param_decls ~by_value:(assigned_params me.msig.params me.mbody) ~defaults:false me.msig.params in
   let body =
     if pointers && me.msig.ret = TNone then body @ [ C.s (C.Return (Some (C.Id "false"))) ] else body in
-  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~recursive:(Semantic.Effects.is_recursive_meth me) ~allocates:(Semantic.Effects.meth_steps me) ~enter:(Semantic.Effects.counts_meth me) (if pointers then boxed else me.msig.params) body in
+  let body = shadow_frame ~this:(not c.value && not (static_member me)) ~recursive:(Semantic.Effects.is_recursive_meth me) ~allocates:(Semantic.Effects.meth_steps me) ~enter:(Semantic.Effects.counts_meth me) ~hir:me.mbody (if pointers then boxed else me.msig.params) body in
   let body = List.map (fun (p : param) ->
       let of_object = match me.msig.params with et :: _ when et == p -> C.Id (given p)
                                               | _ -> C.Call (C.Id "static_cast<const snakehead::Object*>", [ C.Id (given p) ]) in

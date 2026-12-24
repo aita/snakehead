@@ -130,7 +130,7 @@ let std_importer = ref false
 (* The search path an import of the module being resolved looks in: the program's directory,
    the user's paths (snakehead.build's paths=, SNAKEHEADPATH), then the standard modules'; only
    the standard modules' for an import made by one of them. *)
-let search_path st = if !std_importer then Stdmods.search_dirs () else st.dirs
+let search_path st = Stdmods.without_files (if !std_importer then Stdmods.search_dirs () else st.dirs)
 
 (* Where module [pyname] would be in each of [dirs], in order. *)
 let candidates_in dirs pyname =
@@ -659,6 +659,10 @@ and load_unit ?(again = false) st (u : unit_) =
       (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
       Syntax.Cpython_warnings.check parsed;
       Syntax.Walrus.check parsed;
+      if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
+      let dynamic = Dynamic.is_dynamic_source src || List.mem u.path !Dynamic.forced in
+      (* open(), input() and sys.stdin, which every module sees, are io's *)
+      let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
       let parsed = decided_imports st u parsed in
       if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
       let ast = Syntax.Suspend.module_ parsed in
@@ -671,8 +675,9 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.Threads.module_ ast in
       (* the program's own decorators (Syntax.Decorate) *)
       let forced = List.mem u.path !Dynamic.forced in
-      let dynamic = Dynamic.is_dynamic_source src || forced in
       let ast = Syntax.Decorate.module_ ~dynamic ast in
+      (* the classes with a __next__ (Syntax.Iterclass); dynamic code walks its objects itself *)
+      let ast = if dynamic then ast else Syntax.Iterclass.module_ ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
@@ -2433,7 +2438,7 @@ and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
   Class_consts.reset ~again;
   Def_defaults.reset ~again;
-  closing := []; not_there := [];
+  closing := []; Syntax.Implicit_import.unclosed := []; not_there := [];
   cycle_rejected := None;
   Guards.reset ();
   Hashtbl.reset fn_copies;
@@ -2453,6 +2458,9 @@ and load_program_once ~again ~project source : program =
   (* snakehead.ffi's build files, read once for the program; each set_source library key
      resolved for the build's target (a WebAssembly build takes only web= entries) *)
   Ffi.reset ();
+  Ffi.std_build_file := Stdmods.build_file;
+  Ffi.of_std := (fun () -> !std_importer || Stdmods.in_std_module ());
+  Stdmods.files_allowed := Project.has_files project;
   List.iter (fun f ->
       let m = Ffi.read_build_file f in
       if Ffi.is_module m.mname then failwith (Printf.sprintf "snakehead.build: two build files generate the module %s" m.mname);
@@ -2541,6 +2549,7 @@ and load_program_once ~again ~project source : program =
     reset_check ();
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
+    Syntax.Implicit_import.warn_unclosed ();
     List.iter (fun (file, loc, n) ->
         let saved = !Syntax.Diag.file in
         Syntax.Diag.file := file;

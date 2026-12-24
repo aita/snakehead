@@ -41,6 +41,50 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the generator resumes ("a yield whose value is a int (the generator's send type) was resumed
   with None, ..."), where CPython goes on with the None and fails at the first operation that
   does not support it (SPEC.md 8.1 item 17; `tests/cases/generator_send_type.py`).
+- **A file left open** (named, with no `with` and no `close()`; one never named, as in
+  `open(p).read()`, is closed at once) is written and closed after the collection that finds
+  it unreachable, or at the program's end, where CPython closes it as its last reference goes. Until
+  then another reader may see it short of its last bytes, and an error of that last write is lost
+  (CPython prints it as ignored). Opening many files asks for a collection, so that a loop that
+  drops them does not run out of descriptors (`tests/cases/io_unclosed.py`).
+- `open()` and `TextIOWrapper` take utf-8 where no encoding is given, on every system: CPython 3.14
+  under `-X utf8`. Without it CPython takes the locale's, the ANSI code page on Windows.
+- `os.stat()`'s result, `os.get_terminal_size()`'s and `sys.float_info` are read by their fields; they
+  are not tuples (`os.stat(p)[6]` is a compile-time error).
+- `sys.version_info` is 3.14's, and `sys.platform` the system the program runs on.
+- `sys.stdout.buffer.write()` comes after the text printed before it, as under CPython's `-u`: CPython
+  writes the bytes ahead of text that still waits in `sys.stdout`, unless the program flushes it.
+- `shutil.rmtree()` of a link says `Cannot call rmtree on a symbolic link` on every system; CPython's
+  text of it on POSIX is `[Errno None] None: 'path'`.
+- A path with a NUL raises ValueError `embedded null byte` in every function of `os`; CPython's text names
+  the function (`stat: embedded null character in path`).
+- An error of the last write of a file without a name (`open("/dev/full", "w").write(s)`) is raised;
+  CPython prints it as ignored.
+- Threads that share a `BytesIO` or a `StringIO` take turns by a `threading.Lock`, as the GIL hides. Those
+  that share a file need none: each line goes to one of them, whole. CPython does not promise that, and may cut a line or give it twice.
+- `readinto()` of a bytearray that another thread makes shorter meanwhile is a `ValueError` there; in CPython the other
+  thread gets a `BufferError`.
+- After a large `read(n)` of a text file opened to read and write, or after a `for` loop over one, a `write()` needs a
+  `seek()` first, as C's files do: without it CPython and Snakehead may write at another place.
+- After a `BufferedReader.read()` of more than its buffer, `read1()` and `peek()` may find another number of bytes.
+- After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
+- `sys.stdout.reconfigure(line_buffering=...)` changes what `sys.stdout.write()` does, not `print()`, which goes past the text layer.
+- An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
+  call), not inside `print()`; one that the program's end finds gives CPython's line and status 120.
+- `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
+- `print(x, file=EXPR)` makes the text of `x` (its `str()`) before `EXPR` is evaluated, CPython after it; the
+  values themselves are evaluated first in both.
+- `open(fd)` of a descriptor that is not open is `[Errno 9] Bad file descriptor` on Windows too; CPython's
+  text there is `[WinError 6] The handle is invalid`.
+- On WebAssembly a file's times have node's precision, a millisecond.
+- `f.name` is the path a file was opened by, a str; of a file opened by a descriptor it raises TypeError
+  (CPython gives the descriptor: `f.fileno()`).
+- `io.UnsupportedOperation` is an OSError and not a ValueError too: a class has one base.
+- `OSError.errno` or `strerror` of another type than typeshed's (`OSError("a", "b").errno`) raises
+  TypeError when it is read; CPython gives the value.
+- An exception's argument that is an object of the program's class is shown by `str(e)` and `repr(e)` as
+  `<module.K object at 0x...>` in compiled code, not by its `__repr__` or the one `@dataclass` generates
+  (`raise ValueError(K(1))`; the key of a `KeyError` a dict raises is shown as CPython shows it).
 - `next(... for k in d, default)` where evaluating the default changes the size of `d`: the loop begins
   after the default, so it walks the changed dict, where CPython raises RuntimeError ("dictionary
   changed size during iteration").
@@ -60,9 +104,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   or leads back to the dataclass, or where the object is in a list or a dict: these show the
   object's class and address.
 - A `range()` of an int past 64 bits is an OverflowError in dynamic code; CPython takes any int.
-- `OSError(2, "nope")` is an `OSError` with those two arguments, shown as their tuple: CPython makes a
-  `FileNotFoundError` of it, shown as `[Errno 2] nope`, and leaves a file name out of `args`. Dynamic
-  code reads its `errno`, `strerror` and `filename` (from the arguments); typed code does not yet.
 - `case 3:` on a `K | int` that holds an object with an `__eq__` does not call it: the member the union holds
   decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one

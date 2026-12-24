@@ -1057,6 +1057,11 @@ print(lib.tiny_add(1, 2))
     liveness says (`Shadow.frame`). C's memory does not count in the collector's pace, so
     `ffi.new` asks for a mark (`snakehead::gc::request_mark`) once as much was made since the last
     collection as was live after it (4 MiB at least).
+  - *A destructor*: `ffi.gc(p, lib.f)` gives a cdata of its own over the pointer `p`, whose finalizer
+    calls the C function when the collector finds the cdata unreachable, where CPython calls it at the
+    last reference; not at the program's end. `f` takes one pointer and returns nothing or a number.
+    Not supported: `ffi.gc(p, None)`, `size=`, and a function of a module with `extern "Python"`
+    functions (a finalizer cannot run the program's code).
   - *A lent bytearray or array*. While a cdata of `ffi.from_buffer(..., b)` (or one made from it) lives, what
     would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
     Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards
@@ -1086,7 +1091,7 @@ print(lib.tiny_add(1, 2))
     outside the heap and `owner` is traced as an edge; the finalizer of a moved CMemory needs
     only its fields.
   - *Differences from CPython*: a list is not taken where a pointer argument is (cffi makes a
-    temporary array: write `ffi.new("int[]", xs)`); `ffi.typeof`, `ffi.gc`,
+    temporary array: write `ffi.new("int[]", xs)`); `ffi.typeof`,
     `ffi.from_buffer` of anything but a bytes, a bytearray or an `array.array` and a function pointer called from Python are errors that
     say so.
     C that writes through a literal's `char *` changes what the program passes for that literal
@@ -1121,7 +1126,7 @@ print(lib.tiny_add(1, 2))
   or not in the cdef, `lib` as a value, what "cdata" above lists, and a key `snakehead.build` lacks; in
   a build file and a cdef (`tests/cdef`, a dune test), what the two lists above give.
 - **Planned** (order): global variables,
-  `ffi.errno`, `ffi.gc`, calls of a
+  `ffi.errno`, calls of a
   function pointer; how a library opened by
   path or a function looked up after a context exists is spelled (open point 1); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs

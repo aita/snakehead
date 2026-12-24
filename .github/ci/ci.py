@@ -146,6 +146,7 @@ JOBS = [
         py("tests/output_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),
         py("tests/vm_test.py"),
+        py("tests/io_test.py"),
     ]),
     Job("ffi-linux", FAST, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),
@@ -215,6 +216,7 @@ JOBS = [
         py("tests/runtime_test.py", "--cc", "gcc"),
         py("tests/runtime_test.py", "--cc", "gcc", "--sanitize"),
         py("tests/cache_test.py", "--cc", "gcc"),
+        py("tests/io_test.py", "--cc", "gcc", "--no-vm"),
     ]),
     expect("gcc", FULL, GCC, "--cc", "gcc"),
     corpus("gcc", FULL, GCC, "--cc", "gcc", machines=3),
@@ -225,6 +227,7 @@ JOBS = [
         py("tests/output_test.py", "--cc", "msvc"),
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),
+        py("tests/io_test.py", "--cc", "msvc", "--no-vm"),
     ]),
     Job("modules-msvc", FULL, MSVC, [
         py("tests/cache_test.py", "--cc", "msvc", "--modules"),

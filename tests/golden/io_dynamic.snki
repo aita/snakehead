@@ -1,0 +1,9 @@
+snakehead-interface 1
+module io_dynamic (io_dynamic.py)
+imports io os os.path
+def write(p: Any, text: Any) -> Any: may raise TypeError, ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt; may allocate
+def read(p: Any) -> Any: may raise TypeError, ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
+def attempt(p: Any, mode: Any) -> Any: may raise TypeError, Exception, LookupError, IndexError, RuntimeError, OverflowError, MemoryError, BaseException, RecursionError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise Exception, ValueError, IndexError, MemoryError, OverflowError, RuntimeError, TypeError, LookupError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate
+def $start() -> None: may raise Exception, ValueError, IndexError, MemoryError, OverflowError, RuntimeError, TypeError, LookupError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate
+cpp-interface 81351b62a5acf1374c88dd93f76d7367

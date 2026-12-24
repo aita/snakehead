@@ -827,6 +827,8 @@ def describe(g: Gen, raw: Ty, line: int) -> int:
 def class_desc(g: Gen, c: Cls) -> int:
     if c.builtin:
         return g.image.add_type("e", [10])
+    if c.host and c.cpp.startswith("snakehead::ffi::"):
+        return g.image.add_type("a", [13])  # (a host's object, which an Any word holds as it is)
     k = classref(g, c)
     return g.image.add_type(f"c{k}", [7, k])
 
@@ -917,6 +919,8 @@ def global_index(g: Gen, v: Var, line: int) -> int:
 def class_link(g: Gen, c: Cls) -> str:
     if c.builtin:
         return c.name
+    if c.host and c.cpp.startswith("snakehead::ffi::"):
+        return "host:" + c.cpp  # a cdata of stdlib/'s own C functions
     if c.host:
         raise NotPorted("hosts")
     d = c.origin

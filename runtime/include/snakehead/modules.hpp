@@ -728,4 +728,18 @@ inline double abs(double x) { return std::fabs(x); }
 // to itself)
 SNAKEHEAD_INLINE Int abs_int(Int x) { return x.sign() < 0 ? -x : x; }
 
+// sys.platform
+inline str sys_platform()
+{
+#if defined(_WIN32)
+    return str("win32");
+#elif defined(__APPLE__)
+    return str("darwin");
+#elif defined(__EMSCRIPTEN__)
+    return str("emscripten");
+#else
+    return str("linux");
+#endif
+}
+
 }  // namespace snakehead

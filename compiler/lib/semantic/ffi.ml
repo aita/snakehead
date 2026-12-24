@@ -228,10 +228,21 @@ let on_reset (l : 'a list ref) = resets := (fun () -> l := []) :: !resets; l
 
 let reset () = Hashtbl.reset modules; Hashtbl.reset imports; Hashtbl.reset types_made; defined := []; read_called_by_c := None; read_in_use := false; List.iter (fun f -> f ()) !resets
 
-let is_module n = Hashtbl.mem modules n
+(* The standard library's own build file for the generated module of a name (Stdmods.build_file):
+   read when a module imports it, not named in snakehead.build. *)
+let std_build_file : (string -> string option) ref = ref (fun _ -> None)
+(* Whether a module of stdlib/ is being loaded or checked: no other sees that build file's module *)
+let of_std : (unit -> bool) ref = ref (fun () -> false)
+let is_module n =
+  if !std_build_file n <> None && not (!of_std ()) then false
+  else
+  Hashtbl.mem modules n
+  || (match !std_build_file n with
+      | Some path -> Hashtbl.replace modules n (read_build_file path); true
+      | None -> false)
 (* Whether the program has such a module: ffi.from_buffer may lend a bytearray, whose resizing
-   raises BufferError meanwhile *)
-let in_use () = Hashtbl.length modules > 0 || !read_in_use
+   raises BufferError meanwhile (stdlib/'s own module lends none) *)
+let in_use () = !read_in_use || Hashtbl.fold (fun n _ own -> own || !std_build_file n = None) modules false
 let find n = Hashtbl.find modules n
 let imports_of cname = Option.value (Hashtbl.find_opt imports cname) ~default:[]
 
@@ -241,6 +252,14 @@ let used () =
   Hashtbl.fold (fun _ ms acc -> ms :: acc) imports [] |> List.concat
   |> List.sort_uniq compare
   |> List.filter_map (fun n -> if Hashtbl.mem seen n then None else (Hashtbl.replace seen n (); Some (find n)))
+
+(* The build files of the standard library's that the program uses *)
+let std_files () = List.filter_map (fun m -> if !std_build_file m.mname = Some m.build_file then Some m.build_file else None) (used ())
+
+(* Whether the program's own code may leave a pointer in C memory, so that its locals keep what
+   they hold until their function returns (Lower.Shadow): not for the standard library's module,
+   whose C keeps no pointer it is given. *)
+let program_uses () = List.exists (fun m -> !std_build_file m.mname <> Some m.build_file) (used ())
 
 (* [m]'s libraries for the target: each key's ffi_library entry. *)
 let libs (m : cmod) =
@@ -326,6 +345,15 @@ let mangle (m : cmod) = String.map (fun c -> if c = '.' then '_' else c) m.mname
 let lib_cpp (m : cmod) i = Printf.sprintf "ffi_lib_%s_%d_" (mangle m) i
 let sym_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_sym_%s_%s_" (mangle m) f.name
 let wrapper_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_fn_%s_%s_" (mangle m) f.name
+
+(* The functions of the system that may wait (for a pipe's other end, a terminal, a disk, another thread's
+   use of the same file): in a program with threads the other threads' collections go on meanwhile, and what the
+   call reads is in a frame (Lower.Ffi_cpp, Effects.find_stops) *)
+let waiting = [ "sys_open"; "sys_open_as"; "sys_close"; "sys_read"; "sys_read_to"; "sys_write_fd"; "sys_fsync"; "sys_truncate";
+                "sys_listdir"; "sys_copy"; "sys_rmtree"; "file_write"; "file_put"; "file_flush"; "file_close"; "file_pending";
+                "random_fill"; "random_settle"; "random_seek"; "random_put" ]
+let system_waits = lazy (List.map (fun n -> "ffi_fn_snakehead_system_" ^ n ^ "_") waiting)
+let waits cpp = List.mem cpp (Lazy.force system_waits)
 
 (* Whether a host function's C++ name is a wrapper's (wrapper_cpp): it takes an int argument as
    the snakehead::Int *)
@@ -479,7 +507,11 @@ let c_unit (m : cmod) =
   let file = Filename.basename m.build_file in
   p "/* The C of %s, which cffi generates from %s: written by snakehead; do not edit. */
 " m.mname m.build_file;
-  p "#include <stdbool.h>
+  p "/* as Python.h, which cffi's C includes first: everything the system declares */
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE 1
+#endif
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 

@@ -244,13 +244,13 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     base32hex, base16, base85, `encodebytes` and `decodebytes`. Bytes only: a str is not decoded
     (write `s.encode()`), a bytearray not taken, and empty `altchars` or `map01` stands for None
     (no `bytes | None` yet). `tests/cases/std_base64.py`; 16 of the 41 tests of `test_base64.py`.
-  - `posixpath` (CPython 3.14's, typed): the functions that read the string alone, of str paths
-    (`join`, `split`, `splitext`, `splitroot`, `splitdrive`, `basename`, `dirname`, `normpath`,
-    `normcase`, `isabs`, `commonpath`, `commonprefix`) and the constants. Nothing that asks a file
-    system or the environment, no bytes and no `os.PathLike`; `os.path` is not a name a program
-    has (write `import posixpath`). `tests/cases/std_posixpath.py`; the 9 tests of
-    `test_posixpath.py` of these functions, their statements of bytes left out. `join` (which
-    takes `*p`) cannot yet be called from dynamic code on the C++ path (`snakehead vm` runs it).
+  - `posixpath`, in a program without files (one that runs under a host): the functions that read the
+    string alone, of str paths (`join`, `split`, `splitext`, `splitroot`, `splitdrive`, `basename`,
+    `dirname`, `normpath`, `normcase`, `isabs`, `commonpath`, `commonprefix`) and the constants
+    (`stdlib/nofiles/posixpath.py`; `tests/modules/nofiles/`). `os.path` is not a name such a program has
+    (write `import posixpath`). With files it is the whole module, below; `tests/cases/std_posixpath.py`
+    is of both. `join` (which takes `*p`) cannot yet be called from dynamic code on the C++ path
+    (`snakehead vm` runs it).
   - `getopt` (CPython 3.14's, typed): `getopt`, `gnu_getopt` and `GetoptError` (`msg`, `opt`).
     A program has no environment (`POSIXLY_CORRECT` is not read); an option string beginning with
     `-` raises ValueError; `longopts` is a list; `except getopt.error` does not compile (name
@@ -429,6 +429,81 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     of a `deque`, a `Counter` or an `OrderedDict` is several atomic ones, so a deque that several
     threads use needs a `Lock`, which CPython's does not. Not `daemon=`, `kwargs=`, `current_thread()`, `local`, `Semaphore`,
     `Barrier`, `Timer` or `excepthook`; not on WebAssembly, with `--gc mini` or in the VM.
+  - `io`: `open()`, `FileIO`, `BufferedReader`, `BufferedWriter`, `BufferedRandom`, `BytesIO`,
+    `TextIOWrapper`, `StringIO`, their base classes and `UnsupportedOperation`. The mode is a literal,
+    which chooses the class, as typeshed's overloads do (a computed one is an error). A path is a
+    str, and a binary file's `write()` takes a bytes.
+    - The encodings are utf-8 (the default on every system), utf-8-sig, latin-1 and ascii, with the
+      error handlers of the codecs ([builtins.md](builtins.md), "bytes and bytearray").
+    - `input()`, `sys.stdin`, `sys.stdout` and `sys.stderr` are io's too (`Syntax.Implicit_import`):
+      the last two write through the output `print()` writes to, so their order is kept and a host's
+      line sink sees them. They are read, not assigned.
+    - `print(..., file=f)` calls `f.write()` once, with the whole text; `flush=` in a statement of
+      its own.
+    - `typing.TextIO` and `IO[str]` are `io.TextIOBase`, `BinaryIO` and `IO[bytes]` the class above
+      the files of bytes.
+    - Narrower: `newlines` raises TypeError for a text with line ends of several kinds (CPython gives
+      a tuple); `reconfigure()` changes the buffering alone; no `detach()`, `opener=` or memoryview.
+    - Tests: `tests/cases/io_*.py`, `tests/io_test.py`; `bench/files/`.
+  - `os`: `environ`, `getenv`, `putenv`, `unsetenv`; `getcwd`, `chdir`, `listdir`, `scandir`, `walk`,
+    `mkdir`, `makedirs`, `rmdir`, `removedirs`, `remove`, `unlink`, `rename`, `renames`, `replace`,
+    `link`, `symlink`, `readlink`, `stat`, `lstat`, `fstat`, `chmod`, `access`, `utime`; the
+    descriptors' `close`, `read`, `write`, `lseek`, `fsync`, `ftruncate`, `isatty`, `dup`, `pipe`;
+    `getpid`, `getppid`, `umask`, `urandom`, `cpu_count`, `strerror`, `get_terminal_size`, `fspath`,
+    `fsencode`, `fsdecode`, `_exit` and the constants (`sep`, `linesep`, `name`...).
+    - A path is a str or an `os.PathLike[str]`, never bytes. `stat_result` and `terminal_size` are
+      classes read by their fields, not tuples. No `dir_fd=`, `follow_symlinks=`, processes or users.
+    - `os.path` is `posixpath` or `ntpath` (CPython's code, both of them importable), chosen as the
+      program runs, since one compiled module serves both. All of CPython's functions but `isdevdrive`;
+      `commonpath()` and `commonprefix()` take strs. `expanduser` knows `~`, not `~user`.
+    - `os.open` takes the `O_*` flags every system has and POSIX's (0 on Windows); `os.fdopen` is
+      `open`.
+    - `errno` has the common names; `stat` the modes and `filemode`.
+    - Tests: `tests/cases/os_*.py`.
+  - `fnmatch` and `glob`: CPython's but `dir_fd=` (and `translate()`'s `seps=` is a
+    str). `snakehead_glob` matches a pattern itself, in time linear in the name for a `*`.
+  - `shutil`: `copyfileobj` (two files of bytes or two of text), `copyfile`, `copymode`, `copystat`
+    (the mode and the times), `copy`, `copy2`, `copytree`, `ignore_patterns`, `move`, `rmtree`,
+    `disk_usage`, `get_terminal_size`, `which`.
+    - A function that gives its destination back gives the str. `copy_function=` takes a function of
+      two strs: `lambda a, b: shutil.copy(a, b)`, as `shutil.copy` itself has another parameter.
+    - `rmtree()` removes the tree in C, by descriptors as CPython does, and calls `onexc` for each
+      failure after it. An `Error` of `copytree()` holds the text of its list of reasons.
+  - `tempfile`: `mkstemp`, `mkdtemp`, `mktemp`, `NamedTemporaryFile`, `TemporaryFile`,
+    `TemporaryDirectory`, `gettempdir`, `tempdir`. What nothing closes is removed at a collection or
+    when the program ends (`tests/io/left_behind.py`).
+  - `pathlib`: `PurePath`, `PurePosixPath`, `PureWindowsPath`, `Path`, `PosixPath`, `WindowsPath`.
+    - A `Path` is a `Path` on every system, and is shown as the `PosixPath` or `WindowsPath` it is in
+      CPython; `isinstance(p, PosixPath)` of one is False. `parents` is a tuple.
+    - A path is taken where a `str | os.PathLike[str] | PurePath` is expected. `isinstance()`, `narrow()`
+      or a pattern that asks such a union for a `PurePath`, or a class below it, is a compile error: one
+      held as the `PathLike` would not be seen. `str | PurePath` has no such limit.
+    - `rename()`, `copy()` and the others that give a path back give one of the object's class.
+    - `glob()` and `rglob()` yield CPython's paths, without a regular expression (`snakehead_glob`).
+    - Not here: `owner()`, `group()`, `from_uri()`, `is_reserved()`, `info`, `bytes(p)`, and `min()`,
+      `max()` and `sorted()` of a set of paths. `as_uri()` is `PurePath`'s too.
+    - Three hooks of the checker, for `stdlib/` alone, stand for what the language lacks: a module's
+      function `_snk_method_NAME` is an overloaded method (`Path.open`), a property `_snk_narrow_NAME`
+      the narrower type a subclass gives it (`Path.parents`), and `_snk_sort_key` what `sorted()` and
+      `sort()` compare.
+    - Tests: `tests/cases/std_pathlib.py`.
+  - `sys`: `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding()`,
+    `getfilesystemencoding()` and `exit` as a value are `snakehead_sys`'s, imported as `open` is, in
+    a build without files too. `sys.version_info` is 3.14: it is compared with a tuple of literal
+    ints, or its `major` and `minor` are read; it is no value (`tests/cases/std_sys.py`).
+- **C functions of the system.** `stdlib/` has one cffi build file of its own,
+  `snakehead_system_build.py` ([hosts.md](hosts.md), "snakehead.ffi"), which only its modules can
+  import: no project names it, and a module of the program with that name is another one. A result
+  below zero is an error (`-errno`). The functions of `stdlib/` have no safe point of their own, so one
+  that calls the system again after a signal interrupted it takes one first
+  (`snakehead::check_signals`). On the register VM the same C is built into a desktop's `shvm`
+  (`runtime/vm/system.py`), a native per function.
+- **Files** ([design/files.md](design/files.md)): `open()` is `io.open`, which a module that uses the
+  name imports by itself (`Syntax.Implicit_import`). A program with a generated main has files;
+  one that runs under a host has none unless `snakehead.build` says `build(files=True)`, and
+  `build(files=False)` takes them from any program: an error at the import of `io`, `os`, `errno`,
+  `ntpath`, `glob`, `shutil`, `tempfile` or `pathlib`, or at the call of `open()`. `fnmatch` is there without
+  files, and so is `posixpath`, with the functions that read the string alone (`stdlib/nofiles/`).
 - **The dynamic tier.** A module whose speed does not matter is CPython's own `Lib/*.py`, nearly
   unchanged, as dynamic code (`# snakehead: dynamic`, SPEC.md 3.2;
   docs/design/microcontroller.md 9.8, "What library code asked for"). Its public signatures carry
@@ -448,11 +523,15 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   running it (or takes them from `--lib DIR`), makes a program of dynamic code of each test
   method, with the assertions of `tests/cpython_lib/unittest.py`, and runs it on the register VM
   and, with `--cpp`, through the C++ path. A test that is not run is named there with its reason.
+- **CPython's own tests of the files' modules** (`posixpath`, `ntpath`, `glob`, `pathlib`, `pathlib.posix`,
+  `pathlib.windows` and `shutil` of that script) run on the register VM alone, and leave out the checks of
+  bytes; the files that `pathlib`'s and `shutil`'s tests write are made of text. Those of `io`, `os`, `stat`
+  and `tempfile` are not taken: they are mostly of bytes, mocks and modules as values.
 - **Modules that wait for others**: `configparser` (`re`, `ChainMap`), `tomllib` (`re`),
   `argparse` (`re`; it also reads `os` and `gettext`), `html.parser` (`re`).
-- **Unsupported modules** : importing `os`, `io`, `pathlib`, `subprocess`, `socket`,
-  `shutil`, `tempfile`, `signal`, `asyncio`, `multiprocessing` or `concurrent`
-  but `concurrent.futures` (at the top or inside a function), or calling `open()`, is an error
+- **Unsupported modules** : importing `subprocess`, `socket`,
+  `signal`, `asyncio`, `multiprocessing` or `concurrent`
+  but `concurrent.futures` (at the top or inside a function) is an error
   that says what to use instead: what Snakehead offers (`concurrent.futures.InterpreterPoolExecutor`
   (Jobs), `async def` and `await` of a host API's
   awaitables), or a host API, a stub named in snakehead.build, for files, storage and the
@@ -541,7 +620,8 @@ module was the root.
 | `quopri` | `encodestring`, `decodestring` | of bytes | | `encode` and `decode` of files |
 | `logging` | `getLogger`, the levels, `debug` to `critical`, `exception`, `log`, `basicConfig`, `StreamHandler`, `NullHandler`, `Formatter`, `disable`, `addLevelName`, `getLevelName` | a format with other fields (`%(lineno)d`, `%(funcName)s`) is a ValueError; `extra=`, `stack_info=`, `stacklevel=` and file arguments are NotImplementedError; a logger's attributes are Anys to a typed caller; the "--- Logging error ---" report has no traceback | a typed list or dict of other than Anys as a message argument (`str()` it); the caller's line for a record | `FileHandler` and the other handlers, filters, `LoggerAdapter`, `logging.config`, `logging.handlers` |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
-| `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
+| `sys` | `argv`, `maxsize`, `stdin`, `stdout`, `stderr`, `exit` (a value too), `platform`, `byteorder`, `maxunicode`, `float_info`, `getdefaultencoding`, `getfilesystemencoding` | `maxsize` is `2**63 - 1` (an int is 64 bits); `version_info` compared with a literal tuple, or its `major` and `minor`; `float_info` is no tuple | `modules`, `settrace` and the rest that needs an interpreter | |
+| `os`, `os.path`, `errno`, `stat`, `io`, `fnmatch`, `glob`, `shutil`, `tempfile`, `pathlib` | (Standard modules, above) | paths are str or `PathLike[str]` | | processes, `dir_fd=` |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |
 | `heapq` | `heappush`, `heappop`, `heapify`, `heapreplace`, `heappushpop`, `nsmallest`, `nlargest`, `merge`, the max-heap functions | | `key=` of `nsmallest`, `nlargest`, `merge` (generic overloads) | |
 | `bisect` | `bisect_left`, `bisect_right`, `bisect`, `insort_left`, `insort_right`, `insort` | lists of `snakehead.Ordered` | `key=` (generic overloads); tuples and other sequences (a `Sequence[T]` parameter) | |
@@ -555,7 +635,7 @@ module was the root.
 | `calendar` | the functions, `Calendar`, `TextCalendar`, `HTMLCalendar` and the names (dynamic tier: CPython's own code; 46 of its 64 tests, those of the command line apart; no `main`) | `itermonthdates`, `monthdatescalendar` and `yeardatescalendar` give Anys (narrow each with `isinstance`); the C locale's names; a weekday is an int, not a `Day` member; `formatyearpage` gives a str; a `Calendar`'s `firstweekday` is a plain attribute (0 to 6) | `IllegalMonthError` as an IndexError too (a class of two bases) | `LocaleTextCalendar`, `LocaleHTMLCalendar`, `different_locale` (`locale`) |
 | `copy` | `copy`, `deepcopy`, `replace`, `Error` (dynamic tier; `__copy__`, `__deepcopy__`, `__replace__`, `__reduce_ex__`; 33 of the 81 tests, most others use the pickle protocol, weak references or classes derived from built-in types) | a typed argument's copy is of its type; an object is copied by its fields (`__getstate__`, `__setstate__` and `__getnewargs__` are `copy.Error`), an exception is not copied (TypeError); two fields that hold one typed list share its copy; a dataclass has no `__replace__` (use `dataclasses.replace`) | what no Any holds (`dict[int, int]`: use its `copy()`), and `deepcopy` of an object with a field of such a type (`dict[str, int]`, `list[list[int]]`: an error when compiling, or a TypeError where only the run shows it); no `dispatch_table`; on the C++ path a typed tuple as the argument, and a field of such a type | |
 | `graphlib` | `TopologicalSorter`, `CycleError` (dynamic tier: CPython's own code; 16 of its 17 tests, the last one starts CPython) | `TopologicalSorter` is not generic: nodes are Anys to a typed caller | | |
-| `fnmatch` | `fnmatch`, `fnmatchcase`, `filter`, `filterfalse`, `translate` (typed; a pattern is matched without `re`; 15 of its 24 tests, the others named with their reasons in `tests/cpython_lib_test.py`) | strs, not bytes; no case is normalized, as on POSIX (CPython on Windows does) | | |
+| `fnmatch` | `fnmatch`, `fnmatchcase`, `filter`, `filterfalse`, `translate` (typed; a pattern is matched without `re`; 15 of its 24 tests, the others named with their reasons in `tests/cpython_lib_test.py`) | strs, not bytes | | |
 | `difflib` | `SequenceMatcher`, `Match`, `Differ`, `ndiff`, `unified_diff`, `context_diff`, `restore`, `get_close_matches`, `diff_bytes`, `HtmlDiff` and the junk tests (dynamic tier: CPython's own code; 30 of its 38 tests, the others named with their reasons in `tests/cpython_lib_test.py`) | `diff_bytes` reads bytes as latin-1 (the same result for the two diffs), and typed code cannot hand it `difflib.unified_diff` (a module's function as a value): call it from dynamic code; `get_opcodes` and `get_matching_blocks` give typed code a copy each time; a `Match` is an object of its own, not a tuple; `get_close_matches` takes strs; the charsets of `make_file` are utf-8, us-ascii and iso-8859-1 | indexing or unpacking a `Match` in typed code (read `a`, `b` and `size`) | |
 | `fractions` | `Fraction` of ints, floats, strs and Fractions: its operators, comparisons, hash, formats and `limit_denominator` (dynamic tier: CPython's own code; 25 of its 50 tests, most others need `decimal`, `complex`, the `numbers` module's classes or classes derived from `int`) | an operator's result to typed code is an Any (`narrow(Fraction, a + b)`); `from_float` and `from_number` are reached by dynamic code alone; no `__slots__` | overloaded methods (the operators' types); class methods | `numbers`, `decimal` |
 | `html` | `escape`, `unescape`, `html.entities` (typed; `unescape` without `re`; all of `test_html`) | | | `html.parser` (it reads with `re`) |

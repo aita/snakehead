@@ -78,6 +78,9 @@ module Hidden = struct
   (* the loop variable of `for a, b in ...`, unpacked at the top of the body *)
   let item (loc : A.loc) = h (Printf.sprintf "item%d_%d" loc.line loc.col)
 
+  (* a file without a name whose method's arguments may raise (Check.check_stmt) *)
+  let file (loc : A.loc) = h (Printf.sprintf "file_%d_%d" loc.line loc.col)
+
   (* the executor of `with InterpreterPoolExecutor(...)`, shut down when the block is left *)
   let executor (loc : A.loc) = h (Printf.sprintf "executor_%d_%d" loc.line loc.col)
 

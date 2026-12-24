@@ -2404,7 +2404,7 @@ let find_stops funcs meths =
   if !Syntax.Threads.on then begin
     (* an import waits for a thread that is initialising the module (snakehead::threading::Import) *)
     Hashtbl.iter (fun _ (f : func) -> Hashtbl.replace stopping (func_key f) ()) Context.mod_inits;
-    let func (f : func) = (if f.extern = None && f.generator = None then func_steps f else f.unsafe <> None) || Hashtbl.mem stopping (func_key f) in
+    let func (f : func) = (match f.extern with Some x -> Ffi.waits x.cpp | None -> false) || (if f.extern = None && f.generator = None then func_steps f else f.unsafe <> None) || Hashtbl.mem stopping (func_key f) in
     let meth (m : meth) = List.exists (fun (m : meth) -> if m.mhost = None then meth_steps m else m.munsafe <> None) (m :: all_overrides m) in
     let expr (x : expr) = match x.e with
       | Call (c, _, _) -> (

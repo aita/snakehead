@@ -1114,7 +1114,7 @@ void snk_h_top()
     SNK_PASS
     snakehead::print("a", 1);
     snakehead::shadow::safe_point();
-    snakehead::flush_output(false);
+    snakehead::flush_printed(false);
     snakehead::shadow::safe_point();
     snakehead::print_with(" ", "", "b");
     snakehead::shadow::safe_point();
@@ -1122,7 +1122,7 @@ void snk_h_top()
     snakehead::print_with("-", "\n", "c");
     snakehead::shadow::safe_point();
     if (snk_h_part_flush_73_26) {
-        snakehead::flush_output(false);
+        snakehead::flush_printed(false);
         snakehead::shadow::safe_point();
     }
     ::snk::range_computed_step::verbose = ::snk::range_computed_step::SIZE > 3;
@@ -1130,14 +1130,14 @@ void snk_h_top()
     snakehead::print_stderr("d");
     snakehead::shadow::safe_point();
     if (snk_h_part_flush_75_34) {
-        snakehead::flush_output(true);
+        snakehead::flush_printed(true);
         snakehead::shadow::safe_point();
     }
     bool snk_h_part_flush_76_17 = snakehead::len(snakehead::list<snakehead::Int>{1}) == 1;
     snakehead::print("e");
     snakehead::shadow::safe_point();
     if (snk_h_part_flush_76_17) {
-        snakehead::flush_output(false);
+        snakehead::flush_printed(false);
         snakehead::shadow::safe_point();
     }
 }

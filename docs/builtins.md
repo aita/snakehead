@@ -400,8 +400,8 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
     the codec meets an error, and an unsupported one is then the LookupError of an unknown
     handler (`unknown error handler name 'NAME'`), in place of the codec's error. Each is
     catchable.
-  - The handlers "strict" (the default), "ignore", "replace", "backslashreplace" and
-    "surrogatepass" (utf-8's: a lone surrogate is its three bytes) are applied,
+  - The handlers "strict" (the default), "ignore", "replace", "backslashreplace",
+    "surrogateescape" and "surrogatepass" are applied,
     for a literal `errors` too (which is compiled to the named path): "ignore" drops
     the bytes or characters of the error range; "replace" writes one U+FFFD for a decode error,
     and one `?` per character for an encode error; "backslashreplace" writes the `\xNN` of each
@@ -416,7 +416,7 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   - Differences from CPython: CPython's other codecs (utf-16, cp1252, ...) are unknown here, so
     a computed name of one raises LookupError (`unknown encoding`) where CPython encodes, and
     its non-text codecs (rot13, base64) give CPython's other LookupError text; a computed
-    `errors` naming one of CPython's other handlers ("surrogateescape", "xmlcharrefreplace", ...)
+    `errors` naming one of CPython's other handlers ("xmlcharrefreplace", "namereplace", ...)
     raises LookupError where the codec meets an error, where CPython applies it
     (`tests/expect/bytes/error_handler_unsupported.py`).
 - **Decoding and encoding errors**: decoding errors are CPython's UnicodeDecodeError (`'utf-8'
@@ -436,7 +436,7 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
 **Left out** (each an error that says so):
 - `memoryview` and the buffer protocol (a later step; snakehead.ffi's `from_buffer`
   lends a bytearray's bytes to C without a copy);
-- error handlers other than `"strict"`, codecs other than the three (above);
+- the other error handlers, codecs other than the three (above);
 - `bytes` or `bytearray` in a union, a tuple key, `sorted`/`min`/`max` of bytes values,
   `isinstance` of them, a job's argument (`submit()`: not sendable yet; a bytes constant may be
   read by a job, as a str one);
@@ -539,8 +539,8 @@ dummies and growth, how each operator builds its result, with `hash()`'s values
 (`detail::element_hash`). So `print(s)`, `str(s)`, `repr(s)` and f-strings show a set in CPython's
 order, `set()` and `frozenset()` when empty; an element's `__hash__` runs once an operation and
 its `__eq__` only against elements of the same hash that are not the same object. A display of
-three to thirty constants is one frozenset constant CPython merges into a new set, another order
-than adding them gives (`Check.set_display`, `snakehead::set_constant`; a longer one's are added in turn). Equal constants of a
+three constants or more is one frozenset constant CPython merges into a new set, another order
+than adding them gives (`Check.set_display`, `snakehead::set_constant`). Equal constants of a
 module are one object there, the first one compiled (a nested function's before those of the code
 around it), so `{1, 9, 17}` can show the order of a `{17, 9, 1}` elsewhere in the file:
 `Ast_walk.shared_sets` finds that one. Two are equal when what is left in them is: the first of

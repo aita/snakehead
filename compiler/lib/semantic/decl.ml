@@ -984,8 +984,11 @@ let overload_signature menv ~const ~is_method (s : A.stmt) (f : A.funcdef) (impl
   let nd = List.length f.fargs.defaults in
   let sg = signature ~const ~loc:s.sloc ~none_params:true menv { f with fargs = { f.fargs with defaults = [] } } ~is_method in
   let n = List.length sg.params in
+  (* the positional ones with a default, then the keyword-only ones *)
+  let npos = n - List.length f.fargs.kwonlyargs in
+  let optional i = if i < npos then i >= npos - nd else List.nth f.fargs.kw_defaults (i - npos) <> None in
   let params = List.mapi (fun i p ->
-      if i >= n - nd then { p with pdefault = Some (mk None_ TNone s.sloc) } else p) sg.params in
+      if optional i then { p with pdefault = Some (mk None_ TNone s.sloc) } else { p with pdefault = None }) sg.params in
   List.iter (fun p ->
       match List.find_opt (fun (q : param) -> q.pname = p.pname) impl.params with
       | None -> error s.sloc "parameter %s of this overload is not a parameter of the implementation of %s" p.pname f.fname
@@ -1042,7 +1045,7 @@ let declare_method_overloads menv ~const (m : meth) (f : A.funcdef) (stubs : A.s
 let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   if cls.ckind = CKProtocol then begin
     (* a Protocol's method: a signature, its body `...` (or a docstring) *)
-    if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
+    if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" && f.fname <> "__fspath__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
     if f.type_params <> [] then error s.sloc "a generic method in a Protocol is not supported yet";
     List.iter (fun (d : A.expr) -> match d.desc with
         | A.Name "property" -> error d.loc "a property in a Protocol is not supported yet"

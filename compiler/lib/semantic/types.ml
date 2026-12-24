@@ -505,6 +505,12 @@ let rec ann_ty menv (e : A.expr) : ty =
       | _ -> cycle_not_ready e.loc n; error e.loc "unknown type %s" n))
   | A.Subscript ({ desc = A.Name "Literal"; _ }, args) when Hashtbl.find_opt menv.globals "Literal" = Some (GTyping "Literal") ->
     literal_ann menv e.loc (match args.desc with A.Tuple ts -> ts | _ -> [ args ])
+  (* os.PathLike[str]: the Protocol of stdlib/os, which is of strs alone; as are its DirEntry and
+     tempfile's TemporaryDirectory, generic in typeshed *)
+  | A.Subscript ({ desc = A.Name n; _ }, { desc = A.Name "str"; _ })
+    when (match Hashtbl.find_opt menv.globals n with
+        | Some (GClass c) -> List.mem c.cname [ "PathLike"; "DirEntry"; "TemporaryDirectory" ] && Stdmods.is_std_module c.cmod | _ -> false) ->
+    ann_ty menv { e with desc = A.Name n }
   | A.Subscript ({ desc = A.Name "list"; _ }, t) -> TList (ann_ty menv t)
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple [ t; { desc = A.Constant A.Ellipsis; _ } ]; _ }) ->
     TTupleOf (ann_ty menv t)
@@ -1134,15 +1140,54 @@ let bool_as_int_hint (target : ty) (t : ty) =
     ": a bool where an int is expected is not supported yet (a compiled int cannot hold a bool, which CPython keeps and prints as True); write int(x), or annotate it bool"
   else ""
 
+(* An object of a class with a __next__ as the iterator compiled code walks: a call of the
+   generator method Syntax.Iterclass gave the class *)
+(* A file open() has just made that the program gives no name: what the expression does with it is
+   all that is ever done, so it is closed then, where CPython's last reference goes
+   (docs/design/files.md, 4). A method that uses it up has a twin in stdlib/io.py that closes the
+   file after, by any way out *)
+let rec unnamed_file (e : expr) =
+  match e.e with
+  | Call (Func f, _, _) -> Stdmods.is_std_module f.fmod && List.mem f.name [ "open"; "_snk_method_open" ]
+  | Call (Builtin _, [ x ], _) -> (match e.ty with TClass _ -> unnamed_file x | _ -> false)   (* (open()'s union read as its member) *)
+  | _ -> false
+
+let then_close name = "_snk_then_close_" ^ name
+
+let iterate_object (e : expr) : expr option =
+  match e.ty with
+  | TClass c when unnamed_file e && find_method c (then_close "iterate") <> None ->
+    let m = Option.get (find_method c (then_close "iterate")) in
+    Some (mk (Call (Method m, [ e ], [ 0 ])) (member_ty c m.msig.ret) e.loc)
+  | TClass c when not (is_protocol c) -> (
+    match find_method c Syntax.Iterclass.iterate_name with
+    | Some m -> Some (mk (Call (Method m, [ e ], [ 0 ])) (member_ty c m.msig.ret) e.loc)
+    | None -> None)
+  | _ -> None
 (* A value held as the Protocol [p] (a wrapper of its object) where the union [ts] also has a class
    that conforms to it: what the object is of is not known here, and isinstance(x, C) of the union
    would answer by its member, False. [known]: the classes it was asked about before. *)
+let good_as_text (c : cls) = c.cname = "PurePath" && Stdmods.is_std_module c.cmod
+
 let no_hidden_member loc (ts : ty list) ?(known = []) (p : cls) =
   List.iter (function
+      (* (a pure path is as good as its text, but for the separators of the other system's: pathlib,
+         which alone asks what it is: may_be_hidden) *)
+      | TClass c when good_as_text c -> ()
       | TClass c when not (is_protocol c) && not (List.exists (equal_ty (TClass c)) known) && conform_error c p = None ->
         error loc "a value held as the Protocol %s where %s is expected is not supported yet: it may be a %s, which isinstance() would not see"
           p.cname (ty_name (TUnion ts)) c.cname
       | _ -> ()) ts
+
+(* isinstance() or narrow() of a value of the union [ts] with its member [c], or a class below it, in a program:
+   an error where no_hidden_member let such an object be held as a Protocol of the union's *)
+let may_be_hidden ?(what = "isinstance()") loc (ts : ty list) (c : cls) =
+  if good_as_text c && not (Stdmods.in_std_module ()) then
+    List.iter (function
+        | TClass p when is_protocol p && conform_error c p = None ->
+          error loc "%s of a %s with a %s is not supported yet: one may be held there as the Protocol %s, which it would not see"
+            what (ty_name (TUnion ts)) c.cname p.cname
+        | _ -> ()) ts
 
 (* The members [us] of a union as [ts], which has more *)
 let widened_union loc ts us =
@@ -1159,6 +1204,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   else
   match (target, e.e) with
   | TAny, _ -> to_any loc e
+  (* `return self` of a class with __next__ where an Iterator[T] is declared *)
+  | TIter t, _ when (match iterate_object e with Some { ty = TIter u; _ } -> equal_ty t u | _ -> false) -> Option.get (iterate_object e)
   | (TClass c | TOptional (TClass c)), _ when e.ty = TAny && (is_protocol c || is_typeddict c) ->
     error loc "an Any value where %s is expected: an Any cannot become a %s (isinstance() with one is not supported); narrow it to a class first"
       (ty_name target) (if is_protocol c then "Protocol" else "TypedDict")
@@ -1166,6 +1213,10 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     (* CPython would keep the object, an int whose arithmetic wraps, where Snakehead keeps an int *)
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
+  (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str *)
+  | TUnion ts, _ when e.ty = TAny && dynamic_now () && List.mem TStr ts
+                      && List.exists (function TClass c -> c.cname = "PathLike" && Stdmods.is_std_module c.cmod | _ -> false) ts ->
+    expect_ty loc ~target (dyn_to loc ~target:TStr e)
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   | _ when e.ty = TAny ->
     error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"
@@ -1222,6 +1273,15 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | _ -> error loc "expected %s, got %s" (ty_name target) (ty_name e.ty)))
   | TFixed _, IfExp (c, a, b) when (match (a.e, b.e) with Widen _, Widen _ -> true | _ -> false) ->
     mk (IfExp (c, expect_ty loc ~target a, expect_ty loc ~target b)) target e.loc
+  | TUnion ts, _ when (match e.ty with
+      | TClass c when not (is_protocol c) ->
+        not (List.exists (function TClass d -> not (is_protocol d) && subclass c d | _ -> false) ts)
+        && List.exists (function TClass d -> is_protocol d && conform_error c d = None | _ -> false) ts
+      | _ -> false) ->
+    (* an object where a union with a Protocol it conforms to is expected (str | os.PathLike[str]) *)
+    let c = match e.ty with TClass c -> c | _ -> assert false in
+    let p = List.find (function TClass d -> is_protocol d && conform_error c d = None | _ -> false) ts in
+    expect_ty loc ~target (expect_ty loc ~target:p e)
   | TUnion ts, _ when (match e.ty with TUnion us -> List.for_all (fun u -> List.exists (equal_ty u) ts) us && not (equal_ty target e.ty) | _ -> false) ->
     widened_union loc ts (match e.ty with TUnion us -> us | _ -> []);
     mk (WidenUnion e) target e.loc   (* a union of some of the members *)
@@ -1245,10 +1305,19 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     let rec find i = function
       | [] -> None
       | m :: rest -> if assignable ~target:m e.ty then Some (i, m) else find (i + 1) rest in
+    (* (1, 2) where a tuple[float, float] | None is expected: its items converted, as above *)
+    let converts = function
+      | TTuple us -> (match e.e with
+          | TupleLit xs -> List.length us = List.length xs && List.for_all2 (fun u (x : expr) -> equal_ty u x.ty || (u = TFloat && x.ty = TInt)) us xs
+          | _ -> false)
+      | _ -> false in
     match find 0 ts with
     | Some (k, m) ->
       (match m with TClass p when is_protocol p -> no_hidden_member loc ts p | _ -> ());
       mk (ToUnion (k, expect_ty loc ~target:m e)) target e.loc
+    | None when List.exists converts ts ->
+      let k = Option.get (List.find_index converts ts) in
+      mk (ToUnion (k, expect_ty loc ~target:(List.nth ts k) e)) target e.loc
     | None when e.ty = TInt && List.mem TFloat ts ->
       (* an int where float | ... is expected: converted, as below *)
       let k = Option.get (List.find_index (fun t -> t = TFloat) ts) in

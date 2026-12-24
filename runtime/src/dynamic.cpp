@@ -5031,11 +5031,14 @@ bool exception_attr(Object* o, std::string_view name, Any& out)
         out = box(args);
         return true;
     }
-    const std::int64_t at = name == "errno" ? 0 : name == "strerror" ? 1 : name == "filename" ? 2 : -1;
+    int at = name == "errno" ? 0 : name == "strerror" ? 1 : name == "filename" ? 2 : name == "filename2" ? 3 : -1;
+#if defined(_WIN32)
+    if (name == "winerror")
+        at = 4;
+#endif
     if (at < 0 || !is_instance(o, &OSError::descriptor))
         return false;
-    const std::int64_t n = args.size().value();
-    out = n >= 2 && n <= 5 && at < n ? args[at] : Any();
+    out = os_error_attribute(static_cast<BaseException*>(o), at);
     return true;
 }
 

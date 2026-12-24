@@ -385,15 +385,31 @@ inline void unicode_error_of_args(UnicodeError* e, const tuple_of<Any>& args)
 }
 }  // namespace detail
 
+// OSError(errno, strerror[, filename[, winerror[, filename2]]]), CPython's OSError.__new__:
+// os_error_for makes the object that OSError itself gives for these arguments, of the subclass its
+// errno has (FileNotFoundError for ENOENT...); os_error_of_args sets the args and the attributes of
+// an OSError of any class (two to five arguments; the file names are left out of args).
+BaseException* os_error_for(const tuple_of<Any>& args);
+void os_error_of_args(BaseException* e, const tuple_of<Any>& args);
+
 // E(a, b, ...) of a built-in exception class E (the compiler's `raise ValueError("bad")` and
 // `KeyError(k)`): args are the arguments, boxed by the compiler; E() has args ().
 template <class E, class... A>
 E* exception_with(const A&... a)
 {
+    if constexpr (std::is_same_v<E, OSError> && sizeof...(A) >= 2 && sizeof...(A) <= 5) {
+        tuple_of<Any> args;
+        (args.append(box(a)), ...);
+        return static_cast<OSError*>(os_error_for(args));
+    }
     E* e = make<E>();
     if constexpr (sizeof...(A) > 0) {
         tuple_of<Any> args;
         (args.append(box(a)), ...);
+        if constexpr (std::is_base_of_v<OSError, E> && sizeof...(A) >= 2 && sizeof...(A) <= 5) {
+            os_error_of_args(e, args);
+            return e;
+        }
         e->args_ = stored(e, static_cast<Object*>(args.object()));
         if constexpr (std::is_base_of_v<UnicodeError, E> && sizeof...(A) == 5)
             detail::unicode_error_of_args(e, args);
@@ -416,6 +432,11 @@ void set_exception_args(BaseException* e, const A&... a)
     if constexpr (sizeof...(A) > 0) {
         tuple_of<Any> args;
         (args.append(box(a)), ...);
+        if constexpr (sizeof...(A) >= 2 && sizeof...(A) <= 5)
+            if (is_instance(e, &OSError::descriptor)) {
+                os_error_of_args(e, args);
+                return;
+            }
         e->args_ = stored(e, static_cast<Object*>(args.object()));
     } else {
         e->args_ = nullptr;
@@ -474,6 +495,16 @@ inline Any exception_value(const BaseException* e)
 // the argument for one (CPython's SystemExit.__init__). A code that is none of them (a bool, a
 // float, the tuple of several arguments) raises TypeError: the union cannot hold it.
 SNAKEHEAD_RAISES std::variant<Int, str, std::monostate> exception_code(const BaseException* e);
+
+// An OSError's own attributes, as typeshed types them: errno (int | None), strerror (str | None),
+// filename and filename2 (Any); None for one not made from an errno and a text. winerror is an int
+// on Windows, and an AttributeError elsewhere.
+Any os_error_attribute(const BaseException* e, int which);   // 0 to 4, in os_error_'s order
+SNAKEHEAD_RAISES std::variant<Int, std::monostate> os_error_errno(const BaseException* e);
+SNAKEHEAD_RAISES std::variant<str, std::monostate> os_error_strerror(const BaseException* e);
+inline Any os_error_filename(const BaseException* e) { return os_error_attribute(e, 2); }
+inline Any os_error_filename2(const BaseException* e) { return os_error_attribute(e, 3); }
+SNAKEHEAD_RAISES Int os_error_winerror(const BaseException* e);
 
 // An uncaught SystemExit ends a stand-alone program as CPython's does (_Py_HandleSystemExit): no
 // report, status 0 for a code of None, the int itself for an int (a bool's 0 or 1), and for any

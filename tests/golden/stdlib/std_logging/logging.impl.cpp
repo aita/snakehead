@@ -1726,9 +1726,9 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
     snakehead::shadow::root<4>(snk_roots_, prefix = snakehead::box(*std::get_if<0>(&name) + "."));
     snakehead::shadow::root<0>(snk_roots_, name);
     {
-        auto&& snk_held_34 = ::snk::logging::_loggers;
-        snakehead::shadow::root<12>(snk_roots_, snk_held_34);
-        for (snakehead::str _dyn_other_349_4 : snk_held_34) {
+        auto&& snk_held_36 = ::snk::logging::_loggers;
+        snakehead::shadow::root<12>(snk_roots_, snk_held_36);
+        for (snakehead::str _dyn_other_349_4 : snk_held_36) {
             snakehead::shadow::root<13>(snk_roots_, _dyn_other_349_4);
             snakehead::shadow::root<5>(snk_roots_, other = snakehead::box(_dyn_other_349_4));
             snakehead::shadow::root<13>(snk_roots_, _dyn_other_349_4);

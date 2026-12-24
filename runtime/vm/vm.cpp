@@ -67,6 +67,9 @@ import snakehead;
 #include "vm_host.hpp"
 // the natives of the host glue shvm was built with (vm_host.hpp), if any: null without one
 [[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_host_natives[];
+// the standard library's functions of the system ("sys:" and the name), where shvm is built with
+// them (runtime/vm/system.py): not on a microcontroller
+[[gnu::weak]] extern const snakehead::vm::host::Entry snakehead_vm_system_natives[];
 // the host exception classes the program uses (the glue's), if any
 [[gnu::weak]] extern const snakehead::vm::host::Class snakehead_vm_host_classes[];
 // the program's image linked into an executable whose host drives it (build(main=...): the glue
@@ -1566,8 +1569,31 @@ void set_exception_args_from(Word* a, std::uint32_t n)
         // UnicodeEncodeError(encoding, object, start, end, reason): its own attributes too
         if (n == 6 && is_instance(static_cast<BaseException*>(a[0].p), &UnicodeError::descriptor))
             snakehead::detail::unicode_error_of_args(static_cast<UnicodeError*>(a[0].p), t);
+        // OSError(errno, strerror...): the subclass of its errno, and an OSError's attributes
+        if (n >= 3 && n <= 6) {
+            if (snakehead::descriptor_of(static_cast<Object*>(a[0].p)) == &OSError::descriptor) {
+                a[0] = wp(snakehead::os_error_for(t));
+                return;
+            }
+            if (is_instance(static_cast<BaseException*>(a[0].p), &OSError::descriptor)) {
+                snakehead::os_error_of_args(static_cast<BaseException*>(a[0].p), t);
+                return;
+            }
+        }
     }
     static_cast<BaseException*>(a[0].p)->args_ = shaded(args);
+}
+
+// e.errno, e.strerror, e.filename and e.filename2 of an OSError; the typed ones raise as compiled
+// code's do where the value is of another type
+Word ose_attribute(Word* a, int which)
+{
+    const auto* e = static_cast<const BaseException*>(a[0].p);
+    if (which == 0)
+        (void)snakehead::os_error_errno(e);
+    else if (which == 1)
+        (void)snakehead::os_error_strerror(e);
+    return raised() ? wp(nullptr) : from_any(snakehead::os_error_attribute(e, which));
 }
 
 // An except clause's body, or a finally or __exit__ run with an exception in flight: e is the
@@ -1731,6 +1757,11 @@ const NativeEntry native_table[] = {
     {"ue.start", NV(x) *r = wI(snakehead::unicode_error_start(static_cast<UnicodeError*>(a[0].p))); NE},
     {"ue.end", NV(x) *r = wI(snakehead::unicode_error_end(static_cast<UnicodeError*>(a[0].p))); NE},
     {"ue.decode_object", NV(x) *r = wbytes(snakehead::unicode_error_decode_object(static_cast<UnicodeError*>(a[0].p))); NE},
+    {"ose.errno", NV(x) *r = ose_attribute(a, 0); NE},
+    {"ose.strerror", NV(x) *r = ose_attribute(a, 1); NE},
+    {"ose.filename", NV(x) *r = ose_attribute(a, 2); NE},
+    {"ose.filename2", NV(x) *r = ose_attribute(a, 3); NE},
+    {"ose.winerror", NV(x) *r = wI(snakehead::os_error_winerror(static_cast<BaseException*>(a[0].p))); NE},
     {"ue.encode_object", NV(x) *r = of_str(snakehead::unicode_error_encode_object(static_cast<UnicodeError*>(a[0].p))); NE},
     // array.array: the typecode of a new one first; the last argument flags the omitted ones, as "b."'s
     {"arr.new", NV(x) *r = wp(snakehead::detail::array_make(static_cast<char>(iv(a[0]).value()))); NE},
@@ -2621,7 +2652,8 @@ const NativeEntry native_table[] = {
     {"type.repr", NV(x) *r = of_str(snakehead::type_repr(descriptor_of(a[0].p))); NE},   // (an __exit__'s exc_type: the exception)
     {"type.name", NV(x) *r = of_str(str(a[0].p == nullptr ? "NoneType" : type_short_name(descriptor_of(a[0].p)))); NE},
     // exceptions' args (SPEC.md 4.2), shared with the C++ path's runtime
-    {"exc.setargs", NV(x) set_exception_args_from(a, n); *r = wi(0); NE},
+    // (gives the exception: OSError(errno, strerror) is an object of its errno's subclass)
+    {"exc.setargs", NV(x) set_exception_args_from(a, n); *r = a[0]; NE},
     {"exc.with_cause", NV(x) *r = exception_with_cause(a); NE},
     // e.args: its tuple of the shared runtime's Anys as a tuple[Any, ...] (a list of Any words)
     // reversed(range(a, z, k))'s first value (a for loop's start)
@@ -2691,7 +2723,7 @@ const NativeEntry native_table[] = {
     {"exc.own_str", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), true)))); NE},
     {"exc.own_repr", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), false)))); NE},
     {"exc.str_or_none", NV(x) *r = of_str(exception_str_or_none(static_cast<BaseException*>(a[0].p))); NE},
-    {"flush", NV(x) snakehead::flush_output(a[0].u != 0); *r = wi(0); NE},   // print(flush=True)
+    {"flush", NV(x) snakehead::flush_printed(a[0].u != 0); *r = wi(0); NE},   // print(flush=True)
     {"vm.collect", NV(x) (void)snakehead::gc::collect(); *r = wi(0); NE},
     {"vm.live_bytes", NV(x) *r = wi(static_cast<std::int64_t>(snakehead::gc::mini::figures().live_bytes)); NE},
 };
@@ -2705,8 +2737,8 @@ Native native_named(const std::string& n)
             return e.fn;
     // a host function's ("host:" and its C++ name): the glue's (vm_host.hpp), where shvm was
     // built with one (its words are this file's)
-    if (snakehead_vm_host_natives != nullptr)
-        for (const host::Entry* e = snakehead_vm_host_natives; e->name != nullptr; e++)
+    for (const host::Entry* e : {+snakehead_vm_host_natives, +snakehead_vm_system_natives})
+        for (; e != nullptr && e->name != nullptr; e++)
             if (n == e->name)
                 return reinterpret_cast<Native>(e->fn);
     return nullptr;
@@ -7316,6 +7348,8 @@ int run(Image* image, bool program)
 {
     if (image->entry == nullptr)
         return 0;
+    if (program)
+        set_stand_alone();
     own_register_file();
     nframes = 0;
     if (!push_frame(image->entry, regs, 0)) {
@@ -7338,7 +7372,7 @@ int run(Image* image, bool program)
     if (raised()) {
         BaseException* e = take_raised();
         interrupted = program && is_instance(e, &KeyboardInterrupt::descriptor);
-        std::fflush(stdout);
+        flush_stream(stdout);
         // an uncaught SystemExit (sys.exit()): its status, with no report, as CPython ends
         if (is_instance(e, &SystemExit::descriptor)) {
             // a program's status is the code's, as CPython's; a REPL chunk's only says whether
@@ -7367,7 +7401,10 @@ int run(Image* image, bool program)
     for (Word* w = regs; w < regs_used; w++)
         w->u = 0;
     regs_used = regs;
-    std::fflush(stdout);
+    if (program)
+        status = finish_output(status);
+    else
+        std::fflush(stdout);
     std::fflush(stderr);
     if (stopped() != Fatal::none) {
         restart();

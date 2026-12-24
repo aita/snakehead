@@ -25,6 +25,8 @@ def _check_date_fields(year: int, month: int, day: int) -> None: may raise Value
 def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fold: int) -> None: may raise ValueError; noalloc
 def _divide_and_round(a: int, b: int) -> int: may raise ZeroDivisionError; may allocate; escapes a, b
 def _ratio(x: float) -> tuple[int, int]: may raise OverflowError, ValueError, ZeroDivisionError; may allocate
+def _check_span(us: float) -> None: may raise OverflowError; noalloc
+def _scaled(n: int, x: float) -> int: may raise OverflowError, ValueError, ZeroDivisionError; may allocate; escapes n
 def _class_name(name: str) -> str: may allocate; escapes name
 def _pad(text: str, width: int, pad: str) -> str: may raise MemoryError, OverflowError; may allocate; escapes text
 def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str: may raise MemoryError, OverflowError; may allocate
@@ -242,4 +244,4 @@ class datetime: heap
 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime: may raise ZeroDivisionError, ValueError, IndexError; may allocate; escapes t, us, tz, fold
 def _mktime(t: int, fold: int) -> int: may raise Exception; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError; may allocate
-cpp-interface 0965923552f66b79ae55ce2321e52e00
+cpp-interface 57c1f724d7b4b8723a9311dae0af966c

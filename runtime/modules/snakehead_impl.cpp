@@ -59,6 +59,10 @@ module;
 #include <pthread.h>   // jobs.cpp's worker threads (WorkerThread)
 #endif
 #endif
+#if !defined(_WIN32) && !defined(__EMSCRIPTEN__) && !defined(SNAKEHEAD_MCU)
+#include <fcntl.h>   // set_stand_alone (interrupt.cpp)
+#include <unistd.h>
+#endif
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
 #elif defined(__linux__)
@@ -78,6 +82,8 @@ module;
 #include <corecrt_startup.h>  // _configure_wide_argv (modules.cpp)
 #include <dbghelp.h>
 #include <malloc.h>
+#include <fcntl.h>   // _O_BINARY (text.cpp)
+#include <io.h>      // _setmode
 #endif
 // excpt.h (through <windows.h>) defines exception_code as _exception_code; errors.cpp's own
 // exception_code keeps its name.

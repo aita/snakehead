@@ -459,6 +459,9 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
                    @ [ "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
   | Gcc _ | Msvc _ | Emscripten _ -> []
 
+(* (stdlib/snakehead_system_build.py locks a file's buffer in a program with threads) *)
+let threads_define d = if !Syntax.Threads.on then [ d ^ "SNAKEHEAD_THREADS" ] else []
+
 (* The steps that compile a C translation unit [src] (snakehead.ffi's, Semantic.Ffi.c_unit) into
    [obj] as C11, with the profile's optimisation and debug information, [includes] and the
    headers it read written to [deps] (as compile_steps does). *)
@@ -468,11 +471,11 @@ let c_compile_steps t ~includes ~deps src obj =
   | Clang exe | Gcc exe | Emscripten exe ->
     let debug = if t.debug then "-g" :: (if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then [ "-gcodeview" ] else []) else [] in
     let em = match t.kind with Emscripten _ -> emscripten_flags | _ -> [] in
-    [ step exe ([ "-x"; "c"; "-std=c11" ] @ opt_flags t @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
+    [ step exe ([ "-x"; "c"; "-std=c11" ] @ threads_define "-D" @ opt_flags t @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
                 @ [ "-MMD"; "-MF"; deps; "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
     let debug = if t.debug then [ "/Zi"; "/Fd" ^ Filename.remove_extension obj ^ ".pdb" ] else [] in
-    [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/utf-8"; "/W3" ] @ opt_flags t @ debug
+    [ step ~env ~quiet:true cl ([ "/nologo"; "/TC"; "/std:c11"; "/utf-8"; "/W3" ] @ threads_define "/D" @ opt_flags t @ debug
                                 @ List.map (fun d -> "/I" ^ d) includes @ [ "/sourceDependencies"; deps; "/c"; src; "/Fo" ^ obj ]) ]
 
 (* What decides how [compile] compiles a unit, besides the unit and the include paths: an
@@ -597,6 +600,9 @@ let archive_symbols path =
 (* Whether this is an ELF system: Unix, not macOS (Mach-O). *)
 let elf = lazy (not Sys.win32 && String.trim (try capture "uname" [ "-s" ] with _ -> "") <> "Darwin")
 
+(* An executable's manifest, which MSVC's linker embeds: written beside it (write_manifest) *)
+let manifest_file exe = Filename.remove_extension exe ^ ".manifest"
+
 (* [t] with the C++ standard library in the program (--static-cxx, build(static_cxx=True)). *)
 let with_static_cxx t =
   (match t.kind with
@@ -674,10 +680,26 @@ let link_command ?(note = false) ?(as_needed = []) t ~libraries ~undefined objs 
   | Msvc { cl; env } ->
     (* link.exe: incremental in dev, link-time code generation of the /GL objects in release *)
     let link_opts = (match t.profile with Dev -> [ "/INCREMENTAL" ] | Release -> [ "/LTCG" ]) @ (if t.debug then [ "/DEBUG" ] else [])
-                    @ stack_link_flags t in
+                    @ stack_link_flags t
+                    (* the manifest that python.exe has too: paths past 260 characters where the system's setting
+                       allows them (docs/design/files.md, 2) *)
+                    @ [ "/MANIFEST:EMBED"; "/MANIFESTINPUT:" ^ manifest_file exe ] in
     (cl, Some env, false, [ "/nologo" ] @ objs @ libraries @ [ "/Fe" ^ exe; "/link" ] @ link_opts @ extra_link_flags ())
 
+let write_manifest exe =
+  let text = {|<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings xmlns:ws2="http://schemas.microsoft.com/SMI/2016/WindowsSettings">
+      <ws2:longPathAware>true</ws2:longPathAware>
+    </windowsSettings>
+  </application>
+</assembly>
+|} in
+  Out_channel.with_open_bin (manifest_file exe) (fun oc -> Out_channel.output_string oc text)
+
 let link t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
+  (match t.kind with Msvc _ -> write_manifest exe | _ -> ());
   let prog, env, loud, args = link_command ~note:true ~as_needed t ~libraries ~undefined objs exe in
   run_exn ?env ~quiet:(not loud) prog args
 

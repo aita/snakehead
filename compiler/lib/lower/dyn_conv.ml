@@ -26,7 +26,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && k.tparams = [] ->
     Some (Printf.sprintf "snakehead::box(static_cast<%s*>(%s))" (cls_cpp k) c)
   (* a generator: an iterator of dynamic code over its values *)
-  | TIter _ when not field -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
+  | TIter e when not field && (e = TAny || box_text e "v" = Some "snakehead::box(v)") -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
   | TUnion ts when Semantic.Types.dyn_reads_as t && not (field && List.exists (function TClass _ -> true | _ -> false) ts) ->
     Some ("snakehead::box(" ^ c ^ ")")
