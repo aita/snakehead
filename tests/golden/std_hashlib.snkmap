@@ -1,0 +1,387 @@
+snakehead-sourcemap 1
+file hashlib.cppm ../../stdlib/hashlib.py
+42 77 class HASH:
+93 170 class _MD5(HASH):
+113 221 class _SHA1(HASH):
+139 275 class _SHA256(HASH):
+161 329 class _SHA512(HASH):
+file hashlib.impl.cpp ../../stdlib/hashlib.py
+31 80 def __init__(self, name: str, digest_size: int, block_size: int) -> None:
+34 81 self.name = name
+35 82 self.digest_size = digest_size
+36 83 self.block_size = block_size
+39 84 self._tail = bytearray()  # the bytes of a block not yet full
+40 85 self._length = 0
+45 87 def update(self, data: bytes | bytearray, /) -> None:
+50 89 chunk = bytes(data) if isinstance(data, bytearray) else data
+54 90 size = self.block_size
+56 91 self._length += len(chunk)
+57 92 at = 0
+59 93 if self._tail:
+60 94 at = min(size - len(self._tail), len(chunk))
+62 95 self._tail.extend(chunk[:at])
+64 96 if len(self._tail) < size:
+65 97 return
+67 98 self._compress(bytes(self._tail), 0)
+69 99 self._tail.clear()
+71 100 while at + size <= len(chunk):
+72 101 self._compress(chunk, at)
+74 102 at += size
+76 103 self._tail.extend(chunk[at:])
+81 105 def _compress(self, block: bytes, at: int) -> None:
+85 106 raise NotImplementedError
+90 108 def _words(self) -> bytes:
+94 110 raise NotImplementedError
+99 112 def _final(self, length_bytes: int, big: bool) -> bytes:
+106 114 h = self.copy()
+109 115 size = h.block_size
+111 116 pad = bytearray(h._tail)
+113 117 pad.append(0x80)
+117 118 while len(pad) % size != size - length_bytes:
+122 119 pad.append(0)
+125 120 bits = h._length * 8
+130 121 for i in range(length_bytes):
+150 122 shift = 8 * (length_bytes - 1 - i) if big else 8 * i
+153 123 pad.append((bits >> shift) & 255 if shift < 64 else 0)
+166 122 shift = 8 * (length_bytes - 1 - i) if big else 8 * i
+169 123 pad.append((bits >> shift) & 255 if shift < 64 else 0)
+182 124 block = bytes(pad)
+186 125 at = 0
+188 126 while at < len(block):
+189 127 h._compress(block, at)
+191 128 at += size
+195 129 return h._words()
+201 131 def _copy_into(self, other: "HASH") -> None:
+205 132 other._tail = bytearray(self._tail)
+207 133 other._length = self._length
+212 135 def copy(self) -> "HASH":
+216 137 raise NotImplementedError
+221 139 def digest(self) -> bytes:
+225 141 raise NotImplementedError
+230 143 def hexdigest(self) -> str:
+235 145 return self.digest().hex()
+277 222 def __init__(self) -> None:
+281 223 super().__init__("sha1", 20, 64)
+282 224 self._h = [u32(0x67452301), u32(0xEFCDAB89), u32(0x98BADCFE), u32(0x10325476), u32(0xC3D2E1F0)]
+284 225 self._w = [u32(0)] * 80
+289 227 def _compress(self, block: bytes, at: int) -> None:
+292 228 w = self._w
+294 229 for t in range(16):
+296 230 w[t] = _be32(block, at + 4 * t)
+300 231 for t in range(16, 80):
+302 232 w[t] = _rol(w[t - 3] ^ w[t - 8] ^ w[t - 14] ^ w[t - 16], 1)
+307 233 a, b, c, d, e = self._h[0], self._h[1], self._h[2], self._h[3], self._h[4]
+312 234 for t in range(80):
+315 235 if t < 20:
+316 236 f = (b & c) | (~b & d)
+318 237 k = u32(0x5A827999)
+319 238 elif t < 40:
+320 239 f = b ^ c ^ d
+321 240 k = u32(0x6ED9EBA1)
+322 241 elif t < 60:
+323 242 f = (b & c) | (b & d) | (c & d)
+325 243 k = u32(0x8F1BBCDC)
+327 245 f = b ^ c ^ d
+328 246 k = u32(0xCA62C1D6)
+331 247 temp = _rol(a, 5) + f + e + k + w[t]
+335 248 e = d
+336 249 d = c
+337 250 c = _rol(b, 30)
+339 251 b = a
+340 252 a = temp
+343 253 self._h[0] += a
+346 254 self._h[1] += b
+349 255 self._h[2] += c
+352 256 self._h[3] += d
+355 257 self._h[4] += e
+360 259 def _words(self) -> bytes:
+364 260 out = bytearray()
+366 261 for x in self._h:
+367 262 _put32(out, x, True)
+370 263 return bytes(out)
+374 265 def copy(self) -> HASH:
+377 266 h = _SHA1()
+379 267 self._copy_into(h)
+380 268 h._h = self._h.copy()
+381 269 return h
+385 271 def digest(self) -> bytes:
+389 272 return self._final(8, True)
+446 171 def __init__(self) -> None:
+450 172 super().__init__("md5", 16, 64)
+451 173 self._h = [u32(0x67452301), u32(0xEFCDAB89), u32(0x98BADCFE), u32(0x10325476)]
+453 174 self._w = [u32(0)] * 16
+458 176 def _compress(self, block: bytes, at: int) -> None:
+461 177 w = self._w
+463 178 for t in range(16):
+464 179 i = at + 4 * t
+465 180 w[t] = u32(block[i] | block[i + 1] << 8 | block[i + 2] << 16 | block[i + 3] << 24)
+468 181 a, b, c, d = self._h[0], self._h[1], self._h[2], self._h[3]
+472 182 for t in range(64):
+475 183 if t < 16:
+476 184 f = (b & c) | (~b & d)
+478 185 g = t
+479 186 elif t < 32:
+480 187 f = (d & b) | (~d & c)
+482 188 g = (5 * t + 1) % 16
+483 189 elif t < 48:
+484 190 f = b ^ c ^ d
+485 191 g = (3 * t + 5) % 16
+487 193 f = c ^ (b | ~d)
+489 194 g = (7 * t) % 16
+491 195 f = f + a + _MD5_T[t] + w[g]
+493 196 a = d
+494 197 d = c
+495 198 c = b
+497 199 b = b + _rol(f, _MD5_S[t])
+502 200 self._h[0] += a
+505 201 self._h[1] += b
+508 202 self._h[2] += c
+511 203 self._h[3] += d
+516 205 def _words(self) -> bytes:
+520 206 out = bytearray()
+522 207 for x in self._h:
+523 208 _put32(out, x, False)
+526 209 return bytes(out)
+530 211 def copy(self) -> HASH:
+533 212 h = _MD5()
+535 213 self._copy_into(h)
+536 214 h._h = self._h.copy()
+537 215 return h
+541 217 def digest(self) -> bytes:
+545 218 return self._final(8, False)
+551 278 def __init__(self, name: str, digest_size: int, start: list[u32]) -> None:
+557 279 super().__init__(name, digest_size, 64)
+558 280 self._h = start
+560 281 self._w = [u32(0)] * 64
+565 283 def _compress(self, block: bytes, at: int) -> None:
+568 284 w = self._w
+570 285 for t in range(16):
+572 286 w[t] = _be32(block, at + 4 * t)
+576 287 for t in range(16, 64):
+577 288 x = w[t - 15]
+578 289 y = w[t - 2]
+581 290 w[t] = (w[t - 16] + (_ror(x, 7) ^ _ror(x, 18) ^ (x >> 3)) + w[t - 7]
+588 291 + (_ror(y, 17) ^ _ror(y, 19) ^ (y >> 10)))
+590 290 w[t] = (w[t - 16] + (_ror(x, 7) ^ _ror(x, 18) ^ (x >> 3)) + w[t - 7]
+593 291 + (_ror(y, 17) ^ _ror(y, 19) ^ (y >> 10)))
+596 292 s = self._h
+597 293 a, b, c, d, e, f, g, h = s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]
+605 294 for t in range(64):
+607 295 t1 = h + (_ror(e, 6) ^ _ror(e, 11) ^ _ror(e, 25)) + ((e & f) ^ (~e & g)) + _K256[t] + w[t]
+617 296 t2 = (_ror(a, 2) ^ _ror(a, 13) ^ _ror(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))
+626 297 h = g
+627 298 g = f
+628 299 f = e
+629 300 e = d + t1
+630 301 d = c
+631 302 c = b
+632 303 b = a
+633 304 a = t1 + t2
+635 305 s[0] += a
+636 306 s[1] += b
+637 307 s[2] += c
+638 308 s[3] += d
+639 309 s[4] += e
+640 310 s[5] += f
+641 311 s[6] += g
+642 312 s[7] += h
+646 314 def _words(self) -> bytes:
+651 315 out = bytearray()
+655 316 for i in range(self.digest_size // 4):
+675 317 _put32(out, self._h[i], True)
+684 318 return bytes(out)
+688 320 def copy(self) -> HASH:
+691 321 h = _SHA256(self.name, self.digest_size, self._h.copy())
+693 322 self._copy_into(h)
+694 323 return h
+698 325 def digest(self) -> bytes:
+702 326 return self._final(8, True)
+708 332 def __init__(self, name: str, digest_size: int, start: list[u64]) -> None:
+714 333 super().__init__(name, digest_size, 128)
+715 334 self._h = start
+717 335 self._w = [u64(0)] * 80
+722 337 def _compress(self, block: bytes, at: int) -> None:
+725 338 w = self._w
+727 339 for t in range(16):
+728 340 i = at + 8 * t
+730 341 w[t] = (u64(int(_be32(block, i))) << 32) | u64(int(_be32(block, i + 4)))
+739 342 for t in range(16, 80):
+740 343 x = w[t - 15]
+741 344 y = w[t - 2]
+744 345 w[t] = (w[t - 16] + (_ror64(x, 1) ^ _ror64(x, 8) ^ (x >> 7)) + w[t - 7]
+751 346 + (_ror64(y, 19) ^ _ror64(y, 61) ^ (y >> 6)))
+753 345 w[t] = (w[t - 16] + (_ror64(x, 1) ^ _ror64(x, 8) ^ (x >> 7)) + w[t - 7]
+756 346 + (_ror64(y, 19) ^ _ror64(y, 61) ^ (y >> 6)))
+759 347 s = self._h
+760 348 a, b, c, d, e, f, g, h = s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7]
+768 349 for t in range(80):
+770 350 t1 = h + (_ror64(e, 14) ^ _ror64(e, 18) ^ _ror64(e, 41)) + ((e & f) ^ (~e & g)) + _K512[t] + w[t]
+780 351 t2 = (_ror64(a, 28) ^ _ror64(a, 34) ^ _ror64(a, 39)) + ((a & b) ^ (a & c) ^ (b & c))
+789 352 h = g
+790 353 g = f
+791 354 f = e
+792 355 e = d + t1
+793 356 d = c
+794 357 c = b
+795 358 b = a
+796 359 a = t1 + t2
+798 360 s[0] += a
+799 361 s[1] += b
+800 362 s[2] += c
+801 363 s[3] += d
+802 364 s[4] += e
+803 365 s[5] += f
+804 366 s[6] += g
+805 367 s[7] += h
+809 369 def _words(self) -> bytes:
+814 370 out = bytearray()
+820 371 for i in range(self.digest_size // 8):
+840 372 x = self._h[i]
+841 373 _put32(out, u32(int(x >> 32)), True)
+845 374 _put32(out, u32(int(x & u64(0xFFFFFFFF))), True)
+852 372 x = self._h[i]
+853 373 _put32(out, u32(int(x >> 32)), True)
+857 374 _put32(out, u32(int(x & u64(0xFFFFFFFF))), True)
+863 375 return bytes(out)
+867 377 def copy(self) -> HASH:
+870 378 h = _SHA512(self.name, self.digest_size, self._h.copy())
+872 379 self._copy_into(h)
+873 380 return h
+877 382 def digest(self) -> bytes:
+881 383 return self._final(16, True)
+887 148 def _be32(block: bytes, i: int) -> u32:
+889 149 return u32(block[i] << 24 | block[i + 1] << 16 | block[i + 2] << 8 | block[i + 3])
+893 152 def _rol(x: u32, n: int) -> u32:
+897 153 return (x << n) | (x >> (32 - n))
+905 156 def _ror(x: u32, n: int) -> u32:
+909 157 return (x >> n) | (x << (32 - n))
+917 160 def _ror64(x: u64, n: int) -> u64:
+921 161 return (x >> n) | (x << (64 - n))
+929 164 def _put32(out: bytearray, x: u32, big: bool) -> None:
+932 165 v = int(x)
+933 166 for i in range(4):
+935 167 out.append((v >> (8 * (3 - i) if big else 8 * i)) & 255)
+949 386 def md5(data: bytes | bytearray = b"", *, usedforsecurity: bool = True) -> HASH:
+954 388 h = _MD5()
+956 389 h.update(data)
+958 390 return h
+963 393 def sha1(data: bytes | bytearray = b"", *, usedforsecurity: bool = True) -> HASH:
+969 395 h = _SHA1()
+971 396 h.update(data)
+973 397 return h
+978 400 def sha224(data: bytes | bytearray = b"", *, usedforsecurity: bool = True) -> HASH:
+983 402 h = _SHA256("sha224", 28, [u32(0xc1059ed8), u32(0x367cd507), u32(0x3070dd17), u32(0xf70e5939), u32(0xffc00b31), u32(0x68581511), u32(0x64f98fa7), u32(0xbefa4fa4)])
+997 403 h.update(data)
+999 404 return h
+1004 407 def sha256(data: bytes | bytearray = b"", *, usedforsecurity: bool = True) -> HASH:
+1009 409 h = _SHA256("sha256", 32, [u32(0x6a09e667), u32(0xbb67ae85), u32(0x3c6ef372), u32(0xa54ff53a), u32(0x510e527f), u32(0x9b05688c), u32(0x1f83d9ab), u32(0x5be0cd19)])
+1023 410 h.update(data)
+1025 411 return h
+1030 414 def sha384(data: bytes | bytearray = b"", *, usedforsecurity: bool = True) -> HASH:
+1036 416 h = _SHA512("sha384", 48, [u64(0xcbbb9d5dc1059ed8), u64(0x629a292a367cd507), u64(0x9159015a3070dd17), u64(0x152fecd8f70e5939), u64(0x67332667ffc00b31), u64(0x8eb44a8768581511), u64(0xdb0c2e0d64f98fa7), u64(0x47b5481dbefa4fa4)])
+1039 417 h.update(data)
+1041 418 return h
+1046 421 def sha512(data: bytes | bytearray = b"", *, usedforsecurity: bool = True) -> HASH:
+1051 423 h = _SHA512("sha512", 64, [u64(0x6a09e667f3bcc908), u64(0xbb67ae8584caa73b), u64(0x3c6ef372fe94f82b), u64(0xa54ff53a5f1d36f1), u64(0x510e527fade682d1), u64(0x9b05688c2b3e6c1f), u64(0x1f83d9abfb41bd6b), u64(0x5be0cd19137e2179)])
+1054 424 h.update(data)
+1056 425 return h
+1064 428 def _bytes(data: bytes | bytearray) -> bytes:
+1068 429 return bytes(data) if isinstance(data, bytearray) else data
+1077 432 def new(name: str, data: bytes | bytearray = b"", *, usedforsecurity: bool = True) -> HASH:
+1084 434 kind = name.lower()
+1086 435 if kind == "md5":
+1088 436 return md5(data)
+1092 437 if kind == "sha1":
+1094 438 return sha1(data)
+1098 439 if kind == "sha224":
+1100 440 return sha224(data)
+1104 441 if kind == "sha256":
+1106 442 return sha256(data)
+1110 443 if kind == "sha384":
+1112 444 return sha384(data)
+1116 445 if kind == "sha512":
+1118 446 return sha512(data)
+1125 447 raise ValueError("unsupported hash type " + name)
+1132 450 def pbkdf2_hmac(hash_name: str, password: bytes | bytearray, salt: bytes | bytearray, iterations: int,
+1152 454 inner = new(hash_name)
+1157 455 outer = new(hash_name)
+1162 456 size = inner.block_size
+1164 457 key = _bytes(password)
+1167 458 if len(key) > size:
+1169 459 key = new(hash_name, key).digest()
+1179 460 padded = key + bytes(size - len(key))
+1186 461 inner.update(bytes([b ^ 0x36 for b in padded]))
+1198 462 outer.update(bytes([b ^ 0x5C for b in padded]))
+1210 463 if iterations < 1:
+1212 464 raise ValueError("iteration value must be greater than 0.")
+1215 465 length = inner.digest_size if dklen is None else dklen
+1219 466 if length < 1:
+1221 467 raise ValueError("key length must be greater than 0.")
+1225 468 out = bytearray()
+1227 469 block = 1
+1229 470 while len(out) < length:
+1230 471 h = inner.copy()
+1234 472 h.update(_bytes(salt) + block.to_bytes(4, "big"))
+1245 473 o = outer.copy()
+1249 474 o.update(h.digest())
+1256 475 u = o.digest()
+1259 476 total = bytearray(u)
+1270 477 for _ in range(iterations - 1):
+1290 478 h = inner.copy()
+1292 479 h.update(u)
+1295 480 o = outer.copy()
+1298 481 o.update(h.digest())
+1305 482 u = o.digest()
+1309 483 for i in range(len(total)):
+1330 484 total[i] ^= u[i]
+1336 478 h = inner.copy()
+1338 479 h.update(u)
+1341 480 o = outer.copy()
+1344 481 o.update(h.digest())
+1351 482 u = o.digest()
+1355 483 for i in range(len(total)):
+1376 484 total[i] ^= u[i]
+1388 485 out.extend(total)
+1391 486 block += 1
+1397 487 return bytes(out[:length])
+1401 18 algorithms_guaranteed = {"md5", "sha1", "sha224", "sha256", "sha384", "sha512"}
+1409 19 algorithms_available = {"md5", "sha1", "sha224", "sha256", "sha384", "sha512"}
+1415 21 _MD5_T = [
+1484 34 _MD5_S = [
+1553 40 _K256 = [
+1622 53 _K512 = [
+1705 18 algorithms_guaranteed = {"md5", "sha1", "sha224", "sha256", "sha384", "sha512"}
+file std_hashlib.cppm std_hashlib.py
+file std_hashlib.impl.cpp std_hashlib.py
+21 7 def data(n: int) -> bytes:
+27 8 return bytes([(i * 37 + n) % 256 for i in range(n)])
+f 22 81 7 data
+84 2 import hashlib
+99 4 SIZES = [0, 1, 3, 55, 56, 57, 63, 64, 65, 111, 112, 113, 127, 128, 129, 1000]
+120 11 for n in SIZES:
+130 12 d = data(n)
+136 13 print(n, hashlib.md5(d).hexdigest(), hashlib.sha1(d).hexdigest())
+157 14 print(hashlib.sha224(d).hexdigest(), hashlib.sha256(d).hexdigest())
+178 15 print(hashlib.sha384(d).hexdigest())
+188 16 print(hashlib.sha512(d).hexdigest())
+197 17 for name in ["md5", "sha1", "sha256", "SHA512"]:
+208 18 h = hashlib.new(name)
+215 19 for i in range(0, n, 7):
+225 20 h.update(d[i:i + 7])
+230 21 print(h.name, h.digest_size, h.block_size, h.hexdigest() == hashlib.new(name, d).hexdigest())
+261 23 h = hashlib.sha256(b"abc")
+271 24 c = h.copy()
+275 25 h.update(bytearray(b"def"))
+280 26 print(h.hexdigest(), c.hexdigest(), h.hexdigest(), len(h.digest()))
+301 27 for name in ["sha1", "sha256", "sha512"]:
+311 28 print(hashlib.pbkdf2_hmac(name, b"password", b"salt", 3).hex())
+324 29 print(hashlib.pbkdf2_hmac(name, bytes(200), b"NaCl", 1, 77).hex())
+342 30 try:
+345 31 hashlib.new("nope")
+l 343 350
+352 33 print(e)
+l 351 354
+355 30 try:
+356 34 print(sorted(hashlib.algorithms_guaranteed & {"md5", "sha1", "sha256"}))
+f 85 360 1 <module>
+363 2 import hashlib

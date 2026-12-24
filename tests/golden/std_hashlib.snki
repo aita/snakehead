@@ -1,0 +1,7 @@
+snakehead-interface 1
+module std_hashlib (std_hashlib.py)
+imports hashlib
+def data(n: int) -> bytes: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, ValueError, RecursionError, NotImplementedError, ZeroDivisionError, MemoryError, OverflowError, IndexError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, ValueError, RecursionError, NotImplementedError, ZeroDivisionError, MemoryError, OverflowError, IndexError; may allocate
+cpp-interface 125452541775e9d3136b46cea34fdac4

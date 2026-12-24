@@ -1,0 +1,7 @@
+snakehead-interface 1
+module zlib (../../stdlib/zlib.py)
+imports binascii
+def crc32(data: bytearray | bytes, value: int) -> int: may raise IndexError; may allocate; escapes data
+def adler32(data: bytearray | bytes, value: int) -> int: may raise IndexError, ZeroDivisionError; may allocate; escapes data
+def $init() -> None: may raise IndexError; may allocate
+cpp-interface c5f01a38ffd60e02a147234dac7eae12

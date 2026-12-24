@@ -243,6 +243,13 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `password` and `geturl()`). `tests/cases/std_urllib_parse.py`; 9 of the 77 tests of
     `test_urlparse.py` (most others pass bytes to the parsing functions). On the C++ path dynamic
     code cannot yet read an attribute of a result (`snakehead vm` runs it).
+  - `hashlib`: `md5`, `sha1`, `sha224`, `sha256`, `sha384`, `sha512`, `new`, `pbkdf2_hmac` and
+    the hash objects (`update`, `digest`, `hexdigest`, `copy`), of bytes and bytearray; the digests
+    are written in the subset (some 150 to 200 MB/s in the release profile, where CPython's C does
+    several times that; far slower on the VM). `tests/cases/std_hashlib.py`.
+  - `hmac` (CPython 3.14's, typed): `new`, `digest`, `compare_digest`; `digestmod` is a name
+    (`"sha256"`). No constant time is promised. `tests/cases/std_hmac_zlib.py`.
+  - `zlib`: `crc32` and `adler32` alone; the 7 tests of `test_zlib.py`'s checksums.
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
     `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
     `line`), written in the module after CPython 3.14's `StackSummary.format` and
@@ -494,6 +501,9 @@ module was the root.
 | `posixpath` | `join`, `split`, `splitext`, `splitroot`, `splitdrive`, `basename`, `dirname`, `normpath`, `normcase`, `isabs`, `commonpath`, `commonprefix`, the constants | of str; `commonpath` and `commonprefix` take a list | `bytes` or `os.PathLike` paths (a bytes in a union) | `relpath`, `abspath`, `realpath`, `expanduser`, `expandvars`, and whatever asks a file system (a program has none) |
 | `getopt` | `getopt`, `gnu_getopt`, `GetoptError` | `longopts` is a list; `GetoptError` by that name | an alias of a class in `except` (`error`) | return in order (a leading `-`), `POSIXLY_CORRECT`, translated messages |
 | `urllib.parse` | `quote`, `unquote` and their forms, `urlencode`, `parse_qs`, `parse_qsl`, `urlsplit`, `urlparse`, `urljoin`, `urldefrag`, `urlunsplit`, `urlunparse` | of str; `urlencode` takes a dict with values of one type among str, int, float, bool; a result is a `NamedTuple`, which does not compare equal to a plain tuple | a dict or a list of pairs in one parameter (a union of containers of a type variable) | `urlencode` of a list of pairs and `quote_via`; bytes URLs; the deprecated `split*` functions; `urllib.request` and the others |
+| `hashlib` | `md5`, `sha1`, `sha224`, `sha256`, `sha384`, `sha512`, `new`, `pbkdf2_hmac` | of bytes and bytearray; several times slower than CPython's C | a `memoryview` | `sha3_*`, `shake_*`, `blake2*`, `scrypt`, `file_digest` |
+| `hmac` | `new`, `digest`, `compare_digest`, `HMAC` | `digestmod` is a name, not `hashlib.sha256`; no constant time promised | a function with keyword-only parameters as a value, a union with a function | |
+| `zlib` | `crc32`, `adler32` | of bytes and bytearray | | compression (`compress`, `decompress`, the objects) |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |
