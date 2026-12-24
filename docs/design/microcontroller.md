@@ -62,7 +62,8 @@ Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`
 - **More arenas when full** (optional). When an allocation finds no block even after a
   collection that compacts, the port's `more` hook may give another arena: as large as the
   arenas of its kind so far, so that the room doubles, up to 16 arenas. On a desktop it is
-  `malloc` unless `SNAKEHEAD_GC_MINI_NO_GROW`; a board has none unless its port sets it (on
+  pages from the system (`mmap`, `VirtualAlloc`) unless `SNAKEHEAD_GC_MINI_NO_GROW`, and comes already when a
+  collection leaves less than an eighth of the small objects' arenas free, before any compaction; a board has none unless its port sets it (on
   FreeRTOS, the heap's `pvPortMalloc` with the malloc-failed hook in mind). MicroPython's ESP32
   port grows its heap from the system's in the same way (a split heap).
 - **An allocation** takes from an arena of its kind first (large or not), then from the others,
@@ -71,7 +72,7 @@ Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`
   - The corpus in 256 KiB gives CPython's output as before, and also split into 192 KiB and a
     64 KiB large-object arena. The four programs that need more (`MINI_ARENA_NEEDS`) need it
     still.
-  - With `--gc-mini-grow` all four run in arenas the host's `malloc` gives, with CPython's output.
+  - With `--gc-mini-grow` all four run in arenas the system gives, with CPython's output.
   - The large-object arena does not lower what those four need. `int_divide_big` runs out of
     1 MiB whether it is one arena or split 768 + 256, 512 + 512 or 384 + 384 KiB: its big
     integers are of many sizes, and the large arena, which never moves them, fragments in turn.
@@ -1923,9 +1924,11 @@ Three things were Linux's alone:
 - **The C heap.** It is a root on every desktop: a loaded image's constants, for one, are in a
   `std::vector`, and without it 16 of the 108 programs of tests/vm/cases went wrong with a
   collection every 997 allocations (1 without). On Linux the collector's allocator replaces `malloc`. On Windows a program can
-  only replace `operator new` and `delete`, over a region reserved with `VirtualAlloc`: what the C++
+  only replace `operator new` and `delete`: what the C++
   library holds is scanned, a block of `std::malloc` is not. The runtime keeps no reference in such a
-  block alone. `-DSNAKEHEAD_GC_MINI_OPERATOR_NEW` builds that way on Linux, to test it.
+  block alone. `-DSNAKEHEAD_GC_MINI_OPERATOR_NEW` builds that way on Linux, to test it. The allocator's region is
+  128 GiB of reserved addresses (less where the system refuses), which take memory as they are used: a list's
+  items are in it.
 - **Weak symbols.** What an executable has beside the VM (a host's natives, a program's image, a runner,
   a board's measure of its stack) was found by weak symbols. It is now a table, `linked`
   (`vm_host.hpp`), of which `linked.cpp` fills in the parts that the build names with macros.

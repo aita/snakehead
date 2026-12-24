@@ -128,7 +128,7 @@ built into; the command line replaces the project's. Why, and what is planned, i
 - **A bundle needs no C++ compiler where there is a shvm**, and it is for the system its shvm is for:
   `snakehead build app.py --kind=bundle --shvm shvm.exe` on Linux makes `build/bundle-windows-x86_64/app.exe`. Without `--shvm`
   (or `SNAKEHEAD_SHVM`) the build makes one for this system, once, and keeps it in the cache; `python runtime/vm/build.py --ship -o DIR`
-  makes one to give to `--shvm`. It must run the images of this Snakehead (`shvm --version` names their version).
+  makes one to give to `--shvm` (for Windows, there and with MSVC's libraries: MinGW is not supported for a program to distribute). It must run the images of this Snakehead (`shvm --version` names their version).
 - A bundle takes every argument as the program's, and checks its image at each start: a file that was cut, stripped (`strip`
   drops the image) or changed says that it is damaged and ends with status 2.
 - **A bundle for macOS has not been run on a Mac**, nor has shvm been built there. The build signs it ad hoc with `codesign`;
@@ -158,6 +158,8 @@ application(name="Star Chart", identifier="org.example.starchart", version="1.2.
   prints which. To serve older systems, build on the oldest of them, in a container say.
 - **The C++ library** is linked in, in a `native` program as with `--static-cxx`; a `bundle` always has it.
 - **Libraries of `snakehead.ffi`** that are files are in it. Another library that one of them needs is not found there.
+  A shared library file of `build(libraries=...)` is an error, in an `.app` too: link the static one. One that the linker found by
+  its name must be where the program runs, and the build names it.
 - **Licences: whoever distributes the AppImage passes on `THIRD-PARTY-NOTICES.txt`**, which is beside it and inside it
   (`usr/share/doc/`). AppImage's runtime is a program of its own at the front of the file, and has libfuse linked in, under the
   LGPL 2.1: the notices have that licence's text and say where the sources of the runtime and of libfuse are.

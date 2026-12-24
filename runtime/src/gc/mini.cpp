@@ -28,6 +28,7 @@
    parts are written, not tested. */
 #if defined(__linux__)
 #include <pthread.h>
+#include <sys/mman.h>
 #include <time.h>
 #define SNAKEHEAD_GC_MINI_HOST 1
 #elif defined(_WIN32)
@@ -43,6 +44,7 @@
 #include <mach-o/getsect.h>
 #include <mach-o/ldsyms.h>
 #include <pthread.h>
+#include <sys/mman.h>
 #include <time.h>
 #define SNAKEHEAD_GC_MINI_HOST 1
 #endif
@@ -73,11 +75,6 @@ extern "C" const char *__asan_default_options() { return "detect_stack_use_after
 #if !defined(__linux__) && !defined(SNAKEHEAD_GC_MINI_OPERATOR_NEW)
 #define SNAKEHEAD_GC_MINI_OPERATOR_NEW 1
 #endif
-#if defined(SNAKEHEAD_GC_MINI_OPERATOR_NEW)
-#if !defined(_WIN32)
-#include <sys/mman.h>
-#endif
-#endif
 #include "mini_host_malloc.inc"
 #endif
 
@@ -97,7 +94,7 @@ extern "C" const char *__asan_default_options() { return "detect_stack_use_after
 #define SNAKEHEAD_GC_MINI_LARGE 4096u
 #endif
 
-/* On a desktop, more arenas come from malloc when an allocation finds no block even after
+/* On a desktop, more arenas come from the system when an allocation finds no block even after
    a compaction (mini::Port::more), unless SNAKEHEAD_GC_MINI_NO_GROW: a test that the program
    fits a board's RAM (tests/corpus_test.py --gc-mini) builds with it. */
 #if defined(SNAKEHEAD_GC_MINI_HOST) && !defined(SNAKEHEAD_GC_MINI_NO_GROW)
@@ -622,11 +619,18 @@ std::size_t movable_free() noexcept
 }
 
 #if defined(SNAKEHEAD_GC_MINI_HOST_GROW)
-/* A desktop's mini::Port::more when the port gives none: malloc (on Linux the C heap of
-   mini_host_malloc.inc, which the scan leaves an arena's region out of) */
+/* A desktop's mini::Port::more when the port gives none: pages of the system's, which it gives as they
+   are first written. Not the C heap's (mini_host_malloc.inc): its region has an end, and rounds a block up
+   to a power of two. */
 void *host_more(std::size_t at_least, bool, std::size_t *got) noexcept
 {
-    void *m = std::malloc(at_least);
+#if defined(_WIN32)
+    void *m = VirtualAlloc(nullptr, at_least, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+#else
+    void *m = mmap(nullptr, at_least, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
+    if (m == MAP_FAILED)
+        m = nullptr;
+#endif
     *got = m != nullptr ? at_least : 0;
     return m;
 }
@@ -654,12 +658,32 @@ bool grow(std::uint32_t n, bool large) noexcept
         want = region_for(n);
     std::size_t got = 0;
     void *m = more(want, large, &got);
+    if (m == nullptr && want > region_for(n))
+        m = more(region_for(n), large, &got);   /* (no room to double: what the block needs) */
     if (m == nullptr)
         return false;
     if (got < region_for(n) || !add_arena(m, got, large))
         return false;   /* (kept: the port gave it for good) */
     return true;
 }
+
+#if defined(SNAKEHEAD_GC_MINI_HOST_GROW)
+/* On a desktop, after a collection: whether less than an eighth of the arenas for small objects is
+   free. Then another arena is due: the next collection is near and as long as this one, and a
+   compaction, which takes several times as long, would gain little. */
+bool crowded() noexcept
+{
+    if (port.more != nullptr)
+        return false;
+    std::size_t free = 0, all = 0;
+    for (std::uint32_t i = 0; i < narenas; i++)
+        if (!arenas[i].large) {
+            free += arenas[i].free_bytes;
+            all += static_cast<std::size_t>(arenas[i].region_hi - arenas[i].region_lo);
+        }
+    return free < all / 8;
+}
+#endif
 
 /* -- marking ----------------------------------------------------------------- */
 
@@ -857,7 +881,7 @@ __attribute__((noinline)) void scan_host_ranges(const void *sp) noexcept
 {
 #if defined(__linux__)
     if (port.add_ranges == nullptr) {
-#if defined(SNAKEHEAD_GC_MINI_OPERATOR_NEW)
+#if defined(SNAKEHEAD_GC_MINI_HOST_MALLOC) && !defined(SNAKEHEAD_GC_MINI_STATIC_REGION)
         const void *mlo, *mhi, *mend;
         hostmalloc::used(&mlo, &mhi, &mend);
         add_range(__data_start, _end);
@@ -1527,11 +1551,14 @@ const char *status_text(Status s) noexcept
 
 namespace detail {
 
+/* (a block's granules are counted in 32 bits) */
+constexpr std::size_t max_block = std::size_t{1} << (UINTPTR_MAX > 0xffffffffu ? 35 : 31);
+
 Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
 {
     if (h.state.in_finalizer) [[unlikely]]
         return Status::in_finalizer;
-    if (bytes > (std::size_t{1} << 31)) [[unlikely]]
+    if (bytes > max_block) [[unlikely]]
         return Status::out_of_memory;
     std::uint32_t n = static_cast<std::uint32_t>((bytes + gran - 1) / gran);
     if (n < min_gran)
@@ -1546,6 +1573,10 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
     std::uint8_t *p = take_any(n, large);
     if (p == nullptr) {
         collect_locked();
+#if defined(SNAKEHEAD_GC_MINI_HOST_GROW)
+        if (!large && crowded())
+            grow(n, large);
+#endif
         p = take_any(n, large);
     }
     if (p == nullptr && movable_free() >= std::size_t{n} * gran) {

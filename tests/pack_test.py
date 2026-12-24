@@ -142,6 +142,9 @@ class Test:
             notices = (root / "usr/share/doc/app/THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
             want = "\n".join((ROOT / "runtime" / f).read_text(encoding="utf-8") for f in ("THIRD-PARTY-NOTICES.txt", "pack/APPIMAGE-NOTICES.txt"))
             self.check(f"{kind}: the notices", (notices == want, (there / path).with_name("THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8") == want), (True, True))
+        shutil.rmtree(there / "build" / "pack")
+        b = self.build(there / "app.py", "--kind=bundle", "--pack=appimage", SOURCE_DATE_EPOCH="1000000000")
+        self.check("SOURCE_DATE_EPOCH", (b.returncode, sorted(p.name for p in (there / made[1]).parent.iterdir())), (0, [name, "THIRD-PARTY-NOTICES.txt"]))
         first = hashlib.sha256((there / made[1]).read_bytes()).hexdigest()
         self.build(there / "app.py", "--kind=bundle", "--pack=appimage")
         self.check("the same program, the same file", hashlib.sha256((there / made[1]).read_bytes()).hexdigest(), first)
@@ -166,6 +169,15 @@ class Test:
         if b.returncode != 0:
             print(b.stderr[-2000:])
             return
+        # a library that the linker finds by its name is not in it, and the build says so
+        (ffi / "one.c").write_text("int one(void) { return 1; }\n", encoding="utf-8")
+        subprocess.run(["clang", "-shared", "-fPIC", "-Wl,-soname,libone.so.3", "one.c", "-o", "libone.so"], cwd=ffi, check=True)
+        project = (ffi / "snakehead.build").read_text(encoding="utf-8")
+        (ffi / "snakehead.build").write_text(project + 'build(libraries=["-lone"])\n', encoding="utf-8")
+        named = self.build(ffi / "calls.py", "--pack=appimage", SNAKEHEAD_LINK_FLAGS=f"-L{ffi} -Wl,--no-as-needed")
+        self.check("a library linked by its name", (named.returncode, "needs libone.so.3 where it runs, which is not in it" in named.stderr), (0, True))
+        (ffi / "snakehead.build").write_text(project, encoding="utf-8")
+        b = self.build(ffi / "calls.py", "--pack=appimage")
         moved = self.tmp / "calls.AppImage"
         shutil.copy(ffi / b.stdout.strip(), moved)
         shutil.rmtree(ffi)   # (the library is the one inside)
@@ -234,6 +246,12 @@ class Test:
             refused(what, f"snakehead: error: {error}", "--kind=bundle", "--pack=app")
             (there / "snakehead.build").unlink()
 
+        linked = 'build(libraries=["lib/libone.so.2", "m", "two.a"])'
+        why = ("--pack={}: build(libraries=...) links libone.so.2, and a shared library linked so is not packed: link the static one "
+               "(libone.a), or call it through snakehead.ffi, whose libraries are packed")
+        (there / "snakehead.build").write_text(linked + "\n", encoding="utf-8")
+        refused("a shared library of build(libraries=...)", "snakehead: error: " + why.format("app"), "--kind=native", "--pack=app")
+        (there / "snakehead.build").unlink()
         app_needs(".app without a name", "application()", "--pack=app needs application(name=...) in snakehead.build")
         app_needs(".app without an identifier", 'application(name="A")', "--pack=app needs application(identifier=...) in snakehead.build")
         whole = 'application(name="A", identifier="org.example.a", version="{}", terminal={})'

@@ -466,6 +466,10 @@ let () =
     prerr_endline ("snakehead " ^ cmd ^ ": --pack is of a program to distribute: use it with build");
     exit 2
   end;
+  if o.shvm <> None && cmd <> "build" && cmd <> "run" then begin
+    prerr_endline ("snakehead " ^ cmd ^ ": --shvm is the VM a bundle is made of: use it with build or run");
+    exit 2
+  end;
   if o.shipping && cmd <> "build" && cmd <> "run" then begin
     prerr_endline ("snakehead " ^ cmd ^ ": --shipping is an option of a build: use it with build or run");
     exit 2
@@ -616,6 +620,7 @@ let () =
           | _ -> Driver.Toolchain.run ~program:true exe o.args) in
       if o.shvm <> None && not (List.mem "bundle" kinds) then
         failwith ("--shvm is the VM a bundle is made of: --kind=" ^ String.concat "," kinds ^ " makes none");
+      if List.length kinds > 1 then Syntax.Diag.once_a_build ();
       (* the image first, which is checked before any kind writes a file *)
       let image = Option.map (fun kind -> place kind; Kinds.image ~kind ~project file) (List.find_opt Kinds.on_vm kinds) in
       let built = List.map (fun kind ->

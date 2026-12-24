@@ -83,6 +83,45 @@ let glibc_of s =
     |> List.fold_left (fun acc v -> max acc (Some v)) None
   end
 
+(* The shared libraries an executable names, but for the system's own: glibc's and GCC's of an ELF
+   file (DT_NEEDED in .dynamic), those under /usr/lib and /System of a Mach-O one *)
+let needed s =
+  let u16 = Bundle.u16 s and u32 = Bundle.u32 s and u64 = Bundle.u64 s in
+  let text at = String.sub s at (String.index_from s at '\000' - at) in
+  if String.length s < 64 then []
+  else if String.starts_with ~prefix:"\x7fELF\x02\x01" s then begin
+    let section i = u64 40 + i * u16 58 in
+    let entries at =
+      let strings = u64 (section (u32 (at + 40)) + 24) and from = u64 (at + 24) in
+      let rec go at = match u64 at with 0 -> [] | 1 -> text (strings + u64 (at + 8)) :: go (at + 16) | _ -> go (at + 16) in
+      go from in
+    let system l = List.exists (fun p -> String.starts_with ~prefix:p l)
+        [ "libc.so."; "libm.so."; "libdl.so."; "libpthread.so."; "librt.so."; "ld-linux"; "libgcc_s.so."; "libstdc++.so." ] in
+    List.init (u16 60) section |> List.filter (fun at -> u32 (at + 4) = 6) |> List.concat_map entries
+    |> List.filter (fun l -> not (system l))
+  end
+  else if u32 0 = 0xfeedfacf then begin
+    let rec go i at =
+      if i = 0 then []
+      else
+        let rest = go (i - 1) (at + u32 (at + 4)) in
+        if u32 at = 0xc then text (at + u32 (at + 8)) :: rest else rest in
+    List.filter (fun l -> not (String.starts_with ~prefix:"/usr/lib/" l || String.starts_with ~prefix:"/System/" l)) (go (u32 16) 32)
+  end
+  else []
+
+(* A shared library by its file's name: x.so, x.so.1.2, x.dylib, x.tbd *)
+let is_shared f =
+  let f = Filename.basename f in
+  List.exists (Filename.check_suffix f) [ ".so"; ".dylib"; ".tbd" ] || Str.string_match (Str.regexp ".*\\.so\\(\\.[0-9]+\\)+$") f 0
+
+(* What the linker found by name in build(libraries=...) and the system where [out] runs must have *)
+let note_needed ~out ~libraries data =
+  let beside = List.map Filename.basename libraries in
+  match List.filter (fun l -> not (List.mem (Filename.basename l) beside)) (needed data) with
+  | [] -> ()
+  | ls -> prerr_endline (Printf.sprintf "note: %s needs %s where it runs, which %s not in it" out (String.concat ", " ls) (if List.length ls = 1 then "is" else "are"))
+
 (* -- .AppImage --------------------------------------------------------------------------- *)
 
 let app_of (project : Semantic.Project.t) = Option.value project.application ~default:Semantic.Project.no_application
@@ -108,8 +147,14 @@ let icon_of (app : Semantic.Project.application) =
 (* The program's name as a file's: no separator, no space *)
 let file_name s = String.map (fun c -> if c = '/' || c = '\\' || c = ' ' || Char.code c < 32 then '_' else c) s
 
-(* What is checked before anything is built: the packing's own needs *)
-let check ~pack (project : Semantic.Project.t) =
+(* What is checked before anything is built: the packing's own needs. [native]: a native build is packed. *)
+let check ~pack ~native (project : Semantic.Project.t) =
+  (match List.filter is_shared project.libraries with
+   | l :: _ as ls when native && pack <> "file" ->
+     failwith (Printf.sprintf "--pack=%s: build(libraries=...) links %s, and a shared library linked so is not packed: link the \
+                               static one (%s.a), or call it through snakehead.ffi, whose libraries are packed"
+                 pack (String.concat ", " (List.map Filename.basename ls)) (List.hd (String.split_on_char '.' (Filename.basename l))))
+   | _ -> ());
   match pack with
   | "appimage" ->
     ignore (icon_of (app_of project));
@@ -173,8 +218,11 @@ let appimage ~runtime_dir ~notices ~(project : Semantic.Project.t) ~dir ~program
   write (Filename.concat dir "THIRD-PARTY-NOTICES.txt") notices;
   let squashfs = Filename.concat dir (program ^ ".squashfs") in
   remove squashfs;
-  (* (every time the same: the same program gives the same file) *)
-  let status = Toolchain.run ~quiet:true "mksquashfs"
+  Fun.protect ~finally:(fun () -> remove squashfs; remove appdir) @@ fun () ->
+  (* (every time the same: the same program gives the same file. mksquashfs refuses its options of the
+     times where SOURCE_DATE_EPOCH is set too) *)
+  let env = Array.of_list (List.filter (fun v -> not (String.starts_with ~prefix:"SOURCE_DATE_EPOCH=" v)) (Array.to_list (Unix.environment ()))) in
+  let status = Toolchain.run ~env ~quiet:true "mksquashfs"
       [ appdir; squashfs; "-root-owned"; "-noappend"; "-comp"; "zstd"; "-all-time"; "0"; "-mkfs-time"; "0"; "-no-progress" ] in
   if status <> 0 then failwith (Printf.sprintf "mksquashfs failed (exit status %d)" status);
   let version = match app.version with Some v -> "-" ^ file_name v | None -> "" in
@@ -183,11 +231,10 @@ let appimage ~runtime_dir ~notices ~(project : Semantic.Project.t) ~dir ~program
   write part (front ^ read squashfs);
   Unix.chmod part 0o755;
   Sys.rename part out;
-  remove squashfs;
-  remove appdir;
   (match List.fold_left (fun acc f -> max acc (glibc_of (read f))) (glibc_of data) libraries with
    | Some v -> prerr_endline (Printf.sprintf "note: %s needs glibc 2.%d or later where it runs: to serve older systems, build on the oldest of them" out v)
    | None -> ());
+  note_needed ~out ~libraries data;
   out
 
 (* -- .app ------------------------------------------------------------------------------------ *)

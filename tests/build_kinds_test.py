@@ -2,6 +2,7 @@
 """snakehead build --kind (docs/design/build-kinds.md): the same programs in each form.
 
     python tests/build_kinds_test.py [--kind native] [--kind bytecode] [--kind bundle] [--kind wasm] [--snakehead EXE] [--shvm EXE]
+                                    [--vm-cases] [--pack]
 
 Each program of PROGRAMS is built in each kind and run with arguments: its stdout, its exit status
 and its uncaught exception's report must be CPython's. Then the errors: what a kind cannot take is an
@@ -11,6 +12,9 @@ stripped or changed says so and runs nothing. A bundle for macOS is not run: its
 checked, of a small Mach-O executable that clang and ld64.lld make here (skipped without them).
 
 wasm needs Emscripten and node, and is tested only where --kind wasm asks for it.
+
+--vm-cases: also some of tests/vm/cases as bytecode, for a system where the whole vm_test is not run.
+--pack: tests/pack_test.py after it, with the same shvm.
 
 shvm is built first (runtime/vm/build.py --ship, into build/vm-kinds) unless --shvm names one, or no kind needs it.
 """
@@ -37,6 +41,10 @@ ON_VM = ("bytecode", "bundle")
 PROGRAMS: list[tuple[str, list[str]]] = [("tests/cases/closures.py", []), ("tests/cases/formatting.py", []), ("tests/cases/notices.py", []),
             ("tests/corpus/paths.py", []), ("tests/modules/zoo/zoo.py", [])]
 
+# (tests/vm/cases, of --vm-cases: what a system or its C library can make different)
+VM_CASES = ("basics", "classes", "containers", "errors", "fixed_width", "generator_gc", "generators", "int_big",
+            "dynamic_basics", "dynamic_exception_values", "dynamic_format_numbers", "dynamic_hash_first", "dynamic_numbers", "dynamic_oserror")
+
 # sys.argv, the exit status, a report of several frames; in a directory with a space and letters that are not ASCII
 OWN = {
     "argv.py": ("import sys\n\nprint(len(sys.argv), sys.argv[1:])\nsys.exit(len(sys.argv))\n",
@@ -48,6 +56,24 @@ OWN = {
                  'print(os.path.exists("files.tmp"))\nopen("files.tmp")\n', []),
     "message.py": ('import sys\n\nprint("out")\nsys.exit("to stderr")\n', []),
 }
+# Live data past 1 GiB, in small objects, in one object and in a list's items
+MEMORY = """class Node:
+    def __init__(self, i: int) -> None:
+        self.i = i
+        self.xs = [i]
+
+
+nodes = [Node(i) for i in range(4_000_000)]
+try:
+    data = bytearray(600_000_000)
+    print(len(data))
+except MemoryError:
+    print("MemoryError")
+zeros = [0] * 100_000_000
+print(len(nodes), nodes[-1].xs, len(zeros), sum(n.i for n in nodes))
+"""
+WARNS = "x: float = 1\nprint(x)\n"
+
 ODD_DIRECTORY = "a dir \xe9 \u65e5"
 
 # An executable for macOS with shvm's slot (runtime/vm/attached.hpp) and nothing else of it
@@ -112,16 +138,17 @@ class Test:
     def build(self, src: Path, out: Path, *options: str) -> subprocess.CompletedProcess[str]:
         return run([str(self.snakehead), "build", src.name, "-o", str(out), *options], cwd=src.parent, env=self.env)
 
-    def program(self, src: Path, args: list[str], out: Path) -> None:
+    def program(self, src: Path, args: list[str], out: Path, kinds: list[str] | None = None) -> None:
         """src in every kind at once, each run as its user would"""
         name = src.name
-        b = self.build(src, out, "--kind=" + ",".join(self.kinds))
+        kinds = kinds or self.kinds
+        b = self.build(src, out, "--kind=" + ",".join(kinds))
         built = b.stdout.splitlines()
-        if b.returncode != 0 or len(built) != len(self.kinds):
+        if b.returncode != 0 or len(built) != len(kinds):
             self.fail(f"{name}: the build: exit status {b.returncode}, {b.stdout!r}\n{b.stderr[-2000:]}")
             return
         py = run([sys.executable, name, *args], cwd=src.parent, env={**self.env, "PYTHONPATH": str(ROOT / "cpython-compat")})
-        for kind, path in zip(self.kinds, built):
+        for kind, path in zip(kinds, built):
             cmd = {"bytecode": [str(self.shvm), path], "wasm": ["node", path]}.get(kind, [path])
             got = run([*cmd, *args], cwd=src.parent, env=self.env)
             wrong = []
@@ -334,6 +361,18 @@ class Test:
             if b.returncode == 0 or "data= " not in b.stderr:
                 self.fail(f"data={text}: exit status {b.returncode}, {b.stderr!r}")
 
+    def warnings(self, tmp: Path) -> None:
+        """A warning of the program comes once, however many kinds check it, and again with the next build"""
+        src = tmp / "warns.py"
+        src.write_text(WARNS, encoding="utf-8")
+        alone = self.build(src, tmp / "warns", "--kind=" + self.kinds[0]).stderr.count("warning: ")
+        for _ in range(2):
+            b = self.build(src, tmp / "warns", "--kind=" + ",".join(self.kinds))
+            if (b.returncode, b.stderr.count("warning: "), alone) != (0, 1, 1):
+                self.fail(f"a warning in {self.kinds}: exit status {b.returncode}, {b.stderr!r}")
+                return
+        print("ok   a warning, once", flush=True)
+
     def project_file(self, tmp: Path) -> None:
         """build(kind=...), which --kind replaces, and `run` of one kind"""
         src = tmp / "project" / "app.py"
@@ -367,6 +406,8 @@ def main() -> int:
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
     ap.add_argument("--shvm", type=Path)
     ap.add_argument("--kind", action="append", choices=KINDS, help=f"these kinds only (default: {', '.join(DEFAULT)})")
+    ap.add_argument("--vm-cases", action="store_true", help="also some of tests/vm/cases, as bytecode")
+    ap.add_argument("--pack", action="store_true", help="tests/pack_test.py after it, with the same shvm")
     args = ap.parse_args()
     require_oracle("tests/build_kinds_test.py")
     kinds = args.kind or list(DEFAULT)
@@ -390,8 +431,15 @@ def main() -> int:
             programs.append((odd / own, a))
         # (a build compiles with every core: two at a time)
         with ThreadPoolExecutor(2) as pool:
-            for f in [pool.submit(t.program, src, a, odd / "build" / src.stem) for src, a in programs]:
+            work = [pool.submit(t.program, src, a, odd / "build" / src.stem) for src, a in programs]
+            if args.vm_cases:
+                work += [pool.submit(t.program, ROOT / "tests" / "vm" / "cases" / f"{c}.py", [], tmp / "cases" / c, ["bytecode"]) for c in VM_CASES]
+            for f in work:
                 f.result()
+        if on_vm:
+            (tmp / "memory.py").write_text(MEMORY, encoding="utf-8")
+            t.program(tmp / "memory.py", [], tmp / "memory", [next(k for k in ("bundle", "bytecode") if k in kinds)])
+        t.warnings(tmp)
         t.data(tmp)
         if "wasm" in kinds:
             t.wasm(tmp)
@@ -403,7 +451,10 @@ def main() -> int:
         if on_vm:
             t.project_file(tmp)
     print("ALL OK" if not t.failures else f"{len(t.failures)} FAILED")
-    return 1 if t.failures else 0
+    packed = 0
+    if args.pack:
+        packed = subprocess.run([sys.executable, str(ROOT / "tests" / "pack_test.py"), "--snakehead", str(t.snakehead), "--shvm", str(t.shvm)]).returncode
+    return 1 if t.failures or packed else 0
 
 
 if __name__ == "__main__":

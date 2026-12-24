@@ -79,6 +79,9 @@ def main() -> int:
     flags += ["-O0", "-DSNAKEHEAD_DEBUG"] if a.debug else ["-O2"]
     windows = "windows" in a.target if a.target else os.name == "nt"
     gnu = a.target is not None and a.target.endswith("-gnu")   # (MinGW's libraries, not MSVC's)
+    if a.ship and gnu:
+        print("note: MinGW is not supported for a program to distribute (its C++ library and runtime have licences whose notices "
+              "a bundle does not carry): build shvm on Windows, with MSVC's libraries", file=sys.stderr)
     target = [f"--target={a.target}"] if a.target else []
     flags += target
     if windows and not gnu:

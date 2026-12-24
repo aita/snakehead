@@ -58,7 +58,8 @@ class Tools:
 FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
 FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal and the test programs in OCaml, which the compiler's job builds
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
-DEBUG = Tools(LINUX, ("llvm", "gdb", "squashfs"))
+DEBUG = Tools(LINUX, ("llvm", "gdb"))
+SHIP = Tools(LINUX, ("llvm", "squashfs"))
 SPEED = Tools(LINUX, ("llvm", "valgrind"))
 FFI = Tools(LINUX, ("llvm", "pip"))
 GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld and llvm-symbolizer
@@ -152,9 +153,9 @@ JOBS = [
         py("tests/vm_test.py"),
         py("tests/io_test.py"),
         py("tests/repl_tty_test.py"),
-        py("tests/build_kinds_test.py"),
-        py("tests/pack_test.py"),
     ]),
+    # the forms to distribute, and what they are packed in: one shvm for both (AppImage's runtime is fetched)
+    Job("ship-linux", FULL, SHIP, [py("tests/build_kinds_test.py", "--pack")]),
     # stdlib/re against CPython's re, compiled and on the register VM
     Job("re", FAST, LLVM, [
         py("tests/re_test.py", "--random", "50000"),
@@ -244,8 +245,8 @@ JOBS = [
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),
         py("tests/io_test.py", "--cc", "msvc", "--no-vm"),
-        py("tests/build_kinds_test.py", "--kind", "bytecode", "--kind", "bundle"),
-        py("tests/vm_test.py"),   # (shvm with the image's clang++, which finds MSVC's libraries)
+        # (shvm with the image's clang++, which finds MSVC's libraries; not the whole vm_test)
+        py("tests/build_kinds_test.py", "--kind", "bytecode", "--kind", "bundle", "--vm-cases"),
     ]),
     Job("modules-msvc", FULL, MSVC, [
         py("tests/cache_test.py", "--cc", "msvc", "--modules"),

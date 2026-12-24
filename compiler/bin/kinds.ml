@@ -55,7 +55,7 @@ let packs_of_options ~pack ~kinds (project : Semantic.Project.t) =
     (match List.find_opt (fun k -> k = "bytecode" || k = "wasm") kinds with
      | Some k -> failwith (Printf.sprintf "--pack=%s packs an executable: --kind=%s makes none" (String.concat "," packs) k)
      | None -> ());
-    List.iter (fun pack -> Driver.Pack.check ~pack project) packs
+    List.iter (fun pack -> Driver.Pack.check ~pack ~native:(List.mem "native" kinds) project) packs
   end;
   packs
 
