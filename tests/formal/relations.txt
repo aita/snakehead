@@ -1,0 +1,17 @@
+int ranges: 10 functions verified (4 locals with a range, 138 expressions)
+last: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, pure verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
+bisect: accepted, raise set verified, frame placement verified, pure verified
+wrapped: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, pure verified given the compiler's for opaque parts
+aliased: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts
+left_early: accepted, raise set verified, frame placement verified, pure verified
+skipping: accepted, raise set verified, frame placement verified, pure verified
+after_an_error: accepted, raise set verified, frame placement verified
+split: accepted, raise set verified, frame placement verified, pure verified
+shifted: outside the slice (an expression outside the slice (a chained comparison))
+main: outside the slice (a print of a value outside the slice)
+$init: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
+$start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+wrapped: integers given back early (1 local), verified
+aliased: integers given back early (1 local), verified
+skipping: integers given back early (1 local), verified
+formal: 10 accepted (4 with opaque parts), 0 rejected, 2 outside the slice; raise sets: 5 verified, 5 given the compiler's for opaque parts; frame placements: 7 verified, 3 given the compiler's
