@@ -767,7 +767,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/protocol_in_union.py::A.name": PROTOCOL_CONFORMANCE,
     "tests/cases/protocol_in_union.py::B.name": PROTOCOL_CONFORMANCE,
     "tests/cases/protocol_in_union.py::f": NARROWED_UNIONS,
-    "tests/cases/protocol_in_union.py::g": BY_DESIGN_PROTOCOL,
     "tests/cases/protocols.py::Square.area": PROTOCOL_CONFORMANCE,
     "tests/cases/protocols.py::Square.scale": PROTOCOL_CONFORMANCE,
     "tests/cases/protocols.py::Circle.area": PROTOCOL_CONFORMANCE,
@@ -1754,6 +1753,19 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/type_as_function.py::first": TYPE_AS_CALLABLE,
     "tests/cases/type_as_function.py::make": TYPE_AS_CALLABLE,
     "tests/cases/type_as_function.py::maybe": TYPE_AS_CALLABLE,
+    "tests/cases/types_closable.py::Door.close": PROTOCOL_CONFORMANCE,
+    "tests/cases/types_closable.py::Tape.seek": PROTOCOL_CONFORMANCE,
+    "tests/cases/types_closable.py::Tape.tell": PROTOCOL_CONFORMANCE,
+    "tests/cases/types_closable.py::Tape.close": PROTOCOL_CONFORMANCE,
+    "tests/cases/types_closable.py::Loud.greet": PROTOCOL_CONFORMANCE,
+    "tests/cases/types_closable.py::Owner.__init__": BY_DESIGN_PROTOCOL,
+    "tests/cases/types_closable.py::size": BY_DESIGN_PROTOCOL,
+    "tests/cases/types_closable.py::close_all": BY_DESIGN_PROTOCOL,
+    "tests/cases/types_closable.py::finish": BY_DESIGN_PROTOCOL,
+    "tests/cases/types_closable_files.py::shut": BY_DESIGN_PROTOCOL,
+    "tests/cases/types_closable_files.py::size": BY_DESIGN_PROTOCOL,
+    "tests/cases/hashable_listed.py::Box.__init__": GENERIC_CLASSES,
+    "tests/cases/hashable_listed.py::Two.__init__": GENERIC_CLASSES,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)
