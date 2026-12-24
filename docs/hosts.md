@@ -956,7 +956,7 @@ print(lib.tiny_add(1, 2))
     `ffi.new("T[n]", init)`, `ffi.new("T[]", n or init)` (an initializer is a value, a list or a
     tuple, a `bytes` for the char types), `ffi.NULL`, `ffi.string(p[, maxlen])`,
     `ffi.cast("T", x)`, `ffi.addressof(x, "member", i...)`, `ffi.offsetof("T", "member")`,
-    `ffi.from_buffer("T[]", b)` of a bytearray (its own bytes, not copied) and `ffi.release(p)`,
+    `ffi.from_buffer("T[]", b)` of a bytearray or an `array.array` (its own bytes, not copied) and `ffi.release(p)`,
     `ffi.memmove(to, from, n)`, `ffi.sizeof("T")` and of a cdata, `ffi.buffer(p[, size])` with `[i]`,
     `[a:b]` (both also assigned), `len()` and `bytes()`; `p[i]`, `p[i] = v` and `p[i] op= v`;
     `p.name` of a struct or a pointer to one, read and written the same way;
@@ -1012,7 +1012,7 @@ print(lib.tiny_add(1, 2))
     liveness says (`Shadow.frame`). C's memory does not count in the collector's pace, so
     `ffi.new` asks for a mark (`snakehead::gc::request_mark`) once as much was made since the last
     collection as was live after it (4 MiB at least).
-  - *A lent bytearray*. While a cdata of `ffi.from_buffer(..., b)` (or one made from it) lives, what
+  - *A lent bytearray or array*. While a cdata of `ffi.from_buffer(..., b)` (or one made from it) lives, what
     would resize `b` raises CPython's BufferError. CPython ends that when the last reference goes,
     Snakehead when the collector finds none, which is later: a program that resizes `b` afterwards
     calls `ffi.release(p)`. A released cdata's items raise IndexError (cffi reads the memory still).
@@ -1029,7 +1029,7 @@ print(lib.tiny_add(1, 2))
     only its fields.
   - *Differences from CPython*: a list is not taken where a pointer argument is (cffi makes a
     temporary array: write `ffi.new("int[]", xs)`); slices of a cdata, `ffi.typeof`, `ffi.gc`,
-    `ffi.from_buffer` of anything but a bytearray, `ffi.new_handle` and a function pointer called from Python are errors that
+    `ffi.from_buffer` of anything but a bytearray or an `array.array`, `ffi.new_handle` and a function pointer called from Python are errors that
     say so.
     C that writes through a literal's `char *` changes what the program passes for that literal
     from then on, as under CPython, but not the literal elsewhere (`print(b"hello")`).

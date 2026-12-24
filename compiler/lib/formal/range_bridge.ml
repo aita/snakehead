@@ -198,7 +198,7 @@ let element = function
 [@@warning "-4"]   (* any other type: nothing is known of what it gives *)
 
 let sized = function
-  | TList _ | TSet _ | TFrozenSet _ | TTupleOf _ | TTuple _ | TDict _ | TDictView _ | TStr | TBytes | TByteArray -> true
+  | TList _ | TSet _ | TFrozenSet _ | TTupleOf _ | TTuple _ | TDict _ | TDictView _ | TStr | TBytes | TByteArray | TArray _ -> true
   | _ -> false
 [@@warning "-4"]
 

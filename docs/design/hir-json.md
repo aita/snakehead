@@ -57,7 +57,7 @@ Whoever changes the format raises `Format.version` and describes the new version
   `final_names`, `object_values`; the built-in `class_object`.
 - Version 7: the parameter kind `var_keywords` (`**kwargs`, of dynamic code).
 - Version 8: `arith` and `to_float` have `overflows`.
-- Version 12: `ffi`.
+- Version 12: `ffi`; the type `array`.
 
 ## The document
 
@@ -143,6 +143,7 @@ module, assigned by its `init`.
 | Node | Keys | Python |
 |---|---|---|
 | `int`, `float`, `bool`, `str`, `bytes`, `bytearray`, `none`, `any` | — | the type of that name (`any`: an explicit Any, or a value of dynamic code) |
+| `array` | `item`: int or float | `array.array[T]` |
 | `list`, `set`, `frozenset`, `optional`, `iterator` | `item`: type | `list[T]`, `set[T]`, `frozenset[T]`, `T \| None` of an object type, `Iterator[T]` |
 | `tuple` | `items`: [type] | `tuple[A, B]` |
 | `tuple_of` | `item`: type | `tuple[T, ...]` |

@@ -13,6 +13,7 @@ from hir import (
     Leaf,
     ListLit,
     TAny,
+    TArray,
     TBool,
     TByteArray,
     TBytes,
@@ -43,6 +44,7 @@ from vm_code import BIAS, Code
 from vm_dyn import (
     bytes_method,
     bytes_native,
+    raw_native,
     dynamic,
     flag_function,
     flag_members,
@@ -666,8 +668,8 @@ def len_(g: Gen, code: Code, line: int, a: Expr, d: int) -> None:
             one(g, code, DLEN, a, d)
         case TTuple(ts):
             code.abx(LOADI, d, len(ts) + BIAS)
-        case TBytes() | TByteArray():
-            bytes_native(g, code, line, "b.len", [a], [0], d)
+        case TBytes() | TByteArray() | TArray():
+            bytes_native(g, code, line, raw_native(a.ty, "len"), [a], [0], d)
         case _:
             raise Unsupported("len() of this in the VM", line)
 
@@ -1223,7 +1225,15 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
         case "snakehead::sorted" | "snakehead::sorted_list":
             ordered_call(g, code, line, "sorted", list_item(args[0].ty), args, order, d)
         case _:
-            if name.startswith("snakehead::math::") and math_native(name[17:], args):
+            if name.startswith("snakehead::array_"):
+                # an array's operation: its native, a constructor's typecode first
+                op, _, rest = name[17:].partition("<")
+                if rest == "":
+                    bytes_native(g, code, line, "arr." + op, args, order, d)
+                else:
+                    typecode = int_expr(ord(rest[rest.index("'") + 1]), line)
+                    bytes_native(g, code, line, "arr." + op, [typecode] + args, [], d)
+            elif name.startswith("snakehead::math::") and math_native(name[17:], args):
                 native_call(g, code, line, "math." + name[17:], args, order, d)
             elif name.startswith("snakehead::min_of<"):
                 ordered_call(g, code, line, "min2", x.ty, args, order, d)

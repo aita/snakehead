@@ -764,7 +764,9 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
      | Some v -> error v.loc "%s: require_writable is True or False here" what);
     let t = match c with Some c -> c_type m what c | None -> Cdef.parse_type m.env ~at:loc "char[]" in
     let x = chk b in
-    if x.ty <> TByteArray then error b.loc "%s takes a bytearray here, whose bytes it uses in place, not %s" what (describe x.ty);
+    (match x.ty with
+     | TByteArray | TArray _ -> ()
+     | _ -> error b.loc "%s takes a bytearray or an array here, whose bytes it uses in place, not %s" what (describe x.ty));
     match t.d with
     | Cdef.Arr (i, _) when opaque i -> error loc "array item of unknown size: '%s'" (Cdef.show i)
     | Cdef.Ptr _ | Cdef.Arr _ -> rt ~fails:true ~allocates "from_buffer" [ type_arg t ] (ty_of m t) loc [ x ] [ 0 ]
@@ -783,9 +785,9 @@ let ffi_call (chk : chk) (m : Ffi.cmod) loc ffi attr (args : A.expr list) (kws :
         let x = chk a in
         (match (x.ty, data_of x.ty) with
          | _, Some (Data (_, { d = Cdef.Ptr _ | Cdef.Arr _; _ }) | Buffer) -> ()
-         | TByteArray, _ -> ()
+         | (TByteArray | TArray _), _ -> ()
          | TBytes, _ when not to_ -> ()
-         | _ -> error a.loc "%s takes a pointer or array cdata, an ffi.buffer or a bytearray%s, not %s" what (if to_ then "" else " (or a bytes to read)") (describe x.ty));
+         | _ -> error a.loc "%s takes a pointer or array cdata, an ffi.buffer, a bytearray or an array%s, not %s" what (if to_ then "" else " (or a bytes to read)") (describe x.ty));
         x in
       let d = side ~to_:true d in
       let s = side ~to_:false s in

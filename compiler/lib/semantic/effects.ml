@@ -324,6 +324,10 @@ and runtime_raises_ (call : bcpp) =
   | _ when prefix "snakehead::overload_member" -> [ type_error ]
   | _ when prefix "snakehead::format_" -> [ value_error ]   (* a format spec it cannot apply *)
   | _ when prefix "snakehead::math::" -> [ value_error; overflow ]
+  (* an array's (Array_check): an index, a value its typecode cannot hold or that is not there, bytes
+     or an array of another item; a change of length while ffi.from_buffer lends it *)
+  | _ when prefix "snakehead::array_" ->
+    [ index_error; overflow; value_error; type_error; find "MemoryError" ] @ if Ffi.in_use () then [ find "BufferError" ] else []
   (* cdata (Cdata_check): an index, a null pointer, an initializer *)
   | _ when prefix "snakehead::ffi::" -> [ index_error; runtime_error; overflow; type_error; value_error; find "MemoryError" ]
   (* a codec named when the program runs: the codec's error, an unknown name or error
@@ -558,9 +562,10 @@ let arith_raises ?a (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   (* a repetition, by SPEC.md 4.3's memory rule: CPython's size check (an OverflowError for str
      and bytes past 2**63 - 1, a MemoryError for the others), a MemoryError above 2**60 bytes *)
   | Syntax.Ast.Mult, (TStr | TBytes) -> [ find "MemoryError"; overflow ]
-  | Syntax.Ast.Mult, TByteArray when Ffi.in_use () -> [ find "MemoryError"; find "BufferError" ]
+  | Syntax.Ast.Mult, (TByteArray | TArray _) when Ffi.in_use () -> [ find "MemoryError"; find "BufferError" ]
+  | Syntax.Ast.Add, TArray _ -> type_error :: if Ffi.in_use () then [ find "BufferError" ] else []   (* of another typecode *)
   | Syntax.Ast.Add, TByteArray when Ffi.in_use () -> [ find "BufferError" ]   (* (+= while ffi.from_buffer lends it) *)
-  | Syntax.Ast.Mult, (TByteArray | TList _) -> [ find "MemoryError" ]
+  | Syntax.Ast.Mult, (TByteArray | TArray _ | TList _) -> [ find "MemoryError" ]
   | (Syntax.Ast.Add | Sub | Mult), (TInt | TVar _) -> []
   | (Syntax.Ast.LShift | RShift), TInt -> count
   | Syntax.Ast.Pow, TInt when (match Option.bind b Types.const_value with Some c -> Int64.compare c 0L >= 0 | None -> false) -> []
@@ -591,7 +596,7 @@ let small_repeat (a : expr) (b : expr) =
   let small (x : expr) = match Types.const_value x with Some c -> Int64.compare c 0x100000L <= 0 | None -> false in
   (match lit a with Some k -> k <= 0x10000 && small b | None -> false) || match lit b with Some k -> k <= 0x10000 && small a | None -> false
 
-let repeated_ty (t : ty) = match t with TStr | TBytes | TByteArray | TList _ -> true | _ -> false
+let repeated_ty (t : ty) = match t with TStr | TBytes | TByteArray | TArray _ | TList _ -> true | _ -> false
 
 (* An arithmetic operation the lowering writes as a function whose own result says whether it
    failed, tested where it is (SNK_REQUIRE, in a temporary): / // % ** << >> that may raise
@@ -649,7 +654,7 @@ let op_raises (e : expr) =
   | Index (a, _) -> (
     match a.ty with
     | TDict (k, _) -> if hashes_float k then [ key_error; value_error ] else [ key_error ]   (* a nan key *)
-    | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray -> [ index_error ]
+    | TList _ | TStr | TTuple _ | TTupleOf _ | TBytes | TByteArray | TArray _ -> [ index_error ]
     | _ -> [ index_error; key_error ])
   | UnionCast { e = Call (Func _, _, _); _ } -> [ type_error ]   (* another member again; an overload's result *)
   | (UnionGet (x, _) | UnionCast x) when may_change x -> [ type_error ]
@@ -794,13 +799,14 @@ let stmt_op_raises (s : stmt) =
   | AugLocal (v, op, x) -> arith_raises op v.vty (Some x)
   | AugField (o, _, f, op, x) -> union (if checked o f then [ attribute_error ] else []) (arith_raises op f.fty (Some x))
   | AugIndex (l, k, op, x) ->
-    let elt, read = match l.ty with TDict (kt, v) -> (v, if hashes_float kt then [ key_error; value_error ] else [ key_error ]) | TList t -> (t, [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | _ -> (TAny, [ index_error; key_error ]) in
+    let elt, read = match l.ty with TDict (kt, v) -> (v, if hashes_float kt then [ key_error; value_error ] else [ key_error ]) | TList t -> (t, [ index_error ]) | TByteArray -> (TInt, [ index_error; value_error ]) | TArray t -> (t, [ index_error; overflow ]) | _ -> (TAny, [ index_error; key_error ]) in
     union (union read (arith_raises op elt (Some x))) (match l.ty with TDict _ -> dunders_raises key_dunders k | _ -> [])
   | SetIndex (l, k, _) -> (
     match l.ty with
     | TDict (kt, _) -> union (dunders_raises key_dunders k) (if hashes_float kt then [ value_error ] else [])
     | TList _ -> [ index_error ]
     | TByteArray -> [ index_error; value_error ]
+    | TArray _ -> [ index_error; overflow ]
     | _ -> [ index_error; key_error ])
   | Unpack (_, { ty = TList _; _ }) -> [ value_error ]   (* not as many items as names *)
   | ForList (_, x, b) when iterates_dict x && may_write_dict b -> [ runtime_error ]   (* it changed size meanwhile *)
@@ -1005,6 +1011,7 @@ let rec operator_makes (ty : ty) =
   | TStr -> Some "allocates a str"
   | TBytes -> Some "allocates a bytes"
   | TByteArray -> Some "allocates a bytearray"
+  | TArray _ -> Some "allocates an array"
   | TList _ -> Some "allocates a list"
   | TTupleOf _ -> Some "allocates a tuple"
   | TDict _ -> Some "allocates a dict"
@@ -1020,6 +1027,7 @@ let aug_unsafe loc ty =
   Option.map (site loc) (match ty with
       | TList _ -> Some "grows a list, which can allocate"
       | TByteArray -> Some "grows a bytearray, which can allocate"
+      | TArray _ -> Some "grows an array, which can allocate"
       | TDict _ -> Some "grows a dict, which can allocate"
       | _ -> operator_makes ty)
 

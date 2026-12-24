@@ -182,6 +182,7 @@ let rec ty w t : json =
     | TStr -> node "str" []
     | TBytes -> node "bytes" []
     | TByteArray -> node "bytearray" []
+    | TArray t -> node "array" [ ("item", ty t) ]
     | TNone -> node "none" []
     | TList t -> node "list" [ ("item", ty t) ]
     | TTuple ts -> node "tuple" [ ("items", list ty ts) ]

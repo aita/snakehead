@@ -1,6 +1,7 @@
 """ffi.from_buffer: a bytearray's own bytes as a C array, and ffi.new of a list of a fixed width
 (tests/ffi_test.py compares with CPython's cffi)."""
 
+from array import array
 from collections.abc import Callable
 
 from _tiny_pointers import ffi, lib
@@ -90,6 +91,31 @@ def words(raw: bytearray) -> int:
     return total
 
 
+def arrays() -> None:
+    """An array.array's own bytes, as a bytearray's."""
+    a = array("I", [1, 2, 3])
+    p = ffi.from_buffer("uint32_t[]", a)
+    print(p, len(p), list(p))
+    p[1] = 20
+    a[2] = 30
+    print(a.tolist(), p[2])
+    raw = ffi.from_buffer("uint8_t[]", a)
+    print(len(raw), raw[4])
+    attempt("array append", lambda: a.append(4))
+    attempt("array pop", lambda: print(a.pop()))
+    attempt("array frombytes", lambda: a.frombytes(b""))
+    ffi.release(p)
+    ffi.release(raw)
+    a.append(4)
+    print(a.tolist())
+    f = array("f", [0.5, 1.5])
+    q = ffi.from_buffer("float *", f)
+    q[0] = 2.5
+    print(f.tolist())
+    ffi.memmove(a, f, 8)
+    print(a.tolist()[2:])
+
+
 def main() -> None:
     raw = bytearray(18)
     p = ffi.from_buffer("uint32_t[]", raw)
@@ -150,6 +176,7 @@ def main() -> None:
         lib.tiny_sum(with_c, 3),
         lib.tiny_checksum(ffi.from_buffer("unsigned char[]", cells), 12),
     )
+    arrays()
 
 
 main()

@@ -83,6 +83,7 @@ from hir import (
     StrLit,
     StrTag,
     TAny,
+    TArray,
     Tag,
     TBool,
     TByteArray,
@@ -288,6 +289,8 @@ class Reader:
                 return TBytes()
             case "bytearray":
                 return TByteArray()
+            case "array":
+                return TArray(self.ty(o, "item"))
             case "none":
                 return TNone()
             case "any":

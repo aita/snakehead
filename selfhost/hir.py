@@ -43,6 +43,11 @@ class TByteArray:
 
 
 @dataclass(frozen=True)
+class TArray:
+    item: "Ty"  # int or float
+
+
+@dataclass(frozen=True)
 class TNone:
     pass
 
@@ -173,6 +178,7 @@ Ty = (
     | TStr
     | TBytes
     | TByteArray
+    | TArray
     | TNone
     | TAny
     | TPlain

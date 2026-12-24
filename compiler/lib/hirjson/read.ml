@@ -224,6 +224,7 @@ and type_row r j : ty =
       | "str" -> TStr
       | "bytes" -> TBytes
       | "bytearray" -> TByteArray
+      | "array" -> TArray (one "item")
       | "none" -> TNone
       | "list" -> TList (one "item")
       | "tuple" -> TTuple (many "items")

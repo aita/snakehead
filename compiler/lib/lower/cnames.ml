@@ -192,6 +192,7 @@ and cty ?(q = "") (t : ty) =
   | TStr -> "snakehead::str"
   | TBytes -> "snakehead::bytes"
   | TByteArray -> "snakehead::bytearray"
+  | TArray t -> "snakehead::array<" ^ cty ~q t ^ ">"
   | TNone -> "void"
   | TList t -> "snakehead::list<" ^ cty ~q t ^ ">"
   | TTupleOf t -> "snakehead::tuple_of<" ^ cty ~q t ^ ">"

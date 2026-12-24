@@ -102,7 +102,7 @@ type unit_ = {
 }
 
 (* Modules Snakehead knows itself, and the first parts of their names. *)
-let builtin_modules = [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "snakehead" ]
+let builtin_modules = [ "sys"; "typing"; "dataclasses"; "collections"; "enum"; "types"; "concurrent"; "array"; "snakehead" ]
 
 type state = { root_dir : string; root_py : string  (** the first module's Python name *); dirs : string list;
                stubs : Project.stubspec list; units : (string, unit_) Hashtbl.t;
@@ -1637,7 +1637,7 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
     let shape = function
       | TInt | TFloat | TBool | TFixed _ -> Some 0 | TStr -> Some 1 | TBytes -> Some 2 | TNone -> Some 3
       | TList _ -> Some 4 | TDict _ -> Some 5 | TSet _ -> Some 6 | TTuple _ | TTupleOf _ -> Some 7
-      | TFunc _ -> Some 8 | TFrozenSet _ -> Some 9 | TByteArray -> Some 10
+      | TFunc _ -> Some 8 | TFrozenSet _ -> Some 9 | TByteArray -> Some 10 | TArray TInt -> Some 11 | TArray _ -> Some 12
       | _ -> None in
     match (a, b) with
     | TList x, TList y | TSet x, TSet y | TFrozenSet x, TFrozenSet y -> may_match x y

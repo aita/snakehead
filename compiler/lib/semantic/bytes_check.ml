@@ -198,7 +198,7 @@ let construct (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword lis
     match x.ty with
     | TInt -> rt ~fails:true "::of_count" [ x ]
     | TStr -> error s.loc "string argument without an encoding (CPython raises TypeError): write %s(s, \"utf-8\") or s.encode()" name
-    | ty when is_byte_seq ty -> rt "::of_view" [ x ]
+    | ty when is_byte_seq ty || (match ty with TArray _ -> true | _ -> false) -> rt "::of_view" [ x ]
     | _ -> (
       match int_list x with
       | Some xs -> rt ~fails:true "::of_ints" [ xs ]

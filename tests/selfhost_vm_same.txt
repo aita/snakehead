@@ -159,6 +159,7 @@ dict_changed_in_loop
 dict_comp_order
 dict_display_probes
 dict_dunder_calls
+dict_entries_move
 dict_eval_order
 dict_get_tuple
 dict_key_changes_table
@@ -633,10 +634,14 @@ star_args_order
 star_targets
 star_targets_module
 std_abc
+std_array
+std_base64
+std_binascii
 std_bisect
 std_calendar
 std_collections
 std_collections_more
+std_colorsys
 std_copy
 std_counted_args
 std_counter
@@ -655,9 +660,11 @@ std_islice_stop_min
 std_itertools
 std_itertools_inline
 std_json
+std_keyword
 std_math
 std_math_fma
 std_ordered_dict
+std_posixpath
 std_pprint
 std_random
 std_shlex
