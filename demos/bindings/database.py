@@ -2,7 +2,6 @@
 """SQLite: a table filled and queried with prepared statements, rows given to a callback, and a
 function of the program's called from SQL."""
 
-from types import TracebackType
 from typing import Annotated, Any, TypeAlias
 
 from _sqlite import ffi, lib
@@ -46,7 +45,7 @@ class Database:
     def __enter__(self) -> "Database":
         return self
 
-    def __exit__(self, kind: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+    def __exit__(self, *exc: object) -> None:
         lib.sqlite3_close(self.db)
 
     def check(self, code: int) -> None:

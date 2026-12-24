@@ -1037,7 +1037,10 @@ print(lib.tiny_add(1, 2))
   - *Handles*. `ffi.new_handle(x)` takes what an `Any` holds (an object of a script class, a list[Any],
     a str...) and gives a `void *` that keeps it alive; `ffi.from_handle(p)` gives it back as an `Any`,
     which the program narrows (`state: object = ffi.from_handle(p)`, then `isinstance`). As with cffi, the
-    cdata has to be kept as long as C has the address. The runtime knows the handles alive by their address:
+    cdata has to be kept as long as C has the address. What keeps x alive is the cdata's owner, a
+    heap object that refers to it as any field does; the runtime knows the handles alive by their address
+    (a hash set, which `ffi.new_handle`, `ffi.from_handle` and the handle's finalizer each look in under one
+    lock of the process's):
     of any other (one collected, a pointer that never was one) `from_handle` raises a RuntimeError, where
     cffi ends the process. A handle's `repr()` shows a class's own `__repr__` only where the program may
     hold its objects in an exception's `args`, and else `<__main__.C object at 0x...>`.

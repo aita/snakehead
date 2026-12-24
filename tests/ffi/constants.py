@@ -16,7 +16,7 @@ def name_of(color: int) -> str:
 def no_integers() -> None:
     print(lib.TINY_RATIO, lib.TINY_THIRD, lib.TINY_CHAR, lib.TINY_YES + 1)
     print(ffi.string(lib.TINY_NAME), ffi.string(lib.TINY_WORDS, 3), lib.TINY_NAME == lib.TINY_NAME)
-    print(lib.TINY_TRANSIENT, lib.TINY_TRANSIENT == ffi.cast("tiny_free_fn", -1))
+    print(lib.TINY_TRANSIENT == ffi.cast("tiny_free_fn", -1))
 
 
 def main() -> None:

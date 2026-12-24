@@ -106,6 +106,7 @@ let rewrite (r : I.result) (u : I.unit_in) : string * string =
   List.iter (fun (ff : I.fn_fill) ->
       match ff.forms with
       | fm :: _ when ff.fu.py = u.py ->
+        let fm = { fm with params = I.written_params ff fm } in
         (match find m.body ff.fstmt.sloc with
          | Some ({ s = A.FunctionDef f; _ } as s) when fm.params <> [] || fm.ret <> None || fm.tparams <> [] ->
            let rp, colon = header s in
