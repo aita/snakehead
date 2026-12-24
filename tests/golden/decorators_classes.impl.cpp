@@ -125,10 +125,8 @@ snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> tagged
     static constexpr snakehead::Function fn_{"tagged", "decorators_classes.py", 22};
     SNK_FRAME(snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(tag));
-    snakehead::shadow::root<0>(snk_roots_, tag);
     ::snk::decorators_classes::order.append("make " + tag);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point_with(tag);
     snakehead::fn<const snakehead::Descriptor*(const snakehead::Descriptor*)> deco = deco_closure_0{tag};
     return deco;
 }

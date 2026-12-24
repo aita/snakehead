@@ -109,12 +109,12 @@ file type_checking_annotations.impl.cpp type_checking_annotations.py
 48 28 return math + 1
 52 31 def squares() -> list[int]:
 57 32 return [math * math for math in range(4)]
-f 53 65 31 squares
-68 35 def main() -> None:
-76 36 page = Page(None, [])
-80 37 print(page.title is None, len(page.parts), shown is None)
-85 38 print(shifted(2), squares())
-f 69 92 35 main
-95 13 shown: Template | None = None
-120 35 def main() -> None:
-124 42 main()
+f 53 63 31 squares
+66 35 def main() -> None:
+74 36 page = Page(None, [])
+78 37 print(page.title is None, len(page.parts), shown is None)
+83 38 print(shifted(2), squares())
+f 67 90 35 main
+93 13 shown: Template | None = None
+118 35 def main() -> None:
+122 42 main()

@@ -271,36 +271,36 @@ f 1359 1426 196 deepest
 1429 222 def many_leaves(n: int) -> int:
 1434 223 total = 0
 1437 224 for i in range(n):
-1461 225 total += leaf(i)
-1468 224 for i in range(n):
-1472 225 total += leaf(i)
-1477 226 return total
-f 1430 1478 222 many_leaves
-1482 229 def at_the_limit(depth: int, p: Point) -> str:
-1493 231 try:
-1497 232 return at_the_limit(depth + 1, p)
-l 1494 1502
-1506 234 return str(e).split(" in ")[0]
-l 1503 1511
-1512 231 try:
-f 1483 1514 229 at_the_limit
-1517 237 def main() -> None:
-1538 238 p = Point(3, 4)
-1541 239 base = deepest(0, p, 0)
-1545 241 print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
-1566 242 print(many_leaves(5000), at_the_limit(0, p))
-1574 244 try:
-1577 245 p.put([], 2)
-l 1575 1580
-1582 247 print("IndexError", e)
-l 1581 1584
-1585 244 try:
-1588 248 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
-1594 249 print(str(Text()), repr(Shown()), str(Shown()))
-1597 250 sys.setrecursionlimit(200)
-1601 251 print(base - deepest(0, p, 0))
-1606 252 sys.setrecursionlimit(1000)
-1610 253 print(deepest(0, p, 0) == base, bottom())
-1618 254 sys.setrecursionlimit(100_000)
-1622 255 print(bottom(), ended(0))
-f 1518 1631 237 main
+1450 225 total += leaf(i)
+1456 224 for i in range(n):
+1460 225 total += leaf(i)
+1464 226 return total
+f 1430 1465 222 many_leaves
+1469 229 def at_the_limit(depth: int, p: Point) -> str:
+1480 231 try:
+1484 232 return at_the_limit(depth + 1, p)
+l 1481 1489
+1493 234 return str(e).split(" in ")[0]
+l 1490 1498
+1499 231 try:
+f 1470 1501 229 at_the_limit
+1504 237 def main() -> None:
+1525 238 p = Point(3, 4)
+1528 239 base = deepest(0, p, 0)
+1532 241 print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
+1553 242 print(many_leaves(5000), at_the_limit(0, p))
+1561 244 try:
+1564 245 p.put([], 2)
+l 1562 1567
+1569 247 print("IndexError", e)
+l 1568 1571
+1572 244 try:
+1575 248 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
+1581 249 print(str(Text()), repr(Shown()), str(Shown()))
+1584 250 sys.setrecursionlimit(200)
+1588 251 print(base - deepest(0, p, 0))
+1593 252 sys.setrecursionlimit(1000)
+1597 253 print(deepest(0, p, 0) == base, bottom())
+1605 254 sys.setrecursionlimit(100_000)
+1609 255 print(bottom(), ended(0))
+f 1505 1618 237 main

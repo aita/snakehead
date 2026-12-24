@@ -174,14 +174,12 @@ snakehead::list<snakehead::fn<snakehead::Int()>> makers()
     SNK_FRAME(snakehead::list<snakehead::fn<snakehead::Int()>>);
     SNK_ENTER();
     snakehead::list<snakehead::fn<snakehead::Int()>> fs;
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::fn<snakehead::Int()>>);
-    snakehead::shadow::root<0>(snk_roots_, fs);
     for (std::int64_t i = 0; i < 3; ) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(fs);
         SNK_SAFEPOINT(60);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(fs);
             std::int64_t get_i_default = i;
             snakehead::fn<snakehead::Int(snakehead::Int)> get = get_closure_3{};
             // L63: fs.append(get)

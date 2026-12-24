@@ -34,27 +34,27 @@ f 51 65 20 raises
 f 69 87 27 answers
 90 43 def steps(x: float) -> int:
 95 44 n = 0
-98 45 while not x > 3.0 and n < 5:
-101 46 x += 1.0
-102 47 n += 1
-104 48 return n
-f 91 105 43 steps
-108 51 def main() -> None:
-117 52 nan = float("nan")
-131 53 for x in [0.0, -1e30, 1e30, float("inf"), nan, -nan, float("-inf"), BIG]:
-145 54 print(x, kind(x), steps(x))
-152 55 b = Box(x)
-154 56 if b.x != b.x:
-155 57 print("a nan field")
-158 58 try:
-161 59 raises(x)
-l 159 163
-165 61 print(type(e).__name__, e)
-l 164 167
-168 58 try:
-169 62 for y in [0.0, nan]:
-176 63 print(answers(x, y))
-f 109 183 51 main
-186 4 BIG = 9223372036.0
-206 51 def main() -> None:
-210 67 main()
+96 45 while not x > 3.0 and n < 5:
+99 46 x += 1.0
+100 47 n += 1
+102 48 return n
+f 91 103 43 steps
+106 51 def main() -> None:
+115 52 nan = float("nan")
+129 53 for x in [0.0, -1e30, 1e30, float("inf"), nan, -nan, float("-inf"), BIG]:
+143 54 print(x, kind(x), steps(x))
+150 55 b = Box(x)
+152 56 if b.x != b.x:
+153 57 print("a nan field")
+156 58 try:
+159 59 raises(x)
+l 157 161
+163 61 print(type(e).__name__, e)
+l 162 165
+166 58 try:
+167 62 for y in [0.0, nan]:
+174 63 print(answers(x, y))
+f 107 181 51 main
+184 4 BIG = 9223372036.0
+204 51 def main() -> None:
+208 67 main()

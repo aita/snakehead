@@ -19,8 +19,6 @@ SNK_SMALL snakehead::list<snakehead::Int> fill(snakehead::Int n)
     static constexpr snakehead::Function fn_{"fill", "pkg/slow.py", 1};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n));
-    snakehead::shadow::root<0>(snk_roots_, n);
     return snakehead::list<snakehead::Int>{n} * n;
 }
 

@@ -137,14 +137,10 @@ snakehead::Int total(snakehead::list<std::int32_t> xs)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int s = 0;
-    SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::shadow::root<1>(snk_roots_, s);
     for (std::int32_t x : xs) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(xs, s);
         SNK_SAFEPOINT(51);
-        snakehead::shadow::root<1>(snk_roots_,
-                                   s = snakehead::own::add<1>(s, snakehead::Int(static_cast<std::int64_t>(x))));
+        s = snakehead::own::add<1>(s, snakehead::Int(static_cast<std::int64_t>(x)));
     }
     return s;
 }

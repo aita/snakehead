@@ -171,51 +171,51 @@ f 530 587 149 int_errors
 595 169 a, b = 0, 1
 597 170 p = 0
 606 171 for i in range(n):
-633 172 a, b = b, a + b
-639 173 if i % 50 == 7:
-640 174 p = a
-642 175 if i == n - 3:
-643 176 break
-645 177 p = p + b
-647 178 b, a = b, a
-658 171 for i in range(n):
-660 172 a, b = b, a + b
-666 173 if i % 50 == 7:
-667 174 p = a
-669 175 if i == n - 3:
-670 176 break
-672 177 p = p + b
-674 178 b, a = b, a
-682 179 return a, p
-f 591 683 168 fibs
-686 182 def moves(n: int) -> int:
-691 183 a = 2**70 + n
-694 184 b = 0
-695 185 t = 0
-701 186 while n > 0:
-704 187 b = a
-706 188 a = b * 3 + n
-708 189 n -= 1
-709 190 if n % 3 == 0:
-710 191 t = b
-711 192 continue
-713 193 if n % 7 == 0:
-714 194 a = t + 2**65
-718 195 b = t - a
-719 196 if b < 0 - 2**200:
-722 197 break
-725 198 return a + b + t
-f 687 726 182 moves
-729 201 def main() -> None:
-736 202 strs("", 1, 0)
-739 203 one_char("")
-742 204 print(loops(["a", "bé", "c", "漢", "de"], ""))
-748 205 print(raising(["1", "x", "22", "y", "3"], ""))
-753 206 for a in (2**64 + 5, -(2**90), 7, 2**62):
-763 207 ints(a, 1, 0)
-765 208 int_errors(a, 0)
-770 209 print(fibs(300), fibs(5))
-780 210 print(moves(5), moves(100))
-f 730 788 201 main
-791 213 main()
-f 792 799 1 <module>
+620 172 a, b = b, a + b
+624 173 if i % 50 == 7:
+625 174 p = a
+627 175 if i == n - 3:
+628 176 break
+630 177 p = p + b
+632 178 b, a = b, a
+641 171 for i in range(n):
+643 172 a, b = b, a + b
+647 173 if i % 50 == 7:
+648 174 p = a
+650 175 if i == n - 3:
+651 176 break
+653 177 p = p + b
+655 178 b, a = b, a
+661 179 return a, p
+f 591 662 168 fibs
+665 182 def moves(n: int) -> int:
+670 183 a = 2**70 + n
+673 184 b = 0
+674 185 t = 0
+675 186 while n > 0:
+678 187 b = a
+680 188 a = b * 3 + n
+681 189 n -= 1
+682 190 if n % 3 == 0:
+683 191 t = b
+684 192 continue
+686 193 if n % 7 == 0:
+687 194 a = t + 2**65
+690 195 b = t - a
+691 196 if b < 0 - 2**200:
+694 197 break
+697 198 return a + b + t
+f 666 698 182 moves
+701 201 def main() -> None:
+708 202 strs("", 1, 0)
+711 203 one_char("")
+714 204 print(loops(["a", "bé", "c", "漢", "de"], ""))
+720 205 print(raising(["1", "x", "22", "y", "3"], ""))
+725 206 for a in (2**64 + 5, -(2**90), 7, 2**62):
+735 207 ints(a, 1, 0)
+737 208 int_errors(a, 0)
+742 209 print(fibs(300), fibs(5))
+752 210 print(moves(5), moves(100))
+f 702 760 201 main
+763 213 main()
+f 764 771 1 <module>

@@ -93,13 +93,11 @@ snakehead::Int steps(double x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = 0;
-    SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, n);
     while (!(x > 3.0) && n < 5) {
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(n);
         SNK_SAFEPOINT(45);
         x += 1.0;
-        snakehead::shadow::root<0>(snk_roots_, n = snakehead::own::add<1>(n, snakehead::Int(1)));
+        n = snakehead::own::add<1>(n, snakehead::Int(1));
     }
     return n;
 }

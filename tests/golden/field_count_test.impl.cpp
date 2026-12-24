@@ -322,24 +322,12 @@ snakehead::list<snakehead::Int> across(Timer* t, snakehead::Int n, bool step_up)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(t), snakehead::list<snakehead::Int>, snakehead::Int,
-              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, t);
-    snakehead::shadow::root<1>(snk_roots_, seen);
-    snakehead::shadow::root<2>(snk_roots_, _from_1);
-    snakehead::shadow::root<3>(snk_roots_, _to_1);
     if (_cut_1) {
         snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, _range_1);
-        snakehead::shadow::root<2>(snk_roots_, _from_1);
-        snakehead::shadow::root<3>(snk_roots_, _to_1);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(t, seen, _range_1);
         snakehead::Int _big_1;
-        snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(t, seen, _range_1, _big_1);
             SNK_SAFEPOINT(62);
             if (step_up) {
                 const bool snk_test_4 = snakehead::shadow::update_test<false, snakehead::shadow::Cmp::Gt, false>(t->left,
@@ -357,27 +345,31 @@ snakehead::list<snakehead::Int> across(Timer* t, snakehead::Int n, bool step_up)
                 }
             }
         }
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(seen);
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; ) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(t, seen);
             SNK_SAFEPOINT(62);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
                 if (step_up) {
                     const bool snk_test_2 = snakehead::shadow::update_test<false, snakehead::shadow::Cmp::Gt, true>(t->left,
                                                                                                                     1,
-                                                                                                                    0);
+                                                                                                                    0,
+                                                                                                                    t,
+                                                                                                                    seen);
                     if (snk_test_2) {
-                        snakehead::shadow::safe_point();
+                        snakehead::shadow::safe_point_with(t, seen);
                         seen.append(t->left);
                     }
                 } else {
                     const bool snk_test_1 = snakehead::shadow::update_test<true, snakehead::shadow::Cmp::Lt, true>(t->left,
                                                                                                                    1,
-                                                                                                                   0);
+                                                                                                                   0,
+                                                                                                                   t,
+                                                                                                                   seen);
                     if (snk_test_1) {
-                        snakehead::shadow::safe_point();
+                        snakehead::shadow::safe_point_with(t, seen);
                         seen.append(t->left);
                     }
                 }
@@ -404,47 +396,35 @@ snakehead::Int count_only(Timer* t, snakehead::Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     snakehead::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    SNK_ROOTS(depth_.context(), decltype(t), snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<true>, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, t);
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::root<2>(snk_roots_, _from_1);
-    snakehead::shadow::root<3>(snk_roots_, _to_1);
     if (_cut_1) {
         snakehead::RangeLoop<true> _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
-        snakehead::shadow::root<4>(snk_roots_, _range_1);
-        snakehead::shadow::root<2>(snk_roots_, _from_1);
-        snakehead::shadow::root<3>(snk_roots_, _to_1);
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(t, k, _range_1);
         snakehead::Int _big_1;
-        snakehead::shadow::root<5>(snk_roots_, _big_1);
         for (; _range_1.next(_big_1); ) {
-            snakehead::shadow::root<5>(snk_roots_, _big_1);
-            snakehead::shadow::root<4>(snk_roots_, _range_1);
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(t, k, _range_1, _big_1);
             SNK_SAFEPOINT(76);
             const bool snk_test_2 = snakehead::shadow::update_test<false, snakehead::shadow::Cmp::Eq, false>(t->left,
                                                                                                              1,
                                                                                                              0);
             if (snk_test_2) {
-                snakehead::shadow::root<1>(snk_roots_,
-                                           k = snakehead::own::add<1>(k, snakehead::Int(1)));
+                k = snakehead::own::add<1>(k, snakehead::Int(1));
             }
         }
-        snakehead::shadow::safe_point();
+        snakehead::shadow::safe_point_with(k);
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; ) {
-            snakehead::shadow::safe_point();
+            snakehead::shadow::safe_point_with(t, k);
             SNK_SAFEPOINT(76);
             const std::int64_t _end_1 = snakehead::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
                 const bool snk_test_1 = snakehead::shadow::update_test<false, snakehead::shadow::Cmp::Eq, true>(t->left,
                                                                                                                 1,
-                                                                                                                0);
+                                                                                                                0,
+                                                                                                                t,
+                                                                                                                k);
                 if (snk_test_1) {
-                    snakehead::shadow::safe_point();
-                    snakehead::shadow::root<1>(snk_roots_,
-                                               k = snakehead::own::add<1>(k, snakehead::Int(1)));
+                    snakehead::shadow::safe_point_with(t, k);
+                    k = snakehead::own::add<1>(k, snakehead::Int(1));
                 }
             }
         }

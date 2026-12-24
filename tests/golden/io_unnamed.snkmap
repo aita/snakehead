@@ -1568,75 +1568,75 @@ l 7174 7177
 7377 1783 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
 7393 1784 if not found:
 7394 1785 return None
-7399 1786 if len(found) > 1:
-7401 1788 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-7404 1789 return found[0]
-7408 1792 def _check_newline(newline: str | None) -> None:
-7411 1793 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-7413 1794 raise ValueError(f"illegal newline value: {newline}")
-7420 2457 def _write_output(which: int, data: bytes, /) -> int:
-7426 2463 def _flush_output(which: int, /) -> int: ...
-7432 2567 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
-7437 2568 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-7443 2569 if "+" in mode:
-7444 2570 try:
-7448 2571 return BufferedRandom(raw, size)
-l 7445 7453
-7457 2573 raw.close()   # (a pipe: not seekable)
-7460 2574 raise
-l 7454 7462
-7463 2570 try:
-7468 2575 if "r" in mode:
-7470 2576 return BufferedReader(raw, size)
-7476 2577 return BufferedWriter(raw, size)
-7488 2593 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
-7503 2596 for i, c in enumerate(mode):
-7525 2597 if c not in "rwxabt+" or c in mode[:i]:
-7527 2598 raise ValueError(f"invalid mode: {mode!r}")
-7532 2599 binary = "b" in mode
-7533 2600 if binary and "t" in mode:
-7535 2601 raise ValueError("can't have text and binary mode at once")
-7540 2602 if len([c for c in mode if c in "rwxa"]) > 1:
-7552 2603 raise ValueError("must have exactly one of create/read/write/append mode")
-7555 2604 if binary and encoding is not None:
-7557 2605 raise ValueError("binary mode doesn't take an encoding argument")
-7560 2606 if binary and errors is not None:
-7562 2607 raise ValueError("binary mode doesn't take an errors argument")
-7565 2608 if binary and newline is not None:
-7567 2609 raise ValueError("binary mode doesn't take a newline argument")
-7570 2610 if buffering == 0 and not binary:
-7572 2611 raise ValueError("can't have unbuffered text I/O")
-7575 2612 raw = FileIO(file, mode.replace("t", ""), closefd)
-7579 2613 if buffering == 0:
-7580 2614 return raw
-7583 2615 if not binary:
-7585 2616 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-7597 2617 try:
-7601 2618 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 7598 7611
-7614 2620 raw.close()
-7617 2621 raise
-l 7612 7619
-7620 2617 try:
-7621 2622 f.mode = mode
-7622 2623 return f
-7628 2624 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-7631 2625 if "+" in mode:
-7633 2626 return BufferedRandom(raw, size)
-7639 2627 if "r" in mode:
-7641 2628 return BufferedReader(raw, size)
-7648 2629 return BufferedWriter(raw, size)
-7657 2632 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7672 2635 return open_as(file, mode, buffering, encoding, errors, newline, True)
-7706 2659 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7729 2682 if closefd and isinstance(file, str):
-7731 2683 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-7742 2684 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-7754 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-7756 2500 _stdin: TextIOWrapper | None = None
-7757 2501 _stdout: TextIOWrapper | None = None
-7758 2502 _stderr: TextIOWrapper | None = None
-7762 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7396 1786 if len(found) > 1:
+7398 1788 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+7401 1789 return found[0]
+7405 1792 def _check_newline(newline: str | None) -> None:
+7408 1793 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+7410 1794 raise ValueError(f"illegal newline value: {newline}")
+7417 2457 def _write_output(which: int, data: bytes, /) -> int:
+7423 2463 def _flush_output(which: int, /) -> int: ...
+7429 2567 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+7434 2568 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+7440 2569 if "+" in mode:
+7441 2570 try:
+7445 2571 return BufferedRandom(raw, size)
+l 7442 7450
+7454 2573 raw.close()   # (a pipe: not seekable)
+7457 2574 raise
+l 7451 7459
+7460 2570 try:
+7465 2575 if "r" in mode:
+7467 2576 return BufferedReader(raw, size)
+7473 2577 return BufferedWriter(raw, size)
+7485 2593 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
+7500 2596 for i, c in enumerate(mode):
+7522 2597 if c not in "rwxabt+" or c in mode[:i]:
+7524 2598 raise ValueError(f"invalid mode: {mode!r}")
+7529 2599 binary = "b" in mode
+7530 2600 if binary and "t" in mode:
+7532 2601 raise ValueError("can't have text and binary mode at once")
+7537 2602 if len([c for c in mode if c in "rwxa"]) > 1:
+7549 2603 raise ValueError("must have exactly one of create/read/write/append mode")
+7552 2604 if binary and encoding is not None:
+7554 2605 raise ValueError("binary mode doesn't take an encoding argument")
+7557 2606 if binary and errors is not None:
+7559 2607 raise ValueError("binary mode doesn't take an errors argument")
+7562 2608 if binary and newline is not None:
+7564 2609 raise ValueError("binary mode doesn't take a newline argument")
+7567 2610 if buffering == 0 and not binary:
+7569 2611 raise ValueError("can't have unbuffered text I/O")
+7572 2612 raw = FileIO(file, mode.replace("t", ""), closefd)
+7576 2613 if buffering == 0:
+7577 2614 return raw
+7580 2615 if not binary:
+7582 2616 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+7594 2617 try:
+7598 2618 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 7595 7608
+7611 2620 raw.close()
+7614 2621 raise
+l 7609 7616
+7617 2617 try:
+7618 2622 f.mode = mode
+7619 2623 return f
+7625 2624 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+7628 2625 if "+" in mode:
+7630 2626 return BufferedRandom(raw, size)
+7636 2627 if "r" in mode:
+7638 2628 return BufferedReader(raw, size)
+7645 2629 return BufferedWriter(raw, size)
+7654 2632 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+7669 2635 return open_as(file, mode, buffering, encoding, errors, newline, True)
+7703 2659 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+7726 2682 if closefd and isinstance(file, str):
+7728 2683 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+7739 2684 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+7751 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7753 2500 _stdin: TextIOWrapper | None = None
+7754 2501 _stdout: TextIOWrapper | None = None
+7755 2502 _stderr: TextIOWrapper | None = None
+7759 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 31 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py

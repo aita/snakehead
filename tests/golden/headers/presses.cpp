@@ -104,8 +104,6 @@ SNK_SMALL std::variant<snakehead::list<snakehead::str>, snakehead::str> either(b
 SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str x)
 {
     xs.append(x);
-    SNK_ROOTS(snakehead::ctx(), decltype(x));
-    snakehead::shadow::root<0>(snk_roots_, x);
     return "g" + x;
 }
 

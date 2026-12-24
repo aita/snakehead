@@ -96,8 +96,6 @@ double half()
     SNK_ENTER();
     // L29: return Template(s)
     // L29: Template(s)
-    SNK_ROOTS(depth_.context(), decltype(s));
-    snakehead::shadow::root<0>(snk_roots_, s);
     SNK_RAISE(snakehead::exception_with<snakehead::NameError>(snakehead::box(snakehead::str("name 'Template' is not defined"))),
               29);
     ::snk::string::Template* snk_h_read29_11_3 = snakehead::init(snakehead::make<::snk::string::Template>(),

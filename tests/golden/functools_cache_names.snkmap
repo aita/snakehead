@@ -25,13 +25,13 @@ f 239 244 21 g
 247 25 def local() -> int:
 252 26 lru_cache = [1, 2, 3]
 253 27 wraps = [cache for cache in lru_cache]
-268 28 return sum(cache * 2 for cache in wraps) + lru_cache[0]
-f 248 278 25 local
-281 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
-291 7 @lru_cache(maxsize=2)
-298 12 @cache
-305 36 print(f(1), f(2), f(3), f(1), f.cache_info(), h("abc"), h("abc"))
-335 37 print(g({1: 5}, 1), C(4).cache, local())
-348 38 print(f.cache_info().currsize)
-f 282 350 1 <module>
-353 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
+261 28 return sum(cache * 2 for cache in wraps) + lru_cache[0]
+f 248 270 25 local
+273 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
+283 7 @lru_cache(maxsize=2)
+290 12 @cache
+297 36 print(f(1), f(2), f(3), f(1), f.cache_info(), h("abc"), h("abc"))
+327 37 print(g({1: 5}, 1), C(4).cache, local())
+340 38 print(f.cache_info().currsize)
+f 274 342 1 <module>
+345 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""

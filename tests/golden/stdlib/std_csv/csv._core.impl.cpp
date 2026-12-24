@@ -120,72 +120,39 @@ Dialect* make_dialect(snakehead::str dialect, std::variant<snakehead::str,
     SNK_CHECK(66);
     // L67: d = base.delimiter if delimiter is None else _one_char("delimiter", delimiter, "")
     snakehead::str value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(delimiter), decltype(quotechar), decltype(escapechar),
-              decltype(lineterminator), decltype(quoting), Dialect*, snakehead::str, snakehead::str,
-              std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
-              std::monostate>, snakehead::str, snakehead::Int);
-    snakehead::shadow::root<0>(snk_roots_, delimiter);
-    snakehead::shadow::root<1>(snk_roots_, quotechar);
-    snakehead::shadow::root<2>(snk_roots_, escapechar);
-    snakehead::shadow::root<3>(snk_roots_, lineterminator);
-    snakehead::shadow::root<4>(snk_roots_, quoting);
-    snakehead::shadow::root<5>(snk_roots_, base);
-    snakehead::shadow::root<6>(snk_roots_, value_1);
     if (delimiter.index() == 1) {
-        snakehead::shadow::root<6>(snk_roots_, value_1 = base->delimiter);
+        value_1 = base->delimiter;
     } else {
         snakehead::str _one_char_1 = ::snk::csv::_core::_one_char("delimiter",
                                                                   *std::get_if<0>(&delimiter), "");
-        snakehead::shadow::root<0>(snk_roots_, delimiter);
         SNK_CHECK(67);
-        snakehead::shadow::root<6>(snk_roots_, value_1 = _one_char_1);
+        value_1 = _one_char_1;
     }
     snakehead::str d = value_1;
-    snakehead::shadow::root<7>(snk_roots_, d);
-    snakehead::shadow::unroot<6>(snk_roots_);
     std::variant<snakehead::str, std::monostate> q = base->quotechar;
-    snakehead::shadow::root<8>(snk_roots_, q);
     if (quotechar.index() == 1) {
-        snakehead::shadow::root<8>(snk_roots_, q = std::variant<snakehead::str,
-                                   std::monostate>{std::in_place_index<1>});
+        q = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     } else if (*std::get_if<0>(&quotechar) != "") {
-        snakehead::shadow::root<1>(snk_roots_, quotechar);
         // L72: q = _one_char("quotechar", quotechar, " or None")
         snakehead::str _one_char_2 = ::snk::csv::_core::_one_char("quotechar",
                                                                   *std::get_if<0>(&quotechar),
                                                                   " or None");
-        snakehead::shadow::root<1>(snk_roots_, quotechar);
         SNK_CHECK(72);
-        snakehead::shadow::root<8>(snk_roots_, q = std::variant<snakehead::str,
-                                   std::monostate>{std::in_place_index<0>, _one_char_2});
-    } else {
-        snakehead::shadow::root<1>(snk_roots_, quotechar);
+        q = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _one_char_2};
     }
     std::variant<snakehead::str, std::monostate> e = base->escapechar;
-    snakehead::shadow::root<9>(snk_roots_, e);
     if (escapechar.index() == 1) {
-        snakehead::shadow::root<9>(snk_roots_, e = std::variant<snakehead::str,
-                                   std::monostate>{std::in_place_index<1>});
+        e = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     } else if (*std::get_if<0>(&escapechar) != "") {
-        snakehead::shadow::root<2>(snk_roots_, escapechar);
         // L77: e = _one_char("escapechar", escapechar, " or None")
         snakehead::str _one_char_3 = ::snk::csv::_core::_one_char("escapechar",
                                                                   *std::get_if<0>(&escapechar),
                                                                   " or None");
-        snakehead::shadow::root<2>(snk_roots_, escapechar);
         SNK_CHECK(77);
-        snakehead::shadow::root<9>(snk_roots_, e = std::variant<snakehead::str,
-                                   std::monostate>{std::in_place_index<0>, _one_char_3});
-    } else {
-        snakehead::shadow::root<2>(snk_roots_, escapechar);
+        e = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _one_char_3};
     }
     snakehead::str term = lineterminator.index() == 1 ? base->lineterminator : *std::get_if<0>(&lineterminator);
-    snakehead::shadow::root<10>(snk_roots_, term);
-    snakehead::shadow::root<3>(snk_roots_, lineterminator);
-    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::Int how = quoting.index() == 1 ? base->quoting : *std::get_if<0>(&quoting);
-    snakehead::shadow::root<11>(snk_roots_, how);
-    snakehead::shadow::root<4>(snk_roots_, quoting);
     bool skip = skipinitialspace.index() == 1 ? base->skipinitialspace : *std::get_if<0>(&skipinitialspace);
     if (how < 0 || how > 5) {
         // L82: raise TypeError('bad "quoting" value')
@@ -193,55 +160,38 @@ Dialect* make_dialect(snakehead::str dialect, std::variant<snakehead::str,
                   82);
     }
     if (quotechar.index() == 1 && quoting.index() == 1) {
-        snakehead::shadow::root<11>(snk_roots_, how = QUOTE_NONE);
+        how = QUOTE_NONE;
     }
     if (how != QUOTE_NONE && q.index() == 1) {
         // L86: raise TypeError("quotechar must be set if quoting enabled")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("quotechar must be set if quoting enabled"))),
                   86);
     }
-    snakehead::shadow::unroot<4>(snk_roots_);
     ::snk::csv::_core::_check_char("delimiter", d, term, true);
     SNK_CHECK(87);
     if (e.index() != 1) {
         ::snk::csv::_core::_check_char("escapechar", *std::get_if<0>(&e), term, !skip);
-        snakehead::shadow::root<9>(snk_roots_, e);
         SNK_CHECK(89);
     }
     if (q.index() != 1) {
         ::snk::csv::_core::_check_char("quotechar", *std::get_if<0>(&q), term, !skip);
-        snakehead::shadow::root<8>(snk_roots_, q);
         SNK_CHECK(91);
     }
     if (e.index() != 1 && d == *std::get_if<0>(&e)) {
-        snakehead::shadow::root<9>(snk_roots_, e);
         // L93: raise ValueError("bad delimiter or escapechar value")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad delimiter or escapechar value"))),
                   93);
-    } else {
-        snakehead::shadow::root<9>(snk_roots_, e);
     }
     if (q.index() != 1 && d == *std::get_if<0>(&q)) {
-        snakehead::shadow::root<8>(snk_roots_, q);
         // L95: raise ValueError("bad delimiter or quotechar value")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad delimiter or quotechar value"))),
                   95);
-    } else {
-        snakehead::shadow::root<8>(snk_roots_, q);
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
     if (q.index() != 1 && e.index() != 1 && *std::get_if<0>(&e) == *std::get_if<0>(&q)) {
-        snakehead::shadow::root<9>(snk_roots_, e);
-        snakehead::shadow::root<8>(snk_roots_, q);
         // L97: raise ValueError("bad escapechar or quotechar value")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad escapechar or quotechar value"))),
                   97);
-    } else {
-        snakehead::shadow::root<9>(snk_roots_, e);
-        snakehead::shadow::root<8>(snk_roots_, q);
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     return snakehead::init(snakehead::make<Dialect>(), d, q, e, doublequote.index() == 1 ? base->doublequote : *std::get_if<0>(&doublequote), skip, term, how, strict.index() == 1 ?
             base->strict : *std::get_if<0>(&strict));
 }
