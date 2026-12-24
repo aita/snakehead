@@ -216,6 +216,10 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     `a2b_base64` (with `strict_mode`) and `crc32`, of bytes only; `Error` and `Incomplete`; the
     messages of CPython 3.14's `binascii.c`. `tests/cases/std_binascii.py`; none of
     `test_binascii.py` runs (it keeps its data in an `Any`, which takes no bytes yet).
+  - `base64` (CPython 3.14's, typed): base64 (standard, URL-safe, `altchars`, `validate`), base32,
+    base32hex, base16, base85, `encodebytes` and `decodebytes`. Bytes only: a str is not decoded
+    (write `s.encode()`), a bytearray not taken, and empty `altchars` or `map01` stands for None
+    (no `bytes | None` yet). `tests/cases/std_base64.py`; 9 of the 41 tests of `test_base64.py`.
   - `traceback` (E3, SPEC.md 4.2): `format_exception`, `format_exc`, `print_exception`,
     `print_exc`, `format_tb` and `extract_tb`, with `FrameSummary` (`filename`, `lineno`, `name`,
     `line`), written in the module after CPython 3.14's `StackSummary.format` and
@@ -451,6 +455,7 @@ module was the root.
 | `colorsys` | the six conversions | floats | | |
 | `keyword` | `kwlist`, `softkwlist`, `iskeyword`, `issoftkeyword` | of a str | | |
 | `binascii` | `hexlify`, `b2a_hex`, `unhexlify`, `a2b_hex`, `b2a_base64`, `a2b_base64`, `crc32`, `Error`, `Incomplete` | of bytes only | a bytes in a union (str and bytearray arguments) | uu, quoted-printable, `crc_hqx` |
+| `base64` | `b64encode`, `b64decode`, the standard, URL-safe, base32, base32hex, base16 and base85 forms, `encodebytes`, `decodebytes` | of bytes only; empty `altchars`/`map01` for None | `bytes \| None`, str or bytearray arguments (a bytes in a union) | `a85encode`, `a85decode`, z85, `encode`/`decode` of files, the command line |
 | `time` | `perf_counter`, `perf_counter_ns`, `monotonic`, `monotonic_ns`, `time`, `time_ns`, `sleep` | | | |
 | `sys` | `argv`, `maxsize`, `print(file=sys.stderr)`, `print(file=sys.stdout)` | `maxsize` is `2**63 - 1` (an int is 64 bits) | `exit` as a value (a statement is supported: it raises SystemExit), `float_info` (the checker's module still; `float_info` needs a struct) | |
 | `collections` | `deque` | `deque` without its order; `defaultdict`, `Counter`, `OrderedDict` as classes of their own, not dicts | `deque`'s `<` (an order of an unbounded T), the three as dicts (deriving from `dict[K, V]`), `fromkeys` (class methods), a program's class deriving from one (deriving from a generic class), `namedtuple` (fields by value; `typing.NamedTuple` is supported) | `ChainMap`, `UserDict`, `UserList`, `UserString` |

@@ -63,6 +63,78 @@ OPERATORS = "class _Operators:\n    pass\n\n\noperator = _Operators()\n" + "".jo
         ("add", "+"), ("sub", "-"), ("mul", "*"), ("truediv", "/"), ("floordiv", "//"), ("mod", "%"), ("pow", "**"),
         ("eq", "=="), ("ne", "!="), ("lt", "<"), ("le", "<="), ("gt", ">"), ("ge", ">="))) + "\n\n"
 
+class _Typed(ast.NodeTransformer):
+    """The assertions of bytes as statements of the subset (a bytes cannot be an Any, which
+    assertEqual takes); a statement that hands a module an array, a memoryview, a bytearray or a
+    str where it takes bytes, or that expects a TypeError, is left out (Snakehead's takes bytes
+    only and says so when compiling); a module's function is called by its name, not an alias, and
+    subTest() is not used (they would make a bytes an Any)."""
+
+    def __init__(self) -> None:
+        self.equal = {"self.assertEqual"}
+        self.aliases: dict[str, ast.expr] = {}
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> ast.stmt:
+        self.equal, self.aliases = {"self.assertEqual"}, {}
+        if node.name.startswith("check_"):
+            return ast.Pass()
+        self.generic_visit(node)
+        return node
+
+    def visit_Name(self, node: ast.Name) -> ast.expr:
+        return self.aliases.get(node.id, node)
+
+    def visit_With(self, node: ast.With) -> ast.stmt | list[ast.stmt]:
+        head = ast.unparse(node.items[0].context_expr)
+        if head.startswith("self.assertRaises(TypeError"):
+            return ast.Pass()
+        self.generic_visit(node)
+        return node.body if head.startswith("self.subTest(") else node
+
+    def visit_Assign(self, node: ast.Assign) -> ast.stmt:
+        if ast.unparse(node.value) == "self.assertEqual":
+            self.equal.add(ast.unparse(node.targets[0]))
+            return ast.Pass()
+        value = node.value
+        if isinstance(value, ast.Attribute) and ast.unparse(value.value) in ("base64", "binascii") and \
+                isinstance(node.targets[0], ast.Name):
+            self.aliases[node.targets[0].id] = value
+            return ast.Pass()
+        self.generic_visit(node)
+        return node
+
+    def visit_Expr(self, node: ast.Expr) -> ast.stmt:
+        call = node.value
+        if not isinstance(call, ast.Call):
+            return node
+        self.generic_visit(node)
+        if _other_inputs(call) or ast.unparse(call.func).startswith("self.check_"):
+            return ast.Pass()
+        name, args = ast.unparse(call.func), call.args
+        if name in self.equal:
+            return ast.Assert(ast.Compare(args[0], [ast.Eq()], [args[1]]))
+        if name == "self.assertRaises" and args and ast.unparse(args[0]) == "TypeError":
+            return ast.Pass()
+        if name == "self.assertRaises" and len(args) > 1:
+            raises = ast.Call(call.func, args[:1], [])
+            return ast.With([ast.withitem(raises)], [ast.Expr(ast.Call(args[1], args[2:], call.keywords))])
+        return node
+
+
+def _other_inputs(node: ast.AST) -> bool:
+    for n in ast.walk(node):
+        if isinstance(n, ast.Name) and n.id in ("array", "memoryview", "bytearray"):
+            return True
+        if isinstance(n, ast.Call) and "decode" in ast.unparse(n.func).split(".")[-1].split("(")[0]:
+            if any(isinstance(a, ast.Constant) and isinstance(a.value, str) for a in n.args[:1]):
+                return True
+    return False
+
+
+def typed_asserts(text: str) -> str:
+    return ast.unparse(ast.fix_missing_locations(_Typed().visit(ast.parse(text))))
+
+
 def inlined(text: str) -> str:
     """Each class with a mixin of the file (a base that is no TestCase) among two bases given the
     mixin's methods itself: one base a class."""
@@ -213,6 +285,22 @@ SUITES: dict[str, Suite] = {
     }),
     "html": Suite(["test_html.py"]),
     "colorsys": Suite(["test_colorsys.py"]),
+    "base64": Suite(["test_base64.py"], changes=[
+        (r"(?m)^from array import array$", "")], rewrite=typed_asserts, not_run={
+        "LazyImportTest.*": "uses CPython's own test helpers",
+        "TestMain.*": "needs os and the command line",
+        **dict.fromkeys(["LegacyBase64TestCase.test_encode", "LegacyBase64TestCase.test_decode"], "needs io (files)"),
+        **{f"BaseXYTestCase.test_{name}": BYTES for name in (
+            "b64decode", "b64decode_altchars", "b64decode_invalid_chars", "b32decode", "b32decode_casefold",
+            "b32decode_map01", "b32decode_error", "b32hexencode", "b32hexdecode", "b32hexdecode_error")},
+        **{f"BaseXYTestCase.test_{name}": "passes a str where the module takes bytes only" for name in (
+            "b64decode_padding_error", "b16decode")},
+        **{f"BaseXYTestCase.test_{name}": "bytes() of a list[Any]" for name in (
+            "b85encode", "b85decode", "b85decode_errors")},
+        **{f"BaseXYTestCase.test_{name}": "a85 and z85 are not in the module" for name in (
+            "a85encode", "a85decode", "a85_padding", "a85decode_errors", "z85encode", "z85decode",
+            "z85decode_errors", "decode_nonascii_str")},
+        "BaseXYTestCase.test_ErrorHeritage": "the unittest of these tests has no assertIsSubclass"}),
     "keyword": Suite(["test_keyword.py"], {
         "Test_iskeyword.test_none_value_is_not_a_keyword": "a call that is an error when compiling (a str is taken)",
         **dict.fromkeys(("Test_iskeyword.test_changing_the_kwlist_does_not_affect_iskeyword",
