@@ -791,18 +791,19 @@ let from_meet (log : C.func) number ~(before : state) (st : state) (kept : L.ter
 
 (* A meet for the log. [st]: the state after it; [kept]: its facts, each with the state of each edge
    and what the fact says there; [own]: the same of its new atoms' bounds. *)
-let log_meet fn (log : C.func) kind at ~number ~atoms ~unreached (st : state) ~own kept =
+let log_meet fn (log : C.func) kind at ~number ~age ~atoms ~unreached (st : state) ~own kept =
   let edges es = List.map (Option.map (fun (st, goal) -> again fn log st goal)) es in
   let one ~own (t, es) : C.kept =
     let fact = if own then None else IMap.fold (fun i f acc -> if f.t == t then Some i else acc) st.facts None in
     { t; fact; edges = List.map Option.join (edges es) } in
   let kept = List.map (one ~own:true) own @ List.map (one ~own:false) kept in
-  if atoms <> [] || kept <> [] then log.meets <- { number; kind; at = place at; atoms; unreached; kept } :: log.meets
+  if atoms <> [] || kept <> [] then log.meets <- { number; age; kind; at = place at; atoms; unreached; kept } :: log.meets
 
 (* Two states that meet, and with them the value [pair] an expression has in each. *)
 let join_with fn (a : state) (b : state) (pair : (value * value) option) : state * value option =
   if a == b && pair = None then (a, None)
   else begin
+    let age = fn.next in
     let nums = ref [] and lens = ref IMap.empty and made = Hashtbl.create 8 in
     let name_of v = match v with
       | Num t -> (match t.cs with [ (x, _) ] -> atom_name fn x | _ -> show_term fn t)
@@ -902,7 +903,7 @@ let join_with fn (a : state) (b : state) (pair : (value * value) option) : state
             let bound f = (f (L.atom p), edges f) in
             Option.to_list (Option.map (fun lo -> bound (fun v -> L.plus v (-lo))) i.lo)
             @ Option.to_list (Option.map (fun hi -> bound (fun v -> L.sub (L.const hi) v)) i.hi)) atoms in
-        log_meet fn log "join" fn.at ~number ~atoms ~unreached:[ None; None ] st ~own kept) (logged fn);
+        log_meet fn log "join" fn.at ~number ~age ~atoms ~unreached:[ None; None ] st ~own kept) (logged fn);
     (st, result)
   end
 
@@ -957,7 +958,7 @@ let ask_index fn (l : expr) (i : expr) (o : int) (t : L.term) =
       | None, Some d -> (
         match q wraps with
         | Some c ->
-          note_proof "index_low" (Printf.sprintf "-len(%s) <= %s" xs name) c;
+          note_proof "index_wrap" (Printf.sprintf "-len(%s) <= %s" xs name) c;
           note_proof "index_high" (Printf.sprintf "%s < len(%s)" name xs) d;
           Safe
         | None when L.is_const t -> Kept (Printf.sprintf "`len(%s) >= %d` is not proven%s" xs (-t.k) (why_len fn len))
@@ -2053,7 +2054,7 @@ and loop fn (s : stmt) ~(target : var option) ~(pass : L.term option) ~first ~st
                     let kept = List.map (fun c ->
                         (c, Some (entry, fun () -> at_entry c)
                             :: List.map2 (fun e u -> if u <> None then None else Some (e, fun () -> after_pass e c)) ends unreached)) cands in
-                    log_meet fn log "loop" s.sloc ~number:(Option.get number) ~atoms ~unreached:(None :: unreached) h ~own:[] kept) fn.log;
+                    log_meet fn log "loop" s.sloc ~number:(Option.get number) ~age:oldest ~atoms ~unreached:(None :: unreached) h ~own:[] kept) fn.log;
                 finish r
                 end
               end

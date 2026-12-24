@@ -868,6 +868,115 @@ def with_threads(snakehead: Path) -> int:
     return failed
 
 
+def forged() -> int:
+    """Certificates of what is false, written by hand, each by one way a careless checker would take it. The document
+    they are made from is true: x = 0 on both sides of a join, then a loop that adds nothing to it."""
+    def t(k: int, **cs: int) -> dict[str, Any]:
+        return {"k": str(k), "cs": [["xy".index(a), str(c)] for a, c in cs.items()]}
+
+    def by(goal: dict[str, Any] | None, *hyps: tuple[dict[str, Any], list[Any]]) -> dict[str, Any]:
+        """The sum of [hyps] and the negated goal is below 0."""
+        lines = list(hyps)
+        if goal is not None:
+            lines.append(({"k": str(-int(goal["k"]) - 1), "cs": [[a, str(-int(c))] for a, c in goal["cs"]]}, ["goal"]))
+        return {"goal": goal, "hyps": [h for h, _ in lines], "why": [w for _, w in lines],
+                "steps": [{"parts": [[i, "1"] for i in range(len(lines))], "div": "1"}]}
+
+    def document() -> dict[str, Any]:
+        """x: the join's atom (0 and 0, so 0 <= x <= 0); y: the loop's (x, then y), of which y >= 0 is kept."""
+        zero, y = by(t(0)), t(0, y=1)
+        function = {
+            "name": "f", "complete": True,
+            "atoms": [{"n": 1, "name": "x", "lo": "0", "hi": "0", "defs": []}, {"n": 3, "name": "y", "lo": None, "hi": None, "defs": []}],
+            "facts": [{"n": 4, "t": y, "at": [2, 0], "meet": 1, "rule": None}],
+            "meets": [{"k": "join", "age": 0, "at": [1, 0], "atoms": [{"atom": 0, "values": [t(0), t(0)]}], "unreached": [None, None],
+                       "facts": [{"t": t(0, x=1), "fact": None, "edges": [zero, zero]}, {"t": t(0, x=-1), "fact": None, "edges": [zero, zero]}]},
+                      {"k": "loop", "age": 2, "at": [2, 0], "atoms": [{"atom": 1, "values": [t(0, x=1), t(0, y=1)]}], "unreached": [None, None],
+                       "facts": [{"t": y, "fact": 0, "edges": [by(t(0, x=1), (t(0, x=1), ["lo", 0])), by(y, (y, ["fact", 0]))]}]}],
+            "goals": [{"k": "index_low", "at": [3, 0], "text": "0 <= y", "used": True, "node": 0, "of": None, "value": None, "proof": by(y, (y, ["fact", 0]))},
+                      {"k": "index_high", "at": [3, 0], "text": "x < 1", "used": True, "node": 0, "of": None, "value": None,
+                       "proof": by(t(0, x=-1), (t(0, x=-1), ["hi", 0]))}]}
+        return {"format": "snakehead-relations", "version": 3, "modules": [{"module": "m", "file": "m.py", "functions": [function]}],
+                "answers": [{"k": "inside", "node": 0, "at": [3, 0], "lo": None, "hi": None}]}
+
+    never = t(-1)     # -1 >= 0
+
+    def itself(at: Any) -> Callable[[dict[str, Any]], None]:
+        """The loop keeps -1 >= 0, on both edges by the fact it is."""
+        def change(f: dict[str, Any]) -> None:
+            f["facts"][0]["t"] = never
+            proof = {"goal": never, "hyps": [never], "why": [["fact", at]], "steps": [{"parts": [[0, "1"]], "div": "1"}]}
+            f["meets"][1]["facts"] = [{"t": never, "fact": 0, "edges": [proof, proof]}]
+            f["goals"] = []
+        return change
+
+    def twice(f: dict[str, Any]) -> None:
+        """x is 0 and x is 1: then x >= 1."""
+        one = by(t(0))
+        f["atoms"][0].update(lo="1", hi=None)
+        f["meets"][0].update(atoms=[{"atom": 0, "values": [t(v), t(v)]} for v in (0, 1)], facts=[{"t": t(-1, x=1), "fact": None, "edges": [one, one]}])
+        f["goals"] = []
+
+    def own_bound(f: dict[str, Any]) -> None:
+        """1 <= x, as x is x on each side and 1 <= x."""
+        proof = by(t(-1, x=1), (t(-1, x=1), ["lo", 0]))
+        f["atoms"][0].update(lo="1", hi=None)
+        f["meets"][0].update(atoms=[{"atom": 0, "values": [t(0, x=1), t(0, x=1)]}], facts=[{"t": t(-1, x=1), "fact": None, "edges": [proof, proof]}])
+        f["goals"] = []
+
+    def later_fact(f: dict[str, Any]) -> None:
+        """1 <= x by a fact found after the join."""
+        f["facts"].append({"n": 5, "t": never, "at": [9, 0], "meet": None, "rule": None})
+        proof = {"goal": t(-1), "hyps": [never], "why": [["fact", 1]], "steps": [{"parts": [[0, "1"]], "div": "1"}]}
+        f["atoms"][0].update(lo="1", hi=None)
+        f["meets"][0]["facts"] = [{"t": t(-1, x=1), "fact": None, "edges": [proof, proof]}]
+        f["goals"] = []
+
+    def step(**change: Any) -> Callable[[dict[str, Any]], None]:
+        return lambda f: f["goals"][0]["proof"]["steps"][0].update(change)
+
+    wrong: dict[str, Callable[[dict[str, Any]], None]] = {
+        "a loop's fact by itself": itself(0),
+        "a loop's fact by itself, counted from the end": itself(-1),
+        "a loop's fact by itself, as False": itself(False),
+        "a new atom with two values": twice,
+        "a join's bound by itself": own_bound,
+        "a join's bound by a later fact": later_fact,
+        "a join as young as its atom": lambda f: f["meets"][0].update(age=1),
+        "atoms of one age": lambda f: f["atoms"][1].update(n=1),
+        "an atom counted from the end": lambda f: f["goals"][1]["proof"]["why"][0].__setitem__(1, -2),
+        "a line counted from the end": step(parts=[[-2, "1"], [1, "1"]]),
+        "a line as True": step(parts=[[0, "1"], [True, "1"]]),
+        "a factor that is no whole number": step(parts=[[0, 1.5], [1, 1.5]]),
+        "a divisor of zero": step(div="0"),
+        "a reason with a place too many": lambda f: f["goals"][0]["proof"]["why"][0].append(0),
+        "a key nobody knows": lambda f: f.update(trust=True),
+        "complete, but not as a bool": lambda f: f.update(complete=1),
+        "an index that may be negative, read as inside": lambda f: f["goals"][0].update(k="index_wrap"),
+        "an operation counted from the end": lambda f: f["goals"][0].update(node=-1),
+    }
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp, "p.json")
+
+        def refused(text: str) -> bool:
+            path.write_text(text, encoding="utf-8")
+            return any(certificates.check(path)[1:])
+
+        missed = ["the true one, refused"] if refused(json.dumps(document())) else []
+        for what, change in wrong.items():
+            j = document()
+            change(j["modules"][0]["functions"][0])
+            if what != "an index that may be negative, read as inside":
+                j["answers"] = []     # (so that the function itself is what is refused)
+            missed += [] if refused(json.dumps(j)) else [what]
+        # (json takes the last of two)
+        missed += [] if refused(json.dumps(document()).replace('"complete": true', '"complete": false, "complete": true')) else ["a key twice"]
+    for what in missed:
+        print(f"FAIL the checker of certificates takes a forged one: {what}")
+    print(f"{len(wrong) + 2 - len(missed)} of {len(wrong) + 2} forged documents judged right")
+    return len(missed)
+
+
 def tampered(snakehead: Path) -> int:
     """The checker of the certificates refuses what it should: a proof of proven.py with one number changed, a
     line left out, or an answer whose proof is missing. (Another proof may still be right, as one with an unneeded hypothesis; these are not.)"""
@@ -1002,6 +1111,7 @@ def main() -> int:
     print(f"{len(reports) - failed} of {len(reports)} reports of relations equal")
 
     failed += with_threads(args.snakehead.resolve())
+    failed += forged()
     failed += tampered(args.snakehead.resolve())
 
     # their answers, and those of tests/ranges, against this Python

@@ -20,9 +20,10 @@ type place = { line : int; col : int }
 type kept = { t : L.term; fact : int option; edges : proof option list }
 
 (* Where paths meet: a join's two sides, or a loop's entry and the ends of its passes. [atoms]: the
-   new ones, with the value each has on each edge; [unreached]: the proof that an edge is not
+   new ones, with the value each has on each edge; [age]: every atom and fact there was before it has a
+   number up to this one, every one it made a greater; [unreached]: the proof that an edge is not
    reached, for one that has it. *)
-type meet = { number : int; kind : string; at : place; atoms : (int * L.term list) list; unreached : proof option list; kept : kept list }
+type meet = { number : int; age : int; kind : string; at : place; atoms : (int * L.term list) list; unreached : proof option list; kept : kept list }
 
 (* A rule whose fact a checker can see from more than the fact: `a | b` and `a ^ b` are below
    2**[bits] where both operands are, and are not negative. [value]: the result; [proofs]: 0 <= a,
@@ -142,15 +143,15 @@ let func b (f : func) =
       ("complete", fun b -> Buffer.add_string b (string_of_bool f.complete));
       ("atoms", fun b -> rows (fun b a ->
            let i = f.info a in
-           obj b [ ("name", fun b -> string b i.name); ("lo", fun b -> opt number b i.lo); ("hi", fun b -> opt number b i.hi); ("defs", fun b -> list term b i.defs) ]) b atoms);
+           obj b [ ("n", fun b -> int b a); ("name", fun b -> string b i.name); ("lo", fun b -> opt number b i.lo); ("hi", fun b -> opt number b i.hi); ("defs", fun b -> list term b i.defs) ]) b atoms);
       ("facts", fun b -> rows (fun b i ->
            let found = Hashtbl.find f.born i in
-           obj b [ ("t", fun b -> term b found.t); ("at", fun b -> place b found.place); ("meet", fun b -> opt int b (Option.bind found.by_meet meet));
+           obj b [ ("n", fun b -> int b i); ("t", fun b -> term b found.t); ("at", fun b -> place b found.place); ("meet", fun b -> opt int b (Option.bind found.by_meet meet));
                    ("rule", fun b -> opt (fun b (r : rule) ->
                         obj b [ ("k", fun b -> string b r.op); ("bits", fun b -> int b r.bits); ("value", fun b -> term b r.value);
                                 ("of", fun b -> list term b r.operands); ("proofs", fun b -> list proof b r.proofs) ]) b found.by_rule) ]) b facts);
       ("meets", fun b -> rows (fun b m ->
-           obj b [ ("k", fun b -> string b m.kind); ("at", fun b -> place b m.at);
+           obj b [ ("k", fun b -> string b m.kind); ("age", fun b -> int b m.age); ("at", fun b -> place b m.at);
                    ("atoms", fun b -> list (fun b (a, vs) -> obj b [ ("atom", fun b -> int b (atom a)); ("values", fun b -> list term b vs) ]) b m.atoms);
                    ("unreached", fun b -> list (opt proof) b m.unreached);
                    ("facts", fun b -> list ~sep:",\n     " (fun b (k : kept) ->

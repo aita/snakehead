@@ -363,10 +363,10 @@ module being `{"module", "file", "functions"}`. A change of what a document may 
 |---|---|
 | `name` | as `--relations` names it; one for each instance of a function checked once per type |
 | `complete` | whether every proof the walk relied on is here. `false` where the last walk of a loop's body met a limit that the one before did not: then some proof is `null`, and a checker takes nothing of the function as proven |
-| `atoms` | `{name, lo, hi, defs}`, numbered by their place: the bounds every value of it has (`null`: none), and the inequalities that define it (a quotient's two) |
-| `facts` | `{t, at, meet, rule}`, numbered by their place, older ones first: `t >= 0`, found at the statement `at` (`[line, column]`); `meet`: the join or loop that kept it, or `null` where a rule of section 2 gives it; `rule`: below, or `null` |
+| `atoms` | `{n, name, lo, hi, defs}`, named by their place in this list, `n` their age (below): the bounds every value of it has (`null`: none), and the inequalities that define it (a quotient's two) |
+| `facts` | `{n, t, at, meet, rule}`, named by their place, older ones first, `n` their age: `t >= 0`, found at the statement `at` (`[line, column]`); `meet`: the join or loop that kept it, or `null` where a rule of section 2 gives it; `rule`: below, or `null` |
 | `meets` | the joins and loops, below |
-| `goals` | `{k, at, text, used, node, of, value, proof}`: `k` is `index_low`, `index_high`, `nonzero`, `count`, `nonempty` (an answer of section 6), `low` or `high` (a constant bound), or `side` (what a rule of the walk asked before it used it: that an operand is not negative, say). `used` is `false` where the operation was asked about twice and the other answer is weaker |
+| `goals` | `{k, at, text, used, node, of, value, proof}`: `k` is `index_low` (`0 <= i`), `index_wrap` (`-len <= i`), `index_high`, `nonzero`, `count`, `nonempty` (an answer of section 6), `low` or `high` (a constant bound), or `side` (what a rule of the walk asked before it used it: that an operand is not negative, say). `used` is `false` where the operation was asked about twice and the other answer is weaker |
 
 `node` is the number of the operation the goal is about, by which an answer names it (`null`: a `side`, or a bound
 nothing goes by); for a constant bound `of` is the term and `value` the bound: the goal is `of - value` or
@@ -388,7 +388,7 @@ is `2**bits - 1 - value`; `of` are the operands `a` and `b`, and `proofs` those 
 `2**bits - 1 - b`, from older facts only. The lemma is that of two numbers of `bits` bits. That `value` is the
 operation of these operands is of the kind of the next section's second point. (Version 2 added it.)
 
-**A meet** is `{k, at, atoms, unreached, facts}`, `k` being `join` (its edges are the two sides) or `loop` (the first edge
+**A meet** is `{k, age, at, atoms, unreached, facts}`, `k` being `join` (its edges are the two sides) or `loop` (the first edge
 is the entry, the others the ends of a pass: the end of the body, each `continue`).
 
 - `atoms`: `{atom, values}`, the new atoms with the term each is on each edge. A loop's counter of passes is 0 at the
@@ -399,18 +399,21 @@ is the entry, the others the ends of a pass: the end of the body, each `continue
   `fact` is `null` where `t` is a bound of a join's new atom (its `lo` or `hi`, which rest on these proofs), or
   where it became no fact, others saying as much. Each bound of a join's new atom is here. The atoms of a loop have the bounds of their types only.
 
-The proofs of a join's edges and of a loop's entry use facts older than those the meet keeps (facts are numbered by
-age): what holds before cannot rest on what is kept. At the end of a pass they may be the loop's own: that is
+**Age** keeps the proofs from resting on themselves. Atoms and facts are numbered by one counter (`n`) in the order the
+walk made them, and `age` is where it stood before the meet: what the meet made has a greater number (but for a loop's
+counter of passes, which may be older). The proofs of a join's edges and of a loop's entry, and the values there, speak
+of no atom the meet makes and use only atoms (with their bounds) and facts whose number is at most `age`; a rule's proofs,
+only what is older than its fact. An atom is new in one meet and once in it. So what holds before cannot rest on what is kept. At the end of a pass they may be the loop's own: that is
 the induction. The proofs of a pass's end are those of the last walk, whose facts are the ones the goals inside use.
 
-`tests/certificates.py` is such a checker, in 200 lines of Python that share nothing with the compiler.
+`tests/certificates.py` is such a checker, a file of Python that shares nothing with the compiler.
 `tests/relations_test.py` runs it on the programs of its tests, and on every random one; of 12,000 of these it
-refused none, and 3 functions were not complete. The test also alters documents in thirteen ways that a checker has
+refused none, and 3 functions were not complete. The test also alters documents in 20 ways, and forges 19 more, that a checker has
 to refuse.
 
 ### What a checker finds from the HIR
 
-The document proves each inequality from others. Two things it does not hold, and a checker of a whole function has
+The document proves each inequality from others. Three things it does not hold, and a checker of a whole function has
 to find from the program's HIR, by the walk's rules (point 2 above):
 
 1. **Whether a fact is there to use.** The document names the statement that found a fact (`at`) or the meet that
@@ -419,6 +422,9 @@ to find from the program's HIR, by the walk's rules (point 2 above):
    proof that an edge is not reached.
 2. **Which term an expression is.** The goal of `xs[i]` is a term; that it speaks of the value `i` has there, and
    of the length `xs` has there, follows from the bindings and from what ends them (section 3).
+
+3. **What the walk gives without a proof**: a fact with neither `meet` nor `rule` (a rule of section 2 gives it), an
+   atom's `defs`, and the bounds of an atom no join made (its type's).
 
 A table of each expression's term would spare a checker part of the second. It is not written: it is one more table
 if a checker turns out to need it.
