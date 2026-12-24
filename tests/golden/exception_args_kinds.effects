@@ -1,0 +1,2 @@
+fail: may raise KeyError, ValueError, Odd; may allocate: line 22 allocates a dict
+main: may raise KeyError; may allocate: line 39 calls fail, which allocates a dict (line 22)

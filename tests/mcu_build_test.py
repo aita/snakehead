@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The microcontroller boards still build: a program compiled and linked for each, none run.
+"""The microcontroller boards still build: a program compiled and linked for each.
 
     python tests/mcu_build_test.py [--snakehead EXE] [--board BOARD]...
 
@@ -11,7 +11,8 @@
   (FREERTOS_KERNEL_PATH).
 
 A board whose toolchain is not found is skipped with a message; with none found the test passes,
-saying that it built nothing. runtime/mcu/check.py runs programs in the emulators.
+saying that it built nothing. RUN is then run in the GBA's emulator, compiled and on the VM, where
+libmgba's headers are here; runtime/mcu/check.py runs any program so.
 """
 from __future__ import annotations
 
@@ -57,6 +58,7 @@ if __name__ == "__main__":
 SMALLEST = ["--size", "small", "--stats"]   # of HI, whose size has a limit: 44 KB when this was written, 78 before
 HI = 'def main() -> None:\n    print("hi")\n\n\nif __name__ == "__main__":\n    main()\n'
 HI_LIMIT = 50 * 1024   # one reference from the runtime's start can link all of dynamic code or of the exceptions' texts
+RUN = "tests/cases/exception_args_kinds.py"   # what a program raises links the code of its text
 BUILDS: list[tuple[str, str, list[str]]] = [
     ("gba", "arm-none-eabi-g++", []),
     ("gba", "arm-none-eabi-g++", ["--int", "64"]),
@@ -80,6 +82,11 @@ def missing(board: str, compiler: str) -> str | None:
     if board == "qemu-mps2" and not os.environ.get("FREERTOS_KERNEL_PATH"):
         return "FREERTOS_KERNEL_PATH is not set"
     return None
+
+
+def has_mgba() -> bool:
+    r = subprocess.run(["cc", "-fsyntax-only", "-x", "c", "-"], input="#include <mgba/core/core.h>\n", capture_output=True, text=True)
+    return r.returncode == 0
 
 
 def main() -> int:
@@ -126,6 +133,19 @@ def main() -> int:
                 failed += 1
                 errors = [line for line in r.stderr.splitlines() if "error" in line or "undefined" in line]
                 print(f"FAIL {name}\n" + "\n".join(errors[:8] or r.stderr.splitlines()[-8:]))
+        if any(board == "gba" for _, board, _ in wanted):
+            if not has_mgba():
+                print("skip running on gba: no libmgba here")
+            else:
+                for vm in ([], ["--vm"]):
+                    cmd = [sys.executable, str(ROOT / "runtime" / "mcu" / "check.py"), "--board", "gba", "-j", "1", "--timeout", "900",
+                           "-o", str(Path(tmp) / "run"), *vm, str(ROOT / RUN), "--", "--snakehead", a.snakehead]
+                    r = subprocess.run(cmd, capture_output=True, text=True)
+                    built += 1
+                    failed += r.returncode != 0
+                    print(f"{'ok  ' if r.returncode == 0 else 'FAIL'} {' '.join(['run on gba', *vm])}: {RUN}")
+                    if r.returncode != 0:
+                        print((r.stdout + r.stderr)[-2000:])
     print("nothing built: no board's toolchain here" if built == 0 else "ALL OK" if failed == 0 else f"{failed} of {built} failed")
     return 0 if failed == 0 else 1
 

@@ -2415,6 +2415,9 @@ constexpr NamedClass named_classes[] = {
 void host_fault_of(snakehead::BaseException* (*make)(), const char* text, std::size_t size)
 {
     snakehead::Context& c = snakehead::ctx();
+#if defined(SNAKEHEAD_MCU)
+    snakehead::link_key_text();   // (it may name KeyError)
+#endif
     snakehead::expect_no_host_fault(c);
     c.host_fault_make = make;
     snakehead::host_text.assign(text, size);
