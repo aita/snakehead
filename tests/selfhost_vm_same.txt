@@ -241,6 +241,8 @@ enumerate_big_start
 enumerate_zip
 enums
 eq_any_dunder
+eq_asked
+eq_asked_more
 eq_changes_container
 eq_declined
 eq_declined_dropped
@@ -255,6 +257,7 @@ eq_raises_checked
 eq_reflected
 eq_with_none
 eq_with_none_fields
+eqdynmain
 errors
 escape_kept_by_runtime
 escape_kept_operands
@@ -574,6 +577,9 @@ number_sweeps
 number_text
 number_text_space
 numbers
+numeric_bound
+numeric_class
+numeric_listed
 object_annotation
 object_part_after_vtable
 objects
@@ -594,6 +600,7 @@ or_and_values
 or_operand_read_once
 order
 order_reflected
+ordered_listed
 ordered_objects
 ordered_sorting
 overload_methods
@@ -781,6 +788,7 @@ str_tables
 str_translate_fault
 strings
 subclassed
+sum_objects
 super_calls
 super_init_branches
 super_init_late_nested
