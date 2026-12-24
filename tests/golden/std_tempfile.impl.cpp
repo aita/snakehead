@@ -70,7 +70,7 @@ void main()
               snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               ::snk::io::BufferedRandom*, snakehead::str, ::snk::tempfile::NamedBinaryFile*,
               ::snk::io::BufferedRandom*, snakehead::bytes, snakehead::bytes,
-              ::snk::io::BufferedFile_ZuZuiter_Zu*, ::snk::tempfile::NamedTextFile*,
+              ::snk::io::BufferedRandom_ZuZuiter_Zu*, ::snk::tempfile::NamedTextFile*,
               ::snk::io::TextIOWrapper*, snakehead::str, snakehead::Int, snakehead::str,
               ::snk::tempfile::NamedTextFile*, ::snk::io::TextIOWrapper*,
               ::snk::tempfile::NamedBinaryFile*, ::snk::io::BufferedRandom*,
@@ -310,9 +310,9 @@ void main()
         SNK_CHECK(35);
         snakehead::bytes line;
         snakehead::shadow::root<22>(snk_roots_, line);
-        ::snk::io::BufferedFile_ZuZuiter_Zu* BufferedFile_iter_1 = snakehead::make<::snk::io::BufferedFile_ZuZuiter_Zu>(f);
-        snakehead::shadow::root<23>(snk_roots_, BufferedFile_iter_1);
-        while (BufferedFile_iter_1->snk_h_next(line)) {
+        ::snk::io::BufferedRandom_ZuZuiter_Zu* BufferedRandom_iter_1 = snakehead::make<::snk::io::BufferedRandom_ZuZuiter_Zu>(f);
+        snakehead::shadow::root<23>(snk_roots_, BufferedRandom_iter_1);
+        while (BufferedRandom_iter_1->snk_h_next(line)) {
             snakehead::shadow::root<22>(snk_roots_, line);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(36);

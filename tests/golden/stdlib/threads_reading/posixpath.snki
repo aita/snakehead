@@ -1,0 +1,13 @@
+snakehead-interface 1
+module posixpath (../../stdlib/posixpath.py)
+imports errno_ snakehead_files snakehead_osbase
+def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate; escapes a
+def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
+def expanduser(path: PathLike | str) -> str: may allocate; escapes path
+def _is_word(c: str) -> bool: noalloc
+def expandvars(path: PathLike | str) -> str: may raise IndexError; may allocate; escapes path
+def normpath(path: PathLike | str) -> str: may raise ValueError, IndexError, KeyError; may allocate; escapes path
+def abspath(path: PathLike | str) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
+def isdir(s: PathLike | int | str) -> bool: may raise Exception, LookupError, OverflowError; may allocate; escapes s
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+cpp-interface f87b83e7da3f44c1472cf6e573879357

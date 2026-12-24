@@ -2275,7 +2275,7 @@ let report (m : module_) =
 (* the runtime's functions that may wait *)
 let waits = function
   | "snakehead::threading::lock_acquire" | "snakehead::threading::lock_restore" | "snakehead::threading::thread_join" | "snakehead::time::sleep"
-  | "snakehead::write_output" | "snakehead::flush_output" -> true
+  | "snakehead::write_output" | "snakehead::flush_output" | "snakehead::threading::claim" -> true
   | _ -> false
 
 let find_stops funcs meths =

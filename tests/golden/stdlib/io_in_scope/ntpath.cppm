@@ -245,6 +245,56 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(const s
                                                                          snakehead::Int a2,
                                                                          snakehead::Int a3) noexcept;
 
+// snakehead_system.lib.file_put_now (linked): file_put_now(sys_file *, const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_now_(const snakehead::ffi::CData* a0,
+                                                                             const snakehead::ffi::CData* a1,
+                                                                             snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.random_buffer (linked): random_buffer(sys_file *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_buffer_(const snakehead::ffi::CData* a0,
+                                                                              snakehead::Int a1) noexcept;
+
+// snakehead_system.lib.random_ahead (linked): random_ahead(sys_file *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_ahead_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.random_line (linked): random_line(sys_file *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_line_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.random_take (linked): random_take(sys_file *, int64_t) -> const char *
+snakehead::ffi::CData* ffi_fn_snakehead_system_random_take_(const snakehead::ffi::CData* a0,
+                                                            snakehead::Int a1) noexcept;
+
+// snakehead_system.lib.random_fill (linked): random_fill(sys_file *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_fill_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.random_settle (linked): random_settle(sys_file *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_settle_(const snakehead::ffi::CData* a0,
+                                                                              snakehead::Int a1) noexcept;
+
+// snakehead_system.lib.random_near (linked): random_near(sys_file *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_near_(const snakehead::ffi::CData* a0,
+                                                                            snakehead::Int a1,
+                                                                            snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.random_seek (linked): random_seek(sys_file *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_seek_(const snakehead::ffi::CData* a0,
+                                                                            snakehead::Int a1,
+                                                                            snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.random_tell (linked): random_tell(sys_file *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_tell_(const snakehead::ffi::CData* a0) noexcept;
+
+// snakehead_system.lib.random_put_now (linked): random_put_now(sys_file *, const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_now_(const snakehead::ffi::CData* a0,
+                                                                               const snakehead::ffi::CData* a1,
+                                                                               snakehead::Int a2) noexcept;
+
+// snakehead_system.lib.random_put (linked): random_put(sys_file *, const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_(const snakehead::ffi::CData* a0,
+                                                                           const snakehead::ffi::CData* a1,
+                                                                           snakehead::Int a2,
+                                                                           snakehead::Int a3) noexcept;
+
 // snakehead_system.lib.file_write (linked): file_write(sys_file *, const char *, int64_t, int64_t) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_write_(const snakehead::ffi::CData* a0,
                                                                            const snakehead::ffi::CData* a1,

@@ -350,7 +350,8 @@ let wrapper_cpp (m : cmod) (f : Cdef.fn) = Printf.sprintf "ffi_fn_%s_%s_" (mangl
    use of the same file): in a program with threads the other threads' collections go on meanwhile, and what the
    call reads is in a frame (Lower.Ffi_cpp, Effects.find_stops) *)
 let waiting = [ "sys_open"; "sys_open_as"; "sys_close"; "sys_read"; "sys_read_to"; "sys_write_fd"; "sys_fsync"; "sys_truncate";
-                "sys_listdir"; "sys_copy"; "sys_rmtree"; "file_write"; "file_put"; "file_flush"; "file_close"; "file_pending" ]
+                "sys_listdir"; "sys_copy"; "sys_rmtree"; "file_write"; "file_put"; "file_flush"; "file_close"; "file_pending";
+                "random_fill"; "random_settle"; "random_seek"; "random_put" ]
 let system_waits = lazy (List.map (fun n -> "ffi_fn_snakehead_system_" ^ n ^ "_") waiting)
 let waits cpp = List.mem cpp (Lazy.force system_waits)
 

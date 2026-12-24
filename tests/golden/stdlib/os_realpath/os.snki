@@ -9,4 +9,4 @@ def listdir(path: PathLike | str | None) -> list[str]: may raise Exception, Valu
 def unlink(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def symlink(src: PathLike | str, dst: PathLike | str, target_is_directory: bool) -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate; escapes src, dst
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 97ed557b406ca209bc92cd00b20cd627
+cpp-interface 88a5e84e00612c112c3a0014399fc436

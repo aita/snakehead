@@ -450,6 +450,7 @@ io_binary
 io_dynamic
 io_in_scope
 io_large
+io_mixed
 io_text
 io_unclosed
 io_unnamed

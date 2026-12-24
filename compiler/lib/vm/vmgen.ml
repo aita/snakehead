@@ -2684,11 +2684,15 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | CFunc "snakehead::ffi::of_bytes" -> native_call "sys:$of_bytes"
     | CFunc "snakehead::ffi::buffer" -> native_call "sys:$buffer"
     | CFunc "snakehead::ffi::buffer_bytes" -> native_call "sys:$buffer_bytes"
+    | CFunc "snakehead::ffi::memmove" -> native_call "sys:$fill"
     | CFunc n when String.starts_with ~prefix:("snakehead::ffi::Destructor{&" ^ system_wrapper) n -> native_call "sys:$gc_file"
     | CFunc n when String.starts_with ~prefix:"snakehead::ffi::" n -> unsupported loc "snakehead.ffi in the VM"
     | CFunc "snakehead::check_signals" -> native_call "sys:$check_signals"
     | CFunc "snakehead::write_output" -> native_call "sys:$write_output"
     | CFunc "snakehead::flush_output" -> native_call "sys:$flush_output"
+    (* (the VM runs one thread) *)
+    | CFunc ("snakehead::threading::claim" | "snakehead::threading::claim_now") -> abc fc "LOADB" d 1 0
+    | CFunc ("snakehead::threading::unclaim" | "snakehead::threading::unclaim_now") -> ()
     | CFunc "snakehead::sys_platform" -> native_call "sys:$platform"
     | CFunc "snakehead::request_collection" -> native_call "vm.collect"
     | CFunc "snakehead::bytes" -> native_call "bytes.new"

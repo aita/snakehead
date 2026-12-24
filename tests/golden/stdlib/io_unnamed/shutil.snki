@@ -5,11 +5,11 @@ class Error(OSError): heap
 class SameFileError(Error): heap
 class SpecialFileError(OSError): heap
 def _samefile(src: str, dst: str) -> bool: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OverflowError, UnicodeEncodeError; may allocate; escapes src, dst
-def copyfile(src: PathLike | str, dst: PathLike | str, follow_symlinks: bool) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OverflowError, UnicodeEncodeError, shutil.SameFileError, shutil.SpecialFileError, OSError, IndexError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError, FileNotFoundError, IsADirectoryError; may allocate; escapes src, dst
+def copyfile(src: PathLike | str, dst: PathLike | str, follow_symlinks: bool) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OverflowError, UnicodeEncodeError, shutil.SameFileError, shutil.SpecialFileError, OSError, IndexError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TypeError, FileNotFoundError, IsADirectoryError; may allocate; escapes src, dst
 def copystat(src: PathLike | str, dst: PathLike | str, follow_symlinks: bool) -> None: may raise Exception, LookupError, OverflowError, UnicodeDecodeError, ValueError, OSError, UnicodeEncodeError; may allocate; escapes src, dst
 def _unlink(path: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def _rmdir(path: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def _list(path: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, KeyError; may allocate; escapes path
 def rmtree(path: PathLike | str, ignore_errors: bool, onexc: Callable[[Callable[[str], None], str, BaseException], None] | None) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, MemoryError, OverflowError; may allocate; escapes path
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 4271df83ab10635275462b2467d640df
+cpp-interface 57847cb8716d6e438a7b94216a9d44c3

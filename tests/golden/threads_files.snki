@@ -1,20 +1,20 @@
 snakehead-interface 1
 module threads_files (threads_files.py)
 imports threading io os tempfile os.path
-def writes(who: int) -> None: may raise MemoryError, OverflowError, ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, UnicodeDecodeError, OSError; may allocate; escapes who
+def writes(who: int) -> None: may raise MemoryError, OverflowError, ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, UnicodeDecodeError, OSError; may allocate; escapes who
 class Reader(threading.Thread): heap
   field fd: int
   field lines: list[str]
   field whole: bytes
   def __init__(fd: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes fd
-  def run() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError, OverflowError, IndexError, RuntimeError; may allocate
+  def run() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, UnicodeEncodeError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TypeError, OverflowError, ZeroDivisionError, IndexError; may allocate
 class Own(threading.Thread): heap
   field who: int
   field total: int
   def __init__(who: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes who
-  def run() -> None: may raise IndexError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError, RuntimeError, OverflowError; may allocate
+  def run() -> None: may raise IndexError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TypeError, OverflowError, ZeroDivisionError; may allocate
 def garbage(turns: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError, Exception, UnicodeDecodeError, LookupError, OSError, IndexError, UnicodeEncodeError, MemoryError, BaseException, io.UnsupportedOperation, TypeError, KeyError; may allocate
-def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError, MemoryError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError, RuntimeError; may allocate
-def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError, MemoryError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError, RuntimeError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, Exception, UnicodeDecodeError, LookupError, ValueError, OSError, BaseException, TypeError, IndexError, io.UnsupportedOperation, UnicodeEncodeError, OverflowError, MemoryError, ZeroDivisionError, KeyError; may allocate
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError, MemoryError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TypeError, ZeroDivisionError; may allocate
+def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, OverflowError, BaseException, FileExistsError, MemoryError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TypeError, ZeroDivisionError; may allocate
 cpp-interface 474ace2bfd654dbd4288b4c766b058ab

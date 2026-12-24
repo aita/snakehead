@@ -61,7 +61,17 @@ The classes are CPython's: `FileIO`, `BufferedReader`, `BufferedWriter`, `Buffer
 `TextIOWrapper`, `BytesIO`, `StringIO`, under `IOBase`, `RawIOBase`, `BufferedIOBase` and
 `TextIOBase`. Buffers are 3.14's size (128 KiB; a text layer decodes 8 KiB at a time, which an
 error's position shows), a terminal is line-buffered, and `buffering=` means what it does there.
-Reads larger than the buffer go straight to the result.
+Reads larger than the buffer go straight to the result, and `readinto()` of 16 KiB or more to the
+bytearray, by one copy from the thread's own buffer.
+
+A reader's bytes ahead are a `bytes` of its own, whose slices are its lines. A `BufferedRandom` has **one
+buffer for both**, in the record (`random_*` of `snakehead_system_build.py`), as CPython's C has: a write
+into what was read ahead changes it there, a seek inside it is a move without a call of the system, and what
+is written back is one range. Records changed in place cost no read of the buffer each (20,000 of 8 bytes: 0.37 s
+before, 0.002 s so). What CPython leaves to see of its buffer is the same to the byte, in a file opened to
+append too (`tests/cases/io_mixed.py`: random operations with buffers of several sizes); but a
+`BufferedReader` takes all of a `read()` larger than its buffer from the system, where CPython leaves the part past a
+multiple of the buffer to the buffer, so that the next `read1()` or `peek()` may find another number of bytes.
 
 The bytes a writer has not written are in **C memory**, in the record of section 4, not in a
 Snakehead object: a finalizer may not read another object of the heap. A text writer encodes into
@@ -123,11 +133,19 @@ code page, needs codecs (cp1252, cp932...) that the runtime does not have.
 ## 6. Threads and jobs
 
 A file belongs to the heap that made it: it is not sent to a job, as today's rules say of any
-object that is not sendable. In a program with threads each file's record has a lock (`file_enter` of
-`snakehead_system_build.py`), held by each operation on its unwritten bytes, so that no `write()` is lost or
-mixed with another's within a call that fits the buffer. A build without threads compiles no lock. What is
-read ahead is the file object's own fields, under none: threads that read one file take turns by a
-`threading.Lock` of theirs (CPython locks the buffered layer; the GIL covers the text layer).
+object that is not sendable. In a program with threads two locks keep an operation whole, each taken by a
+try first, so that a wait (a `Blocked` region) is announced only where another thread has it:
+
+- the record's, held by each operation on the bytes a `BufferedWriter` has not written: no `write()` is lost
+  or mixed with another's within a call that fits the buffer;
+- the object's, for what reads (`IOBase._enter`, on two fields of the object: `threading::claim` of
+  `threads.hpp`), of a `BufferedReader`, a `BufferedRandom` and a `TextIOWrapper`: each line or piece goes to
+  one thread, whole. CPython locks the slow part of its buffered layer alone, and may cut a line there or give it twice;
+  its text layer has the GIL.
+
+A line or a piece that is there already is taken by a few statements that raise nothing (`_claim_now`), without
+a `try`: about a tenth of a line's time. A build without threads has neither lock. An operation that a signal's
+handler begins inside another of the same file and thread is a `RuntimeError`, as CPython's.
 A call of the system that may wait (`Semantic.Ffi.waiting`) is a `Blocked` region, with what it reads in a frame:
 the other threads' collections go on while one waits for a pipe (`tests/cases/threads_files.py`). The list of open files is under a lock of `snakehead_system`'s, since finalizers of two
 heaps may run at once. A blocking call holds no lock of the runtime's.

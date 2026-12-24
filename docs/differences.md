@@ -60,8 +60,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the function (`stat: embedded null character in path`).
 - An error of the last write of a file without a name (`open("/dev/full", "w").write(s)`) is raised;
   CPython prints it as ignored.
-- Threads that read one file at the same time may read a line twice or miss one: they take turns by a
-  `threading.Lock`. CPython's lock and GIL hide this. Those that write to one file lose nothing.
+- Threads that share a `BytesIO` or a `StringIO` take turns by a `threading.Lock`, as the GIL hides. Those
+  that share a file need none: each line goes to one of them, whole (CPython may cut one, or give it twice).
+- After a `BufferedReader.read()` of more than its buffer, `read1()` and `peek()` may find another number of bytes.
 - After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
 - An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
   call), not inside `print()`; one that the program's end finds gives CPython's line and status 120.

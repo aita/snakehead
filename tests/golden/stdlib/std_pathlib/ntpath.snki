@@ -16,4 +16,4 @@ def normpath(path: PathLike | str) -> str: may raise ValueError, IndexError, Key
 def abspath(path: PathLike | str) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError; may allocate; escapes path
 def realpath(path: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError, IndexError, KeyError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate; escapes path
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 0333125fbb6168a9cbc1b8af012f9e6b
+cpp-interface d39bd6ab024598c9e08e0c66e39610e0

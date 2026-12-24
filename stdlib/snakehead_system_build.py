@@ -82,6 +82,18 @@ ffibuilder.cdef("""
     int64_t file_buffer(sys_file *f, int64_t size);
     int64_t file_pending(sys_file *f);
     int64_t file_put(sys_file *f, const char *data, int64_t start, int64_t n);
+    int64_t file_put_now(sys_file *f, const char *data, int64_t n);
+    int64_t random_buffer(sys_file *f, int64_t size);
+    int64_t random_ahead(sys_file *f);
+    int64_t random_line(sys_file *f);
+    const char *random_take(sys_file *f, int64_t n);
+    int64_t random_fill(sys_file *f);
+    int64_t random_settle(sys_file *f, int64_t apart);
+    int64_t random_near(sys_file *f, int64_t offset, int64_t whence);
+    int64_t random_seek(sys_file *f, int64_t offset, int64_t whence);
+    int64_t random_tell(sys_file *f);
+    int64_t random_put_now(sys_file *f, const char *data, int64_t n);
+    int64_t random_put(sys_file *f, const char *data, int64_t start, int64_t n);
     int64_t file_write(sys_file *f, const char *data, int64_t start, int64_t n);
     int64_t file_flush(sys_file *f);
     int64_t file_close(sys_file *f);
@@ -1509,6 +1521,11 @@ struct sys_file {
     int closefd;
     char *out;           /* the bytes not written yet: out[from .. used) */
     int64_t from, used, size;
+    /* a BufferedRandom's, whose buffer is for both (random_buffer): out[0 .. have) is the file's bytes, those of
+       out[from .. used) not written yet, where it wrote; pos, where the program is; raw, where the system's position is;
+       at, that position in the file, -1 where it is not known. Nothing there: pos, raw and have are 0. */
+    int random, wrote;
+    int64_t pos, raw, have, at;
     char *doomed;        /* a path to remove when the record is freed or the program ends */
     int tree;            /* it is a directory's, with all that is in it */
 #if !defined(SNAKEHEAD_THREADS)
@@ -1536,12 +1553,15 @@ static void sys_leave(void) { pthread_mutex_unlock(&sys_lock); }
    them that write to one file lose no bytes (each write() whole, as under CPython's lock) */
 #if !defined(SNAKEHEAD_THREADS)
 static void file_enter(sys_file *f) { (void)f; }
+static int file_enter_now(sys_file *f) { (void)f; return 1; }
 static void file_leave(sys_file *f) { (void)f; }
 #elif defined(_WIN32)
 static void file_enter(sys_file *f) { AcquireSRWLockExclusive(&f->lock); }
+static int file_enter_now(sys_file *f) { return TryAcquireSRWLockExclusive(&f->lock); }
 static void file_leave(sys_file *f) { ReleaseSRWLockExclusive(&f->lock); }
 #else
 static void file_enter(sys_file *f) { pthread_mutex_lock(&f->lock); }
+static int file_enter_now(sys_file *f) { return pthread_mutex_trylock(&f->lock) == 0; }
 static void file_leave(sys_file *f) { pthread_mutex_unlock(&f->lock); }
 #endif
 
@@ -1575,16 +1595,35 @@ static int64_t file_pending(sys_file *f)
     return n;
 }
 
+/* The system's position moved, for a BufferedRandom: where it is then, or an error */
+static int64_t random_move(sys_file *f, int64_t offset, int64_t whence)
+{
+    int64_t r = sys_seek(f->fd, offset, whence);
+    if (r >= 0)
+        f->at = r;
+    return r;
+}
+
 /* The unwritten bytes to the system: 0, or an error, which leaves what is not written (under the file's lock) */
 static int64_t file_drain(sys_file *f)
 {
+    if (f->random && f->from < f->used && f->raw != f->from) {
+        int64_t r = random_move(f, f->from - f->raw, 1);
+        if (r < 0)
+            return r;
+        f->raw = f->from;
+    }
     while (f->from < f->used) {
         int64_t r = sys_write(f->fd, f->out + f->from, f->used - f->from);
         if (r < 0)
             return r;
         f->from += r;
+        f->raw = f->from;
+        if (f->at >= 0)
+            f->at += r;
     }
     f->from = f->used = 0;
+    f->wrote = 0;
     return 0;
 }
 static int64_t file_flush(sys_file *f)
@@ -1765,14 +1804,29 @@ static int64_t file_write(sys_file *f, const char *data, int64_t start, int64_t 
     return r;
 }
 
+/* All of data into the buffer where that waits for nothing: 1, or 0 where it was not done */
+static int64_t file_put_now(sys_file *f, const char *data, int64_t n)
+{
+    int64_t done;
+    if (!file_enter_now(f))
+        return 0;
+    done = n <= f->size - f->used && n < f->size;
+    if (done) {
+        memcpy(f->out + f->used, data, (size_t)n);
+        f->used += n;
+    }
+    file_leave(f);
+    return done;
+}
+
 /* data[start .. start + n) into the buffer: how many bytes it took, after a flush if it was full */
 static int64_t file_put(sys_file *f, const char *data, int64_t start, int64_t n)
 {
     int64_t r = 0;
     file_enter(f);
-    if (n > f->size - f->used)
+    if (n > f->size - f->used || n >= f->size)
         r = file_drain(f);
-    if (r == 0 && n > f->size - f->used) {   /* more than the empty buffer takes */
+    if (r == 0 && n >= f->size) {   /* (CPython's: as much as the buffer has room for goes past it) */
         r = sys_write(f->fd, data + start, n);
     } else if (r == 0) {
         memcpy(f->out + f->used, data + start, (size_t)n);
@@ -1780,6 +1834,135 @@ static int64_t file_put(sys_file *f, const char *data, int64_t start, int64_t n)
         r = n;
     }
     file_leave(f);
+    return r;
+}
+
+/* -- a BufferedRandom's buffer ----------------------------------------------------------
+
+   One buffer for what is read and what is written, as CPython's: a write into what was read ahead
+   changes it there, and a seek inside it is a move. Under the lock of the Python object (io.py),
+   which holds it over several of these. */
+
+static int64_t random_buffer(sys_file *f, int64_t size)
+{
+    int64_t r = file_buffer(f, size);
+    f->random = 1;
+    f->at = sys_seek(f->fd, 0, 1);
+    return r;
+}
+
+/* How many bytes are there to read, and how many of them the next line is: 0 where it does not end there */
+static int64_t random_ahead(sys_file *f) { return f->have - f->pos; }
+static int64_t random_line(sys_file *f)
+{
+    const char *p = f->out + f->pos;
+    const char *end = f->have > f->pos ? (const char *)memchr(p, 10, (size_t)(f->have - f->pos)) : NULL;
+    return end == NULL ? 0 : end - p + 1;
+}
+
+/* The next n of them, read */
+static const char *random_take(sys_file *f, int64_t n)
+{
+    const char *p = f->out + f->pos;
+    f->pos += n;
+    return p;
+}
+
+/* What waits written, nothing ahead, the system's position where the program is: 0, or an error. [apart]:
+   the caller moves that position by itself next. */
+static int64_t random_settle(sys_file *f, int64_t apart)
+{
+    int64_t r = file_drain(f);
+    if (r == 0 && f->raw != f->pos)
+        r = random_move(f, f->pos - f->raw, 1);
+    if (r < 0)
+        return r;
+    f->pos = f->raw = f->have = 0;
+    if (apart)
+        f->at = -1;
+    return 0;
+}
+
+/* The buffer filled from where the program is, which has read what was there: how many bytes, 0 at the end */
+static int64_t random_fill(sys_file *f)
+{
+    int64_t r = random_settle(f, 0);
+    if (r == 0)
+        r = sys_read_to(f->fd, f->out, 0, f->size);
+    if (r > 0) {
+        f->raw = f->have = r;
+        if (f->at >= 0)
+            f->at += r;
+    }
+    return r;
+}
+
+/* A seek to a place inside what was read ahead: the new position, or -1 where it is none */
+static int64_t random_near(sys_file *f, int64_t offset, int64_t whence)
+{
+    int64_t here = f->at - (f->raw - f->pos), move;
+    if (whence == 2 || f->at < 0 || f->have <= f->pos || (whence == 0 && offset < 0))
+        return -1;
+    if (offset < -(INT64_C(1) << 62) || offset > INT64_C(1) << 62)
+        return -1;
+    move = whence == 0 ? offset - here : offset;
+    if (move < -f->pos || move > f->have - f->pos)
+        return -1;
+    f->pos += move;
+    return here + move;
+}
+
+static int64_t random_seek(sys_file *f, int64_t offset, int64_t whence)
+{
+    int64_t r = file_drain(f);
+    if (r < 0)
+        return r;
+    r = random_move(f, whence == 1 ? offset - (f->raw - f->pos) : offset, whence);
+    if (r >= 0)
+        f->pos = f->raw = f->have = 0;
+    return r;
+}
+
+static int64_t random_tell(sys_file *f)
+{
+    int64_t r = random_move(f, 0, 1);
+    if (r >= 0)
+        r -= f->raw - f->pos;
+    return r;
+}
+
+static int64_t random_put_now(sys_file *f, const char *data, int64_t n)
+{
+    if (n > f->size - f->pos || n >= f->size)
+        return 0;
+    memcpy(f->out + f->pos, data, (size_t)n);
+    if (!f->wrote) {   /* (after a write of nothing too, as CPython: a file opened to append shows it) */
+        f->wrote = 1;
+        f->from = f->pos;
+        f->used = f->pos + n;
+    } else {   /* (what is between the two is the file's own) */
+        if (f->pos < f->from)
+            f->from = f->pos;
+        if (f->pos + n > f->used)
+            f->used = f->pos + n;
+    }
+    f->pos += n;
+    if (f->pos > f->have)
+        f->have = f->pos;
+    return 1;
+}
+
+/* data[start .. start + n) where the buffer has no room for it: how many bytes were taken */
+static int64_t random_put(sys_file *f, const char *data, int64_t start, int64_t n)
+{
+    int64_t r = random_settle(f, 0);
+    if (r < 0)
+        return r;
+    if (random_put_now(f, data + start, n))
+        return n;
+    r = sys_write(f->fd, data + start, n);
+    if (r > 0 && f->at >= 0)
+        f->at += r;
     return r;
 }
 """)

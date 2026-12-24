@@ -29,7 +29,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<::snk::pathlib::Path>, ::snk::pathlib::Path*,
               snakehead::str, snakehead::str, snakehead::Any, ::snk::io::BufferedReader*,
               ::snk::io::BufferedReader*, snakehead::list<snakehead::Int>, snakehead::bytes,
-              ::snk::io::BufferedFile_ZuZuiter_Zu*);
+              ::snk::io::BufferedReader_ZuZuiter_Zu*);
     snakehead::stack<::snk::pathlib::Path> path_obj;
     snakehead::shadow::root<0>(snk_roots_, path_obj);
     ::snk::pathlib::Path* p = snakehead::init_rooted(path_obj.make(),
@@ -105,9 +105,9 @@ void main()
         snakehead::shadow::root<7>(snk_roots_, snk_h_comp_13_14);
         snakehead::bytes snk_h_v_line_13_14;
         snakehead::shadow::root<8>(snk_roots_, snk_h_v_line_13_14);
-        ::snk::io::BufferedFile_ZuZuiter_Zu* BufferedFile_iter_1 = snakehead::make<::snk::io::BufferedFile_ZuZuiter_Zu>(f);
-        snakehead::shadow::root<9>(snk_roots_, BufferedFile_iter_1);
-        while (BufferedFile_iter_1->snk_h_next(snk_h_v_line_13_14)) {
+        ::snk::io::BufferedReader_ZuZuiter_Zu* BufferedReader_iter_1 = snakehead::make<::snk::io::BufferedReader_ZuZuiter_Zu>(f);
+        snakehead::shadow::root<9>(snk_roots_, BufferedReader_iter_1);
+        while (BufferedReader_iter_1->snk_h_next(snk_h_v_line_13_14)) {
             snakehead::shadow::root<8>(snk_roots_, snk_h_v_line_13_14);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(13);

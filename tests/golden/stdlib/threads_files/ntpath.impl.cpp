@@ -115,6 +115,24 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_pending)(voi
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_put)(void *, const char *,
                                                                          std::int64_t,
                                                                          std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_put_now)(void *, const char *,
+                                                                             std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_random_buffer)(void *, std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_random_ahead)(void *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_random_line)(void *);
+extern "C" const char *(*const snakehead_ffi_snakehead_system_random_take)(void *, std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_random_fill)(void *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_random_settle)(void *, std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_random_near)(void *, std::int64_t,
+                                                                            std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_random_seek)(void *, std::int64_t,
+                                                                            std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_random_tell)(void *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_random_put_now)(void *, const char *,
+                                                                               std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_random_put)(void *, const char *,
+                                                                           std::int64_t,
+                                                                           std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_file_write)(void *, const char *,
                                                                            std::int64_t,
                                                                            std::int64_t);
@@ -691,6 +709,144 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_(const s
                                                                                                                                     reinterpret_cast<const char *>(a1->data),
                                                                                                                                     static_cast<std::int64_t>(a2.low_bits()),
                                                                                                                                     static_cast<std::int64_t>(a3.low_bits())); }());
+}
+
+// snakehead_system.lib.file_put_now (linked): file_put_now(sys_file *, const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_put_now_(const snakehead::ffi::CData* a0,
+                                                                             const snakehead::ffi::CData* a1,
+                                                                             snakehead::Int a2) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_file_put_now(reinterpret_cast<void *>(a0->data),
+                                                                              reinterpret_cast<const char *>(a1->data),
+                                                                              static_cast<std::int64_t>(a2.low_bits())));
+}
+
+// snakehead_system.lib.random_buffer (linked): random_buffer(sys_file *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_buffer_(const snakehead::ffi::CData* a0,
+                                                                              snakehead::Int a1) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_buffer(reinterpret_cast<void *>(a0->data),
+                                                                               static_cast<std::int64_t>(a1.low_bits())));
+}
+
+// snakehead_system.lib.random_ahead (linked): random_ahead(sys_file *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_ahead_(const snakehead::ffi::CData* a0) noexcept
+{
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_ahead(reinterpret_cast<void *>(a0->data)));
+}
+
+// snakehead_system.lib.random_line (linked): random_line(sys_file *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_line_(const snakehead::ffi::CData* a0) noexcept
+{
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_line(reinterpret_cast<void *>(a0->data)));
+}
+
+// snakehead_system.lib.random_take (linked): random_take(sys_file *, int64_t) -> const char *
+snakehead::ffi::CData* ffi_fn_snakehead_system_random_take_(const snakehead::ffi::CData* a0,
+                                                            snakehead::Int a1) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    return snakehead::ffi::of_pointer<ffi_type_char_P_>(snakehead_ffi_snakehead_system_random_take(reinterpret_cast<void *>(a0->data),
+                                                                                                   static_cast<std::int64_t>(a1.low_bits())));
+}
+
+// snakehead_system.lib.random_fill (linked): random_fill(sys_file *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_fill_(const snakehead::ffi::CData* a0) noexcept
+{
+    const snakehead::shadow::Kept<snakehead::ffi::CData*> kept0(const_cast<snakehead::ffi::CData*>(a0));
+    return snakehead::ffi::result([&] { const snakehead::threading::Blocked waiting; return snakehead_ffi_snakehead_system_random_fill(reinterpret_cast<void *>(a0->data)); }());
+}
+
+// snakehead_system.lib.random_settle (linked): random_settle(sys_file *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_settle_(const snakehead::ffi::CData* a0,
+                                                                              snakehead::Int a1) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    const snakehead::shadow::Kept<snakehead::ffi::CData*> kept0(const_cast<snakehead::ffi::CData*>(a0));
+    return snakehead::ffi::result([&] { const snakehead::threading::Blocked waiting; return snakehead_ffi_snakehead_system_random_settle(reinterpret_cast<void *>(a0->data),
+                                                                                                                                         static_cast<std::int64_t>(a1.low_bits())); }());
+}
+
+// snakehead_system.lib.random_near (linked): random_near(sys_file *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_near_(const snakehead::ffi::CData* a0,
+                                                                            snakehead::Int a1,
+                                                                            snakehead::Int a2) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_near(reinterpret_cast<void *>(a0->data),
+                                                                             static_cast<std::int64_t>(a1.low_bits()),
+                                                                             static_cast<std::int64_t>(a2.low_bits())));
+}
+
+// snakehead_system.lib.random_seek (linked): random_seek(sys_file *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_seek_(const snakehead::ffi::CData* a0,
+                                                                            snakehead::Int a1,
+                                                                            snakehead::Int a2) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    const snakehead::shadow::Kept<snakehead::ffi::CData*> kept0(const_cast<snakehead::ffi::CData*>(a0));
+    return snakehead::ffi::result([&] { const snakehead::threading::Blocked waiting; return snakehead_ffi_snakehead_system_random_seek(reinterpret_cast<void *>(a0->data),
+                                                                                                                                       static_cast<std::int64_t>(a1.low_bits()),
+                                                                                                                                       static_cast<std::int64_t>(a2.low_bits())); }());
+}
+
+// snakehead_system.lib.random_tell (linked): random_tell(sys_file *) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_tell_(const snakehead::ffi::CData* a0) noexcept
+{
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_tell(reinterpret_cast<void *>(a0->data)));
+}
+
+// snakehead_system.lib.random_put_now (linked): random_put_now(sys_file *, const char *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_now_(const snakehead::ffi::CData* a0,
+                                                                               const snakehead::ffi::CData* a1,
+                                                                               snakehead::Int a2) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_random_put_now(reinterpret_cast<void *>(a0->data),
+                                                                                reinterpret_cast<const char *>(a1->data),
+                                                                                static_cast<std::int64_t>(a2.low_bits())));
+}
+
+// snakehead_system.lib.random_put (linked): random_put(sys_file *, const char *, int64_t, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_random_put_(const snakehead::ffi::CData* a0,
+                                                                           const snakehead::ffi::CData* a1,
+                                                                           snakehead::Int a2,
+                                                                           snakehead::Int a3) noexcept
+{
+    if (!snakehead::ffi::fits<std::int64_t>(a2)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a3)) {
+        return {};
+    }
+    const snakehead::shadow::Kept<snakehead::ffi::CData*> kept0(const_cast<snakehead::ffi::CData*>(a0));
+    const snakehead::shadow::Kept<snakehead::ffi::CData*> kept1(const_cast<snakehead::ffi::CData*>(a1));
+    return snakehead::ffi::result([&] { const snakehead::threading::Blocked waiting; return snakehead_ffi_snakehead_system_random_put(reinterpret_cast<void *>(a0->data),
+                                                                                                                                      reinterpret_cast<const char *>(a1->data),
+                                                                                                                                      static_cast<std::int64_t>(a2.low_bits()),
+                                                                                                                                      static_cast<std::int64_t>(a3.low_bits())); }());
 }
 
 // snakehead_system.lib.file_write (linked): file_write(sys_file *, const char *, int64_t, int64_t) -> int64_t

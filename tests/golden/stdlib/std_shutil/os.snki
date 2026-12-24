@@ -36,7 +36,7 @@ class _Place: heap
   field path: str
   field listed: tuple[str, list[str], list[str]] | None
   def __init__(path: str, listed: tuple[str, list[str], list[str]] | None) -> None: noalloc; escapes path, listed
-def walk(top: PathLike | str, topdown: bool, onerror: Callable[[OSError], None] | None, followlinks: bool) -> Iterator[tuple[str, list[str], list[str]]]: generator; may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OverflowError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, OSError, MemoryError; may allocate; escapes top, topdown, onerror, followlinks
+def walk(top: PathLike | str, topdown: bool, onerror: Callable[[OSError], None] | None, followlinks: bool) -> Iterator[tuple[str, list[str], list[str]]]: generator; may raise IndexError, KeyError, ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OverflowError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, OSError, RuntimeError, MemoryError, ZeroDivisionError; may allocate; escapes top, topdown, onerror, followlinks
 def unlink(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes path
 def rename(src: PathLike | str, dst: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError; may allocate; escapes src, dst
 def symlink(src: PathLike | str, dst: PathLike | str, target_is_directory: bool) -> None: may raise IndexError, MemoryError, OverflowError, Exception, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, OSError; may allocate; escapes src, dst
@@ -52,4 +52,4 @@ class terminal_size: heap
 def get_terminal_size(fd: int) -> terminal_size: may raise Exception, UnicodeDecodeError, LookupError, ValueError, OSError; may allocate; escapes fd
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 197b657e8a83f593a9d56d0199f0ba2d
+cpp-interface 1c31f3ae9ba60098267d6ac1d5ad03e8

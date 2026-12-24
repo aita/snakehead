@@ -2,7 +2,7 @@ snakehead-interface 1
 module os_realpath (os_realpath.py)
 imports snakehead_sys io os shutil os.path
 def shown(p: str, base: str) -> str: may raise RecursionError; may allocate; escapes base
-def main() -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, MemoryError, OverflowError, BaseException, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, TypeError, KeyError; may allocate
-def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError, OSError, IndexError, MemoryError, OverflowError, BaseException, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, TypeError, KeyError; may allocate
-def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError, OSError, IndexError, MemoryError, OverflowError, BaseException, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, TypeError, KeyError; may allocate
+def main() -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, IndexError, MemoryError, OverflowError, BaseException, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TypeError, KeyError; may allocate
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError, OSError, IndexError, MemoryError, OverflowError, BaseException, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TypeError, KeyError; may allocate
+def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, UnicodeEncodeError, OSError, IndexError, MemoryError, OverflowError, BaseException, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TypeError, KeyError; may allocate
 cpp-interface 916a9afb7f756e785aadcab6c4873491

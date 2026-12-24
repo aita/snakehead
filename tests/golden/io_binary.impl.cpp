@@ -287,8 +287,8 @@ void reading(snakehead::str path)
               snakehead::bytes, snakehead::Iterator<snakehead::bytes>*, snakehead::bytes,
               snakehead::Iterator<snakehead::bytes>*, snakehead::bytes,
               snakehead::list<snakehead::bytes>, snakehead::bytes,
-              ::snk::io::BufferedFile_ZuZuiter_Zu*, snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::bytes, ::snk::io::BufferedFile_ZuZuiter_Zu*);
+              ::snk::io::BufferedReader_ZuZuiter_Zu*, snakehead::shadow::ErasedWide, snakehead::str,
+              snakehead::bytes, ::snk::io::BufferedReader_ZuZuiter_Zu*);
     snakehead::shadow::root<0>(snk_roots_, path);
     ::snk::io::BufferedReader* f;
     // L48: with open(path, "rb") as f:
@@ -574,9 +574,9 @@ void reading(snakehead::str path)
         snakehead::shadow::root<31>(snk_roots_, snk_h_comp_75_59);
         snakehead::bytes snk_h_v_line_75_59;
         snakehead::shadow::root<32>(snk_roots_, snk_h_v_line_75_59);
-        ::snk::io::BufferedFile_ZuZuiter_Zu* BufferedFile_iter_1 = snakehead::make<::snk::io::BufferedFile_ZuZuiter_Zu>(f);
-        snakehead::shadow::root<33>(snk_roots_, BufferedFile_iter_1);
-        while (BufferedFile_iter_1->snk_h_next(snk_h_v_line_75_59)) {
+        ::snk::io::BufferedReader_ZuZuiter_Zu* BufferedReader_iter_1 = snakehead::make<::snk::io::BufferedReader_ZuZuiter_Zu>(f);
+        snakehead::shadow::root<33>(snk_roots_, BufferedReader_iter_1);
+        while (BufferedReader_iter_1->snk_h_next(snk_h_v_line_75_59)) {
             snakehead::shadow::root<32>(snk_roots_, snk_h_v_line_75_59);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(75);
@@ -629,9 +629,9 @@ void reading(snakehead::str path)
                     } else {
                         snakehead::bytes line;
                         snakehead::shadow::root<36>(snk_roots_, line);
-                        ::snk::io::BufferedFile_ZuZuiter_Zu* BufferedFile_iter_2 = snakehead::make<::snk::io::BufferedFile_ZuZuiter_Zu>(f);
-                        snakehead::shadow::root<37>(snk_roots_, BufferedFile_iter_2);
-                        while (BufferedFile_iter_2->snk_h_next(line)) {
+                        ::snk::io::BufferedReader_ZuZuiter_Zu* BufferedReader_iter_2 = snakehead::make<::snk::io::BufferedReader_ZuZuiter_Zu>(f);
+                        snakehead::shadow::root<37>(snk_roots_, BufferedReader_iter_2);
+                        while (BufferedReader_iter_2->snk_h_next(line)) {
                             snakehead::shadow::root<36>(snk_roots_, line);
                             snakehead::shadow::safe_point();
                             SNK_SAFEPOINT(89);
@@ -1765,7 +1765,7 @@ void main()
               ::snk::io::BufferedReader*, snakehead::Int, snakehead::Int, snakehead::bytes,
               snakehead::Int, ::snk::io::BufferedReader*, ::snk::io::BufferedReader*,
               snakehead::list<snakehead::Int>, snakehead::bytes,
-              ::snk::io::BufferedFile_ZuZuiter_Zu*, snakehead::Int, ::snk::io::BufferedReader*,
+              ::snk::io::BufferedReader_ZuZuiter_Zu*, snakehead::Int, ::snk::io::BufferedReader*,
               ::snk::io::BufferedReader*);
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
                         snakehead::str>{std::in_place_index<1>, "build"}, 511, true);
@@ -1903,9 +1903,9 @@ void main()
         snakehead::shadow::root<12>(snk_roots_, snk_h_comp_208_14);
         snakehead::bytes snk_h_v_line_208_14;
         snakehead::shadow::root<13>(snk_roots_, snk_h_v_line_208_14);
-        ::snk::io::BufferedFile_ZuZuiter_Zu* BufferedFile_iter_1 = snakehead::make<::snk::io::BufferedFile_ZuZuiter_Zu>(r);
-        snakehead::shadow::root<14>(snk_roots_, BufferedFile_iter_1);
-        while (BufferedFile_iter_1->snk_h_next(snk_h_v_line_208_14)) {
+        ::snk::io::BufferedReader_ZuZuiter_Zu* BufferedReader_iter_1 = snakehead::make<::snk::io::BufferedReader_ZuZuiter_Zu>(r);
+        snakehead::shadow::root<14>(snk_roots_, BufferedReader_iter_1);
+        while (BufferedReader_iter_1->snk_h_next(snk_h_v_line_208_14)) {
             snakehead::shadow::root<13>(snk_roots_, snk_h_v_line_208_14);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(208);

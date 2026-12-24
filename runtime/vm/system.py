@@ -70,6 +70,8 @@ extern const vm::host::Entry snakehead_vm_system_natives[] = {
             o->size = 0;
         }
         *r = to_word(static_cast<const Object*>(o)); }},
+    {"sys:$fill", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {   // (into a bytearray, from C's memory)
+        ffi::memmove(bytearray::of_object(pointer_from_word<ByteArrayObject*>(a[0])), pointer_from_word<ffi::CData*>(a[1]), int_of_word(a[2])); *r = 0; }},
     {"sys:$gc_file", [](std::uint64_t* a, std::uint32_t, std::uint64_t* r) {
         *r = to_word(ffi::Destructor{+[](const ffi::CData* c) noexcept {
             snk_vm_file_free(static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(c->data))); }}(

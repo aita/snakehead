@@ -3,10 +3,10 @@ module io_unclosed (io_unclosed.py)
 imports io os
 class Log: heap
   field file: BufferedWriter
-  def __init__(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError; may allocate; escapes path
+  def __init__(path: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TypeError; may allocate; escapes path
   def add(line: bytes) -> None: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, RecursionError; may allocate
-def many(n: int) -> int: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, TypeError, OverflowError; may allocate
-def main() -> None: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, BaseException, TypeError, RecursionError, UnicodeEncodeError, MemoryError, io.UnsupportedOperation, KeyboardInterrupt, OverflowError; may allocate
-def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError; may allocate
-def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, TypeError; may allocate
+def many(n: int) -> int: may raise ValueError, Exception, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, MemoryError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, RuntimeError, TypeError, OverflowError; may allocate
+def main() -> None: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError, RuntimeError, BaseException, TypeError, RecursionError, UnicodeEncodeError, MemoryError, io.UnsupportedOperation, KeyboardInterrupt, OverflowError; may allocate
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, RuntimeError, TypeError; may allocate
+def $start() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError, IndexError, MemoryError, OverflowError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, RuntimeError, TypeError; may allocate
 cpp-interface 22e94bbeac9ff0b3749766927caa7dad

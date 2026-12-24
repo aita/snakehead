@@ -14,4 +14,4 @@ def write(fd: int, data: bytes) -> int: may raise Exception, UnicodeDecodeError,
 def getenv(key: str, default: str | None) -> str | None: may allocate; escapes key, default
 def urandom(size: int) -> bytes: may raise ValueError, Exception, UnicodeDecodeError, LookupError, OSError; may allocate; escapes size
 def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
-cpp-interface 9e23dd98e0889b0cee24f8e4c48468c4
+cpp-interface 65edcc34b1ae0b75e8a97ccb83d5c834

@@ -64,6 +64,26 @@ def _request_collection() -> None:
     ...
 
 
+@cpp("snakehead::threading::claim", raises=False, allocates=None)
+def _claim(file: IOBase) -> bool:
+    """The file for this thread alone, once no other has it; False where this one has it already."""
+    ...
+
+
+@cpp("snakehead::threading::unclaim", raises=False, allocates=None)
+def _leave(file: IOBase) -> None: ...
+
+
+# The same for a few statements that raise nothing and wait for nothing, with no try and no thread
+# noted: where another thread has the file, False at once.
+@cpp("snakehead::threading::claim_now", raises=False, allocates=None)
+def _claim_now(file: IOBase) -> bool: ...
+
+
+@cpp("snakehead::threading::unclaim_now", raises=False, allocates=None)
+def _leave_now(file: IOBase) -> None: ...
+
+
 # -- the base classes ----------------------------------------------------------------------
 
 
@@ -75,8 +95,13 @@ class IOBase:
     represent a file that cannot be read, written or seeked.
     """
 
+    # In a program with threads one of them at a time is in an operation of a buffered or a text file
+    # that reads, between _enter() and _leave(): _held is the lock's state, _holder the thread.
+
     def __init__(self) -> None:
         self._closed = False
+        self._held = 0
+        self._holder = 0
 
     @property
     def closed(self) -> bool:
@@ -85,6 +110,13 @@ class IOBase:
     def _check_closed(self) -> None:
         if self.closed:
             raise ValueError("I/O operation on closed file.")
+
+    def _enter(self) -> None:
+        if not _claim(self):
+            raise RuntimeError("reentrant call inside " + self._own_repr())   # (from a signal's handler)
+
+    def _own_repr(self) -> str:
+        return ""
 
     def close(self) -> None:
         """Flush and close the IO object.
@@ -337,6 +369,10 @@ class BufferedIOBase(_BinaryBase):
         """
         raise UnsupportedOperation("read1")
 
+    def _piece(self, n: int) -> bytes:
+        """read1(n) for a text layer; a BufferedReader's own fills its buffer."""
+        return self.read1(n)
+
     def readinto(self, buffer: bytearray, /) -> int:
         data = self.read(len(buffer))
         buffer[: len(data)] = data
@@ -555,6 +591,8 @@ class FileIO(RawIOBase):
 
     def _take(self, n: int) -> bytes:
         """One read of the system's, of up to n bytes."""
+        if n >= 16384 and self._waits == 0:
+            return self._once(n)
         r = lib.sys_read(self._fd, n, self._waits)
         while r == EINTR:
             check_signals()
@@ -564,6 +602,31 @@ class FileIO(RawIOBase):
         if self._waits != 0:
             check_signals()   # (one that came with the last bytes)
         return ffi.buffer(lib.sys_data(), r)[:]
+
+    def _once(self, n: int) -> bytes:
+        """The same of a file on a disk, read where the bytes stay."""
+        data = bytes(n)
+        r = lib.sys_read_to(self._fd, data, 0, n)
+        while r == EINTR:
+            check_signals()
+            r = lib.sys_read_to(self._fd, data, 0, n)
+        if r < 0:
+            raise os_error(r)
+        return data if r == n else data[:r]
+
+    def _take_into(self, buffer: bytearray) -> int:
+        """The same into a bytearray, from its start: how many bytes."""
+        n = len(buffer)
+        r = lib.sys_read(self._fd, n, self._waits)
+        while r == EINTR:
+            check_signals()
+            r = lib.sys_read(self._fd, n, self._waits)
+        if r < 0:
+            raise os_error(r)
+        if self._waits != 0:
+            check_signals()
+        ffi.memmove(buffer, lib.sys_data(), r)
+        return r
 
     def _whole(self, n: int) -> bytes:
         """The next n bytes of a file on a disk, or what there is, read where they stay."""
@@ -624,9 +687,11 @@ class FileIO(RawIOBase):
         return b"".join(parts)
 
     def readinto(self, buffer: bytearray, /) -> int:
-        data = self.read(len(buffer))
-        buffer[: len(data)] = data
-        return len(data)
+        """Same as RawIOBase.readinto()."""
+        self._check_closed()
+        if not self._flags & _READ:
+            raise UnsupportedOperation("File not open for reading")
+        return self._take_into(buffer)
 
     def write(self, data: bytes, /) -> int:
         """Write buffer b to file, return number of bytes written.
@@ -669,6 +734,8 @@ class FileIO(RawIOBase):
 
     def _put(self, data: bytes) -> None:
         n = len(data)
+        if lib.file_put_now(self._file, data, n):
+            return
         at = 0
         while at < n:
             r = lib.file_put(self._file, data, at, n - at)
@@ -692,8 +759,9 @@ class FileIO(RawIOBase):
 
 
 class BufferedFile(BufferedIOBase):
-    """BufferedReader, BufferedWriter and BufferedRandom: _data[_pos:] is what was read ahead of the
-    file's position; the bytes written wait in the raw file's record. Never both at once."""
+    """BufferedReader, BufferedWriter and BufferedRandom. The bytes written wait in the raw file's record, where
+    a finalizer finds them. A reader's _data[_pos:] is what was read ahead of the file's position, and _at that
+    position, -1 where it is not known. A BufferedRandom has both in the record's one buffer."""
 
     def __init__(self, raw: FileIO, buffer_size: int) -> None:
         super().__init__()
@@ -703,6 +771,7 @@ class BufferedFile(BufferedIOBase):
         self._size = buffer_size
         self._data = b""
         self._pos = 0
+        self._at = -1
 
     @property
     def closed(self) -> bool:
@@ -740,185 +809,19 @@ class BufferedFile(BufferedIOBase):
         self._settle()
 
     def _settle(self) -> None:
-        """What waits to be written to the system; the position back to where the program is, if
-        the system may be asked where that is."""
-        if self.raw._pending() > 0:
-            self.raw._flush_pending()
+        """What waits to be written to the system."""
 
     def close(self) -> None:
         if not self.raw._closed:
-            self._data = b""
-            self._pos = 0
             try:
                 self.flush()
             finally:
                 self.raw.close()
 
-    def __iter__(self) -> Iterator[bytes]:
-        self._check_closed()
-        while True:
-            # (_readline() in place, for a line that was read ahead)
-            end = self._data.find(b"\n", self._pos) + 1
-            if end > 0:
-                line = self._data[self._pos : end]
-                self._pos = end
-            else:
-                line = self.readline()
-                if not line:
-                    return
-            yield line
-
-    # reading
-
-    def _fill(self) -> bool:
-        """More bytes ahead, after the ones there; False at the end of the file."""
-        more = self.raw._take(self._size)
-        if not more:
-            return False
-        self._data = self._data[self._pos :] + more if self._pos < len(self._data) else more
-        self._pos = 0
-        return True
-
-    def _read(self, size: int | None) -> bytes:
-        if self.raw._closed:
-            raise ValueError("read of closed file")
-        self._settle()
-        n = -1 if size is None else size
-        if n < -1:
-            raise ValueError("read length must be non-negative or -1")
-        have = len(self._data) - self._pos
-        if n < 0:
-            ahead = self._data[self._pos :]
-            self._data = b""
-            self._pos = 0
-            rest = self.raw.readall()
-            return ahead + rest if ahead else rest
-        if n <= have:
-            out = self._data[self._pos : self._pos + n]
-            self._pos += n
-            return out
-        if n - have < self._size:
-            while n > len(self._data) - self._pos and self._fill():
-                pass
-            out = self._data[self._pos : self._pos + n]
-            self._pos += len(out)
-            return out
-        parts = [self._data[self._pos :]]
-        self._data = b""
-        self._pos = 0
-        while have < n:
-            more = self.raw._take(n - have)
-            if not more:
-                break
-            parts.append(more)
-            have += len(more)
-        return b"".join(parts)
-
-    def _read1(self, size: int | None) -> bytes:
-        if self.raw._closed:
-            raise ValueError("read of closed file")
-        self._settle()
-        n = self._size if size is None or size < 0 else size
-        if n == 0:
-            return b""
-        if self._pos >= len(self._data):
-            if n >= self._size:
-                return self.raw._take(n)
-            self._fill()
-        out = self._data[self._pos : self._pos + n]
-        self._pos += len(out)
-        return out
-
-    def _peek(self) -> bytes:
-        if self.raw._closed:
-            raise ValueError("peek of closed file")
-        self._settle()
-        if self._pos >= len(self._data):
-            self._fill()
-        return self._data[self._pos :]
-
-    def _readline(self, size: int | None) -> bytes:
-        if self.raw._closed:
-            raise ValueError("readline of closed file")
-        self._settle()
-        limit = -1 if size is None else size
-        end = self._data.find(b"\n", self._pos) + 1
-        if end == 0:
-            return self._long_line(limit)
-        if limit >= 0:
-            end = min(end, self._pos + limit)
-        line = self._data[self._pos : end]
-        self._pos = end
-        return line
-
-    def _long_line(self, limit: int) -> bytes:
-        """The next line where it does not end in the bytes there."""
-        parts: list[bytes] = []
-        left = limit
-        while True:
-            end = self._data.find(b"\n", self._pos) + 1
-            stop = end if end > 0 else len(self._data)
-            if limit >= 0:
-                stop = min(stop, self._pos + left)
-            part = self._data[self._pos : stop]
-            self._pos = stop
-            left -= len(part)
-            parts.append(part)
-            if (end > 0 and stop == end) or (limit >= 0 and left == 0) or not self._fill():
-                return b"".join(parts) if len(parts) > 1 else part
-
-    # writing
-
-    def _write(self, data: bytes) -> int:
-        if self.raw._closed:
-            raise ValueError("write to closed file")
-        if self._data:
-            self._forget()
-        self.raw._put(data)
+    def readinto(self, buffer: bytearray, /) -> int:
+        data = self.read(len(buffer))
+        buffer[: len(data)] = data
         return len(data)
-
-    def _forget(self) -> None:
-        """Drop what was read ahead, the file's position back where the program is."""
-        ahead = len(self._data) - self._pos
-        self._data = b""
-        self._pos = 0
-        if ahead > 0:
-            self.raw.seek(-ahead, 1)
-
-    # both
-
-    def seek(self, offset: int, whence: int = 0, /) -> int:
-        if self.raw._closed:
-            raise ValueError("seek of closed file")
-        if whence < 0 or whence > 2:
-            raise ValueError(f"whence value {whence} unsupported")
-        if not self.raw.seekable():
-            raise UnsupportedOperation("File or stream is not seekable.")
-        self._settle()
-        ahead = len(self._data) - self._pos
-        if ahead > 0 and whence != 2:
-            # inside what was read ahead: nothing to read again
-            at = self.raw.seek(0, 1) - ahead
-            move = offset - at if whence == 0 else offset
-            if -self._pos <= move <= ahead:
-                self._pos += move
-                return at + move
-        if whence == 1:
-            offset -= ahead
-        self._data = b""
-        self._pos = 0
-        return self.raw.seek(offset, whence)
-
-    def tell(self) -> int:
-        at = self.raw.seek(0, 1)
-        return at - (len(self._data) - self._pos) + self.raw._pending()
-
-    def _truncate(self, size: int | None) -> int:
-        if self.raw._closed:
-            raise ValueError("truncate of closed file")
-        self._settle()
-        self._forget()
-        return self.raw.truncate(size)
 
 
 class BufferedReader(BufferedFile):
@@ -936,6 +839,92 @@ class BufferedReader(BufferedFile):
     def __repr__(self) -> str:
         return self._shown("BufferedReader")
 
+    def _own_repr(self) -> str:
+        return repr(self)
+
+    def writable(self) -> bool:
+        return False
+
+    def __iter__(self) -> Iterator[bytes]:
+        self._check_closed()
+        while True:
+            # (readline() in place, for a line that was read ahead)
+            line = b""
+            if _claim_now(self):
+                end = self._data.find(b"\n", self._pos) + 1
+                if end > 0:
+                    line = self._data[self._pos : end]
+                    self._pos = end
+                _leave_now(self)
+            if not line:
+                line = self.readline()
+                if not line:
+                    return
+            yield line
+
+    def close(self) -> None:
+        if not self.raw._closed:
+            self._enter()
+            self._drop()
+            _leave(self)
+            super().close()
+
+    # (the methods below that _enter() is not in run under it)
+
+    def _took(self, n: int) -> None:
+        """The raw file gave n bytes."""
+        if self._at >= 0:
+            self._at += n
+
+    def _fill(self) -> bool:
+        """More bytes ahead, after the ones there; False at the end of the file."""
+        more = self.raw._take(self._size)
+        if not more:
+            return False
+        self._took(len(more))
+        self._data = self._data[self._pos :] + more if self._pos < len(self._data) else more
+        self._pos = 0
+        return True
+
+    def _next(self, n: int) -> bytes:
+        """Up to n of the bytes read ahead."""
+        out = self._data[self._pos : self._pos + n]
+        self._pos += len(out)
+        return out
+
+    def _drop(self) -> None:
+        self._data = b""
+        self._pos = 0
+
+    def _some(self, n: int) -> bytes:
+        """The next n bytes, or what there is before the end; all of them where n is less than 0."""
+        have = len(self._data) - self._pos
+        if 0 <= n <= have:
+            return self._next(n)
+        if n >= 0 and n - have < self._size:
+            while n > len(self._data) - self._pos and self._fill():
+                pass
+            return self._next(n)
+        ahead = self._data[self._pos :]
+        self._drop()
+        if n < 0:
+            rest = self.raw.readall()
+            self._took(len(rest))
+            return ahead + rest if ahead else rest
+        # more than the buffer holds comes straight from the system, all of it (CPython leaves what is past
+        # a multiple of the buffer's size to the buffer, which the next read1() or peek() shows)
+        parts: list[bytes] = [ahead] if ahead else []
+        while have < n:
+            more = self.raw._take(n - have)
+            if not more:
+                break
+            self._took(len(more))
+            if len(more) == n:
+                return more
+            parts.append(more)
+            have += len(more)
+        return b"".join(parts)
+
     def read(self, size: int | None = -1, /) -> bytes:
         """Read and return up to n bytes.
 
@@ -951,25 +940,155 @@ class BufferedReader(BufferedFile):
 
         Return an empty bytes object on EOF.
         """
-        return self._read(size)
+        if self.raw._closed:
+            raise ValueError("read of closed file")
+        n = -1 if size is None else size
+        if n < -1:
+            raise ValueError("read length must be non-negative or -1")
+        if n >= 0 and _claim_now(self):
+            if n <= len(self._data) - self._pos:
+                out = self._data[self._pos : self._pos + n]
+                self._pos += n
+                _leave_now(self)
+                return out
+            _leave_now(self)
+        self._enter()
+        try:
+            return self._some(n)
+        finally:
+            _leave(self)
+
+    def readinto(self, buffer: bytearray, /) -> int:
+        if self.raw._closed:
+            raise ValueError("readinto of closed file")
+        n = len(buffer)
+        self._enter()
+        try:
+            got = 0
+            if n >= 16384 and self._pos == len(self._data):
+                self._drop()
+                got = self.raw._take_into(buffer)
+                self._took(got)
+                if got == n or got == 0:
+                    return got
+            data = self._some(n - got)
+            buffer[got : got + len(data)] = data
+            return got + len(data)
+        finally:
+            _leave(self)
 
     def read1(self, size: int | None = -1, /) -> bytes:
         """Read and return up to size bytes, with at most one read() call to the underlying raw stream."""
-        return self._read1(size)
+        if self.raw._closed:
+            raise ValueError("read of closed file")
+        n = self._size if size is None or size < 0 else size
+        if n == 0:
+            return b""
+        self._enter()
+        try:
+            if self._pos >= len(self._data):
+                more = self.raw._take(n)
+                self._took(len(more))
+                return more
+            return self._next(n)
+        finally:
+            _leave(self)
+
+    def _piece(self, n: int) -> bytes:
+        if self.raw._closed:
+            raise ValueError("read of closed file")
+        self._enter()
+        try:
+            if self._pos >= len(self._data):
+                self._fill()
+            return self._next(n)
+        finally:
+            _leave(self)
 
     def peek(self, size: int = 0, /) -> bytes:
         """Return bytes from the stream without advancing the position."""
-        return self._peek()
+        if self.raw._closed:
+            raise ValueError("peek of closed file")
+        self._enter()
+        try:
+            if self._pos >= len(self._data):
+                self._fill()
+            return self._data[self._pos :]
+        finally:
+            _leave(self)
 
     def readline(self, size: int | None = -1, /) -> bytes:
-        return self._readline(size)
+        if self.raw._closed:
+            raise ValueError("readline of closed file")
+        limit = -1 if size is None else size
+        if limit < 0 and _claim_now(self):
+            end = self._data.find(b"\n", self._pos) + 1
+            if end > 0:
+                line = self._data[self._pos : end]
+                self._pos = end
+                _leave_now(self)
+                return line
+            _leave_now(self)
+        self._enter()
+        try:
+            return self._long_line(limit)
+        finally:
+            _leave(self)
+
+    def _long_line(self, limit: int) -> bytes:
+        """The next line, or limit bytes of it."""
+        parts: list[bytes] = []
+        left = limit
+        while True:
+            end = self._data.find(b"\n", self._pos) + 1
+            stop = end if end > 0 else len(self._data)
+            if limit >= 0:
+                stop = min(stop, self._pos + left)
+            part = self._data[self._pos : stop]
+            self._pos = stop
+            left -= len(part)
+            parts.append(part)
+            if (end > 0 and stop == end) or (limit >= 0 and left == 0) or not self._fill():
+                return b"".join(parts) if len(parts) > 1 else part
+
+    def seek(self, offset: int, whence: int = 0, /) -> int:
+        if self.raw._closed:
+            raise ValueError("seek of closed file")
+        if whence < 0 or whence > 2:
+            raise ValueError(f"whence value {whence} unsupported")
+        if not self.raw.seekable():
+            raise UnsupportedOperation("File or stream is not seekable.")
+        self._enter()
+        try:
+            ahead = len(self._data) - self._pos
+            if ahead > 0 and whence != 2:
+                # inside what was read ahead: nothing to read again
+                if self._at < 0:
+                    self._at = self.raw.seek(0, 1)
+                here = self._at - ahead
+                move = offset - here if whence == 0 else offset
+                if -self._pos <= move <= ahead:
+                    self._pos += move
+                    return here + move
+            if whence == 1:
+                offset -= ahead
+            self._at = self.raw.seek(offset, whence)
+            self._drop()
+            return self._at
+        finally:
+            _leave(self)
+
+    def tell(self) -> int:
+        self._enter()
+        try:
+            self._at = self.raw.seek(0, 1)
+            return self._at - (len(self._data) - self._pos)
+        finally:
+            _leave(self)
 
     def truncate(self, size: int | None = None, /) -> int:
         self._check_closed()
         raise UnsupportedOperation("truncate")
-
-    def writable(self) -> bool:
-        return False
 
 
 class BufferedWriter(BufferedFile):
@@ -993,19 +1112,42 @@ class BufferedWriter(BufferedFile):
     def __repr__(self) -> str:
         return self._shown("BufferedWriter")
 
+    def readable(self) -> bool:
+        return False
+
+    def _settle(self) -> None:
+        if self.raw._pending() > 0:
+            self.raw._flush_pending()
+
     def write(self, data: bytes, /) -> int:
         """Write buffer b to the IO stream.
 
         Return the number of bytes written, which is always
         the length of b in bytes.
         """
-        return self._write(data)
+        if self.raw._closed:
+            raise ValueError("write to closed file")
+        self.raw._put(data)
+        return len(data)
 
-    def readable(self) -> bool:
-        return False
+    def seek(self, offset: int, whence: int = 0, /) -> int:
+        if self.raw._closed:
+            raise ValueError("seek of closed file")
+        if whence < 0 or whence > 2:
+            raise ValueError(f"whence value {whence} unsupported")
+        if not self.raw.seekable():
+            raise UnsupportedOperation("File or stream is not seekable.")
+        self._settle()
+        return self.raw.seek(offset, whence)
+
+    def tell(self) -> int:
+        return self.raw.seek(0, 1) + self.raw._pending()
 
     def truncate(self, size: int | None = None, /) -> int:
-        return self._truncate(size)
+        if self.raw._closed:
+            raise ValueError("truncate of closed file")
+        self._settle()
+        return self.raw.truncate(size)
 
 
 class BufferedRandom(BufferedFile):
@@ -1024,7 +1166,8 @@ class BufferedRandom(BufferedFile):
             raise UnsupportedOperation("File or stream is not readable.")
         if not raw.writable():
             raise UnsupportedOperation("File or stream is not writable.")
-        raw._start_buffer(buffer_size)
+        if lib.random_buffer(raw._file, buffer_size) < 0:
+            raise MemoryError()
 
     def __enter__(self) -> "BufferedRandom":
         self._check_closed()
@@ -1033,27 +1176,240 @@ class BufferedRandom(BufferedFile):
     def __repr__(self) -> str:
         return self._shown("BufferedRandom")
 
+    def _own_repr(self) -> str:
+        return repr(self)
+
+    def __iter__(self) -> Iterator[bytes]:
+        self._check_closed()
+        while True:
+            line = self.readline()
+            if not line:
+                return
+            yield line
+
+    def flush(self) -> None:
+        if self.raw._closed:
+            raise ValueError("flush of closed file")
+        self._enter()
+        try:
+            self._rest(0)
+        finally:
+            _leave(self)
+
+    # (the methods below that _enter() is not in run under it)
+
+    def _rest(self, apart: int) -> None:
+        """What waits written, nothing read ahead; apart: the raw file is used by itself next."""
+        r = lib.random_settle(self.raw._file, apart)
+        while r == EINTR:
+            check_signals()
+            r = lib.random_settle(self.raw._file, apart)
+        if r < 0:
+            raise os_error(r)
+
+    def _fill(self) -> bool:
+        """The buffer read anew, once what was there is read; False at the end of the file."""
+        r = lib.random_fill(self.raw._file)
+        while r == EINTR:
+            check_signals()
+            r = lib.random_fill(self.raw._file)
+        if r < 0:
+            raise os_error(r)
+        return r > 0
+
+    def _next(self, n: int) -> bytes:
+        """The next n of the bytes there."""
+        return ffi.buffer(lib.random_take(self.raw._file, n), n)[:] if n > 0 else b""
+
+    def _some(self, n: int, unit: int) -> bytes:
+        """The next n bytes, or what there is before the end; all of them where n is less than 0. More than
+        the buffer holds comes straight from the system, a multiple of unit (CPython's read() leaves the
+        rest to the buffer, its readinto() does not)."""
+        ahead = lib.random_ahead(self.raw._file)
+        if 0 <= n <= ahead:
+            return self._next(n)
+        parts = [self._next(ahead)]
+        have = ahead
+        if n < 0:
+            self._rest(1)
+            parts.append(self.raw.readall())
+            return b"".join(parts)
+        if n - have >= self._size:
+            self._rest(1)
+            while n - have >= max(unit, self._size):
+                more = self.raw._take((n - have) // unit * unit)
+                if not more:
+                    return b"".join(parts)
+                parts.append(more)
+                have += len(more)
+        while have < n and self._fill():
+            more = self._next(min(n - have, lib.random_ahead(self.raw._file)))
+            parts.append(more)
+            have += len(more)
+        return b"".join(parts)
+
     def read(self, size: int | None = -1, /) -> bytes:
         """Read and return up to n bytes."""
-        return self._read(size)
+        if self.raw._closed:
+            raise ValueError("read of closed file")
+        n = -1 if size is None else size
+        if n < -1:
+            raise ValueError("read length must be non-negative or -1")
+        if n >= 0 and _claim_now(self):
+            if n <= lib.random_ahead(self.raw._file):
+                out = self._next(n)
+                _leave_now(self)
+                return out
+            _leave_now(self)
+        self._enter()
+        try:
+            return self._some(n, self._size)
+        finally:
+            _leave(self)
+
+    def readinto(self, buffer: bytearray, /) -> int:
+        if self.raw._closed:
+            raise ValueError("readinto of closed file")
+        self._enter()
+        try:
+            if lib.random_ahead(self.raw._file) == 0:
+                self._rest(0)   # (for a buffer of no length too)
+            data = self._some(len(buffer), 1)
+            buffer[: len(data)] = data
+            return len(data)
+        finally:
+            _leave(self)
 
     def read1(self, size: int | None = -1, /) -> bytes:
         """Read and return up to size bytes, with at most one read() call to the underlying raw stream."""
-        return self._read1(size)
+        if self.raw._closed:
+            raise ValueError("read of closed file")
+        n = self._size if size is None or size < 0 else size
+        if n == 0:
+            return b""
+        self._enter()
+        try:
+            ahead = lib.random_ahead(self.raw._file)
+            if ahead == 0:
+                self._rest(1)
+                return self.raw._take(n)
+            return self._next(min(n, ahead))
+        finally:
+            _leave(self)
 
     def peek(self, size: int = 0, /) -> bytes:
         """Return bytes from the stream without advancing the position."""
-        return self._peek()
+        if self.raw._closed:
+            raise ValueError("peek of closed file")
+        self._enter()
+        try:
+            self._rest(0)   # (as CPython: what is ahead is read again)
+            self._fill()
+            n = lib.random_ahead(self.raw._file)
+            there = self._next(n)
+            lib.random_take(self.raw._file, -n)
+            return there
+        finally:
+            _leave(self)
 
     def readline(self, size: int | None = -1, /) -> bytes:
-        return self._readline(size)
+        if self.raw._closed:
+            raise ValueError("readline of closed file")
+        limit = -1 if size is None else size
+        if limit < 0 and _claim_now(self):
+            end = lib.random_line(self.raw._file)
+            if end > 0:
+                line = self._next(end)
+                _leave_now(self)
+                return line
+            _leave_now(self)
+        self._enter()
+        try:
+            end = lib.random_line(self.raw._file)
+            parts: list[bytes] = []
+            left = limit
+            while True:
+                stop = end if end > 0 else lib.random_ahead(self.raw._file)
+                if limit >= 0:
+                    stop = min(stop, left)
+                parts.append(self._next(stop))
+                left -= stop
+                if (end > 0 and stop == end) or (limit >= 0 and left == 0) or not self._fill():
+                    return b"".join(parts)
+                end = lib.random_line(self.raw._file)
+        finally:
+            _leave(self)
 
     def write(self, data: bytes, /) -> int:
         """Write buffer b to the IO stream."""
-        return self._write(data)
+        if self.raw._closed:
+            raise ValueError("write to closed file")
+        n = len(data)
+        if _claim_now(self):
+            done = lib.random_put_now(self.raw._file, data, n)
+            _leave_now(self)
+            if done:
+                return n
+        self._enter()
+        try:
+            at = 0
+            while at < n:
+                r = lib.random_put(self.raw._file, data, at, n - at)
+                if r >= 0:
+                    at += r
+                elif r == EINTR:
+                    check_signals()
+                else:
+                    raise os_error(r)
+            return n
+        finally:
+            _leave(self)
+
+    def seek(self, offset: int, whence: int = 0, /) -> int:
+        if self.raw._closed:
+            raise ValueError("seek of closed file")
+        if whence < 0 or whence > 2:
+            raise ValueError(f"whence value {whence} unsupported")
+        if _claim_now(self):
+            r = lib.random_near(self.raw._file, offset, whence)
+            _leave_now(self)
+            if r >= 0:
+                return r
+        self._enter()
+        try:
+            r = lib.random_near(self.raw._file, offset, whence)
+            if r >= 0:
+                return r
+            r = lib.random_seek(self.raw._file, offset, whence)
+            while r == EINTR:
+                check_signals()
+                r = lib.random_seek(self.raw._file, offset, whence)
+            if r < 0:
+                raise os_error(r)
+            return r
+        finally:
+            _leave(self)
+
+    def tell(self) -> int:
+        self._check_closed()
+        self._enter()
+        try:
+            r = lib.random_tell(self.raw._file)
+            if r < 0:
+                raise os_error(r)
+            return r
+        finally:
+            _leave(self)
 
     def truncate(self, size: int | None = None, /) -> int:
-        return self._truncate(size)
+        if self.raw._closed:
+            raise ValueError("truncate of closed file")
+        self._enter()
+        try:
+            self._rest(1)
+            return self.raw.truncate(size)
+        finally:
+            _leave(self)
 
 
 # -- in memory -------------------------------------------------------------------------------
@@ -1473,6 +1829,9 @@ class TextIOWrapper(TextIOBase):
             shown += f" mode={self.mode!r}"
         return f"<_io.TextIOWrapper{shown} encoding={self._encoding!r}>"
 
+    def _own_repr(self) -> str:
+        return repr(self)
+
     @property
     def encoding(self) -> str:
         """Encoding of the text stream."""
@@ -1579,7 +1938,7 @@ class TextIOWrapper(TextIOBase):
     def _more(self) -> bool:
         """The next piece of the buffer decoded, in place of the text there; False at the end."""
         while True:
-            data = self.buffer.read1(8192)
+            data = self.buffer._piece(8192)
             self._text = self._decode(data, not data)
             self._at = 0
             if self._text:
@@ -1594,6 +1953,20 @@ class TextIOWrapper(TextIOBase):
 
     def read(self, size: int | None = -1, /) -> str:
         self._start_reading()
+        if size is not None and size >= 0 and _claim_now(self):
+            if size <= len(self._text) - self._at:
+                out = self._text[self._at : self._at + size]
+                self._at += size
+                _leave_now(self)
+                return out
+            _leave_now(self)
+        self._enter()
+        try:
+            return self._some(size)
+        finally:
+            _leave(self)
+
+    def _some(self, size: int | None) -> str:
         if size is None or size < 0:
             ahead = self._text[self._at :]
             rest = self._decode(self.buffer.read(), True)
@@ -1625,6 +1998,21 @@ class TextIOWrapper(TextIOBase):
 
     def readline(self, size: int = -1, /) -> str:
         self._start_reading()
+        if size < 0 and self._end == "\n" and (self._translate or not self._universal) and _claim_now(self):
+            end = self._text.find("\n", self._at) + 1
+            if end > 0:
+                line = self._text[self._at : end]
+                self._at = end
+                _leave_now(self)
+                return line
+            _leave_now(self)
+        self._enter()
+        try:
+            return self._line(size)
+        finally:
+            _leave(self)
+
+    def _line(self, size: int) -> str:
         end = self._line_end(self._at)
         if end > 0 and size < 0:
             line = self._text[self._at : end]
@@ -1662,11 +2050,14 @@ class TextIOWrapper(TextIOBase):
         while True:
             self._telling = False
             # (readline() in place, for a line that was decoded already)
-            end = self._text.find("\n", self._at) + 1 if plain else 0
-            if end > 0:
-                line = self._text[self._at : end]
-                self._at = end
-            else:
+            line = ""
+            if plain and _claim_now(self):
+                end = self._text.find("\n", self._at) + 1
+                if end > 0:
+                    line = self._text[self._at : end]
+                    self._at = end
+                _leave_now(self)
+            if not line:
                 line = self.readline()
                 if not line:
                     self._telling = True
@@ -1705,7 +2096,9 @@ class TextIOWrapper(TextIOBase):
                 self._mark_due = False
                 data = b"\xef\xbb\xbf" + data
         if self._text or self._tail:
+            self._enter()
             self._forget()
+            _leave(self)
         self.buffer.write(data)
         if self.write_through or (self.line_buffering and ("\n" in s or "\r" in s)):
             self.buffer.flush()
@@ -1752,10 +2145,14 @@ class TextIOWrapper(TextIOBase):
         if not self._telling:
             raise OSError("telling position disabled by next() call")
         self.flush()
-        ahead = len(self._tail)
-        if self._text:
-            ahead += len(self._raw) - self._bytes_read()
-        return self.buffer.tell() - ahead
+        self._enter()
+        try:
+            ahead = len(self._tail)
+            if self._text:
+                ahead += len(self._raw) - self._bytes_read()
+            return self.buffer.tell() - ahead
+        finally:
+            _leave(self)
 
     def seek(self, cookie: int, whence: int = 0, /) -> int:
         """Set the stream position, and return the new stream position.
@@ -1788,8 +2185,7 @@ class TextIOWrapper(TextIOBase):
             if cookie != 0:
                 raise UnsupportedOperation("can't do nonzero end-relative seeks")
             self.flush()
-            self._forget()
-            end = self.buffer.seek(0, 2)
+            end = self._go(0, 2)
             self._mark_due = self._kind == 1 and end == 0
             return end
         elif whence != 0:
@@ -1797,11 +2193,18 @@ class TextIOWrapper(TextIOBase):
         if cookie < 0:
             raise ValueError(f"negative seek position {cookie}")
         self.flush()
-        self.buffer.seek(cookie)
-        self._forget()
+        self._go(cookie, 0)
         self._starting = self._kind == 1 and cookie == 0
         self._mark_due = self._starting
         return cookie
+
+    def _go(self, offset: int, whence: int) -> int:
+        self._enter()
+        try:
+            self._forget()
+            return self.buffer.seek(offset, whence)
+        finally:
+            _leave(self)
 
     def truncate(self, pos: int | None = None, /) -> int:
         self.flush()

@@ -198,6 +198,7 @@ NATIVES = {
     "snakehead::ffi::of_bytes": "sys:$of_bytes",
     "snakehead::ffi::buffer": "sys:$buffer",
     "snakehead::ffi::buffer_bytes": "sys:$buffer_bytes",
+    "snakehead::ffi::memmove": "sys:$fill",
     "snakehead::check_signals": "sys:$check_signals",
     "snakehead::write_output": "sys:$write_output",
     "snakehead::flush_output": "sys:$flush_output",
@@ -1139,6 +1140,10 @@ def function(g: Gen, code: Code, x: Expr, name: str, args: list[Expr], order: li
     match name:
         case "snakehead::Int" | "snakehead::int_text":  # (the VM makes each piece of a print's text in its turn)
             into(g, code, args[0], d)
+        case "snakehead::threading::claim" | "snakehead::threading::claim_now":  # (the VM runs one thread)
+            code.abc(LOADB, d, 1, 0)
+        case "snakehead::threading::unclaim" | "snakehead::threading::unclaim_now":
+            pass
         case "snakehead::abs_int":
             one(g, code, ABSI, args[0], d)
         case "snakehead::type_attr_name":
