@@ -4114,6 +4114,9 @@ and runtime env ctx pre (x : expr) (b : builtin) args order vs =
             (canonical_index e);
           F.Local l
         | _ -> assert false)
+      | "snakehead::sys_platform", [] ->
+        (* (the machine this runs on, as a build for it says: modules.hpp) *)
+        str (if Sys.win32 then "win32" else if Sys.file_exists "/System/Library" then "darwin" else "linux")
       | "snakehead::system_exit", [ a ] ->
         (* sys.exit(None) (and sys.exit()): SystemExit(), no args, as CPython's *)
         let a = spill ctx pre a in

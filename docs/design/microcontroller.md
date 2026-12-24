@@ -81,7 +81,8 @@ Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`
     default, and a board that wants it gives it.
 - **Free lists** are segregated: one per exact size up to 16 granules, then a first-fit list for
   larger blocks.
-- **The sweep** joins adjacent free and dead blocks into one block.
+- **The sweep** joins adjacent free and dead blocks into one block, read from the marks a word of
+  the bitmap at a time: its time is the arena's size, not how much died in it.
 
 ### Marking
 

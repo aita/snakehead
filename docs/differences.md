@@ -54,6 +54,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   then another reader may see it short of its last bytes, and an error of that last write is lost
   (CPython prints it as ignored). Opening many files asks for a collection, so that a loop that
   drops them does not run out of descriptors (`tests/cases/io_unclosed.py`).
+- **An object of C with a destructor** (`ffi.gc`) that the program lets go of is ended after the collection
+  that finds it, or at the program's end, the last made first, where CPython's cffi ends it as its last
+  reference goes; `with` and `ffi.release()` end it at once on both sides
+  ([hosts.md](hosts.md); `tests/ffi/destructors_end.py`).
 - `open()` and `TextIOWrapper` take utf-8 where no encoding is given, on every system: CPython 3.14
   under `-X utf8`. Without it CPython takes the locale's, the ANSI code page on Windows.
 - `os.stat()`'s result, `os.get_terminal_size()`'s and `sys.float_info` are read by their fields; they
