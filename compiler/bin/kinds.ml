@@ -41,6 +41,36 @@ let of_options ~kind ~cc ~cpp_options (project : Semantic.Project.t) =
    | _ -> ());
   kinds
 
+(* What each executable is packed in: the command line's, else the project's *)
+let packs_of_options ~pack ~kinds (project : Semantic.Project.t) =
+  let known = Semantic.Project.packs in
+  let packs = match pack with
+    | Some text ->
+      let packs = String.split_on_char ',' text in
+      List.iter (fun p -> if not (List.mem p known) then
+                    failwith (Printf.sprintf "--pack takes %s, or several with commas, not %S" (String.concat ", " known) text)) packs;
+      List.fold_left (fun acc p -> if List.mem p acc then acc else acc @ [ p ]) [] packs
+    | None -> if project.pack = [] then [ "file" ] else project.pack in
+  if packs <> [ "file" ] then begin
+    (match List.find_opt (fun k -> k = "bytecode" || k = "wasm") kinds with
+     | Some k -> failwith (Printf.sprintf "--pack=%s packs an executable: --kind=%s makes none" (String.concat "," packs) k)
+     | None -> ());
+    List.iter (fun pack -> Driver.Pack.check ~pack project) packs
+  end;
+  packs
+
+(* The files of one kind to print: the executable [exe] itself, and what it is packed in, each in
+   DIR/pack/KIND/ *)
+let packed ?runtime ~(project : Semantic.Project.t) ~build_dir ~packs ~kind file exe =
+  List.map (fun pack ->
+      if pack = "file" then exe
+      else
+        let runtime = Driver.Build.find_runtime ?runtime () in
+        let _, _, _, _, program, _ = Semantic.Front.root_of file in
+        let libraries = if kind = "native" then Semantic.Ffi.files () else [] in
+        Driver.Pack.appimage ~runtime_dir:runtime ~notices:(Driver.Build.notices_text ~runtime ~project) ~project
+          ~dir:(Filename.concat (Filename.concat build_dir "pack") kind) ~program ~libraries exe) packs
+
 (* Where the program imports module [name]: the file and the place, in its own modules first. *)
 let import_of name =
   let is n = n = name || String.starts_with ~prefix:(name ^ ".") n in

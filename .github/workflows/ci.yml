@@ -173,6 +173,9 @@ jobs:
       - name: gdb
         if: contains(matrix.tools, 'gdb')
         run: command -v gdb || { sudo apt-get update; sudo apt-get install -y gdb; }
+      - name: mksquashfs
+        if: contains(matrix.tools, 'squashfs')
+        run: command -v mksquashfs || { sudo apt-get update; sudo apt-get install -y --no-install-recommends squashfs-tools; }
       - name: valgrind
         if: contains(matrix.tools, 'valgrind')
         run: command -v valgrind || { sudo apt-get update; sudo apt-get install -y --no-install-recommends valgrind; }

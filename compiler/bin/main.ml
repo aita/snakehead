@@ -50,6 +50,10 @@ options:
   --shvm PATH        build, run: the VM that --kind=bundle attaches the program to, which may be another
                      system's (runtime/vm/build.py --ship makes one); the default: SNAKEHEAD_SHVM,
                      or one built once and kept in the cache
+  --pack=PACK        build: what the executable of native or bundle is packed in: file (the default),
+                     the executable as it is; appimage, an .AppImage for Linux, which needs
+                     mksquashfs. Several with commas; also build(pack=...) in snakehead.build, whose
+                     application(...) gives the name, the version and the icon
   --cc clang         clang++ on PATH (default); --cc clang=PATH another clang++; --cc msvc;
                      --cc wasm (Emscripten, after emsdk_env.sh; run by node);
                      --cc gcc g++ on PATH, --cc gcc=PATH another (always the header form)
@@ -124,6 +128,7 @@ type opts = {
   mutable out : string option;
   mutable cc : string;
   mutable cc_given : string option;  (** --cc, where it is given *)
+  mutable pack : string option;  (** --pack *)
   mutable shvm : string option;  (** --shvm *)
   mutable kind : string option;  (** --kind *)
   mutable cpp_options : string list;  (** the options given that only a program compiled to C++ has *)
@@ -163,7 +168,7 @@ let vm_without_bigint =
   "the register VM has Python's int only: --no-bigint (build(bigint=False) in the project file) is of programs compiled to C++"
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; cc_given = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; release = None; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; ranges = false; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; bigint = None;
             vm_run = false; device = None; typed_repl = false; from_hir = false; analyse = false } in
   let cpp_only x =
@@ -177,6 +182,8 @@ let parse_opts args =
     | "-o" :: d :: rest -> o.out <- Some d; go rest
     | "--project" :: p :: rest -> o.project <- Some p; go rest
     | "--cc" :: c :: rest -> o.cc <- c; o.cc_given <- Some c; go rest
+    | "--pack" :: p :: rest -> o.pack <- Some p; go rest
+    | x :: rest when String.starts_with ~prefix:"--pack=" x -> o.pack <- Some (String.sub x 7 (String.length x - 7)); go rest
     | "--shvm" :: p :: rest -> o.shvm <- Some p; go rest
     | "--kind" :: k :: rest -> o.kind <- Some k; go rest
     | x :: rest when String.starts_with ~prefix:"--kind=" x -> o.kind <- Some (String.sub x 7 (String.length x - 7)); go rest
@@ -392,6 +399,10 @@ let () =
     prerr_endline ("snakehead " ^ cmd ^ ": --kind is the form of a build: use it with build or run");
     exit 2
   end;
+  if o.pack <> None && cmd <> "build" then begin
+    prerr_endline ("snakehead " ^ cmd ^ ": --pack is of a program to distribute: use it with build");
+    exit 2
+  end;
   if o.shipping && cmd <> "build" && cmd <> "run" then begin
     prerr_endline ("snakehead " ^ cmd ^ ": --shipping is an option of a build: use it with build or run");
     exit 2
@@ -496,6 +507,7 @@ let () =
       let kinds = Kinds.of_options ~kind:o.kind ~cc:o.cc_given ~cpp_options:o.cpp_options project in
       if cmd = "run" && List.length kinds > 1 then
         failwith ("run takes one kind, not " ^ String.concat "," kinds ^ ": choose one with --kind");
+      let packs = if cmd = "run" then [ "file" ] else Kinds.packs_of_options ~pack:o.pack ~kinds project in
       let modules = Option.value o.modules ~default:project.modules in
       let compiled kind =
         let t = toolchain ~release:project.release (if kind = "wasm" then { o with cc = "wasm" } else o) ~build_dir in
@@ -517,7 +529,9 @@ let () =
             let out = Kinds.write_bundle ?runtime:o.runtime ~project ~build_dir ~shvm file (Option.get image) in
             (out, fun () -> Driver.Toolchain.run ~program:true out o.args)
           | _ -> compiled kind) kinds in
-      if cmd = "build" then List.iter (fun (out, _) -> print_endline out) built
+      if cmd = "build" then
+        List.iter2 (fun kind (out, _) ->
+            List.iter print_endline (Kinds.packed ?runtime:o.runtime ~project ~build_dir ~packs ~kind file out)) kinds built
       else exit ((snd (List.hd built)) ())
     | _ -> prerr_string usage; exit 2
   with

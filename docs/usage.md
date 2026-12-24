@@ -118,6 +118,36 @@ built into; the command line replaces the project's. Why, and what is planned, i
   made on another system it is not signed, and the build says the command to run on a Mac.
 - Every kind has `THIRD-PARTY-NOTICES.txt` beside it ([stdlib.md](stdlib.md)): keep it with the program.
 
+### Packing a program
+
+`snakehead build --pack=PACK`, or `build(pack="PACK")`, packs the executable of `native` or `bundle`: `file` (the default) is
+the executable as it is, `appimage` an `.AppImage` in `build/pack/<kind>/`. Several with commas or in a list, as with `--kind`.
+What a program says of itself is in the project file, all of it optional:
+
+```python
+application(name="Star Chart", identifier="org.example.starchart", version="1.2.0",
+            icon="icon.png",       # a PNG of 512 x 512 or 1024 x 1024 pixels
+            terminal=False)        # True: a desktop starts it in a terminal
+```
+
+**`.AppImage`** (Linux, x86-64 and AArch64): one file that runs where it is put, `Star_Chart-1.2.0-x86_64.AppImage`.
+
+- **To make one**: `mksquashfs` (the package `squashfs-tools`), and once the network: the build fetches AppImage's runtime
+  (type2-runtime, release 20251108), checks its SHA-256 and keeps it in the cache. `SNAKEHEAD_APPIMAGE_RUNTIME=FILE` names that file on
+  a machine without a network.
+- **To run one**: nothing but FUSE; without it (in a container) `app.AppImage --appimage-extract-and-run`, or
+  `APPIMAGE_EXTRACT_AND_RUN=1`. Arguments that begin with `--appimage-` are the runtime's.
+- **glibc**: an AppImage does not carry it. The program needs that of the machine it, or its shvm, was built on, or a later one; the build
+  prints which. To serve older systems, build on the oldest of them, in a container say.
+- **The C++ library** is not in it either: a `native` program needs the system's `libstdc++`. A `bundle` has it linked in.
+- **Libraries of `snakehead.ffi`** that are files are in it. Another library that one of them needs is not found there.
+- **Licences: whoever distributes the AppImage passes on `THIRD-PARTY-NOTICES.txt`**, which is beside it and inside it
+  (`usr/share/doc/`). AppImage's runtime is a program of its own at the front of the file, and has libfuse linked in, under the
+  LGPL 2.1: the notices have that licence's text and say where the sources of the runtime and of libfuse are.
+
+A program has no way yet to find data files packed with it: that comes with `__file__`
+([design/build-kinds.md](design/build-kinds.md), section 7).
+
 ### Build profiles
 
 `snakehead build` and `snakehead run` build one of two profiles (decision under

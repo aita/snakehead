@@ -58,7 +58,7 @@ class Tools:
 FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
 FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal and replay.exe, which the compiler's job builds
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
-DEBUG = Tools(LINUX, ("llvm", "gdb"))
+DEBUG = Tools(LINUX, ("llvm", "gdb", "squashfs"))
 SPEED = Tools(LINUX, ("llvm", "valgrind"))
 FFI = Tools(LINUX, ("llvm", "pip"))
 GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld and llvm-symbolizer
@@ -146,6 +146,7 @@ JOBS = [
         py("tests/vm_test.py"),
         py("tests/repl_tty_test.py"),
         py("tests/build_kinds_test.py"),
+        py("tests/pack_test.py"),
     ]),
     Job("ffi-linux", FAST, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),

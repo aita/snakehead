@@ -1,0 +1,209 @@
+# SPDX-License-Identifier: MIT
+"""snakehead build --pack (docs/design/build-kinds.md, section 7): the packed program runs as CPython runs it.
+
+    python tests/pack_test.py [--snakehead EXE] [--shvm EXE]
+
+.AppImage (Linux, with mksquashfs; else skipped): a program built as native and as a bundle, with an
+icon and a version, moved to a path with a space and letters that are not ASCII and run without FUSE
+(--appimage-extract-and-run); what is in it: the desktop entry, the icon, the notices; the same
+program twice gives the same file; a program with a C library of snakehead.ffi. Then the errors of
+--pack and of application(...). AppImage's runtime is fetched once into the user's cache, unless
+SNAKEHEAD_APPIMAGE_RUNTIME names it.
+
+shvm is built first (runtime/vm/build.py --ship, into build/vm-pack) unless --shvm names one.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import os
+import platform
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import zlib
+from pathlib import Path
+
+from oracle import require_oracle
+
+ROOT = Path(__file__).resolve().parent.parent
+
+APP = """import sys
+
+
+def share(n: int) -> int:
+    return 10 // n
+
+
+print(len(sys.argv), sys.argv[1:])
+print(share(len(sys.argv) - 4))
+"""
+PROJECT = """application(name="Star Chart", identifier="org.example.starchart", version="1.2.0",
+            icon="icon.png", terminal=True)
+"""
+DESKTOP = """[Desktop Entry]
+Type=Application
+Name=Star Chart
+Exec=app
+Icon=org.example.starchart
+Terminal=true
+X-AppImage-Version=1.2.0
+"""
+FFI = {
+    "twice.c": "int twice(int x) { return 2 * x; }\n",
+    "twice.h": "int twice(int x);\n",
+    "twice_build.py": 'from cffi import FFI\n\nffibuilder = FFI()\nffibuilder.cdef("int twice(int x);")\n'
+                      'ffibuilder.set_source("_twice", \'#include "twice.h"\', libraries=["twice"], include_dirs=["."])\n',
+    "calls.py": "from _twice import lib\n\nprint(lib.twice(21))\n",
+    "snakehead.build": 'cffi_modules("twice_build.py")\nffi_library("twice", linux="./libtwice.so")\n',
+}
+
+
+def png(side: int) -> bytes:
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    rows = (b"\0" + b"\x40\x80\xc0" * side) * side
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", side, side, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b""))
+
+
+class Test:
+    def __init__(self, snakehead: Path, shvm: Path, tmp: Path) -> None:
+        self.snakehead, self.tmp = snakehead, tmp
+        self.env = dict(os.environ, SNAKEHEAD_SHVM=str(shvm), PYTHONUTF8="1")
+        self.failures = 0
+
+    def check(self, what: str, got: object, want: object) -> None:
+        if got == want:
+            print(f"ok   {what}", flush=True)
+        else:
+            self.failures += 1
+            print(f"FAIL {what}: {got!r}, not {want!r}", flush=True)
+
+    def run(self, cmd: list[str], cwd: Path, **env: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", cwd=cwd, env={**self.env, **env},
+                              stdin=subprocess.DEVNULL, timeout=600)
+
+    def build(self, src: Path, *options: str, **env: str) -> subprocess.CompletedProcess[str]:
+        return self.run([str(self.snakehead), "build", src.name, *options], src.parent, **env)
+
+    def project(self, name: str, files: dict[str, str]) -> Path:
+        there = self.tmp / name
+        there.mkdir()
+        for f, text in files.items():
+            (there / f).write_text(text, encoding="utf-8")
+        return there
+
+    def appimage(self) -> None:
+        cpu = {"AMD64": "x86_64", "arm64": "aarch64"}.get(platform.machine(), platform.machine())
+        there = self.project("chart", {"app.py": APP, "snakehead.build": PROJECT})
+        (there / "icon.png").write_bytes(png(512))
+        name = f"Star_Chart-1.2.0-{cpu}.AppImage"
+        b = self.build(there / "app.py", "--kind=native,bundle", "--pack=appimage")
+        made = [f"build/pack/{kind}/{name}" for kind in ("native", "bundle")]
+        self.check("the build of two .AppImages", (b.returncode, b.stdout.splitlines()), (0, made))
+        if b.returncode != 0:
+            print(b.stderr[-2000:])
+            return
+        self.check("the note of the glibc needed", b.stderr.count("needs glibc 2."), 2)
+        args = ["a", "\xe9 b", ""]
+        py = self.run([sys.executable, "app.py", *args], there)
+        self.check("CPython's exit status", py.returncode, 1)   # (ZeroDivisionError: three arguments)
+        for kind, path in zip(("native", "bundle"), made):
+            moved = self.tmp / "a dir \xe9" / f"{kind} moved.AppImage"
+            moved.parent.mkdir(exist_ok=True)
+            shutil.copy(there / path, moved)
+            r = self.run([str(moved), "--appimage-extract-and-run", *args], self.tmp)
+            self.check(f"{kind}: the output", (r.returncode, r.stdout), (py.returncode, py.stdout))
+            self.check(f"{kind}: the report's end", r.stderr.splitlines()[-1:], py.stderr.splitlines()[-1:])
+            self.check(f"{kind}: the report's lines", [x for x in r.stderr.splitlines() if "File" in x],
+                       ['  File "app.py", line 9, in <module>', '  File "app.py", line 5, in share'])
+            (there / (kind + "-inside")).mkdir()
+            self.run([str(moved), "--appimage-extract"], there / (kind + "-inside"))
+            root = there / (kind + "-inside") / "squashfs-root"
+            self.check(f"{kind}: the desktop entry", (root / "org.example.starchart.desktop").read_text(encoding="utf-8"), DESKTOP)
+            icons = [root / "org.example.starchart.png", root / ".DirIcon", root / "usr/share/icons/hicolor/512x512/apps/org.example.starchart.png"]
+            self.check(f"{kind}: the icons", [i.read_bytes() == png(512) for i in icons], [True] * 3)
+            self.check(f"{kind}: AppRun", os.readlink(root / "AppRun"), "usr/bin/app")
+            notices = (root / "usr/share/doc/app/THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8")
+            want = "\n".join((ROOT / "runtime" / f).read_text(encoding="utf-8") for f in ("THIRD-PARTY-NOTICES.txt", "pack/APPIMAGE-NOTICES.txt"))
+            self.check(f"{kind}: the notices", (notices == want, (there / path).with_name("THIRD-PARTY-NOTICES.txt").read_text(encoding="utf-8") == want), (True, True))
+        first = hashlib.sha256((there / made[1]).read_bytes()).hexdigest()
+        self.build(there / "app.py", "--kind=bundle", "--pack=appimage")
+        self.check("the same program, the same file", hashlib.sha256((there / made[1]).read_bytes()).hexdigest(), first)
+        b = self.build(there / "app.py", "--kind=bundle", "--pack=file,appimage")
+        self.check("two packings", b.stdout.splitlines(), [f"build/bundle-linux-{cpu}/app", made[1]])
+
+        ffi = self.project("ffi", FFI)
+        subprocess.run(["clang", "-shared", "-fPIC", "twice.c", "-o", "libtwice.so"], cwd=ffi, check=True)
+        b = self.build(ffi / "calls.py", "--pack=appimage")
+        self.check("a build with a C library", b.returncode, 0)
+        if b.returncode != 0:
+            print(b.stderr[-2000:])
+            return
+        moved = self.tmp / "calls.AppImage"
+        shutil.copy(ffi / b.stdout.strip(), moved)
+        shutil.rmtree(ffi)   # (the library is the one inside)
+        r = self.run([str(moved), "--appimage-extract-and-run"], self.tmp)
+        self.check("a program with a C library", (r.returncode, r.stdout, r.stderr), (0, "42\n", ""))
+
+    def errors(self, packs: bool) -> None:
+        there = self.project("errors", {"app.py": APP})
+        app = there / "app.py"
+
+        def refused(what: str, error: str, *options: str, **env: str) -> None:
+            b = self.build(app, *options, **env)
+            self.check(what, (b.returncode, b.stderr.splitlines()[-1:]), (1, [error]))
+
+        def project(what: str, text: str, error: str) -> None:
+            (there / "snakehead.build").write_text(text + "\n", encoding="utf-8")
+            b = self.build(app, "--kind=bundle", "--pack=appimage")
+            self.check(what, (b.returncode, b.stderr.strip().endswith(error)), (1, True))
+            (there / "snakehead.build").unlink()
+
+        refused("an unknown packing", 'snakehead: error: --pack takes file, appimage, or several with commas, not "zip"', "--pack=zip")
+        refused("bytecode packed", "snakehead: error: --pack=appimage packs an executable: --kind=bytecode makes none", "--kind=bytecode", "--pack=appimage")
+        project("an identifier", 'application(identifier="star chart")', "identifier must be names with dots between, of letters, digits and -, as org.example.app")
+        project("an unknown argument", 'application(title="x")', "unknown application argument title")
+        project("an unknown pack=", 'build(pack="zip")', 'pack= takes "file" or "appimage", or a list of them, not "zip"')
+        if packs:
+            (there / "small.png").write_bytes(png(64))
+            project("a small icon", 'application(icon="small.png")', "small.png is 64 x 64 pixels: 512 x 512 or 1024 x 1024 are taken")
+            project("an icon that is no PNG", 'application(icon="app.py")', "app.py is not a PNG file")
+            r = self.build(app, "--kind=bundle", "--pack=appimage", SNAKEHEAD_APPIMAGE_RUNTIME=str(app))
+            self.check("another file as the runtime", (r.returncode, "is not AppImage's runtime-" in r.stderr), (1, True))
+            empty = self.tmp / "empty"
+            empty.mkdir()
+            refused("no mksquashfs", "snakehead: error: --pack=appimage needs mksquashfs, which was not found: install the package "
+                    "squashfs-tools (Debian, Ubuntu: apt install squashfs-tools)", "--kind=bundle", "--pack=appimage", PATH=str(empty))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="snakehead build --pack")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--shvm", type=Path)
+    args = ap.parse_args()
+    require_oracle("tests/pack_test.py")
+    shvm = args.shvm
+    if shvm is None:
+        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "--ship", "-o", str(ROOT / "build" / "vm-pack")], capture_output=True, text=True)
+        if r.returncode != 0:
+            print(r.stdout + r.stderr + "FAIL: shvm does not build")
+            return 1
+        shvm = Path(r.stdout.strip().splitlines()[-1])
+    with tempfile.TemporaryDirectory() as name:
+        t = Test(args.snakehead.resolve(), shvm.resolve(), Path(name))
+        appimages = sys.platform == "linux" and shutil.which("mksquashfs") is not None
+        if appimages:
+            t.appimage()
+        else:
+            print("skip .AppImage (it needs Linux and mksquashfs)")
+        t.errors(appimages)
+    print("ALL OK" if t.failures == 0 else f"{t.failures} FAILED")
+    return 1 if t.failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
