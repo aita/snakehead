@@ -9,7 +9,8 @@
    module variable met on it, read or assigned, is shared. What the walk cannot follow widens it:
 
    - a function value it did not see made (a parameter, a field, a variable, a call's result; a Thread's target
-     that is not named where the Thread is made): it may be any that the program makes;
+     that is not named where the Thread is made), or an iterator, which may be a map's with a function in it: it may be
+     any that the program makes;
    - an Any: a dunder method of any class may run;
    - a method of a Protocol: any class's method of that name;
    - dynamic code, reflection, a generator or iterator it did not make, the host API: anything
@@ -149,6 +150,7 @@ let program (p : program) =
       end
     and carries (t : ty) = match t with
       | TFunc _ -> true
+      | TIter _ -> true   (* (a map's or a filter's: it calls the function it was made with. A generator is not resumed off its thread) *)
       | TOptional t -> carries t
       | TUnion ts | TTuple ts -> List.exists carries ts
       | _ -> false
@@ -164,6 +166,7 @@ let program (p : program) =
       let made = match x.e with
         | Closure _ | FuncRef _ | GenericRef _ | BoundMethod _ | None_ -> true
         | Call ((Func _ | Generic _ | Method _ | GenericMethod _ | Super _ | Ctor _), _, _) -> false
+        | Call (Builtin _, _, _) -> (match x.ty with TIter _ -> true | _ -> false)   (* (of what is in its operands) *)
         | _ -> false in
       if (not made) && carries x.ty && !where <> "threading" then values ();
       (match (x.ty, x.e) with
