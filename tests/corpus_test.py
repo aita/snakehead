@@ -372,6 +372,7 @@ PROGRAMS += [
     ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
     ("std_decimal_rational", "tests/modules/std_decimal_rational/std_decimal_rational.py", "tests/modules/std_decimal_rational/std_decimal_rational.py", []),
     ("std_decimal_rational_dynamic", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", []),
+    ("typestmt", "tests/modules/typestmt/typestmt.py", "tests/modules/typestmt/typestmt.py", []),
     ("numdecimal", "tests/modules/numdecimal/numdecimal.py", "tests/modules/numdecimal/numdecimal.py", []),
     ("std_decimal_eq_other", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", "tests/modules/std_decimal_eq_other/std_decimal_eq_other.py", []),
     ("std_decimal_eq_dynamic", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", "tests/modules/std_decimal_eq_dynamic/std_decimal_eq_dynamic.py", []),
@@ -380,6 +381,7 @@ PROGRAMS += [
     ("classconsts", "tests/modules/classconsts/classconsts.py", "tests/modules/classconsts/classconsts.py", []),
     ("classattrs", "tests/modules/classattrs/classattrs.py", "tests/modules/classattrs/classattrs.py", []),
     ("threadpool", "tests/modules/threadpool/threadpool.py", "tests/modules/threadpool/threadpool.py", []),
+    ("innerclasses", "tests/modules/innerclasses/innerclasses.py", "tests/modules/innerclasses/innerclasses.py", []),
     ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
 ]
 
@@ -504,10 +506,10 @@ RACY_MARK = "also built with --threads=racy"
 
 
 def uses_threads(py_file: str) -> bool:
-    """Whether a program imports threading."""
+    """Whether a program imports threading, or a pool of threads."""
     path = ROOT / py_file
     files = [path] if path.is_file() else sorted(path.rglob("*.py"))
-    return any(re.search(r"^\s*(import threading|from threading import)", f.read_text(encoding="utf-8"), re.M) for f in files)
+    return any(re.search(r"^\s*(import threading|from threading import|from concurrent\.futures import .*ThreadPoolExecutor)", f.read_text(encoding="utf-8"), re.M) for f in files)
 
 
 def program_env(py_file: str) -> dict[str, str]:

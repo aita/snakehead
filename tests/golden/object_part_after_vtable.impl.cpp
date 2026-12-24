@@ -83,7 +83,7 @@ snakehead::str Labelled::repr_() const
     snakehead::require_readable(this, &Point::fields_set_, 0, 1, "x");
     snakehead::require_readable(this, &Point::fields_set_, 1, 1, "y");
     snakehead::require_readable(this, &Labelled::fields_set_, 0, 1, "label");
-    return snakehead::format(snakehead::type_short_name(type), "(x=", x, ", y=", y, ", label=",
+    return snakehead::format(snakehead::type_qual_name(type), "(x=", x, ", y=", y, ", label=",
                              snakehead::repr(label), ")");
 }
 

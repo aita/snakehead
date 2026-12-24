@@ -1,4 +1,4 @@
-# expect: row 3 has 2 fields, 3 expected: pass restval
+# expect: line 3 has 2 fields, 3 expected: pass restval
 # A short row without restval: CPython gives None for what is missing, which a dict of strs cannot hold.
 import csv
 

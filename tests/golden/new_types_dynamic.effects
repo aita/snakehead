@@ -1,0 +1,4 @@
+f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
+g: noraise; may allocate: line 12 makes an int that has no range (`u` is a parameter of plain int), which may be a big int, which allocates
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 calls f, which runs a dynamic operation, which may do anything (line 8)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 calls $init, which calls f, which runs a dynamic operation, which may do anything (line 8)

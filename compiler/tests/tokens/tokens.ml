@@ -43,7 +43,7 @@ let shown : P.token -> string * string * string = function
   | FOR -> ("FOR", "", "") | FROM -> ("FROM", "", "") | GLOBAL -> ("GLOBAL", "", "") | IF -> ("IF", "", "") | IMPORT -> ("IMPORT", "", "")
   | IN -> ("IN", "", "") | IS -> ("IS", "", "") | LAMBDA -> ("LAMBDA", "", "") | NONLOCAL -> ("NONLOCAL", "", "") | NOT -> ("NOT", "", "")
   | OR -> ("OR", "", "") | PASS -> ("PASS", "", "") | RAISE -> ("RAISE", "", "") | RETURN -> ("RETURN", "", "") | TRY -> ("TRY", "", "")
-  | WHILE -> ("WHILE", "", "") | WITH -> ("WITH", "", "") | YIELD -> ("YIELD", "", "") | MATCH -> ("MATCH", "", "") | CASE -> ("CASE", "", "")
+  | WHILE -> ("WHILE", "", "") | WITH -> ("WITH", "", "") | YIELD -> ("YIELD", "", "") | MATCH -> ("MATCH", "", "") | CASE -> ("CASE", "", "") | TYPE -> ("TYPE", "", "")
   | LPAR -> ("LPAR", "", "") | RPAR -> ("RPAR", "", "") | LSQB -> ("LSQB", "", "") | RSQB -> ("RSQB", "", "") | LBRACE -> ("LBRACE", "", "")
   | RBRACE -> ("RBRACE", "", "") | COMMA -> ("COMMA", "", "") | COLON -> ("COLON", "", "") | SEMI -> ("SEMI", "", "") | DOT -> ("DOT", "", "")
   | EQUAL -> ("EQUAL", "", "") | ARROW -> ("ARROW", "", "") | ELLIPSIS -> ("ELLIPSIS", "", "") | AT -> ("AT", "", "")

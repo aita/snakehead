@@ -719,8 +719,13 @@ aliases too (`P = Dot | shapes.Circle`: `Front.imported_aliases`, `tests/modules
 Anything else is a module variable; to make an alias of a class another module defines, alone,
 annotate it with `TypeAlias`. An alias is not a
 value: `Target()` is a compile-time error (call the class itself). Another module imports one
-as any name (`from shapes import Vec`). The statement `type Name = T` (Python 3.12) is not
-parsed yet.
+as any name (`from shapes import Vec`).
+
+`type Name = T` (Python 3.12, PEP 695) is the same alias, whose `T` may name classes and aliases below it, as CPython
+reads it only where it is asked for. It stands at the top of a module, in typed and in dynamic code and at the REPL. The tree holds it as
+`Name: TypeAlias = T` with a place of its own (`Ast.type_statement`). Not yet: type parameters (`type Pair[T] = ...`), a recursive
+one, one inside a function, a class or a block. Tests: `tests/cases/type_statement.py`, `tests/modules/typestmt`,
+`tests/rejects/type_statement_*.py`.
 
 ## match statements
 
@@ -1145,7 +1150,11 @@ A local of a Literal type, or of an Enum type (an Enum is the Literal of its mem
 reads it), narrows by `x == v`, `x is Member`, `x in (a, b)` (a tuple of constants, which
 compiles as `x == a or x == b`) and, where it does not hold, `x not in (a, b)`. `assert_never(x)`
 accepts a value with nothing left and is an AssertionError fault if it ever runs; the
-definite-return check takes it as the end of the path. `match` is not in the subset yet.
+definite-return check takes it as the end of the path. So has a union, a `T | None` or an object
+nothing left once `isinstance()`, `is None` or the cases of a `match` have tested each type it may be of
+(`Narrow.nothing_left`); a case counts where its pattern takes every object of the class: `case Rect(w, h):`, `case
+Rect(h=height):`, not `case Rect(1.0, h):` nor one with a guard (`tests/cases/exhausted_cases.py`). Not yet: a bool
+tested against True and False, and the names of `match a, b:`.
 
 A field (or a field path, `self.cfg.mode`) of a Literal or Enum type narrows by `==`, `!=`
 and `in` a tuple of constants (with its `else`), as a local does (item 3); `not in`
@@ -1210,6 +1219,28 @@ Not yet: a Literal in a union with other types (`Literal["a"] | None`), `Literal
 mixed types, a `match` on a field (its subject is a hidden local, which narrows; the field does
 not), a read after an `if`/`elif` chain whose branches that leave narrow it to one value (a
 local's narrowing does not get there either).
+
+### NewType
+
+`UserId = NewType("UserId", int)` is a type of its own, over int, float, str or bytes, and its base when the program runs: no
+wrapper, `type(u)` is `int`, `repr()` the base's. An int is no `UserId` (`UserId(3)` is), a `UserId` is an int, and what
+arithmetic gives is an int, as mypy has it. The compiler holds it as a Literal type of the base whose one value stands for the
+name (`Hir.is_new_type`, `Syntax.New_types`), so the back ends see the base alone. Not yet: over a class or a container, over
+another NewType, given as a function (`map(UserId, xs)`), in a union with its base. Tests: `tests/cases/new_types.py`.
+
+### Generics as before Python 3.12
+
+`T = TypeVar("T")` (with `bound=` or a list of types), `P = ParamSpec("P")`, `Generic[T]` and `AnyStr` are written as the type
+parameters `def f[T]` and `class C[T]` before the module is checked (`Syntax.Old_generics`). A TypeVar is of its own module: one
+imported from another is an error. Not yet: `default=`, `TypeVarTuple`, `Protocol[T]`. Tests: `tests/cases/typevar_generics.py`.
+
+### Smaller names of typing and types
+
+`List`, `Dict`, `Set`, `FrozenSet`, `Tuple`, `Type` and `Text` are the built-in types; a `LiteralString` is a str; `NoneType` is
+None's, in an annotation and in `isinstance()`, which takes a union too (`isinstance(x, int | None)`). A function whose result is
+`Never` or `NoReturn` ends the block that calls it, as `raise` does, called by its name or as `self.fail(...)`. `assert_type(x, T)` is
+`x`, and `ReadOnly[T]` a `T`: whether they hold, a type checker says. `Generator[Y]` is `Generator[Y, None, None]`. Tests:
+`tests/cases/typing_names.py`.
 
 ### Overloads
 

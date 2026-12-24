@@ -121,12 +121,12 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             (Some (Printf.sprintf "snakehead::field_is_set(%s, &%s::fields_set_, %d)" cast cn bit),
              Some (Printf.sprintf "%s, &%s::%s, &%s::fields_set_, %d%s" cast cn n cn bit order))
           | _ -> (None, None) in
-        field_entry ?has ?written ~cn:c.cname ~self_of:"o" ~boxed:c.value f.fname f.fty (cast ^ "->" ^ n)) c.fields in
+        field_entry ?has ?written ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value f.fname f.fty (cast ^ "->" ^ n)) c.fields in
     let attrs = List.filter_map (fun (v : var) ->
         match Syntax.Made.parts v.vname with
         | Some (kind, [ cls; name ]) when kind = Syntax.Made.class_attr && cls = c.cname ->
           (* the object is not read: the lambdas name no parameter *)
-          let e = field_entry ~cn:c.cname ~self_of:"" name v.vty (Lexpr.var_id v) in
+          let e = field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" name v.vty (Lexpr.var_id v) in
           Some e
         | _ -> None) mod_vars in
     (* a read-only @property: a class attribute whose get runs its getter on the object *)
@@ -137,7 +137,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
           let get = match (if me.msig.ret = TNone then Some (call ^ ", snakehead::Any()") else box_text me.msig.ret call) with
             | Some b -> Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any { return %s; }" b
             | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { %s; }"
-                        (not_yet (Printf.sprintf "reading the property '%s' of a '%s'" me.mname c.cname)) in
+                        (not_yet (Printf.sprintf "reading the property '%s' of a '%s'" me.mname (Syntax.Nested.own_name c.cname))) in
           (* its setter, where it has one: given the value converted to its parameter's type *)
           let put = match Hir.property_setter me with
             | None -> ""

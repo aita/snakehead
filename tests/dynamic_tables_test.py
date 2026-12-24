@@ -54,7 +54,8 @@ def with_import(source: str) -> str:
 
 
 def uses_threads(file: Path) -> bool:
-    return any((isinstance(n, ast.ImportFrom) and n.module == "threading") or (isinstance(n, ast.Import) and any(a.name == "threading" for a in n.names))
+    return any((isinstance(n, ast.ImportFrom) and (n.module == "threading" or any(a.name == "ThreadPoolExecutor" for a in n.names)))
+               or (isinstance(n, ast.Import) and any(a.name == "threading" for a in n.names))
                for n in ast.walk(ast.parse(file.read_text(encoding="utf-8"))))
 
 

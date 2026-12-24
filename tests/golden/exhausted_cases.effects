@@ -1,0 +1,19 @@
+area: may raise AssertionError; noalloc
+keywords: may raise AssertionError; may allocate: line 48 allocates a str
+nested: may raise AssertionError; may allocate: line 58 allocates a str
+values: may raise AssertionError; may allocate: line 74 allocates a str
+tests: may raise AssertionError; noalloc
+either: may raise AssertionError; noalloc
+optional: may raise AssertionError; noalloc
+colors: may raise AssertionError; may allocate: line 116 allocates a str
+Box.__init__: noraise; noalloc
+containers: may raise AssertionError; may allocate: line 131 allocates a str
+object_first: may raise AssertionError; noalloc
+object_tested: may raise AssertionError; noalloc
+number_tested: may raise AssertionError; noalloc
+Holder.__init__: noraise; noalloc
+Holder.text: may raise AssertionError; may allocate: line 173 allocates a str
+Holder.kind: may raise AssertionError; noalloc
+main: may raise AssertionError; may allocate: line 189 allocates a Circle object (it escapes: stored in a literal at line 192)
+$init: may raise AssertionError; may allocate: line 201 calls main, which allocates a Circle object (it escapes: stored in a literal at line 192) (line 189)
+$start: may raise AssertionError; may allocate: line 201 calls $init, which calls main, which allocates a Circle object (it escapes: stored in a literal at line 192) (line 189)

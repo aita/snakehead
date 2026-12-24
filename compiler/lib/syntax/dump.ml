@@ -139,6 +139,7 @@ let rec stmt (s : stmt) =
   | Delete ts -> n "Delete" [ ("targets", list expr ts) ]
   | Assign (ts, v) -> n "Assign" [ ("targets", list expr ts); ("value", expr v) ]
   | AugAssign (t, op, v) -> n "AugAssign" [ ("target", expr t); ("op", binop op); ("value", expr v) ]
+  | AnnAssign (t, a, Some v, _) when a.loc = type_statement -> n "TypeAlias" [ ("name", expr t); ("value", expr v) ]
   | AnnAssign (t, a, v, simple) ->
     n "AnnAssign"
       [ ("target", expr t); ("annotation", expr a); ("value", opt expr v);

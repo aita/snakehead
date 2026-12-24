@@ -1,0 +1,10 @@
+snakehead-sourcemap 1
+file type_statement_dynamic.cppm type_statement_dynamic.py
+file type_statement_dynamic.impl.cpp type_statement_dynamic.py
+17 6 def f(x: Num, ys: Names) -> Num:
+19 7 return x + len(ys)
+23 10 def g(x):
+30 11 return f(x, ["a", "b"])
+f 24 36 10 g
+39 14 print(g(1), f(2, []))
+f 40 54 1 <module>

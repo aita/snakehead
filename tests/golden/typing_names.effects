@@ -1,0 +1,14 @@
+stop: may raise ValueError; noalloc
+again: may raise ValueError, AssertionError; noalloc
+Parser.__init__: noraise; noalloc
+Parser.fail: may raise SyntaxError; noalloc
+Parser.number: may raise ValueError, SyntaxError, AssertionError; may allocate: line 26 makes an int that has no range (`int(self.text)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+positive: may raise ValueError, AssertionError; noalloc
+old: may raise KeyError, TypeError; may allocate: line 40 makes an int that has no range (`b["a"]` is an element of plain int), which may be a big int, which allocates
+literal: noraise; may allocate: line 44 allocates a str
+kind: noraise; noalloc
+some: noraise; noalloc
+numbers: noraise; may allocate: line 64 is a generator, whose call allocates its frame
+main: may raise ValueError, AssertionError, SyntaxError, KeyError, TypeError; may allocate: line 70 calls Parser.number, which makes an int that has no range (`int(self.text)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 26)
+$init: may raise ValueError, AssertionError, SyntaxError, KeyError, TypeError; may allocate: line 88 calls main, which allocates a list (line 71)
+$start: may raise ValueError, AssertionError, SyntaxError, KeyError, TypeError; may allocate: line 88 calls $init, which calls main, which allocates a list (line 71)

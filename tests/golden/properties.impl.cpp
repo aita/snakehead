@@ -29,7 +29,7 @@ void Rect::init_(double w, double h)
 // (the __repr__ @dataclass generates)
 snakehead::str Rect::repr_() const
 {
-    return snakehead::format(snakehead::type_short_name(type), "(w=", w, ", h=", h, ")");
+    return snakehead::format(snakehead::type_qual_name(type), "(w=", w, ", h=", h, ")");
 }
 
 // (object.__str__: its __repr__)

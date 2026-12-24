@@ -160,7 +160,7 @@ let key_comparable =
 (* What sort(), sorted(), min() and max() order without a key: elements with < as CPython
    orders them, which are those a key may give (a missing key is the identity) and fixed-width
    numbers. *)
-let sortable = function TFixed _ -> true | t -> key_comparable t
+let sortable = function TFixed _ -> true | TLiteral (t, _) | t -> key_comparable t
 
 (* What sorted() of a set orders: no objects, as in a list (their C++ values are pointers, whose
    < is that of addresses). *)
