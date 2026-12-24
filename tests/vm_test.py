@@ -88,7 +88,8 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/tree/run.py", "tests/hosts/tree/forest.py"),
                  ("tests/hosts/tables/run.py", "tests/hosts/tables/ledger.py"),
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
-HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares")]
+HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares"),
+                ("tests/ffi/tiny.py", "not supported by the VM yet: the C function tiny_add_i8 of snakehead.ffi in the VM")]
 
 
 # Programs whose uncaught exception's traceback is compared too: a decorated function's frames, and

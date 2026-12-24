@@ -116,7 +116,7 @@ SNK_SMALL void SkipOverride::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              39};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -197,7 +197,7 @@ SNK_SMALL void SkipAdd::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              54};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 1) = 1;
 }
 
@@ -249,7 +249,7 @@ SNK_SMALL void SkipRedeclare::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              64};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -303,7 +303,7 @@ SNK_SMALL void SkipFactory::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              74};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -362,7 +362,7 @@ SNK_SMALL void SkipInitFalse::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              84};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -479,7 +479,7 @@ SNK_SMALL void SkipLevel2::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              99};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 3) = 1;
 }
 
@@ -508,7 +508,7 @@ SNK_SMALL void SkipLevel3::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              104};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 3) = 1;
 }
 
@@ -585,7 +585,7 @@ SNK_SMALL void SkipPlain::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              118};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -613,7 +613,7 @@ SNK_SMALL void SkipOverPlain::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              123};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -667,7 +667,7 @@ SNK_SMALL void SkipSlots::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              134};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 
@@ -729,7 +729,7 @@ SNK_SMALL void SkipSlotsOverB::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              144};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 3) = 1;
 }
 
@@ -829,7 +829,7 @@ SNK_SMALL void SkipOverSlots::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              159};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 3) = 1;
 }
 
@@ -858,7 +858,7 @@ SNK_SMALL void SkipOverSlotsAgain::init_()
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_class_default_mro.py",
                                              164};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::stamp_field(s, this->fields_order_, 2) = 1;
 }
 

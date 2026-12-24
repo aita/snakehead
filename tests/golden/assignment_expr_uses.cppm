@@ -177,7 +177,7 @@ template <class T> void Box<T>::init_(T v)
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_uses.py", 37};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<T>(this, v);
     mode = Mode::A;
 }

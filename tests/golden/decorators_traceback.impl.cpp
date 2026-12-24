@@ -132,7 +132,7 @@ SNK_SMALL snakehead::Int _decorated_other(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"other", "decorators_traceback.py", 33};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L36: return 10 // x
     snakehead::Int floordiv_1{};
     SNK_REQUIRE(snakehead::floordiv(snakehead::Int(10), x, floordiv_1), 36);

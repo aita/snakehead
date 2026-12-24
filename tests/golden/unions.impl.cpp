@@ -48,7 +48,7 @@ SNK_SMALL void Circle::init_(double r)
 {
     static constexpr snakehead::Function fn_{"__init__", "unions.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->r = r;
 }
 
@@ -57,7 +57,7 @@ SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "unions.py", 25};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3.0 * r * r;
 }
 
@@ -78,7 +78,7 @@ SNK_SMALL void Slot::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "unions.py", 57};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     held = snakehead::stored<std::variant<double, snakehead::Int, std::monostate>>(this,
                                                                                    std::variant<double,
                                                                                    snakehead::Int,
@@ -165,7 +165,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> first_word(snakehead::lis
 {
     static constexpr snakehead::Function fn_{"first_word", "unions.py", 50};
     SNK_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (snakehead::len(words) == 0) {
         return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
     }

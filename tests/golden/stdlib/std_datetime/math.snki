@@ -12,5 +12,6 @@ def _modf_integer(x: float) -> float: noalloc
 def modf(x: float) -> tuple[float, float]: noalloc
 def isnan(x: float) -> bool: noalloc
 def isinf(x: float) -> bool: noalloc
+def isfinite(x: float) -> bool: noalloc
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 3f2252d8830c0eddf36832d4587757af
+cpp-interface e97bd6b6fad3524329d1651eca45fd6f

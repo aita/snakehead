@@ -5,7 +5,8 @@ writes the same with the compiler's, and tests/analyses_test.py compares.
     print_analyses.py LIST              lines "DOCUMENT OUTPUT": unset.py, levels.py, small.py, escape.py,
                                         cpp_shape.py, cpp_place.py
     print_analyses.py --instances LIST  only instances.py
-    print_analyses.py --restrictions LIST  only restrictions.py"""
+    print_analyses.py --restrictions LIST  only restrictions.py, and the C++ names of a generator's locals
+    print_analyses.py --names LIST         lines "NAMES OUTPUT": names.py, on the names in a file"""
 
 from __future__ import annotations
 
@@ -26,20 +27,23 @@ from cpp_place import (
     gen_closes,
     has_yield,
     place_params,
+    unique_generator_locals,
 )
 from cpp_shape import Shape
 from effects import Effects
 from escape import Escape
 from folding import Ints
+from hidden import hidden, holds_operand, is_hidden, is_made
 from hir import Cls, Const, Expr, Func, Module, Param, Program, Stmt, Var, children, stmt_exprs, sub_blocks
 from hir_json import read_document
 from hostio import read_text, write_text
 from instances import Instances
 from json_value import parse
 from levels import Levels
+from names import cpp, escape, join, reserved, type_cpp
 from pyast import SourceError
 from ranges import Ranges
-from restrictions import Restrictions
+from restrictions import PrivateNames, Restrictions
 from small import Small
 from unset import ProtocolReads, Unset
 
@@ -248,6 +252,8 @@ class Asked:
                 self.ask("function", func_key(f), lambda: self.r.func(f))
 
     def module(self, m: Module) -> None:
+        self.ask("names", m.name, lambda: self.r.names(m))
+        self.ask("private names", m.name, lambda: PrivateNames(self.p, m).check())
         self.ask("value classes", m.name, lambda: self.r.value_classes(m.classes))
         for f in m.closures + m.method_closures:
             self.closure(f)
@@ -255,7 +261,18 @@ class Asked:
             self.item(item)
         self.ask("None", m.name, lambda: self.r.none_values_of(m))
 
+    def fields(self) -> None:
+        """(The documents have the names made unique already.)"""
+        for f in self.r.effects.funcs:
+            if f.generator:
+                variables = [q.var for q in f.params] + collect_vars(f.body)
+                for v in variables:
+                    v.cpp_name = cpp(v.name)
+                unique_generator_locals(self.p, f)
+                self.out.append(f"fields {func_key(f)}: {' '.join([v.cpp_name for v in variables])}: fine\n")
+
     def text(self) -> str:
+        self.fields()
         for m in self.p.modules:
             self.module(m)
         return "".join(self.out)
@@ -268,18 +285,32 @@ def restrictions(p: Program) -> str:
         return f"{e.loc.line}:{e.loc.col} {e.text}\n"
 
 
+def names(ns: list[str]) -> str:
+    """How each name is written in C++, alone and joined to the one after it, and what it says of itself."""
+    hidden_types = {cpp(n): True for i, n in enumerate(ns) if i % 3 == 0}
+    out: list[str] = []
+    for i, a in enumerate(ns[:-1]):
+        says = "".join([flag(b) for b in [is_hidden(a), is_made(a), holds_operand(a), reserved(a)]])
+        out.append(f"{cpp(a)} {type_cpp(a, hidden_types)} {escape(a)} {hidden(a)} {join(a, ns[i + 1])} {says}\n")
+    return "".join(out)
+
+
 def main() -> None:
     sys.setrecursionlimit(100_000)
     args = sys.argv[1:]
     only = ""
-    if len(args) == 2 and (args[0] == "--instances" or args[0] == "--restrictions"):
-        only = args[0]
+    first = args[0] if len(args) == 2 else ""
+    if first in ("--instances", "--restrictions", "--names"):
+        only = first
         args = args[1:]
     if len(args) != 1:
-        print("usage: print_analyses.py [--instances | --restrictions] LIST")
+        print("usage: print_analyses.py [--instances | --restrictions | --names] LIST")
         sys.exit(2)
     for job in read_text(args[0]).splitlines():
         path, _, out = job.partition(" ")
+        if only == "--names":
+            write_text(out, names(read_text(path).splitlines()))
+            continue
         p = read_document(parse(read_text(path))).program
         write_text(out, instances(p) if only == "--instances" else restrictions(p) if only != "" else Printer(p).text())
 

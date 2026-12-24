@@ -54,7 +54,7 @@ SNK_SMALL snakehead::Int add_keep(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"add_keep", "sort_modified_empty.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (v == 1) {
         ::snk::sort_modified_empty::xs.append(9);
     }

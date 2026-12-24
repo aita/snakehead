@@ -20,7 +20,7 @@ SNK_SMALL void N::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "global_narrowed_noraise.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 3;
 }
 
@@ -55,7 +55,7 @@ SNK_SMALL snakehead::Int f()
 {
     static constexpr snakehead::Function fn_{"f", "global_narrowed_noraise.py", 20};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (::snk::global_narrowed_noraise::cur != nullptr) {
         return ::snk::global_narrowed_noraise::cur->n;
     }

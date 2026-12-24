@@ -1,0 +1,19 @@
+leaf: noraise; may allocate: line 10 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+inner: noraise; noalloc
+caller: noraise; may allocate: line 18 makes an int that has no range (`inner(n)` is a call's result of plain int), which may be a big int, which allocates
+Point.total: noraise; may allocate: line 27 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Point.put: may raise IndexError; may allocate: line 31 makes an int that has no range (`self.y` is a field of plain int), which may be a big int, which allocates
+Point.__eq__: noraise; noalloc
+turned: noraise; noalloc
+fall: may raise OverflowError; may allocate: line 84 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
+bottom: may raise OverflowError; may allocate: line 94 calls fall, which calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
+fresh: noraise; may allocate: line 100 allocates a list
+pair: noraise; may allocate: line 110 allocates a Point object (it escapes: returned at line 110)
+made: noraise; may allocate: line 106 calls fresh, which allocates a list (line 100)
+Text.__str__: noraise; noalloc
+Shown.__repr__: noraise; may allocate: line 124 allocates a str
+deepest: may raise IndexError; may allocate: line 131 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
+many_leaves: noraise; may allocate: line 156 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
+at_the_limit: may raise IndexError, ValueError; may allocate: line 163 makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates
+main: may raise IndexError, ValueError, OverflowError; may allocate: line 170 calls deepest, which calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
+lambda (line 143): noraise; noalloc

@@ -20,7 +20,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> deco_closure_0::operator()(snakehe
 {
     static constexpr snakehead::Function fn_{"deco", "decorators_state.py", 12};
     SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(f));
     snakehead::shadow::root<0>(snk_roots_, f);
     ::snk::decorators_state::seen.append("apply " + tag);
@@ -89,7 +89,7 @@ SNK_SMALL snakehead::Int _decorated_one(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"one", "decorators_state.py", 30};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -98,7 +98,7 @@ SNK_SMALL snakehead::Int _decorated_two(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"two", "decorators_state.py", 36};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -144,7 +144,7 @@ snakehead::Int _decorated_inner_closure_4::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"inner", "decorators_state.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + k;
 }
 

@@ -25,7 +25,7 @@ SNK_SMALL void Ship::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "type_aliases.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -69,7 +69,7 @@ SNK_SMALL Ship* first(snakehead::list<Ship*> ships)
 {
     static constexpr snakehead::Function fn_{"first", "type_aliases.py", 40};
     SNK_FRAME(Ship*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (snakehead::len(ships) == 0) {
         return nullptr;
     }
@@ -81,7 +81,7 @@ SNK_SMALL snakehead::str describe(Ship* s)
 {
     static constexpr snakehead::Function fn_{"describe", "type_aliases.py", 46};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (s == nullptr) {
         return "nobody";
     }
@@ -107,7 +107,7 @@ SNK_SMALL snakehead::str mode_name(snakehead::str m)
 {
     static constexpr snakehead::Function fn_{"mode_name", "type_aliases.py", 58};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return m;
 }
 

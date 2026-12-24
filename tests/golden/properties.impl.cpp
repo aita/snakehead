@@ -43,7 +43,7 @@ SNK_SMALL double Rect::area()
 {
     static constexpr snakehead::Function fn_{"area", "properties.py", 12};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return w * h;
 }
 
@@ -127,7 +127,7 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> Counter::first()
 {
     static constexpr snakehead::Function fn_{"first", "properties.py", 38};
     SNK_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(items) != 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                      items[0]} : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
 }
@@ -137,7 +137,7 @@ SNK_SMALL snakehead::Int Counter::last()
 {
     static constexpr snakehead::Function fn_{"last", "properties.py", 42};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return items[-1];
 }
 

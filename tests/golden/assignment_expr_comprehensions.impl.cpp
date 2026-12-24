@@ -23,7 +23,7 @@ SNK_SMALL snakehead::Int f(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"f", "assignment_expr_comprehensions.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * x;
 }
 

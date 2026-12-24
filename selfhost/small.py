@@ -5,6 +5,7 @@ and statements, the small functions they call counted in, without a loop, a guar
 from __future__ import annotations
 
 from callgraph import func_key, meth_key
+from hidden import is_hidden
 from hir import (
     Await,
     Call,
@@ -60,7 +61,7 @@ class Small:
 
     def func(self, f: Func) -> int | None:
         """The function's size, where it is small."""
-        if f.host or f.name.startswith("$") or f.generator or len(f.tparams) > 0:
+        if f.host or is_hidden(f.name) or f.generator or len(f.tparams) > 0:
             return None
         return self.body(func_key(f), f.body)
 

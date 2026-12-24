@@ -1389,6 +1389,9 @@ and expr_slice env ls (x : expr) : F.expr =
     let c = made_cls x c in
     ignore (cls_index env c);
     call env ls (UInit (Option.get (init_of c), maker_site env site)) args order
+  (* a generic class made in a generic function, whose __init__ is not among those checked once *)
+  | Call (Ctor (c, _), _, _) when !entries <> None && (made_cls x c).targs <> [] && own_method (generic_of (made_cls x c)) "__init__" <> None ->
+    outside "an object made by an __init__ outside the slice"
   | Call (Ctor (c, site), args, order) ->
     let c = made_cls x c in
     if not (in_order order) then outside "arguments evaluated out of parameter order";

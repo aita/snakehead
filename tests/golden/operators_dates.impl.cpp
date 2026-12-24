@@ -29,7 +29,7 @@ SNK_SMALL void timedelta::init_(snakehead::Int days, snakehead::Int seconds)
 {
     static constexpr snakehead::Function fn_{"__init__", "operators_dates.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->days = snakehead::stored<snakehead::Int>(this,
                                                    snakehead::own::add<2>(days, snakehead::floordiv(seconds, snakehead::Int(86400))));
     this->seconds = snakehead::stored<snakehead::Int>(this, seconds % 86400);
@@ -321,7 +321,7 @@ SNK_SMALL void date::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "operators_dates.py", 75};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 

@@ -197,7 +197,7 @@ SNK_SMALL void Bare::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 39};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 7;
 }
 
@@ -219,7 +219,7 @@ SNK_SMALL void Never::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped.py", 44};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     extra = 1;
 }
 

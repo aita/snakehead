@@ -22,7 +22,7 @@ SNK_SMALL void Item::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "none_again_attribute.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -31,7 +31,7 @@ SNK_SMALL snakehead::str Item::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "none_again_attribute.py", 10};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "item " + name;
 }
 
@@ -64,7 +64,7 @@ SNK_SMALL void Holder::clear()
 {
     static constexpr snakehead::Function fn_{"clear", "none_again_attribute.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     item = nullptr;
 }
 

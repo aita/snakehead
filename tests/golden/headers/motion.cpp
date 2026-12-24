@@ -195,7 +195,7 @@ SNK_SMALL void Matrix::init_(double a, double d)
 {
     static constexpr snakehead::Function fn_{"__init__", "motion.py", 93};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->a = a;
     this->d = d;
 }

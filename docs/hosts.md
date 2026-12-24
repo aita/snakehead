@@ -319,6 +319,9 @@ implemented and tested.
   says where the C++ comes from with `__cpp_header__` or `__cpp_module__`. Plain values are
   Python's `int`, `float`, `bool`, `str`; values whose width the C++ fixes are `snakehead.i32`,
   `snakehead.u8`, `snakehead.f32`... (SPEC.md 3.3).
+- **The size of `int`.** A file that includes the runtime's C++ headers and is compiled apart from the program
+  takes the program's `SNAKEHEAD_INT_BITS` (0 for an int of any size, 64 or 32) and
+  `SNAKEHEAD_NO_MODULES`: with both, one of another size does not link; without the second, nothing notices.
 - **Which build form a host allows.** A `__cpp_module__` host needs the module form
   (`--modules`). A `__cpp_header__` host that includes only `snakehead/host.h` builds in both
   forms; one that includes the runtime's C++ headers (`snakehead/snakehead.hpp`, for classes
@@ -988,7 +991,7 @@ print(lib.tiny_add(1, 2))
 - **Other differences from CPython**: an int argument's OverflowError is a fault, which
   compiled code cannot catch (CPython can). An unsigned 64-bit result above 2**63 - 1 is that
   int, made after the call (`snakehead::ffi::int_result`), as CPython gives it; with
-  `--no-bigint` it is an OverflowError at the call.
+  an int of a fixed size (`--int`) one that does not fit is an OverflowError at the call.
 - **cdata** (`compiler/lib/semantic/cdata_check.ml`, `runtime/include/snakehead/ffi.hpp`): a
   pointer or an array of C's, or a number `ffi.cast` made.
   - *What a program writes*, with cffi's meaning, messages and `repr()`: `ffi.new("T *", init)`,

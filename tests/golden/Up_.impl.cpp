@@ -18,7 +18,7 @@ SNK_SMALL snakehead::Int thrice(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"thrice", "_Up.py", 1};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 3;
 }
 

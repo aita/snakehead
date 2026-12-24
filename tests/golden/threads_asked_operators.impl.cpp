@@ -39,7 +39,7 @@ void W::init_(snakehead::Int n, snakehead::list<snakehead::Int> xs, snakehead::s
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_asked_operators.py", 24};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this, this->n, snakehead::stored<snakehead::Int>(this, n));
     snakehead::store(this, this->xs, snakehead::stored<snakehead::list<snakehead::Int>>(this, xs));
     snakehead::store(this, this->how, snakehead::stored<snakehead::str>(this, how));
@@ -50,7 +50,7 @@ void W::give(snakehead::str how)
 {
     static constexpr snakehead::Function fn_{"give", "threads_asked_operators.py", 29};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (how == snakehead::load(this->how)) {
         snakehead::load_global(::snk::threads_asked_operators::GIVEN).append(snakehead::load(xs));
     }

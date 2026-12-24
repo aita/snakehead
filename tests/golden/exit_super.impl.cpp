@@ -21,7 +21,7 @@ SNK_SMALL void A::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_super.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L11: def __exit__(self, a: object, b: object, c: object) -> bool:
@@ -82,7 +82,7 @@ SNK_SMALL void C::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_super.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L26: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> bool:
@@ -233,7 +233,7 @@ SNK_SMALL void Typed::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_super.py", 66};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L69: def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c: TracebackType | None,) -> None:

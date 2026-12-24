@@ -59,7 +59,7 @@ snakehead::Int lambda_closure_4::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 25};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 2;
 }
 
@@ -68,7 +68,7 @@ snakehead::Int lambda_closure_5::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 25};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 2;
 }
 
@@ -77,7 +77,7 @@ snakehead::Int lambda_closure_6::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 29};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 3;
 }
 
@@ -86,7 +86,7 @@ double lambda_closure_7::operator()(double v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 29};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 3.0;
 }
 
@@ -200,7 +200,7 @@ snakehead::Int lambda_closure_8::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 38};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 3;
 }
 
@@ -209,7 +209,7 @@ double lambda_closure_9::operator()(double v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 38};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 3.0;
 }
 
@@ -218,7 +218,7 @@ snakehead::Int g_closure_10::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"g", "generic_constrained_closure.py", 42};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 2;
 }
 
@@ -227,7 +227,7 @@ double g_closure_11::operator()(double v)
 {
     static constexpr snakehead::Function fn_{"g", "generic_constrained_closure.py", 42};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 2.0;
 }
 
@@ -236,7 +236,7 @@ snakehead::Int lambda_closure_12::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 47};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return self_->x + 1;
 }
 
@@ -245,7 +245,7 @@ double lambda_closure_13::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 47};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return self_->x + 1.0;
 }
 
@@ -253,7 +253,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 2;
 }
 
@@ -263,7 +263,7 @@ double lambda_closure_1::operator()(double v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generic_constrained_closure.py", 11};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 2.0;
 }
 
@@ -273,7 +273,7 @@ snakehead::Int by_closure_2::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"by", "generic_constrained_closure.py", 16};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k * 2;
 }
 
@@ -283,7 +283,7 @@ snakehead::Int by_closure_3::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"by", "generic_constrained_closure.py", 16};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k * 2;
 }
 

@@ -31,7 +31,7 @@ SNK_SMALL snakehead::Int B::g()
 {
     static constexpr snakehead::Function fn_{"g", "narrowed_by_assignment_asked.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 7;
 }
 
@@ -52,7 +52,7 @@ SNK_SMALL snakehead::Int other_side(std::variant<snakehead::Int, snakehead::str>
 {
     static constexpr snakehead::Function fn_{"other_side", "narrowed_by_assignment_asked.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};
     if (!(v.index() == 0)) {
         return snakehead::len(*std::get_if<1>(&v));
@@ -65,7 +65,7 @@ SNK_SMALL snakehead::Int after(std::variant<snakehead::Int, snakehead::str> v)
 {
     static constexpr snakehead::Function fn_{"after", "narrowed_by_assignment_asked.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};
     if (v.index() == 0) {
         return *std::get_if<0>(&v);
@@ -100,7 +100,7 @@ SNK_SMALL snakehead::Int conditional(std::variant<snakehead::Int, snakehead::str
 {
     static constexpr snakehead::Function fn_{"conditional", "narrowed_by_assignment_asked.py", 38};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};
     return (v.index() == 0 ? *std::get_if<0>(&v) : snakehead::len(*std::get_if<1>(&v))) +
            (v.index() == 1 ? snakehead::len(*std::get_if<1>(&v)) : *std::get_if<0>(&v));
@@ -111,7 +111,7 @@ SNK_SMALL snakehead::Int operands(std::variant<snakehead::Int, snakehead::str> v
 {
     static constexpr snakehead::Function fn_{"operands", "narrowed_by_assignment_asked.py", 43};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 5};
     if (v.index() == 1 && snakehead::len(*std::get_if<1>(&v)) > 2 || *std::get_if<0>(&v) > 3) {
         return *std::get_if<0>(&v);
@@ -124,7 +124,7 @@ SNK_SMALL snakehead::Int three(std::variant<snakehead::Int, snakehead::str, std:
 {
     static constexpr snakehead::Function fn_{"three", "narrowed_by_assignment_asked.py", 50};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     v = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 5};
     if (v.index() == 2) {
         return 0;
@@ -208,7 +208,7 @@ SNK_SMALL double floats(std::variant<double, std::monostate> q)
 {
     static constexpr snakehead::Function fn_{"floats", "narrowed_by_assignment_asked.py", 88};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     q = std::variant<double, std::monostate>{std::in_place_index<0>, 3.0};
     return *std::get_if<0>(&q) + 1.0;
 }

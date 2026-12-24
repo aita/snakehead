@@ -34,7 +34,7 @@ SNK_SMALL snakehead::Int IntBox::add(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"add", "generic_base_members.py", 35};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::list<snakehead::Int> items = this->items;
     items.append(x);
     return snakehead::len(items);

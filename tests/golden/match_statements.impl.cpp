@@ -89,7 +89,7 @@ SNK_SMALL void Box::init_(snakehead::Int w, snakehead::Int h)
 {
     static constexpr snakehead::Function fn_{"__init__", "match_statements.py", 35};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->w = snakehead::stored<snakehead::Int>(this, w);
     this->h = snakehead::stored<snakehead::Int>(this, h);
 }
@@ -143,7 +143,7 @@ SNK_SMALL snakehead::str color_name(Color c)
 {
     static constexpr snakehead::Function fn_{"color_name", "match_statements.py", 54};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (c == Color::RED) {
         return "red";
     } else if (c == Color::GREEN) {
@@ -158,7 +158,7 @@ SNK_SMALL bool warm(Color c)
 {
     static constexpr snakehead::Function fn_{"warm", "match_statements.py", 64};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (c == Color::RED || c == Color::GREEN) {
         return true;
     } else {
@@ -320,7 +320,7 @@ SNK_SMALL snakehead::str flag(bool b)
 {
     static constexpr snakehead::Function fn_{"flag", "match_statements.py", 106};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (b) {
         return "yes";
     } else {
@@ -624,7 +624,7 @@ SNK_SMALL snakehead::Int maybe(std::variant<snakehead::Int, std::monostate> n)
 {
     static constexpr snakehead::Function fn_{"maybe", "match_statements.py", 202};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (n.index() == 1) {
         return -1;
     } else {

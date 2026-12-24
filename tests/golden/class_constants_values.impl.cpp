@@ -23,7 +23,7 @@ SNK_SMALL void Dog::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "class_constants_values.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -53,7 +53,7 @@ SNK_SMALL double Other::snk_h_get0_RATIO()
 {
     static constexpr snakehead::Function fn_{"$get0_RATIO", "class_constants_values.py", 43};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return Other::RATIO;
 }
 
@@ -62,7 +62,7 @@ SNK_SMALL snakehead::Int Other::snk_h_get0_n()
 {
     static constexpr snakehead::Function fn_{"$get0_n", "class_constants_values.py", 43};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return Other::n;
 }
 
@@ -93,7 +93,7 @@ double Values::snk_h_get0_RATIO()
 {
     static constexpr snakehead::Function fn_{"$get0_RATIO", "class_constants_values.py", 21};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_constants_values::snk_h_class_Values_RATIO;
 }
 
@@ -102,7 +102,7 @@ snakehead::Int Values::snk_h_get0_n()
 {
     static constexpr snakehead::Function fn_{"$get0_n", "class_constants_values.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::class_constants_values::snk_h_class_Values_n;
 }
 
@@ -160,7 +160,7 @@ SNK_SMALL snakehead::Int twice(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"twice", "class_constants_values.py", 10};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 2;
 }
 
@@ -168,7 +168,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "class_constants_values.py", 54};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + 1;
 }
 

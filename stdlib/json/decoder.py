@@ -13,6 +13,7 @@ signatures; the regular expressions by hand; JSONObject and JSONArray take the d
 the parts of it they use.
 """
 
+import sys
 from typing import Any
 
 from json._scan import ScanError, Scanner
@@ -75,7 +76,7 @@ def py_scanstring(s, end, strict=True):
 
     Returns a tuple of the decoded string and the index of the character in s
     after the end quote."""
-    if end >= 1 << 63:
+    if end > sys.maxsize:
         raise OverflowError("Python int too large to convert to C ssize_t")
     scanner = Scanner(s, bool(strict))
     try:

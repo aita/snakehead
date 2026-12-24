@@ -202,7 +202,7 @@ class Ranges:
         be any int: not even half of what the rule says holds."""
         if self.ints.big or r.within(self.ints.lo, self.ints.hi):
             return r
-        return no_range(f"it may leave {self.ints.bits} bits, where an int wraps (--no-bigint)" if r.full() else r.why)
+        return no_range(f"it may leave {self.ints.bits} bits, where an int wraps (--int {self.ints.bits})" if r.full() else r.why)
 
     def corners(self, f: Callable[[Bound, Bound], Bound], a: Range, b: Range) -> Range:
         xs = [f(a.lo, b.lo), f(a.lo, b.hi), f(a.hi, b.lo), f(a.hi, b.hi)]

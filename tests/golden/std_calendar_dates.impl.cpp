@@ -67,9 +67,9 @@ void snk_h_top()
     snakehead::print(snakehead::len(::snk::std_calendar_dates::weeks));
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_42 = ::snk::std_calendar_dates::weeks;
-        snakehead::shadow::root<3>(snk_roots_, snk_held_42);
-        for (snakehead::Any week_item_1 : snk_held_42) {
+        auto&& snk_held_44 = ::snk::std_calendar_dates::weeks;
+        snakehead::shadow::root<3>(snk_roots_, snk_held_44);
+        for (snakehead::Any week_item_1 : snk_held_44) {
             snakehead::shadow::root<4>(snk_roots_, week_item_1);
             snakehead::shadow::safe_point();
             ::snk::std_calendar_dates::week = week_item_1;
@@ -113,12 +113,12 @@ void snk_h_top()
     snakehead::print(snakehead::len(::snk::std_calendar_dates::year));
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_43 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{std::pair<snakehead::Int,
+        auto&& snk_held_45 = snakehead::list<std::pair<snakehead::Int, snakehead::Int>>{std::pair<snakehead::Int,
                                                                                         snakehead::Int>{1, 6},
                                                                                         std::pair<snakehead::Int,
                                                                                         snakehead::Int>{9999, 0}};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_43);
-        for (std::pair<snakehead::Int, snakehead::Int> snk_h_item19_4 : snk_held_43) {
+        snakehead::shadow::root<8>(snk_roots_, snk_held_45);
+        for (std::pair<snakehead::Int, snakehead::Int> snk_h_item19_4 : snk_held_45) {
             snakehead::shadow::root<9>(snk_roots_, snk_h_item19_4);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(19);

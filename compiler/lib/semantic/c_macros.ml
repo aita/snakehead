@@ -17088,6 +17088,7 @@ let names = [
   "SNK_ALWAYS_INLINE";
   "SNK_CHECK";
   "SNK_ENTER";
+  "SNK_ENTER_LEAF";
   "SNK_ENTER_POLL";
   "SNK_FRAME";
   "SNK_HERE_";

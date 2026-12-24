@@ -22,7 +22,7 @@ SNK_SMALL void P::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "unpack_counted.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = 0;
     y = 0;
 }

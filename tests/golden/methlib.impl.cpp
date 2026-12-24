@@ -20,7 +20,7 @@ SNK_SMALL snakehead::Int C::_decorated_methlib_1_C_m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"m", "methlib.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + 1;
 }
 

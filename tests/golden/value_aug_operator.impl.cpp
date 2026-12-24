@@ -29,7 +29,7 @@ SNK_SMALL Vec Vec::operator+(const Vec& o) const
     static constexpr snakehead::Function fn_{"__add__", "value_aug_operator.py", 13};
     SNK_FRAME(Vec);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x + o.x, y + o.y};
 }
 
@@ -39,7 +39,7 @@ SNK_SMALL Vec Vec::operator-(const Vec& o) const
     static constexpr snakehead::Function fn_{"__sub__", "value_aug_operator.py", 16};
     SNK_FRAME(Vec);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x - o.x, y - o.y};
 }
 
@@ -49,7 +49,7 @@ SNK_SMALL Vec Vec::operator*(double k) const
     static constexpr snakehead::Function fn_{"__mul__", "value_aug_operator.py", 19};
     SNK_FRAME(Vec);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {x * k, y * k};
 }
 
@@ -67,7 +67,7 @@ SNK_SMALL void Body::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "value_aug_operator.py", 24};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     pos = Vec{0.0, 1.0};
     vel = Vec{0.5, -0.25};
 }

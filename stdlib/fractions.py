@@ -16,17 +16,53 @@ complex numbers and no pickling.
 """
 
 import math
+import sys
 from typing import Any
 
 __all__ = ['Fraction']
 
 
+# With an int of a fixed size (--int 64, 32) a product that may pass it is an OverflowError, not what wraps
+_FIXED = sys.maxsize + 1 < 0
+_INT_BITS = sys.maxsize.bit_length()
+_INT_DIGITS = len(str(sys.maxsize)) - 1
+
+
+def _room(a, b):
+    "Raises unless a * b, and the sum of two products as large, is an int"
+    if a.bit_length() + b.bit_length() >= _INT_BITS:
+        raise OverflowError('a Fraction past the %d bits of an int' % (_INT_BITS + 1))
+
+
+def _power_of_10(n):
+    if _FIXED and n > _INT_DIGITS:
+        raise OverflowError('a Fraction past the %d bits of an int' % (_INT_BITS + 1))
+    return 10**n
+
+
+def _power(base, n):
+    if _FIXED and not -1 <= base <= 1 and base.bit_length() * n >= _INT_BITS:
+        raise OverflowError('a Fraction past the %d bits of an int' % (_INT_BITS + 1))
+    return base ** n
+
+
 # Constants related to the hash implementation;  hash(x) is based
-# on the reduction of x modulo the prime _PyHASH_MODULUS.
-_PyHASH_MODULUS = (1 << 61) - 1
+# on the reduction of x modulo the prime _PyHASH_MODULUS: 2**61 - 1, or 2**31 - 1 where an int has 32 bits.
+_PyHASH_MODULUS = sys.maxsize >> 2 if sys.maxsize > 2147483647 else sys.maxsize
 # Value to be used for rationals that reduce to infinity modulo
 # _PyHASH_MODULUS.
 _PyHASH_INF = 314159
+
+
+def _product(a, b):
+    "a * b modulo _PyHASH_MODULUS, of two ints below it, by sums that an int of its size holds"
+    result = 0
+    while b:
+        if b & 1:
+            result = result - (_PyHASH_MODULUS - a) if result >= _PyHASH_MODULUS - a else result + a
+        a = a - (_PyHASH_MODULUS - a) if a >= _PyHASH_MODULUS - a else a + a
+        b >>= 1
+    return result
 
 
 def _hash_algorithm(numerator, denominator):
@@ -46,7 +82,8 @@ def _hash_algorithm(numerator, denominator):
         # the hash is
         #    (|N| * dinv) % P
         # where N is self._numerator and P is _PyHASH_MODULUS.
-        hash_ = hash(hash(abs(numerator)) * dinv)
+        h = hash(abs(numerator))
+        hash_ = hash(h * dinv) if not _FIXED else _product(h, dinv)
     result = hash_ if numerator >= 0 else -hash_
     return -2 if result == -1 else result
 
@@ -92,7 +129,9 @@ def _parse(text):
             end = _digits(s, i)
             decimal = s[i:end].replace('_', '')
             if decimal:
-                scale = 10**len(decimal)
+                scale = _power_of_10(len(decimal))
+                if _FIXED:
+                    _room(numerator, scale)
                 numerator = numerator * scale + int(decimal)
                 denominator *= scale
             i = end
@@ -106,9 +145,15 @@ def _parse(text):
                 return None
             exp = int(s[i:end])
             if minus:
-                denominator *= 10**exp
+                scale = _power_of_10(exp)
+                if _FIXED:
+                    _room(denominator, scale)
+                denominator *= scale
             else:
-                numerator *= 10**exp
+                scale = _power_of_10(exp)
+                if _FIXED:
+                    _room(numerator, scale)
+                numerator *= scale
             i = end
     if i != len(s):
         return None
@@ -132,9 +177,15 @@ def _round_to_exponent(n, d, exponent, no_neg_zero=False):
     d must be positive, but n and d need not be relatively prime.
     """
     if exponent >= 0:
-        d *= 10**exponent
+        scale = _power_of_10(exponent)
+        if _FIXED:
+            _room(d, scale)
+        d *= scale
     else:
-        n *= 10**-exponent
+        scale = _power_of_10(-exponent)
+        if _FIXED:
+            _room(n, scale)
+        n *= scale
 
     # The divmod quotient is correct for round-ties-towards-positive-infinity;
     # In the case of a tie, we zero out the least significant bit of q.
@@ -334,6 +385,10 @@ def _add(a, b):
     na, da = a._numerator, a._denominator
     nb, db = b._numerator, b._denominator
     g = math.gcd(da, db)
+    if _FIXED:
+        _room(na, db // g)
+        _room(nb, da // g)
+        _room(da // g, db)
     if g == 1:
         return _coprime(na * db + da * nb, da * db)
     s = da // g
@@ -349,6 +404,10 @@ def _sub(a, b):
     na, da = a._numerator, a._denominator
     nb, db = b._numerator, b._denominator
     g = math.gcd(da, db)
+    if _FIXED:
+        _room(na, db // g)
+        _room(nb, da // g)
+        _room(da // g, db)
     if g == 1:
         return _coprime(na * db - da * nb, da * db)
     s = da // g
@@ -371,6 +430,9 @@ def _mul(a, b):
     if g2 > 1:
         nb //= g2
         da //= g2
+    if _FIXED:
+        _room(na, nb)
+        _room(db, da)
     return _coprime(na * nb, db * da)
 
 
@@ -389,6 +451,9 @@ def _div(a, b):
     if g2 > 1:
         da //= g2
         db //= g2
+    if _FIXED:
+        _room(na, db)
+        _room(nb, da)
     n, d = na * db, nb * da
     if d < 0:
         n, d = -n, -d
@@ -397,11 +462,18 @@ def _div(a, b):
 
 def _floordiv(a, b):
     """a // b"""
+    if _FIXED:
+        _room(a.numerator, b.denominator)
+        _room(a.denominator, b.numerator)
     return (a.numerator * b.denominator) // (a.denominator * b.numerator)
 
 
 def _divmod(a, b):
     """(a // b, a % b)"""
+    if _FIXED:
+        _room(a.numerator, b.denominator)
+        _room(a.denominator, b.numerator)
+        _room(a.denominator, b.denominator)
     da, db = a.denominator, b.denominator
     div, n_mod = divmod(a.numerator * db, da * b.numerator)
     return div, Fraction(n_mod, da * db)
@@ -409,6 +481,10 @@ def _divmod(a, b):
 
 def _mod(a, b):
     """a % b"""
+    if _FIXED:
+        _room(a.numerator, b.denominator)
+        _room(a.denominator, b.numerator)
+        _room(a.denominator, b.denominator)
     da, db = a.denominator, b.denominator
     return Fraction((a.numerator * db) % (b.numerator * da), da * db)
 
@@ -601,9 +677,11 @@ class Fraction:
         n, d = self._numerator, self._denominator
         while True:
             a = n//d
-            q2 = q0+a*q1
-            if q2 > max_denominator:
+            if q1 and a > (max_denominator-q0)//q1:   # (the next denominator would pass it)
                 break
+            q2 = q0+a*q1
+            if _FIXED:
+                _room(a, p1)
             p0, q0, p1, q1 = p1, q1, p0+a*p1, q2
             n, d = d, n-a*d
         k = (max_denominator-q0)//q1
@@ -612,7 +690,7 @@ class Fraction:
         # closer to self. The distance between them is 1/(q1*(q0+k*q1)), while
         # the distance from p1/q1 to self is d/(q1*self._denominator). So we
         # need to compare 2*(q0+k*q1) with self._denominator/d.
-        if 2*d*(q0+k*q1) <= self._denominator:
+        if d*(q0+k*q1) <= self._denominator//2:
             return _coprime(p1, q1)
         else:
             return _coprime(p0+k*p1, q0+k*q1)
@@ -927,14 +1005,14 @@ class Fraction:
             if other.denominator == 1:
                 power = other.numerator
                 if power >= 0:
-                    return _coprime(self._numerator ** power, self._denominator ** power)
+                    return _coprime(_power(self._numerator, power), _power(self._denominator, power))
                 elif self._numerator > 0:
-                    return _coprime(self._denominator ** -power, self._numerator ** -power)
+                    return _coprime(_power(self._denominator, -power), _power(self._numerator, -power))
                 elif self._numerator == 0:
                     raise ZeroDivisionError('Fraction(%s, 0)' %
                                             self._denominator ** -power)
                 else:
-                    return _coprime((-self._denominator) ** -power, (-self._numerator) ** -power)
+                    return _coprime(_power(-self._denominator, -power), _power(-self._numerator, -power))
             else:
                 # A fractional power will generally produce an
                 # irrational number.
@@ -1004,16 +1082,16 @@ class Fraction:
         if ndigits is None:
             d = self._denominator
             floor, remainder = divmod(self._numerator, d)
-            if remainder * 2 < d:
+            if remainder < d - remainder:
                 return floor
-            elif remainder * 2 > d:
+            elif remainder > d - remainder:
                 return floor + 1
             # Deal with the half case:
             elif floor % 2 == 0:
                 return floor
             else:
                 return floor + 1
-        shift = 10**abs(ndigits)
+        shift = _power_of_10(abs(ndigits))
         # See _operator_fallbacks.forward to check that the results of
         # these operations will always be Fraction and therefore have
         # round().
@@ -1047,6 +1125,9 @@ class Fraction:
         not a Rational instance or a float"""
         # convert other to a Rational instance where reasonable.
         if isinstance(other, (int, Fraction)):
+            if _FIXED:
+                _room(self._numerator, other.denominator)
+                _room(self._denominator, other.numerator)
             return self._numerator * other.denominator, self._denominator * other.numerator
         if isinstance(other, float):
             if math.isnan(other) or math.isinf(other):

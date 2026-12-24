@@ -60,7 +60,7 @@ SNK_SMALL snakehead::bytes pick(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"pick", "bytes_literals.py", 16};
     SNK_FRAME(snakehead::bytes);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (k % 3 == 0) {
         return snakehead::bytes_literal<"zero">();
     }

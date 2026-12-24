@@ -42,7 +42,7 @@ SNK_SMALL Base* to_base(Sub* s)
 {
     static constexpr snakehead::Function fn_{"to_base", "optional_subclass.py", 12};
     SNK_FRAME(Base*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return s;
 }
 
