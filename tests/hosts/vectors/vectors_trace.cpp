@@ -8,6 +8,11 @@ void vectors::Body::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->at_);
 }
 
+void vectors::Track::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->end_);
+}
+
 const snakehead::GcType vectors::Vec::gc_type = snakehead::heap_type<vectors::Vec>();
 const snakehead::Descriptor vectors::Vec::descriptor = snakehead::describe<vectors::Vec>("Vec", "vectors");
 
@@ -25,6 +30,9 @@ const snakehead::Descriptor vectors::Circle::descriptor = snakehead::describe<ve
 
 const snakehead::GcType vectors::Body::gc_type = snakehead::heap_type<vectors::Body>();
 const snakehead::Descriptor vectors::Body::descriptor = snakehead::describe<vectors::Body>("Body", "vectors");
+
+const snakehead::GcType vectors::Track::gc_type = snakehead::heap_type<vectors::Track>();
+const snakehead::Descriptor vectors::Track::descriptor = snakehead::describe<vectors::Track>("Track", "vectors");
 
 const snakehead::GcType vectors::Row::gc_type = snakehead::heap_type<vectors::Row>();
 const snakehead::Descriptor vectors::Row::descriptor = snakehead::describe<vectors::Row>("Row", "vectors");

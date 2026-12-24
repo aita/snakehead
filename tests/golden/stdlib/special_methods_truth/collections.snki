@@ -80,7 +80,7 @@ class Counter: heap
   def __delitem__(elem: K) -> None: may raise ValueError, IndexError, KeyError; noalloc; escapes elem
   def total() -> int: may allocate
   def most_common(n: int | None) -> list[tuple[K, int]]: may raise ValueError; may allocate; escapes n
-  def elements() -> Iterator[K]: noalloc; escapes self
+  def elements() -> Iterator[K]: may allocate; escapes self
   def update(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise RuntimeError, IndexError, ValueError; may allocate
   def subtract(iterable: Iterator[K] | None, _mapping: dict[K, int] | None) -> None: may raise RuntimeError, IndexError, ValueError; may allocate
   def popitem() -> tuple[K, int]: may raise KeyError; noalloc

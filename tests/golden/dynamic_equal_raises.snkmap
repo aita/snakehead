@@ -11,7 +11,7 @@ file dynamic_equal_raises.cppm dynamic_equal_raises.py
 116 55 tried(lambda: iter(a) and e in iter(a)),
 125 56 tried(lambda: {E(1): 1}[e]),
 133 58 print(len(a), tried(lambda: [E(1)] == [e]))
-141 59 print(tried(lambda: nest(200, lambda x: [x]) < nest(200, lambda x: [x])))
+141 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
 162 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
 file dynamic_equal_raises.impl.cpp dynamic_equal_raises.py
 23 7 def __init__(self, n):
@@ -70,7 +70,7 @@ f 420 454 55 <lambda>
 f 463 473 56 <lambda>
 480 58 print(len(a), tried(lambda: [E(1)] == [e]))
 f 481 492 58 <lambda>
-499 59 print(tried(lambda: nest(200, lambda x: [x]) < nest(200, lambda x: [x])))
+499 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
 f 500 507 59 <lambda>
 f 512 519 59 <lambda>
 f 524 540 59 <lambda>
@@ -101,7 +101,7 @@ f 567 582 62 <lambda>
 674 55 tried(lambda: iter(a) and e in iter(a)),
 675 56 tried(lambda: {E(1): 1}[e]),
 682 58 print(len(a), tried(lambda: [E(1)] == [e]))
-692 59 print(tried(lambda: nest(200, lambda x: [x]) < nest(200, lambda x: [x])))
+692 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
 697 61 deep = tuple_nest(80000)
 702 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
 716 64 in_set == 1 or in_set == "RecursionError",

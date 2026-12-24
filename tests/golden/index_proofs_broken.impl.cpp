@@ -498,7 +498,8 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(103);
             snakehead::shadow::root<4>(snk_roots_, t += xs[i]);
-            ys.set_slice(nullptr, nullptr, ys.slice(1, std::int64_t{9223372036854775807}));
+            ys.set_slice(nullptr, nullptr,
+                         ys.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
             SNK_CHECK(105);
         }
         snakehead::shadow::safe_point();
@@ -722,7 +723,7 @@ snakehead::Int by(snakehead::Int k, snakehead::list<snakehead::Int> xs, Popper* 
                 snakehead::shadow::root<4>(snk_roots_, t += xs[i] + xs[i + 1]);
                 xs.append(1);
                 snakehead::shadow::root<1>(snk_roots_,
-                                           xs = xs.slice(2, std::int64_t{9223372036854775807}));
+                                           xs = xs.slice(2, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
             }
         }
     } else if (k == 22) {

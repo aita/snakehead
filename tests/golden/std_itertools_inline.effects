@@ -1,9 +1,9 @@
 [../../stdlib/itertools.py]
 _as_tuple: noraise; noalloc
 count: noraise; may allocate: line 48 is a generator, whose call allocates its frame
-batched: may raise ValueError; may allocate: line 128 calls _batched, which allocates a list (line 132)
+batched: may raise ValueError; may allocate: line 128 creates a generator, which allocates its frame
 _batched: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 131 is a generator, whose call allocates its frame
-islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 calls _islice, which makes an int that has no range (`taken` has no range), which may be a big int, which allocates (line 344)
+islice: may raise TypeError, IndexError, ValueError; may allocate: line 332 creates a generator, which allocates its frame
 _islice: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 335 is a generator, whose call allocates its frame
 _advance: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 359 resumes a generator, which may do anything
 _take: may raise ValueError, IndexError, MemoryError, OverflowError; may allocate: line 365 resumes a generator, which may do anything

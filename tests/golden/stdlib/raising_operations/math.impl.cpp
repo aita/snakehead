@@ -623,8 +623,14 @@ namespace snk::math {
 snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers)
 {
     snakehead::Int g = 0;
+    SNK_ROOTS(snakehead::ctx(), decltype(integers), snakehead::Int, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, integers);
+    snakehead::shadow::root<1>(snk_roots_, g);
     for (snakehead::Int a : integers) {
-        g = snakehead::math::gcd2(g, a);
+        snakehead::shadow::root<2>(snk_roots_, a);
+        snakehead::shadow::root<1>(snk_roots_, g = snakehead::math::gcd2(g, a));
+        snakehead::shadow::root<2>(snk_roots_, a);
+        snakehead::shadow::root<1>(snk_roots_, g);
     }
     return g;
 }

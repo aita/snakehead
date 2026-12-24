@@ -7,5 +7,5 @@ lsb: noraise; may allocate: line 59 may make an int outside the small range ([0,
 squares: noraise; may allocate: line 66 allocates a list
 king_moves: may raise ValueError; noalloc
 pick: noraise; noalloc
-kept: may raise ZeroDivisionError, ValueError, KeyError, IndexError; may allocate: line 93 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates
+kept: may raise ZeroDivisionError, ValueError, KeyError, IndexError; may allocate: line 88 makes the text it prints, which allocates
 main: may raise IndexError, ValueError, ZeroDivisionError, AttributeError, TypeError, OverflowError, KeyError; may allocate: line 114 may make an int outside the small range ([0, 2**64 - 1]), a big int, which allocates

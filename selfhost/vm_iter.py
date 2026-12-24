@@ -224,7 +224,7 @@ class Walk:
         self.sent = sent
         self.ends: list[int] = []
         # where the program's code runs: an exception from it does not end the iterator, as CPython's
-        # (a handler of class -2; image version 24)
+        # (a handler of class -2; image version 25)
         self.calls: list[tuple[int, int]] = []
 
     def next_of(self, r: int) -> int:

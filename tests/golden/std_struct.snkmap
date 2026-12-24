@@ -67,15 +67,15 @@ file std_struct.impl.cpp std_struct.py
 68 9 print([struct.calcsize(prefix + "c" + c) for c in codes])
 87 10 print([struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
 107 12 for f in ["", "<", "3h2x5s", "!hxx 3s", "c0i", "ic", "@ci", "<0s", "12p", " h", "h ", "<10000000d"]:
-119 13 print(repr(f), struct.calcsize(f))
-128 15 for f in ["z", "3", "<n", "2 h", "<<h", "z<", "99999999999999999999B", "9223372036854775807i", "h<"]:
-139 16 try:
-143 17 print(struct.calcsize(f))
-l 140 146
-148 19 print(e)
-l 147 149
-150 16 try:
-154 21 s = struct.Struct("<IHH")
-162 22 print(s.size, s.format)
-f 19 164 1 <module>
-167 2 import struct
+133 13 print(repr(f), struct.calcsize(f))
+142 15 for f in ["z", "3", "<n", "2 h", "<<h", "z<", "99999999999999999999B", "9223372036854775807i", "h<"]:
+164 16 try:
+168 17 print(struct.calcsize(f))
+l 165 171
+173 19 print(e)
+l 172 174
+175 16 try:
+179 21 s = struct.Struct("<IHH")
+187 22 print(s.size, s.format)
+f 19 189 1 <module>
+192 2 import struct

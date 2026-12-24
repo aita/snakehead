@@ -35,9 +35,13 @@ SNK_SMALL void main()
                      ::snk::toplevel::VAL,
                      snakehead::module_var(::snk::toplevel::i, ::snk::toplevel::snk_h_set_i, snakehead::FaultKind::NameError, "name 'i' is not defined"),
                      snakehead::module_var(::snk::toplevel::w, ::snk::toplevel::snk_h_set_w, snakehead::FaultKind::NameError, "name 'w' is not defined"));
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::counts::COUNTS, ::snk::counts::COUNTS);
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::guarded::LAST, ::snk::guarded::TAG);
+    snakehead::shadow::safe_point();
     snakehead::print(::snk::stage::OPENED_AT, ::snk::stage::lights::BRIGHT);
+    snakehead::shadow::safe_point();
 }
 
 // toplevel.py's top, which the initialisation runs.

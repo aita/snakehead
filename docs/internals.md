@@ -185,6 +185,8 @@ python tests/ffi_test.py [--cc msvc] [--cc wasm] [--no-modules]  # snakehead.ffi
 python tests/expect_test.py [--cc msvc] [--no-modules] [--python EXE] [--stress]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked
                                                     # (`# python: >= 3.14` among the header lines: an older CPython skips that check)
 python tests/escapes_test.py [--update]             # tests/escapes: where each object lives (--escapes)
+python tests/escape_forms_test.py [--update] [--build] [--programs]  # an object handed on in every way there is: what is said to live in a frame
+                                                    # is held by nothing after its function, as CPython says (tests/escape_oracle.py)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
 python tests/marker_test.py [NAME ...]              # `# snakehead: dynamic` changes nothing in a program that compiles without it
@@ -206,6 +208,8 @@ python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("sn
 python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/cache_test.py [--cc msvc] [--no-modules]  # the build cache recompiles exactly what each edit concerns
+python tests/lexer_test.py [--compiled] [--stdlib]  # selfhost/lexer.py: its tokens and errors against lexer.ml's
+python tests/syntax_passes_test.py [--compiled]     # selfhost/: the passes over the syntax tree right after the parse, against the OCaml ones
 python tests/selfhost_test.py [--compiled]          # selfhost/: the ports (the C++ printer, the effects pass, a part of the VM's
                                                     # generator) give what the OCaml ones give, byte for byte
 python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]

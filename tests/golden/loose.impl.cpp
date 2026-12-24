@@ -138,6 +138,7 @@ SNK_SMALL void show(snakehead::Any x)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print(x);
+    snakehead::shadow::safe_point();
 }
 
 // L23: def reads(o: Any) -> None:

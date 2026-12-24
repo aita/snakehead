@@ -232,8 +232,19 @@ void snk_h_top()
                                                                             snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}));
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::str>{"xs", "n", "maybe", "nope", "names",
-                                                            "colors", "loose", "__dict__"};
+        auto&& snk_held_1 = [] {
+            static constexpr snakehead::TextRow snk_rows_[] = {
+                "xs",
+                "n",
+                "maybe",
+                "nope",
+                "names",
+                "colors",
+                "loose",
+                "__dict__",
+            };
+            return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        }();
         snakehead::shadow::root<6>(snk_roots_, snk_held_1);
         for (snakehead::str name_item_1 : snk_held_1) {
             snakehead::shadow::root<7>(snk_roots_, name_item_1);

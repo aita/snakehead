@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 Snakehead programs on a Game Boy Advance and on a PlayStation: the runtime and the mini collector
 of [microcontroller.md](microcontroller.md) without FreeRTOS. Both run compiled programs and the
 register VM, with CPython's output, and a game or a demo with pictures and buttons. Neither is a
-supported target; section 8 says what that would take.
+supported target; section 9 says what that would take.
 
 Every number here is an emulator's. The GBA's are mGBA 0.10's, whose cycle counts are close to
 the console's. The PlayStation's are those of the 2015 Beetle PSX core, which models the
@@ -28,7 +28,8 @@ Nothing has run on a console.
 In `runtime/mcu/`:
 
 - **`bare/`**: what `freertos/` gives, for one thread and no scheduler: the collector's port (root
-  ranges, clock), newlib's system calls, the atomic operations as plain ones (`atomic.c`). The
+  ranges, clock), newlib's system calls, the atomic operations as plain ones (`atomic.c`), and the
+  few functions of libstdc++ in use (`libstdcxx.cpp`, section 8). The
   build defines `thread_local` as nothing: there is one thread.
 - **`boards/gba`, `boards/ps1`**: startup, linker script, interrupts (the vertical blank, a
   timer), a 64-bit cycle count, output, and a runner for this machine that gives the program's
@@ -66,9 +67,10 @@ What differs:
 
 - **Memory:** programs that keep hundreds of thousands of objects or fill the arena on purpose.
 - **The GBA's 12 KiB of stack:** recursion ends in a `RecursionError` early (a test that expects a
-  depth differs), and a test whose one function has a frame of 20 KB crashes.
+  depth differs). A function whose own frame is larger than that crashes; a large display of literals no longer
+  makes one ([displays.md](displays.md)).
 - **The machine:** no jobs; stdout and stderr are one device, so an error's report stands among the
-  output; a traceback has no line numbers; mGBA's log ends a message at a NUL character.
+  output; a traceback has no source text, and a runtime fault's only the outermost line; mGBA's log ends a message at a NUL character.
 - **newlib's `pow` and `exp`**: a result may differ from CPython's in the last digit.
 - **The VM's own cases:** four of `tests/vm/cases` do not run on the C++ path on any machine
   (`attribute_reader`, `class_attributes_by_name`, `typed_reads_dynamic`, `yield_into_globals`).
@@ -77,19 +79,18 @@ What differs:
 
 | | GBA | PlayStation |
 |---|---|---|
-| `print("hi")`, code and constants | 133 KB | 215 KB |
-| the measurements' program (`bench/ops.py`) | 160 KB | 265 KB |
-| the same on the VM: firmware with its image | 679 KB | 1,127 KB |
+| `print("hi")`, code and constants | 77 KB | 121 KB |
+| the measurements' program (`bench/ops.py`) | 105 KB | 176 KB |
+| the same on the VM: firmware with its image | 655 KB | 1,062 KB |
 | data and bss beside the arena | 5 KB | 11 KB, 4 of them the output's ring |
 | stack used by `bench/ops.py` | 1.9 KB | 1.5 KB |
 
 **Where it goes** (`runtime/mcu/sizes.py`, from the linker map of the GBA's `print("hi")`, in KB):
-Unicode tables 35, exceptions' reports and tracebacks 26, errors and exception objects 17, the
-collector 12, strings and formatting 10, big integers 8, newlib 8, unwinding and C++ exceptions 5,
-software arithmetic 4, the rest 15 (sections as the map lists them, before equal strings are
-merged). The VM adds 318 KB of its own.
+errors and exception objects 16, the collector 12, exceptions' reports and tracebacks 11, strings
+and formatting 10, newlib 10, big integers 8, the rest 13 (sections as the map
+lists them, before equal strings are merged). The VM adds 318 KB of its own.
 
-**What was left out.** Before, the same program took 266 KB. By linking without each:
+**What was left out.** Before, the same program took 266 KB:
 
 - **`std::to_chars` of floats, 124 KB:** libstdc++'s tables, which the shortest form of a float
   needs as well as a precision. A microcontroller's build takes the digits from
@@ -100,7 +101,13 @@ merged). The VM adds 318 KB of its own.
   / 3)` 3.2 against 1.9, `f"{x:.2f}"` 0.7 for both) and slower on extreme ones (`str()` of the
   largest float 24 ms against 2.4, its `.2f` 235 against 16).
 - **newlib's `printf` of floats, 10 KB:** nothing in the runtime uses it.
-- **Unwinding, 5 KB:** still there, for libstdc++'s own `throw`s.
+- **The Unicode tables, 33 KB:** every program took them for two questions, whether `repr()` escapes a
+  character and what digit `int()` reads. Both have tables of their own now, 2 KB
+  (`runtime/src/unicode_data.cpp`); the large ones are linked where a program calls a method that needs
+  them, such as `upper()` or `isalpha()`. The VM, whose programs may call any, keeps them.
+- **The source map's reader, 15 KB,** and libstdc++, 4 KB: section 8.
+- **The unwinder, 5 KB:** newlib's `setjmp` names one of its routines, and nothing calls it
+  (`bare/syscalls.c`).
 - **Big integers** (`--no-bigint`), 2 KB of `print("hi")` and 21 KB of a test of classes, lists and dicts.
 
 A build without big integers is worth it for speed more than for size: a loop's
@@ -202,14 +209,11 @@ faster than `Int` at `+` on the GBA and 50 times at `*`, today.
 
 ## 7. What the runtime needs
 
-1. **A mark in steps,** if a collection has to fit beside a program that fills half a frame. It
-   would need a write barrier, which the mini collector does not have. The mark's cost has no one
-   cause left: its loop is in the GBA's fast RAM, and what an object takes is spread over its trace
-   function (in the cartridge), the bitmaps' words (in the slow RAM) and the sweep. A game's pause
-   is longer than its few live objects explain: probably the sweep of the dead ones.
-2. **Unicode tables only where they are used** (35 KB, now a quarter of the smallest program).
-3. **Out of C heap** ends in a C++ exception nobody catches: a silent exit with status 1 on the GBA, a
-   breakpoint fault on the PlayStation. It should be the fatal error the arena gives.
+**A mark in steps,** if a collection has to fit beside a program that fills half a frame. It would
+need a write barrier, which the mini collector does not have. The mark's cost has no one cause
+left: its loop is in the GBA's fast RAM, and what an object takes is spread over its trace
+function (in the cartridge), the bitmaps' words (in the slow RAM) and the sweep. A game's pause is
+longer than its few live objects explain: probably the sweep of the dead ones.
 
 Python's exceptions are no difficulty: they are jumps of the runtime's own, and work on both.
 
@@ -233,12 +237,68 @@ What came out of this in the shared runtime:
   instructions a call and the registers they need; with the guard as it is now a call takes 9.4 µs
   on the GBA, where it took 7.4 with the depth alone.
 
-## 8. Worth supporting?
+## 8. Without libstdc++
+
+**The boards link without it.** `bare/libstdcxx.cpp` gives the functions of the library's compiled part that
+the runtime, the programs and the VM call: `operator new` and `delete`, what the headers call where
+they would throw, the tree of `std::map`, the bucket counts of `std::unordered_map`, two clocks and
+`std::string`'s members. The headers are still the library's. `build.py --libstdcxx` links the library
+instead. What this gives:
+
+- **Running out of C heap says so:** `Fatal error: memory exhaustion`, `the C heap is exhausted`, and
+  exit status 1. The library, as newlib's toolchain has it, aborts without a word.
+- **A new dependency shows.** The link has no C++ library to look in, so a function that the file lacks is
+  an undefined reference; `tests/mcu_build_test.py` builds both boards this way.
+- **Size,** the least of the reasons: 4 KB of `print("hi")` on the GBA, 34 KB on the PlayStation.
+
+`tests/runtime/libstdcxx_small.cpp` tests the tree, the tables and the strings on the host. It is for one thread:
+FreeRTOS's builds have more, need the library's guards for statics and `thread_local`, and keep it.
+
+**What does cost are the library's headers.** Their templates are 12 KB of `print("hi")`, compiled into the
+runtime's own objects:
+
+| | KB | where | what would replace it |
+|---|---|---|---|
+| `std::vector` | 2.6 | 18 files, 124 uses | arrays that grow, of the core; one body for each element size |
+| `std::string`, `std::to_string` | 4 | 28 files, 731 uses | a text builder on the C heap, one type, no template |
+| `std::unordered_set` | 0.5 | `report.cpp` alone | a list searched from its end |
+| the rest (`std::pair`, iterators, algorithms) | 5 | | mostly goes with the first two |
+
+Type traits, `std::variant`, `std::tuple`, `std::atomic`, `<bit>` and `<concepts>` are headers alone and
+may stay: generated code names little else (`std::tuple`, `std::variant`, `std::pair` and the integer types).
+
+**The source map is left out** with `SNAKEHEAD_MCU`. `report.cpp` finds a frame's Python line for a return
+address through debug information and the source map beside an executable; a board has neither. Its
+tracebacks have the entries whose place the compiler wrote, as before, and a return address is
+printed as it is. That took 15 KB (30 on the PlayStation) off every program, with `std::stable_sort` and most of `std::map`. The VM has its
+lines from the image.
+
+**How this meets the core in mini-C++** ([mini-cpp.md](mini-cpp.md)). It should not become a second runtime:
+
+- The core is linked without a C++ library by its own rules (mini-cpp.md, section 7), so what moves
+  into it needs nothing of this section. Strings, lists, dicts and the collector are the first to go.
+- What stays in the C++ layer is templates over `gc::Ref<T>`, which use the headers that are free.
+- What is left is `errors.cpp`, `report.cpp` and the formatting of `str.cpp`, which build text with `std::string`.
+  They need one text builder: written once in the core's profile, used by hosted builds too (below).
+- Generated code does not change.
+
+**What the text builder needs.** It comes with the core, not with the boards:
+
+- One type that owns a growing buffer of bytes on the C heap, with room for a short text inside it, so
+  that most messages allocate nothing. It moves and is not copied.
+- Append of a view, a character, a repeated character (padding), an integer in a base, and a float's
+  text; insert at the front for signs and prefixes; its length, its bytes, cut to a length.
+- An end as a `str` of the arena without a second copy, which `std::string` cannot give.
+- **No memory left** is a fatal error in one place, and the report of a fatal error itself must work in a fixed
+  buffer.
+- No template and no exception, so one body serves every caller.
+
+## 9. Worth supporting?
 
 **The GBA: not as a target to promise, but worth keeping as a board.** It needs only packages of
 the distribution, runs headless, and counts cycles, which QEMU does not: it shows what a change of the
-collector or the runtime costs on a small core. Whether it can be more than that depends on point 1
-of section 7. For games compiled code is what fits: at a tenth of its speed (an estimate from the
+collector or the runtime costs on a small core. Whether it can be more than that depends on a
+mark in steps (section 7). For games compiled code is what fits: at a tenth of its speed (an estimate from the
 table, no game was run on the VM) the shooter would fill its frame.
 
 **The PlayStation: an experiment to leave as it is.** The machine suits the runtime better (2 MiB,

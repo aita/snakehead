@@ -1,0 +1,10 @@
+N.__init__: noraise; noalloc
+keep: noraise; may allocate: line 17 appends to a list, which can allocate
+Box.__post_init__: noraise; may allocate: line 26 appends to a list, which can allocate
+handed: noraise; may allocate: line 30 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+boxed: noraise; may allocate: line 35 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+back: noraise; may allocate: line 40 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+fill: noraise; may allocate: line 46 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 52 allocates a list
+$init: noraise; may allocate: line 13 allocates a list
+$start: noraise; may allocate: line 13 calls $init, which allocates a list (line 13)

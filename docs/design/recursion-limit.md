@@ -11,11 +11,20 @@ crash, and `sys.setrecursionlimit` is safe.
 
 ## How it is built
 
-- **The test** is `too_deep()` (`runtime/include/snakehead/errors.hpp`), in each place that counts the depth:
-  `enter()`, `enter_and_poll()`, `resume()` of a generator and `recursion_guard` of generated methods. It
-  reads the process's limit (a relaxed atomic) and `Context::stack_low`. The address is the frame's
-  (`__builtin_frame_address`, MSVC's `_AddressOfReturnAddress`), not a local's: AddressSanitizer keeps locals in
-  a stack of its own when it looks for uses after a return.
+- **The test** is `count_in()` (`runtime/include/snakehead/errors.hpp`), in each place that counts the depth:
+  `enter()`, `enter_and_poll()`, `resume()` of a generator and `recursion_guard` of generated methods. Every function of a
+  program runs it, so it is short: a thread counts *down* the activations it may still begin
+  (`Context::depth_left`, from the limit it last saw, `Context::limit`), which counts and tests in one instruction, and
+  compares the stack's address with `Context::stack_low`. On x86-64 with clang and GCC the two are four instructions of
+  assembly: C++ compilers write nine, and `__builtin_frame_address` keeps a frame pointer in each function that asks for
+  it. Elsewhere the address is the frame's (`__builtin_frame_address`, MSVC's `_AddressOfReturnAddress`), not a local's:
+  AddressSanitizer keeps locals in a stack of its own when it looks for uses after a return.
+  The assembly is there for what it saves: the same count and compare in C++ (`count_in()`'s other branch) take 10%
+  (lcg), 21% (entities), 15% (tiles), 4% (churn) and 2% (pool) more instructions in `bench/host_frames`, and 11% more time
+  in tiles, 4% in lcg, 2% in entities.
+- **A limit set while other threads run**: `sys.setrecursionlimit` writes the process's limit and then, in every other
+  thread that has run script code, the highest address as `stack_low`. That thread's next count fails, looks again
+  (`detail::count_slow()`), follows the new limit and puts its `stack_low` back. So the fast test reads nothing shared.
 - **`stack_low`** is set at each host entry (`detail::enter_stack()`) from bounds looked up once for each thread:
   `pthread_getattr_np` on Linux, with the first thread's size from `getrlimit` (256 MiB where it is
   unlimited), `pthread_get_stackaddr_np` on macOS, `GetCurrentThreadStackLimits` on Windows. 256 KiB above the end stay
@@ -67,7 +76,11 @@ So no single number is safe and useful: 3,500 is the most the dev profile could 
 function of ordinary size, and a function with more locals takes more.
 
 **The test's cost.** `fib(35)`, which does nothing but call, in the release profile: the best four of twelve
-runs took 0.136 to 0.148 s with the test and 0.137 to 0.148 s without: no difference beyond the noise.
+runs took 0.136 to 0.148 s with the test and 0.137 to 0.148 s without: no difference beyond the noise. That did not hold for the loads of
+`bench/host_frames`, whose functions are small: the test as first written (a shared atomic limit, a frame address, a count
+upwards) took 2.9% to 11.8% more instructions in four of the five. As it is now they take 0.5% to 4.7% fewer than
+before there was a stack test; tiles takes 9% more time all the same, as the assembly keeps the compiler from
+merging the counts of calls inlined into one another.
 
 **What is tested.** `tests/runtime/stack_limit.cpp`: a limit of 2,000,000,000 with an endless recursion on the first
 thread, on a thread of 512 KiB and on a stack of 512 KiB the host made, also with AddressSanitizer.

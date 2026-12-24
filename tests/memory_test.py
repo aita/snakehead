@@ -70,14 +70,26 @@ WAYS = {
     "list_in_a_function": ("def both(x: list[int], y: list[int]) -> list[int]:\n    return x + y\n", "t += len(both(line, line)) % 2"),
     "str_in_a_function": ("def said(x: str) -> str:\n    return x + x\n", "t += len(said(tail)) % 2"),
     "list_grown_in_a_function": ("def grown(n: int) -> int:\n    xs = [n]\n    xs *= 131072\n    return len(xs) % 2\n", "t += grown(i)"),
+    # garbage of a key function, while the sort or the min that calls it runs
+    "sorted_key": ("def heavy_key_of(v: int) -> str:\n    return \"k\" * (1000000 + v % 3)\n", "if i == 0:\n    t += len(sorted([k for k in range(600)], key=lambda v: len(heavy_key_of(v))))"),
+    "sort_key": ("", "if i == 0:\n    vs = [k for k in range(600)]\n    vs.sort(key=lambda v: len(heavy_key_of(v)))\n    t += len(vs)"),
+    "min_key": ("", "if i == 0:\n    t += min([k for k in range(600)], key=lambda v: len(heavy_key_of(v)))"),
+    "max_key": ("", "t += max(i, 1, key=lambda v: len(heavy_key_of(v))) % 2"),
+    # a runtime function whose int may be a big one (MANY times)
+    "int_of_a_float": ("def whole(x: float) -> int:\n    return math.floor(x)\n", "t += whole(1e300) & 1"),
     "big_int_function": ("def plus(a: int, b: int) -> int:\n    return a + b\n", "t += plus(huge, i) & 7"),
+    # a constant past the small ints is made by the compiler, not each time
+    "big_constant": ("def top(n: int) -> int:\n    return 9223372036854775807 if n % 2 == 0 else 2 ** 100\n", "c.v = 9223372036854775806\nt += top(i) & 1"),
+    # a machine integer past the small ints, stored as an int; a loop over a range past them, whose step makes them
+    "machine_integer_stored": ("class Held:\n    def __init__(self) -> None:\n        self.n = 0\n\n\ndef hold(h: Held, n: int) -> None:\n    top = 2 ** 62\n    for i in range(n):\n        if i == 5:\n            top = 2 ** 62 + 3\n        h.n = top\n", "if i == 0:\n    hold(Held(), 3000000)"),
+    "range_past_the_small": ("def count(a: int, b: int) -> int:\n    t = 0\n    for i in range(a, b):\n        if i == 7:\n            t = 1\n    return t\n", "if i == 0:\n    t += count(2 ** 62, 2 ** 62 + 3000000)"),
     # (what it makes on the way down is garbage at once)
     "recursion": ("def plus_one(a: int) -> int:\n    return a + 1\n\n\ndef down(n: int, a: int) -> int:\n    if n == 0:\n        return 0\n    c = plus_one(a) & 7\n    return down(n - 1, a) + c\n",
                   "if i % 200 == 0:\n    t += down(200, huge)"),
 }
 
 
-MANY = {"field_list_display": 2000000, "field_dict_display": 1000000, "field_closure": 3000000, "local_display": 3000000}
+MANY = {"int_of_a_float": 2000000, "big_constant": 3000000, "field_list_display": 2000000, "field_dict_display": 1000000, "field_closure": 3000000, "local_display": 3000000}
 # what a step uses that is made before the loop
 MADE = {"b.": "b = Slots()", "loud[": "loud: dict[Loud, int] = {}", "heavy[": "heavy: dict[Heavy, int] = {Heavy(5): 1}\n    hk = Heavy(5)", "with g:": "g = Guard()",
         "blob": "blob = b\"b\" * 500000", "room": "room = bytearray(500000)", "table": "table = {k: k for k in range(5000)}", "row": "row = tuple([k for k in range(65536)])",
@@ -142,7 +154,7 @@ def main():
 
 
 def program() -> str:
-    out = ["from __future__ import annotations", "", "import sys", "from collections.abc import Callable", "from dataclasses import dataclass", "from types import TracebackType", "from typing import Final", "", 'TEXT: Final = "0123456789abcdef"', "", "", "def tiny(n: int) -> int:", "    return n % 7", "", ""]
+    out = ["from __future__ import annotations", "", "import math", "import sys", "from collections.abc import Callable", "from dataclasses import dataclass", "from types import TracebackType", "from typing import Final", "", 'TEXT: Final = "0123456789abcdef"', "", "", "def tiny(n: int) -> int:", "    return n % 7", "", ""]
     for name, (defs, step) in WAYS.items():
         out += [*defs.splitlines(), "", "", f"def way_{name}(n: int, tail: str, huge: int) -> int:", "    t = 0", *(["    v = Vec([1])", "    w = Vec([1])"] if name == "value_operator" else []), *(["    c = Cell(huge)"] if "c.v" in step else []), *("    " + make for word, make in MADE.items() if word in step.replace("(b.", " b.")), "    for i in range(n):"]
         out += ["        " + line for line in step.splitlines()] + ["    return t", "", ""]

@@ -419,8 +419,19 @@ void small_cases()
     snakehead::shadow::root<10>(snk_roots_, idx);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> words{"pear", "fig", "apple", "kiwi", "plum", "date", "lime",
-                                          "banana"};
+    snakehead::list<snakehead::str> words = [] {
+        static constexpr snakehead::TextRow snk_rows_[] = {
+            "pear",
+            "fig",
+            "apple",
+            "kiwi",
+            "plum",
+            "date",
+            "lime",
+            "banana",
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+    }();
     snakehead::shadow::root<11>(snk_roots_, words);
     // L92: print(sorted(words, key=len, reverse=True), sorted(words, key=len))
     snakehead::list<snakehead::str> tmp_3 = snakehead::sorted_by(words, lambda_closure_3{}, true);
@@ -534,8 +545,34 @@ void big_cases()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<snakehead::list<double>>* xs = snakehead::make<snakehead::Cell<snakehead::list<double>>>();
-    snakehead::list<snakehead::Int> sizes{0, 1, 2, 3, 5, 10, 31, 32, 33, 63, 64, 65, 100, 127, 128,
-                                          129, 255, 256, 257, 500, 1000, 1999, 2000};
+    snakehead::list<snakehead::Int> sizes = [] {
+        static constexpr std::int32_t snk_rows_[] = {
+            0,
+            1,
+            2,
+            3,
+            5,
+            10,
+            31,
+            32,
+            33,
+            63,
+            64,
+            65,
+            100,
+            127,
+            128,
+            129,
+            255,
+            256,
+            257,
+            500,
+            1000,
+            1999,
+            2000,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }();
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::list<double>>*,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::list<snakehead::Int>,

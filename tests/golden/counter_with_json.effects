@@ -1,5 +1,5 @@
 [../../stdlib/json/_scan.py]
-ScanError.__init__: noraise; noalloc
+ScanError.__init__: noraise; may allocate: line 27 allocates the exception's args
 _hex_digit: noraise; noalloc
 Scanner.__init__: may raise UnicodeEncodeError, LookupError, ValueError; may allocate: line 45 allocates a bytes
 Scanner.place: may raise IndexError; may allocate: line 61 makes an int that has no range (`n` has no range), which may be a big int, which allocates
@@ -79,7 +79,7 @@ Counter.__setitem__: may raise ValueError; may allocate: line 790 stores into a 
 Counter.__delitem__: may raise ValueError, IndexError, KeyError; noalloc
 Counter.total: noraise; may allocate: line 799 allocates a list
 Counter.most_common: may raise ValueError; may allocate: line 805 allocates a list
-Counter.elements: noraise; noalloc
+Counter.elements: noraise; may allocate: line 810 creates a generator, which allocates its frame
 Counter.update: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 822 resumes a generator, which may do anything
 Counter.subtract: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 836 resumes a generator, which may do anything
 Counter.popitem: may raise KeyError; noalloc

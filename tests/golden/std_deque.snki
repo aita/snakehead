@@ -9,7 +9,7 @@ class P: heap dataclass
   field x: int
   field y: str
   dataclass eq repr; init(x: int, y: str)
-def show(what: str, d: deque[int]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; noalloc
+def show(what: str, d: deque[int]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate
 def mutate(how: int) -> None: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError, ZeroDivisionError; may allocate
 def errors() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, RuntimeError, KeyError; may allocate
 def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError, IndexError, KeyError, RuntimeError, StopIteration; may allocate

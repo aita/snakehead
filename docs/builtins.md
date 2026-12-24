@@ -27,7 +27,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **Ints have arbitrary precision** by default (SPEC.md 3.3; docs/design/integers.md, "What C9a
   and C9c built"): every operation, conversion and constant gives CPython's value, a result
   past ±2**62 becoming a big integer on the heap (`tests/cases/int_big.py`); a literal or a
-  constant expression past 64 bits is folded exactly and written into the program's data.
+  constant expression past that is folded exactly and written into the program's data, once
+  (`snakehead::int_constant`), so evaluating it allocates nothing (`tests/cases/int_constants.py`).
   The rest of this item, and the folding below, describe `--no-bigint`
   (`tests/expect/no_bigint/`).
 - **With `--no-bigint`, int arithmetic wraps modulo 2**64** (SPEC.md 3.3, 8.1 item 20), as
@@ -108,8 +109,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   rejected (`tests/rejects/raise_fault_*.py`, `builtin_exception_raised.py`).
 - An empty list, dict or set (`[]`, `{}`, `set()`, `dict()`) takes its type from where it goes,
   as mypy does: an annotated variable, a parameter, a field, a declared return type, or the other
-  branch of a conditional expression (`ys = [n] if n else []`). `x or []` is rejected: `and` and
-  `or` outside a condition give a bool only (write `x if x is not None else []`). `any()`,
+  branch of a conditional expression (`ys = [n] if n else []`). `x or y` and
+  `x and y` of values that are no bools give the operand that decides, as the conditional expression
+  that says so does (`x or []` of a `list[int] | None` is a `list[int]`; operands whose types a
+  conditional expression does not join are rejected). `any()`,
   `all()`, `len()` and `sum()` of an empty literal without a type give CPython's answer
   (`False`, `True`, `0`, `0`).
 - A comparison chain `a < b < c`: each operand evaluated once, a later one only if the

@@ -281,15 +281,14 @@ void main()
     static constexpr snakehead::Function fn_{"main", "range_nested_big.py", 27};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>);
     snakehead::list<snakehead::Int> values{0, 5, std::int64_t{9223372036854775806},
                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                            ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}}; return snakehead::bigint::constant_int(k); }())};
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>);
     snakehead::shadow::root<0>(snk_roots_, values);
-    snakehead::shadow::safe_point();
     for (snakehead::Int a : values) {
         snakehead::shadow::root<1>(snk_roots_, a);
         snakehead::shadow::safe_point();

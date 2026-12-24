@@ -242,6 +242,14 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - On a Raspberry Pi Pico: [runtime/mcu/boards/pico/README.md](../runtime/mcu/boards/pico/README.md).
 - On a Game Boy Advance or a PlayStation, in an emulator (an experiment):
   [design/consoles.md](design/consoles.md).
+
+  ```bash
+  python runtime/mcu/build.py prog.py --board gba --run
+  ```
+
+  These builds are for small memories and link no libstdc++, only its headers are used: the few
+  functions they need are the runtime's own, and the end of the C heap is a fatal error with a
+  message. `--libstdcxx` links the library instead. `--no-bigint` makes `int` 64 bits that wrap.
 - `python tests/vm_test.py` compares the VM with CPython (tests/vm/cases), replays a REPL
   transcript, and types sessions at the REPL and at CPython's prompt (tests/vm/repl_sessions.txt).
   `--device CMD` runs the transcript and the sessions against another device.

@@ -39,6 +39,18 @@ public:
     Any& operator=(Any&&) && = delete;
 
     inline bool is_none() const { return type_ == nullptr; }
+    // the same type and the very same value or object: no __eq__ is asked, and a nan is itself
+    inline bool same_bits(const Any& o) const
+    {
+        if (type_ != o.type_ || type_ == nullptr)
+            return type_ == o.type_;
+        switch (type_->kind) {
+        case Kind::Bool: return b_ == o.b_;
+        case Kind::Int: return std::memcmp(&i_, &o.i_, sizeof i_) == 0;
+        case Kind::Float: return std::memcmp(&f_, &o.f_, sizeof f_) == 0;
+        default: return p_ == o.p_;
+        }
+    }
     inline const Descriptor* type() const { return type_; }
     // What kind of value it holds: its tag's (Kind::None for None).
     inline Kind kind() const { return type_ != nullptr ? type_->kind : Kind::None; }
@@ -307,12 +319,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE list<Any> unbox_list(const Any& a, const char*
 }
 // A dict of dynamic code (of any keys) where a dict[str, Any] is read: a copy, when its keys are
 // all strs (dynamic.cpp sets the hook when such a dict can be); false for another value
-extern bool (*dyn_dict_hook)(const Any& a, dict<str, Any>& out);
+extern std::atomic<bool (*)(const Any& a, dict<str, Any>& out)> dyn_dict_hook;
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE dict<str, Any> unbox_dict(const Any& a, const char* where = nullptr)
 {
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
-        if (dict<str, Any> copy; dyn_dict_hook != nullptr && dyn_dict_hook(a, copy))
-            return copy;
+        if (const auto hook = dyn_dict_hook.load(std::memory_order_relaxed); hook != nullptr)
+            if (dict<str, Any> copy; hook(a, copy))
+                return copy;
     if (a.type() != &DictObject<str, Any>::descriptor) [[unlikely]]
         return detail::raise_unbox(a, "dict", where), dict<str, Any>{};
     return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object()));
@@ -517,7 +530,8 @@ bool register_exception_str(const Descriptor* cls, ExceptionStrFn call);
 // repr() of a value only dynamic code makes, held in an exception's args: false where the engine
 // (dynamic.cpp, the VM) does not know it either
 using DynamicReprFn = bool (*)(std::string& out, const Any& a);
-DynamicReprFn set_dynamic_repr(DynamicReprFn f);
+void set_dynamic_repr(DynamicReprFn f);
+std::string any_repr_alone(const Any& a);   // any_repr_text() without it
 bool register_exception_repr(const Descriptor* cls, ExceptionStrFn call);
 // The same of another class whose objects an exception's args may hold
 using ObjectTextFn = str (*)(Object*);

@@ -74,7 +74,12 @@ SNK_SMALL void Boom::init_(snakehead::str tag)
     static constexpr snakehead::Function fn_{"__init__", "shadow_roots.py", 53};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(tag));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, tag);
     snakehead::set_exception_args(this, snakehead::box(tag));
+    snakehead::shadow::root<1>(snk_roots_, tag);
+    snakehead::shadow::safe_point();
     this->tag = snakehead::stored<snakehead::str>(this, tag);
 }
 
@@ -507,7 +512,8 @@ snakehead::Int inner(snakehead::Int i)
         [&] {
             SNK_FRAME(void);
             // L60: raise Boom("inner" + str(i))
-            Boom* boom_1 = snakehead::init(snakehead::make<Boom>(), "inner" + snakehead::to_str(i));
+            Boom* boom_1 = snakehead::init_rooted(snakehead::make<Boom>(),
+                                                  "inner" + snakehead::to_str(i));
             snakehead::shadow::root<2>(snk_roots_, boom_1);
             snakehead::shadow::root<0>(snk_roots_, i);
             SNK_CHECK(60);
@@ -717,8 +723,8 @@ snakehead::Int excepts()
                 [&] {
                     SNK_FRAME(void);
                     // L106: raise Boom("outer" + str(i) * 3)
-                    Boom* boom_1 = snakehead::init(snakehead::make<Boom>(),
-                                                   "outer" + snakehead::to_str(snakehead::Int(i)) * 3);
+                    Boom* boom_1 = snakehead::init_rooted(snakehead::make<Boom>(),
+                                                          "outer" + snakehead::to_str(snakehead::Int(i)) * 3);
                     SNK_CHECK(106);
                     SNK_RAISE(boom_1, 106);
                 },

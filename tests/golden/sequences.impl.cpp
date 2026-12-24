@@ -210,7 +210,21 @@ void main()
     static constexpr snakehead::Function fn_{"main", "sequences.py", 25};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<snakehead::Int> xs{0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+    snakehead::list<snakehead::Int> xs = [] {
+        static constexpr std::int32_t snk_rows_[] = {
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+        };
+        return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+    }();
     // L27: print(xs[::2], xs[1::3], xs[::-1], xs[8:2:-2], xs[-3::-1], xs[:-3:-1], xs[100:0:-3])
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,

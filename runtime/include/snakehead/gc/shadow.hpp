@@ -254,6 +254,24 @@ private:
     const char* name_;
 };
 
+// The two readings around a statement of which nothing is said to allocate, in the code
+// SNAKEHEAD_SHADOW_STACK=check makes for the stress mode, which counts the allocations. One made for an exception, pending by
+// then, is not counted; one that jumped is not here.
+SNAKEHEAD_INLINE std::uint64_t allocations() noexcept
+{
+#if defined(SNAKEHEAD_GC_STRESS)
+    return snakehead::gc::detail::allocations;
+#else
+    return 0;
+#endif
+}
+[[noreturn]] void not_quiet(const char* function, int line) noexcept;   // core.cpp
+SNAKEHEAD_INLINE void said_quiet(std::uint64_t before, const char* function, int line) noexcept
+{
+    if (allocations() != before && !raised()) [[unlikely]]
+        not_quiet(function, line);
+}
+
 // The frames of this thread's shadow stack (or of the one a stopped world is collected for: roots_context()) above `base` (null: all of them).
 inline void trace_frames_until(Tracer& t, const void* base) noexcept
 {

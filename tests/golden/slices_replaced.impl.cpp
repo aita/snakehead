@@ -30,7 +30,8 @@ SNK_SMALL snakehead::list<snakehead::Int> check(snakehead::list<snakehead::Int> 
     snakehead::shadow::root<1>(snk_roots_, lo);
     snakehead::shadow::root<2>(snk_roots_, hi);
     snakehead::shadow::root<3>(snk_roots_, vs);
-    snakehead::list<snakehead::Int> ys = xs.slice(0, std::int64_t{9223372036854775807});
+    snakehead::list<snakehead::Int> ys = xs.slice(0,
+                                                  snakehead::int_constant<std::int64_t{9223372036854775807}>());
     snakehead::shadow::root<4>(snk_roots_, ys);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();

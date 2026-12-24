@@ -21,6 +21,7 @@ assignment_expr_suspend
 assignment_expr_top
 assignment_expr_uses
 attr_narrowing
+aug_narrowed_container
 aug_stores_back
 aug_target_first
 big_displays
@@ -133,6 +134,7 @@ dataclass_repr_inherited
 dataclass_repr_own_str
 dataclass_written_repr
 decided
+declared_types_kept
 decorated
 decorated_main
 decorators_classes
@@ -158,6 +160,7 @@ dict_display_probes
 dict_dunder_calls
 dict_eval_order
 dict_get_tuple
+dict_hash_once
 dict_key_changes_table
 dict_key_hashes
 dict_keys_taken
@@ -168,7 +171,11 @@ dict_popitem_in_eq
 dict_union_other_keys
 dict_unpack
 dict_views
+display_tables
 driven
+dynamic_bytes
+dynamic_bytes_basics
+dynamic_bytes_errors
 dynamic_callee_keeps
 dynamic_cpp
 dynamic_cpp_classes
@@ -206,6 +213,7 @@ dynamic_set_small_table
 dynamic_set_strs
 dynamic_sort_changed
 dynamic_type_values
+dynamic_typed_place_keeps
 dyneq
 dynexit
 dynshared
@@ -213,6 +221,7 @@ dyntyped
 dyntyped_refusals
 entry
 enum_features
+enumerate_big_start
 enumerate_zip
 enums
 eq_any_dunder
@@ -275,9 +284,11 @@ finder
 fixed_abs_int
 fixed_from_big_int
 fixed_of_big
+fixed_of_float
 fixed_u64
 fixed_width
 fixed_wrap
+float_nan_branches
 float_percent_inf
 for_concat
 for_tuple_items
@@ -414,6 +425,7 @@ int_big_containers
 int_big_conversions
 int_bits
 int_comparisons
+int_constants
 int_divide_big
 int_eager
 int_eager_jobs
@@ -442,6 +454,7 @@ jobs_generic
 jobs_many
 jobs_ordered
 jump_cancelled
+key_collects
 key_error_text
 key_raises
 keyboard_interrupt
@@ -450,6 +463,7 @@ keyerror_enum_key
 keyerror_tuple_key
 keys
 kinds
+large_tuple_list
 launch
 layout_and_literals
 lazyimport
@@ -533,6 +547,8 @@ operators
 optional_equals_none
 optional_scalar_repr
 optional_subclass
+or_and_values
+or_operand_read_once
 order
 overloads
 override_default_dropped
@@ -631,14 +647,18 @@ special_methods
 special_methods_aug
 special_methods_generic
 special_methods_truth
+star_args_derived
 star_args_order
 star_targets
 star_targets_module
 std_abc
+std_base64
+std_binascii
 std_bisect
 std_calendar
 std_collections
 std_collections_more
+std_colorsys
 std_copy
 std_counted_args
 std_counter
@@ -649,6 +669,7 @@ std_deque
 std_difflib
 std_fnmatch
 std_functools_operator
+std_getopt
 std_graphlib
 std_heapq
 std_heapq_max
@@ -657,17 +678,21 @@ std_islice_stop_min
 std_itertools
 std_itertools_inline
 std_json
+std_keyword
 std_math
 std_math_fma
 std_ordered_dict
+std_posixpath
 std_pprint
 std_random
 std_shlex
 std_statistics
+std_statistics_spread
 std_string
 std_struct
 std_sys_maxsize
 std_textwrap
+std_textwrap_wrap
 std_time
 std_traceback
 std_traceback_frames
@@ -732,6 +757,7 @@ uncaught
 uncaught_nul
 unicode
 unicode_error_attributes
+union_bytes
 union_classes
 union_containers_equal
 union_containers_narrowed
@@ -745,6 +771,7 @@ unionmod
 unions
 unpack_changed_twice
 unpack_other_types
+unpack_wide_values
 unpacked_in_loops
 unpacked_loop_roots
 value_aug_operator

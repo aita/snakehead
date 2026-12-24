@@ -614,19 +614,52 @@ void smallest_int()
     static constexpr snakehead::Function fn_{"smallest_int", "hunted.py", 90};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int,
+              snakehead::RangeLoop<true>, snakehead::Int);
     std::int64_t best = (-std::int64_t{9223372036854775807} - 1);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Int> xs{LOWEST, best, std::int64_t{-4611686018427387904}};
+    snakehead::list<snakehead::Int> xs{snakehead::int_constant<LOWEST>(), best,
+                                       std::int64_t{-4611686018427387904}};
     snakehead::shadow::root<0>(snk_roots_, xs);
-    snakehead::print(best, xs, best + 1, snakehead::format(snakehead::format_int(LOWEST, "x")),
+    snakehead::print(best, xs, best + 1,
+                     snakehead::format(snakehead::format_int(snakehead::int_constant<LOWEST>(), "x")),
                      LOWEST == best);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    for (std::int64_t i = LOWEST; i < LOWEST + 2; i++) {
+    // L96: for i in range(LOWEST, LOWEST + 2):
+    //          print(i)
+    snakehead::Int i_from_1 = snakehead::int_constant<LOWEST>();
+    snakehead::shadow::root<1>(snk_roots_, i_from_1);
+    snakehead::Int i_to_1 = snakehead::int_constant<std::int64_t{-9223372036854775806}>();
+    snakehead::shadow::root<2>(snk_roots_, i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    snakehead::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+    snakehead::shadow::root<1>(snk_roots_, i_from_1);
+    snakehead::shadow::root<2>(snk_roots_, i_to_1);
+    if (i_cut_1) {
+        snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
+        snakehead::shadow::root<3>(snk_roots_, i_range_1);
+        snakehead::shadow::root<1>(snk_roots_, i_from_1);
+        snakehead::shadow::root<2>(snk_roots_, i_to_1);
         snakehead::shadow::safe_point();
-        snakehead::print(i);
+        snakehead::Int i_big_1;
+        snakehead::shadow::root<4>(snk_roots_, i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+            snakehead::shadow::root<4>(snk_roots_, i_big_1);
+            snakehead::shadow::root_moved<3>(snk_roots_, i_range_1);
+            snakehead::shadow::safe_point();
+            snakehead::print(i_big_1);
+            snakehead::shadow::root<4>(snk_roots_, i_big_1);
+        }
+        snakehead::shadow::safe_point();
+    } else {
+        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
+            snakehead::shadow::safe_point();
+            snakehead::print(i);
+        }
     }
 }
 
@@ -855,7 +888,7 @@ void empty_strs()
     SNK_CHECK(184);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, snk_u_1, snk_u_2,
-                     snakehead::repr(tmp_1.slice(5, std::int64_t{9223372036854775807})),
+                     snakehead::repr(tmp_1.slice(5, snakehead::int_constant<std::int64_t{9223372036854775807}>())),
                      snakehead::len(s.slice(2, 2) + ""));
     snakehead::shadow::root<2>(snk_roots_, snk_u);
     snakehead::shadow::root<3>(snk_roots_, snk_u_1);

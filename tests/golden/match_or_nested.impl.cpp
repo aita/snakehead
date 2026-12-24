@@ -966,7 +966,7 @@ snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
                     snakehead::shadow::root<7>(snk_roots_, snk_h_part_value_127_33);
                     if (snakehead::len(snk_h_part_value_127_33) >= 1) {
                         snakehead::shadow::root<6>(snk_roots_,
-                                                   snk_h_part_capture_rest_127_13 = snk_h_part_value_127_33.slice(1, std::int64_t{9223372036854775807}));
+                                                   snk_h_part_capture_rest_127_13 = snk_h_part_value_127_33.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
                         snakehead::shadow::safe_point();
                         snk_h_matched_alt_127_13 = true;
                     }
@@ -1099,7 +1099,7 @@ snakehead::str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
             snakehead::shadow::root<3>(snk_roots_, snk_h_part_item_147_19);
             if (snk_h_part_item_147_19.index() == 1) {
                 snakehead::shadow::root<1>(snk_roots_,
-                                           snk_h_part_capture_more_147_13 = snk_h_part_params_147_18.slice(1, std::int64_t{9223372036854775807}).copy());
+                                           snk_h_part_capture_more_147_13 = snk_h_part_params_147_18.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()).copy());
                 snakehead::shadow::safe_point();
                 snk_h_matched_alt_147_13 = true;
             }
@@ -1118,7 +1118,7 @@ snakehead::str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
                 snakehead::shadow::root<5>(snk_roots_, snk_h_part_item_147_49);
                 if (snk_h_part_item_147_49.index() == 1) {
                     snakehead::shadow::root<1>(snk_roots_,
-                                               snk_h_part_capture_more_147_13 = snk_h_part_params_147_45.slice(2, std::int64_t{9223372036854775807}).copy());
+                                               snk_h_part_capture_more_147_13 = snk_h_part_params_147_45.slice(2, snakehead::int_constant<std::int64_t{9223372036854775807}>()).copy());
                     snakehead::shadow::safe_point();
                     snk_h_matched_alt_147_13 = true;
                 }

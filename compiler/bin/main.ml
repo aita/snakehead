@@ -186,6 +186,7 @@ let parse_opts args =
     | x :: rest when dynamic_option x <> None -> o.dynamic <- dynamic_option x; go rest
     | "--threads=racy" :: rest -> Syntax.Threads.racy := true; go rest
     | "--threads=atomic" :: rest -> Syntax.Threads.racy := false; go rest
+    | "--threads=always" :: rest -> Syntax.Threads.always := true; go rest   (* (a test's: Syntax.Threads.always) *)
     | "--assert-ranges" :: rest -> Syntax.Int_mode.assert_ranges := true; go rest
     | "--no-eager-free" :: rest -> Syntax.Int_mode.eager_free := false; go rest
     | "--release" :: rest -> o.release <- Some true; go rest

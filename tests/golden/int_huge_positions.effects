@@ -1,8 +1,8 @@
-big: noraise; may allocate: line 8 may make an int outside the small range ([2**64, 2**64]), a big int, which allocates
+big: noraise; may allocate: line 8 makes an int that has no range (`sign` is a parameter of plain int), which may be a big int, which allocates
 bounds: may raise ValueError; may allocate: line 13 allocates a list
 attempt: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, TypeError; may allocate: line 37 allocates a list
 main: may raise ValueError, KeyError, TypeError; may allocate: line 144 allocates a list
-rounds: noraise; may allocate: line 157 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+rounds: noraise; may allocate: line 158 makes an int that has no range (`round(n, -100001)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 empty_pops: may raise KeyError, ValueError; may allocate: line 165 allocates a list
 $init: may raise ValueError, KeyError, TypeError; may allocate: line 153 calls main, which allocates a list (line 144)
 $start: may raise ValueError, KeyError, TypeError; may allocate: line 153 calls $init, which calls main, which allocates a list (line 144)

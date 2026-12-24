@@ -2410,7 +2410,7 @@ and load_program_once ~again ~project source : program =
                                (String.concat ", " (List.filter_map (fun (u : unit_) -> if Project.own_module u.path then Some u.pyname else None) st.order)))) ns
    | Marked | Every -> ());
   (* a program that imports threading (T7): how its units are lowered and built *)
-  Syntax.Threads.on := Hashtbl.mem st.units "threading";
+  Syntax.Threads.on := !Syntax.Threads.always || Hashtbl.mem st.units "threading";
   if !Syntax.Threads.on then Hashtbl.iter (fun _ (u : unit_) -> u.ast <- Syntax.Memo.for_threads u.ast) st.units;
   (* a class attribute some module assigns: a variable where the class is (Class_consts) *)
   if Class_consts.found_assigned () then raise Class_consts.Load_again;

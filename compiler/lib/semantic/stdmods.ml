@@ -75,11 +75,21 @@ let cpp_info (d : A.expr) : Hir.builtin_info =
       | None -> default
       | Some { value = { desc = A.Constant (A.Bool b); _ }; _ } -> b
       | Some kw -> Syntax.Diag.error kw.kloc "@cpp's %s takes True or False" k in
+    (* what it allocates, as Builtin_facts.fact's ~allocates: allocates="allocates a str", or None. Always said: one
+       that takes and gives numbers only may make big ints inside (random.seed). An int it gives is not to be said
+       (Effects.makes_int). *)
+    let allocates =
+      match List.find_opt (fun (kw : A.keyword) -> kw.arg = Some "allocates") kws with
+      | None ->
+        Syntax.Diag.error d.loc "@cpp of a standard module's function says what it allocates (allocates=\"allocates a str\", or None: nothing but the int it gives)"
+      | Some { value = { desc = A.Constant (A.Str what); _ }; _ } -> Some what
+      | Some { value = { desc = A.Constant A.None_; _ }; _ } -> None
+      | Some kw -> Syntax.Diag.error kw.kloc "@cpp's allocates takes a str or None" in
     List.iter (fun (kw : A.keyword) ->
         match kw.arg with
-        | Some ("raises" | "pure" | "keeps") -> ()
-        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes raises=, pure= and keeps= only") kws;
-    { Hir.bcall = Hir.CFunc name; bfails = flag "raises" true; balloc = None;
+        | Some ("raises" | "pure" | "keeps" | "allocates") -> ()
+        | _ -> Syntax.Diag.error kw.kloc "@cpp of a standard module's function takes raises=, pure=, keeps= and allocates= only") kws;
+    { Hir.bcall = Hir.CFunc name; bfails = flag "raises" true; balloc = allocates;
       level = (if flag "pure" false then Hir.Pure else Hir.Ordered); writes_receiver = false; args_escape = (if flag "keeps" false then Hir.ArgsPassed else Hir.ArgsPrinted) }
   | _ -> Syntax.Diag.error d.loc "@cpp takes the C++ name, a str"
 

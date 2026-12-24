@@ -439,7 +439,8 @@ template <class T>
 frozenset<T> frozenset_of(const list<T>& xs)
 {
     frozenset<T> out;
-    for (const T& x : xs)
+    const list<T> items = xs.stable();
+    for (const T& x : items)
         out.add_(x);
     return out;
 }
@@ -457,7 +458,8 @@ template <class T>
 set<T> set_of(const list<T>& xs)
 {
     set<T> out;
-    for (const T& x : xs)
+    const list<T> items = xs.stable();   // (at one moment, T7)
+    for (const T& x : items)
         out.add(x);
     return out;
 }
@@ -777,6 +779,27 @@ struct ViewIter final : Iterator<T> {
     {
         if (this->state < 0 || raised())
             return (this->state = -1, false);
+#if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
+        {   // (another thread may step it too: each a copy of its own)
+            typename View::iterator mine;
+            {
+                const LockedRead hold(this);
+                mine = it;
+            }
+            const auto step = mine.step();
+            const bool more = step == View::iterator::Step::found;
+            if (more) {
+                out = *mine;
+                ++mine;
+            }
+            {
+                const Locked hold(this);
+                it = mine;
+                this->state = more ? 1 : step == View::iterator::Step::ended ? -1 : this->state;
+            }
+            return View::iterator::told(step);
+        }
+#else
         if (it != view.end()) {
             out = *it;
             ++it;
@@ -785,6 +808,7 @@ struct ViewIter final : Iterator<T> {
         }
         this->state = -1;
         return false;
+#endif
     }
     void trace_fields(Tracer& t) const
     {
@@ -1060,11 +1084,16 @@ struct EnumerateIter final : Iterator<std::pair<Int, detail::source_t<S>>> {
             this->state = -1;
             return false;
         }
-        out = std::pair<Int, T>(count, x);
-        count = count + Int(1);
+        const Int at = load(count);
+        out = std::pair<Int, T>(at, x);
+        store(count, stored(this, at + Int(1)));
         return true;
     }
-    void trace_fields(Tracer& t) const { detail::trace_source(t, source); }
+    void trace_fields(Tracer& t) const
+    {
+        detail::trace_source(t, source);
+        trace(t, count);
+    }
 };
 template <class S>
 const GcType EnumerateIter<S>::gc_type = heap_type<EnumerateIter<S>>();

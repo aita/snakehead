@@ -429,22 +429,21 @@ void main()
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::Int, ::snk::range_reversed_big::gen*,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::RangeLoop<false>, snakehead::Int, snakehead::list<snakehead::Int>,
-              snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::RangeLoop<false>, snakehead::Int,
+              snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::Int, snakehead::Int);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{0, -3, std::int64_t{2147483648},
                                                             std::int64_t{4611686018427387902},
-                                                            std::int64_t{4611686018427387904},
+                                                            snakehead::int_constant<std::int64_t{4611686018427387904}>(),
                                                             std::int64_t{9223372036854775806},
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 16u}}; return snakehead::bigint::constant_int(k); }()),
-                                                            std::int64_t{-4611686018427387905},
+                                                            snakehead::int_constant<std::int64_t{-4611686018427387905}>(),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {2u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }())};
         snakehead::shadow::root<0>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
         for (snakehead::Int base : snk_held_1) {
             snakehead::shadow::root<1>(snk_roots_, base);
             snakehead::shadow::safe_point();
@@ -475,12 +474,17 @@ void main()
                 snk_h_comp_47_89.append(snk_h_elt_47_89);
             }
             snakehead::shadow::root<6>(snk_roots_, snk_h_elt_47_89);
+            snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(47);
             snakehead::print(back_1, by_1, reassigned_1, snk_h_comp_47_89);
             snakehead::shadow::root<2>(snk_roots_, back_1);
             snakehead::shadow::root<3>(snk_roots_, by_1);
             snakehead::shadow::root<4>(snk_roots_, reassigned_1);
             snakehead::shadow::root<5>(snk_roots_, snk_h_comp_47_89);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
             // L48: print(back(base, base), by(base, base - 1), reassigned(base, base - 5), [i for i in gen(base, base)])
             snakehead::list<snakehead::Int> back_2 = ::snk::range_reversed_big::back(base, base);
             snakehead::shadow::root<8>(snk_roots_, back_2);
@@ -506,19 +510,25 @@ void main()
                 snk_h_comp_48_80.append(snk_h_v_i_48_80);
             }
             snakehead::shadow::root<12>(snk_roots_, snk_h_v_i_48_80);
+            snakehead::shadow::unroot<13>(snk_roots_);
             SNK_CHECK(48);
             snakehead::print(back_2, by_2, reassigned_2, snk_h_comp_48_80);
             snakehead::shadow::root<8>(snk_roots_, back_2);
             snakehead::shadow::root<9>(snk_roots_, by_2);
             snakehead::shadow::root<10>(snk_roots_, reassigned_2);
             snakehead::shadow::root<11>(snk_roots_, snk_h_comp_48_80);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::unroot<11>(snk_roots_);
         }
     }
     // L49: print(total(6), total(2**62 + 1), total(2**70))
     snakehead::Int total_1 = ::snk::range_reversed_big::total(6);
     snakehead::shadow::root<14>(snk_roots_, total_1);
     SNK_CHECK(49);
-    snakehead::Int total_2 = ::snk::range_reversed_big::total(std::int64_t{4611686018427387905});
+    snakehead::shadow::safe_point();
+    snakehead::Int total_2 = ::snk::range_reversed_big::total(snakehead::int_constant<std::int64_t{4611686018427387905}>());
     snakehead::shadow::root<15>(snk_roots_, total_2);
     SNK_CHECK(49);
     snakehead::Int total_3 = ::snk::range_reversed_big::total(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
@@ -527,7 +537,6 @@ void main()
                                                                                                                                  {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
     snakehead::shadow::root<16>(snk_roots_, total_3);
     SNK_CHECK(49);
-    snakehead::shadow::safe_point();
     snakehead::print(total_1, total_2, total_3);
     snakehead::shadow::root<14>(snk_roots_, total_1);
     snakehead::shadow::root<15>(snk_roots_, total_2);
@@ -538,12 +547,10 @@ void main()
                                                                              3);
     snakehead::shadow::root<17>(snk_roots_, back_3);
     SNK_CHECK(50);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> back_4 = ::snk::range_reversed_big::back(3,
                                                                              ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()));
     snakehead::shadow::root<18>(snk_roots_, back_4);
     SNK_CHECK(50);
-    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> back_5 = ::snk::range_reversed_big::back((-std::int64_t{9223372036854775807} - 1),
                                                                              ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()));
     snakehead::shadow::root<19>(snk_roots_, back_5);
@@ -551,56 +558,55 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> back_6 = ::snk::range_reversed_big::back(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {1u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }()),
                                                                              std::int64_t{9223372036854775807});
-    snakehead::shadow::root<20>(snk_roots_, back_6);
     SNK_CHECK(50);
-    snakehead::shadow::safe_point();
     snakehead::print(back_3, back_4, back_5, back_6);
     snakehead::shadow::root<17>(snk_roots_, back_3);
     snakehead::shadow::root<18>(snk_roots_, back_4);
     snakehead::shadow::root<19>(snk_roots_, back_5);
-    snakehead::shadow::root<20>(snk_roots_, back_6);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::safe_point();
     std::int64_t snk_h_start51_22 = std::int64_t{9223372036854775805};
     // L51: for i in reversed(range(2**63 - 3, 2**63 + 2)):
     //          print(i, end=" ")
     snakehead::Int i_from_1 = snakehead::Int(snk_h_start51_22);
-    snakehead::shadow::root<21>(snk_roots_, i_from_1);
+    snakehead::shadow::root<20>(snk_roots_, i_from_1);
     snakehead::Int i_to_1 = ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
                                                                                                3, 3,
                                                                                                {2u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }());
-    snakehead::shadow::root<22>(snk_roots_, i_to_1);
-    snakehead::shadow::safe_point();
+    snakehead::shadow::root<21>(snk_roots_, i_to_1);
     snakehead::Int i_by_1 = snakehead::Int(1);
-    snakehead::shadow::root<23>(snk_roots_, i_by_1);
+    snakehead::shadow::root<22>(snk_roots_, i_by_1);
     const bool i_past_1 = snakehead::range_past(i_from_1, i_to_1, i_by_1);
-    snakehead::shadow::root<21>(snk_roots_, i_from_1);
-    snakehead::shadow::root<22>(snk_roots_, i_to_1);
-    snakehead::shadow::root<23>(snk_roots_, i_by_1);
+    snakehead::shadow::root<20>(snk_roots_, i_from_1);
+    snakehead::shadow::root<21>(snk_roots_, i_to_1);
+    snakehead::shadow::root<22>(snk_roots_, i_by_1);
     snakehead::shadow::safe_point();
     if (i_past_1) {
         snakehead::RangeLoop<false> i_range_1 = snakehead::RangeLoop<false>(snakehead::range_last(i_from_1, i_to_1, i_by_1),
                                                                             i_from_1 - i_by_1, -1);
-        snakehead::shadow::root<24>(snk_roots_, i_range_1);
-        snakehead::shadow::root<21>(snk_roots_, i_from_1);
-        snakehead::shadow::root<22>(snk_roots_, i_to_1);
-        snakehead::shadow::root<23>(snk_roots_, i_by_1);
+        snakehead::shadow::root<23>(snk_roots_, i_range_1);
+        snakehead::shadow::root<20>(snk_roots_, i_from_1);
+        snakehead::shadow::root<21>(snk_roots_, i_to_1);
+        snakehead::shadow::root<22>(snk_roots_, i_by_1);
         snakehead::shadow::safe_point();
         snakehead::Int i_big_1;
-        snakehead::shadow::root<25>(snk_roots_, i_big_1);
+        snakehead::shadow::root<24>(snk_roots_, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-            snakehead::shadow::root<25>(snk_roots_, i_big_1);
-            snakehead::shadow::root_moved<24>(snk_roots_, i_range_1);
+            snakehead::shadow::root<24>(snk_roots_, i_big_1);
+            snakehead::shadow::root_moved<23>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(51);
             snakehead::print_with(" ", " ", i_big_1);
-            snakehead::shadow::root<25>(snk_roots_, i_big_1);
+            snakehead::shadow::root<24>(snk_roots_, i_big_1);
         }
         snakehead::shadow::safe_point();
     } else {
         std::uint64_t i_left_1 = snakehead::range_count(i_from_1, i_to_1, i_by_1);
-        snakehead::shadow::root<21>(snk_roots_, i_from_1);
-        snakehead::shadow::root<22>(snk_roots_, i_to_1);
-        snakehead::shadow::root<23>(snk_roots_, i_by_1);
+        snakehead::shadow::root<20>(snk_roots_, i_from_1);
+        snakehead::shadow::root<21>(snk_roots_, i_to_1);
+        snakehead::shadow::root<22>(snk_roots_, i_by_1);
         snakehead::shadow::safe_point();
         for (std::int64_t i = snakehead::range_last(i_from_1, i_to_1,
                                                     i_by_1).value(); i_left_1 != 0; ) {
@@ -618,23 +624,23 @@ void main()
     snakehead::print();
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
-    snakehead::shadow::root<26>(snk_roots_, xs);
+    snakehead::shadow::root<25>(snk_roots_, xs);
     // L55: print([xs[i] for i in reversed(range(len(xs)))])
     snakehead::list<snakehead::Int> snk_h_comp_55_10;
-    snakehead::shadow::root<27>(snk_roots_, snk_h_comp_55_10);
+    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_55_10);
     // L55: [xs[i] for i in reversed(range(len(xs)))])
     snakehead::Int snk_h_v_i_55_10_from_1 = snakehead::Int(0);
-    snakehead::shadow::root<28>(snk_roots_, snk_h_v_i_55_10_from_1);
+    snakehead::shadow::root<27>(snk_roots_, snk_h_v_i_55_10_from_1);
     snakehead::Int snk_h_v_i_55_10_to_1 = snakehead::len(xs);
-    snakehead::shadow::root<29>(snk_roots_, snk_h_v_i_55_10_to_1);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_v_i_55_10_to_1);
     snakehead::Int snk_h_v_i_55_10_by_1 = snakehead::Int(1);
-    snakehead::shadow::root<30>(snk_roots_, snk_h_v_i_55_10_by_1);
+    snakehead::shadow::root<29>(snk_roots_, snk_h_v_i_55_10_by_1);
     std::uint64_t snk_h_v_i_55_10_left_1 = snakehead::range_count(snk_h_v_i_55_10_from_1,
                                                                   snk_h_v_i_55_10_to_1,
                                                                   snk_h_v_i_55_10_by_1);
-    snakehead::shadow::root<28>(snk_roots_, snk_h_v_i_55_10_from_1);
-    snakehead::shadow::root<29>(snk_roots_, snk_h_v_i_55_10_to_1);
-    snakehead::shadow::root<30>(snk_roots_, snk_h_v_i_55_10_by_1);
+    snakehead::shadow::root<27>(snk_roots_, snk_h_v_i_55_10_from_1);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_v_i_55_10_to_1);
+    snakehead::shadow::root<29>(snk_roots_, snk_h_v_i_55_10_by_1);
     snakehead::shadow::safe_point();
     for (std::int64_t snk_h_v_i_55_10 = snakehead::range_last(snk_h_v_i_55_10_from_1,
                                                               snk_h_v_i_55_10_to_1,
@@ -649,9 +655,11 @@ void main()
             snk_h_comp_55_10.append(xs.unchecked(snk_h_v_i_55_10));
         }
     }
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_comp_55_10);
-    snakehead::shadow::root<27>(snk_roots_, snk_h_comp_55_10);
+    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_55_10);
+    snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::safe_point();
 }
 

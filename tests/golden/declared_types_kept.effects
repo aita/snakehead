@@ -1,0 +1,6 @@
+Grid.__init__: noraise; may allocate: line 6 allocates a list
+Grid.reset: may raise OverflowError; may allocate: line 14 allocates a list
+Sq.area: noraise; noalloc
+loops: noraise; may allocate: line 31 allocates a list
+$init: may raise IndexError, OverflowError, KeyError; may allocate: line 52 allocates a Grid object (its field opt is a list[int] | None)
+$start: may raise IndexError, OverflowError, KeyError; may allocate: line 52 calls $init, which allocates a Grid object (its field opt is a list[int] | None) (line 52)

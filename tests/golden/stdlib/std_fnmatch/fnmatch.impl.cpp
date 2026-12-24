@@ -334,7 +334,8 @@ Piece_* _set_piece(snakehead::list<snakehead::str> chunks)
     snakehead::shadow::root<0>(snk_roots_, chunks);
     bool negated = chunks[0].startswith("!");
     if (negated) {
-        chunks.set(0, chunks[0].slice(1, std::int64_t{9223372036854775807}));
+        chunks.set(0,
+                   chunks[0].slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
     }
     snakehead::list<std::pair<snakehead::str, snakehead::str>> snk_h_comp_148_13;
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_148_13);
@@ -449,7 +450,7 @@ snakehead::list<snakehead::str> _chunks(snakehead::str pat, snakehead::Int i, sn
         snakehead::shadow::root<4>(snk_roots_, k = k_i_1);
         if (chunks[k - 1][-1] > chunks[k][0]) {
             chunks.set(k - 1,
-                       chunks[k - 1].slice(0, -1) + chunks[k].slice(1, std::int64_t{9223372036854775807}));
+                       chunks[k - 1].slice(0, -1) + chunks[k].slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
             chunks.erase(k);
             snakehead::shadow::root<4>(snk_roots_, k);
             SNK_CHECK(188);
@@ -612,7 +613,8 @@ snakehead::str _join_translated_parts(snakehead::list<snakehead::str> parts,
     snakehead::Int i = j + 1;
     snakehead::shadow::root<4>(snk_roots_, i);
     {
-        auto&& snk_held_3 = star_indices.slice(1, std::int64_t{9223372036854775807});
+        auto&& snk_held_3 = star_indices.slice(1,
+                                               snakehead::int_constant<std::int64_t{9223372036854775807}>());
         snakehead::shadow::root<5>(snk_roots_, snk_held_3);
         for (snakehead::Int j_item_1 : snk_held_3) {
             snakehead::shadow::root<6>(snk_roots_, j_item_1);
@@ -626,7 +628,7 @@ snakehead::str _join_translated_parts(snakehead::list<snakehead::str> parts,
         }
     }
     buffer.append(".*");
-    buffer.extend(parts.slice(i, std::int64_t{9223372036854775807}));
+    buffer.extend(parts.slice(i, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
     snakehead::shadow::root<4>(snk_roots_, i);
     return "(?s:" + snakehead::str("").join(buffer) + ")\\z";
 }

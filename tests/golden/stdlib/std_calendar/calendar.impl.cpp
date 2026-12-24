@@ -41,7 +41,11 @@ namespace snk::calendar {
 // L43: def __init__(self, month: int) -> None:
 SNK_SMALL void IllegalMonthError::init_(snakehead::Int month)
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(month));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, month);
     snakehead::set_exception_args(this, snakehead::box(month));
+    snakehead::shadow::root<1>(snk_roots_, month);
     this->month = snakehead::stored<snakehead::Int>(this, month);
 }
 
@@ -85,7 +89,11 @@ static const bool IllegalMonthError_str_registered_ = snakehead::register_except
 // L51: def __init__(self, weekday: int) -> None:
 SNK_SMALL void IllegalWeekdayError::init_(snakehead::Int weekday)
 {
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(weekday));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, weekday);
     snakehead::set_exception_args(this, snakehead::box(weekday));
+    snakehead::shadow::root<1>(snk_roots_, weekday);
     this->weekday = snakehead::stored<snakehead::Int>(this, weekday);
 }
 
@@ -3689,12 +3697,15 @@ namespace snk::calendar {
 void _validate_month(snakehead::Any month)
 {
     SNK_LIB_FRAME(void);
+    SNK_ROOTS(snakehead::ctx(), decltype(month), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, month);
     if (!(snakehead::dyn::le(snakehead::box(snakehead::Int(1)),
                              month) && snakehead::dyn::le(month, snakehead::box(snakehead::Int(12))))) {
         // L172: raise IllegalMonthError(month)
         snakehead::Int tmp_1 = snakehead::dyn::to_int(month);
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
         SNK_CHECK(172);
-        SNK_RAISE(snakehead::init(snakehead::make<IllegalMonthError>(), tmp_1), 172);
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<IllegalMonthError>(), tmp_1), 172);
     }
 }
 
@@ -3852,12 +3863,13 @@ void setfirstweekday(snakehead::Int firstweekday)
 {
     SNK_LIB_FRAME(void);
     static constinit const snakehead::dyn::Site site_setfirstweekday_1{"setfirstweekday"};
-    if (!(::snk::calendar::MONDAY <= firstweekday && firstweekday <= ::snk::calendar::SUNDAY)) {
-        // L578: raise IllegalWeekdayError(firstweekday)
-        SNK_RAISE(snakehead::init(snakehead::make<IllegalWeekdayError>(), firstweekday), 578);
-    }
     SNK_ROOTS(snakehead::ctx(), decltype(firstweekday));
     snakehead::shadow::root<0>(snk_roots_, firstweekday);
+    if (!(::snk::calendar::MONDAY <= firstweekday && firstweekday <= ::snk::calendar::SUNDAY)) {
+        // L578: raise IllegalWeekdayError(firstweekday)
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<IllegalWeekdayError>(), firstweekday),
+                  578);
+    }
     snakehead::dyn::callmethod(site_setfirstweekday_1, ::snk::calendar::c,
                                {snakehead::box(firstweekday)});
     snakehead::shadow::root<0>(snk_roots_, firstweekday);

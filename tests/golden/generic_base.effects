@@ -28,7 +28,7 @@ Lists.first: may raise IndexError; noalloc
 Words.join: noraise; may allocate: line 115 allocates a str
 Item.__init__: noraise; noalloc
 ItemBox.weight: noraise; may allocate: line 125 allocates a list
-Fault.__init__: noraise; noalloc
+Fault.__init__: noraise; may allocate: line 130 allocates the exception's args
 total: noraise; may allocate: line 141 calls Named.get, which allocates a str (line 75)
 first: noraise; may allocate: line 146 calls Named.get, which allocates a str (line 75)
 main: may raise TypeError, IndexError, MemoryError, OverflowError; may allocate: line 150 allocates a IntBox object (it escapes: passed to Box.with_item, which keeps it at line 153)

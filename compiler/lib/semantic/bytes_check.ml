@@ -128,10 +128,10 @@ let bind loc what (names : string list) (args : A.expr list) (kws : A.keyword li
    codec, or the one named when the program runs; a bytes (copied into a bytearray for one) *)
 let encode loc (s : expr) choice (result : ty) =
   let b = match choice with
-    | Known codec -> call_rt (runtime ~fails:true ~allocates:"allocates a bytes" (CFunc ("snakehead::encode_" ^ codec_suffix codec))) TBytes loc [ s ]
-    | Named (name, errs) -> call_rt (runtime ~fails:true ~allocates:"allocates a bytes" (CFunc "snakehead::encode_named")) TBytes loc [ s; name; errs ] in
+    | Known codec -> call_rt (runtime ~fails:true ~allocates:(Some "allocates a bytes") (CFunc ("snakehead::encode_" ^ codec_suffix codec))) TBytes loc [ s ]
+    | Named (name, errs) -> call_rt (runtime ~fails:true ~allocates:(Some "allocates a bytes") (CFunc "snakehead::encode_named")) TBytes loc [ s; name; errs ] in
   if result = TBytes then b
-  else call_rt (runtime ~allocates:"allocates a bytearray" (CFunc "snakehead::bytearray::of_view")) TByteArray loc [ b ]
+  else call_rt (runtime ~allocates:(Some "allocates a bytearray") (CFunc "snakehead::bytearray::of_view")) TByteArray loc [ b ]
 
 let str_encode (chk : chk) loc (s : expr) (args : A.expr list) kws =
   match bind loc "str.encode()" [ "encoding"; "errors" ] args kws with
@@ -167,7 +167,7 @@ let contains loc ~negated (b : expr) (x : expr) =
    | TInt | TBool -> ()
    | t when is_byte_seq t -> ()
    | t -> error x.loc "`in` on a %s takes an int or a bytes-like object, not %s" (ty_name b.ty) (ty_name t));
-  let has = call_rt_ (method_fact ~writes:false ~fails:(not (is_byte_seq x.ty)) "contains") TBool loc [ b; x ] [ 1; 0 ] in
+  let has = call_rt_ (method_fact ~allocates:nothing ~writes:false ~fails:(not (is_byte_seq x.ty)) "contains") TBool loc [ b; x ] [ 1; 0 ] in
   if negated then mk (Not has) TBool loc else has
 
 (* list[int] (or a tuple[int, ...]) where bytes(xs) and extend(xs) take ints *)
@@ -184,9 +184,9 @@ let int_list (x : expr) =
 let construct (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword list) =
   let name = ty_name t in
   let cls = class_cpp t in
-  let rt ?(fails = false) fn xs = call_rt (runtime ~fails ~allocates:(alloc_of t) (CFunc (cls ^ fn))) t loc xs in
+  let rt ?(fails = false) fn xs = call_rt (runtime ~fails ~allocates:(Some (alloc_of t)) (CFunc (cls ^ fn))) t loc xs in
   match bind loc (name ^ "()") [ "source"; "encoding"; "errors" ] args kws with
-  | [ None; None; None ] -> call_rt (runtime ~allocates:(alloc_of t) (CFunc cls)) t loc []
+  | [ None; None; None ] -> call_rt (runtime ~allocates:(Some (alloc_of t)) (CFunc cls)) t loc []
   | [ Some s; enc; errs ] when enc <> None || errs <> None ->
     let x = chk s in
     if x.ty <> TStr then error s.loc "%s() with an encoding takes a str, not %s" name (ty_name x.ty);
@@ -211,14 +211,15 @@ let fromhex (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword list)
   match args with
   | [ a ] ->
     let x = chk a in
+    let x = if x.ty = TAny && dynamic_now () then dyn_to a.loc ~target:TStr x else x in
     if x.ty <> TStr then error a.loc "%s.fromhex() takes a str here, not %s" (ty_name t) (ty_name x.ty);
-    call_rt (runtime ~fails:true ~allocates:(alloc_of t) (CFunc (class_cpp t ^ "::fromhex"))) t loc [ x ]
+    call_rt (runtime ~fails:true ~allocates:(Some (alloc_of t)) (CFunc (class_cpp t ^ "::fromhex"))) t loc [ x ]
   | _ -> error loc "%s.fromhex() takes exactly one argument" (ty_name t)
 
 (* -- methods ------------------------------------------------------------------------- *)
 
-let call_method loc (b : expr) ret name ~writes ~fails ?allocates (xs : expr list) =
-  call_rt (method_fact ?allocates ~writes ~fails name) ret loc (b :: xs)
+let call_method loc (b : expr) ret name ~writes ~fails ~allocates (xs : expr list) =
+  call_rt (method_fact ~allocates ~writes ~fails name) ret loc (b :: xs)
 
 (* A method of a bytes or a bytearray [b] (of type [t]) *)
 let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (kws : A.keyword list) =
@@ -231,34 +232,34 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
     match bind loc what [ "encoding"; "errors" ] args kws with
     | [ enc; errs ] -> (
       match codec_choice chk what loc enc errs with
-      | Known c -> call_method loc b TStr ("decode_" ^ codec_suffix c) ~writes:false ~fails:(c <> Latin1) ~allocates:"allocates a str" []
-      | Named (name, errs) -> call_method loc b TStr "decode_named" ~writes:false ~fails:true ~allocates:"allocates a str" [ name; errs ])
+      | Known c -> call_method loc b TStr ("decode_" ^ codec_suffix c) ~writes:false ~fails:(c <> Latin1) ~allocates:(Some "allocates a str") []
+      | Named (name, errs) -> call_method loc b TStr "decode_named" ~writes:false ~fails:true ~allocates:(Some "allocates a str") [ name; errs ])
     | _ -> assert false)
   | "hex", _ ->
     no_kws ();
     if args <> [] then error loc "%s with a separator is not supported yet" what;
-    call_method loc b TStr "hex" ~writes:false ~fails:false ~allocates:"allocates a str" []
+    call_method loc b TStr "hex" ~writes:false ~fails:false ~allocates:(Some "allocates a str") []
   | ("find" | "index" | "count"), _ -> (
     no_kws ();
     match args with
     | part :: (([] | [ _ ] | [ _; _ ]) as rest) ->
       let p = int_or_bytes chk what part in
-      call_method loc b TInt attr ~writes:false ~fails:(attr = "index" || not (is_byte_seq p.ty)) (p :: bounds rest)
+      call_method loc b TInt attr ~allocates:nothing ~writes:false ~fails:(attr = "index" || not (is_byte_seq p.ty)) (p :: bounds rest)
     | _ -> error loc "%s takes one to three arguments" what)
   | ("startswith" | "endswith"), _ -> (
     no_kws ();
     match args with
     | { desc = A.Tuple _; loc = l } :: _ -> error l "%s of a tuple is not supported yet" what
     | part :: (([] | [ _ ] | [ _; _ ]) as rest) ->
-      call_method loc b TBool attr ~writes:false ~fails:false (byte_like chk what part :: bounds rest)
+      call_method loc b TBool attr ~allocates:nothing ~writes:false ~fails:false (byte_like chk what part :: bounds rest)
     | _ -> error loc "%s takes one to three arguments" what)
   | "split", _ -> (
     match bind loc what [ "sep"; "maxsplit" ] args kws with
-    | [ (None | Some { desc = A.Constant A.None_; _ }); None ] -> call_method loc b (TList t) "split" ~writes:false ~fails:false ~allocates:"allocates a list" []
+    | [ (None | Some { desc = A.Constant A.None_; _ }); None ] -> call_method loc b (TList t) "split" ~writes:false ~fails:false ~allocates:(Some "allocates a list") []
     | [ (None | Some { desc = A.Constant A.None_; _ }); Some n ] ->
-      call_method loc b (TList t) "split_whitespace" ~writes:false ~fails:false ~allocates:"allocates a list" [ int_arg chk what n ]
+      call_method loc b (TList t) "split_whitespace" ~writes:false ~fails:false ~allocates:(Some "allocates a list") [ int_arg chk what n ]
     | [ Some sep; n ] ->
-      call_method loc b (TList t) "split" ~writes:false ~fails:true ~allocates:"allocates a list"
+      call_method loc b (TList t) "split" ~writes:false ~fails:true ~allocates:(Some "allocates a list")
         (byte_like chk what sep :: Option.to_list (Option.map (int_arg chk what) n))
     | _ -> assert false)
   | "join", _ -> (
@@ -269,29 +270,29 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
       (match x.ty with
        | TList e when is_byte_seq e -> ()
        | ty -> error a.loc "%s takes a list of bytes or of bytearrays here, not %s" what (ty_name ty));
-      call_method loc b t "join" ~writes:false ~fails:false ~allocates:alloc [ x ]
+      call_method loc b t "join" ~writes:false ~fails:false ~allocates:(Some alloc) [ x ]
     | _ -> error loc "%s takes exactly one argument" what)
   | "replace", _ -> (
     match bind loc what [ "old"; "new"; "count" ] args kws with
     | [ Some o; Some n; c ] ->
-      call_method loc b t "replace" ~writes:false ~fails:false ~allocates:alloc
+      call_method loc b t "replace" ~writes:false ~fails:false ~allocates:(Some alloc)
         ([ byte_like chk what o; byte_like chk what n ] @ Option.to_list (Option.map (int_arg chk what) c))
     | _ -> error loc "%s takes two or three arguments" what)
   | ("strip" | "lstrip" | "rstrip"), _ -> (
     no_kws ();
     match args with
-    | [] | [ { desc = A.Constant A.None_; _ } ] -> call_method loc b t attr ~writes:false ~fails:false ~allocates:alloc []
-    | [ a ] -> call_method loc b t attr ~writes:false ~fails:false ~allocates:alloc [ byte_like chk what a ]
+    | [] | [ { desc = A.Constant A.None_; _ } ] -> call_method loc b t attr ~writes:false ~fails:false ~allocates:(Some alloc) []
+    | [ a ] -> call_method loc b t attr ~writes:false ~fails:false ~allocates:(Some alloc) [ byte_like chk what a ]
     | _ -> error loc "%s takes at most one argument" what)
   | ("upper" | "lower"), _ ->
     no_kws ();
     if args <> [] then error loc "%s takes no arguments" what;
-    call_method loc b t attr ~writes:false ~fails:false ~allocates:alloc []
+    call_method loc b t attr ~writes:false ~fails:false ~allocates:(Some alloc) []
   (* a bytearray's own *)
   | "append", TByteArray -> (
     no_kws ();
     match args with
-    | [ a ] -> call_method loc b TNone "append" ~writes:true ~fails:true ~allocates:"grows a bytearray, which can allocate" [ int_arg chk what a ]
+    | [ a ] -> call_method loc b TNone "append" ~writes:true ~fails:true ~allocates:(Some "grows a bytearray, which can allocate") [ int_arg chk what a ]
     | _ -> error loc "%s takes exactly one argument" what)
   | "extend", TByteArray -> (
     no_kws ();
@@ -303,34 +304,34 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
         else match int_list x with
           | Some xs -> xs
           | None -> error a.loc "%s takes bytes, a bytearray or a list of ints here, not %s" what (ty_name x.ty) in
-      call_method loc b TNone "extend" ~writes:true ~fails:(not (is_byte_seq x.ty)) ~allocates:"grows a bytearray, which can allocate" [ x ]
+      call_method loc b TNone "extend" ~writes:true ~fails:(not (is_byte_seq x.ty)) ~allocates:(Some "grows a bytearray, which can allocate") [ x ]
     | _ -> error loc "%s takes exactly one argument" what)
   | "pop", TByteArray -> (
     no_kws ();
     match args with
-    | [] -> call_method loc b TInt "pop" ~writes:true ~fails:true []
-    | [ i ] -> call_method loc b TInt "pop" ~writes:true ~fails:true [ int_arg chk what i ]
+    | [] -> call_method loc b TInt "pop" ~allocates:nothing ~writes:true ~fails:true []
+    | [ i ] -> call_method loc b TInt "pop" ~allocates:nothing ~writes:true ~fails:true [ int_arg chk what i ]
     | _ -> error loc "%s takes at most one argument" what)
   | "insert", TByteArray -> (
     no_kws ();
     match args with
     | [ i; x ] ->
-      call_method loc b TNone "insert" ~writes:true ~fails:true ~allocates:"grows a bytearray, which can allocate"
+      call_method loc b TNone "insert" ~writes:true ~fails:true ~allocates:(Some "grows a bytearray, which can allocate")
         [ int_arg chk what i; int_arg chk what x ]
     | _ -> error loc "%s takes exactly two arguments" what)
   | "remove", TByteArray -> (
     no_kws ();
     match args with
-    | [ x ] -> call_method loc b TNone "remove" ~writes:true ~fails:true [ int_arg chk what x ]
+    | [ x ] -> call_method loc b TNone "remove" ~allocates:nothing ~writes:true ~fails:true [ int_arg chk what x ]
     | _ -> error loc "%s takes exactly one argument" what)
   | ("clear" | "reverse"), TByteArray ->
     no_kws ();
     if args <> [] then error loc "%s takes no arguments" what;
-    call_method loc b TNone attr ~writes:true ~fails:false []
+    call_method loc b TNone attr ~allocates:nothing ~writes:true ~fails:false []
   | "copy", TByteArray ->
     no_kws ();
     if args <> [] then error loc "%s takes no arguments" what;
-    call_method loc b TByteArray "copy" ~writes:false ~fails:false ~allocates:alloc []
+    call_method loc b TByteArray "copy" ~writes:false ~fails:false ~allocates:(Some alloc) []
   | ("append" | "extend" | "pop" | "insert" | "remove" | "clear" | "reverse" | "copy"), _ ->
     error loc "bytes has no method %s (a bytes cannot be changed; a bytearray can)" attr
   | _ -> error loc "%s is not supported yet" what
@@ -351,10 +352,10 @@ let index loc (v : expr) (i : expr) =
   mk (Index (v, i)) TInt loc
 
 let slice loc (v : expr) (lo : expr) (hi : expr) =
-  call_rt_ (runtime ~allocates:(alloc_of v.ty) (CMethod "slice")) v.ty loc [ v; lo; hi ] [ 0; 1; 2 ]
+  call_rt_ (runtime ~allocates:(Some (alloc_of v.ty)) (CMethod "slice")) v.ty loc [ v; lo; hi ] [ 0; 1; 2 ]
 
 let slice_step loc (v : expr) (lo : expr) (hi : expr) (st : expr) =
-  call_rt_ (runtime ~fails:true ~allocates:(alloc_of v.ty) (CMethod "slice")) v.ty loc [ v; lo; hi; st ] [ 0; 1; 2; 3 ]
+  call_rt_ (runtime ~fails:true ~allocates:(Some (alloc_of v.ty)) (CMethod "slice")) v.ty loc [ v; lo; hi; st ] [ 0; 1; 2; 3 ]
 
 (* list(b): its bytes as ints *)
-let to_list loc (x : expr) = call_rt (method_fact ~allocates:"allocates a list" ~writes:false ~fails:false "to_list") (TList TInt) loc [ x ]
+let to_list loc (x : expr) = call_rt (method_fact ~allocates:(Some "allocates a list") ~writes:false ~fails:false "to_list") (TList TInt) loc [ x ]

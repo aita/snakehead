@@ -4,6 +4,6 @@ tried: noraise; may allocate: line 20 makes an int that has no range (`int(s)` i
 Box.__init__: noraise; noalloc
 Box.get: noraise; noalloc
 outer: noraise; may allocate: line 35 makes a function value, which allocates
-$init: may raise IndexError; may allocate: line 43 allocates a list
-$start: may raise IndexError; may allocate: line 42 calls $init, which allocates a list (line 43)
+$init: may raise IndexError; may allocate: line 42 makes the text it prints, which allocates
+$start: may raise IndexError; may allocate: line 42 calls $init, which makes the text it prints, which allocates (line 42)
 inner (line 35): noraise; noalloc

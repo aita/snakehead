@@ -1,0 +1,4 @@
+churn: noraise; may allocate: line 8 allocates a str
+main: may raise StopIteration, ValueError; may allocate: line 14 allocates a list
+$init: may raise StopIteration, ValueError; may allocate: line 23 calls main, which allocates a list (line 14)
+$start: may raise StopIteration, ValueError; may allocate: line 23 calls $init, which calls main, which allocates a list (line 14)

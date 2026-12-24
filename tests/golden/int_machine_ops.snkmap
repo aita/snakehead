@@ -121,16 +121,16 @@ l 499 503
 506 121 return out
 f 403 507 83 updates
 510 124 def main() -> None:
-519 125 print(floors())
-527 126 print(by_constant())
-534 127 print(hashing("the quick brown fox jumps over the lazy dog" * 3))
-542 128 print(shifts())
-549 129 print(powers())
-556 130 print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
-571 131 print(zero(3))
-578 132 print(negative_count(3))
-585 133 print(updates(10**30))
-599 134 print(updates(-17))
-f 511 603 124 main
-606 137 main()
-f 607 614 1 <module>
+517 125 print(floors())
+525 126 print(by_constant())
+530 127 print(hashing("the quick brown fox jumps over the lazy dog" * 3))
+538 128 print(shifts())
+543 129 print(powers())
+548 130 print(divide(-(2**70), 7), divide(10**30, -(10**15) - 3))
+557 131 print(zero(3))
+562 132 print(negative_count(3))
+567 133 print(updates(10**30))
+575 134 print(updates(-17))
+f 511 579 124 main
+582 137 main()
+f 583 590 1 <module>

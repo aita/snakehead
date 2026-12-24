@@ -43,8 +43,8 @@ SNK_SMALL void show(snakehead::Any a, snakehead::Any b = snakehead::box(snakehea
 
 // L34: def cut():
 struct cut_closure_0 {
-    snakehead::Cell<snakehead::Any>* t;
     snakehead::Cell<snakehead::Any>* s;
+    snakehead::Cell<snakehead::Any>* t;
     void operator()();
 
     void trace_fields(snakehead::Tracer& t) const;

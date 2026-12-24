@@ -2,6 +2,6 @@ tick: noraise; may allocate: line 7 appends to a list, which can allocate
 show: noraise; may allocate: line 12 allocates a str
 strs: noraise; may allocate: line 16 allocates a str
 attempt: may raise OverflowError, IndexError, ZeroDivisionError, KeyError, ValueError, MemoryError, UnicodeDecodeError; may allocate: line 20 calls tick, which appends to a list, which can allocate (line 7)
-main: noraise; may allocate: line 67 makes an int that has no range (leaves 128 bits), which may be a big int, which allocates
+main: noraise; may allocate: line 67 allocates a list
 $init: noraise; may allocate: line 3 allocates a list
 $start: noraise; may allocate: line 3 calls $init, which allocates a list (line 3)
