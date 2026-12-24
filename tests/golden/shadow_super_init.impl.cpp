@@ -25,7 +25,7 @@ SNK_SMALL void Quiet::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "shadow_super_init.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L13: def __exit__(self, kind: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None) -> None:
@@ -33,7 +33,7 @@ SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "shadow_super_init.py", 13};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 

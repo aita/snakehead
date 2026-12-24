@@ -19,7 +19,7 @@ SNK_SMALL snakehead::Int size(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"size", "comp_nested.py", 3};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(xs);
 }
 

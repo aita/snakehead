@@ -29,7 +29,7 @@ SNK_SMALL void Part::init_(snakehead::str text)
 {
     static constexpr snakehead::Function fn_{"__init__", "varargs.py", 64};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->text = snakehead::stored<snakehead::str>(this, text);
 }
 
@@ -63,7 +63,7 @@ snakehead::Int Base::area(snakehead::Int scale)
 {
     static constexpr snakehead::Function fn_{"area", "varargs.py", 107};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return scale;
 }
 
@@ -81,7 +81,7 @@ SNK_SMALL snakehead::Int Child::area(snakehead::Int scale)
 {
     static constexpr snakehead::Function fn_{"area", "varargs.py", 112};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 10 * scale;
 }
 
@@ -274,7 +274,7 @@ void Logger::init_(snakehead::str prefix, snakehead::tuple_of<snakehead::str> ta
 {
     static constexpr snakehead::Function fn_{"__init__", "varargs.py", 69};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->prefix = snakehead::stored<snakehead::str>(this, prefix);
     this->tags = snakehead::stored<snakehead::tuple_of<snakehead::str>>(this, tags);
 }
@@ -403,7 +403,7 @@ SNK_SMALL snakehead::Int window(snakehead::Int width, snakehead::Int height)
 {
     static constexpr snakehead::Function fn_{"window", "varargs.py", 34};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return width * height;
 }
 
@@ -516,7 +516,7 @@ SNK_SMALL snakehead::Int pick(snakehead::tuple_of<snakehead::Int> xs, snakehead:
 {
     static constexpr snakehead::Function fn_{"pick", "varargs.py", 59};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs[i];
 }
 

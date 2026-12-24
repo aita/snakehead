@@ -22,7 +22,7 @@ SNK_SMALL void Node::init_(snakehead::Int v, Node* nxt)
 {
     static constexpr snakehead::Function fn_{"__init__", "assignment_expr_shared.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
     next = nxt;
 }
@@ -32,7 +32,7 @@ SNK_SMALL snakehead::Int Node::twice()
 {
     static constexpr snakehead::Function fn_{"twice", "assignment_expr_shared.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * 2;
 }
 
@@ -778,7 +778,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "assignment_expr_shared.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::assignment_expr_shared::cur = snakehead::stored_global<Node*>(nullptr);
     ::snk::assignment_expr_shared::count = 0;
 }

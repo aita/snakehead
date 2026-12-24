@@ -22,7 +22,7 @@ SNK_SMALL void K::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "runtime_calls_order.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -202,7 +202,7 @@ SNK_SMALL snakehead::Int size(snakehead::list<snakehead::str> xs)
 {
     static constexpr snakehead::Function fn_{"size", "runtime_calls_order.py", 52};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(xs);
 }
 
@@ -220,7 +220,7 @@ SNK_SMALL snakehead::str strs(snakehead::str a, snakehead::str b, snakehead::str
 {
     static constexpr snakehead::Function fn_{"strs", "runtime_calls_order.py", 60};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(a), decltype(b), decltype(c));
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);

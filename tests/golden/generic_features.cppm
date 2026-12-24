@@ -223,7 +223,7 @@ template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "generic_features.py", 70};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs[0];
 }
 

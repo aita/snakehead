@@ -71,7 +71,7 @@ template <class T> void Box<T>::init_(T item)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_generics_unions.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->item = snakehead::stored<T>(this, item);
 }
 
@@ -80,7 +80,7 @@ template <class T> T Box<T>::get()
 {
     static constexpr snakehead::Function fn_{"get", "features_generics_unions.py", 30};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return item;
 }
 
@@ -103,7 +103,7 @@ template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "features_generics_unions.py", 34};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return xs[0];
 }
 
@@ -112,7 +112,7 @@ template <class T, class U> std::pair<T, U> pair(T a, U b)
 {
     static constexpr snakehead::Function fn_{"pair", "features_generics_unions.py", 38};
     SNK_FRAME(std::pair<T, U>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {a, b};
 }
 

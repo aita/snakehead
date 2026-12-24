@@ -24,7 +24,7 @@ SNK_SMALL void H::init_(snakehead::Int n, snakehead::str how)
 {
     static constexpr snakehead::Function fn_{"__init__", "genexp_stop_consumer.py", 29};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->how = snakehead::stored<snakehead::str>(this, how);
 }

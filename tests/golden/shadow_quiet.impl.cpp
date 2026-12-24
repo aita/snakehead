@@ -26,7 +26,7 @@ SNK_SMALL void Node::init_(snakehead::Int tag, Node* next_)
 {
     static constexpr snakehead::Function fn_{"__init__", "shadow_quiet.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->tag = snakehead::stored<snakehead::Int>(this, tag);
     next = next_;
 }
@@ -129,7 +129,7 @@ SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "shadow_quiet.py", 24};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 1;
 }
 
@@ -138,7 +138,7 @@ snakehead::Int Counter::bump(snakehead::Int by)
 {
     static constexpr snakehead::Function fn_{"bump", "shadow_quiet.py", 27};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = snakehead::stored<snakehead::Int>(this,
                                           snakehead::own::mod<1>(snakehead::own::add<1>(n * 31, by), snakehead::Int(1000003)));
     return n;

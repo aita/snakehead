@@ -407,7 +407,7 @@ SNK_SMALL snakehead::Int Color_count()
 {
     static constexpr snakehead::Function fn_{"Color_count", "enum_features.py", 39};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3;
 }
 
@@ -416,7 +416,7 @@ SNK_SMALL bool Color_warm(Color self)
 {
     static constexpr snakehead::Function fn_{"Color_warm", "enum_features.py", 43};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return self == Color::RED;
 }
 

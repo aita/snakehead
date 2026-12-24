@@ -30,7 +30,7 @@ SNK_SMALL void Shape::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_classes_rtti.py", 14};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -39,7 +39,7 @@ double Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "features_classes_rtti.py", 17};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0.0;
 }
 
@@ -68,7 +68,7 @@ SNK_SMALL snakehead::str Shape::str_()
     static constexpr snakehead::Function fn_{"__str__", "features_classes_rtti.py", 23};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -105,7 +105,7 @@ SNK_SMALL double Circle::area()
 {
     static constexpr snakehead::Function fn_{"area", "features_classes_rtti.py", 32};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 3.0 * r * r;
 }
 
@@ -144,7 +144,7 @@ SNK_SMALL void Counter::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_classes_rtti.py", 40};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -154,7 +154,7 @@ SNK_SMALL bool Counter::eq_(Counter* other)
     static constexpr snakehead::Function fn_{"__eq__", "features_classes_rtti.py", 43};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (!true) {
         return false;
     }
@@ -167,7 +167,7 @@ SNK_SMALL snakehead::Int Counter::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "features_classes_rtti.py", 48};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n % 7;
 }
 
@@ -249,7 +249,7 @@ SNK_SMALL void Point::post_init_()
 {
     static constexpr snakehead::Function fn_{"__post_init__", "features_classes_rtti.py", 63};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (y < 0) {
         y = 0;
     }
@@ -459,7 +459,7 @@ SNK_SMALL void WithInitVar::post_init_(snakehead::Int scale)
 {
     static constexpr snakehead::Function fn_{"__post_init__", "features_classes_rtti.py", 92};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     x = snakehead::stored<snakehead::Int>(this, x * scale);
 }
 

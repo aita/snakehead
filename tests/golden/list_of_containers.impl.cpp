@@ -24,7 +24,7 @@ SNK_SMALL void K::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "list_of_containers.py", 4};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -34,7 +34,7 @@ SNK_SMALL bool K::eq_(K* o)
     static constexpr snakehead::Function fn_{"__eq__", "list_of_containers.py", 7};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true && o->v == v;
 }
 
@@ -44,7 +44,7 @@ SNK_SMALL snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "list_of_containers.py", 10};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v;
 }
 
@@ -65,7 +65,7 @@ SNK_SMALL void N::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "list_of_containers.py", 51};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 

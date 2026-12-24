@@ -27,7 +27,7 @@ SNK_SMALL void Animal::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "generator_kinds.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -36,7 +36,7 @@ snakehead::str Animal::sound()
 {
     static constexpr snakehead::Function fn_{"sound", "generator_kinds.py", 21};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "...";
 }
 
@@ -57,7 +57,7 @@ SNK_SMALL snakehead::str Dog::sound()
 {
     static constexpr snakehead::Function fn_{"sound", "generator_kinds.py", 26};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "woof";
 }
 

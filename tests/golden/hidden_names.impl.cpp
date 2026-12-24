@@ -541,7 +541,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "hidden_names.py", 74};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 
@@ -693,7 +693,7 @@ SNK_SMALL snakehead::str _key_value()
 {
     static constexpr snakehead::Function fn_{"_key_value", "hidden_names.py", 109};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::str _key = "k";
     snakehead::str _value = "v";
     snakehead::str _subject0_0_0 = "s0";

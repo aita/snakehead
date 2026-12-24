@@ -63,7 +63,7 @@ SNK_SMALL void Tree::grew()
 {
     static constexpr snakehead::Function fn_{"grew", "future_annotations.py", 39};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     count += 1;
 }
 

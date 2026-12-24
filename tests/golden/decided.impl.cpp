@@ -56,7 +56,7 @@ SNK_SMALL void Box::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "decided.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     kids = snakehead::stored<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(this,
                                                                                             std::variant<snakehead::list<snakehead::Int>,
                                                                                             std::monostate>{std::in_place_index<1>});
@@ -72,7 +72,7 @@ SNK_SMALL void Box::reset()
 {
     static constexpr snakehead::Function fn_{"reset", "decided.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     kids = snakehead::stored<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(this,
                                                                                             std::variant<snakehead::list<snakehead::Int>,
                                                                                             std::monostate>{std::in_place_index<1>});
@@ -329,7 +329,7 @@ SNK_SMALL void Named::init_(snakehead::str n)
 {
     static constexpr snakehead::Function fn_{"__init__", "decided.py", 124};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::str>(this, n);
 }
 
@@ -339,7 +339,7 @@ SNK_SMALL snakehead::str Named::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "decided.py", 127};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -537,7 +537,7 @@ std::pair<snakehead::Int, snakehead::Int> lambda_closure_0::operator()(std::pair
 {
     static constexpr snakehead::Function fn_{"<lambda>", "decided.py", 104};
     SNK_FRAME(std::pair<snakehead::Int, snakehead::Int>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k;
 }
 

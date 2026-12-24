@@ -42,7 +42,7 @@ SNK_SMALL bool Sub::snk_h_get0_ready()
 {
     static constexpr snakehead::Function fn_{"$get0_ready", "class_attribute_narrowed.py", 51};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return Sub::snk_h_value_ready;
 }
 
@@ -109,7 +109,7 @@ void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "class_attribute_narrowed.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
     if (v > 5) {
         snakehead::set_field(this, &Node::ready, &Node::fields_set_, 3) = true;
@@ -146,7 +146,7 @@ void Node::drop()
 {
     static constexpr snakehead::Function fn_{"drop", "class_attribute_narrowed.py", 20};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Node::next, &Node::fields_set_, 0) = nullptr;
     snakehead::set_field(this, &Node::tag, &Node::fields_set_,
                          1) = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "dropped"});
@@ -361,7 +361,7 @@ bool Node::snk_h_get0_ready()
 {
     static constexpr snakehead::Function fn_{"$get0_ready", "class_attribute_narrowed.py", 5};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_h_class_Node_ready;
 }
 

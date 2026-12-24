@@ -89,7 +89,7 @@ SNK_SMALL snakehead::Int A::_decorated_decorators_methods_1_A_go()
 {
     static constexpr snakehead::Function fn_{"go", "decorators_methods.py", 98};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 5;
 }
 
@@ -160,7 +160,7 @@ void C::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "decorators_methods.py", 45};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -170,7 +170,7 @@ snakehead::Int C::_decorated_decorators_methods_1_C_add(snakehead::Int x, snakeh
 {
     static constexpr snakehead::Function fn_{"add", "decorators_methods.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(snakehead::own::add<1>(k + x, y), z);
 }
 
@@ -192,7 +192,7 @@ snakehead::Int C::_decorated_decorators_methods_1_C_m(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"m", "decorators_methods.py", 52};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     k += 1;
     return x + k;
 }
@@ -261,7 +261,7 @@ snakehead::Int C::_decorated_decorators_methods_1_C_both(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"both", "decorators_methods.py", 57};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 10;
 }
 
@@ -388,7 +388,7 @@ snakehead::Int C::_decorated_decorators_methods_1_C_more(snakehead::Int x, snake
 {
     static constexpr snakehead::Function fn_{"more", "decorators_methods.py", 67};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::own::add<1>(x + y, snakehead::len(rest));
 }
 
@@ -460,7 +460,7 @@ snakehead::str C::_decorated_decorators_methods_1_C_plain()
 {
     static constexpr snakehead::Function fn_{"plain", "decorators_methods.py", 71};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "plain";
 }
 

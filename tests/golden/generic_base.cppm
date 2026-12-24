@@ -178,7 +178,7 @@ template <class T> snakehead::list<T> Stack<T>::all()
 {
     static constexpr snakehead::Function fn_{"all", "generic_base.py", 96};
     SNK_FRAME(snakehead::list<T>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this->log;
 }
 
@@ -282,7 +282,7 @@ template <class U> U Lists<U>::first()
 {
     static constexpr snakehead::Function fn_{"first", "generic_base.py", 109};
     SNK_FRAME(U);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this->item[0];
 }
 
@@ -411,7 +411,7 @@ template <class T> T Box<T>::get()
 {
     static constexpr snakehead::Function fn_{"get", "generic_base.py", 14};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return item;
 }
 
@@ -420,7 +420,7 @@ template <class T> void Box<T>::put(T item)
 {
     static constexpr snakehead::Function fn_{"put", "generic_base.py", 17};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->item = snakehead::stored<T>(this, item);
     log.append(item);
 }
@@ -466,7 +466,7 @@ template <class T> snakehead::Int Box<T>::size()
 {
     static constexpr snakehead::Function fn_{"size", "generic_base.py", 31};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(log);
 }
 
@@ -475,7 +475,7 @@ template <class T> snakehead::str Box<T>::kind()
 {
     static constexpr snakehead::Function fn_{"kind", "generic_base.py", 35};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "box";
 }
 
@@ -536,7 +536,7 @@ template <class T> Box<T>* Box<T>::same()
 {
     static constexpr snakehead::Function fn_{"same", "generic_base.py", 48};
     SNK_FRAME(Box<T>*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 
@@ -545,7 +545,7 @@ template <class T> snakehead::Int Box<T>::snk_h_get0_cap()
 {
     static constexpr snakehead::Function fn_{"$get0_cap", "generic_base.py", 6};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snk_h_class_Box_cap;
 }
 
@@ -554,7 +554,7 @@ template <class T> snakehead::list<snakehead::str> Box<T>::snk_h_get0_tags()
 {
     static constexpr snakehead::Function fn_{"$get0_tags", "generic_base.py", 6};
     SNK_FRAME(snakehead::list<snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return ::snk::generic_base::snk_h_class_Box_tags;
 }
 

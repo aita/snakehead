@@ -100,7 +100,7 @@ SNK_SMALL void Account::init_(snakehead::str owner)
 {
     static constexpr snakehead::Function fn_{"__init__", "closure_cells.py", 102};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->owner = snakehead::stored<snakehead::str>(this, owner);
     balance = 0;
 }
@@ -110,7 +110,7 @@ snakehead::Int Account::deposit(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"deposit", "closure_cells.py", 106};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     balance += n;
     return balance;
 }
@@ -133,7 +133,7 @@ SNK_SMALL snakehead::Int Savings::deposit(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"deposit", "closure_cells.py", 112};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     balance += n * 2;
     return balance;
 }
@@ -175,7 +175,7 @@ double Vec::dot(const Vec& other) const
 {
     static constexpr snakehead::Function fn_{"dot", "closure_cells.py", 97};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * other.x + y * other.y;
 }
 
@@ -183,7 +183,7 @@ snakehead::Int bump_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"bump", "closure_cells.py", 13};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     count->value += 1;
     return count->value;
 }
@@ -197,7 +197,7 @@ snakehead::Int peek_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"peek", "closure_cells.py", 18};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return count->value;
 }
 
@@ -223,7 +223,7 @@ snakehead::str add_closure_2::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"add", "closure_cells.py", 26};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     if (snakehead::len(text->value) != 0) {
@@ -256,7 +256,7 @@ snakehead::Int lambda_closure_3::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_cells.py", 38};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x->value * 10;
 }
 
@@ -401,7 +401,7 @@ snakehead::str greet_closure_6::operator()(snakehead::str name, snakehead::str g
 {
     static constexpr snakehead::Function fn_{"greet", "closure_cells.py", 67};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(name), decltype(greeting), decltype(times));
     snakehead::shadow::root<0>(snk_roots_, name);
     snakehead::shadow::root<1>(snk_roots_, greeting);
@@ -491,7 +491,7 @@ void remember_closure_7::operator()(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"remember", "closure_cells.py", 148};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     seen.append(k);
 }
 
@@ -743,7 +743,7 @@ void setk_closure_9::operator()(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"setk", "closure_cells.py", 169};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     k->value = snakehead::stored<snakehead::Int>(k, v);
 }
 
@@ -756,7 +756,7 @@ void deep_closure_10::operator()()
 {
     static constexpr snakehead::Function fn_{"deep", "closure_cells.py", 174};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     total->value = 7;
 }
 

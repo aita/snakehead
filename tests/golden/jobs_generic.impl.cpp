@@ -23,7 +23,7 @@ SNK_SMALL snakehead::Int sq(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"sq", "jobs_generic.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * n;
 }
 

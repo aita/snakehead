@@ -23,7 +23,7 @@ snakehead::str A::name()
 {
     static constexpr snakehead::Function fn_{"name", "match_subclass_patterns.py", 8};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "A";
 }
 
@@ -41,7 +41,7 @@ SNK_SMALL void B::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "match_subclass_patterns.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -311,7 +311,7 @@ SNK_SMALL snakehead::Int m5(std::variant<snakehead::Int, snakehead::str> x)
 {
     static constexpr snakehead::Function fn_{"m5", "match_subclass_patterns.py", 77};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (x.index() == 0) {
         return 1;
     } else if (true && *std::get_if<1>(&x) == "a") {

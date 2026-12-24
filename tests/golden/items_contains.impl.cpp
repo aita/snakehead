@@ -20,7 +20,7 @@ SNK_SMALL void K::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "items_contains.py", 3};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 

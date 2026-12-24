@@ -18,7 +18,7 @@ SNK_SMALL void Counter::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_method_values.py", 5};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n = 0;
 }
 
@@ -27,7 +27,7 @@ SNK_SMALL snakehead::Int Counter::bump(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"bump", "reflect_method_values.py", 8};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n += k;
     return n;
 }
@@ -37,7 +37,7 @@ SNK_SMALL snakehead::str Counter::name()
 {
     static constexpr snakehead::Function fn_{"name", "reflect_method_values.py", 12};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "counter";
 }
 

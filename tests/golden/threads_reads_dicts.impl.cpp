@@ -25,7 +25,7 @@ SNK_SMALL void Node::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_reads_dicts.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this->v, snakehead::stored<snakehead::Int>(this, v));
     snakehead::store(twice, snakehead::stored<snakehead::Int>(this, 2 * v));
 }
@@ -99,7 +99,7 @@ SNK_SMALL void Random::init_(snakehead::Int seed)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_reads_dicts.py", 30};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(s, snakehead::stored<snakehead::Int>(this, seed));
 }
 
@@ -108,7 +108,7 @@ SNK_SMALL snakehead::Int Random::below(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"below", "threads_reads_dicts.py", 33};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(s,
                      snakehead::small(static_cast<std::int64_t>(snakehead::load(s).low_bits() * 1103515245ULL + 12345ULL & 2147483647ULL)));
     // L35: return (self.s >> 8) % n

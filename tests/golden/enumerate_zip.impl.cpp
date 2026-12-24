@@ -291,7 +291,7 @@ SNK_SMALL snakehead::Int plus(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"plus", "enumerate_zip.py", 35};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a + b;
 }
 

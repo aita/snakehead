@@ -44,7 +44,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 73};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 10;
 }
 
@@ -64,7 +64,7 @@ snakehead::Int lambda_closure_2::operator()(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 74};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(s);
 }
 
@@ -74,7 +74,7 @@ bool lambda_closure_3::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 76};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return u->hp > 0;
 }
 
@@ -84,7 +84,7 @@ snakehead::str lambda_closure_4::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 77};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return u->name;
 }
 
@@ -94,7 +94,7 @@ snakehead::Int lambda_closure_5::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 85};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return u->hp;
 }
 
@@ -104,7 +104,7 @@ bool lambda_closure_6::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "generics.py", 87};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x > 100;
 }
 

@@ -22,7 +22,7 @@ SNK_SMALL void Log::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_key_hashes.py", 6};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     hashes = 0;
     eqs = 0;
     fail_at = snakehead::stored<snakehead::Int>(this, -1);
@@ -59,7 +59,7 @@ void Key::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dict_key_hashes.py", 16};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -69,7 +69,7 @@ bool Key::eq_(Key* other)
     static constexpr snakehead::Function fn_{"__eq__", "dict_key_hashes.py", 19};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::dict_key_hashes::LOG->eqs += 1;
     return true && n == other->n;
 }

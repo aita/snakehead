@@ -93,7 +93,7 @@ SNK_SMALL snakehead::Int Bag::q()
 {
     static constexpr snakehead::Function fn_{"q", "global_narrowed_dunders.py", 58};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 1;
 }
 
@@ -178,7 +178,7 @@ SNK_SMALL void N::init_(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"__init__", "global_narrowed_dunders.py", 104};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
 }
 
@@ -258,7 +258,7 @@ bool Clearing::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "global_narrowed_dunders.py", 94};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -284,7 +284,7 @@ SNK_SMALL void clear()
 {
     static constexpr snakehead::Function fn_{"clear", "global_narrowed_dunders.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::global_narrowed_dunders::cur = snakehead::stored_global<N*>(nullptr);
 }
 
@@ -293,7 +293,7 @@ SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"add", "global_narrowed_dunders.py", 113};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a + b;
 }
 
@@ -1214,7 +1214,7 @@ snakehead::Int lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "global_narrowed_dunders.py", 442};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L442: 1 if cur is None else cur.k
     snakehead::Int value_1;
     if (::snk::global_narrowed_dunders::cur == nullptr) {

@@ -107,7 +107,7 @@ SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str
 {
     static constexpr snakehead::Function fn_{"grow", "star_args_order.py", 7};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     xs.append(x);
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
@@ -119,7 +119,7 @@ SNK_SMALL snakehead::str quiet(snakehead::str x)
 {
     static constexpr snakehead::Function fn_{"quiet", "star_args_order.py", 12};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);
     return x + ".";

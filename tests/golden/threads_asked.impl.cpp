@@ -28,7 +28,7 @@ SNK_SMALL void Cell::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_asked.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this->v, snakehead::stored<snakehead::Int>(this, v));
 }
 
@@ -412,7 +412,7 @@ SNK_SMALL void give(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"give", "threads_asked.py", 93};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(snakehead::load_global(::snk::threads_asked::SHARED)->xs,
                      snakehead::stored<snakehead::list<snakehead::Int>>(snakehead::load_global(::snk::threads_asked::SHARED), xs));
 }

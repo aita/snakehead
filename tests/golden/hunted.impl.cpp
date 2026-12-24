@@ -94,7 +94,7 @@ snakehead::str Shade::name()
 {
     static constexpr snakehead::Function fn_{"name", "hunted.py", 141};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "shade";
 }
 
@@ -112,7 +112,7 @@ SNK_SMALL snakehead::str Light::name()
 {
     static constexpr snakehead::Function fn_{"name", "hunted.py", 146};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "light";
 }
 
@@ -147,7 +147,7 @@ SNK_SMALL void Tree::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "hunted.py", 188};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     kids = snakehead::stored<std::variant<snakehead::list<Tree*>, std::monostate>>(this,
                                                                                    std::variant<snakehead::list<Tree*>,

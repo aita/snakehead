@@ -20,7 +20,7 @@ SNK_SMALL void Money::init_(snakehead::Any cents, snakehead::Any cur)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_cpp_classes.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->cents = snakehead::stored<snakehead::Any>(this, cents);
     this->cur = snakehead::stored<snakehead::Any>(this, cur);
 }
@@ -576,7 +576,7 @@ SNK_SMALL bool Empty::snk_u_ZuZubool_Zu()
 {
     static constexpr snakehead::Function fn_{"__bool__", "dynamic_cpp_classes.py", 79};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -597,7 +597,7 @@ SNK_SMALL void Shape::init_(snakehead::Any size)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_cpp_classes.py", 87};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->size = snakehead::stored<snakehead::Any>(this, size);
 }
 

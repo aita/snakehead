@@ -37,7 +37,7 @@ SNK_SMALL snakehead::str Loud::str_()
     static constexpr snakehead::Function fn_{"__str__", "exception_objects.py", 12};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "LOUD";
 }
 
@@ -75,7 +75,7 @@ SNK_SMALL snakehead::str Shown::repr_()
     static constexpr snakehead::Function fn_{"__repr__", "exception_objects.py", 21};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "Shown!";
 }
 
@@ -129,7 +129,7 @@ SNK_SMALL void Keep::init_(snakehead::Int a, snakehead::str b)
 {
     static constexpr snakehead::Function fn_{"__init__", "exception_objects.py", 32};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->b = snakehead::stored<snakehead::str>(this, b);
 }
 

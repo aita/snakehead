@@ -23,7 +23,7 @@ SNK_SMALL void H::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_or_operand.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(s, snakehead::stored<std::variant<snakehead::str,
                      std::monostate>>(this, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "abc"}));
 }

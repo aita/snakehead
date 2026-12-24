@@ -22,7 +22,7 @@ SNK_SMALL void Shape::init_(snakehead::Int size)
 {
     static constexpr snakehead::Function fn_{"__init__", "reflect_methods.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->size = snakehead::stored<snakehead::Int>(this, size);
 }
 
@@ -31,7 +31,7 @@ snakehead::Int Shape::area()
 {
     static constexpr snakehead::Function fn_{"area", "reflect_methods.py", 12};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -40,7 +40,7 @@ SNK_SMALL snakehead::Int Shape::scaled(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"scaled", "reflect_methods.py", 15};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return size * k;
 }
 
@@ -61,7 +61,7 @@ SNK_SMALL void Shape::reset()
 {
     static constexpr snakehead::Function fn_{"reset", "reflect_methods.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     size = 0;
 }
 
@@ -70,7 +70,7 @@ SNK_SMALL snakehead::Int Shape::double_()
 {
     static constexpr snakehead::Function fn_{"double", "reflect_methods.py", 25};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return size * 2;
 }
 
@@ -91,7 +91,7 @@ SNK_SMALL snakehead::Int Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "reflect_methods.py", 30};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return size * size;
 }
 
@@ -100,7 +100,7 @@ SNK_SMALL double Square::diagonal()
 {
     static constexpr snakehead::Function fn_{"diagonal", "reflect_methods.py", 33};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::to_float(size) * 1.4142;
 }
 

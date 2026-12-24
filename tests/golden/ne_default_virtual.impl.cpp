@@ -29,7 +29,7 @@ SNK_SMALL void Base::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "ne_default_virtual.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 
@@ -39,7 +39,7 @@ SNK_SMALL bool Base::eq_(Base* other)
     static constexpr snakehead::Function fn_{"__eq__", "ne_default_virtual.py", 13};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (!true) {
         return false;
     }
@@ -112,7 +112,7 @@ SNK_SMALL void AnyBase::init_(snakehead::Int v)
 {
     static constexpr snakehead::Function fn_{"__init__", "ne_default_virtual.py", 32};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->v = snakehead::stored<snakehead::Int>(this, v);
 }
 

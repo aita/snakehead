@@ -72,7 +72,7 @@ SNK_SMALL void Session::init_(snakehead::str name, bool swallow)
 {
     static constexpr snakehead::Function fn_{"__init__", "features_exceptions_generators.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->swallow = swallow;
 }

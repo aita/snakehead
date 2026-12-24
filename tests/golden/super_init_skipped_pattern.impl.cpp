@@ -38,7 +38,7 @@ SNK_SMALL void Say::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Say::n, &Say::fields_set_,
                          0) = snakehead::stored<snakehead::Int>(this, n);
 }
@@ -87,7 +87,7 @@ SNK_SMALL void Base::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "super_init_skipped_pattern.py", 71};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::set_field(this, &Base::n, &Base::fields_set_, 0) = 5;
 }
 

@@ -23,7 +23,7 @@ SNK_SMALL void Tally::init_(snakehead::str name, snakehead::Int total)
 {
     static constexpr snakehead::Function fn_{"__init__", "jobs_snakehead_futures.py", 11};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->total = snakehead::stored<snakehead::Int>(this, total);
 }

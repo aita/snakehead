@@ -34,7 +34,7 @@ double Thermostat::celsius()
 {
     static constexpr snakehead::Function fn_{"celsius", "property_setters.py", 13};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return _c;
 }
 
@@ -191,7 +191,7 @@ SNK_SMALL snakehead::Int Account::euros()
 {
     static constexpr snakehead::Function fn_{"euros", "property_setters.py", 62};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::floordiv(cents, snakehead::Int(100));
 }
 
@@ -200,7 +200,7 @@ SNK_SMALL void Account::snk_h_set_euros(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"euros", "property_setters.py", 66};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     cents = snakehead::stored<snakehead::Int>(this, n * 100);
 }
 

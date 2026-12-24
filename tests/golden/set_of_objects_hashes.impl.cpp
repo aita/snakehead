@@ -23,7 +23,7 @@ SNK_SMALL void Known::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "set_of_objects_hashes.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -64,7 +64,7 @@ SNK_SMALL void Hashed::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "set_of_objects_hashes.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -84,7 +84,7 @@ SNK_SMALL bool Hashed::eq_(Hashed* o)
     static constexpr snakehead::Function fn_{"__eq__", "set_of_objects_hashes.py", 25};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true && o->n == n;
 }
 

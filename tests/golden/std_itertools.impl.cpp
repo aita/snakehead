@@ -98,7 +98,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 30};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a * b;
 }
 
@@ -108,7 +108,7 @@ bool lambda_closure_1::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 33};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x < 5;
 }
 
@@ -118,7 +118,7 @@ bool lambda_closure_2::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 34};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x < 5;
 }
 
@@ -128,7 +128,7 @@ bool lambda_closure_3::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 35};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return static_cast<std::int64_t>(x.low_bits() & 1ULL) == 0;
 }
 
@@ -138,7 +138,7 @@ snakehead::Int lambda_closure_4::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::small(static_cast<std::int64_t>(x.low_bits() & 1ULL));
 }
 
@@ -148,7 +148,7 @@ double lambda_closure_5::operator()(double x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "std_itertools.py", 66};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * nan;
 }
 
@@ -2165,7 +2165,7 @@ SNK_SMALL snakehead::Int larger(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"larger", "std_itertools.py", 74};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a > b ? a : b;
 }
 

@@ -54,7 +54,7 @@ SNK_SMALL void Body::init_(const Vec& pos, const Vec& vel)
 {
     static constexpr snakehead::Function fn_{"__init__", "claims.py", 26};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->pos = pos;
     this->vel = vel;
     steps = 0;
@@ -84,7 +84,7 @@ SNK_SMALL double Body::speed()
 {
     static constexpr snakehead::Function fn_{"speed", "claims.py", 40};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::abs(vel.x) + snakehead::abs(vel.y);
 }
 
@@ -93,7 +93,7 @@ snakehead::str Body::label()
 {
     static constexpr snakehead::Function fn_{"label", "claims.py", 43};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "body";
 }
 
@@ -116,7 +116,7 @@ SNK_SMALL snakehead::str Rock::label()
 {
     static constexpr snakehead::Function fn_{"label", "claims.py", 50};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "rock";
 }
 
@@ -140,7 +140,7 @@ SNK_SMALL double clamp(double v, double lo, double hi)
 {
     static constexpr snakehead::Function fn_{"clamp", "claims.py", 56};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (v < lo) {
         return lo;
     }

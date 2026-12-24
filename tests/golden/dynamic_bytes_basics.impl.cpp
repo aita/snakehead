@@ -19,7 +19,7 @@ SNK_SMALL snakehead::Int f(snakehead::bytes x)
 {
     static constexpr snakehead::Function fn_{"f", "dynamic_bytes_basics.py", 22};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(x);
 }
 

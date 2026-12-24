@@ -24,7 +24,7 @@ SNK_SMALL void Node::init_(snakehead::Int n, Node* next)
 {
     static constexpr snakehead::Function fn_{"__init__", "threads_futures.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::store(this->n, snakehead::stored<snakehead::Int>(this, n));
     snakehead::store(this->next, next);
 }
@@ -105,7 +105,7 @@ SNK_SMALL snakehead::str small(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"small", "threads_futures.py", 17};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(n));
     snakehead::shadow::root<0>(snk_roots_, n);
     return snakehead::str("s") * n;

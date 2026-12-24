@@ -25,7 +25,7 @@ SNK_SMALL void H::init_(std::variant<snakehead::bytearray, std::monostate> b,
 {
     static constexpr snakehead::Function fn_{"__init__", "aug_narrowed_container.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->b = snakehead::stored<std::variant<snakehead::bytearray, std::monostate>>(this, b);
     this->s = snakehead::stored<std::variant<snakehead::set<snakehead::Int>, std::monostate>>(this,
                                                                                               s);

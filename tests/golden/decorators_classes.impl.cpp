@@ -21,7 +21,7 @@ snakehead::str Base::hi()
 {
     static constexpr snakehead::Function fn_{"hi", "decorators_classes.py", 9};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "base";
 }
 
@@ -39,7 +39,7 @@ SNK_SMALL snakehead::str A::hi()
 {
     static constexpr snakehead::Function fn_{"hi", "decorators_classes.py", 40};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "a";
 }
 

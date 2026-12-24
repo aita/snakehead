@@ -30,7 +30,7 @@ double A::g(double x)
 {
     static constexpr snakehead::Function fn_{"g", "override_defaults.py", 8};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -39,7 +39,7 @@ snakehead::Int A::h(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"h", "override_defaults.py", 11};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k;
 }
 
@@ -144,7 +144,7 @@ SNK_SMALL double B::g(double x)
 {
     static constexpr snakehead::Function fn_{"g", "override_defaults.py", 22};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x * 10.0;
 }
 
@@ -153,7 +153,7 @@ SNK_SMALL snakehead::Int B::h(snakehead::Int k)
 {
     static constexpr snakehead::Function fn_{"h", "override_defaults.py", 25};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return k + 100;
 }
 

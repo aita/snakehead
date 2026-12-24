@@ -22,7 +22,7 @@ SNK_SMALL void Node::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "heap_figures.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     next = nullptr;
 }
@@ -124,7 +124,7 @@ SNK_SMALL bool sound(const ::snk::_snakehead_heap::HeapInfo& h)
 {
     static constexpr snakehead::Function fn_{"sound", "heap_figures.py", 32};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0 <= h.live_bytes && h.live_bytes <= h.used_bytes &&
            (0.0 <= h.last_pause_us && h.last_pause_us <= h.longest_pause_us);
 }

@@ -22,9 +22,16 @@ crash, and `sys.setrecursionlimit` is safe.
   The assembly is there for what it saves: the same count and compare in C++ (`count_in()`'s other branch) take 10%
   (lcg), 21% (entities), 15% (tiles), 4% (churn) and 2% (pool) more instructions in `bench/host_frames`, and 11% more time
   in tiles, 4% in lcg, 2% in entities.
+- **A function that calls nothing** (`Effects.leaf_func`: numbers, strings, fields, elements; no function of the program,
+  no host, no loop) reads the count and writes none (`SNK_ENTER_LEAF`, `may_count_in()`): nothing can read the depth
+  before it returns. It leaves the stack's test to its caller, which keeps 256 KiB free. Why: the count is one word in
+  memory, and two small functions inlined into a loop's body (`at()` and the `inside()` it calls, twice a tile in
+  `tiles`) added to it eight times a turn, each addition waiting for the last. The loop ran as many instructions as in
+  0.2.1 and took 10% longer; with the test alone it takes 0.2.1's time, and lcg and entities 2 and 4% less than they did.
 - **A limit set while other threads run**: `sys.setrecursionlimit` writes the process's limit and then, in every other
   thread that has run script code, the highest address as `stack_low`. That thread's next count fails, looks again
-  (`detail::count_slow()`), follows the new limit and puts its `stack_low` back. So the fast test reads nothing shared.
+  (`detail::count_slow()`), follows the new limit and puts its `stack_low` back. So the fast test reads nothing shared. A
+  function that calls nothing looks for that mark too, in a program with threads.
 - **`stack_low`** is set at each host entry (`detail::enter_stack()`) from bounds looked up once for each thread:
   `pthread_getattr_np` on Linux, with the first thread's size from `getrlimit` (256 MiB where it is
   unlimited), `pthread_get_stackaddr_np` on macOS, `GetCurrentThreadStackLimits` on Windows. 256 KiB above the end stay

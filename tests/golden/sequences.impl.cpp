@@ -57,7 +57,7 @@ SNK_SMALL snakehead::Int by_len(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"by_len", "sequences.py", 21};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(s);
 }
 
@@ -65,7 +65,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 
@@ -75,7 +75,7 @@ snakehead::str lambda_closure_1::operator()(snakehead::str w)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 50};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return w[-1];
 }
 
@@ -85,7 +85,7 @@ std::pair<snakehead::Int, snakehead::str> lambda_closure_2::operator()(snakehead
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 52};
     SNK_FRAME(std::pair<snakehead::Int, snakehead::str>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return {snakehead::len(w), w};
 }
 
@@ -95,7 +95,7 @@ snakehead::Int lambda_closure_3::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 54};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return u->hp;
 }
 
@@ -105,7 +105,7 @@ double lambda_closure_4::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 55};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return u->speed;
 }
 
@@ -115,7 +115,7 @@ double lambda_closure_5::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 56};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return u->speed;
 }
 
@@ -125,7 +125,7 @@ snakehead::Int lambda_closure_6::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 57};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return u->hp;
 }
 
@@ -135,7 +135,7 @@ snakehead::Int lambda_closure_7::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 57};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return u->hp;
 }
 
@@ -145,7 +145,7 @@ snakehead::Int lambda_closure_8::operator()(Unit* u)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 60};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return u->hp;
 }
 
@@ -155,7 +155,7 @@ snakehead::Int lambda_closure_9::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 62};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 
@@ -165,7 +165,7 @@ snakehead::Int lambda_closure_10::operator()(snakehead::str snk_h_key)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 62};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(snk_h_key);
 }
 
@@ -175,7 +175,7 @@ snakehead::Int lambda_closure_11::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 63};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return -x;
 }
 
@@ -185,7 +185,7 @@ double lambda_closure_12::operator()(double v)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 63};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return v * v;
 }
 
@@ -195,7 +195,7 @@ snakehead::Int lambda_closure_13::operator()(snakehead::Int z)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "sequences.py", 74};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(zs);
 }
 

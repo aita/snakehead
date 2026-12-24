@@ -84,7 +84,7 @@ SNK_SMALL void Ix::init_(snakehead::Any i)
 {
     static constexpr snakehead::Function fn_{"__init__", "dynamic_bytes.py", 24};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->i = snakehead::stored<snakehead::Any>(this, i);
 }
 

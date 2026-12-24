@@ -30,7 +30,7 @@ SNK_SMALL snakehead::Int P2::_decorated_decorators_methods_classes_2_P2_dist(P2*
 {
     static constexpr snakehead::Function fn_{"dist", "decorators_methods_classes.py", 48};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return o->x - x;
 }
 
@@ -114,7 +114,7 @@ SNK_SMALL snakehead::Int P2::_decorated_decorators_methods_classes_2_P2_size()
 {
     static constexpr snakehead::Function fn_{"size", "decorators_methods_classes.py", 60};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -148,7 +148,7 @@ SNK_SMALL snakehead::Int Base::_decorated_decorators_methods_classes_4_Base_go(s
 {
     static constexpr snakehead::Function fn_{"go", "decorators_methods_classes.py", 79};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

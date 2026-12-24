@@ -21,7 +21,7 @@ SNK_SMALL void Sq::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_name_field.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     size = snakehead::stored<snakehead::Int>(this, n);
 }
@@ -31,7 +31,7 @@ SNK_SMALL snakehead::Int Sq::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocol_name_field.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * n;
 }
 
@@ -53,7 +53,7 @@ SNK_SMALL void Holder::init_(snk_h_type_Shape* s)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_name_field.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     Shape = s;
     Shape_of = 7;
     Size = 1;

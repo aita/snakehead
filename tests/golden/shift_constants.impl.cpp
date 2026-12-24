@@ -26,7 +26,7 @@ SNK_SMALL snakehead::Int hash32(snakehead::Int x, snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"hash32", "shift_constants.py", 20};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L21: return (x << n) & ((1 << 32) - 1)
     snakehead::Int lshift_masked_1{};
     SNK_REQUIRE(snakehead::lshift_masked(x, n, std::int64_t{4294967295}, lshift_masked_1), 21);
@@ -38,7 +38,7 @@ SNK_SMALL snakehead::Int masked(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"masked", "shift_constants.py", 24};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::small(static_cast<std::int64_t>(x.low_bits() << 13 & 4611686018427387903ULL));
 }
 

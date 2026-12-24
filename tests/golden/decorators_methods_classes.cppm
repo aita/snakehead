@@ -116,7 +116,7 @@ template <class T> void Box<T>::init_(T x)
 {
     static constexpr snakehead::Function fn_{"__init__", "decorators_methods_classes.py", 18};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<T>(this, x);
 }
 
@@ -125,7 +125,7 @@ template <class T> T Box<T>::_decorated_decorators_methods_classes_3_Box_get()
 {
     static constexpr snakehead::Function fn_{"get", "decorators_methods_classes.py", 21};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 
@@ -147,7 +147,7 @@ template <class T> void Box<T>::_decorated_decorators_methods_classes_3_Box_put(
 {
     static constexpr snakehead::Function fn_{"put", "decorators_methods_classes.py", 25};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<T>(this, x);
 }
 
@@ -167,7 +167,7 @@ template <class T> T Box<T>::_decorated_decorators_methods_classes_3_Box_val()
 {
     static constexpr snakehead::Function fn_{"val", "decorators_methods_classes.py", 29};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

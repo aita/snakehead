@@ -42,7 +42,7 @@ SNK_SMALL void Key::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "aug_stores_back.py", 78};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -52,7 +52,7 @@ SNK_SMALL bool Key::eq_(Key* other)
     static constexpr snakehead::Function fn_{"__eq__", "aug_stores_back.py", 81};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true && x == other->x;
 }
 
@@ -62,7 +62,7 @@ SNK_SMALL snakehead::Int Key::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "aug_stores_back.py", 84};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

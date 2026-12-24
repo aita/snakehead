@@ -60,7 +60,7 @@ SNK_SMALL ::snk::datetime::timedelta* Fixed::utcoffset(::snk::datetime::datetime
 {
     static constexpr snakehead::Function fn_{"utcoffset", "std_datetime.py", 12};
     SNK_FRAME(::snk::datetime::timedelta*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return _offset;
 }
 
@@ -69,7 +69,7 @@ SNK_SMALL std::variant<snakehead::str, std::monostate> Fixed::tzname(::snk::date
 {
     static constexpr snakehead::Function fn_{"tzname", "std_datetime.py", 15};
     SNK_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _label};
 }
 

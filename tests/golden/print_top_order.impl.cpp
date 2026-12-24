@@ -95,7 +95,7 @@ SNK_SMALL snakehead::str side()
 {
     static constexpr snakehead::Function fn_{"side", "print_top_order.py", 30};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::print_top_order::n += 1;
     ::snk::print_top_order::n = snakehead::stored_global<snakehead::Int>(::snk::print_top_order::n);
     return "-";

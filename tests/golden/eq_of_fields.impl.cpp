@@ -100,7 +100,7 @@ SNK_SMALL void Own::init_(snakehead::Int k, Own* o)
 {
     static constexpr snakehead::Function fn_{"__init__", "eq_of_fields.py", 23};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->k = snakehead::stored<snakehead::Int>(this, k);
     this->o = o;
 }

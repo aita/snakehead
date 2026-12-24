@@ -22,7 +22,7 @@ SNK_SMALL void P::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "special_methods_generic.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -32,7 +32,7 @@ SNK_SMALL bool P::eq_(P* other)
     static constexpr snakehead::Function fn_{"__eq__", "special_methods_generic.py", 12};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (!true) {
         return false;
     }
@@ -87,7 +87,7 @@ snakehead::Int lambda_closure_0::operator()(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"<lambda>", "special_methods_generic.py", 89};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n + 1;
 }
 
@@ -107,7 +107,7 @@ snakehead::Int lambda_closure_2::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "special_methods_generic.py", 91};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 
@@ -127,7 +127,7 @@ snakehead::str lambda_closure_4::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "special_methods_generic.py", 98};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "";
 }
 

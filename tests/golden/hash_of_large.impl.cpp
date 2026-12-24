@@ -20,7 +20,7 @@ SNK_SMALL void U::init_(snakehead::Int a, snakehead::Int b)
 {
     static constexpr snakehead::Function fn_{"__init__", "hash_of_large.py", 3};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->a = snakehead::stored<snakehead::Int>(this, a);
     this->b = snakehead::stored<snakehead::Int>(this, b);
 }
@@ -41,7 +41,7 @@ SNK_SMALL bool U::eq_(U* o)
     static constexpr snakehead::Function fn_{"__eq__", "hash_of_large.py", 10};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true && a == o->a && b == o->b;
 }
 
@@ -63,7 +63,7 @@ SNK_SMALL void W::init_(snakehead::Int h)
 {
     static constexpr snakehead::Function fn_{"__init__", "hash_of_large.py", 15};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->h = snakehead::stored<snakehead::Int>(this, h);
 }
 
@@ -73,7 +73,7 @@ SNK_SMALL snakehead::Int W::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "hash_of_large.py", 18};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return h;
 }
 
@@ -83,7 +83,7 @@ SNK_SMALL bool W::eq_(W* o)
     static constexpr snakehead::Function fn_{"__eq__", "hash_of_large.py", 21};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true && h == o->h;
 }
 

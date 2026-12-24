@@ -59,7 +59,7 @@ SNK_SMALL void Named::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "key_error_text.py", 24};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -69,7 +69,7 @@ SNK_SMALL bool Named::eq_(Named* other)
     static constexpr snakehead::Function fn_{"__eq__", "key_error_text.py", 27};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return true && name == other->name;
 }
 

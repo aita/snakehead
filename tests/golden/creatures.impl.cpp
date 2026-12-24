@@ -23,7 +23,7 @@ SNK_SMALL void Animal::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "creatures.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -32,7 +32,7 @@ snakehead::str Animal::sound()
 {
     static constexpr snakehead::Function fn_{"sound", "creatures.py", 11};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "...";
 }
 
@@ -65,7 +65,7 @@ SNK_SMALL snakehead::str Dog::sound()
 {
     static constexpr snakehead::Function fn_{"sound", "creatures.py", 20};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "woof";
 }
 
@@ -201,7 +201,7 @@ SNK_SMALL snakehead::Int tricks_of(Animal* a)
 {
     static constexpr snakehead::Function fn_{"tricks_of", "creatures.py", 46};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     if (snakehead::is<Dog>(a)) {
         return static_cast<Dog*>(a)->tricks;
     }

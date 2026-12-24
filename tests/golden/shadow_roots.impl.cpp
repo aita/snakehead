@@ -29,7 +29,7 @@ SNK_SMALL void Resource::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "shadow_roots.py", 40};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     closed = 0;
 }
@@ -49,7 +49,7 @@ SNK_SMALL bool Resource::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "shadow_roots.py", 47};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     closed += 1;
     return false;
 }
@@ -103,7 +103,7 @@ SNK_SMALL snakehead::str Quiet::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "shadow_roots.py", 169};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "quiet";
 }
 
@@ -112,7 +112,7 @@ SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "shadow_roots.py", 172};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -130,7 +130,7 @@ SNK_SMALL void Res::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "shadow_roots.py", 177};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -168,7 +168,7 @@ SNK_SMALL bool Mgr::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "shadow_roots.py", 185};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -186,7 +186,7 @@ SNK_SMALL void Named::init_(snakehead::str name)
 {
     static constexpr snakehead::Function fn_{"__init__", "shadow_roots.py", 201};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
@@ -195,7 +195,7 @@ SNK_SMALL snakehead::str Named::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "shadow_roots.py", 204};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return name;
 }
 
@@ -538,7 +538,7 @@ SNK_SMALL snakehead::Int both(snakehead::list<snakehead::Int> a, snakehead::list
 {
     static constexpr snakehead::Function fn_{"both", "shadow_roots.py", 65};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return a[0] + b[-1];
 }
 

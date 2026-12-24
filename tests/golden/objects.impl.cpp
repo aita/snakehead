@@ -25,7 +25,7 @@ SNK_SMALL void Shape::init_(snakehead::str name, snakehead::Int sides)
 {
     static constexpr snakehead::Function fn_{"__init__", "objects.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->sides = snakehead::stored<snakehead::Int>(this, sides);
 }
@@ -68,7 +68,7 @@ SNK_SMALL double Square::area()
 {
     static constexpr snakehead::Function fn_{"area", "objects.py", 23};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return size * size;
 }
 
@@ -109,7 +109,7 @@ SNK_SMALL snakehead::str Labelled::str_()
     static constexpr snakehead::Function fn_{"__str__", "objects.py", 32};
     SNK_FRAME(snakehead::str);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     snakehead::Unrooted unrooted_;
     return "<" + label + ">";
 }

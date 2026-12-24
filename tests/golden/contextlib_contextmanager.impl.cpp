@@ -1792,7 +1792,7 @@ void Account::init_(snakehead::Int balance)
 {
     static constexpr snakehead::Function fn_{"__init__", "contextlib_contextmanager.py", 133};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->balance = snakehead::stored<snakehead::Int>(this, balance);
 }
 
@@ -1965,7 +1965,7 @@ SNK_SMALL snakehead::str _contextmanager_tag()
     static constexpr snakehead::Function fn_{"_contextmanager_tag", "contextlib_contextmanager.py",
                                              104};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "the program's own";
 }
 

@@ -112,7 +112,7 @@ SNK_SMALL snakehead::Int count(snakehead::tuple_of<snakehead::Int> items)
 {
     static constexpr snakehead::Function fn_{"count", "threads_whole_reads.py", 31};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return snakehead::len(items);
 }
 

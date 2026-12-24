@@ -1,0 +1,13 @@
+leaf: noraise; may allocate: line 10 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+inner: noraise; noalloc
+caller: noraise; may allocate: line 18 makes an int that has no range (`inner(n)` is a call's result of plain int), which may be a big int, which allocates
+Point.total: noraise; may allocate: line 27 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Point.put: may raise IndexError; may allocate: line 31 makes an int that has no range (`self.y` is a field of plain int), which may be a big int, which allocates
+Point.__eq__: noraise; noalloc
+Text.__str__: noraise; noalloc
+Shown.__repr__: noraise; may allocate: line 44 allocates a str
+deepest: may raise IndexError; may allocate: line 51 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
+many_leaves: noraise; may allocate: line 72 calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
+at_the_limit: may raise IndexError, ValueError; may allocate: line 79 makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates
+main: may raise IndexError, ValueError, OverflowError; may allocate: line 86 calls deepest, which calls leaf, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 10)
+lambda (line 59): noraise; noalloc

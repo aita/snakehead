@@ -22,7 +22,7 @@ snakehead::Int ints(snakehead::Int n, snakehead::Int m)
 {
     static constexpr snakehead::Function fn_{"ints", "long_chain.py", 5};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L6: return (
     //         n
     //         + m
@@ -440,7 +440,7 @@ snakehead::Int mixed(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"mixed", "long_chain.py", 410};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     // L411: return (
     //           n * 3
     //           - n
@@ -860,7 +860,7 @@ double floats(double x)
 {
     static constexpr snakehead::Function fn_{"floats", "long_chain.py", 816};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x +
            x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x +
     x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x +
@@ -886,7 +886,7 @@ snakehead::str strs(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"strs", "long_chain.py", 1221};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     SNK_ROOTS(depth_.context(), decltype(s));
     snakehead::shadow::root<0>(snk_roots_, s);
     return s + s + s + s + s + s + s + s + s + s + s + s + s + s + s + s + s + s + s + s + s + s +

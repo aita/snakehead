@@ -82,7 +82,7 @@ void K::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "dataclass_key_object_field.py", 10};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 

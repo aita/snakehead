@@ -84,7 +84,7 @@ SNK_SMALL snakehead::str logged(snakehead::str text, snakehead::list<snakehead::
 {
     static constexpr snakehead::Function fn_{"logged", "presses.py", 14};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     log.append(text);
     return text;
 }
@@ -108,7 +108,7 @@ SNK_SMALL snakehead::str grow(snakehead::list<snakehead::str> xs, snakehead::str
 {
     static constexpr snakehead::Function fn_{"grow", "presses.py", 25};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     xs.append(x);
     SNK_ROOTS(depth_.context(), decltype(x));
     snakehead::shadow::root<0>(snk_roots_, x);

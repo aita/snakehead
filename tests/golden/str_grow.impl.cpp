@@ -24,7 +24,7 @@ SNK_SMALL void Box::init_(snakehead::str text)
 {
     static constexpr snakehead::Function fn_{"__init__", "str_grow.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->text = snakehead::stored<snakehead::str>(this, text);
 }
 
@@ -45,7 +45,7 @@ SNK_SMALL snakehead::str keep(snakehead::str s)
 {
     static constexpr snakehead::Function fn_{"keep", "str_grow.py", 16};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::str_grow::kept.append(s);
     return s;
 }
@@ -524,7 +524,7 @@ snakehead::str lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "str_grow.py", 134};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return s->value;
 }
 
@@ -537,7 +537,7 @@ snakehead::str lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "str_grow.py", 139};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return fixed->value;
 }
 

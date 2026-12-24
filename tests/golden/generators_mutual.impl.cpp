@@ -36,7 +36,7 @@ SNK_SMALL void Item::init_(snakehead::str name, snakehead::list<Group*> groups)
 {
     static constexpr snakehead::Function fn_{"__init__", "generators_mutual.py", 25};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->groups = snakehead::stored<snakehead::list<Group*>>(this, groups);
 }
@@ -59,7 +59,7 @@ void Group::init_(snakehead::str name, snakehead::list<Item*> items)
 {
     static constexpr snakehead::Function fn_{"__init__", "generators_mutual.py", 19};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->name = snakehead::stored<snakehead::str>(this, name);
     this->items = snakehead::stored<snakehead::list<Item*>>(this, items);
 }

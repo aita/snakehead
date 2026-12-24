@@ -20,7 +20,7 @@ SNK_SMALL snakehead::Any v(snakehead::Any x)
 {
     static constexpr snakehead::Function fn_{"v", "dynamic_bytes_errors.py", 9};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

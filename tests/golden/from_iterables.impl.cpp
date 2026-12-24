@@ -213,7 +213,7 @@ void Bag::init_(snakehead::list<snakehead::Int> xs)
 {
     static constexpr snakehead::Function fn_{"__init__", "from_iterables.py", 8};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
 }
 
@@ -231,7 +231,7 @@ Bag* Bag::me()
 {
     static constexpr snakehead::Function fn_{"me", "from_iterables.py", 15};
     SNK_FRAME(Bag*);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return this;
 }
 

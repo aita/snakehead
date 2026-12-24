@@ -21,7 +21,7 @@ SNK_SMALL void Sq::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_name_hidden.py", 13};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
     Named = snakehead::stored<snakehead::str>(this, "sq");
 }
@@ -31,7 +31,7 @@ SNK_SMALL snakehead::Int Sq::area()
 {
     static constexpr snakehead::Function fn_{"area", "protocol_name_hidden.py", 17};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return n * n;
 }
 
@@ -53,7 +53,7 @@ SNK_SMALL void Other::init_()
 {
     static constexpr snakehead::Function fn_{"__init__", "protocol_name_hidden.py", 22};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     Shape = 4;
 }
 

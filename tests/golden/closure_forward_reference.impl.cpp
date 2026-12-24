@@ -42,7 +42,7 @@ SNK_SMALL void Node::init_(snakehead::Int value)
 {
     static constexpr snakehead::Function fn_{"__init__", "closure_forward_reference.py", 160};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->value = snakehead::stored<snakehead::Int>(this, value);
 }
 
@@ -63,7 +63,7 @@ snakehead::Int lambda_closure_18::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "closure_forward_reference.py", 114};
     SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return 0;
 }
 

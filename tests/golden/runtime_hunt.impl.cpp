@@ -28,7 +28,7 @@ SNK_SMALL void Boom::init_(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"__init__", "runtime_hunt.py", 103};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->i = snakehead::stored<snakehead::Int>(this, i);
 }
 

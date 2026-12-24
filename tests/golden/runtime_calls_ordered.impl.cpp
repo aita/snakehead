@@ -32,7 +32,7 @@ void K::init_(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"__init__", "runtime_calls_ordered.py", 7};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->x = snakehead::stored<snakehead::Int>(this, x);
 }
 
@@ -42,7 +42,7 @@ bool K::eq_(K* other)
     static constexpr snakehead::Function fn_{"__eq__", "runtime_calls_ordered.py", 10};
     SNK_FRAME(bool);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::runtime_calls_ordered::LOG.set(0,
                                           snakehead::own::add<1>(::snk::runtime_calls_ordered::LOG[0] * 3, snakehead::Int(1)));
     return true && x == other->x;
@@ -54,7 +54,7 @@ snakehead::Int K::hash_()
     static constexpr snakehead::Function fn_{"__hash__", "runtime_calls_ordered.py", 14};
     SNK_FRAME(snakehead::Int);
     snakehead::runtime_called snk_onward_;
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::runtime_calls_ordered::LOG.set(0,
                                           snakehead::own::add<1>(::snk::runtime_calls_ordered::LOG[0] * 5, snakehead::Int(2)));
     return snakehead::small(static_cast<std::int64_t>(x.low_bits() & 1ULL));

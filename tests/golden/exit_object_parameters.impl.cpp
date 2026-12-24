@@ -83,7 +83,7 @@ SNK_SMALL void First::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_object_parameters.py", 46};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L49: def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
@@ -136,7 +136,7 @@ SNK_SMALL void Assigned::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "exit_object_parameters.py", 57};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L60: def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
@@ -258,7 +258,7 @@ snakehead::Any lambda_closure_0::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "exit_object_parameters.py", 34};
     SNK_FRAME(snakehead::Any);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return b->value;
 }
 
@@ -267,7 +267,7 @@ bool lambda_closure_1::operator()()
 {
     static constexpr snakehead::Function fn_{"<lambda>", "exit_object_parameters.py", 61};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return b->value == nullptr;
 }
 

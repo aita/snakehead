@@ -46,7 +46,7 @@ SNK_SMALL void Packed::bump()
 {
     static constexpr snakehead::Function fn_{"bump", "reflect_errors.py", 21};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n += 1;
 }
 
@@ -78,7 +78,7 @@ SNK_SMALL void Plain::post_init_(snakehead::str tag, std::variant<snakehead::Int
 {
     static constexpr snakehead::Function fn_{"__post_init__", "reflect_errors.py", 32};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n += raw;
 }
 
@@ -108,7 +108,7 @@ SNK_SMALL snakehead::str Label::show()
 {
     static constexpr snakehead::Function fn_{"show", "reflect_errors.py", 41};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return name;
 }
 

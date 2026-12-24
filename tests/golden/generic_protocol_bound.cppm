@@ -111,7 +111,7 @@ template <class T> void closing<T>::init_(T thing)
 {
     static constexpr snakehead::Function fn_{"__init__", "generic_protocol_bound.py", 28};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->thing = snakehead::stored<T>(this, thing);
 }
 
@@ -120,7 +120,7 @@ template <class T> T closing<T>::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "generic_protocol_bound.py", 31};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return thing;
 }
 
@@ -156,7 +156,7 @@ template <class T> T keep(T x)
 {
     static constexpr snakehead::Function fn_{"keep", "generic_protocol_bound.py", 23};
     SNK_FRAME(T);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return x;
 }
 

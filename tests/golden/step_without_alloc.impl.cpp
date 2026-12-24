@@ -20,7 +20,7 @@ SNK_SMALL void Quiet::enter_()
 {
     static constexpr snakehead::Function fn_{"__enter__", "step_without_alloc.py", 9};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
 }
 
 // L12: def __exit__(self, a: object, b: object, c: object) -> None:
@@ -28,7 +28,7 @@ SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
 {
     static constexpr snakehead::Function fn_{"__exit__", "step_without_alloc.py", 12};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return false;
 }
 
@@ -52,7 +52,7 @@ SNK_SMALL void Op::init_(snakehead::Int n)
 {
     static constexpr snakehead::Function fn_{"__init__", "step_without_alloc.py", 27};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 

@@ -192,7 +192,7 @@ SNK_SMALL bool bump(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"bump", "next_genexp.py", 32};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::next_genexp::total += x;
     ::snk::next_genexp::total = snakehead::stored_global<snakehead::Int>(::snk::next_genexp::total);
     return false;
@@ -202,7 +202,7 @@ bool inc_closure_0::operator()(snakehead::Int x)
 {
     static constexpr snakehead::Function fn_{"inc", "next_genexp.py", 41};
     SNK_FRAME(bool);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     n->value += x;
     return false;
 }
@@ -485,7 +485,7 @@ void snk_h_top()
 {
     static constexpr snakehead::Function fn_{"<module>", "next_genexp.py", 1};
     SNK_FRAME(void);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     ::snk::next_genexp::total = 0;
 }
 

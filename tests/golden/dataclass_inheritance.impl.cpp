@@ -25,7 +25,7 @@ snakehead::str Named::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 10};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "a thing";
 }
 
@@ -275,7 +275,7 @@ SNK_SMALL double Plain::area()
 {
     static constexpr snakehead::Function fn_{"area", "dataclass_inheritance.py", 57};
     SNK_FRAME(double);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return size * size;
 }
 
@@ -308,7 +308,7 @@ SNK_SMALL snakehead::str Custom::describe()
 {
     static constexpr snakehead::Function fn_{"describe", "dataclass_inheritance.py", 66};
     SNK_FRAME(snakehead::str);
-    SNK_ENTER();
+    SNK_ENTER_LEAF();
     return "custom " + name;
 }
 
